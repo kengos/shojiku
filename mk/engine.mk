@@ -787,7 +787,7 @@ engine\:render: ## Render one template with the pack dirs already right: TPL=<fi
 
 # One gate-lock hold over the build and the run, so both see the same target slot.
 _engine-render:
-	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli'
+	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli --locked'
 	@$(GATE_LOCK) $(TARGET_DOCKER) run --rm \
 		-v "$(CURDIR):/repo" -w /repo \
 		-e SHOJIKU_FONT_DIR=/repo/packs/fonts \
@@ -809,7 +809,7 @@ engine\:preview: ## Rasterize one template to PNG so a human can LOOK at it: TPL
 	@$(GATE_LOCK) $(MAKE) --no-print-directory _engine-preview
 
 _engine-preview:
-	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli'
+	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli --locked'
 	@rm -f $(CURDIR)/.make-logs/engine-preview-*.png
 	@$(GATE_LOCK) $(TARGET_DOCKER) run --rm \
 		-v "$(CURDIR):/repo" -w /repo \

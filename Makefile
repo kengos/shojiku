@@ -844,7 +844,7 @@ examples\:render: ## Re-render every example's committed output.pdf + preview-*.
 	@$(GATE_LOCK) $(MAKE) --no-print-directory _examples-render
 
 _examples-render:
-	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli'
+	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli --locked'
 	@$(GATE_LOCK) $(TARGET_DOCKER) run --rm \
 		-v "$(CURDIR):/repo" -w /repo \
 		$(RUST_IMAGE) ./scripts/render-examples.sh
@@ -857,7 +857,7 @@ _examples-check:
 	@./scripts/check-skill-template-sync.sh
 	@echo "== block scalar indentation =="
 	@./scripts/check-example-text-indent.sh
-	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli'
+	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli --locked'
 	@$(GATE_LOCK) $(TARGET_DOCKER) run --rm \
 		-v "$(CURDIR):/repo" -w /repo \
 		$(RUST_IMAGE) ./scripts/render-examples.sh --check
