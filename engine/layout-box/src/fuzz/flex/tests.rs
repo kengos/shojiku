@@ -16,6 +16,7 @@ fn every_kind_of_row_sets_its_flag() {
     assert!(flex("free=NaN\n1e308 NaN\n").hostile);
     assert!(flex("free=-5 justify=center align=start auto=l\n1 1\n").shrink);
     assert!(flex("free=10 align=stretch justify=between\n1 1\n").grow);
+    assert!(flex("free=100\n80 1 - -50\n150 1\n").shrink_fit);
 }
 
 #[test]
@@ -74,6 +75,18 @@ fn sizes_that_miss_the_free_space_fail() {
         max: None,
     }];
     check_caller(10.0, &items, &[5.0], &mut FlexPaths::default());
+}
+
+#[test]
+#[should_panic(expected = "over the free space")]
+fn sizes_of_a_shrinking_row_over_the_free_space_fail() {
+    let items = [FlexItem {
+        basis: 20.0,
+        weight: 1.0,
+        min: None,
+        max: Some(30.0),
+    }];
+    check_caller(10.0, &items, &[15.0], &mut FlexPaths::default());
 }
 
 #[test]

@@ -105,6 +105,11 @@ Paint order stays document order.
   and takes its `flexGrow` share of what is left. It costs nothing unless
   asked for, since the default is 0. An auto-height column has no
   leftover to share, exactly as CSS says of an indefinite main size.
+  `minHeight` and `maxHeight` bound the child's border box, so the share a
+  child can take also includes its top and bottom margins: a child with
+  10pt margins and `maxHeight: 50` grows to a 50pt border box, 70pt with
+  its margins, as a row child's `maxWidth` does with its left and right
+  margins.
 - **A row that cannot fit shrinks before it overflows.** When the
   children's content is wider than the container they give the excess
   back in proportion to their bases — CSS's `flex-shrink: 1` — so text
@@ -118,6 +123,14 @@ Paint order stays document order.
   `minWidth`. Whether the row grows or shrinks is decided from the
   children's widths clamped to their bounds (CSS's hypothetical main
   size).
+  When one round clamps one child up to its `minWidth` and another down
+  to its `maxWidth`, CSS's sign rule decides who stops flexing: if the
+  amounts the clamps moved the children add up positive, only the children
+  raised to a `minWidth` freeze; if they add up negative, only the
+  children cut to a `maxWidth` freeze; the others are sized again from the
+  space that is left. A negative `minWidth` or `maxWidth` (or a `maxWidth`
+  that a negative margin makes negative on the outer size) acts as 0: a
+  child is never narrower than 0, so it cannot push the row wider.
   Only a row that still does not fit afterwards warns `flex_row_overflow`.
 - **Auto margins beat alignment and justification** (CSS order): on the
   main axis they absorb all free space before `justifyContent`; on the

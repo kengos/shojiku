@@ -245,3 +245,64 @@ fn a_negative_flex_grow_on_a_column_child_warns_and_does_not_grow() {
     assert!(r[0].h < 80.0, "must not have grown, got {}", r[0].h);
     assert_eq!(r[1].y, r[0].h);
 }
+
+#[test]
+fn a_max_height_bounds_the_border_box_of_a_grower_with_vertical_margins() {
+    // The grower's 10pt top and bottom margins sit outside its
+    // maxHeight 50. Its share of the 100pt column is 80 outer, which its
+    // outer bound 70 cuts: the border box grows to 50, and the fixed 20pt
+    // sibling follows at 70, after the bottom margin. Reading the bound as the outer 50 cut the
+    // border box to 30.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 100 }",
+        "- type: container\n  box: { flexGrow: 1, maxHeight: 50, margin: { top: 10, bottom: 10 } }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: a\n\
+         - type: container\n  box: { h: 20 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: b",
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.y, r.h))
+        .collect();
+    assert_eq!(r, vec![(10.0, 50.0), (70.0, 20.0)]);
+}
+
+#[test]
+fn a_max_height_under_the_content_keeps_the_border_box_it_measured() {
+    // The first grower's content is 80pt tall under a maxHeight 50, so it
+    // measures 50 (outer 70 with its 10pt margins). Its bound is the
+    // outer 70, so it keeps its 50pt border box and the second grower
+    // takes the other 80. Reading the bound as the outer 50 cut the border
+    // box to 30.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 150 }",
+        "- type: container\n  box: { flexGrow: 1, maxHeight: 50, margin: { top: 10, bottom: 10 } }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      box: { h: 80 }\n      text: a\n\
+         - type: container\n  box: { flexGrow: 1 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: b",
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.y, r.h))
+        .collect();
+    assert_eq!(r, vec![(10.0, 50.0), (70.0, 80.0)]);
+}
+
+#[test]
+fn a_min_height_with_vertical_margins_keeps_the_border_box_that_fills_the_column() {
+    // The first grower measures its minHeight 60 plus 10pt margins as 80
+    // outer. With the fixed 20pt sibling that is exactly the 100pt column,
+    // so it keeps a 60pt border box.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 100 }",
+        "- type: container\n  box: { flexGrow: 1, minHeight: 60, margin: { top: 10, bottom: 10 } }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: a\n\
+         - type: container\n  box: { h: 20 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: b",
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.y, r.h))
+        .collect();
+    assert_eq!(r, vec![(10.0, 60.0), (80.0, 20.0)]);
+}

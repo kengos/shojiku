@@ -25,12 +25,16 @@
   (`main_spacing`/`cross_offset`/`auto_share`/`equal_share`/`grow_shares`);
   `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes
   (`FlexItem { basis, weight, min, max }` → `resolve_flex_lengths`): the
-  bases clamped to their bounds decide grow or shrink, an item that
+  bases clamped to their bounds decide grow or shrink (`hypotheticals_fit`,
+  also what the column planner calls to decide whether it grows), an item that
   cannot grow (when the row grows: weight 0 or a basis above `max`) or
   shrink (when the row shrinks: a basis below `min`) is frozen at its
   clamped basis, then grow by `flexGrow` weight or shrink in proportion
-  to the bases, freezing an item at a violated min/max and distributing
-  the difference to the unfrozen items. Loops over NUMBERS only — one round per freeze, at
+  to the bases. Each round clamps the unfrozen items (floored at zero, so
+  a negative bound acts as 0) and sums the violations: zero ends the loop,
+  positive freezes the min violators, negative the max violators
+  (`clamp_unfrozen` / `freeze_violators`); the unfrozen items are sized
+  again next round. Loops over NUMBERS only — one round per freeze, at
   most n — so children are placed exactly once.
 - `grid.rs` — track math (`equal_track`/`track_offsets`).
 - `fuzz.rs` (+ `fuzz/flex.rs`, `fuzz/resolve.rs`, each with a `tests.rs`;
@@ -251,7 +255,10 @@ Wire types stay in core; content measurement stays in layout.
   column child's basis is its content height, which nothing knows before
   placement; parked, budgeted, and skipped entirely when no child
   authored a positive `flexGrow`. Grows only — never shrinks, and the
-  reason is on docs/engine/flex.md. Plus `column_offsets`);
+  reason is on docs/engine/flex.md. The measure returns each child's outer
+  height and its vertical margins (taken from the atom's resolved box), and
+  `minHeight`/`maxHeight` get those margins added so the bounds are outer,
+  like the row's. Plus `column_offsets`);
   `engine/flex/baseline.rs` (`alignItems: baseline` via first-text
   baselines).
 - `engine/intrinsic.rs` — max-content (intrinsic) width: the ONE machine
