@@ -119,6 +119,25 @@ impl YamlError {
         error.located(err)
     }
 
+    /// A structural failure of a typed read of the source: `path` is where
+    /// `serde_path_to_error` says it was (none for one past the read). The
+    /// message leads with the path below the root, as a one-string error
+    /// shows it.
+    #[expect(
+        clippy::disallowed_types,
+        reason = "the door itself: the parser's error is read for its message, kind and location"
+    )]
+    pub(super) fn of_typed_read(err: &serde_saphyr::Error, path: Option<String>) -> Self {
+        let message = match path.as_deref() {
+            Some(at) if at != "." => format!("{at}: {err}"),
+            _ => err.to_string(),
+        };
+        YamlError::new(YamlErrorKind::Shape, message)
+            .with_fault(super::fault::of_parser(err))
+            .located(err)
+            .at_path_if(path)
+    }
+
     pub(super) fn at_path(mut self, path: String) -> Self {
         self.path = Some(Echo::from(path));
         self

@@ -10,7 +10,7 @@
 //! failed on as a [`Fault`](super::fault::Fault), beside the message.
 
 use super::error::{YamlError, YamlErrorKind};
-use super::fault::{self, TreeError};
+use super::fault::TreeError;
 use super::parser;
 use super::value::Value;
 use serde::de::value::{MapAccessDeserializer, MapDeserializer, SeqDeserializer};
@@ -22,25 +22,20 @@ pub(super) fn typed<T: DeserializeOwned>(source: &str) -> Result<T, YamlError> {
     // type is what the read hands back.
     let path = Cell::new(None);
     parser::read(source, |de| {
-        serde_path_to_error::deserialize(de).map_err(|err| {
-            path.set(Some(err.path().to_string()));
-            err.into_inner()
-        })
+        serde_path_to_error::deserialize(de).map_err(keeping_path(&path))
     })
-    .map_err(|err| {
-        // Every structural failure has a path; one past the read has none.
-        // The message leads with it below the root, as a one-string error
-        // shows it.
-        let path = path.take();
-        let message = match path.as_deref() {
-            Some(at) if at != "." => format!("{at}: {err}"),
-            _ => err.to_string(),
-        };
-        YamlError::new(YamlErrorKind::Shape, message)
-            .with_fault(fault::of_parser(&err))
-            .located(&err)
-            .at_path_if(path)
-    })
+    .map_err(|err| YamlError::of_typed_read(&err, path.take()))
+}
+
+/// The error mapping of a typed read through `serde_path_to_error`: puts the
+/// failure's path in `path` and hands back what `serde` failed with.
+pub(super) fn keeping_path<E>(
+    path: &Cell<Option<String>>,
+) -> impl FnOnce(serde_path_to_error::Error<E>) -> E + '_ {
+    move |err| {
+        path.set(Some(err.path().to_string()));
+        err.into_inner()
+    }
 }
 
 pub(super) fn from_value<T: DeserializeOwned>(value: &Value) -> Result<T, YamlError> {
