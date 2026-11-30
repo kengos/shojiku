@@ -218,7 +218,9 @@ fn a_column_that_already_overflows_keeps_its_content_heights() {
     // is no vertical equivalent, so the children keep the heights they
     // measured and the usual overflow reporting handles the rest.
     let r = grow_column("{ x: 0, y: 0, w: 200, h: 10 }");
+    let auto = grow_column("{ x: 0, y: 0, w: 200 }");
     assert!(r[0].1 > 0.0, "grower keeps its content height");
+    assert_eq!(r[0].1, auto[0].1, "exactly the height it measures");
     assert_eq!(r[1].1, 20.0, "and the fixed child is not squeezed");
 }
 
@@ -251,8 +253,8 @@ fn a_max_height_bounds_the_border_box_of_a_grower_with_vertical_margins() {
     // The grower's 10pt top and bottom margins sit outside its
     // maxHeight 50. Its share of the 100pt column is 80 outer, which its
     // outer bound 70 cuts: the border box grows to 50, and the fixed 20pt
-    // sibling follows at 70, after the bottom margin. Reading the bound as the outer 50 cut the
-    // border box to 30.
+    // sibling follows at 70, after the bottom margin. Reading the bound as
+    // the outer 50 cut the border box to 30.
     let yaml = container_body(
         "{ x: 0, y: 0, w: 200, h: 100 }",
         "- type: container\n  box: { flexGrow: 1, maxHeight: 50, margin: { top: 10, bottom: 10 } }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: a\n\

@@ -2,7 +2,7 @@
 //! weight, shrinking in proportion to the bases, and freezing at a
 //! violated bound — each probed at the admitted extremes too.
 
-use super::super::{FlexItem, resolve_flex_lengths};
+use super::super::{FlexItem, hypotheticals_fit, resolve_flex_lengths};
 
 fn item(basis: f64, weight: f64) -> FlexItem {
     FlexItem {
@@ -313,4 +313,21 @@ fn flex_lengths_clamp_a_hostile_basis_before_choosing_the_direction() {
         ],
     );
     assert_eq!(sizes, vec![30.0, 5.0, 10.0]);
+}
+
+#[test]
+fn hypotheticals_fit_when_they_add_up_to_exactly_the_free_space() {
+    assert!(hypotheticals_fit(50.0, &[item(50.0, 1.0)]));
+}
+
+#[test]
+fn hypotheticals_do_not_fit_one_point_under_their_sum() {
+    assert!(!hypotheticals_fit(49.0, &[item(50.0, 1.0)]));
+}
+
+#[test]
+fn hypotheticals_of_zero_do_not_fit_a_negative_free_space() {
+    // Every hypothetical size is floored at 0, so their sum 0 is more than
+    // a free space of -5.
+    assert!(!hypotheticals_fit(-5.0, &[item(0.0, 1.0)]));
 }

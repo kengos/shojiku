@@ -292,6 +292,7 @@ fn a_max_width_under_a_negative_left_margin_floors_the_outer_size_at_zero() {
     let yaml = container_body("{ x: 0, y: 0, w: 100, h: 40, direction: row }", &children);
     let (doc, diags) = run(&yaml, json!({}));
     let rects = rect_shapes(&doc.pages[0]);
+    assert_eq!(rects.first().map(|r| r.w), Some(10.0), "its own maxWidth");
     assert_eq!(rects.last().map(|r| r.w), Some(100.0));
     assert!(
         !diags.iter().any(|d| d.code == "flex_row_overflow"),
