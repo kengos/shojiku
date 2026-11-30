@@ -30,10 +30,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// sits at its CSS default of 0, that is every ordinary column: the
     /// default path never doubles a placement.
     ///
-    /// GROW ONLY. When the children's hypothetical heights (the measured
-    /// heights clamped to their bounds, `hypotheticals_fit`) do not fit a
-    /// definite parent, they keep what they measured and this returns
-    /// `None`. Shrinking on the ROW axis makes a long line re-wrap and
+    /// GROW ONLY. When the children's measured heights add up to the
+    /// definite parent's height or more, or their hypothetical heights
+    /// (the measured heights clamped to their bounds, `hypotheticals_fit`)
+    /// do not fit it, they keep what they measured and this returns
+    /// `None`. The two differ for a `list`, which does not clamp its auto
+    /// height to `minHeight`/`maxHeight`. Shrinking on the ROW axis makes a long line re-wrap and
     /// stay visible; height has no such fallback, so a column shrink
     /// would only clip — and `column` is the default `direction`, so
     /// mirroring CSS's implicit `flex-shrink: 1` here would re-size the
@@ -76,10 +78,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let free = h - gap * n.saturating_sub(1) as f64;
         let measured = self.measure_column_heights(kinds, inner, depth);
         let items = self.column_flex_items(kinds, inner, &measured, &weights);
-        // Grow only: when the hypothetical heights (the measured heights
-        // clamped to their bounds) do not fit, every child keeps what it
-        // measured, and the caller places against the plain parent basis.
-        if !hypotheticals_fit(free, &items) {
+        // Grow only: when the measured heights, or the hypothetical heights
+        // (the measured heights clamped to their bounds), do not fit, every
+        // child keeps what it measured, and the caller places against the
+        // plain parent basis. The measured heights are checked as well
+        // because a `list` does not clamp its auto height to
+        // `minHeight`/`maxHeight`: its hypothetical height can be smaller
+        // than the height it is drawn at, so the hypothetical heights could
+        // fit a column that the drawn heights overflow. This check can be
+        // removed once a `list` clamps its auto height.
+        let measured_sum: f64 = measured.iter().map(|(height, _)| height).sum();
+        if measured_sum >= free || !hypotheticals_fit(free, &items) {
             return None;
         }
         let shares = resolve_flex_lengths(free, &items);

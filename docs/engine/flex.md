@@ -155,9 +155,13 @@ Paint order stays document order.
   happened to get, which would make one authored `10%` mean different
   numbers depending on how many siblings there were.
 - **Known deviation from CSS**: a `column` grows but never SHRINKS.
-  When its children's hypothetical heights (their measured heights
-  clamped to `minHeight`/`maxHeight`) do not fit a definite parent height,
-  they keep their measured heights, rather than being squeezed in proportion the way
+  When its children's measured heights already fill a definite parent
+  height, or their hypothetical heights (their measured heights clamped to
+  `minHeight`/`maxHeight`) do not fit it, they keep their measured
+  heights. Both checks are needed because a `list` does not clamp its
+  auto height to `minHeight`/`maxHeight`: a 100pt `list` with
+  `maxHeight: 20` is drawn 100pt tall but counts as 20pt in the second
+  check. They keep their heights, rather than being squeezed in proportion the way
   a row's widths are. Shrinking a width makes text re-wrap and stay
   visible; height has no equivalent, so a column shrink would only clip —
   and `column` is the default `direction`, so it would re-size the

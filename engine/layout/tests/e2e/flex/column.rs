@@ -374,3 +374,58 @@ fn a_min_height_on_a_list_with_an_absent_data_key_still_takes_height_from_the_gr
     let r = grower_beside_an_absent_list("minHeight: 10");
     assert_eq!(r, vec![(0.0, 70.0), (70.0, 20.0)]);
 }
+
+/// A column of the given box holding a `list` of `count` 10pt lines with
+/// `list_box` as its `box` mapping body, then a `flexGrow: 1` container.
+/// Returns the container's `(y, h)`.
+fn grower_after_a_list(column_box: &str, list_box: &str, count: usize) -> (f64, f64) {
+    let yaml = container_body(
+        column_box,
+        &format!(
+            "- type: list\n  data: {{ key: lines }}\n  style: {{ fontSize: 10, lineHeight: 1.0 }}\n  box: {{ {list_box} }}\n\
+             - type: container\n  box: {{ flexGrow: 1 }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: b"
+        ),
+    );
+    let lines: Vec<String> = (0..count).map(|i| format!("line {i}")).collect();
+    let (doc, diags) = run(&yaml, json!({ "lines": lines }));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r = rect_shapes(&doc.pages[0]);
+    (r[0].y, r[0].h)
+}
+
+#[test]
+fn a_column_whose_list_is_drawn_taller_than_its_max_height_does_not_grow_its_grower() {
+    // A `list` does not clamp its auto height to maxHeight, so the 100pt
+    // list is drawn at 100pt although its hypothetical height is 20. The
+    // children's measured heights already fill the 100pt column, so the
+    // grower keeps its content height exactly as in an auto-height column,
+    // instead of growing to 80pt below the end of the column.
+    let list = "maxHeight: 20";
+    let fixed = grower_after_a_list("{ x: 0, y: 0, w: 200, h: 100 }", list, 10);
+    let auto = grower_after_a_list("{ x: 0, y: 0, w: 200 }", list, 10);
+    assert_eq!(fixed, auto);
+}
+
+#[test]
+fn a_column_whose_measured_heights_equal_its_height_does_not_grow_its_grower() {
+    // The 100pt list and the 14pt grower measure 114pt, exactly the
+    // column's height, while the list's hypothetical height 20 would leave
+    // the grower 94pt. The measured heights fill the column, so the grower
+    // keeps its 14pt.
+    let list = "maxHeight: 20";
+    let fixed = grower_after_a_list("{ x: 0, y: 0, w: 200, h: 114 }", list, 10);
+    let auto = grower_after_a_list("{ x: 0, y: 0, w: 200 }", list, 10);
+    assert_eq!(fixed, auto);
+}
+
+#[test]
+fn a_column_whose_list_min_height_overflows_it_does_not_resize_its_grower() {
+    // The list measures 10pt and the grower 14pt, which fit the 100pt
+    // column, but the list's minHeight 90 makes its hypothetical height
+    // 90, and 90 + 14 does not fit. A column never shrinks its children,
+    // so the grower keeps its content height.
+    let list = "minHeight: 90";
+    let fixed = grower_after_a_list("{ x: 0, y: 0, w: 200, h: 100 }", list, 1);
+    let auto = grower_after_a_list("{ x: 0, y: 0, w: 200 }", list, 1);
+    assert_eq!(fixed, auto);
+}
