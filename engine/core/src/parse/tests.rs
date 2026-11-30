@@ -21,7 +21,7 @@ struct Item {
 
 /// The two passes over a document with no bound of its own.
 fn parse_checked<T: serde::de::DeserializeOwned>(input: &str) -> Result<T, CoreError> {
-    typed(&read(input, "doc")?, "doc", |_| Ok(()))
+    typed(&read(input, "doc")?, "doc", |_| Ok(())).map(|(value, _)| value)
 }
 
 #[test]

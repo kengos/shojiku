@@ -25,7 +25,7 @@
 //! (definitions, top-level template keys) keep full path + accurate location.
 
 use crate::error::CoreError;
-use crate::yaml::{self, Document, Value, YamlError};
+use crate::yaml::{self, Document, NullAsEmpty, Value, YamlError};
 use serde::de::DeserializeOwned;
 
 /// A check over the pass-1 tree, run before the typed parse reads it.
@@ -36,15 +36,21 @@ pub(crate) fn read<'a>(input: &'a str, what: &'static str) -> Result<Document<'a
     yaml::parse(input).map_err(|err| CoreError::from_yaml(what, input.len(), err))
 }
 
+/// A typed value, and each null node that the typed read accepted as an
+/// empty list or mapping (see [`crate::yaml`]'s `typed_noting_nulls`).
+pub(crate) type Noted<T> = (T, Vec<NullAsEmpty>);
+
 /// Applies `bound` to `doc`'s tree, then reads it into `T`, returning a
 /// located [`CoreError`] on any structural failure. `bound` sits ahead of
 /// the typed read: it is where an input whose typed parse would recurse too
 /// deeply is refused (see [`nesting`] and `definitions`' schema depth).
+/// Also returns the path of each null node that the typed read accepted as
+/// an empty list or mapping.
 pub(crate) fn typed<T: DeserializeOwned>(
     doc: &Document<'_>,
     what: &'static str,
     bound: Bound,
-) -> Result<T, CoreError> {
+) -> Result<Noted<T>, CoreError> {
     typed_with(doc, what, bound, |_, _| None)
 }
 
@@ -52,7 +58,9 @@ pub(crate) fn typed<T: DeserializeOwned>(
 /// module doc warns about: their nesting is bounded first (see [`nesting`]),
 /// and an in-item failure is re-located to the item that raised it (see
 /// [`locate`]).
-pub(crate) fn parse_template_checked<T: DeserializeOwned>(input: &str) -> Result<T, CoreError> {
+pub(crate) fn parse_template_checked<T: DeserializeOwned>(
+    input: &str,
+) -> Result<Noted<T>, CoreError> {
     let doc = read(input, "template")?;
     typed_with(&doc, "template", nesting::template, locate::item_fault)
 }
@@ -62,13 +70,14 @@ fn typed_with<T: DeserializeOwned>(
     what: &'static str,
     bound: Bound,
     fault: fn(&Value, &YamlError) -> Option<locate::ItemFault>,
-) -> Result<T, CoreError> {
+) -> Result<Noted<T>, CoreError> {
     bound(doc.tree())?;
-    doc.typed().map_err(|err| match fault(doc.tree(), &err) {
-        Some(found) => CoreError::in_item(what, err, found),
-        // A typed read is never refused for size, so no byte count is read.
-        None => CoreError::from_yaml(what, 0, err),
-    })
+    doc.typed_noting_nulls()
+        .map_err(|err| match fault(doc.tree(), &err) {
+            Some(found) => CoreError::in_item(what, err, found),
+            // A typed read is never refused for size, so no byte count is read.
+            None => CoreError::from_yaml(what, 0, err),
+        })
 }
 
 pub(crate) mod locate;

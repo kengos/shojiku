@@ -6,7 +6,8 @@
 
 use serde_json::Value;
 use shojiku_core::{
-    Catalog, CoreError, Template, parse_definitions, parse_params, parse_template, validate,
+    Catalog, CoreError, Definitions, Template, parse_definitions_reporting, parse_params,
+    parse_template_reporting, validate,
 };
 use shojiku_diagnostics::Diagnostics;
 
@@ -22,15 +23,19 @@ pub struct Sources {
 
 /// Parses the source strings and runs validation. A parse failure in any
 /// input is a hard error — there is no document to render without a template.
+/// `validation` starts with the `deprecated_syntax` warnings returned by
+/// parsing the definitions, then those returned by parsing the template, then
+/// the diagnostics of `validate`.
 pub fn load_sources(
     definitions: Option<&str>,
     template: &str,
     params: &str,
 ) -> Result<Sources, CoreError> {
-    let defs = definitions.map(parse_definitions).transpose()?;
-    let template = parse_template(template)?;
+    let (defs, mut validation) = parse_optional_definitions_reporting(definitions)?;
+    let (template, template_warnings) = parse_template_reporting(template)?;
+    validation.extend(template_warnings);
     let params = parse_params(params)?;
-    let validation = validate(defs.as_ref(), &template, Some(&params));
+    validation.extend(validate(defs.as_ref(), &template, Some(&params)));
     Ok(Sources {
         catalog: defs.as_ref().map(Catalog::from_definitions),
         template,
@@ -47,19 +52,34 @@ pub fn validate_strings(
     template: &str,
     params: Option<&str>,
 ) -> Diagnostics {
-    let defs = match definitions.map(parse_definitions).transpose() {
-        Ok(d) => d,
+    let (defs, mut diags) = match parse_optional_definitions_reporting(definitions) {
+        Ok(parsed) => parsed,
         Err(err) => return one_parse_diag(&err),
     };
-    let template = match parse_template(template) {
-        Ok(t) => t,
+    let template = match parse_template_reporting(template) {
+        Ok((template, warnings)) => {
+            diags.extend(warnings);
+            template
+        }
         Err(err) => return one_parse_diag(&err),
     };
     let params = match params.map(parse_params).transpose() {
         Ok(p) => p,
         Err(err) => return one_parse_diag(&err),
     };
-    validate(defs.as_ref(), &template, params.as_ref())
+    diags.extend(validate(defs.as_ref(), &template, params.as_ref()));
+    diags
+}
+
+/// Parses the optional definitions, and returns the parsed definitions and
+/// the warnings that the parse returned (none when there are no definitions).
+fn parse_optional_definitions_reporting(
+    definitions: Option<&str>,
+) -> Result<(Option<Definitions>, Diagnostics), CoreError> {
+    match definitions.map(parse_definitions_reporting).transpose()? {
+        Some((defs, warnings)) => Ok((Some(defs), warnings)),
+        None => Ok((None, Diagnostics::new())),
+    }
 }
 
 /// Wraps a parse failure as a one-item diagnostics list.

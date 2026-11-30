@@ -16,7 +16,7 @@ injected at parse). The template model splits along CSS lines.
 ### Template model
 
 - `template.rs` — structural root: `Template`/`Sections`/`Band`/`Body`/
-  `Item` + `parse_template` + `Version` (number|string round-trip) +
+  `Item` + `Version` (number|string round-trip) +
   `defaults: TemplateDefaults` + the named-style registry
   `Template.styles`; re-exports submodules so `shojiku_core::X` paths stay
   stable. `template/kind.rs` — `ItemKind` (the 15 `type:` values,
@@ -178,10 +178,17 @@ injected at parse). The template model splits along CSS lines.
   same pre-order: `items`, then `properties` in key order), plus the
   post-parse walk enforcing the node/enum caps + structural-key checks as
   Located errors (incl. labeled entries need a scalar `value`).
+- `template/parse.rs` — `parse_template` / `parse_template_reporting`.
 - `parse.rs` — two-pass typed parse shared by template/definitions:
   `read` (the `yaml` door below → `CoreError::from_yaml`), then the
   caller's `Bound` over the door's tree, then pass 2, the door's typed read
-  of the source → `CoreError::Located` (path + line/column). **The door's
+  of the source (`Document::typed_noting_nulls`) → `CoreError::Located`
+  (path + line/column), and hands back the `NullAsEmpty` records with the
+  value (`Noted<T>`; `parse_template_checked` / `typed` both). The two public
+  entry points that keep them are `parse_template_reporting` /
+  `parse_definitions_reporting` (`(model, Diagnostics)`: one
+  `deprecated_syntax` per record, see `validate/deprecated.rs`);
+  `parse_template` / `parse_definitions` do not return the warnings. **The door's
   depth bound (`MAX_DEPTH` = 120) keeps the walks over the pass-1 tree
   stack-safe. It does NOT bound the TYPED parse — the tagged-enum
   buffering is a second recursion, far deeper per level — which is what the
@@ -301,6 +308,13 @@ injected at parse). The template model splits along CSS lines.
 
 - `validate.rs` — orchestration root (definitions present → schema-quality
   walk; + params → params-vs-schema checks).
+- `validate/deprecated.rs` — the `DEPRECATED_FORMS` table (forms recognised
+  on the parsed model; empty today) and the one form recognised during the
+  parse instead: `NULL_AS_EMPTY` (window 0.4.0 → 0.5.0, in the same
+  window test as the rows) + `null_as_empty_warnings(&[NullAsEmpty],
+  Located::Path | Located::Key)` — a template's warning sets `path`, a
+  definitions one only `key`. Called by the two `parse_*_reporting`
+  entry points, not by `validate`.
 - `validate/schema.rs` — params-vs-schema validation (`required`,
   type/range/length/enum — membership matches each `EnumEntry`'s VALUE,
   `params_unknown_key` — the unknown subtree is NOT entered, the
@@ -434,8 +448,8 @@ injected at parse). The template model splits along CSS lines.
   with its path and line/column after the message (a typed read's and a
   syntax error's message already carry theirs) — what every door with a
   one-string error uses.
-  `yaml/nulls.rs` (+ `nulls/{walk,visit,access}.rs`; crate-private, no caller
-  yet) is `Document::typed_noting_nulls`: the same typed read of the source,
+  `yaml/nulls.rs` (+ `nulls/{walk,visit,access}.rs`; crate-private, called by
+  `parse.rs`) is `Document::typed_noting_nulls`: the same typed read of the source,
   through a `Deserializer` wrapper generic over the parser's (`Walk`) that
   carries the door's `Value` node of each position and records
   `NullAsEmpty { path, wants }` (`Trail`-spelled, root `.`) where

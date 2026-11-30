@@ -146,13 +146,18 @@ platform binaries.
   - A quoted string that runs over several lines must indent the
     following lines past its key.
   - A `~` or `null` where a list or a mapping is wanted now reads as an
-    empty one, as a key with no value already did there, and as a `null`
+    empty list or mapping, as a key with no value already did there, and as a `null`
     already did in a locale overlay: `properties: ~` in definitions,
     `faces: ~` in a font-pack manifest and `dateFormats: ~` in a locale
     pack used to fail, and so did a template header's or footer's
-    `items: ~`. Inside the template body or an item, a `~`, a `null` and a
-    key with no value all still fail, since those are read through serde's
-    buffering.
+    `items: ~`. In a template or a definitions document, a key with no value,
+    `~` and `null` at a key whose wire type is a list or a mapping are
+    deprecated in this release: each warns `deprecated_syntax` and 0.5.0
+    refuses it (see Deprecated below). A locale pack, a locale overlay and a
+    font-pack manifest read it as empty with no warning, and refuse it once
+    the engine moves to serde-saphyr 2.1. Inside the template body or an item,
+    a `~`, a `null` and a key with no value all still fail, since those are
+    read through serde's buffering.
   - Parse errors are worded by the new parser. An unclosed `[` or `{` is
     reported at the bracket that was opened rather than where the document
     ended, the expected values are listed without backticks, and the
@@ -208,6 +213,21 @@ platform binaries.
   CLI they drive is installed that way. The prebuilt CLI binaries, the
   Docker image and the five SDKs that carry the engine library need no Rust
   toolchain.
+
+### Deprecated
+
+- **A key with no value, `~` or `null` where the wire type of a key in a
+  template or a definitions document is a list or a mapping.** It still reads
+  as an empty list or mapping, with a `deprecated_syntax` warning from the
+  `validate` operation (the CLI, MCP, the Designer and the SDKs) and from
+  rendering: `properties:` in definitions, a template header's `items:`,
+  `document:` and `page:`. Write `[]` for an empty list and `{}` for an empty
+  mapping, or leave the key out. 0.5.0 refuses it. A definitions warning
+  names the key and has no `path`. Rust code that calls the parser directly
+  gets the warnings from `shojiku_core::parse_template_reporting` and
+  `shojiku_core::parse_definitions_reporting`; `parse_template` and
+  `parse_definitions` accept the same documents and do not return the
+  warnings.
 
 ### Removed
 

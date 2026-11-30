@@ -1256,9 +1256,12 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   parses but is marked for removal as `deprecated_syntax` (warning;
   `args` `key` / `form` / `replacement` / `since` / `removed_in`, `path`
   = the key), with or without definitions, so it reaches the CLI report,
-  MCP, the Designer and the SDKs. No form is marked today (the
+  MCP, the Designer and the SDKs. One form is marked: a key with no value,
+  `~` or `null` where the wire type of a key in a template or definitions
+  document is a list or a mapping (`form` = `null`, `replacement` = `[]` or `{}`; a definitions
+  warning has no `path`), deprecated in 0.4.0 and refused in 0.5.0. The
   `page.margin` `[t, r, b, l]` array was deprecated in 0.3.0 and is a
-  parse error from 0.4.0). Capability key
+  parse error from 0.4.0. Capability key
   `diagnostics.deprecated_syntax`.
 - **Located layout diagnostics**: a layout-stage diagnostic names the
   item that raised it, in the box-index path grammar — the walk stamps

@@ -102,13 +102,6 @@ impl<'a> Document<'a> {
     /// are those of [`Self::typed`]: `Walk` wraps only serde-saphyr's own
     /// deserializer, and a child with no tree node (the bytes of a `!!binary`
     /// list) is read without `Walk`.
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the `deprecated_syntax` warning that calls this method is added in the next change"
-        )
-    )]
     pub(crate) fn typed_noting_nulls<T: DeserializeOwned>(
         &self,
     ) -> Result<(T, Vec<nulls::NullAsEmpty>), YamlError> {
@@ -181,6 +174,7 @@ pub(crate) fn trace<T: DeserializeOwned>(value: &Value) -> Result<T, Traced> {
     strict::trace(value)
 }
 
+pub(crate) use nulls::{NullAsEmpty, Wants};
 pub(crate) use strict::Traced;
 
 mod build;

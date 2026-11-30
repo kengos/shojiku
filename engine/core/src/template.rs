@@ -9,7 +9,6 @@
 //! the page, y growing downward (Thinreports-style). The renderer converts
 //! to PDF's bottom-left origin.
 
-use crate::error::CoreError;
 use crate::geometry::{BoxSpec, PageSpec};
 use crate::length::Length;
 use crate::style::Style;
@@ -26,6 +25,7 @@ mod items;
 mod kind;
 mod link;
 mod marks;
+mod parse;
 mod repeat_flow;
 mod ruby;
 mod sections;
@@ -55,6 +55,7 @@ pub use items::{
 };
 pub use link::Link;
 pub use marks::{CheckboxItem, EllipseItem, EqualsValue, MarkBinding, TextMark};
+pub use parse::{parse_template, parse_template_reporting};
 pub use repeat_flow::RepeatFlowItem;
 pub use ruby::{MAX_RUBY_ENTRIES, RubyPair};
 pub use spans::{MAX_SPANS, Span};
@@ -276,12 +277,4 @@ impl Item {
             Item::Checkbox(i) => i.visible.as_ref(),
         }
     }
-}
-
-/// Parses a template from YAML (or JSON). Rejects non-finite numbers
-/// (`.nan` / `.inf`) anywhere in the document — they would poison every
-/// geometry computation downstream — and locates any structural error to
-/// its field path (see [`crate::parse`]).
-pub fn parse_template(input: &str) -> Result<Template, CoreError> {
-    crate::parse::parse_template_checked(input)
 }

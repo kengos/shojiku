@@ -1506,7 +1506,7 @@
     - keys: ["deprecated_syntax"]
       cells:
         "Code": "`deprecated_syntax`"
-        "Meaning": "a wire form that still parses and renders but will be removed: `args` `key` (the wire key, also the diagnostic's `path`), `form` and `replacement` (YAML spellings), and the two versions `since` and removed_in. Reported with or without definitions. No form is marked today. A deprecated form is removed in the next minor before 1.0, at the next major after it"
+        "Meaning": "a wire form that still parses and renders but will be removed: `args` `key` (the wire key; a template warning also sets it as the diagnostic's `path`), `form` and `replacement` (YAML spellings), and the two versions `since` and removed_in. Reported with or without definitions. One form is marked: a key with no value, `~` or `null` where the wire type of a key in a template or definitions document is a list or a mapping (`form` is `null`, `replacement` is `[]` or `{}`). A deprecated form is removed in the next minor before 1.0, at the next major after it"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["unknown_format"]
       cells:

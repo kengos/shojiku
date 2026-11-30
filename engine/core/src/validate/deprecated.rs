@@ -10,10 +10,18 @@
 //! once the workspace reaches its `removed_in` fails a test, so the removal
 //! happens in the release that announced it.
 //!
+//! One form is not a row: a key with no value, `~` or `null` where the wire
+//! type of the key is a list or a mapping. The parsed model of `items:` is
+//! equal to the parsed model of `items: []`, so a check over the model cannot
+//! tell them apart. The parse records the path of each such null node, and
+//! [`null_as_empty_warnings`] returns one warning per path. Its window
+//! ([`NULL_AS_EMPTY`]) is checked by the same test as the table rows.
+//!
 //! Runs on every template, with or without definitions: a deprecated form is
 //! a fact about the document's own spelling.
 
 use crate::template::Template;
+use crate::yaml::{NullAsEmpty, Wants};
 use shojiku_diagnostics::{Deprecation, Diagnostic, DiagnosticCode as Code, Diagnostics};
 
 /// One deprecated wire form and how to recognise it.
@@ -52,4 +60,45 @@ pub(super) fn check_deprecated(
                 .with_path(form.key),
         );
     }
+}
+
+/// The window of the one form that the parse recognises (see the module
+/// doc), as opposed to the forms of the table, which a check over the parsed
+/// model recognises.
+pub(crate) const NULL_AS_EMPTY: Deprecation = Deprecation {
+    since: "0.4.0",
+    removed_in: "0.5.0",
+};
+
+/// Which fields of a `deprecated_syntax` warning hold the path of the null node.
+#[derive(Clone, Copy)]
+pub(crate) enum Located {
+    /// A template warning: both `key` and `path` hold the path of the null node.
+    Path,
+    /// A definitions warning: only `key` holds the path of the null node, as
+    /// in every definitions diagnostic (see `schema`).
+    Key,
+}
+
+/// Returns one `deprecated_syntax` warning per entry of `nulls`, in the order
+/// of `nulls`.
+pub(crate) fn null_as_empty_warnings(nulls: &[NullAsEmpty], located: Located) -> Diagnostics {
+    let mut diags = Diagnostics::new();
+    for null in nulls {
+        let replacement = match null.wants {
+            Wants::Sequence => "[]",
+            Wants::Mapping => "{}",
+        };
+        let diag = Diagnostic::new(Code::DeprecatedSyntax)
+            .arg("key", null.path.as_str())
+            .arg("form", "null")
+            .arg("replacement", replacement)
+            .arg("since", NULL_AS_EMPTY.since)
+            .arg("removed_in", NULL_AS_EMPTY.removed_in);
+        diags.push(match located {
+            Located::Path => diag.with_path(null.path.as_str()),
+            Located::Key => diag,
+        });
+    }
+    diags
 }
