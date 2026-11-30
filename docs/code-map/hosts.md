@@ -16,7 +16,11 @@ false`), no clap.
 - `sources.rs` — `Sources`/`load_sources` (strings → parsed
   defs/template/params; hard-error render path) + `validate_strings`
   (the `validate` op; parse errors surface as a `parse_error`
-  diagnostic).
+  diagnostic). Both parse through `parse_definitions_reporting` /
+  `parse_template_reporting` and put those warnings (a null read as
+  empty, `deprecated_syntax`; definitions', then the template's) ahead of
+  `validate`'s diagnostics; the only callers of core's `validate` in the
+  host crates, so every host reports them.
 - `locale.rs` — `resolve_locale_id` (explicit > template > ja-JP) +
   `valid_locale_id` (the ONE charset-guard home) + `load_pack` (id +
   overlay string → builtin(+merge) | standalone | NotFound; never

@@ -9,7 +9,7 @@ const BAD_TEMPLATE: &str = "sections:\n  body:\n    type: bogus\n";
 #[test]
 fn load_sources_parses_and_validates_without_definitions() {
     let s = load_sources(None, SIMPLE, "{}").unwrap();
-    assert!(!s.validation.has_errors());
+    assert!(s.validation.is_empty(), "{:?}", s.validation);
     assert!(s.catalog.is_none());
 }
 
@@ -36,7 +36,8 @@ fn load_sources_rejects_malformed_params() {
 
 #[test]
 fn validate_strings_reports_a_clean_template() {
-    assert!(!validate_strings(None, SIMPLE, Some("{}")).has_errors());
+    let diags = validate_strings(None, SIMPLE, Some("{}"));
+    assert!(diags.is_empty(), "{diags:?}");
 }
 
 #[test]
@@ -76,4 +77,58 @@ fn the_removed_margin_array_is_refused_on_both_the_render_and_the_validate_path(
         validated.iter().all(|d| d.message.contains(hint)),
         "{validated:?}"
     );
+}
+
+/// A template whose header `items:` has no value, and definitions whose
+/// `properties:` has none: serde-saphyr 2.0 reads the header `items:` as an
+/// empty list and `properties:` as an empty mapping.
+const NULL_ITEMS: &str = "sections:\n  header:\n    items:\n  body: { type: flow, items: [] }\n";
+const NULL_PROPERTIES: &str = "type: object\nproperties:\n";
+
+fn codes(diags: &Diagnostics) -> Vec<&str> {
+    diags.iter().map(|d| d.code.as_str()).collect()
+}
+
+#[test]
+fn validate_strings_returns_the_null_warnings_before_the_diagnostics_of_validate() {
+    let diags = validate_strings(Some(NULL_PROPERTIES), NULL_ITEMS, None);
+    assert_eq!(
+        codes(&diags),
+        [
+            "deprecated_syntax",
+            "deprecated_syntax",
+            "empty_definitions"
+        ]
+    );
+    let key = |d: &shojiku_diagnostics::Diagnostic| d.args.get("key").cloned();
+    // The definitions warning has `key` and no `path`; the template's has both.
+    let found: Vec<_> = diags
+        .iter()
+        .take(2)
+        .map(|d| (key(d), d.path.clone()))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            (Some("properties".into()), None),
+            (
+                Some("sections.header.items".into()),
+                Some("sections.header.items".to_string())
+            ),
+        ]
+    );
+}
+
+#[test]
+fn load_sources_returns_the_null_warnings_with_no_error() {
+    let s = load_sources(Some(NULL_PROPERTIES), NULL_ITEMS, "{}").unwrap();
+    assert_eq!(
+        codes(&s.validation),
+        [
+            "deprecated_syntax",
+            "deprecated_syntax",
+            "empty_definitions"
+        ]
+    );
+    assert!(!s.validation.has_errors());
 }

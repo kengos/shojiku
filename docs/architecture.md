@@ -462,14 +462,19 @@ and a security fix may refuse a form with no deprecation release at all.
 A deprecation is listed in the `Deprecated` section of
 [CHANGELOG.md](../CHANGELOG.md) and marked on the reference page that
 documents the form or code. A form an author can still write is also
-reported by `validate` as a `deprecated_syntax` warning for as long as it
-parses, so a template shows the notice in the CLI's report, the MCP
-server, the Designer and every SDK before the release that stops reading
-it. One table in the engine lists those forms, and a new deprecation is a
-row in it, never a new code. A code that nothing emits any more gets no
+reported as a `deprecated_syntax` warning for as long as it parses (a form
+recognised on the parsed model by `validate`, a null read as an empty list
+or mapping by the parse), so a template shows the notice in the CLI's
+report, the MCP server, the Designer and every SDK before the release that
+stops reading it. One table in the engine lists the forms recognised on the parsed
+model, and a new deprecation is a row in it, never a new code. The one form
+that a check over the parsed model cannot recognise (a null read as an empty
+list or mapping, since `items:` and `items: []` parse to the same model) is
+recognised by the parse; its window sits in the same module as the table and
+the same test checks it. A code that nothing emits any more gets no
 warning, since no document can trigger it; the changelog and the
-reference carry its notice. Each table row and each deprecated code in the
-registry records the release that removes it, and an engine test fails
+reference carry its notice. Each table row, the null form's window and each
+deprecated code in the registry records the release that removes it, and an engine test fails
 once the workspace version reaches that release with the row or code still
 there.
 

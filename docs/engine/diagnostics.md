@@ -89,7 +89,7 @@ inline:
 | --- | --- | --- |
 | `unknown_data_key` | error | a binding key is not in definitions (scalar, column, cell, or card scope; a table's header `label` is scalar scope). Checked in the header and footer bands as in the body |
 | `empty_definitions` | warning | definitions was supplied but declares no properties; every binding will read as `unknown_data_key` (check the file's top-level structure) |
-| `deprecated_syntax` | warning | a wire form that still parses and renders but will be removed: `args` `key` (the wire key, also the diagnostic's `path`), `form` and `replacement` (YAML spellings), and the two versions `since` and removed_in. Reported with or without definitions. No form is marked today. A deprecated form is removed in the next minor before 1.0, at the next major after it |
+| `deprecated_syntax` | warning | a wire form that still parses and renders but will be removed: `args` `key` (the wire key; a template warning also sets it as the diagnostic's `path`), `form` and `replacement` (YAML spellings), and the two versions `since` and removed_in. Reported with or without definitions. One form is marked: a key with no value, `~` or `null` where the wire type of a key in a template or definitions document is a list or a mapping (`form` is `null`, `replacement` is `[]` or `{}`). A deprecated form is removed in the next minor before 1.0, at the next major after it |
 | `unknown_format` | error | a format variant not declared for the field |
 | `not_an_array` | error | a table/repeat/list source key is not an array property |
 | `interpolation_key_charset` | warning | a `{…}` that looks like an intended key uses characters outside `[A-Za-z0-9_.]`, so it prints its own braces; declare a name under `bindings:` to reach the key |
@@ -271,8 +271,18 @@ inline:
 - The engine does not translate. Messages are English and carry typed
   arguments; rendering them in another language is the consumer's job.
 - A wire form that still parses but is marked for removal draws a warning
-  from `validate` until the release that removes it (`deprecated_syntax`).
-  No form is marked today. The exception is a
+  until the release that removes it (`deprecated_syntax`), from the
+  `validate` operation and from rendering.
+  One form is marked: a key with no value, `~` or `null` where the wire type
+  of a key in a template or a definitions document is a list or a mapping.
+  In 0.4.0 it reads as an empty list or mapping, 0.5.0 refuses it, and the
+  warning says to write `[]` or `{}` (the `key` argument is where it is
+  written). A template warning also sets `path` to that key; a definitions
+  warning has no `path`, since a definitions diagnostic names its location in
+  `key`. A Rust program that calls the parser directly gets these warnings
+  only from `shojiku_core::parse_template_reporting` and
+  `shojiku_core::parse_definitions_reporting`; the CLI, MCP, the Designer and
+  the SDKs call those functions. The exception is a
   form refused to close a hostile-input hole, which becomes a parse error at
   once with no warning release: in 0.3.0, a mapping key that is not a
   string ([architecture.md](../architecture.md) § Deprecation).

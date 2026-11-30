@@ -32,6 +32,7 @@ pub use catalog::{ArrayElement, Catalog, FieldSpec};
 pub use definitions::{
     Definitions, EnumEntry, FieldType, FormatVariant, LabeledEnumValue, MAX_ENUM_VALUES,
     MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType, parse_definitions,
+    parse_definitions_reporting,
 };
 pub use edges::{EdgeSpec, EdgeValue};
 pub use error::CoreError;
@@ -62,7 +63,7 @@ pub use template::{
     MAX_RUBY_ENTRIES, MAX_SPANS, MarkBinding, Markup, NamedFormat, NamedFormatKind, PageBreakItem,
     PageNumberItem, QrCodeItem, RectItem, Repeat, RepeatFlowItem, RepeatItem, RowConditionalStyle,
     RowSpec, RubyPair, Sections, Span, TableHeaderSpec, TableItem, Template, TemplateDefaults,
-    TextItem, TextMark, parse_template,
+    TextItem, TextMark, parse_template, parse_template_reporting,
 };
 pub use validate::validate;
 pub use yaml::MAX_INPUT_BYTES;

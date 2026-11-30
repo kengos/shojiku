@@ -47,14 +47,6 @@
 //! expects, or no entry), nulls below it are not recorded; every error comes
 //! from the parser's read alone.
 
-#![cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "the code that emits the `deprecated_syntax` warning, which calls the functions of this module, is added in the next change"
-    )
-)]
-
 use super::error::YamlError;
 use super::parser;
 use super::read::keeping_path;

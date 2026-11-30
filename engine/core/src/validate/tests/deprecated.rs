@@ -6,7 +6,7 @@
 
 use super::*;
 use crate::Length;
-use crate::validate::deprecated::{DEPRECATED_FORMS, DeprecatedForm};
+use crate::validate::deprecated::{DEPRECATED_FORMS, DeprecatedForm, NULL_AS_EMPTY};
 use crate::validate::validate_with;
 use shojiku_diagnostics::{ArgValue, Deprecation, Severity};
 
@@ -91,16 +91,14 @@ fn the_current_table_reports_nothing_with_or_without_definitions() {
 /// A row must say when it goes; a removal at or before the deprecation
 /// would be a table typo that no other test reads. And once the workspace
 /// reaches that release the row must be gone, with its form refused.
-fn assert_windows_open(forms: &[DeprecatedForm]) {
+fn assert_windows_open(windows: &[(&str, Deprecation)]) {
     let current = env!("CARGO_PKG_VERSION");
-    for form in forms {
-        let window = form.window;
-        assert!(window.is_release(), "{}", form.key);
-        assert!(!window.is_due_at(window.since), "{}", form.key);
+    for (key, window) in windows {
+        assert!(window.is_release(), "{key}");
+        assert!(!window.is_due_at(window.since), "{key}");
         assert!(
             !window.is_due_at(current),
-            "`{}` is marked for removal in {} and the workspace is at {current}; remove it",
-            form.key,
+            "`{key}` is marked for removal in {} and the workspace is at {current}; remove it",
             window.removed_in
         );
     }
@@ -108,6 +106,11 @@ fn assert_windows_open(forms: &[DeprecatedForm]) {
 
 #[test]
 fn every_deprecated_form_is_removed_in_a_later_release_not_yet_reached() {
-    assert_windows_open(DEPRECATED_FORMS);
-    assert_windows_open(&[PROBE]);
+    let windows = |forms: &[DeprecatedForm]| -> Vec<(&str, Deprecation)> {
+        forms.iter().map(|f| (f.key, f.window)).collect()
+    };
+    assert_windows_open(&windows(DEPRECATED_FORMS));
+    assert_windows_open(&windows(&[PROBE]));
+    // The form that the parse recognises is checked by the same window test as the table rows.
+    assert_windows_open(&[("a null read as an empty list or mapping", NULL_AS_EMPTY)]);
 }

@@ -13,8 +13,9 @@
 //! rejected with a migration hint.
 
 use crate::error::CoreError;
+use crate::validate::{Located, null_as_empty_warnings};
 use serde::{Deserialize, Serialize};
-use shojiku_diagnostics::Echo;
+use shojiku_diagnostics::{Diagnostics, Echo};
 use std::collections::BTreeMap;
 
 mod schema;
@@ -58,11 +59,22 @@ pub struct Definitions {
 /// path (see [`crate::parse`]), enforces the schema caps, and answers the
 /// retired v1 `groups` form with a migration hint.
 pub fn parse_definitions(input: &str) -> Result<Definitions, CoreError> {
+    parse_definitions_reporting(input).map(|(defs, _)| defs)
+}
+
+/// [`parse_definitions`], and one `deprecated_syntax` warning (with `key` and
+/// without `path`, like every definitions diagnostic) for each key
+/// with no value, `~` or `null` where the wire type of the key is a list or a
+/// mapping, which serde-saphyr 2.0 reads as an empty list or mapping.
+/// [`parse_definitions`] does not return these warnings; a host that shows
+/// diagnostics calls `parse_definitions_reporting`.
+pub fn parse_definitions_reporting(input: &str) -> Result<(Definitions, Diagnostics), CoreError> {
     let doc = crate::parse::read(input, "definitions")?;
-    let defs: Definitions = crate::parse::typed(&doc, "definitions", shape::check_depth)
-        .map_err(|e| v1_form_hint(doc.tree()).unwrap_or(e))?;
+    let (defs, nulls): (Definitions, _) =
+        crate::parse::typed(&doc, "definitions", shape::check_depth)
+            .map_err(|e| v1_form_hint(doc.tree()).unwrap_or(e))?;
     shape::check_shape(&defs)?;
-    Ok(defs)
+    Ok((defs, null_as_empty_warnings(&nulls, Located::Key)))
 }
 
 /// Detects the retired v1 form (a top-level `groups:` list) so its parse
