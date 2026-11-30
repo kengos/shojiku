@@ -60,3 +60,17 @@ pub(super) fn read<'de, R>(
 ) -> Result<R, serde_saphyr::Error> {
     serde_saphyr::with_deserializer_from_str_with_options(input, options(), f)
 }
+
+/// Whether `input` holds a YAML document. This function reads `input` as a
+/// `bool` and returns false only when the read fails with `Eof`. The parser
+/// reads a stream with no document (empty, blank or comment-only input, a
+/// byte order mark alone, a lone `...`) as a null it synthesizes, and reports
+/// a failed read of that null as `Eof`; reading an explicit `---`, `~` or
+/// `null` as a `bool` fails with another error. serde-saphyr 2.1 reads the
+/// synthesized null, and no other null, as an empty list or mapping. The
+/// test `the_parser_says_whether_a_stream_holds_a_document` fails if the
+/// parser stops reporting a failed read of the synthesized null as `Eof`.
+pub(super) fn has_document(input: &str) -> bool {
+    let read = read(input, |de| <bool as serde::Deserialize>::deserialize(de));
+    !matches!(&read, Err(err) if matches!(err.without_snippet(), serde_saphyr::Error::Eof { .. }))
+}

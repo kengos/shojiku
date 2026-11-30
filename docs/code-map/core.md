@@ -388,9 +388,11 @@ injected at parse). The template model splits along CSS lines.
   ordinary key, unknown tags refused, NaN and duplicate keys passed to the
   visitor, `MAX_ALIAS_EVENTS` = 100,000 replayed events per document, budgets
   at or above what 16 MiB holds) and the one `read` every read goes
-  through. serde-saphyr appears nowhere else: `engine/clippy.toml` refuses
-  its functions and types outside `yaml/{parser,write,error,fault}.rs` (each
-  use there under an `#[expect(…, reason)]`), and `engine/deny.toml` bans it
+  through, plus `has_document` (reading the stream as a `bool` fails with
+  `Eof` only when the parser synthesized the null of an empty, blank,
+  comment-only, BOM-only or `...`-only stream). serde-saphyr appears nowhere
+  else: `engine/clippy.toml` refuses its functions and types outside
+  `yaml/{parser,write,error,fault}.rs` (each use there under an `#[expect(…, reason)]`), and `engine/deny.toml` bans it
   for any crate but `shojiku-core`. `MAX_INPUT_BYTES` (16 MiB, twice the Designer's
   8 MiB template ceiling) lives here. `parse(input) -> Document` reads into the engine's own `Value`
   (`yaml/value.rs`: Null/Bool/Int/UInt/Float/String/Sequence/Mapping as
@@ -432,6 +434,20 @@ injected at parse). The template model splits along CSS lines.
   with its path and line/column after the message (a typed read's and a
   syntax error's message already carry theirs) — what every door with a
   one-string error uses.
+  `yaml/nulls.rs` (+ `nulls/{walk,visit,access}.rs`; crate-private, no caller
+  yet) is `Document::typed_noting_nulls`: the same typed read of the source,
+  through a `Deserializer` wrapper generic over the parser's (`Walk`) that
+  carries the door's `Value` node of each position and records
+  `NullAsEmpty { path, wants }` (`Trail`-spelled, root `.`) where
+  `seq`/`map`/`struct` met a null that serde-saphyr 2.0 reads as empty (2.1
+  refuses it). An input with no document (empty, blank, comment-only, a byte
+  order mark alone, a lone `...`) is not recorded (2.1 accepts it); `---`, `~`, `null` are. `option` and
+  `newtype_struct` keep the node; every other hint, `deserialize_any`
+  (buffered enums, flatten) included, is forwarded untracked, as are tuples
+  and externally tagged enum payloads (no wire type uses them). The value
+  and the error are `typed`'s: `Walk` wraps only serde-saphyr's own
+  deserializer, and a child with no tree node (the bytes of a `!!binary` list)
+  is read without `Walk`.
   `tests/parse_positions/` (near-e2e) is the golden
   record of what the template/definitions/params doors report on
   broken documents — variant, path, key, line, column, message, or `ok`
