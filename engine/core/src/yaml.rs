@@ -95,6 +95,25 @@ impl<'a> Document<'a> {
     pub fn typed<T: DeserializeOwned>(&self) -> Result<T, YamlError> {
         read::typed(self.source)
     }
+
+    /// [`Self::typed`], and each place where serde-saphyr 2.0 read a YAML
+    /// null (`~`, `null`, `Null`, `NULL`, or a key with no value) as an empty
+    /// list, mapping or struct, in document order. The value and the error
+    /// are those of [`Self::typed`]: `Walk` wraps only serde-saphyr's own
+    /// deserializer, and a child with no tree node (the bytes of a `!!binary`
+    /// list) is read without `Walk`.
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "the `deprecated_syntax` warning that calls this method is added in the next change"
+        )
+    )]
+    pub(crate) fn typed_noting_nulls<T: DeserializeOwned>(
+        &self,
+    ) -> Result<(T, Vec<nulls::NullAsEmpty>), YamlError> {
+        nulls::typed(self.source, &self.tree)
+    }
 }
 
 /// Reads `input` through every check this door makes.
@@ -167,6 +186,7 @@ pub(crate) use strict::Traced;
 mod build;
 mod error;
 pub(crate) mod fault;
+mod nulls;
 mod parser;
 mod read;
 mod strict;

@@ -30,7 +30,7 @@ impl<'a> Trail<'a> {
         self.segments.push(Segment::Index(index));
     }
 
-    pub(super) fn pop(&mut self) {
+    pub(crate) fn pop(&mut self) {
         self.segments.pop();
     }
 

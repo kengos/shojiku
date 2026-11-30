@@ -119,10 +119,11 @@ impl YamlError {
         error.located(err)
     }
 
-    /// A structural failure of a typed read of the source: `path` is where
-    /// `serde_path_to_error` says it was (none for one past the read). The
-    /// message leads with the path below the root, as a one-string error
-    /// shows it.
+    /// A structural failure of a typed read of the source: `path` is the
+    /// failure's path from `serde_path_to_error` (`None` when the read failed
+    /// after the value was complete, e.g. on trailing content). The message
+    /// starts with the path below the root, the way `YamlError`'s one-line
+    /// display shows a path.
     #[expect(
         clippy::disallowed_types,
         reason = "the door itself: the parser's error is read for its message, kind and location"

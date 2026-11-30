@@ -27,8 +27,8 @@ pub(super) fn typed<T: DeserializeOwned>(source: &str) -> Result<T, YamlError> {
     .map_err(|err| YamlError::of_typed_read(&err, path.take()))
 }
 
-/// The error mapping of a typed read through `serde_path_to_error`: puts the
-/// failure's path in `path` and hands back what `serde` failed with.
+/// The error mapping of a typed read through `serde_path_to_error`: stores
+/// the failure's path in `path` and returns the inner `serde` error.
 pub(super) fn keeping_path<E>(
     path: &Cell<Option<String>>,
 ) -> impl FnOnce(serde_path_to_error::Error<E>) -> E + '_ {
