@@ -53,8 +53,7 @@ pub struct FlexItem {
 /// under its `minWidth`, and can end under its `maxWidth`.
 pub fn resolve_flex_lengths(free: f64, items: &[FlexItem]) -> Vec<f64> {
     let mut sizes: Vec<f64> = items.iter().map(hypothetical).collect();
-    let total: f64 = sizes.iter().sum();
-    let grows = total <= free;
+    let grows = hypotheticals_fit(free, items);
     let mut frozen: Vec<bool> = items
         .iter()
         .zip(&sizes)
@@ -66,6 +65,14 @@ pub fn resolve_flex_lengths(free: f64, items: &[FlexItem]) -> Vec<f64> {
         shrink_to_fit(&mut sizes, items, &mut frozen, free);
     }
     sizes.iter().map(|s| sane(*s)).collect()
+}
+
+/// Whether the items' hypothetical main sizes (each basis clamped to its
+/// bounds and floored at zero, CSS §9.7 step 1) add up to no more than
+/// `free`: the row (or column) grows when they do and shrinks when they
+/// do not.
+pub fn hypotheticals_fit(free: f64, items: &[FlexItem]) -> bool {
+    items.iter().map(hypothetical).sum::<f64>() <= free
 }
 
 /// An item's hypothetical main size: its basis clamped to its bounds (CSS
@@ -142,9 +149,9 @@ fn shrink_to_fit(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], fre
 }
 
 /// Sets each unfrozen item to its base plus (`sign` = +1) or minus
-/// (`sign` = −1) this round's share, freezing every one whose bounds the
-/// result violates. Returns whether anything froze — nothing frozen means
-/// the round settled and the loop is done.
+/// (`sign` = −1) this round's share, clamped to its bounds, then freezes
+/// the items the round chose to freeze. Returns whether anything froze —
+/// nothing frozen means the round settled and the loop is done.
 fn from_bases(
     sizes: &mut [f64],
     items: &[FlexItem],
@@ -152,7 +159,22 @@ fn from_bases(
     shares: &[f64],
     sign: f64,
 ) -> bool {
-    let mut froze = false;
+    let violations = clamp_unfrozen(sizes, items, frozen, shares, sign);
+    freeze_violators(frozen, &violations)
+}
+
+/// Sets each unfrozen item to its base plus (`sign` = +1) or minus
+/// (`sign` = −1) this round's share, clamped to its bounds. Returns each
+/// unfrozen item's index with its violation: the clamped size minus the
+/// target size.
+fn clamp_unfrozen(
+    sizes: &mut [f64],
+    items: &[FlexItem],
+    frozen: &[bool],
+    shares: &[f64],
+    sign: f64,
+) -> Vec<(usize, f64)> {
+    let mut violations = Vec::with_capacity(shares.len());
     let mut share_i = 0;
     for i in 0..sizes.len() {
         if frozen[i] {
@@ -162,8 +184,18 @@ fn from_bases(
         share_i += 1;
         let clamped = clamp_size(target, items[i].min, items[i].max);
         sizes[i] = clamped;
-        if (clamped - target).abs() > f64::EPSILON {
-            frozen[i] = true;
+        violations.push((i, clamped - target));
+    }
+    violations
+}
+
+/// Freezes every item whose violation is not zero. Returns whether any
+/// item froze.
+fn freeze_violators(frozen: &mut [bool], violations: &[(usize, f64)]) -> bool {
+    let mut froze = false;
+    for (i, violation) in violations {
+        if violation.abs() > f64::EPSILON {
+            frozen[*i] = true;
             froze = true;
         }
     }
