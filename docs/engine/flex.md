@@ -124,13 +124,15 @@ Paint order stays document order.
   children's widths clamped to their bounds (CSS's hypothetical main
   size).
   When one round clamps one child up to its `minWidth` and another down
-  to its `maxWidth`, CSS's sign rule decides who stops flexing: if the
-  amounts the clamps moved the children add up positive, only the children
-  raised to a `minWidth` freeze; if they add up negative, only the
-  children cut to a `maxWidth` freeze; the others are sized again from the
+  to its `maxWidth`, CSS's sign rule decides which children are frozen at their clamped
+  width: if the amounts the clamps moved the children add up positive,
+  only the children clamped up to their `minWidth` freeze; if they add up
+  negative, only the children clamped down to their `maxWidth` freeze; the others are sized again from the
   space that is left. A negative `minWidth` or `maxWidth` (or a `maxWidth`
   that a negative margin makes negative on the outer size) acts as 0: a
-  child is never narrower than 0, so it cannot push the row wider.
+  child is never narrower than 0, so its width adds nothing to the row's
+  width. The same rule applies to the children of a column
+  (`minHeight`, `maxHeight`).
   Only a row that still does not fit afterwards warns `flex_row_overflow`.
 - **Auto margins beat alignment and justification** (CSS order): on the
   main axis they absorb all free space before `justifyContent`; on the
@@ -153,8 +155,9 @@ Paint order stays document order.
   happened to get, which would make one authored `10%` mean different
   numbers depending on how many siblings there were.
 - **Known deviation from CSS**: a `column` grows but never SHRINKS.
-  When its children's content heights already exceed a definite parent
-  height they keep them, rather than being squeezed in proportion the way
+  When its children's hypothetical heights (their measured heights
+  clamped to `minHeight`/`maxHeight`) do not fit a definite parent height,
+  they keep their measured heights, rather than being squeezed in proportion the way
   a row's widths are. Shrinking a width makes text re-wrap and stay
   visible; height has no equivalent, so a column shrink would only clip —
   and `column` is the default `direction`, so it would re-size the

@@ -215,7 +215,7 @@ fn a_row_whose_min_widths_do_not_fit_shrinks_the_other_child_without_a_warning()
 }
 
 /// A 100pt row of two bordered children with `flexBasis: 0` and
-/// `flexGrow: 1`, decorated by `first` and `second` in their `box`
+/// `flexGrow: 1`, with `first` and `second` appended to their `box`
 /// mappings. Returns each child's border box as `(x, w)` and whether the
 /// row reported `flex_row_overflow`.
 fn two_shares(first: &str, second: &str) -> (Vec<(f64, f64)>, bool) {
@@ -238,8 +238,8 @@ fn two_shares(first: &str, second: &str) -> (Vec<(f64, f64)>, bool) {
 
 #[test]
 fn a_min_width_and_a_max_width_violated_together_freeze_only_the_max_width_child() {
-    // Even split 50/50. The minWidth 70 child is raised by 20 and the
-    // maxWidth 10 child is cut by 40: the violations add up negative, so
+    // Even split 50/50. The minWidth 70 child is clamped up by 20 and the
+    // maxWidth 10 child is clamped down by 40: the violations add up negative, so
     // only the maxWidth child freezes and the minWidth child is sized
     // again from the 90 that is left.
     let (r, overflow) = two_shares(", minWidth: 70", ", maxWidth: 10");
@@ -251,8 +251,8 @@ fn a_min_width_and_a_max_width_violated_together_freeze_only_the_max_width_child
 fn a_negative_max_width_child_gives_the_row_back_its_width_when_shrinking() {
     // The first child's maxWidth -50 floors it at 0, so the long text in
     // the second child shrinks to the whole 100pt row and the row does not
-    // overflow. Before, the -50 stayed in the sum and the long text kept
-    // its full width.
+    // overflow. Before this change the loop summed -50 as the first child's
+    // width, so the long text kept its full width.
     let child = |extra: &str, text: &str| {
         format!(
             "- type: container\n  box: {{ h: 20{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: {text}"

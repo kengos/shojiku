@@ -11,9 +11,9 @@
 //! is frozen at its hypothetical size first. Each round then clamps every
 //! unfrozen item to its bounds (floored at zero) and adds up the
 //! violations, the clamped size minus the target size (CSS §9.7 step 4c):
-//! a zero total ends the loop, a positive total freezes the items a
-//! `minWidth` raised, and a negative total freezes the items a `maxWidth`
-//! cut. The items left unfrozen are sized again from their bases in the
+//! a zero total ends the loop, a positive total freezes the items clamped
+//! up to their `minWidth`, and a negative total freezes the items clamped
+//! down to their `maxWidth` (or to 0). The items left unfrozen are sized again from their bases in the
 //! next round, so the difference between a frozen item's target and its
 //! bound is distributed to them.
 //!
@@ -46,8 +46,9 @@ pub struct FlexItem {
 ///
 /// Every returned size is finite and non-negative: hostile bases and
 /// bounds (`1e308`, `NaN`) reach here from templates, and a row cursor
-/// must never walk backwards. A negative bound acts as 0, because every
-/// size is floored at zero before it is compared with the others.
+/// must never walk backwards. A negative `minWidth`/`maxWidth` resolves the
+/// item to 0: each clamped size is raised to 0 before the round sums the
+/// violations and the frozen sizes.
 ///
 /// Follows CSS §9.7 steps 1 and 2 before the loop: each item's
 /// hypothetical size (its basis clamped to its bounds) decides whether the
@@ -74,8 +75,9 @@ pub fn resolve_flex_lengths(free: f64, items: &[FlexItem]) -> Vec<f64> {
 
 /// Whether the items' hypothetical main sizes (each basis clamped to its
 /// bounds and floored at zero, CSS §9.7 step 1) add up to no more than
-/// `free`: the row (or column) grows when they do and shrinks when they
-/// do not.
+/// `free`. `resolve_flex_lengths` grows the items when this returns `true`
+/// and shrinks them when it returns `false`; `plan_column` grows the
+/// column's children only when it returns `true`.
 pub fn hypotheticals_fit(free: f64, items: &[FlexItem]) -> bool {
     items.iter().map(hypothetical).sum::<f64>() <= free
 }
@@ -157,7 +159,7 @@ fn shrink_to_fit(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], fre
 /// (`sign` = −1) this round's share, clamped to its bounds and floored at
 /// zero, then freezes the items CSS §9.7 step 4c chooses. Returns whether
 /// another round is needed: `false` means no item violated a bound (or the
-/// violations cancel out) and every size is final.
+/// violations add up to zero) and every size is final.
 fn from_bases(
     sizes: &mut [f64],
     items: &[FlexItem],
@@ -173,8 +175,9 @@ fn from_bases(
 /// (`sign` = −1) this round's share, clamped to its bounds and floored at
 /// zero (the "flooring the content box size at zero" of CSS §9.7 step 4c).
 /// Returns each unfrozen item's index with its violation: the clamped size
-/// minus the target size, positive when a `minWidth` raised the item and
-/// negative when a `maxWidth` cut it.
+/// minus the target size, positive when the item was clamped up to its
+/// `minWidth` and negative when it was clamped down to its `maxWidth` (or
+/// to 0).
 fn clamp_unfrozen(
     sizes: &mut [f64],
     items: &[FlexItem],
@@ -198,16 +201,18 @@ fn clamp_unfrozen(
 }
 
 /// Freezes the items CSS §9.7 step 4c chooses from the round's violations:
-/// when the violations add up to zero, none needs another round; when they
-/// add up positive (the minimums dominate), the items a `minWidth` raised
-/// freeze; when they add up negative (the maximums dominate), the items a
-/// `maxWidth` cut freeze. Items that do not freeze are sized again in the
-/// next round. A positive (negative) total comes from at least one positive
-/// (negative) violation, so every round that continues freezes an item.
-/// Returns whether another round is needed.
+/// when the violations add up to zero (within `f64::EPSILON`), no item is
+/// frozen and the loop ends; when they add up positive, the items clamped
+/// up to their `minWidth` freeze; when they add up negative, the items
+/// clamped down to their `maxWidth` (or to 0) freeze. Items that do not
+/// freeze are sized again in the next round. Every violation is a
+/// difference of two finite sizes, so the total is never NaN. A positive
+/// (negative) total comes from at least one positive (negative) violation,
+/// so every round that continues freezes an item. Returns whether another
+/// round is needed.
 fn freeze_violators(frozen: &mut [bool], violations: &[(usize, f64)]) -> bool {
     let total: f64 = violations.iter().map(|(_, v)| *v).sum();
-    if total.is_nan() || total.abs() <= f64::EPSILON {
+    if total.abs() <= f64::EPSILON {
         return false;
     }
     for (i, violation) in violations {

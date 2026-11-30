@@ -104,7 +104,7 @@ fn sizes_of_a_shrinking_row_over_the_free_space_fail_with_a_zero_min_width() {
 }
 
 #[test]
-fn a_growing_row_with_a_max_width_does_not_check_the_shrinking_row_property() {
+fn a_growing_row_with_a_max_width_does_not_set_shrink_fit() {
     assert!(!flex("free=100\n10 1 - 20\n").shrink_fit);
 }
 

@@ -53,8 +53,9 @@ pub struct FlexPaths {
     /// A size is at its item's `maxWidth`, and the same row without that
     /// `maxWidth` resolves the item over it.
     pub max_bound: bool,
-    /// In a shrinking row with a `maxWidth` and no positive `minWidth`, the
-    /// sizes add up to no more than the free space (zero when negative).
+    /// The shrinking-row check (the sizes add up to no more than the free
+    /// space, or 0 when it is negative) ran on a row where at least one
+    /// item has a `maxWidth` and no item has a positive `minWidth`.
     pub shrink_fit: bool,
     /// `space_*` distributed a positive free space.
     pub spread: bool,

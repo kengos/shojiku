@@ -253,8 +253,9 @@ fn a_max_height_bounds_the_border_box_of_a_grower_with_vertical_margins() {
     // The grower's 10pt top and bottom margins sit outside its
     // maxHeight 50. Its share of the 100pt column is 80 outer, which its
     // outer bound 70 cuts: the border box grows to 50, and the fixed 20pt
-    // sibling follows at 70, after the bottom margin. Reading the bound as
-    // the outer 50 cut the border box to 30.
+    // sibling follows at 70, after the bottom margin. Before this change
+    // `plan_column` used maxHeight 50 as the outer bound, which reduced
+    // the border box to 30.
     let yaml = container_body(
         "{ x: 0, y: 0, w: 200, h: 100 }",
         "- type: container\n  box: { flexGrow: 1, maxHeight: 50, margin: { top: 10, bottom: 10 } }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: a\n\
@@ -274,8 +275,8 @@ fn a_max_height_under_the_content_keeps_the_border_box_it_measured() {
     // The first grower's content is 80pt tall under a maxHeight 50, so it
     // measures 50 (outer 70 with its 10pt margins). Its bound is the
     // outer 70, so it keeps its 50pt border box and the second grower
-    // takes the other 80. Reading the bound as the outer 50 cut the border
-    // box to 30.
+    // takes the other 80. Before this change `plan_column` used maxHeight
+    // 50 as the outer bound, which reduced the border box to 30.
     let yaml = container_body(
         "{ x: 0, y: 0, w: 200, h: 150 }",
         "- type: container\n  box: { flexGrow: 1, maxHeight: 50, margin: { top: 10, bottom: 10 } }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      box: { h: 80 }\n      text: a\n\
@@ -292,6 +293,10 @@ fn a_max_height_under_the_content_keeps_the_border_box_it_measured() {
 
 #[test]
 fn a_min_height_with_vertical_margins_keeps_the_border_box_that_fills_the_column() {
+    // Pins behavior that did not change: this passes on the version before
+    // the bounds got the vertical margins added, because the measured
+    // height already includes the minHeight, so it does not test the
+    // margins added to the bound.
     // The first grower measures its minHeight 60 plus 10pt margins as 80
     // outer. With the fixed 20pt sibling that is exactly the 100pt column,
     // so it keeps a 60pt border box.
@@ -307,4 +312,65 @@ fn a_min_height_with_vertical_margins_keeps_the_border_box_that_fills_the_column
         .map(|r| (r.y, r.h))
         .collect();
     assert_eq!(r, vec![(10.0, 60.0), (80.0, 20.0)]);
+}
+
+#[test]
+fn a_list_min_height_with_vertical_margins_takes_its_outer_height_from_the_grower() {
+    // A `list` does not apply minHeight to its measured height, so the
+    // list measures 10 + 10 + 10 = 30 and its minHeight 60 becomes the
+    // outer bound 80 (60 plus the 10pt top and bottom margins). The
+    // 100pt column leaves 20 for the grower. The list is drawn at its
+    // 30pt content height (it ignores minHeight), so the grower starts at
+    // 30. Adding no margins to the bound would leave the grower 40;
+    // subtracting them, 60.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 100 }",
+        "- type: list\n  data: { key: lines }\n  style: { fontSize: 10, lineHeight: 1.0 }\n  box: { minHeight: 60, margin: { top: 10, bottom: 10 } }\n\
+         - type: container\n  box: { flexGrow: 1 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      style: { fontSize: 6 }\n      text: b",
+    );
+    let (doc, diags) = run(&yaml, json!({ "lines": ["a"] }));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.y, r.h))
+        .collect();
+    assert_eq!(r, vec![(30.0, 20.0)]);
+}
+
+/// A 100pt column holding a grower, then a `list` whose data key is absent
+/// from the params (it warns `missing_data` and lays out nothing), then a
+/// fixed 20pt child; `list_box` is the list's `box` mapping body. Returns
+/// each bordered child's `(y, h)`.
+fn grower_beside_an_absent_list(list_box: &str) -> Vec<(f64, f64)> {
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 100 }",
+        &format!(
+            "- type: container\n  box: {{ flexGrow: 1 }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: a\n\
+             - type: list\n  data: {{ key: ghost }}\n  box: {{ {list_box} }}\n\
+             - type: container\n  box: {{ h: 20 }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: b"
+        ),
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    assert!(diags.iter().any(|d| d.code == "missing_data"), "{diags:?}");
+    rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.y, r.h))
+        .collect()
+}
+
+#[test]
+fn a_list_with_an_absent_data_key_takes_no_height_from_the_grower() {
+    let r = grower_beside_an_absent_list("");
+    assert_eq!(r, vec![(0.0, 80.0), (80.0, 20.0)]);
+}
+
+#[test]
+fn a_min_height_on_a_list_with_an_absent_data_key_still_takes_height_from_the_grower() {
+    // Pins behavior that already existed before the bounds got the vertical
+    // margins: the list lays out nothing, but its minHeight 10 is still a
+    // bound in the column's resolution, so the grower gets 70 instead of
+    // 80. Recorded here so a change to it is deliberate.
+    let r = grower_beside_an_absent_list("minHeight: 10");
+    assert_eq!(r, vec![(0.0, 70.0), (70.0, 20.0)]);
 }

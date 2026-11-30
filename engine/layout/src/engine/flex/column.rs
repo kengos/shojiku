@@ -98,7 +98,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         )
     }
 
-    /// Each child as the resolution sees it: the outer height it
+    /// Each child as a `FlexItem` for `resolve_flex_lengths`: the outer height it
     /// measured, its grow weight, and its `minHeight`/`maxHeight` bounds.
     ///
     /// The bounds are resolved against the CONTAINER, never against the
@@ -136,13 +136,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
     }
 
     /// Every flex child's outer height and its vertical margins, measured
-    /// and thrown away, as `(height, top + bottom margin)` pairs.
+    /// in a parked placement whose atoms are discarded, as
+    /// `(height, top + bottom margin)` pairs.
     ///
     /// Mirrors `measure_row_cross`: the placement this makes is not the
     /// one the author gets, so it runs parked and nothing it emits may
     /// escape. The margins come from the measured atom's resolved box
     /// rather than from resolving the child's edges again, which would
-    /// report an out-of-range margin a second time. A child that produces
+    /// push a second `length_out_of_range` diagnostic for an out-of-range
+    /// margin. A child that produces
     /// no atom contributes 0 and no margins — the same height it will
     /// contribute to the real pass, where it is skipped.
     fn measure_column_heights(
