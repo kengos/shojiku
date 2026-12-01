@@ -252,16 +252,16 @@ platform binaries.
 
 ### Fixed
 
-- **A flex row or column now freezes the children a `minWidth` or
-  `maxWidth` clamped the way CSS does when both clamp in the same
+- **A flex row or column now chooses which clamped children to freeze by
+  CSS's rule when a `minWidth` and a `maxWidth` clamp children in the same
   round.** With one child clamped up to a `minWidth` and another clamped
   down to a `maxWidth` in the same round, both used to stop flexing at
-  once. A 100pt row of a
-  `flexGrow: 1`, `flexBasis: 0` child with `minWidth: 70` and one with
-  `maxWidth: 10` resolved to 70 and 10, leaving 20pt unused; it is now 90 and
-  10. When the amounts the clamps moved the children add up positive only
-  the children clamped up to their `minWidth` freeze, and when they add up
-  negative only the children clamped down to their `maxWidth` freeze.
+  once. A 100pt row of a `flexGrow: 1`, `flexBasis: 0` child with
+  `minWidth: 70` and one with `maxWidth: 10` resolved to 70 and 10,
+  leaving 20pt unused; it is now 90 and 10. When the amounts the clamps
+  moved the children add up to a positive number, only the children
+  clamped up to their `minWidth` freeze, and when they add up to a
+  negative number only the children clamped down to their `maxWidth` freeze.
 
 - **A column child's `minHeight` and `maxHeight` now bound its border box
   when it has a top or bottom margin.** A `flexGrow` child in a definite
@@ -274,9 +274,9 @@ platform binaries.
   A child with `maxWidth: -50` (or a small `maxWidth` under a larger
   negative left margin) kept its negative size while the row computed
   how much the other children had to shrink, so those children kept
-  that much too much width and the row ran past its container, with a
-  `flex_row_overflow` warning. A negative bound now acts as 0, and the
-  row fits.
+  that much more width than the row had, and the row was wider than its
+  container, with a `flex_row_overflow` warning. A negative `maxWidth` now
+  acts as 0, and the row fits.
 
 - **A long `list` entry or a `textOverflow: ellipsis` line no longer takes
   time that grows with the square of its length.** Cutting a line to end

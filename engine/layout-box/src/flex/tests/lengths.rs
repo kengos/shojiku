@@ -48,8 +48,7 @@ fn flex_lengths_freeze_a_clamped_child_and_redistribute_to_the_rest() {
 fn flex_lengths_terminate_with_a_min_and_a_max_clamping_at_once() {
     // Round 1 shares 100 as 50/50. The first item is clamped up to its
     // minWidth 70 (violation +20) and the second is clamped down to its
-    // maxWidth 10
-    // (violation -40). The violations add up to -20, so CSS §9.7 step 4c
+    // maxWidth 10 (violation -40). The violations add up to -20, so CSS §9.7 step 4c
     // freezes only the item that violated its maxWidth; the first item is
     // sized again in round 2 and takes the 90 that is left.
     let floored = FlexItem {
@@ -72,8 +71,7 @@ fn flex_lengths_terminate_with_a_min_and_a_max_clamping_at_once() {
 fn flex_lengths_freeze_only_the_min_violators_when_the_violations_add_up_positive() {
     // Round 1 shares 100 as 50/50. The first item is clamped up to its
     // minWidth 60 (violation +10) and the second is clamped down to its
-    // maxWidth 45
-    // (violation -5). The violations add up to +5, so only the item that
+    // maxWidth 45 (violation -5). The violations add up to +5, so only the item that
     // violated its minWidth freezes. The second item is sized again in
     // round 2 and takes the 40 that is left, under its maxWidth.
     let floored = bounded(0.0, 1.0, Some(60.0), None);
@@ -339,8 +337,9 @@ fn hypotheticals_of_zero_do_not_fit_a_negative_free_space() {
 fn flex_lengths_stop_at_a_violation_total_of_exactly_epsilon() {
     // Round 1 shares 2e as 1e / 1e (e = f64::EPSILON). The first item is
     // clamped up to its minWidth 2e (violation +1e), so the violations add
-    // up to exactly e, which is within the tolerance: the loop ends and
-    // the second item keeps its clamped size e. A tolerance below e would
+    // up to exactly e, which is within the `f64::EPSILON` tolerance of
+    // `freeze_violators`: the loop ends and the second item keeps its
+    // clamped size e. A tolerance smaller than e would
     // freeze the first item and size the second item again as 0.
     let e = f64::EPSILON;
     let raised = bounded(0.0, 1.0, Some(2.0 * e), None);

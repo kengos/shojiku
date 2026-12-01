@@ -26,7 +26,8 @@
   `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes
   (`FlexItem { basis, weight, min, max }` → `resolve_flex_lengths`): the
   bases clamped to their bounds decide grow or shrink (`hypotheticals_fit`,
-  also what the column planner calls to decide whether it grows), an item that
+  which the column planner also calls, together with a check that the
+  measured heights fit, to decide whether it grows), an item that
   cannot grow (when the row grows: weight 0 or a basis above `max`) or
   shrink (when the row shrinks: a basis below `min`) is frozen at its
   clamped basis, then grow by `flexGrow` weight or shrink in proportion
@@ -255,7 +256,10 @@ Wire types stay in core; content measurement stays in layout.
   column child's basis is its content height, which nothing knows before
   placement; parked, budgeted, and skipped entirely when no child
   authored a positive `flexGrow`. Grows only — never shrinks, and the
-  reason is on docs/engine/flex.md. The measure returns each child's outer
+  reason is on docs/engine/flex.md; it grows only when the measured heights
+  add up to less than the free height AND `hypotheticals_fit` holds, because
+  `list`/`char_grid`/`checkbox` do not clamp their auto heights. The measure
+  returns each child's outer
   height and its vertical margins (taken from the atom's resolved box), and
   `minHeight`/`maxHeight` get those margins added so the bounds are outer,
   like the row's. Plus `column_offsets`);

@@ -13,9 +13,9 @@
 //! violations, the clamped size minus the target size (CSS §9.7 step 4c):
 //! a zero total ends the loop, a positive total freezes the items clamped
 //! up to their `minWidth`, and a negative total freezes the items clamped
-//! down to their `maxWidth` (or to 0). The items left unfrozen are sized again from their bases in the
-//! next round, so the difference between a frozen item's target and its
-//! bound is distributed to them.
+//! down to their `maxWidth` (or to 0). The items left unfrozen are sized
+//! again from their bases in the next round, so the difference between a
+//! frozen item's target and its bound is distributed to them.
 //!
 //! The loop is over NUMBERS, never over layout: each round freezes at
 //! least one item, so it runs at most `items.len()` rounds and the
@@ -46,9 +46,9 @@ pub struct FlexItem {
 ///
 /// Every returned size is finite and non-negative: hostile bases and
 /// bounds (`1e308`, `NaN`) reach here from templates, and a row cursor
-/// must never walk backwards. A negative `minWidth`/`maxWidth` resolves the
-/// item to 0: each clamped size is raised to 0 before the round sums the
-/// violations and the frozen sizes.
+/// must never walk backwards. A negative `maxWidth` resolves the item to 0
+/// and a negative `minWidth` has no effect: each clamped size is raised to
+/// 0 before the round sums the violations and the frozen sizes.
 ///
 /// Follows CSS §9.7 steps 1 and 2 before the loop: each item's
 /// hypothetical size (its basis clamped to its bounds) decides whether the
@@ -173,7 +173,8 @@ fn from_bases(
 
 /// Sets each unfrozen item to its base plus (`sign` = +1) or minus
 /// (`sign` = −1) this round's share, clamped to its bounds and floored at
-/// zero (the "flooring the content box size at zero" of CSS §9.7 step 4c).
+/// zero. CSS §9.7 step 4c floors the content box size at zero; this floors
+/// the outer size, as `sane` does for every size here.
 /// Returns each unfrozen item's index with its violation: the clamped size
 /// minus the target size, positive when the item was clamped up to its
 /// `minWidth` and negative when it was clamped down to its `maxWidth` (or
@@ -205,11 +206,12 @@ fn clamp_unfrozen(
 /// frozen and the loop ends; when they add up positive, the items clamped
 /// up to their `minWidth` freeze; when they add up negative, the items
 /// clamped down to their `maxWidth` (or to 0) freeze. Items that do not
-/// freeze are sized again in the next round. Every violation is a
-/// difference of two finite sizes, so the total is never NaN. A positive
-/// (negative) total comes from at least one positive (negative) violation,
-/// so every round that continues freezes an item. Returns whether another
-/// round is needed.
+/// freeze are sized again in the next round. Every violation is finite, so
+/// the total can overflow to an infinity but never becomes NaN: adding a
+/// finite value to an infinity keeps its sign. A positive total needs at
+/// least one positive violation and a negative total at least one negative
+/// violation, so every round that continues freezes an item. Returns
+/// whether another round is needed.
 fn freeze_violators(frozen: &mut [bool], violations: &[(usize, f64)]) -> bool {
     let total: f64 = violations.iter().map(|(_, v)| *v).sum();
     if total.abs() <= f64::EPSILON {

@@ -124,14 +124,15 @@ Paint order stays document order.
   children's widths clamped to their bounds (CSS's hypothetical main
   size).
   When one round clamps one child up to its `minWidth` and another down
-  to its `maxWidth`, CSS's sign rule decides which children are frozen at their clamped
-  width: if the amounts the clamps moved the children add up positive,
-  only the children clamped up to their `minWidth` freeze; if they add up
-  negative, only the children clamped down to their `maxWidth` freeze; the others are sized again from the
-  space that is left. A negative `minWidth` or `maxWidth` (or a `maxWidth`
-  that a negative margin makes negative on the outer size) acts as 0: a
-  child is never narrower than 0, so its width adds nothing to the row's
-  width. The same rule applies to the children of a column
+  to its `maxWidth`, CSS's sign rule decides which children are frozen
+  at their clamped width: if the amounts the clamps moved the children add
+  up positive, only the children clamped up to their `minWidth` freeze; if
+  they add up negative, only the children clamped down to their `maxWidth`
+  freeze; the others are sized again from the space that is left. A
+  negative `maxWidth` (or a `maxWidth` that a negative margin makes
+  negative on the outer size) acts as 0, and a negative `minWidth` has no
+  effect: a child is never narrower than 0, so its width adds nothing to
+  the row's width. The same rule applies to the children of a column
   (`minHeight`, `maxHeight`).
   Only a row that still does not fit afterwards warns `flex_row_overflow`.
 - **Auto margins beat alignment and justification** (CSS order): on the
@@ -158,10 +159,13 @@ Paint order stays document order.
   When its children's measured heights already fill a definite parent
   height, or their hypothetical heights (their measured heights clamped to
   `minHeight`/`maxHeight`) do not fit it, they keep their measured
-  heights. Both checks are needed because a `list` does not clamp its
-  auto height to `minHeight`/`maxHeight`: a 100pt `list` with
-  `maxHeight: 20` is drawn 100pt tall but counts as 20pt in the second
-  check. They keep their heights, rather than being squeezed in proportion the way
+  heights. Both checks are needed because a `list`, a `char_grid` and a
+  `checkbox` do not clamp their auto heights to `minHeight`/`maxHeight`:
+  a 100pt `list` with `maxHeight: 20` is drawn 100pt tall but counts as
+  20pt in the second check. When the measured heights do fit, such a
+  child that is drawn taller than its `maxHeight` still lets a `flexGrow`
+  sibling take the space its `maxHeight` frees, so the column can overflow
+  by that difference. The children are not squeezed in proportion the way
   a row's widths are. Shrinking a width makes text re-wrap and stay
   visible; height has no equivalent, so a column shrink would only clip —
   and `column` is the default `direction`, so it would re-size the

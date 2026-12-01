@@ -354,10 +354,10 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 10 files / 1473 lines; tests 10 files / 1245 lines
+### `layout-box` (L2) — 10 files / 1475 lines; tests 10 files / 1244 lines
 
 - `src/flex.rs` 128 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
-- `src/flex/lengths.rs` 254 — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
+- `src/flex/lengths.rs` 256 — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
 - `src/fuzz.rs` 104 — The fuzz harnesses of the box-model crate, which the fuzz targets of the `box` group (`make engine:fuzz FUZZ_GROUP=box`) call: the flex distribution (`flex`), and length resolution with the grid track math (`resolve`).
 - `src/fuzz/flex.rs` 242 — The flex-distribution harness the `box_flex` fuzz target and the corpus replay test both run.
 - `src/fuzz/flex/spacing.rs` 96 — The `box_flex` checks of the functions that place a row's leftover space and share it by weight: `main_spacing`, `cross_offset`, `auto_share`, `equal_share` and `grow_shares`.
@@ -378,7 +378,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 141 files / 20998 lines; tests 284 files / 40468 lines
+### `layout` (L3) — 141 files / 21000 lines; tests 284 files / 40500 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -414,7 +414,7 @@ first sentence of its `//!` header.
 - `src/engine/flex.rs` 274 ▲ — Flex child placement (box-model Phase 2): the shared box-children walk.
 - `src/engine/flex/baseline.rs` 40 — Row baseline alignment (`alignItems: baseline`): per-atom first-text baselines and the cross shifts that line them up.
 - `src/engine/flex/child.rs` 64 — Placing and measuring ONE flex/grid child.
-- `src/engine/flex/column.rs` 254 — The column side of the flex walk: the main-axis `flexGrow` pre-pass (heights measured, then shared) and the per-item main/cross offsets.
+- `src/engine/flex/column.rs` 256 — The column side of the flex walk: the main-axis `flexGrow` pre-pass (heights measured, then shared) and the per-item main/cross offsets.
 - `src/engine/flex/kind.rs` 66 — `FlexKind`: the classification of a box child into the atom kinds that participate in flex/grid placement, plus the authored-box accessor both the planning pre-pass and the walk read it through.
 - `src/engine/flex/offsets.rs` 246 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 90 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.

@@ -248,9 +248,9 @@ fn a_min_width_and_a_max_width_violated_together_freeze_only_the_max_width_child
 }
 
 #[test]
-fn a_negative_max_width_child_gives_the_row_back_its_width_when_shrinking() {
-    // The first child's maxWidth -50 floors it at 0, so the long text in
-    // the second child shrinks to the whole 100pt row and the row does not
+fn a_negative_max_width_child_resolves_to_zero_in_a_shrinking_row() {
+    // The first child's maxWidth -50 floors it at 0, so the second child
+    // shrinks to the 100pt width of the row and the row does not
     // overflow. Before this change the loop summed -50 as the first child's
     // width, so the long text kept its full width.
     let child = |extra: &str, text: &str| {
@@ -277,8 +277,8 @@ fn a_negative_max_width_child_gives_the_row_back_its_width_when_shrinking() {
 fn a_max_width_under_a_negative_left_margin_floors_the_outer_size_at_zero() {
     // maxWidth 10 with a left margin of -30 is a valid pair whose outer
     // bound is -20. The child's outer width floors at 0, so the second
-    // child's long text shrinks to the whole 100pt row and the row does
-    // not overflow.
+    // child shrinks to the 100pt width of the row and the row does not
+    // overflow.
     let child = |extra: &str, text: &str| {
         format!(
             "- type: container\n  box: {{ h: 20{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: {text}"

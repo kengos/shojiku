@@ -34,9 +34,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// definite parent's height or more, or their hypothetical heights
     /// (the measured heights clamped to their bounds, `hypotheticals_fit`)
     /// do not fit it, they keep what they measured and this returns
-    /// `None`. The two differ for a `list`, which does not clamp its auto
-    /// height to `minHeight`/`maxHeight`. Shrinking on the ROW axis makes a long line re-wrap and
-    /// stay visible; height has no such fallback, so a column shrink
+    /// `None`. The measured and the hypothetical heights differ for a
+    /// `list`, a `char_grid` and a `checkbox`, which do not clamp their auto
+    /// heights to `minHeight`/`maxHeight`. Shrinking on the ROW axis makes
+    /// a long line re-wrap and stay visible; height has no such fallback, so a column shrink
     /// would only clip — and `column` is the default `direction`, so
     /// mirroring CSS's implicit `flex-shrink: 1` here would re-size the
     /// children of every container ever authored. Named as a deviation
@@ -82,11 +83,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // (the measured heights clamped to their bounds), do not fit, every
         // child keeps what it measured, and the caller places against the
         // plain parent basis. The measured heights are checked as well
-        // because a `list` does not clamp its auto height to
-        // `minHeight`/`maxHeight`: its hypothetical height can be smaller
-        // than the height it is drawn at, so the hypothetical heights could
-        // fit a column that the drawn heights overflow. This check can be
-        // removed once a `list` clamps its auto height.
+        // because a `list`, a `char_grid` and a `checkbox` do not clamp
+        // their auto heights to `minHeight`/`maxHeight`: the hypothetical
+        // height of such a child can be smaller than the height it is drawn
+        // at, so the hypothetical heights could fit a column that the drawn
+        // heights overflow. The measured-height check can be removed once
+        // all three clamp their auto heights.
         let measured_sum: f64 = measured.iter().map(|(height, _)| height).sum();
         if measured_sum >= free || !hypotheticals_fit(free, &items) {
             return None;
