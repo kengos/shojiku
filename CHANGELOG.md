@@ -253,8 +253,8 @@ platform binaries.
 ### Fixed
 
 - **A flex row or column now chooses which clamped children to freeze by
-  CSS's rule when a `minWidth` and a `maxWidth` clamp children in the same
-  round.** With one child clamped up to a `minWidth` and another clamped
+  CSS's sign rule (Flexbox §9.7 step 4c) when a `minWidth` and a
+  `maxWidth` clamp children in the same round.** With one child clamped up to a `minWidth` and another clamped
   down to a `maxWidth` in the same round, both used to stop flexing at
   once. A 100pt row of a `flexGrow: 1`, `flexBasis: 0` child with
   `minWidth: 70` and one with `maxWidth: 10` resolved to 70 and 10,
@@ -273,10 +273,10 @@ platform binaries.
 - **A negative `maxWidth` no longer makes a shrinking flex row overflow.**
   A child with `maxWidth: -50` (or a small `maxWidth` under a larger
   negative left margin) kept its negative size while the row computed
-  how much the other children had to shrink, so those children kept
-  that much more width than the row had, and the row was wider than its
-  container, with a `flex_row_overflow` warning. A negative `maxWidth` now
-  acts as 0, and the row fits.
+  how much the other children had to shrink, so those children shrank
+  less, by the size of the negative `maxWidth`, and the row was wider than
+  its container, with a `flex_row_overflow` warning. A negative
+  `maxWidth` now acts as 0, and the row fits.
 
 - **A long `list` entry or a `textOverflow: ellipsis` line no longer takes
   time that grows with the square of its length.** Cutting a line to end

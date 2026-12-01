@@ -251,9 +251,9 @@ fn a_negative_flex_grow_on_a_column_child_warns_and_does_not_grow() {
 #[test]
 fn a_max_height_bounds_the_border_box_of_a_grower_with_vertical_margins() {
     // The grower's 10pt top and bottom margins sit outside its
-    // maxHeight 50. Its share of the 100pt column is 80 outer, which its
-    // outer bound 70 clamps down to 70: the border box grows to 50, and
-    // the fixed 20pt sibling follows at 70, after the bottom margin.
+    // maxHeight 50. Its share of the 100pt column is 80 outer, and its
+    // outer bound clamps the 80 down to 70: the border box grows to 50,
+    // and the fixed 20pt sibling follows at 70, after the bottom margin.
     // Before this change `plan_column` used maxHeight 50 as the outer
     // bound, which reduced the border box to 30.
     let yaml = container_body(
@@ -322,9 +322,9 @@ fn a_list_min_height_with_vertical_margins_reserves_its_outer_bound_in_the_colum
     // 100pt column leaves 20 for the grower. The list is drawn at its
     // 30pt content height (it ignores minHeight), so the grower starts at
     // 30. Adding no margins to the bound would leave the grower 40;
-    // subtracting them, 60. The expected values are temporary: they leave
-    // 50pt free under the column and change once a `list` applies its
-    // minHeight to its auto height.
+    // subtracting them, 60. The expected values are temporary: with them
+    // the bottom 50pt of the column stays empty. They change once a `list`
+    // applies its minHeight to its auto height.
     let yaml = container_body(
         "{ x: 0, y: 0, w: 200, h: 100 }",
         "- type: list\n  data: { key: lines }\n  style: { fontSize: 10, lineHeight: 1.0 }\n  box: { minHeight: 60, margin: { top: 10, bottom: 10 } }\n\
@@ -371,16 +371,16 @@ fn a_list_with_an_absent_data_key_leaves_the_grower_the_free_height() {
 fn a_min_height_on_a_list_with_an_absent_data_key_reduces_the_grower_by_the_min_height() {
     // Pins behavior that already existed without the vertical margins added
     // to the bounds (on `main`): the list produces no atom, but its
-    // minHeight 10 is still a
-    // bound in the column's resolution, so the grower gets 70 instead of
-    // 80. Recorded here so a change to it is deliberate.
+    // minHeight 10 is still a bound in the column's resolution, so the
+    // grower gets 70 instead of 80. Recorded here so a change to it is
+    // deliberate.
     let r = grower_beside_an_absent_list("minHeight: 10");
     assert_eq!(r, vec![(0.0, 70.0), (70.0, 20.0)]);
 }
 
 /// A column of the given box holding a `list` of `count` 10pt lines with
 /// `list_box` as its `box` mapping body, then a `flexGrow: 1` container.
-/// Returns the container's `(y, h)`.
+/// Returns the grower's `(y, h)`.
 fn grower_after_a_list(column_box: &str, list_box: &str, count: usize) -> (f64, f64) {
     let yaml = container_body(
         column_box,
@@ -436,7 +436,7 @@ fn a_column_whose_list_min_height_overflows_it_does_not_resize_its_grower() {
 
 /// A 60pt column (or an auto-height one) holding a `char_grid` of ten 10pt
 /// lines (100pt tall) with a `maxHeight` of 20, then a `flexGrow: 1`
-/// container. Returns the container's `(y, h)`.
+/// container. Returns the grower's `(y, h)`.
 fn grower_after_a_capped_char_grid(column_box: &str) -> (f64, f64) {
     let yaml = container_body(
         column_box,
@@ -453,8 +453,8 @@ fn grower_after_a_capped_char_grid(column_box: &str) -> (f64, f64) {
 
 #[test]
 fn a_column_whose_char_grid_is_drawn_taller_than_its_max_height_does_not_grow_its_grower() {
-    // A `char_grid` does not clamp its auto height to maxHeight either, so
-    // the 100pt grid is drawn at 100pt although its hypothetical height is
+    // Like a `list`, a `char_grid` does not clamp its auto height to
+    // maxHeight, so the 100pt grid is drawn at 100pt although its hypothetical height is
     // 20. The measured heights overflow the 60pt column, so the grower
     // keeps its content height, as in an auto-height column.
     let fixed = grower_after_a_capped_char_grid("{ x: 0, y: 0, w: 200, h: 60 }");

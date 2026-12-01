@@ -258,9 +258,9 @@ Wire types stay in core; content measurement stays in layout.
   authored a positive `flexGrow`. Grows only — never shrinks, and the
   reason is on docs/engine/flex.md; it grows only when the measured heights
   add up to less than the free height AND `hypotheticals_fit` holds, because
-  `list`/`char_grid`/`checkbox` do not clamp their auto heights. The measure
-  returns each child's outer
-  height and its vertical margins (taken from the atom's resolved box), and
+  `list`/`char_grid`/`checkbox` do not clamp their auto heights to
+  `minHeight`/`maxHeight`. The measure returns each child's outer height
+  and its vertical margins (taken from the atom's resolved box), and
   `minHeight`/`maxHeight` get those margins added so the bounds are outer,
   like the row's. Plus `column_offsets`);
   `engine/flex/baseline.rs` (`alignItems: baseline` via first-text

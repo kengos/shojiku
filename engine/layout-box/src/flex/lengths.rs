@@ -173,9 +173,9 @@ fn from_bases(
 
 /// Sets each unfrozen item to its base plus (`sign` = +1) or minus
 /// (`sign` = −1) this round's share, clamped to its bounds and floored at
-/// zero. CSS §9.7 step 4c floors the content box size at zero; this floors
-/// the outer size, as `sane` does for every size here.
-/// Returns each unfrozen item's index with its violation: the clamped size
+/// zero. CSS §9.7 step 4c floors the content box size at zero;
+/// `clamp_unfrozen` floors the outer size instead, as `sane` does for every
+/// size in this module. Returns each unfrozen item's index with its violation: the clamped size
 /// minus the target size, positive when the item was clamped up to its
 /// `minWidth` and negative when it was clamped down to its `maxWidth` (or
 /// to 0).
@@ -203,9 +203,9 @@ fn clamp_unfrozen(
 
 /// Freezes the items CSS §9.7 step 4c chooses from the round's violations:
 /// when the violations add up to zero (within `f64::EPSILON`), no item is
-/// frozen and the loop ends; when they add up positive, the items clamped
-/// up to their `minWidth` freeze; when they add up negative, the items
-/// clamped down to their `maxWidth` (or to 0) freeze. Items that do not
+/// frozen and the loop ends; when they add up to a positive number, the
+/// items clamped up to their `minWidth` freeze; when they add up to a
+/// negative number, the items clamped down to their `maxWidth` (or to 0) freeze. Items that do not
 /// freeze are sized again in the next round. Every violation is finite, so
 /// the total can overflow to an infinity but never becomes NaN: adding a
 /// finite value to an infinity keeps its sign. A positive total needs at

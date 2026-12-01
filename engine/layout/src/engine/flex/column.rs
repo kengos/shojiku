@@ -37,9 +37,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `None`. The measured and the hypothetical heights differ for a
     /// `list`, a `char_grid` and a `checkbox`, which do not clamp their auto
     /// heights to `minHeight`/`maxHeight`. Shrinking on the ROW axis makes
-    /// a long line re-wrap and stay visible; height has no such fallback, so a column shrink
-    /// would only clip — and `column` is the default `direction`, so
-    /// mirroring CSS's implicit `flex-shrink: 1` here would re-size the
+    /// a long line re-wrap and stay visible; height has no such fallback,
+    /// so a column shrink would only clip — and `column` is the default
+    /// `direction`, so mirroring CSS's implicit `flex-shrink: 1` here would re-size the
     /// children of every container ever authored. Named as a deviation
     /// in `docs/engine/flex.md`.
     pub(super) fn plan_column(
@@ -88,7 +88,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // height of such a child can be smaller than the height it is drawn
         // at, so the hypothetical heights could fit a column that the drawn
         // heights overflow. The measured-height check can be removed once
-        // all three clamp their auto heights.
+        // `list`, `char_grid` and `checkbox` clamp their auto heights to
+        // `minHeight`/`maxHeight`.
         let measured_sum: f64 = measured.iter().map(|(height, _)| height).sum();
         if measured_sum >= free || !hypotheticals_fit(free, &items) {
             return None;
@@ -155,9 +156,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// escape. The margins come from the measured atom's resolved box
     /// rather than from resolving the child's edges again, which would
     /// push a second `length_out_of_range` diagnostic for an out-of-range
-    /// margin. A child that produces
-    /// no atom contributes 0 and no margins — the same height it will
-    /// contribute to the real pass, where it is skipped.
+    /// margin. A child that produces no atom contributes 0 and no
+    /// margins — the same height it will contribute to the real pass,
+    /// where it is skipped.
     fn measure_column_heights(
         &mut self,
         kinds: &[(usize, FlexKind)],

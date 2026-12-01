@@ -18,9 +18,9 @@
 //! has a weight, every item gets its clamped basis; when the row shrinks
 //! and no item has a positive `minWidth`, the sizes add up to no more than
 //! the free space (zero, when it is negative), whatever the `maxWidth`s
-//! are, negative ones included; and with no bounds at
-//! all the sizes add up to the free space (to zero, when the free space is
-//! negative) unless no item has a weight in a row with room.
+//! are, negative ones included; and with no bounds at all the sizes add up
+//! to the free space (to zero, when the free space is negative) unless no
+//! item has a weight in a row with room.
 
 use super::{assert_close, body_lines, close, in_range, number, setting};
 use crate::{FlexItem, clamp_size, resolve_flex_lengths};
