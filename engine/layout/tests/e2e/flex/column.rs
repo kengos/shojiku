@@ -454,8 +454,8 @@ fn grower_after_a_capped_char_grid(column_box: &str) -> (f64, f64) {
 #[test]
 fn a_column_whose_char_grid_is_drawn_taller_than_its_max_height_does_not_grow_its_grower() {
     // Like a `list`, a `char_grid` does not clamp its auto height to
-    // maxHeight, so the 100pt grid is drawn at 100pt although its hypothetical height is
-    // 20. The measured heights overflow the 60pt column, so the grower
+    // maxHeight, so the 100pt grid is drawn at 100pt although its
+    // hypothetical height is 20. The measured heights overflow the 60pt column, so the grower
     // keeps its content height, as in an auto-height column.
     let fixed = grower_after_a_capped_char_grid("{ x: 0, y: 0, w: 200, h: 60 }");
     let auto = grower_after_a_capped_char_grid("{ x: 0, y: 0, w: 200 }");

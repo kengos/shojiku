@@ -165,11 +165,11 @@ Paint order stays document order.
   a 100pt `list` with `maxHeight: 20` is drawn 100pt tall but counts as
   20pt in the second check. When the measured heights do fit, the column
   counts such a child at its `maxHeight` but draws it at its measured
-  height, so a `flexGrow` sibling grows by the measured height minus the
-  `maxHeight` more than the column has room for, and the children end that
-  many points below the end of the column. In the other direction, such a
-  child drawn shorter than its `minHeight` leaves the bottom of the column
-  empty by the difference. The children are not squeezed in proportion the
+  height, so a `flexGrow` sibling grows too tall, and the children end
+  below the end of the column by the child's measured height minus its
+  `maxHeight`. A child drawn shorter than its `minHeight` is counted at its
+  `minHeight`, so the bottom of the column stays empty by the `minHeight`
+  minus the child's measured height. The children are not squeezed in proportion the
   way a row's widths are. Shrinking a width makes text re-wrap and stay
   visible; height has no equivalent, so a column shrink would only clip —
   and `column` is the default `direction`, so it would re-size the

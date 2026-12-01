@@ -39,8 +39,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// heights to `minHeight`/`maxHeight`. Shrinking on the ROW axis makes
     /// a long line re-wrap and stay visible; height has no such fallback,
     /// so a column shrink would only clip — and `column` is the default
-    /// `direction`, so mirroring CSS's implicit `flex-shrink: 1` here would re-size the
-    /// children of every container ever authored. Named as a deviation
+    /// `direction`, so mirroring CSS's implicit `flex-shrink: 1` here would
+    /// re-size the children of every container ever authored. Named as a deviation
     /// in `docs/engine/flex.md`.
     pub(super) fn plan_column(
         &mut self,
