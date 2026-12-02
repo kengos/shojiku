@@ -451,19 +451,23 @@ that answers it per FRAGMENT.
   the panel is hiding). `linkUrlProblem` mirrors
   `engine/layout/src/engine/link.rs::check_link_url` — trim (`trimLinkUrl`:
   the JS `trim` set plus U+0085, so Rust's `str::trim` leaves the value the
-  panel writes unchanged; `linkOps`/`spanLinkOps` write that value), the 2048-**BYTE**
-  cap, Cc control characters, the `http`/`https`/`mailto`/`tel` allowlist under
-  ASCII-only case folding, then any non-ASCII character (`notAscii`) — with
-  ONE branch that is not in the engine and is
-  the load-bearing one: **a URL containing `{` is always passed through**,
+  panel writes unchanged; `linkOps`/`spanLinkOps` write that value), the
+  2048-**BYTE** cap, Cc control characters, the `http`/`https`/`mailto`/`tel`
+  allowlist under ASCII-only case folding, then any non-ASCII character
+  (`notAscii`), a `URI_EXCLUDED` character, the space included
+  (`invalidCharacter`), and an `@` in the `http`/`https` authority
+  (`userinfo`) — with ONE branch that is not in the engine and is the
+  load-bearing one: **a URL containing `{` is always passed through**,
   because `resolve_link` interpolates before it gates and all TEN bundled
   examples that author a link interpolate it, none carrying a scheme of its
   own (the eleventh `link: { url:` in `examples/` is a literal inside the
   showcase's code panel, not an authored link).
-  `linkWire.test.ts` derives the allowlist, the cap, the gate ORDER and the
-  carrier set from the Rust rather than restating them; the one list it
-  restates is Unicode White_Space, because link.rs calls `str::trim` without
-  spelling the list out (a case checks link.rs still calls `str::trim`).
+  `linkWire.test.ts` derives the allowlist, the cap, the `URI_EXCLUDED` set,
+  the gate ORDER and the carrier set from the Rust rather than restating
+  them (it does not check how `http_authority` splits the authority); the
+  one list it restates is Unicode White_Space, because link.rs calls
+  `str::trim` without spelling the list out (a case checks link.rs still
+  calls `str::trim`).
   `spliceAt` normalises an input's `number | null` selection bounds.
 - `panel/linkOps.ts` — the WRITE side. `linkWireOps` has no presence flag and
   does not need one: the changed-check runs first, so the `removeKey` arm is

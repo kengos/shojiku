@@ -13,6 +13,7 @@ fn accepted_urls_satisfy_every_assertion() {
         "mailto:a@example.com",
         "TeL:+81-3-0000-0000",
         "http://xn--fsq.jp/%E9%81%93",
+        "https://example.com/a@b?c=@#@",
     ] {
         assert_eq!(
             link_url(url),
@@ -63,6 +64,20 @@ fn each_refusal_sets_only_its_refused_field() {
             ..LinkPaths::default()
         }
     );
+    assert_eq!(
+        link_url("https://example.com/a b"),
+        LinkPaths {
+            refused_invalid_character: true,
+            ..LinkPaths::default()
+        }
+    );
+    assert_eq!(
+        link_url("https://bank.example@evil.example/"),
+        LinkPaths {
+            refused_userinfo: true,
+            ..LinkPaths::default()
+        }
+    );
 }
 
 #[test]
@@ -81,4 +96,16 @@ fn an_accepted_url_with_a_non_ascii_character_panics() {
 #[should_panic(expected = "control byte")]
 fn an_accepted_url_with_a_control_character_panics() {
     assert_link_rule("https://a\u{7}b", "https://a\u{7}b");
+}
+
+#[test]
+#[should_panic(expected = "URI-excluded byte")]
+fn an_accepted_url_with_a_uri_excluded_byte_panics() {
+    assert_link_rule("https://a b", "https://a b");
+}
+
+#[test]
+#[should_panic(expected = "userinfo")]
+fn an_accepted_url_with_userinfo_panics() {
+    assert_link_rule("https:a@b", "https:a@b");
 }

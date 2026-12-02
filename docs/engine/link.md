@@ -82,6 +82,21 @@ object form reserves room for internal destinations later.
   value given as `link.url` (template or params). The ASCII check runs
   after the scheme check, so a URL whose scheme is outside the allowlist still reports
   `unsupported_link_scheme`.
+- No character a URI does not allow (`link_url_invalid_character`). A space
+  and any of `"` `<` `>` `\` `^` `` ` `` `{` `|` `}` have no place in a URI
+  (RFC 3986), so the engine writes no link for a URL that holds one, after
+  the ASCII check. Percent-encode the character (`%20` for a space; a
+  telephone number takes `-` between its groups). The engine does not check
+  that a `%` is followed by two hexadecimal digits, or where a `[` or `]`
+  stands: a viewer that cannot open such a URL is the only harm.
+- No user before the host in an `http` or `https` URL (`link_url_userinfo`).
+  In `https://bank.example@evil.example/` the link opens `evil.example`
+  while it reads as `bank.example`, so an `@` in the part between the scheme
+  and the first `/`, `?` or `#` makes the engine write no link. Any number of
+  `/` after the colon is skipped first, because a browser reads
+  `https:bank@evil` as `https://bank@evil`. `user:pass@host` is refused too,
+  and an `@` in the path, query or fragment, or in a `mailto:` address, is
+  not. The check runs last, after the invalid-character check.
 
 ## Diagnostics
 
@@ -89,6 +104,8 @@ object form reserves room for internal destinations later.
 | --- | --- | --- |
 | `unsupported_link_scheme` | warning | scheme outside http/https/mailto/tel, or control characters; link dropped |
 | `link_url_not_ascii` | warning | resolved URL contains a character outside 7-bit ASCII; link dropped |
+| `link_url_invalid_character` | warning | resolved URL contains a space, double quote, angle bracket, backslash, caret, backtick, curly brace or vertical bar; link dropped |
+| `link_url_userinfo` | warning | resolved `http`/`https` URL has an `@` before the host; link dropped |
 | `link_url_too_long` | warning | resolved URL over 2048 bytes; link dropped |
 | `empty_link_url` | warning | resolved URL empty/whitespace; link dropped |
 | `unknown_data_key` / `missing_data` | error / warning | `{key}` in the URL fails the usual binding checks |

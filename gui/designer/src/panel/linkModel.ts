@@ -42,7 +42,19 @@ export const LINK_SCHEMES: readonly string[] = ['http:', 'https:', 'mailto:', 't
 export const MAX_LINK_URL_BYTES = 2048;
 
 /** Why a typed URL would be dropped, or `null` for one the panel will author. */
-export type LinkProblem = 'scheme' | 'tooLong' | 'notAscii';
+export type LinkProblem = 'scheme' | 'tooLong' | 'notAscii' | 'invalidCharacter' | 'userinfo';
+
+/** The ASCII characters a URI does not allow: a space and `" < > \ ^ ` { | }`.
+ * A copy of the engine's `URI_EXCLUDED`; the drift guard pins it to `link.rs`.
+ * `%` and the position of `[` `]` are not checked, as in the engine. */
+export const URI_EXCLUDED = ' "<>\\^`{|}';
+
+/** The authority of an `http:` or `https:` URL, `null` for any other scheme.
+ * Every `/` after the colon is skipped (a browser reads `https:bank@evil` as
+ * `https://bank@evil`) and the authority runs to the next `/`, `?` or `#`. */
+function httpAuthority(url: string): string | null {
+  return /^https?:\/*([^/?#]*)/i.exec(url)?.[1] ?? null;
+}
 
 /** ASCII-only lowercasing, matching Rust's `eq_ignore_ascii_case`. Not
  * `String.toLowerCase()`, which is Unicode-aware and can change a string's
@@ -115,7 +127,16 @@ export function linkUrlProblem(url: string): LinkProblem | null {
   // zero-width characters included) is refused. The ASCII check runs after the
   // scheme check, as in `check_link_url`, so a URL whose scheme is outside
   // `LINK_SCHEMES` still returns `'scheme'`.
-  return /\P{ASCII}/u.test(trimmed) ? 'notAscii' : null;
+  if (/\P{ASCII}/u.test(trimmed)) {
+    return 'notAscii';
+  }
+  // The URI-character check and then the userinfo check run after the
+  // non-ASCII check, in `check_link_url`'s order. A user before the host
+  // (`https://bank.example@evil.example/`) makes the link open `evil.example`.
+  if ([...URI_EXCLUDED].some((char) => trimmed.includes(char))) {
+    return 'invalidCharacter';
+  }
+  return httpAuthority(trimmed)?.includes('@') ? 'userinfo' : null;
 }
 
 /** Where the caret lands after a splice, and the text it lands in. */

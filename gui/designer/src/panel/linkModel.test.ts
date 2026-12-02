@@ -112,6 +112,48 @@ describe('linkUrlProblem', () => {
     expect(linkUrlProblem('http://xn--fsq.jp/%E9%81%93')).toBeNull();
   });
 
+  it('returns invalidCharacter for a space or a character a URI does not allow, after the non-ASCII check', () => {
+    for (const ch of [' ', '"', '<', '>', '\\', '^', '`', '|', '}']) {
+      expect(linkUrlProblem(`https://x.test/a${ch}b`), JSON.stringify(ch)).toBe('invalidCharacter');
+    }
+    // A `{` marks an interpolating URL, which is passed through unjudged (the
+    // engine checks the resolved value), so `{` is the one character not refused here.
+    expect(linkUrlProblem('https://x.test/a{b')).toBeNull();
+    expect(linkUrlProblem('tel:03 1234 5678')).toBe('invalidCharacter');
+    // `%zz` is accepted because `%` is not validated, and the position of
+    // `[` and `]` is not checked.
+    expect(linkUrlProblem('https://x.test/%zz')).toBeNull();
+    expect(linkUrlProblem('https://[::1]/a[0]')).toBeNull();
+    // Order: scheme, then non-ASCII, then the URI characters.
+    expect(linkUrlProblem('javascript:a b')).toBe('scheme');
+    expect(linkUrlProblem('http://例 x')).toBe('notAscii');
+    expect(linkUrlProblem('https://a@b/ c')).toBe('invalidCharacter');
+  });
+
+  it('returns userinfo for an @ in the http(s) authority and passes an @ elsewhere', () => {
+    for (const url of [
+      'https://bank.example@evil.example/',
+      'http://bank.example@evil.example',
+      'https://user:pass@host/',
+      'HTTPS://a@b',
+      'https:bank@evil',
+      'https:///bank@evil',
+      'https://a@b?x=1',
+      'https://a@b#frag',
+    ]) {
+      expect(linkUrlProblem(url), url).toBe('userinfo');
+    }
+    for (const url of [
+      'https://a/b@c',
+      'https://a?x=@',
+      'https://a#@',
+      'mailto:a@b.example',
+      'tel:+81@3',
+    ]) {
+      expect(linkUrlProblem(url), url).toBeNull();
+    }
+  });
+
   it('measures the cap in BYTES, not characters', () => {
     // The discriminating case. `'あ'` is three UTF-8 bytes, so this url is over
     // the cap in bytes and comfortably under it in CHARACTERS — a `.length`

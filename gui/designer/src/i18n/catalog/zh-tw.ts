@@ -179,6 +179,10 @@ export const zhTw: LanguageCatalog = {
     link_url_too_long: '連結 URL 超過 {max} 位元組；已捨棄連結',
     link_url_not_ascii:
       '連結 URL 必須是 7 位元 ASCII（其他字元請做百分號編碼或使用 punycode）；已捨棄連結',
+    link_url_invalid_character:
+      '連結 URL 含有 URI 不允許的字元（空格、雙引號、角括號、反斜線、插入符號、反引號、大括號或豎線）；請做百分號編碼；已捨棄連結',
+    link_url_userinfo:
+      '連結 URL 在主機名稱之前帶有使用者名稱（`user@host`），連結會開啟與顯示不同的主機；已捨棄連結',
     qr_content_too_long: 'qr_code 內容為 {bytes} 位元組（超過上限 {max}）；已略過項目',
     char_grid_clamped:
       '格線 {columns}×{lines} 超出每張 1..={max} 格的範圍；已限制為 {clamped_columns}×{clamped_lines}',
@@ -1166,6 +1170,10 @@ export const zhTw: LanguageCatalog = {
     'panel.link.problem.tooLong': '這個位址超過 {max} 位元組，超出 PDF 連結能容納的長度。',
     'panel.link.problem.notAscii':
       '連結位址只能使用 ASCII 字元。請將路徑或查詢中的其他字元做百分號編碼，並將網域名稱寫成 punycode（xn--…）。',
+    'panel.link.problem.invalidCharacter':
+      "連結位址不能包含空格或 \" < > \\ ^ ` '{' | '}'。請將它們替換為百分號編碼形式，例如空格寫成 %20。",
+    'panel.link.problem.userinfo':
+      '連結位址不能在主機名稱之前帶有使用者名稱（@ 之前的部分），否則連結會開啟與顯示不同的網站。請刪除該部分。',
     'panel.ruby.title': '注音（ruby）',
     'panel.ruby.spacing':
       '注音畫在行與行之間，行距不會因此加大。注音碰到相鄰的行時，請加大「{lineHeight}」。第一行的注音會超出框外（橫排在上方，直排在右側）；要收在框內，請設定「{padding}」。',

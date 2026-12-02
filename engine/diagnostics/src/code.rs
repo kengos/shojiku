@@ -118,6 +118,8 @@ diagnostic_codes! {
     EmptyLinkUrl = "empty_link_url", Warning, Data, "link URL is empty; link dropped";
     UnsupportedLinkScheme = "unsupported_link_scheme", Warning, Data, "link URL must be http/https/mailto/tel without control characters; link dropped";
     LinkUrlNotAscii = "link_url_not_ascii", Warning, Data, "link URL must be 7-bit ASCII (percent-encode or punycode other characters); link dropped";
+    LinkUrlInvalidCharacter = "link_url_invalid_character", Warning, Data, "link URL contains a character a URI does not allow (a space, double quote, angle bracket, backslash, caret, backtick, curly brace or vertical bar); percent-encode it; link dropped";
+    LinkUrlUserinfo = "link_url_userinfo", Warning, Data, "link URL names a user before the host (`user@host`), so the link opens a different host than it appears to; link dropped";
     DocumentMetadataControlChars = "document_metadata_control_chars", Warning, Data, "`document.{key}` contains control characters; it is not written to the PDF";
     DocumentMetadataTooLong = "document_metadata_too_long", Warning, Data, "`document.{key}` is over {max} bytes; it is not written to the PDF";
     InvalidDocumentLanguage = "invalid_document_language", Warning, Data, "`document.{key}` is not a language tag (only A-Z a-z 0-9 and `-`); it is not written to the PDF";

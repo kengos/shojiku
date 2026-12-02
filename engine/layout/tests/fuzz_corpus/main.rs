@@ -35,14 +35,14 @@ fn corpus(target: &str) -> Vec<String> {
 fn every_link_url_seed_is_accepted_by_the_rule_or_refused() {
     let seeds = corpus("link_url");
     assert!(
-        seeds.len() >= 12,
+        seeds.len() >= 15,
         "the committed link-URL seeds are missing"
     );
     let paths: Vec<_> = seeds.iter().map(|text| link_url(text)).collect();
     // Positive and negative controls, taken from the `LinkPaths` that
     // `link_url` returns: the corpus holds URLs the gate accepts (so the
     // assertions run) and URLs it refuses for a non-ASCII character and for
-    // an unlisted scheme.
+    // an unlisted scheme, for a character a URI does not allow and for userinfo.
     assert!(
         paths.iter().any(|p| p.accepted),
         "no link-URL seed is accepted"
@@ -50,6 +50,14 @@ fn every_link_url_seed_is_accepted_by_the_rule_or_refused() {
     assert!(
         paths.iter().any(|p| p.refused_not_ascii),
         "no link-URL seed is refused for a non-ASCII character"
+    );
+    assert!(
+        paths.iter().any(|p| p.refused_invalid_character),
+        "no link-URL seed is refused for a character a URI does not allow"
+    );
+    assert!(
+        paths.iter().any(|p| p.refused_userinfo),
+        "no link-URL seed is refused for userinfo"
     );
     assert!(
         paths.iter().any(|p| p.refused_scheme),

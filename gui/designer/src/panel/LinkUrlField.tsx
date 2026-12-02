@@ -33,6 +33,8 @@ const PROBLEM_KEY = {
   scheme: 'panel.link.problem.scheme',
   tooLong: 'panel.link.problem.tooLong',
   notAscii: 'panel.link.problem.notAscii',
+  invalidCharacter: 'panel.link.problem.invalidCharacter',
+  userinfo: 'panel.link.problem.userinfo',
 } as const satisfies Record<LinkProblem, string>;
 
 export interface LinkUrlFieldProps {

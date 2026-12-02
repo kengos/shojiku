@@ -586,9 +586,11 @@ Full authorable spec: [box](box.md), [flex](flex.md),
 - **Layout is the trust boundary**: the resolved URL is gated before it
   enters the tree — scheme allowlist `http`/`https`/`mailto`/`tel`
   (ASCII-case-insensitive), no control characters, ≤ 2048 bytes, 7-bit
-  ASCII only (a PDF `/URI` is 7-bit ASCII);
+  ASCII only (a PDF `/URI` is 7-bit ASCII), no space or other character a
+  URI does not allow, and no user before the host of an `http`/`https` URL;
   rejects warn (`unsupported_link_scheme` / `link_url_too_long` /
-  `link_url_not_ascii` / `empty_link_url`) and drop the link. The tree carries
+  `link_url_not_ascii` / `link_url_invalid_character` / `link_url_userinfo` /
+  `empty_link_url`) and drop the link. The tree carries
   the sanitized URL on `TextBlock` (plain blocks) / `TextRun` (rich; span link
   overrides the block's, a rejected span link does not fall back) /
   `ImageShape`.
