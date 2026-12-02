@@ -18,6 +18,33 @@ const ITEM = {
 };
 const read: ReadFn = (path) => (path === PATH ? ITEM : undefined);
 
+describe('spanLinkCommitOps with a trailing U+0085 in the typed URL', () => {
+  const input = { read, itemPath: PATH, index: 1, pending: [] };
+
+  it('returns a setScalar op whose value is the URL with the trailing U+0085 removed', () => {
+    expect(
+      spanLinkCommitOps({ ...input, currentUrl: '', next: 'https://example.com/\u0085' }),
+    ).toEqual([
+      {
+        op: 'setScalar',
+        path: spanPath(PATH, 1),
+        keys: ['link', 'url'],
+        value: 'https://example.com/',
+      },
+    ]);
+  });
+
+  it('returns no ops when the typed URL differs from the stored URL only by a trailing U+0085', () => {
+    expect(
+      spanLinkCommitOps({
+        ...input,
+        currentUrl: 'https://example.com/',
+        next: 'https://example.com/\u0085',
+      }),
+    ).toEqual([]);
+  });
+});
+
 describe('spanPath', () => {
   it('addresses one fragment in the grammar designer-core parses', () => {
     expect(spanPath(PATH, 3)).toBe('sections.body.items[0].spans[3]');

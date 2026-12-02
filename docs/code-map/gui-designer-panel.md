@@ -449,7 +449,9 @@ that answers it per FRAGMENT.
   `VisibilitySection` is). `readLinkUrl` degrades a hostile `link` to `''`
   (`Link.url` is required, so `link: {}` is a parse error rather than a link
   the panel is hiding). `linkUrlProblem` mirrors
-  `engine/layout/src/engine/link.rs::check_link_url` — trim, the 2048-**BYTE**
+  `engine/layout/src/engine/link.rs::check_link_url` — trim (`trimLinkUrl`:
+  the JS `trim` set plus U+0085, so Rust's `str::trim` leaves the value the
+  panel writes unchanged; `linkOps`/`spanLinkOps` write that value), the 2048-**BYTE**
   cap, Cc control characters, the `http`/`https`/`mailto`/`tel` allowlist under
   ASCII-only case folding, then any non-ASCII character (`notAscii`) — with
   ONE branch that is not in the engine and is
@@ -459,13 +461,18 @@ that answers it per FRAGMENT.
   own (the eleventh `link: { url:` in `examples/` is a literal inside the
   showcase's code panel, not an authored link).
   `linkWire.test.ts` derives the allowlist, the cap, the gate ORDER and the
-  carrier set from the Rust rather than restating them.
+  carrier set from the Rust rather than restating them; the one list it
+  restates is Unicode White_Space, because link.rs calls `str::trim` without
+  spelling the list out (a case checks link.rs still calls `str::trim`).
   `spliceAt` normalises an input's `number | null` selection bounds.
 - `panel/linkOps.ts` — the WRITE side. `linkWireOps` has no presence flag and
   does not need one: the changed-check runs first, so the `removeKey` arm is
   reached only when the CURRENT url is non-empty, which can only have come from
   a `link.url` the document carries — a presence flag beside that guard would
-  have an arm nothing can reach. `linkCommitOps` pairs that write with
+  have an arm nothing can reach. (The check compares the typed URL with the
+  STORED url as stored, untrimmed, so a stored URL that starts or ends with a
+  character Rust does not trim, such as U+FEFF, is replaced when the user types
+  the URL without that character.) `linkCommitOps` pairs that write with
   `text/declCommit`'s shared `declarationBatch`, handing it `linkSurfaceNames`
   (the item's `text:` + spans) — NOT `otherSurfaceNames`, which returns the URL
   being edited and omits the text.
