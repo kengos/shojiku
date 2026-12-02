@@ -10,6 +10,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { declarationBatch } from '../text/declCommit';
 import { type PendingDecl, readItem, spanLinkSurfaceNames } from '../text/declModel';
+import { trimLinkUrl } from './linkModel';
 import { linkWireOps } from './linkOps';
 
 /** The structural path of one fragment — the grammar `designer-core/path.ts`
@@ -48,7 +49,7 @@ export function spanLinkCommitOps(input: SpanLinkCommitInput): readonly Op[] {
       read,
       path: itemPath,
       oldText: currentUrl,
-      newText: next.trim(),
+      newText: trimLinkUrl(next),
       pending,
       others: spanLinkSurfaceNames(readItem(read, itemPath), index),
     }),

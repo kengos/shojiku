@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { linkUrlProblem, MAX_LINK_URL_BYTES, readLinkUrl, spliceAt } from './linkModel';
+import {
+  linkUrlProblem,
+  MAX_LINK_URL_BYTES,
+  readLinkUrl,
+  spliceAt,
+  trimLinkUrl,
+} from './linkModel';
 
 const read = (item: unknown) => () => item;
 
@@ -90,9 +96,9 @@ describe('linkUrlProblem', () => {
       'https://x.test/\u202Egpj.exe',
       'https://x.test/\u2066a',
       'https://x.test/\u200Ba',
-      // JS `trim()` removes a leading or trailing U+FEFF but Rust's `trim`
-      // does not, and the panel saves the JS-trimmed value, so the engine
-      // receives a U+FEFF only from inside the URL.
+      // `trimLinkUrl` removes a leading or trailing U+FEFF and Rust's `trim`
+      // does not, so in a URL the panel wrote, `check_link_url` receives a
+      // U+FEFF only from inside the URL, never at either end.
       'https://x.test/\uFEFFa',
       'mailto:a@x.test?subject=請求書',
     ]) {
@@ -156,5 +162,25 @@ describe('spliceAt', () => {
     // site, so it is a case a test can reach.
     expect(spliceAt('ab', null, null, '{k}')).toEqual({ value: '{k}ab', caret: 3 });
     expect(spliceAt('ab', 1, null, '{k}')).toEqual({ value: 'a{k}b', caret: 4 });
+  });
+});
+
+describe('trimLinkUrl', () => {
+  it('removes U+0085, U+FEFF, spaces, tabs and newlines from both ends of the URL, and keeps a space inside the URL', () => {
+    expect(trimLinkUrl('\u0085\uFEFF \t\nhttps://x.test/a b\n\t \uFEFF\u0085')).toBe(
+      'https://x.test/a b',
+    );
+  });
+});
+
+describe('linkUrlProblem with U+0085 or U+FEFF in the URL', () => {
+  it('returns null for an allowed URL with U+0085 at the start or end, or U+FEFF at the end', () => {
+    expect(linkUrlProblem('https://example.com/\u0085')).toBeNull();
+    expect(linkUrlProblem('\u0085https://example.com/')).toBeNull();
+    expect(linkUrlProblem('https://example.com/\uFEFF')).toBeNull();
+  });
+
+  it("returns 'scheme' for a U+0085 inside the URL, because U+0085 is a control character", () => {
+    expect(linkUrlProblem('https://exa\u0085mple.com')).toBe('scheme');
   });
 });

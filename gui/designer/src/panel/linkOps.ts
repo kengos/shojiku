@@ -24,14 +24,24 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { declarationBatch } from '../text/declCommit';
 import { linkSurfaceNames, type PendingDecl, readItem } from '../text/declModel';
+import { trimLinkUrl } from './linkModel';
 
 /** The ops that move the `link:` key itself. Empty when nothing changed. The
- * URL is TRIMMED, which is what the engine emits (`check_link_url` returns the
- * trimmed form) — a normalisation, which is exactly the case the field's reseed
- * nonce exists for. */
+ * URL is trimmed with `trimLinkUrl` (JavaScript's whitespace set plus U+0085),
+ * and `check_link_url` returns the same trimmed string, so the document stores
+ * the same URL the PDF link opens — a normalisation, which is exactly the case the
+ * field's reseed nonce exists for.
+ *
+ * The typed URL is compared with the stored URL as stored, not trimmed. A stored
+ * URL can start or end with a character that `check_link_url` does not
+ * trim (U+FEFF, written into the file by hand), and `check_link_url` then
+ * rejects the stored URL, so the PDF has no link. When the user types the URL
+ * without that character, `linkWireOps` must return a `setScalar` op with the
+ * trimmed URL, not `[]`. A typed URL equal to the stored URL
+ * (`next === currentUrl`) still returns `[]`. */
 export function linkWireOps(path: string, next: string, currentUrl: string): readonly Op[] {
-  const url = next.trim();
-  if (url === currentUrl.trim()) {
+  const url = trimLinkUrl(next);
+  if (next === currentUrl || url === currentUrl) {
     return [];
   }
   if (url === '') {
@@ -70,7 +80,7 @@ export function linkCommitOps(input: LinkCommitInput): readonly Op[] {
       read,
       path,
       oldText: currentUrl,
-      newText: next.trim(),
+      newText: trimLinkUrl(next),
       pending,
       others: linkSurfaceNames(readItem(read, path)),
     }),

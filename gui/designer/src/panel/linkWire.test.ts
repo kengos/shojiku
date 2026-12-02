@@ -7,12 +7,15 @@
 //
 // Three things are DERIVED from the Rust rather than restated: the scheme
 // allowlist, the byte cap, and the set of item types whose wire struct carries
-// a `link:` field at all. Same shape as `noBoxWire.test.ts` and
+// a `link:` field at all. One thing is restated: the characters Rust's
+// `str::trim` removes, because link.rs calls `str::trim` and does not spell the
+// list out; a test reads link.rs to check that `check_link_url` still trims
+// with `str::trim`. Same shape as `noBoxWire.test.ts` and
 // `borderTypes.test.ts`.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { LINK_SCHEMES, LINK_TYPES, MAX_LINK_URL_BYTES } from './linkModel';
+import { LINK_SCHEMES, LINK_TYPES, MAX_LINK_URL_BYTES, trimLinkUrl } from './linkModel';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 
@@ -78,5 +81,31 @@ describe('the item types that carry a link', () => {
     // here means the day a span editor ships, this test is the reminder.
     expect(/pub link: Option<Link>,/.test(read('core/src/template/spans.rs'))).toBe(true);
     expect(LINK_TYPES.has('span')).toBe(false);
+  });
+});
+
+describe('the trim the panel applies to a link URL', () => {
+  // Copied from the Unicode White_Space property that Rust's `char::is_whitespace`
+  // documents; link.rs does not spell the list out, so this test restates it.
+  const RUST_WHITESPACE = [
+    ...[0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x20, 0x85, 0xa0, 0x1680],
+    ...Array.from({ length: 11 }, (_, i) => 0x2000 + i),
+    ...[0x2028, 0x2029, 0x202f, 0x205f, 0x3000],
+  ];
+
+  it('check_link_url in link.rs trims the URL with str::trim', () => {
+    const source = read('layout/src/engine/link.rs');
+    const body = source.slice(source.indexOf('fn check_link_url'));
+    expect(
+      body.includes('let trimmed = url.trim();'),
+      'check_link_url no longer calls str::trim',
+    ).toBe(true);
+  });
+
+  it('removes every character Rust `char::is_whitespace` matches, so str::trim in check_link_url leaves the value trimLinkUrl returns unchanged', () => {
+    for (const code of RUST_WHITESPACE) {
+      const c = String.fromCodePoint(code);
+      expect(trimLinkUrl(`${c}x${c}`), `U+${code.toString(16)}`).toBe('x');
+    }
   });
 });

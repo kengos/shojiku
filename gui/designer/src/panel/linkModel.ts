@@ -12,7 +12,7 @@
 // parse error, not a link the panel is hiding.
 //
 // The refusal predicate mirrors `engine/layout/src/engine/link.rs::check_link_url`
-// and `linkModel.drift.test.ts` reads that file to keep the two from drifting.
+// and `linkWire.test.ts` reads that file to keep the two from drifting.
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { readItem } from '../text/declModel';
@@ -64,13 +64,32 @@ function interpolates(url: string): boolean {
   return url.includes('{');
 }
 
+/** Remove leading and trailing whitespace from a link URL.
+ *
+ * The engine trims with Rust `str::trim`, which removes Unicode White_Space.
+ * `String.prototype.trim` removes ECMAScript WhiteSpace and LineTerminator. The
+ * two sets differ in two characters: U+0085 (NEL) is trimmed by Rust only, and
+ * U+FEFF (BOM) by JavaScript only. `linkUrlProblem` checks whether
+ * `check_link_url` accepts the value that `linkWireOps` writes, and
+ * `linkWireOps` writes the value this function returns. Trimming the union of
+ * both sets means `str::trim` leaves that value unchanged, so `linkUrlProblem`
+ * and `check_link_url` test the same string. `trimLinkUrl` removes a leading or
+ * trailing U+FEFF, and `linkUrlProblem` does not report a leading or trailing
+ * U+FEFF as `notAscii`: every value `linkWireOps` writes has U+FEFF removed from
+ * both ends, so `check_link_url` receives a leading or trailing U+FEFF only from
+ * a value the panel did not write. `\s` matches exactly the characters
+ * `String.prototype.trim` removes. */
+export function trimLinkUrl(url: string): string {
+  return url.replace(/^[\s\u0085]+|[\s\u0085]+$/g, '');
+}
+
 /** The panel's mirror of `check_link_url`. An empty (or whitespace-only) URL is
  * the CLEAR path rather than a problem, so it reports `null` too. */
 export function linkUrlProblem(url: string): LinkProblem | null {
   if (interpolates(url)) {
     return null;
   }
-  const trimmed = url.trim();
+  const trimmed = trimLinkUrl(url);
   if (trimmed === '') {
     return null;
   }

@@ -17,6 +17,37 @@ const readOf =
   () =>
     item;
 
+describe('linkWireOps with U+0085 or U+FEFF at either end of the typed or stored URL', () => {
+  it('returns a setScalar op whose value is the URL with the trailing U+0085 removed', () => {
+    expect(linkWireOps(P, 'https://example.com/\u0085', '')).toEqual([
+      { op: 'setScalar', path: P, keys: ['link', 'url'], value: 'https://example.com/' },
+    ]);
+  });
+
+  it('returns no ops when the typed URL differs from the stored URL only by a trailing U+0085', () => {
+    expect(linkWireOps(P, 'https://example.com/\u0085', 'https://example.com/')).toEqual([]);
+  });
+
+  it('returns a setScalar op with the URL without U+FEFF when the stored URL ends in U+FEFF, which check_link_url does not trim', () => {
+    // `check_link_url` does not trim U+FEFF, so it rejects a stored URL ending
+    // in U+FEFF with `LinkReject::NotAscii` and the PDF has no link; typing the
+    // URL without the U+FEFF must replace the stored URL.
+    expect(linkWireOps(P, 'https://example.com/', 'https://example.com/\uFEFF')).toEqual([
+      { op: 'setScalar', path: P, keys: ['link', 'url'], value: 'https://example.com/' },
+    ]);
+  });
+
+  it('returns a setScalar op with the URL without U+0085 when the stored URL ends in U+0085 and the typed URL does not', () => {
+    expect(linkWireOps(P, 'https://example.com/', 'https://example.com/\u0085')).toEqual([
+      { op: 'setScalar', path: P, keys: ['link', 'url'], value: 'https://example.com/' },
+    ]);
+  });
+
+  it('returns no ops when the typed URL equals the stored URL, which ends in U+FEFF', () => {
+    expect(linkWireOps(P, 'https://example.com/\uFEFF', 'https://example.com/\uFEFF')).toEqual([]);
+  });
+});
+
 describe('linkWireOps', () => {
   it('authors the url under `link.url`, creating the intermediate map', () => {
     expect(linkWireOps(P, 'https://x.test', '')).toEqual([

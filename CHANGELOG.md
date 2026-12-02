@@ -252,6 +252,17 @@ platform binaries.
 
 ### Fixed
 
+- **The Designer's link field no longer refuses a URL that starts or ends
+  with U+0085, and can replace a stored URL that ends in U+FEFF.** The field
+  removed the characters JavaScript's `trim` removes, and the engine removes
+  the characters Rust's `trim` removes. The two differ in U+0085, which the
+  engine removes and the field kept and then refused as a control character,
+  and in U+FEFF, which the field removed and the engine keeps. The field now
+  removes both, so it accepts the URLs the engine accepts. A `link.url`
+  written into the file with a trailing U+FEFF has no link in the PDF; typing
+  the URL without it into the field used to change nothing in the file, and
+  now writes the URL without the U+FEFF.
+
 - **A flex row or column now chooses which clamped children to freeze by
   CSS's sign rule (Flexbox §9.7 step 4c) when a `minWidth` and a
   `maxWidth` clamp children in the same round.** With one child clamped
