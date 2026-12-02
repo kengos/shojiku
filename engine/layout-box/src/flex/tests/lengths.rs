@@ -2,7 +2,7 @@
 //! weight, shrinking in proportion to the bases, and freezing at a
 //! violated bound — each probed at the admitted extremes too.
 
-use super::super::{FlexItem, resolve_flex_lengths};
+use super::super::{FlexItem, hypotheticals_fit, resolve_flex_lengths};
 
 fn item(basis: f64, weight: f64) -> FlexItem {
     FlexItem {
@@ -46,6 +46,11 @@ fn flex_lengths_freeze_a_clamped_child_and_redistribute_to_the_rest() {
 
 #[test]
 fn flex_lengths_terminate_with_a_min_and_a_max_clamping_at_once() {
+    // Round 1 shares 100 as 50/50. The first item is clamped up to its
+    // minWidth 70 (violation +20) and the second is clamped down to its
+    // maxWidth 10 (violation -40). The violations add up to -20, so CSS
+    // §9.7 step 4c freezes only the item that violated its maxWidth; the
+    // first item is sized again in round 2 and takes the 90 that is left.
     let floored = FlexItem {
         basis: 0.0,
         weight: 1.0,
@@ -59,8 +64,32 @@ fn flex_lengths_terminate_with_a_min_and_a_max_clamping_at_once() {
         max: Some(10.0),
     };
     let sizes = resolve_flex_lengths(100.0, &[floored, capped]);
-    assert_eq!(sizes[0], 70.0);
-    assert_eq!(sizes[1], 10.0);
+    assert_eq!(sizes, vec![90.0, 10.0]);
+}
+
+#[test]
+fn flex_lengths_freeze_only_the_min_violators_when_the_violations_add_up_positive() {
+    // Round 1 shares 100 as 50/50. The first item is clamped up to its
+    // minWidth 60 (violation +10) and the second is clamped down to its
+    // maxWidth 45 (violation -5). The violations add up to +5, so only the
+    // item that violated its minWidth freezes. The second item is sized
+    // again in round 2 and takes the 40 that is left, under its maxWidth.
+    let floored = bounded(0.0, 1.0, Some(60.0), None);
+    let capped = bounded(0.0, 1.0, None, Some(45.0));
+    let sizes = resolve_flex_lengths(100.0, &[floored, capped]);
+    assert_eq!(sizes, vec![60.0, 40.0]);
+}
+
+#[test]
+fn flex_lengths_treat_a_negative_max_as_zero_when_shrinking() {
+    // The first item's maxWidth -50 floors it at 0, so the second item
+    // alone gives up the 50 the row is over: 0 + 100 fills the 100 free
+    // space. Before this change the loop kept -50 as the first item's
+    // size, so the deficit came out as 0 and the second item kept its
+    // whole 150 basis.
+    let capped = bounded(80.0, 1.0, None, Some(-50.0));
+    let sizes = resolve_flex_lengths(100.0, &[capped, item(150.0, 1.0)]);
+    assert_eq!(sizes, vec![0.0, 100.0]);
 }
 
 #[test]
@@ -285,4 +314,35 @@ fn flex_lengths_clamp_a_hostile_basis_before_choosing_the_direction() {
         ],
     );
     assert_eq!(sizes, vec![30.0, 5.0, 10.0]);
+}
+
+#[test]
+fn hypotheticals_fit_when_they_add_up_to_exactly_the_free_space() {
+    assert!(hypotheticals_fit(50.0, &[item(50.0, 1.0)]));
+}
+
+#[test]
+fn hypotheticals_do_not_fit_a_free_space_1pt_under_their_sum() {
+    assert!(!hypotheticals_fit(49.0, &[item(50.0, 1.0)]));
+}
+
+#[test]
+fn hypotheticals_of_zero_do_not_fit_a_negative_free_space() {
+    // Every hypothetical size is floored at 0, so their sum 0 is more than
+    // a free space of -5.
+    assert!(!hypotheticals_fit(-5.0, &[item(0.0, 1.0)]));
+}
+
+#[test]
+fn flex_lengths_stop_at_a_violation_total_of_exactly_epsilon() {
+    // Round 1 shares 2e as 1e / 1e (e = f64::EPSILON). The first item is
+    // clamped up to its minWidth 2e (violation +1e), so the violations add
+    // up to exactly e, which is within the `f64::EPSILON` tolerance of
+    // `freeze_violators`: the loop ends and the second item keeps its
+    // clamped size e. A tolerance smaller than e would freeze the first
+    // item and size the second item again as 0.
+    let e = f64::EPSILON;
+    let raised = bounded(0.0, 1.0, Some(2.0 * e), None);
+    let sizes = resolve_flex_lengths(2.0 * e, &[raised, item(0.0, 1.0)]);
+    assert_eq!(sizes, vec![2.0 * e, e]);
 }

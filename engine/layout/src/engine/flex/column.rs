@@ -2,7 +2,9 @@
 //! (heights measured, then shared) and the per-item main/cross offsets.
 //! Distribution math comes from `shojiku-layout-box`.
 
-use shojiku_layout_box::{FlexItem, auto_share, cross_offset, main_spacing, resolve_flex_lengths};
+use shojiku_layout_box::{
+    FlexItem, auto_share, cross_offset, hypotheticals_fit, main_spacing, resolve_flex_lengths,
+};
 
 use super::super::{Atom, Basis, Ctx};
 use super::{FlexKind, FlexSpec};
@@ -28,13 +30,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// sits at its CSS default of 0, that is every ordinary column: the
     /// default path never doubles a placement.
     ///
-    /// GROW ONLY. When the children's content heights already fill or
-    /// overflow a definite parent, they keep them and this returns
-    /// `None`. Shrinking on the ROW axis makes a long line re-wrap and
-    /// stay visible; height has no such fallback, so a column shrink
-    /// would only clip — and `column` is the default `direction`, so
-    /// mirroring CSS's implicit `flex-shrink: 1` here would re-size the
-    /// children of every container ever authored. Named as a deviation
+    /// GROW ONLY. When the children's measured heights add up to the
+    /// definite parent's height or more, or their hypothetical heights
+    /// (the measured heights clamped to their bounds, `hypotheticals_fit`)
+    /// do not fit it, they keep what they measured and this returns
+    /// `None`. The measured and the hypothetical heights differ for a
+    /// `list`, a `char_grid` and a `checkbox`, which do not clamp their auto
+    /// heights to `minHeight`/`maxHeight`. Shrinking on the ROW axis makes
+    /// a long line re-wrap and stay visible; height has no such fallback,
+    /// so a column shrink would only clip — and `column` is the default
+    /// `direction`, so mirroring CSS's implicit `flex-shrink: 1` here would
+    /// re-size the children of every container ever authored. Named as a deviation
     /// in `docs/engine/flex.md`.
     pub(super) fn plan_column(
         &mut self,
@@ -71,13 +77,23 @@ impl<'a, 'b> Ctx<'a, 'b> {
         }
         let gap = self.resolve_y(spec.gap, inner).unwrap_or(0.0).max(0.0);
         let free = h - gap * n.saturating_sub(1) as f64;
-        let heights = self.measure_column_heights(kinds, inner, depth);
-        // Grow only: no room means every child keeps what it measured,
-        // and the caller places against the plain parent basis.
-        if heights.iter().sum::<f64>() >= free {
+        let measured = self.measure_column_heights(kinds, inner, depth);
+        let items = self.column_flex_items(kinds, inner, &measured, &weights);
+        // Grow only: when the measured heights, or the hypothetical heights
+        // (the measured heights clamped to their bounds), do not fit, every
+        // child keeps what it measured, and the caller places against the
+        // plain parent basis. The measured heights are checked as well
+        // because a `list`, a `char_grid` and a `checkbox` do not clamp
+        // their auto heights to `minHeight`/`maxHeight`: the hypothetical
+        // height of such a child can be smaller than the height it is drawn
+        // at, so the hypothetical heights could fit a column that the drawn
+        // heights overflow. The measured-height check can be removed once
+        // `list`, `char_grid` and `checkbox` clamp their auto heights to
+        // `minHeight`/`maxHeight`.
+        let measured_sum: f64 = measured.iter().map(|(height, _)| height).sum();
+        if measured_sum >= free || !hypotheticals_fit(free, &items) {
             return None;
         }
-        let items = self.column_flex_items(kinds, inner, &heights, &weights);
         let shares = resolve_flex_lengths(free, &items);
         Some(
             shares
@@ -94,25 +110,28 @@ impl<'a, 'b> Ctx<'a, 'b> {
         )
     }
 
-    /// Each child as the resolution sees it: the content height it
+    /// Each child as a `FlexItem` for `resolve_flex_lengths`: the outer height it
     /// measured, its grow weight, and its `minHeight`/`maxHeight` bounds.
     ///
     /// The bounds are resolved against the CONTAINER, never against the
     /// share being computed — the same reason `plan_row` resolves them
     /// against `inner` and leaves `pct_w` pointing at the container.
-    /// They apply to the OUTER height, matching the measured bases.
+    /// `minHeight`/`maxHeight` bound the BORDER box, so each bound gets the
+    /// child's top and bottom margins added, matching the outer measured
+    /// bases and the outer shares (CSS §9.7 steps 1 and 2 compare outer
+    /// sizes, as `plan_row` does with the left and right margins).
     fn column_flex_items(
         &mut self,
         kinds: &[(usize, FlexKind)],
         inner: &Basis,
-        heights: &[f64],
+        measured: &[(f64, f64)],
         weights: &[f64],
     ) -> Vec<FlexItem> {
         kinds
             .iter()
-            .zip(heights)
+            .zip(measured)
             .zip(weights)
-            .map(|(((index, kind), basis), weight)| {
+            .map(|(((index, kind), (basis, margin)), weight)| {
                 let b = kind.box_();
                 let mark = self.enter_item(format!("items[{index}]"));
                 let min = self.resolve_y(b.min_height, inner);
@@ -121,35 +140,44 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 FlexItem {
                     basis: *basis,
                     weight: *weight,
-                    min,
-                    max,
+                    min: min.map(|min| min + margin),
+                    max: max.map(|max| max + margin),
                 }
             })
             .collect()
     }
 
-    /// Every flex child's content height, measured and thrown away.
+    /// Every flex child's outer height and its vertical margins, measured
+    /// in a parked placement whose atoms are discarded, as
+    /// `(height, top + bottom margin)` pairs.
     ///
     /// Mirrors `measure_row_cross`: the placement this makes is not the
     /// one the author gets, so it runs parked and nothing it emits may
-    /// escape. A child that produces no atom contributes 0 — the same
-    /// height it will contribute to the real pass, where it is skipped.
+    /// escape. The margins come from the measured atom's resolved box
+    /// rather than from resolving the child's edges again, which would
+    /// push a second `length_out_of_range` diagnostic for an out-of-range
+    /// margin. A child that produces no atom contributes 0 and no
+    /// margins — the same height it will contribute to the real pass,
+    /// where it is skipped.
     fn measure_column_heights(
         &mut self,
         kinds: &[(usize, FlexKind)],
         inner: &Basis,
         depth: usize,
-    ) -> Vec<f64> {
+    ) -> Vec<(f64, f64)> {
         let parked = self.begin_measure();
-        let heights = kinds
+        let measured = kinds
             .iter()
             .map(|(_, kind)| {
                 self.flex_child_atom(*kind, inner, depth)
-                    .map_or(0.0, |atom| atom.height)
+                    .map_or((0.0, 0.0), |atom| {
+                        let margin = atom.rb.map_or(0.0, |rb| rb.margin[0] + rb.margin[2]);
+                        (atom.height, margin)
+                    })
             })
             .collect();
         self.end_measure(parked);
-        heights
+        measured
     }
 
     /// Column main-axis (y) and cross-axis (x) offsets per flex atom:

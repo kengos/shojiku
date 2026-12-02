@@ -8,10 +8,14 @@
 //! `flex-shrink` with every factor at its initial 1, which is what makes
 //! a long line of text re-wrap instead of running off the row. An item
 //! that cannot grow (when the row grows) or shrink (when the row shrinks)
-//! is frozen at its hypothetical size first; then an item whose bound the
-//! distribution violates is frozen at that bound, and the difference
-//! between its target and the bound is distributed to the unfrozen
-//! items.
+//! is frozen at its hypothetical size first. Each round then clamps every
+//! unfrozen item to its bounds (floored at zero) and adds up the
+//! violations, the clamped size minus the target size (CSS §9.7 step 4c):
+//! a zero total ends the loop, a positive total freezes the items clamped
+//! up to their `minWidth`, and a negative total freezes the items clamped
+//! down to their `maxWidth` (or to 0). The items left unfrozen are sized
+//! again from their bases in the next round, so the difference between a
+//! frozen item's target and its bound is distributed to them.
 //!
 //! The loop is over NUMBERS, never over layout: each round freezes at
 //! least one item, so it runs at most `items.len()` rounds and the
@@ -42,7 +46,9 @@ pub struct FlexItem {
 ///
 /// Every returned size is finite and non-negative: hostile bases and
 /// bounds (`1e308`, `NaN`) reach here from templates, and a row cursor
-/// must never walk backwards.
+/// must never walk backwards. A negative `maxWidth` resolves the item to 0
+/// and a negative `minWidth` has no effect: each clamped size is raised to
+/// 0 before the round sums the violations and the frozen sizes.
 ///
 /// Follows CSS §9.7 steps 1 and 2 before the loop: each item's
 /// hypothetical size (its basis clamped to its bounds) decides whether the
@@ -53,8 +59,7 @@ pub struct FlexItem {
 /// under its `minWidth`, and can end under its `maxWidth`.
 pub fn resolve_flex_lengths(free: f64, items: &[FlexItem]) -> Vec<f64> {
     let mut sizes: Vec<f64> = items.iter().map(hypothetical).collect();
-    let total: f64 = sizes.iter().sum();
-    let grows = total <= free;
+    let grows = hypotheticals_fit(free, items);
     let mut frozen: Vec<bool> = items
         .iter()
         .zip(&sizes)
@@ -66,6 +71,15 @@ pub fn resolve_flex_lengths(free: f64, items: &[FlexItem]) -> Vec<f64> {
         shrink_to_fit(&mut sizes, items, &mut frozen, free);
     }
     sizes.iter().map(|s| sane(*s)).collect()
+}
+
+/// Whether the items' hypothetical main sizes (each basis clamped to its
+/// bounds and floored at zero, CSS §9.7 step 1) add up to no more than
+/// `free`. `resolve_flex_lengths` grows the items when this returns `true`
+/// and shrinks them when it returns `false`; `plan_column` grows the
+/// column's children only when it returns `true`.
+pub fn hypotheticals_fit(free: f64, items: &[FlexItem]) -> bool {
+    items.iter().map(hypothetical).sum::<f64>() <= free
 }
 
 /// An item's hypothetical main size: its basis clamped to its bounds (CSS
@@ -142,9 +156,10 @@ fn shrink_to_fit(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], fre
 }
 
 /// Sets each unfrozen item to its base plus (`sign` = +1) or minus
-/// (`sign` = −1) this round's share, freezing every one whose bounds the
-/// result violates. Returns whether anything froze — nothing frozen means
-/// the round settled and the loop is done.
+/// (`sign` = −1) this round's share, clamped to its bounds and floored at
+/// zero, then freezes the items CSS §9.7 step 4c chooses. Returns whether
+/// another round is needed: `false` means no item violated a bound (or the
+/// violations add up to zero) and every size is final.
 fn from_bases(
     sizes: &mut [f64],
     items: &[FlexItem],
@@ -152,7 +167,26 @@ fn from_bases(
     shares: &[f64],
     sign: f64,
 ) -> bool {
-    let mut froze = false;
+    let violations = clamp_unfrozen(sizes, items, frozen, shares, sign);
+    freeze_violators(frozen, &violations)
+}
+
+/// Sets each unfrozen item to its base plus (`sign` = +1) or minus
+/// (`sign` = −1) this round's share, clamped to its bounds and floored at
+/// zero. CSS §9.7 step 4c floors the content box size at zero;
+/// `clamp_unfrozen` floors the outer size instead, as `sane` does for every
+/// size in this module. Returns each unfrozen item's index with its
+/// violation: the clamped size minus the target size, positive when the item was clamped up to its
+/// `minWidth` and negative when it was clamped down to its `maxWidth` (or
+/// to 0).
+fn clamp_unfrozen(
+    sizes: &mut [f64],
+    items: &[FlexItem],
+    frozen: &[bool],
+    shares: &[f64],
+    sign: f64,
+) -> Vec<(usize, f64)> {
+    let mut violations = Vec::with_capacity(shares.len());
     let mut share_i = 0;
     for i in 0..sizes.len() {
         if frozen[i] {
@@ -160,14 +194,35 @@ fn from_bases(
         }
         let target = sane(sane(items[i].basis) + sign * shares[share_i]);
         share_i += 1;
-        let clamped = clamp_size(target, items[i].min, items[i].max);
+        let clamped = sane(clamp_size(target, items[i].min, items[i].max));
         sizes[i] = clamped;
-        if (clamped - target).abs() > f64::EPSILON {
-            frozen[i] = true;
-            froze = true;
+        violations.push((i, clamped - target));
+    }
+    violations
+}
+
+/// Freezes the items CSS §9.7 step 4c chooses from the round's violations:
+/// when the violations add up to zero (within `f64::EPSILON`), no item is
+/// frozen and the loop ends; when they add up to a positive number, the
+/// items clamped up to their `minWidth` freeze; when they add up to a
+/// negative number, the items clamped down to their `maxWidth` (or to 0)
+/// freeze. Items that do not freeze are sized again in the next round. Every violation is finite, so
+/// the total can overflow to an infinity but never becomes NaN: adding a
+/// finite value to an infinity keeps its sign. A positive total needs at
+/// least one positive violation and a negative total at least one negative
+/// violation, so every round that continues freezes an item. Returns
+/// whether another round is needed.
+fn freeze_violators(frozen: &mut [bool], violations: &[(usize, f64)]) -> bool {
+    let total: f64 = violations.iter().map(|(_, v)| *v).sum();
+    if total.abs() <= f64::EPSILON {
+        return false;
+    }
+    for (i, violation) in violations {
+        if (total > 0.0 && *violation > 0.0) || (total < 0.0 && *violation < 0.0) {
+            frozen[*i] = true;
         }
     }
-    froze
+    true
 }
 
 /// The frozen items' current sizes, summed.

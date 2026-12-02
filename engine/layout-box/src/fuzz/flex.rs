@@ -15,9 +15,12 @@
 //! each weight 0 or at least `f64::MIN_POSITIVE`), it also asserts:
 //! every size is within its bounds (`minWidth` winning over `maxWidth`);
 //! when the bases clamped to their bounds fit the free space and no item
-//! has a weight, every item gets its clamped basis; and with no bounds at
-//! all the sizes add up to the free space (to zero, when the free space is
-//! negative) unless no item has a weight in a row with room.
+//! has a weight, every item gets its clamped basis; when the row shrinks
+//! and no item has a positive `minWidth`, the sizes add up to no more than
+//! the free space (zero, when it is negative), whatever the `maxWidth`s
+//! are, negative ones included; and with no bounds at all the sizes add up
+//! to the free space (to zero, when the free space is negative) unless no
+//! item has a weight in a row with room.
 
 use super::{assert_close, body_lines, close, in_range, number, setting};
 use crate::{FlexItem, clamp_size, resolve_flex_lengths};
@@ -50,6 +53,10 @@ pub struct FlexPaths {
     /// A size is at its item's `maxWidth`, and the same row without that
     /// `maxWidth` resolves the item over it.
     pub max_bound: bool,
+    /// The shrinking-row check (the sizes add up to no more than the free
+    /// space, or 0 when it is negative) ran on a row where at least one
+    /// item has a `maxWidth` and no item has a positive `minWidth`.
+    pub shrink_fit: bool,
     /// `space_*` distributed a positive free space.
     pub spread: bool,
     /// A row of at least one item held a value outside the caller range.
@@ -197,6 +204,16 @@ fn check_caller(free: f64, items: &[FlexItem], sizes: &[f64], paths: &mut FlexPa
                 paths.max_bound |= resolve_with(free, items, at, unbounded) > max;
             }
         }
+    }
+    if !grows && items.iter().all(|i| i.min.is_none_or(|min| min <= 0.0)) {
+        let limit = free.max(0.0);
+        let scale = items.iter().map(|i| i.basis).sum();
+        let sum: f64 = sizes.iter().sum();
+        assert!(
+            sum <= limit || close(sum, limit, scale),
+            "the sizes of a shrinking row are over the free space"
+        );
+        paths.shrink_fit |= items.iter().any(|i| i.max.is_some());
     }
     if !inflexible && items.iter().all(|i| i.min.is_none() && i.max.is_none()) {
         let want = if grows { free } else { free.max(0.0) };

@@ -16,6 +16,7 @@ fn every_kind_of_row_sets_its_flag() {
     assert!(flex("free=NaN\n1e308 NaN\n").hostile);
     assert!(flex("free=-5 justify=center align=start auto=l\n1 1\n").shrink);
     assert!(flex("free=10 align=stretch justify=between\n1 1\n").grow);
+    assert!(flex("free=100\n80 1 - -50\n150 1\n").shrink_fit);
 }
 
 #[test]
@@ -74,6 +75,51 @@ fn sizes_that_miss_the_free_space_fail() {
         max: None,
     }];
     check_caller(10.0, &items, &[5.0], &mut FlexPaths::default());
+}
+
+#[test]
+#[should_panic(expected = "over the free space")]
+fn sizes_of_a_shrinking_row_over_the_free_space_fail() {
+    let items = [FlexItem {
+        basis: 20.0,
+        weight: 1.0,
+        min: None,
+        max: Some(30.0),
+    }];
+    check_caller(10.0, &items, &[15.0], &mut FlexPaths::default());
+}
+
+#[test]
+#[should_panic(expected = "over the free space")]
+fn sizes_of_a_shrinking_row_over_the_free_space_fail_with_a_zero_min_width() {
+    // A minWidth of 0 is not positive, so the shrinking-row property
+    // still applies.
+    let items = [FlexItem {
+        basis: 20.0,
+        weight: 1.0,
+        min: Some(0.0),
+        max: Some(30.0),
+    }];
+    check_caller(10.0, &items, &[15.0], &mut FlexPaths::default());
+}
+
+#[test]
+fn a_growing_row_with_a_max_width_does_not_set_shrink_fit() {
+    assert!(!flex("free=100\n10 1 - 20\n").shrink_fit);
+}
+
+#[test]
+fn only_a_shrinking_row_with_a_max_width_sets_shrink_fit() {
+    assert!(!flex("free=50\n40 1\n40 1\n").shrink_fit);
+    assert!(flex("free=50\n40 1 - 100\n40 1\n").shrink_fit);
+}
+
+#[test]
+fn a_shrinking_row_with_a_positive_min_width_may_exceed_the_free_space() {
+    // The 60pt minWidth keeps the sizes at 60 and 0 under a free space of
+    // 50, which is correct, so the shrinking-row property does not apply
+    // and does not set `shrink_fit`.
+    assert!(!flex("free=50\n40 1 60\n40 1 - 100\n").shrink_fit);
 }
 
 #[test]

@@ -105,6 +105,11 @@ Paint order stays document order.
   and takes its `flexGrow` share of what is left. It costs nothing unless
   asked for, since the default is 0. An auto-height column has no
   leftover to share, exactly as CSS says of an indefinite main size.
+  `minHeight` and `maxHeight` bound the child's border box, so the share a
+  child can take also includes its top and bottom margins: a child with
+  10pt margins and `maxHeight: 50` grows to a 50pt border box, 70pt with
+  its margins, as a row child's `maxWidth` does with its left and right
+  margins.
 - **A row that cannot fit shrinks before it overflows.** When the
   children's content is wider than the container they give the excess
   back in proportion to their bases — CSS's `flex-shrink: 1` — so text
@@ -118,6 +123,18 @@ Paint order stays document order.
   `minWidth`. Whether the row grows or shrinks is decided from the
   children's widths clamped to their bounds (CSS's hypothetical main
   size).
+  When one round clamps one child up to its `minWidth` and another down
+  to its `maxWidth`, CSS's sign rule decides which children are frozen
+  at their clamped width: if the amounts the clamps moved the children add
+  up to a positive number, only the children clamped up to their
+  `minWidth` freeze; if they add up to a negative number, only the
+  children clamped down to their `maxWidth` freeze; the others are sized
+  again from the space that is left. A negative `maxWidth` (or a
+  `maxWidth` that a negative margin makes negative on the outer size) acts
+  as 0, and a negative `minWidth` has no effect: a child is never narrower
+  than 0, so a child with a negative `maxWidth` takes no width in the row.
+  The same rule applies to the children of a column (`minHeight`,
+  `maxHeight`).
   Only a row that still does not fit afterwards warns `flex_row_overflow`.
 - **Auto margins beat alignment and justification** (CSS order): on the
   main axis they absorb all free space before `justifyContent`; on the
@@ -140,9 +157,20 @@ Paint order stays document order.
   happened to get, which would make one authored `10%` mean different
   numbers depending on how many siblings there were.
 - **Known deviation from CSS**: a `column` grows but never SHRINKS.
-  When its children's content heights already exceed a definite parent
-  height they keep them, rather than being squeezed in proportion the way
-  a row's widths are. Shrinking a width makes text re-wrap and stay
+  When its children's measured heights already fill a definite parent
+  height, or their hypothetical heights (their measured heights clamped to
+  `minHeight`/`maxHeight`) do not fit it, they keep their measured
+  heights. Both checks are needed because a `list`, a `char_grid` and a
+  `checkbox` do not clamp their auto heights to `minHeight`/`maxHeight`:
+  a 100pt `list` with `maxHeight: 20` is drawn 100pt tall but counts as
+  20pt in the second check. When the measured heights do fit, the column
+  counts such a child at its `maxHeight` but draws it at its measured
+  height, so a `flexGrow` sibling grows too tall, and the children end
+  below the end of the column by the child's measured height minus its
+  `maxHeight`. A child drawn shorter than its `minHeight` is counted at its
+  `minHeight`, so the bottom of the column stays empty by the `minHeight`
+  minus the child's measured height. The children are not squeezed in proportion the
+  way a row's widths are. Shrinking a width makes text re-wrap and stay
   visible; height has no equivalent, so a column shrink would only clip —
   and `column` is the default `direction`, so it would re-size the
   children of every container ever authored. Deliberate, and the reason

@@ -43,6 +43,10 @@ fn every_flex_seed_keeps_the_distribution_properties() {
         (paths.iter().any(|p| p.min_bound), "a size at its minWidth"),
         (paths.iter().any(|p| p.max_bound), "a size at its maxWidth"),
         (
+            paths.iter().any(|p| p.shrink_fit),
+            "the shrinking-row check on a row with a maxWidth",
+        ),
+        (
             paths.iter().any(|p| p.spread),
             "space_* distributing a positive free space",
         ),

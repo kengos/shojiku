@@ -213,3 +213,89 @@ fn a_row_whose_min_widths_do_not_fit_shrinks_the_other_child_without_a_warning()
         "the shrunk row fits: {diags:?}"
     );
 }
+
+/// A 100pt row of two bordered children with `flexBasis: 0` and
+/// `flexGrow: 1`, with `first` and `second` appended to their `box`
+/// mappings. Returns each child's border box as `(x, w)` and whether the
+/// row reported `flex_row_overflow`.
+fn two_shares(first: &str, second: &str) -> (Vec<(f64, f64)>, bool) {
+    let child = |extra: &str| {
+        format!(
+            "- type: container\n  box: {{ h: 20, flexBasis: 0, flexGrow: 1{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: x"
+        )
+    };
+    let children = format!("{}\n{}", child(first), child(second));
+    let yaml = container_body("{ x: 0, y: 0, w: 100, h: 40, direction: row }", &children);
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let boxes = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.x, r.w))
+        .collect();
+    let overflow = diags.iter().any(|d| d.code == "flex_row_overflow");
+    (boxes, overflow)
+}
+
+#[test]
+fn a_min_width_and_a_max_width_violated_together_freeze_only_the_max_width_child() {
+    // Even split 50/50. The minWidth 70 child is clamped up by 20 and the
+    // maxWidth 10 child is clamped down by 40: the violations add up negative, so
+    // only the maxWidth child freezes and the minWidth child is sized
+    // again from the 90 that is left.
+    let (r, overflow) = two_shares(", minWidth: 70", ", maxWidth: 10");
+    assert_eq!(r, vec![(0.0, 90.0), (90.0, 10.0)]);
+    assert!(!overflow);
+}
+
+#[test]
+fn a_negative_max_width_child_resolves_to_zero_in_a_shrinking_row() {
+    // The first child's maxWidth -50 floors it at 0, so the second child
+    // shrinks to the 100pt width of the row and the row does not
+    // overflow. Before this change the loop summed -50 as the first child's
+    // width, so the long text kept its full width.
+    let child = |extra: &str, text: &str| {
+        format!(
+            "- type: container\n  box: {{ h: 20{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: {text}"
+        )
+    };
+    let children = format!(
+        "{}\n{}",
+        child(", maxWidth: -50", "AB"),
+        child("", "ABCDEFGHIJKLMNOP")
+    );
+    let yaml = container_body("{ x: 0, y: 0, w: 100, h: 40, direction: row }", &children);
+    let (doc, diags) = run(&yaml, json!({}));
+    let rects = rect_shapes(&doc.pages[0]);
+    assert_eq!(rects.last().map(|r| r.w), Some(100.0));
+    assert!(
+        !diags.iter().any(|d| d.code == "flex_row_overflow"),
+        "the row fits: {diags:?}"
+    );
+}
+
+#[test]
+fn a_max_width_under_a_negative_left_margin_floors_the_outer_size_at_zero() {
+    // maxWidth 10 with a left margin of -30 is a valid pair whose outer
+    // bound is -20. The child's outer width floors at 0, so the second
+    // child shrinks to the 100pt width of the row and the row does not
+    // overflow.
+    let child = |extra: &str, text: &str| {
+        format!(
+            "- type: container\n  box: {{ h: 20{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: {text}"
+        )
+    };
+    let children = format!(
+        "{}\n{}",
+        child(", maxWidth: 10, margin: { left: -30 }", "AB"),
+        child("", "ABCDEFGHIJKLMNOP")
+    );
+    let yaml = container_body("{ x: 0, y: 0, w: 100, h: 40, direction: row }", &children);
+    let (doc, diags) = run(&yaml, json!({}));
+    let rects = rect_shapes(&doc.pages[0]);
+    assert_eq!(rects.first().map(|r| r.w), Some(10.0), "its own maxWidth");
+    assert_eq!(rects.last().map(|r| r.w), Some(100.0));
+    assert!(
+        !diags.iter().any(|d| d.code == "flex_row_overflow"),
+        "the row fits: {diags:?}"
+    );
+}

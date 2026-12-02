@@ -18,7 +18,7 @@ mod resolve;
 mod resolved;
 
 pub use flex::{
-    FlexItem, auto_share, cross_offset, equal_share, grow_shares, main_spacing,
+    FlexItem, auto_share, cross_offset, equal_share, grow_shares, hypotheticals_fit, main_spacing,
     resolve_flex_lengths,
 };
 pub use grid::{equal_track, track_offsets};
