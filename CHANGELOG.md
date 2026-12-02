@@ -75,6 +75,17 @@ platform binaries.
   Percent-encode the path or query and write the domain as punycode in the
   value given as `link.url` (template or params). The Designer's link field
   shows the same refusal when you leave the field.
+- **A `link:` URL with a space, one of `` "<>\^`{|} ``, or a user before the host
+  is now refused.** RFC 3986 has no place for those characters, so a viewer
+  reads such a URL differently or not at all (`tel:03 1234 5678` is the
+  usual case). For such a URL the engine writes no link, reports
+  `link_url_invalid_character`, and still renders the item; percent-encode
+  the character (`%20` for a space) in the value given as `link.url`
+  (template or params). A `http:` or `https:` URL with an `@` before the
+  host (`user@host`, `user:pass@host`) is refused the same way with
+  `link_url_userinfo`; remove the user. An `@` in the path, the query, the
+  fragment or a `mailto:` address is unchanged. The Designer's link field
+  shows both refusals when you leave the field.
 - **A `shojiku_core::yaml::Value` read as a Rust type fails with
   `shojiku_core::yaml::TreeError`**, where it failed with
   `serde::de::value::Error`. The message is word for word the same. Only
@@ -370,6 +381,12 @@ platform binaries.
 
 ### Security
 
+- **A `link:` URL can no longer name a user before the host.** In
+  `https://bank.example@evil.example/` the text before the `@` is a user
+  name, so the link opens `evil.example` while a viewer's link preview
+  and the printed page read `bank.example`. The engine now writes no link for
+  an `http:` or `https:` URL with an `@` before the host, and reports
+  `link_url_userinfo`.
 - **An SVG with very large or infinite coordinates no longer crashes the
   renderers.** Both backends draw in single precision: two shapes far
   apart made the PDF backend panic when it combined their bounds, a curve

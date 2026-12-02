@@ -17,7 +17,7 @@
 //! compiled by `clippy --all-features` but invisible to the coverage gate.
 //! Nothing here is API.
 
-use crate::engine::link::{LinkReject, MAX_LINK_URL, check_link_url};
+use crate::engine::link::{LinkReject, MAX_LINK_URL, URI_EXCLUDED, check_link_url};
 
 #[cfg(test)]
 mod tests;
@@ -54,6 +54,10 @@ pub struct LinkPaths {
     pub refused_scheme: bool,
     /// Refused: contains a character outside 7-bit ASCII.
     pub refused_not_ascii: bool,
+    /// Refused: contains a space or another character a URI does not allow.
+    pub refused_invalid_character: bool,
+    /// Refused: an `http:` or `https:` authority holds an `@`.
+    pub refused_userinfo: bool,
 }
 
 /// Runs one fuzz input through the link-URL gate as an interpolated URL and
@@ -74,6 +78,8 @@ pub fn link_url(input: &str) -> LinkPaths {
         Err(LinkReject::Control) => paths.refused_control = true,
         Err(LinkReject::Scheme) => paths.refused_scheme = true,
         Err(LinkReject::NotAscii) => paths.refused_not_ascii = true,
+        Err(LinkReject::InvalidCharacter) => paths.refused_invalid_character = true,
+        Err(LinkReject::Userinfo) => paths.refused_userinfo = true,
     }
     paths
 }
@@ -104,6 +110,10 @@ fn assert_link_rule(input: &str, accepted: &str) {
         accepted.is_ascii(),
         "the accepted URL contains a non-ASCII character"
     );
+    assert!(
+        !accepted.bytes().any(|byte| URI_EXCLUDED.contains(&byte)),
+        "the accepted URL contains a URI-excluded byte"
+    );
     let lowered = accepted.to_ascii_lowercase();
     assert!(
         ALLOWED_SCHEMES
@@ -111,4 +121,20 @@ fn assert_link_rule(input: &str, accepted: &str) {
             .any(|scheme| lowered.starts_with(scheme)),
         "the accepted URL does not start with an allowed scheme"
     );
+    // Computed without calling `http_authority`, so this assertion still
+    // fails when `http_authority` returns the wrong authority: the authority
+    // is the characters after `http:` or `https:` and any run of `/`, up to
+    // the next `/`, `?` or `#`.
+    if lowered.starts_with("http:") || lowered.starts_with("https:") {
+        let (_, after_scheme) = accepted.split_once(':').unwrap_or_default();
+        let authority: String = after_scheme
+            .trim_start_matches('/')
+            .chars()
+            .take_while(|ch| !matches!(ch, '/' | '?' | '#'))
+            .collect();
+        assert!(
+            !authority.contains('@'),
+            "the accepted URL names userinfo in its http(s) authority"
+        );
+    }
 }

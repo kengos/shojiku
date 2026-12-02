@@ -145,6 +145,20 @@ describe('committing a url', () => {
     expect(screen.getByRole('status').textContent).toContain('ASCII');
   });
 
+  it('refuses a url with a space, authors NOTHING, and shows the percent-encoding hint (%20)', () => {
+    const controller = draw({ type: 'text', text: 'hi' });
+    fireEvent.blur(url(), { target: { value: 'tel:03 1234 5678' } });
+    expect(controller.applyAll).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toContain('%20');
+  });
+
+  it('refuses a url with a user before the host, authors NOTHING, and shows the userinfo message (@)', () => {
+    const controller = draw({ type: 'text', text: 'hi' });
+    fireEvent.blur(url(), { target: { value: 'https://bank.example@evil.example/' } });
+    expect(controller.applyAll).not.toHaveBeenCalled();
+    expect(screen.getByRole('status').textContent).toContain('@');
+  });
+
   it('names the BYTE cap when the url is too long', () => {
     // The other arm of the refusal message. The number in it is the engine's
     // own `MAX_LINK_URL`, passed as an ICU arg rather than written into six
@@ -381,7 +395,7 @@ describe('the produced file (real editor)', () => {
     // anchor sigil, a tag sigil, a comment marker and a quote all mean
     // something to the parser. What the file must satisfy is that reading it
     // back yields the SAME string — which is what re-selecting proves.
-    const nasty = 'https://x.test/?a=*b&c=!!str&d=%23e"f\'g';
+    const nasty = "https://x.test/?a=*b&c=!!str&d=%23e'f[1]";
     render(<Harness source={SOURCE} />);
     fireEvent.blur(url(), { target: { value: nasty } });
     // Read back through a fresh parse of the produced text, not through the

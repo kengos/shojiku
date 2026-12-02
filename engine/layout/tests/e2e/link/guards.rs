@@ -46,6 +46,29 @@ fn bidi_override_url_via_params_is_dropped() {
 }
 
 #[test]
+fn url_with_a_space_via_params_is_dropped() {
+    // A space is not a URI character; layout omits the link, reports
+    // `link_url_invalid_character`, and still renders the page.
+    dropped_with(
+        &linked_text("\"{u}\""),
+        json!({ "u": "tel:03 1234 5678" }),
+        "link_url_invalid_character",
+    );
+}
+
+#[test]
+fn userinfo_url_via_params_is_dropped() {
+    // `bank.example@evil.example` opens `evil.example` while reading as
+    // `bank.example`; layout omits the link, reports `link_url_userinfo`, and
+    // still renders the page.
+    dropped_with(
+        &linked_text("\"{u}\""),
+        json!({ "u": "https://bank.example@evil.example/login" }),
+        "link_url_userinfo",
+    );
+}
+
+#[test]
 fn static_file_url_is_dropped() {
     dropped_with(
         &linked_text("\"file:///C:/secrets.txt\""),

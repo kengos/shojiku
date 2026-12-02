@@ -15,7 +15,13 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { LINK_SCHEMES, LINK_TYPES, MAX_LINK_URL_BYTES, trimLinkUrl } from './linkModel';
+import {
+  LINK_SCHEMES,
+  LINK_TYPES,
+  MAX_LINK_URL_BYTES,
+  trimLinkUrl,
+  URI_EXCLUDED,
+} from './linkModel';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 
@@ -43,15 +49,34 @@ describe('the link gate the panel mirrors', () => {
     expect(Number(match?.[1])).toBe(MAX_LINK_URL_BYTES);
   });
 
-  it('link.rs checks ASCII after the scheme allowlist', () => {
-    // `check_link_url` runs `if !trimmed.is_ascii() { … }` after the allowlist
-    // test, so a URL outside the allowlist still gets `LinkReject::Scheme`.
+  it('reads the same set of ASCII characters a URI does not allow', () => {
+    // `pub(crate) const URI_EXCLUDED: &[u8] = b" \"<>\\^`{|}";` — a Rust byte string,
+    // unescaped here the two ways it uses (`\"` and `\\`).
+    const match = /const URI_EXCLUDED: &\[u8\] = b"((?:[^"\\]|\\.)*)";/.exec(source);
+    expect(match, 'URI_EXCLUDED moved in link.rs').not.toBeNull();
+    const chars = (match?.[1] ?? '').replace(/\\(.)/g, '$1');
+    expect(chars.length).toBeGreaterThan(0);
+    expect([...chars].sort()).toEqual([...URI_EXCLUDED].sort());
+  });
+
+  it('link.rs runs its checks in the order the panel mirrors', () => {
+    // empty, too long, control, scheme, non-ASCII, URI characters, userinfo.
     const body = source.slice(source.indexOf('fn check_link_url'));
+    const order = [
+      'LinkReject::Empty',
+      'LinkReject::TooLong',
+      'LinkReject::Control',
+      'LinkReject::Scheme',
+      'LinkReject::NotAscii',
+      'LinkReject::InvalidCharacter',
+      'LinkReject::Userinfo',
+    ].map((reject) => body.indexOf(reject));
     expect(
-      body.includes('is_ascii()'),
-      'check_link_url in link.rs no longer calls is_ascii()',
+      order.every((at) => at >= 0),
+      'a LinkReject moved out of check_link_url',
     ).toBe(true);
-    expect(body.indexOf('LinkReject::Scheme')).toBeLessThan(body.indexOf('is_ascii()'));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(body.includes('is_ascii()'), 'check_link_url no longer calls is_ascii()').toBe(true);
   });
 
   it('gates the RESOLVED url, which is why an interpolating one is passed through', () => {

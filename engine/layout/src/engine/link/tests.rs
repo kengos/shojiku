@@ -1,6 +1,6 @@
 //! Unit tests for the URL gate: allowlist, case tricks, hostile values.
 
-use super::{LinkReject, MAX_LINK_URL, check_link_url};
+use super::{LinkReject, MAX_LINK_URL, URI_EXCLUDED, check_link_url};
 
 #[test]
 fn allowed_schemes_pass_and_trim() {
@@ -72,12 +72,6 @@ fn non_ascii_characters_are_rejected_after_the_scheme_check() {
     ] {
         assert_eq!(check_link_url(url), Err(LinkReject::NotAscii), "{url:?}");
     }
-    // `check_link_url` accepts an interior ASCII space: it is ASCII, although a
-    // URI may not contain it.
-    assert_eq!(
-        check_link_url("https://example.com/a b"),
-        Ok("https://example.com/a b")
-    );
     // `check_link_url` trims before it checks, so leading and trailing ASCII
     // spaces do not cause a refusal.
     assert_eq!(
@@ -100,6 +94,83 @@ fn scheme_and_control_rejections_take_priority_over_non_ascii() {
     assert_eq!(
         check_link_url("https://example.com/\u{85}a"),
         Err(LinkReject::Control)
+    );
+}
+
+#[test]
+fn characters_a_uri_does_not_allow_are_rejected() {
+    // Each byte of `URI_EXCLUDED` (the space included), in a path.
+    for ch in [' ', '"', '<', '>', '\\', '^', '`', '{', '|', '}'] {
+        let url = format!("https://example.com/a{ch}b");
+        assert_eq!(
+            check_link_url(&url),
+            Err(LinkReject::InvalidCharacter),
+            "{url:?}"
+        );
+    }
+    assert_eq!(
+        check_link_url("tel:03 1234 5678"),
+        Err(LinkReject::InvalidCharacter)
+    );
+    // The exclusion list is exactly those ten bytes.
+    assert_eq!(URI_EXCLUDED, b" \"<>\\^`{|}");
+    // Characters a URI allows are accepted; `%zz` is accepted because `%` is
+    // not validated, and the position of `[` and `]` is not checked.
+    for url in [
+        "https://example.com/%zz",
+        "https://[::1]/a",
+        "https://example.com/a[0]=1",
+        "https://example.com/a-b_c.d~e!$&'()*+,;=:@/?#",
+    ] {
+        assert!(check_link_url(url).is_ok(), "{url}");
+    }
+}
+
+#[test]
+fn userinfo_before_the_host_is_rejected_for_http_and_https() {
+    for url in [
+        "https://bank.example@evil.example/",
+        "http://bank.example@evil.example",
+        "https://user:pass@host/",
+        "HTTPS://a@b",
+        "https:bank@evil",
+        "https:///bank@evil",
+        "https://a@b?x=1",
+        "https://a@b#frag",
+        "https://@host/",
+    ] {
+        assert_eq!(check_link_url(url), Err(LinkReject::Userinfo), "{url}");
+    }
+}
+
+#[test]
+fn an_at_sign_outside_the_authority_is_accepted() {
+    for url in [
+        "https://a/b@c",
+        "https://a?x=@",
+        "https://a#@",
+        "http://example.com/@user",
+        "mailto:a@b.example",
+        "tel:+81@3",
+    ] {
+        assert_eq!(check_link_url(url), Ok(url), "{url}");
+    }
+}
+
+#[test]
+fn the_uri_checks_run_after_the_scheme_and_ascii_checks() {
+    // Scheme first: an unlisted scheme with a space or `@` keeps `Scheme`.
+    assert_eq!(check_link_url("javascript:a b"), Err(LinkReject::Scheme));
+    assert_eq!(check_link_url("ftp://a@b/"), Err(LinkReject::Scheme));
+    // Non-ASCII before the URI checks.
+    assert_eq!(check_link_url("http://例 x"), Err(LinkReject::NotAscii));
+    assert_eq!(check_link_url("http://例@x"), Err(LinkReject::NotAscii));
+    // Control before the URI checks.
+    assert_eq!(check_link_url("https://a b\nc"), Err(LinkReject::Control));
+    // Invalid character before userinfo.
+    assert_eq!(
+        check_link_url("https://a@b/ c"),
+        Err(LinkReject::InvalidCharacter)
     );
 }
 

@@ -217,6 +217,10 @@ export const en: LanguageCatalog = {
     link_url_too_long: 'link URL exceeds {max} bytes; link dropped',
     link_url_not_ascii:
       'link URL must be 7-bit ASCII (percent-encode or punycode other characters); link dropped',
+    link_url_invalid_character:
+      'link URL contains a character a URI does not allow (a space, double quote, angle bracket, backslash, caret, backtick, curly brace or vertical bar); percent-encode it; link dropped',
+    link_url_userinfo:
+      'link URL names a user before the host (`user@host`), so the link opens a different host than it appears to; link dropped',
     qr_content_too_long: 'qr_code content is {bytes} bytes (over the {max} cap); item skipped',
     char_grid_clamped:
       'grid {columns}×{lines} is outside 1..={max} cells per sheet; clamped to {clamped_columns}×{clamped_lines}',
@@ -1254,6 +1258,10 @@ export const en: LanguageCatalog = {
       'This address is longer than {max} bytes, which is more than a PDF link can carry.',
     'panel.link.problem.notAscii':
       'A link address can only use ASCII characters. Percent-encode other characters in the path or query, and write a domain name as punycode (xn--…).',
+    'panel.link.problem.invalidCharacter':
+      "A link address cannot contain a space or any of \" < > \\ ^ ` '{' | '}'. Replace each with its percent-encoded form, such as %20 for a space.",
+    'panel.link.problem.userinfo':
+      'A link address cannot name a user before the host (the part before an @), because the link would open a different site than it shows. Remove that part.',
     'panel.ruby.title': 'Ruby (furigana)',
     'panel.ruby.spacing':
       'Readings sit in the space between lines, and lines do not move apart for them. If they touch the neighbouring line, increase “{lineHeight}”. The first line’s readings stick out of the box (above it in horizontal text, to its right in vertical text); to keep them inside, add “{padding}”.',

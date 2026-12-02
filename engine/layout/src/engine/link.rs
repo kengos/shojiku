@@ -37,15 +37,31 @@ pub(crate) enum LinkReject {
     /// URL with a non-ASCII path, query or host, the author percent-encodes
     /// the path or query and writes the host as punycode.
     NotAscii,
+    /// Contains one of [`URI_EXCLUDED`] (the space included). RFC 3986 has no
+    /// place for them, so a viewer reads the URL differently (or not at all);
+    /// the author percent-encodes them.
+    InvalidCharacter,
+    /// An `http:` or `https:` URL whose authority holds an `@`
+    /// (`https://bank.example@evil.example/`): the text before the `@` is
+    /// userinfo, so the link opens a different host than it reads as.
+    Userinfo,
 }
+
+/// The ASCII characters RFC 3986 has no place for: the space, `"`, `<`, `>`,
+/// `\`, `^`, a backtick, `{`, `|` and `}`. `%` is not validated (`%zz` only
+/// fails to open in a viewer), nor is the position of `[` and `]`.
+pub(crate) const URI_EXCLUDED: &[u8] = b" \"<>\\^`{|}";
 
 /// Gates one resolved URL: `Ok` carries the trimmed form to emit.
 ///
 /// The checks run in this order: empty, over [`MAX_LINK_URL`] bytes, control
-/// character, scheme, non-ASCII character. The scheme check runs before the
-/// non-ASCII check so that an input outside the scheme allowlist still
-/// returns `Err(LinkReject::Scheme)`. An accepted URL is trimmed, within the
-/// cap, and made only of the bytes `0x20..=0x7E`.
+/// character, scheme, non-ASCII character, [`URI_EXCLUDED`] byte (the space
+/// included), userinfo. Each check runs after the ones before it, so an input
+/// refused earlier keeps its result (an input outside the scheme allowlist
+/// still returns `Err(LinkReject::Scheme)`). An accepted URL is trimmed,
+/// within the cap, made only of the bytes `0x20..=0x7E` except the
+/// [`URI_EXCLUDED`] ones, and, for `http:` and `https:`, has no `@` in its
+/// authority.
 pub(crate) fn check_link_url(url: &str) -> Result<&str, LinkReject> {
     let trimmed = url.trim();
     if trimmed.is_empty() {
@@ -67,7 +83,25 @@ pub(crate) fn check_link_url(url: &str) -> Result<&str, LinkReject> {
     if !trimmed.is_ascii() {
         return Err(LinkReject::NotAscii);
     }
+    if trimmed.bytes().any(|byte| URI_EXCLUDED.contains(&byte)) {
+        return Err(LinkReject::InvalidCharacter);
+    }
+    if http_authority(trimmed).is_some_and(|authority| authority.contains('@')) {
+        return Err(LinkReject::Userinfo);
+    }
     Ok(trimmed)
+}
+
+/// The authority of an `http:` or `https:` URL, `None` for any other
+/// scheme. The WHATWG URL parser reads `https:bank@evil` and
+/// `https:///bank@evil` as `https://bank@evil`, so every `/` after the colon
+/// is skipped; the authority then runs to the next `/`, `?` or `#`.
+fn http_authority(url: &str) -> Option<&str> {
+    let rest = ["https:", "http:"]
+        .iter()
+        .find(|scheme| starts_with_ignore_case(url, scheme))
+        .map(|scheme| url[scheme.len()..].trim_start_matches('/'))?;
+    rest.split(['/', '?', '#']).next()
 }
 
 /// ASCII-case-insensitive prefix test (schemes are ASCII; `JaVaScRiPt:`
@@ -112,6 +146,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
             }
             Err(LinkReject::NotAscii) => {
                 self.diags.push(Diagnostic::new(Code::LinkUrlNotAscii));
+                None
+            }
+            Err(LinkReject::InvalidCharacter) => {
+                self.diags
+                    .push(Diagnostic::new(Code::LinkUrlInvalidCharacter));
+                None
+            }
+            Err(LinkReject::Userinfo) => {
+                self.diags.push(Diagnostic::new(Code::LinkUrlUserinfo));
                 None
             }
         }
