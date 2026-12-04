@@ -155,11 +155,11 @@ impl ResolvedBox {
 
     /// Border-box height for a known outer height `outer_h` (the height
     /// that includes the top and bottom margins): `outer_h` minus the top
-    /// margin, then minus the bottom margin. Not clamped at 0: the
-    /// pagination callers pass an outer height that was built by adding
-    /// both margins to a border-box height, and the subtraction undoes
-    /// that addition. A caller that needs a lower bound applies it to the
-    /// returned value, as [`Self::h_or_fill`] does.
+    /// margin, then minus the bottom margin. Not clamped at 0: a caller
+    /// that needs a lower bound applies it to the returned value, as
+    /// [`Self::h_or_fill`] does. An `outer_h` that the caller raised to 0
+    /// from a negative sum of a border-box height and the two margins
+    /// gives a value other than that border-box height.
     pub fn border_h(&self, outer_h: f64) -> f64 {
         outer_h - self.margin[0] - self.margin[2]
     }

@@ -167,7 +167,9 @@ fn per_side_borders_on_every_fragment_span_the_box_height_without_its_vertical_m
     for page in &doc.pages {
         let bands = rect_shapes(page);
         assert_eq!(bands.len(), 4, "every side on every fragment");
-        // Each band is centered on its edge of the border box (y 3..33).
+        // Each band is centered on its edge of the border box (y 3..33). The
+        // right band also extends half its 1pt width past the top and the
+        // bottom edge (y = 3 − 0.5, height = 30 + 1).
         assert_eq!((bands[0].y, bands[0].h), (2.0, 2.0), "top");
         assert_eq!((bands[1].y, bands[1].h), (2.5, 31.0), "right");
         assert_eq!((bands[2].y, bands[2].h), (31.0, 4.0), "bottom");

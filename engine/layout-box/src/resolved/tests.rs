@@ -223,9 +223,12 @@ fn h_or_fill_is_none_when_the_top_or_the_bottom_margin_is_auto() {
     let (rb, d) = resolve("{ margin: { top: 3, bottom: auto } }", &FILL_40);
     assert!(d.is_empty(), "diagnostics: {d:?}");
     assert_eq!(rb.h_or_fill(&FILL_40), None);
+}
 
-    // An auto margin on the left or the right does not stop the fill:
-    // 40 - 3 (top) - 5 (bottom).
+#[test]
+fn h_or_fill_still_fills_when_the_left_and_the_right_margin_are_auto() {
+    // Auto margins on the left and the right do not stop `h_or_fill` from
+    // filling: 40 - 3 (top) - 5 (bottom).
     let (rb, d) = resolve(
         "{ margin: { top: 3, right: auto, bottom: 5, left: auto } }",
         &FILL_40,
@@ -252,4 +255,12 @@ fn h_or_fill_clamps_the_filled_height_to_max_height_and_min_height() {
     );
     assert!(d.is_empty(), "diagnostics: {d:?}");
     assert_eq!(rb.h_or_fill(&FILL_40), Some(50.0));
+}
+
+#[test]
+fn h_or_fill_floors_the_filled_height_at_0_when_the_margins_exceed_the_handed_down_height() {
+    let (rb, d) = resolve("{ margin: { top: 30, bottom: 20 } }", &FILL_40);
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // 40 - 30 (top) - 20 (bottom) = -10, raised to 0.
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(0.0));
 }

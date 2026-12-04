@@ -354,7 +354,7 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 10 files / 1486 lines; tests 10 files / 1336 lines
+### `layout-box` (L2) — 10 files / 1486 lines; tests 10 files / 1347 lines
 
 - `src/flex.rs` 128 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
 - `src/flex/lengths.rs` 256 — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
@@ -378,7 +378,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 141 files / 21086 lines; tests 284 files / 40668 lines
+### `layout` (L3) — 141 files / 21086 lines; tests 284 files / 40721 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
