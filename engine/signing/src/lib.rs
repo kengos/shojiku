@@ -56,6 +56,9 @@ mod signer;
 mod testkit;
 mod xref;
 
+// `signed_parts` is public so `shojiku-verify` selects the signed bytes with
+// the same function the signer digests: two implementations of the slicing
+// could disagree about which bytes a signature covers.
 pub use byte_range::{ByteRange, signed_parts};
 pub use cms::{CmsError, SignatureContainer};
 pub use document::PdfDocument;

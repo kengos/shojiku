@@ -29,6 +29,9 @@ pub(crate) struct SignatureDict {
 /// `/ByteRange` is written as four fixed-width fields so the real offsets can
 /// be patched in without moving a single byte — the array is itself inside
 /// the signed region, so any shift would invalidate the digest it describes.
+/// `reserved` is the `/ByteRange` value written before the real offsets are
+/// known: the four zero fields that `reserved_byte_range` renders at the
+/// fixed width. This function writes `reserved` unchanged.
 pub(crate) fn signature_dict(reserved: &[u8], capacity: usize) -> SignatureDict {
     let mut body =
         Vec::from(b"<</Type /Sig/Filter /Adobe.PPKLite/SubFilter /adbe.pkcs7.detached".as_slice());

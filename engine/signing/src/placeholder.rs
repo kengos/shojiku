@@ -204,7 +204,8 @@ pub(crate) fn compute_byte_range(
     Ok([0, gap_start, gap_end, tail])
 }
 
-/// The `/ByteRange` value written before the real offsets are known.
+/// The four zero fields that the placeholder writes as the `/ByteRange` value
+/// before the real offsets are known.
 ///
 /// `render_byte_range` renders both the reserved value and the real value, so
 /// the two have the same width and the real value overwrites the reserved one

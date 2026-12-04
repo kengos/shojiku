@@ -142,7 +142,7 @@ fn hex_field(prepared: &PreparedPdf) -> core::ops::Range<usize> {
 }
 
 /// The two uppercase hexadecimal characters of one byte.
-fn hex_pair(byte: u8) -> [u8; 2] {
+fn hex_pair(byte: u8) -> [u8; HEX_DIGITS_PER_BYTE] {
     const DIGITS: &[u8; 16] = b"0123456789ABCDEF";
     [
         DIGITS[usize::from(byte >> 4)],

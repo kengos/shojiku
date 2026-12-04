@@ -4,7 +4,7 @@
 use super::*;
 
 #[test]
-fn signed_parts_returns_both_ranges_in_order() {
+fn signed_parts_returns_the_bytes_of_both_ranges_first_range_first() {
     let bytes = b"AAAA<00>BBBB";
     assert_eq!(
         signed_parts(bytes, [0, 4, 8, 4]),
@@ -57,5 +57,16 @@ fn signed_parts_returns_an_empty_part_for_a_zero_length_range_at_the_end() {
     assert_eq!(
         signed_parts(b"AAAA", [0, 4, 4, 0]),
         Ok([b"AAAA".as_slice(), b"".as_slice()])
+    );
+}
+
+#[test]
+fn signed_parts_reports_the_first_range_when_both_ranges_lie_outside_the_document() {
+    assert_eq!(
+        signed_parts(b"AAAA", [1, 4, 2, usize::MAX]),
+        Err(SigningError::OutOfRange {
+            offset: 1,
+            what: "a signed range that lies outside the prepared document",
+        })
     );
 }

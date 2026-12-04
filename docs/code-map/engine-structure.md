@@ -150,10 +150,10 @@ first sentence of its `//!` header.
 - `src/lib.rs` 221 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
-### `signing` (L0) — 26 files / 2872 lines; tests 28 files / 4129 lines
+### `signing` (L0) — 26 files / 2886 lines; tests 28 files / 4140 lines
 
 - `src/bounded.rs` 51 — The error-echo decision, in the one form a future variant cannot miss.
-- `src/byte_range.rs` 41 — The `/ByteRange` value a signature declares, and the bytes it selects.
+- `src/byte_range.rs` 48 — The `/ByteRange` value a signature declares, and the bytes it selects.
 - `src/cms.rs` 167 — Assembling the CMS `SignedData` that a PDF signature dictionary carries.
 - `src/cms/attrs.rs` 44 — The signed attributes, and the exact bytes a signature covers.
 - `src/cms/error.rs` 36 — Failure modes of assembling the CMS `SignedData`.
@@ -165,13 +165,13 @@ first sentence of its `//!` header.
 - `src/key/pem.rs` 62 — Turning private-key PEM text into PKCS#8 DER.
 - `src/key/size.rs` 80 — Measuring an RSA key so a rejection can name its size.
 - `src/lexer.rs` 138 — Byte-level scanning primitives shared by every parser in the crate.
-- `src/lib.rs` 80 — Signing a rendered PDF: arranging the file for a signature, and producing one.
+- `src/lib.rs` 83 — Signing a rendered PDF: arranging the file for a signature, and producing one.
 - `src/limits.rs` 62 — Hard bounds on everything a parsed document can drive.
 - `src/object.rs` 214 — The shallow dictionary model: keys mapped to the RAW bytes of their values.
 - `src/object/scan.rs` 166 — Scanning one PDF object as a RAW BYTE SPAN.
 - `src/oid.rs` 50 — The object identifiers the signature format is built from.
-- `src/placeholder.rs` 226 — Reserving the window a signature will later occupy.
-- `src/placeholder/objects.rs` 123 — The objects an invisible signature adds, emitted as bytes.
+- `src/placeholder.rs` 227 — Reserving the window a signature will later occupy.
+- `src/placeholder/objects.rs` 126 — The objects an invisible signature adds, emitted as bytes.
 - `src/revision.rs` 196 — Appending a revision — the incremental update itself.
 - `src/sign.rs` 151 — The two halves of signing a document, and the shortcut that joins them.
 - `src/signer.rs` 135 — What it takes to be a signer, and the one this release ships.

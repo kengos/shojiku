@@ -55,7 +55,7 @@
   cap**: xref chain + entries, nesting depth, dict entries, page-tree depth,
   integer digits, tail-scan window, object-number ceiling, the ten-digit
   fixed field width + the offset ceiling it implies, the two hexadecimal
-  digits `/Contents` spends per signature byte, and the public
+  digits `/Contents` uses per signature byte, and the public
   `MIN`/`MAX`/`DEFAULT_CONTENTS_CAPACITY`),
   `lexer.rs` (the shared scanning primitives — `skip_ws` incl. `%`
   comments, `read_token`, `expect_keyword`, checked `read_uint`,
@@ -115,15 +115,17 @@
   the `ByteRange` type (the four `/ByteRange` fields) and `signed_parts`,
   the two slices a range selects, refusing with `OutOfRange` a range whose
   end overflows `usize` or lies past the buffer. The signer's digest and the
-  verifier's `covered_bytes` both select the signed bytes through it, so the
-  covered-bytes rule is written once.
+  verifier's `covered_bytes` both select the signed bytes through it, so
+  selecting the bytes by a `/ByteRange` value is implemented once (the
+  acceptable value itself is still computed by `compute_byte_range` and
+  checked by verify's `check_coverage`).
 
 - `engine/signing/src/placeholder.rs` (+ `placeholder/objects.rs`) — the
   invisible-signature placeholder. `objects.rs` emits the signature dictionary
   (with the `/ByteRange` fields and the `/Contents` window reserved at fixed
   width so patching moves no byte; the reserved `/ByteRange` value is
-  rendered by the same `render_byte_range` as the real one, so the widths
-  cannot drift), the zero-rect widget annotation, the
+  rendered by the same `render_byte_range` as the real one, so the reserved
+  value and the real value always have the same width, 43 bytes), the zero-rect widget annotation, the
   interactive-form dictionary, and the REWRITTEN catalog (`/AcroForm` added)
   and page (widget merged into an existing `/Annots` array, or the key added).
   `compute_byte_range` is a pure function so its integer-maximum behavior is
@@ -183,7 +185,7 @@
   verification.
 
 - `engine/signing/src/sign.rs` — `prepare_sign` (placeholder + SHA-256 over
-  the `signed_parts` of the byte ranges) → `PreparedSign` (`digest`, `byte_range`, `capacity`) →
+  the two slices `signed_parts` returns for the `/ByteRange` value, in order) → `PreparedSign` (`digest`, `byte_range`, `capacity`) →
   `complete_sign` (size-checked, hex into the window), plus the one-shot
   `sign_document`. The size check is the real guard, not a shortcut: the
   buffer continues past the window, so an overlong container would land on
