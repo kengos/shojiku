@@ -117,17 +117,18 @@
   end overflows `usize` or lies past the buffer. The signer's digest and the
   verifier's `covered_bytes` both select the signed bytes through it, so
   selecting the bytes by a `/ByteRange` value is implemented once (the
-  acceptable value itself is still computed by `compute_byte_range` and
-  checked by verify's `check_coverage`).
+  `/ByteRange` value itself is computed by `compute_byte_range` and checked
+  by verify's `check_coverage`).
 
 - `engine/signing/src/placeholder.rs` (+ `placeholder/objects.rs`) — the
   invisible-signature placeholder. `objects.rs` emits the signature dictionary
   (with the `/ByteRange` fields and the `/Contents` window reserved at fixed
   width so patching moves no byte; the reserved `/ByteRange` value is
   rendered by the same `render_byte_range` as the real one, so the reserved
-  value and the real value always have the same width, 43 bytes), the zero-rect widget annotation, the
-  interactive-form dictionary, and the REWRITTEN catalog (`/AcroForm` added)
-  and page (widget merged into an existing `/Annots` array, or the key added).
+  value and the real value always have the same width, 43 bytes), the zero-rect
+  widget annotation, the interactive-form dictionary, and the REWRITTEN catalog
+  (`/AcroForm` added) and page (widget merged into an existing `/Annots` array,
+  or the key added).
   `compute_byte_range` is a pure function so its integer-maximum behavior is
   unit-testable: the signed ranges span the whole file **except** the
   `/Contents` string, and the excluded gap **includes both angle brackets**.

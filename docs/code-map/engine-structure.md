@@ -150,10 +150,10 @@ first sentence of its `//!` header.
 - `src/lib.rs` 221 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
-### `signing` (L0) — 26 files / 2886 lines; tests 28 files / 4140 lines
+### `signing` (L0) — 26 files / 2890 lines; tests 28 files / 4140 lines
 
 - `src/bounded.rs` 51 — The error-echo decision, in the one form a future variant cannot miss.
-- `src/byte_range.rs` 48 — The `/ByteRange` value a signature declares, and the bytes it selects.
+- `src/byte_range.rs` 52 — The `/ByteRange` value a signature declares, and the bytes it selects.
 - `src/cms.rs` 167 — Assembling the CMS `SignedData` that a PDF signature dictionary carries.
 - `src/cms/attrs.rs` 44 — The signed attributes, and the exact bytes a signature covers.
 - `src/cms/error.rs` 36 — Failure modes of assembling the CMS `SignedData`.
