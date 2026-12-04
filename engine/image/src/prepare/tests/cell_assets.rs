@@ -117,3 +117,45 @@ fn duplicate_columns_share_one_asset_and_missing_arrays_skip() {
     assert!(diags.is_empty(), "{diags:?}");
     assert!(!store.contains(&cell_asset_key("items", 0, "photo")));
 }
+
+#[test]
+fn a_denied_image_column_reports_dynamic_image_denied_for_this_column_at_the_table_path() {
+    let template =
+        table_template("          - { data: { key: photo }, type: image, id: photo_col }\n");
+    let params = json!({ "items": [ { "photo": png_uri() } ] });
+    let policy = AssetPolicy {
+        dynamic_deny: vec!["photo_col".to_string()],
+        ..AssetPolicy::default()
+    };
+    let (_store, diags) = prepare_assets(&template, &params, &policy, None);
+    let denied: Vec<(&str, Option<&str>)> = diags
+        .iter()
+        .filter(|d| d.code == "dynamic_image_denied")
+        .map(|d| (d.message.as_str(), d.path.as_deref()))
+        .collect();
+    assert_eq!(
+        denied,
+        vec![(
+            "the asset policy denies dynamic image content for this column",
+            Some("sections.body.items[0]"),
+        )]
+    );
+}
+
+#[test]
+fn an_image_column_with_exactly_the_cap_of_rows_loads_every_row_without_a_capped_warning() {
+    // The cap is checked before each row, so the 1000th row loads and the
+    // walk ends without `cell_image_assets_capped`.
+    let template = table_template("          - { data: { key: photo }, type: image }\n");
+    let rows: Vec<serde_json::Value> = (0..MAX_CELL_IMAGE_ASSETS)
+        .map(|_| json!({ "photo": png_uri() }))
+        .collect();
+    let params = json!({ "items": rows });
+    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    assert!(
+        !diags.iter().any(|d| d.code == "cell_image_assets_capped"),
+        "{diags:?}"
+    );
+    assert_eq!(store.len(), 1000);
+    assert!(store.contains("dyn:items[999].photo"));
+}

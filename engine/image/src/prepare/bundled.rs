@@ -5,7 +5,7 @@
 //! `max_asset_bytes` cap before the bytes reach `kind_from_bytes`.
 
 use crate::error::ImageError;
-use crate::policy::AssetPolicy;
+use crate::policy::{AssetPolicy, check_byte_cap};
 use std::collections::BTreeMap;
 use std::path::{Component, Path};
 
@@ -74,12 +74,7 @@ fn load_confined(root: &Path, rel: &str, policy: &AssetPolicy) -> Result<Vec<u8>
         return Err(ImageError::Traversal(rel.to_string()));
     }
     let len = std::fs::metadata(&full).map_err(io_err(&full))?.len();
-    if len > policy.max_asset_bytes as u64 {
-        return Err(ImageError::TooLarge {
-            len: len as usize,
-            cap: policy.max_asset_bytes,
-        });
-    }
+    check_byte_cap(len, policy.max_asset_bytes)?;
     std::fs::read(&full).map_err(io_err(&full))
 }
 
@@ -94,12 +89,7 @@ fn load_injected(
     let bytes = map
         .get(&key)
         .ok_or_else(|| ImageError::Missing(rel.to_string()))?;
-    if bytes.len() > policy.max_asset_bytes {
-        return Err(ImageError::TooLarge {
-            len: bytes.len(),
-            cap: policy.max_asset_bytes,
-        });
-    }
+    check_byte_cap(bytes.len() as u64, policy.max_asset_bytes)?;
     Ok(bytes.clone())
 }
 

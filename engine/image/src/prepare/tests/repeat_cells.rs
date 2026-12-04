@@ -316,3 +316,31 @@ fn a_repeat_nested_in_a_repeat_cell_loads_no_images_of_its_own() {
     assert!(!store.contains(&cell_asset_key("inner", 0, "photo")));
     assert_eq!(store.len(), 1);
 }
+
+#[test]
+fn a_denied_repeat_cell_image_reports_dynamic_image_denied_for_this_image_at_the_image_path() {
+    let template = repeat_template(concat!(
+        "            - type: image\n",
+        "              id: photo_img\n",
+        "              box: { w: 20, h: 20 }\n",
+        "              data: { key: photo }\n",
+    ));
+    let params = json!({ "rows": [{ "photo": png_data_uri() }] });
+    let policy = AssetPolicy {
+        dynamic_deny: vec!["photo_img".to_string()],
+        ..AssetPolicy::default()
+    };
+    let (_store, diags) = prepare_assets(&template, &params, &policy, None);
+    let denied: Vec<(&str, Option<&str>)> = diags
+        .iter()
+        .filter(|d| d.code == "dynamic_image_denied")
+        .map(|d| (d.message.as_str(), d.path.as_deref()))
+        .collect();
+    assert_eq!(
+        denied,
+        vec![(
+            "the asset policy denies dynamic image content for this image",
+            Some("sections.body.items[0].cell.items[0]"),
+        )]
+    );
+}

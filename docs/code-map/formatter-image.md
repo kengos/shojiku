@@ -181,7 +181,10 @@ the manifest wire's key list) lives in `docs/engine/`
 - `source.rs` — classify a raw source string: bundled path / data URI /
   inline SVG / remote URL.
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny +
-  caps.
+  caps; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
+  (`len > cap` → `TooLarge`) that `load_confined`, `load_injected`,
+  `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
+  all call.
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
   size is read by image-webp, the decoder both backends use, because
   imagesize keeps a lossy frame's scaling bits in its size), plus
@@ -247,6 +250,8 @@ the manifest wire's key list) lives in `docs/engine/`
   `in_cell` flag, collecting images whose source is SHARED across
   elements — a static `src:`, or a `data:` binding at `scope: document`
   (one `dyn:<key>` asset, uncounted against the per-element cap).
+  The two store-id shapes shared with layout are **`cell_asset_key`**
+  (`dyn:<array>[<i>].<key>`) and **`document_asset_key`** (`dyn:<key>`).
   **`is_element_scoped(image)`** is the ONE predicate the shared and
   per-element walks split on, so neither can both-claim or both-skip an
   item.
@@ -254,9 +259,12 @@ the manifest wire's key list) lives in `docs/engine/`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =
   `dyn:<array>[<i>].<key>`, policy id = the column/image `id`, one
-  shared `MAX_CELL_IMAGE_ASSETS` `Cap` across both walks. A
-  `scope: document` image COLUMN instead loads ONCE off top-level
-  params under `dyn:<key>`, uncounted, matching the id layout asks for.
+  shared `MAX_CELL_IMAGE_ASSETS` `Cap` across both walks. Both walks
+  describe their binding as a `CellImage` and share
+  **`load_per_element`** (cap checked before each element, counted only
+  on a successful insert). A `scope: document` image COLUMN instead
+  loads ONCE off top-level params under `document_asset_key`
+  (`dyn:<key>`), uncounted, matching the id layout asks for.
 - `prepare/cells/walk.rs` — the collection walks: **`tables`**
   finds tables in every section (`Sections::item_lists`: header band,
   body, footer band) AND nested in containers (a bounded or band
@@ -267,7 +275,10 @@ the manifest wire's key list) lives in `docs/engine/`
   `repeat`/`repeat_flow` (layout never draws one, so its images would
   only spend the shared cap).
 - `prepare/load.rs` — static (template `src:`) and dynamic
-  (params-bound) loading incl. the shared `dynamic_value` tail;
+  (params-bound) loading incl. the shared `dynamic_value` tail; inline
+  content is built by `data_uri_kind` / `svg_text_kind` and reported by
+  `report_inline`; `dynamic_denied` is the one function that pushes
+  `dynamic_image_denied` (also called by `cells.rs`);
   `kind_from_bytes` (bytes → raster or SVG asset) is `pub(crate)`,
   re-exported by `prepare.rs` for the raster fuzz harness.
 - `prepare/bundled.rs` — **`AssetsRoot`** None | Dir(FS) |

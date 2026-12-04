@@ -23,11 +23,22 @@ use cells::CellCtx;
 /// this one cap bounds the whole load fan-out across both.
 pub const MAX_CELL_IMAGE_ASSETS: usize = 1000;
 
-/// Store key for one per-element cell image (a `type: image` table column
-/// or an `image` item inside a repeat/repeat_flow cell): shared with layout
-/// so both sides compute the same id.
+/// Store key for one per-element cell image (a `type: image` table column,
+/// or an element-scoped `image` item inside a `repeat`/`repeat_flow` cell or
+/// a table column's `cell:`): shared with layout so both sides compute the
+/// same id.
 pub fn cell_asset_key(array_key: &str, index: usize, rel_key: &str) -> String {
     format!("dyn:{array_key}[{index}].{rel_key}")
+}
+
+/// Store key for an image loaded once from a params key resolved against
+/// the params root (`dyn:<key>`): the `data:` binding of an `image` item
+/// with no `src:` outside any per-element cell, a `scope: document` binding
+/// of an `image` item with no `src:` inside a `repeat`/`repeat_flow` cell or
+/// a table column's `cell:`, and a `scope: document` table image column.
+/// Shared with layout so both sides compute the same id.
+pub fn document_asset_key(binding_key: &str) -> String {
+    format!("dyn:{binding_key}")
 }
 
 /// The effective source of an image item (`src` wins over `data`; the
@@ -49,7 +60,7 @@ fn source_of(item: &ImageItem) -> Option<ResolvedSource<'_>> {
 fn key_of(source: &ResolvedSource<'_>) -> String {
     match source {
         ResolvedSource::Static(src) => format!("src:{src}"),
-        ResolvedSource::Dynamic(binding) => format!("dyn:{}", binding.key),
+        ResolvedSource::Dynamic(binding) => document_asset_key(&binding.key),
     }
 }
 
