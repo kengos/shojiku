@@ -8,6 +8,7 @@ mod pages;
 use serde_json::Value;
 use shojiku_core::{BreakBefore, MAX_IMPOSITION_PER_PAGE, RepeatItem, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::equal_track;
 use std::rc::Rc;
 
 use self::marks::Sheet;
@@ -107,8 +108,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .resolve_y(grid.row_gap(), region)
             .unwrap_or(0.0)
             .max(0.0);
-        let slot_w = ((region.w - col_gap * (cols - 1) as f64) / cols as f64).max(0.0);
-        let slot_h = ((region_h - row_gap * (rows - 1) as f64) / rows as f64).max(0.0);
+        let slot_w = equal_track(region.w, col_gap, cols);
+        let slot_h = equal_track(region_h, row_gap, rows);
 
         let Some(plan) = self.plan_pages(repeat, layouter, (cols, rows), (slot_h, row_gap)) else {
             return;

@@ -136,3 +136,27 @@ fn clamp_to_zero_lines_drops_everything() {
     let clamped = clamp_with_ellipsis(&[face], vec!["あ".to_string()], 10.0, 0.0, 100.0, 0);
     assert!(clamped.is_empty());
 }
+
+#[test]
+fn largest_fitting_size_calls_fits_once_for_the_base_size_and_once_per_bisection_step() {
+    let calls = std::cell::Cell::new(0_u32);
+    let fits = |size: f64| {
+        calls.set(calls.get() + 1);
+        size <= 7.3
+    };
+    let size = largest_fitting_size(10.0, &fits);
+    // 1 call for the base size (10.0 is rejected) + 24 bisection steps.
+    assert_eq!(calls.get(), 25);
+    // Of the 24 midpoints that the bisection probed, starting from the
+    // interval 4.0..10.0, the largest that is <= 7.3.
+    assert_eq!(size, 7.299999713897705);
+}
+
+#[test]
+fn largest_fitting_size_returns_the_floor_when_fits_rejects_a_base_size_below_the_floor() {
+    // `fits` rejects the base size 3.0 and accepts every larger size, so it
+    // does not meet the assumption that `fits` accepts every size below an
+    // accepted size. The bisection runs over the interval 4.0..4.0, so every
+    // midpoint is 4.0, which `fits` accepts.
+    assert_eq!(largest_fitting_size(3.0, &|size| size > 3.0), 4.0);
+}

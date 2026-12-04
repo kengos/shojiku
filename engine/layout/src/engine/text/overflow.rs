@@ -26,10 +26,40 @@ mod clamp;
 /// the floor overflows, the caller keeps the floor and warns.
 pub(crate) const MIN_SHRINK_FONT_PT: f64 = 4.0;
 
-/// Bisection steps for `shrink`. Fixed so the work is bounded on
-/// attacker-sized content (each probe is one `wrap_text` pass) and the
-/// result is deterministic; 24 steps resolve far below visual precision.
+/// Bisection steps for `shrink`, horizontal and vertical alike. Fixed so
+/// the work is bounded on attacker-sized content (each probe is one wrap
+/// pass) and the result is deterministic; 24 steps resolve far below
+/// visual precision.
 const SHRINK_STEPS: u32 = 24;
+
+/// The font size `shrink` settles on: `base_size` when `fits(base_size)`
+/// is true; otherwise the largest of the `SHRINK_STEPS` bisection
+/// midpoints between `MIN_SHRINK_FONT_PT` and `base_size` that `fits`
+/// accepted, or `MIN_SHRINK_FONT_PT` when `fits` accepted none. The
+/// bisection assumes that `fits` accepts every size below a size it
+/// accepts. Both `shrink` implementations call this function:
+/// [`fit_font_size`] (horizontal text, fitting the height) and
+/// `voverflow::fit_columns_size` (vertical text, fitting the width) each
+/// pass their own `fits` test. `fits` is a `&dyn Fn` rather than a
+/// generic parameter so that this function compiles to a single
+/// instantiation.
+pub(super) fn largest_fitting_size(base_size: f64, fits: &dyn Fn(f64) -> bool) -> f64 {
+    if fits(base_size) {
+        return base_size;
+    }
+    let (mut lo, mut hi) = (MIN_SHRINK_FONT_PT, base_size.max(MIN_SHRINK_FONT_PT));
+    for _ in 0..SHRINK_STEPS {
+        let mid = (lo + hi) / 2.0;
+        if fits(mid) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    // `lo` is the largest probed size known to fit — unless nothing fits,
+    // in which case it is still the floor.
+    lo
+}
 
 /// Finds the largest font size in `[MIN_SHRINK_FONT_PT, base_size]` whose
 /// wrapped text fits `avail_h` (line height scales as `size * lh_mult`).
@@ -50,21 +80,7 @@ pub(crate) fn fit_font_size(
         let lines = wrap_text_chain(chain, content, size, content_w, line_break, letter_spacing);
         !exceeds(lines.len() as f64 * size * lh_mult, avail_h)
     };
-    if fits(base_size) {
-        return base_size;
-    }
-    let (mut lo, mut hi) = (MIN_SHRINK_FONT_PT, base_size.max(MIN_SHRINK_FONT_PT));
-    for _ in 0..SHRINK_STEPS {
-        let mid = (lo + hi) / 2.0;
-        if fits(mid) {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    // `lo` is the largest probed size known to fit — unless nothing fits,
-    // in which case it is still the floor.
-    lo
+    largest_fitting_size(base_size, &fits)
 }
 
 /// Clamps wrapped `lines` to `max_lines`, trimming the last kept line

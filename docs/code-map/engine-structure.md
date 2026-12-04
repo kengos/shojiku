@@ -354,7 +354,7 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 10 files / 1475 lines; tests 10 files / 1244 lines
+### `layout-box` (L2) — 10 files / 1486 lines; tests 10 files / 1347 lines
 
 - `src/flex.rs` 128 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
 - `src/flex/lengths.rs` 256 — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
@@ -365,7 +365,7 @@ first sentence of its `//!` header.
 - `src/grid.rs` 30 — Static-grid track math (box-model Phase 3): equal-track sizing and cumulative track offsets.
 - `src/lib.rs` 72 — Box-model math for the layout pass: the positioning bases, guarded length/edge resolution, and the resolved CSS box.
 - `src/resolve.rs` 85 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
-- `src/resolved.rs` 164 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
+- `src/resolved.rs` 175 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
 
 ### `fetch` (L3) — 8 files / 868 lines; tests 9 files / 1285 lines
 
@@ -378,7 +378,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 141 files / 21070 lines; tests 284 files / 40629 lines
+### `layout` (L3) — 141 files / 21086 lines; tests 284 files / 40721 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -429,7 +429,7 @@ first sentence of its `//!` header.
 - `src/engine/intrinsic.rs` 109 — Max-content (intrinsic) width measurement — the ONE machine two consumers read: the flex row planner's `flexBasis: content` sizing and the grid's `auto` COLUMN tracks.
 - `src/engine/intrinsic/leaf.rs` 127 — Per-kind max-content width: the text leaf and the container recursion.
 - `src/engine/link.rs` 219 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
-- `src/engine/list.rs` 252 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
+- `src/engine/list.rs` 246 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
 - `src/engine/list/vertical.rs` 166 — Vertical list building: each array entry is one COLUMN, laid right-to-left (the first entry rightmost).
 - `src/engine/marks.rs` 272 ▲ — Form marks (`ellipse`, `checkbox`): box-inscribed vector shapes whose *presence* is params-driven but whose *geometry* is template-fixed — an unmatched mark still reserves its box, so the blank↔filled one-template workflow never shifts layout between params sets.
 - `src/engine/marks/presence.rs` 59 — Form-mark presence: turns a `MarkBinding` into "draw / don't draw" against the current data scope, warning on the two params shapes the predicate cannot use.
@@ -438,7 +438,7 @@ first sentence of its `//!` header.
 - `src/engine/path.rs` 93 — The structural path stack: addresses every laid-out item in the validate-diagnostic grammar (`sections.body.items[3].items[0]`, `…cell.items[1]`, `…columns[2]`) so `inspect` emits a stable `PlacedBox.path` for id-less items too, not only id-carrying ones.
 - `src/engine/predicate.rs` 81 — Pure presence predicate shared by the declarative `{ key, equals?
 - `src/engine/qr.rs` 184 — QR code items: content is encoded at *layout* time and emitted as run-length-merged module [`RectShape`]s — no tree/renderer/asset change, which is what lets a `qr_code` work inside `repeat` cells with element-scoped bindings on day one.
-- `src/engine/repeat.rs` 205 — Imposition / n-up (`type: repeat`): tiles data-scoped cells into a rigid columns x rows grid that fills the flow region and paginates.
+- `src/engine/repeat.rs` 206 — Imposition / n-up (`type: repeat`): tiles data-scoped cells into a rigid columns x rows grid that fills the flow region and paginates.
 - `src/engine/repeat/cell.rs` 44 — One imposition cell: the `repeat` face of the shared slot-filling cell — a grid slot at an absolute page position, always definite.
 - `src/engine/repeat/marks.rs` 250 — Cut marks for an imposition grid: short ticks just outside the grid's bounding box at every cut position, so the imposed sheet can be cut without measuring.
 - `src/engine/repeat/pages.rs` 126 — Pure imposition page math: how many grid rows fit on the first page, and which page/slot each bound element lands in.
@@ -457,7 +457,7 @@ first sentence of its `//!` header.
 - `src/engine/table/span.rs` 130 — Table spanning: the `headerGroups` group row (cells spanning several columns above the labels) and the `mergeEmptyCells` body transform (a value extends right over the empty cells after it).
 - `src/engine/table/style.rs` 155 — Table style resolution: the authored grid border (with the table's 0.5pt default), the zebra row cascade, and the authored-or-default folds for the non-inherited properties whose table defaults differ from the engine initial values.
 - `src/engine/table/style/conditional.rs` 88 — Per-row conditional style layers: which `row.conditionalStyles` entries a body row's own element selects, and the layers they add on top of the base/zebra row style.
-- `src/engine/text.rs` 203 — Text content and atoms: binding/interpolation resolution and the text-item atom (margins + padding); block building lives in [`block`] (plain) and [`rich`] (spans).
+- `src/engine/text.rs` 209 — Text content and atoms: binding/interpolation resolution and the text-item atom (margins + padding); block building lives in [`block`] (plain) and [`rich`] (spans).
 - `src/engine/text/block.rs` 249 — Wrapped + aligned text-block building: border-box padding, vertical alignment, the box decoration (via `super::super::decoration`), and (via [`glyphs`]) the missing-glyph diagnostic.
 - `src/engine/text/block/glyphs.rs` 70 — Missing-glyph (tofu) diagnostics: the capped distinct-offender scan shared by plain blocks and rich spans.
 - `src/engine/text/block/lines.rs` 115 — Plain-text line placement for [`super`]'s `text_block`: wrapping with the block's settings, then measuring and aligning each wrapped line (including the hanging-punctuation exclusion) into placed [`TextLine`]s.
@@ -465,10 +465,10 @@ first sentence of its `//!` header.
 - `src/engine/text/height.rs` 58 — Definite-height overflow bookkeeping shared by the plain ([`super::block`]) and rich ([`super::rich`]) block builders: available content height, the final reserved height under an overflow policy, and the post-policy overflow warning.
 - `src/engine/text/mark.rs` 168 — Text-anchored circled-text overlay: an oval auto-centered on a text item's glyph band, computed from the finished block's line geometry and the primary face's cap/ascent/descent metrics.
 - `src/engine/text/metrics.rs` 108 — Inspect text-metrics builder: per-line baseline + cap/em band for an id-carrying horizontal text item, per-column axis + em band for a vertical one — so the Designer (and an AI patch loop) can snap overlays to the glyph band instead of pixel-measuring a preview.
-- `src/engine/text/overflow.rs` 197 — Text overflow policies: `shrink` (fit-to-box font scaling) and `ellipsis` (line clamp + `…`) for definite-height boxes.
+- `src/engine/text/overflow.rs` 213 — Text overflow policies: `shrink` (fit-to-box font scaling) and `ellipsis` (line clamp + `…`) for definite-height boxes.
 - `src/engine/text/overflow/clamp.rs` 89 — The cut-point search of the `…` clamp, separated from the shaping so the number of times it shapes can be counted and bounded.
 - `src/engine/text/paginate.rs` 273 ▲ — Long-text pagination: a flow text item taller than the flow region splits at the last fitting line and continues page by page, like table rows — instead of warning (`section_overflow`) and drawing over.
-- `src/engine/text/paginate/vertical.rs` 171 — Vertical column pagination: a flow vertical-writing block needing more columns than its box width holds continues on the NEXT page (fragments of whole columns, right-to-left reading order preserved) instead of extending left past the box.
+- `src/engine/text/paginate/vertical.rs` 170 — Vertical column pagination: a flow vertical-writing block needing more columns than its box width holds continues on the NEXT page (fragments of whole columns, right-to-left reading order preserved) instead of extending left past the box.
 - `src/engine/text/resolve.rs` 201 — Binding resolution: the ONE place a bound params value becomes a display string.
 - `src/engine/text/rich.rs` 198 — Rich text blocks: resolving `spans` into styled runs on a uniform line grid — one shared baseline and line height per block, so mixed sizes sit on a baseline grid and long-text pagination keeps its uniform-line capacity math.
 - `src/engine/text/rich/lines.rs` 79 — Line positioning for rich blocks: alignment from summed run widths, then runs laid left to right on the block's shared baseline grid.
@@ -479,7 +479,7 @@ first sentence of its `//!` header.
 - `src/engine/text/ruby/vertical.rs` 120 — The vertical ruby applier: readings as small upright vertical columns just right of their base run (JLREQ), shrunk to the run's shaped extent with the print floor, split proportionally when the base wraps across columns.
 - `src/engine/text/vblock.rs` 268 — Vertical plain-text block building.
 - `src/engine/text/vcol.rs` 215 — Shared vertical-writing column geometry: per-column down-extent measurement, along-column `textAlign`, the logical `verticalAlign` column-stack shift, column-left stepping, and the down-extent `…` clamp.
-- `src/engine/text/voverflow.rs` 164 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit bisection, and the `ellipsis` end-column clamp.
+- `src/engine/text/voverflow.rs` 152 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
 - `src/engine/text/vrich.rs` 227 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.
 - `src/engine/text/vrich/place.rs` 87 — Vertical rich column positioning: one wrapped column's pieces into stacked [`TextRun`]s with the shaped extent / hung-exclusion bases.
 - `src/engine/translate.rs` 82 — Whole-item translation over the layout tree: shifting positioned items vertically (flow cursor, margins) and horizontally (flex placement), recursing into clip groups.
@@ -512,8 +512,8 @@ first sentence of its `//!` header.
 - `src/tree.rs` 213 — The layout tree: fully positioned, fully formatted primitives.
 - `src/tree/meta.rs` 44 — Resolved document metadata: what the PDF says the document IS.
 - `src/tree/round.rs` 111 — Rounded-corner + dash vocabulary for the tree's stroked primitives, and the one rounded-rectangle path builder both renderers replay.
-- `src/tree/text.rs` 204 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
-- `src/tree/text/view.rs` 112 — The uniform run view ([`RunView`]) both renderers draw through, and its builder [`TextBlock::line_runs`] — split from the tree types ([`super`]) for the line budget.
+- `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
+- `src/tree/text/view.rs` 114 — The uniform run view ([`RunView`]) both renderers draw through, and its builder [`TextBlock::line_runs`] — split from the tree types ([`super`]) for the line budget.
 - `src/wrap.rs` 140 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
 - `src/wrap/hang.rs` 89 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
 - `src/wrap/kinsoku.rs` 202 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the line wrapper (`wrap::rich`) and the ellipsis clamp (`engine::text::overflow`).

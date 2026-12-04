@@ -161,3 +161,106 @@ fn auto_margin_sides_flag_and_resolve_to_zero() {
     let (rb, _) = resolve("{}", &BASIS);
     assert_eq!(rb.margin_auto, [false; 4]);
 }
+
+#[test]
+fn border_h_subtracts_the_top_and_the_bottom_margin_from_the_outer_height() {
+    let (rb, d) = resolve(
+        "{ margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &BASIS,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // 40 - 3 (top) - 5 (bottom); the left (7) and right (11) margins are not
+    // subtracted.
+    assert_eq!(rb.border_h(40.0), 32.0);
+}
+
+/// `BASIS` with a parent that hands down an outer height of 40pt.
+const FILL_40: Basis = Basis {
+    fill_h: Some(40.0),
+    ..BASIS
+};
+
+#[test]
+fn h_or_fill_without_an_authored_height_is_the_handed_down_height_minus_the_vertical_margins() {
+    let (rb, d) = resolve(
+        "{ margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &FILL_40,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // 40 - 3 (top) - 5 (bottom); the left (7) and right (11) margins are not
+    // subtracted.
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(32.0));
+}
+
+#[test]
+fn h_or_fill_returns_the_authored_height_when_the_parent_also_hands_one_down() {
+    let (rb, d) = resolve(
+        "{ h: 12, margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &FILL_40,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // The authored 12pt is returned as is: the handed-down 40pt is not used
+    // and the margins are not subtracted from the authored height.
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(12.0));
+}
+
+#[test]
+fn h_or_fill_is_none_without_an_authored_height_and_without_a_handed_down_height() {
+    let (rb, d) = resolve(
+        "{ margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &BASIS,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.h_or_fill(&BASIS), None);
+}
+
+#[test]
+fn h_or_fill_is_none_when_the_top_or_the_bottom_margin_is_auto() {
+    let (rb, d) = resolve("{ margin: { top: auto, bottom: 5 } }", &FILL_40);
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.h_or_fill(&FILL_40), None);
+
+    let (rb, d) = resolve("{ margin: { top: 3, bottom: auto } }", &FILL_40);
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.h_or_fill(&FILL_40), None);
+}
+
+#[test]
+fn h_or_fill_still_fills_when_the_left_and_the_right_margin_are_auto() {
+    // Auto margins on the left and the right do not stop `h_or_fill` from
+    // filling: 40 - 3 (top) - 5 (bottom).
+    let (rb, d) = resolve(
+        "{ margin: { top: 3, right: auto, bottom: 5, left: auto } }",
+        &FILL_40,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(32.0));
+}
+
+#[test]
+fn h_or_fill_clamps_the_filled_height_to_max_height_and_min_height() {
+    // The filled height is 40 - 3 (top) - 5 (bottom) = 32; maxHeight 20
+    // lowers it to 20.
+    let (rb, d) = resolve(
+        "{ maxHeight: 20, margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &FILL_40,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(20.0));
+
+    // minHeight 50 raises the same filled height of 32 to 50.
+    let (rb, d) = resolve(
+        "{ minHeight: 50, margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &FILL_40,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(50.0));
+}
+
+#[test]
+fn h_or_fill_floors_the_filled_height_at_0_when_the_margins_exceed_the_handed_down_height() {
+    let (rb, d) = resolve("{ margin: { top: 30, bottom: 20 } }", &FILL_40);
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // 40 - 30 (top) - 20 (bottom) = -10, raised to 0.
+    assert_eq!(rb.h_or_fill(&FILL_40), Some(0.0));
+}

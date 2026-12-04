@@ -116,7 +116,7 @@ impl ResolvedBox {
             return None;
         }
         let outer = basis.fill_h?;
-        let fill = (outer - self.margin[0] - self.margin[2]).max(0.0);
+        let fill = self.border_h(outer).max(0.0);
         Some(clamp_size(fill, self.h_bounds.0, self.h_bounds.1))
     }
 
@@ -151,6 +151,17 @@ impl ResolvedBox {
     /// Content-box height for a known border-box height, clamped at 0.
     pub fn content_h(&self, h: f64) -> f64 {
         (h - self.padding[0] - self.padding[2]).max(0.0)
+    }
+
+    /// Border-box height for a known outer height `outer_h` (the height
+    /// that includes the top and bottom margins): `outer_h` minus the top
+    /// margin, then minus the bottom margin. Not clamped at 0: a caller
+    /// that needs a lower bound applies it to the returned value, as
+    /// [`Self::h_or_fill`] does. An `outer_h` that the caller raised to 0
+    /// from a negative sum of a border-box height and the two margins
+    /// gives a value other than that border-box height.
+    pub fn border_h(&self, outer_h: f64) -> f64 {
+        outer_h - self.margin[0] - self.margin[2]
     }
 
     /// Vertical padding sum: what an auto height adds around its

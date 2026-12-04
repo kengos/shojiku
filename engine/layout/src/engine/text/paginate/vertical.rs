@@ -20,6 +20,7 @@ use super::super::super::flex::h_auto_margin;
 use super::super::super::flow::FlowLayouter;
 use super::super::super::{Atom, Basis, Ctx};
 use super::super::metrics::vertical_metrics;
+use super::super::vcol::column_left;
 use super::RubyCarry;
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -95,9 +96,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 .enumerate()
                 .map(|(j, line)| TextLine {
                     text: line.text.clone(),
-                    // Column j of this fragment steps left from the
-                    // content box's right edge, like the builder.
-                    x: content_x + content_w - (j as f64 + 1.0) * col_w,
+                    // The left edge of column `j` of the fragment,
+                    // computed by `column_left`, the function `vblock.rs`
+                    // and `vrich.rs` use for the columns of an unsplit
+                    // block.
+                    x: column_left(content_x, content_w, col_w, j),
                     y: line.y,
                     width: line.width,
                     // Rich runs ride the fragment (their x/width are
@@ -114,7 +117,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // (only x moves on a column split).
             let lo = k * cap;
             let ruby_items = f.ruby.for_lines(lo, lo + chunk.len(), |j| {
-                let new_x = content_x + content_w - ((j - lo) as f64 + 1.0) * col_w;
+                let new_x = column_left(content_x, content_w, col_w, j - lo);
                 (new_x - f.block.lines[j].x, 0.0)
             });
             if let Some(paint) = &f.paint {
@@ -122,11 +125,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 // Every column fragment keeps the box's full height, so the
                 // geometry is the block's own — unlike the horizontal
                 // split, which redraws at each fragment's height.
-                paint.emit(
-                    &mut items,
-                    rb.margin[0],
-                    f.height - rb.margin[0] - rb.margin[2],
-                );
+                paint.emit(&mut items, rb.margin[0], rb.border_h(f.height));
             }
             // Each fragment carries its own placement with per-column
             // metrics rebuilt for ITS columns (pure over the block fields).

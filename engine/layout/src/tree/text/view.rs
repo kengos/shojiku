@@ -90,11 +90,13 @@ pub struct RunView<'a> {
 }
 
 impl RunView<'_> {
-    /// Synthetic-bold stroke width for this run: the block-level factor
-    /// (see [`TextBlock::synthetic_bold_stroke_width`]) scaled by the
-    /// run's own size, so a small span is not over-inked.
+    /// Synthetic-bold stroke width for this run: the run's own font size
+    /// times [`TextBlock::SYNTHETIC_BOLD_STROKE_RATIO`] (the ratio the
+    /// block-level [`TextBlock::synthetic_bold_stroke_width`] uses), so a
+    /// span smaller than the block's font size gets a proportionally
+    /// thinner stroke.
     pub fn synthetic_bold_stroke_width(&self) -> f64 {
-        self.font_size * 0.03
+        self.font_size * TextBlock::SYNTHETIC_BOLD_STROKE_RATIO
     }
 
     /// The shaping options this run was measured with — the ONE way a

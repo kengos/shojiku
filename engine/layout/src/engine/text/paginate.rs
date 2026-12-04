@@ -223,6 +223,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     runs: line.runs.clone(),
                 })
                 .collect();
+            // The fragment's border-box height, read by each placed box
+            // (`frag.border.h`) and by the decoration redraw
+            // (`paint.emit`).
+            let border_h = rb.border_h(height);
             // Each fragment carries its own placement (like a repeated
             // id: once per instance), sized to the fragment, with line
             // metrics rebuilt for ITS lines (the whole-block list would
@@ -232,7 +236,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 .iter()
                 .map(|p| {
                     let mut frag = p.clone();
-                    frag.border.h = height - rb.margin[0] - rb.margin[2];
+                    frag.border.h = border_h;
                     frag.content.h = frag.border.h - rb.padding[0] - rb.padding[2];
                     frag.text = super::metrics::fragment_metrics(p.text.as_ref(), &block, &lines);
                     frag
@@ -243,11 +247,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // every border side, `double` stripe and dashed line of it
             // (`box-decoration-break: clone`).
             if let Some(paint) = &chrome.paint {
-                paint.emit(
-                    &mut items,
-                    rb.margin[0],
-                    height - rb.margin[0] - rb.margin[2],
-                );
+                paint.emit(&mut items, rb.margin[0], border_h);
             }
             items.push(LayoutItem::Text(TextBlock {
                 lines,
