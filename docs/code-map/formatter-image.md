@@ -182,8 +182,9 @@ the manifest wire's key list) lives in `docs/engine/`
   inline SVG / remote URL.
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny +
   caps; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
-  (`len > cap` → `TooLarge`) the bundled loaders, inline SVG text and
-  `decode_data_uri` (its worst-case decoded length) all call.
+  (`len > cap` → `TooLarge`) that `load_confined`, `load_injected`,
+  `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
+  all call.
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
   size is read by image-webp, the decoder both backends use, because
   imagesize keeps a lossy frame's scaling bits in its size), plus
@@ -276,8 +277,8 @@ the manifest wire's key list) lives in `docs/engine/`
 - `prepare/load.rs` — static (template `src:`) and dynamic
   (params-bound) loading incl. the shared `dynamic_value` tail; inline
   content is built by `data_uri_kind` / `svg_text_kind` and reported by
-  `report_inline`; `dynamic_denied` is the one `dynamic_image_denied`
-  builder (also called by `cells.rs`);
+  `report_inline`; `dynamic_denied` is the one function that pushes
+  `dynamic_image_denied` (also called by `cells.rs`);
   `kind_from_bytes` (bytes → raster or SVG asset) is `pub(crate)`,
   re-exported by `prepare.rs` for the raster fuzz harness.
 - `prepare/bundled.rs` — **`AssetsRoot`** None | Dir(FS) |

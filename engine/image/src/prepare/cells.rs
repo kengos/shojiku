@@ -2,8 +2,9 @@
 //! columns and `image` items inside a per-element cell — a
 //! `repeat`/`repeat_flow` cell or a table column's `cell:` — each load
 //! one asset per bound array element (`dyn:<array>[<i>].<key>`), all
-//! sharing one load-fanout cap. Static `src:` cell images load once
-//! (shared).
+//! sharing one load-fanout cap. Cell images with a static `src:` or a
+//! `scope: document` binding load once, through the shared walk in
+//! `prepare.rs`.
 
 use crate::policy::AssetPolicy;
 use crate::store::AssetStore;
@@ -56,7 +57,8 @@ impl Cap {
 }
 
 /// Prepares every per-element cell image — `type: image` table columns and
-/// `image` items inside repeat/repeat_flow cells — under one shared cap.
+/// element-scoped `image` items inside `repeat`/`repeat_flow` cells and
+/// table column `cell:`s — under one shared cap.
 pub(super) fn prepare_cell_assets(
     template: &Template,
     params: &Value,
@@ -124,11 +126,12 @@ fn table_column_assets(
 }
 
 /// A per-element image binding with the bound array key it is
-/// element-scoped to, its policy id and its diagnostics path: either a
-/// `data:`-bound `image` item found inside a repeat/repeat_flow cell, or a
-/// `type: image` table column (array key = the table's `data:` key, binding
-/// key = the column's `data:` key). (Static `src:` cell images load once
-/// through the shared walk.)
+/// element-scoped to, its policy id and its diagnostics path: either an
+/// element-scoped `data:`-bound `image` item inside a `repeat`/`repeat_flow`
+/// cell or a table column's `cell:`, or a `type: image` table column (array
+/// key = the table's `data:` key, binding key = the column's `data:` key).
+/// Cell images with a static `src:` or a `scope: document` binding load once
+/// through the shared walk in `prepare.rs` instead.
 pub(super) struct CellImage<'a> {
     pub(super) array_key: &'a str,
     pub(super) binding_key: &'a str,
@@ -136,9 +139,11 @@ pub(super) struct CellImage<'a> {
     pub(super) path: String,
 }
 
-/// Loads one repeat/repeat_flow cell image: its `data:` binding loads one
-/// asset per bound element (`dyn:<array>[<i>].<key>`) under the shared cap.
-/// Returns `true` once the cap is hit.
+/// Loads one element-scoped `image` item inside a `repeat`/`repeat_flow`
+/// cell or a table column's `cell:`: unless the deny list names the item's
+/// id, its `data:` binding loads one asset per bound element
+/// (`dyn:<array>[<i>].<key>`) under the shared cap. Returns `true` once the
+/// cap is hit.
 fn load_cell_image(
     cell: &CellImage<'_>,
     params: &Value,
@@ -157,8 +162,8 @@ fn load_cell_image(
 /// Loads one asset per element of the array at `cell.array_key`
 /// (`dyn:<array>[<i>].<key>`) under the shared cap: the cap is checked
 /// before each element and counts only a successful insert. Returns `true`
-/// once the cap is hit (caller stops); the caller has already checked the
-/// deny list.
+/// once the cap is hit; `prepare_cell_assets` then loads no further cell
+/// asset. The caller must check the deny list before calling this function.
 fn load_per_element(
     cell: &CellImage<'_>,
     params: &Value,
@@ -168,8 +173,9 @@ fn load_per_element(
     cap: &mut Cap,
 ) -> bool {
     let path = cell.path.as_str();
-    // A missing/non-array source loads nothing here; the table or repeat
-    // layout walk reports it.
+    // A missing or non-array value at `cell.array_key` loads no asset;
+    // layout reports it (`missing_data` / `not_an_array`) when it places
+    // the table, `repeat` or `repeat_flow`.
     let Some(Value::Array(elems)) = resolve_path(params, cell.array_key) else {
         return false;
     };

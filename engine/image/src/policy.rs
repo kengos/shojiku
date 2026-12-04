@@ -78,7 +78,9 @@ impl AssetPolicy {
 /// Checks an asset's byte length against a byte cap: a length above `cap`
 /// is [`TooLarge`](ImageError::TooLarge), a length equal to `cap` passes.
 /// The length is a `u64` so a file length from the filesystem is compared
-/// without narrowing; the error reports it as `usize`.
+/// without narrowing. `TooLarge.len` is the length converted with
+/// `as usize`, which truncates a length above `usize::MAX` on a 32-bit
+/// target (only the file length `load_confined` passes can be that large).
 pub(crate) fn check_byte_cap(len: u64, cap: usize) -> Result<(), ImageError> {
     if len > cap as u64 {
         Err(ImageError::TooLarge {

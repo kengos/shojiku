@@ -188,3 +188,47 @@ fn a_params_gif_whose_first_frame_differs_from_the_screen_is_skipped_with_an_inv
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert_eq!(store.len(), 1);
 }
+
+#[test]
+fn a_denied_image_item_reports_dynamic_image_denied_for_this_item_at_the_item_path() {
+    let tpl = template_with_image("        id: qr\n        data: { key: qr }");
+    let policy = AssetPolicy {
+        dynamic_deny: vec!["qr".to_string()],
+        ..AssetPolicy::default()
+    };
+    let (_store, diags) = prepare_assets(&tpl, &json!({ "qr": png_data_uri() }), &policy, None);
+    let denied: Vec<(&str, Option<&str>)> = diags
+        .iter()
+        .filter(|d| d.code == "dynamic_image_denied")
+        .map(|d| (d.message.as_str(), d.path.as_deref()))
+        .collect();
+    assert_eq!(
+        denied,
+        vec![(
+            "the asset policy denies dynamic image content for this item",
+            Some("sections.body.items[0]"),
+        )]
+    );
+}
+
+#[test]
+fn a_bundled_only_policy_reports_dynamic_image_denied_for_this_item_on_inline_params_content() {
+    let tpl = template_with_image("        data: { key: qr }");
+    let policy = AssetPolicy {
+        mode: AssetMode::BundledOnly,
+        ..AssetPolicy::default()
+    };
+    let (_store, diags) = prepare_assets(&tpl, &json!({ "qr": png_data_uri() }), &policy, None);
+    let denied: Vec<(&str, Option<&str>)> = diags
+        .iter()
+        .filter(|d| d.code == "dynamic_image_denied")
+        .map(|d| (d.message.as_str(), d.path.as_deref()))
+        .collect();
+    assert_eq!(
+        denied,
+        vec![(
+            "the asset policy denies dynamic image content for this item",
+            Some("sections.body.items[0]"),
+        )]
+    );
+}

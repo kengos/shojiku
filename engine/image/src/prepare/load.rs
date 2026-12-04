@@ -128,9 +128,10 @@ pub(super) fn dynamic_denied(scope: &str, path: &str, diags: &mut Diagnostics) {
     );
 }
 
-/// Builds an asset from a `data:` URI carried in the source string: the
-/// decoded bytes become a raster or SVG asset, an `image/svg+xml` payload
-/// an SVG asset. The byte cap is checked inside [`decode_data_uri`].
+/// Builds an asset from a `data:` URI carried in the source string: a
+/// payload of any MIME type other than `image/svg+xml` is classified by its
+/// bytes as a raster or SVG asset; an `image/svg+xml` payload is parsed as
+/// an SVG asset. [`decode_data_uri`] checks the byte cap.
 fn data_uri_kind(uri: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageError> {
     decode_data_uri(uri, policy.max_asset_bytes).and_then(|payload| match payload {
         DataUriPayload::Bytes(bytes) => kind_from_bytes(bytes, policy),
@@ -145,9 +146,10 @@ fn svg_text_kind(text: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageErr
     svg_kind(text, policy)
 }
 
-/// Turns the result of loading inline content (a `data:` URI or SVG markup)
-/// into the asset, or pushes the failure as a content problem whose
-/// severity `origin` decides and returns `None`.
+/// Returns the asset in `result` when loading inline content (a `data:` URI
+/// or SVG markup) succeeded. When `result` is an error, pushes it as
+/// `invalid_image_asset` (template `src:`) or `invalid_image_data` (params
+/// value), chosen by `origin`, and returns `None`.
 fn report_inline(
     result: Result<AssetKind, ImageError>,
     origin: Origin,
