@@ -14,16 +14,13 @@
 
 use core::ops::Range;
 
-use shojiku_signing::{Dict, array_elements, parse_uint};
+use shojiku_signing::{ByteRange, Dict, array_elements, parse_uint, signed_parts};
 
 use crate::error::{Result, VerifyError};
 use crate::report::CheckOutcome;
 
 #[cfg(test)]
 mod tests;
-
-/// The four `/ByteRange` fields: two `(offset, length)` pairs.
-pub(crate) type ByteRange = [usize; 4];
 
 /// Reads the `/ByteRange` array a signature declares.
 ///
@@ -103,11 +100,5 @@ pub(crate) fn check_coverage(
 /// then cannot be computed at all, which the caller reports as its own
 /// failure rather than folding into the coverage verdict.
 pub(crate) fn covered_bytes(pdf: &[u8], range: ByteRange) -> Option<Vec<u8>> {
-    let [first_at, first_len, second_at, second_len] = range;
-    let mut covered = Vec::new();
-    for (at, len) in [(first_at, first_len), (second_at, second_len)] {
-        let end = at.checked_add(len)?;
-        covered.extend_from_slice(pdf.get(at..end)?);
-    }
-    Some(covered)
+    signed_parts(pdf, range).ok().map(|parts| parts.concat())
 }

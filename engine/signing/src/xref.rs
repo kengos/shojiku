@@ -35,12 +35,13 @@ pub(crate) fn parse_section<'a>(
     budget: &mut usize,
 ) -> Result<XrefSection<'a>> {
     let start = skip_ws(buf, offset);
-    if read_token(buf, start).0 != b"xref" {
+    let (keyword, after_xref) = read_token(buf, start);
+    if keyword != b"xref" {
         return Err(SigningError::Unsupported {
             what: "a cross-reference stream (this release reads classic cross-reference tables)",
         });
     }
-    let mut cursor = start + 4;
+    let mut cursor = after_xref;
     let mut entries = Vec::new();
     loop {
         let at = skip_ws(buf, cursor);

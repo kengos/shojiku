@@ -36,6 +36,7 @@
 //! the same RSA key yields the same bytes.
 
 mod bounded;
+mod byte_range;
 mod cms;
 mod document;
 mod error;
@@ -55,6 +56,10 @@ mod signer;
 mod testkit;
 mod xref;
 
+// `signed_parts` is public so `shojiku-verify` selects the signed bytes with
+// the same function whose slices the signer digests: two implementations of
+// the slicing could disagree about which bytes a signature covers.
+pub use byte_range::{ByteRange, signed_parts};
 pub use cms::{CmsError, SignatureContainer};
 pub use document::PdfDocument;
 pub use error::{Result, SigningError};

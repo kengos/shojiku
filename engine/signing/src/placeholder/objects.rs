@@ -7,6 +7,7 @@
 //! revision honest: the only difference a reader can observe is the key that
 //! was added.
 
+use crate::limits::HEX_DIGITS_PER_BYTE;
 use crate::object::Dict;
 
 /// A signature dictionary plus the positions, relative to its own start, of
@@ -28,15 +29,23 @@ pub(crate) struct SignatureDict {
 /// `/ByteRange` is written as four fixed-width fields so the real offsets can
 /// be patched in without moving a single byte — the array is itself inside
 /// the signed region, so any shift would invalidate the digest it describes.
-pub(crate) fn signature_dict(capacity: usize) -> SignatureDict {
+/// `reserved` is the `/ByteRange` value written before the real offsets are
+/// known: the four zero fields that `reserved_byte_range` renders at the
+/// fixed width. This function writes `reserved` unchanged.
+pub(crate) fn signature_dict(reserved: &[u8], capacity: usize) -> SignatureDict {
     let mut body =
         Vec::from(b"<</Type /Sig/Filter /Adobe.PPKLite/SubFilter /adbe.pkcs7.detached".as_slice());
     body.extend_from_slice(b"/ByteRange [");
     let byte_range_at = body.len();
-    body.extend_from_slice(b"0000000000 0000000000 0000000000 0000000000]/Contents ");
+    body.extend_from_slice(reserved);
+    body.extend_from_slice(b"]/Contents ");
     let contents_at = body.len();
     body.push(b'<');
-    body.resize(body.len().saturating_add(capacity.saturating_mul(2)), b'0');
+    body.resize(
+        body.len()
+            .saturating_add(capacity.saturating_mul(HEX_DIGITS_PER_BYTE)),
+        b'0',
+    );
     body.push(b'>');
     let contents_len = body.len().saturating_sub(contents_at);
     body.extend_from_slice(b">>");
