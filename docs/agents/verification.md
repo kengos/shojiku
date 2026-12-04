@@ -88,6 +88,21 @@ place because it is the one gate whose failure demands NEW TESTS rather
 than a fix — discovering that through a push-and-wait loop is the
 expensive way to learn it.
 
+`engine:mutants` is local-only and is not part of `verify` or CI. It runs
+cargo-mutants over the `engine/` changes since the merge base with
+`origin/main`, uncommitted edits included (`MUTANTS_BASE=<ref>` changes the
+comparison). Its PASS means that every
+mutant cargo-mutants generated from the changed lines and could compile made
+a test fail. It is NOT evidence that the code is correct, and it has gaps: a
+changed line cargo-mutants has no rewrite for is not checked, a mutant that
+does not compile is not checked, an empty diff passes, and each mutant is
+tested with the tests of its own crate only, so a line that only another
+crate's tests check is reported as missed. CI does not run it, so a green CI
+says nothing about it. Run it before committing a change to engine code. On
+a FAIL, `.make-logs/mutants.out/missed.txt` lists the mutants no test
+detected and `timeout.txt` the mutants whose tests timed out; when the tests
+fail before any rewrite, both files are empty.
+
 Reach for the full `make verify` only when CI is not available to you:
 working offline, or changing a gate's own recipe and wanting the answer
 before it reaches CI. It is still correct, just no longer routine.
