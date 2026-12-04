@@ -148,3 +148,28 @@ fn per_side_borders_are_cloned_onto_every_fragment() {
         assert_eq!((bands[2].y, bands[2].h), (28.0, 4.0), "bottom");
     }
 }
+
+#[test]
+fn per_side_borders_on_every_fragment_span_the_box_height_without_its_vertical_margins() {
+    // The 30pt-tall box has a 3pt top and a 5pt bottom margin, so every
+    // fragment reserves 38pt on its page. The redrawn border box starts at
+    // the top margin (y = 3) and is 30pt tall (38 − 3 − 5).
+    let (doc, _diags) = run(
+        &tmpl(
+            "あいうえおかきくけこさしすせそたちつてと",
+            "w: 25, h: 30, margin: { top: 3, bottom: 5 }",
+            "",
+            ", borderWidth: { top: 2, right: 1, bottom: 4, left: 1 }",
+        ),
+        json!({}),
+    );
+    assert_eq!(doc.pages.len(), 4);
+    for page in &doc.pages {
+        let bands = rect_shapes(page);
+        assert_eq!(bands.len(), 4, "every side on every fragment");
+        // Each band is centered on its edge of the border box (y 3..33).
+        assert_eq!((bands[0].y, bands[0].h), (2.0, 2.0), "top");
+        assert_eq!((bands[1].y, bands[1].h), (2.5, 31.0), "right");
+        assert_eq!((bands[2].y, bands[2].h), (31.0, 4.0), "bottom");
+    }
+}

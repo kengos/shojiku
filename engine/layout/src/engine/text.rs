@@ -72,8 +72,14 @@ fn find_text_block(items: &[LayoutItem]) -> Option<&crate::tree::TextBlock> {
 }
 
 /// Aligned left edge for a measured line within the content box (shared
-/// by the plain and rich block builders).
-fn align_x(align: TextAlign, content_x: f64, content_w: f64, line_w: f64) -> f64 {
+/// by the plain and rich block builders and by the horizontal list
+/// builder (`list_atom` in `engine/list.rs`)).
+pub(in crate::engine) fn align_x(
+    align: TextAlign,
+    content_x: f64,
+    content_w: f64,
+    line_w: f64,
+) -> f64 {
     match align {
         TextAlign::Left => content_x,
         TextAlign::Center => content_x + ((content_w - line_w) / 2.0).max(0.0),

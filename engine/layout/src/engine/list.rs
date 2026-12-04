@@ -7,14 +7,12 @@
 use crate::font::{RunOptions, run_width};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use serde_json::Value;
-use shojiku_core::{
-    BindingScope, FontStyle, FontWeight, ListItem, TextAlign, TextSpacingTrim, resolve_path,
-};
+use shojiku_core::{BindingScope, FontStyle, FontWeight, ListItem, TextSpacingTrim, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 mod vertical;
 
-use super::text::clamp_line;
+use super::text::{align_x, clamp_line};
 use super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
 
 /// The two identities of the array a list binds, threaded to each entry.
@@ -150,11 +148,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     size,
                     RunOptions::spacing_only(letter_spacing),
                 );
-                let lx = match computed.text_align {
-                    TextAlign::Left => content_x,
-                    TextAlign::Center => content_x + ((content_w - line_w) / 2.0).max(0.0),
-                    TextAlign::Right => content_x + (content_w - line_w).max(0.0),
-                };
+                let lx = align_x(computed.text_align, content_x, content_w, line_w);
                 TextLine {
                     text: text.clone(),
                     x: lx,

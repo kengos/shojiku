@@ -17,7 +17,7 @@
   the `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
   border-box, `margin_auto` flags, `w_or_fill`/`h_or_fill`/`content_*`/
-  `clamp_h` helpers); deliberately y-less — vertical placement is the
+  `border_h`/`clamp_h` helpers); deliberately y-less — vertical placement is the
   walk's job. `h_or_fill` reads `Basis.fill_h`, the height a parent HANDS
   DOWN (a `stretch` row's cross size, a column child's `flexGrow` share)
   — kept apart from `Basis.h`, which stays purely the `%` base.
@@ -435,7 +435,9 @@ Wire types stay in core; content measurement stays in layout.
   overflow-policy dispatch, min/max height clamp; `block/lines.rs` (plain
   line placement, hanging-aware); `block/glyphs.rs` (missing-glyph scan);
   `text/height.rs` (definite-height overflow bookkeeping shared
-  plain+rich); `text/overflow.rs` (policy math: `fit_font_size` bisection,
+  plain+rich); `text/overflow.rs` (policy math: `largest_fitting_size`, the
+  ONE `shrink` bisection, which `fit_font_size` and the vertical
+  `fit_columns_size` each call with their own fit test;
   measured-`…` clamp, line-end-kinsoku-aware); `text/overflow/clamp.rs`
   (the clamp's cut-point search: prefix widths known from one shaping of
   the line (and one more of its leading Common, Inherited or Unknown chars),
@@ -466,7 +468,9 @@ Wire types stay in core; content measurement stays in layout.
   cells): `column_extent` (shaped, `RunOptions`-aware so measure == draw),
   `along_offset`/`column_left`/`stack_shift`, `vertical_decoration_specs`,
   `clamp_column_down`/`trim_to` (line-end-kinsoku- and tate-chu-yoko-aware down-clamp).
-- `text/voverflow.rs` — vertical `textOverflow` policy math.
+- `text/voverflow.rs` — vertical `textOverflow` policy math (`VWrap::wrap` is
+  the one `wrap_vertical` call; `fit_columns_size` calls
+  `text/overflow.rs`'s `largest_fitting_size` for the bisection).
 - `text/vrich.rs` — vertical-writing rich spans (`vertical_rich_atom`): axes-swapped
   `TextRun`s, per-run side-band decoration.
 - `text/mark.rs` — text-anchored circled-text overlay (paint-only).

@@ -136,3 +136,17 @@ fn clamp_to_zero_lines_drops_everything() {
     let clamped = clamp_with_ellipsis(&[face], vec!["あ".to_string()], 10.0, 0.0, 100.0, 0);
     assert!(clamped.is_empty());
 }
+
+#[test]
+fn largest_fitting_size_calls_fits_once_for_the_base_size_and_once_per_bisection_step() {
+    let calls = std::cell::Cell::new(0_u32);
+    let fits = |size: f64| {
+        calls.set(calls.get() + 1);
+        size <= 7.3
+    };
+    let size = largest_fitting_size(10.0, &fits);
+    // 1 call for the base size (10.0 is rejected) + 24 bisection steps.
+    assert_eq!(calls.get(), 25);
+    // The largest of the 24 midpoints between 4.0 and 10.0 that is <= 7.3.
+    assert_eq!(size, 7.299999713897705);
+}

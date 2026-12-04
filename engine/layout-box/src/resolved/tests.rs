@@ -161,3 +161,15 @@ fn auto_margin_sides_flag_and_resolve_to_zero() {
     let (rb, _) = resolve("{}", &BASIS);
     assert_eq!(rb.margin_auto, [false; 4]);
 }
+
+#[test]
+fn border_h_subtracts_the_top_and_the_bottom_margin_from_the_outer_height() {
+    let (rb, d) = resolve(
+        "{ margin: { top: 3, right: 11, bottom: 5, left: 7 } }",
+        &BASIS,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // 40 - 3 (top) - 5 (bottom); the left (7) and right (11) margins are not
+    // subtracted.
+    assert_eq!(rb.border_h(40.0), 32.0);
+}

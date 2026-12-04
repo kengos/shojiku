@@ -123,11 +123,21 @@ impl TextBlock {
     /// output cannot drift.
     pub const SYNTHETIC_ITALIC_SKEW: f64 = 0.212_56;
 
-    /// Stroke width in pt both renderers use for synthetic bold: thick
-    /// enough to read as bold at body sizes without closing glyph
-    /// counters. Rich runs scale the same factor by their own size.
+    /// Synthetic-bold stroke width as a fraction of the font size. At
+    /// 0.03 the stroke is thick enough to read as bold at body sizes
+    /// without closing glyph counters. Defined once on `TextBlock` so
+    /// that the block-level width
+    /// ([`TextBlock::synthetic_bold_stroke_width`]) and the per-run width
+    /// (`RunView::synthetic_bold_stroke_width`) multiply by the same
+    /// value.
+    pub const SYNTHETIC_BOLD_STROKE_RATIO: f64 = 0.03;
+
+    /// Stroke width in pt both renderers use for synthetic bold: the
+    /// block's font size times
+    /// [`TextBlock::SYNTHETIC_BOLD_STROKE_RATIO`]. A rich run multiplies
+    /// the same ratio by the run's own font size.
     pub fn synthetic_bold_stroke_width(&self) -> f64 {
-        self.font_size * 0.03
+        self.font_size * Self::SYNTHETIC_BOLD_STROKE_RATIO
     }
 
     /// Baseline offset from a line's top: the layout-computed rich

@@ -1,21 +1,23 @@
 //! Vertical `textOverflow` policy math: column measurement (wrap + shaped
-//! extents + the hung-char alignment basis), the `shrink` fit bisection,
-//! and the `ellipsis` end-column clamp. The overflow axis of a vertical
-//! block is its WIDTH (columns stack right-to-left), so these mirror
-//! [`super::overflow`] with the axes swapped; the caller
-//! ([`super::vblock`]) owns diagnostics and the final block assembly.
+//! extents + the hung-char alignment basis), the `shrink` fit test (the
+//! bisection that probes the fit test is `largest_fitting_size` in
+//! [`super::overflow`]), and the `ellipsis` end-column clamp. The
+//! overflow axis of a vertical block is its WIDTH (columns stack
+//! right-to-left), so these mirror [`super::overflow`] with the axes
+//! swapped; the caller ([`super::vblock`]) owns diagnostics and the final
+//! block assembly.
 
 use crate::engine::overflow::exceeds;
 use crate::font::{FontFace, RunOptions, down_advance_over};
 use crate::wrap::{WrappedLine, wrap_vertical};
 use shojiku_core::{HangingPunctuation, LineBreak, TextOrientation, TextSpacingTrim};
 
+// `MIN_SHRINK_FONT_PT` is read only by the unit tests of `voverflow.rs`
+// (`voverflow/tests.rs`, through `use super::*`).
+#[cfg(test)]
 use super::overflow::MIN_SHRINK_FONT_PT;
+use super::overflow::largest_fitting_size;
 use super::vcol::{column_extent, trim_to};
-
-/// Bisection steps for the vertical `shrink`, matching the horizontal
-/// policy: bounded work on attacker-sized content, deterministic result.
-const SHRINK_STEPS: u32 = 24;
 
 /// Everything vertical wrap + measurement shares across policy probes:
 /// the face chain and the style knobs that shape a column.
@@ -41,6 +43,24 @@ impl VWrap<'_> {
             combine: self.combine,
         }
     }
+
+    /// Wraps `content` into vertical columns at font size `size`, each
+    /// column at most `max_down` pt long, with the line-break,
+    /// letter-spacing, text-orientation, hanging-punctuation and
+    /// tate-chu-yoko settings `self` carries.
+    fn wrap(&self, content: &str, size: f64, max_down: f64) -> Vec<WrappedLine> {
+        wrap_vertical(
+            self.chain,
+            content,
+            size,
+            max_down,
+            self.line_break,
+            self.letter_spacing,
+            self.orient,
+            self.hanging,
+            self.combine,
+        )
+    }
 }
 
 /// One measured column: the wrapped text plus its inked down-extent and
@@ -61,18 +81,7 @@ pub(super) struct VColumn {
 /// hung char's per-char estimate, the same subtraction the horizontal
 /// plain path applies).
 pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64) -> Vec<VColumn> {
-    let columns = wrap_vertical(
-        v.chain,
-        content,
-        size,
-        max_down,
-        v.line_break,
-        v.letter_spacing,
-        v.orient,
-        v.hanging,
-        v.combine,
-    );
-    columns
+    v.wrap(content, size, max_down)
         .into_iter()
         .map(|line| {
             let text = line.text();
@@ -98,7 +107,8 @@ pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64
 /// column count fits `content_w` (the column width scales as
 /// `size * lh_mult`). Returns the floor even if it still overflows — the
 /// caller detects that by re-measuring and warns. Each probe is one
-/// wrap pass, bounded by the fixed step count like the horizontal fit.
+/// wrap pass; [`largest_fitting_size`], the bisection the horizontal fit
+/// (`fit_font_size`) also calls, bounds the number of probes.
 pub(super) fn fit_columns_size(
     v: &VWrap,
     content: &str,
@@ -108,32 +118,10 @@ pub(super) fn fit_columns_size(
     max_down: f64,
 ) -> f64 {
     let fits = |size: f64| {
-        let columns = wrap_vertical(
-            v.chain,
-            content,
-            size,
-            max_down,
-            v.line_break,
-            v.letter_spacing,
-            v.orient,
-            v.hanging,
-            v.combine,
-        );
+        let columns = v.wrap(content, size, max_down);
         !exceeds(columns.len() as f64 * size * lh_mult, content_w)
     };
-    if fits(base_size) {
-        return base_size;
-    }
-    let (mut lo, mut hi) = (MIN_SHRINK_FONT_PT, base_size.max(MIN_SHRINK_FONT_PT));
-    for _ in 0..SHRINK_STEPS {
-        let mid = (lo + hi) / 2.0;
-        if fits(mid) {
-            lo = mid;
-        } else {
-            hi = mid;
-        }
-    }
-    lo
+    largest_fitting_size(base_size, &fits)
 }
 
 /// Ends the last kept column of an `ellipsis` clamp with `…`: appended
