@@ -6,6 +6,7 @@
 //! grow) what the template allows, per item, plus resource caps applied
 //! to every source.
 
+use crate::error::ImageError;
 use crate::svg::SvgLimits;
 
 /// How dynamic (params-supplied) image content is treated.
@@ -71,6 +72,21 @@ impl AssetPolicy {
                 item_id.is_some_and(|id| self.dynamic_allow.iter().any(|a| a == id))
             }
         }
+    }
+}
+
+/// Checks an asset's byte length against a byte cap: a length above `cap`
+/// is [`TooLarge`](ImageError::TooLarge), a length equal to `cap` passes.
+/// The length is a `u64` so a file length from the filesystem is compared
+/// without narrowing; the error reports it as `usize`.
+pub(crate) fn check_byte_cap(len: u64, cap: usize) -> Result<(), ImageError> {
+    if len > cap as u64 {
+        Err(ImageError::TooLarge {
+            len: len as usize,
+            cap,
+        })
+    } else {
+        Ok(())
     }
 }
 

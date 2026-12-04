@@ -83,3 +83,20 @@ fn rejects_non_utf8_svg_payload() {
         Err(ImageError::Bad(msg)) if msg.contains("UTF-8")
     ));
 }
+
+#[test]
+fn a_payload_whose_worst_case_decoded_size_equals_the_cap_decodes() {
+    // "AAAA" is 4 base64 characters, so its worst-case decoded size is
+    // 4 / 4 * 3 = 3 bytes, equal to the 3-byte cap.
+    let payload = decode_data_uri("data:image/png;base64,AAAA", 3).expect("decode");
+    assert_eq!(payload, DataUriPayload::Bytes(vec![0, 0, 0]));
+}
+
+#[test]
+fn a_payload_whose_worst_case_decoded_size_exceeds_the_cap_by_one_byte_is_too_large() {
+    // The same 3-byte worst case against a 2-byte cap.
+    assert!(matches!(
+        decode_data_uri("data:image/png;base64,AAAA", 2),
+        Err(ImageError::TooLarge { len: 3, cap: 2 })
+    ));
+}

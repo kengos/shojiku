@@ -30,6 +30,14 @@ pub fn cell_asset_key(array_key: &str, index: usize, rel_key: &str) -> String {
     format!("dyn:{array_key}[{index}].{rel_key}")
 }
 
+/// Store key for an image bound to a top-level params key (`dyn:<params
+/// key>`): an image item's `data:` binding that is not element-scoped, and a
+/// `scope: document` table image column, each load one asset under this id.
+/// Shared with layout so both sides compute the same id.
+pub fn document_asset_key(binding_key: &str) -> String {
+    format!("dyn:{binding_key}")
+}
+
 /// The effective source of an image item (`src` wins over `data`; the
 /// conflicting-both case is a validate.rs error, and a best-effort render
 /// should still show the static image).
@@ -49,7 +57,7 @@ fn source_of(item: &ImageItem) -> Option<ResolvedSource<'_>> {
 fn key_of(source: &ResolvedSource<'_>) -> String {
     match source {
         ResolvedSource::Static(src) => format!("src:{src}"),
-        ResolvedSource::Dynamic(binding) => format!("dyn:{}", binding.key),
+        ResolvedSource::Dynamic(binding) => document_asset_key(&binding.key),
     }
 }
 

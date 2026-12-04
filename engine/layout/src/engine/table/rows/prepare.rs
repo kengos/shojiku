@@ -176,7 +176,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let document = binding.scope() == BindingScope::Document;
         match column.column_type() {
             ColumnType::Image if document => CellContent::Image {
-                asset_id: format!("dyn:{}", binding.key),
+                asset_id: shojiku_image::document_asset_key(&binding.key),
                 fit: column.fit(),
             },
             ColumnType::Image => CellContent::Image {

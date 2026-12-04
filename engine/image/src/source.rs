@@ -6,6 +6,7 @@
 //! remote URL).
 
 use crate::error::ImageError;
+use crate::policy::check_byte_cap;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use shojiku_diagnostics::Echo;
@@ -64,12 +65,7 @@ pub fn decode_data_uri(uri: &str, max_bytes: usize) -> Result<DataUriPayload, Im
         .ok_or_else(|| ImageError::Bad("only base64 data URIs are supported".to_string()))?;
     // Every 4 base64 chars decode to at most 3 bytes.
     let worst_case = payload.len() / 4 * 3;
-    if worst_case > max_bytes {
-        return Err(ImageError::TooLarge {
-            len: worst_case,
-            cap: max_bytes,
-        });
-    }
+    check_byte_cap(worst_case as u64, max_bytes)?;
     let bytes = STANDARD.decode(payload).map_err(|e| {
         ImageError::Bad(format!(
             "invalid base64 payload: {}",

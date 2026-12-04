@@ -14,8 +14,8 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 mod walk;
 
 use super::bundled::AssetsRoot;
-use super::load::dynamic_value;
-use super::{MAX_CELL_IMAGE_ASSETS, cell_asset_key, insert_asset};
+use super::load::{dynamic_denied, dynamic_value};
+use super::{MAX_CELL_IMAGE_ASSETS, cell_asset_key, document_asset_key, insert_asset};
 use walk::{element_cell_images, tables};
 
 /// The bindings a per-element cell walk shares: the policy, the assets
@@ -97,11 +97,7 @@ fn table_column_assets(
         };
         let ident = column.id.as_deref();
         if ctx.policy.is_denied(ident) {
-            diags.push(
-                Diagnostic::new(Code::DynamicImageDenied)
-                    .arg("scope", " for this column")
-                    .with_path(path.to_string()),
-            );
+            dynamic_denied(" for this column", path, diags);
             continue;
         }
         // A `scope: document` column shows ONE image in every row, so it
@@ -109,34 +105,30 @@ fn table_column_assets(
         // id — matching what layout asks for — and never consumes the
         // per-element cap.
         if binding.scope() == BindingScope::Document {
-            let key = format!("dyn:{}", binding.key);
+            let key = document_asset_key(&binding.key);
             let value = resolve_path(params, &binding.key).and_then(Value::as_str);
             load_element(&key, ident, value, ctx, store, diags, path);
             continue;
         }
-        // A missing/non-array source is the table walk's diagnostic.
-        let Some(Value::Array(rows)) = resolve_path(params, &table.data.key) else {
-            continue;
+        let cell = CellImage {
+            array_key: &table.data.key,
+            binding_key: &binding.key,
+            ident,
+            path: path.to_string(),
         };
-        for (index, row) in rows.iter().enumerate() {
-            if cap.full(path, diags) {
-                return true;
-            }
-            let key = cell_asset_key(&table.data.key, index, &binding.key);
-            // A missing/non-string element degrades like missing text
-            // (the cell renders empty; layout warns missing_asset).
-            let value = resolve_path(row, &binding.key).and_then(Value::as_str);
-            if load_element(&key, ident, value, ctx, store, diags, path) {
-                cap.record();
-            }
+        if load_per_element(&cell, params, ctx, store, diags, cap) {
+            return true;
         }
     }
     false
 }
 
-/// A `data:`-bound `image` item found inside a repeat/repeat_flow cell,
-/// with the bound array key it is element-scoped to and its diagnostics
-/// path. (Static `src:` cell images load once through the shared walk.)
+/// A per-element image binding with the bound array key it is
+/// element-scoped to, its policy id and its diagnostics path: either a
+/// `data:`-bound `image` item found inside a repeat/repeat_flow cell, or a
+/// `type: image` table column (array key = the table's `data:` key, binding
+/// key = the column's `data:` key). (Static `src:` cell images load once
+/// through the shared walk.)
 pub(super) struct CellImage<'a> {
     pub(super) array_key: &'a str,
     pub(super) binding_key: &'a str,
@@ -155,15 +147,29 @@ fn load_cell_image(
     diags: &mut Diagnostics,
     cap: &mut Cap,
 ) -> bool {
-    let path = cell.path.as_str();
     if ctx.policy.is_denied(cell.ident) {
-        diags.push(
-            Diagnostic::new(Code::DynamicImageDenied)
-                .arg("scope", " for this image")
-                .with_path(path.to_string()),
-        );
+        dynamic_denied(" for this image", &cell.path, diags);
         return false;
     }
+    load_per_element(cell, params, ctx, store, diags, cap)
+}
+
+/// Loads one asset per element of the array at `cell.array_key`
+/// (`dyn:<array>[<i>].<key>`) under the shared cap: the cap is checked
+/// before each element and counts only a successful insert. Returns `true`
+/// once the cap is hit (caller stops); the caller has already checked the
+/// deny list.
+fn load_per_element(
+    cell: &CellImage<'_>,
+    params: &Value,
+    ctx: &CellCtx<'_>,
+    store: &mut AssetStore,
+    diags: &mut Diagnostics,
+    cap: &mut Cap,
+) -> bool {
+    let path = cell.path.as_str();
+    // A missing/non-array source loads nothing here; the table or repeat
+    // layout walk reports it.
     let Some(Value::Array(elems)) = resolve_path(params, cell.array_key) else {
         return false;
     };
@@ -172,6 +178,8 @@ fn load_cell_image(
             return true;
         }
         let key = cell_asset_key(cell.array_key, index, cell.binding_key);
+        // A missing/non-string element degrades like missing text
+        // (the cell renders empty; layout warns missing_asset).
         let value = resolve_path(elem, cell.binding_key).and_then(Value::as_str);
         if load_element(&key, cell.ident, value, ctx, store, diags, path) {
             cap.record();
