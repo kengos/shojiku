@@ -703,6 +703,21 @@ FUZZ_SECS    ?= 60
 # it automatically.
 CARGO_FUZZ_VERSION := 0.13.2
 
+# cargo-mutants, installed by engine:mutants from crates.io at this version.
+# Like CARGO_FUZZ_VERSION this pins the version number only, not a hash of the
+# .crate file. It is installed with `cargo install` rather than the
+# checksum-pinned release tarball (scripts/pinned-tools.sh) because upstream
+# publishes a Linux binary for x86_64 only and the gate containers also run on
+# arm64. It is not baked into the toolchain image because it is an on-demand
+# tool, like cargo-fuzz.
+CARGO_MUTANTS_VERSION := 27.1.0
+
+# The ref engine:mutants compares the working tree against (through the merge
+# base with HEAD): `make engine:mutants MUTANTS_BASE=<ref>`. Not named BASE:
+# make reads every environment variable as a make variable, and a BASE that a
+# shell happens to export would change the comparison without any sign of it.
+MUTANTS_BASE ?= origin/main
+
 # sign = the parsers that read a PDF nobody vetted; wire = the authored-input
 # doors (template/params/definitions/ruby + the two pack manifests); scalar =
 # the single-value checks (a fetch URL and its redirect hops, a link URL, a
@@ -774,6 +789,96 @@ _engine-fuzz:
 			[ $$status -eq 0 ] || [ $$status -eq 124 ] || [ $$status -eq 130 ] \
 				|| exit $$status; \
 		done'
+
+engine\:mutants: ## cargo-mutants over the engine/ changes since the merge base with origin/main (local only, not in verify; MUTANTS_BASE=<ref>)
+	@$(call gate,_engine-mutants,engine:mutants)
+
+# Reports the rewrites of changed lines that no test detects. cargo-mutants
+# rewrites one piece of a changed line at a time (a comparison operator
+# replaced, a function body replaced by a fixed return value, a match arm
+# removed) and runs the tests against each rewrite, called a mutant. A mutant
+# on which every test still passes is MISSED: no test detects that rewrite.
+#
+# PASS means that every mutant cargo-mutants generated from the changed lines
+# and could compile made a test fail. It does not mean the code is correct. A
+# changed line cargo-mutants has no rewrite for is not checked, a mutant that
+# does not compile (listed in unviable.txt) is not checked, and a diff with no
+# changed engine/ source line selects no mutant and passes.
+#
+# Each mutant is tested with the tests of the crate the mutant is in, which is
+# the cargo-mutants default (`--workspace` selects the crates to MUTATE, not
+# the tests to run). A line that only another crate's tests check is therefore
+# reported MISSED. `--test-workspace=true` would run every crate's tests for
+# every mutant; it is not passed because every mutant would then cost a test
+# run of the whole workspace.
+#
+# Local only, not in CI and not in `verify`: every mutant costs one build and
+# one test run of the crate it is in, and the answer is about the tests you
+# just wrote, which you want before the commit rather than after the push.
+#
+# The diff runs from the merge base of $(MUTANTS_BASE) and HEAD to the working
+# tree, so commits and uncommitted edits are both covered. The merge base is
+# only as new as the local copy of $(MUTANTS_BASE): fetch it first, or the
+# diff also holds what main gained since. `git diff` omits a file git does not
+# track yet: run `git add -N <new file>` first, or the lines of that file are
+# not mutated. Paths are made relative to engine/ because engine/ is the
+# workspace root cargo-mutants reads. The diff holds .rs files only, and its
+# format is fixed by flags (no colour, no external diff tool, a/ and b/ path
+# prefixes) so that a personal git setting such as diff.noprefix cannot change
+# what cargo-mutants reads.
+#
+# Results stay in .make-logs/mutants.out/ (outcomes.json, caught.txt,
+# missed.txt, unviable.txt, timeout.txt). The exit code of cargo-mutants is the
+# verdict: 0 PASS, any other code FAIL, among them 2 (a mutant was missed),
+# 3 (a test timed out), 4 (the tests fail before any rewrite), 5 (the diff
+# does not match the source tree) and 6 (the diff cannot be parsed).
+#
+# The source the gate container mounts is never rewritten. The recipe copies
+# every file git tracks or would track (`git ls-files -co --exclude-standard`,
+# listed on the host because the container cannot read a worktree's .git) to
+# /tmp/mutants-src inside the container and runs cargo-mutants --in-place on
+# that copy, so a run stopped half-way leaves no mutant in the working tree.
+# cargo-mutants' own copy mode is not used because it copies only the
+# workspace directory, engine/, and the layout tests read the font packs from
+# packs/ beside engine/: in that copy the layout tests fail before any rewrite.
+#
+# The copy builds into engine/target/mutants (on the target slot volume when
+# the pool is on, otherwise under engine/target on the host), apart from the
+# gates' own artifacts. `tar -xm` gives every copied file the time of the
+# copy. Without it a copied file keeps the older time it has on the host,
+# cargo reads the build of the previous run's last mutant in
+# engine/target/mutants as newer than that file, and the next run tests the
+# previous run's mutant instead of the source.
+#
+# JOBS is passed to cargo itself (`--cargo-arg`, which takes one argument, so
+# the `--jobs=N` spelling rather than CARGO_JOBS' `--jobs N`), not to
+# `cargo mutants --jobs`, which sets how many mutants are built in parallel.
+_engine-mutants:
+	@echo "== diff =="
+	@mkdir -p .make-logs
+	@base=$$(git merge-base $(MUTANTS_BASE) HEAD) || { \
+		echo "engine:mutants: no merge base between $(MUTANTS_BASE) and HEAD (fetch $(MUTANTS_BASE), or pass MUTANTS_BASE=<ref>)" >&2; \
+		exit 1; }; \
+		git diff --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ \
+			--relative=engine "$$base" -- "engine/*.rs" > .make-logs/mutants.diff
+	@git ls-files -z -co --exclude-standard > .make-logs/mutants.ls
+	@xargs -0 sh -c 'for f do if [ -e "$$f" ] || [ -L "$$f" ]; then printf "%s\0" "$$f"; fi; done' sh \
+		< .make-logs/mutants.ls > .make-logs/mutants.files
+	@echo "== mutants =="
+	@$(CARGO_IN_DOCKER) '\
+		rm -rf /repo/.make-logs/mutants.out /tmp/mutants-src /tmp/mutants-src.tar; \
+		export PATH="$$PATH:$$CARGO_HOME/bin"; \
+		[ "$$(cargo mutants --version 2>/dev/null)" = "cargo-mutants $(CARGO_MUTANTS_VERSION)" ] \
+			|| cargo install cargo-mutants --version $(CARGO_MUTANTS_VERSION) --locked; \
+		mkdir -p /tmp/mutants-src; \
+		tar -C /repo --null -T /repo/.make-logs/mutants.files -cf /tmp/mutants-src.tar; \
+		tar -C /tmp/mutants-src -xmf /tmp/mutants-src.tar; \
+		rm /tmp/mutants-src.tar; \
+		cd /tmp/mutants-src/engine; \
+		CARGO_TARGET_DIR=/repo/engine/target/mutants \
+		cargo mutants --in-place --in-diff /repo/.make-logs/mutants.diff \
+			--output /repo/.make-logs --workspace \
+			$(if $(JOBS),--cargo-arg=--jobs=$(JOBS))'
 
 engine\:render: ## Render one template with the pack dirs already right: TPL=<file.yml> PARAMS=<file.json>
 	@if [ -z "$(TPL)" ] || [ -z "$(PARAMS)" ]; then \

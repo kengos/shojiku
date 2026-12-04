@@ -563,6 +563,15 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   last-error / docker / gates / pins). NOT gates: they print state and
   check nothing, which is why they are a separate file; `make help`
   still lists everything via `$(MAKEFILE_LIST)`.
+  `engine.mk` also holds the on-demand, local-only jobs outside `verify` and
+  CI: `engine:fuzz` (cargo-fuzz) and `engine:mutants` (cargo-mutants at
+  `CARGO_MUTANTS_VERSION`, installed on the cargo volume on first use).
+  `_engine-mutants` on the host writes `.make-logs/mutants.diff` (the `.rs`
+  changes under `engine/` since the merge base with `MUTANTS_BASE`, default
+  `origin/main`) and `.make-logs/mutants.files` (`git ls-files -co`). In the
+  cargo container it copies those files to `/tmp/mutants-src` and runs
+  cargo-mutants `--in-place --in-diff` on the copy, building into
+  `engine/target/mutants`. Results land in `.make-logs/mutants.out/`.
   Verbosity is a FLAG, not a second name: every gate is quiet by default
   and `V=1` gives the raw output, so a job never has two spellings that
   differ by one punctuation mark.

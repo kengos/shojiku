@@ -27,6 +27,11 @@
 #   Faster slices while iterating
 #     make engine:budget        make engine:lint        make engine:test
 #     make gui:budget           make gui:lint           make gui:test [F=<pat>]
+#     make engine:mutants      cargo-mutants over the engine/ changes since
+#                               the merge base with origin/main
+#                               (MUTANTS_BASE=<ref>): reports rewrites of
+#                               changed lines that no test detects. Local
+#                               only, not CI, not verify
 #     make reference:docs      the engine suites that read docs/engine (what a
 #                               docs-only PR must not break; site-docs.yml runs it)
 #     make <any>:<job> V=1      the same run, verbose, for debugging a failure
@@ -685,7 +690,7 @@ include mk/investigate.mk
 .PHONY: _docker-build _docker-render _docker-scan _docker-toolchain _docker-verify _engine-budget \
         _engine-capi-dist _engine-capi-lib _engine-cli-bin _engine-cli-dist \
         _engine-clippy _engine-coverage _engine-deny _engine-fmt _engine-fuzz _engine-package \
-        _engine-lint _engine-map-check _engine-napi _engine-preview _engine-render _engine-test _engine-toolchain _engine-verify _engine-wasm \
+        _engine-lint _engine-map-check _engine-mutants _engine-napi _engine-preview _engine-render _engine-test _engine-toolchain _engine-verify _engine-wasm \
         _engine-wasm-e2e _examples-check _gui-budget _gui-e2e _gui-lint _gui-test \
         _gui-verify _make-check _proof _proof-deploy _proof-dotnet _proof-go \
         _proof-java _proof-js _proof-php _proof-published _proof-published-crates \

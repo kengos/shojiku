@@ -32,7 +32,10 @@ LOG="${1:?usage: gate-diagnose.sh <logfile>}"
 # the raw text silently finds nothing.
 norm=$(sed -E $'s/\x1b\\[[0-9;]*[A-Za-z]//g' "$LOG" | sed -E 's/^[a-z@/._-]+ [a-z:-]+: //')
 
-has() { printf '%s\n' "$norm" | grep -qE "$1"; }
+# Not `grep -q`: it exits at the first match, printf then dies of SIGPIPE while
+# it is still writing a large log, and under `pipefail` the pipeline reports
+# failure for a pattern that DID match. Reading to the end avoids that.
+has() { printf '%s\n' "$norm" | grep -E "$1" >/dev/null; }
 
 n=0
 say() { # <headline> <remedy line...>
@@ -80,6 +83,20 @@ if has 'Pack\(NotFound|font pack `[^`]+` not found'; then
 		"The wrong mount BAKES itself into the cached test binary: after fixing the" \
 		"mount, force a rebuild (touch engine/layout/tests/e2e/main.rs) or it keeps failing." \
 		"See: make investigate:tree"
+fi
+
+# --- MUTANTS ----------------------------------------------------------------
+
+# cargo-mutants runs the tests once on the unchanged copy of the source before
+# it rewrites anything. When that run fails, no mutant was tested. The copy
+# holds only the files git tracks or would track, so a test that reads a file
+# git ignores passes in the working tree and fails in the copy.
+if has '^FAILED +Unmutated baseline'; then
+	say "BASELINE — the tests failed on the unchanged copy of the source; no mutant was tested." \
+		"Check the same tests in the working tree:" \
+		"make engine:test" \
+		"If that passes, the copy in /tmp/mutants-src lacks a file the tests read:" \
+		"a file git ignores is not copied."
 fi
 
 # --- REMEDIES: one command each ---------------------------------------------

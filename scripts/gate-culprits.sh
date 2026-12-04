@@ -34,6 +34,11 @@ emit "rustc/clippy:" "$(pick '^(error|warning)(\[[A-Z0-9]+\])?: |^ *--> ' 30)"
 # cargo test: the failures: roster and panic sites
 emit "cargo test:" "$(pick '^ *[a-z0-9_:]+ FAILED|panicked at |^---- .* stdout ----')"
 
+# cargo-mutants (engine:mutants): one line per mutant that no test detected or
+# whose tests timed out, "MISSED   path.rs:12:5: replace > with >= in f", and
+# the line cargo-mutants prints when the tests fail before any rewrite
+emit "cargo-mutants:" "$(pick '^(MISSED|TIMEOUT) |^FAILED +Unmutated baseline' 30)"
+
 # vitest: the FAIL banner (file > test name) and the ❯ file:line:col frames
 emit "vitest:" "$(pick '(^| )FAIL +[^ ]+\.(test|spec)\.[tj]sx?|^ *❯ [^ ]+:[0-9]+:[0-9]+')"
 
