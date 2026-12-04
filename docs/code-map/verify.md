@@ -79,8 +79,9 @@
   SATURATES, which no document can then satisfy) and `check_coverage` — the
   four equalities that catch the forgeries: starts at 0, runs up to the
   window, resumes after it, and reaches the end of the file (the
-  appended-revision case). `covered_bytes` returns `None` rather than
-  slicing outside the buffer.
+  appended-revision case). `covered_bytes` concatenates the signing crate's
+  `signed_parts` (the `ByteRange` type is the signing crate's too) and
+  returns `None` rather than slicing outside the buffer.
 
 - `engine/verify/src/container.rs` (+ `container/{window,attrs}.rs`,
   `container/tests/refuse.rs`) — CMS decode. `window.rs` turns the

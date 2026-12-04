@@ -49,12 +49,13 @@
 - `engine/signing/src/` — `lib.rs` (crate role + the public surface:
   `PdfDocument`, `RevisionBuilder`/`Revision`,
   `append_signature_placeholder`/`PlaceholderOptions`/`PreparedPdf`,
-  `SigningError`), `error.rs` (`SigningError`: `NotAPdf` / `Unsupported` /
+  `ByteRange`/`signed_parts`, `SigningError`), `error.rs` (`SigningError`: `NotAPdf` / `Unsupported` /
   `Malformed` / `OutOfRange` / `LimitExceeded` / `InvalidOption` — the
   bounded-content rule lives here), `limits.rs` (**the ONE home for every
   cap**: xref chain + entries, nesting depth, dict entries, page-tree depth,
   integer digits, tail-scan window, object-number ceiling, the ten-digit
-  fixed field width + the offset ceiling it implies, and the public
+  fixed field width + the offset ceiling it implies, the two hexadecimal
+  digits `/Contents` spends per signature byte, and the public
   `MIN`/`MAX`/`DEFAULT_CONTENTS_CAPACITY`),
   `lexer.rs` (the shared scanning primitives — `skip_ws` incl. `%`
   comments, `read_token`, `expect_keyword`, checked `read_uint`,
@@ -110,10 +111,19 @@
   the format's "should change" is traded for the repo's determinism posture,
   so the same input yields the same appended bytes.
 
+- `engine/signing/src/byte_range.rs` (+ `byte_range/tests.rs`) — **public**:
+  the `ByteRange` type (the four `/ByteRange` fields) and `signed_parts`,
+  the two slices a range selects, refusing with `OutOfRange` a range whose
+  end overflows `usize` or lies past the buffer. The signer's digest and the
+  verifier's `covered_bytes` both select the signed bytes through it, so the
+  covered-bytes rule is written once.
+
 - `engine/signing/src/placeholder.rs` (+ `placeholder/objects.rs`) — the
   invisible-signature placeholder. `objects.rs` emits the signature dictionary
   (with the `/ByteRange` fields and the `/Contents` window reserved at fixed
-  width so patching moves no byte), the zero-rect widget annotation, the
+  width so patching moves no byte; the reserved `/ByteRange` value is
+  rendered by the same `render_byte_range` as the real one, so the widths
+  cannot drift), the zero-rect widget annotation, the
   interactive-form dictionary, and the REWRITTEN catalog (`/AcroForm` added)
   and page (widget merged into an existing `/Annots` array, or the key added).
   `compute_byte_range` is a pure function so its integer-maximum behavior is
@@ -173,7 +183,7 @@
   verification.
 
 - `engine/signing/src/sign.rs` — `prepare_sign` (placeholder + SHA-256 over
-  the byte ranges) → `PreparedSign` (`digest`, `byte_range`, `capacity`) →
+  the `signed_parts` of the byte ranges) → `PreparedSign` (`digest`, `byte_range`, `capacity`) →
   `complete_sign` (size-checked, hex into the window), plus the one-shot
   `sign_document`. The size check is the real guard, not a shortcut: the
   buffer continues past the window, so an overlong container would land on
