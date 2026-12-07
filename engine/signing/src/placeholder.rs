@@ -14,6 +14,7 @@
 
 use core::ops::Range;
 
+use crate::byte_range::ByteRange;
 use crate::document::{PdfDocument, first_page};
 use crate::error::{Result, SigningError};
 use crate::limits::{DEFAULT_CONTENTS_CAPACITY, MAX_CONTENTS_CAPACITY, MIN_CONTENTS_CAPACITY};
@@ -65,7 +66,7 @@ impl PlaceholderOptions {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PreparedPdf {
     bytes: Vec<u8>,
-    byte_range: [usize; 4],
+    byte_range: ByteRange,
     contents: Range<usize>,
 }
 
@@ -85,7 +86,7 @@ impl PreparedPdf {
     /// The `/ByteRange` array as written into the document: two
     /// `(offset, length)` pairs covering everything except the signature.
     #[must_use]
-    pub fn byte_range(&self) -> [usize; 4] {
+    pub fn byte_range(&self) -> ByteRange {
         self.byte_range
     }
 
@@ -140,7 +141,8 @@ pub fn append_signature_placeholder(
     let signature_number = builder.allocate()?;
     let widget_number = builder.allocate()?;
     let form_number = builder.allocate()?;
-    let signature = objects::signature_dict(options.contents_capacity);
+    let reserved = reserved_byte_range()?;
+    let signature = objects::signature_dict(&reserved, options.contents_capacity);
     let (byte_range_at, contents_at, contents_len) = (
         signature.byte_range_at,
         signature.contents_at,
@@ -188,7 +190,7 @@ pub(crate) fn compute_byte_range(
     total: usize,
     gap_start: usize,
     gap_end: usize,
-) -> Result<[usize; 4]> {
+) -> Result<ByteRange> {
     if gap_start > gap_end || gap_end > total {
         return Err(SigningError::OutOfRange {
             offset: gap_start,
@@ -202,8 +204,18 @@ pub(crate) fn compute_byte_range(
     Ok([0, gap_start, gap_end, tail])
 }
 
+/// The four zero fields that the placeholder writes as the `/ByteRange` value
+/// before the real offsets are known.
+///
+/// `render_byte_range` renders both the reserved value and the real value, so
+/// the two have the same width and the real value overwrites the reserved one
+/// without moving any other byte.
+fn reserved_byte_range() -> Result<Vec<u8>> {
+    render_byte_range([0; 4])
+}
+
 /// Renders the four fields at the fixed width the placeholder reserved.
-fn render_byte_range(range: [usize; 4]) -> Result<Vec<u8>> {
+fn render_byte_range(range: ByteRange) -> Result<Vec<u8>> {
     let mut out = Vec::new();
     for (index, value) in range.into_iter().enumerate() {
         if index > 0 {

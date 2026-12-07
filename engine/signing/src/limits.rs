@@ -41,7 +41,10 @@ pub(crate) const BYTE_RANGE_DIGITS: usize = 10;
 
 /// Largest byte offset expressible in a fixed-width cross-reference or
 /// `/ByteRange` field — the ceiling [`BYTE_RANGE_DIGITS`] implies.
-pub(crate) const MAX_FIXED_WIDTH_OFFSET: usize = 9_999_999_999;
+pub(crate) const MAX_FIXED_WIDTH_OFFSET: usize = 10usize.pow(BYTE_RANGE_DIGITS as u32) - 1;
+
+/// Hexadecimal digits the `/Contents` string uses per signature byte.
+pub(crate) const HEX_DIGITS_PER_BYTE: usize = 2;
 
 /// Smallest `/Contents` window a caller may reserve, in bytes.
 pub const MIN_CONTENTS_CAPACITY: usize = 512;

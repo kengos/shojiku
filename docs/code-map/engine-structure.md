@@ -150,9 +150,10 @@ first sentence of its `//!` header.
 - `src/lib.rs` 221 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
-### `signing` (L0) — 25 files / 2816 lines; tests 27 files / 4068 lines
+### `signing` (L0) — 26 files / 2890 lines; tests 28 files / 4140 lines
 
 - `src/bounded.rs` 51 — The error-echo decision, in the one form a future variant cannot miss.
+- `src/byte_range.rs` 52 — The `/ByteRange` value a signature declares, and the bytes it selects.
 - `src/cms.rs` 167 — Assembling the CMS `SignedData` that a PDF signature dictionary carries.
 - `src/cms/attrs.rs` 44 — The signed attributes, and the exact bytes a signature covers.
 - `src/cms/error.rs` 36 — Failure modes of assembling the CMS `SignedData`.
@@ -164,19 +165,19 @@ first sentence of its `//!` header.
 - `src/key/pem.rs` 62 — Turning private-key PEM text into PKCS#8 DER.
 - `src/key/size.rs` 80 — Measuring an RSA key so a rejection can name its size.
 - `src/lexer.rs` 138 — Byte-level scanning primitives shared by every parser in the crate.
-- `src/lib.rs` 78 — Signing a rendered PDF: arranging the file for a signature, and producing one.
-- `src/limits.rs` 59 — Hard bounds on everything a parsed document can drive.
+- `src/lib.rs` 83 — Signing a rendered PDF: arranging the file for a signature, and producing one.
+- `src/limits.rs` 62 — Hard bounds on everything a parsed document can drive.
 - `src/object.rs` 214 — The shallow dictionary model: keys mapped to the RAW bytes of their values.
 - `src/object/scan.rs` 166 — Scanning one PDF object as a RAW BYTE SPAN.
 - `src/oid.rs` 50 — The object identifiers the signature format is built from.
-- `src/placeholder.rs` 215 — Reserving the window a signature will later occupy.
-- `src/placeholder/objects.rs` 117 — The objects an invisible signature adds, emitted as bytes.
+- `src/placeholder.rs` 227 — Reserving the window a signature will later occupy.
+- `src/placeholder/objects.rs` 126 — The objects an invisible signature adds, emitted as bytes.
 - `src/revision.rs` 196 — Appending a revision — the incremental update itself.
-- `src/sign.rs` 159 — The two halves of signing a document, and the shortcut that joins them.
+- `src/sign.rs` 151 — The two halves of signing a document, and the shortcut that joins them.
 - `src/signer.rs` 135 — What it takes to be a signer, and the one this release ships.
 - `src/testkit.rs` 78 — Test-only fixture builders: minimal but genuinely well-formed documents.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
-- `src/xref.rs` 116 — The classic cross-reference table: subsection headers and their entries.
+- `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
 ### `core` (L1) — 103 files / 12990 lines; tests 113 files / 16988 lines
 
@@ -284,7 +285,7 @@ first sentence of its `//!` header.
 - `src/yaml/value.rs` 68 — The tree a YAML document is read into, owned by the engine rather than by the parser.
 - `src/yaml/write.rs` 14 — Writes a value as YAML, through the same parser crate the door reads with.
 
-### `verify` (L1) — 14 files / 1576 lines; tests 20 files / 2455 lines
+### `verify` (L1) — 14 files / 1567 lines; tests 20 files / 2455 lines
 
 - `src/chain.rs` 250 — Whose signature counts, and whether it counted at the time.
 - `src/container.rs` 167 — Reading the CMS `SignedData` out of a signature dictionary.
@@ -295,7 +296,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 123 — Verifying a signed PDF: does the signature hold, and does it cover the document you are looking at?
 - `src/limits.rs` 26 — Hard bounds on everything a signed document can drive.
 - `src/locate.rs` 98 — Finding the signature the way a reader finds it.
-- `src/range.rs` 113 — The check that a valid signature is not still a forgery.
+- `src/range.rs` 104 — The check that a valid signature is not still a forgery.
 - `src/report.rs` 138 — What verification found — including what it did not look at.
 - `src/signature.rs` 119 — Checking the signature itself.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.

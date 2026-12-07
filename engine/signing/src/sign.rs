@@ -11,8 +11,10 @@
 
 use ring::digest::{Context, SHA256};
 
+use crate::byte_range::{ByteRange, signed_parts};
 use crate::cms::SignatureContainer;
 use crate::error::{Result, SigningError};
+use crate::limits::HEX_DIGITS_PER_BYTE;
 use crate::placeholder::{PlaceholderOptions, PreparedPdf, append_signature_placeholder};
 use crate::signer::Signer;
 
@@ -34,7 +36,7 @@ impl PreparedSign {
 
     /// The `/ByteRange` array the document carries.
     #[must_use]
-    pub fn byte_range(&self) -> [usize; 4] {
+    pub fn byte_range(&self) -> ByteRange {
         self.prepared.byte_range()
     }
 
@@ -44,7 +46,7 @@ impl PreparedSign {
     /// brackets, so it holds half as many bytes as it has characters.
     #[must_use]
     pub fn capacity(&self) -> usize {
-        hex_field(&self.prepared).len() / 2
+        hex_field(&self.prepared).len() / HEX_DIGITS_PER_BYTE
     }
 }
 
@@ -69,7 +71,7 @@ pub fn prepare_sign(pdf: &[u8], options: &PlaceholderOptions) -> Result<Prepared
 /// large enough one.
 pub fn complete_sign(prepared: PreparedSign, container_der: &[u8]) -> Result<Vec<u8>> {
     let field = hex_field(&prepared.prepared);
-    let capacity = field.len() / 2;
+    let capacity = prepared.capacity();
     let needed = container_der.len();
     // The size check is the real guard, not a shortcut for one below: the
     // buffer continues past the window (the closing bracket, the rest of the
@@ -121,18 +123,8 @@ pub fn sign_document(
 
 /// Digests the two signed ranges, in order, skipping the reserved window.
 fn digest_covered(prepared: &PreparedPdf) -> Result<[u8; 32]> {
-    let bytes = prepared.bytes();
-    let [first_at, first_len, second_at, second_len] = prepared.byte_range();
     let mut context = Context::new(&SHA256);
-    for (at, len) in [(first_at, first_len), (second_at, second_len)] {
-        let end = at.checked_add(len).ok_or(SigningError::OutOfRange {
-            offset: at,
-            what: "a signed range that runs past the end of the address space",
-        })?;
-        let part = bytes.get(at..end).ok_or(SigningError::OutOfRange {
-            offset: at,
-            what: "a signed range that lies outside the prepared document",
-        })?;
+    for part in signed_parts(prepared.bytes(), prepared.byte_range())? {
         context.update(part);
     }
     let mut digest = [0u8; 32];
@@ -150,7 +142,7 @@ fn hex_field(prepared: &PreparedPdf) -> core::ops::Range<usize> {
 }
 
 /// The two uppercase hexadecimal characters of one byte.
-fn hex_pair(byte: u8) -> [u8; 2] {
+fn hex_pair(byte: u8) -> [u8; HEX_DIGITS_PER_BYTE] {
     const DIGITS: &[u8; 16] = b"0123456789ABCDEF";
     [
         DIGITS[usize::from(byte >> 4)],
