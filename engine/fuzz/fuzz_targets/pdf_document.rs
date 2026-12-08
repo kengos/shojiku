@@ -11,6 +11,6 @@ use shojiku_signing::PdfDocument;
 
 fuzz_target!(|data: &[u8]| {
     if let Ok(doc) = PdfDocument::parse(data) {
-        let _ = doc.dict_at(doc.catalog_number());
+        let _ = doc.catalog();
     }
 });

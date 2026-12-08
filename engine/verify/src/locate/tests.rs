@@ -7,7 +7,7 @@ use crate::testkit::{build_pdf, signed_pdf};
 fn locate_in(objects: &[(u32, &str)], root: u32) -> Result<()> {
     let pdf = build_pdf(objects, root);
     let document = PdfDocument::parse(&pdf)?;
-    locate(&pdf, &document).map(|_| ())
+    locate(&document).map(|_| ())
 }
 
 /// The objects of a document carrying one filled-in signature field.
@@ -27,7 +27,7 @@ const SIGNED: &[(u32, &str)] = &[
 fn a_real_signed_document_yields_its_signature_and_window() {
     let pdf = signed_pdf("rsa2048");
     let document = PdfDocument::parse(&pdf).expect("parses");
-    let located = locate(&pdf, &document).expect("carries a signature");
+    let located = locate(&document).expect("carries a signature");
     assert_eq!(
         located.dict.get(b"SubFilter"),
         Some(b"/adbe.pkcs7.detached".as_slice())

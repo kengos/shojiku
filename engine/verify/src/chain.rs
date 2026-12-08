@@ -28,7 +28,7 @@ use x509_cert::ext::pkix::BasicConstraints;
 use crate::error::{Result, VerifyError};
 use crate::limits::MAX_TRUST_ANCHORS;
 use crate::report::CheckOutcome;
-use crate::signature::{SignatureAlgorithm, verify_with};
+use crate::signature::{certificate_algorithm, verify_with};
 
 #[cfg(test)]
 mod tests;
@@ -150,13 +150,18 @@ fn walk<'a>(
     }
 }
 
-/// A certificate's DER, or an empty vector when it cannot be re-encoded.
+/// The DER of `value` (a certificate or a name), or an empty vector when
+/// `value` cannot be re-encoded.
 ///
-/// Only ever used to compare two certificates for identity, so a certificate
-/// that fails to encode simply matches nothing — including itself, which is
-/// the safe direction: it can neither be an anchor nor end a walk early.
-fn encoded(certificate: &Certificate) -> Vec<u8> {
-    certificate.to_der().unwrap_or_default()
+/// Only ever used to compare two structures for identity. `is_anchor` and
+/// `find_issuer` reject an empty vector before comparing, so a certificate
+/// whose DER is empty is never an anchor and an issuer name whose DER is
+/// empty selects no issuer. In `walk`, an issuer whose DER is empty ends the
+/// walk as untrusted when `seen` already holds an empty vector (from the
+/// signer or an earlier issuer); otherwise the empty vector is added to
+/// `seen` and the walk continues.
+fn encoded<T: Encode>(value: &T) -> Vec<u8> {
+    value.to_der().unwrap_or_default()
 }
 
 /// Whether `certificate` is itself one of the anchors.
@@ -182,22 +187,20 @@ fn find_issuer<'a>(
     others: &'a [Certificate],
     anchors: &'a TrustAnchors,
 ) -> Option<&'a Certificate> {
-    // A name that cannot be re-encoded comes back empty and therefore
-    // matches nothing — the safe direction, and one line rather than a
-    // defensive branch no input can reach.
-    let issuer_name = child.tbs_certificate.issuer.to_der().unwrap_or_default();
+    // `encoded` returns an empty vector for an issuer name that cannot be
+    // re-encoded, and the `!issuer_name.is_empty()` check in the closure
+    // below then rejects every candidate, so the walk ends as untrusted. The
+    // check is one condition in the closure instead of a separate error
+    // branch, because no known input produces a name that fails to
+    // re-encode.
+    let issuer_name = encoded(&child.tbs_certificate.issuer);
     anchors
         .as_slice()
         .iter()
         .chain(others.iter())
         .find(|candidate| {
-            let subject = candidate
-                .tbs_certificate
-                .subject
-                .to_der()
-                .unwrap_or_default();
             !issuer_name.is_empty()
-                && subject == issuer_name
+                && encoded(&candidate.tbs_certificate.subject) == issuer_name
                 && is_authority(candidate)
                 && issued(child, candidate)
         })
@@ -229,7 +232,7 @@ fn issued(child: &Certificate, issuer: &Certificate) -> bool {
 /// nobody can make fail — re-encoding a structure that was just parsed —
 /// does not become a branch with no test behind it.
 fn checked(child: &Certificate, issuer: &Certificate) -> Option<()> {
-    let algorithm = SignatureAlgorithm::from_certificate_oid(child.signature_algorithm.oid).ok()?;
+    let algorithm = certificate_algorithm(child.signature_algorithm.oid).ok()?;
     let tbs = child.tbs_certificate.to_der().ok()?;
     let signature = child.signature.as_bytes()?;
     verify_with(issuer, algorithm, &tbs, signature).ok()

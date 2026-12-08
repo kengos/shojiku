@@ -36,7 +36,7 @@ fn every_pdf_document_seed_parses_or_is_refused() {
     assert!(seeds.len() >= 3, "the committed document seeds are missing");
     for seed in seeds {
         if let Ok(document) = PdfDocument::parse(&seed) {
-            let _ = document.dict_at(document.catalog_number());
+            let _ = document.catalog();
         }
     }
 }

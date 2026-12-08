@@ -292,3 +292,34 @@ fn an_object_header_with_a_non_zero_generation_is_refused() {
         }
     );
 }
+
+#[test]
+fn the_catalog_is_the_dictionary_the_trailer_root_names() {
+    let bytes = simple_pdf();
+    let doc = PdfDocument::parse(&bytes).expect("parses");
+    let catalog = doc.catalog().expect("the catalog resolves");
+    assert_eq!(catalog.get(b"Type"), Some(b"/Catalog".as_slice()));
+    assert_eq!(catalog.get(b"Pages"), Some(b"1 0 R".as_slice()));
+}
+
+#[test]
+fn a_value_span_is_the_byte_range_of_the_value_inside_the_object() {
+    let bytes = simple_pdf();
+    let doc = PdfDocument::parse(&bytes).expect("parses");
+    assert_eq!(doc.value_span(3, b"Type"), Ok(Some(140..148)));
+    assert_eq!(doc.value_span(2, b"Type"), Ok(Some(75..80)));
+    assert_eq!(doc.value_span(3, b"Absent"), Ok(None));
+}
+
+#[test]
+fn a_value_span_of_an_object_the_cross_reference_table_lacks_is_a_failure() {
+    let bytes = simple_pdf();
+    let doc = PdfDocument::parse(&bytes).expect("parses");
+    assert_eq!(
+        doc.value_span(9, b"Type"),
+        Err(SigningError::Malformed {
+            offset: 0,
+            what: "a cross-reference entry for a referenced object"
+        })
+    );
+}

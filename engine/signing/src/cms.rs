@@ -33,6 +33,7 @@ mod error;
 #[cfg(test)]
 mod tests;
 
+pub use attrs::to_be_signed;
 pub use error::CmsError;
 
 /// A signature container part-way through construction: everything except the
@@ -71,7 +72,7 @@ impl SignatureContainer {
     ///
     /// Returns [`CmsError::Encoding`] if the attributes cannot be encoded.
     pub fn to_be_signed(&self) -> Result<Vec<u8>, CmsError> {
-        attrs::to_be_signed(&self.attributes)
+        Ok(attrs::to_be_signed(&self.attributes)?)
     }
 
     /// Completes the container with a signature over [`Self::to_be_signed`],
@@ -127,17 +128,15 @@ impl SignatureContainer {
 
 /// The signature algorithm identifier for a key's algorithm.
 fn signature_algorithm(algorithm: SignatureAlgorithm) -> AlgorithmIdentifierOwned {
-    match algorithm {
+    let parameters = match algorithm {
         // RFC 3370 §3.2: rsaEncryption with NULL parameters.
-        SignatureAlgorithm::RsaPkcs1Sha256 => AlgorithmIdentifierOwned {
-            oid: oid::RSA_ENCRYPTION,
-            parameters: Some(Any::null()),
-        },
+        SignatureAlgorithm::RsaPkcs1Sha256 => Some(Any::null()),
         // RFC 5758 §3.2: the parameters MUST be absent.
-        SignatureAlgorithm::EcdsaP256Sha256 => AlgorithmIdentifierOwned {
-            oid: oid::ECDSA_WITH_SHA_256,
-            parameters: None,
-        },
+        SignatureAlgorithm::EcdsaP256Sha256 => None,
+    };
+    AlgorithmIdentifierOwned {
+        oid: algorithm.cms_oid(),
+        parameters,
     }
 }
 

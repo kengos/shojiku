@@ -92,7 +92,7 @@ fn the_original_bytes_are_untouched_and_the_result_still_parses() {
     assert!(prepared.bytes().starts_with(&original));
 
     let doc = PdfDocument::parse(prepared.bytes()).expect("the extended file parses");
-    let catalog = doc.dict_at(doc.catalog_number()).expect("catalog");
+    let catalog = doc.catalog().expect("catalog");
     let form = catalog
         .get_ref(b"AcroForm", "form")
         .expect("parses")

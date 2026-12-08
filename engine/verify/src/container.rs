@@ -6,22 +6,26 @@
 //! container, and a certificate the signer identifier actually names. Each
 //! refusal says what was unsupported instead of failing generically.
 //!
-//! The subtle one is [`Reader::to_be_signed`]. A signature covers the signed
-//! attributes encoded with an EXPLICIT `SET OF` tag (RFC 5652 §5.4), not the
-//! `[0] IMPLICIT` form they carry inside `SignerInfo`. Re-encoding them the
-//! other way produces a hash of the wrong bytes and every signature fails,
-//! which is a spectacularly confusing way to be wrong — so the encoding is
-//! the same call the signer makes.
+//! The subtle step is encoding the signed attributes for the signature
+//! check, which this module does with [`shojiku_signing::to_be_signed`]. A
+//! signature covers the signed attributes encoded with an EXPLICIT `SET OF`
+//! tag (RFC 5652 §5.4), not the `[0] IMPLICIT` form they carry inside
+//! `SignerInfo`. Re-encoding them the other way produces a hash of the wrong
+//! bytes and every signature fails, and the failure does not say that the
+//! encoding is the cause — so this module calls
+//! `shojiku_signing::to_be_signed`, the function whose output the signer
+//! signs.
 
 use cms::cert::CertificateChoices;
 use cms::content_info::ContentInfo;
 use cms::signed_data::{SignedData, SignerIdentifier, SignerInfo};
 use der::{Decode, Encode, SliceReader};
+use shojiku_signing::SignatureAlgorithm;
 use x509_cert::Certificate;
 
 use crate::error::{Result, VerifyError};
 use crate::limits::MAX_CONTAINER_CERTIFICATES;
-use crate::signature::SignatureAlgorithm;
+use crate::signature::cms_algorithm;
 
 mod attrs;
 #[cfg(test)]
@@ -55,7 +59,7 @@ pub(crate) fn parse(der: &[u8]) -> Result<Container> {
         });
     }
     let signer = one_signer(&signed_data)?;
-    let algorithm = SignatureAlgorithm::from_oid(signer.signature_algorithm.oid)?;
+    let algorithm = cms_algorithm(signer.signature_algorithm.oid)?;
     attrs::check_digest_algorithm(&signer.digest_alg)?;
     let attributes = signer.signed_attrs.as_ref().ok_or(VerifyError::Malformed {
         what: "signed attributes in the signer information",
@@ -66,7 +70,7 @@ pub(crate) fn parse(der: &[u8]) -> Result<Container> {
         certificate,
         others,
         // The EXPLICIT `SET OF` encoding — see the module header.
-        to_be_signed: attributes.to_der()?,
+        to_be_signed: shojiku_signing::to_be_signed(attributes)?,
         message_digest: attrs::message_digest(attributes)?,
         signature: signer.signature.as_bytes().to_vec(),
         algorithm,

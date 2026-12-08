@@ -111,7 +111,7 @@ pub fn append_signature_placeholder(
 ) -> Result<PreparedPdf> {
     let doc = PdfDocument::parse(original)?;
     let catalog_number = doc.catalog_number();
-    let catalog = doc.dict_at(catalog_number)?;
+    let catalog = doc.catalog()?;
     if catalog.has(b"AcroForm") {
         return Err(SigningError::Unsupported {
             what: "a document that already carries an interactive form (/AcroForm)",

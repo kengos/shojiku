@@ -88,7 +88,7 @@ pub fn verify_document_at(
     at_unix_seconds: u64,
 ) -> Result<VerificationReport> {
     let document = PdfDocument::parse(pdf)?;
-    let located = locate::locate(pdf, &document)?;
+    let located = locate::locate(&document)?;
     let container = container::parse(&container::decode_window(pdf, &located.contents)?)?;
     let byte_range = range::parse_byte_range(&located.dict)?;
 

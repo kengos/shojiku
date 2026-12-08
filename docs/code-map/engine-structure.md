@@ -150,22 +150,22 @@ first sentence of its `//!` header.
 - `src/lib.rs` 221 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
-### `signing` (L0) — 26 files / 2890 lines; tests 28 files / 4140 lines
+### `signing` (L0) — 26 files / 2962 lines; tests 28 files / 4207 lines
 
 - `src/bounded.rs` 51 — The error-echo decision, in the one form a future variant cannot miss.
 - `src/byte_range.rs` 52 — The `/ByteRange` value a signature declares, and the bytes it selects.
-- `src/cms.rs` 167 — Assembling the CMS `SignedData` that a PDF signature dictionary carries.
-- `src/cms/attrs.rs` 44 — The signed attributes, and the exact bytes a signature covers.
+- `src/cms.rs` 166 — Assembling the CMS `SignedData` that a PDF signature dictionary carries.
+- `src/cms/attrs.rs` 49 — The signed attributes, and the exact bytes a signature covers.
 - `src/cms/error.rs` 36 — Failure modes of assembling the CMS `SignedData`.
-- `src/document.rs` 227 — Reading an existing document far enough to extend it.
+- `src/document.rs` 250 — Reading an existing document far enough to extend it.
 - `src/document/pages.rs` 45 — Finding the page a signature widget attaches to.
 - `src/error.rs` 86 — Failure modes of the incremental-update writer.
-- `src/key.rs` 154 — Loading a private key and producing raw signatures with it.
+- `src/key.rs` 192 — Loading a private key and producing raw signatures with it.
 - `src/key/error.rs` 91 — Failure modes of loading a private key.
 - `src/key/pem.rs` 62 — Turning private-key PEM text into PKCS#8 DER.
 - `src/key/size.rs` 80 — Measuring an RSA key so a rejection can name its size.
 - `src/lexer.rs` 138 — Byte-level scanning primitives shared by every parser in the crate.
-- `src/lib.rs` 83 — Signing a rendered PDF: arranging the file for a signature, and producing one.
+- `src/lib.rs` 90 — Signing a rendered PDF: arranging the file for a signature, and producing one.
 - `src/limits.rs` 62 — Hard bounds on everything a parsed document can drive.
 - `src/object.rs` 214 — The shallow dictionary model: keys mapped to the RAW bytes of their values.
 - `src/object/scan.rs` 166 — Scanning one PDF object as a RAW BYTE SPAN.
@@ -285,20 +285,20 @@ first sentence of its `//!` header.
 - `src/yaml/value.rs` 68 — The tree a YAML document is read into, owned by the engine rather than by the parser.
 - `src/yaml/write.rs` 14 — Writes a value as YAML, through the same parser crate the door reads with.
 
-### `verify` (L1) — 14 files / 1567 lines; tests 20 files / 2455 lines
+### `verify` (L1) — 14 files / 1565 lines; tests 20 files / 2455 lines
 
-- `src/chain.rs` 250 — Whose signature counts, and whether it counted at the time.
-- `src/container.rs` 167 — Reading the CMS `SignedData` out of a signature dictionary.
+- `src/chain.rs` 253 — Whose signature counts, and whether it counted at the time.
+- `src/container.rs` 171 — Reading the CMS `SignedData` out of a signature dictionary.
 - `src/container/attrs.rs` 82 — The signed attributes, read back.
 - `src/container/window.rs` 56 — Turning a `/Contents` window back into DER.
 - `src/error.rs` 86 — Failure modes of verification — the ones that mean "I cannot judge this".
 - `src/fuzz.rs` 49 — The DER-side parsers, reachable directly for the fuzz targets.
 - `src/lib.rs` 123 — Verifying a signed PDF: does the signature hold, and does it cover the document you are looking at?
 - `src/limits.rs` 26 — Hard bounds on everything a signed document can drive.
-- `src/locate.rs` 98 — Finding the signature the way a reader finds it.
+- `src/locate.rs` 99 — Finding the signature the way a reader finds it.
 - `src/range.rs` 104 — The check that a valid signature is not still a forgery.
 - `src/report.rs` 138 — What verification found — including what it did not look at.
-- `src/signature.rs` 119 — Checking the signature itself.
+- `src/signature.rs` 109 — Checking the signature itself.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 

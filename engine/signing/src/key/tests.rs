@@ -5,6 +5,7 @@
 //! `openssl` defaults were current, so "which of my files is this, and what do
 //! I do about it" is the question these tests pin answers to.
 
+use der::asn1::ObjectIdentifier;
 use der::{Decode, Document, Encode};
 use pkcs8::spki::AlgorithmIdentifierRef;
 use pkcs8::{LineEnding, PrivateKeyInfo};
@@ -48,6 +49,41 @@ fn every_algorithms_own_name_resolves_back_to_it() {
             Some(algorithm)
         );
     }
+}
+
+#[test]
+fn each_algorithm_names_the_object_identifier_a_cms_signer_info_carries() {
+    assert_eq!(
+        SignatureAlgorithm::RsaPkcs1Sha256.cms_oid(),
+        ObjectIdentifier::new_unwrap("1.2.840.113549.1.1.1")
+    );
+    assert_eq!(
+        SignatureAlgorithm::EcdsaP256Sha256.cms_oid(),
+        ObjectIdentifier::new_unwrap("1.2.840.10045.4.3.2")
+    );
+}
+
+#[test]
+fn each_cms_object_identifier_resolves_back_to_its_algorithm() {
+    assert_eq!(
+        SignatureAlgorithm::from_cms_oid(ObjectIdentifier::new_unwrap("1.2.840.113549.1.1.1")),
+        Some(SignatureAlgorithm::RsaPkcs1Sha256)
+    );
+    assert_eq!(
+        SignatureAlgorithm::from_cms_oid(ObjectIdentifier::new_unwrap("1.2.840.10045.4.3.2")),
+        Some(SignatureAlgorithm::EcdsaP256Sha256)
+    );
+}
+
+#[test]
+fn the_certificate_spelling_of_rsa_is_not_a_cms_signature_algorithm() {
+    // sha256WithRSAEncryption is how an X.509 certificate names RSA PKCS#1
+    // v1.5; a CMS SignerInfo names the same algorithm rsaEncryption, so the
+    // certificate spelling must not resolve through the CMS table.
+    assert_eq!(
+        SignatureAlgorithm::from_cms_oid(ObjectIdentifier::new_unwrap("1.2.840.113549.1.1.11")),
+        None
+    );
 }
 
 /// Loads a generated key with no passphrase.

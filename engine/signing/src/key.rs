@@ -10,6 +10,7 @@
 //! and [`crate::complete_sign`] takes a finished signature back, so an
 //! external signer is a first-class path rather than a fallback.
 
+use der::asn1::ObjectIdentifier;
 use pkcs8::PrivateKeyInfo;
 use ring::rand::SystemRandom;
 use ring::signature::{ECDSA_P256_SHA256_ASN1_SIGNING, EcdsaKeyPair, RSA_PKCS1_SHA256, RsaKeyPair};
@@ -35,6 +36,43 @@ pub enum SignatureAlgorithm {
 }
 
 impl SignatureAlgorithm {
+    /// Every signature algorithm this release signs and verifies.
+    ///
+    /// A variant added to `SignatureAlgorithm` must also be added to this
+    /// array by hand: the compiler does not check that this array lists every
+    /// variant, and `from_cms_oid` returns `None` for the CMS OID of a variant
+    /// that this array lacks.
+    pub const ALL: [Self; 2] = [Self::RsaPkcs1Sha256, Self::EcdsaP256Sha256];
+
+    /// The object identifier a CMS `SignerInfo.signatureAlgorithm` carries
+    /// for this algorithm.
+    ///
+    /// CMS names RSA PKCS#1 v1.5 `rsaEncryption` (RFC 3370 §3.2), not the
+    /// `sha256WithRSAEncryption` an X.509 certificate uses, and names ECDSA
+    /// P-256 `ecdsa-with-SHA256` (RFC 5758 §3.2). The signer writes the
+    /// identifier this method returns and the verifier resolves it through
+    /// [`Self::from_cms_oid`], so `shojiku-signing` and `shojiku-verify` both
+    /// take the CMS OID from the `match` in this method.
+    #[must_use]
+    pub fn cms_oid(self) -> ObjectIdentifier {
+        match self {
+            Self::RsaPkcs1Sha256 => oid::RSA_ENCRYPTION,
+            Self::EcdsaP256Sha256 => oid::ECDSA_WITH_SHA_256,
+        }
+    }
+
+    /// The algorithm whose [`Self::cms_oid`] equals `oid`, or `None` when no
+    /// algorithm in [`Self::ALL`] has that identifier.
+    ///
+    /// Returns an `Option` for the reason [`Self::from_wire`] does: the
+    /// caller owns the refusal and its wording.
+    #[must_use]
+    pub fn from_cms_oid(oid: ObjectIdentifier) -> Option<Self> {
+        Self::ALL
+            .into_iter()
+            .find(|algorithm| algorithm.cms_oid() == oid)
+    }
+
     /// The name this algorithm is spelled with at a host boundary.
     ///
     /// The spellings live HERE, with the enum, rather than in each host that
