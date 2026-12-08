@@ -60,7 +60,14 @@ mod xref;
 // the same function whose slices the signer digests: two implementations of
 // the slicing could disagree about which bytes a signature covers.
 pub use byte_range::{ByteRange, signed_parts};
-pub use cms::{CmsError, SignatureContainer};
+// `to_be_signed` is public so `shojiku-verify` encodes the signed
+// attributes with the same function whose output the signer signs: a second
+// encoder could pick the `[0] IMPLICIT` tag instead of the explicit `SET OF`,
+// and the verifier would then check a signature over different bytes.
+// `to_be_signed` takes a `&SignedAttributes` from `cms` and returns
+// `der::Result`, so moving to another `cms`/`der` release line
+// changes this crate's public API.
+pub use cms::{CmsError, SignatureContainer, to_be_signed};
 pub use document::PdfDocument;
 pub use error::{Result, SigningError};
 // The shallow PDF model is public so `shojiku-verify` reads signed

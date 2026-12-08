@@ -33,8 +33,13 @@ pub(crate) fn signed_attributes(digest: &[u8]) -> Result<SignedAttributes, CmsEr
 
 /// The DER a signature is computed over: the attributes as an explicit
 /// `SET OF`, which is not how they are tagged inside `SignerInfo`.
-pub(crate) fn to_be_signed(attributes: &SignedAttributes) -> Result<Vec<u8>, CmsError> {
-    Ok(attributes.to_der()?)
+///
+/// # Errors
+///
+/// Returns the `der::Error` from `Encode::to_der` when the attributes cannot
+/// be encoded.
+pub fn to_be_signed(attributes: &SignedAttributes) -> der::Result<Vec<u8>> {
+    attributes.to_der()
 }
 
 /// Builds one attribute holding a single DER-encodable value.

@@ -11,12 +11,13 @@
 //! signing a structure the writer misunderstood would produce a signature
 //! that covers something other than what a reader sees.
 
+use core::ops::Range;
 use std::collections::BTreeMap;
 
 use crate::error::{Result, SigningError};
 use crate::lexer::{expect_keyword, offset_within, read_uint};
 use crate::limits::{MAX_XREF_CHAIN, MAX_XREF_ENTRIES, TAIL_SCAN_WINDOW};
-use crate::object::{Dict, ObjRef, object_number};
+use crate::object::{Dict, ObjRef, dict_value_span, object_number};
 use crate::xref;
 
 mod pages;
@@ -66,7 +67,7 @@ impl<'a> PdfDocument<'a> {
         };
         // Resolving the catalog here means a document whose /Root dangles is
         // refused by `parse`, not midway through building a revision.
-        doc.dict_at(doc.root.number)?;
+        doc.catalog()?;
         Ok(doc)
     }
 
@@ -74,6 +75,16 @@ impl<'a> PdfDocument<'a> {
     #[must_use]
     pub fn catalog_number(&self) -> u32 {
         self.root.number
+    }
+
+    /// The catalog dictionary: the object the trailer's `/Root` names.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SigningError`] when the catalog object cannot be located
+    /// or does not hold a dictionary (see [`Self::dict_at`]).
+    pub fn catalog(&self) -> Result<Dict<'a>> {
+        self.dict_at(self.root.number)
     }
 
     /// The raw value of a trailer key, for carrying it into the new trailer.
@@ -132,6 +143,18 @@ impl<'a> PdfDocument<'a> {
     /// [`Self::body_start`]) or does not hold a dictionary.
     pub fn dict_at(&self, number: u32) -> Result<Dict<'a>> {
         Dict::parse(self.buf, self.body_start(number)?)
+    }
+
+    /// The byte range that `key`'s value occupies inside the dictionary of
+    /// object `number`, or `None` when that dictionary has no `key`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`SigningError`] when the object cannot be located (see
+    /// [`Self::body_start`]) or when the object's body does not parse as a
+    /// dictionary (see [`dict_value_span`]).
+    pub fn value_span(&self, number: u32, key: &[u8]) -> Result<Option<Range<usize>>> {
+        dict_value_span(self.buf, self.body_start(number)?, key)
     }
 }
 

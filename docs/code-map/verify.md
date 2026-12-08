@@ -65,11 +65,12 @@
   `NotChecked` + the fixed `NOT_CHECKED` list. Serializes camelCase; the
   JSON shape is pinned by a test AND consumed by the CLI.
 
-- `engine/verify/src/locate.rs` (+ `locate/tests.rs`) — the STRUCTURAL walk
-  to the signature: trailer `/Root` → catalog → `/AcroForm` → `/Fields`
-  (capped) → a field with `/FT /Sig` and `/V` → the signature dictionary,
-  plus its `/Contents` value span via `dict_value_span`. Never a byte scan:
-  a crafted file can make "the first `/ByteRange` in the bytes" and "the
+- `engine/verify/src/locate.rs` (+ `locate/tests.rs`) — the STRUCTURAL walk to
+  the signature: trailer `/Root` → catalog → `/AcroForm` → `/Fields` (capped)
+  → a field with `/FT /Sig` and `/V` → the signature dictionary, plus its
+  `/Contents` value span via `PdfDocument::value_span` (so `locate` takes only
+  the parsed document, not a second copy of the buffer). Never a byte scan: a
+  crafted file can make "the first `/ByteRange` in the bytes" and "the
   signature the structure points at" different objects. Refused by name: a
   second signature; a `/SubFilter` other than `adbe.pkcs7.detached`.
 
@@ -92,31 +93,40 @@
   whole-buffer decode would call the padding garbage. The signer's
   certificate is the one the identifier NAMES, not the first in the set.
   `attrs.rs` holds the two signed attributes and the rule that matters: the
-  signature covers them under an EXPLICIT `SET OF` (RFC 5652 §5.4), which is
-  the same `to_der()` the signer calls; **a missing `signingTime` is not a
+  signature covers them under an EXPLICIT `SET OF` (RFC 5652 §5.4), which
+  `container.rs` encodes with the signer's own
+  `shojiku_signing::to_be_signed`; **a missing `signingTime` is not a
   defect** (this engine writes none, for reproducibility). Refused by name:
   attached containers, zero or several signers, a key-identifier `sid`, a
   non-X.509 certificate choice.
 
-- `engine/verify/src/signature.rs` (+ `signature/tests.rs`) —
-  `SignatureAlgorithm` with **two OID tables, deliberately**: CMS spells RSA
-  PKCS#1 v1.5 `rsaEncryption`, an X.509 certificate spells it
-  `sha256WithRSAEncryption`; reusing one for the other rejects every real
-  certificate. `check` compares the container's stated digest to the real
-  digest of the covered bytes FIRST (that is what ties the cryptography to
-  this document), then verifies. **Verification admits a wider RSA modulus
-  range than signing** (backend: 2048–8192 vs 2047–4096), so this crate
-  validates documents it could not produce.
+- `engine/verify/src/signature.rs` (+ `signature/tests.rs`) — uses the signing
+  crate's `SignatureAlgorithm`, resolved through **two OID tables,
+  deliberately**: the CMS table in `shojiku-signing` and the certificate table
+  in `signature.rs` (`certificate_algorithm`). `cms_algorithm` resolves the
+  CMS identifier through the signer's `SignatureAlgorithm::from_cms_oid` (RSA
+  PKCS#1 v1.5 is `rsaEncryption`) and returns `VerifyError::Unsupported` when
+  `from_cms_oid` returns `None`; `certificate_algorithm` is the verifier's own
+  table for an X.509 certificate, which spells RSA `sha256WithRSAEncryption`;
+  reusing one for the other rejects every real certificate.
+  `verifier(algorithm)` maps each algorithm to its backend verification
+  algorithm. `check` compares the container's stated digest to the real digest
+  of the covered bytes FIRST (that is what ties the cryptography to this
+  document), then verifies. **Verification admits a wider RSA modulus range
+  than signing** (backend: 2048–8192 vs 2047–4096), so this crate validates
+  documents it could not produce.
 
 - `engine/verify/src/chain.rs` (+ `chain/tests.rs`) — `TrustAnchors`
-  (`from_pem`, capped; the whitespace-only GUARD is load-bearing — the
-  decoder underneath computes `input.len() - 1` and underflows on empty
-  input, a panic in debug builds) and the walk: DER identity against an
-  anchor, else an issuer from anchors ∪ container that is marked CA:TRUE
-  **and** whose key actually verifies the child (name chaining alone would
-  let anyone who copies a subject name insert themselves). Validity is
-  judged over whatever chain was established — even a failed one — so one
-  failure never hides the other.
+  (`from_pem`, capped; the whitespace-only GUARD is load-bearing — the decoder
+  underneath computes `input.len() - 1` and underflows on empty input, a panic
+  in debug builds) and the walk: DER identity against an anchor (`encoded`: a
+  certificate's or a name's DER, or an empty vector when it cannot be
+  re-encoded; `is_anchor` and `find_issuer` treat an empty vector as matching
+  no certificate), else an issuer from anchors ∪ container whose subject DER
+  equals the child's issuer DER, that is marked CA:TRUE **and** whose key
+  actually verifies the child (name chaining alone would let anyone who copies
+  a subject name insert themselves). Validity is judged over whatever chain
+  was established — even a failed one — so one failure never hides the other.
 
 - `engine/verify/src/fuzz.rs` (+ `fuzz/tests.rs`) — `#[doc(hidden)] pub`
   entry points for the out-of-tree fuzz targets: `decode_contents_window`

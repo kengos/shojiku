@@ -13,7 +13,7 @@ use crate::object::{array_elements, parse_ref};
 
 /// Returns the object number of the document's first page.
 pub(crate) fn first_page(doc: &PdfDocument<'_>) -> Result<u32> {
-    let catalog = doc.dict_at(doc.catalog_number())?;
+    let catalog = doc.catalog()?;
     let pages =
         catalog
             .get_ref(b"Pages", "the catalog's /Pages")?

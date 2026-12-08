@@ -6,11 +6,11 @@ use shojiku_signing::oid;
 #[test]
 fn the_two_cms_signature_algorithms_are_recognized() {
     assert_eq!(
-        SignatureAlgorithm::from_oid(oid::RSA_ENCRYPTION),
+        cms_algorithm(oid::RSA_ENCRYPTION),
         Ok(SignatureAlgorithm::RsaPkcs1Sha256)
     );
     assert_eq!(
-        SignatureAlgorithm::from_oid(oid::ECDSA_WITH_SHA_256),
+        cms_algorithm(oid::ECDSA_WITH_SHA_256),
         Ok(SignatureAlgorithm::EcdsaP256Sha256)
     );
 }
@@ -18,7 +18,7 @@ fn the_two_cms_signature_algorithms_are_recognized() {
 #[test]
 fn any_other_cms_signature_algorithm_is_refused_by_name() {
     assert_eq!(
-        SignatureAlgorithm::from_oid(oid::ID_SHA_256).expect_err("fails"),
+        cms_algorithm(oid::ID_SHA_256).expect_err("fails"),
         VerifyError::Unsupported {
             what: "a signature algorithm other than RSA PKCS#1 v1.5 or ECDSA P-256, both over SHA-256"
         }
@@ -31,16 +31,16 @@ fn a_certificate_spells_rsa_differently_than_cms_does() {
     // `sha256WithRSAEncryption` where CMS says `rsaEncryption`, and reusing
     // one for the other would reject every real certificate.
     assert_eq!(
-        SignatureAlgorithm::from_certificate_oid(oid::SHA_256_WITH_RSA_ENCRYPTION),
+        certificate_algorithm(oid::SHA_256_WITH_RSA_ENCRYPTION),
         Ok(SignatureAlgorithm::RsaPkcs1Sha256)
     );
     assert_eq!(
-        SignatureAlgorithm::from_certificate_oid(oid::ECDSA_WITH_SHA_256),
+        certificate_algorithm(oid::ECDSA_WITH_SHA_256),
         Ok(SignatureAlgorithm::EcdsaP256Sha256)
     );
     // And the CMS spelling is NOT accepted on a certificate.
     assert_eq!(
-        SignatureAlgorithm::from_certificate_oid(oid::RSA_ENCRYPTION).expect_err("fails"),
+        certificate_algorithm(oid::RSA_ENCRYPTION).expect_err("fails"),
         VerifyError::Unsupported {
             what: "a certificate signature algorithm other than sha256WithRSAEncryption or ecdsa-with-SHA256"
         }

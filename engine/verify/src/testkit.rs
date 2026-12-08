@@ -80,7 +80,7 @@ pub(crate) fn container_and_covered(stem: &str) -> (crate::container::Container,
 /// The container and covered bytes of an already-signed document.
 pub(crate) fn parts(pdf: &[u8]) -> (crate::container::Container, Vec<u8>) {
     let document = shojiku_signing::PdfDocument::parse(pdf).expect("the signed fixture parses");
-    let located = crate::locate::locate(pdf, &document).expect("it carries a signature");
+    let located = crate::locate::locate(&document).expect("it carries a signature");
     let der = crate::container::decode_window(pdf, &located.contents).expect("the window decodes");
     let range = crate::range::parse_byte_range(&located.dict).expect("it declares a range");
     (
@@ -199,6 +199,6 @@ fn write_window(pdf: &mut [u8], window: &core::ops::Range<usize>, der: &[u8]) {
 /// The raw DER inside a signed document's `/Contents` window.
 pub(crate) fn container_der(pdf: &[u8]) -> Vec<u8> {
     let document = shojiku_signing::PdfDocument::parse(pdf).expect("the signed fixture parses");
-    let located = crate::locate::locate(pdf, &document).expect("it carries a signature");
+    let located = crate::locate::locate(&document).expect("it carries a signature");
     crate::container::decode_window(pdf, &located.contents).expect("the window decodes")
 }

@@ -15,7 +15,7 @@
 
 use core::ops::Range;
 
-use shojiku_signing::{Dict, PdfDocument, array_elements, dict_value_span, parse_ref};
+use shojiku_signing::{Dict, PdfDocument, array_elements, parse_ref};
 
 use crate::error::{Result, VerifyError};
 use crate::limits::MAX_FORM_FIELDS;
@@ -33,20 +33,21 @@ pub(crate) struct Located<'a> {
 }
 
 /// Walks `doc` to its one signature.
-pub(crate) fn locate<'a>(pdf: &'a [u8], doc: &PdfDocument<'a>) -> Result<Located<'a>> {
+pub(crate) fn locate<'a>(doc: &PdfDocument<'a>) -> Result<Located<'a>> {
     let signature_number = signature_object(doc)?;
     let dict = doc.dict_at(signature_number)?;
     check_sub_filter(&dict)?;
-    let body = doc.body_start(signature_number)?;
-    let contents = dict_value_span(pdf, body, b"Contents")?.ok_or(VerifyError::Malformed {
-        what: "a /Contents entry in the signature dictionary",
-    })?;
+    let contents =
+        doc.value_span(signature_number, b"Contents")?
+            .ok_or(VerifyError::Malformed {
+                what: "a /Contents entry in the signature dictionary",
+            })?;
     Ok(Located { dict, contents })
 }
 
 /// The object number of the document's one signature dictionary.
 fn signature_object(doc: &PdfDocument<'_>) -> Result<u32> {
-    let catalog = doc.dict_at(doc.catalog_number())?;
+    let catalog = doc.catalog()?;
     let form_ref = catalog
         .get_ref(b"AcroForm", "the catalog's /AcroForm")?
         .ok_or(VerifyError::NoSignature)?;

@@ -12,12 +12,15 @@
   write it into the window). Checking a signature is
   [`engine/verify`](verify.md), which reads through THIS crate's parser and
   OID table rather than one of its own.
-- **The shallow PDF model and the OID table are PUBLIC API**, not
-  incidental exports: `PdfDocument` (`catalog_number`/`dict_at`/
-  `body_start`), `Dict`, `ObjRef`, `array_elements`, `parse_ref`,
-  `parse_uint`, `dict_value_span`, and `pub mod oid`. One parser over these
-  bytes, because two could disagree — and a disagreement means the verifier
-  checked something other than what a reader sees.
+- **The shallow PDF model and the OID table are PUBLIC API**, not incidental
+  exports: `PdfDocument` (`catalog_number`/`catalog`/`dict_at`/
+  `body_start`/`value_span`), `Dict`, `ObjRef`, `array_elements`, `parse_ref`,
+  `parse_uint`, `dict_value_span`, `to_be_signed` (the signed attributes' DER;
+  `to_be_signed`'s parameter type is a `&SignedAttributes` from `cms` and its
+  return type is `der::Result`, so a `cms`/`der` release-line bump changes
+  this crate's public API), and `pub mod oid`. One parser over these bytes,
+  because two could disagree — and a disagreement means the verifier checked
+  something other than what a reader sees.
 - **Generation numbers must be ZERO**, refused by name at both sites that
   read one (an in-use xref entry, an object header; a FREE entry keeps its
   conventional 65535). That is what makes resolving on the object number
@@ -147,30 +150,39 @@
   (`Rsa` | `Ecdsa`, deliberately NOT `Debug`/`Clone`/serializable) +
   `SignatureAlgorithm`. `pem.rs` classifies the file BEFORE the PEM decoder
   runs — an encrypted OpenSSL "traditional" key carries `Proc-Type:`/
-  `DEK-Info:` headers RFC 7468 forbids, so checked afterwards the caller
-  would be told "not PEM" about a file that plainly is one; the refusal
-  names `openssl pkcs8 -topk8`. `SignatureAlgorithm` also owns the host-boundary SPELLINGS
-  (`wire_name` / `from_wire`, `rsa-pkcs1-sha256` / `ecdsa-p256-sha256`):
-  two hosts take an algorithm by name, and a host that transcribed the
-  strings itself would be a second chance to disagree about what one means.
-  `size.rs` reads the modulus bit length out
-  of the PKCS#1 body so a rejection can NAME the size — the backend refuses
+  `DEK-Info:` headers RFC 7468 forbids, so checked afterwards the caller would
+  be told "not PEM" about a file that plainly is one; the refusal names
+  `openssl pkcs8 -topk8`. `SignatureAlgorithm` also owns the host-boundary
+  SPELLINGS (`wire_name` / `from_wire`, `rsa-pkcs1-sha256` /
+  `ecdsa-p256-sha256`): two hosts take an algorithm by name, and a host that
+  transcribed the strings itself would be a second chance to disagree about
+  what one means. It also owns the CMS `SignerInfo.signatureAlgorithm` OID
+  table: `ALL` lists the algorithms, `cms_oid` is the one mapping, and
+  `from_cms_oid` searches `ALL` with it, so the OID the signer (`cms.rs`)
+  writes is the OID the verifier looks up with `from_cms_oid`. The certificate
+  OID table is NOT here — the verifier owns it, since the signer never reads a
+  certificate's algorithm. `size.rs` reads the modulus bit length out of the
+  PKCS#1 body so a rejection can NAME the size — the backend refuses
   out-of-range keys opaquely — and holds the backend's SIGNING bounds
   (2047..=4096; verification admits more, which is why a key can verify
   documents it cannot sign). `error.rs` = `KeyError`.
 
 - `engine/signing/src/cms.rs` (+ `cms/{error,attrs}.rs`) —
   `SignatureContainer`: `new` (certificate + digest) → `to_be_signed` →
-  `finish(signature)`. Built field by field rather than through the `cms`
-  crate's builder, which signs through a RustCrypto trait `ring` does not
-  implement. `attrs.rs` holds the TWO signed attributes (`contentType`,
-  `messageDigest`) and the encoding rule that matters: the signature covers
-  them under an EXPLICIT `SET OF` tag, NOT the `[0] IMPLICIT` form inside
-  `SignerInfo` (RFC 5652 §5.4). **No `signingTime`** — a wall-clock
-  attribute would end reproducibility and proves nothing. `error.rs` =
-  `CmsError` with ONE `From<der::Error>` conversion (a `map_err` closure per
-  site is a separate never-executed instantiation, which the coverage
-  summary counts per instantiation).
+  `finish(signature)`. The algorithm identifier's OID comes from
+  `SignatureAlgorithm::cms_oid`; the NULL-versus-absent parameters rule (RFC
+  3370 / RFC 5758) stays in `cms.rs`. Built field by field rather than through
+  the `cms` crate's builder, which signs through a RustCrypto trait `ring`
+  does not implement. `attrs.rs` holds the TWO signed attributes
+  (`contentType`, `messageDigest`) and the encoding rule that matters: the
+  signature covers them under an EXPLICIT `SET OF` tag, NOT the `[0] IMPLICIT`
+  form inside `SignerInfo` (RFC 5652 §5.4); its `to_be_signed` is re-exported
+  at the crate root so the verifier encodes the attributes with the same
+  function. **No `signingTime`** — a wall-clock attribute would end
+  reproducibility and proves nothing. `error.rs` = `CmsError` with ONE
+  `From<der::Error>` conversion (a `map_err` closure per site is a separate
+  never-executed instantiation, which the coverage summary counts per
+  instantiation).
 
 - `engine/signing/src/signer.rs` (+ `signer/tests.rs`) — the `Signer` trait
   (algorithm, certificate, bytes → signature), `LocalPemSigner`, and
