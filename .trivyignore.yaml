@@ -50,3 +50,38 @@ vulnerabilities:
       pinned digest, so pinning the newest digest reports the same row. Drop
       this entry once distroless rebuilds on 2026f.
     expired_at: 2026-12-31
+  - id: CVE-2026-115819
+    statement: >-
+      glibc's wide scanf functions (wscanf and its variants). The engine and
+      CLI are Rust and never call any scanf function: input is parsed by
+      serde, serde-saphyr and the crates' own readers. There is nothing to
+      upgrade to either — the fix is libc6 2.36-9+deb12u15, and the current
+      gcr.io/distroless/base-nossl-debian12:nonroot tag still resolves to the
+      pinned digest, which carries deb12u14. Drop this entry once distroless
+      rebuilds on deb12u15.
+    expired_at: 2026-12-31
+  - id: CVE-2026-121758
+    statement: >-
+      glibc's iconv decoder for ISO-2022-CN-EXT. The engine and CLI never call
+      iconv: text is UTF-8 throughout and is decoded by Rust's standard
+      library. Nothing to upgrade to yet, as for CVE-2026-115819 (libc6
+      deb12u15 is not in the distroless tag). Drop this entry once distroless
+      rebuilds on deb12u15.
+    expired_at: 2026-12-31
+  - id: CVE-2026-126765
+    statement: >-
+      glibc's glob functions. The engine and CLI never call glob: every path
+      comes from an argument or a template and is opened as given, and the
+      image has no shell that would expand a pattern. Nothing to upgrade to
+      yet, as for CVE-2026-115819. Drop this entry once distroless rebuilds
+      on deb12u15.
+    expired_at: 2026-12-31
+  - id: CVE-2026-136270
+    statement: >-
+      glibc's gettext message-catalog lookup reads the OUTPUT_CHARSET
+      environment variable without sanitizing it. The engine and CLI never
+      call gettext (their messages are Rust strings), and the environment of
+      the container is set by whoever runs it. Nothing to upgrade to yet, as
+      for CVE-2026-115819. Drop this entry once distroless rebuilds on
+      deb12u15.
+    expired_at: 2026-12-31
