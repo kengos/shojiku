@@ -237,7 +237,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 .map(|p| {
                     let mut frag = p.clone();
                     frag.border.h = border_h;
-                    frag.content.h = frag.border.h - rb.padding[0] - rb.padding[2];
+                    frag.content.h = rb.content_h(frag.border.h);
                     frag.text = super::metrics::fragment_metrics(p.text.as_ref(), &block, &lines);
                     frag
                 })

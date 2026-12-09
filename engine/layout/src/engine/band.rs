@@ -3,6 +3,7 @@
 //! substitution ({page}/{pages}).
 
 use shojiku_core::{Band, PageNumberItem, WritingMode};
+use shojiku_layout_box::Insets;
 
 use super::absolute::Placement;
 use super::{Atom, Basis, Ctx, PageBuild, placed_box, with_vertical_margin};
@@ -59,10 +60,18 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 w,
                 rb.h,
                 basis.h.unwrap_or(0.0),
-                rb.padding,
+                Insets(rb.padding),
             )
         } else {
-            self.text_block(&content, &computed, rb.x, w, rb.h, rb.padding, (None, None))
+            self.text_block(
+                &content,
+                &computed,
+                rb.x,
+                w,
+                rb.h,
+                Insets(rb.padding),
+                (None, None),
+            )
         };
         atom.boxes.push(placed_box(
             &self.current_path(),

@@ -1,23 +1,17 @@
 //! Definite-height overflow bookkeeping shared by the plain ([`super::block`])
-//! and rich ([`super::rich`]) block builders: available content height, the
-//! final reserved height under an overflow policy, and the post-policy
-//! overflow warning. ONE home — the two builders once duplicated this
-//! sequence (and computed `avail` twice each), which is exactly how a
-//! one-sided edit ships.
+//! and rich ([`super::rich`]) block builders: the final reserved height under
+//! an overflow policy, the vertical fit of the content inside it
+//! ([`fit_vertically`]), and the post-policy overflow warning. ONE home — the
+//! two builders once duplicated this sequence (and computed `avail` twice
+//! each), which is exactly how a one-sided edit ships.
 
+use shojiku_core::VerticalAlign;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
-use shojiku_layout_box::clamp_size;
+use shojiku_layout_box::{Insets, clamp_size};
 
 use crate::engine::overflow::exceeds;
 
 use super::super::Ctx;
-
-/// Content-box height available inside a definite border-box height `h`:
-/// top/bottom padding removed, floored at zero (padding may exceed a
-/// hostile authored height).
-pub(super) fn content_avail(h: f64, padding: [f64; 4]) -> f64 {
-    (h - padding[0] - padding[2]).max(0.0)
-}
 
 /// The final reserved block height. Under `clip` the block reserves
 /// exactly the authored height (content past it is cut, so there is
@@ -35,6 +29,48 @@ pub(super) fn block_height(
         Some(h) if clip => h,
         Some(h) => h.max(padded_h),
         None => clamp_size(padded_h, h_bounds.0, h_bounds.1),
+    }
+}
+
+/// Where a horizontal block's content sits inside its reserved height.
+pub(super) struct VerticalFit {
+    /// The reserved border-box height.
+    pub(super) block_h: f64,
+    /// The content's top edge, relative to the block top.
+    pub(super) offset: f64,
+    /// The slack `verticalAlign` leaves above and below the content,
+    /// `(top, bottom)`: the values `super::chrome` applies again to each
+    /// pagination fragment.
+    pub(super) slack: (f64, f64),
+}
+
+/// Fits `content_h` of content inside the block: the reserved height
+/// ([`block_height`] over the padded content height), the content's top
+/// edge after `verticalAlign`, and the slack above and below it.
+///
+/// Vertical alignment distributes the slack inside the content box
+/// (`padding.content_h(block_h)`). The content box can be shorter than
+/// `content_h`, or 0 tall when `block_h` is below the padding sum: under
+/// `clip` (`block_h` is the authored height) and when `maxHeight` clamps an
+/// auto height below `padded_h`. `valign_offset` then sets the slack to 0.
+/// The slack above the content is `offset` minus the top padding; the
+/// slack below it is the rest of the reserved height, floored at 0.
+pub(super) fn fit_vertically(
+    box_h: Option<f64>,
+    clip: bool,
+    content_h: f64,
+    padding: Insets,
+    h_bounds: (Option<f64>, Option<f64>),
+    valign: VerticalAlign,
+) -> VerticalFit {
+    let padded_h = padding.outer_h(content_h);
+    let block_h = block_height(box_h, clip, padded_h, h_bounds);
+    let offset = super::valign_offset(valign, padding.top(), padding.content_h(block_h), content_h);
+    let slack_top = offset - padding.top();
+    VerticalFit {
+        block_h,
+        offset,
+        slack: (slack_top, (block_h - padded_h - slack_top).max(0.0)),
     }
 }
 

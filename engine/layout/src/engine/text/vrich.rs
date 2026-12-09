@@ -17,10 +17,10 @@ use crate::tree::{LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans_hung};
 use shojiku_core::{FontWeight, TextItem, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
-use super::height::content_avail;
-use super::vcol::{along_offset, column_left, stack_shift};
+use super::vcol::{Cols, align_basis, column_basis, stack_shift};
 mod place;
 use place::{PlacedCol, place_col};
 
@@ -45,7 +45,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             w,
             rb.h_or_fill(basis),
             basis.h.unwrap_or(0.0),
-            rb.padding,
+            Insets(rb.padding),
         );
         let path = self.current_path();
         let mut pb = placed_box(&path, text.id.as_deref(), &rb, w, atom.height);
@@ -70,7 +70,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         w: f64,
         box_h: Option<f64>,
         avail_h: f64,
-        padding: [f64; 4],
+        padding: Insets,
     ) -> Atom {
         let orient = computed.text_orientation;
         let block_link = self.resolve_link(text.link.as_ref(), &text.bindings);
@@ -82,17 +82,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let col_width = grid.line_height;
         let trim = computed.text_spacing_trim;
 
-        // The inline extent columns wrap against: the padded content height
-        // (definite box), else the region height minus vertical padding. A
-        // zero basis (auto-height ancestor) frees the length — one column
-        // per paragraph, never a one-char-per-column cascade.
-        let mut max_down = match box_h {
-            Some(h) => content_avail(h, padding),
-            None => (avail_h - padding[0] - padding[2]).max(0.0),
-        };
-        if max_down <= 0.0 {
-            max_down = f64::INFINITY;
-        }
+        // The column length (pt) the columns wrap against ([`column_basis`]).
+        let max_down = column_basis(box_h, avail_h, padding);
 
         let rich: Vec<RichSpan> = spans
             .iter()
@@ -120,8 +111,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .map(|col| place_col(&spans, col, orient, trim, col_width))
             .collect();
 
-        let content_x = x + padding[3];
-        let content_w = (w - padding[1] - padding[3]).max(0.0);
+        let content_x = padding.content_x(x);
+        let content_w = padding.content_w(w);
         let mut clip = false;
         if exceeds(columns.len() as f64 * col_width, content_w) {
             match computed.text_overflow {
@@ -154,28 +145,32 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .iter()
             .map(|p| p.align_extent)
             .fold(0.0, f64::max);
-        let block_h = box_h.unwrap_or(content_h + padding[0] + padding[2]);
-        // Alignment distributes real slack only: an unconstrained basis (∞)
-        // has none, so columns sit at the top.
-        let max_down_align = if max_down.is_finite() {
-            max_down
-        } else {
-            content_h
-        };
-        let shift = stack_shift(
-            computed.vertical_align,
+        let block_h = box_h.unwrap_or(padding.outer_h(content_h));
+        let geom = Cols {
+            content_x,
             content_w,
-            positioned.len() as f64 * col_width,
-        );
+            col_width,
+            max_down: align_basis(max_down, content_h),
+            pad_top: padding.top(),
+            align: computed.text_align,
+            shift: stack_shift(
+                computed.vertical_align,
+                content_w,
+                positioned.len() as f64 * col_width,
+            ),
+        };
         let lines: Vec<TextLine> = positioned
             .into_iter()
             .enumerate()
-            .map(|(i, p)| TextLine {
-                text: p.runs.iter().map(|r| r.text.as_str()).collect(),
-                x: column_left(content_x, content_w, col_width, i) - shift,
-                y: padding[0] + along_offset(computed.text_align, max_down_align, p.align_extent),
-                width: p.extent,
-                runs: p.runs,
+            .map(|(i, p)| {
+                let (x, y) = geom.origin(i, p.align_extent);
+                TextLine {
+                    text: p.runs.iter().map(|r| r.text.as_str()).collect(),
+                    x,
+                    y,
+                    width: p.extent,
+                    runs: p.runs,
+                }
             })
             .collect();
 

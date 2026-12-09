@@ -13,18 +13,19 @@ use crate::tree::{DecorationSpec, LayoutItem, TextBlock};
 use crate::wrap::WrappedLine;
 use shojiku_core::{FontStyle, FontWeight, TextDecoration, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx};
-use super::height::{block_height, content_avail};
+use super::height::fit_vertically;
 use super::overflow::{clamp_with_ellipsis, fit_font_size};
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Builds a wrapped, aligned text block from an already-resolved style.
-    /// `x`/`w` are the border box; `padding` (`[t, r, b, l]`, already
-    /// resolved) insets the content without growing the box, and the
-    /// `backgroundColor` fill covers the full border box. Lines carry
-    /// absolute x and y relative to the block top; the sanity clamps still
-    /// apply since a resolved size/height can be hostile.
+    /// `x`/`w` are the border box; `padding` (already resolved) insets the
+    /// content without growing the box, and the `backgroundColor` fill
+    /// covers the full border box. Lines carry absolute x and y relative to
+    /// the block top; the sanity clamps still apply since a resolved
+    /// size/height can be hostile.
     #[allow(clippy::too_many_arguments)] // border box + padding + min/max height bounds
     pub(in crate::engine) fn text_block(
         &mut self,
@@ -33,7 +34,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         x: f64,
         w: f64,
         box_h: Option<f64>,
-        padding: [f64; 4],
+        padding: Insets,
         h_bounds: (Option<f64>, Option<f64>),
     ) -> Atom {
         let resolved = self.resolved_chain(computed);
@@ -45,8 +46,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let letter_spacing = self.sane_letter_spacing(computed.letter_spacing);
         // Content box: the border box minus padding, clamped since padding
         // may exceed the authored box.
-        let content_x = x + padding[3];
-        let content_w = (w - padding[3] - padding[1]).max(0.0);
+        let content_x = padding.content_x(x);
+        let content_w = padding.content_w(w);
         // The wrapped lines travel as whole `WrappedLine`s (text + hung
         // flag together) through every overflow policy below — never
         // split into parallel vectors an edit could desynchronize.
@@ -65,7 +66,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // `expand`), and `visible` keeps today's warn-and-grow behavior
         // (the warning below still fires when content overflows after
         // the policy).
-        let avail = box_h.map(|h| content_avail(h, padding));
+        let avail = box_h.map(|h| padding.content_h(h));
         let mut clip = false;
         if let Some(avail) = avail
             && exceeds(content_h, avail)
@@ -129,13 +130,16 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 }
             }
         }
-        let padded_h = content_h + padding[0] + padding[2];
-        let block_h = block_height(box_h, clip, padded_h, h_bounds);
+        let fit = fit_vertically(
+            box_h,
+            clip,
+            content_h,
+            padding,
+            h_bounds,
+            computed.vertical_align,
+        );
+        let (block_h, offset) = (fit.block_h, fit.offset);
         self.warn_block_overflow(avail, content_h, clip);
-        // Vertical alignment distributes the slack inside the content box
-        // (block minus padding); `block_h >= padded_h` keeps it >= 0.
-        let avail_h = block_h - padding[0] - padding[2];
-        let offset = super::valign_offset(computed.vertical_align, padding[0], avail_h, content_h);
 
         let positioned = lines::positioned_lines(
             wrapped,
@@ -182,10 +186,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             lines: positioned,
         });
         // The box around the finished block, and the split chrome the
-        // paginator replays per fragment (`super::chrome`): the slack
-        // `verticalAlign` put above the content is `offset` minus the top
-        // padding, the rest of the reserved height sits below it.
-        let slack_top = offset - padding[0];
+        // paginator replays per fragment (`super::chrome`).
         let items = self.assemble_block(
             block,
             computed,
@@ -195,7 +196,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 h: block_h,
                 clip,
             },
-            (slack_top, (block_h - padded_h - slack_top).max(0.0)),
+            fit.slack,
         );
 
         Atom {

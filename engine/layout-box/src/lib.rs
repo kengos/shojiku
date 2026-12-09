@@ -14,6 +14,7 @@ mod flex;
 #[doc(hidden)]
 pub mod fuzz;
 mod grid;
+mod insets;
 mod resolve;
 mod resolved;
 
@@ -22,6 +23,7 @@ pub use flex::{
     resolve_flex_lengths,
 };
 pub use grid::{equal_track, track_offsets};
+pub use insets::Insets;
 pub use resolve::{MAX_RESOLVED_PT, clamp_size, resolve_edges, resolve_x, resolve_y};
 pub use resolved::ResolvedBox;
 
