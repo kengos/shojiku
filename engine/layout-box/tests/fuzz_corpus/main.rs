@@ -34,6 +34,10 @@ fn every_flex_seed_keeps_the_distribution_properties() {
     let paths: Vec<_> = seeds.iter().map(|text| flex(text)).collect();
     for (ran, what) in [
         (paths.iter().any(|p| p.grow), "a row that grows"),
+        (
+            paths.iter().any(|p| p.grow_fraction),
+            "a row whose weights add up to under 1",
+        ),
         (paths.iter().any(|p| p.shrink), "a row that shrinks"),
         (paths.iter().any(|p| p.inflexible), "a row with no weight"),
         (

@@ -20,7 +20,9 @@
 //! the free space (zero, when it is negative), whatever the `maxWidth`s
 //! are, negative ones included; and with no bounds at all the sizes add up
 //! to the free space (to zero, when the free space is negative) unless no
-//! item has a weight in a row with room.
+//! item has a weight in a row with room. When the weights add up to under 1
+//! in a row with room (CSS §9.7 step 4b), the sizes instead add up to the
+//! bases plus the initial free space times the weight sum.
 
 use super::{assert_close, body_lines, close, in_range, number, setting};
 use crate::{FlexItem, clamp_size, resolve_flex_lengths};
@@ -38,6 +40,10 @@ pub struct FlexPaths {
     /// In an unbounded row with room, the sizes add up to the free space
     /// and the bases do not.
     pub grow: bool,
+    /// In an unbounded row with room whose weights add up to under 1, the
+    /// sizes add up to the bases plus the initial free space times the
+    /// weight sum, and the bases do not.
+    pub grow_fraction: bool,
     /// In an unbounded row without room, the sizes add up to the free
     /// space (zero when negative) and the bases do not.
     pub shrink: bool,
@@ -216,8 +222,17 @@ fn check_caller(free: f64, items: &[FlexItem], sizes: &[f64], paths: &mut FlexPa
         paths.shrink_fit |= items.iter().any(|i| i.max.is_some());
     }
     if !inflexible && items.iter().all(|i| i.min.is_none() && i.max.is_none()) {
-        let want = if grows { free } else { free.max(0.0) };
+        let flex_factor_sum: f64 = items.iter().map(|i| i.weight).sum();
+        let fractional = grows && flex_factor_sum < 1.0;
         let scale = items.iter().map(|i| i.basis).sum();
+        let initial_free_space = free - clamped_sum;
+        let want = if fractional {
+            clamped_sum + initial_free_space * flex_factor_sum
+        } else if grows {
+            free
+        } else {
+            free.max(0.0)
+        };
         assert_close(
             sizes.iter().sum(),
             want,
@@ -225,7 +240,9 @@ fn check_caller(free: f64, items: &[FlexItem], sizes: &[f64], paths: &mut FlexPa
             "the sizes do not add up to the free space",
         );
         let moved = !close(clamped_sum, want, scale);
-        if grows {
+        if fractional {
+            paths.grow_fraction |= moved;
+        } else if grows {
             paths.grow |= moved;
         } else {
             paths.shrink |= moved;

@@ -35,7 +35,9 @@
   measured heights fit, to decide whether it grows), an item that
   cannot grow (when the row grows: weight 0 or a basis above `max`) or
   shrink (when the row shrinks: a basis below `min`) is frozen at its
-  clamped basis, then grow by `flexGrow` weight or shrink in proportion
+  clamped basis, then grow by `flexGrow` weight (when the unfrozen weights
+  add up to under 1, a round distributes only `min(room, initial free space ×
+  weight sum)`, CSS step 4b: `distributable_space`) or shrink in proportion
   to the bases. Each round clamps the unfrozen items (floored at zero, so
   a negative bound acts as 0) and sums the violations: zero ends the loop,
   positive freezes the min violators, negative the max violators

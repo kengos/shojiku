@@ -299,3 +299,56 @@ fn a_max_width_under_a_negative_left_margin_floors_the_outer_size_at_zero() {
         "the row fits: {diags:?}"
     );
 }
+
+/// Bordered unsized children in a 100pt row, one per `box_extras` entry,
+/// each `flexBasis: 0`; returns their widths.
+fn fractional_row(box_extras: &[&str]) -> Vec<f64> {
+    let children: Vec<String> = box_extras
+        .iter()
+        .map(|extra| {
+            format!(
+                "- type: container\n  box: {{ h: 20, flexBasis: 0{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: x"
+            )
+        })
+        .collect();
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 100, h: 40, direction: row }",
+        &children.join("\n"),
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    rect_shapes(&doc.pages[0]).iter().map(|r| r.w).collect()
+}
+
+#[test]
+fn a_flex_grow_under_1_takes_only_that_fraction_of_the_row() {
+    assert_eq!(fractional_row(&[", flexGrow: 0.5"]), vec![50.0]);
+}
+
+#[test]
+fn a_fractional_round_after_a_freeze_is_capped_by_the_weight_sum() {
+    assert_eq!(
+        fractional_row(&[", flexGrow: 0.3", ", flexGrow: 0.3, maxWidth: 10"]),
+        vec![30.0, 10.0]
+    );
+}
+
+#[test]
+fn the_space_a_flex_grow_under_1_leaves_is_split_by_justify_content() {
+    // Two flexGrow 0.25 children of basis 0 take 25pt each of the 100pt
+    // row; justifyContent: center puts the other 50pt half before and half
+    // after them.
+    let children = "- type: container\n  box: { h: 20, flexBasis: 0, flexGrow: 0.25 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: x\n\
+         - type: container\n  box: { h: 20, flexBasis: 0, flexGrow: 0.25 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: x";
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 100, h: 40, direction: row, justifyContent: center }",
+        children,
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.x, r.w))
+        .collect();
+    assert_eq!(r, vec![(25.0, 25.0), (50.0, 25.0)]);
+}

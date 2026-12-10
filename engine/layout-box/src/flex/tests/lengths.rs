@@ -346,3 +346,95 @@ fn flex_lengths_stop_at_a_violation_total_of_exactly_epsilon() {
     let sizes = resolve_flex_lengths(2.0 * e, &[raised, item(0.0, 1.0)]);
     assert_eq!(sizes, vec![2.0 * e, e]);
 }
+
+#[test]
+fn flex_lengths_distribute_the_weight_sum_fraction_when_the_weights_add_up_to_under_1() {
+    // CSS §9.7 step 4b: weights adding up to under 1 distribute only that
+    // fraction of the initial free space.
+    assert_eq!(resolve_flex_lengths(100.0, &[item(0.0, 0.5)]), vec![50.0]);
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[item(0.0, 0.25), item(0.0, 0.25)]),
+        vec![25.0, 25.0]
+    );
+    // Initial free space 100 - 40 = 60, shared out 60 * 0.5 = 30.
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[item(20.0, 0.25), item(20.0, 0.25)]),
+        vec![35.0, 35.0]
+    );
+}
+
+#[test]
+fn flex_lengths_distribute_the_weight_sum_fraction_of_the_initial_free_space_after_a_freeze() {
+    // Round 1: weights 0.6, so 60 is shared 30/30 and the second item is
+    // clamped to its maxWidth 10 and frozen. Round 2: room is 100 - 10 = 90
+    // but weights add up to 0.3, so min(90, 100 * 0.3) = 30 goes to the
+    // first item (the weight sum fraction of the initial free space is the
+    // smaller one here).
+    let capped = bounded(0.0, 0.3, None, Some(10.0));
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[item(0.0, 0.3), capped]),
+        vec![30.0, 10.0]
+    );
+}
+
+#[test]
+fn flex_lengths_fill_the_row_when_the_weights_add_up_to_1_or_more() {
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[item(0.0, 0.5), item(0.0, 0.5)]),
+        vec![50.0, 50.0]
+    );
+    assert_eq!(
+        resolve_flex_lengths(90.0, &[item(0.0, 1.0), item(0.0, 2.0)]),
+        vec![30.0, 60.0]
+    );
+}
+
+#[test]
+fn flex_lengths_count_a_zero_weight_item_at_its_min_width_in_the_initial_free_space() {
+    // The item with weight 0 is frozen at its minWidth 40 (CSS §9.7 step
+    // 2), so the initial free space is 100 - 40 = 60 and 0.5 of it is 30.
+    let floored = bounded(0.0, 0.0, Some(40.0), None);
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[floored, item(0.0, 0.5)]),
+        vec![40.0, 30.0]
+    );
+}
+
+#[test]
+fn flex_lengths_count_a_basis_over_its_max_width_at_the_max_width_in_the_initial_free_space() {
+    // The first item's basis 50 is over its maxWidth 10, so it is frozen at
+    // 10 and the initial free space is 100 - 10 = 90; 0.25 of it is 22.5.
+    let capped = bounded(50.0, 0.25, None, Some(10.0));
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[capped, item(0.0, 0.25)]),
+        vec![10.0, 22.5]
+    );
+}
+
+#[test]
+fn flex_lengths_cap_a_fractional_round_at_the_room_left_after_a_min_width_freeze() {
+    // Round 1: weights 0.8 distribute 80, 40 each; the first is clamped up
+    // to its minWidth 90 and frozen. Round 2: room is 100 - 90 = 10, which
+    // is under 100 * 0.4 = 40, so the room is the cap and the row is
+    // exactly filled.
+    let floored = bounded(0.0, 0.4, Some(90.0), None);
+    assert_eq!(
+        resolve_flex_lengths(100.0, &[floored, item(0.0, 0.4)]),
+        vec![90.0, 10.0]
+    );
+}
+
+#[test]
+fn flex_lengths_use_the_room_when_the_weights_add_up_to_exactly_1() {
+    // The first item is frozen at its maxWidth 27.3 and the other two
+    // weights add up to exactly 1, so the round distributes the room. Using
+    // the initial free space instead would change the last digit of a size
+    // through f64 rounding: `frozen_sum` and `base_sum` add the same values
+    // in different groups, so the room can be 1 ulp above the initial free
+    // space.
+    let frozen = bounded(27.3, 1.0, None, Some(27.3));
+    assert_eq!(
+        resolve_flex_lengths(103.32, &[frozen, item(18.01, 0.5), item(8.04, 0.5)]),
+        vec![27.3, 42.995000000000005, 33.025]
+    );
+}

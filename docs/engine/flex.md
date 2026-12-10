@@ -60,6 +60,12 @@ a definite parent height. `flexBasis` is a row key — a column child's
 basis is its content height, which the engine measures rather than
 letting you name.
 
+When the `flexGrow` weights of the children that have not reached a bound
+add up to **less than 1**, they distribute only that fraction of the free
+space, and the rest is left for auto margins and `justifyContent` (CSS §9.7 step 4b): a lone
+`flexGrow: 0.5` child with `flexBasis: 0` in a 100pt row is 50pt wide. This
+holds on both axes. Weights adding up to 1 or more fill the space, as before.
+
 **Not every kind has a max-content width.** Where one is undefined the
 child keeps a plain share of the row, exactly as `flexBasis: 0` would:
 
