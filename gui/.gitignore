@@ -10,3 +10,4 @@ designer-app/e2e/node_modules/
 designer-app/e2e/test-results/
 designer-app/e2e/playwright-report/
 designer-app/e2e/package-lock.json
+.mutator/

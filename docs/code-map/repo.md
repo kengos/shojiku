@@ -572,6 +572,17 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   cargo container it copies those files to `/tmp/mutants-src` and runs
   cargo-mutants `--in-place --in-diff` on the copy, building into
   `engine/target/mutants`. Results land in `.make-logs/mutants.out/`.
+  `gui.mk` holds the gui/ counterpart, `gui:mutants` (@mizchi/mutator,
+  pinned in `gui/package.json`; local only). `_gui-mutants` computes the
+  merge base with `MUTANTS_BASE` on the host, skips each Designer package
+  with no change under its `src/`, and runs `mutator --since <base>` per
+  package in the full `GUI_MUTANTS_IMAGE` (the slim `NODE_IMAGE` has no
+  git), mounting the git common directory read-only at its host path (and
+  over `/repo/.git` in the main checkout) so the host's index is not
+  rewritten. The gate is `--fail-on-survived --threshold-break 100`
+  (NoCoverage counts). mutator inserts mutants through a Vite transform,
+  never into the source files; its cache is `gui/<package>/.mutator/`, its
+  reports `.make-logs/gui-mutants/<package>/`.
   Verbosity is a FLAG, not a second name: every gate is quiet by default
   and `V=1` gives the raw output, so a job never has two spellings that
   differ by one punctuation mark.

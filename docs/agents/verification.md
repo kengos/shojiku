@@ -103,6 +103,23 @@ a FAIL, `.make-logs/mutants.out/missed.txt` lists the mutants no test
 detected and `timeout.txt` the mutants whose tests timed out; when the tests
 fail before any rewrite, both files are empty.
 
+`gui:mutants` is the gui/ counterpart, also local-only and outside `verify`
+and CI. It runs @mizchi/mutator with `--since` over the changes under each
+Designer package's `src/` since the same merge base (`MUTANTS_BASE=<ref>`),
+uncommitted edits and untracked files included, and skips a package with no
+such change. Its PASS means that the mutation score of the changed lines is
+100%: every mutant mutator ran made a test fail or time out, and no mutant
+of a changed line is left without a test that runs it. gui:mutants has the
+same kind of gaps as engine:mutants, and differs from it in how it counts a
+timeout; the comment above `GUI_MUTANTS_IMAGE` in `mk/gui.mk` lists both.
+Run it before committing a change to gui/ code. On a FAIL the log lists
+every undetected mutant with its file, line and rewrite, and
+`.make-logs/gui-mutants/<package>/mutation.json` holds the full report. A
+survivor you judge equivalent stays a FAIL, and the judgement goes in the PR
+description. Do not run `mutator accept`: it writes
+`gui/<package>/mutator.accepted.json`, and every later run then treats the
+accepted mutant as ignored.
+
 Reach for the full `make verify` only when CI is not available to you:
 working offline, or changing a gate's own recipe and wanting the answer
 before it reaches CI. It is still correct, just no longer routine.
