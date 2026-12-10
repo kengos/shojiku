@@ -41,8 +41,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         layouter: &mut FlowLayouter,
     ) {
         let (rb, paint, block) = parts;
-        let content_x = rb.x + rb.padding[3];
-        let content_w = (rb.w_or_fill(region, 1.0) - rb.padding[1] - rb.padding[3]).max(0.0);
+        let content_x = rb.content_x();
+        let content_w = rb.content_w(rb.w_or_fill(region, 1.0));
         let needed = block.lines.len() as f64 * block.line_height;
         let handled = self.diags.items[mark..]
             .iter()

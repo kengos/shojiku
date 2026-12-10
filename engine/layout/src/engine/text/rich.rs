@@ -15,9 +15,10 @@ use crate::tree::{DecorationSpec, LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans};
 use shojiku_core::{FontStyle, FontWeight, TextDecoration, TextItem, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
-use super::height::{block_height, content_avail};
+use super::height::fit_vertically;
 
 /// One span resolved for layout: content, style values (sanity-clamped),
 /// and the font chain it measures/draws with. Shared with the vertical
@@ -63,7 +64,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let rb = self.resolve_box(&b, basis);
         let w = rb.w_or_fill(basis, 1.0);
         let computed = self.resolve_style(&text.style_names, &text.style);
-        let mut atom = self.rich_block(text, &computed, rb.x, w, rb.h, rb.padding, rb.h_bounds());
+        let padding = Insets(rb.padding);
+        let mut atom = self.rich_block(text, &computed, rb.x, w, rb.h, padding, rb.h_bounds());
         let mut pb = placed_box(
             &self.current_path(),
             text.id.as_deref(),
@@ -90,7 +92,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         x: f64,
         w: f64,
         box_h: Option<f64>,
-        padding: [f64; 4],
+        padding: Insets,
         h_bounds: (Option<f64>, Option<f64>),
     ) -> Atom {
         // The block-level link resolves once (one warning, not per span)
@@ -100,8 +102,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         self.warn_span_glyphs(&spans);
         let grid = self.span_grid(&mut spans, computed);
 
-        let content_x = x + padding[3];
-        let content_w = (w - padding[3] - padding[1]).max(0.0);
+        let content_x = padding.content_x(x);
+        let content_w = padding.content_w(w);
         let rich: Vec<RichSpan> = spans
             .iter()
             .map(|s| RichSpan {
@@ -116,7 +118,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let wrapped = wrap_spans(&rich, content_w, computed.line_break);
         let content_h = wrapped.len() as f64 * grid.line_height;
 
-        let avail = box_h.map(|h| content_avail(h, padding));
+        let avail = box_h.map(|h| padding.content_h(h));
         let mut clip = false;
         if let Some(avail) = avail
             && exceeds(content_h, avail)
@@ -132,11 +134,16 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 }
             }
         }
-        let padded_h = content_h + padding[0] + padding[2];
-        let block_h = block_height(box_h, clip, padded_h, h_bounds);
+        let fit = fit_vertically(
+            box_h,
+            clip,
+            content_h,
+            padding,
+            h_bounds,
+            computed.vertical_align,
+        );
+        let (block_h, offset) = (fit.block_h, fit.offset);
         self.warn_block_overflow(avail, content_h, clip);
-        let avail_h = block_h - padding[0] - padding[2];
-        let offset = super::valign_offset(computed.vertical_align, padding[0], avail_h, content_h);
         let positioned: Vec<TextLine> = wrapped
             .into_iter()
             .enumerate()
@@ -176,7 +183,6 @@ impl<'a, 'b> Ctx<'a, 'b> {
         });
         // The box + the split chrome, exactly as the plain builder does it
         // (`super::chrome` is the one home for both).
-        let slack_top = offset - padding[0];
         let items = self.assemble_block(
             block,
             computed,
@@ -186,7 +192,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 h: block_h,
                 clip,
             },
-            (slack_top, (block_h - padded_h - slack_top).max(0.0)),
+            fit.slack,
         );
         Atom {
             height: block_h,

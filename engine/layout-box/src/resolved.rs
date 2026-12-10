@@ -2,8 +2,8 @@
 //! — margins, padding, and the border-box position/size, with the
 //! content-box helpers every item kind shares.
 
-use crate::Basis;
 use crate::resolve::{clamp_size, resolve_edges, resolve_x, resolve_y};
+use crate::{Basis, Insets};
 use shojiku_core::OptBox;
 use shojiku_diagnostics::Diagnostics;
 
@@ -139,18 +139,18 @@ impl ResolvedBox {
 
     /// Content-box left edge (border box inset by the left padding).
     pub fn content_x(&self) -> f64 {
-        self.x + self.padding[3]
+        Insets(self.padding).content_x(self.x)
     }
 
     /// Content-box width for a known border-box width, clamped at 0
     /// since padding may exceed the box.
     pub fn content_w(&self, w: f64) -> f64 {
-        (w - self.padding[3] - self.padding[1]).max(0.0)
+        Insets(self.padding).content_w(w)
     }
 
     /// Content-box height for a known border-box height, clamped at 0.
     pub fn content_h(&self, h: f64) -> f64 {
-        (h - self.padding[0] - self.padding[2]).max(0.0)
+        Insets(self.padding).content_h(h)
     }
 
     /// Border-box height for a known outer height `outer_h` (the height
@@ -167,7 +167,7 @@ impl ResolvedBox {
     /// Vertical padding sum: what an auto height adds around its
     /// content.
     pub fn v_padding(&self) -> f64 {
-        self.padding[0] + self.padding[2]
+        Insets(self.padding).vertical()
     }
 }
 

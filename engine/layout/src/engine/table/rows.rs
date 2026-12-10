@@ -14,6 +14,7 @@ use crate::boxes::{BoxRect, PlacedBox};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, LineShape, RectShape};
 use shojiku_core::{ContainerItem, ImageFit, VerticalAlign, WritingMode};
+use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx, Scope};
 use super::TableFrame;
@@ -151,7 +152,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                             cell.width,
                             Some(row_h),
                             row_h,
-                            [padding; 4],
+                            Insets([padding; 4]),
                         )
                     } else {
                         self.text_block(
@@ -160,7 +161,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                             cx,
                             cell.width,
                             Some(row_h),
-                            [padding; 4],
+                            Insets([padding; 4]),
                             (None, None),
                         )
                     };

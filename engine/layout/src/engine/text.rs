@@ -36,6 +36,7 @@ use crate::style::ComputedStyle;
 use crate::tree::LayoutItem;
 use shojiku_core::{TextAlign, TextItem, VerticalAlign};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::Insets;
 
 use super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
 
@@ -178,7 +179,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 w,
                 rb.h_or_fill(basis),
                 basis.h.unwrap_or(0.0),
-                rb.padding,
+                Insets(rb.padding),
             )
         } else {
             self.text_block(
@@ -187,7 +188,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 rb.x,
                 w,
                 rb.h_or_fill(basis),
-                rb.padding,
+                Insets(rb.padding),
                 rb.h_bounds(),
             )
         };

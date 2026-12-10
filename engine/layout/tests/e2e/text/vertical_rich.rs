@@ -266,3 +266,22 @@ fn a_bold_span_produces_a_run_without_synthetic_italic() {
     assert_eq!(runs[0].text, "太");
     assert!(!runs[0].synthetic_italic);
 }
+
+#[test]
+fn middle_alignment_centers_the_rich_column_stack() {
+    // 15 cells of 10pt in a 100pt-tall box → 2 columns of 10pt in a
+    // 200pt-wide box: the stack is 20pt wide, the slack 180pt, and the
+    // middle shift 90pt → the first column's left edge is 190 − 90 = 100.
+    let (doc, diags) = run(
+        &tmpl(
+            "          - text: \"あいうえおかきくけこ\"\n          - text: \"さしすせそ\"",
+            "",
+            ", verticalAlign: middle",
+        ),
+        json!({}),
+    );
+    assert!(!diags.has_errors());
+    let block = text_blocks(&doc.pages[0])[0];
+    let xs: Vec<f64> = block.lines.iter().map(|l| l.x).collect();
+    assert_eq!(xs, vec![100.0, 90.0]);
+}

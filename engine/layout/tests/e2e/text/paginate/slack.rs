@@ -180,3 +180,20 @@ sections:
         assert_eq!(bands[1].y, h - 2.0, "the bottom band on the fragment edge");
     }
 }
+
+#[test]
+fn top_padding_is_not_counted_as_slack() {
+    // A 10pt top padding inside 900pt reserved for 600pt of text, aligned
+    // to the bottom: the content box is 900 − 10 = 890pt tall, so the slack
+    // above the content is 290pt and the first line sits 10 + 290 = 300pt
+    // down, leaving room for 20 lines on the first page.
+    // On every later page the first line sits 10pt down: the top padding,
+    // with no slack.
+    let padded = reserved("900", "bottom").replace(
+        "box: { minHeight: 900 }",
+        "box: { minHeight: 900, padding: { top: 10, right: 0, bottom: 0, left: 0 } }",
+    );
+    let (doc, diags) = run(&padded, json!({}));
+    assert!(diags.items.is_empty(), "unexpected diagnostics: {diags:?}");
+    assert_eq!(per_page(&doc), vec![(300.0, 20), (10.0, 40)]);
+}

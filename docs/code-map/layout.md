@@ -13,6 +13,11 @@
   overrides that exist because a slot is not a `%` base: `pct_w` (a row
   child's `%` widths resolve against the CONTAINER, not its share) and
   `fill_h` (a handed-down height, so `h` never has to mean two things).
+- `insets.rs` — `Insets([f64; 4])` (CSS order): the padding sides and the
+  content-box quantities derived from them (`top`/`content_x`/`content_w`/
+  `content_h`/`outer_h`/`vertical`). `ResolvedBox::content_*`/`v_padding`
+  delegate to it, and the four text block builders take it as their
+  `padding`, so none of those four builders indexes `padding[i]` for these quantities.
 - `resolve.rs` — guarded resolution (`resolve_x`/`resolve_y`/`resolve_edges`,
   the `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
@@ -435,8 +440,9 @@ Wire types stay in core; content measurement stays in layout.
   overflow-policy dispatch, min/max height clamp; `block/lines.rs` (plain
   line placement, hanging-aware); `block/glyphs.rs` (missing-glyph scan);
   `text/height.rs` (definite-height overflow bookkeeping shared
-  plain+rich); `text/overflow.rs` (policy math: `largest_fitting_size`, the
-  ONE `shrink` bisection, which `fit_font_size` and the vertical
+  plain+rich: `block_height`, `fit_vertically` → reserved height + content
+  top + `(top, bottom)` slack, `warn_block_overflow`); `text/overflow.rs`
+  (policy math: `largest_fitting_size`, the ONE `shrink` bisection, which `fit_font_size` and the vertical
   `fit_columns_size` each call with their own fit test;
   measured-`…` clamp, line-end-kinsoku-aware); `text/overflow/clamp.rs`
   (the clamp's cut-point search: prefix widths known from one shaping of
@@ -466,7 +472,9 @@ Wire types stay in core; content measurement stays in layout.
   decoration, `textSpacingTrim`, tate-chu-yoko via `text_combine`.
 - `text/vcol.rs` — shared vertical-writing column geometry (vblock/vrich/list/table
   cells): `column_extent` (shaped, `RunOptions`-aware so measure == draw),
-  `along_offset`/`column_left`/`stack_shift`, `vertical_decoration_specs`,
+  `along_offset`/`column_left`/`stack_shift`, `column_basis` (the wrap length, ∞
+  when unconstrained)/`align_basis`, `Cols` + `Cols::origin` (a column's
+  top-left, shared by vblock/vrich), `vertical_decoration_specs`,
   `clamp_column_down`/`trim_to` (line-end-kinsoku- and tate-chu-yoko-aware down-clamp).
 - `text/voverflow.rs` — vertical `textOverflow` policy math (`VWrap::wrap` is
   the one `wrap_vertical` call; `fit_columns_size` calls

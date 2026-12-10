@@ -12,12 +12,12 @@
 use crate::engine::overflow::{exceeds, fit_count};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
-use shojiku_core::{FontWeight, TextAlign, TextOverflow};
+use shojiku_core::{FontWeight, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx};
-use super::height::content_avail;
-use super::vcol::{along_offset, column_left, stack_shift, vertical_decoration_specs};
+use super::vcol::{Cols, align_basis, column_basis, stack_shift, vertical_decoration_specs};
 use super::voverflow::{VColumn, VWrap, ellipsize_column, fit_columns_size, measure_columns};
 
 impl Ctx<'_, '_> {
@@ -36,7 +36,7 @@ impl Ctx<'_, '_> {
         w: f64,
         box_h: Option<f64>,
         avail_h: f64,
-        padding: [f64; 4],
+        padding: Insets,
     ) -> Atom {
         let orient = computed.text_orientation;
         let resolved = self.resolved_chain(computed);
@@ -57,27 +57,16 @@ impl Ctx<'_, '_> {
             combine,
         };
 
-        // The inline extent columns wrap against: the padded content height
-        // (definite box), else the region height minus vertical padding.
-        // No usable basis (an auto-height container ancestor gives
-        // `avail_h` 0): the column length is unconstrained — one column per
-        // paragraph, the CSS auto behavior — never a degenerate
-        // one-char-per-column cascade against a zero height.
-        let mut max_down = match box_h {
-            Some(h) => content_avail(h, padding),
-            None => (avail_h - padding[0] - padding[2]).max(0.0),
-        };
-        if max_down <= 0.0 {
-            max_down = f64::INFINITY;
-        }
+        // The column length (pt) the columns wrap against ([`column_basis`]).
+        let max_down = column_basis(box_h, avail_h, padding);
         let mut cols = measure_columns(&v, content, size, max_down);
 
         // The vertical overflow axis is the WIDTH: columns step left from
         // the content box's right edge, and the policy runs when more
         // columns are needed than fit — the axis-swapped mirror of the
         // horizontal definite-height policies.
-        let content_x = x + padding[3];
-        let content_w = (w - padding[1] - padding[3]).max(0.0);
+        let content_x = padding.content_x(x);
+        let content_w = padding.content_w(w);
         let mut clip = false;
         if exceeds(cols.len() as f64 * col_width, content_w) {
             match computed.text_overflow {
@@ -129,22 +118,15 @@ impl Ctx<'_, '_> {
         }
 
         let content_h = cols.iter().map(|c| c.align_extent).fold(0.0, f64::max);
-        let block_h = box_h.unwrap_or(content_h + padding[0] + padding[2]);
-        // Alignment distributes real slack only: an unconstrained basis (∞)
-        // has none, so columns sit at the top.
-        let max_down_align = if max_down.is_finite() {
-            max_down
-        } else {
-            content_h
-        };
+        let block_h = box_h.unwrap_or(padding.outer_h(content_h));
         let lines = place_columns(
             &cols,
             &Cols {
                 content_x,
                 content_w,
                 col_width,
-                max_down: max_down_align,
-                pad_top: padding[0],
+                max_down: align_basis(max_down, content_h),
+                pad_top: padding.top(),
                 align: computed.text_align,
                 // The CSS-logical `verticalAlign` shift of the whole
                 // column stack (top→right edge, middle→center,
@@ -236,17 +218,6 @@ fn measure_plain(v: &VWrap, text: String, size: f64) -> VColumn {
     }
 }
 
-/// Column-placement geometry shared by [`place_columns`].
-struct Cols {
-    content_x: f64,
-    content_w: f64,
-    col_width: f64,
-    max_down: f64,
-    pad_top: f64,
-    align: TextAlign,
-    shift: f64,
-}
-
 /// Places each measured column into a [`TextLine`]: absolute left x
 /// (columns step left from the right edge, shifted left as a stack by the
 /// logical `verticalAlign`), block-relative top y (the `textAlign` map
@@ -257,12 +228,15 @@ struct Cols {
 fn place_columns(cols: &[VColumn], g: &Cols) -> Vec<TextLine> {
     cols.iter()
         .enumerate()
-        .map(|(i, c)| TextLine {
-            text: c.line.text(),
-            x: column_left(g.content_x, g.content_w, g.col_width, i) - g.shift,
-            y: g.pad_top + along_offset(g.align, g.max_down, c.align_extent),
-            width: c.extent,
-            runs: Vec::new(),
+        .map(|(i, c)| {
+            let (x, y) = g.origin(i, c.align_extent);
+            TextLine {
+                text: c.line.text(),
+                x,
+                y,
+                width: c.extent,
+                runs: Vec::new(),
+            }
         })
         .collect()
 }
