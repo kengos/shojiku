@@ -461,3 +461,21 @@ fn a_column_whose_char_grid_is_drawn_taller_than_its_max_height_does_not_grow_it
     let auto = grower_after_a_capped_char_grid("{ x: 0, y: 0, w: 200 }");
     assert_eq!(fixed, auto);
 }
+
+#[test]
+fn flex_grow_under_1_takes_only_that_fraction_of_the_leftover_height() {
+    // The grower's content height is 14, so the leftover is 100 - 20 - 14
+    // = 66 and flexGrow 0.5 takes half of it: 14 + 33 = 47.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 100 }",
+        "- type: container\n  box: { flexGrow: 0.5 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: a\n\
+         - type: container\n  box: { h: 20 }\n  style: { borderWidth: 1 }\n  items:\n    - type: text\n      text: b",
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors(), "{diags:?}");
+    let r: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.y, r.h))
+        .collect();
+    assert_eq!(r, vec![(0.0, 47.0), (47.0, 20.0)]);
+}

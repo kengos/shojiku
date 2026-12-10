@@ -67,6 +67,13 @@ platform binaries.
 
 ### Changed
 
+- **`flexGrow` weights that add up to under 1 no longer fill the free
+  space.** Following CSS Flexbox §9.7 step 4b, the children that have not
+  reached a bound distribute only that fraction of the free space, on both
+  axes: a lone `flexGrow: 0.5` child with `flexBasis: 0` in a 100pt row is now 50pt wide
+  (it was 100pt). The rest is left for auto margins and `justifyContent`.
+  Weights adding up to 1 or more lay out as before.
+
 - **A `link:` URL must now be 7-bit ASCII.** A PDF `/URI` action holds
   7-bit ASCII, but a URL with a Japanese path, a non-ASCII domain name, or an
   invisible character (a bidi override, a zero-width character) was

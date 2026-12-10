@@ -355,12 +355,12 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 11 files / 1539 lines; tests 11 files / 1416 lines
+### `layout-box` (L2) — 11 files / 1595 lines; tests 11 files / 1540 lines
 
 - `src/flex.rs` 128 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
-- `src/flex/lengths.rs` 256 — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
+- `src/flex/lengths.rs` 295 ▲ — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
 - `src/fuzz.rs` 104 — The fuzz harnesses of the box-model crate, which the fuzz targets of the `box` group (`make engine:fuzz FUZZ_GROUP=box`) call: the flex distribution (`flex`), and length resolution with the grid track math (`resolve`).
-- `src/fuzz/flex.rs` 242 — The flex-distribution harness the `box_flex` fuzz target and the corpus replay test both run.
+- `src/fuzz/flex.rs` 259 — The flex-distribution harness the `box_flex` fuzz target and the corpus replay test both run.
 - `src/fuzz/flex/spacing.rs` 96 — The `box_flex` checks of the functions that place a row's leftover space and share it by weight: `main_spacing`, `cross_offset`, `auto_share`, `equal_share` and `grow_shares`.
 - `src/fuzz/resolve.rs` 298 ▲ — The length-resolution harness the `box_resolve` fuzz target and the corpus replay test both run.
 - `src/grid.rs` 30 — Static-grid track math (box-model Phase 3): equal-track sizing and cumulative track offsets.
@@ -380,7 +380,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 141 files / 21168 lines; tests 284 files / 40757 lines
+### `layout` (L3) — 141 files / 21168 lines; tests 284 files / 40828 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.

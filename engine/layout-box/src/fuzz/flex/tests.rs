@@ -17,6 +17,21 @@ fn every_kind_of_row_sets_its_flag() {
     assert!(flex("free=-5 justify=center align=start auto=l\n1 1\n").shrink);
     assert!(flex("free=10 align=stretch justify=between\n1 1\n").grow);
     assert!(flex("free=100\n80 1 - -50\n150 1\n").shrink_fit);
+    let fraction = flex("free=100\n20 0.25\n20 0.25\n");
+    assert!(fraction.grow_fraction && !fraction.grow);
+}
+
+#[test]
+fn weights_under_1_in_a_row_without_room_set_no_grow_fraction() {
+    // Weights under 1 but no room to hold back: the sizes are the bases.
+    assert!(!flex("free=40\n20 0.25\n20 0.25\n").grow_fraction);
+}
+
+#[test]
+fn weights_adding_up_to_exactly_1_set_grow_and_not_grow_fraction() {
+    // A weight sum of exactly 1 fills the row.
+    let full = flex("free=100\n20 0.5\n20 0.5\n");
+    assert!(full.grow && !full.grow_fraction);
 }
 
 #[test]
@@ -75,6 +90,19 @@ fn sizes_that_miss_the_free_space_fail() {
         max: None,
     }];
     check_caller(10.0, &items, &[5.0], &mut FlexPaths::default());
+}
+
+#[test]
+#[should_panic(expected = "do not add up to the free space")]
+fn sizes_that_fill_the_free_space_under_a_weight_sum_below_1_fail() {
+    // Weights adding up to 0.5 distribute half of the 10, so [10] is wrong.
+    let items = [FlexItem {
+        basis: 0.0,
+        weight: 0.5,
+        min: None,
+        max: None,
+    }];
+    check_caller(10.0, &items, &[10.0], &mut FlexPaths::default());
 }
 
 #[test]

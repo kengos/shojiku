@@ -3,19 +3,21 @@
 //!
 //! Two directions share one shape. When the hypothetical sizes (each
 //! basis clamped to its `minWidth`/`maxWidth`) fit in `free`, the
-//! remaining space is distributed by `flexGrow` weight; when they exceed
-//! it, the deficit is subtracted in proportion to each basis — CSS's
-//! `flex-shrink` with every factor at its initial 1, which is what makes
-//! a long line of text re-wrap instead of running off the row. An item
-//! that cannot grow (when the row grows) or shrink (when the row shrinks)
-//! is frozen at its hypothetical size first. Each round then clamps every
-//! unfrozen item to its bounds (floored at zero) and adds up the
-//! violations, the clamped size minus the target size (CSS §9.7 step 4c):
-//! a zero total ends the loop, a positive total freezes the items clamped
-//! up to their `minWidth`, and a negative total freezes the items clamped
-//! down to their `maxWidth` (or to 0). The items left unfrozen are sized
-//! again from their bases in the next round, so the difference between a
-//! frozen item's target and its bound is distributed to them.
+//! remaining space is distributed by `flexGrow` weight (when the
+//! weights add up to under 1, only that fraction of the initial free
+//! space); when they exceed it, the deficit is subtracted in proportion
+//! to each basis — CSS's `flex-shrink` with every factor at its initial
+//! 1, which is what makes a long line of text re-wrap instead of
+//! running off the row. An item that cannot grow (when the row grows)
+//! or shrink (when the row shrinks) is frozen at its hypothetical size
+//! first. Each round then clamps every unfrozen item to its bounds
+//! (floored at zero) and adds up the violations, the clamped size minus
+//! the target size (CSS §9.7 step 4c): a zero total ends the loop, a
+//! positive total freezes the items clamped up to their `minWidth`, and
+//! a negative total freezes the items clamped down to their `maxWidth`
+//! (or to 0). The items left unfrozen are sized again from their bases
+//! in the next round, so the difference between a frozen item's target
+//! and its bound is distributed to them.
 //!
 //! The loop is over NUMBERS, never over layout: each round freezes at
 //! least one item, so it runs at most `items.len()` rounds and the
@@ -45,7 +47,7 @@ impl FlexItem {
     /// The item's base size: `basis` floored at zero (a non-finite or
     /// negative `basis` counts as 0), the size CSS §9.7 starts every round
     /// from.
-    pub fn base(&self) -> f64 {
+    fn base(&self) -> f64 {
         sane(self.basis)
     }
 }
@@ -111,7 +113,10 @@ fn inflexible(item: &FlexItem, hypo: f64, grows: bool) -> bool {
 }
 
 /// The hypothetical sizes fit in `free`: distribute the room by
-/// `flexGrow` weight, freezing any item that reaches a bound.
+/// `flexGrow` weight, freezing any item that reaches a bound. When the
+/// unfrozen items' weights add up to under 1, a round distributes only that
+/// fraction of `initial_free_space`, the room before the first round
+/// (CSS §9.7 step 4b, [`distributable_space`]).
 ///
 /// Every round re-distributes from the BASES (CSS §9.7 step 4: the free
 /// space is the container minus the frozen items' sizes minus the
@@ -127,16 +132,32 @@ fn inflexible(item: &FlexItem, hypo: f64, grows: bool) -> bool {
 /// weight above 0 the space the sizes do not use is left for the caller's
 /// auto margins and `justifyContent`.
 fn grow_to_fill(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], free: f64) {
+    let initial_free_space = sane(remaining_free_space(free, sizes, items, frozen));
     for _ in 0..items.len() {
         let weights: Vec<f64> = unfrozen(items, frozen, |i| i.weight);
         if weights.is_empty() {
             return;
         }
         let room = sane(remaining_free_space(free, sizes, items, frozen));
-        let shares = grow_shares(room, &weights);
+        let distributable = distributable_space(room, initial_free_space, &weights);
+        let shares = grow_shares(distributable, &weights);
         if !from_bases(sizes, items, frozen, &shares, 1.0) {
             return;
         }
+    }
+}
+
+/// The space one growing round distributes (CSS §9.7 step 4b): `room`, the
+/// remaining free space, unless the unfrozen items' `weights` add up to
+/// under 1 (`flex_factor_sum`); then only `initial_free_space` times
+/// that sum, and never more than `room`. What it does not distribute is
+/// left for the caller's auto margins and `justifyContent`.
+fn distributable_space(room: f64, initial_free_space: f64, weights: &[f64]) -> f64 {
+    let flex_factor_sum: f64 = weights.iter().sum();
+    if flex_factor_sum < 1.0 {
+        room.min(initial_free_space * flex_factor_sum)
+    } else {
+        room
     }
 }
 
@@ -238,7 +259,7 @@ fn freeze_violators(frozen: &mut [bool], violations: &[(usize, f64)]) -> bool {
 /// then minus the unfrozen items' bases. Signed (positive when there is
 /// room, negative when the items overflow); callers floor it with `sane`.
 /// It subtracts in the CSS definition's order: adding the two sums first
-/// and subtracting once changes the last digit.
+/// and subtracting once changes the last digit of a resolved size.
 fn remaining_free_space(free: f64, sizes: &[f64], items: &[FlexItem], frozen: &[bool]) -> f64 {
     free - frozen_sum(sizes, frozen) - base_sum(items, frozen)
 }
