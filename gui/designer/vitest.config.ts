@@ -10,18 +10,15 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       // types.ts is type-only (erased at build); test files are not coverage
-      // targets themselves. designer-core rides in via the workspace source
-      // import — its own suite carries its 100% gate (vitest 4 stopped
-      // honoring `include` as an out-of-package fence).
+      // targets themselves. The Designer source imports designer-core source
+      // files through the pnpm workspace; the designer-core test suite
+      // (gui/designer-core/vitest.config.ts) enforces 100% coverage for them.
+      // `include` matches only gui/designer/src/, so this coverage report
+      // does not list the designer-core source files.
       // src/testkit/ is the shared Designer-suite substrate (fixtures +
       // mount harness) — test-only code, no more a coverage target than the
       // test files that import it.
-      exclude: [
-        'src/engine/types.ts',
-        'src/**/*.test.{ts,tsx}',
-        'src/testkit/**',
-        '**/designer-core/**',
-      ],
+      exclude: ['src/engine/types.ts', 'src/**/*.test.{ts,tsx}', 'src/testkit/**'],
       thresholds: { lines: 100, functions: 100, branches: 100, statements: 100 },
       reporter: ['text', 'lcov'],
     },
