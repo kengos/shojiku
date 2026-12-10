@@ -21,10 +21,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// children's cascade is in effect, so an `em` box length means
     /// "the font size the item inherits".
     pub(super) fn font_rel(&self) -> FontRel {
-        FontRel {
-            em: self.inherited.font_size,
-            rem: self.inherited.rem_root,
-        }
+        self.inherited.font_rel()
     }
 
     /// Resolves a horizontal length (`x`/`w`) — see

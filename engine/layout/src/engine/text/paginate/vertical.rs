@@ -20,7 +20,7 @@ use super::super::super::flex::h_auto_margin;
 use super::super::super::flow::FlowLayouter;
 use super::super::super::{Atom, Basis, Ctx};
 use super::super::metrics::vertical_metrics;
-use super::super::vcol::column_left;
+use super::super::vcol::{column_left, stack_width};
 use super::RubyCarry;
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -43,7 +43,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let (rb, paint, block) = parts;
         let content_x = rb.content_x();
         let content_w = rb.content_w(rb.w_or_fill(region, 1.0));
-        let needed = block.lines.len() as f64 * block.line_height;
+        let needed = stack_width(block.lines.len(), block.line_height);
         let handled = self.diags.items[mark..]
             .iter()
             .any(|d| d.code == Code::VerticalTextOverflow);

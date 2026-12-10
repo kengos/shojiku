@@ -20,8 +20,8 @@ use super::super::shape::{
     ShapedGlyph, VerticalShapedGlyph, cluster_ends, itemize, shape_segment, shape_segment_vertical,
 };
 use super::{
-    FontFace, Orientation, VGlyph, down_advance_over, first_face, mapped_face, orientation,
-    vertical_form, vertical_offset,
+    FontFace, Orientation, VGlyph, centered_on_axis, char_down, column_axis, first_face,
+    mapped_face, orientation, vertical_form, vertical_offset,
 };
 
 /// Everything a column arrangement shares: the face chain, the size and
@@ -143,7 +143,7 @@ fn upright_shaped(
             down: *down,
             advance,
             rotated: false,
-            dx: a.col_w / 2.0 + sane_offset(g.x_offset, a.size),
+            dx: column_axis(a.col_w) + sane_offset(g.x_offset, a.size),
             dy: sane_offset(g.down_offset, a.size),
             source: (base + cl)..(base + end.max(cl)),
             scale: 1.0,
@@ -198,7 +198,7 @@ fn rotated_shaped(
             down: *down,
             advance,
             rotated: true,
-            dx: a.col_w / 2.0 - h_adv / 2.0 + sane_offset(g.x_offset, a.size),
+            dx: centered_on_axis(a.col_w, h_adv) + sane_offset(g.x_offset, a.size),
             dy: advance / 2.0 + cross + sane_offset(g.y_offset, a.size),
             source: (base + cl)..(base + end.max(cl)),
             scale: 1.0,
@@ -224,7 +224,7 @@ pub(super) fn degrade_chars(
         // The advance comes from the face that maps the AUTHORED char (the
         // wrapper's estimate rule), so a presentation form served by a
         // different fallback face can never desynchronize the column.
-        let advance = down_advance_over(a.chain, c, a.size, a.orient) + a.letter_spacing;
+        let advance = char_down(a.chain, c, a.size, a.orient, a.letter_spacing);
         // Substitute only when a chain face actually covers the form —
         // otherwise keep the authored char (a readable horizontal bracket
         // beats `.notdef`).
@@ -237,7 +237,7 @@ pub(super) fn degrade_chars(
         let h_adv = face.advance(drawn, a.size);
         let (dx, dy) = if rotated {
             let cross = (face.ascent(a.size) - face.descent(a.size)) / 2.0;
-            (a.col_w / 2.0 - h_adv / 2.0, advance / 2.0 + cross)
+            (centered_on_axis(a.col_w, h_adv), advance / 2.0 + cross)
         } else {
             let off = vertical_offset(c);
             (

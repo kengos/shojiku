@@ -13,6 +13,7 @@ use shojiku_layout_box::MAX_RESOLVED_PT;
 use super::super::marks::ellipse_cmds;
 use super::super::{Atom, Ctx};
 use super::find_text_block;
+use super::metrics::GlyphBand;
 
 /// Default clearance between the glyph band and the oval, as a fraction of
 /// the font size — the perceptual overshoot that makes the oval read as
@@ -63,20 +64,19 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if !draw {
             return None;
         }
-        // Read the finished block once: its final size, baseline, and line
-        // geometry (owned, so the borrow releases before we push the Path).
-        // No closures on this path — a never-called closure becomes a
-        // per-instantiation coverage miss (see shojiku-coverage).
-        let (size, baseline_opt, lines) = block_geometry(find_text_block(&atom.items)?);
+        // Read the finished block: its final size and line geometry (owned,
+        // so the borrow releases before we push the Path). No closures on
+        // this path — a never-called closure becomes a per-instantiation
+        // coverage miss (see shojiku-coverage).
+        let (size, lines) = block_geometry(find_text_block(&atom.items)?);
         let chain = self.resolved_chain(computed);
-        let face = chain.primary.face;
-        let (ascent, cap, descent) = (face.ascent(size), face.cap_height(size), face.descent(size));
+        let glyphs = GlyphBand::of(chain.primary.face, size);
         drop(chain);
         // The oval keys off the cap/em band: cap-top down to the descender,
         // so lowercase-only Latin and full-height CJK both sit centered. An
         // empty block yields no band (nothing to circle).
-        let baseline = baseline_opt.unwrap_or(ascent);
-        let band = glyph_band(&lines, baseline, cap, descent)?;
+        let baseline = find_text_block(&atom.items)?.baseline_offset(glyphs.ascent);
+        let band = glyph_band(&lines, baseline, &glyphs)?;
         let (x, y, w, h) = oval_rect(&band, pad_pt(mark.padding.as_ref(), size));
         let paint = self.shape_paint(&mark.style_names, &mark.style, "mark");
         atom.items.push(LayoutItem::Path(PathShape {
@@ -90,15 +90,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
     }
 }
 
-/// A block's `(font_size, baseline, per-line (x, y, width))`, copied out so
-/// the block borrow releases. A plain fn (no closure) to keep the mark
-/// path closure-free for coverage.
-fn block_geometry(block: &crate::tree::TextBlock) -> (f64, Option<f64>, Vec<(f64, f64, f64)>) {
+/// A block's `(font_size, per-line (x, y, width))`, copied out so the
+/// block borrow releases. A plain fn (no closure) to keep the mark path
+/// closure-free for coverage.
+fn block_geometry(block: &crate::tree::TextBlock) -> (f64, Vec<(f64, f64, f64)>) {
     let mut lines = Vec::with_capacity(block.lines.len());
     for l in &block.lines {
         lines.push((l.x, l.y, l.width));
     }
-    (block.font_size, block.baseline, lines)
+    (block.font_size, lines)
 }
 
 /// Resolves a mark's clearance to pt: the authored `padding` (em/pt/%-of-
@@ -135,7 +135,7 @@ fn pad_pt(padding: Option<&shojiku_core::Length>, size: f64) -> f64 {
 /// all-empty block yields `None` — nothing to circle. The min/max fold
 /// runs for every line (seeded at ±∞) so a single-line block exercises
 /// the same code path as a multi-line one.
-fn glyph_band(lines: &[(f64, f64, f64)], baseline: f64, cap: f64, descent: f64) -> Option<Band> {
+fn glyph_band(lines: &[(f64, f64, f64)], baseline: f64, glyphs: &GlyphBand) -> Option<Band> {
     let mut band = Band {
         top: f64::INFINITY,
         bottom: f64::NEG_INFINITY,
@@ -148,8 +148,8 @@ fn glyph_band(lines: &[(f64, f64, f64)], baseline: f64, cap: f64, descent: f64) 
             continue;
         }
         any = true;
-        band.top = band.top.min(y + baseline - cap);
-        band.bottom = band.bottom.max(y + baseline + descent);
+        band.top = band.top.min(y + baseline - glyphs.cap);
+        band.bottom = band.bottom.max(y + baseline + glyphs.descent);
         band.left = band.left.min(x);
         band.right = band.right.max(x + width);
     }

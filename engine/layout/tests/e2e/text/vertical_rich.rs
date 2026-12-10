@@ -268,6 +268,25 @@ fn a_bold_span_produces_a_run_without_synthetic_italic() {
 }
 
 #[test]
+fn a_hung_rich_column_aligns_without_the_hung_cell_letter_spacing() {
+    // letterSpacing 2 makes every 10pt cell 12pt down. In the 100pt basis the
+    // first column holds 8 cells of あ (96pt) and the 、 hangs below them, so
+    // the inked extent is 108pt. textAlign right bottom-aligns the alignment
+    // basis, which excludes the hung 、 cell with its letter spacing (12pt):
+    // 108 - 12 = 96pt, so the column starts 100 - 96 = 4pt down.
+    let (doc, _d) = run(
+        &tmpl(
+            "          - text: \"ああああああああ、いい\"",
+            "",
+            ", letterSpacing: 2, hangingPunctuation: allow_end, textAlign: right",
+        ),
+        json!({}),
+    );
+    let block = text_blocks(&doc.pages[0])[0];
+    assert_eq!(block.lines[0].y, 4.0);
+}
+
+#[test]
 fn middle_alignment_centers_the_rich_column_stack() {
     // 15 cells of 10pt in a 100pt-tall box → 2 columns of 10pt in a
     // 200pt-wide box: the stack is 20pt wide, the slack 180pt, and the

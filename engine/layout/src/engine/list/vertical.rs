@@ -15,7 +15,7 @@ use crate::font::RunOptions;
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use serde_json::Value;
-use shojiku_core::{FontWeight, ListItem, TextSpacingTrim};
+use shojiku_core::{ListItem, TextSpacingTrim};
 use shojiku_layout_box::ResolvedBox;
 
 use super::super::text::{
@@ -116,8 +116,7 @@ impl Ctx<'_, '_> {
             })
             .collect();
 
-        let synthetic_bold =
-            computed.font_weight == FontWeight::Bold && !resolved.primary.real_bold;
+        let synthetic_bold = resolved.primary.synthetic_bold(computed.font_weight);
         let mut items = Vec::with_capacity(2);
         self.push_decoration(&mut items, computed, rb.x, w, height);
         items.push(LayoutItem::Text(TextBlock {

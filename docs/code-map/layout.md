@@ -474,7 +474,8 @@ Wire types stay in core; content measurement stays in layout.
   decoration, `textSpacingTrim`, tate-chu-yoko via `text_combine`.
 - `text/vcol.rs` — shared vertical-writing column geometry (vblock/vrich/list/table
   cells): `column_extent` (shaped, `RunOptions`-aware so measure == draw),
-  `along_offset`/`column_left`/`stack_shift`, `column_basis` (the wrap length, ∞
+  `along_offset`/`column_left`/`stack_shift`/`stack_width` (columns × column
+  width)/`align_extent` (extent minus the hung char), `column_basis` (the wrap length, ∞
   when unconstrained)/`align_basis`, `Cols` + `Cols::origin` (a column's
   top-left, shared by vblock/vrich), `vertical_decoration_specs`,
   `clamp_column_down`/`trim_to` (line-end-kinsoku- and tate-chu-yoko-aware down-clamp).
@@ -483,10 +484,13 @@ Wire types stay in core; content measurement stays in layout.
   `text/overflow.rs`'s `largest_fitting_size` for the bisection).
 - `text/vrich.rs` — vertical-writing rich spans (`vertical_rich_atom`): axes-swapped
   `TextRun`s, per-run side-band decoration.
-- `text/mark.rs` — text-anchored circled-text overlay (paint-only).
+- `text/mark.rs` — text-anchored circled-text overlay (paint-only); reads
+  its band through `metrics.rs`'s `GlyphBand`.
 - `text/metrics.rs` — inspect text metrics: per-line baseline + cap/em
   band on a text item's `PlacedBox`; pure per-column and per-fragment
-  variants reused by the paginator.
+  variants reused by the paginator. `GlyphBand::of(face, size)` (ascent/
+  cap/descent) and `line_metric(line, baseline_off, band)` build one line's
+  metric for both the block and fragment paths.
 - `text/ruby.rs` — ruby on every text surface: the shared matching
   skeleton `match_entries` (in-order, non-overlapping, capped needles) +
   pure locate/split/extent helpers; `ruby/cells.rs` (per-line `Cell`
@@ -515,7 +519,8 @@ Wire types stay in core; content measurement stays in layout.
   break opportunities).
 - `font.rs` — `FontStore`: `resolve(family, weight, style) → ResolvedFace`
   (declaration-order variant selection, `real_bold`/`real_italic` flags so
-  callers drop synthetics), `resolve_chain → ResolvedChain` (the locale
+  callers drop synthetics; `ResolvedFace::synthetic_bold(weight)`/
+  `synthetic_italic(style)` are that decision), `resolve_chain → ResolvedChain` (the locale
   fallback chain). `font/load.rs` — the constructors: `load_from_pack`
   (FS), `load_from_specs` (host fetch layer seam), `load_from_injected`
   (WASM/MCP bytes), `load_from_injected_subset` (lenient browser preview;
@@ -549,7 +554,10 @@ Wire types stay in core; content measurement stays in layout.
   summed in `run_width` order so it is bit-equal to `run_width(prefix)`).
 - `font/vertical.rs` — the vertical-writing arrangement, the ONE home both renderers
   call so vertical draw == measure: `orientation(c)` (full UAX#50),
-  `down_advance` (the wrapper's break estimate), `arrange_vertical(…) →
+  `down_advance` (the wrapper's break estimate; `char_down` adds letter
+  spacing, `combined_advance` is a tate-chu-yoko cell), the column-axis
+  arithmetic `column_axis`/`em_left`/`em_right`/`centered_on_axis`,
+  `arrange_vertical(…) →
   Vec<VGlyph>` (final cell-relative draw positions; renderers only
   translate/rotate/scale), `vertical_extent`. `vertical/shaped.rs` (the
   shaped arrangement: upright segments TTB, rotated segments horizontal;
@@ -563,7 +571,8 @@ Wire types stay in core; content measurement stays in layout.
 ### Cross-cutting
 
 - `style.rs` — `ComputedStyle` all-concrete (+ `rem_root`) + cascade
-  primitives `base(inherited)`/`overlaid(&Style)`.
+  primitives `base(inherited)`/`overlaid(&Style)`; `font_rel()` = the
+  em/rem basis of a computed style.
 - `color.rs` — color parsing.
 - `boxes.rs` + `boxes/text.rs` — the `BoxIndex`/`PlacedBox` sidecar:
   per-page border+content boxes for EVERY laid-out item (the GUI overlay

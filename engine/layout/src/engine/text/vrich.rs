@@ -15,12 +15,12 @@ use crate::engine::overflow::exceeds;
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans_hung};
-use shojiku_core::{FontWeight, TextItem, TextOverflow};
+use shojiku_core::{TextItem, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
-use super::vcol::{Cols, align_basis, column_basis, stack_shift};
+use super::vcol::{Cols, align_basis, column_basis, stack_shift, stack_width};
 mod place;
 use place::{PlacedCol, place_col};
 
@@ -114,7 +114,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let content_x = padding.content_x(x);
         let content_w = padding.content_w(w);
         let mut clip = false;
-        if exceeds(columns.len() as f64 * col_width, content_w) {
+        if exceeds(stack_width(columns.len(), col_width), content_w) {
             match computed.text_overflow {
                 // In a direct flow region the layouter paginates this
                 // overflow at column boundaries instead, so the warning is
@@ -156,7 +156,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             shift: stack_shift(
                 computed.vertical_align,
                 content_w,
-                positioned.len() as f64 * col_width,
+                stack_width(positioned.len(), col_width),
             ),
         };
         let lines: Vec<TextLine> = positioned
@@ -181,8 +181,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
             line_height: col_width,
             letter_spacing: self.sane_letter_spacing(computed.letter_spacing),
             color: self.color_or_black(computed.color.as_deref()),
-            synthetic_bold: computed.font_weight == FontWeight::Bold
-                && !grid.block_chain.primary.real_bold,
+            synthetic_bold: grid
+                .block_chain
+                .primary
+                .synthetic_bold(computed.font_weight),
             // Synthetic italic (a horizontal skew) is meaningless on a
             // rotated / stacked column, like the plain vertical block.
             synthetic_italic: false,

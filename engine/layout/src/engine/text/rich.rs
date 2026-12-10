@@ -13,7 +13,7 @@ use crate::engine::overflow::exceeds;
 use crate::style::ComputedStyle;
 use crate::tree::{DecorationSpec, LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans};
-use shojiku_core::{FontStyle, FontWeight, TextDecoration, TextItem, TextOverflow};
+use shojiku_core::{TextDecoration, TextItem, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
@@ -160,10 +160,14 @@ impl<'a, 'b> Ctx<'a, 'b> {
             line_height: grid.line_height,
             letter_spacing: self.sane_letter_spacing(computed.letter_spacing),
             color: self.color_or_black(computed.color.as_deref()),
-            synthetic_bold: computed.font_weight == FontWeight::Bold
-                && !grid.block_chain.primary.real_bold,
-            synthetic_italic: computed.font_style == FontStyle::Italic
-                && !grid.block_chain.primary.real_italic,
+            synthetic_bold: grid
+                .block_chain
+                .primary
+                .synthetic_bold(computed.font_weight),
+            synthetic_italic: grid
+                .block_chain
+                .primary
+                .synthetic_italic(computed.font_style),
             // Rich decoration is per run; the block-level field would
             // only reach empty lines' implicit runs (which draw nothing).
             decorations: Vec::new(),

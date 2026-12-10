@@ -5,8 +5,9 @@
 use shojiku_core::{TextOrientation, TextSpacingTrim};
 
 use super::super::rich::SpanRun;
-use super::super::vcol::vertical_decoration_specs;
-use crate::font::{RunOptions, down_advance_over};
+use super::super::vcol::{align_extent, vertical_decoration_specs};
+use crate::font::RunOptions;
+use crate::font::vertical::char_down;
 use crate::tree::TextRun;
 use crate::wrap::WrappedLine;
 
@@ -73,7 +74,7 @@ pub(super) fn place_col(
         col.pieces.last().map_or(0.0, |p| {
             let s = &spans[p.span];
             p.text.chars().next_back().map_or(0.0, |c| {
-                down_advance_over(&s.chain.faces, c, s.size, orient) + s.letter_spacing
+                char_down(&s.chain.faces, c, s.size, orient, s.letter_spacing)
             })
         })
     } else {
@@ -82,6 +83,6 @@ pub(super) fn place_col(
     PlacedCol {
         runs,
         extent,
-        align_extent: (extent - hung_adv).max(0.0),
+        align_extent: align_extent(extent, hung_adv),
     }
 }

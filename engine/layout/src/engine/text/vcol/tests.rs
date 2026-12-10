@@ -1,8 +1,9 @@
 //! Unit tests for the clamp-unit split of a vertical column's text under
 //! tate-chu-yoko (縦中横): which byte ranges the ellipsis clamp keeps or
-//! drops as one unit.
+//! drops as one unit; and the column-stack width and hung-exclusion
+//! alignment length arithmetic.
 
-use super::trim_units;
+use super::{align_extent, stack_width, trim_units};
 use shojiku_core::TextCombine;
 
 #[test]
@@ -50,4 +51,16 @@ fn a_single_digit_stays_per_char() {
         trim_units("a1b", Some(TextCombine::Digits(2))),
         vec![(0..1, false), (1..2, false), (2..3, false)]
     );
+}
+
+#[test]
+fn stack_width_is_the_column_count_times_the_column_width() {
+    assert_eq!(stack_width(3, 12.5), 37.5);
+    assert_eq!(stack_width(0, 12.5), 0.0);
+}
+
+#[test]
+fn align_extent_drops_the_hung_advance_and_stays_non_negative() {
+    assert_eq!(align_extent(10.0, 3.0), 7.0);
+    assert_eq!(align_extent(2.0, 3.0), 0.0);
 }

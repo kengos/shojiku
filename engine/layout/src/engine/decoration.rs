@@ -17,7 +17,7 @@
 use crate::color::{parse_color, snippet};
 use crate::style::ComputedStyle;
 use crate::tree::{Corners, LayoutItem};
-use shojiku_core::{BorderStyleKind, FontRel};
+use shojiku_core::BorderStyleKind;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Basis;
 
@@ -104,10 +104,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 x,
                 w,
                 h: Some(h),
-                font: FontRel {
-                    em: computed.font_size,
-                    rem: computed.rem_root,
-                },
+                font: computed.font_rel(),
                 pct_w: None,
                 fill_h: None,
             };

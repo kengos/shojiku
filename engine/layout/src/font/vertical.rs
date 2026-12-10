@@ -64,6 +64,50 @@ pub fn down_advance_over(chain: &[&FontFace], c: char, size: f64, orient: TextOr
     down_advance(chain[first_face(chain, c)], c, size, orient)
 }
 
+/// Down-advance in pt of one character cell with its letter spacing: the
+/// [`down_advance_over`] of `c` plus `letter_spacing` (the vertical
+/// counterpart of the horizontal `char_width`).
+pub(crate) fn char_down(
+    chain: &[&FontFace],
+    c: char,
+    size: f64,
+    orient: TextOrientation,
+    letter_spacing: f64,
+) -> f64 {
+    down_advance_over(chain, c, size, orient) + letter_spacing
+}
+
+/// Down-advance in pt of one tate-chu-yoko combined cell: the 1em cell
+/// (`size`) plus `letter_spacing`.
+pub(crate) fn combined_advance(size: f64, letter_spacing: f64) -> f64 {
+    size + letter_spacing
+}
+
+/// Offset in pt of a column's center line from the column's left edge,
+/// for a column `col_w` pt wide — the line `arrange_vertical` centers glyph
+/// cells on.
+pub(crate) fn column_axis(col_w: f64) -> f64 {
+    col_w / 2.0
+}
+
+/// Left edge in pt of an em cell of `size` pt centered on the center line
+/// at `axis` (a position on the same x axis as the result).
+pub(crate) fn em_left(axis: f64, size: f64) -> f64 {
+    axis - size / 2.0
+}
+
+/// Right edge in pt of an em cell of `size` pt centered on the center line
+/// at `axis` (a position on the same x axis as the result).
+pub(crate) fn em_right(axis: f64, size: f64) -> f64 {
+    axis + size / 2.0
+}
+
+/// Left edge in pt, from the column's left edge, of a run `w` pt wide
+/// whose center sits on the center line of a column `col_w` pt wide.
+pub(crate) fn centered_on_axis(col_w: f64, w: f64) -> f64 {
+    column_axis(col_w) - w / 2.0
+}
+
 /// One placed glyph in a vertical column, produced by [`arrange_vertical`].
 /// Carries its final cell-relative draw position — substitution, advances,
 /// centering, and nudges are ALL decided in the arrangement — so a

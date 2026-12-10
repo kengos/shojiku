@@ -5,7 +5,7 @@
 use shojiku_core::TextCombine;
 
 use crate::font::char_width;
-use crate::font::vertical::down_advance_over;
+use crate::font::vertical::{char_down, combined_advance};
 
 use super::{RichSpan, Styled};
 
@@ -26,7 +26,7 @@ pub(super) fn width_of(spans: &[RichSpan], (c, si): Styled) -> f64 {
     let s = &spans[si];
     match s.orient {
         None => char_width(s.faces, c, s.size, s.letter_spacing),
-        Some(o) => down_advance_over(s.faces, c, s.size, o) + s.letter_spacing,
+        Some(o) => char_down(s.faces, c, s.size, o, s.letter_spacing),
     }
 }
 
@@ -46,7 +46,7 @@ pub(super) fn token_width(spans: &[RichSpan], piece: &[Styled]) -> f64 {
         let (c, si) = piece[i];
         if is_all(spans, si) {
             let run = piece[i..].iter().take_while(|&&(_, rsi)| rsi == si).count();
-            total += spans[si].size + spans[si].letter_spacing;
+            total += combined_advance(spans[si].size, spans[si].letter_spacing);
             i += run;
             continue;
         }
@@ -60,7 +60,7 @@ pub(super) fn token_width(spans: &[RichSpan], piece: &[Styled]) -> f64 {
                 .take_while(|&&(rc, rsi)| rsi == si && rc.is_ascii_digit())
                 .count();
             if (2..=n as usize).contains(&run) {
-                total += spans[si].size + spans[si].letter_spacing;
+                total += combined_advance(spans[si].size, spans[si].letter_spacing);
             } else {
                 // The whole run stays per char — consuming it in one step
                 // keeps a suffix of an over-long run from re-combining.

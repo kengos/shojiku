@@ -22,7 +22,7 @@ pub use face::{FontFace, PositionedGlyph};
 pub use shape::{RunOptions, all_missing, run_width, shape_run};
 pub(crate) use shape::{char_width, itemize, safe_prefix_widths};
 pub(crate) use vertical::vertical_extent;
-pub use vertical::{VGlyph, arrange_vertical, down_advance_over};
+pub use vertical::{VGlyph, arrange_vertical};
 // The pack-integrity rules, exposed so a pack GENERATOR satisfies exactly
 // what the loader checks rather than reimplementing either rule.
 pub use verify::{embedding_restricted, face_sha256};
@@ -40,6 +40,22 @@ pub struct ResolvedFace<'a> {
     pub face: &'a FontFace,
     pub real_bold: bool,
     pub real_italic: bool,
+}
+
+impl ResolvedFace<'_> {
+    /// Whether text requested at `weight` is drawn with synthetic
+    /// emboldening: the request is bold and the resolved face is not a real
+    /// bold variant (`real_bold` is false).
+    pub fn synthetic_bold(&self, weight: FontWeight) -> bool {
+        weight == FontWeight::Bold && !self.real_bold
+    }
+
+    /// Whether text requested at `style` is drawn with a synthetic skew:
+    /// the request is italic and the resolved face is not a real italic
+    /// variant (`real_italic` is false).
+    pub fn synthetic_italic(&self, style: FontStyle) -> bool {
+        style == FontStyle::Italic && !self.real_italic
+    }
 }
 
 /// A resolved primary face plus its fallback chain: `faces` is
