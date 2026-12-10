@@ -41,6 +41,15 @@ pub struct FlexItem {
     pub max: Option<f64>,
 }
 
+impl FlexItem {
+    /// The item's base size: `basis` floored at zero (a non-finite or
+    /// negative `basis` counts as 0), the size CSS §9.7 starts every round
+    /// from.
+    pub fn base(&self) -> f64 {
+        sane(self.basis)
+    }
+}
+
 /// Resolves every item's final outer main size against `free`, the space
 /// the unsized children have to share.
 ///
@@ -85,7 +94,7 @@ pub fn hypotheticals_fit(free: f64, items: &[FlexItem]) -> bool {
 /// An item's hypothetical main size: its basis clamped to its bounds (CSS
 /// §9.2; §9.7 step 1 sums these sizes).
 fn hypothetical(item: &FlexItem) -> f64 {
-    sane(clamp_size(sane(item.basis), item.min, item.max))
+    sane(clamp_size(item.base(), item.min, item.max))
 }
 
 /// Whether an item is frozen at its hypothetical size before the loop (CSS
@@ -93,7 +102,7 @@ fn hypothetical(item: &FlexItem) -> f64 {
 /// above its `maxWidth`; when the row shrinks, an item with a basis below
 /// its `minWidth`.
 fn inflexible(item: &FlexItem, hypo: f64, grows: bool) -> bool {
-    let base = sane(item.basis);
+    let base = item.base();
     if grows {
         item.weight <= 0.0 || base > hypo
     } else {
@@ -123,7 +132,7 @@ fn grow_to_fill(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], free
         if weights.is_empty() {
             return;
         }
-        let room = sane(free - frozen_sum(sizes, frozen) - base_sum(items, frozen));
+        let room = sane(remaining_free_space(free, sizes, items, frozen));
         let shares = grow_shares(room, &weights);
         if !from_bases(sizes, items, frozen, &shares, 1.0) {
             return;
@@ -143,11 +152,11 @@ fn grow_to_fill(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], free
 /// plus the unfrozen items' bases, minus `free`.
 fn shrink_to_fit(sizes: &mut [f64], items: &[FlexItem], frozen: &mut [bool], free: f64) {
     for _ in 0..items.len() {
-        let bases: Vec<f64> = unfrozen(items, frozen, |i| sane(i.basis));
+        let bases: Vec<f64> = unfrozen(items, frozen, FlexItem::base);
         if bases.is_empty() {
             return;
         }
-        let deficit = sane(frozen_sum(sizes, frozen) + base_sum(items, frozen) - free);
+        let deficit = sane(-remaining_free_space(free, sizes, items, frozen));
         let shares = grow_shares(deficit, &bases);
         if !from_bases(sizes, items, frozen, &shares, -1.0) {
             return;
@@ -192,7 +201,7 @@ fn clamp_unfrozen(
         if frozen[i] {
             continue;
         }
-        let target = sane(sane(items[i].basis) + sign * shares[share_i]);
+        let target = sane(items[i].base() + sign * shares[share_i]);
         share_i += 1;
         let clamped = sane(clamp_size(target, items[i].min, items[i].max));
         sizes[i] = clamped;
@@ -225,6 +234,15 @@ fn freeze_violators(frozen: &mut [bool], violations: &[(usize, f64)]) -> bool {
     true
 }
 
+/// CSS §9.7's remaining free space: `free` minus the frozen items' sizes,
+/// then minus the unfrozen items' bases. Signed (positive when there is
+/// room, negative when the items overflow); callers floor it with `sane`.
+/// It subtracts in the CSS definition's order: adding the two sums first
+/// and subtracting once changes the last digit.
+fn remaining_free_space(free: f64, sizes: &[f64], items: &[FlexItem], frozen: &[bool]) -> f64 {
+    free - frozen_sum(sizes, frozen) - base_sum(items, frozen)
+}
+
 /// The frozen items' current sizes, summed.
 fn frozen_sum(sizes: &[f64], frozen: &[bool]) -> f64 {
     sizes
@@ -237,7 +255,7 @@ fn frozen_sum(sizes: &[f64], frozen: &[bool]) -> f64 {
 
 /// The unfrozen items' bases, summed.
 fn base_sum(items: &[FlexItem], frozen: &[bool]) -> f64 {
-    unfrozen(items, frozen, |i| sane(i.basis)).iter().sum()
+    unfrozen(items, frozen, FlexItem::base).iter().sum()
 }
 
 /// The unfrozen items' values under `pick`, in order.
