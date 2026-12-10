@@ -32,6 +32,9 @@
 #                               (MUTANTS_BASE=<ref>): reports rewrites of
 #                               changed lines that no test detects. Local
 #                               only, not CI, not verify
+#     make gui:mutants         @mizchi/mutator over the gui/ changes, the
+#                               same way (MUTANTS_BASE=<ref>). Local only,
+#                               not CI, not verify
 #     make reference:docs      the engine suites that read docs/engine (what a
 #                               docs-only PR must not break; site-docs.yml runs it)
 #     make <any>:<job> V=1      the same run, verbose, for debugging a failure
@@ -691,7 +694,7 @@ include mk/investigate.mk
         _engine-capi-dist _engine-capi-lib _engine-cli-bin _engine-cli-dist \
         _engine-clippy _engine-coverage _engine-deny _engine-fmt _engine-fuzz _engine-package \
         _engine-lint _engine-map-check _engine-mutants _engine-napi _engine-preview _engine-render _engine-test _engine-toolchain _engine-verify _engine-wasm \
-        _engine-wasm-e2e _examples-check _gui-budget _gui-e2e _gui-lint _gui-test \
+        _engine-wasm-e2e _examples-check _gui-budget _gui-e2e _gui-lint _gui-mutants _gui-test \
         _gui-verify _make-check _proof _proof-deploy _proof-dotnet _proof-go \
         _proof-java _proof-js _proof-php _proof-published _proof-published-crates \
         _proof-published-dotnet _proof-published-image _proof-published-java \
@@ -713,7 +716,7 @@ include mk/investigate.mk
         engine\:verify engine\:wasm \
         engine\:wasm-e2e examples\:check examples\:render gui\:budget gui\:dev \
         gui\:e2e gui\:format gui\:lint gui\:lock gui\:normalize-examples \
-        gui\:serve gui\:shot gui\:test gui\:update gui\:verify help make\:check \
+        gui\:mutants gui\:serve gui\:shot gui\:test gui\:update gui\:verify help make\:check \
         proof proof\:deploy proof\:dotnet proof\:go proof\:java proof\:js \
         proof\:php proof\:published proof\:published\:crates \
         proof\:published\:dotnet proof\:published\:image proof\:published\:java \
