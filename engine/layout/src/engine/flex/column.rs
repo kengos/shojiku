@@ -134,15 +134,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .map(|(((index, kind), (basis, margin)), weight)| {
                 let b = kind.box_();
                 let mark = self.enter_item(format!("items[{index}]"));
-                let min = self.resolve_y(b.min_height, inner);
-                let max = self.resolve_y(b.max_height, inner);
+                let bounds = self.resolve_bounds_y(b.min_height, b.max_height, inner);
                 self.leave_item(mark);
-                FlexItem {
-                    basis: *basis,
-                    weight: *weight,
-                    min: min.map(|min| min + margin),
-                    max: max.map(|max| max + margin),
-                }
+                FlexItem::outer(*basis, *weight, bounds, *margin)
             })
             .collect()
     }
@@ -171,7 +165,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .map(|(_, kind)| {
                 self.flex_child_atom(*kind, inner, depth)
                     .map_or((0.0, 0.0), |atom| {
-                        let margin = atom.rb.map_or(0.0, |rb| rb.margin[0] + rb.margin[2]);
+                        let margin = atom.rb.map_or(0.0, |rb| rb.v_margin());
                         (atom.height, margin)
                     })
             })

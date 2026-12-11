@@ -19,17 +19,20 @@
   delegate to it, and the four text block builders take it as their
   `padding`, so none of those four builders indexes `padding[i]` for these quantities.
 - `resolve.rs` — guarded resolution (`resolve_x`/`resolve_y`/`resolve_edges`,
-  the `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
+  `resolve_bounds_x`/`resolve_bounds_y` for a min/max pair, the
+  `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
   border-box, `margin_auto` flags, `w_or_fill`/`h_or_fill`/`content_*`/
-  `border_h`/`clamp_h` helpers); deliberately y-less — vertical placement is the
-  walk's job. `h_or_fill` reads `Basis.fill_h`, the height a parent HANDS
+  `border_h`/`v_margin`/`clamp_h` helpers); deliberately y-less — vertical
+  placement is the walk's job. `h_or_fill` reads `Basis.fill_h`, the height a parent HANDS
   DOWN (a `stretch` row's cross size, a column child's `flexGrow` share)
   — kept apart from `Basis.h`, which stays purely the `%` base.
 - `flex.rs` — flex distribution math, axis-generic pure fns
   (`main_spacing`/`cross_offset`/`auto_share`/`equal_share`/`grow_shares`);
+  `flex/item.rs` — `FlexItem { basis, weight, min, max }` (`FlexItem::outer`
+  builds one from an outer basis + border-box bounds + main margin);
   `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes
-  (`FlexItem { basis, weight, min, max }` → `resolve_flex_lengths`): the
+  (`FlexItem` → `resolve_flex_lengths`): the
   bases clamped to their bounds decide grow or shrink (`hypotheticals_fit`,
   which the column planner also calls, together with a check that the
   measured heights fit, to decide whether it grows), an item that
