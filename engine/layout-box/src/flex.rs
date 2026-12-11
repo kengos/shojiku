@@ -10,9 +10,11 @@
 
 use shojiku_core::{AlignItems, JustifyContent};
 
+mod item;
 mod lengths;
 
-pub use lengths::{FlexItem, hypotheticals_fit, resolve_flex_lengths};
+pub use item::FlexItem;
+pub use lengths::{hypotheticals_fit, resolve_flex_lengths};
 
 /// Main-axis spacing for `justifyContent` over `count` children with
 /// `free` leftover space: returns `(leading, between)` — the offset

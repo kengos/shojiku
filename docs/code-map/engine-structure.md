@@ -140,11 +140,11 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 7 files / 992 lines; tests 6 files / 756 lines
+### `diagnostics` (L0) — 7 files / 993 lines; tests 6 files / 756 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
-- `src/code.rs` 279 ▲ — The closed diagnostic-code registry.
+- `src/code.rs` 280 ▲ — The closed diagnostic-code registry.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
 - `src/echo.rs` 229 — The one bounded-echo guard, and the type that applies it structurally.
 - `src/lib.rs` 221 — Structured diagnostics shared across the Shojiku engine.
@@ -355,19 +355,20 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 11 files / 1595 lines; tests 11 files / 1540 lines
+### `layout-box` (L2) — 12 files / 1687 lines; tests 11 files / 1682 lines
 
-- `src/flex.rs` 128 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
-- `src/flex/lengths.rs` 295 ▲ — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
+- `src/flex.rs` 130 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
+- `src/flex/item.rs` 47 — [`FlexItem`]: one unsized (flex-share) child as the flexible-length resolution sees it — its basis, grow weight and clamp bounds, all on the OUTER main size.
+- `src/flex/lengths.rs` 276 ▲ — Resolving flexible lengths (CSS Flexbox §9.7): turning each unsized row child's basis into a final main size.
 - `src/fuzz.rs` 104 — The fuzz harnesses of the box-model crate, which the fuzz targets of the `box` group (`make engine:fuzz FUZZ_GROUP=box`) call: the flex distribution (`flex`), and length resolution with the grid track math (`resolve`).
 - `src/fuzz/flex.rs` 259 — The flex-distribution harness the `box_flex` fuzz target and the corpus replay test both run.
 - `src/fuzz/flex/spacing.rs` 96 — The `box_flex` checks of the functions that place a row's leftover space and share it by weight: `main_spacing`, `cross_offset`, `auto_share`, `equal_share` and `grow_shares`.
 - `src/fuzz/resolve.rs` 298 ▲ — The length-resolution harness the `box_resolve` fuzz target and the corpus replay test both run.
 - `src/grid.rs` 30 — Static-grid track math (box-model Phase 3): equal-track sizing and cumulative track offsets.
 - `src/insets.rs` 51 — [`Insets`]: the four padding sides of a box and the content-box quantities derived from them (content left edge, width and height, the height with padding added back).
-- `src/lib.rs` 74 — Box-model math for the layout pass: the positioning bases, guarded length/edge resolution, and the resolved CSS box.
-- `src/resolve.rs` 85 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
-- `src/resolved.rs` 175 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
+- `src/lib.rs` 77 — Box-model math for the layout pass: the positioning bases, guarded length/edge resolution, and the resolved CSS box.
+- `src/resolve.rs` 142 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
+- `src/resolved.rs` 177 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
 
 ### `fetch` (L3) — 8 files / 868 lines; tests 9 files / 1285 lines
 
@@ -380,7 +381,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 141 files / 21168 lines; tests 284 files / 40828 lines
+### `layout` (L3) — 141 files / 21179 lines; tests 285 files / 41086 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -416,9 +417,9 @@ first sentence of its `//!` header.
 - `src/engine/flex.rs` 274 ▲ — Flex child placement (box-model Phase 2): the shared box-children walk.
 - `src/engine/flex/baseline.rs` 40 — Row baseline alignment (`alignItems: baseline`): per-atom first-text baselines and the cross shifts that line them up.
 - `src/engine/flex/child.rs` 64 — Placing and measuring ONE flex/grid child.
-- `src/engine/flex/column.rs` 257 — The column side of the flex walk: the main-axis `flexGrow` pre-pass (heights measured, then shared) and the per-item main/cross offsets.
+- `src/engine/flex/column.rs` 251 — The column side of the flex walk: the main-axis `flexGrow` pre-pass (heights measured, then shared) and the per-item main/cross offsets.
 - `src/engine/flex/kind.rs` 66 — `FlexKind`: the classification of a box child into the atom kinds that participate in flex/grid placement, plus the authored-box accessor both the planning pre-pass and the walk read it through.
-- `src/engine/flex/offsets.rs` 246 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
+- `src/engine/flex/offsets.rs` 241 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 90 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.
 - `src/engine/flow.rs` 146 — Flow-section placement: the flow item walk; the paginating cursor lives in [`layouter`].
 - `src/engine/flow/layouter.rs` 156 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
@@ -445,7 +446,7 @@ first sentence of its `//!` header.
 - `src/engine/repeat/marks.rs` 250 — Cut marks for an imposition grid: short ticks just outside the grid's bounding box at every cut position, so the imposed sheet can be cut without measuring.
 - `src/engine/repeat/pages.rs` 126 — Pure imposition page math: how many grid rows fit on the first page, and which page/slot each bound element lands in.
 - `src/engine/repeat_flow.rs` 77 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in flow with `gap` and paginating card-by-card.
-- `src/engine/resolve.rs` 136 — Resolve-pass primitives: thin `Ctx` bridges to the box-model math in `shojiku-layout-box` (length/edge resolution, `ResolvedBox`), the page margin resolution, and the layered style resolver (engine default <- inherited <- named styles <- inline).
+- `src/engine/resolve.rs` 158 — Resolve-pass primitives: thin `Ctx` bridges to the box-model math in `shojiku-layout-box` (length/edge resolution, `ResolvedBox`), the page margin resolution, and the layered style resolver (engine default <- inherited <- named styles <- inline).
 - `src/engine/resolve/sane.rs` 157 — Sanity guards over the style scalars a template can set to anything: color, font size, line height, letter spacing, and the two stroke widths.
 - `src/engine/sheet.rs` 21 — Sheet-level placement: the one emit tail every band and absolute-body item goes through, and the page-edge overflow check it carries.
 - `src/engine/table.rs` 241 — Tables: row-by-row pagination, repeating headers, keep-together, and the id-addressable table fragments.

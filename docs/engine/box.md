@@ -70,6 +70,12 @@ resolve `%` against the parent width, height bounds against its height
   shorter than the content behaves like a too-short explicit `h` —
   content overflows visually, without a warning (the author set the
   bound).
+- A **negative** bound is ignored, as CSS ignores it: the box is laid
+  out as if the bound were not written, with an `invalid_size_bound`
+  warning naming the key. `0` and positive bounds apply as written. The
+  warning reports the bound's resolved length in pt (a `%` bound reports
+  its pt value). If both bounds of a pair are negative, each key gets its
+  own warning.
 - A fixed flex-row child's width is clamped in the row pre-pass; an
   *unsized* (flex-share) child's min/max is deferred (needs iterative
   flex resolution).

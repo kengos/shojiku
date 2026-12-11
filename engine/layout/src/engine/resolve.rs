@@ -39,6 +39,28 @@ impl<'a, 'b> Ctx<'a, 'b> {
         shojiku_layout_box::resolve_y(len, basis, &mut self.diags)
     }
 
+    /// Resolves a width's `(min, max)` bound pair — see
+    /// [`shojiku_layout_box::resolve_bounds_x`].
+    pub(super) fn resolve_bounds_x(
+        &mut self,
+        min: Option<Length>,
+        max: Option<Length>,
+        basis: &Basis,
+    ) -> (Option<f64>, Option<f64>) {
+        shojiku_layout_box::resolve_bounds_x(min, max, basis, &mut self.diags)
+    }
+
+    /// Resolves a height's `(min, max)` bound pair — see
+    /// [`shojiku_layout_box::resolve_bounds_y`].
+    pub(super) fn resolve_bounds_y(
+        &mut self,
+        min: Option<Length>,
+        max: Option<Length>,
+        basis: &Basis,
+    ) -> (Option<f64>, Option<f64>) {
+        shojiku_layout_box::resolve_bounds_y(min, max, basis, &mut self.diags)
+    }
+
     /// Resolves an item's box (margins, padding, border-box) — see
     /// [`ResolvedBox::resolve`].
     pub(super) fn resolve_box(&mut self, b: &OptBox, basis: &Basis) -> ResolvedBox {

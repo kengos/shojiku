@@ -24,7 +24,10 @@ pub use flex::{
 };
 pub use grid::{equal_track, track_offsets};
 pub use insets::Insets;
-pub use resolve::{MAX_RESOLVED_PT, clamp_size, resolve_edges, resolve_x, resolve_y};
+pub use resolve::{
+    MAX_RESOLVED_PT, clamp_size, resolve_bounds_x, resolve_bounds_y, resolve_edges, resolve_x,
+    resolve_y,
+};
 pub use resolved::ResolvedBox;
 
 /// The parent box lengths resolve against: an x origin plus the `%` and
