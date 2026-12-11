@@ -8,7 +8,8 @@
 //! block assembly.
 
 use crate::engine::overflow::exceeds;
-use crate::font::{FontFace, RunOptions, down_advance_over};
+use crate::font::vertical::char_down;
+use crate::font::{FontFace, RunOptions};
 use crate::wrap::{WrappedLine, wrap_vertical};
 use shojiku_core::{HangingPunctuation, LineBreak, TextOrientation, TextSpacingTrim};
 
@@ -17,7 +18,7 @@ use shojiku_core::{HangingPunctuation, LineBreak, TextOrientation, TextSpacingTr
 #[cfg(test)]
 use super::overflow::MIN_SHRINK_FONT_PT;
 use super::overflow::largest_fitting_size;
-use super::vcol::{column_extent, trim_to};
+use super::vcol::{align_extent, column_extent, trim_to};
 
 /// Everything vertical wrap + measurement shares across policy probes:
 /// the face chain and the style knobs that shape a column.
@@ -87,17 +88,16 @@ pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64
             let text = line.text();
             let extent = column_extent(v.chain, &text, size, v.orient, v.opts());
             let hung_adv = if line.hung {
-                text.chars()
-                    .next_back()
-                    .map_or(0.0, |c| down_advance_over(v.chain, c, size, v.orient))
-                    + v.letter_spacing
+                text.chars().next_back().map_or(0.0, |c| {
+                    char_down(v.chain, c, size, v.orient, v.letter_spacing)
+                })
             } else {
                 0.0
             };
             VColumn {
                 line,
                 extent,
-                align_extent: (extent - hung_adv).max(0.0),
+                align_extent: align_extent(extent, hung_adv),
             }
         })
         .collect()
@@ -139,7 +139,7 @@ pub(super) fn ellipsize_column(
     max_down: f64,
 ) -> String {
     let extent = column_extent(chain, text, size, orient, opts);
-    let ellipsis = down_advance_over(chain, '…', size, orient) + opts.letter_spacing;
+    let ellipsis = char_down(chain, '…', size, orient, opts.letter_spacing);
     if !exceeds(extent + ellipsis, max_down) {
         let mut kept = text.to_string();
         kept.push('…');

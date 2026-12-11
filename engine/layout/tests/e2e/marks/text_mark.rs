@@ -277,3 +277,21 @@ fn mark_scopes_to_the_repeat_element() {
     // Elements 0 and 2 match "1" → two ovals across the imposition grid.
     assert_eq!(path_shapes(&doc.pages[0]).len(), 2);
 }
+
+#[test]
+fn a_zero_padding_oval_spans_exactly_the_cap_top_to_descender_band() {
+    let (doc, diags) = run(&labelled("padding: 0"), json!({}));
+    assert!(diags.is_empty(), "{diags:?}");
+    let (x0, y0, x1, y1) = bbox(&path_shapes(&doc.pages[0])[0].cmds);
+    // fontSize 12 in biz-ud-gothic (ascent 10.55859375, cap height
+    // 9.181640625, descent 1.44140625), lineHeight 1, top-aligned at
+    // y = 40: baseline = 40 + ascent, band top = baseline - cap height,
+    // band bottom = baseline + descent. Horizontally the two 12pt glyphs
+    // span x = 40 to 64.
+    let got = [x0, y0, x1, y1];
+    let expected = [40.0, 41.376953125, 64.0, 52.0];
+    assert!(
+        got.iter().zip(expected).all(|(g, e)| (g - e).abs() < 1e-6),
+        "{got:?} vs {expected:?}"
+    );
+}

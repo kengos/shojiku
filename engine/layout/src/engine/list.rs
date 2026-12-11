@@ -7,7 +7,7 @@
 use crate::font::{RunOptions, run_width};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use serde_json::Value;
-use shojiku_core::{BindingScope, FontStyle, FontWeight, ListItem, TextSpacingTrim, resolve_path};
+use shojiku_core::{BindingScope, ListItem, TextSpacingTrim, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 mod vertical;
@@ -167,10 +167,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let mut items = Vec::with_capacity(2);
         self.push_decoration(&mut items, &computed, rb.x, w, height);
         // One-line so line coverage does not depend on the italic branch.
-        let synthetic_bold =
-            computed.font_weight == FontWeight::Bold && !resolved.primary.real_bold;
-        let synthetic_italic =
-            computed.font_style == FontStyle::Italic && !resolved.primary.real_italic;
+        let synthetic_bold = resolved.primary.synthetic_bold(computed.font_weight);
+        let synthetic_italic = resolved.primary.synthetic_italic(computed.font_style);
         items.push(LayoutItem::Text(TextBlock {
             font_id,
             fallback_ids: resolved.fallback_ids,

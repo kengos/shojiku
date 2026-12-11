@@ -235,3 +235,125 @@ sections:
     assert!(c.height > 0.0, "{c:?}");
     assert!(metrics.lines().is_none());
 }
+
+/// `[x, width, baseline, cap_top, em_top, em_bottom]` of one line metric.
+macro_rules! line_values {
+    ($l:expr) => {{
+        let l = $l;
+        [l.x, l.width, l.baseline, l.cap_top, l.em_top, l.em_bottom]
+    }};
+}
+
+/// Compares `actual` to `expected` element-wise within 1e-6, printing both
+/// whole arrays on a mismatch.
+fn assert_values<const N: usize>(actual: [f64; N], expected: [f64; N], what: &str) {
+    let ok = actual
+        .iter()
+        .zip(expected)
+        .all(|(a, e)| (a - e).abs() < 1e-6);
+    assert!(ok, "{what}: {actual:?} vs {expected:?}");
+}
+
+#[test]
+fn a_text_line_reports_exact_baseline_and_band_values() {
+    let out = run_full(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 100, w: 400, h: 600 }
+    items:
+      - type: text
+        id: label
+        text: Hg
+        style: { fontSize: 20, lineHeight: 1.0, fontFamily: biz-ud-gothic }
+"#,
+        json!({}),
+    );
+    let lines = only_box(&out).text.as_ref().unwrap().lines().unwrap();
+    // [x, width, baseline, cap_top, em_top, em_bottom] at fontSize 20 in
+    // biz-ud-gothic (ascent 17.59765625, cap height 15.302734375, descent
+    // 2.40234375): the line's top is y = 100, so baseline = 100 + ascent,
+    // cap_top = baseline - cap height, em_top = baseline - ascent and
+    // em_bottom = baseline + descent.
+    assert_eq!(lines.len(), 1);
+    assert_values(
+        line_values!(lines[0]),
+        [0.0, 20.0, 117.59765625, 102.294921875, 100.0, 120.0],
+        "line",
+    );
+}
+
+#[test]
+fn split_fragments_report_exact_baseline_and_band_values_from_their_own_lines() {
+    let template = split_template(120, 500).replace(
+        "id: para\n",
+        "id: para\n        box: { padding: { top: 7 } }\n",
+    );
+    let out = run_full(&template, json!({}));
+    let mut got = Vec::new();
+    for p in 0..2 {
+        let lines = page_box(&out, p, "para")
+            .text
+            .as_ref()
+            .unwrap()
+            .lines()
+            .unwrap();
+        got.push(line_values!(lines[0]));
+        got.push(line_values!(lines[1]));
+    }
+    // Four lines sampled, the first two of each page: the whole block has
+    // a 7pt top padding, so each fragment's first line top is y = 7 and
+    // the line pitch is 10pt.
+    // At fontSize 10 in biz-ud-gothic (ascent 8.798828125, cap height
+    // 7.6513671875, descent 1.201171875): baseline = 7 + ascent, cap_top =
+    // baseline - cap height, em_top = 7, em_bottom = baseline + descent.
+    // Page 2's first two lines ("L50"/"L51") are one character (5pt) wider
+    // than page 1's ("L1"/"L2").
+    let expected = [
+        [0.0, 10.0, 15.798828125, 8.1474609375, 7.0, 17.0],
+        [0.0, 10.0, 25.798828125, 18.1474609375, 17.0, 27.0],
+        [0.0, 15.0, 15.798828125, 8.1474609375, 7.0, 17.0],
+        [0.0, 15.0, 25.798828125, 18.1474609375, 17.0, 27.0],
+    ];
+    for (i, (g, e)) in got.into_iter().zip(expected).enumerate() {
+        assert_values(g, e, &format!("fragment line {i}"));
+    }
+}
+
+#[test]
+fn a_vertical_column_reports_exact_axis_and_em_band_values() {
+    let out = run_full(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 0, w: 300, h: 300 }
+    items:
+      - type: text
+        id: v
+        text: "あいう"
+        box: { w: 200, h: 100 }
+        style: { fontSize: 10, fontFamily: biz-ud-gothic, writingMode: vertical_rl }
+"#,
+        json!({}),
+    );
+    let c = out.boxes.pages[0][0]
+        .text
+        .as_ref()
+        .unwrap()
+        .columns()
+        .unwrap()[0];
+    assert_values(
+        [c.y, c.height, c.baseline, c.em_left, c.em_right],
+        // [y, height, baseline, em_left, em_right]: the content's right
+        // edge is x = 200 and the column band is 14pt wide (default line
+        // height 1.4 at fontSize 10), so the band starts at x = 186 and the
+        // axis sits half a band in (186 + 7 = 193); the em cell is 10pt
+        // wide around the axis; the column holds three 10pt glyphs.
+        [0.0, 30.0, 193.0, 188.0, 198.0],
+        "column",
+    );
+}

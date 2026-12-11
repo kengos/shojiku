@@ -11,7 +11,7 @@ use crate::engine::overflow::{exceeds, fit_count};
 use crate::style::ComputedStyle;
 use crate::tree::{DecorationSpec, LayoutItem, TextBlock};
 use crate::wrap::WrappedLine;
-use shojiku_core::{FontStyle, FontWeight, TextDecoration, TextOverflow};
+use shojiku_core::{TextDecoration, TextOverflow};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
@@ -170,9 +170,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // Synthetic variants: fall back to faux emboldening /
             // skew only when the resolved face is not already a real bold /
             // italic variant of the family.
-            synthetic_bold: computed.font_weight == FontWeight::Bold && !resolved.primary.real_bold,
-            synthetic_italic: computed.font_style == FontStyle::Italic
-                && !resolved.primary.real_italic,
+            synthetic_bold: resolved.primary.synthetic_bold(computed.font_weight),
+            synthetic_italic: resolved.primary.synthetic_italic(computed.font_style),
             decorations,
             opacity: self.sane_opacity(computed.opacity),
             baseline: None,
