@@ -24,29 +24,28 @@
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
   border-box, `margin_auto` flags, `w_or_fill`/`h_or_fill`/`content_*`/
   `border_h`/`v_margin`/`clamp_h` helpers); deliberately y-less — vertical
-  placement is the walk's job. `h_or_fill` reads `Basis.fill_h`, the height a parent HANDS
-  DOWN (a `stretch` row's cross size, a column child's `flexGrow` share)
-  — kept apart from `Basis.h`, which stays purely the `%` base.
+  placement is the walk's job. `h_or_fill` reads `Basis.fill_h`, the height a
+  parent HANDS DOWN (a `stretch` row's cross size, a column child's `flexGrow`
+  share) — kept apart from `Basis.h`, which stays purely the `%` base.
 - `flex.rs` — flex distribution math, axis-generic pure fns
   (`main_spacing`/`cross_offset`/`auto_share`/`equal_share`/`grow_shares`);
   `flex/item.rs` — `FlexItem { basis, weight, min, max }` (`FlexItem::outer`
   builds one from an outer basis + border-box bounds + main margin);
-  `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes
-  (`FlexItem` → `resolve_flex_lengths`): the
-  bases clamped to their bounds decide grow or shrink (`hypotheticals_fit`,
-  which the column planner also calls, together with a check that the
-  measured heights fit, to decide whether it grows), an item that
-  cannot grow (when the row grows: weight 0 or a basis above `max`) or
-  shrink (when the row shrinks: a basis below `min`) is frozen at its
-  clamped basis, then grow by `flexGrow` weight (when the unfrozen weights
-  add up to under 1, a round distributes only `min(room, initial free space ×
-  weight sum)`, CSS step 4b: `distributable_space`) or shrink in proportion
-  to the bases. Each round clamps the unfrozen items (floored at zero, so
-  a negative bound acts as 0) and sums the violations: zero ends the loop,
-  positive freezes the min violators, negative the max violators
-  (`clamp_unfrozen` / `freeze_violators`); the unfrozen items are sized
-  again next round. Loops over NUMBERS only — one round per freeze, at
-  most n — so children are placed exactly once.
+  `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes (`FlexItem` →
+  `resolve_flex_lengths`): the bases clamped to their bounds decide grow or
+  shrink (`hypotheticals_fit`, which the column planner also calls, together
+  with a check that the measured heights fit, to decide whether it grows), an
+  item that cannot grow (when the row grows: weight 0 or a basis above `max`)
+  or shrink (when the row shrinks: a basis below `min`) is frozen at its
+  clamped basis, then grow by `flexGrow` weight (when the unfrozen weights add
+  up to under 1, a round distributes only `min(room, initial free space ×
+  weight sum)`, CSS step 4b: `distributable_space`) or shrink in proportion to
+  the bases. Each round clamps the unfrozen items (floored at zero, so an
+  outer bound made negative by a negative margin acts as 0) and sums the
+  violations: zero ends the loop, positive freezes the min violators, negative
+  the max violators (`clamp_unfrozen` / `freeze_violators`); the unfrozen
+  items are sized again next round. Loops over NUMBERS only — one round per
+  freeze, at most n — so children are placed exactly once.
 - `grid.rs` — track math (`equal_track`/`track_offsets`).
 - `fuzz.rs` (+ `fuzz/flex.rs`, `fuzz/resolve.rs`, each with a `tests.rs`;
   replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses for the `box`

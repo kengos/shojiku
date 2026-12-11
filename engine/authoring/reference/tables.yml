@@ -2137,6 +2137,11 @@
         "Code": "`invalid_flex_grow`"
         "Fallback": "0 (negative / non-finite `flexGrow`)"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
+    - keys: ["invalid_size_bound"]
+      cells:
+        "Code": "`invalid_size_bound`"
+        "Fallback": "bound unset (negative `minWidth` / `maxWidth` / `minHeight` / `maxHeight`)"
+      reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["invalid_border_width"]
       cells:
         "Code": "`invalid_border_width`"

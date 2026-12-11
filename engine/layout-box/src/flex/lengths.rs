@@ -35,9 +35,12 @@ use super::item::FlexItem;
 ///
 /// Every returned size is finite and non-negative: hostile bases and
 /// bounds (`1e308`, `NaN`) reach here from templates, and a row cursor
-/// must never walk backwards. A negative `maxWidth` resolves the item to 0
-/// and a negative `minWidth` has no effect: each clamped size is raised to
-/// 0 before the round sums the violations and the frozen sizes.
+/// must never walk backwards. A negative bound the author wrote never
+/// reaches `resolve_flex_lengths` (`resolve_bounds_x` /
+/// `resolve_bounds_y` ignore it); an OUTER bound can still be negative
+/// once a negative margin is added to it. Such a `max` resolves
+/// the item to 0 and such a `min` has no effect: each clamped size is
+/// raised to 0 before the round sums the violations and the frozen sizes.
 ///
 /// Follows CSS §9.7 steps 1 and 2 before the loop: each item's
 /// hypothetical size (its basis clamped to its bounds) decides whether the

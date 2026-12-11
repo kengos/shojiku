@@ -14,6 +14,9 @@ platform binaries.
 ## [Unreleased]
 ### Added
 
+- **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
+  `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
+
 - **`shojiku_core::yaml`, one door for reading YAML in the Rust crate.**
   While it reads a document it refuses an oversize input, nesting past 120
   levels, a mapping key that is not a string or appears twice, a NaN or
@@ -66,6 +69,14 @@ platform binaries.
   could only be written in the file.
 
 ### Changed
+
+- **A negative `minWidth`, `maxWidth`, `minHeight` or `maxHeight` is
+  ignored, as in CSS.** It used to be applied: a negative `maxWidth` made a
+  flex child 0pt wide, a negative `minWidth` with positive side margins
+  floored the child's outer width, and a negative `maxWidth` / `maxHeight`
+  outside flex clamped a written `w` / `h` to a negative size. The box is
+  now laid out as if the bound were not written, with an
+  `invalid_size_bound` warning.
 
 - **`flexGrow` weights that add up to under 1 no longer fill the free
   space.** Following CSS Flexbox §9.7 step 4b, the children that have not

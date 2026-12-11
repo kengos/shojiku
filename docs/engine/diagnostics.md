@@ -235,6 +235,7 @@ inline:
 | `line_height_out_of_range` | 1.4 (cap 1000×) |
 | `invalid_letter_spacing` | 0 (magnitude cap ±1000 pt) |
 | `invalid_flex_grow` | 0 (negative / non-finite `flexGrow`) |
+| `invalid_size_bound` | bound unset (negative `minWidth` / `maxWidth` / `minHeight` / `maxHeight`) |
 | `invalid_border_width` | no border (cap 0..=1000 pt) |
 | `invalid_line_width` | 1 pt, the `line` wire default (cap 0..=1000 pt) |
 | `invalid_border_radius` | square corners (a negative or non-finite radius) |
