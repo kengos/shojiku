@@ -71,6 +71,11 @@ export function itemBranch(type: string): ItemBranch | undefined {
   return defs().Item.oneOf.find((branch) => branch.properties.type.const === type);
 }
 
+/** The item `type:` values the catalog lists, in its `Item.oneOf` order. */
+export function itemTypes(): readonly string[] {
+  return defs().Item.oneOf.map((branch) => branch.properties.type.const);
+}
+
 const DEFS_PREFIX = '#/$defs/';
 
 /** The `$defs` name a `$ref` points at, or `undefined` for a reference that

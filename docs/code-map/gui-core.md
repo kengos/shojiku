@@ -204,7 +204,8 @@ files and `e2e/` excluded, with NO waiver list.
     read lazily inside each function so a bundle calling none of them drops
     the JSON; the typed `$defs` view (`defs`, `CatalogNode` = the JSON
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
-    lookups: `itemBranch`, `refName`, `defNode` (a `$ref` → its `$defs`
+    lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
+    `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
     node, `undefined` for an unknown or prototype-only name).
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`

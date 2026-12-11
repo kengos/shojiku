@@ -2433,6 +2433,20 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   with values it says 「（{n}件設定済み）」 (n = listed keys the target sets),
   open it drops the count; the open state is never written; no fields → no
   disclosure; an optional `footer` sits under the fields.
+- `gallery/` (subpath `@shojiku/designer/gallery` via `gallery/index.ts`; NOT in
+  the package barrel, so hosts never see it; no caller yet) — the schema
+  gallery a dev page mounts: `gallerySections.ts` `schemaGallery()` (pure:
+  iterates over `style` then every `itemTypes()` surface through
+  `surfaceFields` with `COMPOSITES`, keeps the FIRST field per kind / per
+  composite name (for `length` / `number`, the first one with a lower bound,
+  else the first) as a `GallerySection`, and its rows `unset` / `set` / `unshowable` /
+  `outOfRange` from a per-kind `SAMPLES` table; `outOfRange` is derived
+  from the field's lower bound minus one; `galleryCases` builds one field's
+  rows) and `SchemaGallery.tsx` (one heading per section, one row per state
+  over the real `SchemaFields`, the last `FieldEdit` printed beside the row,
+  values never written back). Not named `schemaGallery.ts`: on a
+  case-insensitive filesystem an import of `./SchemaGallery` without an
+  extension finds that `.ts` file before `SchemaGallery.tsx`.
 - Tests: `fieldEdit.test.ts` (pure), `catalogLabels.test.ts` (every key a
   surface can list has an en label, every style enum spelling a word, the
   new strings in all six catalogs, the group partition),
