@@ -76,11 +76,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // report. An unsized child carries the same bounds into the
             // resolution loop, which clamps its basis before deciding to
             // grow or shrink and clamps again after.
-            let min = self.resolve_x(b.min_width, inner);
-            let max = self.resolve_x(b.max_width, inner);
+            let h_margin = m[3] + m[1];
+            let bounds = self.resolve_bounds_x(b.min_width, b.max_width, inner);
             let outer = self
                 .resolve_x(b.w, inner)
-                .map(|w| clamp_size(w, min, max) + m[3] + m[1]);
+                .map(|w| clamp_size(w, bounds.0, bounds.1) + h_margin);
             if outer.is_none() {
                 // CSS `flex-basis`: `content` (the default) starts from
                 // the child's max-content width, `0` starts from nothing
@@ -99,14 +99,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 let default_grow = if measured.is_none() { 1.0 } else { 0.0 };
                 let weight = self.grow_weight(b.flex_grow.unwrap_or(default_grow));
                 let basis = measured.unwrap_or(0.0);
-                flexible.push(FlexItem {
-                    basis: basis + m[3] + m[1],
-                    weight,
-                    // The bounds apply to the OUTER size, matching the
-                    // clamp a fixed child gets above.
-                    min: min.map(|v| v + m[3] + m[1]),
-                    max: max.map(|v| v + m[3] + m[1]),
-                });
+                // The bounds apply to the OUTER size, matching the clamp a
+                // fixed child gets above.
+                flexible.push(FlexItem::outer(basis + h_margin, weight, bounds, h_margin));
             }
             outers.push(outer);
             self.leave_item(mark);

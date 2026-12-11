@@ -69,6 +69,28 @@ pub fn resolve_y(len: Option<Length>, basis: &Basis, diags: &mut Diagnostics) ->
     cap_len(value, diags)
 }
 
+/// Resolves a width's `(min, max)` bound pair — `minWidth` / `maxWidth`
+/// — against the width basis, each as [`resolve_x`] does.
+pub fn resolve_bounds_x(
+    min: Option<Length>,
+    max: Option<Length>,
+    basis: &Basis,
+    diags: &mut Diagnostics,
+) -> (Option<f64>, Option<f64>) {
+    (resolve_x(min, basis, diags), resolve_x(max, basis, diags))
+}
+
+/// Resolves a height's `(min, max)` bound pair — `minHeight` /
+/// `maxHeight` — against the height basis, each as [`resolve_y`] does.
+pub fn resolve_bounds_y(
+    min: Option<Length>,
+    max: Option<Length>,
+    basis: &Basis,
+    diags: &mut Diagnostics,
+) -> (Option<f64>, Option<f64>) {
+    (resolve_y(min, basis, diags), resolve_y(max, basis, diags))
+}
+
 /// Resolves a box's `margin`/`padding` to pt `[top, right, bottom,
 /// left]`. Every edge resolves against the parent *width* (the CSS rule
 /// for margin/padding `%`), so vertical edges stay definite even in

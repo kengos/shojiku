@@ -310,3 +310,43 @@ fn an_unsized_rect_in_a_stretch_row_warns_once_and_does_not_set_the_cross_size()
     assert_eq!(alone.len(), 1);
     assert_eq!(with_rect, alone);
 }
+
+#[test]
+fn a_fixed_width_row_child_occupies_its_width_plus_both_side_margins() {
+    // The first child's outer width is 4 + 50 + 6 = 60, so the second
+    // rect starts at 60. maxWidth 40 clamps the border box to 40 first,
+    // so the outer width is 50 and the second rect then starts at 50.
+    let place = |first_box: &str| {
+        let children = format!(
+            "- type: rect\n  style: {{ borderWidth: 1 }}\n  box: {{ w: 50, h: 20, margin: {{ left: 4, right: 6 }}{first_box} }}\n- type: rect\n  style: {{ borderWidth: 1 }}\n  box: {{ w: 30, h: 20 }}"
+        );
+        let yaml = container_body("{ x: 0, y: 0, w: 200, h: 40, direction: row }", &children);
+        let (doc, diags) = run(&yaml, json!({}));
+        assert!(!diags.has_errors());
+        let rects: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+            .iter()
+            .map(|r| (r.x, r.w))
+            .collect();
+        rects
+    };
+    assert_eq!(place(""), vec![(4.0, 50.0), (60.0, 30.0)]);
+    assert_eq!(place(", maxWidth: 40"), vec![(4.0, 40.0), (50.0, 30.0)]);
+}
+
+#[test]
+fn a_content_sized_row_child_starts_from_its_content_width_plus_both_side_margins() {
+    // The first text's basis is its content width plus 4 + 6 of margin, so
+    // the second text starts after that outer width.
+    let children = "- type: text\n  text: AB\n  style: { borderWidth: 1 }\n  box: { h: 20, flexGrow: 0, margin: { left: 4, right: 6 } }\n- type: text\n  text: CD\n  style: { borderWidth: 1 }\n  box: { h: 20, flexGrow: 0 }";
+    let yaml = container_body("{ x: 0, y: 0, w: 200, h: 40, direction: row }", children);
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(!diags.has_errors());
+    let rects: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.x, r.w))
+        .collect();
+    assert_eq!(
+        rects,
+        vec![(4.0, 15.2978515625), (25.2978515625, 16.396484375)]
+    );
+}

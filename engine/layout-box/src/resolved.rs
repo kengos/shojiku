@@ -2,7 +2,9 @@
 //! — margins, padding, and the border-box position/size, with the
 //! content-box helpers every item kind shares.
 
-use crate::resolve::{clamp_size, resolve_edges, resolve_x, resolve_y};
+use crate::resolve::{
+    clamp_size, resolve_bounds_x, resolve_bounds_y, resolve_edges, resolve_x, resolve_y,
+};
 use crate::{Basis, Insets};
 use shojiku_core::OptBox;
 use shojiku_diagnostics::Diagnostics;
@@ -52,14 +54,8 @@ impl ResolvedBox {
         let dx = resolve_x(b.x, basis, diags).unwrap_or(0.0) + margin[3];
         // Min/max bounds: width against the width basis, height
         // against the height basis, same axis rules as `w`/`h`.
-        let w_bounds = (
-            resolve_x(b.min_width, basis, diags),
-            resolve_x(b.max_width, basis, diags),
-        );
-        let h_bounds = (
-            resolve_y(b.min_height, basis, diags),
-            resolve_y(b.max_height, basis, diags),
-        );
+        let w_bounds = resolve_bounds_x(b.min_width, b.max_width, basis, diags);
+        let h_bounds = resolve_bounds_y(b.min_height, b.max_height, basis, diags);
         ResolvedBox {
             margin,
             margin_auto,
@@ -162,6 +158,12 @@ impl ResolvedBox {
     /// gives a value other than that border-box height.
     pub fn border_h(&self, outer_h: f64) -> f64 {
         outer_h - self.margin[0] - self.margin[2]
+    }
+
+    /// Vertical margin sum (top + bottom): what a column child adds to
+    /// its border-box height to get its outer height.
+    pub fn v_margin(&self) -> f64 {
+        self.margin[0] + self.margin[2]
     }
 
     /// Vertical padding sum: what an auto height adds around its

@@ -28,29 +28,7 @@
 use crate::resolve::clamp_size;
 
 use super::grow_shares;
-
-/// One unsized (flex-share) row child, as the resolution sees it: the
-/// main size it starts from, its grow weight, and its clamp bounds.
-#[derive(Debug, Clone, Copy)]
-pub struct FlexItem {
-    /// Outer main size before any growth or shrinkage (`flexBasis` plus
-    /// horizontal margins).
-    pub basis: f64,
-    /// `flexGrow` weight, already sanitized by the caller.
-    pub weight: f64,
-    /// Resolved `minWidth` / `maxWidth` on the OUTER size, if authored.
-    pub min: Option<f64>,
-    pub max: Option<f64>,
-}
-
-impl FlexItem {
-    /// The item's base size: `basis` floored at zero (a non-finite or
-    /// negative `basis` counts as 0), the size CSS §9.7 starts every round
-    /// from.
-    fn base(&self) -> f64 {
-        sane(self.basis)
-    }
-}
+use super::item::FlexItem;
 
 /// Resolves every item's final outer main size against `free`, the space
 /// the unsized children have to share.
@@ -290,6 +268,6 @@ fn unfrozen(items: &[FlexItem], frozen: &[bool], pick: fn(&FlexItem) -> f64) -> 
 }
 
 /// Collapses a non-finite or negative main size to a usable one.
-fn sane(v: f64) -> f64 {
+pub(super) fn sane(v: f64) -> f64 {
     if v.is_finite() { v.max(0.0) } else { 0.0 }
 }
