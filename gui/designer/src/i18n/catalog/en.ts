@@ -127,6 +127,7 @@ export const en: LanguageCatalog = {
     invalid_row_height: '{what} height resolved to {value}pt; ignoring it',
     invalid_cell_size: 'char_grid cell size {value}pt is not positive and finite; item skipped',
     invalid_flex_grow: 'flexGrow must be a non-negative finite number; got {value}, using 0',
+    invalid_size_bound: '{key} resolved to {value}pt, which is negative; ignoring it',
     rect_missing_size: 'rect items need box.w and box.h; item skipped',
     image_missing_size: 'image items need a positive box.w and box.h; item skipped',
     qr_missing_size: 'qr_code items need a positive box.w and box.h; item skipped',

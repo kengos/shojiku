@@ -135,10 +135,11 @@ Paint order stays document order.
   up to a positive number, only the children clamped up to their
   `minWidth` freeze; if they add up to a negative number, only the
   children clamped down to their `maxWidth` freeze; the others are sized
-  again from the space that is left. A negative `maxWidth` (or a
-  `maxWidth` that a negative margin makes negative on the outer size) acts
-  as 0, and a negative `minWidth` has no effect: a child is never narrower
-  than 0, so a child with a negative `maxWidth` takes no width in the row.
+  again from the space that is left. A negative bound you write is
+  ignored (`invalid_size_bound`, see [box.md](box.md)). The floor at 0 is
+  for the outer size: a `maxWidth` that a negative margin makes negative
+  on the outer size acts as 0, so the child's outer width (border box
+  plus margins) is never below 0.
   The same rule applies to the children of a column (`minHeight`,
   `maxHeight`).
   Only a row that still does not fit afterwards warns `flex_row_overflow`.

@@ -168,3 +168,116 @@ fn clamp_size_is_finite_safe_for_negative_bounds() {
     assert_eq!(clamp_size(50.0, None, Some(-5.0)), -5.0);
     assert_eq!(clamp_size(50.0, Some(-5.0), None), 50.0);
 }
+
+/// Every diagnostic as `(code, severity, args, path, message)`, the whole
+/// contract of one warning (the `origin` source location is excluded).
+type Snapshot = (
+    &'static str,
+    shojiku_diagnostics::Severity,
+    Vec<(String, shojiku_diagnostics::ArgValue)>,
+    Option<String>,
+    String,
+);
+
+fn snapshot(d: &Diagnostics) -> Vec<Snapshot> {
+    d.iter()
+        .map(|x| {
+            (
+                x.code.as_str(),
+                x.severity,
+                x.args.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
+                x.path.clone(),
+                x.message.clone(),
+            )
+        })
+        .collect()
+}
+
+fn size_bound_warning(key: &str, value: f64, message: &str) -> Snapshot {
+    use shojiku_diagnostics::{ArgValue, Severity};
+    (
+        "invalid_size_bound",
+        Severity::Warning,
+        vec![
+            ("key".to_string(), ArgValue::Str(key.to_string())),
+            ("value".to_string(), ArgValue::Num(value)),
+        ],
+        None,
+        message.to_string(),
+    )
+}
+
+#[test]
+fn resolve_bounds_x_ignores_negative_bounds_with_one_warning_each() {
+    let mut d = Diagnostics::new();
+    let bounds = resolve_bounds_x(
+        Some(Length::Pt(-3.0)),
+        Some(Length::Percent(-5.0)),
+        &basis(100.0, None),
+        &mut d,
+    );
+    assert_eq!(bounds, (None, None));
+    assert_eq!(
+        snapshot(&d),
+        vec![
+            size_bound_warning(
+                "minWidth",
+                -3.0,
+                "minWidth resolved to -3pt, which is negative; ignoring it"
+            ),
+            size_bound_warning(
+                "maxWidth",
+                -5.0,
+                "maxWidth resolved to -5pt, which is negative; ignoring it"
+            ),
+        ]
+    );
+}
+
+#[test]
+fn resolve_bounds_y_ignores_negative_bounds_with_one_warning_each() {
+    let mut d = Diagnostics::new();
+    let bounds = resolve_bounds_y(
+        Some(Length::Pt(-1.0)),
+        Some(Length::Pt(-2.0)),
+        &basis(100.0, None),
+        &mut d,
+    );
+    assert_eq!(bounds, (None, None));
+    assert_eq!(
+        snapshot(&d),
+        vec![
+            size_bound_warning(
+                "minHeight",
+                -1.0,
+                "minHeight resolved to -1pt, which is negative; ignoring it"
+            ),
+            size_bound_warning(
+                "maxHeight",
+                -2.0,
+                "maxHeight resolved to -2pt, which is negative; ignoring it"
+            ),
+        ]
+    );
+}
+
+#[test]
+fn resolve_bounds_keep_zero_and_positive_bounds_without_warnings() {
+    let mut d = Diagnostics::new();
+    let b = basis(200.0, Some(400.0));
+    assert_eq!(
+        resolve_bounds_x(
+            Some(Length::Pt(0.0)),
+            Some(Length::Percent(50.0)),
+            &b,
+            &mut d
+        ),
+        (Some(0.0), Some(100.0))
+    );
+    assert_eq!(
+        resolve_bounds_y(Some(Length::Pt(20.0)), Some(Length::Pt(0.0)), &b, &mut d),
+        (Some(20.0), Some(0.0))
+    );
+    assert_eq!(resolve_bounds_x(None, None, &b, &mut d), (None, None));
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+}

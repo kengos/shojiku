@@ -185,6 +185,7 @@ diagnostic_codes! {
     InvalidRowHeight = "invalid_row_height", Warning, Layout, "{what} height resolved to {value}pt; ignoring it";
     InvalidCellSize = "invalid_cell_size", Warning, Layout, "char_grid cell size {value}pt is not positive and finite; item skipped";
     InvalidFlexGrow = "invalid_flex_grow", Warning, Layout, "flexGrow must be a non-negative finite number; got {value}, using 0";
+    InvalidSizeBound = "invalid_size_bound", Warning, Layout, "{key} resolved to {value}pt, which is negative; ignoring it";
     RectMissingSize = "rect_missing_size", Warning, Layout, "rect items need box.w and box.h; item skipped";
     ImageMissingSize = "image_missing_size", Warning, Layout, "image items need a positive box.w and box.h; item skipped";
     QrMissingSize = "qr_missing_size", Warning, Layout, "qr_code items need a positive box.w and box.h; item skipped";

@@ -248,11 +248,10 @@ fn a_min_width_and_a_max_width_violated_together_freeze_only_the_max_width_child
 }
 
 #[test]
-fn a_negative_max_width_child_resolves_to_zero_in_a_shrinking_row() {
-    // The first child's maxWidth -50 floors it at 0, so the second child
-    // shrinks to the 100pt width of the row and the row does not
-    // overflow. Before this change the loop summed -50 as the first child's
-    // width, so the long text kept its full width.
+fn a_negative_max_width_child_is_unbounded_in_a_shrinking_row() {
+    // A negative maxWidth is ignored: the first child shrinks with the
+    // second as if it had no maxWidth (it used to floor at 0, which let
+    // the second child shrink to the whole row).
     let child = |extra: &str, text: &str| {
         format!(
             "- type: container\n  box: {{ h: 20{extra} }}\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      text: {text}"
@@ -265,11 +264,16 @@ fn a_negative_max_width_child_resolves_to_zero_in_a_shrinking_row() {
     );
     let yaml = container_body("{ x: 0, y: 0, w: 100, h: 40, direction: row }", &children);
     let (doc, diags) = run(&yaml, json!({}));
-    let rects = rect_shapes(&doc.pages[0]);
-    assert_eq!(rects.last().map(|r| r.w), Some(100.0));
-    assert!(
-        !diags.iter().any(|d| d.code == "flex_row_overflow"),
-        "the row fits: {diags:?}"
+    let widths: Vec<f64> = rect_shapes(&doc.pages[0]).iter().map(|r| r.w).collect();
+    assert_eq!(widths, vec![11.391484565320146, 88.60851543467984]);
+    let warnings: Vec<&str> = diags
+        .iter()
+        .filter(|d| d.code == "invalid_size_bound")
+        .map(|d| d.message.as_str())
+        .collect();
+    assert_eq!(
+        warnings,
+        vec!["maxWidth resolved to -50pt, which is negative; ignoring it"]
     );
 }
 
