@@ -77,6 +77,6 @@ jobs:
           # one GitHub may move ahead on its own: the queries then change only
           # when the pin does, which is what makes no schedule correct.
           tools: linked
-      - uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: /language:actions
