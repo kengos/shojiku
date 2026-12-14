@@ -62,6 +62,44 @@ fn degrade_path_substitutes_forms_and_nudges_punctuation() {
 }
 
 #[test]
+fn degrade_rotated_cells_sit_half_an_advance_plus_half_the_ascent_descent_span_down() {
+    let store = ja_store();
+    let face = store.get("biz-udp-gothic").unwrap();
+    let chain = vec![face];
+    let a = shaped::Arrange {
+        chain: &chain,
+        size: 10.0,
+        orient: Mixed,
+        letter_spacing: 0.0,
+        trim: shojiku_core::TextSpacingTrim::SpaceAll,
+        column_start: true,
+        combine: None,
+        col_w: 12.0,
+    };
+    let mut out = Vec::new();
+    shaped::degrade_chars(&mut out, &mut 0.0, &a, "Ai", 0);
+    let cells: Vec<(bool, f64, f64, f64)> = out
+        .iter()
+        .map(|g| (g.rotated, g.dx, g.dy, g.advance))
+        .collect();
+    // (rotated, dx, dy, advance) at size 10 in biz-udp-gothic, where
+    // ascent = 8.798828125 and descent = 1.201171875, so the ascent-descent
+    // half span is 3.798828125. dx = 6 - advance / 2 (centered on the
+    // column axis at col_w / 2) and dy = advance / 2 + 3.798828125.
+    let expected = [
+        (true, 2.201171875, 7.59765625, 7.59765625),
+        (true, 4.40087890625, 5.39794921875, 3.1982421875),
+    ];
+    assert_eq!(cells.len(), expected.len());
+    for (got, want) in cells.iter().zip(expected) {
+        assert_eq!(got.0, want.0);
+        assert!((got.1 - want.1).abs() < 1e-9, "dx {got:?} vs {want:?}");
+        assert!((got.2 - want.2).abs() < 1e-9, "dy {got:?} vs {want:?}");
+        assert!((got.3 - want.3).abs() < 1e-9, "advance {got:?} vs {want:?}");
+    }
+}
+
+#[test]
 fn degrade_keeps_original_when_no_face_covers_the_vertical_form() {
     let chain = ud_chain();
     let face = chain[0];

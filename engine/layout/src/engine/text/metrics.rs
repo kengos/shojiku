@@ -6,11 +6,49 @@
 //! are shifted with the box by the placement walk.
 
 use crate::boxes::{ColumnMetric, LineMetric, TextMetrics};
+use crate::font::FontFace;
+use crate::font::vertical::{column_axis, em_left, em_right};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 
 use super::super::Ctx;
 use super::find_text_block;
+
+/// The three vertical distances in pt of one line's glyph band, as the
+/// primary face reports them at a font size: `ascent` above the baseline
+/// (the em top), `cap` the capital height above the baseline, and `descent`
+/// below the baseline (the em bottom).
+pub(super) struct GlyphBand {
+    pub(super) ascent: f64,
+    pub(super) cap: f64,
+    pub(super) descent: f64,
+}
+
+impl GlyphBand {
+    /// The band of `face` at `size` pt: its ascent, cap height and descent.
+    pub(super) fn of(face: &FontFace, size: f64) -> GlyphBand {
+        GlyphBand {
+            ascent: face.ascent(size),
+            cap: face.cap_height(size),
+            descent: face.descent(size),
+        }
+    }
+}
+
+/// The metrics of `line`: its baseline sits `baseline_off` below the
+/// line's top, and the cap top, em top and em bottom are placed from that
+/// baseline by `band`.
+pub(super) fn line_metric(line: &TextLine, baseline_off: f64, band: &GlyphBand) -> LineMetric {
+    let baseline = line.y + baseline_off;
+    LineMetric {
+        x: line.x,
+        width: line.width,
+        baseline,
+        cap_top: baseline - band.cap,
+        em_top: baseline - band.ascent,
+        em_bottom: baseline + band.descent,
+    }
+}
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Builds the per-line (horizontal) or per-column (vertical) text
@@ -28,23 +66,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let size = find_text_block(items)?.font_size;
         let chain = self.resolved_chain(computed);
         let face = chain.primary.face;
-        let (ascent, cap, descent) = (face.ascent(size), face.cap_height(size), face.descent(size));
+        let band = GlyphBand::of(face, size);
         drop(chain);
         let block = find_text_block(items)?;
-        let baseline_off = block.baseline_offset(ascent);
+        let baseline_off = block.baseline_offset(band.ascent);
         // Explicit loop (no closure) so the mark/metrics path stays
         // closure-free for the coverage gate (see shojiku-coverage).
         let mut lines = Vec::with_capacity(block.lines.len());
         for line in &block.lines {
-            let baseline = line.y + baseline_off;
-            lines.push(LineMetric {
-                x: line.x,
-                width: line.width,
-                baseline,
-                cap_top: baseline - cap,
-                em_top: baseline - ascent,
-                em_bottom: baseline + descent,
-            });
+            lines.push(line_metric(line, baseline_off, &band));
         }
         Some(TextMetrics::Lines { lines })
     }
@@ -66,20 +96,14 @@ pub(in crate::engine) fn fragment_metrics(
     let all = whole?.lines()?;
     let (m, first) = (all.first()?, block.lines.first()?);
     let baseline_off = m.baseline - first.y;
-    let cap = m.baseline - m.cap_top;
-    let ascent = m.baseline - m.em_top;
-    let descent = m.em_bottom - m.baseline;
+    let band = GlyphBand {
+        ascent: m.baseline - m.em_top,
+        cap: m.baseline - m.cap_top,
+        descent: m.em_bottom - m.baseline,
+    };
     let mut out = Vec::with_capacity(lines.len());
     for line in lines {
-        let baseline = line.y + baseline_off;
-        out.push(LineMetric {
-            x: line.x,
-            width: line.width,
-            baseline,
-            cap_top: baseline - cap,
-            em_top: baseline - ascent,
-            em_bottom: baseline + descent,
-        });
+        out.push(line_metric(line, baseline_off, &band));
     }
     Some(TextMetrics::Lines { lines: out })
 }
@@ -91,17 +115,15 @@ pub(in crate::engine) fn fragment_metrics(
 /// Pure so the flow paginator can rebuild fragment metrics without a
 /// font lookup.
 pub(in crate::engine) fn vertical_metrics(block: &TextBlock) -> TextMetrics {
-    let half_col = block.line_height / 2.0;
-    let half_em = block.font_size / 2.0;
     let mut columns = Vec::with_capacity(block.lines.len());
     for line in &block.lines {
-        let baseline = line.x + half_col;
+        let baseline = line.x + column_axis(block.line_height);
         columns.push(ColumnMetric {
             y: line.y,
             height: line.width,
             baseline,
-            em_left: baseline - half_em,
-            em_right: baseline + half_em,
+            em_left: em_left(baseline, block.font_size),
+            em_right: em_right(baseline, block.font_size),
         });
     }
     TextMetrics::Columns { columns }

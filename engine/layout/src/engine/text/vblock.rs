@@ -12,12 +12,14 @@
 use crate::engine::overflow::{exceeds, fit_count};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
-use shojiku_core::{FontWeight, TextOverflow};
+use shojiku_core::TextOverflow;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx};
-use super::vcol::{Cols, align_basis, column_basis, stack_shift, vertical_decoration_specs};
+use super::vcol::{
+    Cols, align_basis, column_basis, stack_shift, stack_width, vertical_decoration_specs,
+};
 use super::voverflow::{VColumn, VWrap, ellipsize_column, fit_columns_size, measure_columns};
 
 impl Ctx<'_, '_> {
@@ -68,7 +70,7 @@ impl Ctx<'_, '_> {
         let content_x = padding.content_x(x);
         let content_w = padding.content_w(w);
         let mut clip = false;
-        if exceeds(cols.len() as f64 * col_width, content_w) {
+        if exceeds(stack_width(cols.len(), col_width), content_w) {
             match computed.text_overflow {
                 // In a direct flow region the layouter paginates this
                 // overflow at column boundaries instead, so the warning is
@@ -88,7 +90,7 @@ impl Ctx<'_, '_> {
                     size = fit_columns_size(&v, content, size, lh_mult, content_w, max_down);
                     col_width = size * lh_mult;
                     cols = measure_columns(&v, content, size, max_down);
-                    if exceeds(cols.len() as f64 * col_width, content_w) {
+                    if exceeds(stack_width(cols.len(), col_width), content_w) {
                         self.warn_columns_overflow(cols.len(), col_width, content_w);
                     }
                 }
@@ -134,7 +136,7 @@ impl Ctx<'_, '_> {
                 shift: stack_shift(
                     computed.vertical_align,
                     content_w,
-                    cols.len() as f64 * col_width,
+                    stack_width(cols.len(), col_width),
                 ),
             },
         );
@@ -146,7 +148,7 @@ impl Ctx<'_, '_> {
             line_height: col_width,
             letter_spacing,
             color: self.color_or_black(computed.color.as_deref()),
-            synthetic_bold: computed.font_weight == FontWeight::Bold && !resolved.primary.real_bold,
+            synthetic_bold: resolved.primary.synthetic_bold(computed.font_weight),
             // Synthetic italic (a horizontal skew) is meaningless once a run
             // is rotated / stacked; not applied in vertical.
             synthetic_italic: false,
@@ -202,7 +204,7 @@ impl Ctx<'_, '_> {
         self.diags.push(
             Diagnostic::new(Code::VerticalTextOverflow)
                 .arg("columns", columns as f64)
-                .arg("needed", columns as f64 * col_width)
+                .arg("needed", stack_width(columns, col_width))
                 .arg("avail", content_w),
         );
     }

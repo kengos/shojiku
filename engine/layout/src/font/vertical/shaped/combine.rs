@@ -11,7 +11,7 @@ use std::ops::Range;
 use shojiku_core::{TextCombine, TextOrientation};
 
 use super::super::super::shape::{cluster_ends, itemize, shape_segment};
-use super::super::VGlyph;
+use super::super::{VGlyph, combined_advance};
 use super::{Arrange, SegKind, degrade_chars, orient_segments, sane_cell, sane_offset};
 
 /// Splits a column's text into arrangement segments: tate-chu-yoko digit groups
@@ -114,7 +114,7 @@ pub(in crate::font::vertical) fn combined_segment(
     } else {
         1.0
     };
-    let advance = a.size + a.letter_spacing;
+    let advance = combined_advance(a.size, a.letter_spacing);
     // Vertically center the scaled em box in the 1em cell; the baseline
     // sits `ascent × scale` below the box top (descent is negative).
     let em_h = (face.ascent(a.size) - face.descent(a.size)) * scale;

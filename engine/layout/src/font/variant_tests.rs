@@ -5,7 +5,7 @@
 use shojiku_core::{FontStyle, FontWeight};
 use shojiku_formatter::LangPack;
 
-use super::{FontFace, FontStore};
+use super::{FontFace, FontStore, ResolvedFace};
 
 /// The bundled `noto-sans` pack ships a real italic face, so en-US text
 /// with `fontStyle: italic` selects it and drops synthetic skew — the
@@ -97,4 +97,50 @@ fn resolve_falls_back_to_regular_then_default_face() {
             .id,
         "solo"
     );
+}
+
+#[test]
+fn synthetic_bold_is_requested_bold_without_a_real_bold_face() {
+    let face = variant("sans-r", "sans", FontWeight::Normal, FontStyle::Normal);
+    let cases = [
+        (FontWeight::Bold, false, true),
+        (FontWeight::Bold, true, false),
+        (FontWeight::Normal, false, false),
+        (FontWeight::Normal, true, false),
+    ];
+    for (weight, real_bold, expected) in cases {
+        let resolved = ResolvedFace {
+            face: &face,
+            real_bold,
+            real_italic: false,
+        };
+        assert_eq!(
+            resolved.synthetic_bold(weight),
+            expected,
+            "{weight:?} real_bold={real_bold}"
+        );
+    }
+}
+
+#[test]
+fn synthetic_italic_is_requested_italic_without_a_real_italic_face() {
+    let face = variant("sans-r", "sans", FontWeight::Normal, FontStyle::Normal);
+    let cases = [
+        (FontStyle::Italic, false, true),
+        (FontStyle::Italic, true, false),
+        (FontStyle::Normal, false, false),
+        (FontStyle::Normal, true, false),
+    ];
+    for (style, real_italic, expected) in cases {
+        let resolved = ResolvedFace {
+            face: &face,
+            real_bold: false,
+            real_italic,
+        };
+        assert_eq!(
+            resolved.synthetic_italic(style),
+            expected,
+            "{style:?} real_italic={real_italic}"
+        );
+    }
 }

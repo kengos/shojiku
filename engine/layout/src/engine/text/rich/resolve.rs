@@ -3,7 +3,7 @@
 //! missing-glyph budget, and the block-wide uniform grid.
 
 use crate::style::ComputedStyle;
-use shojiku_core::{FontStyle, FontWeight, MAX_SPANS, MAX_STYLE_NAMES, Style, TextItem};
+use shojiku_core::{MAX_SPANS, MAX_STYLE_NAMES, Style, TextItem};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::super::super::Ctx;
@@ -68,8 +68,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 size,
                 letter_spacing,
                 color: self.color_or_black(sc.color.as_deref()),
-                synthetic_bold: sc.font_weight == FontWeight::Bold && !chain.primary.real_bold,
-                synthetic_italic: sc.font_style == FontStyle::Italic && !chain.primary.real_italic,
+                synthetic_bold: chain.primary.synthetic_bold(sc.font_weight),
+                synthetic_italic: chain.primary.synthetic_italic(sc.font_style),
                 decoration_kind: sc.text_decoration,
                 decorations: Vec::new(),
                 link,

@@ -299,3 +299,19 @@ fn text_combine_upright_type_mismatch_rejects_in_a_dependent_parse() {
         "a sequence is neither `none` nor a digits map"
     );
 }
+
+#[test]
+fn font_rel_pairs_the_font_size_with_the_rem_root() {
+    let style = ComputedStyle {
+        font_size: 20.0,
+        rem_root: 12.0,
+        ..ComputedStyle::default()
+    };
+    assert_eq!(
+        style.font_rel(),
+        FontRel {
+            em: 20.0,
+            rem: 12.0
+        }
+    );
+}

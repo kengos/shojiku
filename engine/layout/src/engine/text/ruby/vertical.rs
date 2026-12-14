@@ -13,6 +13,7 @@ use super::super::super::{Atom, Basis, Ctx};
 use super::{Cell, MIN_RUBY_PT, fit, match_entries, push_ruby_items, slice_extent};
 use crate::engine::overflow::exceeds;
 use crate::font::RunOptions;
+use crate::font::vertical::{column_axis, em_right};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 
@@ -79,7 +80,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     text: m.reading,
                     // Flush against the right edge of the base run's em
                     // cell (JLREQ: ruby sits right of its base).
-                    x: line.x + block.line_height / 2.0 + se.size / 2.0,
+                    x: em_right(line.x + column_axis(block.line_height), se.size),
                     y: line.y + se.at + (se.extent - read_ext) / 2.0,
                     width: read_ext,
                     runs: Vec::new(),

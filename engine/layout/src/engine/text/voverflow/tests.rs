@@ -84,3 +84,21 @@ fn a_hung_column_measures_its_alignment_basis_without_the_hung_cell() {
     // The plain second column aligns on its full extent.
     assert_eq!(cols[1].extent, cols[1].align_extent);
 }
+
+#[test]
+fn a_hung_column_alignment_basis_excludes_the_hung_cell_letter_spacing() {
+    let a = args(HangingPunctuation::AllowEnd);
+    let v = VWrap {
+        letter_spacing: 2.0,
+        ..ud(&a)
+    };
+    // Each 10pt cell takes 12pt with 2pt of letter spacing: the first column
+    // is 4 cells (48pt) of あ plus the hung 、 (12pt) = 60pt, and its
+    // alignment basis excludes the hung 、 cell including its letter spacing:
+    // 60 - (10 + 2) = 48.
+    let cols = measure_columns(&v, "ああああ、いい", 10.0, 49.0);
+    assert_eq!(cols.len(), 2);
+    assert!(cols[0].line.hung);
+    assert_eq!(cols[0].extent, 60.0);
+    assert_eq!(cols[0].align_extent, 48.0);
+}

@@ -1,6 +1,9 @@
 //! Unit coverage for the vertical classification layer: the full UAX#50
-//! orientation classifier (membership, range boundaries, totality) and
-//! the vmtx-backed per-char down-advance estimate. The shaped ARRANGEMENT
+//! orientation classifier (membership, range boundaries, totality), the
+//! vmtx-backed per-char down-advance estimate, `char_down` (the advance
+//! plus letter spacing), `combined_advance` (the tate-chu-yoko cell
+//! advance), and the column center-line helpers (`column_axis`,
+//! `em_left` / `em_right`, `centered_on_axis`). The shaped ARRANGEMENT
 //! tests live in [`arrange`], the per-char fallback in [`degrade`].
 
 use super::*;
@@ -71,4 +74,39 @@ fn down_advance_upright_reads_the_real_vmtx_advance() {
     let rot = down_advance(face, 'A', 10.0, Mixed);
     assert!((rot - face.advance('A', 10.0)).abs() < 1e-9, "rot {rot}");
     assert!(rot < up);
+}
+
+#[test]
+fn char_down_adds_the_letter_spacing_to_the_down_advance() {
+    let store = ja_store();
+    let chain = [store.get("biz-ud-gothic").unwrap()];
+    // An upright full-width glyph advances exactly 1em (10 pt) on the vmtx
+    // table, so 1.5 pt of letter spacing makes the cell 11.5 pt tall.
+    let up = char_down(&chain, '漢', 10.0, Mixed, 1.5);
+    assert!((up - 11.5).abs() < 1e-9, "upright cell, got {up}");
+    let none = char_down(&chain, '漢', 10.0, Mixed, 0.0);
+    assert!((none - 10.0).abs() < 1e-9, "no spacing, got {none}");
+}
+
+#[test]
+fn combined_advance_is_the_em_cell_plus_the_letter_spacing() {
+    assert_eq!(combined_advance(10.0, 1.5), 11.5);
+    assert_eq!(combined_advance(10.0, 0.0), 10.0);
+}
+
+#[test]
+fn column_axis_is_the_column_center() {
+    assert_eq!(column_axis(12.0), 6.0);
+}
+
+#[test]
+fn em_cell_edges_sit_half_an_em_either_side_of_the_axis() {
+    assert_eq!(em_left(6.0, 10.0), 1.0);
+    assert_eq!(em_right(6.0, 10.0), 11.0);
+}
+
+#[test]
+fn centered_on_axis_is_the_left_edge_of_a_run_centered_on_the_column_axis() {
+    assert_eq!(centered_on_axis(12.0, 4.0), 4.0);
+    assert_eq!(centered_on_axis(12.0, 12.0), 0.0);
 }

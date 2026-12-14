@@ -6,7 +6,7 @@
 //! brackets rotate as the font intends, `、。` sit where its vert glyphs
 //! place them). Emits only rects + text blocks — renderers never change.
 
-use shojiku_core::{CharGridItem, FontStyle, FontWeight, TextOrientation, TextSpacingTrim};
+use shojiku_core::{CharGridItem, TextOrientation, TextSpacingTrim};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::super::{Atom, Ctx, placed_box, with_vertical_margin};
@@ -61,10 +61,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
             font_id: resolved.primary.face.id.clone(),
             fallback_ids: resolved.fallback_ids.clone(),
             color: self.color_or_black(prep.computed.color.as_deref()),
-            synthetic_bold: prep.computed.font_weight == FontWeight::Bold
-                && !resolved.primary.real_bold,
-            synthetic_italic: prep.computed.font_style == FontStyle::Italic
-                && !resolved.primary.real_italic,
+            synthetic_bold: resolved.primary.synthetic_bold(prep.computed.font_weight),
+            synthetic_italic: resolved.primary.synthetic_italic(prep.computed.font_style),
             opacity,
         };
 

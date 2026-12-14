@@ -253,3 +253,39 @@ fn uncovered_chars_degrade_per_char_without_panicking() {
         assert!(g.advance.is_finite() && g.dx.is_finite() && g.dy.is_finite());
     }
 }
+
+#[test]
+fn shaped_cells_place_dx_dy_from_the_axis_the_advance_and_the_shaper_offsets() {
+    let chain = ud_chain();
+    let cells = |text: &str, orient| -> Vec<(bool, f64, f64, f64)> {
+        arrange_vertical(
+            &chain,
+            text,
+            10.0,
+            orient,
+            RunOptions::spacing_only(0.0),
+            12.0,
+        )
+        .iter()
+        .map(|g| (g.rotated, g.dx, g.dy, g.advance))
+        .collect()
+    };
+    // (rotated, dx, dy, advance) at size 10, column width 12 (axis x = 6)
+    // in biz-ud-gothic, where ascent = 8.798828125 and descent =
+    // 1.201171875, so (ascent - descent) / 2 = 3.798828125.
+    // Upright 吾: dx = axis 6 plus the shaper's vertical-origin x offset
+    // (-5, half the em), dy = the ascent.
+    assert_eq!(cells("吾", Mixed), [(false, 1.0, 8.798828125, 10.0)]);
+    // Rotated "a" + U+0323 + U+0301: each cell is centered on the axis
+    // (dx = 6 - advance / 2), dy = advance / 2 + (ascent - descent) / 2;
+    // the zero-advance U+0301 mark carries the shaper x offset -5
+    // (dx = 6 - 0 - 5 = 1).
+    assert_eq!(
+        cells("a\u{323}\u{301}", Mixed),
+        [
+            (true, 3.5, 6.298828125, 5.0),
+            (true, 3.0, 6.798828125, 6.0),
+            (true, 1.0, 3.798828125, 0.0),
+        ]
+    );
+}

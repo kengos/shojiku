@@ -7,7 +7,8 @@
 use std::ops::Range;
 
 use crate::engine::overflow::exceeds;
-use crate::font::{FontFace, RunOptions, down_advance_over, vertical_extent};
+use crate::font::vertical::{centered_on_axis, char_down, column_axis, combined_advance, em_right};
+use crate::font::{FontFace, RunOptions, vertical_extent};
 use crate::tree::DecorationSpec;
 use crate::wrap::no_line_end;
 use shojiku_core::{TextAlign, TextCombine, TextDecoration, TextOrientation, VerticalAlign};
@@ -27,6 +28,19 @@ pub(in crate::engine) fn column_extent(
     opts: RunOptions,
 ) -> f64 {
     vertical_extent(chain, text, size, orient, opts)
+}
+
+/// The width (pt) of `columns` vertical columns stacked side by side,
+/// each `col_width` pt wide.
+pub(in crate::engine) fn stack_width(columns: usize, col_width: f64) -> f64 {
+    columns as f64 * col_width
+}
+
+/// The column length (pt) `textAlign` aligns, given the column's inked
+/// `extent` and the advance `hung_adv` of its hung character: the extent
+/// without the hung character, clamped to at least 0.
+pub(in crate::engine) fn align_extent(extent: f64, hung_adv: f64) -> f64 {
+    (extent - hung_adv).max(0.0)
 }
 
 /// The along-column offset (pt) for `textAlign` within a column whose
@@ -143,14 +157,14 @@ pub(in crate::engine) fn vertical_decoration_specs(
     if kind.underline() {
         let (_, thickness) = face.underline_metrics(size);
         specs.push(DecorationSpec {
-            offset: col_w / 2.0 + size / 2.0,
+            offset: em_right(column_axis(col_w), size),
             thickness,
         });
     }
     if kind.line_through() {
         let (_, thickness) = face.strikeout_metrics(size);
         specs.push(DecorationSpec {
-            offset: col_w / 2.0 - thickness / 2.0,
+            offset: centered_on_axis(col_w, thickness),
             thickness,
         });
     }
@@ -192,7 +206,7 @@ pub(in crate::engine) fn trim_to(
     opts: RunOptions,
     max_down: f64,
 ) -> String {
-    let ellipsis = down_advance_over(chain, '…', size, orient) + opts.letter_spacing;
+    let ellipsis = char_down(chain, '…', size, orient, opts.letter_spacing);
     let mut acc = 0.0;
     let mut kept = String::new();
     for (range, grouped) in trim_units(text, opts.combine) {
@@ -200,11 +214,11 @@ pub(in crate::engine) fn trim_to(
         let uw = if grouped {
             // A combined group occupies exactly one cell (the combined
             // arrangement's full-cell advance).
-            size + opts.letter_spacing
+            combined_advance(size, opts.letter_spacing)
         } else {
             slice
                 .chars()
-                .map(|c| down_advance_over(chain, c, size, orient) + opts.letter_spacing)
+                .map(|c| char_down(chain, c, size, orient, opts.letter_spacing))
                 .sum()
         };
         if exceeds(acc + uw + ellipsis, max_down) {

@@ -136,6 +136,15 @@ impl Default for ComputedStyle {
 }
 
 impl ComputedStyle {
+    /// The basis `em` and `rem` lengths resolve against for this style:
+    /// `em` is its own `font_size`, `rem` is its `rem_root`.
+    pub fn font_rel(&self) -> FontRel {
+        FontRel {
+            em: self.font_size,
+            rem: self.rem_root,
+        }
+    }
+
     /// The starting point for resolving an item's style: inherited
     /// properties carry the ancestor's computed value, while non-inherited
     /// ones reset to the initial value so they never flow down the tree.
@@ -173,13 +182,7 @@ impl ComputedStyle {
             // inherited size, per CSS), so nested relative sizes multiply;
             // `rem` against the engine default. Resolved first so a
             // same-layer `letterSpacing: em` below sees the new size.
-            self.font_size = v.resolve(
-                self.font_size,
-                FontRel {
-                    em: self.font_size,
-                    rem: self.rem_root,
-                },
-            );
+            self.font_size = v.resolve(self.font_size, self.font_rel());
         }
         if let Some(v) = &layer.font_family {
             self.font_family = Some(v.clone());
@@ -233,13 +236,7 @@ impl ComputedStyle {
             // `em` letter-spacing tracks the element's own font size (the
             // fontSize overlay above already ran). `%` is parse-rejected;
             // a hand-constructed Percent degrades to 0 via the 0.0 basis.
-            self.letter_spacing = v.resolve(
-                0.0,
-                FontRel {
-                    em: self.font_size,
-                    rem: self.rem_root,
-                },
-            );
+            self.letter_spacing = v.resolve(0.0, self.font_rel());
         }
         if let Some(v) = layer.overflow {
             self.overflow = v;
