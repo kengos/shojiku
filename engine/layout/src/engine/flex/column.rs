@@ -3,11 +3,11 @@
 //! Distribution math comes from `shojiku-layout-box`.
 
 use shojiku_layout_box::{
-    FlexItem, auto_share, cross_offset, hypotheticals_fit, main_spacing, resolve_flex_lengths,
+    FlexItem, auto_share, hypotheticals_fit, main_spacing, resolve_flex_lengths,
 };
 
 use super::super::{Atom, Basis, Ctx};
-use super::{FlexKind, FlexSpec};
+use super::{FlexKind, FlexSpec, h_auto_shift};
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Plans a column's main-axis heights when a child authors
@@ -231,10 +231,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let dx = atom
                 .rb
                 .and_then(|rb| rb.w.map(|w| (rb, w)))
-                .map_or(0.0, |(rb, w)| {
-                    let free = inner.w - ((rb.x - inner.x) + w + rb.margin[1]);
-                    cross_offset(free, spec.align, rb.margin_auto[3], rb.margin_auto[1])
-                });
+                .map_or(0.0, |(rb, w)| h_auto_shift(&rb, w, inner, spec.align));
             if auto_top {
                 cur += auto_sh;
             }

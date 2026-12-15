@@ -114,7 +114,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let Some((rb, w)) = atom.rb.and_then(|rb| rb.w.map(|w| (rb, w))) else {
             return;
         };
-        let reach = (rb.x - basis.x) + w + rb.margin[1];
+        let reach = rb.outer_reach(w, basis.x);
         if exceeds(reach, basis.w) {
             // States the MAGNITUDE, never a side. Which side the excess
             // lands on is decided after this pass: `column_offsets` feeds
@@ -144,7 +144,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let Some((rb, w)) = atom.rb.and_then(|rb| rb.w.map(|w| (rb, w))) else {
             return;
         };
-        let child = (rb.x - basis.x) + w + rb.margin[1];
+        let child = rb.outer_reach(w, basis.x);
         if exceeds(child, basis.w) {
             self.diags.push(
                 Diagnostic::new(Code::GridColumnOverflow)

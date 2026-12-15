@@ -227,3 +227,18 @@ fn vertical_geometry_maps_lines_right_to_left() {
     assert_eq!(g.cell_origin(0, 0), (14.0, 0.0));
     assert_eq!(g.cell_origin(1, 2), (0.0, 22.0));
 }
+
+#[test]
+fn along_and_across_are_the_extent_of_n_cells_with_the_char_and_line_gaps() {
+    let g = GridGeom {
+        cell: 10.0,
+        char_gap: 2.0,
+        line_gap: 3.0,
+        ..geom(false)
+    };
+    // 4 cells and 3 char gaps along the line; 4 cells and 3 line gaps across.
+    assert_eq!(g.along(4), 46.0);
+    assert_eq!(g.across(4), 49.0);
+    assert_eq!(g.along(1), 10.0);
+    assert_eq!(g.across(1), 10.0);
+}

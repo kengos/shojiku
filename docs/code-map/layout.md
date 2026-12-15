@@ -23,7 +23,8 @@
   `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
   border-box, `margin_auto` flags, `w_or_fill`/`h_or_fill`/`content_*`/
-  `border_h`/`v_margin`/`clamp_h` helpers); deliberately y-less — vertical
+  `border_h`/`v_margin`/`clamp_h`/`outer_reach` helpers — `outer_reach(w, left)` is how far
+  the margin box's right edge reaches from `left`); deliberately y-less — vertical
   placement is the walk's job. `h_or_fill` reads `Basis.fill_h`, the height a
   parent HANDS DOWN (a `stretch` row's cross size, a column child's `flexGrow`
   share) — kept apart from `Basis.h`, which stays purely the `%` base.
@@ -46,7 +47,8 @@
   the max violators (`clamp_unfrozen` / `freeze_violators`); the unfrozen
   items are sized again next round. Loops over NUMBERS only — one round per
   freeze, at most n — so children are placed exactly once.
-- `grid.rs` — track math (`equal_track`/`track_offsets`).
+- `grid.rs` — track math (`equal_track`/`track_offsets`, plus `gaps_total` — the
+  gaps between n tracks — and `span_extent` — tracks + gaps in a row/column).
 - `fuzz.rs` (+ `fuzz/flex.rs`, `fuzz/resolve.rs`, each with a `tests.rs`;
   replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses for the `box`
   fuzz group: `flex` drives `resolve_flex_lengths` and the spacing/share
@@ -68,7 +70,8 @@ Wire types stay in core; content measurement stays in layout.
   wire; `Ctx` (the `inherited` style cascade, the `scope` data axis, the
   `path` segment stack joined by `current_path()`, the once-per-key warning
   ledgers — all parked by `begin_measure` — and `page_margin`, the resolved
-  page margins the cut marks read). `Atom` lives here; `Basis` re-exported.
+  page margins the cut marks read). `Atom` lives here (`Atom::boxed` — a leaf atom
+  that records its `ResolvedBox` and takes the vertical margins); `Basis` re-exported.
   **`enter_item`/`leave_item` are the ONLY way the path stack moves**: the
   pair pushes a segment and, on the way out, stamps that address onto every
   diagnostic the node emitted without one (`Diagnostics::set_missing_paths`).
@@ -224,8 +227,8 @@ Wire types stay in core; content measurement stays in layout.
   for the line budget.
 - `engine/atoms.rs` — rect/image/line atoms (rect routes through
   `push_decoration`; an anchored line returns an EMPTY atom and defers to
-  `engine/anchor.rs`); margins fold into every atom via
-  `with_vertical_margin`, so flow/absolute/container placement space them
+  `engine/anchor.rs`); margins are added to atoms via
+  `with_vertical_margin` (the leaf atoms with a resolved box call it through `Atom::boxed`; the text paginators and bands call it directly), so flow/absolute/container placement space them
   identically. `engine/image_fit.rs`'s `fitted_size` is the shared
   `object-fit` math (also used by `engine/table/content.rs`'s image
   cells), with a drawn side over `MAX_RESOLVED_PT` replaced by the
@@ -250,7 +253,8 @@ Wire types stay in core; content measurement stays in layout.
   `engine/flex/kind.rs` (`FlexKind` — the participating-child
   classification + its authored-box accessor);
   `engine/flex/slots.rs` (`Slot`/`emit_slots`, the document-order tail
-  the grid walk shares, plus `h_auto_margin` — horizontal-only ON
+  the grid walk shares, plus `h_auto_shift` — the horizontal offset from the
+  left/right `auto` margins or the cross `align`, also read by column flex and flow tables — and `h_auto_margin` — horizontal-only ON
   PURPOSE: its consumers include grid cells, `char_grid` sheets,
   `repeat_flow` cards and both text paginators, and grid cells already
   absorb vertical autos via `cross_offset`);
@@ -374,7 +378,7 @@ Wire types stay in core; content measurement stays in layout.
 - `engine/char_grid.rs` — `type: char_grid` (genkoyoshi): `GridPrep`
   resolution, sheet counting, flow places full sheets; bands/absolute/
   containers draw ONE sheet. Submodules: `geom.rs` (pure cell/block →
-  page-coordinate math, writing-mode aware), `clamp.rs` (`clamp_markup` —
+  page-coordinate math, writing-mode aware; `along`/`across` = n cells' extent), `clamp.rs` (`clamp_markup` —
   large-writing scale/placement clamps), `markup.rs` (`markup: aozora` parse →
   segments + diagnostics), `cells.rs` (pure cell assignment: school
   kinsoku via `cells/place.rs`, tate-chu-yoko via `cells/combine.rs`
@@ -392,7 +396,7 @@ Wire types stay in core; content measurement stays in layout.
   why the change was byte-neutral for existing templates), and the shared `Fragments`
   (`engine/fragments.rs`: per-page item box-index rects used by table/
   repeat/repeat_flow). Submodules: `table/geom.rs` (column widths/row
-  heights/`cellPadding` guards), `table/rows.rs` (`Cell`/`CellContent`
+  heights/`cellPadding` guards, `cell_inset`/`cell_outset`), `table/rows.rs` (`Cell`/`CellContent`
   dispatch + `CellPath` — where a cell's CONTENT is authored, ONE address
   per cell serving BOTH the diagnostics descent and the box-index path
   (`segment()`): `Column(n)` → `columns[n]`, `Group(n)` → a

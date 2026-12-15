@@ -256,6 +256,25 @@ struct Atom {
 /// (descendants see this private use).
 use path::{line_placed_box, placed_box, placed_box_rect};
 
+impl Atom {
+    /// A leaf atom for the resolved box `rb`: `height`, `items` and
+    /// `boxes` as given, `rb` recorded in the atom, then its items and
+    /// boxes moved down by the top margin of `rb` and its height increased
+    /// by the top and bottom margins (through [`with_vertical_margin`]).
+    fn boxed(rb: ResolvedBox, height: f64, items: Vec<LayoutItem>, boxes: Vec<PlacedBox>) -> Atom {
+        with_vertical_margin(
+            Atom {
+                height,
+                items,
+                boxes,
+                rb: Some(rb),
+            },
+            rb.margin[0],
+            rb.margin[2],
+        )
+    }
+}
+
 /// Grows an atom by its vertical margins: items shift down by the top
 /// margin and the reserved height gains both, so every placement context
 /// (flow stack, container children, absolute body) spaces margins

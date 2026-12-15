@@ -25,7 +25,7 @@ use super::absolute::Placement;
 use super::{Atom, Basis, Ctx};
 
 pub(in crate::engine) use kind::FlexKind;
-pub(in crate::engine) use slots::{Slot, emit_slots, h_auto_margin};
+pub(in crate::engine) use slots::{Slot, emit_slots, h_auto_margin, h_auto_shift};
 
 /// Runaway cap on the placements the layout walk makes a SECOND time.
 ///

@@ -3,7 +3,7 @@
 //! (`Ctx::max_content_width`) opened, and none of them place anything.
 
 use shojiku_core::{ContainerItem, FlexDirection, TextItem, WritingMode};
-use shojiku_layout_box::resolve_edges;
+use shojiku_layout_box::{gaps_total, resolve_edges};
 
 use crate::font::{RunOptions, run_width};
 
@@ -99,7 +99,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             return None;
         }
         let inner = if row {
-            clamp_measured(total + gap * counted.saturating_sub(1) as f64)
+            clamp_measured(total + gaps_total(gap, counted))
         } else {
             widest
         };

@@ -8,6 +8,7 @@
 //! every span diagnostic twice.
 
 use shojiku_core::{GridTrack, Item, TrackSpec};
+use shojiku_layout_box::span_extent;
 
 use super::super::flex::FlexKind;
 use super::super::visibility::Visibility;
@@ -142,8 +143,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let parked = self.begin_measure();
         let mut heights: Vec<(usize, f64)> = Vec::new();
         for (_, kind, cell) in measurable {
-            let w = col_ws[cell.col..cell.col + cell.cols].iter().sum::<f64>()
-                + col_gap * (cell.cols - 1) as f64;
+            let w = span_extent(&col_ws[cell.col..cell.col + cell.cols], col_gap);
             let basis = Basis {
                 x: col_xs[cell.col],
                 w,

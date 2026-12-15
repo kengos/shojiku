@@ -9,6 +9,7 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::super::Ctx;
 use super::super::image_fit::fitted_size;
+use super::geom::cell_inset;
 use super::rows::Cell;
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -23,8 +24,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         items: &mut Vec<LayoutItem>,
     ) -> Option<(f64, f64)> {
         self.push_decoration(items, &cell.computed, cx, cell.width, row_h);
-        let cw = cell.width - padding * 2.0;
-        let ch = row_h - padding * 2.0;
+        let cw = cell_inset(cell.width, padding);
+        let ch = cell_inset(row_h, padding);
         (cw.is_finite() && cw > 0.0 && ch.is_finite() && ch > 0.0).then_some((cw, ch))
     }
 

@@ -10,7 +10,19 @@ pub fn equal_track(total: f64, gap: f64, count: usize) -> f64 {
     if count == 0 {
         return 0.0;
     }
-    ((total - gap * (count - 1) as f64) / count as f64).max(0.0)
+    ((total - gaps_total(gap, count)) / count as f64).max(0.0)
+}
+
+/// Total of the gaps between `n` tracks (or items): `gap` times the
+/// `n - 1` gaps, with 0 gaps for `n` of 0 or 1.
+pub fn gaps_total(gap: f64, n: usize) -> f64 {
+    gap * n.saturating_sub(1) as f64
+}
+
+/// Length of `sizes` laid out in a row (or column) with `gap` between
+/// neighbours: the sum of the sizes plus [`gaps_total`] for their count.
+pub fn span_extent(sizes: &[f64], gap: f64) -> f64 {
+    sizes.iter().sum::<f64>() + gaps_total(gap, sizes.len())
 }
 
 /// Cumulative offsets for tracks of the given sizes: the first track

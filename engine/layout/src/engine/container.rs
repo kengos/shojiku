@@ -9,7 +9,7 @@ use crate::boxes::translate_boxes;
 use crate::engine::overflow::exceeds;
 use crate::tree::{ClipShape, Corners, LayoutItem};
 
-use super::{Atom, Basis, Ctx, placed_box, translate, with_vertical_margin};
+use super::{Atom, Basis, Ctx, placed_box, translate};
 
 /// Wraps a box's already-positioned children in a clip node over its
 /// border box (`overflow: hidden`). The box's own decoration stays
@@ -155,16 +155,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         } else {
             all_items.extend(children);
         }
-        with_vertical_margin(
-            Atom {
-                height,
-                items: all_items,
-                boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        )
+        Atom::boxed(rb, height, all_items, boxes)
     }
 
     /// Draws an image, resolving its asset key for the placement context.

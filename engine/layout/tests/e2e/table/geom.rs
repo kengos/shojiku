@@ -164,3 +164,59 @@ fn table_wider_than_flow_warns() {
     );
     assert!(diags.iter().any(|d| d.code == "table_too_wide"));
 }
+
+/// The row outline rect (x, width) of a one-column table whose `box` is
+/// `box_kv`, inside a 500pt-wide flow region.
+fn boxed_table_outline(box_kv: &str) -> (f64, f64) {
+    let (doc, diags) = table(
+        "          - { data: { key: a } }\n",
+        &format!("        box: {{ {box_kv} }}\n"),
+        one_row(),
+    );
+    assert!(diags.is_empty(), "diags: {diags:?}");
+    let outline = rect_shapes(&doc.pages[0])[0];
+    (outline.x, outline.w)
+}
+
+#[test]
+fn a_left_auto_margin_alone_places_the_table_at_the_right_edge() {
+    // 500pt region, 200pt table: the 300pt free width becomes the left margin.
+    assert_eq!(
+        boxed_table_outline("w: 200, margin: { left: auto }"),
+        (300.0, 200.0)
+    );
+}
+
+#[test]
+fn a_right_auto_margin_alone_keeps_the_table_at_the_left_edge() {
+    assert_eq!(
+        boxed_table_outline("w: 200, margin: { right: auto }"),
+        (0.0, 200.0)
+    );
+}
+
+#[test]
+fn a_left_auto_margin_measures_the_free_width_from_the_region_origin() {
+    // The flow region starts at x 100 and is 500pt wide; the 500 - 200 =
+    // 300pt free width becomes the left margin of the 200pt table, so its
+    // left edge is 100 + 300 = 400.
+    let (doc, diags) = run(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 100, y: 0, w: 500, h: 400 }
+    items:
+      - type: table
+        data: { key: items }
+        box: { w: 200, margin: { left: auto } }
+        columns:
+          - { data: { key: a } }
+"#,
+        one_row(),
+    );
+    assert!(diags.is_empty(), "diags: {diags:?}");
+    let outline = rect_shapes(&doc.pages[0])[0];
+    assert_eq!((outline.x, outline.w), (400.0, 200.0));
+}

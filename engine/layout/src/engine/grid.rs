@@ -14,7 +14,7 @@ mod tracks;
 use span::CellSpan;
 
 use shojiku_core::{FlexDirection, Item, OptBox};
-use shojiku_layout_box::{cross_offset, main_spacing, track_offsets};
+use shojiku_layout_box::{cross_offset, gaps_total, main_spacing, span_extent, track_offsets};
 
 use crate::boxes::PlacedBox;
 use crate::engine::overflow::exceeds;
@@ -83,7 +83,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // Column x offsets: leftover width distributes per
         // `justifyContent` (equal-count tracks consume it all, so this
         // only acts on explicit track lists).
-        let used: f64 = col_ws.iter().sum::<f64>() + col_gap * (cols - 1) as f64;
+        let used: f64 = span_extent(&col_ws, col_gap);
         let justify = b.justify_content.unwrap_or_default();
         let (lead, between) = main_spacing(inner.w - used, cols, justify);
         let col_xs = track_offsets(&col_ws, col_gap + between, inner.x + lead);
@@ -137,14 +137,13 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     while explicit_rows.len() < cell.row + cell.rows {
                         explicit_rows.push(None);
                     }
-                    let w = col_ws[cell.col..cell.col + cell.cols].iter().sum::<f64>()
-                        + col_gap * (cell.cols - 1) as f64;
+                    let w = span_extent(&col_ws[cell.col..cell.col + cell.cols], col_gap);
                     let spanned = &explicit_rows[cell.row..cell.row + cell.rows];
                     let h = spanned
                         .iter()
                         .copied()
                         .sum::<Option<f64>>()
-                        .map(|sum| sum + row_gap * (cell.rows - 1) as f64);
+                        .map(|sum| sum + gaps_total(row_gap, cell.rows));
                     let basis = Basis {
                         x: col_xs[cell.col],
                         w,
@@ -198,8 +197,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .iter()
             .zip(&cells)
             .map(|(atom, cell)| {
-                let span_h: f64 = row_hs[cell.row..cell.row + cell.rows].iter().sum::<f64>()
-                    + row_gap * (cell.rows - 1) as f64;
+                let span_h = span_extent(&row_hs[cell.row..cell.row + cell.rows], row_gap);
                 let (auto_top, auto_bottom) = atom
                     .rb
                     .map_or((false, false), |rb| (rb.margin_auto[0], rb.margin_auto[2]));
@@ -270,8 +268,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 continue;
             }
             let last = cell.row + cell.rows - 1;
-            let spanned: f64 =
-                row_hs[cell.row..=last].iter().sum::<f64>() + row_gap * (cell.rows - 1) as f64;
+            let spanned = span_extent(&row_hs[cell.row..=last], row_gap);
             match explicit_rows[last] {
                 Some(_) => {
                     if exceeds(atom.height, spanned) {

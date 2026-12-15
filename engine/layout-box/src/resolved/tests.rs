@@ -274,3 +274,15 @@ fn v_margin_adds_the_top_and_bottom_margins() {
     assert!(d.is_empty(), "diagnostics: {d:?}");
     assert_eq!(rb.v_margin(), 8.0);
 }
+
+#[test]
+fn outer_reach_is_the_distance_from_left_to_the_right_margin_edge() {
+    let origin = Basis { x: 0.0, ..BASIS };
+    let (rb, d) = resolve("{ x: 20, margin: { left: 10, right: 5 } }", &origin);
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    // The border box starts at 30 (offset 20 plus the left margin 10).
+    assert_eq!(rb.x, 30.0);
+    // (30 - 10) from the left edge to the border box, 100 wide, then the
+    // right margin 5.
+    assert_eq!(rb.outer_reach(100.0, 10.0), 125.0);
+}

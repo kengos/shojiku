@@ -61,8 +61,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 }
                 // A large-writing block run spans `cells × scale` grid-cells along
                 // the line; the reading rides that full extent.
-                let m = run.grid_cells() as f64;
-                let extent = m * geom.cell + (m - 1.0) * geom.char_gap;
+                let extent = geom.along(run.grid_cells());
                 let (cx, cy) = geom.cell_origin(run.line - lo, run.first_pos);
                 let text: String = run.ruby.iter().collect();
                 if geom.vertical {

@@ -10,7 +10,7 @@ use shojiku_image::asset_key;
 
 use super::anchor::{PendingEnd, PendingKind, PendingLine};
 use super::image_fit::fitted_size;
-use super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
+use super::{Atom, Basis, Ctx, placed_box};
 
 /// Splits a `double` line into the two parallel strokes CSS draws: each a
 /// third of the authored width, their centres a third of the width either
@@ -63,16 +63,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let mut b = placed_box(&self.current_path(), rect.id.as_deref(), &rb, w, h);
         b.content = b.border;
         let boxes = vec![b];
-        Some(with_vertical_margin(
-            Atom {
-                height: h,
-                items,
-                boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        ))
+        Some(Atom::boxed(rb, h, items, boxes))
     }
 
     /// Builds an image atom: reserves the item's box (border-box: padding
@@ -168,16 +159,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // which buries it inside a `Clip` — is read the same way the PDF
         // annotation walk reads it.
         boxes[0].linked = super::link::linked(&items);
-        Some(with_vertical_margin(
-            Atom {
-                height: h,
-                items,
-                boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        ))
+        Some(Atom::boxed(rb, h, items, boxes))
     }
 
     /// The `line` item. Its `style.style` shares the border wire's

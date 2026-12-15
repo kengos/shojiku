@@ -13,7 +13,7 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 mod vertical;
 
 use super::text::{align_x, clamp_line};
-use super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
+use super::{Atom, Basis, Ctx, placed_box};
 
 /// The two identities of the array a list binds, threaded to each entry.
 /// They differ only for a NESTED source, and conflating them is exactly
@@ -197,16 +197,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             w,
             height,
         )];
-        Some(with_vertical_margin(
-            Atom {
-                height,
-                items,
-                boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        ))
+        Some(Atom::boxed(rb, height, items, boxes))
     }
 
     /// One entry's display string: the `text:` template interpolated
