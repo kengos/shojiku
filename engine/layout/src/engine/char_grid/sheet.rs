@@ -9,7 +9,7 @@
 use shojiku_core::{CharGridItem, TextOrientation, TextSpacingTrim};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
-use super::super::{Atom, Ctx, placed_box, with_vertical_margin};
+use super::super::{Atom, Ctx, placed_box};
 use super::GridPrep;
 use super::cells::CellChar;
 use super::glyph::{self, CellFrame};
@@ -102,16 +102,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             prep.w,
             height,
         )];
-        with_vertical_margin(
-            Atom {
-                height,
-                items,
-                boxes,
-                rb: Some(*rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        )
+        Atom::boxed(*rb, height, items, boxes)
     }
 
     /// Strokes one rect per cell. The grid line width is the authored

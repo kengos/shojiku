@@ -9,7 +9,7 @@ use shojiku_core::TableItem;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::super::decoration::push_side_borders;
-use super::super::{Atom, Basis, Ctx, placed_box, translate, with_vertical_margin};
+use super::super::{Atom, Basis, Ctx, placed_box, translate};
 use super::TableFrame;
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -103,15 +103,6 @@ impl<'a, 'b> Ctx<'a, 'b> {
             w,
             height,
         ));
-        Some(with_vertical_margin(
-            Atom {
-                height,
-                items: out_items,
-                boxes: out_boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        ))
+        Some(Atom::boxed(rb, height, out_items, out_boxes))
     }
 }

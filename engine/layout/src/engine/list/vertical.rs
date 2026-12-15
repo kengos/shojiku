@@ -21,7 +21,7 @@ use shojiku_layout_box::ResolvedBox;
 use super::super::text::{
     along_offset, clamp_column_down, column_extent, column_left, vertical_decoration_specs,
 };
-use super::super::{Atom, Ctx, placed_box, with_vertical_margin};
+use super::super::{Atom, Ctx, placed_box};
 use super::{EntryKeys, MAX_LIST_ENTRIES};
 
 impl Ctx<'_, '_> {
@@ -151,15 +151,6 @@ impl Ctx<'_, '_> {
             w,
             height,
         )];
-        with_vertical_margin(
-            Atom {
-                height,
-                items,
-                boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        )
+        Atom::boxed(rb, height, items, boxes)
     }
 }

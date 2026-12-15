@@ -9,6 +9,18 @@ use shojiku_layout_box::equal_share;
 use super::super::{Basis, Ctx};
 use super::RowGeom;
 
+/// Length of a table cell's content area for a cell `len` long outside
+/// and `padding` on each side: `len - padding * 2`, floored at 0.
+pub(super) fn cell_inset(len: f64, padding: f64) -> f64 {
+    (len - padding * 2.0).max(0.0)
+}
+
+/// Length of a table cell outside, for a content length `len` and
+/// `padding` on each side: `len + padding * 2`.
+pub(super) fn cell_outset(len: f64, padding: f64) -> f64 {
+    len + padding * 2.0
+}
+
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Resolves every column to absolute pt against the region width.
     /// Sized columns go through the guarded resolver (`%` of the region,
@@ -96,3 +108,6 @@ impl<'a, 'b> Ctx<'a, 'b> {
         Some(h)
     }
 }
+
+#[cfg(test)]
+mod tests;

@@ -166,6 +166,14 @@ impl ResolvedBox {
         self.margin[0] + self.margin[2]
     }
 
+    /// How far the right edge of this box's margin box reaches from
+    /// `left`, for a border-box width `w`: `(self.x - left) + w +
+    /// self.margin[1]`. `self.x` already includes the left margin, so the
+    /// left margin is counted through `self.x`.
+    pub fn outer_reach(&self, w: f64, left: f64) -> f64 {
+        (self.x - left) + w + self.margin[1]
+    }
+
     /// Vertical padding sum: what an auto height adds around its
     /// content.
     pub fn v_padding(&self) -> f64 {

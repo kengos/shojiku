@@ -14,11 +14,11 @@ mod style;
 use serde_json::Value;
 use shojiku_core::{AlignItems, Bindings, EmptyBehavior, TableItem, VerticalAlign, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
-use shojiku_layout_box::cross_offset;
 
 use crate::engine::overflow::exceeds;
 
 use super::decoration;
+use super::flex::h_auto_shift;
 use super::flow::FlowLayouter;
 use super::fragments::Fragments;
 use super::{Atom, Basis, Ctx};
@@ -209,7 +209,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
     /// The horizontal region a flow table occupies: `box.x`/`box.w`
     /// narrow it within the flow region, `auto` left/right margins center
-    /// it (mirroring `h_auto_margin`); `box.y` and height stay flow-owned.
+    /// it (`h_auto_shift` computes the shift); `box.y` and height stay
+    /// flow-owned.
     /// No `box` returns the full region unchanged (byte-identical output
     /// for every table without a box).
     fn table_flow_region(&mut self, table: &TableItem, region: &Basis) -> Basis {
@@ -219,13 +220,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let rb = self.resolve_box(b, region);
         let w = rb.w_or_fill(region, 1.0);
         let dx = if rb.margin_auto[3] || rb.margin_auto[1] {
-            let free = region.w - ((rb.x - region.x) + w + rb.margin[1]);
-            cross_offset(
-                free,
-                AlignItems::Start,
-                rb.margin_auto[3],
-                rb.margin_auto[1],
-            )
+            h_auto_shift(&rb, w, region, AlignItems::Start)
         } else {
             0.0
         };

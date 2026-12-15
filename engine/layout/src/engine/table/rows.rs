@@ -18,6 +18,7 @@ use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx, Scope};
 use super::TableFrame;
+use super::geom::cell_inset;
 
 /// One prepared cell: resolved geometry, content, and style.
 pub(super) struct Cell<'i> {
@@ -259,8 +260,8 @@ fn cell_box(
         content: BoxRect {
             x: x + padding,
             y: padding,
-            w: (w - padding * 2.0).max(0.0),
-            h: (h - padding * 2.0).max(0.0),
+            w: cell_inset(w, padding),
+            h: cell_inset(h, padding),
         },
         text: None,
         hidden,

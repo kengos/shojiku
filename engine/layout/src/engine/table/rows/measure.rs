@@ -8,6 +8,7 @@ use crate::wrap::wrap_text_chain;
 use shojiku_core::WritingMode;
 
 use super::super::super::Ctx;
+use super::super::geom::{cell_inset, cell_outset};
 use super::{Cell, CellContent};
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -58,9 +59,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                             .split('\n')
                             .map(|p| column_extent(&chain.faces, p, size, orient, opts))
                             .fold(0.0, f64::max);
-                        extent + padding * 2.0
+                        cell_outset(extent, padding)
                     } else {
-                        let inner_w = (cell.width - padding * 2.0).max(0.0);
+                        let inner_w = cell_inset(cell.width, padding);
                         let line_height = size * self.sane_line_height(cell.computed.line_height);
                         let lines = wrap_text_chain(
                             &chain.faces,
@@ -70,7 +71,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                             cell.computed.line_break,
                             spacing,
                         );
-                        lines.len() as f64 * line_height + padding * 2.0
+                        cell_outset(lines.len() as f64 * line_height, padding)
                     };
                     h = h.max(cell_h);
                 }

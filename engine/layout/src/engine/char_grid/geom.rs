@@ -19,22 +19,38 @@ pub(in crate::engine) struct GridGeom {
 impl GridGeom {
     /// Grid extent along x.
     pub(super) fn grid_w(&self) -> f64 {
-        let (n_main, n_cross) = (self.cpl as f64, self.lines as f64);
         if self.vertical {
-            n_cross * self.cell + (n_cross - 1.0) * self.line_gap
+            self.across(self.lines)
         } else {
-            n_main * self.cell + (n_main - 1.0) * self.char_gap
+            self.along(self.cpl)
         }
     }
 
     /// One sheet's extent along y.
     pub(super) fn sheet_h(&self) -> f64 {
-        let (n_main, n_cross) = (self.cpl as f64, self.lines as f64);
         if self.vertical {
-            n_main * self.cell + (n_main - 1.0) * self.char_gap
+            self.along(self.cpl)
         } else {
-            n_cross * self.cell + (n_cross - 1.0) * self.line_gap
+            self.across(self.lines)
         }
+    }
+
+    /// Length of `n` cells side by side in the line direction, with the
+    /// `char_gap` between neighbours: `n * cell + (n - 1) * char_gap`.
+    /// `n` is converted to `f64` before the subtraction, so `n` of 0 gives
+    /// a negative gap total, not an underflow.
+    pub(super) fn along(&self, n: usize) -> f64 {
+        let n = n as f64;
+        n * self.cell + (n - 1.0) * self.char_gap
+    }
+
+    /// Length of `n` cells stacked in the line-to-line direction, with the
+    /// `line_gap` between neighbours: `n * cell + (n - 1) * line_gap`.
+    /// `n` is converted to `f64` before the subtraction, as in
+    /// [`Self::along`].
+    pub(super) fn across(&self, n: usize) -> f64 {
+        let n = n as f64;
+        n * self.cell + (n - 1.0) * self.line_gap
     }
 
     /// Top-left of a cell, relative to the grid's top-left, for a line
@@ -60,9 +76,8 @@ impl GridGeom {
     /// reduces to one cell. In `vertical_rl` a block's lines run to the
     /// LEFT, so the block's min-x corner is its LAST line.
     pub(super) fn block_rect(&self, line: usize, pos: usize, scale: usize) -> (f64, f64, f64, f64) {
-        let s = scale as f64;
-        let along = s * self.cell + (s - 1.0) * self.char_gap;
-        let across = s * self.cell + (s - 1.0) * self.line_gap;
+        let along = self.along(scale);
+        let across = self.across(scale);
         if self.vertical {
             // Lines to the left: the leftmost line of the block is the
             // one with the largest index.

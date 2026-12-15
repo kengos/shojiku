@@ -16,7 +16,7 @@ use shojiku_core::{CheckboxItem, EllipseItem, Length, OptBox, Style};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_image::PathCmd;
 
-use super::{Atom, BLACK, Basis, Ctx, placed_box, with_vertical_margin};
+use super::{Atom, BLACK, Basis, Ctx, placed_box};
 
 /// Bézier circle constant: control-point offset for a quarter arc.
 const KAPPA: f64 = 0.552_284_749_830_793_9;
@@ -229,17 +229,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         items: Vec<LayoutItem>,
     ) -> Atom {
         let boxes = vec![placed_box(&self.current_path(), id, &rb, w, h)];
-        let (top, bottom) = (rb.margin[0], rb.margin[2]);
-        with_vertical_margin(
-            Atom {
-                height: h,
-                items,
-                boxes,
-                rb: Some(rb),
-            },
-            top,
-            bottom,
-        )
+        Atom::boxed(rb, h, items, boxes)
     }
 }
 

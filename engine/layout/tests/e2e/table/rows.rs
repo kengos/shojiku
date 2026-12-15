@@ -268,3 +268,33 @@ fn a_columns_vertical_align_overrides_the_headers_for_its_own_label() {
     assert_eq!(cell_pos(&doc.pages[0], "ラベル").1, 4.0);
     assert_eq!(cell_pos(&doc.pages[0], "既定").1, 13.0);
 }
+
+#[test]
+fn row_height_is_the_wrapped_line_count_times_the_line_height_plus_padding() {
+    // 6 full-width 10pt characters (60pt) in a 65pt column with 3pt
+    // padding on each side: 59pt of text width holds 5 characters, so the
+    // text wraps into 2 lines of 10 * 1.5 = 15pt. The row is 2 * 15 + 6 = 36pt.
+    // Without the padding deduction the 65pt would hold all 6 characters in
+    // 1 line.
+    let (doc, diags) = run(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 0, w: 500, h: 500 }
+    items:
+      - type: table
+        data: { key: items }
+        cellPadding: 3
+        columns:
+          - data: { key: v }
+            width: 65
+            style: { fontFamily: biz-ud-gothic, fontSize: 10, lineHeight: 1.5 }
+"#,
+        json!({ "items": [ { "v": "ああああああ" } ] }),
+    );
+    assert!(diags.is_empty(), "{diags:?}");
+    let row = rect_shapes(&doc.pages[0])[0];
+    assert_eq!((row.y, row.h), (0.0, 36.0));
+}

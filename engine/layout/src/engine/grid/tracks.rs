@@ -11,7 +11,7 @@
 
 use shojiku_core::{GridTrack, MAX_GRID_TRACKS, TrackSpec};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
-use shojiku_layout_box::{equal_track, grow_shares};
+use shojiku_layout_box::{equal_track, gaps_total, grow_shares};
 
 use super::super::{Basis, Ctx};
 
@@ -86,7 +86,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                         }
                     }
                 }
-                let gaps = gap * take.saturating_sub(1) as f64;
+                let gaps = gaps_total(gap, take);
                 let avail = total_w - gaps;
                 clamp_autos(&mut sizes, &autos, avail - fixed_sum);
                 let used: f64 = sizes.iter().sum();
@@ -179,7 +179,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         }
         match height {
             Some(h) => {
-                let gaps = gap * rows_count.saturating_sub(1) as f64;
+                let gaps = gaps_total(gap, rows_count);
                 let mut sizes = vec![0.0; rows_count];
                 distribute_fr(&mut sizes, frs, h - taken - gaps);
                 for (r, _) in frs {

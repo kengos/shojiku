@@ -27,3 +27,17 @@ fn track_offsets_accumulate_sizes_and_gap_from_start() {
     );
     assert_eq!(track_offsets(&[], 10.0, 5.0), Vec::<f64>::new());
 }
+
+#[test]
+fn gaps_total_is_the_gap_times_the_count_minus_one_floored_at_zero() {
+    assert_eq!(gaps_total(2.5, 4), 7.5);
+    assert_eq!(gaps_total(2.5, 1), 0.0);
+    assert_eq!(gaps_total(2.5, 0), 0.0);
+}
+
+#[test]
+fn span_extent_is_the_sizes_plus_the_gaps_between_them() {
+    assert_eq!(span_extent(&[10.0, 20.0, 30.0], 2.5), 65.0);
+    assert_eq!(span_extent(&[10.0], 2.5), 10.0);
+    assert_eq!(span_extent(&[], 2.5), 0.0);
+}

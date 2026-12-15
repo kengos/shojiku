@@ -2,7 +2,7 @@
 //! grid) shares, plus the flow body's horizontal auto-margin shift.
 
 use shojiku_core::AlignItems;
-use shojiku_layout_box::cross_offset;
+use shojiku_layout_box::{ResolvedBox, cross_offset};
 
 use crate::boxes::{PlacedBox, translate_boxes, translate_boxes_x};
 use crate::tree::LayoutItem;
@@ -54,6 +54,27 @@ pub(in crate::engine) fn emit_slots(
     (out, out_boxes, bottom)
 }
 
+/// The horizontal offset of `rb` (border-box width `w`) within `region`.
+/// The free width, `region.w` minus [`ResolvedBox::outer_reach`] from
+/// `region.x`, is passed to [`cross_offset`]. That function gives the free
+/// width to the left/right `auto` margins when either is set (never
+/// negative), and otherwise positions the box by `align` (negative when the
+/// right edge of the margin box of `rb` is past the right edge of `region`
+/// and `align` is `Center` or `End`).
+pub(in crate::engine) fn h_auto_shift(
+    rb: &ResolvedBox,
+    w: f64,
+    region: &Basis,
+    align: AlignItems,
+) -> f64 {
+    cross_offset(
+        region.w - rb.outer_reach(w, region.x),
+        align,
+        rb.margin_auto[3],
+        rb.margin_auto[1],
+    )
+}
+
 /// Applies horizontal auto margins to a flow item's atom (the flow body
 /// is the column-flex special case): with an authored width and `auto`
 /// left/right margins, the atom shifts within the region like a flex
@@ -72,15 +93,7 @@ pub(in crate::engine) fn h_auto_margin(atom: Atom, region: &Basis) -> Atom {
     if !(rb.margin_auto[3] || rb.margin_auto[1]) {
         return atom;
     }
-    // Free space after the authored x offset, left margin (both inside
-    // `rb.x`), width, and right margin.
-    let free = region.w - ((rb.x - region.x) + w + rb.margin[1]);
-    let dx = cross_offset(
-        free,
-        AlignItems::Start,
-        rb.margin_auto[3],
-        rb.margin_auto[1],
-    );
+    let dx = h_auto_shift(&rb, w, region, AlignItems::Start);
     Atom {
         height: atom.height,
         items: translate_x(&atom.items, dx),

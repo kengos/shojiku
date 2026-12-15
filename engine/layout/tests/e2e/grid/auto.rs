@@ -88,3 +88,21 @@ fn an_auto_row_entry_is_the_implicit_auto_row() {
     );
     assert_eq!(rects(&spelled), rects(&omitted));
 }
+
+#[test]
+fn an_auto_rows_height_is_measured_at_the_width_of_its_own_column_run() {
+    // Columns [30, 50, 100], rows [auto, 1fr] in a 100pt-high grid. The
+    // second child sits in column 1 (50pt wide), where the 6 full-width
+    // 10pt characters wrap into 2 lines of 10pt. The auto row is therefore
+    // 20pt and the `fr` row takes the remaining 80pt. The `fr` row's
+    // rect (`100%` of its cell) reports that height.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 180, h: 100, type: grid, columns: [30, 50, 100], rows: [\"auto\", \"1fr\"] }",
+        "- type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 5 }\n\
+         - type: text\n  text: ああああああ\n  style: { fontFamily: biz-ud-gothic, fontSize: 10, lineHeight: 1.0 }\n\
+         - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 5 }\n\
+         - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: \"100%\" }",
+    );
+    let r = rects(&yaml);
+    assert_eq!(r[2], (0.0, 20.0, 30.0, 80.0));
+}

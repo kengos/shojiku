@@ -166,3 +166,30 @@ sections:
     assert_eq!((rects[2].x, rects[2].y), (100.0, 20.0));
     assert_eq!((rects[3].x, rects[3].y), (0.0, 40.0));
 }
+
+#[test]
+fn row_span_basis_height_is_the_spanned_tracks_plus_the_gaps_between_them() {
+    // Rows [20, 30] with a 10pt rowGap: the first child spans both rows,
+    // so its `100%` height resolves against 20 + 30 + 10 = 60pt.
+    let (doc, diags) = run(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: container
+        box: { x: 0, y: 0, w: 200, h: 100, type: grid, columns: 2, rows: [20, 30], rowGap: 10 }
+        items:
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 100, h: "100%", rowSpan: 2 } }
+"#,
+        json!({}),
+    );
+    assert!(diags.is_empty(), "{diags:?}");
+    let rects = rect_shapes(&doc.pages[0]);
+    assert_eq!(rects.len(), 1);
+    assert_eq!(
+        (rects[0].x, rects[0].y, rects[0].w, rects[0].h),
+        (0.0, 0.0, 100.0, 60.0)
+    );
+}

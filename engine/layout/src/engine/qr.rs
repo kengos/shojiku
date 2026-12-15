@@ -9,7 +9,7 @@ use qrcodegen::{QrCode, QrCodeEcc};
 use shojiku_core::{EcLevel, QrCodeItem};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
-use super::{Atom, BLACK, Basis, Ctx, placed_box, with_vertical_margin};
+use super::{Atom, BLACK, Basis, Ctx, placed_box};
 
 /// Cap on the encoded content size. Params are untrusted; module count
 /// grows with content, and every dark module run becomes a tree item —
@@ -81,16 +81,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             w,
             h,
         )];
-        Some(with_vertical_margin(
-            Atom {
-                height: h,
-                items,
-                boxes,
-                rb: Some(rb),
-            },
-            rb.margin[0],
-            rb.margin[2],
-        ))
+        Some(Atom::boxed(rb, h, items, boxes))
     }
 }
 

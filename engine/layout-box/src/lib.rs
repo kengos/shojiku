@@ -22,7 +22,7 @@ pub use flex::{
     FlexItem, auto_share, cross_offset, equal_share, grow_shares, hypotheticals_fit, main_spacing,
     resolve_flex_lengths,
 };
-pub use grid::{equal_track, track_offsets};
+pub use grid::{equal_track, gaps_total, span_extent, track_offsets};
 pub use insets::Insets;
 pub use resolve::{
     MAX_RESOLVED_PT, clamp_size, resolve_bounds_x, resolve_bounds_y, resolve_edges, resolve_x,

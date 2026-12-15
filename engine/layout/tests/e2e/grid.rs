@@ -77,6 +77,18 @@ fn explicit_column_tracks_resolve_lengths_and_leftover_justifies() {
 }
 
 #[test]
+fn end_justification_leaves_the_free_width_before_the_tracks_and_gap() {
+    // Tracks and gap use 50 + 20 + 50 = 120pt of the 200pt width, so the
+    // 80pt free width precedes the first track.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 50, type: grid, columns: [50, 50], columnGap: 20, justifyContent: end }",
+        "- type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }\n- type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }",
+    );
+    let r = rects(&yaml);
+    assert_eq!((r[0].0, r[1].0), (80.0, 150.0));
+}
+
+#[test]
 fn column_direction_fills_top_to_bottom_first() {
     let yaml = container_body(
         "{ x: 0, y: 0, w: 200, type: grid, columns: 2, direction: column }",

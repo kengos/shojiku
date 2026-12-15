@@ -132,7 +132,7 @@ impl FlowLayouter {
         // counterpart is `section_overflow`). Filling atoms (rb.w None)
         // can't overflow; auto-margin shifts only move atoms that fit.
         if let Some((rb, w)) = atom.rb.and_then(|rb| rb.w.map(|w| (rb, w))) {
-            let reach = (rb.x - self.region_x) + w + rb.margin[1];
+            let reach = rb.outer_reach(w, self.region_x);
             if exceeds(reach, self.region_w) {
                 diags.push(
                     Diagnostic::new(Code::FlowItemOverflow)
