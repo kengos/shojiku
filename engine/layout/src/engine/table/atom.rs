@@ -89,10 +89,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // Border-box height: a definite `box.h` reserves it (overflow is
         // the parent's story); auto height is the stacked grid plus
         // padding, clamped to the box min/max.
-        let height = match rb.h_or_fill(&region) {
-            Some(h) => h,
-            None => rb.clamp_h(gy + rb.v_padding()),
-        };
+        let height = rb.h.unwrap_or_else(|| rb.auto_h(gy));
         // Children carry y from the content-box top; lift by top padding.
         let out_items = translate(&items, rb.padding[0]);
         let mut out_boxes = translate_boxes(&boxes, rb.padding[0]);

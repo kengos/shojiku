@@ -354,7 +354,7 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 12 files / 1716 lines; tests 11 files / 1720 lines
+### `layout-box` (L2) — 12 files / 1740 lines; tests 11 files / 1762 lines
 
 - `src/flex.rs` 139 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
 - `src/flex/item.rs` 47 — [`FlexItem`]: one unsized (flex-share) child as the flexible-length resolution sees it — its basis, grow weight and clamp bounds, all on the OUTER main size.
@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/insets.rs` 51 — [`Insets`]: the four padding sides of a box and the content-box quantities derived from them (content left edge, width and height, the height with padding added back).
 - `src/lib.rs` 77 — Box-model math for the layout pass: the positioning bases, guarded length/edge resolution, and the resolved CSS box.
 - `src/resolve.rs` 142 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
-- `src/resolved.rs` 185 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
+- `src/resolved.rs` 209 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
 
 ### `fetch` (L3) — 8 files / 868 lines; tests 9 files / 1285 lines
 
@@ -380,7 +380,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 143 files / 21541 lines; tests 290 files / 42613 lines
+### `layout` (L3) — 143 files / 21544 lines; tests 290 files / 42613 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -408,7 +408,7 @@ first sentence of its `//!` header.
 - `src/engine/char_grid/markup.rs` 44 — `char_grid` content → ruby segments: the opt-in `markup: aozora` parse and the diagnostics its warnings become.
 - `src/engine/char_grid/ruby.rs` 159 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
 - `src/engine/char_grid/sheet.rs` 238 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
-- `src/engine/container.rs` 184 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
+- `src/engine/container.rs` 182 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
 - `src/engine/decoration.rs` 156 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
 - `src/engine/decoration/dash.rs` 54 — Dash-pattern derivation for `borderStyle: dashed | dotted`.
 - `src/engine/decoration/paint.rs` 213 — Box decoration as DATA: a decorated box's fully resolved paint, plus the pure emitter over it.
@@ -416,7 +416,7 @@ first sentence of its `//!` header.
 - `src/engine/flex.rs` 265 — Flex child placement (box-model Phase 2): the shared box-children walk.
 - `src/engine/flex/baseline.rs` 40 — Row baseline alignment (`alignItems: baseline`): per-atom first-text baselines and the cross shifts that line them up.
 - `src/engine/flex/child.rs` 64 — Placing and measuring ONE flex/grid child.
-- `src/engine/flex/column.rs` 248 — The column side of the flex walk: the main-axis `flexGrow` pre-pass (heights measured, then shared) and the per-item main/cross offsets.
+- `src/engine/flex/column.rs` 247 — The column side of the flex walk: the main-axis `flexGrow` pre-pass (heights measured, then shared) and the per-item main/cross offsets.
 - `src/engine/flex/kind.rs` 66 — `FlexKind`: the classification of a box child into the atom kinds that participate in flex/grid placement, plus the authored-box accessor both the planning pre-pass and the walk read it through.
 - `src/engine/flex/offsets.rs` 241 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 141 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.
@@ -442,14 +442,14 @@ first sentence of its `//!` header.
 - `src/engine/qr.rs` 176 — QR code items: content is encoded at *layout* time and emitted as run-length-merged module [`RectShape`]s — no tree/renderer/asset change, which is what lets a `qr_code` work inside `repeat` cells with element-scoped bindings on day one.
 - `src/engine/repeat.rs` 206 — Imposition / n-up (`type: repeat`): tiles data-scoped cells into a rigid columns x rows grid that fills the flow region and paginates.
 - `src/engine/repeat/cell.rs` 44 — One imposition cell: the `repeat` face of the shared slot-filling cell — a grid slot at an absolute page position, always definite.
-- `src/engine/repeat/marks.rs` 250 — Cut marks for an imposition grid: short ticks just outside the grid's bounding box at every cut position, so the imposed sheet can be cut without measuring.
+- `src/engine/repeat/marks.rs` 251 — Cut marks for an imposition grid: short ticks just outside the grid's bounding box at every cut position, so the imposed sheet can be cut without measuring.
 - `src/engine/repeat/pages.rs` 126 — Pure imposition page math: how many grid rows fit on the first page, and which page/slot each bound element lands in.
 - `src/engine/repeat_flow.rs` 77 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in flow with `gap` and paginating card-by-card.
 - `src/engine/resolve.rs` 155 — Resolve-pass primitives: thin `Ctx` bridges to the box-model math in `shojiku-layout-box` (length/edge resolution, `ResolvedBox`), the page margin resolution, and the layered style resolver (engine default <- inherited <- named styles <- inline).
 - `src/engine/resolve/sane.rs` 157 — Sanity guards over the style scalars a template can set to anything: color, font size, line height, letter spacing, and the two stroke widths.
 - `src/engine/sheet.rs` 21 — Sheet-level placement: the one emit tail every band and absolute-body item goes through, and the page-edge overflow check it carries.
 - `src/engine/table.rs` 236 — Tables: row-by-row pagination, repeating headers, keep-together, and the id-addressable table fragments.
-- `src/engine/table/atom.rs` 108 — The bounded (non-paginating) table atom: a `table` rendered as ONE stacked block for every context that is not the flow body — a container child, an absolute body, a band, or a grid cell.
+- `src/engine/table/atom.rs` 105 — The bounded (non-paginating) table atom: a `table` rendered as ONE stacked block for every context that is not the flow body — a container child, an absolute body, a band, or a grid cell.
 - `src/engine/table/content.rs` 83 — Non-text cell rendering: `type: qr_code` / `type: image` columns draw into the cell box (decoration + centered media), scaling to the row height rather than driving it.
 - `src/engine/table/geom.rs` 113 — Table geometry resolution: `Length` column widths (with the unsized equal-share fallback) and the guarded row/header heights + cell padding, all resolved against the flow region.
 - `src/engine/table/rows.rs` 274 ▲ — Row and header atom building: measure/render-consistent cell text blocks (border-box cell padding, so cell decoration covers the full cell), the row-band decoration, the grid stroke, and the per-cell `PlacedBox`es.
@@ -464,7 +464,7 @@ first sentence of its `//!` header.
 - `src/engine/text/block/glyphs.rs` 70 — Missing-glyph (tofu) diagnostics: the capped distinct-offender scan shared by plain blocks and rich spans.
 - `src/engine/text/block/lines.rs` 115 — Plain-text line placement for [`super`]'s `text_block`: wrapping with the block's settings, then measuring and aligning each wrapped line (including the hanging-punctuation exclusion) into placed [`TextLine`]s.
 - `src/engine/text/chrome.rs` 84 — The assembly tail every text-block builder shares — decoration under the block, the `textOverflow: clip` wrapper around it — and the split channel it fills.
-- `src/engine/text/height.rs` 157 — Definite-height overflow bookkeeping shared by the plain ([`super::block`]) and rich ([`super::rich`]) block builders: the final reserved height under an overflow policy, the vertical fit of the content inside it ([`fit_vertically`]), and the post-policy overflow warning.
+- `src/engine/text/height.rs` 165 — Definite-height overflow bookkeeping shared by the plain ([`super::block`]) and rich ([`super::rich`]) block builders: the final reserved height under an overflow policy, the vertical fit of the content inside it ([`fit_vertically`]), and the post-policy overflow warning.
 - `src/engine/text/mark.rs` 168 — Text-anchored circled-text overlay: an oval auto-centered on a text item's glyph band, computed from the finished block's line geometry and the primary face's cap/ascent/descent metrics.
 - `src/engine/text/metrics.rs` 130 — Inspect text-metrics builder: per-line baseline + cap/em band for an id-carrying horizontal text item, per-column axis + em band for a vertical one — so the Designer (and an AI patch loop) can snap overlays to the glyph band instead of pixel-measuring a preview.
 - `src/engine/text/overflow.rs` 213 — Text overflow policies: `shrink` (fit-to-box font scaling) and `ellipsis` (line clamp + `…`) for definite-height boxes.

@@ -78,8 +78,16 @@ impl ResolvedBox {
     pub fn w_or_fill(&self, basis: &Basis, min: f64) -> f64 {
         self.w.unwrap_or_else(|| {
             let fill = (basis.w - self.dx - self.margin[1]).max(min);
-            clamp_size(fill, self.w_bounds.0, self.w_bounds.1)
+            self.clamp_w(fill)
         })
+    }
+
+    /// Clamps a width to the min/max width bounds. Authored widths are
+    /// clamped at resolve; this is for the use sites that compute a width
+    /// themselves ([`Self::w_or_fill`]'s fill, a checkbox's default
+    /// square). A no-op when neither bound is set.
+    pub fn clamp_w(&self, w: f64) -> f64 {
+        clamp_size(w, self.w_bounds.0, self.w_bounds.1)
     }
 
     /// The authored height, or — when the parent handed one down in
@@ -113,15 +121,31 @@ impl ResolvedBox {
         }
         let outer = basis.fill_h?;
         let fill = self.border_h(outer).max(0.0);
-        Some(clamp_size(fill, self.h_bounds.0, self.h_bounds.1))
+        Some(self.clamp_h(fill))
     }
 
-    /// Clamps an auto (content-derived) height to the min/max height
-    /// bounds. Authored heights are clamped at resolve; this is for
-    /// the use sites that compute an auto height (`container_atom`). A
-    /// no-op when neither bound is set.
-    pub fn clamp_h(&self, auto: f64) -> f64 {
-        clamp_size(auto, self.h_bounds.0, self.h_bounds.1)
+    /// Clamps a height to the min/max height bounds. Authored heights are
+    /// clamped at resolve; this is for the use sites that compute a height
+    /// themselves ([`Self::h_or_fill`]'s fill, [`Self::auto_h`], a
+    /// checkbox's default square). A no-op when neither bound is set.
+    pub fn clamp_h(&self, h: f64) -> f64 {
+        clamp_size(h, self.h_bounds.0, self.h_bounds.1)
+    }
+
+    /// The border-box height an auto box takes from its content: the
+    /// content height plus the vertical padding, clamped to the
+    /// `minHeight`/`maxHeight` bounds. Content taller than the result
+    /// is drawn below the bottom edge of the box (`overflow: visible`).
+    pub fn auto_h(&self, content_h: f64) -> f64 {
+        self.clamp_h(content_h + self.v_padding())
+    }
+
+    /// The border-box height a box is drawn at: the authored one or the
+    /// one the parent passes in `Basis.fill_h` ([`Self::h_or_fill`]), else
+    /// the one its content gives ([`Self::auto_h`]).
+    pub fn used_h(&self, basis: &Basis, content_h: f64) -> f64 {
+        self.h_or_fill(basis)
+            .unwrap_or_else(|| self.auto_h(content_h))
     }
 
     /// The resolved `(minHeight, maxHeight)` bounds, for callers

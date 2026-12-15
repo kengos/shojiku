@@ -115,26 +115,24 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // `bottom` is measured from the content-box top; compare against
         // the content height (border box minus padding) and reserve the
         // border-box height.
-        let height = match (h, inner.h) {
-            (Some(h), Some(content_h)) => {
-                // `overflow: hidden` clips instead of warning — the
-                // author opted in; `visible` keeps the draw-over + warn.
-                if exceeds(bottom, content_h) && computed.overflow == Overflow::Visible {
-                    self.diags.push(
-                        Diagnostic::new(Code::ContainerOverflow)
-                            .arg("content", bottom)
-                            .arg("avail", content_h),
-                    );
-                }
-                h
+        if let Some(content_h) = inner.h {
+            // `overflow: hidden` clips instead of warning — the
+            // author opted in; `visible` keeps the draw-over + warn.
+            if exceeds(bottom, content_h) && computed.overflow == Overflow::Visible {
+                self.diags.push(
+                    Diagnostic::new(Code::ContainerOverflow)
+                        .arg("content", bottom)
+                        .arg("avail", content_h),
+                );
             }
-            // Auto height: the content height plus padding, clamped to
-            // the min/max height bounds. A `maxHeight` shorter than
-            // the content behaves like a definite `h` too short —
-            // content overflows visually, no warning (the author set the
-            // bound).
-            _ => rb.clamp_h(bottom + rb.v_padding()),
-        };
+        }
+        // The authored height or the height in `Basis.fill_h`, else the
+        // auto height: the content height plus padding, clamped to the
+        // min/max height bounds. A `maxHeight` shorter than
+        // the content behaves like a definite `h` too short —
+        // the content is drawn below the bottom edge of the box, without a
+        // warning (the author set the bound).
+        let height = h.unwrap_or_else(|| rb.auto_h(bottom));
         let mut boxes = Vec::with_capacity(child_boxes.len() + 1);
         boxes.push(placed_box(
             &self.current_path(),

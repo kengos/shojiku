@@ -155,7 +155,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // Auto height: the content plus padding, clamped to the box's
         // min/max bounds — a container's rule, so an auto table row and an
         // auto container agree on what a cell is worth.
-        let h = definite.unwrap_or_else(|| rb.clamp_h(bottom + rb.v_padding()));
+        let h = definite.unwrap_or_else(|| rb.auto_h(bottom));
 
         let mut boxes = Vec::with_capacity(child_boxes.len() + 1);
         // The cell's own placement (one per bound element, so the `…cell`

@@ -3,7 +3,7 @@
 //! Distribution math comes from `shojiku-layout-box`.
 
 use shojiku_layout_box::{
-    FlexItem, auto_share, hypotheticals_fit, main_spacing, resolve_flex_lengths,
+    FlexItem, auto_share, gaps_total, hypotheticals_fit, main_spacing, resolve_flex_lengths,
 };
 
 use super::super::{Atom, Basis, Ctx};
@@ -76,7 +76,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             return None;
         }
         let gap = self.resolve_y(spec.gap, inner).unwrap_or(0.0).max(0.0);
-        let free = h - gap * n.saturating_sub(1) as f64;
+        let free = h - gaps_total(gap, n);
         let measured = self.measure_column_heights(kinds, inner, depth);
         let items = self.column_flex_items(kinds, inner, &measured, &weights);
         // Grow only: when the measured heights, or the hypothetical heights
@@ -194,8 +194,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     ) -> Vec<(f64, f64)> {
         let n = atoms.len();
         let gap = self.resolve_y(spec.gap, inner).unwrap_or(0.0).max(0.0);
-        let total: f64 =
-            atoms.iter().map(|a| a.height).sum::<f64>() + gap * n.saturating_sub(1) as f64;
+        let total: f64 = atoms.iter().map(|a| a.height).sum::<f64>() + gaps_total(gap, n);
         let auto_count: usize = atoms
             .iter()
             .map(|a| {

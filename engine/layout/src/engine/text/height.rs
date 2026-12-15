@@ -74,8 +74,16 @@ pub(super) fn block_height(
         BoxHeight::Authored(h) | BoxHeight::Filled(h) if clip => h,
         BoxHeight::Authored(h) => h.max(padded_h),
         BoxHeight::Filled(h) => clamp_size(h.max(padded_h), h_bounds.0, h_bounds.1),
-        BoxHeight::Auto => clamp_size(padded_h, h_bounds.0, h_bounds.1),
+        BoxHeight::Auto => auto_block_height(padded_h, h_bounds),
     }
+}
+
+/// The reserved height of a block with no authored height: the padded
+/// content height (`padded_h`) clamped to the box's `minHeight` and
+/// `maxHeight` (`h_bounds`). The horizontal ([`block_height`]) and the
+/// vertical text builders both reserve this height.
+pub(super) fn auto_block_height(padded_h: f64, h_bounds: (Option<f64>, Option<f64>)) -> f64 {
+    clamp_size(padded_h, h_bounds.0, h_bounds.1)
 }
 
 /// Where a horizontal block's content sits inside its reserved height.
