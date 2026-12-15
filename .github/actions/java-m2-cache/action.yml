@@ -1,0 +1,63 @@
+name: run a java make gate with a seeded Maven repository
+description: >
+  Run one `make` target that builds the java gate image, seeding the image's
+  Maven repository from an actions/cache entry. Maven Central answers 429 to
+  the shared runners, and the image's warm layer otherwise resolves every
+  plugin cold on every run (the engine library COPY before it changes the layer
+  cache's key each time, so nothing is reused). With the seed, Central is
+  reached when sdk/java/pom.xml changes (or the seed lacks something); the
+  plugins are pinned in the pom, so the seed's content is decided by that file.
+
+inputs:
+  target:
+    description: The make target to run, e.g. "sdk:java:verify" or "proof:java".
+    required: true
+  env:
+    description: >
+      Extra VAR=VALUE arguments appended to the make invocation. They are passed
+      to the export as well: the image tag carries JAVA_VER, so the export has
+      to read the same image the build produced.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # The three java jobs (sdk 21, sdk 25, install proof) share one key. The
+    # seed holds plugins and dependencies, which do not depend on the JDK, so
+    # one entry serves all of them. When several jobs save the same key at once
+    # the first wins and the others only warn. restore-keys carries old plugin
+    # versions forward, so the entry only grows; bump v1 to start fresh when it
+    # gets large. Only `main` pushes save an entry
+    # a pull request can restore, so a pull request that changes pom.xml starts
+    # from main's entry (restore-keys) and fetches the difference only.
+    - id: restore
+      uses: actions/cache/restore@v4
+      with:
+        path: .cache/java-m2
+        key: java-m2-v1-${{ hashFiles('sdk/java/pom.xml') }}
+        restore-keys: java-m2-v1-
+
+    # A cold cache restores nothing, and --build-context needs a directory.
+    - shell: bash
+      run: mkdir -p .cache/java-m2
+
+    - shell: bash
+      run: make ${{ inputs.target }} ${{ inputs.env }} JAVA_M2_SEED=.cache/java-m2
+
+    # Skipped on an exact hit (nothing new to save) and, by the default `if`,
+    # when the build failed (a half-resolved repository is not worth keeping).
+    # A failed export must not turn a passed gate red, and must not save a
+    # half-written seed (the save step requires the export to have succeeded).
+    - name: Export the image's Maven repository
+      id: export
+      continue-on-error: true
+      if: steps.restore.outputs.cache-hit != 'true'
+      shell: bash
+      run: make sdk:java:m2-export ${{ inputs.env }} JAVA_M2_SEED=.cache/java-m2
+
+    - uses: actions/cache/save@v4
+      if: steps.restore.outputs.cache-hit != 'true' && steps.export.outcome == 'success'
+      with:
+        path: .cache/java-m2
+        key: java-m2-v1-${{ hashFiles('sdk/java/pom.xml') }}

@@ -97,3 +97,6 @@ sdk/php/vendor/
 # for one run against one model on one day — worth keeping until the question is
 # answered, never worth committing.
 skills/evals/results/
+
+# Seed directory of the java image's Maven repository in CI (.github/actions/java-m2-cache)
+/.cache/

@@ -319,6 +319,12 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   ignores); `make site:wasm-release` is release-only and in no gate. Font tiers: immediate = noto-sans Regular+Bold (~1.2 MB),
   lazy-ja = BIZ UDP pair (~8.9 MB — ja-JP's default family);
   ipamj-anything stays static-PNG only (45 MB > the 25 MiB cap).
+- `.github/actions/java-m2-cache/action.yml` — composite action the java rows of
+  `ci.yml` (`sdk` matrix, `install-proof`) run their make target through: restores
+  `.cache/java-m2` (key from `sdk/java/pom.xml`), builds with `JAVA_M2_SEED`, and
+  saves the image's Maven repository (`sdk:java:m2-export`) when the key did
+  not match exactly and the export succeeded, so Maven Central's 429 on shared
+  runners only matters when the pom changes or the seed lacks something.
 - `.github/workflows/codeql.yml` — CodeQL over the workflows only
   (language `actions`, advanced setup; default setup must stay off). The
   one CI analysis that is not a `make` target; why, and what it can and

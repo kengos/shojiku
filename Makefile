@@ -725,7 +725,7 @@ include mk/investigate.mk
         proof\:python proof\:ruby quiet reference\:check reference\:docs reference\:generate \
         sbom\:check sbom\:generate sbom\:lint sdk\:dotnet\:lint sdk\:dotnet\:test \
         sdk\:dotnet\:verify sdk\:go\:lint sdk\:go\:test sdk\:go\:verify \
-        sdk\:java\:lint sdk\:java\:test sdk\:java\:verify sdk\:js\:format \
+        sdk\:java\:lint sdk\:java\:m2-export sdk\:java\:test sdk\:java\:verify sdk\:js\:format \
         sdk\:js\:lint sdk\:js\:lock sdk\:js\:test sdk\:js\:update sdk\:js\:verify \
         sdk\:php\:lint sdk\:php\:test sdk\:php\:verify sdk\:python\:lint \
         sdk\:python\:test sdk\:python\:verify sdk\:ruby\:lint sdk\:ruby\:test \

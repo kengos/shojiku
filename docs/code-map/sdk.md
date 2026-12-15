@@ -303,13 +303,27 @@ bound lifecycle and module split as ruby.
   ordinary build rather than a release profile. The javadoc plugin needs an
   explicit `<locale>`: without one it passes `-J-Duser.language=` with an EMPTY
   value in a bare container and javadoc refuses to start.
+- `pom.xml` also pins, in `pluginManagement`, the plugins the lifecycle uses
+  that the build does not configure (dependency, clean, resources, jar, install,
+  deploy, site), so the resolved set — and the CI seed — depends on the pom alone.
 - `Dockerfile` + `Dockerfile.dockerignore` — same shape as the others. Its warm
   layer runs the WHOLE `verify` lifecycle once over a throwaway test, because
   `dependency:go-offline` does not fetch surefire's test-framework PROVIDER
-  (surefire picks it at TEST time) and the gate runs `mvn -o`.
+  (surefire picks it at TEST time) and the gate runs `mvn -o`. An empty
+  `m2seed` stage is COPYed into `/opt/m2` before that layer; `--build-context
+  m2seed=<dir>` (make `JAVA_M2_SEED=<dir>`) replaces it, so CI seeds the Maven
+  repository from an actions/cache entry instead of resolving every plugin from
+  Maven Central (which answers 429 to shared runners). Unset, the build is the
+  same as without the stage. The warm RUN tries `mvn -o verify` first (no request
+  to Central with a complete seed) and falls back to go-offline + verify online.
 - Gates: `make sdk:java:verify` (`mvn -B -o verify`, which IS the full bar here
   — spotless, compiler lint, junit, jacoco, all three jars), `sdk:java:test`,
-  `sdk:java:lint`; `sdk:java:verify` is in `make verify`.
+  `sdk:java:lint`; `sdk:java:verify` is in `make verify`. All three, and
+  `proof:java`, read `JAVA_M2_SEED`; `sdk:java:m2-export` (not a gate) copies
+  `/opt/m2` out of the built image into that directory. CI runs the java rows
+  through `.github/actions/java-m2-cache`, which restores the directory, builds
+  with it, and saves it when the cache key did not match exactly and the export
+  succeeded.
 
 ## sdk/js — the node mirror, and the only non-cdylib transport
 

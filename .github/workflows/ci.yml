@@ -333,10 +333,18 @@ jobs:
           path: dist/
       - name: Restore the executable bit the artifact upload drops
         run: chmod +x dist/cli/local/shojiku
-      - run: >
+      - if: matrix.lang != 'java'
+        run: >
           make sdk:${{ matrix.lang }}:verify
           ${{ matrix.var }}=${{ matrix.version }}
           CAPI_PREBUILT=1 CLI_PREBUILT=1
+      # java goes through the action: Maven Central rate-limits the runners
+      # (429), so the image's Maven repository is seeded from a cache entry.
+      - if: matrix.lang == 'java'
+        uses: ./.github/actions/java-m2-cache
+        with:
+          target: sdk:java:verify
+          env: JAVA_VER=${{ matrix.version }} CAPI_PREBUILT=1 CLI_PREBUILT=1
 
   sdk-js:
     # Covers `make engine:napi` too — sdk-js depends on it, so a separate napi job
@@ -380,6 +388,14 @@ jobs:
           path: dist/
       - name: Restore the executable bit the artifact upload drops
         run: chmod +x dist/cli/local/shojiku
-      - run: >
+      - if: matrix.lang != 'java'
+        run: >
           make proof:${{ matrix.lang }}
           CAPI_PREBUILT=1 CLI_PREBUILT=1 NAPI_PREBUILT=1
+      # java goes through the action for the same reason as the sdk job: the
+      # gate image it builds resolves its Maven repository from Maven Central.
+      - if: matrix.lang == 'java'
+        uses: ./.github/actions/java-m2-cache
+        with:
+          target: proof:java
+          env: CAPI_PREBUILT=1 CLI_PREBUILT=1 NAPI_PREBUILT=1
