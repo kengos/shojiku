@@ -28,38 +28,19 @@
 use crate::resolve::clamp_size;
 
 use super::grow_shares;
-
-/// One unsized (flex-share) row child, as the resolution sees it: the
-/// main size it starts from, its grow weight, and its clamp bounds.
-#[derive(Debug, Clone, Copy)]
-pub struct FlexItem {
-    /// Outer main size before any growth or shrinkage (`flexBasis` plus
-    /// horizontal margins).
-    pub basis: f64,
-    /// `flexGrow` weight, already sanitized by the caller.
-    pub weight: f64,
-    /// Resolved `minWidth` / `maxWidth` on the OUTER size, if authored.
-    pub min: Option<f64>,
-    pub max: Option<f64>,
-}
-
-impl FlexItem {
-    /// The item's base size: `basis` floored at zero (a non-finite or
-    /// negative `basis` counts as 0), the size CSS §9.7 starts every round
-    /// from.
-    fn base(&self) -> f64 {
-        sane(self.basis)
-    }
-}
+use super::item::FlexItem;
 
 /// Resolves every item's final outer main size against `free`, the space
 /// the unsized children have to share.
 ///
 /// Every returned size is finite and non-negative: hostile bases and
 /// bounds (`1e308`, `NaN`) reach here from templates, and a row cursor
-/// must never walk backwards. A negative `maxWidth` resolves the item to 0
-/// and a negative `minWidth` has no effect: each clamped size is raised to
-/// 0 before the round sums the violations and the frozen sizes.
+/// must never walk backwards. A negative bound the author wrote never
+/// reaches `resolve_flex_lengths` (`resolve_bounds_x` /
+/// `resolve_bounds_y` ignore it); an OUTER bound can still be negative
+/// once a negative margin is added to it. Such a `max` resolves
+/// the item to 0 and such a `min` has no effect: each clamped size is
+/// raised to 0 before the round sums the violations and the frozen sizes.
 ///
 /// Follows CSS §9.7 steps 1 and 2 before the loop: each item's
 /// hypothetical size (its basis clamped to its bounds) decides whether the
@@ -290,6 +271,6 @@ fn unfrozen(items: &[FlexItem], frozen: &[bool], pick: fn(&FlexItem) -> f64) -> 
 }
 
 /// Collapses a non-finite or negative main size to a usable one.
-fn sane(v: f64) -> f64 {
+pub(super) fn sane(v: f64) -> f64 {
     if v.is_finite() { v.max(0.0) } else { 0.0 }
 }

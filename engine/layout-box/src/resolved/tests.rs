@@ -264,3 +264,13 @@ fn h_or_fill_floors_the_filled_height_at_0_when_the_margins_exceed_the_handed_do
     // 40 - 30 (top) - 20 (bottom) = -10, raised to 0.
     assert_eq!(rb.h_or_fill(&FILL_40), Some(0.0));
 }
+
+#[test]
+fn v_margin_adds_the_top_and_bottom_margins() {
+    let (rb, d) = resolve(
+        "{ margin: { top: 3, right: 100, bottom: 5, left: 200 } }",
+        &BASIS,
+    );
+    assert!(d.is_empty(), "diagnostics: {d:?}");
+    assert_eq!(rb.v_margin(), 8.0);
+}

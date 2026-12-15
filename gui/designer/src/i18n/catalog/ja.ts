@@ -135,6 +135,7 @@ export const ja: LanguageCatalog = {
       'char_grid のセルサイズ {value}pt が正の有限数ではありません。項目はスキップされました',
     invalid_flex_grow:
       'flexGrow は非負の有限数である必要があります。{value} が指定されました。0 を使用します',
+    invalid_size_bound: '{key} が {value}pt に解決されました。負の値のため無視します',
     rect_missing_size: 'rect 項目には box.w と box.h が必要です。項目はスキップされました',
     image_missing_size: 'image 項目には正の box.w と box.h が必要です。項目はスキップされました',
     qr_missing_size: 'qr_code 項目には正の box.w と box.h が必要です。項目はスキップされました',

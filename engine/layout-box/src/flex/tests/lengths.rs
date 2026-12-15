@@ -438,3 +438,22 @@ fn flex_lengths_use_the_room_when_the_weights_add_up_to_exactly_1() {
         vec![27.3, 42.995000000000005, 33.025]
     );
 }
+
+#[test]
+fn an_outer_flex_item_adds_the_main_margin_to_both_bounds() {
+    let outer = FlexItem::outer(50.0, 2.0, (Some(10.0), Some(40.0)), 3.0);
+    assert_eq!(
+        (outer.basis, outer.weight, outer.min, outer.max),
+        (50.0, 2.0, Some(13.0), Some(43.0))
+    );
+    let unbounded = FlexItem::outer(7.0, 0.0, (None, None), 3.0);
+    assert_eq!(
+        (
+            unbounded.basis,
+            unbounded.weight,
+            unbounded.min,
+            unbounded.max
+        ),
+        (7.0, 0.0, None, None)
+    );
+}

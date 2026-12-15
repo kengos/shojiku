@@ -108,6 +108,7 @@ export const zhCn: LanguageCatalog = {
     invalid_row_height: '{what} 的高度解析为 {value}pt；已忽略',
     invalid_cell_size: 'char_grid 的单元格尺寸 {value}pt 不是正的有限数；已跳过该项',
     invalid_flex_grow: 'flexGrow 必须是非负的有限数；收到 {value}，改用 0',
+    invalid_size_bound: '{key} 解析为 {value}pt，为负值；已忽略',
     rect_missing_size: 'rect 项需要 box.w 和 box.h；已跳过该项',
     image_missing_size: 'image 项需要正的 box.w 和 box.h；已跳过该项',
     qr_missing_size: 'qr_code 项需要正的 box.w 和 box.h；已跳过该项',

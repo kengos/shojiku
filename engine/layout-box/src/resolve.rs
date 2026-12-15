@@ -31,8 +31,9 @@ fn cap_len(value: f64, diags: &mut Diagnostics) -> Option<f64> {
 /// wins over max wins over the size (`min-width` beats `max-width` when
 /// they conflict). Bounds are already resolved to pt and range-capped;
 /// this is pure finite arithmetic, so a hostile `min > max` (or a
-/// negative bound) is well-defined, never a panic. Unset bounds
-/// (`None`) leave the value untouched.
+/// negative bound from a caller that did not resolve it through
+/// `resolve_bounds_x` / `resolve_bounds_y`) is well-defined, never a
+/// panic. Unset bounds (`None`) leave the value untouched.
 pub fn clamp_size(value: f64, min: Option<f64>, max: Option<f64>) -> f64 {
     let mut v = value;
     if let Some(max) = max {
@@ -67,6 +68,62 @@ pub fn resolve_y(len: Option<Length>, basis: &Basis, diags: &mut Diagnostics) ->
         _ => len.resolve(0.0, basis.font),
     };
     cap_len(value, diags)
+}
+
+/// Drops a negative resolved bound, as CSS does for a negative
+/// `min-width`/`max-width`/`min-height`/`max-height`: the declaration is
+/// invalid, so the bound is unset, with an `invalid_size_bound` warning
+/// naming `key`. Zero and positive bounds, and an unset one, are returned
+/// unchanged.
+fn drop_negative_bound(
+    bound: Option<f64>,
+    key: &'static str,
+    diags: &mut Diagnostics,
+) -> Option<f64> {
+    let value = bound?;
+    if value >= 0.0 {
+        return Some(value);
+    }
+    diags.push(
+        Diagnostic::new(Code::InvalidSizeBound)
+            .arg("key", key)
+            .arg("value", value),
+    );
+    None
+}
+
+/// Resolves a width's `(min, max)` bound pair — `minWidth` / `maxWidth`
+/// — against the width basis, each as [`resolve_x`] does, then ignores a
+/// negative one with a warning.
+pub fn resolve_bounds_x(
+    min: Option<Length>,
+    max: Option<Length>,
+    basis: &Basis,
+    diags: &mut Diagnostics,
+) -> (Option<f64>, Option<f64>) {
+    let min = resolve_x(min, basis, diags);
+    let max = resolve_x(max, basis, diags);
+    (
+        drop_negative_bound(min, "minWidth", diags),
+        drop_negative_bound(max, "maxWidth", diags),
+    )
+}
+
+/// Resolves a height's `(min, max)` bound pair — `minHeight` /
+/// `maxHeight` — against the height basis, each as [`resolve_y`] does,
+/// then ignores a negative one with a warning.
+pub fn resolve_bounds_y(
+    min: Option<Length>,
+    max: Option<Length>,
+    basis: &Basis,
+    diags: &mut Diagnostics,
+) -> (Option<f64>, Option<f64>) {
+    let min = resolve_y(min, basis, diags);
+    let max = resolve_y(max, basis, diags);
+    (
+        drop_negative_bound(min, "minHeight", diags),
+        drop_negative_bound(max, "maxHeight", diags),
+    )
 }
 
 /// Resolves a box's `margin`/`padding` to pt `[top, right, bottom,
