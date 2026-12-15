@@ -338,6 +338,15 @@ _sdk-dotnet-lint: _engine-capi-lib
 JAVA_VER ?= 21
 JAVA_IMAGE := shojiku-sdk-java:$(JAVA_VER)$(SDK_SUFFIX)
 
+# A directory whose contents seed the image's Maven repository (/opt/m2), so the
+# image's warm layer fetches only what the seed lacks. Empty by default, which
+# builds the image exactly as before. CI keeps the directory in an actions/cache
+# entry (.github/actions/java-m2-cache) because Maven Central answers 429 to the
+# shared runners; `make sdk:java:m2-export` fills it from a built image. A
+# relative path is resolved against the repository root.
+JAVA_M2_SEED ?=
+JAVA_M2_SEED_ARG := $(if $(JAVA_M2_SEED),--build-context m2seed=$(abspath $(JAVA_M2_SEED)))
+
 # Same shape again. Two things this one had to get right beyond the others:
 #
 #   * `mvn -o` (offline) is what keeps a gate run from resolving a different
@@ -355,7 +364,7 @@ sdk\:java\:verify: ## sdk/java gates: spotless + junit at 100% line coverage + j
 
 _sdk-java-verify: _engine-capi-lib
 	@echo "== sdk java image =="
-	@scripts/docker-build.sh -q --build-arg JAVA_VERSION=$(JAVA_VER) -f sdk/java/Dockerfile -t $(JAVA_IMAGE) . >/dev/null
+	@scripts/docker-build.sh -q --build-arg JAVA_VERSION=$(JAVA_VER) $(JAVA_M2_SEED_ARG) -f sdk/java/Dockerfile -t $(JAVA_IMAGE) . >/dev/null
 	@echo "== sdk java (spotless + junit + jacoco + package) =="
 	@docker run --rm -v "$(CURDIR):/repo" -w /repo/sdk/java $(JAVA_IMAGE) sh -euc '\
 		mvn -B -o verify ;\
@@ -366,7 +375,7 @@ sdk\:java\:test: ## sdk/java junit only
 
 _sdk-java-test: _engine-capi-lib
 	@echo "== sdk java test =="
-	@scripts/docker-build.sh -q --build-arg JAVA_VERSION=$(JAVA_VER) -f sdk/java/Dockerfile -t $(JAVA_IMAGE) . >/dev/null
+	@scripts/docker-build.sh -q --build-arg JAVA_VERSION=$(JAVA_VER) $(JAVA_M2_SEED_ARG) -f sdk/java/Dockerfile -t $(JAVA_IMAGE) . >/dev/null
 	@docker run --rm -v "$(CURDIR):/repo" -w /repo/sdk/java $(JAVA_IMAGE) \
 		mvn -B -o -Dspotless.check.skip=true -Djacoco.skip=true test
 
@@ -377,9 +386,20 @@ sdk\:java\:lint: ## sdk/java spotless + compiler lint only
 
 _sdk-java-lint: _engine-capi-lib
 	@echo "== sdk java lint =="
-	@scripts/docker-build.sh -q --build-arg JAVA_VERSION=$(JAVA_VER) -f sdk/java/Dockerfile -t $(JAVA_IMAGE) . >/dev/null
+	@scripts/docker-build.sh -q --build-arg JAVA_VERSION=$(JAVA_VER) $(JAVA_M2_SEED_ARG) -f sdk/java/Dockerfile -t $(JAVA_IMAGE) . >/dev/null
 	@docker run --rm -v "$(CURDIR):/repo" -w /repo/sdk/java $(JAVA_IMAGE) \
 		mvn -B -o spotless:check test-compile
+
+# Not a gate: it checks nothing, it copies the Maven repository out of the image
+# that a sdk:java:* target already built, into the seed directory. The directory
+# is replaced, so a saved cache entry is exactly the image's repository.
+sdk\:java\:m2-export: ## Copy /opt/m2 out of the built java image into JAVA_M2_SEED=<dir>
+	@test -n "$(JAVA_M2_SEED)" || { echo "sdk:java:m2-export: set JAVA_M2_SEED=<dir>" >&2; exit 1; }
+	@case "$(abspath $(JAVA_M2_SEED))" in "/"|"$(HOME)"|"$(CURDIR)") echo "sdk:java:m2-export: refusing to replace $(abspath $(JAVA_M2_SEED)) (/, \$$HOME or the repository root); use a dedicated directory" >&2; exit 1 ;; esac
+	@rm -rf "$(JAVA_M2_SEED)"
+	@mkdir -p "$(JAVA_M2_SEED)"
+	@id=$$(docker create $(JAVA_IMAGE)) && \
+		{ docker cp "$$id:/opt/m2/." "$(JAVA_M2_SEED)" ; st=$$? ; docker rm "$$id" >/dev/null ; exit $$st ; }
 
 ## ---- job: sdk-js -------------------------------------------------------
 

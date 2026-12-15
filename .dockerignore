@@ -8,6 +8,8 @@ docs
 !docs/engine
 gui
 sdk
+# CI's Maven seed directory (sdk:java:m2-export); a local export must not enter builds whose context is the repo root.
+.cache
 plugins
 templates
 **/target

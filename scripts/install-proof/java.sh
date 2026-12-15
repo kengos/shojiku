@@ -22,7 +22,10 @@ echo "== install proof (java, $IMG) =="
 # The main jar is built in the GATE image, whose warmed offline Maven
 # repository makes this seconds instead of a cold plugin download. Building
 # there does not weaken the proof — the INSTALL environment below is clean.
+# JAVA_M2_SEED (an absolute path, set by make) seeds the image's Maven
+# repository; unset or empty, the build is unchanged.
 "$ROOT/scripts/docker-build.sh" -q --build-arg JAVA_VERSION="$JAVA_VER" \
+  ${JAVA_M2_SEED:+--build-context m2seed="$JAVA_M2_SEED"} \
   -f "$ROOT/sdk/java/Dockerfile" -t "$GATE_IMG" "$ROOT" >/dev/null
 
 cp -R "$ROOT/sdk/java" "$WORK/src"
@@ -31,7 +34,10 @@ docker run --rm -v "$WORK:/w" -w /w/src "$GATE_IMG" sh -euc '
     -Dmaven.javadoc.skip=true package
   cp target/shojiku-*.jar /w/ 2>/dev/null
   rm -f /w/*-sources.jar /w/*-javadoc.jar
-  cp $(find /opt/m2 -name "jna-5*.jar" | head -1) /w/jna.jar'
+  # The exact version the pom resolves: the CI seed carries older versions
+  # forward, so a name search could pick a JNA no consumer would get.
+  v=$(sed -n "s:.*<jna.version>\(.*\)</jna.version>.*:\1:p" pom.xml)
+  cp "/opt/m2/net/java/dev/jna/jna/$v/jna-$v.jar" /w/jna.jar'
 
 # The classifier jar, assembled the way a release assembles it: the binary
 # under native/ inside an archive. This is the artifact under test.

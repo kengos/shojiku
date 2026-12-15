@@ -27,6 +27,16 @@
 # supported range; the default is the FLOOR from docs/agents/sdk.md, which is
 # what a bare `make sdk:java:verify` gates on.
 ARG JAVA_VERSION=21
+
+# An empty stage, so `COPY --from=m2seed` below copies nothing and a bare build
+# is unchanged. `--build-context m2seed=<dir>` replaces it with a directory,
+# which seeds the Maven repository (/opt/m2). CI does that from an actions/cache
+# entry (make JAVA_M2_SEED=<dir>; .github/actions/java-m2-cache): Maven Central
+# rate-limits the shared runners with 429, and the warm layer below otherwise
+# resolves every plugin cold on every run. The warm RUN still runs, so a seed
+# that lacks something only fetches the difference.
+FROM scratch AS m2seed
+
 FROM maven:3.9-eclipse-temurin-${JAVA_VERSION}
 
 # openssl is the test-key generator's only dependency (scripts/gen-test-keys.sh,
@@ -47,6 +57,8 @@ ENV MAVEN_OPTS="-Dmaven.repo.local=/opt/m2"
 # A named locale and UTF-8, so the JVM and javadoc do not fall back to a bare
 # environment's empty one — and so test fixtures with non-ASCII read correctly.
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8
+
+COPY --from=m2seed / /opt/m2/
 
 # Only what resolves the dependency graph, so a change to src/ does not re-run
 # the resolve.
@@ -87,12 +99,22 @@ class WarmTest {
   }
 }
 JAVA
-mvn -B dependency:go-offline
+# Offline first: with a complete seed this makes no request to Central at all
+# (the daily maven-metadata refresh included). A bare local build has an empty
+# repository, so the offline try fails fast and the online path runs as before.
+# `if` rather than `||`/`&&`, so errexit still applies to the online branch.
+# go-offline is named by groupId:artifactId without a version, so the version
+# comes from the pin in sdk/java/pom.xml and no prefix lookup is needed.
+if mvn -B -o -Dmaven.javadoc.skip=true verify; then
+  :
+else
+  mvn -B org.apache.maven.plugins:maven-dependency-plugin:go-offline
 # javadoc is SKIPPED here and only here: the throwaway class is package-private,
 # and javadoc exits non-zero with "no public or protected classes found to
 # document". The plugin is still resolved — the skip is checked inside the mojo,
 # after Maven has fetched it — which is all this layer is for.
-mvn -B -Dmaven.javadoc.skip=true verify
+  mvn -B -Dmaven.javadoc.skip=true verify
+fi
 cd /
 rm -rf /warm
 WARM

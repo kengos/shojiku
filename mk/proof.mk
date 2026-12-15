@@ -31,7 +31,7 @@ proof\:java: ## Install proof: platform classifier jar on a consumer classpath
 	@$(call gate,_proof-java,proof:java)
 
 _proof-java: _engine-capi-lib
-	@JAVA_VER=$(JAVA_VER) GATE_IMG=$(JAVA_IMAGE) sh scripts/install-proof/java.sh
+	@JAVA_VER=$(JAVA_VER) JAVA_M2_SEED=$(if $(JAVA_M2_SEED),$(abspath $(JAVA_M2_SEED))) GATE_IMG=$(JAVA_IMAGE) sh scripts/install-proof/java.sh
 proof\:js: ## Install proof: napi addon inside a platform package
 	@$(call gate,_proof-js,proof:js)
 
