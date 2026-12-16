@@ -143,3 +143,15 @@ fn grow_shares_stays_finite_under_hostile_scale_weights() {
     assert!(shares.iter().all(|s| s.is_finite()), "{shares:?}");
     assert_eq!(shares[0], 200.0);
 }
+
+#[test]
+fn centered_start_places_a_size_in_the_middle_of_an_extent() {
+    assert_eq!(centered_start(10.0, 100.0, 40.0), 40.0);
+    assert_eq!(centered_start(0.0, 100.0, 100.0), 0.0);
+}
+
+#[test]
+fn centered_start_overflows_toward_the_start_when_the_size_exceeds_the_extent() {
+    assert_eq!(centered_start(0.0, 20.0, 30.0), -5.0);
+    assert_eq!(centered_start(10.0, 20.0, 30.0), 5.0);
+}

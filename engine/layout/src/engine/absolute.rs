@@ -9,11 +9,11 @@
 //! and the depth a nested container lays out at — all three read off
 //! [`Placement`].
 
-use shojiku_core::Item;
+use shojiku_core::{Item, OptBox};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::visibility::{self, Visibility};
-use super::{Atom, Basis, Ctx, PageBuild, marks::box_y};
+use super::{Atom, Basis, Ctx, PageBuild};
 
 /// Where an absolutely placed item sits.
 #[derive(Debug, Clone, Copy)]
@@ -91,6 +91,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
         out
     }
 
+    /// The vertical offset of an absolutely placed child: its authored
+    /// `box.y` resolved against `basis`. `0.0` when the child has no box,
+    /// its box has no `y`, or `y` does not resolve (the resolution reports
+    /// that itself). The resolution can push a diagnostic, so the order of
+    /// the call matters: `text`, `container` and `table` call this before
+    /// building their atom, and `rect`, `image`, `qr_code`, `list`,
+    /// `char_grid`, `ellipse` and `checkbox` call it after.
+    fn authored_dy(&mut self, b: Option<&OptBox>, basis: &Basis) -> f64 {
+        self.resolve_y(b.and_then(|b| b.y), basis).unwrap_or(0.0)
+    }
+
     /// Lays out one absolutely placed item against `basis` and returns
     /// its atom plus its `box.y` offset, or `None` when the item draws
     /// nothing (a builder declined it, or `placement` does not take its
@@ -104,14 +115,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
     ) -> Option<(Atom, f64)> {
         match item {
             Item::Text(text) => {
-                let dy = self
-                    .resolve_y(text.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(text.box_.as_ref(), basis);
                 Some((self.text_atom(text, basis), dy))
             }
             Item::Rect(rect) => {
                 let atom = self.rect_atom(rect, basis)?;
-                let dy = self.resolve_y(rect.box_.y, basis).unwrap_or(0.0);
+                let dy = self.authored_dy(Some(&rect.box_), basis);
                 Some((atom, dy))
             }
             Item::Line(line) => {
@@ -126,38 +135,28 @@ impl<'a, 'b> Ctx<'a, 'b> {
             }
             Item::Image(image) => {
                 let atom = self.guarded_image_atom(image, basis)?;
-                let dy = self
-                    .resolve_y(image.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(image.box_.as_ref(), basis);
                 Some((atom, dy))
             }
             Item::Container(container) => {
-                let dy = self
-                    .resolve_y(container.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(container.box_.as_ref(), basis);
                 let atom = self.container_atom(container, basis, placement.depth())?;
                 Some((atom, dy))
             }
             Item::QrCode(qr) => {
                 let atom = self.qr_atom(qr, basis)?;
-                let dy = self
-                    .resolve_y(qr.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(qr.box_.as_ref(), basis);
                 Some((atom, dy))
             }
             Item::List(list) => {
                 let atom = self.list_atom(list, basis)?;
-                let dy = self
-                    .resolve_y(list.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(list.box_.as_ref(), basis);
                 Some((atom, dy))
             }
             Item::Table(table) => {
                 // A positioned table is one bounded block at `box.y` (no
                 // pagination — only the flow body paginates).
-                let dy = self
-                    .resolve_y(table.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(table.box_.as_ref(), basis);
                 let atom = self.guarded_table_atom(table, basis)?;
                 Some((atom, dy))
             }
@@ -165,19 +164,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 // One sheet: content past it warns `char_grid_overflow` and
                 // is dropped (no pagination outside the flow body).
                 let atom = self.char_grid_atom(grid, basis)?;
-                let dy = self
-                    .resolve_y(grid.box_.clone().unwrap_or_default().y, basis)
-                    .unwrap_or(0.0);
+                let dy = self.authored_dy(grid.box_.as_ref(), basis);
                 Some((atom, dy))
             }
             Item::Ellipse(e) => {
                 let atom = self.ellipse_atom(e, basis)?;
-                let dy = self.resolve_y(box_y(e.box_.as_ref()), basis).unwrap_or(0.0);
+                let dy = self.authored_dy(e.box_.as_ref(), basis);
                 Some((atom, dy))
             }
             Item::Checkbox(c) => {
                 let atom = self.checkbox_atom(c, basis)?;
-                let dy = self.resolve_y(box_y(c.box_.as_ref()), basis).unwrap_or(0.0);
+                let dy = self.authored_dy(c.box_.as_ref(), basis);
                 Some((atom, dy))
             }
             Item::PageNumber(pn) => match placement {

@@ -2,13 +2,13 @@
 //! draw into the cell box (decoration + centered media), scaling to the
 //! row height rather than driving it.
 
-use crate::engine::overflow::exceeds;
-use crate::tree::{ClipShape, ImageShape, LayoutItem};
+use crate::tree::LayoutItem;
 use shojiku_core::{EcLevel, ImageFit};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::centered_start;
 
 use super::super::Ctx;
-use super::super::image_fit::fitted_size;
+use super::super::image_fit::{fitted_image_item, fitted_size};
 use super::geom::cell_inset;
 use super::rows::Cell;
 
@@ -43,8 +43,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         self.qr_modules(
             content,
             EcLevel::default(),
-            cx + padding + (cw - side) / 2.0,
-            padding + (ch - side) / 2.0,
+            centered_start(cx + padding, cw, side),
+            centered_start(padding, ch, side),
             side,
             items,
         );
@@ -71,26 +71,13 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let (dw, dh) = fitted_size(fit, asset.intrinsic_size(), cw, ch, &mut self.diags);
         let clips_to_viewport = asset.clips_to_viewport();
         let opacity = self.sane_opacity(cell.computed.opacity);
-        let shape = LayoutItem::Image(ImageShape {
-            asset_id: asset_id.to_string(),
-            x: cx + padding + (cw - dw) / 2.0,
-            y: padding + (ch - dh) / 2.0,
-            w: dw,
-            h: dh,
+        items.push(fitted_image_item(
+            asset_id.to_string(),
+            (dw, dh),
+            clips_to_viewport,
+            (cx + padding, padding, cw, ch),
             opacity,
-            link: None,
-        });
-        if clips_to_viewport || exceeds(dw, cw) || exceeds(dh, ch) {
-            items.push(LayoutItem::Clip(ClipShape {
-                x: cx + padding,
-                y: padding,
-                w: cw,
-                h: ch,
-                items: vec![shape],
-                ..Default::default()
-            }));
-        } else {
-            items.push(shape);
-        }
+            None,
+        ));
     }
 }

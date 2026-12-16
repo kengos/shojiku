@@ -1,13 +1,15 @@
 //! Slot emission: the document-order tail every box-children walk (flex and
 //! grid) shares, plus the flow body's horizontal auto-margin shift.
 
-use shojiku_core::AlignItems;
+use shojiku_core::{AlignItems, Item};
 use shojiku_layout_box::{ResolvedBox, cross_offset};
 
 use crate::boxes::{PlacedBox, translate_boxes, translate_boxes_x};
 use crate::tree::LayoutItem;
 
+use super::super::visibility::Visibility;
 use super::super::{Atom, Basis, translate, translate_x};
+use super::kind::FlexKind;
 
 /// One laid-out child, in document order (paint order is preserved).
 pub(in crate::engine) enum Slot {
@@ -16,6 +18,39 @@ pub(in crate::engine) enum Slot {
     /// Flex/grid item; its main/cross offsets are computed after the
     /// pass.
     Flex(Atom),
+}
+
+impl Slot {
+    /// The atoms of the flex/grid items among `slots`, in document order
+    /// (the absolutely positioned children are left out).
+    pub(in crate::engine) fn flex_atoms(slots: &[Slot]) -> Vec<&Atom> {
+        slots
+            .iter()
+            .filter_map(|slot| match slot {
+                Slot::Flex(atom) => Some(atom),
+                Slot::Abs(..) => None,
+            })
+            .collect()
+    }
+}
+
+/// The children that join a flex or grid sequence, in document order, each
+/// with its index in `items` and its [`FlexKind`]: the children that are
+/// not collapsed and that [`FlexKind::of`] classifies. A child with
+/// `box.x` or `box.y` is left out, and so is every kind that
+/// [`FlexKind::of`] does not map: `line`, `page_number`, `repeat`,
+/// `repeat_flow` and `page_break`. `visibility` has one entry per entry
+/// of `items`.
+pub(in crate::engine) fn flex_participants<'i, 'v>(
+    items: &'i [Item],
+    visibility: &'v [Visibility],
+) -> impl Iterator<Item = (usize, FlexKind<'i>)> + use<'i, 'v> {
+    items
+        .iter()
+        .zip(visibility)
+        .enumerate()
+        .filter(|(_, (_, visibility))| !visibility.is_collapsed())
+        .filter_map(|(i, (item, _))| FlexKind::of(item).map(|kind| (i, kind)))
 }
 
 /// Emits laid-out slots in document order: absolute children at their
@@ -101,3 +136,6 @@ pub(in crate::engine) fn h_auto_margin(atom: Atom, region: &Basis) -> Atom {
         rb: atom.rb,
     }
 }
+
+#[cfg(test)]
+mod tests;

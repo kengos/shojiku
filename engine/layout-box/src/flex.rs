@@ -71,6 +71,15 @@ pub fn cross_offset(free: f64, align: AlignItems, auto_lead: bool, auto_trail: b
     }
 }
 
+/// The start of a `size`-long span centered in an `extent`-long span that
+/// starts at `start`: `start + (extent - size) / 2.0`. A `size` longer than
+/// `extent` gives a start before `start` (the span overflows on both
+/// sides equally). This is the `alignItems: center` offset of
+/// [`cross_offset`] added to `start`.
+pub fn centered_start(start: f64, extent: f64, size: f64) -> f64 {
+    start + (extent - size) / 2.0
+}
+
 /// The share each auto main-axis margin absorbs: auto margins split the
 /// free space equally and take it all before `justifyContent` sees any
 /// (CSS order); nothing to absorb when space is short.

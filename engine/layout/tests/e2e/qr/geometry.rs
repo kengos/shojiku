@@ -38,6 +38,43 @@ sections:
     }
 }
 
+/// First module rect `(x, y)` of a `TEST1` code (version 1, 21 modules, so
+/// 29 modules with the quiet zone) in an absolute box of `w` by `h`.
+fn first_module_in_box(w: u32, h: u32) -> (f64, f64) {
+    let (doc, diags) = run(
+        &format!(
+            r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: absolute
+    items:
+      - type: qr_code
+        box: {{ x: 0, y: 0, w: {w}, h: {h} }}
+        text: TEST1
+"#
+        ),
+        json!({}),
+    );
+    assert!(diags.items.is_empty(), "unexpected diagnostics: {diags:?}");
+    let first = qr_rects(&doc.pages[0])[0];
+    (first.x, first.y)
+}
+
+#[test]
+fn code_in_a_box_taller_than_wide_centers_vertically() {
+    // side = min(58, 100) = 58, module = 58 / 29 = 2pt, quiet zone = 4 * 2 = 8pt.
+    // x = 0 + 8 = 8; y = (100 - 58) / 2 + 8 = 29.
+    assert_eq!(first_module_in_box(58, 100), (8.0, 29.0));
+}
+
+#[test]
+fn code_in_a_box_wider_than_tall_centers_horizontally() {
+    // side = min(100, 58) = 58, module = 2pt, quiet zone = 8pt.
+    // x = (100 - 58) / 2 + 8 = 29; y = 0 + 8 = 8.
+    assert_eq!(first_module_in_box(100, 58), (29.0, 8.0));
+}
+
 #[test]
 fn higher_error_correction_needs_more_smaller_modules() {
     // 20 alphanumeric chars: low fits version 1 (29 total modules →

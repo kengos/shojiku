@@ -8,11 +8,8 @@
 
 mod presence;
 
-#[cfg(test)]
-mod tests;
-
 use crate::tree::{LayoutItem, PathShape, RectShape};
-use shojiku_core::{CheckboxItem, EllipseItem, Length, OptBox, Style};
+use shojiku_core::{CheckboxItem, EllipseItem, Style};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_image::PathCmd;
 
@@ -40,14 +37,6 @@ pub(in crate::engine) struct ShapePaint {
     /// `backgroundColor` fill.
     pub fill: Option<(f32, f32, f32)>,
     pub opacity: f32,
-}
-
-/// The absolute `y` of an ellipse's or a checkbox's optional box (its frame
-/// may be omitted for auto-sizing), for `absolute_atom`'s offset. Pure so
-/// its box-absent / y-absent / present branches are unit-testable without a
-/// full layout.
-pub(in crate::engine) fn box_y(b: Option<&OptBox>) -> Option<Length> {
-    b.and_then(|b| b.y)
 }
 
 /// Check-mark stroke width as a fraction of the box's shorter side, with

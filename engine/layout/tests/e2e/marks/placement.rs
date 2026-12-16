@@ -83,3 +83,35 @@ sections:
         panic!("first cmd is a MoveTo");
     }
 }
+
+#[test]
+fn an_absolute_checkbox_sits_at_its_authored_box_y_or_at_the_top_without_one() {
+    // The first checkbox authors `box.y` in points, the second authors
+    // `box.y` as a `%` of the 100pt container height, and the third
+    // authors only `box.x`, so its vertical offset is 0.
+    let (doc, diags) = run(
+        r#"
+page: { size: A4, margin: 0 }
+sections:
+  body:
+    type: flow
+    items:
+      - type: container
+        box: { x: 0, y: 0, w: 200, h: 100 }
+        items:
+          - type: checkbox
+            box: { x: 5, y: 12, w: 10, h: 10 }
+          - type: checkbox
+            box: { x: 30, y: 25%, w: 10, h: 10 }
+          - type: checkbox
+            box: { x: 60, w: 10, h: 10 }
+"#,
+        json!({}),
+    );
+    let ys: Vec<(f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.x, r.y))
+        .collect();
+    assert_eq!(ys, vec![(5.0, 12.0), (30.0, 25.0), (60.0, 0.0)]);
+    assert!(diags.is_empty(), "{diags:?}");
+}

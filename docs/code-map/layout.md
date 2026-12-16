@@ -29,7 +29,10 @@
   parent HANDS DOWN (a `stretch` row's cross size, a column child's `flexGrow`
   share) — kept apart from `Basis.h`, which stays purely the `%` base.
 - `flex.rs` — flex distribution math, axis-generic pure fns
-  (`main_spacing`/`cross_offset`/`auto_share`/`equal_share`/`grow_shares`);
+  (`main_spacing`/`cross_offset`/`centered_start` — the start of a span
+  centered in an extent, the centering formula the layout engine's
+  image, QR, anchor, `char_grid` and ruby placements share —
+  `auto_share`/`equal_share`/`grow_shares`);
   `flex/item.rs` — `FlexItem { basis, weight, min, max }` (`FlexItem::outer`
   builds one from an outer basis + border-box bounds + main margin);
   `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes (`FlexItem` →
@@ -136,7 +139,9 @@ Wire types stay in core; content measurement stays in layout.
   not in the cascade, since an inherited value can be hostile too.
 - `engine/flow.rs` — the flow item walk; `engine/flow/layouter.rs` —
   `FlowLayouter`, the paginating cursor (page breaks, the `MAX_PAGES`
-  runaway cap, atom placement = vertical fit + horizontal-overflow check).
+  runaway cap, atom placement = vertical fit + horizontal-overflow check;
+  `region_h` is the region's height and `remaining` the height from the
+  cursor to the region bottom).
   `PageBuilds` is a list of pages that starts with one page and has no way to
   remove one, so `last_mut` always returns a page; `page_at` returns `None`
   only when the `MAX_PAGES` limit is reached.
@@ -147,7 +152,8 @@ Wire types stay in core; content measurement stays in layout.
   `Container { depth }`) carries the only differences: `page_number`
   draws only in a band, each placement raises its OWN rejection code for
   `page_number` / `repeat` / `repeat_flow` / `page_break`, and a nested
-  container lays out one level deeper. Returns `(atom, dy)`; the caller
+  container lays out one level deeper. `authored_dy` resolves a child's
+  authored `box.y` (0 without a box or a `y`). Returns `(atom, dy)`; the caller
   emits it. Also `place_absolute_items`, the ONE item walk a band and the
   absolute body share (`child_visibility` verdicts, `items[i]` path
   segments, a hidden item blanked via `draw_mark`/`blank_since`), handing
@@ -230,7 +236,9 @@ Wire types stay in core; content measurement stays in layout.
   `engine/anchor.rs`); margins are added to atoms via
   `with_vertical_margin` (the leaf atoms with a resolved box call it through `Atom::boxed`; the text paginators and bands call it directly), so flow/absolute/container placement space them
   identically. `engine/image_fit.rs`'s `fitted_size` is the shared
-  `object-fit` math (also used by `engine/table/content.rs`'s image
+  `object-fit` math and `fitted_image_item` the shared image item built from
+  its result (centered in the content box, wrapped in a `Clip` for an SVG or
+  an overflowing size; both used by `engine/table/content.rs`'s image
   cells), with a drawn side over `MAX_RESOLVED_PT` replaced by the
   `contain` size and reported `length_out_of_range` — `none`/`cover` are
   the fits a content box does not bound, and the renderers scale every
@@ -253,7 +261,10 @@ Wire types stay in core; content measurement stays in layout.
   `engine/flex/kind.rs` (`FlexKind` — the participating-child
   classification + its authored-box accessor);
   `engine/flex/slots.rs` (`Slot`/`emit_slots`, the document-order tail
-  the grid walk shares, plus `h_auto_shift` — the horizontal offset from the
+  the grid walk shares, `Slot::flex_atoms` — the atoms of the flex/grid
+  items among the slots — `flex_participants` — the non-collapsed children
+  `FlexKind::of` accepts, with their indices, which the flex walk, the grid
+  count and the grid cell assignment share, plus `h_auto_shift` — the horizontal offset from the
   left/right `auto` margins or the cross `align`, also read by column flex and flow tables — and `h_auto_margin` — horizontal-only ON
   PURPOSE: its consumers include grid cells, `char_grid` sheets,
   `repeat_flow` cards and both text paginators, and grid cells already

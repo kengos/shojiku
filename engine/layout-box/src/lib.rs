@@ -19,8 +19,8 @@ mod resolve;
 mod resolved;
 
 pub use flex::{
-    FlexItem, auto_share, cross_offset, equal_share, grow_shares, hypotheticals_fit, main_spacing,
-    resolve_flex_lengths,
+    FlexItem, auto_share, centered_start, cross_offset, equal_share, grow_shares,
+    hypotheticals_fit, main_spacing, resolve_flex_lengths,
 };
 pub use grid::{equal_track, gaps_total, span_extent, track_offsets};
 pub use insets::Insets;

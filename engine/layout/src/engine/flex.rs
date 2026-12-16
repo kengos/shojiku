@@ -22,10 +22,12 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 mod child;
 
 use super::absolute::Placement;
-use super::{Atom, Basis, Ctx};
+use super::{Basis, Ctx};
 
 pub(in crate::engine) use kind::FlexKind;
-pub(in crate::engine) use slots::{Slot, emit_slots, h_auto_margin, h_auto_shift};
+pub(in crate::engine) use slots::{
+    Slot, emit_slots, flex_participants, h_auto_margin, h_auto_shift,
+};
 
 /// Runaway cap on the placements the layout walk makes a SECOND time.
 ///
@@ -123,12 +125,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // A collapsed child leaves the plan as well as the walk, which is
         // what gives its siblings the space back: in a row `plan_row`
         // divides the width among the survivors only.
-        let kinds: Vec<(usize, FlexKind)> = items
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| !visibility[*i].is_collapsed())
-            .filter_map(|(i, c)| FlexKind::of(c).map(|k| (i, k)))
-            .collect();
+        let kinds: Vec<(usize, FlexKind)> = flex_participants(items, &visibility).collect();
         let row = spec.direction == FlexDirection::Row;
         let bases = match spec.direction {
             FlexDirection::Row => Some(self.plan_row(&kinds, inner, &spec, clipped, depth)),
@@ -214,13 +211,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
         // Pass 2: main/cross offsets for the flex items that produced
         // atoms (a skipped child leaves its planned row slot empty).
-        let flex_atoms: Vec<&Atom> = slots
-            .iter()
-            .filter_map(|slot| match slot {
-                Slot::Flex(atom) => Some(atom),
-                Slot::Abs(..) => None,
-            })
-            .collect();
+        let flex_atoms = Slot::flex_atoms(&slots);
         let offs = match spec.direction {
             FlexDirection::Column => self.column_offsets(&flex_atoms, inner, &spec),
             FlexDirection::Row => offsets::row_cross(&flex_atoms, inner, &spec, self.input.fonts),

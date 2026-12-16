@@ -8,6 +8,7 @@ use std::collections::HashMap;
 
 use shojiku_core::{TextItem, TextOrientation};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::centered_start;
 
 use super::super::super::{Atom, Basis, Ctx};
 use super::{Cell, MIN_RUBY_PT, fit, match_entries, push_ruby_items, slice_extent};
@@ -81,7 +82,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     // Flush against the right edge of the base run's em
                     // cell (JLREQ: ruby sits right of its base).
                     x: em_right(line.x + column_axis(block.line_height), se.size),
-                    y: line.y + se.at + (se.extent - read_ext) / 2.0,
+                    y: centered_start(line.y + se.at, se.extent, read_ext),
                     width: read_ext,
                     runs: Vec::new(),
                 },

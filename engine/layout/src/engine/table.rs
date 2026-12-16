@@ -116,7 +116,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let total_h = group_atom.as_ref().map_or(0.0, |a| a.height)
                 + header_atom.as_ref().map_or(0.0, |a| a.height)
                 + row_atoms.iter().map(|a| a.height).sum::<f64>();
-            if !layouter.fits(total_h) && total_h <= layouter.region_bottom - layouter.region_top {
+            if !layouter.fits(total_h) && total_h <= layouter.region_h() {
                 layouter.break_page(&mut self.diags);
             }
         }

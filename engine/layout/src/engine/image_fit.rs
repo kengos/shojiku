@@ -1,9 +1,13 @@
 //! Image `fit` math: the drawn size of an asset in its content box, held
-//! to the layout length cap. Shared by image items and image table cells.
+//! to the layout length cap, and the layout item that draws the asset at
+//! that size. Shared by image items and image table cells.
 
 use shojiku_core::ImageFit;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
-use shojiku_layout_box::MAX_RESOLVED_PT;
+use shojiku_layout_box::{MAX_RESOLVED_PT, centered_start};
+
+use super::overflow::exceeds;
+use crate::tree::{ClipShape, ImageShape, LayoutItem};
 
 /// `object-fit` math (CSS): the drawn size for an `iw × ih` asset in a
 /// `cw × ch` content box. Aspect-preserving: `contain` fits inside
@@ -51,6 +55,46 @@ pub(super) fn fitted_size(
             .arg("max", MAX_RESOLVED_PT),
     );
     fit_size(ImageFit::Contain, intrinsic, cw, ch)
+}
+
+/// The layout item for an image of `drawn = (dw, dh)` centered in the
+/// content box `content = (x, y, w, h)`: an [`ImageShape`], wrapped in a
+/// [`ClipShape`] over the content box when `clips_to_viewport` is set
+/// (an SVG, whose paths may leave its `viewBox`) or when the drawn width
+/// or height exceeds the content box (`cover`/`none`). A raster that fits
+/// stays a bare shape, with no clip node.
+///
+/// `drawn` is the result of [`fitted_size`], which the caller runs where
+/// its diagnostics belong in the walk; this function pushes none.
+pub(super) fn fitted_image_item(
+    asset_id: String,
+    (dw, dh): (f64, f64),
+    clips_to_viewport: bool,
+    (x, y, w, h): (f64, f64, f64, f64),
+    opacity: f32,
+    link: Option<String>,
+) -> LayoutItem {
+    let shape = LayoutItem::Image(ImageShape {
+        asset_id,
+        x: centered_start(x, w, dw),
+        y: centered_start(y, h, dh),
+        w: dw,
+        h: dh,
+        opacity,
+        link,
+    });
+    if clips_to_viewport || exceeds(dw, w) || exceeds(dh, h) {
+        LayoutItem::Clip(ClipShape {
+            x,
+            y,
+            w,
+            h,
+            items: vec![shape],
+            ..Default::default()
+        })
+    } else {
+        shape
+    }
 }
 
 #[cfg(test)]

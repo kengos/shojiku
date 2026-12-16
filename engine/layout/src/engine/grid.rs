@@ -22,7 +22,7 @@ use crate::tree::LayoutItem;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::absolute::Placement;
-use super::flex::{FlexKind, Slot, emit_slots, h_auto_margin};
+use super::flex::{FlexKind, Slot, emit_slots, flex_participants, h_auto_margin};
 use super::visibility::Visibility;
 use super::{Atom, Basis, Ctx};
 
@@ -61,11 +61,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // knowable from the spec without any size, which is what breaks
         // the circle.
         let cols = cells::spec_columns(b.columns.as_ref());
-        let n_grid = items
-            .iter()
-            .zip(visibility)
-            .filter(|(i, v)| !v.is_collapsed() && FlexKind::of(i).is_some())
-            .count();
+        let n_grid = flex_participants(items, visibility).count();
         // Row spans can reach past the count-derived bound; an explicit
         // track list keeps every authored row regardless of child count.
         let explicit_len = match b.rows.as_ref() {
@@ -180,13 +176,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // single-row child first, then row-spanning children pour any
         // leftover height into their LAST spanned row (the v1 span
         // distribution — simple and order-stable).
-        let grid_atoms: Vec<&Atom> = slots
-            .iter()
-            .filter_map(|slot| match slot {
-                Slot::Flex(atom) => Some(atom),
-                Slot::Abs(..) => None,
-            })
-            .collect();
+        let grid_atoms = Slot::flex_atoms(&slots);
         let row_hs = self.row_heights(&grid_atoms, &cells, &explicit_rows, row_gap);
 
         // Pass 2: vertical offsets — row start plus the within-span

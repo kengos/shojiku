@@ -213,3 +213,22 @@ fn a_reading_over_by_float_noise_only_keeps_its_size() {
         assert!(!warned, "mode {mode:?}");
     }
 }
+
+#[test]
+fn a_vertical_ruby_in_the_second_cell_starts_at_the_padding_top_plus_the_cell_offset() {
+    // 船 is the second cell of its column: cell offset 20 along the column.
+    // The 2-char reading is 2 x 8 = 16pt long, centred on the 20pt cell:
+    // y = (padding top 10 + cell offset 20) + (20 - 16) / 2 = 32.
+    let yaml = grid_template(
+        200.0,
+        200.0,
+        "        text: あ船《ふね》\n        grid: { charsPerLine: 3, lines: 1, cellSize: 20, lineGap: 10 }\n        writingMode: vertical_rl\n        markup: aozora\n        rubySize: 8\n        box: { padding: { top: 10 } }\n",
+    );
+    let (doc, _) = run(&yaml, json!({}));
+    let ruby = text_blocks(&doc.pages[0])
+        .into_iter()
+        .find(|b| b.font_size == 8.0)
+        .expect("ruby block");
+    assert_eq!(line_texts(ruby), vec!["ふね"]);
+    assert_eq!(ruby.lines[0].y, 32.0);
+}
