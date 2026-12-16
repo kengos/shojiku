@@ -10,7 +10,7 @@
 use shojiku_core::{GridTrack, Item, TrackSpec};
 use shojiku_layout_box::span_extent;
 
-use super::super::flex::FlexKind;
+use super::super::flex::{FlexKind, flex_participants};
 use super::super::visibility::Visibility;
 use super::super::{Basis, Ctx};
 use super::span::{CellSpan, Occupancy};
@@ -36,15 +36,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
     ) -> Vec<(usize, FlexKind<'i>, CellSpan)> {
         let mut occupancy = Occupancy::new(cols);
         let mut out = Vec::new();
-        for (i, child) in items.iter().enumerate() {
-            // A collapsed child occupies no cell — otherwise the grid
-            // keeps a hole where it would have been.
-            if visibility[i].is_collapsed() {
-                continue;
-            }
-            let Some(kind) = FlexKind::of(child) else {
-                continue;
-            };
+        // A collapsed child occupies no cell — otherwise the grid keeps a
+        // hole where it would have been.
+        for (i, kind) in flex_participants(items, visibility) {
             // The span clamp belongs to the CHILD that authored it.
             let mark = self.enter_item(format!("items[{i}]"));
             let (cs, rs) = self.clamped_spans(&kind.box_(), cols);

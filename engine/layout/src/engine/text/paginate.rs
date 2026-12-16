@@ -121,7 +121,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         self.flow_text = false;
         let anchors = std::mem::take(&mut self.ruby_anchors);
         let chrome = std::mem::take(&mut self.split_chrome);
-        let region_h = layouter.region_bottom - layouter.region_top;
+        let region_h = layouter.region_h();
         let splitting = !definite_h && exceeds(atom.height, region_h);
         // Readings ride fragments via the anchors channel; a mismatch
         // between the channel and the atom's extra text items (which
@@ -187,12 +187,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
         while i < block.lines.len() {
             // Lines that fit from the current cursor; an exhausted page
             // breaks first so capacity is measured against usable space.
-            let mut avail = layouter.region_bottom - layouter.cursor - lead_i - tail;
+            let mut avail = layouter.remaining() - lead_i - tail;
             if (avail / per_line) < 1.0 && !layouter.fresh_page {
                 if !layouter.break_page(&mut self.diags) {
                     return; // page cap hit; `page_overflow` already emitted
                 }
-                avail = layouter.region_bottom - layouter.cursor - lead_i - tail;
+                avail = layouter.remaining() - lead_i - tail;
             }
             // At least one line per fragment: a single line taller than
             // the page cannot fit anywhere — `place` warns and moves on,

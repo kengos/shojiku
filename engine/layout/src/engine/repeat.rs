@@ -96,7 +96,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // keeps its cells the size every other page draws them (the sheet
         // gets physically cut).
         let region_bottom = layouter.region_bottom;
-        let region_h = region_bottom - layouter.region_top;
+        let region_h = layouter.region_h();
         // Negative gaps would overlap the cells (and walk a slot origin
         // backwards); CSS gaps are non-negative, and the box grid and
         // `repeat_flow` already clamp theirs the same way.
@@ -186,7 +186,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             direction: repeat.grid.direction(),
         };
         if repeat.break_before() == BreakBefore::Auto && !layouter.fresh_page {
-            let avail = layouter.region_bottom - layouter.cursor;
+            let avail = layouter.remaining();
             let first_rows = pages::first_page_rows(avail, slot_h, row_gap, rows);
             if first_rows > 0 {
                 plan.first_rows = first_rows;

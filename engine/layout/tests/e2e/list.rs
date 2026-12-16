@@ -266,3 +266,34 @@ sections:
         );
     }
 }
+
+#[test]
+fn a_list_in_a_container_starts_at_its_authored_box_y() {
+    // The container content box starts at y 0 and the list authors
+    // `box.y: 30`, so the first line of the list is at y = 0 + 30 = 30
+    // and the second line at y = 30 + 10 (line height) = 40.
+    let (doc, diags) = run(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: container
+        box: { x: 0, y: 0, w: 200, h: 100 }
+        items:
+          - type: list
+            box: { x: 0, y: 30, w: 200, h: 40 }
+            data: { key: lines }
+            style: { fontSize: 10, lineHeight: 1.0 }
+"#,
+        json!({ "lines": ["a", "b"] }),
+    );
+    assert!(diags.items.is_empty(), "unexpected diagnostics: {diags:?}");
+    let ys: Vec<f64> = text_blocks(&doc.pages[0])[0]
+        .lines
+        .iter()
+        .map(|l| l.y)
+        .collect();
+    assert_eq!(ys, vec![30.0, 40.0]);
+}

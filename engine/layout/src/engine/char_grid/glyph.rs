@@ -11,6 +11,7 @@
 use crate::font::{FontFace, RunOptions, run_width, vertical_extent};
 use crate::tree::TextLine;
 use shojiku_core::{TextOrientation, TextSpacingTrim};
+use shojiku_layout_box::centered_start;
 
 use super::cells::CellChar;
 use super::geom::GridGeom;
@@ -67,8 +68,8 @@ pub(super) fn cell_glyph(cell: &CellChar, f: &CellFrame) -> GlyphPlacement {
     let dx = if cell.hang { 0.5 * bw } else { 0.0 };
     let line = TextLine {
         text,
-        x: f.origin_x + bx + (bw - w) / 2.0 + dx,
-        y: f.top + by + (bh - size) / 2.0,
+        x: centered_start(f.origin_x + bx, bw, w) + dx,
+        y: centered_start(f.top + by, bh, size),
         width: w,
         runs: Vec::new(),
     };
@@ -102,7 +103,7 @@ pub(super) fn cell_column(cell: &CellChar, f: &CellFrame) -> GlyphPlacement {
     let line = TextLine {
         text,
         x: f.origin_x + bx,
-        y: f.top + by + (bh - extent) / 2.0 + dy,
+        y: centered_start(f.top + by, bh, extent) + dy,
         width: extent,
         runs: Vec::new(),
     };

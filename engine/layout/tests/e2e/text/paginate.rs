@@ -173,3 +173,75 @@ fn the_page_cap_still_truncates_split_output() {
     assert_eq!(doc.pages.len(), 500);
     assert!(diags.iter().any(|d| d.code == "page_overflow"));
 }
+
+#[test]
+fn lines_per_fresh_page_leave_room_for_the_top_and_bottom_padding() {
+    // A 48-line item leaves 20pt of the 500pt region, which a padded block
+    // (top 5 + bottom 7 = 12pt) cannot use for a 10pt line (20 - 12 = 8),
+    // so the page breaks. The fresh page holds (500 - 12) / 10 = 48.8, so
+    // 48 lines per page: 48 + 48 + 24 of the 120 lines.
+    let (doc, _) = run(
+        &format!(
+            r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: flow
+    box: {{ x: 0, y: 0, w: 200, h: 500 }}
+    items:
+      - type: text
+        text: "{}"
+        style: {{ fontSize: 10, lineHeight: 1.0 }}
+      - type: text
+        text: "{}"
+        box: {{ padding: {{ top: 5, right: 0, bottom: 7, left: 0 }} }}
+        style: {{ fontSize: 10, lineHeight: 1.0 }}
+"#,
+            numbered_lines(48),
+            numbered_lines(120)
+        ),
+        json!({}),
+    );
+    let counts: Vec<usize> = doc
+        .pages
+        .iter()
+        .map(|p| text_blocks(p).last().map_or(0, |b| b.lines.len()))
+        .collect();
+    assert_eq!(counts, vec![48, 48, 48, 24]);
+}
+
+#[test]
+fn text_taller_than_the_remaining_space_but_fitting_a_page_moves_whole_to_the_next_page() {
+    // Region height 500pt, 10pt lines. The first text takes 40 * 10 = 400pt,
+    // leaving 100pt. The second text is 20 * 10 = 200pt: taller than the
+    // 100pt left but not taller than the 500pt region, so it moves whole to
+    // page 2 instead of splitting 10 + 10.
+    let (doc, diags) = run(
+        &format!(
+            r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: flow
+    box: {{ x: 0, y: 0, w: 200, h: 500 }}
+    items:
+      - type: text
+        text: "{}"
+        style: {{ fontSize: 10, lineHeight: 1.0 }}
+      - type: text
+        text: "{}"
+        style: {{ fontSize: 10, lineHeight: 1.0 }}
+"#,
+            numbered_lines(40),
+            numbered_lines(20),
+        ),
+        json!({}),
+    );
+    assert!(diags.items.is_empty(), "unexpected diagnostics: {diags:?}");
+    let counts: Vec<Vec<usize>> = doc
+        .pages
+        .iter()
+        .map(|p| text_blocks(p).iter().map(|b| b.lines.len()).collect())
+        .collect();
+    assert_eq!(counts, vec![vec![40], vec![20]]);
+}

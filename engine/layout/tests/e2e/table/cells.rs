@@ -298,3 +298,51 @@ fn an_image_cell_drawn_past_the_length_cap_falls_back_to_contain() {
     let images = image_shapes(&doc.pages[0]);
     assert_eq!(images[0].w, 92.0);
 }
+
+#[test]
+fn qr_cell_in_the_second_column_starts_at_the_column_x_plus_padding_plus_centring() {
+    let (doc, diags) = cell_table(
+        "          - { data: { key: name }, width: 80 }\n          - { data: { key: code }, type: qr_code, width: 80 }\n          - { data: { key: name }, width: 140 }\n",
+        json!([{ "code": "TICKET-0001", "name": "a" }]),
+        None,
+    );
+    assert!(diags.is_empty(), "{diags:?}");
+    // Column x 80, cell padding 4: inner width 80 - 8 = 72, inner height
+    // 60 - 8 = 52, so the code side is 52 and centred in the width:
+    // x = (80 + 4) + (72 - 52) / 2 = 94. The first dark module sits one
+    // 4-module quiet zone inside the 29-module square (a version-1 code
+    // plus the zone on both sides): 94 + 52 * 4 / 29.
+    let min_x = rect_shapes(&doc.pages[0])
+        .into_iter()
+        .filter(|r| r.fill == Some((0.0, 0.0, 0.0)) && r.stroke.is_none())
+        .map(|r| r.x)
+        .fold(f64::INFINITY, f64::min);
+    assert!(
+        (min_x - (94.0 + 52.0 * 4.0 / 29.0)).abs() < 1e-6,
+        "min module x {min_x}"
+    );
+}
+
+#[test]
+fn qr_cell_taller_than_wide_is_centred_vertically_in_the_padded_cell() {
+    let (doc, diags) = cell_table(
+        "          - { data: { key: code }, type: qr_code, width: 40 }\n          - { data: { key: name }, width: 260 }\n",
+        json!([{ "code": "TICKET-0001", "name": "a" }]),
+        None,
+    );
+    assert!(diags.is_empty(), "{diags:?}");
+    // Column width 40 and row height 60, cell padding 4: inner width
+    // 40 - 8 = 32, inner height 60 - 8 = 52, so the code side is 32 and is
+    // centred in the height: y = 4 + (52 - 32) / 2 = 14. The first dark
+    // module sits one 4-module quiet zone inside the 29-module square:
+    // 14 + 32 * 4 / 29.
+    let min_y = rect_shapes(&doc.pages[0])
+        .into_iter()
+        .filter(|r| r.fill == Some((0.0, 0.0, 0.0)) && r.stroke.is_none())
+        .map(|r| r.y)
+        .fold(f64::INFINITY, f64::min);
+    assert!(
+        (min_y - (14.0 + 32.0 * 4.0 / 29.0)).abs() < 1e-6,
+        "min module y {min_y}"
+    );
+}

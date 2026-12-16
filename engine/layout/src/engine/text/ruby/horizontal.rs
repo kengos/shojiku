@@ -11,6 +11,7 @@ use std::collections::HashMap;
 
 use shojiku_core::TextItem;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::centered_start;
 
 use super::super::super::{Atom, Basis, Ctx};
 use super::{Cell, MIN_RUBY_PT, fit, match_entries, push_ruby_items, slice_extent};
@@ -80,7 +81,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     // Centered over the base run's shaped extent, its
                     // bottom touching the run's em top (char_grid's
                     // horizontal convention).
-                    x: se.at + (se.extent - read_w) / 2.0,
+                    x: centered_start(se.at, se.extent, read_w),
                     y: line.y + se.top - size,
                     width: read_w,
                     runs: Vec::new(),

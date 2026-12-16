@@ -2,14 +2,13 @@
 //! the prepared asset store; cover/none clipped to the box, and every SVG
 //! clipped to it whatever the fit), and line.
 
-use crate::engine::overflow::exceeds;
-use crate::tree::{ClipShape, ImageShape, LayoutItem, LineShape};
+use crate::tree::{LayoutItem, LineShape};
 use shojiku_core::{BorderStyleKind, ImageItem, Length, RectItem};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_image::asset_key;
 
 use super::anchor::{PendingEnd, PendingKind, PendingLine};
-use super::image_fit::fitted_size;
+use super::image_fit::{fitted_image_item, fitted_size};
 use super::{Atom, Basis, Ctx, placed_box};
 
 /// Splits a `double` line into the two parallel strokes CSS draws: each a
@@ -128,36 +127,18 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let opacity = self.sane_opacity(computed.opacity);
         let mut items = Vec::with_capacity(2);
         self.push_decoration(&mut items, &computed, rb.x, w, h);
-        let shape = LayoutItem::Image(ImageShape {
-            asset_id: key,
-            x: rb.content_x() + (cw - dw) / 2.0,
-            y: rb.padding[0] + (ch - dh) / 2.0,
-            w: dw,
-            h: dh,
+        let link = self.resolve_link(image.link.as_ref(), &image.bindings);
+        items.push(fitted_image_item(
+            key,
+            (dw, dh),
+            clips_to_viewport,
+            (rb.content_x(), rb.padding[0], cw, ch),
             opacity,
-            link: self.resolve_link(image.link.as_ref(), &image.bindings),
-        });
-        // `cover`/`none` can exceed the content box; crop the overflow
-        // with an `overflow` clip over the content box. A raster under
-        // `contain`/`stretch` never overflows, so it stays a bare shape
-        // (no needless clip node) — but an SVG is clipped either way: its
-        // paths may sit outside the `viewBox` the fit math measured, and
-        // the viewport clips them (`Asset::clips_to_viewport`).
-        if clips_to_viewport || exceeds(dw, cw) || exceeds(dh, ch) {
-            items.push(LayoutItem::Clip(ClipShape {
-                x: rb.content_x(),
-                y: rb.padding[0],
-                w: cw,
-                h: ch,
-                items: vec![shape],
-                ..Default::default()
-            }));
-        } else {
-            items.push(shape);
-        }
-        // After the shape is in place, so the `cover`/`none` arm above —
-        // which buries it inside a `Clip` — is read the same way the PDF
-        // annotation walk reads it.
+            link,
+        ));
+        // After the image item is pushed, so a `Clip` wrapping it (see
+        // `fitted_image_item`) is read the same way the PDF annotation
+        // walk reads it.
         boxes[0].linked = super::link::linked(&items);
         Some(Atom::boxed(rb, h, items, boxes))
     }

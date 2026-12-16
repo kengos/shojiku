@@ -7,6 +7,7 @@
 //! margin box, is lifted by the top margin to match.
 
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::centered_start;
 
 use super::band::{BAND_PAD_FRACTION, glyph_band};
 use super::index::{Lookup, TargetIndex};
@@ -125,7 +126,10 @@ impl Ctx<'_, '_> {
             e.size.0.unwrap_or(band.w + pad * 2.0),
             e.size.1.unwrap_or(band.h + pad * 2.0),
         );
-        let (x, y) = (band.x + (band.w - w) / 2.0, band.y + (band.h - h) / 2.0);
+        let (x, y) = (
+            centered_start(band.x, band.w, w),
+            centered_start(band.y, band.h, h),
+        );
         let items = if e.drawn {
             vec![LayoutItem::Path(PathShape {
                 cmds: ellipse_cmds(x, y, w, h),

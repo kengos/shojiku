@@ -8,6 +8,7 @@ use crate::tree::{LayoutItem, RectShape};
 use qrcodegen::{QrCode, QrCodeEcc};
 use shojiku_core::{EcLevel, QrCodeItem};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::centered_start;
 
 use super::{Atom, BLACK, Basis, Ctx, placed_box};
 
@@ -68,8 +69,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         self.qr_modules(
             &content,
             qr.error_correction(),
-            rb.content_x() + (cw - side) / 2.0,
-            rb.padding[0] + (ch - side) / 2.0,
+            centered_start(rb.content_x(), cw, side),
+            centered_start(rb.padding[0], ch, side),
             side,
             &mut items,
         );

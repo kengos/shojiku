@@ -86,6 +86,17 @@ impl FlowLayouter {
         self.cursor + height <= self.region_bottom
     }
 
+    /// The height of the flow region: `region_bottom - region_top`.
+    pub(in crate::engine) fn region_h(&self) -> f64 {
+        self.region_bottom - self.region_top
+    }
+
+    /// The height of the region below the cursor:
+    /// `region_bottom - cursor`.
+    pub(in crate::engine) fn remaining(&self) -> f64 {
+        self.region_bottom - self.cursor
+    }
+
     pub(in crate::engine) fn add_gap(&mut self, gap: f64) {
         if !self.fresh_page {
             self.cursor += gap;
@@ -154,3 +165,6 @@ impl FlowLayouter {
         self.fresh_page = false;
     }
 }
+
+#[cfg(test)]
+mod tests;

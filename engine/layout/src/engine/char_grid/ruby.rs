@@ -8,6 +8,7 @@ use crate::font::{FontFace, RunOptions, run_width, vertical_extent};
 use crate::tree::{LayoutItem, TextLine};
 use shojiku_core::TextOrientation;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::centered_start;
 
 use super::sheet::{BlockPaint, text_block, vertical_block};
 use super::{Ctx, GridPrep};
@@ -79,7 +80,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     let line = TextLine {
                         text,
                         x: origin_x + cx + geom.cell + ((geom.line_gap - size) / 2.0).max(0.0),
-                        y: top + cy + (extent - total) / 2.0,
+                        y: centered_start(top + cy, extent, total),
                         width: total,
                         runs: Vec::new(),
                     };
@@ -96,7 +97,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     overflowed |= exceeds(total, extent);
                     let line = TextLine {
                         text,
-                        x: origin_x + cx + (extent - total) / 2.0,
+                        x: centered_start(origin_x + cx, extent, total),
                         y: top + cy - size,
                         width: total,
                         runs: Vec::new(),
