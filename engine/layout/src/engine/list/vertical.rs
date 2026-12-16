@@ -21,7 +21,7 @@ use shojiku_layout_box::ResolvedBox;
 use super::super::text::{
     along_offset, clamp_column_down, column_extent, column_left, vertical_decoration_specs,
 };
-use super::super::{Atom, Ctx, placed_box};
+use super::super::{Atom, Basis, Ctx, placed_box};
 use super::{EntryKeys, MAX_LIST_ENTRIES};
 
 impl Ctx<'_, '_> {
@@ -34,7 +34,7 @@ impl Ctx<'_, '_> {
         &mut self,
         list: &ListItem,
         rb: ResolvedBox,
-        w: f64,
+        basis: &Basis,
         entries: Vec<Value>,
         computed: &ComputedStyle,
         keys: &EntryKeys<'_>,
@@ -45,6 +45,7 @@ impl Ctx<'_, '_> {
         let size = self.sane_font_size(computed.font_size);
         let col_width = size * self.sane_line_height(computed.line_height);
         let letter_spacing = self.sane_letter_spacing(computed.letter_spacing);
+        let w = rb.w_or_fill(basis, 1.0);
         let content_x = rb.content_x();
         let content_w = rb.content_w(w);
 
@@ -84,12 +85,12 @@ impl Ctx<'_, '_> {
             combine,
             ..RunOptions::spacing_only(letter_spacing)
         };
-        let avail_down = rb.h.map(|h| rb.content_h(h).max(0.0));
+        let avail_down = rb.limit_h(basis, None).map(|h| rb.content_h(h));
         let texts: Vec<String> = texts
             .into_iter()
             .map(|t| match avail_down {
-                Some(max_down) => {
-                    clamp_column_down(&resolved.faces, &t, size, orient, opts, max_down)
+                Some(entry_len) => {
+                    clamp_column_down(&resolved.faces, &t, size, orient, opts, entry_len)
                 }
                 None => t,
             })
@@ -100,8 +101,8 @@ impl Ctx<'_, '_> {
             .map(|t| column_extent(&resolved.faces, t, size, orient, opts))
             .collect();
         let content_h = extents.iter().copied().fold(0.0, f64::max);
-        let max_down_align = avail_down.unwrap_or(content_h);
-        let height = rb.h.unwrap_or(content_h + rb.v_padding());
+        let height = rb.used_h(basis, content_h);
+        let max_down_align = rb.content_h(height);
 
         let lines: Vec<TextLine> = texts
             .iter()

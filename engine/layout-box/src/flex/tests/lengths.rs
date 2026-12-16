@@ -440,6 +440,15 @@ fn flex_lengths_use_the_room_when_the_weights_add_up_to_exactly_1() {
 }
 
 #[test]
+fn a_fixed_flex_item_has_its_size_as_basis_weight_0_and_no_bounds() {
+    let fixed = FlexItem::fixed(12.5);
+    assert_eq!(
+        (fixed.basis, fixed.weight, fixed.min, fixed.max),
+        (12.5, 0.0, None, None)
+    );
+}
+
+#[test]
 fn an_outer_flex_item_adds_the_main_margin_to_both_bounds() {
     let outer = FlexItem::outer(50.0, 2.0, (Some(10.0), Some(40.0)), 3.0);
     assert_eq!(

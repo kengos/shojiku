@@ -153,8 +153,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                             cx,
                             cell.width,
                             Some(row_h),
-                            row_h,
+                            Some(row_h),
                             Insets([padding; 4]),
+                            (None, None),
                         )
                     } else {
                         self.text_block(

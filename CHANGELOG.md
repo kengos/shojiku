@@ -70,6 +70,41 @@ platform binaries.
 
 ### Changed
 
+- **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
+  `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
+  `maxWidth` and `minHeight` / `maxHeight`.** They used to ignore the bounds, so a `list`
+  or vertical `text` with `maxHeight: 20` was drawn at its full height and a `flexGrow`
+  sibling in a `column` grew too tall. A box of a horizontal `list`, `char_grid` or
+  horizontal `text` shorter than its content draws the content past its
+  bottom edge, without a warning, as for a `container`.
+  In a `stretch` row (the default `alignItems`), a `list` or `char_grid`
+  without an authored `h` now takes the row's height, so its background and
+  border cover the row. The max-content width of a checkbox, which a grid's
+  `auto` column and a content-sized row child read, is its default square
+  clamped to `minWidth`/`maxWidth` too.
+  A `column` also no longer treats an auto-size `checkbox` with `flexGrow`
+  as a grower; it keeps its default size.
+
+- **A `column` counts each child at the height it is drawn at.** A `table`
+  with `flexGrow` is no longer a grower (it is drawn at its measured
+  height, as a `checkbox` is). A child that draws nothing (a `list` whose
+  data key is absent) takes neither height nor a gap, and its `minHeight`
+  no longer reduces a grower. A `text` with an authored `h` that is drawn
+  taller than its `maxHeight` is counted at that drawn height, so a grower
+  after it no longer grows past the column.
+
+- **A vertical (`vertical_rl`) `text` aligns and wraps inside its own box.**
+  A vertical `text` with no `h` and `textAlign: center` or `right` in a
+  region of definite height used to align its columns within the region
+  (a column of 20pt centred in a 200pt region was drawn at y 90); it now
+  aligns them within its own box, which is as tall as its tallest column
+  or its `minHeight`. `minHeight` and `maxHeight` now bound the length the
+  columns of a vertical `text` wrap against (a `maxHeight` of 25 wraps
+  10pt cells into columns of two) and the length of each entry column of a
+  vertical `list` (an entry is cut with a `…`); a `minHeight` taller than the
+  region wraps at the `minHeight`. A vertical `page_number` with no `h`
+  aligns within its own box likewise.
+
 - **A negative `minWidth`, `maxWidth`, `minHeight` or `maxHeight` is
   ignored, as in CSS.** It used to be applied: a negative `maxWidth` made a
   flex child 0pt wide, a negative `minWidth` with positive side margins

@@ -137,7 +137,9 @@ box: { type: grid, columns: ["auto", "1fr"] }   # label column fits its
 - The measurement is the same one flex `flexBasis: content` uses, so the
   kinds with **no** max-content width are the same — see the list on
   [flex.md](flex.md#child-key-on-a-flex-items-own-box). A cell with an
-  authored `w` contributes that width directly.
+  authored `w` contributes that width directly. A `%` `w`, `minWidth` or
+  `maxWidth` is resolved against the grid's width when the column is
+  measured and against the cell's width when the cell is drawn.
 - `auto` in a **row** list is the implicit auto row (as tall as its
   tallest child), which is what omitting the entry already means. It
   adds no machinery; it is accepted so a mixed list reads plainly.

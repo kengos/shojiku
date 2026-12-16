@@ -124,6 +124,19 @@ impl ResolvedBox {
         Some(self.clamp_h(fill))
     }
 
+    /// The border-box height a vertical text wraps its columns at and a
+    /// vertical list truncates its entries to (`None`: unlimited): the height
+    /// [`Self::h_or_fill`] gives, else `avail` (the height of the region it
+    /// sits in; `None` when that is not definite, and 0 counts as not
+    /// definite) clamped to the `minHeight`/`maxHeight` bounds. With no
+    /// definite height anywhere, a `maxHeight` alone is the limit.
+    pub fn limit_h(&self, basis: &Basis, avail: Option<f64>) -> Option<f64> {
+        self.h_or_fill(basis).or_else(|| {
+            let limit = self.clamp_h(avail.filter(|a| *a > 0.0).unwrap_or(f64::INFINITY));
+            limit.is_finite().then_some(limit)
+        })
+    }
+
     /// Clamps a height to the min/max height bounds. Authored heights are
     /// clamped at resolve; this is for the use sites that compute a height
     /// themselves ([`Self::h_or_fill`]'s fill, [`Self::auto_h`], a

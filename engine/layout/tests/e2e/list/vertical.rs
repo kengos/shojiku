@@ -181,3 +181,86 @@ fn text_decoration_draws_a_side_band_per_column() {
     // Band left edge = col_w/2 (5) + em/2 (5), right of the em cell.
     assert!((d.offset - 10.0).abs() < 1e-9, "{d:?}");
 }
+
+/// A column container (auto height) holding a vertical list of two 5-cell
+/// entries (50pt down) with `list_box` as its box body, then a 10pt rect.
+/// Returns the rect's y and the `(y, h)` of the list's box in the box index.
+fn rect_y_and_box_after_a_vertical_list(list_box: &str) -> (f64, (f64, f64)) {
+    let yaml = format!(
+        "page: {{ margin: 0 }}\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: {{ x: 0, y: 0, w: 200 }}\n        items:\n          - id: l\n            type: list\n            data: {{ key: rows }}\n            box: {{ {list_box} }}\n            style: {{ fontFamily: biz-ud-gothic, fontSize: 10, lineHeight: 1.0, writingMode: vertical_rl }}\n          - type: rect\n            style: {{ borderWidth: 1 }}\n            box: {{ w: 20, h: 10 }}\n"
+    );
+    let out = run_full(&yaml, json!({ "rows": ["あいうえお", "かきくけこ"] }));
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let placed = crate::boxes::find(&out.boxes.pages[0], "l");
+    (
+        rect_shapes(&out.document.pages[0])[0].y,
+        (placed.border.y, placed.border.h),
+    )
+}
+
+#[test]
+fn an_auto_height_vertical_list_is_drawn_at_min_height() {
+    // The longest column is 50pt down: minHeight 80 makes the box 80pt tall.
+    assert_eq!(
+        rect_y_and_box_after_a_vertical_list("minHeight: 80"),
+        (80.0, (0.0, 80.0))
+    );
+}
+
+#[test]
+fn a_vertical_list_with_max_height_cuts_each_entry_with_an_ellipsis() {
+    // maxHeight 25 fits two 10pt cells per column, so each 5-cell entry is
+    // cut to its first cell and a `…` (20pt); the box is 20pt tall.
+    let yaml = "page: { margin: 0 }\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200 }\n        items:\n          - id: l\n            type: list\n            data: { key: rows }\n            box: { maxHeight: 25 }\n            style: { fontFamily: biz-ud-gothic, fontSize: 10, lineHeight: 1.0, writingMode: vertical_rl }\n          - type: rect\n            style: { borderWidth: 1 }\n            box: { w: 20, h: 10 }\n";
+    let out = run_full(yaml, json!({ "rows": ["あいうえお", "かきくけこ"] }));
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let placed = crate::boxes::find(&out.boxes.pages[0], "l");
+    let texts: Vec<&str> = text_blocks(&out.document.pages[0])[0]
+        .lines
+        .iter()
+        .map(|l| l.text.as_str())
+        .collect();
+    assert_eq!(
+        (
+            texts,
+            rect_shapes(&out.document.pages[0])[0].y,
+            (placed.border.y, placed.border.h)
+        ),
+        (vec!["あ…", "か…"], 20.0, (0.0, 20.0))
+    );
+}
+
+/// A 100pt column holding a `flexGrow: 1` vertical list of one 2-cell entry
+/// (20pt down) with `extra_style` appended to its style, then a 20pt rect.
+/// Returns the first line's `(x, y)`.
+fn first_line_of_a_flex_grow_vertical_list(extra_style: &str) -> (f64, f64) {
+    let yaml = format!(
+        "page: {{ margin: 0 }}\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: {{ x: 0, y: 0, w: 200, h: 100 }}\n        items:\n          - type: list\n            data: {{ key: rows }}\n            box: {{ flexGrow: 1 }}\n            style: {{ fontFamily: biz-ud-gothic, fontSize: 10, lineHeight: 1.0, writingMode: vertical_rl{extra_style} }}\n          - type: rect\n            style: {{ borderWidth: 1 }}\n            box: {{ w: 20, h: 20 }}\n"
+    );
+    let (doc, diags) = run(&yaml, json!({ "rows": ["あい"] }));
+    assert!(diags.is_empty(), "{diags:?}");
+    let line = &text_blocks(&doc.pages[0])[0].lines[0];
+    (line.x, line.y)
+}
+
+#[test]
+fn a_flex_grow_vertical_list_is_drawn_at_the_flex_grow_share_of_the_column() {
+    // The 100pt column gives the list the 80pt left by the 20pt rect, and
+    // `textAlign: center` centres the 20pt column in them: (80 - 20) / 2.
+    assert_eq!(
+        first_line_of_a_flex_grow_vertical_list(", textAlign: center"),
+        (190.0, 30.0)
+    );
+    assert_eq!(first_line_of_a_flex_grow_vertical_list(""), (190.0, 0.0));
+}
+
+#[test]
+fn a_vertical_list_drawn_at_min_height_aligns_its_columns_within_the_box() {
+    // The one 20pt column is centred in the 80pt box that minHeight makes:
+    // (80 - 20) / 2.
+    let yaml = "page: { margin: 0 }\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200 }\n        items:\n          - type: list\n            data: { key: rows }\n            box: { minHeight: 80 }\n            style: { fontFamily: biz-ud-gothic, fontSize: 10, lineHeight: 1.0, writingMode: vertical_rl, textAlign: center }\n";
+    let (doc, diags) = run(yaml, json!({ "rows": ["あい"] }));
+    assert!(diags.is_empty(), "{diags:?}");
+    let line = &text_blocks(&doc.pages[0])[0].lines[0];
+    assert_eq!((line.x, line.y), (190.0, 30.0));
+}

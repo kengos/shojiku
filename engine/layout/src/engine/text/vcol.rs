@@ -12,7 +12,7 @@ use crate::font::{FontFace, RunOptions, vertical_extent};
 use crate::tree::DecorationSpec;
 use crate::wrap::no_line_end;
 use shojiku_core::{TextAlign, TextCombine, TextDecoration, TextOrientation, VerticalAlign};
-use shojiku_layout_box::Insets;
+use shojiku_layout_box::{Insets, centered_start};
 
 /// Total down-extent of a run of text in pt: the sum of the SHAPED cell
 /// advances (letter spacing and half-width punctuation trimming included) — the same
@@ -43,15 +43,15 @@ pub(in crate::engine) fn align_extent(extent: f64, hung_adv: f64) -> f64 {
     (extent - hung_adv).max(0.0)
 }
 
-/// The along-column offset (pt) for `textAlign` within a column whose
-/// inline basis is `max_down`: `left` → top (0), `center` → middle,
-/// `right` → bottom. Slack is clamped ≥ 0, so a column longer than its
-/// basis sits at the top rather than shifting up out of the box.
-pub(in crate::engine) fn along_offset(align: TextAlign, max_down: f64, extent: f64) -> f64 {
+/// The along-column offset (pt) for `textAlign` within `align_len`, the
+/// content height of the block's own box: `left` → top (0), `center` → middle,
+/// `right` → bottom. Slack is clamped ≥ 0, so a column longer than
+/// `align_len` sits at the top rather than shifting up out of the box.
+pub(in crate::engine) fn along_offset(align: TextAlign, align_len: f64, extent: f64) -> f64 {
     match align {
         TextAlign::Left => 0.0,
-        TextAlign::Center => ((max_down - extent) / 2.0).max(0.0),
-        TextAlign::Right => (max_down - extent).max(0.0),
+        TextAlign::Center => centered_start(0.0, align_len, extent).max(0.0),
+        TextAlign::Right => (align_len - extent).max(0.0),
     }
 }
 
@@ -66,29 +66,15 @@ pub(in crate::engine) fn column_left(
     content_x + content_w - (i as f64 + 1.0) * col_width
 }
 
-/// The inline extent (pt) columns wrap against: the content height of a
-/// definite box (`box_h` minus the vertical padding), else the region
-/// height `avail_h` minus the vertical padding. With no usable basis (the
-/// padding is at least as tall as `box_h`, or, when `box_h` is `None`, at
-/// least as tall as `avail_h`, which an auto-height container ancestor
-/// sets to 0) the column length is unconstrained (`INFINITY`): one column
-/// per paragraph, the CSS auto behavior, instead of one character per
-/// column against a zero height.
-pub(in crate::engine) fn column_basis(box_h: Option<f64>, avail_h: f64, padding: Insets) -> f64 {
-    let basis = padding.content_h(box_h.unwrap_or(avail_h));
-    if basis <= 0.0 { f64::INFINITY } else { basis }
-}
-
-/// The basis `textAlign` distributes slack against inside a column:
-/// `max_down` when finite, else the tallest column's extent `content_h`.
-/// Alignment distributes real slack only: an unconstrained basis
-/// (`INFINITY`) has none, so columns sit at the top.
-pub(in crate::engine) fn align_basis(max_down: f64, content_h: f64) -> f64 {
-    if max_down.is_finite() {
-        max_down
-    } else {
-        content_h
-    }
+/// The length (pt) a column wraps against: the content height of the
+/// border-box limit `limit_h` ([`ResolvedBox::limit_h`](shojiku_layout_box::ResolvedBox::limit_h)),
+/// that is `limit_h` minus the vertical padding. With no limit, or none
+/// left after the padding, the length is unconstrained (`INFINITY`): one
+/// column per paragraph, the CSS auto behavior, instead of one character
+/// per column against a zero height.
+pub(in crate::engine) fn wrap_length(limit_h: Option<f64>, padding: Insets) -> f64 {
+    let length = limit_h.map_or(0.0, |h| padding.content_h(h));
+    if length <= 0.0 { f64::INFINITY } else { length }
 }
 
 /// Column-placement geometry shared by the plain ([`super::vblock`]) and
@@ -100,9 +86,9 @@ pub(in crate::engine) struct Cols {
     pub(in crate::engine) content_w: f64,
     /// The width of one column (the line height).
     pub(in crate::engine) col_width: f64,
-    /// The along-column basis `textAlign` distributes against
-    /// ([`align_basis`]).
-    pub(in crate::engine) max_down: f64,
+    /// The length `textAlign` distributes a column's slack in: the content
+    /// height of the block's own box.
+    pub(in crate::engine) align_len: f64,
     /// The top padding.
     pub(in crate::engine) pad_top: f64,
     /// The along-column `textAlign`.
@@ -119,7 +105,7 @@ impl Cols {
     pub(in crate::engine) fn origin(&self, i: usize, align_extent: f64) -> (f64, f64) {
         (
             column_left(self.content_x, self.content_w, self.col_width, i) - self.shift,
-            self.pad_top + along_offset(self.align, self.max_down, align_extent),
+            self.pad_top + along_offset(self.align, self.align_len, align_extent),
         )
     }
 }

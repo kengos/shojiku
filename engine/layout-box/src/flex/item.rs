@@ -38,6 +38,17 @@ impl FlexItem {
         }
     }
 
+    /// An item that never grows and has no bounds: a child drawn at the
+    /// outer main size it measured (`outer_size`, margins included).
+    pub fn fixed(outer_size: f64) -> Self {
+        FlexItem {
+            basis: outer_size,
+            weight: 0.0,
+            min: None,
+            max: None,
+        }
+    }
+
     /// The item's base size: `basis` floored at zero (a non-finite or
     /// negative `basis` counts as 0), the size CSS §9.7 starts every round
     /// from.

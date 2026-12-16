@@ -47,13 +47,19 @@ cells.
 
 - **`box.h`** is the column length characters wrap against; a column that
   fills it starts a new column to its left. With no `h`, the block wraps
-  against the containing region's height.
+  against the containing region's height, clamped to `minHeight` and
+  `maxHeight` (a `minHeight` taller than the region lets the columns grow to
+  it; with no region height, a `maxHeight` alone is the length). The box of
+  a block with no `h` is as tall as its tallest wrapped column (not as the
+  length it wrapped against), raised to `minHeight` or cut to `maxHeight`.
 - **`box.w`** bounds how many columns fit; more columns than fit warn
   `vertical_text_overflow` (they still draw, extending left).
 - **`lineHeight`** is the em multiplier for the **column width** (the gap
   between columns), mirroring how it sets line spacing in horizontal text.
-- **`textAlign`** distributes a short column *along* its length:
-  `left` → top, `center` → centered, `right` → bottom.
+- **`textAlign`** distributes a short column *along* its length, inside
+  the block's own box: `left` → top, `center` → centered, `right` →
+  bottom. A block with no `h` is as tall as its tallest column, so only a
+  `minHeight` or a shorter column gives it slack.
 
 ## Character orientation (`textOrientation`)
 

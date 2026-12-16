@@ -127,8 +127,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
     /// Resolves a mark's box, requiring a positive-finite `w`/`h`. When a
     /// `default` side is given (checkbox auto-size), an absent `w`/`h`
-    /// falls back to it and is written into the box so downstream
-    /// placement (flex) sees a concrete size.
+    /// falls back to it, clamped to the box's `minWidth`/`maxWidth` (the
+    /// width) and `minHeight`/`maxHeight` (the height), and is written into
+    /// the box so downstream placement (flex) sees a concrete size.
     fn mark_box(
         &mut self,
         box_: &shojiku_core::OptBox,
@@ -137,8 +138,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
     ) -> Option<(shojiku_layout_box::ResolvedBox, f64, f64)> {
         let mut rb = self.resolve_box(box_, basis);
         if let Some(d) = default {
-            rb.w = rb.w.or(Some(d));
-            rb.h = rb.h.or(Some(d));
+            rb.w = rb.w.or(Some(rb.clamp_w(d)));
+            rb.h = rb.h.or(Some(rb.clamp_h(d)));
         }
         match (rb.w, rb.h) {
             (Some(w), Some(h)) if w.is_finite() && w > 0.0 && h.is_finite() && h > 0.0 => {

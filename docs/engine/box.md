@@ -69,7 +69,10 @@ resolve `%` against the parent width, height bounds against its height
   trailing the last ([text](text.md) § Pagination of long text); a `maxHeight`
   shorter than the content behaves like a too-short explicit `h` —
   content overflows visually, without a warning (the author set the
-  bound). A height the parent hands down (a `flexGrow` share of a
+  bound). This holds for a `container`, a `table`, a `text`, a `list` and
+  a `char_grid`. A `checkbox`'s default square is clamped the same way:
+  its width to `minWidth`/`maxWidth`, its height to `minHeight`/`maxHeight`.
+  A height the parent hands down (a `flexGrow` share of a
   column, the height of a `stretch` row) lets a horizontal `text` without
   `spans` grow to its content only up to its `maxHeight`; past that the
   content overflows visually without a warning, like an auto height.

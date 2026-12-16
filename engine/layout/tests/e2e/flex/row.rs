@@ -433,3 +433,24 @@ fn a_clipped_text_in_a_stretch_row_reserves_the_row_height_without_a_warning() {
         }
     );
 }
+
+#[test]
+fn a_row_checkbox_with_a_max_width_draws_the_width_its_slot_reserved() {
+    // The default square is wider than 3pt, so maxWidth 3 clamps it; the
+    // rect after the checkbox starts at the end of that 3pt slot and the
+    // frame is drawn 3pt wide.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, h: 40, direction: row }",
+        "- type: checkbox\n  box: { maxWidth: 3 }\n- type: rect\n  style: { borderWidth: 1 }\n  box: { w: 20, h: 10 }",
+    );
+    let (doc, diags) = run(&yaml, json!({}));
+    assert!(diags.is_empty(), "{diags:?}");
+    let rects: Vec<(f64, f64, f64, f64)> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.x, r.y, r.w, r.h))
+        .collect();
+    assert_eq!(
+        rects,
+        vec![(0.0, 0.0, 3.0, 7.6513671875), (3.0, 0.0, 20.0, 10.0)]
+    );
+}

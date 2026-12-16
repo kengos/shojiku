@@ -62,10 +62,13 @@ impl<'a, 'b> Ctx<'a, 'b> {
         match kind {
             FlexKind::Text(t) => self.text_max_content(t),
             FlexKind::Container(c) => self.container_max_content(c, basis, depth),
-            // A checkbox auto-sizes to the inherited cap-height square —
-            // the same square `plan_row` already reserves for it, so its
-            // basis and its drawn size agree by construction.
-            FlexKind::Checkbox(_) => Some(self.inherited_cap_square()),
+            // A checkbox auto-sizes to the inherited cap-height square
+            // clamped to its `minWidth`/`maxWidth`: the width `plan_row`
+            // reserves for it and `mark_box` draws.
+            FlexKind::Checkbox(_) => Some(
+                self.resolve_box(&kind.box_(), basis)
+                    .clamp_w(self.inherited_cap_square()),
+            ),
             // The remaining kinds have no intrinsic width HERE, for two
             // different reasons, both documented on docs/engine/flex.md:
             //

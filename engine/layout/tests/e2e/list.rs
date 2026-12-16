@@ -297,3 +297,73 @@ sections:
         .collect();
     assert_eq!(ys, vec![30.0, 40.0]);
 }
+
+/// A column container (auto height) holding a 5-entry list of 10pt lines
+/// (50pt of content) with `list_box` as its box body, then a 10pt rect.
+/// Returns the y of the list's last line, the y of the rect, and the
+/// `(y, h)` of the list's box in the box index.
+fn last_line_rect_and_box(list_box: &str) -> (f64, f64, (f64, f64)) {
+    let yaml = format!(
+        "page: {{ margin: 0 }}\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: {{ x: 0, y: 0, w: 200 }}\n        items:\n          - id: l\n            type: list\n            data: {{ key: lines }}\n            style: {{ fontSize: 10, lineHeight: 1.0 }}\n            box: {{ {list_box} }}\n          - type: rect\n            style: {{ borderWidth: 1 }}\n            box: {{ w: 20, h: 10 }}\n"
+    );
+    let out = run_full(&yaml, json!({ "lines": ["a", "b", "c", "d", "e"] }));
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let page = &out.document.pages[0];
+    let last = text_blocks(page)[0].lines.last().expect("last line").y;
+    let placed = crate::boxes::find(&out.boxes.pages[0], "l");
+    (
+        last,
+        rect_shapes(page)[0].y,
+        (placed.border.y, placed.border.h),
+    )
+}
+
+#[test]
+fn an_auto_height_list_is_clamped_to_max_height_and_its_last_line_is_drawn_below_the_box() {
+    // 5 lines of 10pt are 50pt of content; maxHeight 25 makes the box 25pt
+    // tall, and the last line (y 40) is drawn below it without a warning.
+    assert_eq!(
+        last_line_rect_and_box("maxHeight: 25"),
+        (40.0, 25.0, (0.0, 25.0))
+    );
+}
+
+#[test]
+fn an_auto_height_list_shorter_than_min_height_is_drawn_at_min_height() {
+    assert_eq!(
+        last_line_rect_and_box("minHeight: 80"),
+        (40.0, 80.0, (0.0, 80.0))
+    );
+}
+
+#[test]
+fn a_flex_grow_list_is_drawn_at_the_flex_grow_share_of_the_column() {
+    // The 100pt column gives the list the 80pt left by the 20pt rect.
+    let yaml = "page: { margin: 0 }\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200, h: 100 }\n        items:\n          - id: l\n            type: list\n            data: { key: lines }\n            style: { fontSize: 10, lineHeight: 1.0 }\n            box: { flexGrow: 1 }\n          - type: rect\n            style: { borderWidth: 1 }\n            box: { w: 20, h: 20 }\n";
+    let out = run_full(yaml, json!({ "lines": ["a", "b"] }));
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let placed = crate::boxes::find(&out.boxes.pages[0], "l");
+    assert_eq!(
+        (
+            rect_shapes(&out.document.pages[0])[0].y,
+            (placed.border.y, placed.border.h)
+        ),
+        (80.0, (0.0, 80.0))
+    );
+}
+
+#[test]
+fn a_list_in_a_stretch_row_takes_the_row_height() {
+    // `alignItems` defaults to `stretch`, so a list without an authored
+    // `h` is drawn as tall as the 60pt row: its border rect is 60pt tall.
+    let yaml = "page: { margin: 0 }\nsections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200, h: 60, direction: row }\n        items:\n          - id: l\n            type: list\n            data: { key: lines }\n            style: { fontSize: 10, lineHeight: 1.0, borderWidth: 1 }\n";
+    let out = run_full(yaml, json!({ "lines": ["a", "b"] }));
+    assert!(out.diagnostics.is_empty(), "{:?}", out.diagnostics);
+    let placed = crate::boxes::find(&out.boxes.pages[0], "l");
+    let rects: Vec<(f64, f64, f64, f64)> = rect_shapes(&out.document.pages[0])
+        .iter()
+        .map(|r| (r.x, r.y, r.w, r.h))
+        .collect();
+    assert_eq!(rects, vec![(0.0, 0.0, 200.0, 60.0)]);
+    assert_eq!((placed.border.y, placed.border.h), (0.0, 60.0));
+}

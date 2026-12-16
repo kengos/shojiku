@@ -17,19 +17,21 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx};
-use super::vcol::{
-    Cols, align_basis, column_basis, stack_shift, stack_width, vertical_decoration_specs,
-};
+use super::height::auto_block_height;
+use super::vcol::{Cols, stack_shift, stack_width, vertical_decoration_specs, wrap_length};
 use super::voverflow::{VColumn, VWrap, ellipsize_column, fit_columns_size, measure_columns};
 
 impl Ctx<'_, '_> {
     /// Builds a vertical text block from a resolved style. `x`/`w` are the
-    /// border box; `box_h` is the authored height (the inline extent to
-    /// wrap columns against) and `avail_h` the fallback when it is auto
-    /// (the containing region height). Lines carry absolute x (column left)
+    /// border box; `box_h` is the authored height and `limit_h` the
+    /// border-box height the columns wrap against (`ResolvedBox::limit_h`:
+    /// `box_h`, else the containing region height clamped to the
+    /// min/max height, `None` when unlimited). `h_bounds` are the box's
+    /// `minHeight`/`maxHeight`, which bound the reserved height when `box_h`
+    /// is `None` (`auto_block_height`). Lines carry absolute x (column left)
     /// and block-relative y (column top); the caller translates and owns
     /// margins / the box index.
-    #[allow(clippy::too_many_arguments)] // border box + auto-height basis + padding
+    #[allow(clippy::too_many_arguments)] // border box + authored height + wrap limit + padding + height bounds
     pub(in crate::engine) fn vertical_text_block(
         &mut self,
         content: &str,
@@ -37,8 +39,9 @@ impl Ctx<'_, '_> {
         x: f64,
         w: f64,
         box_h: Option<f64>,
-        avail_h: f64,
+        limit_h: Option<f64>,
         padding: Insets,
+        h_bounds: (Option<f64>, Option<f64>),
     ) -> Atom {
         let orient = computed.text_orientation;
         let resolved = self.resolved_chain(computed);
@@ -59,9 +62,9 @@ impl Ctx<'_, '_> {
             combine,
         };
 
-        // The column length (pt) the columns wrap against ([`column_basis`]).
-        let max_down = column_basis(box_h, avail_h, padding);
-        let mut cols = measure_columns(&v, content, size, max_down);
+        // The column length (pt) the columns wrap against ([`wrap_length`]).
+        let wrap_len = wrap_length(limit_h, padding);
+        let mut cols = measure_columns(&v, content, size, wrap_len);
 
         // The vertical overflow axis is the WIDTH: columns step left from
         // the content box's right edge, and the policy runs when more
@@ -87,9 +90,9 @@ impl Ctx<'_, '_> {
                 // authored box and the renderers cut at its edge.
                 TextOverflow::Clip => clip = true,
                 TextOverflow::Shrink => {
-                    size = fit_columns_size(&v, content, size, lh_mult, content_w, max_down);
+                    size = fit_columns_size(&v, content, size, lh_mult, content_w, wrap_len);
                     col_width = size * lh_mult;
-                    cols = measure_columns(&v, content, size, max_down);
+                    cols = measure_columns(&v, content, size, wrap_len);
                     if exceeds(stack_width(cols.len(), col_width), content_w) {
                         self.warn_columns_overflow(cols.len(), col_width, content_w);
                     }
@@ -109,7 +112,7 @@ impl Ctx<'_, '_> {
                             size,
                             orient,
                             v.opts(),
-                            max_down,
+                            wrap_len,
                         );
                         // The clamped column re-enters as a plain non-hung
                         // column (the `…` is the tail now).
@@ -120,14 +123,15 @@ impl Ctx<'_, '_> {
         }
 
         let content_h = cols.iter().map(|c| c.align_extent).fold(0.0, f64::max);
-        let block_h = box_h.unwrap_or(padding.outer_h(content_h));
+        let block_h =
+            box_h.unwrap_or_else(|| auto_block_height(padding.outer_h(content_h), h_bounds));
         let lines = place_columns(
             &cols,
             &Cols {
                 content_x,
                 content_w,
                 col_width,
-                max_down: align_basis(max_down, content_h),
+                align_len: padding.content_h(block_h),
                 pad_top: padding.top(),
                 align: computed.text_align,
                 // The CSS-logical `verticalAlign` shift of the whole

@@ -179,8 +179,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 rb.x,
                 w,
                 rb.h_or_fill(basis),
-                basis.h.unwrap_or(0.0),
+                rb.limit_h(basis, basis.h),
                 Insets(rb.padding),
+                rb.h_bounds(),
             )
         } else {
             self.text_block(

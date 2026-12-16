@@ -48,6 +48,17 @@ impl<'i> FlexKind<'i> {
         }
     }
 
+    /// Whether the child is drawn at the height `Basis.fill_h` hands it
+    /// (`h_or_fill`): `text`, `container`, `list` and `char_grid`. The
+    /// other kinds ignore `fill_h`, so a `flexGrow` on them cannot make
+    /// them taller.
+    pub(in crate::engine) fn draws_at_fill_h(&self) -> bool {
+        matches!(
+            self,
+            FlexKind::Text(_) | FlexKind::Container(_) | FlexKind::List(_) | FlexKind::CharGrid(_)
+        )
+    }
+
     /// The child's authored box (`repeat`-style defaulting).
     pub(in crate::engine) fn box_(&self) -> OptBox {
         match self {

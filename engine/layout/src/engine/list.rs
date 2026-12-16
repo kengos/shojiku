@@ -35,8 +35,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `repeat` cell `data.key` is a field of the bound element, at the
     /// top level a params key — and `scope: document` escapes to the
     /// top level from inside a cell, like any other binding.
-    /// `verticalAlign` is not applied (entries stack from the top; a
-    /// clamped list has no slack by construction).
+    /// `verticalAlign` is not applied: the entries start at the top of the
+    /// content box, also when `minHeight` or the parent's `fill_h` makes
+    /// the box taller than the entries.
     pub(super) fn list_atom(&mut self, list: &ListItem, basis: &Basis) -> Option<Atom> {
         let b = list.box_.clone().unwrap_or_default();
         let rb = self.resolve_box(&b, basis);
@@ -88,7 +89,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // A vertical writing mode turns the list into right-to-left columns
         // (one per entry); the horizontal path below is the default.
         if computed.writing_mode == shojiku_core::WritingMode::VerticalRl {
-            return Some(self.vertical_list_atom(list, rb, w, entries, &computed, &keys));
+            return Some(self.vertical_list_atom(list, rb, basis, entries, &computed, &keys));
         }
         let resolved = self.resolved_chain(&computed);
         let font_id = resolved.primary.face.id.clone();
@@ -137,7 +138,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .collect();
 
         let content_h = texts.len() as f64 * line_height;
-        let height = rb.h.unwrap_or(content_h + rb.v_padding());
+        let height = rb.used_h(basis, content_h);
         let lines: Vec<TextLine> = texts
             .iter()
             .enumerate()

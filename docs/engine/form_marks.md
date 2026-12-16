@@ -197,9 +197,10 @@ reported).
 `box.w`/`box.h` take any [Length](length.md) — pt, `%`, mm/cm/in, or
 `em`/`rem` (`w: 1rem` sizes the mark to the document text). A **checkbox**
 may omit them (or its whole `box:`) to default to the inherited font's
-cap-height square; that default is the metric size and ignores
-`minWidth`/`maxWidth`/`minHeight`/`maxHeight` (set an explicit `box.w`/
-`box.h` if you need a bounded size). A standalone **ellipse** still
+cap-height square; that default is the metric size, clamped to
+`minWidth`/`maxWidth` (the width) and `minHeight`/`maxHeight` (the height).
+A bound that clamps the default size to 0 skips the checkbox with
+`mark_missing_size`, as an authored size of 0 does. A standalone **ellipse** still
 requires a size — an absent or non-positive one warns `mark_missing_size`
 and skips. A text-anchored `mark:` never takes a size (it auto-fits the
 glyphs).

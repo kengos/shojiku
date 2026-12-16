@@ -206,3 +206,46 @@ sections:
         assert!(pn.lines[0].text.contains('／'));
     }
 }
+
+/// The first column's `(x, y)` of a vertical page number with no `h` in the
+/// footer band, with `align` appended to its style.
+fn vertical_page_number_column(align: &str) -> (f64, f64) {
+    let (doc, diags) = run(
+        &format!(
+            r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: flow
+    box: {{ x: 0, y: 0, w: 400, h: 200 }}
+    items:
+      - type: text
+        text: x
+  footer:
+    items:
+      - type: page_number
+        box: {{ x: 10, y: 10, w: 30 }}
+        format: "{{page}}／{{pages}}"
+        style: {{ fontFamily: biz-ud-gothic, fontSize: 12, writingMode: vertical_rl{align} }}
+"#
+        ),
+        json!({}),
+    );
+    assert!(!diags.has_errors(), "{diags:?}");
+    let pn = text_blocks(&doc.pages[0])
+        .into_iter()
+        .find(|t| t.vertical.is_some())
+        .expect("a vertical page number");
+    (pn.lines[0].x, pn.lines[0].y)
+}
+
+#[test]
+fn a_vertical_page_number_without_a_height_aligns_within_its_own_box() {
+    // The box is as tall as its column, so `center` has no slack to use:
+    // the column sits at the box top (y 10), where `left` puts it.
+    for align in [", textAlign: center", ""] {
+        let (x, y) = vertical_page_number_column(align);
+        assert!((x - 23.2).abs() < 1e-9, "{align}: x {x}");
+        assert_eq!(y, 10.0, "{align}");
+    }
+}
