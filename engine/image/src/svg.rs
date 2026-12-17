@@ -26,7 +26,7 @@ mod tests;
 mod walk;
 
 pub use paint::{
-    GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgPaint,
+    Affine, GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgPaint,
 };
 
 use bound::{Bound, check_viewbox};
@@ -35,7 +35,7 @@ pub(crate) use bound::{
     VIEWBOX_MIN,
 };
 pub(crate) use paint::MAX_GRADIENT_STOPS;
-use style::{Affine, PaintRef, Style};
+use style::{PaintRef, Style};
 use walk::ParseCtx;
 
 /// Caps applied while parsing untrusted SVG markup.
@@ -90,6 +90,17 @@ pub struct SvgTree {
     pub warnings: Vec<String>,
 }
 
+impl SvgTree {
+    /// The matrix that maps this tree's viewBox (`0..width`, `0..height`)
+    /// onto the box at `(x, y)` that is `w` wide and `h` tall: each axis is
+    /// scaled by box size over viewBox size, then translated to the box
+    /// origin. `width` and `height` are above zero ([`parse_svg`] checks
+    /// them), so the divisions are finite.
+    pub fn viewbox_to_box(&self, x: f64, y: f64, w: f64, h: f64) -> Affine {
+        [w / self.width, 0.0, 0.0, h / self.height, x, y]
+    }
+}
+
 /// Parses SVG markup into an [`SvgTree`], enforcing `limits`.
 pub fn parse_svg(text: &str, limits: &SvgLimits) -> Result<SvgTree, ImageError> {
     let doc = roxmltree::Document::parse(text).map_err(|e| ImageError::Svg(format!("xml: {e}")))?;
@@ -112,7 +123,7 @@ pub fn parse_svg(text: &str, limits: &SvgLimits) -> Result<SvgTree, ImageError> 
         bound: Bound::new((width, height)),
     };
     let mut paths = Vec::new();
-    let base = Affine::translate(-min_x, -min_y);
+    let base = style::Affine::translate(-min_x, -min_y);
     let style = Style {
         fill: Some(PaintRef::Solid((0.0, 0.0, 0.0))),
         stroke: None,

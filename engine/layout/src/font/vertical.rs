@@ -11,6 +11,7 @@ use shojiku_core::TextOrientation;
 use super::face::FontFace;
 use super::shape::RunOptions;
 
+mod cell;
 mod forms;
 mod shaped;
 #[cfg(test)]

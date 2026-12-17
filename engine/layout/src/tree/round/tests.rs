@@ -1,6 +1,6 @@
 //! Tests for the rounded-rect path builder and the corner clamp.
 
-use super::{Corners, rounded_rect_cmds};
+use super::{Corners, rect_cmds, rounded_rect_cmds};
 use shojiku_image::PathCmd;
 
 #[test]
@@ -113,4 +113,41 @@ fn is_square_treats_either_axis_being_zero_as_square() {
     assert!(Corners { rx: 8.0, ry: 0.0 }.is_square());
     assert!(Corners { rx: 0.0, ry: 8.0 }.is_square());
     assert!(!Corners::uniform(1.0).is_square());
+}
+
+#[test]
+fn rect_cmds_outline_the_rectangle_clockwise_from_its_top_left() {
+    assert_eq!(
+        rect_cmds(10.0, 20.0, 100.0, 50.0),
+        [
+            PathCmd::MoveTo(10.0, 20.0),
+            PathCmd::LineTo(110.0, 20.0),
+            PathCmd::LineTo(110.0, 70.0),
+            PathCmd::LineTo(10.0, 70.0),
+            PathCmd::Close,
+        ]
+    );
+}
+
+#[test]
+fn a_clamped_vertical_radius_that_underflows_to_zero_emits_the_plain_rectangle() {
+    // A 1×1 box scales the radii by 1 / (2 × 1e300); the vertical radius
+    // 1e-300 times that factor is below the smallest f64 and becomes 0.0,
+    // while the horizontal radius stays 0.5.
+    let corners = Corners {
+        rx: 1e300,
+        ry: 1e-300,
+    };
+    let c = corners.clamped(1.0, 1.0);
+    assert_eq!((c.rx, c.ry), (0.5, 0.0));
+    assert_eq!(
+        rounded_rect_cmds(10.0, 20.0, 1.0, 1.0, corners),
+        vec![
+            PathCmd::MoveTo(10.0, 20.0),
+            PathCmd::LineTo(11.0, 20.0),
+            PathCmd::LineTo(11.0, 21.0),
+            PathCmd::LineTo(10.0, 21.0),
+            PathCmd::Close,
+        ]
+    );
 }

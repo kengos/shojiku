@@ -324,7 +324,7 @@ first sentence of its `//!` header.
 - `src/lang/specs.rs` 101 — Pack value specs: number separators, per-code currency display, and semantic-unit display (plural categories + layout strings).
 - `src/lib.rs` 24 — Locale-aware value formatting.
 
-### `image` (L2) — 27 files / 4169 lines; tests 27 files / 4159 lines
+### `image` (L2) — 27 files / 4185 lines; tests 28 files / 4173 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -345,11 +345,11 @@ first sentence of its `//!` header.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 85 — Classification and decoding of raw image source strings.
 - `src/store.rs` 110 — Loaded, validated image assets addressable by id.
-- `src/svg.rs` 174 — SVG subset parsing: markup -> flattened solid-color path list.
+- `src/svg.rs` 185 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
 - `src/svg/gradient.rs` 287 ▲ — `<linearGradient>` / `<radialGradient>` support: collect gradient definitions from the document, then resolve a `url(#id)` fill against a path's bounding box into a backend-neutral [`SvgPaint`].
 - `src/svg/gradient/parse.rs` 133 — Parsing of a single gradient element and its `<stop>` children into the owned [`GradientDef`] intermediate (no document lifetime kept).
-- `src/svg/paint.rs` 124 — SVG paint: a resolved solid color or gradient.
+- `src/svg/paint.rs` 129 — SVG paint: a resolved solid color or gradient.
 - `src/svg/path.rs` 283 ▲ — Path-data parsing (`d=`) into transformed cubic commands: smooth shorthands, quadratic elevation, and arc flattening.
 - `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
@@ -380,7 +380,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 104 — The HTTP seam.
 
-### `layout` (L3) — 141 files / 21351 lines; tests 287 files / 42233 lines
+### `layout` (L3) — 143 files / 21541 lines; tests 290 files / 42613 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -498,7 +498,8 @@ first sentence of its `//!` header.
 - `src/font/shape/itemize.rs` 40 — Face itemization: split a run into maximal segments that one face covers, using the same per-char first-covering-face rule the pre-shaping code used.
 - `src/font/shape/trim.rs` 136 — Fullwidth-punctuation trimming (half-width punctuation) as a post-shaping advance adjustment — the `textSpacingTrim` mechanism.
 - `src/font/verify.rs` 68 — Font-pack integrity + embedding-rights checks at load: the manifest sha256 must match the file bytes (tamper/corruption), and the OS/2 `fsType` must permit embedding unless the pack attests a separately-held embedding license (fsType cannot express purchased embed rights).
-- `src/font/vertical.rs` 207 — Vertical glyph arrangement: the UAX#50 character-orientation classifier, real vertical shaping (GSUB `vert` / `vmtx` via harfrust, with rotated Latin shaped horizontally for kerning and ligatures), and [`arrange_vertical`] — the single home both renderers call so a vertical column is drawn exactly as layout measured it.
+- `src/font/vertical.rs` 208 — Vertical glyph arrangement: the UAX#50 character-orientation classifier, real vertical shaping (GSUB `vert` / `vmtx` via harfrust, with rotated Latin shaped horizontally for kerning and ligatures), and [`arrange_vertical`] — the single home both renderers call so a vertical column is drawn exactly as layout measured it.
+- `src/font/vertical/cell.rs` 53 — Page positions of an arranged vertical glyph ([`VGlyph`]) inside its column: where its advance cell starts, where its pen origin sits, the point a rotated glyph turns about, and the matrix to apply before the glyph is drawn.
 - `src/font/vertical/forms.rs` 77 — Vertical presentation forms and cell offsets — the closed v1 substitution / nudge tables shared by `char_grid` and the vertical text block.
 - `src/font/vertical/shaped.rs` 287 ▲ — Shaped vertical arrangement: splits a column's text into orientation segments, shapes upright segments top-to-bottom (real GSUB `vert` + `vmtx` advances via harfrust) and rotated segments horizontally (full kerning/ligatures, drawn rotated 90° clockwise), and degrades to the per-char presentation-form table when a face has no shaper.
 - `src/font/vertical/shaped/combine.rs` 142 — tate-chu-yoko (tate-chū-yoko) combined cells: runs of up to N consecutive ASCII digits (`digits N`) — or a whole run (`all`) — shaped horizontally and drawn upright in ONE 1em cell of the column.
@@ -509,13 +510,14 @@ first sentence of its `//!` header.
 - `src/fuzz/overflow.rs` 279 ▲ — The text-overflow harness the `layout_overflow` fuzz target and the corpus replay test both run.
 - `src/fuzz/shape.rs` 190 — The shaping harness the `layout_shape` fuzz target and the corpus replay test both run.
 - `src/fuzz/wrap.rs` 237 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
-- `src/lib.rs` 31 — Shojiku layout engine.
+- `src/lib.rs` 32 — Shojiku layout engine.
 - `src/style.rs` 264 — The style cascade: resolving authored [`Style`]s against inherited context into a fully concrete [`ComputedStyle`].
-- `src/tree.rs` 213 — The layout tree: fully positioned, fully formatted primitives.
+- `src/tree.rs` 215 — The layout tree: fully positioned, fully formatted primitives.
+- `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
 - `src/tree/meta.rs` 44 — Resolved document metadata: what the PDF says the document IS.
-- `src/tree/round.rs` 111 — Rounded-corner + dash vocabulary for the tree's stroked primitives, and the one rounded-rectangle path builder both renderers replay.
+- `src/tree/round.rs` 118 — Rounded-corner + dash vocabulary for the tree's stroked primitives, and the one rounded-rectangle path builder both renderers replay.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
-- `src/tree/text/view.rs` 114 — The uniform run view ([`RunView`]) both renderers draw through, and its builder [`TextBlock::line_runs`] — split from the tree types ([`super`]) for the line budget.
+- `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
 - `src/wrap.rs` 140 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
 - `src/wrap/hang.rs` 89 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
 - `src/wrap/kinsoku.rs` 202 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the line wrapper (`wrap::rich`) and the ellipsis clamp (`engine::text::overflow`).
