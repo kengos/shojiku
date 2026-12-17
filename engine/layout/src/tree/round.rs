@@ -75,6 +75,19 @@ pub struct Dash {
     pub off: f64,
 }
 
+/// The outline of the rectangle at `(x, y)`, `w` wide and `h` tall, with
+/// square corners: a closed path drawn clockwise from the top-left corner
+/// (top edge, right edge, bottom edge, then back up and [`PathCmd::Close`]).
+pub fn rect_cmds(x: f64, y: f64, w: f64, h: f64) -> [PathCmd; 5] {
+    [
+        PathCmd::MoveTo(x, y),
+        PathCmd::LineTo(x + w, y),
+        PathCmd::LineTo(x + w, y + h),
+        PathCmd::LineTo(x, y + h),
+        PathCmd::Close,
+    ]
+}
+
 /// The rounded rectangle at `(x, y, w, h)` with corner radii `corners`,
 /// as a closed path drawn clockwise from the top edge. The radii are
 /// clamped to the box first, so a caller cannot produce self-crossing
@@ -83,13 +96,7 @@ pub struct Dash {
 pub fn rounded_rect_cmds(x: f64, y: f64, w: f64, h: f64, corners: Corners) -> Vec<PathCmd> {
     let Corners { rx, ry } = corners.clamped(w, h);
     if rx <= 0.0 || ry <= 0.0 {
-        return vec![
-            PathCmd::MoveTo(x, y),
-            PathCmd::LineTo(x + w, y),
-            PathCmd::LineTo(x + w, y + h),
-            PathCmd::LineTo(x, y + h),
-            PathCmd::Close,
-        ];
+        return rect_cmds(x, y, w, h).to_vec();
     }
     let (cx, cy) = (rx * KAPPA, ry * KAPPA);
     let (r, b) = (x + w, y + h);

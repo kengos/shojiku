@@ -32,6 +32,6 @@ pub use raster::{RasterFormat, checked_dimensions, sniff};
 pub use source::{DataUriPayload, ImageSource, classify, decode_data_uri};
 pub use store::{Asset, AssetKind, AssetStore};
 pub use svg::{
-    GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgLimits,
+    Affine, GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgLimits,
     SvgPaint, SvgPath, SvgTree, parse_svg,
 };

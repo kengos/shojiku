@@ -201,7 +201,8 @@ the manifest wire's key list) lives in `docs/engine/`
   only for SVG, which is why layout clips every SVG image to its
   content box whatever the `fit`.
 - `svg.rs` — subset SVG parser root: `SvgLimits`/`SvgTree`/`parse_svg`;
-  `SvgPath.fill` is an **`SvgPaint`** = solid OR gradient. resvg/usvg
+  `SvgTree::viewbox_to_box(x, y, w, h) → Affine` maps the viewBox onto
+  a drawing box. `SvgPath.fill` is an **`SvgPaint`** = solid OR gradient. resvg/usvg
   are banned (MPL + ttf-parser). The viewBox is refused outside
   `bound::check_viewbox`'s limits before anything is walked.
 - `svg/bound.rs` — **`Bound`**, the ONE coordinate range the sink, the
@@ -235,7 +236,9 @@ the manifest wire's key list) lives in `docs/engine/`
   (`arc_to_cubics` refuses an arc whose kurbo geometry is not finite,
   which kurbo would otherwise flatten to no cubic at all). The arc tolerance scales with the radius
   kurbo resolves, capping one arc at 11 cubics.
-- `svg/paint.rs` — **`SvgPaint`**/`LinearGradient`/`RadialGradient`/
+- `svg/paint.rs` — `Affine` (`[f64; 6]`, `from_row` order; layout's
+  text matrices use it too; `GradientTransform` is an alias),
+  **`SvgPaint`**/`LinearGradient`/`RadialGradient`/
   `GradientStop`/`SpreadMode`: gradient stops in a local space + a
   `local→viewBox` affine; stop normalization + `MAX_GRADIENT_STOPS`.
 - `svg/gradient.rs` — `<linearGradient>`/`<radialGradient>` collection +

@@ -34,9 +34,14 @@ pub struct GradientStop {
     pub opacity: f32,
 }
 
+/// A 2x3 affine matrix, entries in the order of tiny-skia's
+/// `Transform::from_row(sx, ky, kx, sy, tx, ty)` (SVG `a b c d e f`):
+/// `(x, y)` maps to `(sx*x + kx*y + tx, ky*x + sy*y + ty)`.
+pub type Affine = [f64; 6];
+
 /// A gradient's local->viewBox affine (`a b c d e f`, SVG column-major).
 /// The renderer applies it as the backend gradient transform.
-pub type GradientTransform = [f64; 6];
+pub type GradientTransform = Affine;
 
 /// A linear gradient expressed in its local coordinate space.
 #[derive(Debug, Clone, PartialEq)]

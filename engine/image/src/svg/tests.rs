@@ -5,6 +5,7 @@ mod gradients;
 mod paths;
 mod range;
 mod shapes;
+mod viewbox;
 
 use super::*;
 
