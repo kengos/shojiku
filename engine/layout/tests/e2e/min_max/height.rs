@@ -118,3 +118,24 @@ sections:
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert_eq!(cell_pos(&doc.pages[0], "after"), (0.0, 60.0));
 }
+
+#[test]
+fn a_text_with_an_authored_height_still_grows_past_its_max_height_and_warns() {
+    // An authored `h` is not a height handed down by the parent: the four
+    // lines need 40pt, the authored 30pt is clamped to maxHeight 20, and the
+    // text's border box grows to its content (warn-and-grow) with a
+    // text_overflow.
+    assert_eq!(
+        crate::flex::text_grower_layout(
+            "{ x: 0, y: 0, w: 200, h: 100 }",
+            "{ h: 30, maxHeight: 20 }",
+            "",
+        ),
+        crate::flex::TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 200.0, 40.0), (0.0, 40.0, 20.0, 20.0)],
+            clips: vec![],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec!["text_overflow".to_string()],
+        }
+    );
+}

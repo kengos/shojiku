@@ -479,3 +479,46 @@ fn flex_grow_under_1_takes_only_that_fraction_of_the_leftover_height() {
         .collect();
     assert_eq!(r, vec![(0.0, 47.0), (47.0, 20.0)]);
 }
+
+#[test]
+fn a_text_grower_stops_at_its_max_height_without_a_warning() {
+    // The column hands the text a 20pt height (its flexGrow share, clamped by
+    // maxHeight 20); the four lines need 40pt, but the text's border box stays
+    // 20pt tall and the next sibling starts at y 20. The lines are laid out in
+    // full and overflow the border box visually, like an auto height capped by
+    // maxHeight, so no text_overflow is reported.
+    assert_eq!(
+        text_grower_layout(
+            "{ x: 0, y: 0, w: 200, h: 100 }",
+            "{ flexGrow: 1, maxHeight: 20 }",
+            "",
+        ),
+        TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 200.0, 20.0), (0.0, 20.0, 20.0, 20.0)],
+            clips: vec![],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec![],
+        }
+    );
+}
+
+#[test]
+fn a_clipped_text_grower_reserves_its_max_height_without_a_warning() {
+    // The text grower of `a_text_grower_stops_at_its_max_height_without_a_warning`
+    // (flexGrow 1, maxHeight 20) with `textOverflow: clip`: the text reserves
+    // the 20pt the column hands down, the lines sit in a clip box of that
+    // height, and no text_overflow is reported.
+    assert_eq!(
+        text_grower_layout(
+            "{ x: 0, y: 0, w: 200, h: 100 }",
+            "{ flexGrow: 1, maxHeight: 20 }",
+            ", textOverflow: clip",
+        ),
+        TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 200.0, 20.0), (0.0, 20.0, 20.0, 20.0)],
+            clips: vec![(0.0, 0.0, 200.0, 20.0)],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec![],
+        }
+    );
+}

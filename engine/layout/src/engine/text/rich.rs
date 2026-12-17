@@ -18,7 +18,7 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
-use super::height::fit_vertically;
+use super::height::{BoxHeight, fit_vertically};
 
 /// One span resolved for layout: content, style values (sanity-clamped),
 /// and the font chain it measures/draws with. Shared with the vertical
@@ -65,7 +65,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let w = rb.w_or_fill(basis, 1.0);
         let computed = self.resolve_style(&text.style_names, &text.style);
         let padding = Insets(rb.padding);
-        let mut atom = self.rich_block(text, &computed, rb.x, w, rb.h, padding, rb.h_bounds());
+        let mut atom = self.rich_block(
+            text,
+            &computed,
+            rb.x,
+            w,
+            BoxHeight::authored(rb.h),
+            padding,
+            rb.h_bounds(),
+        );
         let mut pb = placed_box(
             &self.current_path(),
             text.id.as_deref(),
@@ -91,7 +99,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         computed: &ComputedStyle,
         x: f64,
         w: f64,
-        box_h: Option<f64>,
+        box_h: BoxHeight,
         padding: Insets,
         h_bounds: (Option<f64>, Option<f64>),
     ) -> Atom {
@@ -118,7 +126,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let wrapped = wrap_spans(&rich, content_w, computed.line_break);
         let content_h = wrapped.len() as f64 * grid.line_height;
 
-        let avail = box_h.map(|h| padding.content_h(h));
+        let avail = box_h.definite().map(|h| padding.content_h(h));
         let mut clip = false;
         if let Some(avail) = avail
             && exceeds(content_h, avail)

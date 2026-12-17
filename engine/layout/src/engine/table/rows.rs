@@ -16,6 +16,7 @@ use crate::tree::{LayoutItem, LineShape, RectShape};
 use shojiku_core::{ContainerItem, ImageFit, VerticalAlign, WritingMode};
 use shojiku_layout_box::Insets;
 
+use super::super::text::BoxHeight;
 use super::super::{Atom, Ctx, Scope};
 use super::TableFrame;
 use super::geom::cell_inset;
@@ -161,7 +162,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                             &cell.computed,
                             cx,
                             cell.width,
-                            Some(row_h),
+                            BoxHeight::Authored(row_h),
                             Insets([padding; 4]),
                             (None, None),
                         )

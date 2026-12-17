@@ -16,7 +16,7 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Ctx};
-use super::height::fit_vertically;
+use super::height::{BoxHeight, fit_vertically};
 use super::overflow::{clamp_with_ellipsis, fit_font_size};
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -33,7 +33,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         computed: &ComputedStyle,
         x: f64,
         w: f64,
-        box_h: Option<f64>,
+        box_h: BoxHeight,
         padding: Insets,
         h_bounds: (Option<f64>, Option<f64>),
     ) -> Atom {
@@ -63,10 +63,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
         // The `textOverflow` policies act only on a definite height with
         // actual overflow — auto-height boxes grow to fit (Thinreports
-        // `expand`), and `visible` keeps today's warn-and-grow behavior
-        // (the warning below still fires when content overflows after
-        // the policy).
-        let avail = box_h.map(|h| padding.content_h(h));
+        // `expand`), and `visible` grows the block to its content with a
+        // warning, except that a block with a handed-down height stops
+        // growing at its `maxHeight`, without a warning
+        // (`super::height::block_height`,
+        // `super::height::VerticalFit::capped`).
+        let avail = box_h.definite().map(|h| padding.content_h(h));
         let mut clip = false;
         if let Some(avail) = avail
             && exceeds(content_h, avail)
@@ -139,7 +141,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             computed.vertical_align,
         );
         let (block_h, offset) = (fit.block_h, fit.offset);
-        self.warn_block_overflow(avail, content_h, clip);
+        self.warn_block_overflow(avail, content_h, clip || fit.capped);
 
         let positioned = lines::positioned_lines(
             wrapped,

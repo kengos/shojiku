@@ -22,6 +22,7 @@ mod vrich;
 pub(in crate::engine) use block::collect_missing;
 pub(super) use block::decoration_specs;
 pub(in crate::engine) use chrome::{BlockGeom, SplitChrome};
+pub(in crate::engine) use height::BoxHeight;
 // `clamp_line` serves the list entries in `engine`; `MIN_SHRINK_FONT_PT`,
 // `clamp_line`, `clamp_with_ellipsis_checked` and `fit_font_size` serve the
 // fuzz harness (`crate::fuzz::overflow`) through `engine.rs`'s re-export.
@@ -187,7 +188,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 computed,
                 rb.x,
                 w,
-                rb.h_or_fill(basis),
+                BoxHeight::of(&rb, basis),
                 Insets(rb.padding),
                 rb.h_bounds(),
             )

@@ -350,3 +350,86 @@ fn a_content_sized_row_child_starts_from_its_content_width_plus_both_side_margin
         vec![(4.0, 15.2978515625), (25.2978515625, 16.396484375)]
     );
 }
+
+#[test]
+fn a_text_in_a_stretch_row_stops_at_its_max_height_without_a_warning() {
+    // The stretch row hands the text its 100pt cross size, clamped to
+    // maxHeight 20 by the text's box; the four lines need 40pt, but the
+    // text's border box stays 20pt tall and no text_overflow is reported.
+    assert_eq!(
+        text_grower_layout(
+            "{ x: 0, y: 0, w: 200, h: 100, direction: row }",
+            "{ w: 50, maxHeight: 20 }",
+            "",
+        ),
+        TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 50.0, 20.0), (50.0, 0.0, 20.0, 20.0)],
+            clips: vec![],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec![],
+        }
+    );
+}
+
+#[test]
+fn a_text_in_an_auto_height_stretch_row_stops_at_its_max_height_without_a_warning() {
+    // The row has no height, so it measures its children for its cross size:
+    // the text measures 20pt (its 40pt content clamped by maxHeight 20) and
+    // the 20pt sibling 20pt, and the row hands the text 20pt. The text's
+    // border box stays 20pt tall and no text_overflow is reported.
+    assert_eq!(
+        text_grower_layout(
+            "{ x: 0, y: 0, w: 200, direction: row }",
+            "{ w: 50, maxHeight: 20 }",
+            "",
+        ),
+        TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 50.0, 20.0), (50.0, 0.0, 20.0, 20.0)],
+            clips: vec![],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec![],
+        }
+    );
+}
+
+#[test]
+fn a_text_in_a_stretch_row_without_a_max_height_still_grows_to_its_content_and_warns() {
+    // The row is 30pt tall and the text needs 40pt: the text's border box
+    // grows to 40pt (warn-and-grow) and both overflows are reported.
+    assert_eq!(
+        text_grower_layout(
+            "{ x: 0, y: 0, w: 200, h: 30, direction: row }",
+            "{ w: 50 }",
+            "",
+        ),
+        TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 50.0, 40.0), (50.0, 0.0, 20.0, 20.0)],
+            clips: vec![],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec![
+                "text_overflow".to_string(),
+                "container_overflow".to_string()
+            ],
+        }
+    );
+}
+
+#[test]
+fn a_clipped_text_in_a_stretch_row_reserves_the_row_height_without_a_warning() {
+    // The 30pt stretch row hands the text 30pt and the four lines need 40pt.
+    // Under `textOverflow: clip` the text reserves the 30pt, the lines sit
+    // in a clip box of that height, and no text_overflow is reported.
+    assert_eq!(
+        text_grower_layout(
+            "{ x: 0, y: 0, w: 200, h: 30, direction: row }",
+            "{ w: 50 }",
+            ", textOverflow: clip",
+        ),
+        TextGrowerLayout {
+            rects: vec![(0.0, 0.0, 50.0, 30.0), (50.0, 0.0, 20.0, 20.0)],
+            clips: vec![(0.0, 0.0, 50.0, 30.0)],
+            lines: vec![0.0, 10.0, 20.0, 30.0],
+            codes: vec![],
+        }
+    );
+}
