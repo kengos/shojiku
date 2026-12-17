@@ -7,11 +7,48 @@
 
 use shojiku_core::VerticalAlign;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
-use shojiku_layout_box::{Insets, clamp_size};
+use shojiku_layout_box::{Basis, Insets, ResolvedBox, clamp_size};
 
 use crate::engine::overflow::exceeds;
 
 use super::super::Ctx;
+
+/// Where a horizontal text block's height comes from.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::engine) enum BoxHeight {
+    /// No height: the block takes its padded content height, clamped to the min/max bounds.
+    Auto,
+    /// An authored `h` (or a table row / band height): the block grows past it to fit its content (warn-and-grow).
+    Authored(f64),
+    /// A height the parent handed down in `Basis::fill_h` (a column's `flexGrow` share or a
+    /// `stretch` row's cross size), already clamped to the bounds by `ResolvedBox::h_or_fill`.
+    Filled(f64),
+}
+
+impl BoxHeight {
+    /// The height of the Authored and Filled variants; `None` for Auto.
+    pub(in crate::engine) fn definite(self) -> Option<f64> {
+        match self {
+            Self::Auto => None,
+            Self::Authored(h) | Self::Filled(h) => Some(h),
+        }
+    }
+
+    /// Authored for `Some`, Auto for `None`.
+    pub(in crate::engine) fn authored(h: Option<f64>) -> Self {
+        h.map_or(Self::Auto, Self::Authored)
+    }
+
+    /// The height of a resolved item box: its authored `h`, else the height the
+    /// parent hands down, else none.
+    pub(in crate::engine) fn of(rb: &ResolvedBox, basis: &Basis) -> Self {
+        match (rb.h, rb.h_or_fill(basis)) {
+            (Some(h), _) => Self::Authored(h),
+            (None, Some(h)) => Self::Filled(h),
+            (None, None) => Self::Auto,
+        }
+    }
+}
 
 /// The final reserved block height. Under `clip` the block reserves
 /// exactly the authored height (content past it is cut, so there is
@@ -20,15 +57,15 @@ use super::super::Ctx;
 /// height clamped to the min/max bounds (a `minHeight` taller than the
 /// text reserves the extra space, which vertical-align distributes).
 pub(super) fn block_height(
-    box_h: Option<f64>,
+    box_h: BoxHeight,
     clip: bool,
     padded_h: f64,
     h_bounds: (Option<f64>, Option<f64>),
 ) -> f64 {
     match box_h {
-        Some(h) if clip => h,
-        Some(h) => h.max(padded_h),
-        None => clamp_size(padded_h, h_bounds.0, h_bounds.1),
+        BoxHeight::Authored(h) | BoxHeight::Filled(h) if clip => h,
+        BoxHeight::Authored(h) | BoxHeight::Filled(h) => h.max(padded_h),
+        BoxHeight::Auto => clamp_size(padded_h, h_bounds.0, h_bounds.1),
     }
 }
 
@@ -56,7 +93,7 @@ pub(super) struct VerticalFit {
 /// The slack above the content is `offset` minus the top padding; the
 /// slack below it is the rest of the reserved height, floored at 0.
 pub(super) fn fit_vertically(
-    box_h: Option<f64>,
+    box_h: BoxHeight,
     clip: bool,
     content_h: f64,
     padding: Insets,

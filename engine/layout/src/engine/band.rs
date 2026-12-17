@@ -6,6 +6,7 @@ use shojiku_core::{Band, PageNumberItem, WritingMode};
 use shojiku_layout_box::Insets;
 
 use super::absolute::Placement;
+use super::text::BoxHeight;
 use super::{Atom, Basis, Ctx, PageBuild, placed_box, with_vertical_margin};
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -68,7 +69,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 &computed,
                 rb.x,
                 w,
-                rb.h,
+                BoxHeight::authored(rb.h),
                 Insets(rb.padding),
                 (None, None),
             )
