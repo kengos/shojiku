@@ -63,9 +63,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
         // The `textOverflow` policies act only on a definite height with
         // actual overflow — auto-height boxes grow to fit (Thinreports
-        // `expand`), and `visible` keeps today's warn-and-grow behavior
-        // (the warning below still fires when content overflows after
-        // the policy).
+        // `expand`), and `visible` grows the block to its content with a
+        // warning, except that a block with a handed-down height stops
+        // growing at its `maxHeight`, without a warning
+        // (`super::height::block_height`,
+        // `super::height::VerticalFit::capped`).
         let avail = box_h.definite().map(|h| padding.content_h(h));
         let mut clip = false;
         if let Some(avail) = avail
@@ -139,7 +141,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             computed.vertical_align,
         );
         let (block_h, offset) = (fit.block_h, fit.offset);
-        self.warn_block_overflow(avail, content_h, clip);
+        self.warn_block_overflow(avail, content_h, clip || fit.capped);
 
         let positioned = lines::positioned_lines(
             wrapped,

@@ -459,8 +459,11 @@ Wire types stay in core; content measurement stays in layout.
   overflow-policy dispatch, min/max height clamp; `block/lines.rs` (plain
   line placement, hanging-aware); `block/glyphs.rs` (missing-glyph scan);
   `text/height.rs` (definite-height overflow bookkeeping shared
-  plain+rich: `block_height`, `fit_vertically` → reserved height + content
-  top + `(top, bottom)` slack, `warn_block_overflow`); `text/overflow.rs`
+  plain+rich: `BoxHeight` (Auto / Authored / Filled: where a horizontal
+  block's height comes from; Filled is the parent-handed-down `fill_h`,
+  which `maxHeight` caps), `block_height`, `fit_vertically` → reserved
+  height + content top + `(top, bottom)` slack + `capped`,
+  `warn_block_overflow`); `text/overflow.rs`
   (policy math: `largest_fitting_size`, the ONE `shrink` bisection, which `fit_font_size` and the vertical
   `fit_columns_size` each call with their own fit test;
   measured-`…` clamp, line-end-kinsoku-aware); `text/overflow/clamp.rs`

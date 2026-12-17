@@ -115,7 +115,11 @@ Paint order stays document order.
   child can take also includes its top and bottom margins: a child with
   10pt margins and `maxHeight: 50` grows to a 50pt border box, 70pt with
   its margins, as a row child's `maxWidth` does with its left and right
-  margins.
+  margins. A horizontal `text` child without `spans` whose content is
+  taller than its `maxHeight` stops at `maxHeight`, whatever its
+  `flexGrow` share: the border box keeps that height and the content
+  overflows visually, without a warning (the same holds for the height a
+  `stretch` row hands such a text).
 - **A row that cannot fit shrinks before it overflows.** When the
   children's content is wider than the container they give the excess
   back in proportion to their bases — CSS's `flex-shrink: 1` — so text
