@@ -108,8 +108,13 @@ Paint order stays document order.
   space for auto margins and `justifyContent`, as in CSS.
 - **A `column` shares leftover HEIGHT the same way**, when the parent
   height is definite: a child with no `h` starts from its content height
-  and takes its `flexGrow` share of what is left. It costs nothing unless
-  asked for, since the default is 0. An auto-height column has no
+  and takes its `flexGrow` share of what is left. A `checkbox` without `h`
+  counts as sized: its default square is its height, so its `flexGrow` is
+  ignored (an invalid value still warns). A `table` is a fixed child too: it
+  is drawn at its measured height whatever its `flexGrow`. A fixed child
+  counts at the height it is drawn at, and a child that draws nothing (a
+  `list` whose data key is absent) takes neither height nor a gap. Sharing
+  leftover height costs nothing unless asked for, since the default is 0. An auto-height column has no
   leftover to share, exactly as CSS says of an indefinite main size.
   `minHeight` and `maxHeight` bound the child's border box, so the share a
   child can take also includes its top and bottom margins: a child with
@@ -168,20 +173,11 @@ Paint order stays document order.
   happened to get, which would make one authored `10%` mean different
   numbers depending on how many siblings there were.
 - **Known deviation from CSS**: a `column` grows but never SHRINKS.
-  When its children's measured heights already fill a definite parent
-  height, or their hypothetical heights (their measured heights clamped to
-  `minHeight`/`maxHeight`) do not fit it, they keep their measured
-  heights. Both checks are needed because a `list`, a `char_grid` and a
-  `checkbox` do not clamp their auto heights to `minHeight`/`maxHeight`:
-  a 100pt `list` with `maxHeight: 20` is drawn 100pt tall but counts as
-  20pt in the second check. When the measured heights do fit, the column
-  counts such a child at its `maxHeight` but draws it at its measured
-  height, so a `flexGrow` sibling grows too tall, and the children end
-  below the end of the column by the child's measured height minus its
-  `maxHeight`. A child drawn shorter than its `minHeight` is counted at its
-  `minHeight`, so the bottom of the column stays empty by the `minHeight`
-  minus the child's measured height. The children are not squeezed in proportion the
-  way a row's widths are. Shrinking a width makes text re-wrap and stay
+  When the heights its children are counted at (a `flexGrow` child's
+  measured height clamped to `minHeight`/`maxHeight`, any other child's
+  measured height) do not fit a definite parent height, they keep their measured
+  heights. The children are not squeezed in proportion
+  the way a row's widths are. Shrinking a width makes text re-wrap and stay
   visible; height has no equivalent, so a column shrink would only clip —
   and `column` is the default `direction`, so it would re-size the
   children of every container ever authored. Deliberate, and the reason

@@ -286,3 +286,78 @@ fn outer_reach_is_the_distance_from_left_to_the_right_margin_edge() {
     // right margin 5.
     assert_eq!(rb.outer_reach(100.0, 10.0), 125.0);
 }
+
+#[test]
+fn clamp_w_bounds_a_width_to_min_and_max_width() {
+    let (rb, _) = resolve("{ minWidth: 40, maxWidth: 90 }", &BASIS);
+    assert_eq!(rb.clamp_w(20.0), 40.0);
+    assert_eq!(rb.clamp_w(120.0), 90.0);
+    assert_eq!(rb.clamp_w(60.0), 60.0);
+    // Unset bounds: a no-op.
+    let (rb, _) = resolve("{}", &BASIS);
+    assert_eq!(rb.clamp_w(60.0), 60.0);
+}
+
+#[test]
+fn auto_h_is_the_content_height_plus_the_vertical_padding_clamped_to_the_height_bounds() {
+    let (rb, _) = resolve("{ padding: { top: 3, bottom: 5 } }", &BASIS);
+    assert_eq!(rb.auto_h(20.0), 28.0);
+    let (rb, _) = resolve(
+        "{ padding: { top: 3, bottom: 5 }, minHeight: 40, maxHeight: 90 }",
+        &BASIS,
+    );
+    // 20 + 8 = 28 is raised to minHeight 40; 100 + 8 = 108 is reduced to
+    // maxHeight 90; 60 + 8 = 68 is unchanged.
+    assert_eq!(rb.auto_h(20.0), 40.0);
+    assert_eq!(rb.auto_h(100.0), 90.0);
+    assert_eq!(rb.auto_h(60.0), 68.0);
+}
+
+#[test]
+fn limit_h_is_the_authored_or_filled_height_else_the_region_height_clamped_to_the_bounds() {
+    // An authored height wins over the region height.
+    let (rb, _) = resolve("{ h: 30 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, Some(200.0)), Some(30.0));
+    // The height in `fill_h` minus the vertical margins (40 - 3 - 5 = 32).
+    let (rb, _) = resolve("{ margin: { top: 3, bottom: 5 } }", &FILL_40);
+    assert_eq!(rb.limit_h(&FILL_40, Some(200.0)), Some(32.0));
+    // The region height, unchanged without bounds and clamped with them.
+    let (rb, _) = resolve("{}", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, Some(200.0)), Some(200.0));
+    let (rb, _) = resolve("{ maxHeight: 25 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, Some(200.0)), Some(25.0));
+    let (rb, _) = resolve("{ minHeight: 80 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, Some(40.0)), Some(80.0));
+}
+
+#[test]
+fn limit_h_without_a_region_height_is_only_ever_a_max_height() {
+    let (rb, _) = resolve("{ minHeight: 80 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, None), None);
+    let (rb, _) = resolve("{ maxHeight: 25 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, None), Some(25.0));
+}
+
+#[test]
+fn limit_h_treats_a_region_height_of_zero_as_not_definite() {
+    let (rb, _) = resolve("{ maxHeight: 25 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, Some(0.0)), Some(25.0));
+    let (rb, _) = resolve("{ minHeight: 80 }", &BASIS);
+    assert_eq!(rb.limit_h(&BASIS, Some(0.0)), None);
+}
+
+#[test]
+fn used_h_is_the_filled_height_when_there_is_one_else_the_auto_height() {
+    // The height in `fill_h` minus the vertical margins (40 - 3 - 5 = 32) is
+    // used instead of the content height.
+    let (rb, _) = resolve(
+        "{ margin: { top: 3, bottom: 5 }, padding: { top: 2, bottom: 4 } }",
+        &FILL_40,
+    );
+    assert_eq!(rb.used_h(&FILL_40, 100.0), 32.0);
+    // Without one, the content height plus the vertical padding (2 + 4),
+    // clamped to maxHeight 50.
+    let (rb, _) = resolve("{ padding: { top: 2, bottom: 4 }, maxHeight: 50 }", &BASIS);
+    assert_eq!(rb.used_h(&BASIS, 30.0), 36.0);
+    assert_eq!(rb.used_h(&BASIS, 100.0), 50.0);
+}

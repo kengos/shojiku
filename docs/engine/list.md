@@ -40,7 +40,10 @@ box is a fixed slot; in a flow an auto-height list simply grows.
 - One line per entry, never wrapped: an entry wider than the box takes
   the per-entry **ellipsis** (`…`, kinsoku-aware) instead.
 - A definite `box.h` clamps at the last fitting entry **minus one** and
-  appends the `overflowText` line; auto-height lists grow.
+  appends the `overflowText` line; auto-height lists grow, bounded by
+  `minHeight`/`maxHeight` (a horizontal list's entries past a `maxHeight`
+  are drawn below the box; a vertical list cuts each entry column to the
+  `maxHeight` with a `…`).
 - `MAX_LIST_ENTRIES` (1,000) bounds hostile arrays — capped entries
   still count into `{count}`.
 - Under `writingMode: vertical_rl` each entry is a right-to-left COLUMN

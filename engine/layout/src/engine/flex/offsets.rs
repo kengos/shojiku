@@ -5,7 +5,7 @@
 use shojiku_core::FlexBasis;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::{
-    FlexItem, auto_share, clamp_size, cross_offset, main_spacing, resolve_edges,
+    FlexItem, auto_share, clamp_size, cross_offset, gaps_total, main_spacing, resolve_edges,
     resolve_flex_lengths,
 };
 
@@ -107,7 +107,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             self.leave_item(mark);
         }
         let fixed: f64 = outers.iter().flatten().sum();
-        let gaps = gap * n.saturating_sub(1) as f64;
+        let gaps = gaps_total(gap, n);
         let free = inner.w - fixed - gaps;
         // CSS order, and all three steps run every time: resolve the
         // flexible lengths, let auto margins absorb what is left, then

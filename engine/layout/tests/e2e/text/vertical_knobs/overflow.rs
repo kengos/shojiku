@@ -61,6 +61,32 @@ fn shrink_bisects_until_the_columns_fit() {
 }
 
 #[test]
+fn shrink_scales_the_column_width_by_the_line_height() {
+    // With `lineHeight: 2.0` a column is twice the font size wide. After
+    // the bisection the block's column width is still `font_size * 2.0`,
+    // and the columns fit the 25pt box.
+    let yaml = r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 0, w: 300, h: 300 }
+    items:
+      - type: text
+        text: "あいうえおかきくけこ"
+        box: { w: 25, h: 30 }
+        style: { fontSize: 10, lineHeight: 2.0, fontFamily: biz-ud-gothic, writingMode: vertical_rl, textOverflow: shrink }
+"#;
+    let (doc, diags) = run(yaml, json!({}));
+    assert_eq!(count_code(&diags, "vertical_text_overflow"), 0);
+    let block = text_blocks(&doc.pages[0])[0];
+    assert!(block.font_size < 10.0, "{}", block.font_size);
+    assert!((block.line_height - block.font_size * 2.0).abs() < 1e-9);
+    let needed = block.lines.len() as f64 * block.line_height;
+    assert!(needed <= 25.01, "still overflows: {needed}");
+}
+
+#[test]
 fn shrink_at_its_floor_keeps_the_floor_and_warns() {
     // A 5pt box cannot hold even the 4pt-floor columns of a long text:
     // the floor is kept, the overflow warns, and the flow does NOT

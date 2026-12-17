@@ -78,7 +78,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             if layouter.truncated {
                 break;
             }
-            let atom = self.sheet_atom(item, &prep, s);
+            let atom = self.sheet_atom(item, &prep, region, s);
             layouter.place(super::flex::h_auto_margin(atom, region), &mut self.diags);
         }
     }
@@ -105,7 +105,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     .arg("dropped", cut),
             );
         }
-        Some(self.sheet_atom(item, &prep, 0))
+        Some(self.sheet_atom(item, &prep, basis, 0))
     }
 
     /// Resolves box, grid geometry, content, and cell assignment.

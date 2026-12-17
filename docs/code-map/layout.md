@@ -23,7 +23,7 @@
   `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
   border-box, `margin_auto` flags, `w_or_fill`/`h_or_fill`/`content_*`/
-  `border_h`/`v_margin`/`clamp_h`/`outer_reach` helpers — `outer_reach(w, left)` is how far
+  `border_h`/`v_margin`/`clamp_w`/`clamp_h`/`auto_h`/`used_h`/`outer_reach` helpers — `outer_reach(w, left)` is how far
   the margin box's right edge reaches from `left`); deliberately y-less — vertical
   placement is the walk's job. `h_or_fill` reads `Basis.fill_h`, the height a
   parent HANDS DOWN (a `stretch` row's cross size, a column child's `flexGrow`
@@ -34,11 +34,12 @@
   image, QR, anchor, `char_grid` and ruby placements share —
   `auto_share`/`equal_share`/`grow_shares`);
   `flex/item.rs` — `FlexItem { basis, weight, min, max }` (`FlexItem::outer`
-  builds one from an outer basis + border-box bounds + main margin);
+  builds one from an outer basis + border-box bounds + main margin,
+  `FlexItem::fixed` a weight-0 unbounded one);
   `flex/lengths.rs` — CSS §9.7 resolution of flexible main sizes (`FlexItem` →
   `resolve_flex_lengths`): the bases clamped to their bounds decide grow or
-  shrink (`hypotheticals_fit`, which the column planner also calls, together
-  with a check that the measured heights fit, to decide whether it grows), an
+  shrink (`hypotheticals_fit`, which the column planner also calls to decide
+  whether it grows), an
   item that cannot grow (when the row grows: weight 0 or a basis above `max`)
   or shrink (when the row shrinks: a basis below `min`) is frozen at its
   clamped basis, then grow by `flexGrow` weight (when the unfrozen weights add
@@ -280,10 +281,11 @@ Wire types stay in core; content measurement stays in layout.
   column child's basis is its content height, which nothing knows before
   placement; parked, budgeted, and skipped entirely when no child
   authored a positive `flexGrow`. Grows only — never shrinks, and the
-  reason is on docs/engine/flex.md; it grows only when the measured heights
-  add up to less than the free height AND `hypotheticals_fit` holds, because
-  `list`/`char_grid`/`checkbox` do not clamp their auto heights to
-  `minHeight`/`maxHeight`. The measure returns each child's outer height
+  reason is on docs/engine/flex.md; it grows only when `hypotheticals_fit`
+  holds. A child not drawn at `Basis.fill_h` (`FlexKind::draws_at_fill_h`:
+  checkbox, table, ...) is a weight-0 `FlexItem::fixed`, as is any child
+  without a weight; a child with no atom is not counted (no height, no
+  gap, weight 0). The measure returns each child's outer height
   and its vertical margins (taken from the atom's resolved box), and
   `minHeight`/`maxHeight` get those margins added so the bounds are outer,
   like the row's. Plus `column_offsets`);
@@ -495,8 +497,9 @@ Wire types stay in core; content measurement stays in layout.
 - `text/vcol.rs` — shared vertical-writing column geometry (vblock/vrich/list/table
   cells): `column_extent` (shaped, `RunOptions`-aware so measure == draw),
   `along_offset`/`column_left`/`stack_shift`/`stack_width` (columns × column
-  width)/`align_extent` (extent minus the hung char), `column_basis` (the wrap length, ∞
-  when unconstrained)/`align_basis`, `Cols` + `Cols::origin` (a column's
+  width)/`align_extent` (extent minus the hung char), `wrap_length` (the wrap length from the
+  border-box `ResolvedBox::limit_h`, ∞ when unconstrained), `Cols` (its
+  `align_len` is the block's own content height) + `Cols::origin` (a column's
   top-left, shared by vblock/vrich), `vertical_decoration_specs`,
   `clamp_column_down`/`trim_to` (line-end-kinsoku- and tate-chu-yoko-aware down-clamp).
 - `text/voverflow.rs` — vertical `textOverflow` policy math (`VWrap::wrap` is

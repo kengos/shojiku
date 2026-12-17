@@ -20,7 +20,8 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
 use super::super::{Atom, Basis, Ctx, placed_box, with_vertical_margin};
-use super::vcol::{Cols, align_basis, column_basis, stack_shift, stack_width};
+use super::height::auto_block_height;
+use super::vcol::{Cols, stack_shift, stack_width, wrap_length};
 mod place;
 use place::{PlacedCol, place_col};
 
@@ -44,8 +45,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             rb.x,
             w,
             rb.h_or_fill(basis),
-            basis.h.unwrap_or(0.0),
+            rb.limit_h(basis, basis.h),
             Insets(rb.padding),
+            rb.h_bounds(),
         );
         let path = self.current_path();
         let mut pb = placed_box(&path, text.id.as_deref(), &rb, w, atom.height);
@@ -61,7 +63,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// right-to-left from the content box's right edge (shifted as a stack
     /// by the logical `verticalAlign`); more columns than fit run the
     /// `textOverflow` policy against the box WIDTH like the plain block.
-    #[allow(clippy::too_many_arguments)] // border box + auto-height basis + padding, like vertical_text_block
+    #[allow(clippy::too_many_arguments)] // border box + authored height + wrap limit + padding + height bounds, like vertical_text_block
     fn vertical_rich_block(
         &mut self,
         text: &TextItem,
@@ -69,8 +71,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
         x: f64,
         w: f64,
         box_h: Option<f64>,
-        avail_h: f64,
+        limit_h: Option<f64>,
         padding: Insets,
+        h_bounds: (Option<f64>, Option<f64>),
     ) -> Atom {
         let orient = computed.text_orientation;
         let block_link = self.resolve_link(text.link.as_ref(), &text.bindings);
@@ -82,8 +85,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let col_width = grid.line_height;
         let trim = computed.text_spacing_trim;
 
-        // The column length (pt) the columns wrap against ([`column_basis`]).
-        let max_down = column_basis(box_h, avail_h, padding);
+        // The column length (pt) the columns wrap against ([`wrap_length`]).
+        let wrap_len = wrap_length(limit_h, padding);
 
         let rich: Vec<RichSpan> = spans
             .iter()
@@ -98,7 +101,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .collect();
         let columns = wrap_spans_hung(
             &rich,
-            max_down,
+            wrap_len,
             computed.line_break,
             computed.hanging_punctuation,
         );
@@ -145,12 +148,13 @@ impl<'a, 'b> Ctx<'a, 'b> {
             .iter()
             .map(|p| p.align_extent)
             .fold(0.0, f64::max);
-        let block_h = box_h.unwrap_or(padding.outer_h(content_h));
+        let block_h =
+            box_h.unwrap_or_else(|| auto_block_height(padding.outer_h(content_h), h_bounds));
         let geom = Cols {
             content_x,
             content_w,
             col_width,
-            max_down: align_basis(max_down, content_h),
+            align_len: padding.content_h(block_h),
             pad_top: padding.top(),
             align: computed.text_align,
             shift: stack_shift(

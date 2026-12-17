@@ -60,8 +60,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 rb.x,
                 w,
                 rb.h,
-                basis.h.unwrap_or(0.0),
+                rb.limit_h(basis, basis.h),
                 Insets(rb.padding),
+                (None, None),
             )
         } else {
             self.text_block(

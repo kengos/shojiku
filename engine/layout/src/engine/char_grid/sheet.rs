@@ -9,7 +9,7 @@
 use shojiku_core::{CharGridItem, TextOrientation, TextSpacingTrim};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
-use super::super::{Atom, Ctx, placed_box};
+use super::super::{Atom, Basis, Ctx, placed_box};
 use super::GridPrep;
 use super::cells::CellChar;
 use super::glyph::{self, CellFrame};
@@ -31,12 +31,13 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         item: &CharGridItem,
         prep: &GridPrep,
+        basis: &Basis,
         sheet: usize,
     ) -> Atom {
         let geom = &prep.geom;
         let rb = &prep.rb;
         let (origin_x, top) = (rb.content_x(), rb.padding[0]);
-        let height = rb.h.unwrap_or(geom.sheet_h() + rb.v_padding());
+        let height = rb.used_h(basis, geom.sheet_h());
         let opacity = self.sane_opacity(prep.computed.opacity);
         let mut items = Vec::new();
 

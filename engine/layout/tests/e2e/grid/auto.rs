@@ -106,3 +106,44 @@ fn an_auto_rows_height_is_measured_at_the_width_of_its_own_column_run() {
     let r = rects(&yaml);
     assert_eq!(r[2], (0.0, 20.0, 30.0, 80.0));
 }
+
+#[test]
+fn an_auto_column_is_as_wide_as_a_checkbox_default_square_clamped_to_max_width() {
+    // The checkbox's default square at the 10pt default font is wider than
+    // 3pt, so maxWidth 3 clamps the square: the auto track is 3pt wide and
+    // the rect in the `fr` track starts at x 3, where the 3pt frame ends.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        "- type: checkbox\n  box: { maxWidth: 3 }\n\
+         - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }",
+    );
+    assert_eq!(
+        rects(&yaml),
+        vec![(0.0, 0.0, 3.0, 7.6513671875), (3.0, 0.0, 197.0, 10.0)]
+    );
+    // The positive maxWidth reports no diagnostic.
+    let (_, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    assert!(diags.is_empty(), "{diags:?}");
+}
+
+#[test]
+fn a_negative_max_width_on_a_checkbox_in_an_auto_column_warns_once() {
+    // The negative bound is ignored (the auto track is the whole default
+    // square) and warned once, although the grid measures the checkbox and
+    // then places it.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        "- type: checkbox\n  box: { maxWidth: -3 }\n\
+         - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }",
+    );
+    assert_eq!(
+        rects(&yaml),
+        vec![
+            (0.0, 0.0, 7.6513671875, 7.6513671875),
+            (7.6513671875, 0.0, 192.3486328125, 10.0)
+        ]
+    );
+    let (_, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    let codes: Vec<&str> = diags.iter().map(|d| d.code.as_str()).collect();
+    assert_eq!(codes, vec!["invalid_size_bound"]);
+}

@@ -11,6 +11,7 @@
 mod tests;
 
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_layout_box::gaps_total;
 
 use crate::tree::{LayoutItem, LineShape};
 
@@ -64,11 +65,11 @@ impl MarkGeometry {
         out
     }
 
-    /// The grid's right edge / bottom edge. Saturating so a zero count —
-    /// which the callers already exclude — can never underflow the
-    /// subtraction into a huge extent.
+    /// The grid's right edge / bottom edge. [`gaps_total`] saturates, so a
+    /// zero count — which the callers already exclude — cannot underflow
+    /// into a huge extent.
     fn extent(slot: f64, gap: f64, n: usize) -> f64 {
-        n as f64 * slot + n.saturating_sub(1) as f64 * gap
+        n as f64 * slot + gaps_total(gap, n)
     }
 }
 
