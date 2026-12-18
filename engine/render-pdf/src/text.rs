@@ -10,12 +10,15 @@ mod tests;
 mod vertical;
 
 use crate::RenderError;
-use crate::draw::{solid_fill, solid_stroke};
-use krilla::geom::{Point, Transform};
+use crate::draw::{rect_path, solid_fill, solid_stroke};
+use crate::paint::affine_transform;
+use krilla::geom::Point;
 use krilla::surface::Surface;
 use krilla::text::{Font, GlyphId, KrillaGlyph};
-use shojiku_layout::{FontFace, PositionedGlyph, RunView, TextBlock, shape_run};
+use shojiku_layout::{FontFace, PositionedGlyph, RunView, TextBlock, italic_skew, shape_run};
 use std::collections::HashMap;
+
+type Embedded<'a> = HashMap<String, (&'a FontFace, Font)>;
 
 /// Draws one text block run by run: each run picks its own font chain,
 /// fill, synthetic effects, and decoration; all runs of a line sit on
@@ -24,7 +27,7 @@ use std::collections::HashMap;
 pub(crate) fn draw_text(
     surface: &mut Surface,
     block: &TextBlock,
-    embedded: &HashMap<String, (&FontFace, Font)>,
+    embedded: &Embedded,
 ) -> Result<(), RenderError> {
     if let Some(orient) = block.vertical {
         return vertical::draw_text_vertical(surface, block, orient, embedded);
@@ -38,45 +41,35 @@ pub(crate) fn draw_text(
             if run.text.is_empty() {
                 continue;
             }
-            draw_run(surface, &run, line.y, base, block.opacity, embedded)?;
+            draw_run(surface, block, &run, base, embedded)?;
         }
     }
     Ok(())
 }
 
-/// Draws one run at `line_y + base` (the baseline): fallback-chain glyphs
-/// grouped into consecutive same-face segments, then the run's decoration
-/// rect in the same fill.
+/// Draws one run of `block` at `run.y + base` (the baseline): fallback-chain
+/// glyphs grouped into consecutive same-face segments, then the run's
+/// decoration rects in the same fill.
 fn draw_run(
     surface: &mut Surface,
+    block: &TextBlock,
     run: &RunView<'_>,
-    line_y: f64,
     base: f64,
-    opacity: f32,
-    embedded: &HashMap<String, (&FontFace, Font)>,
+    embedded: &Embedded,
 ) -> Result<(), RenderError> {
-    let primary = embedded
-        .get(run.font_id)
-        .ok_or_else(|| RenderError::UnknownFont(run.font_id.to_string()))?;
-    // Chain: primary + present fallback faces (with their krilla fonts).
-    let mut chain: Vec<&(&FontFace, Font)> = vec![primary];
-    for id in run.fallback_ids {
-        if let Some(e) = embedded.get(id) {
-            chain.push(e);
-        }
-    }
+    let chain = build_chain(run.font_id, run.fallback_ids, embedded)?;
     let faces: Vec<&FontFace> = chain.iter().map(|(f, _)| *f).collect();
-    let baseline_y = line_y + base;
-    surface.set_fill(Some(solid_fill(run.color, opacity)));
+    let baseline_y = run.y + base;
+    surface.set_fill(Some(solid_fill(run.color, block.opacity)));
     // Synthetic bold: krilla strokes + fills glyphs in one pass
     // (PDF fill-then-stroke text rendering); advances unchanged.
     surface.set_stroke(
         run.synthetic_bold
-            .then(|| solid_stroke(run.color, run.synthetic_bold_stroke_width(), opacity)),
+            .then(|| solid_stroke(run.color, run.synthetic_bold_stroke_width(), block.opacity)),
     );
     // Synthetic italic: skew about the baseline, per run.
     if run.synthetic_italic {
-        surface.push_transform(&italic_skew(baseline_y));
+        surface.push_transform(&affine_transform(&italic_skew(baseline_y)));
     }
     // `RunView::options` carries trim + line_start exactly as layout
     // measured this run — never rebuild them here.
@@ -107,15 +100,33 @@ fn draw_run(
     // `textDecoration` on a span run: one filled rect per line (underline,
     // line-through, or both) per run in its fill,
     // drawn unskewed even under synthetic italic (matching how browsers
-    // underline faux-italic text). Layout precomputed offset/thickness
-    // relative to the line top.
+    // underline faux-italic text). `TextBlock::band` gives each rect.
     for d in run.decorations {
-        if let Some(path) = crate::draw::rect_path(run.x, line_y + d.offset, run.width, d.thickness)
-        {
+        let b = block.band(run, d);
+        if let Some(path) = rect_path(b.x, b.y, b.w, b.h) {
             surface.draw_path(&path);
         }
     }
     Ok(())
+}
+
+/// The face chain `[primary, …present fallbacks]` with each face's krilla
+/// font, resolved from an id set; an unknown primary is a render error.
+fn build_chain<'a>(
+    font_id: &str,
+    fallback_ids: &[String],
+    embedded: &'a Embedded,
+) -> Result<Vec<&'a (&'a FontFace, Font)>, RenderError> {
+    let primary = embedded
+        .get(font_id)
+        .ok_or_else(|| RenderError::UnknownFont(font_id.to_string()))?;
+    let mut chain = vec![primary];
+    for id in fallback_ids {
+        if let Some(e) = embedded.get(id) {
+            chain.push(e);
+        }
+    }
+    Ok(chain)
 }
 
 /// Adapts positioned glyphs into krilla glyphs. All placement/fallback
@@ -154,13 +165,4 @@ pub(crate) fn map_glyphs(glyphs: &[PositionedGlyph], size: f64) -> Vec<KrillaGly
 /// advance from a hand-built tree.
 pub(crate) fn em_advance(advance_pt: f64, size: f64) -> f64 {
     if size > 0.0 { advance_pt / size } else { 0.0 }
-}
-
-/// Skew transform for synthetic italic: leans glyph tops rightward by the
-/// layout-owned [`TextBlock::SYNTHETIC_ITALIC_SKEW`] factor while keeping
-/// the given baseline fixed (y-down: points above the baseline have
-/// smaller y, so the skew coefficient is negated).
-pub(crate) fn italic_skew(baseline_y: f64) -> Transform {
-    let k = TextBlock::SYNTHETIC_ITALIC_SKEW;
-    Transform::from_row(1.0, 0.0, -k as f32, 1.0, (k * baseline_y) as f32, 0.0)
 }

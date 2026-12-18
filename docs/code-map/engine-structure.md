@@ -526,23 +526,23 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 967 lines; tests 17 files / 2146 lines
+### `render-pdf` (L4) — 6 files / 851 lines; tests 19 files / 2288 lines
 
-- `src/annot.rs` 107 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
-- `src/draw.rs` 274 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
+- `src/annot.rs` 89 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
+- `src/draw.rs` 261 — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
 - `src/lib.rs` 127 — PDF rendering: draws a [`LayoutDocument`] with krilla.
-- `src/paint.rs` 90 — SVG paint -> krilla fill conversion: solid colors and linear/radial gradients.
-- `src/text.rs` 166 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
-- `src/text/vertical.rs` 203 — Vertical text drawing for the PDF backend.
+- `src/paint.rs` 95 — SVG paint -> krilla fill conversion (solid colors and linear/radial gradients) and the `Affine` -> krilla `Transform` conversion.
+- `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
+- `src/text/vertical.rs` 111 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 6 files / 1166 lines; tests 16 files / 2601 lines
+### `render-png` (L4) — 6 files / 1051 lines; tests 17 files / 2761 lines
 
 - `src/lib.rs` 275 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
-- `src/paint.rs` 250 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale.
-- `src/paint/gradient.rs` 88 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.
-- `src/paint/image.rs` 202 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
+- `src/paint.rs` 256 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
+- `src/paint/gradient.rs` 75 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.
+- `src/paint/image.rs` 197 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
-- `src/paint/text/vertical.rs` 217 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
+- `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
 ### `authoring` (L5) — 46 files / 5557 lines; tests 47 files / 6477 lines
 

@@ -213,7 +213,7 @@ sections:
 
 #[test]
 fn italic_skew_leans_right_and_fixes_the_baseline() {
-    let t = italic_skew(100.0);
+    let t = affine_transform(&shojiku_layout::italic_skew(100.0));
     let k = shojiku_layout::TextBlock::SYNTHETIC_ITALIC_SKEW as f32;
     // x' = x + kx·y + tx: on the baseline (y = 100) x is unchanged;
     // above it (smaller y, y-down) x moves right.

@@ -584,7 +584,8 @@ Wire types stay in core; content measurement stays in layout.
   Vec<VGlyph>` (final cell-relative draw positions; renderers only
   translate/rotate/scale), `vertical_extent`. `vertical/cell.rs` (`VGlyph`
   page positions: `cell_top`, `pen`, `rotation_center`, `draw_affine` —
-  rotated first, else scaled, else `None`).
+  rotated first, else scaled, else `None`; both backends draw each glyph
+  at `pen`, under `draw_affine`'s matrix).
   `vertical/shaped.rs` (the
   shaped arrangement: upright segments TTB, rotated segments horizontal;
   `degrade_chars` = the shaper-less per-char path); `shaped/combine.rs`
@@ -634,12 +635,14 @@ Wire types stay in core; content measurement stays in layout.
   Text types in `tree/text.rs` (+ `tree/text/view.rs` — `RunView`
   (with the run's page `y` and `combine`)/`line_runs`, the ONE runs view
   both renderers draw for horizontal lines; `column_runs`, the same view
-  for a vertical column; the rectangles `TextBlock::run_box`/`band`);
+  for a vertical column; the rectangles `TextBlock::run_box`/`band`, which
+  both backends draw decorations from and render-pdf's `annot.rs` takes
+  link rectangles from);
   `tree/affine.rs` (`italic_skew`, `rotate_cw90_about`, `scale_about`,
-  f64 `Affine`s); corner/dash vocabulary in `tree/round.rs` (`Corners`,
+  f64 `Affine`s; both backends narrow them to f32 in `affine_transform`); corner/dash vocabulary in `tree/round.rs` (`Corners`,
   `Dash`, `rounded_rect_cmds` — the ONE rounded-rect path both renderers
   replay; `rect_cmds`, the square-corner outline its square branch
-  returns). Shapes carry
+  returns and both backends' `rect_path` builds from). Shapes carry
   radius/dash/opacity/link; `LayoutItem::Path` (form marks),
   `LayoutItem::Clip` (the one nested node, renderer recursion capped);
   `TextBlock` carries spacing/trim/synthetics/`decorations` (a list: both

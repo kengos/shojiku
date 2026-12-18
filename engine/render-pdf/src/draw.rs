@@ -2,6 +2,7 @@
 //! glyph mapping, and geometry/paint conversions at the f32 boundary.
 
 use crate::RenderError;
+use crate::paint::affine_transform;
 use crate::text::draw_text;
 use krilla::color::rgb;
 use krilla::geom::{Path, PathBuilder, Size, Transform};
@@ -12,7 +13,7 @@ use krilla::surface::Surface;
 use krilla::text::Font;
 use shojiku_image::{AssetKind, AssetStore, PathCmd, RasterFormat, SvgTree};
 use shojiku_layout::{
-    Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, rounded_rect_cmds,
+    Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, rect_cmds, rounded_rect_cmds,
 };
 use std::collections::HashMap;
 
@@ -136,16 +137,8 @@ pub(crate) fn draw_image_shape(
 /// shape's rect. The single pushed transform also scales stroke widths,
 /// matching how SVG renders under a scaling CTM.
 pub(crate) fn draw_svg(surface: &mut Surface<'_>, tree: &SvgTree, shape: &ImageShape) {
-    // Tree dimensions are validated > 0 at parse time.
-    let sx = (shape.w / tree.width) as f32;
-    let sy = (shape.h / tree.height) as f32;
-    surface.push_transform(&Transform::from_row(
-        sx,
-        0.0,
-        0.0,
-        sy,
-        shape.x as f32,
-        shape.y as f32,
+    surface.push_transform(&affine_transform(
+        &tree.viewbox_to_box(shape.x, shape.y, shape.w, shape.h),
     ));
     for path in &tree.paths {
         surface.set_fill(path.fill.as_ref().map(crate::paint::svg_fill));
@@ -188,13 +181,7 @@ pub(crate) fn bad_image_error(id: &str, reason: &str) -> RenderError {
 
 /// Builds a closed rectangle path; `None` for degenerate coordinates.
 pub(crate) fn rect_path(x: f64, y: f64, w: f64, h: f64) -> Option<Path> {
-    let mut pb = PathBuilder::new();
-    pb.move_to(x as f32, y as f32);
-    pb.line_to((x + w) as f32, y as f32);
-    pb.line_to((x + w) as f32, (y + h) as f32);
-    pb.line_to(x as f32, (y + h) as f32);
-    pb.close();
-    pb.finish()
+    svg_path(&rect_cmds(x, y, w, h))
 }
 
 /// The outline of a box: the plain rectangle when the corners are

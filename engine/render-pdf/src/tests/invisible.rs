@@ -29,7 +29,7 @@ use std::io::Read;
 /// (`\x00\x01\x00\x00`) and a CMap is PostScript (`%!PS`). Over those 43
 /// PDFs this admits 80 of 288 inflated streams, none of them a font or a
 /// CMap, and never leaves a PDF with none.
-fn content_streams(bytes: &[u8]) -> Vec<Vec<u8>> {
+pub(super) fn content_streams(bytes: &[u8]) -> Vec<Vec<u8>> {
     let mut out = Vec::new();
     let mut cursor = 0usize;
     while let Some(start) = find(&bytes[cursor..], b"stream") {
@@ -68,7 +68,7 @@ fn is_content(stream: &[u8]) -> bool {
             .all(|b| matches!(b, 0x20..=0x7e | b'\t' | b'\n' | b'\r'))
 }
 
-fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+pub(super) fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 

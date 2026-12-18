@@ -289,3 +289,31 @@ sections:
     let (w, h, px) = decode(&png[0]);
     assert!(ink_in(&px, w, 0, 0, w, h) > 80, "base + reading must paint");
 }
+
+#[test]
+fn the_second_run_of_a_vertical_rich_column_inks_below_the_first() {
+    // The first run 吾輩は fills the right-most column (x 164..200pt) down to
+    // y 71.53pt; the second run 猫 sits in the cell below it, y 71.53..95.53pt.
+    // Pixels are at scale 2: 猫's cell (rows 144..192) holds ink, and the
+    // cell below it (rows 192..240) holds none, so the run is offset down by
+    // exactly the first run's extent.
+    let pages = render(
+        r##"
+page: { size: { w: 200, h: 260 }, margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: text
+        box: { x: 0, y: 0, w: 200, h: 260 }
+        style: { fontSize: 24, lineHeight: 1.5, writingMode: vertical_rl }
+        spans:
+          - { text: "吾輩は" }
+          - { text: "猫" }
+"##,
+        json!({}),
+    );
+    let (w, _, rgba) = decode(&pages[0]);
+    assert!(ink_in(&rgba, w, 328, 144, 400, 192) > 0);
+    assert_eq!(ink_in(&rgba, w, 328, 192, 400, 240), 0);
+}

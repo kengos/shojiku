@@ -10,6 +10,7 @@ mod pages;
 mod patterns;
 mod rasters;
 mod raw;
+mod shapes;
 mod spans;
 mod unusable_geometry;
 mod vertical;

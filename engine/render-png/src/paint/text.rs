@@ -6,10 +6,10 @@
 mod vertical;
 
 use crate::RenderPngError;
-use shojiku_layout::{FontFace, RunView, TextBlock, shape_run};
-use tiny_skia::{FillRule, Mask, Paint, Pixmap, Stroke, Transform};
+use shojiku_layout::{FontFace, FontStore, RunView, TextBlock, italic_skew, shape_run};
+use tiny_skia::{FillRule, Mask, Pixmap, Stroke};
 
-use super::{Painter, build_path, rect_path, rgba};
+use super::{Painter, affine_transform, build_path, rect_path, solid_paint};
 
 impl Painter<'_> {
     /// Draws one text block run by run: all runs of a line sit on the
@@ -35,43 +35,29 @@ impl Painter<'_> {
                 if run.text.is_empty() {
                     continue;
                 }
-                self.draw_run(pixmap, &run, line.y, base, block.opacity, mask)?;
+                self.draw_run(pixmap, block, &run, base, mask)?;
             }
         }
         Ok(())
     }
 
-    /// Draws one run at `line_y + base` (the baseline): fallback-chain
-    /// glyph outlines filled (and stroked for synthetic bold), then the
-    /// run's decoration rect in the same paint.
+    /// Draws one run of `block` at `run.y + base` (the baseline):
+    /// fallback-chain glyph outlines filled (and stroked for synthetic
+    /// bold), then the run's decoration rects in the same paint.
     fn draw_run(
         &mut self,
         pixmap: &mut Pixmap,
+        block: &TextBlock,
         run: &RunView<'_>,
-        line_y: f64,
         base: f64,
-        opacity: f32,
         mask: Option<&Mask>,
     ) -> Result<(), RenderPngError> {
-        // Fallback chain: the primary face plus any present fallback
-        // faces; each glyph's `face_index` selects which one drew it.
-        // `self.fonts` is a `&`-reference, so these faces outlive `&mut
-        // self` (the glyph cache below borrows `self` mutably).
-        let primary = self
-            .fonts
-            .get(run.font_id)
-            .ok_or_else(|| RenderPngError::UnknownFont(run.font_id.to_string()))?;
-        let mut chain: Vec<(&FontFace, &str)> = vec![(primary, run.font_id)];
-        for id in run.fallback_ids {
-            if let Some(f) = self.fonts.get(id) {
-                chain.push((f, id.as_str()));
-            }
-        }
+        // `self.fonts` is a `&`-reference, so the chain's faces outlive
+        // `&mut self` (the glyph cache below borrows `self` mutably).
+        let chain = build_chain(self.fonts, run.font_id, run.fallback_ids)?;
         let faces: Vec<&FontFace> = chain.iter().map(|(f, _)| *f).collect();
-        let baseline_y = line_y + base;
-        let mut paint = Paint::default();
-        paint.set_color(rgba(run.color, opacity));
-        paint.anti_alias = true;
+        let baseline_y = run.y + base;
+        let paint = solid_paint(run.color, block.opacity);
         // Synthetic bold: stroke each filled outline in the text color
         // with the layout-owned width; advances unchanged (matches PDF).
         let bold_stroke = run.synthetic_bold.then(|| Stroke {
@@ -81,7 +67,8 @@ impl Painter<'_> {
         // Synthetic italic: skew the run about its baseline (in pt,
         // before the px scale) by the layout-owned factor.
         let transform = if run.synthetic_italic {
-            self.transform.pre_concat(italic_skew(baseline_y))
+            self.transform
+                .pre_concat(affine_transform(&italic_skew(baseline_y)))
         } else {
             self.transform
         };
@@ -114,9 +101,10 @@ impl Painter<'_> {
         // `textDecoration` on a span run: one filled rect per line (underline,
         // line-through, or both) per run in its paint,
         // drawn unskewed even under synthetic italic (matches the PDF
-        // backend). Layout precomputed offset/thickness per line top.
+        // backend). `TextBlock::band` gives each rect.
         for d in run.decorations {
-            if let Some(path) = rect_path(run.x, line_y + d.offset, run.width, d.thickness) {
+            let b = block.band(run, d);
+            if let Some(path) = rect_path(b.x, b.y, b.w, b.h) {
                 pixmap.fill_path(&path, &paint, FillRule::Winding, self.transform, mask);
             }
         }
@@ -124,11 +112,23 @@ impl Painter<'_> {
     }
 }
 
-/// Skew transform for synthetic italic in pt space: leans glyph tops
-/// rightward by the layout-owned [`TextBlock::SYNTHETIC_ITALIC_SKEW`]
-/// factor while keeping the given baseline fixed (y-down, so the skew
-/// coefficient is negated). Mirrors the PDF backend's transform exactly.
-fn italic_skew(baseline_y: f64) -> Transform {
-    let k = TextBlock::SYNTHETIC_ITALIC_SKEW;
-    Transform::from_row(1.0, 0.0, -k as f32, 1.0, (k * baseline_y) as f32, 0.0)
+/// The face chain `[primary, …present fallbacks]` with each face's id (for
+/// the glyph cache), resolved from the `FontStore` (a `&`-reference that
+/// outlives the `&mut self` draw calls); an unknown primary is a render
+/// error.
+fn build_chain<'f>(
+    fonts: &'f FontStore,
+    font_id: &'f str,
+    fallback_ids: &'f [String],
+) -> Result<Vec<(&'f FontFace, &'f str)>, RenderPngError> {
+    let primary = fonts
+        .get(font_id)
+        .ok_or_else(|| RenderPngError::UnknownFont(font_id.to_string()))?;
+    let mut chain = vec![(primary, font_id)];
+    for id in fallback_ids {
+        if let Some(f) = fonts.get(id) {
+            chain.push((f, id.as_str()));
+        }
+    }
+    Ok(chain)
 }
