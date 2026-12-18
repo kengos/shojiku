@@ -4,15 +4,13 @@
 //! the fill transform onto it, so the same viewBox->px matrix used for the
 //! path lands the gradient in the right place (matching the PDF backend).
 
-use shojiku_image::{
-    GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgPaint,
-};
+use shojiku_image::{GradientStop, LinearGradient, RadialGradient, SpreadMode, SvgPaint};
 use tiny_skia::{
     Color, GradientStop as TsStop, LinearGradient as TsLinear, Paint, Point,
-    RadialGradient as TsRadial, Shader, SpreadMode as TsSpread, Transform,
+    RadialGradient as TsRadial, Shader, SpreadMode as TsSpread,
 };
 
-use super::rgb;
+use super::{affine_transform, rgb};
 
 /// Builds a tiny-skia paint for a resolved SVG path fill. `None` when a
 /// gradient is degenerate (tiny-skia rejects zero-length / non-invertible),
@@ -36,7 +34,7 @@ fn linear(g: &LinearGradient) -> Option<Shader<'static>> {
         Point::from_xy(g.x2 as f32, g.y2 as f32),
         stops(&g.stops),
         spread(g.spread),
-        transform(&g.transform),
+        affine_transform(&g.transform),
     )
 }
 
@@ -48,7 +46,7 @@ fn radial(g: &RadialGradient) -> Option<Shader<'static>> {
         g.cr as f32,
         stops(&g.stops),
         spread(g.spread),
-        transform(&g.transform),
+        affine_transform(&g.transform),
     )
 }
 
@@ -66,17 +64,6 @@ fn stops(src: &[GradientStop]) -> Vec<TsStop> {
             TsStop::new(s.offset.clamp(0.0, 1.0), color)
         })
         .collect()
-}
-
-fn transform(t: &GradientTransform) -> Transform {
-    Transform::from_row(
-        t[0] as f32,
-        t[1] as f32,
-        t[2] as f32,
-        t[3] as f32,
-        t[4] as f32,
-        t[5] as f32,
-    )
 }
 
 fn spread(mode: SpreadMode) -> TsSpread {

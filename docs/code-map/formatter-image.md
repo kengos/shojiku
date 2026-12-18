@@ -202,7 +202,8 @@ the manifest wire's key list) lives in `docs/engine/`
   content box whatever the `fit`.
 - `svg.rs` — subset SVG parser root: `SvgLimits`/`SvgTree`/`parse_svg`;
   `SvgTree::viewbox_to_box(x, y, w, h) → Affine` maps the viewBox onto
-  a drawing box. `SvgPath.fill` is an **`SvgPaint`** = solid OR gradient. resvg/usvg
+  a drawing box (both backends' SVG drawing pushes it through their
+  `affine_transform`). `SvgPath.fill` is an **`SvgPaint`** = solid OR gradient. resvg/usvg
   are banned (MPL + ttf-parser). The viewBox is refused outside
   `bound::check_viewbox`'s limits before anything is walked.
 - `svg/bound.rs` — **`Bound`**, the ONE coordinate range the sink, the
@@ -237,7 +238,8 @@ the manifest wire's key list) lives in `docs/engine/`
   which kurbo would otherwise flatten to no cubic at all). The arc tolerance scales with the radius
   kurbo resolves, capping one arc at 11 cubics.
 - `svg/paint.rs` — `Affine` (`[f64; 6]`, `from_row` order; layout's
-  text matrices use it too; `GradientTransform` is an alias),
+  text matrices use it too; `GradientTransform` is an alias; both
+  backends' `affine_transform` is the one place it narrows to f32),
   **`SvgPaint`**/`LinearGradient`/`RadialGradient`/
   `GradientStop`/`SpreadMode`: gradient stops in a local space + a
   `local→viewBox` affine; stop normalization + `MAX_GRADIENT_STOPS`.

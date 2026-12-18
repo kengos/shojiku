@@ -222,3 +222,35 @@ fn paths_at_the_edges_of_the_range_and_beyond_it_render() {
     );
     assert!(bytes.starts_with(b"%PDF-"));
 }
+
+#[test]
+fn an_svg_in_a_wide_box_is_scaled_by_the_box_width_and_height() {
+    // A 10x10 viewBox stretched into a 40x20 box at (10, 10): the viewBox
+    // is scaled by 4 across and 2 down, then moved to the box origin; the
+    // `cm` is in PDF coordinates (y up from the bottom of the 100pt page).
+    let bytes = render_template(
+        r##"
+page: { size: { w: 100, h: 100 }, margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: image
+        box: { x: 10, y: 10, w: 40, h: 20 }
+        fit: stretch
+        src: "<svg viewBox='0 0 10 10'><rect width='10' height='10' fill='#00ff00'/></svg>"
+"##,
+        json!({}),
+    );
+    let streams = super::invisible::content_streams(&bytes);
+    assert!(
+        streams
+            .iter()
+            .any(|s| super::invisible::find(s, b"4 0 0 -2 10 90 cm").is_some()),
+        "no scaling cm: {:?}",
+        streams
+            .iter()
+            .map(|s| String::from_utf8_lossy(s).into_owned())
+            .collect::<Vec<_>>()
+    );
+}

@@ -39,8 +39,10 @@ pub(crate) fn collect_annotations(
     }
 }
 
-/// One annotation per linked run: `line_runs` folds the plain-block link
-/// into the implicit run, so plain and rich blocks map through one path.
+/// One annotation per linked run, over the rectangle `run_box` gives.
+/// `line_runs` (horizontal block) and `column_runs` (vertical block) set the
+/// block's link on the implicit run of a plain line, so plain and rich blocks
+/// are annotated by the same loop.
 fn text_annotations(block: &TextBlock, out: &mut Vec<Annotation>) {
     // Fast path: the common linkless block allocates no run views.
     let linkless = block.link.is_none()
@@ -51,36 +53,16 @@ fn text_annotations(block: &TextBlock, out: &mut Vec<Annotation>) {
     if linkless {
         return;
     }
-    if block.vertical.is_some() {
-        vertical_annotations(block, out);
-        return;
-    }
     for line in &block.lines {
-        for run in block.line_runs(line) {
-            if let Some(url) = run.link {
-                push_link(run.x, line.y, run.width, block.line_height, url, out);
-            }
-        }
-    }
-}
-
-/// Vertical annotations: a COLUMN's axes swap, so the clickable rect is
-/// `line_height` wide (cross axis) and `width` tall (down the page). A
-/// plain column links its whole extent from the column top; a rich column
-/// links each run at its own down-offset (`run.x` = offset from the column
-/// top, `run.width` = run down-extent) — never a square at the top.
-fn vertical_annotations(block: &TextBlock, out: &mut Vec<Annotation>) {
-    let col_w = block.line_height;
-    for line in &block.lines {
-        if line.runs.is_empty() {
-            if let Some(url) = &block.link {
-                push_link(line.x, line.y, col_w, line.width, url, out);
-            }
+        let runs = if block.vertical.is_some() {
+            block.column_runs(line)
         } else {
-            for run in &line.runs {
-                if let Some(url) = &run.link {
-                    push_link(line.x, line.y + run.x, col_w, run.width, url, out);
-                }
+            block.line_runs(line)
+        };
+        for run in runs {
+            if let Some(url) = run.link {
+                let b = block.run_box(&run);
+                push_link(b.x, b.y, b.w, b.h, url, out);
             }
         }
     }

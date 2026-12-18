@@ -1,11 +1,11 @@
 //! Image drawing for the PNG painter: raster embed (decoded RGBA) and
 //! SVG vector playback, both under the active clip mask.
 
-use super::{Painter, build_path, rgb};
+use super::{Painter, affine_transform, build_path, solid_paint};
 use crate::RenderPngError;
 use shojiku_image::{AssetKind, RgbaImage, SvgTree, decode_raster};
 use shojiku_layout::ImageShape;
-use tiny_skia::{FillRule, Mask, Paint, Pixmap, PixmapPaint, Stroke, Transform};
+use tiny_skia::{FillRule, Mask, Pixmap, PixmapPaint, Stroke, Transform};
 
 impl Painter<'_> {
     pub(crate) fn draw_image(
@@ -76,12 +76,9 @@ impl Painter<'_> {
     ) {
         // viewBox units -> draw box (pt) -> px. Composed into one matrix so
         // stroke widths scale with the image, matching the PDF backend.
-        let sx = (shape.w / tree.width) as f32;
-        let sy = (shape.h / tree.height) as f32;
-        let transform = self
-            .transform
-            .pre_concat(Transform::from_translate(shape.x as f32, shape.y as f32))
-            .pre_concat(Transform::from_scale(sx, sy));
+        let transform = self.transform.pre_concat(affine_transform(
+            &tree.viewbox_to_box(shape.x, shape.y, shape.w, shape.h),
+        ));
         for path in &tree.paths {
             let Some(built) = build_path(&path.cmds, 0.0, 0.0) else {
                 continue;
@@ -94,9 +91,7 @@ impl Painter<'_> {
                 pixmap.fill_path(&built, &paint, FillRule::Winding, transform, mask);
             }
             if let Some(color) = path.stroke {
-                let mut paint = Paint::default();
-                paint.set_color(rgb(color));
-                paint.anti_alias = true;
+                let paint = solid_paint(color, 1.0);
                 let stroke = Stroke {
                     width: path.stroke_width as f32,
                     ..Default::default()

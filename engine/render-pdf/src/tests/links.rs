@@ -152,3 +152,24 @@ fn a_vertical_line_with_no_runs_in_a_block_without_a_link_is_not_annotated() {
     let content = lossy(&bytes);
     assert_eq!(link_count(&content), 1, "only the linked run annotates");
 }
+
+#[test]
+fn a_vertical_rich_link_annotates_the_rectangle_of_its_run() {
+    // The linked 猫 is the second run, so its offset down the column is
+    // greater than 0. x 164..200 is the right-most column, one line height
+    // (36) wide; PDF y points up from the page bottom, so each y is the page
+    // height (260) minus the run's bottom (95.53125) and top (71.53125).
+    let bytes = render_template(VERTICAL_RICH_LINK, json!({}));
+    let content = lossy(&bytes);
+    let rect = content
+        .split("/Rect")
+        .nth(1)
+        .and_then(|tail| tail.split('[').nth(1))
+        .and_then(|tail| tail.split(']').next())
+        .expect("a /Rect array in the annotation dict");
+    let nums: Vec<f64> = rect
+        .split_whitespace()
+        .map(|n| n.parse().expect("rect number"))
+        .collect();
+    assert_eq!(nums, vec![164.0, 164.46875, 200.0, 188.46875]);
+}
