@@ -2,9 +2,10 @@
 //! attributes, and their parsers.
 
 use std::str::FromStr;
-use svgtypes::{Color, Length, LengthUnit, TransformListParser, TransformListToken};
+use svgtypes::{Color, Length, TransformListParser, TransformListToken};
 
 use super::Warnings;
+use super::length::user_units;
 
 /// 2D affine transform (column-major `a b c d e f`, SVG convention).
 #[derive(Debug, Clone, Copy)]
@@ -182,10 +183,7 @@ pub(super) fn parse_color(raw: &str, warnings: &mut Warnings) -> Option<(f32, f3
 /// Parses a stroke width (unitless/px, non-negative and finite).
 fn parse_stroke_width(raw: &str) -> Option<f64> {
     let len = Length::from_str(raw).ok()?;
-    if !matches!(len.unit, LengthUnit::None | LengthUnit::Px) {
-        return None;
-    }
-    (len.number.is_finite() && len.number >= 0.0).then_some(len.number)
+    user_units(&len).filter(|n| *n >= 0.0)
 }
 
 /// Numeric attribute with a default; unitless/px lengths only. Invalid
@@ -197,13 +195,9 @@ pub(super) fn attr_num(
     warnings: &mut Warnings,
 ) -> f64 {
     let Some(raw) = node.attribute(name) else { return default };
-    match Length::from_str(raw) {
-        Ok(len)
-            if matches!(len.unit, LengthUnit::None | LengthUnit::Px) && len.number.is_finite() =>
-        {
-            len.number
-        }
-        _ => {
+    match Length::from_str(raw).ok().as_ref().and_then(user_units) {
+        Some(number) => number,
+        None => {
             warnings.push(&format!(
                 "invalid `{name}` value `{raw}` treated as {default}"
             ));

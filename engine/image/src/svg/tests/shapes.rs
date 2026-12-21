@@ -150,3 +150,21 @@ fn degenerate_shapes_are_skipped() {
     // Nothing visible: zero sizes, empty points, fill+stroke none.
     assert!(tree.paths.is_empty(), "paths: {}", tree.paths.len());
 }
+
+#[test]
+fn a_stroke_width_of_zero_is_accepted_and_overrides_the_inherited_width() {
+    // `stroke-width="0"` is a valid width (zero is allowed, only a negative
+    // width is refused): the line keeps width 0.0 instead of the group's 3,
+    // and no `invalid stroke-width` warning is recorded.
+    let tree = parse(
+        r##"<svg viewBox="0 0 10 10">
+              <g stroke-width="3">
+                <line x2="5" stroke="#000000" stroke-width="0"/>
+              </g>
+            </svg>"##,
+    );
+    assert_eq!(tree.paths.len(), 1);
+    assert_eq!(tree.paths[0].stroke, Some((0.0, 0.0, 0.0)));
+    assert_eq!(tree.paths[0].stroke_width, 0.0);
+    assert!(tree.warnings.is_empty(), "{:?}", tree.warnings);
+}

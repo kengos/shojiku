@@ -14,10 +14,11 @@
 use crate::error::ImageError;
 use crate::geom::PathCmd;
 use std::str::FromStr;
-use svgtypes::{Length, LengthUnit, ViewBox};
+use svgtypes::{Length, ViewBox};
 
 mod bound;
 mod gradient;
+mod length;
 mod paint;
 mod path;
 mod style;
@@ -34,6 +35,7 @@ pub(crate) use bound::{
     GRADIENT_DROPPED, NON_FINITE, OUT_OF_RANGE, RANGE_RATIO, STROKE_DROPPED, VIEWBOX_MAX,
     VIEWBOX_MIN,
 };
+use length::is_user_unit;
 pub(crate) use paint::MAX_GRADIENT_STOPS;
 use style::{PaintRef, Style};
 use walk::ParseCtx;
@@ -164,7 +166,7 @@ fn parse_dimension(attr: Option<&str>) -> Result<f64, ImageError> {
     let raw = attr
         .ok_or_else(|| ImageError::Svg("svg has neither viewBox nor width/height".to_string()))?;
     let len = Length::from_str(raw).map_err(|e| ImageError::Svg(format!("length `{raw}`: {e}")))?;
-    if !matches!(len.unit, LengthUnit::None | LengthUnit::Px) {
+    if !is_user_unit(len.unit) {
         return Err(ImageError::Svg(format!("unsupported unit in `{raw}`")));
     }
     if !(len.number.is_finite() && len.number > 0.0) {

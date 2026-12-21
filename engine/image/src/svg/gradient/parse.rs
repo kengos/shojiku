@@ -5,6 +5,7 @@ use std::str::FromStr;
 use svgtypes::{Length, LengthUnit};
 
 use super::super::Warnings;
+use super::super::length::is_user_unit;
 use super::super::paint::{GradientStop, SpreadMode};
 use super::super::style::{Affine, parse_color, parse_transform};
 use super::{Coord, GradientDef, Kind, Units};
@@ -87,7 +88,7 @@ fn coord(node: &roxmltree::Node, name: &str, warnings: &mut Warnings) -> Option<
     match Length::from_str(raw) {
         Ok(len) if len.number.is_finite() => match len.unit {
             LengthUnit::Percent => Some(Coord::Pct(len.number / 100.0)),
-            LengthUnit::None | LengthUnit::Px => Some(Coord::Num(len.number)),
+            u if is_user_unit(u) => Some(Coord::Num(len.number)),
             _ => {
                 warnings.push(&format!("unsupported unit in gradient `{name}` ignored"));
                 None

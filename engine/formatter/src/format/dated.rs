@@ -7,7 +7,7 @@
 use super::datetime::render_datetime_pattern;
 use super::{FormatContext, FormatWarning, Formatted, Pick, money};
 use crate::lang::LangPack;
-use shojiku_core::FieldType;
+use shojiku_core::{FieldType, NamedFormat};
 use std::collections::BTreeMap;
 use time::OffsetDateTime;
 
@@ -39,12 +39,40 @@ fn tables<'a>(field_type: FieldType, pack: &'a LangPack) -> (Tables<'a>, &'stati
     }
 }
 
+/// The pattern a dated pick of the name `name` renders with: the
+/// `formats:` registry entry (`named`) when it has one, otherwise the first
+/// of `tables` that has the name, otherwise `None`.
+pub(super) fn declared_pattern<'a>(
+    name: &str,
+    named: Option<&'a BTreeMap<String, NamedFormat>>,
+    tables: &Tables<'a>,
+) -> Option<&'a str> {
+    // A `match`, not `.map(...)`: a binary that links this crate and whose
+    // registry lookups all miss never runs a `.map` closure, and the 100%
+    // line-coverage gate counts the copy of this crate in each binary separately.
+    #[allow(clippy::manual_map)]
+    let from_registry = match named.and_then(|m| m.get(name)) {
+        Some(n) => Some(n.pattern.as_str()),
+        None => None,
+    };
+    // `from_pack` is looked up before `.or` (a map get is cheap) instead of
+    // inside an `.or_else` closure, for the same coverage reason as the `match`
+    // above: a binary whose registry lookups all hit would never run that closure.
+    let from_pack = tables
+        .iter()
+        .flatten()
+        .find_map(|m| m.get(name))
+        .map(String::as_str);
+    from_registry.or(from_pack)
+}
+
 /// Whether `name` is a dated variant this document can already resolve —
 /// an entry in the template's `formats:` registry, or a key in a table
 /// this field type reads.
 ///
 /// **The contract is agreement with [`render`]**: this returns true for
-/// exactly the names `render` finds a pattern for. It guards the
+/// exactly the names `render` finds a pattern for, because both call
+/// [`declared_pattern`] with the same tables. It guards the
 /// type-override check in the dispatch, so a disagreement would let the
 /// override steal a pick the renderer was ready to honour — which is the
 /// defect it exists to close (`format: date` on a datetime field re-typed
@@ -61,11 +89,8 @@ pub(super) fn declares(
     if !matches!(field_type, FieldType::Date | FieldType::Datetime) {
         return false;
     }
-    if ctx.named.is_some_and(|m| m.contains_key(name)) {
-        return true;
-    }
     let (tables, _) = tables(field_type, pack);
-    tables.iter().flatten().any(|m| m.contains_key(name))
+    declared_pattern(name, ctx.named, &tables).is_some()
 }
 
 /// Renders a date/datetime through the pick: an inline pattern renders
@@ -89,29 +114,14 @@ pub(super) fn render(
         .unwrap_or(engine_default);
     let (pattern, warning) = match &pick {
         Some(Pick::Pattern(p)) => (*p, None),
-        Some(Pick::Name(name)) => {
-            // A match, not `.map(...)`: a consumer whose registry lookup
-            // always misses would leave the `.map` closure instantiation
-            // at 0 under the per-binary 100% coverage gate.
-            #[allow(clippy::manual_map)]
-            let named = match ctx.named.and_then(|m| m.get(*name)) {
-                Some(n) => Some(n.pattern.as_str()),
-                None => None,
-            };
-            let from_pack = tables
-                .iter()
-                .flatten()
-                .find_map(|m| m.get(*name))
-                .map(String::as_str);
-            match named.or(from_pack) {
-                Some(p) => (p, None),
-                None if *name == "default" => (default_pattern, None),
-                None => (
-                    default_pattern,
-                    Some(FormatWarning::UnknownVariant(money::clip(name))),
-                ),
-            }
-        }
+        Some(Pick::Name(name)) => match declared_pattern(name, ctx.named, &tables) {
+            Some(p) => (p, None),
+            None if *name == "default" => (default_pattern, None),
+            None => (
+                default_pattern,
+                Some(FormatWarning::UnknownVariant(money::clip(name))),
+            ),
+        },
         None => (default_pattern, None),
     };
     Formatted {

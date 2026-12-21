@@ -68,12 +68,8 @@ pub fn resolve_face_bytes(
     let mut by_id = index_injected(injected);
     let mut out = Vec::new();
     let mut seen = HashSet::new();
-    let mut done = HashSet::new();
-    for pack_id in pack.font_pack_ids() {
-        check_pack_id(pack_id)?;
-        if !done.insert(pack_id.as_str()) {
-            continue;
-        }
+    for pack_id in distinct_uses(pack) {
+        let pack_id = pack_id?;
         let inj = by_id
             .remove(pack_id)
             .ok_or_else(|| PackError::NotFound(Echo::from(pack_id.as_str())))?;
@@ -100,18 +96,31 @@ pub fn resolve_face_bytes_subset(
     let mut faces = Vec::new();
     let mut missing = Vec::new();
     let mut seen = HashSet::new();
-    let mut done = HashSet::new();
-    for pack_id in pack.font_pack_ids() {
-        check_pack_id(pack_id)?;
-        if !done.insert(pack_id.as_str()) {
-            continue;
-        }
+    for pack_id in distinct_uses(pack) {
+        let pack_id = pack_id?;
         match by_id.remove(pack_id) {
             Some(inj) => resolve_pack(pack_id, inj, &mut seen, &mut faces)?,
             None => missing.push(pack_id.to_string()),
         }
     }
     Ok(SubsetFaces { faces, missing })
+}
+
+/// The font pack ids `pack` declares in `uses`, in order. Each id is checked
+/// with `check_pack_id` when the iterator reaches it, and an id that fails
+/// the check is yielded as `Err`. An id the iterator has already yielded is
+/// skipped, so a caller resolves each pack once.
+fn distinct_uses(pack: &LangPack) -> impl Iterator<Item = Result<&String, PackError>> + '_ {
+    let mut done = HashSet::new();
+    // The chain has no line of its own for an id that fails `check_pack_id`
+    // (such as an early `return` inside a loop): `from_yaml_str` already
+    // refuses an invalid id, so the crate's `tests/` binaries never run such a
+    // line, and the 100% line-coverage gate counts the copy of this crate
+    // linked into those binaries separately from the unit-test copy.
+    pack.font_pack_ids()
+        .iter()
+        .map(|pack_id| check_pack_id(pack_id).map(|()| pack_id))
+        .filter(move |checked| !matches!(checked, Ok(id) if !done.insert(id.as_str())))
 }
 
 /// Indexes injected packs by id, first-injection-wins (mirroring the

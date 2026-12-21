@@ -172,13 +172,22 @@ fn day_period(odt: &OffsetDateTime, pack: &LangPack) -> String {
     }
 }
 
+/// The name at `index` in a pack's name list: from `preferred`, else from
+/// `fallback`, else `None`. A pack may ship a list shorter than the calendar
+/// needs, so the caller supplies the default.
+pub(super) fn pack_name<'a>(
+    preferred: &'a [String],
+    fallback: &'a [String],
+    index: usize,
+) -> Option<&'a String> {
+    preferred.get(index).or_else(|| fallback.get(index))
+}
+
 /// A month name from the preferred list, falling back to the other list
 /// then to the month number — hostile packs may ship short lists.
 fn month_name(odt: &OffsetDateTime, preferred: &[String], fallback: &[String]) -> String {
     let index = usize::from(u8::from(odt.month())) - 1;
-    preferred
-        .get(index)
-        .or_else(|| fallback.get(index))
+    pack_name(preferred, fallback, index)
         .cloned()
         .unwrap_or_else(|| format!("{}", u8::from(odt.month())))
 }
@@ -194,9 +203,7 @@ fn current_era<'a>(
 /// list then to the English name.
 fn weekday_name(weekday: Weekday, preferred: &[String], fallback: &[String]) -> String {
     let index = weekday.number_days_from_sunday() as usize;
-    preferred
-        .get(index)
-        .or_else(|| fallback.get(index))
+    pack_name(preferred, fallback, index)
         .cloned()
         .unwrap_or_else(|| weekday.to_string())
 }

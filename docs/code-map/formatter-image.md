@@ -31,8 +31,10 @@ the manifest wire's key list) lives in `docs/engine/`
   date reads `dateFormats`, each with the engine's own fallback pattern),
   `render()` (inline pattern → registry → tables → default+warning), and
   `declares()` — the guard the dispatch consults before the type-override
-  check. `declares` and `render` must AGREE: it returns true for exactly
-  the names `render` finds a pattern for, or the override steals a pick
+  check. `declares` and `render` must AGREE, and do by construction: both
+  call **`declared_pattern`** (the `formats:` registry entry, else the
+  first table with the name) with the same tables. `declares` returns true for
+  exactly the names `render` finds a pattern for, or the override steals a pick
   the renderer was ready to honour. That was the defect (`format: date`
   on a datetime field re-typed the value instead of reaching the pack's
   `datetimeFormats.date`, visible only in ja-JP, where the two patterns
@@ -44,7 +46,9 @@ the manifest wire's key list) lives in `docs/engine/`
   exemplars `drops_time` compares, so a token added later that renders alike
   for both (fractional seconds, a zone token while the pair shares an offset)
   reds instead of silently going unmeasured; `'…'` quoting with `''` escape (unterminated
-  degrades); name tables and the era tokens resolve through the pack.
+  degrades); name tables and the era tokens resolve through the pack
+  (**`pack_name`**: the preferred list's entry, else the fallback list's,
+  else `None`; `month_name` and `weekday_name` keep their own defaults).
   Token matching is `starts_with_token` over the char slice — never a
   fresh `String` per iteration, which made the renderer O(n²) in pattern
   length on a path a TEMPLATE reaches (patterns are unbounded up to the
@@ -151,7 +155,9 @@ the manifest wire's key list) lives in `docs/engine/`
   `uses` pack required → `NotFound`) + **`resolve_face_bytes_subset`** →
   `SubsetFaces { faces, missing }` (the browser-preview lenient path —
   only ABSENCE of a `uses` pack is tolerated, reported by id) over one
-  shared walk, so both resolve face-for-face. **`InjectedPack`**/
+  shared walk (**`distinct_uses`**: each `uses` id checked, then yielded
+  once, lazily, so the id check and the pack resolution interleave), so
+  both resolve face-for-face. **`InjectedPack`**/
   **`FaceBytes`**: the bytes-first mirror — host-injected manifest
   strings + face bytes keyed by manifest `file`, same
   check/confine/dedupe as the filesystem path, sha256 downstream.
@@ -226,6 +232,10 @@ the manifest wire's key list) lives in `docs/engine/`
   box scale, krilla's union of path bounds, tiny-skia's edges) — sized
   together with layout's drawn-size cap (`engine/image_fit.rs`) and
   render-png's device-range check.
+- `svg/length.rs` — **`is_user_unit`** (unitless or `px`) and
+  **`user_units`** (the number of a finite user-unit length); the unit
+  check `parse_dimension`, `parse_stroke_width`, `attr_num` and the
+  gradient `coord` share. Each caller keeps its own sign rule and wording.
 - `svg/style.rs` — affine transforms + inheritable presentation attrs;
   `PaintRef` = solid | `url(#id)` gradient ref; `parse_color`.
 - `svg/walk.rs` — the element walk: group/shape traversal with node and
