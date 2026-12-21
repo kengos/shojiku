@@ -292,3 +292,13 @@ fn a_hostile_datetime_value_never_crowds_out_the_reason() {
     );
     assert!(!message.chars().any(char::is_control));
 }
+
+#[test]
+fn pack_name_reads_the_preferred_list_then_the_fallback_then_nothing() {
+    use super::super::datetime::pack_name;
+    let preferred = vec!["P0".to_string()];
+    let fallback = vec!["F0".to_string(), "F1".to_string()];
+    assert_eq!(pack_name(&preferred, &fallback, 0), Some(&"P0".to_string()));
+    assert_eq!(pack_name(&preferred, &fallback, 1), Some(&"F1".to_string()));
+    assert_eq!(pack_name(&preferred, &fallback, 2), None);
+}

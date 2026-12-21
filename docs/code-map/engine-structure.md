@@ -301,11 +301,11 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 20 files / 2402 lines; tests 24 files / 4330 lines
+### `formatter` (L2) — 20 files / 2428 lines; tests 25 files / 4425 lines
 
 - `src/format.rs` 235 — `format(value, type, locale, options) -> string`
-- `src/format/dated.rs` 121 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
-- `src/format/datetime.rs` 202 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
+- `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
+- `src/format/datetime.rs` 209 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
 - `src/format/money.rs` 125 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
 - `src/format/number.rs` 70 — Number rendering shared by every numeric type: precision clamping, trailing-zero trimming, and locale-separator grouping.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
@@ -318,13 +318,13 @@ first sentence of its `//!` header.
 - `src/lang/fonts.rs` 188 — Font-pack manifest + locale font-policy wire types.
 - `src/lang/fonts/pack_id.rs` 45 — What a font pack id may be.
 - `src/lang/packs.rs` 144 — Font-pack resolution: find each `uses` pack's `manifest.yml` across the font search dirs, confine face paths to the pack dir, and merge faces into one ordered list.
-- `src/lang/packs/bytes.rs` 192 — Bytes-first font-pack resolution: the host injects each `uses` pack's `manifest.yml` source plus the bytes of the face files it declares (browser/Workers WASM, the MCP server), and this parses/confines/dedupes them into loadable specs exactly like the filesystem resolver — no directory walk, no file reads.
+- `src/lang/packs/bytes.rs` 201 — Bytes-first font-pack resolution: the host injects each `uses` pack's `manifest.yml` source plus the bytes of the face files it declares (browser/Workers WASM, the MCP server), and this parses/confines/dedupes them into loadable specs exactly like the filesystem resolver — no directory walk, no file reads.
 - `src/lang/packs/confine.rs` 78 — Path confinement for font-pack resolution: what a pack id may look like, and what a manifest's `file` may point at.
 - `src/lang/read.rs` 44 — Reads a pack file from disk under the pack input cap, so the cap holds at the read and not only at the parse that follows it.
 - `src/lang/specs.rs` 101 — Pack value specs: number separators, per-code currency display, and semantic-unit display (plural categories + layout strings).
 - `src/lib.rs` 24 — Locale-aware value formatting.
 
-### `image` (L2) — 27 files / 4185 lines; tests 28 files / 4173 lines
+### `image` (L2) — 28 files / 4196 lines; tests 29 files / 4217 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -345,13 +345,14 @@ first sentence of its `//!` header.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 85 — Classification and decoding of raw image source strings.
 - `src/store.rs` 110 — Loaded, validated image assets addressable by id.
-- `src/svg.rs` 185 — SVG subset parsing: markup -> flattened solid-color path list.
+- `src/svg.rs` 187 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
 - `src/svg/gradient.rs` 287 ▲ — `<linearGradient>` / `<radialGradient>` support: collect gradient definitions from the document, then resolve a `url(#id)` fill against a path's bounding box into a backend-neutral [`SvgPaint`].
-- `src/svg/gradient/parse.rs` 133 — Parsing of a single gradient element and its `<stop>` children into the owned [`GradientDef`] intermediate (no document lifetime kept).
+- `src/svg/gradient/parse.rs` 134 — Parsing of a single gradient element and its `<stop>` children into the owned [`GradientDef`] intermediate (no document lifetime kept).
+- `src/svg/length.rs` 14 — Length units the SVG subset accepts: which unit counts as a user unit, and the number of a user-unit length.
 - `src/svg/paint.rs` 129 — SVG paint: a resolved solid color or gradient.
 - `src/svg/path.rs` 283 ▲ — Path-data parsing (`d=`) into transformed cubic commands: smooth shorthands, quadratic elevation, and arc flattening.
-- `src/svg/style.rs` 253 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
+- `src/svg/style.rs` 247 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
 ### `layout-box` (L2) — 12 files / 1764 lines; tests 11 files / 1804 lines

@@ -257,3 +257,23 @@ fn an_oversize_injected_manifest_is_refused_before_the_parse() {
     resolve_face_bytes(&locale("[a]"), vec![pack("a", ONE, &[("a.ttf", b"x")])])
         .expect("a small manifest resolves");
 }
+
+#[test]
+fn distinct_uses_yields_each_id_once_and_fails_at_an_invalid_id() {
+    let repeated = locale("[a, b, a]");
+    let ids: Vec<_> = distinct_uses(&repeated)
+        .map(|id| id.unwrap().as_str())
+        .collect();
+    assert_eq!(ids, ["a", "b"]);
+
+    // `from_yaml_str` rejects an invalid id such as `../x`, so the test replaces
+    // the parsed `uses` list directly.
+    let mut invalid = locale("[a]");
+    invalid.fonts.as_mut().expect("fonts").uses = ["a", "../x", "c"].map(String::from).to_vec();
+    let mut uses = distinct_uses(&invalid);
+    assert_eq!(uses.next().unwrap().unwrap().as_str(), "a");
+    assert!(matches!(
+        uses.next(),
+        Some(Err(PackError::InvalidPackId(_)))
+    ));
+}

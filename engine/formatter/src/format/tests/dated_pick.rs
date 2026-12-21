@@ -264,3 +264,20 @@ fn every_key_a_dated_pack_table_declares_is_reachable_by_its_own_name() {
         }
     }
 }
+
+#[test]
+fn the_name_default_renders_the_engine_default_without_a_warning_when_no_table_declares_it() {
+    // A pack whose `dateFormats` has no `default` key: the pick `default`
+    // finds no pattern in the registry or the pack, and renders the engine
+    // default pattern `yyyy-MM-dd` without an `unknown_format_variant`
+    // warning (`fmt` fails on any warning).
+    let mut pack = builtin_ja();
+    pack.date_formats.remove("default");
+    let out = fmt(
+        &json!(NOON),
+        Some(&spec(FieldType::Date)),
+        Some("default"),
+        &pack,
+    );
+    assert_eq!(out, "2026-11-03");
+}

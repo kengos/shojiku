@@ -2,6 +2,7 @@
 
 mod gradient_guards;
 mod gradients;
+mod length;
 mod paths;
 mod range;
 mod shapes;
