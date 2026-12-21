@@ -662,9 +662,13 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   path changes. Lease state is per user under `~/.cache/shojiku/
   target-pool` (the volumes are per Docker daemon); a slot is free only when no live holder AND no running
   container mounts it; allocation prefers the slot this tree used last; and
-  a slot that changes tree first loses its `.fingerprint/shojiku-*` dirs,
-  because cargo's mtime freshness would otherwise serve one tree's build to
-  another — and `last-tree` is written back only after that scrub succeeds,
+  when a slot changes tree, the scrub first deletes the
+  `build/shojiku-*/<hash>/fingerprint` dirs (Cargo 1.100's build-dir layout, at
+  a depth of at most 8 under the volume), because cargo's mtime freshness
+  would otherwise let one tree run another tree's build; the scrub exits
+  non-zero when the volume holds compiled crates but no
+  `build/*/<hash>/fingerprint` dir of any package (an unknown layout) — and
+  `last-tree` is written back only after that scrub succeeds,
   so a scrub that fails or is interrupted runs again on the next lease. Before
   use, the contents of a slot volume are deleted when the slot's recorded
   toolchain image (the pool-state file `toolchain`, beside `last-tree`)

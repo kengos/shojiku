@@ -40,9 +40,15 @@
 # MTIME, so a target shared by two trees serves one tree's binary to the other
 # whenever the second tree's differing source is older than the first tree's
 # build (measured: tree b's `cargo run` printed tree a's output). When a slot
-# changes tree, every workspace crate's fingerprint (`.fingerprint/shojiku-*`)
-# is deleted first, so they rebuild; registry dependencies are immutable per
-# version and stay warm, which is most of the build.
+# changes tree, the fingerprint directory of every workspace crate is deleted
+# first, so they rebuild; registry dependencies are immutable per version and
+# stay warm, which is most of the build. The directories are the ones Cargo
+# 1.100's build-dir layout uses: `<profile>/build/shojiku-<crate>/<hash>/
+# fingerprint`, under the profile directory (`debug`), under a target triple,
+# under `llvm-cov-target` or under `mutants`. When the volume holds compiled
+# crates but no fingerprint directory of any package in that layout, the scrub
+# refuses to continue and the gate fails, because a changed layout would
+# otherwise leave the other tree's build in use.
 #
 # THE WIPE. Cargo puts a hash into the file name of each compiled artifact
 # under `deps/`, and the rustc version is part of that hash. A target directory
@@ -216,16 +222,54 @@ acquire() {
   done
 }
 
+# Runs in the toolchain container, with the slot volume mounted at /t. Cargo
+# 1.100 stores each build unit in `<profile>/build/<pkg>/<hash>/` and its
+# fingerprint in the `fingerprint` directory below that, so the directories to
+# delete match `*/build/shojiku-*/*/fingerprint`. They sit at different depths
+# under /t: `debug/build/<pkg>/<hash>/fingerprint` is 5 levels deep (the
+# verification build of `cargo package` is also under `debug/`), and
+# `<triple>/<profile>/build/...`, `llvm-cov-target/debug/build/...` and
+# `mutants/debug/build/...` are 6, the deepest a gate produces; the search
+# depth of 8 leaves two levels of margin.
+#
+# Prints the number of deleted directories. Exits with 3, deleting nothing,
+# when the volume holds compiled crates (`*.rmeta` files) but not one
+# fingerprint directory of any package matches `*/build/*/*/fingerprint`: the
+# layout then differs from the one the pattern describes, and a gate would use
+# the workspace crates another tree built. A volume whose registry crates have
+# fingerprint directories but whose workspace crates have none is not an error:
+# an earlier scrub deleted them and the gate after it (`engine:fmt`, for one)
+# compiled nothing.
+scrub_script='
+  list=$(find /t -maxdepth 8 -type d -path "*/build/shojiku-*/*/fingerprint")
+  if [ -z "$list" ]; then
+    known=$(find /t -maxdepth 8 -type d -path "*/build/*/*/fingerprint" | head -n 1)
+    built=$(find /t -name "*.rmeta" | head -n 1)
+    if [ -z "$known" ] && [ -n "$built" ]; then exit 3; fi
+    echo 0; exit 0
+  fi
+  echo "$list" | while read -r d; do rm -rf "$d"; done
+  echo "$list" | wc -l'
+
 scrub() {
   vol=$prefix$1
   # If the volume does not exist, the later `docker run` creates it empty, so
   # there are no fingerprints to delete.
   docker volume inspect "$vol" >/dev/null 2>&1 || return 0
-  say "slot $1 was last used by another tree — dropping workspace fingerprints in $vol"
-  docker run --rm -v "$vol:/t" "$image" sh -euc '
-    find /t -maxdepth 5 -type d -name .fingerprint | while read -r d; do
-      rm -rf "$d"/shojiku-*
-    done'
+  status=0
+  deleted=$(docker run --rm -v "$vol:/t" "$image" sh -euc "$scrub_script") || status=$?
+  if [ "$status" -eq 3 ]; then
+    say "slot $1: the volume holds compiled crates but no fingerprint directory matches */build/*/*/fingerprint — the cargo build-dir layout may have changed; refusing to reuse the slot (make docker:clean:volumes SLOT=$1)"
+  elif [ "$status" -ne 0 ]; then
+    say "slot $1: deleting the workspace fingerprint directories in $vol failed (exit $status); refusing to reuse the slot"
+  fi
+  # A non-zero return stops the caller (set -e) before it records the new tree
+  # in last-tree and before it starts the gate's container; gate-lock.sh then
+  # releases the lease and the lock on its way out.
+  [ "$status" -eq 0 ] || return "$status"
+  if [ "$deleted" -gt 0 ]; then
+    say "slot $1 was last used by another tree — deleted $deleted workspace fingerprint dirs in $vol"
+  fi
 }
 
 wipe() {
