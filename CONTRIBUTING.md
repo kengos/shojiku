@@ -350,9 +350,12 @@ takes `version-check-exempt: <reason>`, the same shape as
 > changes). A tree gets the slot it used last when that one is free, and
 > a re-run there is warm; when every slot is busy the gate waits and its
 > log names the holders. Taking over another tree's slot rebuilds only the
-> workspace crates — their fingerprints are dropped first, because cargo
-> judges freshness by file time and would otherwise run the other tree's
-> build. A gate that seems stuck may be waiting for a slot:
+> workspace crates — the `fingerprint` directory of each workspace crate
+> (`build/shojiku-*/<hash>/fingerprint`, Cargo 1.100's build-dir layout) is
+> deleted first, because cargo judges freshness by file time and would
+> otherwise run the other tree's build. The deletion stops the gate when
+> the slot holds compiled crates but no fingerprint directory in that
+> layout. A gate that seems stuck may be waiting for a slot:
 > `make investigate:gates` shows who holds what; `make docker:clean:volumes`
 > frees the disk — the free slots and the cargo/pnpm caches, which
 > take minutes to refill (`SLOT=<k>` resets one slot and keeps the

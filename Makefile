@@ -423,8 +423,9 @@ GATE_LOCK  := scripts/gate-lock.sh
 # runs through TARGET_DOCKER, which leases one of TARGET_SLOTS volumes
 # (`shojiku-target-<k>`) for the outermost gate-lock hold and mounts it OVER
 # /repo/engine/target — so every path inside the container is unchanged.
-# scripts/target-slot.sh explains the lease, the wait, and the fingerprint
-# scrub that keeps one tree from running another tree's stale build.
+# scripts/target-slot.sh explains the lease, the wait, and the scrub that
+# deletes the workspace crates' fingerprint directories (Cargo 1.100's build-dir
+# layout) so that one tree does not run another tree's stale build.
 #
 # Before a gate uses a slot, the contents of the slot volume are deleted if the
 # slot was last used with a different toolchain image or has no toolchain
