@@ -310,3 +310,58 @@ fn an_arc_with_a_huge_radius_draws_without_panicking() {
         assert_eq!(pages.len(), 1, "{d}");
     }
 }
+
+#[test]
+fn text_at_half_opacity_blends_toward_the_background() {
+    // The filled square ■ at fontSize 100 fully covers some pixels; black at 50%
+    // over the white page gives 127 there, never darker.
+    let pages = render(
+        r##"
+page: { size: { w: 100, h: 100 }, margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: text
+        box: { x: 0, y: 0, w: 100, h: 100 }
+        text: "■"
+        style: { fontSize: 100, opacity: 0.5 }
+"##,
+        json!({}),
+    );
+    let (w, _, rgba) = decode(&pages[0]);
+    let darkest = rgba.chunks(4).map(|p| p[0]).min().expect("pixels");
+    assert_eq!(darkest, 127);
+    assert_eq!(pixel(&rgba, w, 100, 100), [127, 127, 127, 255]);
+}
+
+#[test]
+fn an_svg_in_a_wide_box_is_stretched_to_the_box() {
+    // A 10x10 viewBox stretched into a 40x20 box at (10, 10): green covers
+    // x 10..50 and y 10..30 only (pixel coordinates are at scale 2).
+    let pages = render(
+        r##"
+page: { size: { w: 100, h: 100 }, margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: image
+        box: { x: 10, y: 10, w: 40, h: 20 }
+        fit: stretch
+        src: "<svg viewBox='0 0 10 10'><rect width='10' height='10' fill='#00ff00'/></svg>"
+"##,
+        json!({}),
+    );
+    let (w, _, rgba) = decode(&pages[0]);
+    let at = |x, y| pixel(&rgba, w, x, y);
+    assert_eq!(
+        [at(90, 30), at(90, 56), at(110, 30), at(30, 70)],
+        [
+            [0, 255, 0, 255],
+            [0, 255, 0, 255],
+            [255, 255, 255, 255],
+            [255, 255, 255, 255],
+        ]
+    );
+}

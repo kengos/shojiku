@@ -1,12 +1,13 @@
-//! SVG paint -> krilla fill conversion: solid colors and linear/radial
-//! gradients. Gradient geometry is already in viewBox coordinates with a
-//! local->viewBox `transform`; the caller's viewBox->box surface transform
-//! scales it into the target box, matching the paths.
+//! SVG paint -> krilla fill conversion (solid colors and linear/radial
+//! gradients) and the `Affine` -> krilla `Transform` conversion. Gradient
+//! geometry is already in viewBox coordinates with a local->viewBox
+//! `transform`; the caller's viewBox->box surface transform scales it into
+//! the target box, matching the paths.
 
 use krilla::geom::Transform;
 use krilla::num::NormalizedF32;
 use krilla::paint::{Fill, LinearGradient, RadialGradient, SpreadMethod, Stop};
-use shojiku_image::{GradientStop, GradientTransform, SpreadMode, SvgPaint};
+use shojiku_image::{Affine, GradientStop, SpreadMode, SvgPaint};
 
 use crate::draw::{rgb_color, solid_fill};
 
@@ -20,7 +21,7 @@ pub(crate) fn svg_fill(paint: &SvgPaint) -> Fill {
                 y1: g.y1 as f32,
                 x2: g.x2 as f32,
                 y2: g.y2 as f32,
-                transform: transform(&g.transform),
+                transform: affine_transform(&g.transform),
                 spread_method: spread(g.spread),
                 stops: stops(&g.stops),
                 anti_alias: true,
@@ -35,7 +36,7 @@ pub(crate) fn svg_fill(paint: &SvgPaint) -> Fill {
                 cx: g.cx as f32,
                 cy: g.cy as f32,
                 cr: g.cr as f32,
-                transform: transform(&g.transform),
+                transform: affine_transform(&g.transform),
                 spread_method: spread(g.spread),
                 stops: stops(&g.stops),
                 anti_alias: true,
@@ -64,7 +65,11 @@ fn stops(src: &[GradientStop]) -> Vec<Stop> {
         .collect()
 }
 
-fn transform(t: &GradientTransform) -> Transform {
+/// Converts a layout/image [`Affine`] (f64 `[a, b, c, d, e, f]`) into a
+/// krilla transform, casting each entry to f32. Every [`Affine`] the PDF
+/// backend draws with (gradients, text matrices, the SVG viewBox mapping)
+/// is converted by this function.
+pub(crate) fn affine_transform(t: &Affine) -> Transform {
     Transform::from_row(
         t[0] as f32,
         t[1] as f32,

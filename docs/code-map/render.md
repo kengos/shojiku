@@ -12,8 +12,14 @@ Postures stated once: renderers never re-measure, re-format or re-shape —
 shaping happened once in the layout font layer (`shape_run`); a renderer
 draws the decided glyph ids/advances/offsets. The two backends paint the
 SAME tree and mirror each other's conventions (`box_path`, `dash_of`,
-`rotate_cw90`'s sign, `scale_about`) so a fix in one is checked against
-the other. Clip groups are depth-capped and fail closed in both.
+`rect_path`, `build_chain`, `affine_transform`) so a fix in one is
+checked against the other. Both read the layout names rather than
+recompute: `TextBlock::line_runs`/`column_runs` (runs and their page
+`x`/`y`), `run_box`/`band` (link and decoration rectangles),
+`RunView::options`, `VGlyph::pen`/`draw_affine`, `italic_skew`,
+`rect_cmds`, `SvgTree::viewbox_to_box`. `affine_transform` (in each
+`paint.rs`) is the single place an f64 `Affine` narrows to the backend's
+f32 transform. Clip groups are depth-capped and fail closed in both.
 
 ## engine/render-pdf/src (krilla; the Render stage's PDF)
 
@@ -23,8 +29,9 @@ the other. Clip groups are depth-capped and fail closed in both.
   catalog `/Lang` from `language`. `creation_date`/`document_id`/
   `creator`/`producer` are never set — that is what keeps two renders
   byte-identical.
-- `annot.rs` — per-line/run/image-box krilla link annotations, added
-  after the surface closes; clip recursion + fail-closed degenerate-rect
+- `annot.rs` — per-run/image-box krilla link annotations (one loop over
+  `line_runs` or, for a vertical block, `column_runs`; the rectangle is
+  `run_box`), added after the surface closes; clip recursion + fail-closed degenerate-rect
   guards.
 - `draw.rs` — the krilla draw calls. **`box_path`** picks the plain rect
   or the layout-built rounded path so a box's fill, stroke and clip
@@ -35,7 +42,9 @@ the other. Clip groups are depth-capped and fail closed in both.
   form-mark paths (`LayoutItem::Path`) played back via `svg_path`, marks
   stroked with `round_stroke`; clip groups via `push_clip_path`/`pop`.
 - `paint.rs` — **`svg_fill`**: `SvgPaint` → krilla `Fill`, solid +
-  linear/radial gradients.
+  linear/radial gradients; **`affine_transform`**: `Affine` → krilla
+  `Transform` (gradients, synthetic italic, vertical glyph matrices,
+  SVG viewBox).
 - `tests/invisible.rs` — HALF the measurement `header.visuallyHidden` stands
   on. These probes render a plain `text` item at `style.opacity: 0` and never a
   table: they pin that text at paint alpha 0 still reaches the content stream
@@ -52,17 +61,15 @@ the other. Clip groups are depth-capped and fail closed in both.
   not a sufficient test and the positive controls would pass on font data.
 - `text.rs` — glyph drawing per `RunView` (plain implicit run or rich
   span runs): fallback-chain glyphs grouped into per-face segments, per-
-  run fill/stroke/skew/decoration; `map_glyphs`/`em_advance`/
-  `italic_skew`.
-- `text/vertical.rs` — takes over when `block.vertical` is set:
-  `arrange_vertical` per column (plain column in the block style; rich
-  column iterating per-span `TextRun`s at their own down-offsets),
-  upright glyphs centered + stacked down, `mixed` Latin rotated 90° cw
-  via `rotate_cw90`; rebuilds each column's `RunOptions` (spacing, block
-  trim, column-head flag, tate-chu-yoko `text_combine`), scales a
-  compressed combined glyph about its pen origin (`scale_about`), and
-  draws per-column/per-run SIDE decoration bands at the layout-resolved
-  offset. The PNG backend mirrors all of this.
+  run fill/stroke/skew/decoration (`block.band` rects); `map_glyphs`/
+  `em_advance`; **`build_chain`** (primary + present fallbacks, shared
+  with the vertical path; unknown primary → `UnknownFont`).
+- `text/vertical.rs` — takes over when `block.vertical` is set: one loop
+  over `TextBlock::column_runs` (plain column = implicit run, rich column
+  = per-span runs), `arrange_vertical` per column with `run.options()`,
+  each glyph drawn at `VGlyph::pen` under `VGlyph::draw_affine`'s matrix
+  (rotated `mixed` Latin, compressed tate-chu-yoko), and SIDE decoration
+  bands from `block.band`. The PNG backend mirrors all of this.
 
 ## engine/render-png/src (tiny-skia; the Preview stage's raster)
 
@@ -79,13 +86,16 @@ the other. Clip groups are depth-capped and fail closed in both.
   PDF backend's (same rounded path, same solid fallback for an unusable
   dash pattern); `draw_path` plays back `LayoutItem::Path` via the shared
   `build_path` with round caps/joins; clip groups are an intersected
-  `Mask` threaded through every draw call.
+  `Mask` threaded through every draw call. **`solid_paint`** (solid color
+  + opacity, anti-aliased) is the one solid `Paint` every fill and stroke
+  uses; **`affine_transform`**: `Affine` → tiny-skia `Transform`.
 - `paint/text.rs` — per-`RunView` glyph-outline fills
-  (`FontFace::glyph_path`), synthetic bold/italic + decoration per run.
+  (`FontFace::glyph_path`), synthetic bold/italic + decoration (`block.band`)
+  per run; **`build_chain`** (face + id pairs for the glyph cache, shared
+  with the vertical path).
 - `paint/text/vertical.rs` — **`draw_text_vertical`**: the vertical-
-  writing column path, sharing `rotate_cw90`'s sign and `scale_about`
-  with the PDF backend, incl. the rebuilt `RunOptions` and the side
-  decoration bands.
+  writing column path over `column_runs`, `VGlyph::pen`/`draw_affine`
+  and `block.band`, mirroring the PDF backend.
 - `paint/gradient.rs` — **`svg_paint`**: `SvgPaint` → tiny-skia `Paint`,
   solid + linear/radial gradient shaders.
 - `paint/image.rs` — raster embed (via `shojiku_image::decode_raster`)

@@ -11,13 +11,16 @@ mod marks;
 mod metadata;
 mod patterns;
 mod spans;
+mod text_position;
 mod unusable_geometry;
 mod vertical;
 mod vertical_decoration;
+mod vertical_position;
 
 use super::*;
 use crate::draw::*;
-use crate::text::{em_advance, italic_skew, map_glyphs};
+use crate::paint::affine_transform;
+use crate::text::{em_advance, map_glyphs};
 use serde_json::json;
 use shojiku_core::parse_template;
 use shojiku_formatter::LangPack;

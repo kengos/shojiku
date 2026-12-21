@@ -1,16 +1,17 @@
 //! The tiny-skia painter: per-page drawing of text glyph outlines,
 //! rects, lines, clip groups, and (via `paint/image.rs`) images at a
-//! uniform px/pt scale.
+//! uniform px/pt scale, plus the shared solid paint and `Affine` ->
+//! `Transform` conversion.
 
 mod gradient;
 mod image;
 mod text;
 
 use crate::RenderPngError;
-use shojiku_image::{AssetStore, PathCmd};
+use shojiku_image::{Affine, AssetStore, PathCmd};
 use shojiku_layout::{
     ClipShape, Corners, Dash, FontFace, FontStore, LayoutItem, LineShape, MAX_CLIP_DEPTH,
-    PathShape, RectShape, rounded_rect_cmds,
+    PathShape, RectShape, rect_cmds, rounded_rect_cmds,
 };
 use std::collections::HashMap;
 use tiny_skia::{
@@ -119,15 +120,11 @@ impl Painter<'_> {
             return;
         };
         if let Some(fill) = shape.fill {
-            let mut paint = Paint::default();
-            paint.set_color(rgba(fill, shape.opacity));
-            paint.anti_alias = true;
+            let paint = solid_paint(fill, shape.opacity);
             pixmap.fill_path(&path, &paint, FillRule::Winding, self.transform, mask);
         }
         if let (Some(color), true) = (shape.stroke, shape.stroke_width > 0.0) {
-            let mut paint = Paint::default();
-            paint.set_color(rgba(color, shape.opacity));
-            paint.anti_alias = true;
+            let paint = solid_paint(color, shape.opacity);
             let stroke = Stroke {
                 width: shape.stroke_width as f32,
                 dash: dash_of(shape.dash),
@@ -144,15 +141,11 @@ impl Painter<'_> {
             return;
         };
         if let Some(fill) = shape.fill {
-            let mut paint = Paint::default();
-            paint.set_color(rgba(fill, shape.opacity));
-            paint.anti_alias = true;
+            let paint = solid_paint(fill, shape.opacity);
             pixmap.fill_path(&path, &paint, FillRule::Winding, self.transform, mask);
         }
         if let (Some(color), true) = (shape.stroke, shape.stroke_width > 0.0) {
-            let mut paint = Paint::default();
-            paint.set_color(rgba(color, shape.opacity));
-            paint.anti_alias = true;
+            let paint = solid_paint(color, shape.opacity);
             let stroke = Stroke {
                 width: shape.stroke_width as f32,
                 line_cap: LineCap::Round,
@@ -168,9 +161,7 @@ impl Painter<'_> {
         pb.move_to(shape.x1 as f32, shape.y1 as f32);
         pb.line_to(shape.x2 as f32, shape.y2 as f32);
         let Some(path) = pb.finish() else { return };
-        let mut paint = Paint::default();
-        paint.set_color(rgba(shape.color, shape.opacity));
-        paint.anti_alias = true;
+        let paint = solid_paint(shape.color, shape.opacity);
         let stroke = Stroke {
             width: shape.width as f32,
             dash: dash_of(shape.dash),
@@ -221,20 +212,35 @@ pub(crate) fn build_path(cmds: &[PathCmd], dx: f64, dy: f64) -> Option<tiny_skia
 
 /// Builds a closed rectangle path in pt; `None` for degenerate input.
 pub(crate) fn rect_path(x: f64, y: f64, w: f64, h: f64) -> Option<tiny_skia::Path> {
-    let cmds = [
-        PathCmd::MoveTo(x, y),
-        PathCmd::LineTo(x + w, y),
-        PathCmd::LineTo(x + w, y + h),
-        PathCmd::LineTo(x, y + h),
-        PathCmd::Close,
-    ];
-    build_path(&cmds, 0.0, 0.0)
+    build_path(&rect_cmds(x, y, w, h), 0.0, 0.0)
 }
 
 /// Layout colors are 0..=1 floats; tiny-skia takes the same, opaque.
-pub(crate) fn rgb((r, g, b): (f32, f32, f32)) -> Color {
-    Color::from_rgba(r.clamp(0.0, 1.0), g.clamp(0.0, 1.0), b.clamp(0.0, 1.0), 1.0)
-        .unwrap_or(Color::BLACK)
+pub(crate) fn rgb(color: (f32, f32, f32)) -> Color {
+    rgba(color, 1.0)
+}
+
+/// The paint for a solid color at `opacity`, with anti-aliasing on.
+pub(crate) fn solid_paint(color: (f32, f32, f32), opacity: f32) -> Paint<'static> {
+    let mut paint = Paint::default();
+    paint.set_color(rgba(color, opacity));
+    paint.anti_alias = true;
+    paint
+}
+
+/// Converts a layout/image [`Affine`] (f64 `[a, b, c, d, e, f]`) into a
+/// tiny-skia transform, casting each entry to f32. Every [`Affine`] the PNG
+/// backend draws with (gradients, text matrices, the SVG viewBox mapping)
+/// is converted by this function.
+pub(crate) fn affine_transform(t: &Affine) -> Transform {
+    Transform::from_row(
+        t[0] as f32,
+        t[1] as f32,
+        t[2] as f32,
+        t[3] as f32,
+        t[4] as f32,
+        t[5] as f32,
+    )
 }
 
 /// A color with its paint alpha applied. Layout clamps opacity; the
