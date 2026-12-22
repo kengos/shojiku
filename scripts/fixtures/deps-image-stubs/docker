@@ -1,0 +1,260 @@
+#!/bin/sh
+# Emulates the `docker` calls scripts/deps-image.sh makes, for
+# scripts/check-deps-image.sh. It reads its arguments the way docker does for
+# exactly these commands and fails on any other command, flag, format or
+# repository, so a call with a changed argument fails instead of getting an
+# answer:
+#   docker image inspect <repo>:<tag>          (or <repo>@<digest>)
+#   docker buildx imagetools inspect --format '{{.Manifest.Digest}}' <repo>:<tag>
+#   docker pull <repo>@<digest>          (a pull by tag fails)
+#   docker tag <repo>@<digest> <repo>:<tag>
+#   docker image ls <repo> --format '{{.Tag}}'
+#   docker ps --filter ancestor=<repo>:<tag> --quiet
+#   docker image rm <repo>:<tag>
+#
+# The local tags are the lines of the file $STUB_STATE; the images that are in
+# the local Docker without a tag (pulled by digest) are the lines of the file
+# $STUB_DIGESTS. `pull` appends a digest to it, `tag` appends the tag to
+# $STUB_STATE (and the digest to $STUB_DIGESTS.tagged) after checking that the
+# digest is in $STUB_DIGESTS, and
+# `image rm` deletes a tag.
+# Every call, the read-only ones included, is appended to $STUB_LOG as
+# `docker <its arguments>` before it is looked at, and a call the stub does not
+# know also appends `unexpected: docker <its arguments>`, so a test sees every
+# call the script makes, in order, and one the stub rejected.
+#
+# Environment:
+#   STUB_REPO       the repository the script is expected to use (required)
+#   STUB_STATE      the file of local tags (required)
+#   STUB_DIGESTS    the file of local digests (required)
+#   STUB_LOG        the file of calls (required)
+#   STUB_KEY        the key the script is expected to look up (required)
+#   STUB_RESOLVE    ok (default) | notfound | offline | silent: the answer of
+#                   `imagetools inspect`; notfound is a one-line error, offline
+#                   a two-line error, silent fails and prints nothing
+#   STUB_DIGEST     the digest the registry answers (sha256:...); empty: the
+#                   answer has no digest
+#   STUB_PULL_FAIL  non-empty: `docker pull` fails
+#   STUB_TAG_FAIL   non-empty: `docker tag` fails
+#   STUB_FAIL_SILENT non-empty: `pull` and `tag` fail without printing a message
+#   STUB_LS_FAIL    non-empty: `image ls` fails
+#   STUB_RUNNING    tags that a running container uses, space separated
+#   STUB_PS_FAIL    non-empty: `docker ps` fails
+#   STUB_RM_FAIL    tags whose `image rm` fails, space separated
+#   STUB_RM_LINES   non-empty: the error of a failed `image rm` has two lines
+#   STUB_WARN       non-empty: a successful `imagetools inspect` also prints a
+#                   warning on standard error
+args="$*"
+printf 'docker %s\n' "$args" >>"$STUB_LOG"
+fail() {
+    printf 'unexpected: docker %s\n' "$args" >>"$STUB_LOG"
+    echo "docker: $1" >&2
+    exit 125
+}
+
+repo=${STUB_REPO:?}
+digest_format='{{.Manifest.Digest}}'
+
+# <repo>:<tag> -> the tag; any other reference fails.
+tag_of() {
+    case $1 in
+    "$repo":?*) printf '%s' "${1#"$repo":}" ;;
+    *) fail "unexpected image reference $1" ;;
+    esac
+}
+has_tag() {
+    grep -qxF "$1" "$STUB_STATE"
+}
+in_list() {
+    for t in $2; do
+        [ "$t" != "$1" ] || return 0
+    done
+    return 1
+}
+
+cmd=${1:-}
+[ "$#" -gt 0 ] || fail "no command"
+shift
+case $cmd in
+image)
+    sub=${1:-}
+    [ "$#" -gt 0 ] || fail "image needs a subcommand"
+    shift
+    case $sub in
+    inspect)
+        [ "$#" -eq 1 ] || fail "image inspect takes one image"
+        case $1 in -*) fail "unknown flag $1" ;; esac
+        case $1 in
+        "$repo"@sha256:*)
+            grep -qxF "${1#*@}" "$STUB_DIGESTS" || {
+                echo "Error response from daemon: No such image: $1" >&2
+                exit 1
+            }
+            ;;
+        *)
+            tag=$(tag_of "$1") || exit 125
+            has_tag "$tag" || {
+                echo "Error response from daemon: No such image: $1" >&2
+                exit 1
+            }
+            ;;
+        esac
+        echo '[{}]'
+        ;;
+    ls)
+        format=""
+        arg=""
+        while [ "$#" -gt 0 ]; do
+            case $1 in
+            --format)
+                shift
+                [ "$#" -gt 0 ] || fail "--format needs a value"
+                format=$1
+                ;;
+            -*) fail "unknown flag $1" ;;
+            *)
+                [ -z "$arg" ] || fail "two repositories"
+                arg=$1
+                ;;
+            esac
+            shift
+        done
+        [ "$arg" = "$repo" ] || fail "unexpected repository $arg"
+        [ "$format" = '{{.Tag}}' ] || fail "unsupported format $format"
+        [ -z "${STUB_LS_FAIL:-}" ] || {
+            echo "Error response from daemon: connection reset" >&2
+            exit 1
+        }
+        cat "$STUB_STATE"
+        # An image pulled by digest and not tagged is listed with the tag <none>;
+        # once it is tagged, its tag is listed instead.
+        while IFS= read -r d; do
+            grep -qxF "$d" "$STUB_DIGESTS.tagged" || echo "<none>"
+        done <"$STUB_DIGESTS"
+        ;;
+    rm)
+        [ "$#" -eq 1 ] || fail "image rm takes one image"
+        case $1 in -*) fail "unknown flag $1" ;; esac
+        tag=$(tag_of "$1") || exit 125
+        has_tag "$tag" || {
+            echo "Error response from daemon: No such image: $1" >&2
+            exit 1
+        }
+        if in_list "$tag" "${STUB_RM_FAIL:-}"; then
+            echo "Error response from daemon: conflict: unable to delete $tag (must be forced)" >&2
+            [ -z "${STUB_RM_LINES:-}" ] || echo "image is being used by stopped container 0a1b2c3d" >&2
+            exit 1
+        fi
+        grep -vxF "$tag" "$STUB_STATE" >"$STUB_STATE.new" || true
+        mv "$STUB_STATE.new" "$STUB_STATE"
+        printf 'Untagged: %s\n' "$1"
+        ;;
+    *) fail "unknown image subcommand $sub" ;;
+    esac
+    ;;
+pull)
+    [ "$#" -eq 1 ] || fail "pull takes one image"
+    case $1 in
+    "$repo"@sha256:*) ;;
+    *) fail "this stub pulls only by digest: $1" ;;
+    esac
+    if [ -n "${STUB_PULL_FAIL:-}" ]; then
+        [ -n "${STUB_FAIL_SILENT:-}" ] || echo "Error response from daemon: error pulling image configuration: unexpected EOF" >&2
+        exit 1
+    fi
+    printf '%s\n' "${1#*@}" >>"$STUB_DIGESTS"
+    printf '%s: Pulling from kengos/shojiku-deps\nDigest: %s\nStatus: Downloaded newer image for %s\n' "${1#*@}" "${1#*@}" "$1"
+    ;;
+tag)
+    [ "$#" -eq 2 ] || fail "tag takes two images"
+    case $1 in
+    "$repo"@sha256:*) ;;
+    *) fail "this stub tags only a digest reference: $1" ;;
+    esac
+    tag=$(tag_of "$2") || exit 125
+    grep -qxF "${1#*@}" "$STUB_DIGESTS" || {
+        echo "Error response from daemon: No such image: $1" >&2
+        exit 1
+    }
+    if [ -n "${STUB_TAG_FAIL:-}" ]; then
+        [ -n "${STUB_FAIL_SILENT:-}" ] || echo "Error response from daemon: tag failed" >&2
+        exit 1
+    fi
+    printf '%s\n' "$tag" >>"$STUB_STATE"
+    printf '%s\n' "${1#*@}" >>"$STUB_DIGESTS.tagged"
+    ;;
+buildx)
+    [ "${1:-}" = imagetools ] && [ "${2:-}" = inspect ] || fail "unknown buildx command: $*"
+    shift 2
+    format=""
+    ref=""
+    while [ "$#" -gt 0 ]; do
+        case $1 in
+        --format)
+            shift
+            [ "$#" -gt 0 ] || fail "--format needs a value"
+            format=$1
+            ;;
+        -*) fail "unknown flag $1" ;;
+        *)
+            [ -z "$ref" ] || fail "two images"
+            ref=$1
+            ;;
+        esac
+        shift
+    done
+    [ "$format" = "$digest_format" ] || fail "unsupported format $format"
+    tag=$(tag_of "$ref") || exit 125
+    [ "$tag" = "${STUB_KEY:?}" ] || fail "unexpected tag $tag"
+    case ${STUB_RESOLVE:-ok} in
+    ok)
+        [ -z "${STUB_WARN:-}" ] || echo "WARNING: Error loading config file: credential helper slow" >&2
+        printf '%s\n' "${STUB_DIGEST:-}"
+        ;;
+    notfound)
+        echo "ERROR: $ref: not found" >&2
+        exit 1
+        ;;
+    silent)
+        exit 1
+        ;;
+    offline)
+        echo "ERROR: failed to do request: Head \"https://ghcr.io/v2/kengos/shojiku-deps/manifests/$tag\": dial tcp: lookup ghcr.io: no such host" >&2
+        echo "check your network connection" >&2
+        exit 1
+        ;;
+    *) fail "unknown STUB_RESOLVE" ;;
+    esac
+    ;;
+ps)
+    filter=""
+    quiet=0
+    while [ "$#" -gt 0 ]; do
+        case $1 in
+        --filter)
+            shift
+            [ "$#" -gt 0 ] || fail "--filter needs a value"
+            [ -z "$filter" ] || fail "two filters"
+            filter=$1
+            ;;
+        --quiet) quiet=1 ;;
+        *) fail "unknown argument $1" ;;
+        esac
+        shift
+    done
+    [ "$quiet" -eq 1 ] || fail "this stub needs --quiet"
+    case $filter in
+    ancestor=*) ;;
+    *) fail "unknown filter $filter" ;;
+    esac
+    tag=$(tag_of "${filter#ancestor=}") || exit 125
+    [ -z "${STUB_PS_FAIL:-}" ] || {
+        echo "Cannot connect to the Docker daemon" >&2
+        exit 1
+    }
+    if in_list "$tag" "${STUB_RUNNING:-}"; then
+        echo 4f5e6d7c8b9a
+    fi
+    ;;
+*) fail "unknown command $cmd" ;;
+esac

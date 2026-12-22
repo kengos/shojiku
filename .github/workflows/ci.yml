@@ -180,6 +180,7 @@ jobs:
       - run: make version:check
       - run: make make:check
       - run: make hooks:verify
+      - run: make docker:scripts
       # skills:verify parses YAML, so it needs PyYAML. Installed explicitly
       # rather than assumed off the runner image: an image that stops shipping
       # it would redden a gate that has nothing to do with the change.
