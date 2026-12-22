@@ -23,6 +23,9 @@
 #                               network; no CI job runs it)
 #     make skills:verify        the skill eval cases still parse, and every
 #                               product skill still has a case or a reason
+#     make docker:scripts       the self-test of the docker helper scripts
+#                               (the deps image helper, against emulated
+#                               docker and gh; no Docker, seconds)
 #
 #   Faster slices while iterating
 #     make engine:budget        make engine:lint        make engine:test
@@ -189,6 +192,9 @@ endif
 #                                         broken DETECTOR reddens on its own
 #                                         fixtures rather than passing the tree.
 #                                         No Docker, seconds)
+#   docker:scripts    -> job "versions" (the docker helper scripts' self-test,
+#                                         against emulated docker and gh. No
+#                                         Docker, seconds)
 #   skills:eval       -> NO ci.yml job   (it calls a model: not free, not
 #                                         deterministic, and CI holds no
 #                                         credentials. Run it by hand when you
@@ -699,7 +705,7 @@ include mk/proof.mk
 # The investigation surface. Not gates — they print state, they check nothing —
 # so they live in their own file. See mk/investigate.mk for why they exist.
 include mk/investigate.mk
-.PHONY: _docker-build _docker-deps _docker-render _docker-scan _docker-toolchain _docker-verify _engine-budget \
+.PHONY: _docker-build _docker-deps _docker-render _docker-scan _docker-scripts _docker-toolchain _docker-verify _engine-budget \
         _engine-capi-dist _engine-capi-lib _engine-cli-bin _engine-cli-dist \
         _engine-clippy _engine-coverage _engine-deny _engine-fmt _engine-fuzz _engine-package \
         _engine-lint _engine-map-check _engine-mutants _engine-napi _engine-preview _engine-render _engine-test _engine-toolchain _engine-verify _engine-wasm \
@@ -717,7 +723,7 @@ include mk/investigate.mk
         _site-gates _site-lint _site-node-modules _site-test _site-verify _verify \
         _version-check _examples-render clean clean\:target docker\:build \
         docker\:clean\:all docker\:clean\:cache docker\:clean\:containers docker\:clean\:images docker\:clean\:volumes docker\:deps docker\:toolchain \
-        docker\:render docker\:scan docker\:verify engine\:budget \
+        docker\:render docker\:scan docker\:scripts docker\:verify engine\:budget \
         engine\:capi-dist engine\:capi-lib engine\:cli-bin engine\:cli-dist \
         engine\:clippy engine\:coverage engine\:coverage-why engine\:deny \
         engine\:fmt engine\:format engine\:fuzz engine\:lint engine\:lock engine\:map engine\:map-check \
@@ -761,7 +767,7 @@ verify: ## Nearly the full local CI mirror — see the note above _verify
 # `skills:verify` needs host python + PyYAML, and this target's contract is
 # "Docker and make, nothing else". Both run in CI. Run them by hand before a
 # push; saying so beats a success line that overstates what was checked.
-_verify: _make-check _engine-lint _engine-wasm _engine-coverage _engine-deny _engine-package _reference-check _examples-check _sbom-lint _version-check _engine-napi _gui-verify _site-gates _site-check _sdk-ruby-verify _sdk-python-verify _sdk-dotnet-verify _sdk-java-verify _sdk-js-verify _sdk-php-verify _sdk-go-verify _docker-verify
+_verify: _make-check _engine-lint _engine-wasm _engine-coverage _engine-deny _engine-package _reference-check _examples-check _sbom-lint _version-check _engine-napi _gui-verify _site-gates _site-check _sdk-ruby-verify _sdk-python-verify _sdk-dotnet-verify _sdk-java-verify _sdk-js-verify _sdk-php-verify _sdk-go-verify _docker-scripts _docker-verify
 	@echo "\n✅ verify passed. NOTE: hooks:verify and skills:verify are CI-only (host jq / python) — run them too before pushing."
 
 # NAME labels the run; it defaults to T so `make quiet T=<x>` is unchanged.

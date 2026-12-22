@@ -84,6 +84,18 @@ _docker-deps:
 	scripts/docker-build.sh --build-arg RUST_IMAGE=$(RUST_IMAGE) --build-arg DEPS_KEY=$$key \
 		-f docker/deps.Dockerfile -t $(DEPS_IMAGE_REPO):$$key .
 
+## ---- job: scripts -----------------------------------------------------
+
+# The self-test of the shell helpers that handle the deps image
+# (scripts/deps-image.sh today). It runs them against emulations of docker and
+# gh, so it needs neither Docker nor a network and takes seconds.
+docker\:scripts: ## Self-test of the docker helper scripts, against emulated docker and gh (no Docker, seconds)
+	@$(call gate,_docker-scripts,docker:scripts)
+
+_docker-scripts:
+	@echo "== deps image helper =="
+	@./scripts/check-deps-image.sh
+
 ## ---- job: clean --------------------------------------------------------
 #
 # The Docker resources the gates leave behind. They remove things and prove

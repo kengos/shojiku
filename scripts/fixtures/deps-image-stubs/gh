@@ -1,0 +1,83 @@
+#!/bin/sh
+# Emulates the `gh` calls scripts/deps-image.sh makes, for
+# scripts/check-deps-image.sh. It reads its arguments the way gh does for
+# exactly these commands and fails on any other command or flag:
+#   gh auth status --hostname github.com
+#   gh attestation verify oci://<repo>@<digest> --repo <owner/repo> --signer-workflow <workflow>
+# The verify call is accepted only for the image the digest of $STUB_DIGEST
+# names, with --repo kengos/shojiku and the signer workflow
+# kengos/shojiku/.github/workflows/deps-image.yml; a tag reference, another
+# digest or another repository or workflow fails as the real command does when
+# it finds no attestation. Every call is appended to $STUB_LOG as
+# `gh <its arguments>` before it is looked at, and a call the stub does not know
+# also appends `unexpected: gh <its arguments>`.
+#
+# Environment:
+#   STUB_REPO      the image repository the reference must name
+#   STUB_DIGEST    the digest the reference must carry
+#   STUB_LOG       the file of calls (required)
+#   STUB_GH_AUTH   `out`: `gh auth status` fails (not logged in)
+#   STUB_VERIFY    ok (default) | fail: the answer for a matching reference
+#   STUB_FAIL_SILENT non-empty: a failed `attestation verify` prints no message
+args="$*"
+printf 'gh %s\n' "$args" >>"$STUB_LOG"
+fail() {
+    printf 'unexpected: gh %s\n' "$args" >>"$STUB_LOG"
+    echo "gh: $1" >&2
+    exit 1
+}
+
+cmd=${1:-}
+[ "$#" -gt 0 ] || fail "no command"
+shift
+case $cmd in
+auth)
+    [ "$*" = "status --hostname github.com" ] || fail "unknown auth command: $*"
+    if [ "${STUB_GH_AUTH:-in}" = out ]; then
+        echo "You are not logged into any GitHub hosts. To log in, run: gh auth login" >&2
+        exit 1
+    fi
+    echo "github.com: Logged in"
+    ;;
+attestation)
+    [ "${1:-}" = verify ] || fail "unknown attestation command: $*"
+    shift
+    ref=""
+    repo=""
+    signer=""
+    while [ "$#" -gt 0 ]; do
+        case $1 in
+        --repo)
+            shift
+            [ "$#" -gt 0 ] || fail "--repo needs a value"
+            repo=$1
+            ;;
+        --signer-workflow)
+            shift
+            [ "$#" -gt 0 ] || fail "--signer-workflow needs a value"
+            signer=$1
+            ;;
+        -*) fail "unknown flag $1" ;;
+        *)
+            [ -z "$ref" ] || fail "two subjects"
+            ref=$1
+            ;;
+        esac
+        shift
+    done
+    [ -n "$ref" ] || fail "no subject"
+    [ "$repo" = kengos/shojiku ] || fail "--repo must be kengos/shojiku"
+    [ "$signer" = kengos/shojiku/.github/workflows/deps-image.yml ] || fail "wrong --signer-workflow"
+    # A tag reference has no attestations of its own.
+    if [ "$ref" != "oci://${STUB_REPO:?}@${STUB_DIGEST:-none}" ]; then
+        echo "Error: failed to fetch attestations for $ref: no attestations found" >&2
+        exit 1
+    fi
+    if [ "${STUB_VERIFY:-ok}" = fail ]; then
+        [ -n "${STUB_FAIL_SILENT:-}" ] || echo "Error: verifying with issuer \"sigstore.dev\": the signature does not match" >&2
+        exit 1
+    fi
+    echo "Loaded digest ${STUB_DIGEST} for $ref"
+    ;;
+*) fail "unknown command $cmd" ;;
+esac

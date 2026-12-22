@@ -780,6 +780,42 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   input fails with no output); run by
   `deps-image-prune.yml` before every deletion and on a pull request that
   changes those files (not a make target).
+  `deps-image.sh ensure` — prepares the deps image for the current tree and
+  prints the image reference to initialise `/build` from (one line on stdout),
+  or nothing for a cold build; the status line (local / pulled and attested /
+  unavailable / attestation failed) goes to stderr. Order: the key
+  (`deps-key.sh`; its failure is the only non-zero exit besides exit 2 for
+  arguments other than `ensure`), `docker` installed, the local image
+  `<repo>:<key>`, `gh` installed and logged in to github.com,
+  `docker buildx imagetools inspect` for the digest (no pull; its stdout and
+  stderr are captured separately without a temporary file; a failure is not
+  classified: one fixed "registry lookup failed" line and the whole stderr,
+  indented; the value must be exactly `sha256:` and 64 lower-case hex digits,
+  judged over the whole value), `gh attestation verify oci://<repo>@<digest>`
+  with `--repo kengos/shojiku` and the signer workflow `deps-image.yml`,
+  `docker pull <repo>@<digest>`, and only then `docker tag` to
+  `<repo>:<key>` — so a tagged image has been verified, and a run that stops
+  early leaves an untagged image that the next run verifies again. The script
+  traps no signal and holds nothing to clean up; stdout names an image only
+  after the local check or the tag step has completed. Once the current image
+  is present, the images of every other key (16 lower-case hexadecimal
+  characters, the form `deps-key.sh` prints; listed digits, not a range, so the
+  match does not depend on the locale) of the repository are removed unless a
+  running container uses them; on a cold build nothing is removed. Another
+  working tree's `ensure` can remove the printed image, so a
+  caller runs it with `docker run --pull=never`. `$DEPS_IMAGE_REPO` names the
+  repository. It has no caller yet: the gates do not run it until they are
+  wired to it.
+  `check-deps-image.sh` — its self-test, one case per output line plus the
+  old-key, stopped-earlier-run, digest-shape and verification paths, over
+  `scripts/fixtures/deps-image-stubs/{docker,gh}` (emulations that parse their
+  arguments as the real tools do for exactly the calls the script makes, fail
+  on another repository, are driven by environment switches, and log every
+  call, read-only ones too, and every call they reject). Every case, the key
+  and usage cases included, compares the whole stdout, the whole stderr and the
+  log of every docker and gh call byte for byte, and the exit status (run under
+  `LC_ALL=en_US.UTF-8`, plus one case with only `LC_COLLATE`). Run by
+  `make docker:scripts` (no Docker, seconds; CI job `versions`).
   `pinned-tools.sh` — SOURCED inside an engine container (the Makefile's
   `PINNED_TOOLS` prefix passes the pins and sources it; `engine:deny`,
   `engine:wasm`): `pinned_tool cargo-deny|wasm-bindgen|wasm-opt` keeps the
