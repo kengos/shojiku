@@ -1,0 +1,47 @@
+{
+ "sha256:0000000000000000000000000000000000000000000000000000000000000001": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002"
+   },
+   {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000003"
+   }
+  ]
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000002": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000003": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000001e": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000004"
+   }
+  ]
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000004": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000014": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000004"
+   }
+  ]
+ }
+}

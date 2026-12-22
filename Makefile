@@ -60,6 +60,9 @@
 #   Setup (writes into this clone's git hooks directory, proves nothing)
 #     make secrets:install      turn on the gitleaks commit hook
 #                               (.githooks/pre-commit) and pull its image
+#     make docker:deps          build the deps image locally (the compiled
+#                               registry dependencies of the engine, tagged
+#                               by scripts/deps-key.sh); no gate runs it yet
 #
 #   Housekeeping (removes things, proves nothing)
 #     make docker:clean:all     stopped gate containers, the free target slot
@@ -450,6 +453,11 @@ IMAGE        := shojiku-ci:$(WORK_TAG)
 # `make docker:toolchain`'s local build of docker/toolchain.Dockerfile. No gate
 # runs it: they run the published image pinned by TOOLCHAIN_DIGEST.
 TOOLCHAIN_LOCAL_IMAGE := shojiku-toolchain:$(WORK_TAG)
+# The deps image (docker/deps.Dockerfile): the compiled registry dependencies
+# of the engine. Its tag is the key scripts/deps-key.sh computes, which
+# .github/workflows/deps-image.yml uses to publish the same repository name.
+# `make docker:deps` builds it locally; no gate runs it yet.
+DEPS_IMAGE_REPO := ghcr.io/kengos/shojiku-deps
 
 # The two browser golden paths build their images from shell scripts rather
 # than from a recipe here, so their names are declared alongside the other
@@ -691,7 +699,7 @@ include mk/proof.mk
 # The investigation surface. Not gates — they print state, they check nothing —
 # so they live in their own file. See mk/investigate.mk for why they exist.
 include mk/investigate.mk
-.PHONY: _docker-build _docker-render _docker-scan _docker-toolchain _docker-verify _engine-budget \
+.PHONY: _docker-build _docker-deps _docker-render _docker-scan _docker-toolchain _docker-verify _engine-budget \
         _engine-capi-dist _engine-capi-lib _engine-cli-bin _engine-cli-dist \
         _engine-clippy _engine-coverage _engine-deny _engine-fmt _engine-fuzz _engine-package \
         _engine-lint _engine-map-check _engine-mutants _engine-napi _engine-preview _engine-render _engine-test _engine-toolchain _engine-verify _engine-wasm \
@@ -708,7 +716,7 @@ include mk/investigate.mk
         _sdk-ruby-lint _sdk-ruby-test _sdk-ruby-verify _site-build _site-check \
         _site-gates _site-lint _site-node-modules _site-test _site-verify _verify \
         _version-check _examples-render clean clean\:target docker\:build \
-        docker\:clean\:all docker\:clean\:cache docker\:clean\:containers docker\:clean\:images docker\:clean\:volumes docker\:toolchain \
+        docker\:clean\:all docker\:clean\:cache docker\:clean\:containers docker\:clean\:images docker\:clean\:volumes docker\:deps docker\:toolchain \
         docker\:render docker\:scan docker\:verify engine\:budget \
         engine\:capi-dist engine\:capi-lib engine\:cli-bin engine\:cli-dist \
         engine\:clippy engine\:coverage engine\:coverage-why engine\:deny \

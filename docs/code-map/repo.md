@@ -179,6 +179,20 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   cargo-fuzz, and any of the three release binaries whose Makefile pin the
   pinned image does not hold, fetched by `scripts/pinned-tools.sh`), never
   the image's own cargo/rustup homes.
+  `docker/deps.Dockerfile` is a third image: the compiled registry
+  dependencies of the engine workspace, a cargo build-dir at `/build` for
+  every gate configuration (debug, clippy, llvm-cov in its own
+  `/build/llvm-cov-target`, release, wasm), built `FROM` the toolchain image
+  (`ARG RUST_IMAGE`, no default: the caller passes `TOOLCHAIN_DIGEST`'s image)
+  with `scripts/deps-warm.sh`, and carrying only `/build` (workspace units
+  deleted). Tag = the key `scripts/deps-key.sh` prints. It is published to
+  `ghcr.io/<owner>/shojiku-deps` for amd64+arm64 by
+  `.github/workflows/deps-image.yml` (native runners, push by digest, one
+  merged manifest list, a build-provenance attestation) on a main push or a
+  same-repository pull request touching a key input, and pruned weekly by
+  `.github/workflows/deps-image-prune.yml`. `make docker:deps` builds it
+  locally. NOTHING RUNS IT YET: no gate mounts it; wiring the gates to it is a
+  later change.
 - `site/` — the public site (Cloudflare Pages): a STANDALONE pnpm project
   (not a gui/ workspace member), VitePress, eleven nav pages + the index
   ×2 locales (en canonical, `/ja` twin; copy is written JAPANESE-FIRST per
@@ -720,6 +734,52 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   image once and compares each tool's reported version with the Makefile's
   pins, plus the wasm32 target and git. Run by `docker:toolchain` and by
   `toolchain-image.yml` over the pushed digest, per architecture.
+  `deps-key.sh [--github]` — the deps image's tag: the first 16 hex of a
+  sha256 over `engine/Cargo.lock`, every `engine/**/Cargo.toml` (not
+  `engine/fuzz`, not `target/`), `engine/.cargo/config.toml`, the Makefile's
+  `TOOLCHAIN_DIGEST`, `docker/deps.Dockerfile`, `scripts/deps-warm.sh` and
+  itself (path and content of each). POSIX sh, no Docker, `sha256sum` or
+  `shasum`; `--github` appends `key=` to `$GITHUB_OUTPUT`. Run by
+  `deps-image.yml`, `deps-image-prune.yml` (main's key) and `docker:deps`.
+  `deps-tag-exists.sh <image> <tag>` — prints `true`/`false` for a registry
+  tag; `false` only for not found / manifest unknown / 404, or for `denied` /
+  403 when the packages API says the package does not exist yet; any other
+  failure exits non-zero. One definition for the jobs of `deps-image.yml`.
+  `deps-attested.sh <image> <tag> <owner/repo>` — `true`/`false`: does the tag
+  carry an attestation signed by `deps-image.yml` (`gh attestation verify`);
+  `deps-image.yml` uses it to attest a tag whose merge job failed before
+  attesting.
+  `deps-warm.sh` — run INSIDE the deps image build, in `/repo/engine`: the
+  cargo commands, one per gate recipe of `mk/engine.mk` (each commented with
+  its gate), then deletes the workspace units under `/build`. A command that
+  drifts from its recipe costs a cache miss, never a wrong result; find drift
+  with `cargo test --workspace --locked --no-run -v` over a volume
+  initialised from the image (registry crates `Fresh`, not `Compiling`).
+  `deps-prune.sh <owner> <dry-run> <main-key>` — collect (every package
+  version, and the manifest of each from the registry; any answer other than
+  HTTP 200 stops it), decide (`deps-prune.jq`), delete in the decided order.
+  `deps-prune.jq` — the pure decision: a version is deleted when it belongs
+  to the unit (itself plus everything reachable through manifest-list,
+  attestation-subject and `sha256-<hex>` fallback-tag edges) of an expired
+  root (tags all 16-hex keys, none the main key, older than 30 days) and to no
+  unit of a root that stays; roots first, then the versions they point to. It
+  fails on a version without a manifest or when no version carries the main
+  key. `check-deps-prune.sh` — its self-test over
+  `scripts/fixtures/deps-prune/<case>/` (`versions.json`, `manifests.json`,
+  `main_key`, `now`, `expected` ids written by hand), then runs
+  `deps-prune.sh` against emulations of `gh` and `curl`
+  (`scripts/fixtures/deps-prune-stubs/`: arguments parsed as the real tools do,
+  `--jq` applied to paged output, the registry's headers and error bodies) and
+  checks the exact DELETE calls and exit status over every fixture in delete
+  mode, plus dry run, order, collect and delete failures; it also runs
+  `check-deps-prune-props.py` (python3, seeds 1..300, the first 50 also end to
+  end through `deps-prune.sh`: random listings checked
+  against reachability properties computed independently of the jq: nothing
+  reachable from a root that is not expired is deleted, the deleted set is
+  exactly the expired units minus the kept units, roots first, an incomplete
+  input fails with no output); run by
+  `deps-image-prune.yml` before every deletion and on a pull request that
+  changes those files (not a make target).
   `pinned-tools.sh` — SOURCED inside an engine container (the Makefile's
   `PINNED_TOOLS` prefix passes the pins and sources it; `engine:deny`,
   `engine:wasm`): `pinned_tool cargo-deny|wasm-bindgen|wasm-opt` keeps the

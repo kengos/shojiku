@@ -1,0 +1,89 @@
+#!/bin/sh
+# Emulates the registry manifest request scripts/deps-prune.sh makes with curl,
+# for scripts/check-deps-prune.sh. It answers HTTP 401 with the registry's error
+# body unless the request has an `Authorization: Bearer <token>` header whose
+# token is the base64 of $GH_TOKEN (ghcr.io accepts a GitHub token that way).
+# The manifest of the digest in the URL comes from the fixture in $STUB_FIXTURE
+# and is served only when the Accept header names its media type (its
+# `mediaType`, or the OCI image index type when it has none); otherwise, and for
+# an unknown digest, the answer is HTTP 404 with the registry's error body.
+# The body goes to the -o file and the status code to standard output as the
+# -w format asks. Any option or header it does not know fails.
+#
+# Behaviour switches (environment):
+#   STUB_CURL=fail           exit with status 6 and print nothing, as curl does
+#                            when it cannot resolve the host
+#   STUB_CURL=404-manifest   answer HTTP 404, but with the manifest as the body
+out=""
+fmt=""
+auth=""
+accept=""
+url=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+    -s | -S | -sS) ;;
+    -o)
+        shift
+        out=$1
+        ;;
+    -w)
+        shift
+        fmt=$1
+        ;;
+    -H)
+        shift
+        case "$1" in
+        Authorization:*) auth=$1 ;;
+        Accept:*) accept=$1 ;;
+        *)
+            echo "curl: unexpected header $1" >&2
+            exit 2
+            ;;
+        esac
+        ;;
+    -*)
+        echo "curl: unknown option $1" >&2
+        exit 2
+        ;;
+    *) url=$1 ;;
+    esac
+    shift
+done
+[ "${STUB_CURL:-}" != fail ] || exit 6
+[ -n "$out" ] || { echo "curl: this stub needs -o" >&2; exit 2; }
+case $fmt in '%{http_code}') ;; *)
+    echo "curl: this stub supports only -w '%{http_code}'" >&2
+    exit 2
+    ;;
+esac
+
+reply() {
+    printf '%s\n' "$2" >"$out"
+    echo "$1"
+    exit 0
+}
+error_body() {
+    printf '{"errors":[{"code":"%s","message":"%s"}]}' "$1" "$2"
+}
+
+token=${auth#Authorization: Bearer }
+want=$(printf '%s' "$GH_TOKEN" | base64 | tr -d '\n')
+if [ "$token" != "$want" ] || [ -z "$token" ]; then
+    reply 401 "$(error_body UNAUTHORIZED 'authentication required')"
+fi
+case $url in
+https://ghcr.io/v2/me/shojiku-deps/manifests/sha256:*) ;;
+*) reply 404 "$(error_body NAME_UNKNOWN 'repository name not known to registry')" ;;
+esac
+digest=${url##*/}
+manifest=$(jq -c --arg d "$digest" '.[$d] // empty' "$STUB_FIXTURE/manifests.json")
+if [ -z "$manifest" ]; then
+    reply 404 "$(error_body MANIFEST_UNKNOWN 'manifest unknown')"
+fi
+media_type=$(printf '%s' "$manifest" | jq -r '.mediaType // "application/vnd.oci.image.index.v1+json"')
+case $accept in *"$media_type"*) ;; *)
+    reply 404 "$(error_body MANIFEST_UNKNOWN 'manifest unknown')"
+    ;;
+esac
+[ "${STUB_CURL:-}" != 404-manifest ] || reply 404 "$manifest"
+reply 200 "$manifest"
