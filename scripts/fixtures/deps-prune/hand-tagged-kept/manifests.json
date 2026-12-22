@@ -1,0 +1,48 @@
+{
+ "sha256:0000000000000000000000000000000000000000000000000000000000000001": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000001e": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001f"
+   },
+   {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000020"
+   }
+  ]
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000001f": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000020": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000021": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000022"
+   }
+  ]
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000022": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000023": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ }
+}

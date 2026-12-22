@@ -1,0 +1,90 @@
+#!/bin/sh
+# Emulates the `gh api` calls scripts/deps-prune.sh makes, for
+# scripts/check-deps-prune.sh. It reads its arguments the way gh does (the API
+# path, --paginate, --jq <expression>, -X <method>), serves the versions of the
+# fixture in $STUB_FIXTURE, applies --jq with real jq to every page, and fails on
+# any argument or path it does not know, so a call with a changed argument or
+# path fails instead of getting an answer.
+#
+# Behaviour switches (environment):
+#   STUB_OWNER_TYPE   User (default) or Organization: the type of the owner "me"
+#   STUB_OWNER_FAIL   non-empty: the owner lookup fails
+#   STUB_LIST_CUT     non-empty: the version list fails after its first page
+#   STUB_DELETE_FAIL  the id of a version whose DELETE fails
+#   STUB_LOG          a file that gets the path of each DELETE, one per line
+fail() {
+    echo "gh: $1" >&2
+    exit 1
+}
+
+[ "${1:-}" = api ] || fail "unknown command: $*"
+shift
+paginate=0
+expr=""
+method=GET
+path=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+    --paginate) paginate=1 ;;
+    --jq)
+        shift
+        [ "$#" -gt 0 ] || fail "--jq needs an expression"
+        expr=$1
+        ;;
+    -X)
+        shift
+        [ "$#" -gt 0 ] || fail "-X needs a method"
+        method=$1
+        ;;
+    -*) fail "unknown flag $1" ;;
+    *)
+        [ -z "$path" ] || fail "two API paths"
+        path=$1
+        ;;
+    esac
+    shift
+done
+[ -n "$path" ] || fail "no API path"
+
+type=${STUB_OWNER_TYPE:-User}
+case $type in
+Organization) kind=orgs ;;
+*) kind=users ;;
+esac
+package="/$kind/me/packages/container/shojiku-deps"
+
+# Prints the JSON on stdin as gh does: through --jq when given (strings without
+# quotes, everything else as compact JSON), otherwise unchanged.
+show() {
+    if [ -n "$expr" ]; then
+        jq -r "($expr) | if type == \"string\" then . else tojson end"
+    else
+        cat
+    fi
+}
+
+case "$method $path" in
+"GET /users/me")
+    [ -z "${STUB_OWNER_FAIL:-}" ] || fail "HTTP 500"
+    printf '{"login":"me","type":"%s"}\n' "$type" | show
+    ;;
+"GET $package/versions?per_page=100")
+    # The fixture's versions in pages of 3, as the packages API pages them.
+    page=0
+    while :; do
+        json=$(jq -c --argjson p "$page" '.[$p * 3 : ($p + 1) * 3]' "$STUB_FIXTURE/versions.json")
+        [ "$json" != "[]" ] || break
+        printf '%s\n' "$json" | show
+        page=$((page + 1))
+        [ "$paginate" -eq 1 ] || break
+        [ -z "${STUB_LIST_CUT:-}" ] || fail "HTTP 502"
+    done
+    ;;
+"DELETE $package/versions/"*)
+    id=${path##*/versions/}
+    case $id in '' | *[!0-9]*) fail "HTTP 404: Not Found ($path)" ;; esac
+    printf '%s\n' "$path" >>"$STUB_LOG"
+    [ "$id" != "${STUB_DELETE_FAIL:-none}" ] || fail "HTTP 500"
+    ;;
+*) fail "HTTP 404: Not Found ($method $path)" ;;
+esac

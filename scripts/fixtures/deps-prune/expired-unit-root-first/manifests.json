@@ -1,0 +1,51 @@
+{
+ "sha256:0000000000000000000000000000000000000000000000000000000000000001": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000014": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000b"
+   },
+   {
+    "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000c"
+   }
+  ]
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000000b": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000000c": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000000d": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "subject": {
+   "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000014"
+  },
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000000e": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+   {
+    "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000f"
+   }
+  ]
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000000f": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ }
+}

@@ -1,0 +1,359 @@
+name: Publish deps image
+
+# Builds docker/deps.Dockerfile and pushes it to
+# ghcr.io/<owner>/shojiku-deps:<key>: the registry dependencies of the engine
+# workspace, compiled once for each gate configuration (debug, clippy,
+# llvm-cov, release, wasm) and kept in a cargo build-dir at /build. A gate that
+# mounts that directory skips the dependency compile, which is most of a cold
+# build. Nothing runs the image yet; the gates are wired to it in a later
+# change.
+#
+# The tag is the key scripts/deps-key.sh computes from the inputs that decide
+# what the image holds (Cargo.lock, every engine Cargo.toml, the cargo config,
+# TOOLCHAIN_DIGEST, the Dockerfile and the two scripts). The same inputs always
+# give the same tag, so a tag that exists is never pushed again: the `key` job
+# looks it up and the build is skipped when it is there. `make docker:deps` builds
+# the same image locally.
+#
+# Triggers:
+#   push to main        the key inputs changed on main
+#   pull_request        the key inputs changed in a branch of this repository,
+#                       so the image exists before the branch merges. A fork's
+#                       pull request, and a dependabot pull request, run with a
+#                       read-only token and cannot push packages, so they are
+#                       skipped; the image of a dependabot change is built by the
+#                       push to main after it merges. The key and the image are
+#                       computed from the head commit of the pull request, not
+#                       from the merge commit GitHub checks out by default: the
+#                       gates compute the key from the head.
+#   workflow_dispatch   a rebuild by hand (it still stops when the tag exists)
+#
+# The Makefile is in the path filter only because TOOLCHAIN_DIGEST is one of
+# the key inputs; an unrelated Makefile edit also starts the `key` job, which
+# ends the run when the tag already exists.
+on:
+  push:
+    branches: [main]
+    paths:
+      - engine/Cargo.lock
+      - engine/**/Cargo.toml
+      - engine/.cargo/config.toml
+      - Makefile
+      - docker/deps.Dockerfile
+      - scripts/deps-key.sh
+      - scripts/deps-warm.sh
+      - .github/workflows/deps-image.yml
+  pull_request:
+    paths:
+      - engine/Cargo.lock
+      - engine/**/Cargo.toml
+      - engine/.cargo/config.toml
+      - Makefile
+      - docker/deps.Dockerfile
+      - scripts/deps-key.sh
+      - scripts/deps-warm.sh
+      - .github/workflows/deps-image.yml
+  workflow_dispatch:
+
+# The jobs declare `concurrency` themselves: a run waits for another run that
+# builds the same key rather than running at the same time, and the key is known only
+# after the `key` job.
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/shojiku-deps
+
+jobs:
+  key:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.login != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+      # `gh attestation verify` (scripts/deps-attested.sh) reads the attestations
+      # API. A public repository may allow this read without the permission.
+      # That has not been checked, so the job requests `attestations: read`.
+      attestations: read
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+      exists: ${{ steps.exists.outputs.exists }}
+      attested: ${{ steps.attested.outputs.attested }}
+    steps:
+      # The head commit of a pull request (not the merge commit checked out by
+      # default), so the key is the one the gates compute from the same tree.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Compute the key
+        id: key
+        run: |
+          key=$(scripts/deps-key.sh)
+          [[ $key =~ ^[0-9a-f]{16}$ ]] || { echo "not a key: $key" >&2; exit 1; }
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # scripts/deps-tag-exists.sh answers false only when the registry says
+      # the tag (or the whole package, on the first publish) does not exist. Any
+      # other failure fails this job, so a registry error never starts a build
+      # that would overwrite the tag of an image that exists.
+      - name: Look for the tag
+        id: exists
+        env:
+          KEY: ${{ steps.key.outputs.key }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          exists=$(scripts/deps-tag-exists.sh "$IMAGE" "$KEY")
+          echo "exists=${exists}" >> "$GITHUB_OUTPUT"
+          [ "$exists" = false ] || echo "${IMAGE}:${KEY} is already published; nothing to build."
+
+      # The merge job creates the tag first and attests the manifest list
+      # after it, and `imagetools create` cannot attest. If that job failed
+      # between the two, the tag exists without an attestation and would stay
+      # so, because a tag that exists is never pushed again. For a tag that
+      # exists, the merge job therefore runs again to attest the existing
+      # manifest list when this step says false.
+      - name: Look for the attestation
+        id: attested
+        env:
+          KEY: ${{ steps.key.outputs.key }}
+          EXISTS: ${{ steps.exists.outputs.exists }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$EXISTS" = true ]; then
+            attested=$(scripts/deps-attested.sh "$IMAGE" "$KEY" "${{ github.repository }}")
+          else
+            attested=true
+          fi
+          echo "attested=${attested}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: key
+    if: needs.key.outputs.exists == 'false'
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    # Native runners, no QEMU: compiling the dependencies takes hours under
+    # emulation and about ten minutes natively. Both runners are free for a
+    # public repository.
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    # A second run for the same key (a pull request and main, for instance)
+    # waits for this one. The tag is created by the merge job, after both
+    # builds, so the second run's build job usually starts before the tag
+    # exists and builds again; only a run that starts after the first run's
+    # merge finds the tag in the step below and stops.
+    concurrency:
+      group: deps-image-${{ needs.key.outputs.key }}-${{ matrix.arch }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      # The head commit of a pull request (not the merge commit checked out by
+      # default), so the key is the one the gates compute from the same tree.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # The run that held this key's group before this one may have published
+      # the tag after the `key` job looked the tag up.
+      - name: Look for the tag again
+        id: recheck
+        env:
+          KEY: ${{ needs.key.outputs.key }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          exists=$(scripts/deps-tag-exists.sh "$IMAGE" "$KEY")
+          echo "skip=${exists}" >> "$GITHUB_OUTPUT"
+
+      # The build stage holds the source, the cargo registry and every
+      # target's output next to /build, which is several gigabytes. These
+      # directories are tools this job never uses.
+      - name: Free disk space
+        if: steps.recheck.outputs.skip == 'false'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      # The toolchain image is the one the gates run, by the digest the
+      # Makefile pins.
+      - name: Read the toolchain pin
+        id: pin
+        if: steps.recheck.outputs.skip == 'false'
+        run: |
+          digest=$(sed -n 's/^TOOLCHAIN_DIGEST[[:blank:]]*:=[[:blank:]]*\([^[:blank:]#]*\).*/\1/p' Makefile | head -1)
+          [ -n "$digest" ] || { echo "TOOLCHAIN_DIGEST not found in the Makefile" >&2; exit 1; }
+          echo "rust_image=ghcr.io/${{ github.repository_owner }}/shojiku-toolchain@${digest}" >> "$GITHUB_OUTPUT"
+
+      # Pushed by digest only: the tag is created once, by the merge job, over
+      # both architectures. No provenance or SBOM attestation from buildx: the
+      # merge job attests the finished manifest list, and a per-architecture
+      # attestation manifest would otherwise turn each digest into an index.
+      # No build cache: the key is already the cache key, and the whole image
+      # is one build.
+      - uses: docker/build-push-action@v7
+        id: build
+        if: steps.recheck.outputs.skip == 'false'
+        with:
+          context: .
+          file: docker/deps.Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          build-args: |
+            RUST_IMAGE=${{ steps.pin.outputs.rust_image }}
+            DEPS_KEY=${{ needs.key.outputs.key }}
+          provenance: false
+          sbom: false
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+
+      - name: Write the digest
+        if: steps.recheck.outputs.skip == 'false'
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          touch "${RUNNER_TEMP}/digests/${DIGEST#sha256:}"
+
+      - uses: actions/upload-artifact@v7
+        if: steps.recheck.outputs.skip == 'false'
+        with:
+          name: digests-${{ matrix.arch }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+  merge:
+    needs: [key, build]
+    # Runs after a build, and also when the tag exists without an attestation
+    # (the build jobs are skipped then, which `!cancelled()` allows).
+    if: >-
+      !cancelled() && needs.key.result == 'success' && needs.build.result != 'failure' &&
+      (needs.key.outputs.exists == 'false' || needs.key.outputs.attested == 'false')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deps-image-${{ needs.key.outputs.key }}-merge
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+      # The attestation is signed with the workflow's OIDC identity and stored
+      # next to the image.
+      id-token: write
+      attestations: write
+    steps:
+      # The head commit of a pull request (not the merge commit checked out by
+      # default), so the key is the one the gates compute from the same tree.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # A run that waited for another run of the same key finds the tag in this
+      # step and creates nothing. The build jobs of such a run uploaded no digest.
+      - name: Look for the tag
+        id: recheck
+        env:
+          KEY: ${{ needs.key.outputs.key }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          exists=$(scripts/deps-tag-exists.sh "$IMAGE" "$KEY")
+          echo "skip=${exists}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v7
+        if: steps.recheck.outputs.skip == 'false'
+        with:
+          path: ${{ runner.temp }}/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      # One manifest list over the two native images.
+      - name: Create the manifest list
+        if: steps.recheck.outputs.skip == 'false'
+        env:
+          KEY: ${{ needs.key.outputs.key }}
+        working-directory: ${{ runner.temp }}/digests
+        run: |
+          found=$(find . -type f)
+          count=$(printf '%s\n' "$found" | grep -c .) || true
+          [ "$count" -eq 2 ] || { echo "expected 2 digests (amd64, arm64), found: $found" >&2; exit 1; }
+          # shellcheck disable=SC2046
+          docker buildx imagetools create -t "${IMAGE}:${KEY}" \
+            $(printf "${IMAGE}@sha256:%s " *)
+
+      - name: Read the manifest list digest
+        id: digest
+        env:
+          KEY: ${{ needs.key.outputs.key }}
+        run: |
+          docker buildx imagetools inspect "${IMAGE}:${KEY}"
+          digest=$(docker buildx imagetools inspect "${IMAGE}:${KEY}" --format '{{.Manifest.Digest}}')
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+
+      # A tag that existed before this run is attested only when it has no
+      # attestation yet (see the `key` job).
+      - name: Look for the attestation
+        id: attested
+        if: steps.recheck.outputs.skip == 'true'
+        env:
+          KEY: ${{ needs.key.outputs.key }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          attested=$(scripts/deps-attested.sh "$IMAGE" "$KEY" "${{ github.repository }}")
+          echo "attested=${attested}" >> "$GITHUB_OUTPUT"
+
+      # The gates will pull this image by tag (a later change) and trust it
+      # only with this attestation, checked with `gh attestation verify`. A
+      # same-repository pull request's run signs it as well, so the attestation
+      # shows that a deps-image.yml run of this repository built the image, not
+      # that main did.
+      - uses: actions/attest-build-provenance@v4
+        id: attest
+        if: steps.recheck.outputs.skip == 'false' || steps.attested.outputs.attested == 'false'
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.digest.outputs.digest }}
+          push-to-registry: true
+
+      - name: Write the image to the job summary
+        if: steps.attest.outcome == 'success'
+        env:
+          KEY: ${{ needs.key.outputs.key }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: |
+          {
+            echo '### Deps image'
+            echo
+            echo '```'
+            echo "${IMAGE}:${KEY}"
+            echo "${IMAGE}@${DIGEST}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

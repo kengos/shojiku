@@ -67,6 +67,23 @@ _docker-toolchain:
 	@echo "== toolchain image versions =="
 	@scripts/check-toolchain-image.sh $(TOOLCHAIN_LOCAL_IMAGE) $(PLATFORM)
 
+## ---- job: deps ------------------------------------------------------
+
+# The deps image holds the registry dependencies of the engine, compiled for
+# every gate configuration (docker/deps.Dockerfile, scripts/deps-warm.sh). It
+# is published from main and from same-repository pull requests by
+# .github/workflows/deps-image.yml under the same
+# name and tag this builds: the key scripts/deps-key.sh prints. No gate runs it
+# yet. The build takes about ten minutes and the image is several gigabytes.
+docker\:deps: ## Build the deps image locally as ghcr.io/kengos/shojiku-deps:<key> (compiled engine dependencies)
+	@$(call gate,_docker-deps,docker:deps)
+
+_docker-deps:
+	@echo "== deps image build =="
+	key=$$(scripts/deps-key.sh) && echo "key $$key" && \
+	scripts/docker-build.sh --build-arg RUST_IMAGE=$(RUST_IMAGE) --build-arg DEPS_KEY=$$key \
+		-f docker/deps.Dockerfile -t $(DEPS_IMAGE_REPO):$$key .
+
 ## ---- job: clean --------------------------------------------------------
 #
 # The Docker resources the gates leave behind. They remove things and prove

@@ -1,0 +1,27 @@
+{
+ "sha256:0000000000000000000000000000000000000000000000000000000000000001": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000028": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:0000000000000000000000000000000000000000000000000000000000000029": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000002a": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ },
+ "sha256:000000000000000000000000000000000000000000000000000000000000002b": {
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.manifest.v1+json",
+  "layers": []
+ }
+}

@@ -1,0 +1,90 @@
+name: Prune deps images
+
+# Deletes the versions of ghcr.io/<owner>/shojiku-deps that belong only to
+# expired keys, as scripts/deps-prune.jq decides. deps-image.yml pushes one tag
+# per key, from main and from every same-repository pull request, so tags of
+# merged or closed branches would otherwise stay for good.
+#
+# What is deleted is decided by scripts/deps-prune.jq from the list of package
+# versions and the manifest of each: a key that is not the key of the current
+# main, whose image is more than 30 days old, is deleted together with the
+# manifests it points to, unless an image that is not deleted points to the same
+# manifests. A tag made by hand, a key that carries another tag as well, and any
+# version that no expired key points to are never deleted. The decision reads no
+# pull request: a pull request's image is deleted only when it is older than 30
+# days.
+#
+# Weekly, and by hand with a dry run (the default for a manual run, which only
+# prints what it would delete). The decision has a self-test over fixtures
+# (scripts/check-deps-prune.sh), which runs before every deletion and, without
+# any token beyond reading the repository, on a pull request that changes it.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print what would be deleted and delete nothing
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - scripts/deps-prune.sh
+      - scripts/deps-prune.jq
+      - scripts/check-deps-prune.sh
+      - scripts/check-deps-prune-props.py
+      - scripts/fixtures/deps-prune/**
+      - scripts/fixtures/deps-prune-stubs/**
+      - .github/workflows/deps-image-prune.yml
+
+concurrency:
+  group: deps-image-prune-${{ github.event_name == 'pull_request' && github.ref || 'prune' }}
+  cancel-in-progress: false
+
+jobs:
+  # A pull request runs only this job: it reads the repository and nothing else.
+  self-test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - run: scripts/check-deps-prune.sh
+
+  prune:
+    # Only main's copy of this workflow deletes packages.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # A decision that no longer passes its cases must not delete anything.
+      - run: scripts/check-deps-prune.sh
+
+      # The key of main's own checkout: an image that is never deleted, whatever its age.
+      - name: Compute the main key
+        id: main
+        run: |
+          key=$(scripts/deps-key.sh)
+          [[ $key =~ ^[0-9a-f]{16}$ ]] || { echo "not a key: $key" >&2; exit 1; }
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      # A scheduled run has no inputs, so it deletes.
+      - name: Prune
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+          MAIN_KEY: ${{ steps.main.outputs.key }}
+          OWNER: ${{ github.repository_owner }}
+        run: scripts/deps-prune.sh "$OWNER" "$DRY_RUN" "$MAIN_KEY"
