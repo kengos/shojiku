@@ -1,0 +1,229 @@
+#!/bin/sh
+# Emulation of `docker` for scripts/check-gate-volume.sh. Every answer comes
+# from one state file, $STUB_STATE, with one object per line:
+#
+#   volume <name> <label key=value, or -> <empty|full>
+#   container <id> <running|paused|created|exited> <volume names with commas, or ->
+#   image <reference>                  an image that is present
+#
+# The behaviour is that of Docker 29 for the calls the scripts make:
+#
+#   volume create --label L NAME   prints NAME; an existing volume keeps its
+#                                  labels and content
+#   volume ls -q --filter F        label=key=value (exact), label=key, or
+#                                  name=<regex>; sorted, one per line
+#   volume inspect NAME            fails when there is no such volume
+#   volume rm NAME                 prints NAME; fails when there is no such
+#                                  volume, or a container in ANY state mounts it
+#   ps -q|-aq --filter volume=N [--filter status=S]...
+#                                  -q lists running and paused containers; the
+#                                  status filters are alternatives
+#   rm ID...                       removes and prints every stopped one; fails
+#                                  when one is running or missing
+#   run ... -v NAME:/path ...      makes a missing volume, without a label
+#   run --rm --pull=never ...      fails (125) when the image is not present;
+#                                  the image's /build is copied into the volume
+#                                  only when the volume is empty
+#   info
+#
+# Faults: STUB_DOWN=1 (the daemon is unreachable for every call) and
+# STUB_FAIL_CALLS="<n> ..." (the n-th call fails, with a message of two lines;
+# calls are counted from 1).
+# STUB_RUN_EXIT is the exit status of the engine container.
+#
+# Events during a call, for the scenarios that need one:
+#   STUB_TERM_PID=<file>   the engine container sends TERM to the pid in <file>,
+#                          and logs the TERM when it receives it itself
+# written to $STUB_LOG, and a call with other arguments is rejected and logged.
+set -eu
+
+args="$*"
+printf 'docker %s\n' "$args" >>"$STUB_LOG"
+fail() {
+    printf 'unexpected: docker %s\n' "$args" >>"$STUB_LOG"
+    echo "docker: $1" >&2
+    exit 125
+}
+daemon() {
+    echo "Error response from daemon: $1" >&2
+}
+
+call=0
+[ ! -f "$STUB_STATE.calls" ] || call=$(cat "$STUB_STATE.calls")
+call=$((call + 1))
+echo "$call" >"$STUB_STATE.calls"
+if [ -n "${STUB_DOWN:-}" ]; then
+    echo "failed to connect to the docker API at unix:///var/run/docker.sock" >&2
+    exit 1
+fi
+for n in ${STUB_FAIL_CALLS:-}; do
+    if [ "$n" = "$call" ]; then
+        daemon "call $call failed"
+        echo "second line of the message" >&2
+        exit 1
+    fi
+done
+
+has_volume() {
+    grep -q "^volume $1 " "$STUB_STATE"
+}
+# The ids of the containers that mount a volume, newest first, each with its state.
+mounting() {
+    found=""
+    while read -r kind id state mounts; do
+        [ "$kind" = container ] || continue
+        case ,$mounts, in *",$1,"*) found="$id:$state $found" ;; esac
+    done <"$STUB_STATE"
+    echo "$found"
+}
+drop_line() {
+    grep -v "^$1 $2 " "$STUB_STATE" >"$STUB_STATE.new" || true
+    mv "$STUB_STATE.new" "$STUB_STATE"
+}
+# The names of the volumes of a run, each as name:path.
+mounts_of() {
+    while [ "$#" -gt 1 ]; do
+        if [ "$1" = -v ]; then
+            case $2 in /*) ;; *) echo "$2" ;; esac
+        fi
+        shift
+    done
+}
+make_volumes() {
+    for m in $(mounts_of "$@"); do
+        has_volume "${m%%:*}" || echo "volume ${m%%:*} - empty" >>"$STUB_STATE"
+    done
+}
+
+[ "$#" -gt 0 ] || fail "no command"
+cmd=$1
+shift
+case $cmd in
+info) ;;
+volume)
+    sub=${1:-}
+    [ "$#" -gt 0 ] || fail "volume needs a subcommand"
+    shift
+    case $sub in
+    create)
+        [ "$#" -eq 3 ] && [ "$1" = --label ] || fail "unexpected volume create arguments"
+        case $2 in ?*=?*) ;; *) fail "unexpected label $2" ;; esac
+        has_volume "$3" || echo "volume $3 $2 empty" >>"$STUB_STATE"
+        echo "$3"
+        ;;
+    ls)
+        [ "$#" -eq 3 ] && [ "$1" = -q ] && [ "$2" = --filter ] || fail "unexpected volume ls arguments"
+        while read -r kind name label content; do
+            [ "$kind" = volume ] || continue
+            case $3 in
+            label=*=*) [ "$label" != "${3#label=}" ] || echo "$name" ;;
+            label=*) case $label in "${3#label=}="*) echo "$name" ;; esac ;;
+            name=*) printf '%s\n' "$name" | grep -E "${3#name=}" || true ;;
+            *) fail "unexpected filter $3" ;;
+            esac
+        done <"$STUB_STATE" | sort
+        ;;
+    inspect)
+        [ "$#" -eq 1 ] || fail "volume inspect takes one volume"
+        has_volume "$1" || {
+            daemon "get $1: no such volume"
+            exit 1
+        }
+        echo '[{}]'
+        ;;
+    rm)
+        [ "$#" -eq 1 ] || fail "volume rm takes one volume"
+        has_volume "$1" || {
+            daemon "get $1: no such volume"
+            exit 1
+        }
+        # The message lists the oldest container first, unlike `docker ps`.
+        ids=""
+        for c in $(mounting "$1"); do ids="${c%:*}${ids:+, $ids}"; done
+        if [ -n "$ids" ]; then
+            daemon "remove $1: volume is in use - [$ids]"
+            exit 1
+        fi
+        drop_line volume "$1"
+        echo "$1"
+        ;;
+    *) fail "unknown volume subcommand $sub" ;;
+    esac
+    ;;
+ps)
+    case ${1:-} in -q | -aq) ;; *) fail "unexpected ps arguments" ;; esac
+    flags=$1
+    shift
+    vol=""
+    statuses=""
+    while [ "$#" -gt 0 ]; do
+        [ "$1" = --filter ] && [ "$#" -gt 1 ] || fail "unexpected ps arguments"
+        case $2 in
+        volume=*) vol=${2#volume=} ;;
+        status=*) statuses="$statuses ${2#status=}" ;;
+        *) fail "unexpected filter $2" ;;
+        esac
+        shift 2
+    done
+    [ -n "$vol" ] || fail "ps without a volume filter"
+    for c in $(mounting "$vol"); do
+        state=${c#*:}
+        if [ -n "$statuses" ]; then
+            case "$statuses " in *" $state "*) ;; *) continue ;; esac
+        elif [ "$flags" = -q ]; then
+            case $state in running | paused) ;; *) continue ;; esac
+        fi
+        echo "${c%:*}"
+    done
+    ;;
+rm)
+    [ "$#" -ge 1 ] || fail "rm needs a container"
+    status=0
+    for id in "$@"; do
+        line=$(grep "^container $id " "$STUB_STATE") || line=""
+        case $line in
+        '')
+            daemon "No such container: $id"
+            status=1
+            ;;
+        *" running "* | *" paused "*)
+            daemon "cannot remove container \"$id\": container is running: stop the container before removing or force remove"
+            status=1
+            ;;
+        *)
+            drop_line container "$id"
+            echo "$id"
+            ;;
+        esac
+    done
+    exit "$status"
+    ;;
+run)
+    if [ "${1:-}" = --rm ] && [ "${2:-}" = --pull=never ]; then
+        [ "$#" -eq 6 ] && [ "$3" = -v ] && [ "$6" = true ] || fail "unexpected initialisation arguments"
+        case $4 in *:/build) ;; *) fail "unexpected mount $4" ;; esac
+        grep -qxF "image $5" "$STUB_STATE" || {
+            echo "docker: Error response from daemon: No such image: $5" >&2
+            exit 125
+        }
+        make_volumes "$@"
+        name=${4%:/build}
+        line=$(grep "^volume $name " "$STUB_STATE")
+        case $line in
+        *" empty")
+            drop_line volume "$name"
+            echo "${line% empty} full" >>"$STUB_STATE"
+            ;;
+        esac
+    else
+        make_volumes "$@"
+        if [ -n "${STUB_TERM_PID:-}" ]; then
+            trap 'echo "the engine container received TERM" >>"$STUB_LOG"; exit 143' TERM
+            kill -TERM "$(cat "$STUB_TERM_PID")"
+        fi
+        echo "engine container"
+        exit "${STUB_RUN_EXIT:-0}"
+    fi
+    ;;
+*) fail "unknown command $cmd" ;;
+esac

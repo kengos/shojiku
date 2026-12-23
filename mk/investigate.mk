@@ -66,7 +66,7 @@ investigate\:docker: ## Daemon healthy AND able to pull? (a daemon that answers 
 		printf '  ok — a real pull completed.\n'; \
 	fi
 
-investigate\:gates: ## Is another gate running in this tree, who holds the lock, and which target slots are leased?
+investigate\:gates: ## Is another gate running in this tree, who holds the lock, which deps image is local, and which gate volumes exist?
 	@lock="$(CURDIR)/.make-logs/gates"; \
 	if [ -d "$$lock" ] && [ -n "$$(ls -A "$$lock" 2>/dev/null)" ]; then \
 		printf 'lock held in this tree:\n'; \
@@ -80,7 +80,18 @@ investigate\:gates: ## Is another gate running in this tree, who holds the lock,
 	else \
 		printf 'no gate lock held in this tree.\n'; \
 	fi
-	@printf '\n'; scripts/target-slot.sh status
+	@printf '\ndeps image for this tree:\n'
+	@key=$$(scripts/deps-key.sh 2>/dev/null) || key=; \
+	if [ -z "$$key" ]; then \
+		printf '  the key cannot be computed (scripts/deps-key.sh failed)\n'; \
+	elif size=$$(docker image inspect --format '{{.Size}}' "$(DEPS_IMAGE_REPO):$$key" 2>/dev/null); then \
+		printf '  %s:%s\n    local, %s GB\n' "$(DEPS_IMAGE_REPO)" "$$key" "$$(awk -v s="$$size" 'BEGIN { printf "%.1f", s / 1000000000 }')"; \
+	else \
+		printf '  %s:%s\n    not in the local Docker: the next gate pulls it from GHCR (attestation checked),\n    or builds without it (cold build) when it is not published yet\n' "$(DEPS_IMAGE_REPO)" "$$key"; \
+	fi
+	@printf '\n'; scripts/gate-volume.sh status
+	@old=$$(docker volume ls -q --filter 'name=^shojiku-target-[0-9]+$$' 2>/dev/null | tr '\n' ' '); \
+	if [ -n "$$old" ]; then printf '  volumes of the earlier target pool: %s\n    make docker:clean:volumes removes those that no gate leases and no container mounts\n' "$$old"; fi
 	@printf '\nmake processes on this machine:\n'
 	@pgrep -fl 'g?make' 2>/dev/null | grep -v pgrep | sed 's/^/  /' || printf '  (none)\n'
 	@printf '\ngate containers running against a checkout of this repo:\n'

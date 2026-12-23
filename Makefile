@@ -24,8 +24,9 @@
 #     make skills:verify        the skill eval cases still parse, and every
 #                               product skill still has a case or a reason
 #     make docker:scripts       the self-test of the docker helper scripts
-#                               (the deps image helper, against emulated
-#                               docker and gh; no Docker, seconds)
+#                               (the deps image helper and the gate volume
+#                               helper, against emulated docker and gh; no
+#                               Docker, seconds)
 #
 #   Faster slices while iterating
 #     make engine:budget        make engine:lint        make engine:test
@@ -65,18 +66,20 @@
 #                               (.githooks/pre-commit) and pull its image
 #     make docker:deps          build the deps image locally (the compiled
 #                               registry dependencies of the engine, tagged
-#                               by scripts/deps-key.sh); no gate runs it yet
+#                               by scripts/deps-key.sh); a gate uses the
+#                               local image when its key matches the tree's
 #
 #   Housekeeping (removes things, proves nothing)
-#     make docker:clean:all     stopped gate containers, the free target slot
-#                               volumes, the cargo/pnpm caches (and the
-#                               cargo/rustup volumes of the layout before the
-#                               toolchain image), this WORK_TAG's built images
-#                               and every pin of the toolchain image, and the
-#                               build cache of Shojiku's own buildx builder
-#                               (the cargo/pnpm caches and the images are kept
-#                               while an engine gate holds a slot; the build
-#                               cache is pruned even while a slot is held).
+#     make docker:clean:all     stopped gate containers, the volumes of gates
+#                               that died and of the earlier target pool, the
+#                               cargo/pnpm caches (and the cargo/rustup volumes
+#                               of the layout before the toolchain image), this
+#                               WORK_TAG's built images and every pin of the
+#                               toolchain image, and the build cache of
+#                               Shojiku's own buildx builder (the cargo/pnpm
+#                               caches and the images are kept while an engine
+#                               gate runs; the build cache is pruned even
+#                               while one runs).
 #                               Every resource prints as removed or kept with
 #                               the reason; base images and the default
 #                               builder's build cache (shared with other
@@ -426,34 +429,35 @@ SDK_SUFFIX := $(if $(filter-out local,$(WORK_TAG)),-$(WORK_TAG))
 # prints both, and the commands to stop them.
 GATE_LOCK  := scripts/gate-lock.sh
 
-# The engine's cargo target lives in a POOL of named volumes shared by every
-# worktree, not in each tree's engine/target: every tree used to build its own
-# (13-18 GB each) and parallel sessions filled the disk. Every engine container
-# runs through TARGET_DOCKER, which leases one of TARGET_SLOTS volumes
-# (`shojiku-target-<k>`) for the outermost gate-lock hold and mounts it OVER
-# /repo/engine/target — so every path inside the container is unchanged.
-# scripts/target-slot.sh explains the lease, the wait, and the scrub that
-# deletes the workspace crates' fingerprint directories (Cargo 1.100's build-dir
-# layout) so that one tree does not run another tree's stale build.
+# The engine's cargo build lives in two Docker volumes per gate, not in each
+# tree's engine/target: every tree used to build its own (13-18 GB each) and
+# parallel sessions filled the disk. Every engine container runs through
+# TARGET_DOCKER, which makes `shojiku-gate-<id>-build` (mounted at /build, the
+# build directory: CARGO_BUILD_BUILD_DIR) and `shojiku-gate-<id>-target`
+# (mounted OVER /repo/engine/target, the final artifacts) at the first engine
+# container of the outermost gate-lock hold and removes both when the hold
+# ends, so every path inside the container is unchanged. The /build volume is
+# initialised from the deps image (docker/deps.Dockerfile: the compiled
+# registry dependencies, prepared by scripts/deps-image.sh), so a gate does not
+# compile them. <id> is the id of one gate-lock hold, never used twice.
+# scripts/gate-volume.sh explains the lifetime, when the volumes of an ended
+# hold are removed and the cold build when no deps image exists.
 #
-# Before a gate uses a slot, the contents of the slot volume are deleted if the
-# slot was last used with a different toolchain image or has no toolchain
-# record: cargo keeps the artifacts of each rustc version side by side, and
-# cargo llvm-cov would read the test binaries built by the earlier rustc.
-#
-#   make investigate:gates      who holds which slot
-#   make docker:clean:volumes   drop the free slot volumes and the caches
-#                               (SLOT=<k>: that one slot, caches kept)
-#   TARGET_SLOTS=0              no pool: engine/target on the bind mount
+#   make investigate:gates      the lock, the deps image and the gate volumes
+#   make docker:clean:volumes   drop the volumes of ended gates and of the earlier
+#                               target pool, and the caches
+#   GATE_VOLUMES=0              no volumes: engine/target on the bind mount
 #
 # CI sets CI=true and so gets 0 — one checkout per job, engine/target restored
-# from the Actions cache exactly as before. Disk: each slot grows to roughly a
-# full tree's target, so Docker Desktop's disk image needs TARGET_SLOTS times
-# that on top of the images and the cargo cache (CONTRIBUTING.md has numbers).
-TARGET_SLOTS ?= $(if $(CI),0,3)
-TARGET_DOCKER := scripts/target-slot.sh docker
-export SHOJIKU_TARGET_SLOTS := $(TARGET_SLOTS)
-export SHOJIKU_TARGET_IMAGE := $(RUST_IMAGE)
+# from the Actions cache exactly as before. Disk: the volumes of a running gate
+# hold a full build of the tree (about 8 GB when the gate runs the package
+# step) and go when the gate ends.
+GATE_VOLUMES ?= $(if $(CI),0,1)
+TARGET_DOCKER := scripts/gate-volume.sh docker
+export SHOJIKU_GATE_VOLUMES := $(GATE_VOLUMES)
+# The build directory of the instrumented build of engine:coverage, apart from
+# the build directory of the other gates; empty without the /build volume.
+COVERAGE_BUILD_DIR = $(if $(filter-out 0,$(GATE_VOLUMES)),CARGO_BUILD_BUILD_DIR=/build/llvm-cov-target )
 
 IMAGE        := shojiku-ci:$(WORK_TAG)
 # `make docker:toolchain`'s local build of docker/toolchain.Dockerfile. No gate
@@ -462,7 +466,8 @@ TOOLCHAIN_LOCAL_IMAGE := shojiku-toolchain:$(WORK_TAG)
 # The deps image (docker/deps.Dockerfile): the compiled registry dependencies
 # of the engine. Its tag is the key scripts/deps-key.sh computes, which
 # .github/workflows/deps-image.yml uses to publish the same repository name.
-# `make docker:deps` builds it locally; no gate runs it yet.
+# `make docker:deps` builds it locally. A local engine gate initialises its
+# build volume from it (GATE_VOLUMES above).
 DEPS_IMAGE_REPO := ghcr.io/kengos/shojiku-deps
 
 # The two browser golden paths build their images from shell scripts rather
@@ -508,7 +513,7 @@ ERROR_LOG := $(LOG_DIR)/last-error.log
 # Which TREE did that PASS/FAIL describe? Every gate line says so, because this
 # is the one way to drift that has no other tell. A cwd drift into a non-repo
 # announces itself (`No rule to make target`); a drift into the PRIMARY CHECKOUT
-# does not — it has a Makefile, a full source tree and a warm build slot, so
+# does not — it has a Makefile and a full source tree, so
 # the gate runs to completion and prints PASS for main while you believe you
 # gated your branch. An agent harness that resets cwd between tool calls makes
 # that the DEFAULT outcome for a worktree session, not an accident. The fix is
@@ -625,19 +630,18 @@ WASM_MAX_GZIP := 3145728
 # CARGO_VOLUME is OVERRIDABLE, and docker takes either form in `-v src:dst`: a
 # bare name is a named volume, an absolute path is a host bind mount, so a
 # pipeline can restore a cache into it. The target needs no such
-# switch: under CI the pool is off and `engine/target/` is inside the
+# switch: under CI the gate volumes are off and `engine/target/` is inside the
 # repository mount, so a restored cache is already where cargo looks
-# (TARGET_SLOTS above).
+# (GATE_VOLUMES above).
 #
 # MOUNT DISCIPLINE — the single biggest time-sink in this repo, and the reason
 # this uses $(CURDIR) rather than $(pwd). For an ad-hoc cargo run, keep the
-# whole CARGO_IN_DOCKER prefix (`scripts/gate-lock.sh scripts/target-slot.sh
-# docker run …`) with SHOJIKU_TARGET_SLOTS=$(TARGET_SLOTS) and
-# SHOJIKU_TARGET_IMAGE=$(RUST_IMAGE) in the environment (make exports both),
-# not just the `docker run` flags: the target mount is added at run time, and
-# only under a gate lock with the pool on, so a bare copy builds into the host
-# engine/target — a different target from the gates', and the ~5 GB the pool
-# exists to save:
+# whole CARGO_IN_DOCKER prefix (`scripts/gate-lock.sh scripts/gate-volume.sh
+# docker run …`) with SHOJIKU_GATE_VOLUMES=$(GATE_VOLUMES) in the environment
+# (make exports it), not just the `docker run` flags: the build and target
+# mounts are added at run time, and only under a gate lock with the volumes on,
+# so a bare copy builds into the host engine/target — a different target from
+# the gates', and the ~5 GB the volumes exist to save:
 #   * mount the REPO ROOT at /repo and let -w select the subdirectory. A
 #     `cd engine` first, or a `$(pwd)` mount taken from the wrong cwd, makes a
 #     CORRECT change look broken: font-loading tests answer
@@ -649,8 +653,8 @@ WASM_MAX_GZIP := 3145728
 #     cache, and the symptom outlives the fix: the stale test binary keeps
 #     failing under a CORRECT mount. Recovery is to re-bake the path —
 #     `touch engine/layout/tests/e2e/main.rs` for one suite, or
-#     `make docker:clean:volumes SLOT=<k>` to start that target slot over (the
-#     poisoned binary lives in the target, not in the cargo volume).
+#     start a new gate (every gate has its own target volume, so the poisoned
+#     binary is not in the next gate's target).
 CARGO_VOLUME  ?= shojiku-cargo-cache
 PNPM_VOLUME   ?= shojiku-pnpm
 # The volumes of the layout before the toolchain image: a whole CARGO_HOME and
@@ -861,8 +865,9 @@ _reference-docs:
 
 ## ---- examples ----------------------------------------------------------
 
-# ONE gate-lock hold around the build and the run: two holds could lease two
-# different target slots, and the second would run whatever binary its slot has.
+# ONE gate-lock hold around the build and the run: two holds would give two
+# gates, each with its own build volumes, and the run would not find the binary
+# the build made.
 examples\:render: ## Re-render every example's committed output.pdf + preview-*.png
 	@$(GATE_LOCK) $(MAKE) --no-print-directory _examples-render
 
@@ -931,9 +936,9 @@ clean: ## Remove local artifacts (out.pdf, lcov.info, stderr.txt)
 
 # Files inside THIS working tree only; the Docker resources are docker:clean:*.
 #
-# Under the pool engine/target on the host is only a mount point: anything in
-# it predates the pool and is never read again. Under this tree's gate lock, so
-# it cannot delete a build in progress here.
-clean\:target: ## Remove this tree's host engine/target (the pooled target volumes are docker:clean:volumes)
+# With the gate volumes on, engine/target on the host is only a mount point:
+# anything in it predates them and is never read again. Under this tree's gate
+# lock, so it cannot delete a build in progress here.
+clean\:target: ## Remove this tree's host engine/target (the gate volumes are removed by the gate and by docker:clean:volumes)
 	@$(GATE_LOCK) rm -rf engine/target
 	@echo "removed this tree's host engine/target"

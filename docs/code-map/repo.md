@@ -669,41 +669,52 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   the largest covered-line count, taken separately, not by the union of
   covered lines. LINE TOTAL SHORT is only what those leave unnamed.
   `gate-lock.sh` — one gate per working tree (re-entrant; the outermost
-  hold exports its lock dir and pid). `target-slot.sh` — the pooled cargo
-  target: every engine container runs through it (`TARGET_DOCKER`), which
-  leases one of `TARGET_SLOTS` named volumes (`shojiku-target-<k>`) for the
-  outermost hold and mounts it OVER `/repo/engine/target`, so no in-container
-  path changes. Lease state is per user under `~/.cache/shojiku/
-  target-pool` (the volumes are per Docker daemon); a slot is free only when no live holder AND no running
-  container mounts it; allocation prefers the slot this tree used last; and
-  when a slot changes tree, the scrub first deletes the
-  `build/shojiku-*/<hash>/fingerprint` dirs (Cargo 1.100's build-dir layout, at
-  a depth of at most 8 under the volume), because cargo's mtime freshness
-  would otherwise let one tree run another tree's build; the scrub exits
-  non-zero when the volume holds compiled crates but no
-  `build/*/<hash>/fingerprint` dir of any package (an unknown layout) — and
-  `last-tree` is written back only after that scrub succeeds,
-  so a scrub that fails or is interrupted runs again on the next lease. Before
-  use, the contents of a slot volume are deleted when the slot's recorded
-  toolchain image (the pool-state file `toolchain`, beside `last-tree`)
-  differs from `SHOJIKU_TARGET_IMAGE` or is missing, because cargo keeps each rustc
-  version's artifacts side by side and cargo llvm-cov would read the test
-  binaries built by the earlier rustc. When neither this tree's last slot nor
-  a never-used slot is free, allocation takes the least recently used slot
-  whose record matches before any slot whose record differs or is missing. Off (`TARGET_SLOTS=0`) under `CI`, where engine/target stays on
-  the bind mount. `status` / `clean` back `investigate:gates` / `docker:clean:volumes`.
+  hold makes an id, `<UTC time>-<pid>-<random>`, writes it to `<lock dir>/id` and
+  exports it as `SHOJIKU_GATE_ID`; on exit it runs `gate-volume.sh
+  release <id>`, from the EXIT trap only, and removes the lock dir only while
+  `<lock dir>/id` is that id). `gate-volume.sh` — the cargo build volumes of one gate: every
+  engine container runs through it (`TARGET_DOCKER`), which at the first engine
+  container of the outermost hold writes the record
+  `~/.cache/shojiku/gates/<id>` (the lock dir's path and the host name — `scutil
+  --get LocalHostName` on macOS, else `uname -n`; `XDG_CACHE_HOME` honoured); every engine container of a hold first makes `shojiku-gate-<id>-build` (at `/build`, with
+  `-e CARGO_BUILD_BUILD_DIR=/build`) and `shojiku-gate-<id>-target` (OVER
+  `/repo/engine/target`, so no in-container path changes), both labelled
+  `io.shojiku.gate=<id>`, and removes them on `release`. A recorded hold is
+  held while its lock dir still carries the id, else ended; no pid is looked at,
+  and only the holds recorded by your user on this host are candidates. One removal serves the start of a hold, `release` and
+  `clean`: stopped containers, then `docker volume rm` per volume; the record
+  goes only when every volume did, and stays when docker refuses (a container
+  mounts it) or cannot list. At its first container a hold first removes
+  those of ended holds (`gate volumes: removed N left by dead gates`), then asks
+  `deps-image.sh ensure` once and, when that names an image,
+  initialises `/build` with `docker run --rm --pull=never -v <build>:/build
+  <image> true` (an image another tree removed meanwhile, or a failed
+  initialisation, is one line and a cold build with an empty `/build`, never a
+  failed gate). `engine:coverage` sets `CARGO_BUILD_BUILD_DIR=/build/llvm-cov-target`
+  itself (`COVERAGE_BUILD_DIR`). `status` / `busy` / `clean` back
+  `investigate:gates` / `docker-clean.sh` (`status` and `clean` report each
+  volume as held, ended, or not recorded; `busy` reads records and lock dirs
+  only); `clean` also calls `docker volume rm` once for each volume
+  `shojiku-target-<k>` of the pool this replaced that has no `<k>/lease` (a
+  gate of an older checkout), removing no container first, and never writes to
+  that pool's state directory `~/.cache/shojiku/target-pool`: one `kept
+  directory` line gives the command that removes it. Off
+  (`GATE_VOLUMES=0`) under `CI` and outside a gate lock: docker runs unchanged
+  and engine/target stays on the bind mount.
   `docker-clean.sh` — the `docker:clean:*` housekeeping: stopped containers
-  of a `shojiku-*` image or volume, the free target slots (through
-  `target-slot.sh clean`, which owns the lease), the cache volumes and the
-  pre-toolchain-image `shojiku-cargo`/`shojiku-rustup`, this
-  WORK_TAG's built images and every pin of the toolchain image; the caches and images are kept while
-  `target-slot.sh busy` reports a leased slot. Every resource prints a `removed` / `kept` line with
+  of a `shojiku-*` image or volume, the volumes of ended gates and of the earlier
+  target pool (through `gate-volume.sh clean`, run under the gate lock; `SLOT=`
+  is refused, exit 2), the cache volumes and the pre-toolchain-image
+  `shojiku-cargo`/`shojiku-rustup`, this WORK_TAG's built images and every pin
+  of the toolchain image; the caches and images are kept while
+  `gate-volume.sh busy` reports a gate that holds volumes. Every resource
+  prints a `removed` / `kept` line with
   the reason; the fuzz corpus, other WORK_TAGs' images, base images and the
   default builder's build cache are only listed. The image/volume names come in from make, so
   none is re-derived in the script. `docker-clean.sh cache` prunes the cache of the
   builder `shojiku` only (`buildx prune --builder`; removes nothing when the builder
-  does not exist yet; a stopped builder is started first; pruned even while a slot is
-  leased, since buildkit does not prune the cache records a running build uses) — never the default
+  does not exist yet; a stopped builder is started first; pruned even while a gate
+  holds volumes, since buildkit does not prune the cache records a running build uses) — never the default
   builder's cache, never `buildx rm`.
   `docker-build.sh` — every image build the make targets and the e2e / install-proof
   scripts run: `docker buildx build --builder $SHOJIKU_BUILDER --load "$@"`, creating
@@ -816,6 +827,23 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   log of every docker and gh call byte for byte, and the exit status (run under
   `LC_ALL=en_US.UTF-8`, plus one case with only `LC_COLLATE`). Run by
   `make docker:scripts` (no Docker, seconds; CI job `versions`).
+  `check-gate-volume.sh` — the self-test of `gate-volume.sh`, of the hold id of
+  `gate-lock.sh` and of `docker-clean.sh volumes`, over
+  `scripts/fixtures/gate-volume-stubs/docker` (answers every call from one state
+  file of volumes, containers and images, as Docker 29 does; the only faults are
+  an unreachable daemon and a failing n-th call; logs every call and rejects
+  unknown ones) and an emulated `deps-image.sh`. Scenarios: outside a lock and
+  volumes off; first and second container of a hold, the cold builds; a volume
+  or the record that cannot be made; ended, held and unrecorded holds at the
+  start of a gate (stopped and running containers, partial removal, a failing
+  list); `release`, `busy`, `status`, `clean`, the earlier target pool; whole
+  gates under `gate-lock.sh` (two containers, TERM with a container still
+  building, TERM and INT releasing once, a lock taken over by another id,
+  SIGKILL, two worktrees at once, a failing release); the lock
+  refusal, `SLOT=` and usage. Each case compares the whole stdout, stderr and
+  call log, the volumes, containers and records left, and the exit status.
+  `CHECK_SH=<shell>` picks the shell under test; `make docker:scripts` runs it
+  with the default `sh` and with `/bin/dash`.
   `pinned-tools.sh` — SOURCED inside an engine container (the Makefile's
   `PINNED_TOOLS` prefix passes the pins and sources it; `engine:deny`,
   `engine:wasm`): `pinned_tool cargo-deny|wasm-bindgen|wasm-opt` keeps the
