@@ -483,6 +483,9 @@ platform binaries.
   mappings and can read a numeric key as a field number; which mappings it
   buffers is a detail of serde rather than of the wire, so the one YAML
   reader now refuses the key in every document.
+- **The npm advisories on build tooling are cleared**, one of them critical:
+  `vite` and `@vitest/mocker` in the npm package's and the site's lockfiles.
+  Both are build and test tooling; no published package depends on either.
 
 ### For contributors
 
