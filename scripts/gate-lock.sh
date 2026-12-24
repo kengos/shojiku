@@ -9,10 +9,9 @@
 #
 # The lock is keyed by WORKING TREE, not by machine: separate worktrees may run
 # gates in parallel, which is the whole point of isolating a parallel session
-# in a worktree. Their cargo targets do not collide either: each engine
-# container leases one of a small pool of target volumes for the duration of
-# the outermost hold (scripts/target-slot.sh), and this script gives the lease
-# back when the hold ends.
+# in a worktree. Their cargo builds do not collide either: the engine
+# containers of one hold share two volumes that only this hold uses
+# (scripts/gate-volume.sh), and this script removes them when the hold ends.
 #
 #   scripts/gate-lock.sh <command> [args...]
 #
@@ -32,9 +31,11 @@ tree_root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 # A stable, filesystem-safe id for this working tree.
 tree_id=$(printf '%s' "$tree_root" | tr '/ ' '__' | sed 's/^_*//')
 gate_dir="${SHOJIKU_GATE_DIR:-$tree_root/.make-logs/gates}"
-lock="$gate_dir/$tree_id.running"
-
 mkdir -p "$gate_dir"
+# Absolute: gate-volume.sh writes the lock dir into a record that another
+# working tree reads.
+case $gate_dir in /*) ;; *) gate_dir=$PWD/$gate_dir ;; esac
+lock="$gate_dir/$tree_id.running"
 
 # mkdir is atomic on POSIX filesystems: exactly one racer creates it.
 if ! mkdir "$lock" 2>/dev/null; then
@@ -57,22 +58,33 @@ fi
   echo "tree    : $tree_root"
 } > "$lock/owner"
 
-# The nested commands find this hold through these: target-slot.sh records the
-# slot it leases in the lock dir, and names this pid as the lease's holder.
+# The id of this hold, not used by any other: gate-volume.sh names the volumes
+# after it, and reads the file `id` to tell whether this hold still exists. The
+# random part keeps two pid namespaces that share a daemon apart.
+random=$(od -An -N4 -tx4 /dev/urandom | tr -d ' \n')
+SHOJIKU_GATE_ID=$(date -u '+%Y%m%dT%H%M%S')-$$-$random
+echo "$SHOJIKU_GATE_ID" > "$lock/id"
+
+# The nested commands find this hold through these.
 SHOJIKU_GATE_HELD=1
 SHOJIKU_GATE_LOCK_DIR=$lock
-SHOJIKU_GATE_PID=$$
-export SHOJIKU_GATE_HELD SHOJIKU_GATE_LOCK_DIR SHOJIKU_GATE_PID
+export SHOJIKU_GATE_HELD SHOJIKU_GATE_LOCK_DIR SHOJIKU_GATE_ID
 
 # Release on every exit path, including SIGINT/SIGTERM — a Ctrl-C'd gate that
 # left its lock behind would block the tree until someone read this file. The
-# target-pool lease goes first: it lives in the lock dir.
+# gate volumes go first, while the lock dir still says that this hold exists.
+# The volumes are those of this hold's own id, and the lock dir is removed only
+# while it still carries that id: after a removal by hand, the dir at the same
+# path is the next gate's lock.
 release() {
-  "$(dirname "$0")/target-slot.sh" release "$lock" || true
-  rm -rf "$lock"
+  "$(dirname "$0")/gate-volume.sh" release "$SHOJIKU_GATE_ID" || true
+  if [ "$(cat "$lock/id" 2>/dev/null)" = "$SHOJIKU_GATE_ID" ]; then
+    rm -rf "$lock"
+  fi
 }
+# A signal only exits: the EXIT trap releases, once.
 trap 'release' EXIT
-trap 'release; exit 130' INT
-trap 'release; exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 "$@"

@@ -86,15 +86,22 @@ _docker-deps:
 
 ## ---- job: scripts -----------------------------------------------------
 
-# The self-test of the shell helpers that handle the deps image
-# (scripts/deps-image.sh today). It runs them against emulations of docker and
-# gh, so it needs neither Docker nor a network and takes seconds.
+# The self-test of the shell helpers that prepare the deps image
+# (scripts/deps-image.sh) and make the gate volumes (scripts/gate-volume.sh). It
+# runs them against emulations of docker and gh, so it needs neither Docker nor
+# a network and takes seconds. The self-test of the volume helper runs a second
+# time when /bin/dash exists, with dash running both the self-test and the
+# scripts under test: /bin/sh is dash in the Debian images and in CI, and is
+# another shell on macOS.
 docker\:scripts: ## Self-test of the docker helper scripts, against emulated docker and gh (no Docker, seconds)
 	@$(call gate,_docker-scripts,docker:scripts)
 
 _docker-scripts:
 	@echo "== deps image helper =="
 	@./scripts/check-deps-image.sh
+	@echo "== gate volume helper =="
+	@./scripts/check-gate-volume.sh
+	@if [ -x /bin/dash ]; then CHECK_SH=/bin/dash /bin/dash ./scripts/check-gate-volume.sh; fi
 
 ## ---- job: clean --------------------------------------------------------
 #
@@ -132,7 +139,7 @@ DOCKER_CLEAN = SHOJIKU_BUILT_IMAGES="$(BUILT_IMAGES)" \
 docker\:clean\:containers: ## Remove stopped gate containers from any worktree (running ones are only listed)
 	@$(DOCKER_CLEAN) containers
 
-docker\:clean\:volumes: ## Drop the free pooled target volumes, the cargo/pnpm caches and the pre-toolchain-image cargo/rustup volumes (SLOT=<k>: that slot only)
+docker\:clean\:volumes: ## Drop the volumes of dead gates and of the earlier target pool, the cargo/pnpm caches and the pre-toolchain-image cargo/rustup volumes
 	@$(DOCKER_CLEAN) volumes
 
 docker\:clean\:images: ## Remove this WORK_TAG's built images and every pin of the toolchain image (other sessions' images, base images and the default builder's build cache are only listed)

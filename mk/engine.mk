@@ -96,8 +96,8 @@ _engine-budget:
 # from the wrong run, or a tag left behind when the digest moved, fails here
 # rather than passing every gate on a toolchain the Makefile does not name.
 # In engine:lint, not only engine:verify, because CI runs the lint job. A
-# plain `docker run`: reading two versions needs neither a target slot nor the
-# cargo volume.
+# plain `docker run`: reading two versions needs neither the gate volumes nor
+# the cargo volume.
 _engine-toolchain:
 	@echo "== toolchain image =="
 	$(GATE_LOCK) docker run --rm $(RUST_IMAGE) sh -euc 'have="$$(rustc --version | cut -d" " -f2)-llvmcov$$(cargo llvm-cov --version | cut -d" " -f2)"; \
@@ -200,6 +200,11 @@ endif
 
 ## ---- job: coverage -----------------------------------------------------
 
+# $(COVERAGE_BUILD_DIR) puts the intermediate units of the instrumented build in
+# /build/llvm-cov-target on the gate's build volume, where the deps image holds
+# them compiled (scripts/deps-warm.sh), apart from the units of the other
+# gates; it is empty under CI, which has no /build volume.
+#
 # The `rm -f lcov.info coverage.json` is load-bearing, not tidiness. When the
 # gate fails because a TEST DOES NOT COMPILE, cargo llvm-cov never writes a
 # report — and coverage-why.sh would then read the PREVIOUS run's file and
@@ -226,10 +231,10 @@ engine\:coverage: ## cargo llvm-cov, blocking at 100% lines (names the offending
 _engine-coverage:
 	@echo "== coverage (100% lines) =="
 	@$(CARGO_IN_DOCKER) 'rm -f lcov.info coverage.json; \
-		cargo llvm-cov --workspace --locked --fail-under-lines 100 $(CARGO_JOBS) \
+		$(COVERAGE_BUILD_DIR)cargo llvm-cov --workspace --locked --fail-under-lines 100 $(CARGO_JOBS) \
 			--lcov --output-path lcov.info' \
 	|| { code=$$?; \
-	     $(CARGO_IN_DOCKER) '[ ! -f lcov.info ] || cargo llvm-cov report --json --output-path coverage.json' || true; \
+	     $(CARGO_IN_DOCKER) '[ ! -f lcov.info ] || $(COVERAGE_BUILD_DIR)cargo llvm-cov report --json --output-path coverage.json' || true; \
 	     echo; echo "-- which lines? (scripts/coverage-why.sh) --"; \
 	     $(MAKE) --no-print-directory engine:coverage-why || true; \
 	     exit $$code; }
@@ -281,15 +286,16 @@ _engine-deny:
 #     The cargo volume is shared by every worktree, so it keeps an earlier
 #     run's extraction. This gate therefore runs with its own CARGO_HOME,
 #     PACKAGE_CARGO_HOME, inside /repo/engine/target. Locally that directory
-#     is the target volume scripts/target-slot.sh mounts there and leases to
-#     one gate run at a time; under CI the slot pool is off and it is the
+#     is the target volume scripts/gate-volume.sh mounts there for the length
+#     of one gate; under CI the gate volumes are off and it is the
 #     engine/target directory that actions/cache saves. Before the dry run the
 #     recipe deletes the local registry's `src/`, `index/` and `cache/`
 #     entries in PACKAGE_CARGO_HOME (local-registry directory names start
 #     with `-`; crates.io's start with `index.`). The deletion runs at the
 #     START, so an interrupted run leaves no extraction for the next run to
 #     read. The recipe keeps the crates.io downloads: the first run on a
-#     slot downloads them and later runs reuse them.
+#     gate downloads them (a local gate's target volume is new, so every local
+#     run does; under CI the actions/cache restore keeps them).
 #   * the build. Cargo's fingerprint for a registry crate compares its name,
 #     version, source and features, not its source files, so a build of
 #     `shojiku-formatter 0.3.0` left in engine/target is reused even after
@@ -297,9 +303,9 @@ _engine-deny:
 #     for every workspace member first (names from `cargo metadata`, where
 #     only a package object has `version` right after `name`); cleaning by
 #     name removes the path builds and the local-registry builds alike, and
-#     keeps the build output of third-party crates. A later gate on the same
-#     slot then recompiles
-#     the workspace crates.
+#     keeps the build output of third-party crates. Under CI, where
+#     engine/target survives between runs, a later gate then recompiles the
+#     workspace crates.
 #
 # `--allow-dirty` is the one flag the release workflow's dry run does not
 # pass. The checkout is mounted with its `.git`, so in a plain clone cargo
@@ -761,8 +767,8 @@ engine\:fuzz: ## Fuzz the untrusted-input parsers (nightly+libFuzzer; FUZZ_GROUP
 # check in engine/.cargo/config.toml.
 #
 # Plain `docker run`, not $(TARGET_DOCKER): the fuzz crate is outside the
-# workspace and builds into its OWN engine/fuzz/target, which the pooled
-# volume (mounted over engine/target) does not cover. On-demand and nightly-only,
+# workspace and builds into its OWN engine/fuzz/target, which the gate's
+# target volume (mounted over engine/target) does not cover. On-demand and nightly-only,
 # so it stays on the bind mount — `rm -rf engine/fuzz/target` reclaims it.
 _engine-fuzz:
 	@echo "== fuzz ($(FUZZ_SECS)s per target) =="
@@ -842,13 +848,18 @@ engine\:mutants: ## cargo-mutants over the engine/ changes since the merge base 
 # workspace directory, engine/, and the layout tests read the font packs from
 # packs/ beside engine/: in that copy the layout tests fail before any rewrite.
 #
-# The copy builds into engine/target/mutants (on the target slot volume when
-# the pool is on, otherwise under engine/target on the host), apart from the
-# gates' own artifacts. `tar -xm` gives every copied file the time of the
-# copy. Without it a copied file keeps the older time it has on the host,
-# cargo reads the build of the previous run's last mutant in
+# The copy builds with CARGO_TARGET_DIR=engine/target/mutants, apart from the
+# gates' own artifacts. With the gate volumes on, the intermediate build units
+# go to /build (CARGO_BUILD_BUILD_DIR, the gate's build volume, which the deps
+# image initialised) and only the final artifacts go to engine/target/mutants,
+# on the gate's target volume. With GATE_VOLUMES=0 (CI) there is no /build
+# volume and everything goes to engine/target/mutants on the bind mount, which
+# survives between runs. `tar -xm` matters in that case: it gives every copied
+# file the time of the copy. Without it a copied file keeps the older time it
+# has on the host, cargo reads the build of the previous run's last mutant in
 # engine/target/mutants as newer than that file, and the next run tests the
-# previous run's mutant instead of the source.
+# previous run's mutant instead of the source. (A local gate starts with new
+# volumes, so it has no earlier mutant build to read.)
 #
 # JOBS is passed to cargo itself (`--cargo-arg`, which takes one argument, so
 # the `--jobs=N` spelling rather than CARGO_JOBS' `--jobs N`), not to
@@ -890,7 +901,7 @@ engine\:render: ## Render one template with the pack dirs already right: TPL=<fi
 	fi
 	@$(GATE_LOCK) $(MAKE) --no-print-directory _engine-render
 
-# One gate-lock hold over the build and the run, so both see the same target slot.
+# One gate-lock hold over the build and the run, so both see the same gate volumes.
 _engine-render:
 	@$(CARGO_IN_DOCKER) 'cargo build --release -p shojiku-cli --locked'
 	@$(GATE_LOCK) $(TARGET_DOCKER) run --rm \

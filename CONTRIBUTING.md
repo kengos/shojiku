@@ -341,30 +341,45 @@ takes `version-check-exempt: <reason>`, the same shape as
 > locally built image tags, the designer e2e container name and its port
 > do not collide — those belong to the docker daemon, not to your tree.
 >
-> **The cargo target is a shared pool, not `engine/target`.** A full
-> build is about 5 GB (debug, coverage, release and wasm32 — the
+> **The cargo build lives in two volumes per gate, not in `engine/target`.**
+> A full build is about 5 GB (debug, coverage, release and wasm32 — the
 > cross builds of the dist targets add more), and one per worktree
-> filled a disk. Every engine container instead leases one of
-> three Docker volumes, `shojiku-target-1` to `-3`, for the length of the
-> gate, mounted over `/repo/engine/target` (so nothing inside the container
-> changes). A tree gets the slot it used last when that one is free, and
-> a re-run there is warm; when every slot is busy the gate waits and its
-> log names the holders. Taking over another tree's slot rebuilds only the
-> workspace crates — the `fingerprint` directory of each workspace crate
-> (`build/shojiku-*/<hash>/fingerprint`, Cargo 1.100's build-dir layout) is
-> deleted first, because cargo judges freshness by file time and would
-> otherwise run the other tree's build. The deletion stops the gate when
-> the slot holds compiled crates but no fingerprint directory in that
-> layout. A gate that seems stuck may be waiting for a slot:
-> `make investigate:gates` shows who holds what; `make docker:clean:volumes`
-> frees the disk — the free slots and the cargo/pnpm caches, which
-> take minutes to refill (`SLOT=<k>` resets one slot and keeps the
-> caches) — and `make clean:target`
-> removes the pre-pool `engine/target` a tree may still carry. `TARGET_SLOTS=<n>`
-> changes the pool size, `TARGET_SLOTS=0` turns it off; CI runs with it
-> off. On macOS, Docker Desktop's disk image (Settings → Resources) must
-> hold the slots on top of the images and caches — about 15 GB for
-> three, so give it 64 GB or more.
+> filled a disk. Every gate that runs an engine container instead makes
+> two Docker volumes for the length of the gate and removes them when it
+> ends: `shojiku-gate-<id>-build` at `/build` (cargo's build directory) and
+> `shojiku-gate-<id>-target` over `/repo/engine/target` (so nothing inside
+> the container changes). Separate worktrees run gates in parallel, each with
+> its own pair, so one tree never runs another tree's build. The `/build`
+> volume starts from the **deps image**
+> (`ghcr.io/kengos/shojiku-deps:<key>`, the compiled registry dependencies;
+> the key is a hash of `Cargo.lock`, every `Cargo.toml` of the engine
+> workspace, `engine/.cargo/config.toml` when present, the toolchain and the
+> build scripts): the gate uses the local copy, or pulls it from GHCR and
+> checks its attestation (`gh` must be installed and logged in), and prints
+> one line saying which. A key GHCR does not have yet, a failed pull or no
+> `gh` is not an error: the gate builds without it (a cold build), slower and
+> with the same result.
+> `<id>` names one hold of the gate lock and is recorded under
+> `~/.cache/shojiku/gates/`; the gate has ended when its lock no longer
+> carries that id. The next gate removes the volumes an ended gate left (one
+> stopped while a container was still building, say) once no container mounts
+> them. A gate that was killed outright (`SIGKILL`, a reboot) leaves its lock,
+> so its volumes stay until you remove the lock with the `rm -rf` command the
+> next gate in that tree prints. Only the holds recorded by your user on this
+> host are removed. `make investigate:gates`
+> shows the lock, the deps image and every gate volume; `make
+> docker:clean:volumes` removes the volumes of ended gates, the
+> `shojiku-target-1` to `-3` volumes of the earlier target pool (a slot that a
+> gate of an older checkout still leases is kept; `SLOT=<k>` is gone), and the
+> cargo/pnpm caches, which take minutes to refill. The small state directory of
+> that pool, `~/.cache/shojiku/target-pool`, is not removed: the command prints
+> the `rm -rf` for it, to run once no older checkout runs a gate. `make
+> clean:target` removes a pre-pool `engine/target` a tree may still carry. `GATE_VOLUMES=0` turns the volumes off; CI runs with them off
+> (`engine/target` on the bind mount, restored from the Actions cache). On
+> macOS, Docker Desktop's disk image (Settings → Resources) must hold the
+> volumes of the gates that run at once (about 8 GB each when a gate runs the
+> package step), the deps image (about 4 GB) and the caches, so give it 64 GB
+> or more.
 
 > **The engine gates run in a pinned toolchain image.** The first engine
 > gate pulls `ghcr.io/kengos/shojiku-toolchain` (pinned by digest in the

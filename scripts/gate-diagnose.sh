@@ -184,7 +184,7 @@ fi
 
 # Anchored on the refusal scripts/gate-lock.sh prints, never on the script's
 # NAME: every dockerized step echoes its recipe as `scripts/gate-lock.sh
-# scripts/target-slot.sh docker run …`, so matching `gate-lock` headed every
+# scripts/gate-volume.sh docker run …`, so matching `gate-lock` headed every
 # failing gate's diagnosis with a lock conflict that was not there.
 if has '^another gate is already running in this working tree:'; then
 	say "REMEDY — another gate holds this tree's lock. Two gates in one tree clobber each other." \

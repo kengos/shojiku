@@ -12,7 +12,7 @@
 #   SHOJIKU_LEGACY_VOLUMES   the cargo/rustup volumes of the layout before the
 #                            toolchain image, which nothing mounts any more
 #   SHOJIKU_BUILDER          the buildx builder scripts/docker-build.sh builds in
-#   SLOT                   with `volumes`: reset that one target slot only
+#   SLOT                   no longer accepted: the target slots are gone
 #
 # It never stops at the first thing it cannot remove: every resource ends up on
 # a `removed` or a `kept` line with the reason, and `all` closes with the counts.
@@ -23,10 +23,12 @@
 #               Every other state is only listed: a `created` one may be a gate
 #               starting in another worktree, and a running one may be a gate
 #               (make investigate:gates tells it from an orphan).
-#   volumes     the pooled target volumes no gate is using (through
-#               scripts/target-slot.sh, which owns the lease), the cache
-#               volumes and the legacy ones; one still mounted is kept. The fuzz
-#               corpus is kept: it holds what the fuzzer found, which no rebuild
+#   volumes     the volumes of ended gates that no container mounts, the
+#               volumes of the target pool before the per-gate volumes (through
+#               scripts/gate-volume.sh clean; its state directory is only
+#               named, with the command that removes it), the cache volumes and
+#               the legacy ones; one still mounted is kept, and so is a slot of
+#               the earlier pool that is still leased. The fuzz corpus is kept: it holds what the fuzzer found, which no rebuild
 #               gives back.
 #   images      this WORK_TAG's built images, and every pin of the toolchain
 #               image's repository: the current one and those a bump left
@@ -44,11 +46,12 @@
 #
 # The cargo/pnpm caches and the built images are shared across worktrees, and
 # a gate between two of its containers mounts neither, so docker alone would
-# let them go. While any target slot is leased (scripts/target-slot.sh busy)
-# both are kept. Only engine gates lease a slot; a gui or SDK gate in another
-# tree is not seen, and costs a re-run at worst. The build cache is pruned even
-# while a slot is leased: buildkit does not prune cache records that a running
-# build uses.
+# let them go. While a gate holds volumes (scripts/gate-volume.sh busy; a gate
+# that was killed outright holds them until its lock dir is removed)
+# both are kept. Only engine gates make gate volumes; a gui or SDK gate in
+# another tree is not seen, and costs a re-run at worst. The build cache is
+# pruned even while a gate holds volumes: buildkit does not prune cache records
+# that a running build uses.
 set -u
 
 job=${1:-}
@@ -110,23 +113,17 @@ remove_volume() {
 
 clean_volumes() {
     echo "== volumes =="
-    out=$("$(dirname "$0")/gate-lock.sh" "$(dirname "$0")/target-slot.sh" clean ${SLOT:-} 2>&1)
+    out=$("$(dirname "$0")/gate-lock.sh" "$(dirname "$0")/gate-volume.sh" clean 2>&1)
     case $? in
     0) tally "$out" ;;
-    # A usage error (a SLOT that is not a slot number) is the caller's mistake,
-    # not a resource to keep.
-    2) echo "$out" >&2; exit 2 ;;
     *)
         tally "$out"
-        say_kept "target volumes" "scripts/target-slot.sh clean stopped (above)"
-        # Refused by this tree's gate lock: a gate runs here, holding a slot or
-        # not, so the shared caches and images below stay too.
+        say_kept "gate volumes" "scripts/gate-volume.sh clean stopped (above)"
+        # Refused by this tree's gate lock: a gate runs here, whether it holds
+        # volumes yet or not, so the shared caches and images below stay too.
         busy=${busy:-a gate in this tree}
         ;;
     esac
-    # SLOT is the reset for one bad slot; it must not cost the caches minutes
-    # to refill.
-    [ -z "${SLOT:-}" ] || return 0
     for v in ${SHOJIKU_CACHE_VOLUMES:-}; do
         remove_volume "$v" ""
     done
@@ -235,6 +232,13 @@ clean_cache() {
 
 case $job in
 containers | volumes | images | cache | all)
+    # The slots of the earlier target pool no longer exist. A SLOT that still
+    # arrives (an old command line or script) would be ignored, and the caller
+    # would get more removed than it asked for.
+    if [ -n "${SLOT:-}" ]; then
+        echo "SLOT=$SLOT: the target slots no longer exist; every gate has its own volumes. make docker:clean:volumes removes the volumes of ended gates and of the earlier pool." >&2
+        exit 2
+    fi
     # An unreachable daemon would otherwise read as "nothing to remove".
     if ! docker info >/dev/null 2>&1; then
         echo "docker is not reachable; nothing was checked" >&2
@@ -247,7 +251,7 @@ containers | volumes | images | cache | all)
     ;;
 esac
 
-busy=$("$(dirname "$0")/target-slot.sh" busy 2>/dev/null) || busy=
+busy=$("$(dirname "$0")/gate-volume.sh" busy 2>/dev/null) || busy=
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
 
