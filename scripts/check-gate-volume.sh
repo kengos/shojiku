@@ -270,11 +270,16 @@ case_() {
     start_dir=$PWD
     cd "$tmp/work"
     set +e
+    # dash applies the redirections of a simple command in the shell that runs
+    # this self-test, before it forks, and prints "Killed" for a child that died
+    # from SIGKILL while they are still in place. In a subshell they apply to the
+    # subshell only, so that message goes to the standard error of this self-test
+    # and not to $tmp/err.
     # shellcheck disable=SC2086 # one word per argument and per variable
-    env -i PATH="$tmp/bin" HOME="$tmp/home" SHOJIKU_GATE_VOLUMES="$volumes_on" \
+    (exec env -i PATH="$tmp/bin" HOME="$tmp/home" SHOJIKU_GATE_VOLUMES="$volumes_on" \
         SHOJIKU_GATE_DIR="$tmp/gates" $lock_env \
         STUB_STATE="$tmp/state" STUB_LOG="$tmp/log" GATE_PID_FILE="$tmp/gate-pid" "$@" \
-        "$tmp/bin/sh" "$tmp/scripts/$script" $args >"$tmp/out" 2>"$tmp/err"
+        "$tmp/bin/sh" "$tmp/scripts/$script" $args >"$tmp/out" 2>"$tmp/err")
     status=$?
     set -e
     cd "$start_dir"

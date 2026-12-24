@@ -89,9 +89,10 @@ _docker-deps:
 # The self-test of the shell helpers that prepare the deps image
 # (scripts/deps-image.sh) and make the gate volumes (scripts/gate-volume.sh). It
 # runs them against emulations of docker and gh, so it needs neither Docker nor
-# a network and takes seconds. The volume helper runs a second time in dash when
-# /bin/dash exists: the shell of the Debian images and of CI, where /bin/sh is
-# not the shell of macOS.
+# a network and takes seconds. The self-test of the volume helper runs a second
+# time when /bin/dash exists, with dash running both the self-test and the
+# scripts under test: /bin/sh is dash in the Debian images and in CI, and is
+# another shell on macOS.
 docker\:scripts: ## Self-test of the docker helper scripts, against emulated docker and gh (no Docker, seconds)
 	@$(call gate,_docker-scripts,docker:scripts)
 
@@ -100,7 +101,7 @@ _docker-scripts:
 	@./scripts/check-deps-image.sh
 	@echo "== gate volume helper =="
 	@./scripts/check-gate-volume.sh
-	@if [ -x /bin/dash ]; then CHECK_SH=/bin/dash ./scripts/check-gate-volume.sh; fi
+	@if [ -x /bin/dash ]; then CHECK_SH=/bin/dash /bin/dash ./scripts/check-gate-volume.sh; fi
 
 ## ---- job: clean --------------------------------------------------------
 #
