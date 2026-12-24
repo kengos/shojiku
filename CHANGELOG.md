@@ -263,7 +263,14 @@ platform binaries.
   where it runs out. The newly counted work includes each pass of a
   font's substitution or positioning rules over the text and the search
   for the glyph a mark attaches to, so with a hostile font more stretches
-  fall back to per-character advances.
+  fall back to per-character advances. `shojiku-layout`, and every crate
+  that depends on it, requires harfrust 0.16.0 exactly, so it cannot be
+  built together with a crate that requires harfrust 0.16.1 or a later
+  0.16 version.
+- **A JPEG's colors in a PNG preview can differ slightly from 0.3.0.** The
+  JPEG decoder is newer; in our comparison a color channel moved by at most
+  3 of 255 levels, and by at most 11 in a JPEG cut off partway. The PDF
+  embeds the JPEG file unchanged, as before.
 - **A `borderStyle` on an ellipse, a checkbox or a text mark now warns
   `shape_style_ignored`.** These marks draw their outline as one solid
   stroke, so a dashed, dotted or double pattern there never did anything;
@@ -409,6 +416,16 @@ platform binaries.
   derived from it, far inside single precision; an extreme viewBox could
   overflow the scale or round it to zero.
 
+- **The XML parser refuses some SVGs it read before.** Three of them are
+  not well-formed XML: `xmlns` written twice on one element, a processing
+  instruction named `xml` in any case (such as `<?XML?>`), and a
+  character reference to a surrogate or to a value above `U+10FFFF`. Two
+  are valid XML: an XML declaration with a line break or a tab right after
+  `<?xml` (write a space there instead), and an element with more than
+  65,535 attributes. Each is refused like any image the engine cannot
+  read: `invalid_image_asset` for a template `src:`,
+  `invalid_image_data` for a params value.
+
 - **A `fit: none` or `fit: cover` image is drawn at most 1,000,000 pt wide
   or tall.** Past that — an SVG with a very large viewBox under `none`, or
   a long thin image under `cover` — the image is drawn at its `contain`
@@ -469,6 +486,10 @@ platform binaries.
   whose radius (after enlarging it to reach its endpoint, as SVG requires)
   is at most 100,000 units of the path's own coordinates draws exactly as
   before.
+
+- **An SVG with many XML namespaces is parsed in less time.** For an
+  element that declares a namespace and inherits many others, the XML
+  parser took time that grew with the square of their number.
 
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the

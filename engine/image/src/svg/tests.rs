@@ -7,6 +7,7 @@ mod paths;
 mod range;
 mod shapes;
 mod viewbox;
+mod well_formed;
 
 use super::*;
 

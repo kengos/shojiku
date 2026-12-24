@@ -324,7 +324,7 @@ first sentence of its `//!` header.
 - `src/lang/specs.rs` 101 — Pack value specs: number separators, per-code currency display, and semantic-unit display (plural categories + layout strings).
 - `src/lib.rs` 24 — Locale-aware value formatting.
 
-### `image` (L2) — 28 files / 4196 lines; tests 29 files / 4217 lines
+### `image` (L2) — 28 files / 4196 lines; tests 30 files / 4255 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -370,7 +370,7 @@ first sentence of its `//!` header.
 - `src/resolve.rs` 142 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
 - `src/resolved.rs` 222 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
 
-### `fetch` (L3) — 8 files / 873 lines; tests 9 files / 1285 lines
+### `fetch` (L3) — 8 files / 880 lines; tests 9 files / 1285 lines
 
 - `src/cache.rs` 140 — The local font cache: content-addressed blobs keyed by the manifest sha256, so a cached face is self-describing — the file name IS the expectation, and a blob whose bytes stop matching it is simply a miss.
 - `src/ensure.rs` 184 — Making every resolved face present on disk before the font store loads it.
@@ -379,7 +379,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 31 — Host-level font fetching: the layer that turns a *pinned reference* in a pack manifest (`sha256` + an optional `url:` hint) into bytes on disk, before any rendering starts.
 - `src/policy.rs` 94 — Which URLs the host is willing to fetch a pinned face from.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
-- `src/transport.rs` 109 — The HTTP seam.
+- `src/transport.rs` 116 — The HTTP seam.
 
 ### `layout` (L3) — 143 files / 21587 lines; tests 290 files / 43379 lines
 

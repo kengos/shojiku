@@ -23,7 +23,14 @@ pub trait Transport {
 /// Caps how long a dead host can stall the render.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
-/// The rustls crypto provider the font fetch connects with.
+/// The rustls crypto provider the font fetch connects with: ring.
+///
+/// ring is kept on purpose. rustls 0.23.48 deprecated
+/// `ring::default_provider` because ring has no post-quantum key exchange, so
+/// the font download does without post-quantum key exchange. Moving to
+/// aws-lc-rs is a separate decision: it adds AWS-LC, a C library, to the build
+/// of every target the CLI is built for.
+#[expect(deprecated, reason = "ring is kept; see the doc comment")]
 fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
     Arc::new(rustls::crypto::ring::default_provider())
 }
@@ -51,8 +58,8 @@ impl HttpTransport {
 
         let tls = ureq::tls::TlsConfig::builder()
             .provider(ureq::tls::TlsProvider::Rustls)
-            // ureq only auto-selects a provider behind its private `_ring`
-            // feature; naming it here keeps us on public API.
+            // ureq's `rustls-no-provider` feature brings no provider, and ureq
+            // panics when neither this config nor the process names one.
             .unversioned_rustls_crypto_provider(crypto_provider())
             .root_certs(ureq::tls::RootCerts::new_with_certs(&certs))
             .build();
