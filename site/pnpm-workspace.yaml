@@ -22,5 +22,5 @@ minimumReleaseAgeExclude: []
 # own range — drop it then and re-run `make site:lock`. Neither version is
 # young enough to need a minimumReleaseAgeExclude entry.
 overrides:
-  vite@<=6.4.2: ^6.4.3
+  vite@<=6.4.5: ^6.4.6
   esbuild@<=0.24.2: ^0.25.0
