@@ -160,7 +160,7 @@ describe('the chip’s contrast ring', () => {
       </I18nProvider>,
     );
     const chip = screen.getByRole('button', { name: 'Color' }).querySelector('span');
-    expect(chip?.style.boxShadow).toBe('inset 0 0 0 1px rgba(255, 255, 255, 0.55)');
+    expect(chip?.style.boxShadow).toBe('rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset');
   });
 
   it('rings a light colour in dark so it reads on the light chrome', () => {
@@ -177,7 +177,7 @@ describe('the chip’s contrast ring', () => {
       </I18nProvider>,
     );
     const chip = screen.getByRole('button', { name: 'Color' }).querySelector('span');
-    expect(chip?.style.boxShadow).toBe('inset 0 0 0 1px rgba(0, 0, 0, 0.45)');
+    expect(chip?.style.boxShadow).toBe('rgba(0, 0, 0, 0.45) 0px 0px 0px 1px inset');
   });
 
   it('draws no fill for a value that is not a colour, and outlines it anyway', () => {
@@ -200,7 +200,7 @@ describe('the chip’s contrast ring', () => {
     );
     const chip = screen.getByRole('button', { name: 'Color' }).querySelector('span');
     expect(chip?.style.backgroundColor).toBe('');
-    expect(chip?.style.boxShadow).toBe('inset 0 0 0 1px rgba(128, 128, 128, 0.9)');
+    expect(chip?.style.boxShadow).toBe('rgba(128, 128, 128, 0.9) 0px 0px 0px 1px inset');
     expect(chip?.style.backgroundImage).toContain('linear-gradient');
   });
   it('rings the PALETTE swatches too, both ends of it', () => {
@@ -221,8 +221,8 @@ describe('the chip’s contrast ring', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Color' }));
     const white = screen.getByRole('menuitem', { name: 'White' });
     const black = screen.getByRole('menuitem', { name: 'Black' });
-    expect(white.style.boxShadow).toBe('inset 0 0 0 1px rgba(0, 0, 0, 0.45)');
-    expect(black.style.boxShadow).toBe('inset 0 0 0 1px rgba(255, 255, 255, 0.55)');
+    expect(white.style.boxShadow).toBe('rgba(0, 0, 0, 0.45) 0px 0px 0px 1px inset');
+    expect(black.style.boxShadow).toBe('rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset');
   });
 
   it('hangs the palette BELOW the trigger when it fits', () => {

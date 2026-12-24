@@ -38,8 +38,8 @@ minimumReleaseAge: 10080
 minimumReleaseAgeExclude: []
 
 # Transitive advisory pins. `pnpm update` cannot reach these — the parent's
-# range (jsdom's on undici, vite's on postcss) is already satisfied by the
-# lockfile, so pnpm keeps the resolved version and the fix never arrives.
+# range (vite's on postcss) is already satisfied by the lockfile, so pnpm keeps
+# the resolved version and the fix never arrives.
 # `pnpm audit --fix=override` writes the entries below; a plain
 # `make gui:lock` then applies them.
 #
@@ -49,9 +49,9 @@ minimumReleaseAgeExclude: []
 # otherwise have moved past on its own.
 #
 # `pnpm audit --fix` also appends the patched versions to
-# minimumReleaseAgeExclude above. Neither needed it (both were ~2 weeks old
-# when this landed), so they were removed rather than committed: an exclusion
-# that buys nothing still turns the supply-chain guard off for that version.
+# minimumReleaseAgeExclude above. The postcss fix did not need it (it was
+# ~2 weeks old when its override landed), so it was removed rather than
+# committed: an exclusion that buys nothing still turns the supply-chain guard
+# off for that version.
 overrides:
   postcss@<=8.5.22: ^8.5.23
-  undici@>=7.0.0 <7.29.0: ^7.29.0
