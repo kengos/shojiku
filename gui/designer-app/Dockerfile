@@ -6,7 +6,7 @@
 #   docker build -f gui/designer-app/Dockerfile -t shojiku-designer-app:local .
 #   docker run --rm -p 8788:80 shojiku-designer-app:local
 
-FROM rust:1.100.0-slim-bookworm AS wasm
+FROM rust:1.100.1-slim-bookworm AS wasm
 RUN rustup target add wasm32-unknown-unknown
 ARG WASM_BINDGEN_VERSION=0.2.126
 # Delete cargo's downloaded crates ($CARGO_HOME/registry, $CARGO_HOME/git) in
