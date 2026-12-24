@@ -25,14 +25,16 @@ updates:
     schedule:
       interval: weekly
     # Same number as `global-min-publish-age` in engine/.cargo/config.toml;
-    # change both together. Dependabot waits until a version has been
-    # published for 7 days before it proposes it. cargo does not check a
-    # version that Cargo.lock already records, so a pull request that records
-    # a version younger than 7 days passes CI, and this cooldown is the only
-    # setting that keeps a version younger than 7 days out of a Dependabot
-    # version-update pull request. Security updates ignore the cooldown;
-    # mk/engine.mk says what `make engine:update` does to a version they
-    # record.
+    # change both together. The cooldown tells Dependabot to wait until a
+    # version has been published for 7 days, but it does not guarantee that:
+    # a Dependabot pull request has recorded younger versions in Cargo.lock.
+    # cargo does not check a version that Cargo.lock already records, and CI
+    # does not check publish dates, so whoever reviews a cargo pull request
+    # checks the publish date of every version that Cargo.lock changes.
+    # `make engine:update PKG=<crate>` checks the age of the crates it names
+    # and of any version it adds, not of the other recorded versions. Security
+    # updates ignore the cooldown; mk/engine.mk says what `make engine:update`
+    # does to a version they record.
     cooldown:
       default-days: 7
     groups:
@@ -78,16 +80,12 @@ updates:
   # version to compare, so dependabot will never open a PR for it — pin it to
   # `nginx:<X.Y>-alpine` if you want those tracked.
   #
-  # A RUST BUMP ARRIVES AS THREE PRs, ONE PER DOCKERFILE. Dependabot cannot
-  # collapse them: single-PR-across-directories needs `group-by:
-  # dependency-name`, which supports npm/bundler/composer/mix/maven/pip and
-  # NOT docker. The `rust-toolchain` group below therefore only labels the
-  # branches/titles so the three are recognizable as one logical bump — merge
-  # them together, and revisit this if docker ever gains `group-by`.
+  # A RUST BUMP ARRIVES AS ONE PR: the `rust-toolchain` group below moves the
+  # three `FROM` lines together.
   #
-  # AND EVERY ONE OF THOSE PRs IS INCOMPLETE. The version lives in SEVEN pins;
-  # dependabot parses only the three Dockerfiles' `FROM` lines. The other
-  # four are values it cannot see:
+  # AND THAT PR IS INCOMPLETE, so replace it with a PR that moves all seven
+  # pins. Dependabot parses only the three Dockerfiles' `FROM` lines. The
+  # other four are values it cannot see:
   #   - Makefile                 -> RUST_VERSION
   #   - docker/toolchain.Dockerfile -> `ARG RUST_VERSION=` (a FROM through an
   #                                 ARG, which dependabot does not read)
