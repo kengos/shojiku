@@ -238,6 +238,29 @@ Put the pack in the locale's `uses` instead when every render of that
 locale should have it (a deployment's corporate font); use
 `--font-pack` when one run needs it.
 
+### Fonts supplied by your users
+
+Shojiku expects the fonts it loads to be chosen by whoever runs it. The
+`sha256` in a manifest shows that a file is the one the manifest names; it
+says nothing about whether the font is safe to use. A font can carry
+layout rules that run every time text is laid out, and a badly made or
+malicious one can keep a render busy for a long time. The engine has no
+time limit of its own.
+
+If your application accepts font files from its users, run the render
+somewhere you can stop from outside, and set a time limit there:
+
+- **On a server**: a separate process that you kill when the limit passes.
+  - The CLI already runs as one.
+  - The Go SDK runs the CLI for you: pass a `context.Context` with a
+    deadline.
+  - The PHP SDK also runs the CLI but cannot stop it. Run the CLI yourself,
+    or call the SDK from a worker process and make sure the limit also ends
+    the `shojiku` process it started.
+  - The Ruby, Python, Node.js, .NET and Java SDKs run the render inside
+    your application's process, so start a worker process for it.
+- **In a browser**: a Web Worker that you end with `terminate()`.
+
 ### Pinned faces & auto-fetch (`url:`)
 
 A face may carry a **`url:`** alongside its `sha256`, so a pack can travel
