@@ -57,7 +57,7 @@ describe('SwatchGrid', () => {
     draw({ value: '#1d4ed8' });
     const chip = readout().querySelector('span[style]') as HTMLElement;
     expect(chip.style.backgroundColor).toBe('rgb(29, 78, 216)');
-    expect(chip.style.boxShadow).toBe('inset 0 0 0 1px rgba(255, 255, 255, 0.55)');
+    expect(chip.style.boxShadow).toBe('rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset');
   });
 
   it('clips an absurd document value instead of stretching the popover off-screen', () => {

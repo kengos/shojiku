@@ -49,9 +49,7 @@ export interface AnchorRect {
  *
  * The id is escaped before it reaches `querySelector`: ids are authored data,
  * and a step (or a future AI-authored topic) carrying a quote or backslash must
- * not become a selector injection or a thrown `SyntaxError`. Escaping is done
- * here rather than with `CSS.escape`, which jsdom does not implement — a
- * runtime-conditional escape would leave a branch no environment can cover. */
+ * not become a selector injection or a thrown `SyntaxError`. */
 export function anchorRect(id: string, root: ParentNode = document): AnchorRect | null {
   // Inside a double-quoted attribute selector, only `"` and `\` are special.
   const escaped = id.replace(/["\\]/g, '\\$&');

@@ -93,7 +93,7 @@ describe('DesignerCanvas', () => {
     );
     const canvas = container.querySelector('.sj-canvas') as HTMLElement;
     expect(canvas.style.transform).toBe('scale(1.5)');
-    expect(canvas.style.transformOrigin).toBe('top left');
+    expect(canvas.style.transformOrigin).toBe('left top');
   });
 
   it('renders the inline editor over the editing box, positioned at its content rect', () => {

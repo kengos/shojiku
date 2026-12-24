@@ -108,8 +108,8 @@ describe('RowConditionsSection', () => {
     section([{ when: { key: 'kind' }, style: { backgroundColor: '#ffffff', color: '#000000' } }]);
     const dots = [...document.querySelectorAll('span.size-2\\.5')] as HTMLElement[];
     expect(dots.map((d) => d.style.boxShadow)).toEqual([
-      'inset 0 0 0 1px rgba(0, 0, 0, 0.45)',
-      'inset 0 0 0 1px rgba(255, 255, 255, 0.55)',
+      'rgba(0, 0, 0, 0.45) 0px 0px 0px 1px inset',
+      'rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset',
     ]);
   });
 
@@ -122,7 +122,7 @@ describe('RowConditionsSection', () => {
     const dots = [...document.querySelectorAll('span.size-2\\.5')] as HTMLElement[];
     expect(dots).toHaveLength(1);
     expect(dots[0].style.backgroundColor).toBe('');
-    expect(dots[0].style.boxShadow).toBe('inset 0 0 0 1px rgba(128, 128, 128, 0.9)');
+    expect(dots[0].style.boxShadow).toBe('rgba(128, 128, 128, 0.9) 0px 0px 0px 1px inset');
   });
 
   it('labels its four style controls with the SHARED field vocabulary', () => {
