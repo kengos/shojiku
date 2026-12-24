@@ -110,6 +110,14 @@ describe('moveItem across sequences', () => {
     expect(types(out, 'body')).toEqual(['container', 'rect', 'text']);
   });
 
+  it('refuses the sequence length as the index when both paths name one sequence', () => {
+    // The body holds three items: `to: 3` would append in another sequence, but
+    // a reorder takes only the index of an existing element.
+    expect(refuse(FIXTURE, { op: 'moveItem', path: BODY, from: 0, to: 3, toPath: BODY })).toBe(
+      'index_out_of_range',
+    );
+  });
+
   it('reads a differently SPELLED path to the same sequence as a reorder', () => {
     // `parsePath` takes `\[\d+\]` and converts with `Number`, so `[01]` and
     // `[1]` address one node — which is why the same-sequence check is node

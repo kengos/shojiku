@@ -6,6 +6,8 @@
 // what each kind inserts is `insertSnippet.ts`.
 
 import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
+import { itemsOf } from '../tree/itemsPath';
+import { seqLength } from '../tree/selection';
 
 export interface InsertTarget {
   readonly path: string;
@@ -14,18 +16,6 @@ export interface InsertTarget {
 
 /** The default target: the flow body's item list. */
 export const BODY_ITEMS_PATH = 'sections.body.items';
-
-/** The sequence length at `path`, 0 when missing or not a list. A `read`
- * throw (a hostile subtree the materializer refuses) also reads as 0 — the
- * op layer still validates the real insert. */
-function seqLength(read: ReadFn, path: string): number {
-  try {
-    const value = read(path);
-    return Array.isArray(value) ? value.length : 0;
-  } catch {
-    return 0;
-  }
-}
 
 /** Whether the selected node itself holds an `items` list (a container-like
  * target the insert goes INTO). A read failure reads as "no". */
@@ -54,7 +44,7 @@ export function resolveInsertTarget(read: ReadFn, selection: string | null): Ins
   if (selection !== null) {
     const own = ownItemsLength(read, selection);
     if (own !== null) {
-      return { path: `${selection}.items`, index: own };
+      return { path: itemsOf(selection), index: own };
     }
     const segments = parsePath(selection);
     for (let i = segments.length - 1; i > 0; i--) {

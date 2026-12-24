@@ -8,6 +8,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { BOXLESS_TYPES } from '../panel/itemView';
+import { itemsOwner } from '../tree/itemsPath';
 import { seqPosition } from '../tree/reorder';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
 import { type ReorderContext, reorderContext } from './dnd';
@@ -33,8 +34,6 @@ export type Manipulation =
     }
   | { readonly kind: 'reorder'; readonly place: ReorderPlace; readonly context: ReorderContext }
   | { readonly kind: 'fixed'; readonly reason: FixedReason };
-
-const ITEMS_SUFFIX = '.items';
 
 /** Narrow an untrusted materialized value to a plain object, or `undefined`.
  * The ONE guard every document read in this area goes through — exported for
@@ -85,10 +84,10 @@ export function manipulationFor(read: ReadFn, path: string): Manipulation {
   if (position === null) {
     return fixed('section');
   }
-  if (!position.parent.endsWith(ITEMS_SUFFIX)) {
+  const ownerPath = itemsOwner(position.parent);
+  if (ownerPath === null) {
     return fixed('repeat');
   }
-  const ownerPath = position.parent.slice(0, -ITEMS_SUFFIX.length);
   let owner: Record<string, unknown> | undefined;
   let child: Record<string, unknown> | undefined;
   try {

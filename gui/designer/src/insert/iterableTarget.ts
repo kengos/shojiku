@@ -3,6 +3,7 @@
 // insert-target rule in `model.ts` does not apply to them. Framework-free.
 
 import { parsePath, type ReadFn } from '@shojiku/designer-core';
+import { seqLength } from '../tree/selection';
 import { BODY_ITEMS_PATH } from './model';
 
 /** Where an iterable lands: a selection inside the body inserts after its
@@ -32,12 +33,5 @@ export function resolveIterableTarget(
       // Unparseable selection — fall through to the body append.
     }
   }
-  let length = 0;
-  try {
-    const value = read(BODY_ITEMS_PATH);
-    length = Array.isArray(value) ? value.length : 0;
-  } catch {
-    length = 0;
-  }
-  return { path: BODY_ITEMS_PATH, index: length };
+  return { path: BODY_ITEMS_PATH, index: seqLength(read, BODY_ITEMS_PATH) };
 }

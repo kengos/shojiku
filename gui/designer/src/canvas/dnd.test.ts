@@ -1,8 +1,9 @@
 import type { ReadFn } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { PlacedBox } from '../engine/types';
 import {
   receiverFor,
+  receiverForItems,
   refusedOwner,
   reorderContext,
   requiredOwner,
@@ -361,5 +362,20 @@ describe('receiverFor — the sub-template frame', () => {
     for (const frame of ['sections.body.items[0].cell', 'sections.body.items[3].item']) {
       expect(receiverFor(read, frame), frame).toBeNull();
     }
+  });
+});
+
+describe('receiverForItems', () => {
+  it('returns the receiver of the owner of an item list', () => {
+    expect(receiverForItems(readOf(RECEIVER_DOC), 'sections.body.items')).toEqual({
+      items: 'sections.body.items',
+      placement: { owner: 'flow', axis: 'y' },
+    });
+  });
+
+  it('returns null for a table column list without reading the document', () => {
+    const read = vi.fn(() => ({ type: 'container' }));
+    expect(receiverForItems(read, 'sections.body.items[0].columns')).toBeNull();
+    expect(read).not.toHaveBeenCalled();
   });
 });

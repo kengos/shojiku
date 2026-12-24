@@ -15,14 +15,12 @@
 // as a valid op".
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { seqPosition } from '../tree/reorder';
+import { itemPosition } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
 import { type Receiver, typeFitsOwner } from './dnd';
 import { baseLength, record } from './manipulate';
 import type { PageMargin } from './marginGuide';
 import { axisOp } from './plan';
-
-const ITEMS_SUFFIX = '.items';
 
 /** A point on the page, in pt. */
 export interface DropPoint {
@@ -135,8 +133,8 @@ export function reparentOps(
   target: ReparentTarget,
   margin: PageMargin | null,
 ): readonly Op[] | null {
-  const position = seqPosition(fromPath);
-  if (position === null || !position.parent.endsWith(ITEMS_SUFFIX)) {
+  const position = itemPosition(fromPath);
+  if (position === null) {
     return null;
   }
   if (isOrInsideSubTemplate(fromPath)) {

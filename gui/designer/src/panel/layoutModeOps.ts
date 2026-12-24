@@ -16,6 +16,7 @@
 // winning on the new main axis into `gap`. Wire: docs/engine/{flex,grid}.md.
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
+import { itemsOf } from '../tree/itemsPath';
 import { type ContainerNode, readContainerNode } from './containerNode';
 import { isFlexItem, trackFor } from './flexParticipants';
 import { REQUIRED_BOX_WIRE_TYPES } from './itemView';
@@ -97,7 +98,7 @@ function toFlex(path: string, from: ContainerNode, target: 'row' | 'column'): Op
   }
   from.items.forEach((child, index) => {
     for (const key of droppableSpans(child)) {
-      ops.push({ op: 'removeKey', path: `${path}.items[${index}]`, keys: ['box', key] });
+      ops.push({ op: 'removeKey', path: `${itemsOf(path)}[${index}]`, keys: ['box', key] });
     }
   });
   return ops;
@@ -144,7 +145,7 @@ export function basisOps(read: ReadFn, path: string, on: boolean): Op[] | null {
       return;
     }
     const box = record(record(child)?.box);
-    const childPath = `${path}.items[${index}]`;
+    const childPath = `${itemsOf(path)}[${index}]`;
     if (!on) {
       if (box?.flexBasis !== undefined) {
         ops.push({ op: 'removeKey', path: childPath, keys: ['box', 'flexBasis'] });

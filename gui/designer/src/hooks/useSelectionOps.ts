@@ -92,8 +92,8 @@ export function useSelectionOps({
       if (pos === null) {
         return;
       }
-      // Read the sequence length BEFORE the removal (a hostile/alias-bomb read
-      // degrades to a plain deselect, never a crash).
+      // Read the sequence length BEFORE the removal (a read that throws on an
+      // alias-bomb subtree gives 0, which selects the enclosing node).
       const lengthBefore = seqLength(read, pos.parent);
       // A table's header group leaves through the panel's own door, so the
       // last one takes its `headerGroups` key with it whichever command the

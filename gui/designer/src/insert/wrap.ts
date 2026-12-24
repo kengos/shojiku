@@ -31,6 +31,7 @@
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { typeFitsOwner } from '../canvas/dnd';
 import { REQUIRED_BOX_WIRE_TYPES } from '../panel/itemView';
+import { ownerPathOf } from '../tree/itemsPath';
 import { seqPosition } from '../tree/reorder';
 
 /** The box keys that place an item in its OWNER rather than size or lay out
@@ -147,7 +148,7 @@ function widthAxis(box: Node): boolean {
 export function isWrappable(path: string, node: unknown): boolean {
   const item = record(node);
   return (
-    (seqPosition(path)?.parent.endsWith('.items') ?? false) &&
+    ownerPathOf(path) !== null &&
     item !== undefined &&
     typeFitsOwner(item.type, 'container') &&
     heightAxis(item) !== 'refuse'
