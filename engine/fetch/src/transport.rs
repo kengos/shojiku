@@ -23,6 +23,11 @@ pub trait Transport {
 /// Caps how long a dead host can stall the render.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// The rustls crypto provider the font fetch connects with.
+fn crypto_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 /// Real HTTPS via ureq + rustls, roots from the OS trust store.
 pub struct HttpTransport {
     agent: ureq::Agent,
@@ -48,7 +53,7 @@ impl HttpTransport {
             .provider(ureq::tls::TlsProvider::Rustls)
             // ureq only auto-selects a provider behind its private `_ring`
             // feature; naming it here keeps us on public API.
-            .unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            .unversioned_rustls_crypto_provider(crypto_provider())
             .root_certs(ureq::tls::RootCerts::new_with_certs(&certs))
             .build();
 
