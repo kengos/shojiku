@@ -17,7 +17,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { itemPosition } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { type Receiver, typeFitsOwner } from './dnd';
 import { baseLength } from './manipulate';
 import type { PageMargin } from './marginGuide';
@@ -148,12 +148,7 @@ export function reparentOps(
   if (!Number.isInteger(target.index) || target.index < 0) {
     return null;
   }
-  let child: Record<string, unknown> | undefined;
-  try {
-    child = record(read(fromPath));
-  } catch {
-    return null;
-  }
+  const child = readRecord(read, fromPath);
   if (child === undefined || !typeFitsOwner(child.type, target.receiver.placement.owner)) {
     return null;
   }

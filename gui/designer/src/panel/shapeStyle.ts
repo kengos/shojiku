@@ -18,7 +18,7 @@
 // would answer with a diagnostic.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { readRecord } from './borderModel';
+import { readRecord } from '../wire/record';
 import { MAX_STROKE_WIDTH } from './borderTypes';
 import { plainTextOp } from './model';
 import { resolveUniform } from './uniformBorder';
@@ -54,11 +54,11 @@ const EMPTY: ShapeStyleView = {
 /** Read the paint of the mark at `path`. A hostile or unreadable node reads as
  * unpainted rather than throwing through the panel render. */
 export function readShapeStyle(read: ReadFn, path: string): ShapeStyleView {
-  const item = readRecord(read, path);
+  const item = readRecord(read, path) ?? {};
   if (Object.keys(item).length === 0) {
     return EMPTY;
   }
-  const registry = readRecord(read, 'styles');
+  const registry = readRecord(read, 'styles') ?? {};
   const width = resolveUniform(item, registry, 'borderWidth');
   const colour = resolveUniform(item, registry, 'borderColor');
   // The fill goes through the SAME resolution: `shape_paint` reads it off

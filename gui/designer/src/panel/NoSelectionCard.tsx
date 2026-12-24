@@ -25,6 +25,7 @@ import { useI18n } from '../i18n/context';
 import { clip } from '../tree/nodeFields';
 import { TOUR_ANCHORS } from '../tutorial/anchors';
 import { BTN, PANEL } from '../ui/chrome';
+import { isRecord, record } from '../wire/record';
 import { MARGIN_SIDES, readMarginView } from './marginModel';
 import { pageSummary, readPageView } from './pageSetupModel';
 
@@ -41,15 +42,14 @@ export interface DocumentGlance {
  * declines. Side values are carried
  * VERBATIM because the wire does: a per-side entry may state its own unit. */
 function marginPhrase(raw: unknown, fallback: string): string | null {
-  const page = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? raw : undefined;
-  const margin = (page as Record<string, unknown> | undefined)?.margin;
+  const margin = record(raw)?.margin;
   if (margin === undefined) {
     return `${fallback} pt`;
   }
   if (typeof margin === 'number') {
     return Number.isFinite(margin) ? `${margin} pt` : null;
   }
-  if (typeof margin !== 'object' || margin === null || Array.isArray(margin)) {
+  if (!isRecord(margin)) {
     return null;
   }
   const view = readMarginView(raw);

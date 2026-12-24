@@ -25,8 +25,7 @@
 // value that cuts the text it is meant to circle.
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
-import { readItem } from '../text/declModel';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 import { readMark } from './markModel';
 import { bindMarkOps, unbindMarkOps } from './markOps';
@@ -65,7 +64,7 @@ const MAX_DISPLAY = 40;
 /** The circle of the text item at `path`. */
 export function readTextMark(read: ReadFn, path: string): TextMarkView {
   const markPath = `${path}.mark`;
-  const item = readItem(read, path) ?? {};
+  const item = readRecord(read, path) ?? {};
   const raw = Object.hasOwn(item, 'mark') ? item.mark : undefined;
   const absent: TextMarkView = {
     state: 'absent',

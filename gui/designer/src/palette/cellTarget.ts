@@ -42,6 +42,8 @@ function cellTargetFor(read: ReadFn, boxPath: string): CellTarget | null {
   // sub-template MAP qualifies: `insertItem` auto-creates a missing `items`
   // under it, but never the `cell:`/`item:` key itself.
   let node: Record<string, unknown> | undefined;
+  // Not `readRecord`: a throwing read refuses the target, while a path that
+  // holds no map still goes on to search the path's ancestors below.
   try {
     node = record(read(boxPath));
   } catch {

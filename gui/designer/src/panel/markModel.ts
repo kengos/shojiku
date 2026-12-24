@@ -15,7 +15,7 @@
 // truncated rather than dropped.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 export { valueFormFor } from './rowConditionsModel';
 
@@ -89,12 +89,7 @@ function displayScalar(value: unknown): string {
  * A `data:` that exists but is not a map reads as `static` too: there is no
  * row to edit and the engine's parse error is the honest report. */
 export function readMark(read: ReadFn, path: string): MarkRow {
-  let item: Record<string, unknown> | undefined;
-  try {
-    item = record(read(path));
-  } catch {
-    item = undefined;
-  }
+  const item = readRecord(read, path);
   const data = record(item?.data);
   const hasChecked = item !== undefined && item.checked !== undefined;
   return {

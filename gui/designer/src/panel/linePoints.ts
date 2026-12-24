@@ -19,7 +19,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { isIdText } from '../ids/idEdit';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 /** Which endpoint value a field edits. `from`/`to` × `x`/`y`. */
 export const LINE_POINT_FIELDS = ['from.x', 'from.y', 'to.x', 'to.y'] as const;
@@ -95,12 +95,7 @@ function nameText(raw: unknown): string {
 /** Read the line's endpoints at `path`. Never throws: a hostile document
  * shape reads as four empty fields rather than failing the panel render. */
 export function readLinePoints(read: ReadFn, path: string): LinePointsView {
-  let item: Record<string, unknown> = {};
-  try {
-    item = record(read(path)) ?? {};
-  } catch {
-    // Fall through to the empty view.
-  }
+  const item = readRecord(read, path) ?? {};
   const at = (end: LineEnd, axis: 'x' | 'y'): string => pointText(record(item[end])?.[axis]);
   const name = (end: LineEnd, key: 'item' | 'edge'): string => nameText(record(item[end])?.[key]);
   return {

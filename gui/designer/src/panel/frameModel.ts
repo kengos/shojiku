@@ -11,6 +11,7 @@
 // throwing read answer `null` (the unsupported card).
 
 import { formatPath, parsePath } from '@shojiku/designer-core';
+import { isRecord } from '../wire/record';
 
 type ReadFn = (path: string) => unknown;
 
@@ -23,10 +24,6 @@ export interface Frame {
   readonly ownerPath: string;
 }
 
-function isMap(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** The kind a frame key names under an owner of this shape, or `null`. A column
  * has no `type`, so for a column cell the TABLE's type is the one checked. */
 function kindFor(
@@ -36,7 +33,7 @@ function kindFor(
   table: unknown,
 ): FrameKind | null {
   if (isColumn) {
-    return key === 'cell' && isMap(table) && table.type === 'table' ? 'columnCell' : null;
+    return key === 'cell' && isRecord(table) && table.type === 'table' ? 'columnCell' : null;
   }
   if (key === 'cell' && owner.type === 'repeat') {
     return 'cell';
@@ -65,7 +62,7 @@ export function frameOf(read: ReadFn, path: string): Frame | null {
   const ownerPath = formatPath(segments.slice(0, -1));
   try {
     const owner = read(ownerPath);
-    if (!isMap(owner) || !isMap(read(path))) {
+    if (!isRecord(owner) || !isRecord(read(path))) {
       return null;
     }
     const isColumn = list.kind === 'key' && list.key === 'columns';

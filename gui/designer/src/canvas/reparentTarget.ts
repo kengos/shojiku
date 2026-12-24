@@ -16,7 +16,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
 import { itemsOwner } from '../tree/itemsPath';
 import { seqLength } from '../tree/selection';
-import { record } from '../wire/record';
+import { readRecord } from '../wire/record';
 import { type Receiver, receiverFor, siblingRects } from './dnd';
 import { dropSlotFor, type IndicatorLine, indicatorLine, slotToDocIndex } from './dropPlan';
 import type { PageMargin } from './marginGuide';
@@ -54,12 +54,7 @@ export function bandRegion(
   page: PageSize,
   margin: PageMargin,
 ): BoxRect | null {
-  let height: unknown;
-  try {
-    height = record(read(`sections.${band}`))?.height;
-  } catch {
-    return null;
-  }
+  const height = readRecord(read, `sections.${band}`)?.height;
   const boxWidth = page.width - margin[3] - margin[1];
   const boxHeight = page.height - margin[0] - margin[2];
   if (!positiveFinite(boxWidth) || !positiveFinite(boxHeight)) {

@@ -16,7 +16,7 @@ import type { BandName } from '../insert/bandCreate';
 import { Button } from '../ui/Button';
 import { BTN_SM } from '../ui/chrome';
 import { Modal } from '../ui/Modal';
-import { readItem } from './placementModel';
+import { readRecord } from '../wire/record';
 
 /** The op that removes the band. */
 export function bandDeleteOp(band: BandName): Op {
@@ -25,7 +25,7 @@ export function bandDeleteOp(band: BandName): Op {
 
 /** How many items the band holds (0 for a hostile or missing list). */
 export function bandItemCount(controller: EditorController, path: string): number {
-  const items = readItem(controller.read, path)?.items;
+  const items = readRecord(controller.read, path)?.items;
   return Array.isArray(items) ? items.length : 0;
 }
 

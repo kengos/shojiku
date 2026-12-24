@@ -14,7 +14,8 @@
 // itself exists.
 
 import { useI18n } from '../i18n/context';
-import { linkSurfaceNames, readItem } from '../text/declModel';
+import { linkSurfaceNames } from '../text/declModel';
+import { readRecord } from '../wire/record';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { LinkUrlField } from './LinkUrlField';
 import { LINK_CAPABILITY, LINK_TYPES, readLinkUrl } from './linkModel';
@@ -48,7 +49,7 @@ export function LinkField(props: ItemPanelProps) {
       // would reserve the URL being edited and leave the item's static text
       // free to be redirected — the exact defect one declaration map per item
       // makes possible.
-      otherNames={[...linkSurfaceNames(readItem(controller.read, path))]}
+      otherNames={[...linkSurfaceNames(readRecord(controller.read, path))]}
       commit={(typed, pending) => {
         const ops = linkCommitOps({
           read: controller.read,

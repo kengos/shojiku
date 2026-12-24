@@ -6,7 +6,7 @@
 // never disagree about what they are pointed at. Split from `layoutModel.ts`.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { frameOf } from './frameModel';
 import type { LayoutMode } from './layoutModel';
 
@@ -46,12 +46,7 @@ export type FrameKindOf = 'cell' | 'card';
  * throw is "no"). The one classification the view AND the multi-key edits
  * (`layoutModeOps.ts`) read, so a control and its edit never disagree. */
 export function readContainerNode(read: ReadFn, path: string): ContainerNode | null {
-  let node: Record<string, unknown> | undefined;
-  try {
-    node = record(read(path));
-  } catch {
-    return null;
-  }
+  const node = readRecord(read, path);
   const holder = node === undefined ? null : holdsLayout(read, path, node);
   if (node === undefined || holder === null) {
     return null;

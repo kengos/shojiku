@@ -16,7 +16,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 import { MAX_GAP_PT } from './layoutOps';
 import { lengthOp, plainTextOp } from './model';
@@ -69,12 +69,7 @@ const DEFAULTS: RepeatGridView = {
 
 /** Read the repeat at `path`. A hostile or absent node reads as the defaults. */
 export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
-  let item: Record<string, unknown> | undefined;
-  try {
-    item = record(read(path));
-  } catch {
-    return DEFAULTS;
-  }
+  const item = readRecord(read, path);
   if (item === undefined) {
     return DEFAULTS;
   }

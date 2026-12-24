@@ -8,6 +8,7 @@
 import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
 import { itemsOf } from '../tree/itemsPath';
 import { seqLength } from '../tree/selection';
+import { readRecord } from '../wire/record';
 
 export interface InsertTarget {
   readonly path: string;
@@ -20,16 +21,8 @@ export const BODY_ITEMS_PATH = 'sections.body.items';
 /** Whether the selected node itself holds an `items` list (a container-like
  * target the insert goes INTO). A read failure reads as "no". */
 function ownItemsLength(read: ReadFn, path: string): number | null {
-  try {
-    const value = read(path);
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      return null;
-    }
-    const items = (value as Record<string, unknown>).items;
-    return Array.isArray(items) ? items.length : null;
-  } catch {
-    return null;
-  }
+  const items = readRecord(read, path)?.items;
+  return Array.isArray(items) ? items.length : null;
 }
 
 /** Resolve where an insert lands, from the shared selection:

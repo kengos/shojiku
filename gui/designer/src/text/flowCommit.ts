@@ -9,9 +9,10 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
+import { readRecord } from '../wire/record';
 import { declarationBatch } from './declCommit';
 import type { PendingDecl } from './declModel';
-import { otherSurfaceNames, readItem } from './declModel';
+import { otherSurfaceNames } from './declModel';
 import { planRuns } from './runIdentity';
 import type { SerializedRun } from './runSerialize';
 import type { RunView } from './spanRuns';
@@ -49,7 +50,7 @@ function spansCommitBatch(
       oldText: joinRuns(seeded),
       newText: joinRuns(runs),
       pending,
-      others: otherSurfaceNames(readItem(read, path)),
+      others: otherSurfaceNames(readRecord(read, path)),
     }),
   ];
 }

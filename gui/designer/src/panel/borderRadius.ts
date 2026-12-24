@@ -5,7 +5,8 @@
 // and its AUTHORED FORM is load-bearing: `50%` must round-trip as `50%`.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { namedValue, ownValue, readRecord } from './borderModel';
+import { readRecord } from '../wire/record';
+import { namedValue, ownValue } from './borderModel';
 import type { RadiusView } from './borderTypes';
 
 /** The wire key this module owns. */
@@ -23,8 +24,8 @@ function radiusText(raw: unknown): string {
 
 /** Resolve `borderRadius` for the item at `path`. */
 export function readRadius(read: ReadFn, path: string): RadiusView {
-  const item = readRecord(read, path);
-  const registry = readRecord(read, 'styles');
+  const item = readRecord(read, path) ?? {};
+  const registry = readRecord(read, 'styles') ?? {};
   const ownRaw = ownValue(item, BORDER_RADIUS_KEY);
   if (ownRaw !== undefined) {
     return {

@@ -12,8 +12,7 @@
 // leaves a GAP in the returned indices rather than renumbering its neighbours.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { readItem } from '../text/declModel';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 
 /** Mirrors `MAX_SPANS` in `engine/core/src/template/spans.rs`. The engine
@@ -79,7 +78,7 @@ export const SPAN_METRIC_KEYS = ['fontSize', 'fontFamily'] as const;
 /** The fragments of the item at `path`, or `[]` for an item with no `spans:`
  * (and for any hostile shape). */
 export function readSpans(read: ReadFn, path: string): readonly SpanView[] {
-  return narrowSpans(readItem(read, path)?.spans);
+  return narrowSpans(readRecord(read, path)?.spans);
 }
 
 /** [`readSpans`] over an already-materialized value, so the pure tests and the

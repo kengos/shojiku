@@ -53,6 +53,10 @@ describe('documentGlance', () => {
     expect(glance.margin).toBe('5 / 10mm / 5 / 10mm');
   });
 
+  it('reports a numeric margin in points', () => {
+    expect(documentGlance(makeController({ margin: 20 }).read).margin).toBe('20 pt');
+  });
+
   it('declines an ARRAY margin, which the engine refuses', () => {
     // `readMarginView` shows an array as the 25pt default, so reading its
     // sides through it would name four values the document does not hold.

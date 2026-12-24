@@ -9,13 +9,13 @@
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
+import { readRecord } from '../wire/record';
 import { BoxAxisField } from './boxFields';
 import { boxOf } from './flexParticipants';
 import type { FrameKind } from './frameModel';
 import { display } from './itemView';
 import { LayoutSection } from './LayoutSection';
 import { containerLayoutFor } from './layoutModel';
-import { readItem } from './placementModel';
 
 const SIZE_STEP_PT = 1;
 
@@ -34,7 +34,7 @@ export function FrameLayoutSection({
   const { t } = useI18n();
   // The size is the frame's own whatever its arrangement says: a hostile
   // `box.type` withholds the arrangement controls, never the width and height.
-  const box = boxOf(readItem(controller.read, path));
+  const box = boxOf(readRecord(controller.read, path));
   const layout = containerLayoutFor(controller.read, path);
   const field = (axis: 'w' | 'h', label: string) => (
     <BoxAxisField

@@ -10,12 +10,12 @@ import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
+import { readRecord } from '../wire/record';
 import { boxOf, isFlexItem } from './flexParticipants';
 import { hasCapability } from './itemPanelProps';
 import { display } from './itemView';
 import { type ContainerLayout, MAX_GRID_TRACKS } from './layoutModel';
 import { applyPanelOp } from './model';
-import { readItem } from './placementModel';
 import { StepperField } from './StepperField';
 
 /** The engine capability that admits the span keys. */
@@ -105,7 +105,7 @@ export function GridSpanSection({
   readonly parent: ContainerLayout;
   readonly capabilities: readonly string[] | undefined;
 }) {
-  const node = readItem(controller.read, path);
+  const node = readRecord(controller.read, path);
   if (
     parent.mode !== 'grid' ||
     !isFlexItem(node) ||

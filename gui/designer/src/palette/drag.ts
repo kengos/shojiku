@@ -10,7 +10,7 @@ import type { BoxRect, PlacedBox } from '../engine/types';
 import { BODY_ITEMS_PATH } from '../insert/model';
 import { bindingScopeFor } from '../panel/pickerModel';
 import { seqLength } from '../tree/selection';
-import { record } from '../wire/record';
+import { readRecord } from '../wire/record';
 import { cellUnder } from './cellTarget';
 import type { PaletteDragPayload } from './dragSnippet';
 
@@ -32,12 +32,7 @@ export function planInsertDrop(
   pageBoxes: readonly PlacedBox[],
   point: { readonly x: number; readonly y: number },
 ): InsertDropPlan {
-  let body: Record<string, unknown> | undefined;
-  try {
-    body = record(read('sections.body'));
-  } catch {
-    body = undefined;
-  }
+  const body = readRecord(read, 'sections.body');
   if (body === undefined || body.type !== 'flow') {
     return { index: seqLength(read, BODY_ITEMS_PATH), line: null };
   }

@@ -13,7 +13,7 @@
 // UNSET — never a throw, never a partial object with holes.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 import { lengthOp, plainTextOp } from './model';
 
@@ -64,12 +64,7 @@ const EMPTY: CharGridView = {
 /** Read the `grid` map and `writingMode` at `path`. A hostile or absent node
  * degrades to every field unset with the default mode. */
 export function readCharGrid(read: ReadFn, path: string): CharGridView {
-  let item: Record<string, unknown> | undefined;
-  try {
-    item = record(read(path));
-  } catch {
-    return EMPTY;
-  }
+  const item = readRecord(read, path);
   if (item === undefined) {
     return EMPTY;
   }

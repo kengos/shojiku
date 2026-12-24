@@ -14,6 +14,7 @@
 // no unit conversion, so a tab-through can never rewrite an authored length.
 
 import { readLength, stepLength } from '../canvas/lengths';
+import { isRecord } from '../wire/record';
 
 export type EdgeKey = 'padding' | 'margin';
 export type EdgeSide = 'top' | 'right' | 'bottom' | 'left';
@@ -60,10 +61,6 @@ const EMPTY_SIDES: Readonly<Record<EdgeSide, string>> = {
   left: '',
 };
 
-function isMap(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function sideText(value: unknown): string {
   if (typeof value === 'number') {
     return Number.isFinite(value) ? String(value) : '';
@@ -74,8 +71,8 @@ function sideText(value: unknown): string {
 /** Read `box.<key>` off an item (or frame) node. Own-property reads only, so a
  * document's `__proto__` side never resolves to an inherited value. */
 export function readEdge(node: unknown, key: EdgeKey): EdgeView {
-  const box = isMap(node) ? node.box : undefined;
-  const raw = isMap(box) && Object.hasOwn(box, key) ? box[key] : undefined;
+  const box = isRecord(node) ? node.box : undefined;
+  const raw = isRecord(box) && Object.hasOwn(box, key) ? box[key] : undefined;
   if (raw === undefined) {
     return { mode: 'none', uniform: '', sides: EMPTY_SIDES };
   }
@@ -87,7 +84,7 @@ export function readEdge(node: unknown, key: EdgeKey): EdgeView {
       sides: { top: text, right: text, bottom: text, left: text },
     };
   }
-  if (!isMap(raw)) {
+  if (!isRecord(raw)) {
     return { mode: 'other', uniform: '', sides: EMPTY_SIDES };
   }
   const sides = {

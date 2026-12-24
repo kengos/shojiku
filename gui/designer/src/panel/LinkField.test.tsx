@@ -324,6 +324,13 @@ describe('the declaration namespace is the whole ITEM, not this surface', () => 
     ]);
   });
 
+  it('mints past a name the item text uses without a declaration', () => {
+    draw({ type: 'text', text: 'order {f1}' }, { definitions: DECL_DEFS });
+    fireEvent.click(insertTrigger());
+    fireEvent.click(screen.getByRole('menuitem', { name: /Product name/ }));
+    expect(url().value).toBe('{f2}');
+  });
+
   it('REUSES one declaration when the same field is picked twice', () => {
     const controller = draw({ type: 'text', text: 'hi' }, { definitions: DECL_DEFS });
     fireEvent.click(insertTrigger());

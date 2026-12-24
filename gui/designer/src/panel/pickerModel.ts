@@ -13,7 +13,7 @@ import type { DeclaredFormat } from '../palette/declaredFormats';
 import { sampleDisplay } from '../palette/fieldDisplay';
 import type { PaletteField, PaletteGroup } from '../palette/model';
 import { parseParams } from '../sample/model';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 /** One pickable binding target. `key` is what `data.key` would author —
  * dotted full key at document scope, row-relative inside an array scope. */
@@ -77,12 +77,7 @@ export function bindingScopeFor(read: ReadFn, path: string): string | null {
       continue;
     }
     const sourcePath = formatPath(segments.slice(0, k));
-    let source: Record<string, unknown> | undefined;
-    try {
-      source = record(read(sourcePath));
-    } catch {
-      continue;
-    }
+    const source = readRecord(read, sourcePath);
     if (source === undefined || typeof source.type !== 'string') {
       continue;
     }

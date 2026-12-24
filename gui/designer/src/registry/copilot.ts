@@ -11,6 +11,7 @@
 // transactional dry-run (fail-closed, byte-exact rollback).
 
 import type { Op } from '@shojiku/designer-core';
+import { isRecord } from '../wire/record';
 
 /** What the Designer packages for the provider. Field set is append-only (the
  * hook-registry payload governance): a host builds its LLM call from these and
@@ -114,10 +115,10 @@ export function sanitizeCopilotOps(raw: unknown): readonly Op[] | null {
     return null;
   }
   for (const entry of raw) {
-    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+    if (!isRecord(entry)) {
       return null;
     }
-    const name = (entry as { readonly op?: unknown }).op;
+    const name = entry.op;
     if (typeof name !== 'string' || !OP_NAMES.has(name)) {
       return null;
     }

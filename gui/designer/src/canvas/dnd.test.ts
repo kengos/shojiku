@@ -60,6 +60,16 @@ describe('reorderContext', () => {
     expect(reorderContext(read, 'sections.body.items[0].items[0]')).toBeNull();
   });
 
+  it('refuses a child whose read throws', () => {
+    const read: ReadFn = (path) => {
+      if (path === 'sections.body.items[0]') {
+        throw new Error('alias bomb');
+      }
+      return { type: 'flow' };
+    };
+    expect(reorderContext(read, 'sections.body.items[0]')).toBeNull();
+  });
+
   it('refuses a child with an authored box.x (absolutely placed)', () => {
     const read = readOf({
       'sections.body': { type: 'flow' },
@@ -347,6 +357,13 @@ describe('receiverFor', () => {
         throw new Error('alias bomb');
       }, 'sections.body'),
     ).toBeNull();
+  });
+
+  it('refuses a flex container inside a repeat cell', () => {
+    const read = readOf({
+      'sections.body.items[0].cell.items[0]': { type: 'container', items: [] },
+    });
+    expect(receiverFor(read, 'sections.body.items[0].cell.items[0]')).toBeNull();
   });
 });
 

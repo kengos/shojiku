@@ -9,7 +9,7 @@
 // rather than dropped.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 /** How the value control renders for the picked field. */
 export type ConditionValueForm = 'enum' | 'text' | 'boolean';
@@ -83,13 +83,7 @@ function displayScalar(value: unknown): string {
  * array every op builder rewrites. `[]` when the table has none, is malformed,
  * or cannot be read. */
 export function readRawEntries(read: ReadFn, tablePath: string): readonly unknown[] {
-  let node: unknown;
-  try {
-    node = read(tablePath);
-  } catch {
-    return [];
-  }
-  const entries = record(record(node)?.row)?.conditionalStyles;
+  const entries = record(readRecord(read, tablePath)?.row)?.conditionalStyles;
   return Array.isArray(entries) ? entries : [];
 }
 

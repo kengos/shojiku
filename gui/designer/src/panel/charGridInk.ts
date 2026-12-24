@@ -23,7 +23,7 @@
 //     effective value it did not find in those two places.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { readRecord } from './borderModel';
+import { readRecord } from '../wire/record';
 import { display } from './itemView';
 import { lengthOp, plainTextOp } from './model';
 import { resolveUniform } from './uniformBorder';
@@ -87,11 +87,11 @@ const EMPTY: CharGridInkView = {
 /** Read the ink the item at `path` authors, own value first and named styles below
  * it — the two places, and the only two, the engine looks. */
 export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
-  const item = readRecord(read, path);
+  const item = readRecord(read, path) ?? {};
   if (Object.keys(item).length === 0) {
     return EMPTY;
   }
-  const registry = readRecord(read, 'styles');
+  const registry = readRecord(read, 'styles') ?? {};
   const width = resolveUniform(item, registry, 'borderWidth');
   const colour = resolveUniform(item, registry, 'borderColor');
   const mode = item.kinsoku;

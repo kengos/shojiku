@@ -11,7 +11,7 @@
 // which resolves the same own > named-styles chain for a single length.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { allBlank, type SideMap, uniform } from './borderSides';
 import type { BorderProp, BorderView } from './borderTypes';
 
@@ -126,18 +126,10 @@ function resolveProp<T>(
   };
 }
 
-export function readRecord(read: ReadFn, path: string): Record<string, unknown> {
-  try {
-    return record(read(path)) ?? {};
-  } catch {
-    return {};
-  }
-}
-
 /** Resolve the full border view for the item at `path`. */
 export function readBorder(read: ReadFn, path: string): BorderView {
-  const item = readRecord(read, path);
-  const registry = readRecord(read, 'styles');
+  const item = readRecord(read, path) ?? {};
+  const registry = readRecord(read, 'styles') ?? {};
   return {
     width: resolveProp(item, registry, 'borderWidth', parseWidth),
     color: resolveProp(item, registry, 'borderColor', parseStr),

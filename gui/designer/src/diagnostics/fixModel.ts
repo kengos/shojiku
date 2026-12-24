@@ -10,6 +10,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import type { Diagnostic } from '../engine/types';
+import { record } from '../wire/record';
 import { fixMissingSize, fixOverflowWidth, fixSourceConflict } from './fixWrites';
 
 /** Reads a materialized node by structural path (`Editor.read`); display-only. */
@@ -67,13 +68,6 @@ const PAGINATION_KEYS = ['repeatHeader', 'autoPageBreak', 'keepTogether'] as con
  * `repeat` cell's `cell.box`, or a `repeat_flow`'s `item.box`. */
 const GRID_BOX_LOCATIONS = [['box'], ['cell', 'box'], ['item', 'box']] as const;
 
-/** A plain map node, or `null` for a hostile/absent read (array, scalar, null). */
-function asMap(node: unknown): Record<string, unknown> | null {
-  return typeof node === 'object' && node !== null && !Array.isArray(node)
-    ? (node as Record<string, unknown>)
-    : null;
-}
-
 /** Wraps a fix that needs the diagnostic's structural path, returning `null`
  * when it carries none (the guard lives here once, not in every builder). */
 function pathFix(
@@ -93,12 +87,12 @@ function removePresent(
 ): readonly Op[] | null {
   let node: unknown = read(path);
   for (const step of keysPrefix) {
-    const map = asMap(node);
-    if (map === null) return null;
+    const map = record(node);
+    if (map === undefined) return null;
     node = map[step];
   }
-  const map = asMap(node);
-  if (map === null) return null;
+  const map = record(node);
+  if (map === undefined) return null;
   const ops = candidates
     .filter((key) => Object.hasOwn(map, key))
     .map((key): Op => ({ op: 'removeKey', path, keys: [...keysPrefix, key] }));
@@ -108,8 +102,8 @@ function removePresent(
 /** `orientation: landscape` ignored on a custom page size → drop the root
  * `page.orientation` key (the diagnostic is pathless; the key is root-global). */
 function fixOrientation(_diag: Diagnostic, read: ReadNode): readonly FixCandidate[] | null {
-  const page = asMap(read('page'));
-  if (page === null || !Object.hasOwn(page, 'orientation')) return null;
+  const page = record(read('page'));
+  if (page === undefined || !Object.hasOwn(page, 'orientation')) return null;
   return [{ labelKey: REMOVE_LABEL, ops: [{ op: 'removeKey', keys: ['page', 'orientation'] }] }];
 }
 

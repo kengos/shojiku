@@ -13,6 +13,18 @@ describe('borderRadius: cascade, authored form, and minimal writes', () => {
     expect(pct).toMatchObject({ effective: '50%', origin: 'own' });
   });
 
+  it('returns the unset view when the read throws', () => {
+    const throwing = () => {
+      throw new Error('alias bomb');
+    };
+    expect(readRadius(throwing, 'x')).toEqual({
+      effective: '',
+      origin: 'unset',
+      styleName: '',
+      ownPresent: false,
+    });
+  });
+
   it('falls back to a named style, reporting where it came from', () => {
     const view = readRadius(
       read({

@@ -15,8 +15,7 @@
 // and `linkWire.test.ts` reads that file to keep the two from drifting.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { readItem } from '../text/declModel';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 /** The item types whose wire struct carries a `link:` key. `qr_code` and
  * `char_grid` are separate structs and take none, so offering them the field
@@ -29,7 +28,7 @@ export const LINK_CAPABILITY = 'link.url';
 
 /** The URL the item at `path` links to, or `''` for no link. */
 export function readLinkUrl(read: ReadFn, path: string): string {
-  const url = record(readItem(read, path)?.link)?.url;
+  const url = record(readRecord(read, path)?.link)?.url;
   return typeof url === 'string' ? url : '';
 }
 

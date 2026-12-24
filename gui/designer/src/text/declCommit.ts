@@ -8,12 +8,12 @@
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { plainTextOp } from '../panel/model';
+import { readRecord } from '../wire/record';
 import {
   type Declaration,
   narrowDeclarations,
   otherSurfaceNames,
   type PendingDecl,
-  readItem,
 } from './declModel';
 import { interpolationKeys, MAX_TEXT_EXPRS, parseRawSegments } from './interpolate';
 
@@ -68,7 +68,7 @@ export interface DeclarationBatchInput extends CommitInput {
  * prune at all, and a text past the display-side expression cap stands the
  * prune down entirely (see [`saturated`]). */
 export function commitOps(input: CommitInput): readonly Op[] {
-  const others = otherSurfaceNames(readItem(input.read, input.path));
+  const others = otherSurfaceNames(readRecord(input.read, input.path));
   return [
     plainTextOp(input.path, ['text'], input.newText),
     ...declarationBatch({ ...input, others }),
@@ -83,7 +83,7 @@ export function commitOps(input: CommitInput): readonly Op[] {
 export function declarationBatch(input: DeclarationBatchInput): readonly Op[] {
   const { read, path, oldText, newText, pending, others } = input;
   const ops: Op[] = [];
-  const item = readItem(read, path);
+  const item = readRecord(read, path);
   const declared = narrowDeclarations(item?.bindings);
   const used = new Set(interpolationKeys(newText));
   const staged = new Set<string>();

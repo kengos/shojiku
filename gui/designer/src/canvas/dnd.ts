@@ -19,7 +19,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
 import { itemPosition, itemsOf, itemsOwner } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 /** The drag axis: `y` for a column/flow stack, `x` for a `direction: row`. */
 export type Axis = 'x' | 'y';
@@ -136,12 +136,7 @@ export function receiverFor(read: ReadFn, ownerPath: string): Receiver | null {
   if (isOrInsideSubTemplate(ownerPath)) {
     return null;
   }
-  let owner: Record<string, unknown> | undefined;
-  try {
-    owner = record(read(ownerPath));
-  } catch {
-    return null;
-  }
+  const owner = readRecord(read, ownerPath);
   if (owner === undefined) {
     return null;
   }
@@ -177,6 +172,8 @@ export function reorderContext(read: ReadFn, path: string): ReorderContext | nul
   const ownerPath = position.owner;
   let owner: Record<string, unknown> | undefined;
   let child: Record<string, unknown> | undefined;
+  // Not `readRecord`: a throwing read of the item refuses the reorder, while an
+  // item path that holds no map still reorders.
   try {
     owner = record(read(ownerPath));
     child = record(read(path));

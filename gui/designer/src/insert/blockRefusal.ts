@@ -15,6 +15,7 @@
 // menubar render.
 
 import { refusedOwner, requiredOwner } from '../canvas/dnd';
+import { isRecord } from '../wire/record';
 
 /** Maximum nesting this walk descends. A backstop rather than the working
  * bound: `designer-core`'s `MAX_SNIPPET_DEPTH` is 16 and every block that came
@@ -32,7 +33,7 @@ const MAX_WALK_DEPTH = 24;
 const MAX_WALK_NODES = 256;
 
 function itemsOf(node: unknown): readonly unknown[] {
-  if (typeof node !== 'object' || node === null || Array.isArray(node)) {
+  if (!isRecord(node)) {
     return [];
   }
   // Own-property guarded: a node that merely INHERITS `items` carries no
@@ -41,7 +42,7 @@ function itemsOf(node: unknown): readonly unknown[] {
   if (!Object.hasOwn(node, 'items')) {
     return [];
   }
-  const items = (node as Record<string, unknown>).items;
+  const items = node.items;
   return Array.isArray(items) ? items : [];
 }
 
@@ -50,8 +51,8 @@ function walk(value: unknown, depth: number, budget: { nodes: number }): 'cell' 
   if (depth > MAX_WALK_DEPTH || budget.nodes < 0) {
     return null;
   }
-  if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
-    if (refusedOwner((value as Record<string, unknown>).type) !== null) {
+  if (isRecord(value)) {
+    if (refusedOwner(value.type) !== null) {
       return 'cell';
     }
   }
@@ -89,10 +90,10 @@ export function blockRefusedOwner(value: unknown): 'cell' | null {
 }
 
 function ownObject(node: unknown, key: string): unknown {
-  if (typeof node !== 'object' || node === null || Array.isArray(node)) {
+  if (!isRecord(node)) {
     return undefined;
   }
-  return Object.hasOwn(node, key) ? (node as Record<string, unknown>)[key] : undefined;
+  return Object.hasOwn(node, key) ? node[key] : undefined;
 }
 
 /** A node's children for `blockNeverDraws`, each paired with whether it sits

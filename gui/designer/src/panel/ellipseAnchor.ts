@@ -14,8 +14,7 @@
 //     so the builder is told which coordinates the document actually carries.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
-import { readRecord } from './borderModel';
+import { readRecord, record } from '../wire/record';
 
 /** What the panel needs to know about an ellipse's anchoring. */
 export interface EllipseAnchorView {
@@ -51,7 +50,7 @@ export function anchorLabel(id: string): string {
 /** Read the anchoring of the ellipse at `path`. A hostile or unreadable node
  * reads as unanchored rather than throwing through the panel render. */
 export function readEllipseAnchor(read: ReadFn, path: string): EllipseAnchorView {
-  const item = readRecord(read, path);
+  const item = readRecord(read, path) ?? {};
   const raw = item.anchor;
   // NOT clipped: this value round-trips to the wire. `anchorLabel` bounds what
   // is drawn.

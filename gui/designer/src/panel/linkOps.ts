@@ -23,7 +23,8 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { declarationBatch } from '../text/declCommit';
-import { linkSurfaceNames, type PendingDecl, readItem } from '../text/declModel';
+import { linkSurfaceNames, type PendingDecl } from '../text/declModel';
+import { readRecord } from '../wire/record';
 import { trimLinkUrl } from './linkModel';
 
 /** The ops that move the `link:` key itself. Empty when nothing changed. The
@@ -82,7 +83,7 @@ export function linkCommitOps(input: LinkCommitInput): readonly Op[] {
       oldText: currentUrl,
       newText: trimLinkUrl(next),
       pending,
-      others: linkSurfaceNames(readItem(read, path)),
+      others: linkSurfaceNames(readRecord(read, path)),
     }),
   ];
 }

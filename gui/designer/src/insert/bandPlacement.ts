@@ -6,6 +6,7 @@
 
 import type { SnippetValue } from '@shojiku/designer-core';
 import { BOXLESS_TYPES, MARK_TYPES } from '../panel/itemView';
+import { isRecord } from '../wire/record';
 import type { InsertKind } from './insertMenu';
 
 /** Which items only make sense inside a header/footer band. */
@@ -109,9 +110,8 @@ function bandPlacedPoints(item: Record<string, unknown>, y: number): SnippetValu
  * a `Length` string like `"50%"` would CONCATENATE rather than add — `"50%700"`
  * is a value the engine would then reject. Both are returned as authored. */
 function shiftPointY(point: unknown, y: number): unknown {
-  if (typeof point !== 'object' || point === null || Array.isArray(point)) {
+  if (!isRecord(point)) {
     return point;
   }
-  const p = point as Record<string, unknown>;
-  return typeof p.y === 'number' ? { ...p, y: p.y + y } : point;
+  return typeof point.y === 'number' ? { ...point, y: point.y + y } : point;
 }

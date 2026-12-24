@@ -9,7 +9,8 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { declarationBatch } from '../text/declCommit';
-import { type PendingDecl, readItem, spanLinkSurfaceNames } from '../text/declModel';
+import { type PendingDecl, spanLinkSurfaceNames } from '../text/declModel';
+import { readRecord } from '../wire/record';
 import { trimLinkUrl } from './linkModel';
 import { linkWireOps } from './linkOps';
 
@@ -51,7 +52,7 @@ export function spanLinkCommitOps(input: SpanLinkCommitInput): readonly Op[] {
       oldText: currentUrl,
       newText: trimLinkUrl(next),
       pending,
-      others: spanLinkSurfaceNames(readItem(read, itemPath), index),
+      others: spanLinkSurfaceNames(readRecord(read, itemPath), index),
     }),
   ];
 }

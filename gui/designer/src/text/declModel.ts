@@ -18,7 +18,7 @@
 // `Object.entries`, never a plain-object table.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { type ChipMeta, type ChipOptionRow, chipMetaMap } from './chipModel';
 import { interpolationKeys } from './interpolate';
 
@@ -69,19 +69,9 @@ export function narrowDeclarations(value: unknown): ReadonlyMap<string, Declarat
   return out;
 }
 
-/** The materialized item at `path`, or `undefined` when it cannot be read (a
- * hostile or mid-edit document) — every caller degrades rather than throws. */
-export function readItem(read: ReadFn, path: string): Record<string, unknown> | undefined {
-  try {
-    return record(read(path));
-  } catch {
-    return undefined;
-  }
-}
-
 /** The declarations the item at `path` already carries. */
 export function readDeclarations(read: ReadFn, path: string): ReadonlyMap<string, Declaration> {
-  return narrowDeclarations(readItem(read, path)?.bindings);
+  return narrowDeclarations(readRecord(read, path)?.bindings);
 }
 
 function collectNames(out: Set<string>, value: unknown): void {
@@ -180,7 +170,7 @@ export function spanLinkSurfaceNames(item: unknown, index: number): ReadonlySet<
 
 /** [`otherSurfaceNames`] for the item at `path`. */
 export function readOtherSurfaceNames(read: ReadFn, path: string): ReadonlySet<string> {
-  return otherSurfaceNames(readItem(read, path));
+  return otherSurfaceNames(readRecord(read, path));
 }
 
 /** The chip label/sample table for one item: the ambient rows keyed by their

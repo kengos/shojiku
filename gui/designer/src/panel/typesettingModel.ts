@@ -18,6 +18,7 @@
 // spans-carrying text drops that key while it is horizontal.
 
 import type { Op } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { hasCapability } from './itemPanelProps';
 
 export const TYPESETTING_KEYS = [
@@ -165,12 +166,6 @@ export function typesettingOptions(
   });
 }
 
-function plainMap(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
 /** The token for a `textCombineUpright` the item carries in a shape the engine
  * cannot parse. */
 export const UNREADABLE_COMBINE = 'invalid';
@@ -192,8 +187,8 @@ export function combineToken(value: unknown): string {
   if (typeof value === 'string') {
     return value;
   }
-  const map = plainMap(value);
-  const keys = map === null ? [] : Object.keys(map);
+  const map = record(value);
+  const keys = map === undefined ? [] : Object.keys(map);
   const digits = map?.digits;
   return keys.length === 1 && keys[0] === 'digits' && Number.isInteger(digits)
     ? `digits${digits as number}`

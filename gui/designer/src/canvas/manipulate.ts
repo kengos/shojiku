@@ -11,7 +11,7 @@ import { BOXLESS_TYPES } from '../panel/itemView';
 import { itemsOwner } from '../tree/itemsPath';
 import { seqPosition } from '../tree/reorder';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { type ReorderContext, reorderContext } from './dnd';
 import { type AuthoredLength, ptLength, readLength } from './lengths';
 
@@ -80,14 +80,8 @@ export function manipulationFor(read: ReadFn, path: string): Manipulation {
   if (ownerPath === null) {
     return fixed('repeat');
   }
-  let owner: Record<string, unknown> | undefined;
-  let child: Record<string, unknown> | undefined;
-  try {
-    owner = record(read(ownerPath));
-    child = record(read(path));
-  } catch {
-    return fixed('unknown');
-  }
+  const owner = readRecord(read, ownerPath);
+  const child = readRecord(read, path);
   if (owner === undefined || child === undefined) {
     return fixed('unknown');
   }

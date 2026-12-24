@@ -5,7 +5,7 @@
 // actually changed, and drop a key rather than authoring the engine's default.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { type BorderStyleValue, MAX_STROKE_WIDTH } from './borderTypes';
 
 /** A line's stroke, as the panel edits it. `color: ''` = the engine default
@@ -32,19 +32,14 @@ function styleValue(raw: unknown, known: readonly BorderStyleValue[]): BorderSty
 
 /** Read the line's stroke at `path`. `known` is the keyword set the picker
  * offers (passed in so this module needs no import cycle back to the border
- * model's constant). */
+ * model's constant). A path that holds no map, or a read that throws, reads as
+ * an unstyled line. */
 export function readLineStyle(
   read: ReadFn,
   path: string,
   known: readonly BorderStyleValue[],
 ): LineStyleView {
-  let style: Record<string, unknown> = {};
-  try {
-    style = record(record(read(path))?.style) ?? {};
-  } catch {
-    // A hostile document shape reads as an unstyled line rather than throwing
-    // through the panel render.
-  }
+  const style = record(readRecord(read, path)?.style) ?? {};
   return {
     width: widthText(style.width),
     color: typeof style.color === 'string' ? style.color : '',

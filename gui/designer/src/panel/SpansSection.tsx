@@ -22,10 +22,11 @@
 
 import { useState } from 'react';
 import { useI18n } from '../i18n/context';
-import { readItem, spanLinkSurfaceNames } from '../text/declModel';
+import { spanLinkSurfaceNames } from '../text/declModel';
 import { clip } from '../tree/nodeFields';
 import { BTN_SM } from '../ui/chrome';
 import { IconLink } from '../ui/icons';
+import { readRecord } from '../wire/record';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { LinkUrlField } from './LinkUrlField';
 import { LINK_CAPABILITY } from './linkModel';
@@ -149,7 +150,7 @@ export function SpansSection(props: ItemPanelProps) {
           // every fragment's text and every OTHER fragment's link URL. Neither
           // set the item-level field can use is correct here — see
           // `text/declModel`'s `spanLinkSurfaceNames`.
-          otherNames={[...spanLinkSurfaceNames(readItem(controller.read, path), active.index)]}
+          otherNames={[...spanLinkSurfaceNames(readRecord(controller.read, path), active.index)]}
           commit={(typed, pending) => {
             const ops = spanLinkCommitOps({
               read: controller.read,
