@@ -61,6 +61,11 @@ updates:
       # the upper bound in engine/Cargo.toml.
       - dependency-name: serde-saphyr
         versions: [">=2.1"]
+      # Held at 0.16.0: 0.16.1 raises the operation limit of one shaping call
+      # (engine/Cargo.toml says why that is a decision of its own). Remove this
+      # entry together with the exact version in engine/Cargo.toml.
+      - dependency-name: harfrust
+        versions: [">=0.16.1"]
     # A `wasm-bindgen` bump (it rides the minor-patch group) is incomplete as
     # dependabot opens it, and `make engine:wasm` fails on it: the CLI that
     # target runs refuses a module built against another crate version. The

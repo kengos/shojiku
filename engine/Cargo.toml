@@ -47,12 +47,13 @@ too_many_lines = "warn"
 # `unexpected_cfgs` stays clean under clippy -D warnings.
 unexpected_cfgs = { level = "warn", check-cfg = ["cfg(coverage)"] }
 
-# The dev/test/coverage profile is tuned for DISK, not for debugger use: a pooled
-# cargo target slot (scripts/target-slot.sh) measured 13.5 GB with full debuginfo
-# and incremental caches, 4.6 GB without (same gates, same or better times).
-# Workspace crates keep line tables, so panic locations and backtraces still name
-# our files; third-party crates carry none. Incremental is off because the gate
-# containers rebuild from a pooled target, where its caches only add size.
+# The dev/test/coverage profile is tuned for DISK, not for debugger use: one
+# cargo target directory, measured before the gate volumes, was 13.5 GB with full
+# debuginfo and incremental caches, 4.6 GB without (same gates, same or better
+# times). Workspace crates keep line tables, so panic locations and backtraces
+# still name our files; third-party crates carry none. Incremental is off because
+# a local gate builds on its own volumes, removed when the gate ends
+# (scripts/gate-volume.sh), so the incremental caches would mostly add size.
 [profile.dev]
 debug = "line-tables-only"
 incremental = false
@@ -129,9 +130,8 @@ schemars = { version = "1", default-features = false, features = [
 # `rustls-no-provider` (not `rustls`) is deliberate: the `rustls` feature pulls
 # webpki-roots, and `platform-verifier` pulls webpki-root-certs — both
 # CDLA-Permissive-2.0, which deny.toml's allowlist rejects. Roots come from
-# rustls-native-certs (the OS trust store) instead, and the crypto provider is
-# named explicitly (ureq only auto-selects ring behind its private `_ring`
-# feature), so no private feature is relied on.
+# rustls-native-certs (the OS trust store) instead. This feature brings no crypto
+# provider, so shojiku-fetch names one (ring) in its TLS config.
 ureq = { version = "3", default-features = false, features = ["rustls-no-provider"] }
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 rustls-native-certs = "0.8"
@@ -150,7 +150,12 @@ skrifa = "0.50"
 # and font parsing rides the same read-fonts as skrifa — no ttf-parser, so
 # deny.toml stays clean. Default features only: the built-in Unicode tables
 # the optional `icu` feature would replace are what shaping has always used.
-harfrust = "0.16"
+# Held at 0.16.0: 0.16.1 raises the operation limit of one shaping call from
+# 4,096 to 65,536 per character, so a font can make shaping run longer before
+# the text falls back to per-character advances. Raising harfrust past 0.16.0
+# is a decision of its own, not a routine update; whoever takes it also
+# removes the harfrust entry in .github/dependabot.yml.
+harfrust = "=0.16.0"
 # Thai word segmentation for line breaking (ICU4X, Unicode-org): Thai writes
 # without inter-word spaces, so a greedy wrapper has no break opportunity to
 # find and falls through to breaking per character. Pure Rust, Unicode-3.0 —
