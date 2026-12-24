@@ -53,6 +53,12 @@ describe('resolveContainerInsert', () => {
     });
   });
 
+  it('appends when a placeholder text sits directly in the flow body', () => {
+    const editor = Editor.create(SOURCE.replace('text: hello', 'text: テキスト'));
+    const dest = resolveContainerInsert((p) => editor.read(p), 'sections.body.items[0]', DEFAULT);
+    expect(dest).toEqual({ mode: 'append', target: { path: 'sections.body.items', index: 1 } });
+  });
+
   it('appends when the parent sequence is not an items list (a table column)', () => {
     const dest = resolveContainerInsert(reader(), 'sections.body.items[2].columns[0]', DEFAULT);
     expect(dest.mode).toBe('append');

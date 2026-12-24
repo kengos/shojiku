@@ -17,7 +17,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
-import { seqPosition } from '../tree/reorder';
+import { itemPosition, itemsOf, itemsOwner } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
 
 /** The drag axis: `y` for a column/flow stack, `x` for a `direction: row`. */
@@ -30,8 +30,6 @@ export interface ReorderContext {
   readonly from: number;
   readonly axis: Axis;
 }
-
-const ITEMS_SUFFIX = '.items';
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -63,6 +61,10 @@ export type OwnerKind = 'flow' | 'absoluteBody' | 'band' | 'container' | 'cell';
  * owner. */
 export interface OwnerPlacement {
   readonly owner: OwnerKind;
+  /** The axis the owner's layout order follows: the flow body stacks on `y`; a
+   * `container` in flex mode (the `box.type` default) follows `box.direction`.
+   * `null` for a band and an absolute body, whose children are not
+   * order-placed. */
   readonly axis: Axis | null;
 }
 
@@ -131,15 +133,6 @@ export function typeFitsOwner(type: unknown, owner: OwnerKind): boolean {
   return need === null || need === owner;
 }
 
-/** The drag axis the owner's layout order follows, or `null` when its
- * children are not order-placed: the flow body stacks on `y`; a `container`
- * in flex mode (the `box.type` default) follows `box.direction` — anything
- * else (absolute body, band, grid, `cell`/`item` sub-templates, malformed
- * owners) is not canvas-reorderable. */
-function ownerAxis(ownerPath: string, owner: Record<string, unknown>): Axis | null {
-  return ownerPlacement(ownerPath, owner)?.axis ?? null;
-}
-
 /** What the owner at `ownerPath` may RECEIVE from another parent: its `items`
  * sequence plus how it places children. `null` when it is not an item owner
  * at all — a sub-template, a grid container, a malformed node, or a document
@@ -158,7 +151,15 @@ export function receiverFor(read: ReadFn, ownerPath: string): Receiver | null {
     return null;
   }
   const placement = ownerPlacement(ownerPath, owner);
-  return placement === null ? null : { items: `${ownerPath}${ITEMS_SUFFIX}`, placement };
+  return placement === null ? null : { items: itemsOf(ownerPath), placement };
+}
+
+/** What the owner of the item list at `seqPath` may receive (`receiverFor`).
+ * `null`, without reading the document, when `seqPath` is not an `.items`
+ * list. */
+export function receiverForItems(read: ReadFn, seqPath: string): Receiver | null {
+  const ownerPath = itemsOwner(seqPath);
+  return ownerPath === null ? null : receiverFor(read, ownerPath);
 }
 
 /** An owner a cross-parent drop may land in. */
@@ -174,11 +175,11 @@ export interface Receiver {
  * `box.x`/`box.y` (absolutely placed — move, not reorder), or a document the
  * materializer refuses (a read throw reads as "no"). */
 export function reorderContext(read: ReadFn, path: string): ReorderContext | null {
-  const position = seqPosition(path);
-  if (position === null || !position.parent.endsWith(ITEMS_SUFFIX)) {
+  const position = itemPosition(path);
+  if (position === null) {
     return null;
   }
-  const ownerPath = position.parent.slice(0, -ITEMS_SUFFIX.length);
+  const ownerPath = position.owner;
   let owner: Record<string, unknown> | undefined;
   let child: Record<string, unknown> | undefined;
   try {
@@ -194,7 +195,7 @@ export function reorderContext(read: ReadFn, path: string): ReorderContext | nul
   if (childBox !== undefined && (childBox.x !== undefined || childBox.y !== undefined)) {
     return null;
   }
-  const axis = ownerAxis(ownerPath, owner);
+  const axis = ownerPlacement(ownerPath, owner)?.axis ?? null;
   if (axis === null) {
     return null;
   }

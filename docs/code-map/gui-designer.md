@@ -83,7 +83,13 @@ session/tree/sidebar surfaces, the hook registry, and the test substrate.
   `RowRect`/`dropIndexFor`/`seqPosition`/`moveOpFor` + the `MoveItemOp`
   shape) and `tree/selection.ts` (where the selection sits and goes —
   `breadcrumbChain` over a segment-wise prefix match, plus
-  `seqLength`/`enclosingNodePath`/`nextSelectionAfterRemove`), and
+  `seqLength`/`enclosingNodePath`/`nextSelectionAfterRemove`).
+  `tree/itemsPath.ts` reads a path's SPELLING for who owns an item list:
+  `itemsOf`/`itemsOwner` (the `.items` list of an owner, and back),
+  `itemPosition` (`{owner, parent, index}` of an item) and `ownerPathOf`.
+  `itemsOwner` answers `null` for a path that is not an `.items` list,
+  `itemPosition` and `ownerPathOf` for a path that is not an entry of one.
+  Beside it,
   `tree/subTemplate.ts` — the ONE door for "does this path repeat per data
   element", asked by `canvas/dnd`'s `receiverFor`, `canvas/manipulate`,
   `canvas/reparent`, `insert/flowPlacement` and `panel/placementModel`.

@@ -11,8 +11,10 @@
 // bookkeeping travels with the rows. What a chosen slot then commits is the
 // shared `canvas/reparent` model.
 
+import { itemPosition, itemsOf, itemsOwner } from './itemsPath';
 import type { TreeNode, TreeView } from './model';
 import { dropIndexFor, seqPosition } from './reorder';
+import { enclosingNodePath } from './selection';
 
 /** One visible row as the drop math sees it: its vertical extent and its own
  * left edge, all in client px. The left edge is the indent — a deeper row
@@ -34,8 +36,6 @@ export interface RowSlot {
   readonly index: number;
 }
 
-const ITEMS_SUFFIX = '.items';
-
 /** Every slot "after `path`" up its ancestor chain, deepest first: after it
  * among its own siblings, then after its parent among ITS siblings, and so on
  * to the section. This chain IS the ambiguity a gap carries. Levels that are
@@ -49,23 +49,21 @@ function slotsAfter(path: string): RowSlot[] {
     if (position === null) {
       return slots;
     }
-    if (position.parent.endsWith(ITEMS_SUFFIX)) {
+    if (itemsOwner(position.parent) !== null) {
       slots.push({ parent: position.parent, index: position.index + 1 });
     }
-    const dot = position.parent.lastIndexOf('.');
-    if (dot < 0) {
+    const enclosing = enclosingNodePath(position.parent);
+    if (enclosing === null) {
       return slots;
     }
-    at = position.parent.slice(0, dot);
+    at = enclosing;
   }
 }
 
 /** The slot before `row`, when it is the first thing in the list. */
 function slotBefore(row: VisibleRow): RowSlot | null {
-  const position = seqPosition(row.path);
-  return position === null || !position.parent.endsWith(ITEMS_SUFFIX)
-    ? null
-    : { parent: position.parent, index: position.index };
+  const position = itemPosition(row.path);
+  return position === null ? null : { parent: position.parent, index: position.index };
 }
 
 /** Where a pointer drops among the visible rows, or `null` when nothing there
@@ -90,7 +88,7 @@ export function rowDropAt(
   // The gap sits at the START of `previous`'s own children — the one place it
   // can mean, however far left the pointer wanders.
   if (next?.path.startsWith(`${previous.path}.`) === true) {
-    const parent = `${previous.path}${ITEMS_SUFFIX}`;
+    const parent = itemsOf(previous.path);
     return accepts(parent) ? { parent, index: 0 } : null;
   }
   let slots = slotsAfter(previous.path);
@@ -108,7 +106,7 @@ export function rowDropAt(
   // follows its row. Without this the tree could never fill a container the
   // canvas can drop into, which is exactly the surface someone reaches for
   // when the box is small or off-screen.
-  const inside = `${previous.path}${ITEMS_SUFFIX}`;
+  const inside = itemsOf(previous.path);
   slots = [{ parent: inside, index: 0 }, ...slots].filter((slot) => accepts(slot.parent));
   if (slots.length === 0) {
     return null;

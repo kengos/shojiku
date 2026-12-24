@@ -16,11 +16,9 @@
 // (sub-templates, `line`, sections, hostile docs) keeps today's plain fields.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { seqPosition } from '../tree/reorder';
+import { ownerPathOf } from '../tree/itemsPath';
 import { insideSubTemplate } from '../tree/subTemplate';
 import { BOXLESS_TYPES } from './itemView';
-
-const ITEMS_SUFFIX = '.items';
 
 /** How the selected item gets its position — the field/segment shape follows.
  * `pinnable`: a container child (auto⇄fixed toggle). `flow`: a flow-body child
@@ -52,17 +50,6 @@ export function readItem(read: ReadFn, path: string): Record<string, unknown> | 
   }
 }
 
-/** The `.items`-sequence owner of a child path (`…items[0].items[2]` →
- * `…items[0]`; `sections.body.items[3]` → `sections.body`), or `null` when the
- * path is not an `.items` entry (a section root, a `columns[n]`). */
-export function ownerPathOf(path: string): string | null {
-  const position = seqPosition(path);
-  if (position === null || !position.parent.endsWith(ITEMS_SUFFIX)) {
-    return null;
-  }
-  return position.parent.slice(0, -ITEMS_SUFFIX.length);
-}
-
 /** Classify the placement of the item at `path` from the DOCUMENT alone (never
  * the box index — the classification stays correct when a render fails). Never
  * throws: any hostile/garbage shape degrades to `plain`. */
@@ -71,7 +58,7 @@ export function placementFor(read: ReadFn, path: string): Placement {
   // One definition laying out per data element: a single coordinate would be
   // meaningless, so these keep the plain fields. The NARROW question is enough
   // here, unlike `canvas/manipulate`'s: a frame path has no trailing index, so
-  // `ownerPathOf` below answers `null` for it and it reaches `plain` anyway.
+  // `ownerPathOf` answers `null` for it and it reaches `plain` anyway.
   if (insideSubTemplate(path)) {
     return plain;
   }

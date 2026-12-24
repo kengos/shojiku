@@ -23,6 +23,7 @@ import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunView, sameMarks } from '../text/spanRuns';
 import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
+import { ownerPathOf } from '../tree/itemsPath';
 import { readContainerNode } from './containerNode';
 import { boxOf } from './flexParticipants';
 import { hasCapability } from './itemPanelProps';
@@ -119,8 +120,6 @@ export function plainFlowCommitOps(input: PlainCommitInput): readonly Op[] | nul
  *  - `hanging` — hanging punctuation is not applied to horizontal spans. */
 export type ConversionCause = 'shrink' | 'ellipsis' | 'width' | 'hanging';
 
-const PARENT = /^(.*)\.items\[\d+\]$/;
-
 /** Whether the engine sizes this item — or a container it sits in — from its
  * measured text. The engine measures a widthless child (`intrinsic/leaf.rs`):
  * a ROW sizes it from its text unless its basis is `0`; a GRID does for an
@@ -137,7 +136,7 @@ const PARENT = /^(.*)\.items\[\d+\]$/;
 function measuredChild(read: ReadFn, path: string): boolean {
   let at = path;
   let node: unknown = readItem(read, path);
-  for (let parent = PARENT.exec(at)?.[1]; parent !== undefined; parent = PARENT.exec(at)?.[1]) {
+  for (let parent = ownerPathOf(at); parent !== null; parent = ownerPathOf(at)) {
     const container = readContainerNode(read, parent);
     if (container === null || !inBasisPopulation(node)) {
       return false;

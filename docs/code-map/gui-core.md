@@ -136,7 +136,9 @@ files and `e2e/` excluded, with NO waiver list.
   node narrows hostile storage the way the op layer does.
 - `opTarget.ts` — where an op LANDS, read-only: `resolveMap`/
   `resolveSeq`/`checkKeys`/`walkIntermediates`/`findPairByKey` (matches
-  both parsed-Scalar and op-created raw-string keys).
+  both parsed-Scalar and op-created raw-string keys), and the two index
+  checks: `inRange` (an existing element, `< length`) and `inSlotRange`
+  (an insertion slot, `<= length`).
 - `opCreate.ts` — the resolvers that CREATE a missing target:
   `setLeaf`'s intermediate maps, the deferred sequence auto-create. Its
   `writeLeaf` also decides the FORM of a written scalar: a string carrying a

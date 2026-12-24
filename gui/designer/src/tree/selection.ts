@@ -48,10 +48,12 @@ export function enclosingNodePath(seqPath: string): string | null {
 }
 
 /** The length of the sequence at `path`, read through the editor's `read`.
- * A read throw (an alias-bomb subtree) or a non-array node degrades to 0 —
- * the caller then treats the sequence as already empty (deselect), never
- * crashes. Kept as a free function taking `read` so the hostile branches are
- * unit-testable with a fake reader. */
+ * Returns 0 when the read throws (an alias-bomb subtree) or the node is not an
+ * array. A caller that removes an item then treats the sequence as emptied and
+ * selects its enclosing node (`nextSelectionAfterRemove`); a caller that
+ * inserts an item uses 0 as the index, and the op layer validates the insert.
+ * Takes `read` as an argument so the hostile branches are unit-testable with a
+ * fake reader. */
 export function seqLength(read: (path: string) => unknown, path: string): number {
   try {
     const seq = read(path);

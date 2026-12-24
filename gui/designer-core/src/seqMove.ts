@@ -21,7 +21,7 @@
 import type { Document, Node, YAMLSeq } from 'yaml';
 import { isAlias, isCollection, isMap, isNode, visit } from 'yaml';
 import { keepAsListNote, lift, settle } from './headComment';
-import { inRange, resolveSeq } from './opTarget';
+import { inRange, inSlotRange, resolveSeq } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult } from './opTypes';
 
 type MoveOp = Extract<Op, { op: 'moveItem' }>;
@@ -146,7 +146,7 @@ export function applyMoveItem(doc: Document, op: MoveOp): OpResult {
   if (dest.seq === source.seq) {
     return moveWithin(doc, source.seq, op);
   }
-  if (!Number.isInteger(op.to) || op.to < 0 || op.to > dest.seq.items.length) {
+  if (!inSlotRange(op.to, dest.seq.items.length)) {
     return fail(
       'index_out_of_range',
       `move ${op.from}->${op.to} out of range for ${clip(op.toPath)}`,

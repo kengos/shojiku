@@ -198,6 +198,14 @@ describe('gridRowsPlan', () => {
     expect(capped.ops).toHaveLength((MAX_GRID_ROWS - 2) * 2);
   });
 
+  it('leaves a ragged last row unfilled when the row count does not change', () => {
+    const editor = Editor.create(gridSource(2, ['a', 'b', 'c']));
+    expect(gridRowsPlan((p) => editor.read(p), GRID, 2, DEFAULT)).toEqual({
+      ops: [],
+      drops: false,
+    });
+  });
+
   it('no-ops on a non-grid container / a read throw', () => {
     const throwing = () => {
       throw new Error('bomb');

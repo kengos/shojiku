@@ -13,7 +13,8 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { formatLength, readLength } from '../canvas/lengths';
 import type { BoxIndex, BoxRect, PlacedBox } from '../engine/types';
-import { ownerPathOf, type Placement, readItem } from './placementModel';
+import { ownerPathOf } from '../tree/itemsPath';
+import { type Placement, readItem } from './placementModel';
 
 /** The resolved-geometry inputs the panel threads down: the last-good inspect
  * box index, the page margins `[top,right,bottom,left]`, and whether that

@@ -11,7 +11,7 @@
 
 import type { Op, OpResult, ReadFn } from '@shojiku/designer-core';
 import type { RefObject } from 'react';
-import { type Receiver, receiverFor } from '../canvas/dnd';
+import { type Receiver, receiverForItems } from '../canvas/dnd';
 import type { PageMargin } from '../canvas/marginGuide';
 import { type DropPoint, reparentedPath, reparentOps } from '../canvas/reparent';
 import { documentContentHeightPt } from '../insert/bandGeometry';
@@ -19,8 +19,6 @@ import { bandInsertY } from '../insert/bandPlacement';
 import { BOXLESS_TYPES } from '../panel/itemView';
 import { moveOpFor, seqPosition } from './reorder';
 import type { RowSlot, VisibleRow } from './rowDrop';
-
-const ITEMS_SUFFIX = '.items';
 
 /** Which row a drag carries: its path, its parent sequence and its index there. */
 export interface RowDragKey {
@@ -88,7 +86,7 @@ export function acceptsFor(read: ReadFn, path: string, parent: string) {
     if (candidate === parent) {
       return true;
     }
-    const receiver = receiverFor(read, candidate.slice(0, -ITEMS_SUFFIX.length));
+    const receiver = receiverForItems(read, candidate);
     return receiver !== null && treeReparentOps(read, path, receiver, 0) !== null;
   };
 }
@@ -141,7 +139,7 @@ function bandLanding(
     return undefined;
   }
   const box = record(child.box) ?? {};
-  const from = receiverFor(read, source.parent.slice(0, -ITEMS_SUFFIX.length))?.placement.owner;
+  const from = receiverForItems(read, source.parent)?.placement.owner;
   const positioned = box.x !== undefined || box.y !== undefined;
   if (positioned && (from === 'band' || from === 'absoluteBody')) {
     return undefined;
@@ -180,7 +178,7 @@ export function rowDropOps(
     const op = moveOpFor(drag.parent, drag.from, drop.index);
     return op === null ? null : { ops: [op], selectPath: `${op.path}[${op.to}]` };
   }
-  const receiver = receiverFor(read, drop.parent.slice(0, -ITEMS_SUFFIX.length));
+  const receiver = receiverForItems(read, drop.parent);
   if (receiver === null) {
     return null;
   }

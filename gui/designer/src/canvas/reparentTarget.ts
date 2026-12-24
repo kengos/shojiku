@@ -14,6 +14,8 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
+import { itemsOwner } from '../tree/itemsPath';
+import { seqLength } from '../tree/selection';
 import { type Receiver, receiverFor, siblingRects } from './dnd';
 import { dropSlotFor, type IndicatorLine, indicatorLine, slotToDocIndex } from './dropPlan';
 import { record } from './manipulate';
@@ -116,16 +118,6 @@ export interface ReparentPlan {
   readonly region: BoxRect | null;
 }
 
-/** The sequence length at `path`, 0 when missing, not a list, or unreadable. */
-function seqLength(read: ReadFn, path: string): number {
-  try {
-    const value = read(path);
-    return Array.isArray(value) ? value.length : 0;
-  } catch {
-    return 0;
-  }
-}
-
 /** Plan the drop at `point`. `null` when nothing there can receive an item,
  * or when an order-placed receiver's own geometry is ambiguous (repeat
  * fragments share a path, so a slot computed over them would lie). */
@@ -174,7 +166,7 @@ function ownerRegion(
   page: PageSize,
   margin: PageMargin | null,
 ): BoxRect | null {
-  const owner = receiver.items.slice(0, -'.items'.length);
+  const owner = itemsOwner(receiver.items);
   if (margin !== null && (owner === 'sections.header' || owner === 'sections.footer')) {
     return bandRegion(read, owner === 'sections.header' ? 'header' : 'footer', page, margin);
   }

@@ -16,7 +16,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
-import { ITEMS_SUFFIX } from './layoutModel';
+import { itemsOf } from '../tree/itemsPath';
 import { lengthOp } from './model';
 
 /** Ingress caps: never author a value the engine would warn on or discard
@@ -133,7 +133,7 @@ export function addSlotOp(read: ReadFn, path: string, placeholderText: string): 
   }
   return {
     op: 'insertItem',
-    path: `${path}${ITEMS_SUFFIX}`,
+    path: itemsOf(path),
     index,
     value: { type: 'text', text: placeholderText },
   };

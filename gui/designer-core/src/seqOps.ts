@@ -5,7 +5,7 @@
 
 import type { Document, Node } from 'yaml';
 import { resolveSeqForInsert } from './opCreate';
-import { inRange, resolveSeq } from './opTarget';
+import { inRange, inSlotRange, resolveSeq } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult } from './opTypes';
 import { applyMoveItem } from './seqMove';
 import { checkSnippetValue } from './snippet';
@@ -50,7 +50,7 @@ export function applySeqOp(doc: Document, op: SeqOp): OpResult {
       }
       // Insertion admits index == length (append), unlike the other seq ops.
       const length = resolved.seq === null ? 0 : resolved.seq.items.length;
-      if (!Number.isInteger(op.index) || op.index < 0 || op.index > length) {
+      if (!inSlotRange(op.index, length)) {
         return fail(
           'index_out_of_range',
           `insert at ${op.index} out of range for ${clip(op.path)}`,

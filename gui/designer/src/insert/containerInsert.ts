@@ -8,11 +8,9 @@
 // hostile-safe (a throw / non-map reads as "not a slot" → append).
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { seqPosition } from '../tree/reorder';
+import { itemPosition } from '../tree/itemsPath';
 import { isPlaceholderSlot } from './containerModel';
 import { type InsertTarget, resolveInsertTarget } from './model';
-
-const ITEMS_SUFFIX = '.items';
 
 /** The picked shape lands here. `nest` REPLACES the placeholder slot at
  * `index` inside the container sequence `path` (insertItem + removeItem, one
@@ -37,13 +35,12 @@ function placeholderSlotAt(
   selection: string,
   defaultText: string,
 ): { readonly path: string; readonly index: number } | null {
-  const pos = seqPosition(selection);
-  if (pos === null || !pos.parent.endsWith(ITEMS_SUFFIX)) {
+  const pos = itemPosition(selection);
+  if (pos === null) {
     return null;
   }
-  const ownerPath = pos.parent.slice(0, -ITEMS_SUFFIX.length);
   try {
-    if (record(read(ownerPath))?.type !== 'container') {
+    if (record(read(pos.owner))?.type !== 'container') {
       return null;
     }
     if (!isPlaceholderSlot(read(selection), defaultText)) {

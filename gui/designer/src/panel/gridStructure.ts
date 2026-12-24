@@ -19,6 +19,7 @@
 // so the panel withholds the steppers (`GridSection`).
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
+import { itemsOf } from '../tree/itemsPath';
 import { relineOps, resizeLinesOps } from './gridLines';
 import { clampInt, gridState } from './gridState';
 import { trackListResizeOps } from './gridTracks';
@@ -30,8 +31,6 @@ export const MAX_GRID_COLS = 64;
  * change whose batch would exceed `MAX_BATCH_OPS` is rejected whole by the op
  * layer (safe no-op) — the ±1 stepper path never approaches it. */
 export const MAX_GRID_ROWS = 64;
-
-const ITEMS_SUFFIX = '.items';
 
 /** A grid col/row plan: the batch to apply, and whether it DROPS any
  * content-bearing cell (the panel confirms before a lossy shrink; an
@@ -61,7 +60,7 @@ export function gridColumnsPlan(
   if (target === state.cols) {
     return NO_CHANGE;
   }
-  const seqPath = `${path}${ITEMS_SUFFIX}`;
+  const seqPath = itemsOf(path);
   const rows = Math.ceil(state.cells.length / state.cols);
   const edit = state.byColumn
     ? resizeLinesOps(state, seqPath, rows, target, defaultText)
@@ -106,7 +105,7 @@ export function gridRowsPlan(
   if (target === rows) {
     return NO_CHANGE;
   }
-  const seqPath = `${path}${ITEMS_SUFFIX}`;
+  const seqPath = itemsOf(path);
   const edit = state.byColumn
     ? relineOps(state, seqPath, rows, target, defaultText)
     : resizeLinesOps(state, seqPath, state.cols, target, defaultText);

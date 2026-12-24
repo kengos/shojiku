@@ -20,16 +20,6 @@ export interface InsertDropPlan {
   readonly index: number;
   readonly line: IndicatorLine | null;
 }
-/** The flow body's item count, 0 when missing/not a list (the op layer still
- * validates the real insert). A read throw reads as 0. */
-function bodyLength(read: ReadFn): number {
-  try {
-    const value = read(BODY_ITEMS_PATH);
-    return Array.isArray(value) ? value.length : 0;
-  } catch {
-    return 0;
-  }
-}
 
 /** Plan a palette drop at `point` (page-pt) over one page's boxes: the slot
  * among the flow body's laid-out items (the reorder rule — before the first
@@ -49,18 +39,18 @@ export function planInsertDrop(
     body = undefined;
   }
   if (body === undefined || body.type !== 'flow') {
-    return { index: bodyLength(read), line: null };
+    return { index: seqLength(read, BODY_ITEMS_PATH), line: null };
   }
   // No body items laid out on THIS page (an empty body, or a page carrying
   // only band furniture) → append at the document end rather than guessing a
   // slot from nothing.
   const siblings = siblingRects(pageBoxes, BODY_ITEMS_PATH);
   if (siblings === null || siblings.length === 0) {
-    return { index: bodyLength(read), line: null };
+    return { index: seqLength(read, BODY_ITEMS_PATH), line: null };
   }
   const slot = dropSlotFor(siblings, point.y, 'y');
   if (slot === null) {
-    return { index: bodyLength(read), line: null };
+    return { index: seqLength(read, BODY_ITEMS_PATH), line: null };
   }
   return {
     index: slotToDocIndex(siblings, slot),

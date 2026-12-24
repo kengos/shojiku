@@ -18,16 +18,12 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import type { ContainerKind } from '../insert/containerModel';
-import { seqPosition } from '../tree/reorder';
+import { itemsOf, ownerPathOf } from '../tree/itemsPath';
 import { type FrameKindOf, holdsLayout, readContainerNode } from './containerNode';
 import { isFlexItem } from './flexParticipants';
 import { display } from './itemView';
 
 export type LayoutMode = ContainerKind;
-
-/** The `.items` sequence key every container child path runs through — the
- * write half appends through it too. */
-export const ITEMS_SUFFIX = '.items';
 
 /** The engine's track cap (`MAX_GRID_TRACKS`, engine/core/src/geometry/grid.rs)
  * — the displayed column count is clamped to what the engine would actually lay
@@ -106,7 +102,7 @@ function gridColumns(value: unknown): number | null {
 function childSlot(path: string, index: number, child: unknown): ChildSlot {
   const box = record(record(child)?.box);
   return {
-    path: `${path}.items[${index}]`,
+    path: `${itemsOf(path)}[${index}]`,
     ratio: display(box?.flexGrow),
     fixedWidth: box?.w !== undefined,
     fixedHeight: box?.h !== undefined,
@@ -166,11 +162,10 @@ export function containerLayoutFor(read: ReadFn, path: string): ContainerLayout 
  * parent-first card shows only for a real container parent; exactly one
  * level, never recursive). A read throw is "no". */
 export function parentContainerOf(read: ReadFn, path: string): string | null {
-  const position = seqPosition(path);
-  if (position === null || !position.parent.endsWith(ITEMS_SUFFIX)) {
+  const ownerPath = ownerPathOf(path);
+  if (ownerPath === null) {
     return null;
   }
-  const ownerPath = position.parent.slice(0, -ITEMS_SUFFIX.length);
   try {
     const owner = record(read(ownerPath));
     return owner !== undefined && holdsLayout(read, ownerPath, owner) !== null ? ownerPath : null;

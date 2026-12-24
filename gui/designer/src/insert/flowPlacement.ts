@@ -13,11 +13,9 @@
 // into, which is why the row states the reason instead of acting.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { type OwnerKind, receiverFor } from '../canvas/dnd';
+import { type OwnerKind, receiverForItems } from '../canvas/dnd';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
 import type { InsertKind } from './insertMenu';
-
-const ITEMS_SUFFIX = '.items';
 
 /** Which kinds lay out only in the body's flow.
  *
@@ -30,10 +28,10 @@ export function requiresFlow(kind: InsertKind): boolean {
 
 /** The owner kind of the insert target at `path`. OUTSIDE a repeating
  * sub-template it is an `…items` list read through the same `receiverFor` a
- * canvas drop uses, so an insert and a drag can never disagree about what a
- * parent is; inside one, neither half of that mechanism applies — the branch
- * below answers first, from the path alone, and the path need not be an
- * `…items` list at all. The two still agree in EFFECT there, by refusing
+ * canvas drop uses (by way of `receiverForItems`), so an insert and a drag can
+ * never disagree about what a parent is; inside one, neither half of that
+ * mechanism applies — the branch below answers first, from the path alone, and
+ * the path need not be an `…items` list at all. The two still agree in EFFECT there, by refusing
  * rather than by classifying: a drag over a cell lands in the body, and an
  * insert into one is refused for a table.
  *
@@ -59,10 +57,7 @@ export function insertTargetOwner(read: ReadFn, path: string): OwnerKind {
   if (isOrInsideSubTemplate(path)) {
     return 'cell';
   }
-  if (!path.endsWith(ITEMS_SUFFIX)) {
-    return 'container';
-  }
-  return receiverFor(read, path.slice(0, -ITEMS_SUFFIX.length))?.placement.owner ?? 'container';
+  return receiverForItems(read, path)?.placement.owner ?? 'container';
 }
 
 /** The band the insert target at `path` is DIRECTLY — the owner whose children

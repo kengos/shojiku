@@ -383,7 +383,9 @@ hostile geometry degrades to null before it can reach an op.
   slot axis, `requiredOwner` / `refusedOwner` / `typeFitsOwner` — the
   engine's own placement rules, so a move cannot leave an item somewhere
   it would warn-and-skip, and `receiverFor`, which the insert side also
-  reads through `insert/flowPlacement`'s `insertTargetOwner`). The two
+  reads through `insert/flowPlacement`'s `insertTargetOwner`;
+  `receiverForItems` asks it for the owner of an `.items` list and
+  answers `null` for any other list without reading the document). The two
   type rules are mirror images: `requiredOwner` is the ONE owner a kind
   lays out in (`page_number` → band; `repeat`/`repeat_flow`/`page_break`
   → flow), `refusedOwner` the one it does NOT (`table` → `cell`,

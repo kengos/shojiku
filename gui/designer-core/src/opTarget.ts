@@ -57,6 +57,13 @@ export function inRange(index: number, length: number): boolean {
   return Number.isInteger(index) && index >= 0 && index < length;
 }
 
+/** Whether `index` is a slot an element may be inserted at in a sequence of
+ * `length` elements. Unlike `inRange`, which addresses an existing element,
+ * this admits `index === length` (append). */
+export function inSlotRange(index: number, length: number): boolean {
+  return Number.isInteger(index) && index >= 0 && index <= length;
+}
+
 /** Validate a key path's shape (independent of the document): non-empty, within
  * the depth cap, no empty segment. */
 export function checkKeys(keys: readonly string[]): OpResult {

@@ -107,6 +107,15 @@ describe('rowDropAt', () => {
     expect(rowDropAt(rows, at(1, 60), ALL)).toEqual({ parent: 'sections.body.items', index: 1 });
   });
 
+  it('offers no slot in a list of table columns, even when `accepts` allows the list', () => {
+    const column = 'sections.body.items[0].columns[0]';
+    const rows: readonly VisibleRow[] = [{ path: column, top: 0, height: 20, left: 0 }];
+    expect(rowDropAt(rows, at(0, 15), (parent) => parent !== `${column}.items`)).toEqual({
+      parent: 'sections.body.items',
+      index: 1,
+    });
+  });
+
   it('stops walking up at a path with no enclosing key', () => {
     const rows: readonly VisibleRow[] = [{ path: 'items[0]', top: 0, height: 20, left: 0 }];
     // `items` is a bare top-level sequence: not an `…items` list, and there is

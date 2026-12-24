@@ -88,8 +88,7 @@ the read side, never the reverse.
   depends on whether it can measure the child), `inBasisPopulation` (the flex
   items without a `w` — the children the split-by-ratio checkbox reads and
   writes), `parentContainerOf`
-  (direct parent only), `containerKindLabel`, `MAX_GRID_TRACKS`, and the
-  `ITEMS_SUFFIX` the write side appends through.
+  (direct parent only), `containerKindLabel` and `MAX_GRID_TRACKS`.
 - `panel/layoutOps.ts` — what a control AUTHORS, one key at a time: the
   value-parsing `gapOp`/`gapStepOp` (one ingress rule for `gap` and a grid's
   `columnGap`/`rowGap`, `GapKey`)/`ratioOp` (each refuses (null) rather than
@@ -1465,9 +1464,9 @@ presence is not a text binding.
     correct when a render fails) and `panel/placementGeometry.ts` needs
     the render: `placementFor` classifies pinnable/flow/coordinate/plain
     from the document alone — a repeating sub-template is `plain`, asked
-    through `tree/subTemplate`'s NARROW `insideSubTemplate` (the panel's one
-    reach into `tree/`; the frame itself needs no widening here because it
-    has no trailing index, so `ownerPathOf` answers `null` for it) — and
+    through `tree/subTemplate`'s NARROW `insideSubTemplate` (the
+    frame itself needs no widening here because it has no trailing index, so
+    `tree/itemsPath`'s `ownerPathOf` answers `null` for it) — and
     `pinOps`/`unpinOps` write back exactly
     the `box.x`/`box.y` keys it reads as `pinned` (x+y in one batch;
     unpin removes only present keys), while `resolvePlacement` turns
