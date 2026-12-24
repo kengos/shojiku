@@ -19,11 +19,7 @@ export { sniffImage } from './sniff';
 
 /** Why an import was refused (each maps to a localized notice). */
 export type ImportRefusal =
-  | 'unsupported_format'
-  | 'too_large'
-  | 'svg_too_large'
-  | 'dimensions'
-  | 'decode_failed';
+  'unsupported_format' | 'too_large' | 'svg_too_large' | 'dimensions' | 'decode_failed';
 
 /** Tunable bounds for one import. */
 export interface ImageBudgets {

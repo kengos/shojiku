@@ -29,11 +29,7 @@ export interface FieldChoice {
  * `invalid_params` come from `extendParams`, and `insert_failed` from the
  * Designer's insert op (a hostile document body). */
 export type FieldRefusal =
-  | 'empty_name'
-  | 'name_too_long'
-  | 'key_exists'
-  | 'invalid_params'
-  | 'insert_failed';
+  'empty_name' | 'name_too_long' | 'key_exists' | 'invalid_params' | 'insert_failed';
 
 /** The typed sample seed for a freshly-picked kind: empty text, zero, false, or
  * today's date. `today` is injected (the GUI's authoring-time clock) so the

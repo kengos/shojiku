@@ -14,11 +14,9 @@ import { parsePath, toYamlPath } from './path';
 export const MAX_KEY_DEPTH = 16;
 
 export type MapResolve =
-  | { readonly ok: true; readonly map: YAMLMap }
-  | { readonly ok: false; readonly error: OpError };
+  { readonly ok: true; readonly map: YAMLMap } | { readonly ok: false; readonly error: OpError };
 export type SeqResolve =
-  | { readonly ok: true; readonly seq: YAMLSeq }
-  | { readonly ok: false; readonly error: OpError };
+  { readonly ok: true; readonly seq: YAMLSeq } | { readonly ok: false; readonly error: OpError };
 
 export function resolveMap(doc: Document, path: string | undefined): MapResolve {
   // Absent path → the document root map. An empty document has no root to

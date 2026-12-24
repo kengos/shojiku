@@ -32,12 +32,7 @@ export const MAX_BLOCK_NAME_CHARS = 60;
  * library; `not_savable` from a selection whose node cannot become a snippet;
  * `insert_failed` from the Designer's `insertItem` op (a hostile document). */
 export type BlockRefusal =
-  | 'empty_name'
-  | 'name_too_long'
-  | 'name_exists'
-  | 'over_cap'
-  | 'not_savable'
-  | 'insert_failed';
+  'empty_name' | 'name_too_long' | 'name_exists' | 'over_cap' | 'not_savable' | 'insert_failed';
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters from hostile stored names is the intent.
 const CONTROL_RE = /[\u0000-\u001f\u007f]/g;

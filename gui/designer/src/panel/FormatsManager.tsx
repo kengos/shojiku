@@ -27,8 +27,7 @@ import { FormatRow, type FormatRowMode } from './FormatRow';
 import { variantSamples } from './formatModel';
 
 type FormState =
-  | { readonly mode: 'create' }
-  | { readonly mode: 'update'; readonly entry: FormatEntry };
+  { readonly mode: 'create' } | { readonly mode: 'update'; readonly entry: FormatEntry };
 
 export interface FormatsManagerProps {
   readonly controller: EditorController;
