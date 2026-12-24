@@ -6,6 +6,7 @@
 
 import { addSampleField, setSampleValue } from '../sample/edit';
 import { coerceSampleValue, parseParams, type SampleKind, type SamplePath } from '../sample/model';
+import { isRecord } from '../wire/record';
 import type { DefinitionType } from './definitionsEdit';
 import type { AddKind } from './defsPlan';
 
@@ -63,13 +64,8 @@ function walkParams(params: string, path: SamplePath): unknown {
         return undefined;
       }
       cur = cur[seg];
-    } else if (
-      typeof cur === 'object' &&
-      cur !== null &&
-      !Array.isArray(cur) &&
-      Object.hasOwn(cur, seg)
-    ) {
-      cur = (cur as Record<string, unknown>)[seg];
+    } else if (isRecord(cur) && Object.hasOwn(cur, seg)) {
+      cur = cur[seg];
     } else {
       return undefined;
     }

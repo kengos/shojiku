@@ -13,6 +13,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import type { ArgValue, Diagnostic } from '../engine/types';
+import { record } from '../wire/record';
 import type { FixCandidate, ReadNode } from './fixModel';
 
 /** The size a size-less shape is given: ≈35mm square — visible on any sheet
@@ -20,13 +21,6 @@ import type { FixCandidate, ReadNode } from './fixModel';
  * which is meaningless at any other ratio. It is a starting point the author
  * then drags, not a guess at what they meant. */
 const DEFAULT_SIZE_PT = 100;
-
-/** A plain map node, or `null` for a hostile/absent read. */
-function asMap(node: unknown): Record<string, unknown> | null {
-  return typeof node === 'object' && node !== null && !Array.isArray(node)
-    ? (node as Record<string, unknown>)
-    : null;
-}
 
 /** A diagnostic arg as a finite number, or `null`. The engine sends numbers as
  * numbers, so a string here means the payload was tampered with — and a `NaN`
@@ -39,9 +33,9 @@ function finiteArg(value: ArgValue | undefined): number | null {
 /** The item's authored `box.w` as a finite number, or `null` when it is absent,
  * a percentage, or anything else this fix cannot arithmetic on. */
 function authoredWidth(read: ReadNode, path: string): number | null {
-  const node = asMap(read(path));
-  if (node === null || typeof node.type !== 'string') return null;
-  const box = asMap(node.box);
+  const node = record(read(path));
+  if (node === undefined || typeof node.type !== 'string') return null;
+  const box = record(node.box);
   const w = box?.w;
   return typeof w === 'number' && Number.isFinite(w) ? w : null;
 }
@@ -86,17 +80,17 @@ export function fixMissingSize(
   _diag: Diagnostic,
   read: ReadNode,
 ): readonly FixCandidate[] | null {
-  const node = asMap(read(path));
+  const node = record(read(path));
   // `type` is what makes a node an ITEM. A stale or forged path can address a
   // section, a container's `items` list, anything — and authoring `box.w`/`box.h`
   // there produces wire the engine rejects, from a button the author trusted.
-  if (node === null || typeof node.type !== 'string') return null;
+  if (node === undefined || typeof node.type !== 'string') return null;
   // An ABSENT box is fine — the op creates it. A box that is present but not a
   // map is not: the op layer refuses it (`not_a_map`) and the document is safe,
   // but the button would still have been offered and would do nothing when
   // pressed, which is the one thing this registry promises never to ship.
-  if (node.box !== undefined && asMap(node.box) === null) return null;
-  const box = asMap(node.box) ?? {};
+  if (node.box !== undefined && record(node.box) === undefined) return null;
+  const box = record(node.box) ?? {};
   const missing = (['w', 'h'] as const).filter(
     (key) => !(typeof box[key] === 'number' && Number.isFinite(box[key])),
   );
@@ -121,8 +115,8 @@ export function fixSourceConflict(
   _diag: Diagnostic,
   read: ReadNode,
 ): readonly FixCandidate[] | null {
-  const node = asMap(read(path));
-  if (node === null) return null;
+  const node = record(read(path));
+  if (node === undefined) return null;
   const candidates = (
     [
       ['src', 'data'],

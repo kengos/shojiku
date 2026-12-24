@@ -23,11 +23,10 @@
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
 import type { PlacedBox } from '../engine/types';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { lineAnchored, linePinOps } from './bodyLines';
 import { NO_BOX_WIRE_TYPES } from './itemView';
 import { childMarginInset, type PlacementGeometry } from './placementGeometry';
-import { readItem } from './placementModel';
 
 export const BODY_PATH = 'sections.body';
 export const ITEMS = `${BODY_PATH}.items`;
@@ -48,13 +47,13 @@ export type BodyMode = 'flow' | 'absolute';
 
 /** The body's mode, `null` for anything else (hostile — no switch offered). */
 export function bodyMode(read: ReadFn): BodyMode | null {
-  const type = readItem(read, BODY_PATH)?.type;
+  const type = readRecord(read, BODY_PATH)?.type;
   return type === 'flow' || type === 'absolute' ? type : null;
 }
 
 /** The body's children; only called once `bodyMode` has read the body. */
 export function children(read: ReadFn): unknown[] {
-  const items = (readItem(read, BODY_PATH) as Record<string, unknown>).items;
+  const items = (readRecord(read, BODY_PATH) as Record<string, unknown>).items;
   return Array.isArray(items) ? items : [];
 }
 
@@ -102,7 +101,7 @@ export function toAbsoluteOps(
     return null;
   }
   // `bodyMode` just read it as a flow body, so the map is there.
-  const body = readItem(read, BODY_PATH) as Record<string, unknown>;
+  const body = readRecord(read, BODY_PATH) as Record<string, unknown>;
   const ops: Op[] = [];
   for (const key of ['gap', 'box']) {
     if (body[key] !== undefined) {

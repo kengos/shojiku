@@ -19,6 +19,7 @@
 // image/rect-against-text, which this never compares.
 
 import type { BoxIndex, PlacedBox } from '../engine/types';
+import { record } from '../wire/record';
 
 /** One side of a collision: the path to select, and what to call it. */
 export interface CollisionItem {
@@ -74,10 +75,6 @@ function finite(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-function record(value: unknown): Record<string, unknown> | null {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null;
-}
-
 /** What to call an item: its authored `id` when it has one, else its path. */
 function labelOf(box: PlacedBox): string {
   const id = typeof box.id === 'string' && box.id !== '' ? box.id : box.path;
@@ -88,7 +85,7 @@ function labelOf(box: PlacedBox): string {
  * as its vertical extent (tighter and more honest than the box height). */
 function fromLine(line: unknown, path: string, label: string): DrawnRect | null {
   const metric = record(line);
-  if (metric === null) {
+  if (metric === undefined) {
     return null;
   }
   const x = finite(metric.x);
@@ -105,7 +102,7 @@ function fromLine(line: unknown, path: string, label: string): DrawnRect | null 
  * twin of {@link fromLine}: the em band is horizontal, the run vertical. */
 function fromColumn(column: unknown, path: string, label: string): DrawnRect | null {
   const metric = record(column);
-  if (metric === null) {
+  if (metric === undefined) {
     return null;
   }
   const y = finite(metric.y);
@@ -126,7 +123,7 @@ function fromColumn(column: unknown, path: string, label: string): DrawnRect | n
  * none, which is how this stays silent rather than guessing. */
 function rectsOf(box: PlacedBox, budget: number): readonly DrawnRect[] {
   const metrics = record(box.text);
-  if (metrics === null) {
+  if (metrics === undefined) {
     return [];
   }
   const label = labelOf(box);

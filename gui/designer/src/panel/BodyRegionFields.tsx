@@ -8,12 +8,12 @@ import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
+import { readRecord } from '../wire/record';
 import { regionOps } from './bodyRegion';
 import { BoxAxisField } from './boxFields';
 import { CARD_GAP_STEP_PT, cardGapStepOp } from './CardGapField';
 import { BOX_AXES, display } from './itemView';
 import { applyPanelOp } from './model';
-import { readItem } from './placementModel';
 import { relativeGapOp } from './repeatGrid';
 import { StepperField } from './StepperField';
 
@@ -26,7 +26,7 @@ export function BodyRegionFields({
 }) {
   const { t } = useI18n();
   // Rendered only for a body `bodyMode` read as flowing, so the map is there.
-  const node = readItem(controller.read, path) as Record<string, unknown>;
+  const node = readRecord(controller.read, path) as Record<string, unknown>;
   const gap = display(node.gap);
   const box = (typeof node.box === 'object' && node.box !== null ? node.box : {}) as Record<
     string,

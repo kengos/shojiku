@@ -84,6 +84,9 @@ export function planResize(
     return null;
   }
   let child: Record<string, unknown> | undefined;
+  // Not `readRecord`: `manipulationFor` above has already refused a path that
+  // holds no map. When this second read of the same path throws, the resize is
+  // refused instead of being computed from the laid-out size.
   try {
     child = record(read(path));
   } catch {

@@ -210,6 +210,12 @@ describe('the overflow family — shrink by exactly the reported excess', () => 
     expect(
       fixesFor(WIDE, diag('flow_item_overflow', { path: 'sections.body', args: { over: 10 } })),
     ).toBeNull();
+    // A section with a numeric `box.w` has everything the shrink reads except
+    // an item's `type`.
+    const sized = 'sections:\n  body:\n    box: { w: 400 }\n    items: []\n';
+    expect(
+      fixesFor(sized, diag('flow_item_overflow', { path: 'sections.body', args: { over: 10 } })),
+    ).toBeNull();
   });
 
   it('has NO entry for flex_row_overflow', () => {

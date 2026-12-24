@@ -368,6 +368,25 @@ describe('the insert menu on a fragment link', () => {
     // The neighbour's declaration is untouched and still points where it did.
     expect(doc()).toContain('f1: { key: order.code }');
   });
+
+  it('mints past a name a neighbour fragment uses without a declaration', () => {
+    const undeclared = `sections:
+  body:
+    type: flow
+    items:
+      - type: text
+        spans:
+          - text: see {f1}
+          - text: linked
+`;
+    render(<Harness source={undeclared} definitions={DECL_DEFS} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Fragment 2: linked' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Insert a data field into the link for fragment 2' }),
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: /Product name/ }));
+    expect(fragmentUrl(2).value).toBe('{f2}');
+  });
 });
 
 describe('leaving the field', () => {

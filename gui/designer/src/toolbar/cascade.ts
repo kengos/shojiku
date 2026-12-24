@@ -13,7 +13,7 @@ import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
 import { columnPathInfo } from '../panel/columnsModel';
 import { display } from '../panel/itemView';
 import { combineToken } from '../panel/typesettingModel';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 
 /** One style value as the display string every resolution compares. A key
  * whose wire form can be a MAP reads through its own codec — without it a
@@ -26,16 +26,6 @@ export function styleValue(key: string, raw: unknown): string {
 
 function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
-}
-
-/** A guarded read narrowed to a map (`undefined` on a throw — a hostile
- * subtree resolves as unset, never a crash). */
-function readRecord(read: ReadFn, path: string): Record<string, unknown> | undefined {
-  try {
-    return record(read(path));
-  } catch {
-    return undefined;
-  }
 }
 
 /** The item's named-styles value for `key`: listed order, LATER wins.

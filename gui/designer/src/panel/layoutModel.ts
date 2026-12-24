@@ -19,7 +19,7 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import type { ContainerKind } from '../insert/containerModel';
 import { itemsOf, ownerPathOf } from '../tree/itemsPath';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { type FrameKindOf, holdsLayout, readContainerNode } from './containerNode';
 import { isFlexItem } from './flexParticipants';
 import { display } from './itemView';
@@ -161,12 +161,8 @@ export function parentContainerOf(read: ReadFn, path: string): string | null {
   if (ownerPath === null) {
     return null;
   }
-  try {
-    const owner = record(read(ownerPath));
-    return owner !== undefined && holdsLayout(read, ownerPath, owner) !== null ? ownerPath : null;
-  } catch {
-    return null;
-  }
+  const owner = readRecord(read, ownerPath);
+  return owner !== undefined && holdsLayout(read, ownerPath, owner) !== null ? ownerPath : null;
 }
 
 /** The localized kind word for a container layout — the canvas chip and the

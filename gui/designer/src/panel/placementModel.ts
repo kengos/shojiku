@@ -18,7 +18,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { ownerPathOf } from '../tree/itemsPath';
 import { insideSubTemplate } from '../tree/subTemplate';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { BOXLESS_TYPES } from './itemView';
 
 /** How the selected item gets its position — the field/segment shape follows.
@@ -33,16 +33,6 @@ export interface Placement {
   readonly pinned: boolean;
   /** `flow` only: `box.y` is authored (drives the "y is ignored" hint). */
   readonly ignoredY: boolean;
-}
-
-/** The item map at `path`, or `undefined` on a non-map / a read throw (an
- * alias-bomb subtree) — a hostile document never crashes the panel. */
-export function readItem(read: ReadFn, path: string): Record<string, unknown> | undefined {
-  try {
-    return record(read(path));
-  } catch {
-    return undefined;
-  }
 }
 
 /** Classify the placement of the item at `path` from the DOCUMENT alone (never
@@ -61,8 +51,8 @@ export function placementFor(read: ReadFn, path: string): Placement {
   if (ownerPath === null) {
     return plain;
   }
-  const child = readItem(read, path);
-  const owner = readItem(read, ownerPath);
+  const child = readRecord(read, path);
+  const owner = readRecord(read, ownerPath);
   if (child === undefined || owner === undefined) {
     return plain;
   }
@@ -106,7 +96,7 @@ export function pinOps(path: string, x: number, y: number): Op[] {
  * each coordinate that is PRESENT (removeKey on a missing key errors, rolling
  * back the batch). One undo step. */
 export function unpinOps(read: ReadFn, path: string): Op[] {
-  const box = record(readItem(read, path)?.box);
+  const box = record(readRecord(read, path)?.box);
   const ops: Op[] = [];
   if (box?.x !== undefined) {
     ops.push({ op: 'removeKey', path, keys: ['box', 'x'] });

@@ -9,7 +9,7 @@
 import type { Op, SnippetValue } from '@shojiku/designer-core';
 import { parseTemplate, readTemplate } from '@shojiku/designer-core';
 import { MAX_FIELD_NAME_CHARS } from '../insert/fieldModel';
-import { record } from '../wire/record';
+import { isRecord, record } from '../wire/record';
 import { DEFINITION_TYPES } from './definitionsEdit';
 import type { DefsNode } from './defsTree';
 
@@ -29,13 +29,7 @@ export function sanitizeDefsEdits(raw: unknown): readonly Op[] {
   }
   return raw
     .slice(0, MAX_DEFS_EDITS)
-    .filter(
-      (entry): entry is Op =>
-        typeof entry === 'object' &&
-        entry !== null &&
-        !Array.isArray(entry) &&
-        typeof (entry as Record<string, unknown>).op === 'string',
-    );
+    .filter((entry): entry is Op => isRecord(entry) && typeof entry.op === 'string');
 }
 
 /** Typed refusals the add-item form surfaces (`data.error.*` chrome keys). */

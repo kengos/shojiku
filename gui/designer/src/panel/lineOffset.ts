@@ -15,7 +15,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import type { LineEnd } from './linePoints';
 
 export type OffsetAxis = 'x' | 'y';
@@ -70,12 +70,7 @@ function axisView(map: Record<string, unknown>, axis: OffsetAxis): OffsetAxisVie
 /** Read one endpoint's offset. Never throws: a hostile document shape reads
  * as no offset rather than failing the panel render. */
 export function readLineOffset(read: ReadFn, path: string, end: LineEnd): LineOffsetView {
-  let offset: unknown;
-  try {
-    offset = record(record(read(path))?.[end])?.offset;
-  } catch {
-    offset = undefined;
-  }
+  const offset = record(readRecord(read, path)?.[end])?.offset;
   if (offset === undefined) {
     return { x: ABSENT, y: ABSENT, shape: 'absent' };
   }

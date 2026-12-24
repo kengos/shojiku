@@ -12,8 +12,8 @@
 // params parent does not exist yet must still be writable), but a path that
 // CONTRADICTS the existing shape stays a no-op: creation never clobbers data.
 
+import { isRecord } from '../wire/record';
 import {
-  isRecord,
   MAX_WALK_DEPTH,
   ownGet,
   parseParams,

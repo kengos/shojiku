@@ -11,7 +11,8 @@
 // keeps the key's POSITION in its object. A path the data contradicts is
 // skipped, never forced.
 
-import { isRecord, ownGet, parseParams, type SamplePath, serializeParams } from './model';
+import { isRecord } from '../wire/record';
+import { ownGet, parseParams, type SamplePath, serializeParams } from './model';
 
 /** One value a delete took out of the params: its concrete path, the value,
  * and the key's position in its object (so an undo puts it back in place). */

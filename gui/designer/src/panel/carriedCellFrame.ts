@@ -13,17 +13,13 @@
 
 import type { ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { cascadeContext } from '../toolbar/cascade';
+import { isRecord } from '../wire/record';
 import { tableValignIn } from './bandCascade';
 import { columnPathInfo } from './columnsModel';
 import { DEFAULT_CELL_PADDING } from './tableSettingsModel';
 
 function own(value: unknown, key: string): unknown {
-  return typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.hasOwn(value, key)
-    ? (value as Record<string, unknown>)[key]
-    : undefined;
+  return isRecord(value) && Object.hasOwn(value, key) ? value[key] : undefined;
 }
 
 /** The authored `cellPadding` when it is a usable length, else the default. */

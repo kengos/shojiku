@@ -34,6 +34,8 @@ export function handleKeys(handle: Handle): readonly ('x' | 'y' | 'w' | 'h')[] {
  * refuses the horizontal handles while the vertical ones keep working. */
 export function resizableHandle(read: ReadFn, path: string, handle: Handle): boolean {
   let child: Record<string, unknown> | undefined;
+  // Not `readRecord`: a throwing read refuses the handle, while a path that
+  // holds no map counts every key as absent, which is writable.
   try {
     child = record(read(path));
   } catch {

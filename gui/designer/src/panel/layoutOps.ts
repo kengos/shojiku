@@ -17,7 +17,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { itemsOf } from '../tree/itemsPath';
-import { record } from '../wire/record';
+import { readRecord } from '../wire/record';
 import { lengthOp } from './model';
 
 /** Ingress caps: never author a value the engine would warn on or discard
@@ -119,13 +119,8 @@ export function ratioOp(childPath: string, raw: string): Op | null {
  * (the same honest slot the picker scaffolds). A missing/unreadable items list
  * appends at 0 — `insertItem` auto-creates the sequence. */
 export function addSlotOp(read: ReadFn, path: string, placeholderText: string): Op {
-  let index = 0;
-  try {
-    const items = record(read(path))?.items;
-    index = Array.isArray(items) ? items.length : 0;
-  } catch {
-    index = 0;
-  }
+  const items = readRecord(read, path)?.items;
+  const index = Array.isArray(items) ? items.length : 0;
   return {
     op: 'insertItem',
     path: itemsOf(path),

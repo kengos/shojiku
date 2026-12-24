@@ -57,9 +57,12 @@ session/tree/sidebar surfaces, the hook registry, and the test substrate.
 
 ## Values read from a document (`src/wire/`)
 
-- `wire/record.ts` — `record(value)`: the value when it is a map (an object
-  that is not `null` and not an array), else `undefined`. Import it to narrow
-  a value read from a document before reading keys off it.
+- `wire/record.ts` — the test for a map (an object that is not `null` and not
+  an array) on a value read from a document. Import from it before reading
+  keys off such a value: `isRecord(value)` (true or false), `record(value)`
+  (the map, else `undefined`), `readRecord(read, path)` (`record` of the value
+  at `path`; `undefined` also when `read` throws). A site that answers a throw
+  differently from a path that holds no map keeps its own `try`.
 
 ## Layer tree + breadcrumb
 

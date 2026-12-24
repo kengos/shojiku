@@ -23,8 +23,7 @@
 // both caps from the engine source.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { readItem } from '../text/declModel';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 
 /** The engine capability an older build lacks — it rejects `ruby` at PARSE. */
@@ -87,7 +86,7 @@ export interface RubyRowsContext {
 
 /** The ruby list and size of the item at `path`. */
 export function readRuby(read: ReadFn, path: string): RubyView {
-  const item = readItem(read, path) ?? {};
+  const item = readRecord(read, path) ?? {};
   const sizeRaw = Object.hasOwn(item, 'rubySize') ? item.rubySize : undefined;
   const size = display(sizeRaw);
   // Present but showing nothing: a map, a list, a null, or an empty string —

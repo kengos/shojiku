@@ -15,10 +15,9 @@
 //      the entries after it, which have not been placed yet.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { readItem } from '../text/declModel';
 import type { RunPlan } from '../text/runIdentity';
 import type { SerializedRun } from '../text/runSerialize';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 import { spanPath } from './spanLinkOps';
 import {
@@ -34,7 +33,7 @@ import {
  * degrade the same way `narrowSpans` degrades them — a template is untrusted,
  * and a commit over a malformed one must author nothing rather than throw. */
 function rawSpans(read: ReadFn, itemPath: string): readonly unknown[] {
-  const spans = readItem(read, itemPath)?.spans;
+  const spans = readRecord(read, itemPath)?.spans;
   return Array.isArray(spans) ? spans : [];
 }
 

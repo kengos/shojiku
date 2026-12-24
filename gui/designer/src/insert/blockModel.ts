@@ -9,6 +9,7 @@
 
 import { isSnippetValue, type SnippetValue } from '@shojiku/designer-core';
 import { requiredOwner } from '../canvas/dnd';
+import { isRecord } from '../wire/record';
 import { blockNeverDraws, blockRefusedOwner } from './blockRefusal';
 import type { InsertGroup, MenuEntry } from './insertMenu';
 
@@ -45,7 +46,7 @@ const RESERVED_IDS: ReadonlySet<string> = new Set(['__proto__', 'constructor', '
 export function blockFromNode(value: unknown): SnippetValue | null {
   // A block is a whole item node — a map. A bare scalar/array read is never a
   // savable element even though it is a valid snippet shape.
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return null;
   }
   return isSnippetValue(value) ? value : null;

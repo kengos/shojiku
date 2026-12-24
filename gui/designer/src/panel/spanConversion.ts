@@ -18,12 +18,13 @@
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { commitOps, declarationBatch } from '../text/declCommit';
 import type { PendingDecl } from '../text/declModel';
-import { otherSurfaceNames, readItem } from '../text/declModel';
+import { otherSurfaceNames } from '../text/declModel';
 import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunView, sameMarks } from '../text/spanRuns';
 import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { ownerPathOf } from '../tree/itemsPath';
+import { readRecord } from '../wire/record';
 import { readContainerNode } from './containerNode';
 import { boxOf } from './flexParticipants';
 import { hasCapability } from './itemPanelProps';
@@ -95,7 +96,7 @@ export function plainFlowCommitOps(input: PlainCommitInput): readonly Op[] | nul
   if (fragments.length > MAX_SPANS) {
     return null;
   }
-  const item = readItem(read, path);
+  const item = readRecord(read, path);
   // Removed only when present: `removeKey` on an absent key fails, and
   // `applyAll` then discards the whole batch — the reader's typing with it.
   const dropText: readonly Op[] =
@@ -135,7 +136,7 @@ export type ConversionCause = 'shrink' | 'ellipsis' | 'width' | 'hanging';
  * measured): a note that may be unneeded, never a change left untold. */
 function measuredChild(read: ReadFn, path: string): boolean {
   let at = path;
-  let node: unknown = readItem(read, path);
+  let node: unknown = readRecord(read, path);
   for (let parent = ownerPathOf(at); parent !== null; parent = ownerPathOf(at)) {
     const container = readContainerNode(read, parent);
     if (container === null || !inBasisPopulation(node)) {
@@ -149,7 +150,7 @@ function measuredChild(read: ReadFn, path: string): boolean {
       return true;
     }
     at = parent;
-    node = readItem(read, parent);
+    node = readRecord(read, parent);
   }
   return false;
 }
@@ -229,7 +230,7 @@ export function flowSeed(
 } | null {
   const vertical = verticalBlock(read, path);
   if (view.hasSpans) {
-    return { runs: narrowRuns(readItem(read, path)?.spans), origin: 'spans', vertical };
+    return { runs: narrowRuns(readRecord(read, path)?.spans), origin: 'spans', vertical };
   }
   if (view.contentMode !== 'text') {
     return null;

@@ -12,8 +12,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { documentContentHeightPt } from '../insert/bandGeometry';
-import { record } from '../wire/record';
-import { readItem } from './placementModel';
+import { isRecord, readRecord, record } from '../wire/record';
 
 type Axis = 'x' | 'y' | 'w' | 'h';
 const AXES: readonly Axis[] = ['x', 'y', 'w', 'h'];
@@ -34,11 +33,11 @@ export function regionOps(read: ReadFn, path: string, op: Op | null): Op[] | nul
     return null;
   }
   const axis = op.keys[1] as Axis;
-  const raw = readItem(read, path)?.box;
-  const current = typeof raw === 'object' && raw !== null && !Array.isArray(raw);
+  const raw = readRecord(read, path)?.box;
+  const current = isRecord(raw);
   const next: Record<string, unknown> = {
     ...REGION_DEFAULTS,
-    ...(current ? (raw as Record<string, unknown>) : {}),
+    ...(current ? raw : {}),
   };
   next[axis] = op.op === 'setScalar' ? op.value : REGION_DEFAULTS[axis];
   if (AXES.every((key) => next[key] === REGION_DEFAULTS[key])) {

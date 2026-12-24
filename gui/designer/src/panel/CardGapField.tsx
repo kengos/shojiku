@@ -8,9 +8,9 @@ import type { Op } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
+import { readRecord } from '../wire/record';
 import { display } from './itemView';
 import { applyPanelOp } from './model';
-import { readItem } from './placementModel';
 import { relativeGapOp } from './repeatGrid';
 import { StepperField } from './StepperField';
 
@@ -33,7 +33,7 @@ export function CardGapField({
   readonly path: string;
 }) {
   const { t } = useI18n();
-  const value = display(readItem(controller.read, path)?.gap);
+  const value = display(readRecord(controller.read, path)?.gap);
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
   return (
     <StepperField

@@ -13,6 +13,7 @@
 // primitives).
 
 import type { EnumOption } from '../palette/fieldDisplay';
+import { isRecord } from '../wire/record';
 import { splitDateTime } from './datetime';
 
 /** The largest params text we parse — a hostile-input bound, comfortably above
@@ -73,10 +74,6 @@ export interface SampleGroup {
 export interface SampleView {
   readonly groups: readonly SampleGroup[];
   readonly arrays: readonly SampleArrayGroup[];
-}
-
-export function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** Read an own property WITHOUT walking the prototype — so a `__proto__` path

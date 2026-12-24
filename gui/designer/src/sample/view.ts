@@ -10,10 +10,10 @@
 
 import type { EnumOption } from '../palette/fieldDisplay';
 import { type PaletteGroup, readDefinitionsView } from '../palette/model';
+import { isRecord } from '../wire/record';
 import {
   display,
   inferKind,
-  isRecord,
   kindFromType,
   MAX_FIELDS,
   MAX_ROWS_SHOWN,

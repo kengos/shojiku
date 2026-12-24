@@ -12,7 +12,7 @@ import type { Op } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
 import { chipWire } from '../text/chipModel';
 import { parseRawSegments } from '../text/interpolate';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import type { ContentMode, ItemView } from './itemView';
 
 /** A number-or-unit-string value: a bare number is authored as a number (so the
@@ -154,12 +154,7 @@ export function bindingPickOps(
  * `removeKey` succeeds on a hostile one and fails only on an absent one). An
  * unreadable/hostile node reads as "no key", so the batch stays legal. */
 function hasAuthoredScope(read: (path: string) => unknown, path: string): boolean {
-  let data: Record<string, unknown> | undefined;
-  try {
-    data = record(record(read(path))?.data);
-  } catch {
-    return false;
-  }
+  const data = record(readRecord(read, path)?.data);
   return data !== undefined && Object.hasOwn(data, 'scope');
 }
 

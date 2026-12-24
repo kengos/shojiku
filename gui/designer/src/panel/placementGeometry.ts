@@ -14,8 +14,8 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { formatLength, readLength } from '../canvas/lengths';
 import type { BoxIndex, BoxRect, PlacedBox } from '../engine/types';
 import { ownerPathOf } from '../tree/itemsPath';
-import { record } from '../wire/record';
-import { type Placement, readItem } from './placementModel';
+import { readRecord, record } from '../wire/record';
+import type { Placement } from './placementModel';
 
 /** The resolved-geometry inputs the panel threads down: the last-good inspect
  * box index, the page margins `[top,right,bottom,left]`, and whether that
@@ -75,7 +75,7 @@ export function childMarginInset(
   read: ReadFn,
   path: string,
 ): { readonly left: number; readonly top: number } | null {
-  const box = record(readItem(read, path)?.box);
+  const box = record(readRecord(read, path)?.box);
   const margin = box?.margin;
   if (margin === undefined || margin === 'auto') {
     return { left: 0, top: 0 };

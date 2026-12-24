@@ -4,6 +4,7 @@
 // is refused rather than authored for the engine to drop with a diagnostic.
 
 import type { Op } from '@shojiku/designer-core';
+import { isRecord } from '../wire/record';
 import { steppedLength } from './edgeModel';
 import { display } from './itemView';
 
@@ -14,13 +15,9 @@ const NUMERAL = /^\d+(?:\.\d+)?$/;
 const LENGTH = /^\d+(?:\.\d+)?(?:pt|mm|cm|in|%|em|rem)$/;
 const MAX_CHARS = 16;
 
-function isMap(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 /** The four bounds as display strings (`''` = unset). Own-property reads. */
 export function readSizeLimits(node: unknown): Readonly<Record<SizeLimitKey, string>> {
-  const box = isMap(node) && isMap(node.box) ? node.box : {};
+  const box = isRecord(node) && isRecord(node.box) ? node.box : {};
   const of = (key: SizeLimitKey) => (Object.hasOwn(box, key) ? display(box[key]) : '');
   return {
     minWidth: of('minWidth'),
