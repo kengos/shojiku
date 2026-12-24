@@ -788,7 +788,7 @@ presence is not a text binding.
 
 - `panel/itemView.ts` — the READ side: `readItemView` → `ItemView`
   (incl. `dataScope`, `pageFormat`, `hasSrc` — key presence, apart from the
-  display `src`), `display`/`record` narrowings,
+  display `src`), the `display` narrowing,
   `registryNames`, `BOX_AXES`, `imageSourceSummary` (format + KiB — the
   raw `src` never reaches a field). Also the ONE home for the two BOXLESS
   sets, which answer different questions and are deliberately different

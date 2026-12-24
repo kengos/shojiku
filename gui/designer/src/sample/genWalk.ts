@@ -9,6 +9,7 @@
 
 import { parseTemplate, readTemplate } from '@shojiku/designer-core';
 import { enumMember } from '../palette/fieldDisplay';
+import { record } from '../wire/record';
 import { clampLeaf, coerceToType, constraintsOf } from './genConstraints';
 import { baselineSynth, hashKey, type ValueSynth } from './synth';
 
@@ -17,12 +18,6 @@ export const MAX_GENERATED_ROWS = 20;
 export const DEFAULT_ROWS = 3;
 export const MAX_ENUM_PICK = 256;
 export const MAX_GEN_DEPTH = 32;
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function num(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined;

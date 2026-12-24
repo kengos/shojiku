@@ -13,7 +13,8 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { readItem } from '../text/declModel';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 
 /** Mirrors `MAX_SPANS` in `engine/core/src/template/spans.rs`. The engine
  * applies the first `MAX_SPANS` and warns (`too_many_spans`) about the rest, so

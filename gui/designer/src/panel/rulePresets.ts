@@ -11,6 +11,7 @@
 // string from a click handler, and a `Record` would answer `constructor`.
 
 import type { Op } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 
 /** The rule style keys a preset owns. */
 const OWNED = ['backgroundColor', 'color', 'fontWeight'] as const;
@@ -27,12 +28,6 @@ export const RULE_PRESETS: ReadonlyMap<string, RulePreset> = new Map<string, Rul
   ['dim', { color: '#9aa0a6' }],
   ['bold', { fontWeight: 'bold' }],
 ]);
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** The preset whose owned keys the rule's own `style` carries EXACTLY, or
  * `null` — a rule with an extra owned key, or a different value, is hand-tuned. */

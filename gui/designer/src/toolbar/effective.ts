@@ -20,14 +20,8 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
 import { display } from '../panel/itemView';
 import { TYPESETTING_KEYS } from '../panel/typesettingModel';
-import {
-  type CascadeContext,
-  cascadeContext,
-  levelValue,
-  namedValue,
-  record,
-  styleValue,
-} from './cascade';
+import { record } from '../wire/record';
+import { type CascadeContext, cascadeContext, levelValue, namedValue, styleValue } from './cascade';
 
 /** The style keys the toolbar renders/edits. */
 export const TOOLBAR_STYLE_KEYS = [

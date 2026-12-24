@@ -21,7 +21,8 @@
 import { MAX_TEMPLATE_BYTES_CEILING, parseTemplate, readTemplate } from '@shojiku/designer-core';
 import { bindingKey } from '../../palette/bindingRefs';
 import { MAX_WALK_DEPTH } from '../../palette/caps';
-import { pickLabel, record, spanLabel } from '../../tree/nodeFields';
+import { pickLabel, spanLabel } from '../../tree/nodeFields';
+import { record } from '../../wire/record';
 import { recordInline, recordStrings, type Sink, type Site } from './collect';
 import { itemSurfaces } from './item';
 import { tableSurfaces } from './table';

@@ -8,7 +8,7 @@
 import type { CatalogField, Op } from '@shojiku/designer-core';
 import { chipWire } from '../text/chipModel';
 import { parseSegments } from '../text/interpolate';
-import { record } from './itemView';
+import { record } from '../wire/record';
 
 /** One declared name, and the map it carries (`undefined` for an entry that
  * is not a map, which has nothing a field could edit). */

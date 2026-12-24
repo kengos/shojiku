@@ -7,7 +7,7 @@
 // an untouched authored form stays byte-exact.
 
 import type { Op, SnippetValue } from '@shojiku/designer-core';
-import { record } from './borderModel';
+import { record } from '../wire/record';
 import {
   allBlank,
   allEqual,

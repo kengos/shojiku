@@ -13,12 +13,7 @@ import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
 import { columnPathInfo } from '../panel/columnsModel';
 import { display } from '../panel/itemView';
 import { combineToken } from '../panel/typesettingModel';
-
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
+import { record } from '../wire/record';
 
 /** One style value as the display string every resolution compares. A key
  * whose wire form can be a MAP reads through its own codec — without it a

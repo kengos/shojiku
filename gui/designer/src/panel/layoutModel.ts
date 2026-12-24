@@ -19,6 +19,7 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import type { ContainerKind } from '../insert/containerModel';
 import { itemsOf, ownerPathOf } from '../tree/itemsPath';
+import { record } from '../wire/record';
 import { type FrameKindOf, holdsLayout, readContainerNode } from './containerNode';
 import { isFlexItem } from './flexParticipants';
 import { display } from './itemView';
@@ -80,12 +81,6 @@ export interface ContainerLayout {
 }
 
 export type BasisState = 'all' | 'none' | 'mixed' | 'empty';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** Grid column count from the wire `columns` value: a finite count ≥1 (floored)
  * or a non-empty track list's length, both clamped to the engine cap. */

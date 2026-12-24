@@ -13,9 +13,9 @@
 
 import { parseTemplate, readTemplate } from '@shojiku/designer-core';
 import { MAX_WALK_DEPTH } from '../palette/caps';
-import { record } from '../palette/fieldDisplay';
 import type { PaletteField } from '../palette/model';
 import { leafField } from '../palette/schemaWalk';
+import { record } from '../wire/record';
 import { SELECTION_SEP } from './editorModel';
 import { declaresChoices } from './enumRules';
 

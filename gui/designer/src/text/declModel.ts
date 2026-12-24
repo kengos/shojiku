@@ -18,6 +18,7 @@
 // `Object.entries`, never a plain-object table.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { type ChipMeta, type ChipOptionRow, chipMetaMap } from './chipModel';
 import { interpolationKeys } from './interpolate';
 
@@ -36,12 +37,6 @@ export interface Declaration {
  * so a cancelled edit leaves no orphan behind. */
 export interface PendingDecl extends Declaration {
   readonly name: string;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** Narrow an item's raw `bindings:` value to the declarations the GUI acts on.

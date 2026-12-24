@@ -8,6 +8,7 @@
 // reads as unset, never as a crash — and no lookup indexes a plain-object table
 // with a document-derived key.
 
+import { record } from '../wire/record';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 
 export type ContentMode = 'text' | 'data';
@@ -124,15 +125,6 @@ export interface ItemView {
   readonly styleNames: readonly string[];
   readonly style: Readonly<Record<string, string>>;
   readonly box: Readonly<Record<BoxAxis, string>>;
-}
-
-/** A materialized node as a plain map, or `undefined` for anything else (a
- * scalar, an array, null). Shared with the op builders in `model.ts`, whose
- * key-presence probe narrows the same way. */
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** A scalar's display string: strings verbatim, numbers stringified, anything

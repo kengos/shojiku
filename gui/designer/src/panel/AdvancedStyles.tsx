@@ -13,6 +13,7 @@
 import { useId, useState } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
+import { record } from '../wire/record';
 import { DisclosureToggle } from './DisclosureToggle';
 import { StyleNamesPicker } from './StyleNamesPicker';
 
@@ -25,12 +26,6 @@ export interface StyleNamesList {
   readonly names: readonly string[];
   /** The legend, when the host shows two lists. */
   readonly label?: string;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** The string names at `keys` under `node`, non-strings dropped — a hostile

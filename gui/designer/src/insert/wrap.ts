@@ -33,6 +33,7 @@ import { typeFitsOwner } from '../canvas/dnd';
 import { REQUIRED_BOX_WIRE_TYPES } from '../panel/itemView';
 import { ownerPathOf } from '../tree/itemsPath';
 import { seqPosition } from '../tree/reorder';
+import { record } from '../wire/record';
 
 /** The box keys that place an item in its OWNER rather than size or lay out
  * the item itself. */
@@ -70,12 +71,6 @@ type Node = Record<string, unknown>;
  * that document does not render either way. */
 function isPercent(value: unknown): boolean {
   return typeof value === 'string' && value.trim().endsWith('%');
-}
-
-function record(value: unknown): Node | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Node)
-    : undefined;
 }
 
 /** What the wrap must do about the item's height axis.

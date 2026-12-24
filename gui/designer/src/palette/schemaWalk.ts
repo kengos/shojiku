@@ -6,9 +6,10 @@
 // parent in `rowScope`, because its key is only bindable from inside that
 // parent's scope.
 
+import { record } from '../wire/record';
 import { MAX_PALETTE_FIELDS, MAX_WALK_DEPTH } from './caps';
 import { declaredFormats } from './declaredFormats';
-import { clip, displayType, enumOptions, record, sampleDisplay, text } from './fieldDisplay';
+import { clip, displayType, enumOptions, sampleDisplay, text } from './fieldDisplay';
 import type { PaletteField, PaletteGroup } from './model';
 
 export function leafField(

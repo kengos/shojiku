@@ -10,6 +10,8 @@
 // the shapes are deliberately parallel, because an author who has learnt one
 // registry surface should not have to learn a second.
 
+import { record } from '../wire/record';
+
 /** The engine's `formats:` registry cap (`MAX_FORMATS`) — creating past it
  * would author a `too_many_formats`-warning template, so the model refuses. */
 export const MAX_FORMATS = 256;
@@ -79,12 +81,6 @@ export interface FormatEntry {
   readonly name: string;
   readonly kind: string;
   readonly pattern: string;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 function display(value: unknown): string {

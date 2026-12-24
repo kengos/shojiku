@@ -27,6 +27,7 @@
 // keys the column actually has.
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { carriedCellFrame } from './carriedCellFrame';
 import { type ColumnKind, columnKindOf } from './columnKinds';
 
@@ -41,12 +42,6 @@ const MAX_WALK_DEPTH = 24;
 const MAX_WALK_NODES = 512;
 
 type Entry = Record<string, unknown>;
-
-function record(value: unknown): Entry | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Entry)
-    : undefined;
-}
 
 function own(entry: Entry | undefined, key: string): unknown {
   return entry !== undefined && Object.hasOwn(entry, key) ? entry[key] : undefined;

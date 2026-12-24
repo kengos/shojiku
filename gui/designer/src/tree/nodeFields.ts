@@ -1,8 +1,10 @@
-// The pure field readers the tree's node builders share: what counts as a
-// map, what a node's LABEL is, and the binding key inside a `data:`.
+// The pure field readers the tree's node builders share: what a node's LABEL
+// is, and the binding key inside a `data:`.
 //
 // Split from `model.ts` for the line budget; nothing here walks or recurses,
 // which is exactly why these were the part to lift out.
+
+import { record } from '../wire/record';
 
 /** Longest label a row shows before it is clipped. */
 export const MAX_LABEL_CHARS = 60;
@@ -14,12 +16,6 @@ export const MAX_LABEL_CHARS = 60;
  * and clamps — but that changes nothing here: the collapse is the default
  * `normal` behaviour, not something the old nowrap caused.) */
 const MORE_LINES = ' ⏎…';
-
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 export function clip(value: string): string {
   return clipTo(value, MAX_LABEL_CHARS);

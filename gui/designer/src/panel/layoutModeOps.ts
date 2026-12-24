@@ -17,6 +17,7 @@
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
 import { itemsOf } from '../tree/itemsPath';
+import { record } from '../wire/record';
 import { type ContainerNode, readContainerNode } from './containerNode';
 import { isFlexItem, trackFor } from './flexParticipants';
 import { REQUIRED_BOX_WIRE_TYPES } from './itemView';
@@ -27,12 +28,6 @@ import { directionOp } from './layoutOps';
 const GRID_ONLY_KEYS = ['type', 'columns', 'rows', 'columnGap', 'rowGap'] as const;
 /** The child keys only a grid parent reads. */
 const SPAN_KEYS = ['columnSpan', 'rowSpan'] as const;
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function capped(ops: Op[]): Op[] | null {
   return ops.length > MAX_BATCH_OPS ? null : ops;

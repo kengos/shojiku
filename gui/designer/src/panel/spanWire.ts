@@ -11,11 +11,11 @@
 import type { Op, SnippetValue } from '@shojiku/designer-core';
 import type { SerializedRun } from '../text/runSerialize';
 import type { RunMarks } from '../text/spanRuns';
+import { record } from '../wire/record';
 
 /** A snippet's MAP form — the shape `insertItem` composes into the document. */
 export type SnippetMap = { readonly [key: string]: SnippetValue };
 
-import { record } from './itemView';
 import { combineToken, UNREADABLE_COMBINE } from './typesettingModel';
 
 /** The tate-chu-yoko key — the fifth mark, kept out of `MARK_KEYS` because its

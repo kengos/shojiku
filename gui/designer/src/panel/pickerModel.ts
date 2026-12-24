@@ -13,6 +13,7 @@ import type { DeclaredFormat } from '../palette/declaredFormats';
 import { sampleDisplay } from '../palette/fieldDisplay';
 import type { PaletteField, PaletteGroup } from '../palette/model';
 import { parseParams } from '../sample/model';
+import { record } from '../wire/record';
 
 /** One pickable binding target. `key` is what `data.key` would author —
  * dotted full key at document scope, row-relative inside an array scope. */
@@ -47,12 +48,6 @@ export function scopeAuthorable(capabilities: readonly string[] | undefined): bo
 
 /** The sub-template keys that re-scope bindings to an array element. */
 const SCOPE_KEYS = new Set(['columns', 'cell', 'item']);
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** The enclosing row scope of the item at `path` — the `data.key` of the
  * nearest ancestor array source whose sub-template (`columns` / `cell` /

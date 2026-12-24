@@ -17,6 +17,7 @@ import { type DropPoint, reparentedPath, reparentOps } from '../canvas/reparent'
 import { documentContentHeightPt } from '../insert/bandGeometry';
 import { bandInsertY } from '../insert/bandPlacement';
 import { BOXLESS_TYPES } from '../panel/itemView';
+import { record } from '../wire/record';
 import { moveOpFor, seqPosition } from './reorder';
 import type { RowSlot, VisibleRow } from './rowDrop';
 
@@ -92,12 +93,6 @@ export function acceptsFor(read: ReadFn, path: string, parent: string) {
 }
 
 const NO_MARGIN: PageMargin = [0, 0, 0, 0];
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** Where a tree drop puts a row that lands DIRECTLY in a header or footer. The
  * tree has no pointer position on the page, and a band child without a

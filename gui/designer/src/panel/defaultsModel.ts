@@ -7,6 +7,7 @@
 // builders with an omitted `path` (the document root).
 
 import type { Op } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { lengthOp, numberOp, plainTextOp } from './model';
 import { STYLE_FIELDS, type StyleFieldSpec } from './styleFieldSpecs';
 
@@ -63,12 +64,6 @@ export interface DefaultsView {
   readonly locale: string;
   readonly currency: string;
   readonly style: Readonly<Record<string, string>>;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** A scalar's display string: strings verbatim, numbers stringified, anything

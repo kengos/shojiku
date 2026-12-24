@@ -4,7 +4,7 @@
 // the enclosing row to top-level params.
 
 import { DOCUMENT_SCOPE } from '../panel/model';
-import { record } from './fieldDisplay';
+import { record } from '../wire/record';
 
 export const ARRAY_SOURCE_TYPES = new Set(['table', 'repeat', 'repeat_flow', 'list']);
 

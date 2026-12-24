@@ -13,6 +13,8 @@
 // externally-authored hostile value stays visible and clearable); whether one may
 // reach an inline style is `isHexColor`'s decision at the render site.
 
+import { record } from '../wire/record';
+
 /** The engine's header fill when no header style sets one
  * (`engine/layout/src/engine/table.rs` `TABLE_HEADER_FILL`). Mirrored here so an
  * unset header swatch shows the colour the page will actually carry; pinned
@@ -60,12 +62,6 @@ const EMPTY_BAND: BandView = {
   fontStyle: '',
   verticalAlign: '',
 };
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function text(value: unknown): string {
   return typeof value === 'string' ? value : '';

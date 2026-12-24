@@ -9,14 +9,9 @@
 import type { Op, SnippetValue } from '@shojiku/designer-core';
 import { parseTemplate, readTemplate } from '@shojiku/designer-core';
 import { MAX_FIELD_NAME_CHARS } from '../insert/fieldModel';
+import { record } from '../wire/record';
 import { DEFINITION_TYPES } from './definitionsEdit';
 import type { DefsNode } from './defsTree';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** Cap on a restored edit list — user-writable storage must not smuggle an
  * unbounded op array into every render's re-apply. Mirrors designer-core's

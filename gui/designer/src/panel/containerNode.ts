@@ -6,14 +6,9 @@
 // never disagree about what they are pointed at. Split from `layoutModel.ts`.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { frameOf } from './frameModel';
 import type { LayoutMode } from './layoutModel';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** A container as the layout controls see it: its mode, its `box` (`{}` when
  * absent or not a map) and its child list (`[]` when not a list). */

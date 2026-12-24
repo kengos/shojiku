@@ -13,8 +13,8 @@
 // field exactly as any other non-empty list does — the picker just offers no row
 // for it.
 
+import { record } from '../wire/record';
 import { MAX_DECLARED_FORMATS } from './caps';
-import { record } from './fieldDisplay';
 
 /** One declared variant. `label` is the author's words, empty when the entry
  * declares none (the picker then names the variant some other way). */

@@ -19,6 +19,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { isIdText } from '../ids/idEdit';
+import { record } from '../wire/record';
 
 /** Which endpoint value a field edits. `from`/`to` × `x`/`y`. */
 export const LINE_POINT_FIELDS = ['from.x', 'from.y', 'to.x', 'to.y'] as const;
@@ -61,12 +62,6 @@ export function isAnchored(view: LinePointsView, end: LineEnd): boolean {
 // against a hostile authored value.
 const MAX_LENGTH_CHARS = 32;
 const LENGTH_RE = /^-?\d+(?:\.\d+)?(%|pt|mm|cm|in|rem|em)?$/;
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** An authored endpoint value as its display text: a finite number verbatim,
  * an accepted length string verbatim, anything else empty (the field reads as

@@ -23,12 +23,7 @@ import type { Op } from '@shojiku/designer-core';
 import { STYLE_FIELDS } from '../panel/styleFieldSpecs';
 import { refuse, type StyleOpPlan } from '../panel/stylePlan';
 import { dedupe, MAX_STYLES } from '../panel/stylesModel';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
+import { record } from '../wire/record';
 
 /** The selected item's capturable inline style: exactly the `STYLE_FIELDS`
  * keys whose RAW value is a string or number scalar. A non-scalar value

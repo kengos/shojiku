@@ -8,6 +8,7 @@
 // The seam is the same one the styles registry uses: what the surface reads is
 // refused by nothing, while an op builder can decline (a null / empty batch).
 
+import { record } from '../wire/record';
 import {
   CUSTOM,
   type DimensionParts,
@@ -56,12 +57,6 @@ export type PageView =
       readonly custom: CustomDims;
       readonly dims: Dims | null;
     };
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** A wire dimension as text: a unit string verbatim, a bare number stringified,
  * anything else empty. */

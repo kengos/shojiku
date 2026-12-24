@@ -49,8 +49,8 @@
 // `__proto__`).
 
 import { MAX_TEMPLATE_BYTES_CEILING, parseTemplate, readTemplate } from '@shojiku/designer-core';
-import { record } from '../palette/fieldDisplay';
 import type { PaletteGroup } from '../palette/model';
+import { record } from '../wire/record';
 import { FORMAT_KINDS } from './model';
 import { NO_DECLARATIONS, push, type Walk, walkValue } from './usageWalk';
 

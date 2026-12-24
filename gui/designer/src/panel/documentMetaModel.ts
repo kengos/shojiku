@@ -10,6 +10,7 @@
 // the key rather than leaving an empty sequence behind.
 
 import type { Op } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { plainTextOp } from './model';
 
 /** The scalar metadata keys. (No array beside it: each of the three has its
@@ -34,12 +35,6 @@ export interface DocumentMetaView {
   readonly language: string;
   readonly keywords: readonly string[];
   readonly authors: readonly string[];
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** A scalar's display string: strings verbatim, numbers stringified, anything

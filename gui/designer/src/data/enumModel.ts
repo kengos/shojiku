@@ -17,8 +17,9 @@
 // than rewritten.
 
 import { MAX_SNIPPET_NODES, type Op, type SnippetValue } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { enumSpelledCanonically } from './enumSource';
-import { own, readSchemaNode, record } from './schemaNode';
+import { own, readSchemaNode } from './schemaNode';
 import { type NumberRefusal, parseNumber } from './valueRules';
 
 /** The engine's member cap (`MAX_ENUM_VALUES`, engine/core definitions schema;

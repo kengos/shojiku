@@ -12,13 +12,8 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { documentContentHeightPt } from '../insert/bandGeometry';
+import { record } from '../wire/record';
 import { readItem } from './placementModel';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 type Axis = 'x' | 'y' | 'w' | 'h';
 const AXES: readonly Axis[] = ['x', 'y', 'w', 'h'];

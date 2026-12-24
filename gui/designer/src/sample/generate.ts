@@ -8,15 +8,10 @@
 // workshop mode stub projection in the other direction is `inferStub.ts`.
 
 import { parseTemplate, readTemplate } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { generateRoot, genValue } from './genWalk';
 import { parseParams, serializeParams } from './model';
 import { baselineSynth, type ValueSynth } from './synth';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** Generate a full params document from a definitions schema (the blank-start
  * "generate sample data" CTA, and the seed for a preset with no draft yet).

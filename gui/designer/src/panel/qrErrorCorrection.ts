@@ -23,7 +23,8 @@
 //     column's `cell:` is an ordinary item and carries it.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 import { plainTextOp } from './model';
 
 /** The wire's levels, in the engine's own order (least to most damage

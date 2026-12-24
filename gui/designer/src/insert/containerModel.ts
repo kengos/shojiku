@@ -8,6 +8,7 @@
 // / tiled); placeholder text children carry no box so flex/grid sizes them.
 
 import type { SnippetValue } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 
 /** Picker bounds (a 6×4 trace grid). The shape mapper clamps ANY caller input
  * into these, so a hostile prop can never mint an oversized scaffold. */
@@ -85,12 +86,6 @@ export function containerSnippet(shape: ContainerShape, placeholderText: string)
  * an id handle. A bare `{type:text, text}` carries none. */
 const CONTENT_KEYS = ['data', 'box', 'style', 'styleNames', 'id'] as const;
 
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
-
 /** Whether `node` is an untouched placeholder slot — a scaffold text child the
  * user has not turned into content, so nest-into-slot may REPLACE it and a grid
  * shrink may DROP it silently. True iff it is a plain map of `type: text` with
@@ -102,15 +97,15 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
  * slot authored under a different locale's default reads as content, which is
  * the safe degradation (append/keep, never replace/drop). */
 export function isPlaceholderSlot(node: unknown, defaultText: string): boolean {
-  const record = asRecord(node);
-  if (record === undefined || record.type !== 'text') {
+  const slot = record(node);
+  if (slot === undefined || slot.type !== 'text') {
     return false;
   }
   for (const key of CONTENT_KEYS) {
-    if (record[key] !== undefined) {
+    if (slot[key] !== undefined) {
       return false;
     }
   }
-  const text = record.text;
+  const text = slot.text;
   return text === undefined || text === '' || text === defaultText;
 }

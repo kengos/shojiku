@@ -8,7 +8,7 @@
 // fields, never as a crash.
 
 import type { Op } from '@shojiku/designer-core';
-import { record } from './itemView';
+import { record } from '../wire/record';
 import { numberOp } from './model';
 
 /** The engine's `Repeat` modes, in its own declaration order. The wire values

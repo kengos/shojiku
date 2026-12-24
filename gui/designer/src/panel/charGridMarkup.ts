@@ -18,7 +18,7 @@
 //     `style` (`examples/typography/genkoyoshi-ja/templates.yml:26`).
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { record } from './itemView';
+import { record } from '../wire/record';
 import { plainTextOp } from './model';
 
 /** The engine capability the toggle is gated on. An engine that lacks it parses

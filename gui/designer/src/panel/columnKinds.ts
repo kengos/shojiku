@@ -10,6 +10,8 @@
 // `type` is a closed engine enum, so no other spelling reaches here as a valid
 // document; a non-string or unknown one reads as the default text.
 
+import { record } from '../wire/record';
+
 export type ColumnKind = 'text' | 'qr_code' | 'image' | 'cell';
 
 /** The order the control lists the kinds in. */
@@ -19,12 +21,6 @@ export const COLUMN_KINDS: readonly ColumnKind[] = ['text', 'qr_code', 'image', 
 export const COLUMN_TYPE_CAPABILITY = 'table.column.type';
 /** The capability that admits a column's `cell:` sub-template. */
 export const COLUMN_CELL_CAPABILITY = 'table.column.cell';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** The kind of one materialized column entry (hostile shapes read as text). */
 export function columnKindOf(column: unknown): ColumnKind {
