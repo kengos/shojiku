@@ -151,6 +151,15 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # codeql.yml calls two actions of github/codeql-action, `init` and
+    # `analyze`, and `analyze` fails when `init` ran at another version. A
+    # pull request that moves only one of them always fails the
+    # `CodeQL — actions` job, so this group puts both in one pull request.
+    # Dependabot still opens a separate pull request for every action outside
+    # this group.
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action/*"]
 
   # gui/ is a pnpm workspace (designer, designer-core, designer-app); point at
   # the root that owns pnpm-workspace.yaml + pnpm-lock.yaml and dependabot
