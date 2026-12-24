@@ -18,8 +18,7 @@ import { Modal } from '../ui/Modal';
  * this dialog) or a chrome error KEY the dialog surfaces (provider failure /
  * refused reply — the generic keys, never provider internals). */
 export type CopilotRunOutcome =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true } | { readonly ok: false; readonly error: string };
 
 export interface CopilotDialogProps {
   readonly onClose: () => void;

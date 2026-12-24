@@ -45,11 +45,7 @@ export function sanitizeDefsEdits(raw: unknown): readonly Op[] {
 
 /** Typed refusals the add-item form surfaces (`data.error.*` chrome keys). */
 export type AddFieldRefusal =
-  | 'empty_name'
-  | 'name_too_long'
-  | 'key_exists'
-  | 'name_has_dot'
-  | 'name_invisible';
+  'empty_name' | 'name_too_long' | 'key_exists' | 'name_has_dot' | 'name_invisible';
 
 export type AddFieldPlan =
   | { readonly ok: true; readonly op: Op; readonly keysPath: readonly string[] }

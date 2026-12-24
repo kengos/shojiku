@@ -26,9 +26,7 @@ export type ScalarValue = string | number | boolean;
  * text snippet would be a second grammar inside the op wire, and a JS value
  * cannot carry aliases/anchors, so the alias-bomb surface never opens. */
 export type SnippetValue =
-  | ScalarValue
-  | readonly SnippetValue[]
-  | { readonly [key: string]: SnippetValue };
+  ScalarValue | readonly SnippetValue[] | { readonly [key: string]: SnippetValue };
 
 export type Op =
   | {

@@ -19,14 +19,7 @@ export type MovablePlace = 'absolute' | 'band' | 'positioned';
 export type ReorderPlace = 'flow' | 'flex';
 /** Why a box is neither movable nor reorderable — the user-facing reason. */
 export type FixedReason =
-  | 'grid'
-  | 'repeat'
-  | 'noBox'
-  | 'anchored'
-  | 'relative'
-  | 'flowPositioned'
-  | 'section'
-  | 'unknown';
+  'grid' | 'repeat' | 'noBox' | 'anchored' | 'relative' | 'flowPositioned' | 'section' | 'unknown';
 
 /** What the canvas may do with a box: drag-move (absolute track, carrying
  * the authored x/y bases the plans commit against), drag-reorder (flow/flex

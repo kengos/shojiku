@@ -36,8 +36,7 @@ export const MAX_BATCH_OPS = 256;
  * failed (or the batch-level rejection at 0), and the document is left
  * byte-exact as it was before the batch. */
 export type BatchResult =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly error: OpError; readonly index: number };
+  { readonly ok: true } | { readonly ok: false; readonly error: OpError; readonly index: number };
 
 /** The document read contract every pure model in the Designer consults —
  * `Editor.read` (and the React controller's `read`, which wraps it). It lives

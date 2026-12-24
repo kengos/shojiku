@@ -49,8 +49,7 @@ export interface ColumnMetric {
 /** Untagged on the wire: a horizontal item carries `lines`, a vertical
  * one `columns` — switch on the present key. */
 export type TextMetrics =
-  | { readonly lines: readonly LineMetric[] }
-  | { readonly columns: readonly ColumnMetric[] };
+  { readonly lines: readonly LineMetric[] } | { readonly columns: readonly ColumnMetric[] };
 
 /** One laid-out item placement: its structural `path` (the primary key for
  * correlating canvas geometry to a YAML node), an optional authored `id`, and

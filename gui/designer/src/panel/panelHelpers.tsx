@@ -16,13 +16,7 @@ import { bindingScopeFor, type PickerOption, scopeAuthorable } from './pickerMod
  * (`help.<topic>.title` / `.body`), so adding a topic is adding its two strings
  * rather than another branch here. */
 export type HelpTopic =
-  | 'content'
-  | 'spans'
-  | 'style'
-  | 'placement'
-  | 'placementChild'
-  | 'ruby'
-  | 'textMark';
+  'content' | 'spans' | 'style' | 'placement' | 'placementChild' | 'ruby' | 'textMark';
 
 /** The topics whose `?` BODY lives under `help.<topic>.body`, for a field-level
  * `?` rendered through `FieldHelp`. NOT a census of every field that carries
@@ -37,12 +31,7 @@ export type HelpTopic =
  * its BEHAVIOUR is already carried by the section's own hint line. Each value is
  * the catalog segment, exactly as `HelpTopic` is. */
 export type FieldHelpTopic =
-  | 'rulingWidth'
-  | 'rubySize'
-  | 'kinsoku'
-  | 'styleNames'
-  | 'link'
-  | 'errorCorrection';
+  'rulingWidth' | 'rubySize' | 'kinsoku' | 'styleNames' | 'link' | 'errorCorrection';
 
 /** The `?` for one field, as opposed to `HelpfulHeading`'s for a whole section.
  * It renders the icon alone: the field's own label is right beside it, so a

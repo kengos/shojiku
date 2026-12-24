@@ -9,12 +9,7 @@ import type { PasteGrid } from './pasteGrid';
 import type { ScaffoldColumn, ScaffoldSpec } from './scaffold';
 
 export type PasteRefusal =
-  | 'empty'
-  | 'no_columns'
-  | 'no_rows'
-  | 'key_exists'
-  | 'invalid_params'
-  | 'insert_failed';
+  'empty' | 'no_columns' | 'no_rows' | 'key_exists' | 'invalid_params' | 'insert_failed';
 
 /** A fresh top-level params key not already taken (`table`, `table_2`, …). */
 export function freshSourceKey(base: string, existing: Iterable<string>): string {

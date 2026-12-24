@@ -27,8 +27,7 @@ import { readStylesView, type StyleEntry } from './stylesModel';
 
 /** The open Modal form: a blank create, or an edit seeded from a style. */
 type FormState =
-  | { readonly mode: 'create' }
-  | { readonly mode: 'update'; readonly entry: StyleEntry };
+  { readonly mode: 'create' } | { readonly mode: 'update'; readonly entry: StyleEntry };
 
 export interface StylesManagerProps {
   readonly controller: EditorController;
