@@ -12,6 +12,8 @@
 // (`TableItem::auto_page_break` and its siblings): only a real `false` turns a
 // default-on flag off, only a real `true` turns a default-off flag on.
 
+import { record } from '../wire/record';
+
 /** The engine's auto-row floor when `row.minHeight` is unset
  * (`RowSpec::min_height`, 24pt). The height steppers start from it. */
 export const DEFAULT_ROW_MIN_HEIGHT = 24;
@@ -39,12 +41,6 @@ export interface TableSettingsView {
   readonly autoPageBreak: boolean;
   readonly repeatHeader: boolean;
   readonly keepTogether: boolean;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** An own key's value, never one reached through the prototype. */

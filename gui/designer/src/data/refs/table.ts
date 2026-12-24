@@ -4,7 +4,8 @@
 // header group's `label`.
 
 import { bindingKey } from '../../palette/bindingRefs';
-import { pickLabel, record } from '../../tree/nodeFields';
+import { pickLabel } from '../../tree/nodeFields';
+import { record } from '../../wire/record';
 import { recordInline, recordWhole, type Sink, type Site } from './collect';
 import { frameOf } from './item';
 import { NO_SHADOW, type RefOwner } from './types';

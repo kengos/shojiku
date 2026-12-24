@@ -11,14 +11,9 @@
 // which resolves the same own > named-styles chain for a single length.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { allBlank, type SideMap, uniform } from './borderSides';
 import type { BorderProp, BorderView } from './borderTypes';
-
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];

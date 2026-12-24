@@ -11,10 +11,11 @@
 // `usage.ts` and the search filter in `filter.ts`.
 
 import { parseTemplate, readTemplate } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { MAX_PALETTE_FIELDS, MAX_PALETTE_GROUPS } from './caps';
 import type { DeclaredFormat } from './declaredFormats';
 import type { EnumOption } from './fieldDisplay';
-import { clip, record, text } from './fieldDisplay';
+import { clip, text } from './fieldDisplay';
 import { arrayGroup, collectFields, leafField } from './schemaWalk';
 
 /** Which data field a jump into the fullscreen data-item editor should open

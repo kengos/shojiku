@@ -23,6 +23,7 @@
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
 import type { PlacedBox } from '../engine/types';
+import { record } from '../wire/record';
 import { lineAnchored, linePinOps } from './bodyLines';
 import { NO_BOX_WIRE_TYPES } from './itemView';
 import { childMarginInset, type PlacementGeometry } from './placementGeometry';
@@ -44,12 +45,6 @@ export const FLOW_ONLY_TYPES: ReadonlySet<string> = new Set([
 ]);
 
 export type BodyMode = 'flow' | 'absolute';
-
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** The body's mode, `null` for anything else (hostile — no switch offered). */
 export function bodyMode(read: ReadFn): BodyMode | null {

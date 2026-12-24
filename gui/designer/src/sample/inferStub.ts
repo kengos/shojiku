@@ -8,14 +8,9 @@
 // structure.
 
 import { parseTemplate, serializeTemplate } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { MAX_GEN_DEPTH } from './genWalk';
 import { parseParams } from './model';
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** Infer one schema node from a JSON value (the stub projection). Keys come
  * from `Object.keys`, so `obj[key]` reads the own value even for a `__proto__`

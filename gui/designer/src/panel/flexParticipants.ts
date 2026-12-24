@@ -12,6 +12,8 @@
 // (engine/layout/src/engine/flex/kind.rs), `UNMEASURED_TYPES` the kinds
 // `max_content_width` answers `None` for (engine/layout/src/engine/intrinsic.rs).
 
+import { record } from '../wire/record';
+
 /** The item types the engine lays out as flex/grid children (when they author
  * neither `box.x` nor `box.y`). */
 export const FLEX_ITEM_TYPES: ReadonlySet<string> = new Set([
@@ -39,12 +41,6 @@ export const UNMEASURED_TYPES: ReadonlySet<string> = new Set([
   'char_grid',
   'table',
 ]);
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** The child's `box` map (`{}` when absent or not a map). */
 export function boxOf(child: unknown): Readonly<Record<string, unknown>> {

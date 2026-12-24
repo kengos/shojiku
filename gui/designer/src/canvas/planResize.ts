@@ -7,9 +7,10 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
+import { record } from '../wire/record';
 import { type AxisGuide, axisGuide, type GuideLine, guideLineFor } from './guides';
 import { ptLength, snapLength } from './lengths';
-import { baseLength, manipulationFor, record } from './manipulate';
+import { baseLength, manipulationFor } from './manipulate';
 import {
   axisOp,
   guideTargets,

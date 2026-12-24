@@ -12,7 +12,8 @@ import type { Op } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
 import { chipWire } from '../text/chipModel';
 import { parseRawSegments } from '../text/interpolate';
-import { type ContentMode, type ItemView, record } from './itemView';
+import { record } from '../wire/record';
+import type { ContentMode, ItemView } from './itemView';
 
 /** A number-or-unit-string value: a bare number is authored as a number (so the
  * round-trip form is preserved), anything else (`"50%"`, `"8mm"`) as a string. */

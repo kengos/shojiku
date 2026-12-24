@@ -18,6 +18,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { ownerPathOf } from '../tree/itemsPath';
 import { insideSubTemplate } from '../tree/subTemplate';
+import { record } from '../wire/record';
 import { BOXLESS_TYPES } from './itemView';
 
 /** How the selected item gets its position — the field/segment shape follows.
@@ -32,12 +33,6 @@ export interface Placement {
   readonly pinned: boolean;
   /** `flow` only: `box.y` is authored (drives the "y is ignored" hint). */
   readonly ignoredY: boolean;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** The item map at `path`, or `undefined` on a non-map / a read throw (an

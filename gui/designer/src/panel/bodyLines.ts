@@ -14,14 +14,9 @@
 import type { Op } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import type { PlacedBox } from '../engine/types';
+import { record } from '../wire/record';
 
 type Ends = { readonly fx: number; readonly fy: number; readonly tx: number; readonly ty: number };
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 const round = (value: number) => Math.round(value * 100) / 100;
 

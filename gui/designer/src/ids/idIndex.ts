@@ -9,7 +9,7 @@
 // must not decide a write.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { record } from '../tree/nodeFields';
+import { record } from '../wire/record';
 import { type IdHolder, type IdRef, newWalk, type Owner, walkColumn, walkItem } from './walk';
 
 export interface IdIndex {

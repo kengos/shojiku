@@ -9,6 +9,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { itemPosition } from '../tree/itemsPath';
+import { record } from '../wire/record';
 import { isPlaceholderSlot } from './containerModel';
 import { type InsertTarget, resolveInsertTarget } from './model';
 
@@ -19,12 +20,6 @@ import { type InsertTarget, resolveInsertTarget } from './model';
 export type ContainerInsertTarget =
   | { readonly mode: 'nest'; readonly path: string; readonly index: number }
   | { readonly mode: 'append'; readonly target: InsertTarget };
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** The container sequence + index a nest-into-slot would replace, or `null`
  * when the selection is not a placeholder slot directly inside a container: the

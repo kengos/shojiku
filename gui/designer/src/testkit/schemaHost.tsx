@@ -9,7 +9,6 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { type ReactNode, useState } from 'react';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-import { record } from '../panel/itemView';
 import {
   type FieldEdit,
   type FieldValues,
@@ -18,6 +17,7 @@ import {
 } from '../panel/schema/fieldEdit';
 import { SchemaFields } from '../panel/schema/SchemaFields';
 import type { SchemaContext } from '../panel/schema/widgetTypes';
+import { record } from '../wire/record';
 
 /** Where both hosts edit. */
 export const STYLE_BASE = ['styles', 's'];

@@ -14,6 +14,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { formatLength, readLength } from '../canvas/lengths';
 import type { BoxIndex, BoxRect, PlacedBox } from '../engine/types';
 import { ownerPathOf } from '../tree/itemsPath';
+import { record } from '../wire/record';
 import { type Placement, readItem } from './placementModel';
 
 /** The resolved-geometry inputs the panel threads down: the last-good inspect
@@ -41,12 +42,6 @@ export interface ResolvedPlacement {
   readonly y: number | null;
   readonly w: number | null;
   readonly h: number | null;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** The first `PlacedBox` at `path` across all pages (a placeable item appears

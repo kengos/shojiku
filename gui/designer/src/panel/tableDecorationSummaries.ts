@@ -8,7 +8,8 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { formatList } from '../i18n/format';
-import { namedValue, ownValue, readRecord, record } from './borderModel';
+import { record } from '../wire/record';
+import { namedValue, ownValue, readRecord } from './borderModel';
 import { allEqual } from './borderSides';
 import type { BorderView } from './borderTypes';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';

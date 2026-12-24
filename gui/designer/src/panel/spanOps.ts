@@ -18,7 +18,8 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readItem } from '../text/declModel';
 import type { RunPlan } from '../text/runIdentity';
 import type { SerializedRun } from '../text/runSerialize';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 import { spanPath } from './spanLinkOps';
 import {
   inheritedBinding,

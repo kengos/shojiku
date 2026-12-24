@@ -17,6 +17,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { itemsOf } from '../tree/itemsPath';
+import { record } from '../wire/record';
 import { lengthOp } from './model';
 
 /** Ingress caps: never author a value the engine would warn on or discard
@@ -24,12 +25,6 @@ import { lengthOp } from './model';
  * hostile paste cannot land an absurd weight/gap in the wire. */
 export const MAX_FLEX_GROW = 1000;
 export const MAX_GAP_PT = 10000;
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** A row ↔ stack switch's edit (the arrangement segment reaches it through
  * `modeSwitchOps`) — the same key the insert scaffold authors. */

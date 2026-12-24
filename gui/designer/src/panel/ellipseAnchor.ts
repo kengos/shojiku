@@ -14,7 +14,8 @@
 //     so the builder is told which coordinates the document actually carries.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { readRecord, record } from './borderModel';
+import { record } from '../wire/record';
+import { readRecord } from './borderModel';
 
 /** What the panel needs to know about an ellipse's anchoring. */
 export interface EllipseAnchorView {

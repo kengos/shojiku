@@ -17,8 +17,9 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { itemPosition } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
+import { record } from '../wire/record';
 import { type Receiver, typeFitsOwner } from './dnd';
-import { baseLength, record } from './manipulate';
+import { baseLength } from './manipulate';
 import type { PageMargin } from './marginGuide';
 import { axisOp } from './plan';
 

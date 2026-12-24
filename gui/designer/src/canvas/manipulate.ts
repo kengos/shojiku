@@ -11,6 +11,7 @@ import { BOXLESS_TYPES } from '../panel/itemView';
 import { itemsOwner } from '../tree/itemsPath';
 import { seqPosition } from '../tree/reorder';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
+import { record } from '../wire/record';
 import { type ReorderContext, reorderContext } from './dnd';
 import { type AuthoredLength, ptLength, readLength } from './lengths';
 
@@ -34,15 +35,6 @@ export type Manipulation =
     }
   | { readonly kind: 'reorder'; readonly place: ReorderPlace; readonly context: ReorderContext }
   | { readonly kind: 'fixed'; readonly reason: FixedReason };
-
-/** Narrow an untrusted materialized value to a plain object, or `undefined`.
- * The ONE guard every document read in this area goes through — exported for
- * the plan and handle models, which read the same untrusted nodes. */
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function fixed(reason: FixedReason): Manipulation {
   return { kind: 'fixed', reason };

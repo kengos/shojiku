@@ -24,7 +24,7 @@ succeeded.
   `MAX_ENUM_OPTIONS`/`MAX_DECLARED_FORMATS`/`MAX_WALK_DEPTH`), shared by the display narrowing,
   both walks and the definitions view.
 - `palette/fieldDisplay.ts` — per-value display narrowing over untrusted
-  text: `record`/`clip`/`text`, `sampleDisplay` (containers as bounded
+  text: `clip`/`text`, `sampleDisplay` (containers as bounded
   JSON; a circular structure reads as `''`), `displayType` (mirrors the
   engine's `(type, format)` map — its result feeds a CLOSED
   `palette.type.*` label map, so a document string never composes a
@@ -32,9 +32,9 @@ succeeded.
   `enumMember` (bare scalar | `{value, label}` → typed value + clipped
   label; malformed/container/inherited shapes → `undefined`),
   `enumOptions` (bounded `EnumOption {value, label}` display list),
-  `enumValues` (the values alone). Read by the two walks, the
-  definitions view and the drag/cell-target planners, plus
-  `panel/pickerModel` (`sampleDisplay`) and `sample/genWalk`
+  `enumValues` (the values alone). Read by the definitions walk
+  (`palette/schemaWalk`), the palette, the data-item editor (`data/`) and
+  the sample editor (`sample/`), plus `panel/pickerModel` (`sampleDisplay`) and `sample/genWalk`
   (`enumMember` — the generator picks the VALUE in its declared type).
 - `palette/declaredFormats.ts` — `declaredFormats`: a field's
   `displayFormats` as the PLACEMENT side reads it (`DeclaredFormat {id,
@@ -626,7 +626,7 @@ and `edit.ts` both import `model.ts` and never each other.
   (single path / one per row of the carrying table / none for a table
   nested in another table's rows).
 - `data/schemaNode.ts` — `readSchemaNode` (the ONE raw read of a schema
-  node at a keys path, own-property guarded, never throws) + `own` / `record`;
+  node at a keys path, own-property guarded, never throws) + `own`;
   shared by every reader below.
 - `data/definitionsEdit.ts` — pure definitions-edit model:
   `readDefinitionField` (title/type/format/description/version at a keys

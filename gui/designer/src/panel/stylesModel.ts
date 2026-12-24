@@ -12,6 +12,7 @@
 // selection-capture model under `styles/` needs it alongside `MAX_STYLES` —
 // registry vocabulary a capture reuses, not something specific to renaming.
 
+import { record } from '../wire/record';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 
 /** The engine's `styles:` registry cap (`MAX_STYLES`) — creating past it would
@@ -26,12 +27,6 @@ export interface StyleEntry {
   readonly name: string;
   readonly style: Readonly<Record<string, string>>;
   readonly values: Readonly<Record<string, unknown>>;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 function display(value: unknown): string {

@@ -33,9 +33,10 @@
 // supplies a colour. Filed rather than bodged.
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { type CascadeContext, cascadeContext, levelValue, record } from '../toolbar/cascade';
+import { type CascadeContext, cascadeContext, levelValue } from '../toolbar/cascade';
 import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
 import { BOLD_VALUE } from '../toolbar/model';
+import { record } from '../wire/record';
 
 /** One band's context: its own `style`/`styleNames` as the item, with the table
  * pushed in as the innermost ancestor layer ahead of whatever the table itself

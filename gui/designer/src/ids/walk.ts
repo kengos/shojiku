@@ -13,7 +13,8 @@
 // and a truncated walk must never back a uniqueness or cascade decision).
 
 import { MAX_TREE_DEPTH } from '../tree/model';
-import { bindingKey, pickLabel, record, spanLabel } from '../tree/nodeFields';
+import { bindingKey, pickLabel, spanLabel } from '../tree/nodeFields';
+import { record } from '../wire/record';
 import type { IdHolder, IdWalk, Owner } from './holders';
 
 export type { IdHolder, IdRef, IdWalk, Owner } from './holders';

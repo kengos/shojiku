@@ -8,6 +8,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { formatPath, parsePath } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 
 export interface GroupRow {
   /** The group's heading label ('' when unset/not a string). */
@@ -16,12 +17,6 @@ export interface GroupRow {
    * numbers stringified — the GUI never re-parses a wire value it did not
    * write). */
   readonly span: string;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** The header groups of a materialized table node; `null` when the node

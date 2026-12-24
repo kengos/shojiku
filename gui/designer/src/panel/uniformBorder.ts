@@ -37,7 +37,8 @@
 // So does the `MAX_STYLE_NAMES` (16) window: `resolveUniform` applies none, so
 // "later name wins" is really "later of however many the engine reads".
 
-import { namedValue, ownValue, record } from './borderModel';
+import { record } from '../wire/record';
+import { namedValue, ownValue } from './borderModel';
 import { display } from './itemView';
 
 /** Where a uniform border value came from. */

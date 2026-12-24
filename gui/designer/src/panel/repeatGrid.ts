@@ -16,7 +16,8 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 import { MAX_GAP_PT } from './layoutOps';
 import { lengthOp, plainTextOp } from './model';
 

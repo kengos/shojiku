@@ -15,9 +15,10 @@
 // named style is exactly the re-resolution the boundary above forbids — the
 // panel names the styles instead.
 
-import { display, record } from '../panel/itemView';
+import { display } from '../panel/itemView';
 import { MAX_SPANS } from '../panel/spansModel';
 import { combineToken } from '../panel/typesettingModel';
+import { record } from '../wire/record';
 
 /** The wire's `textDecoration` values, snake_case on the wire — NOT the
  * camelCase every other key uses (`engine/core/src/style/decoration.rs`).

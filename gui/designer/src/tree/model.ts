@@ -48,7 +48,8 @@ export interface TreeView {
   readonly truncated: boolean;
 }
 
-import { bindingKey, pickLabel, record, spanLabel } from './nodeFields';
+import { record } from '../wire/record';
+import { bindingKey, pickLabel, spanLabel } from './nodeFields';
 
 export { MAX_LABEL_CHARS } from './nodeFields';
 

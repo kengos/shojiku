@@ -6,8 +6,8 @@
 // refuses.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { readLength } from './lengths';
-import { record } from './manipulate';
 
 /** The 8 resize handles, clockwise from the top-left corner. */
 export type Handle = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';

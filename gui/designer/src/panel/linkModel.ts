@@ -16,7 +16,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { readItem } from '../text/declModel';
-import { record } from './itemView';
+import { record } from '../wire/record';
 
 /** The item types whose wire struct carries a `link:` key. `qr_code` and
  * `char_grid` are separate structs and take none, so offering them the field

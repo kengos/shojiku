@@ -10,6 +10,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { formatPath, parsePath } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { type ColumnKind, columnKindOf } from './columnKinds';
 import { type ItemView, readItemView } from './itemView';
 
@@ -47,12 +48,6 @@ function displayLength(value: unknown): string {
     return value;
   }
   return typeof value === 'number' && Number.isFinite(value) ? String(value) : '';
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** The columns of a materialized table node; `null` when the node carries no

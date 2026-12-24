@@ -10,9 +10,9 @@ import type { BoxRect, PlacedBox } from '../engine/types';
 import { BODY_ITEMS_PATH } from '../insert/model';
 import { bindingScopeFor } from '../panel/pickerModel';
 import { seqLength } from '../tree/selection';
+import { record } from '../wire/record';
 import { cellUnder } from './cellTarget';
 import type { PaletteDragPayload } from './dragSnippet';
-import { record } from './fieldDisplay';
 
 /** Where a palette drop lands in the flow body. `line` is the insertion
  * indicator (in page-pt space), `null` at the append fallback. */

@@ -8,8 +8,8 @@
 // predicate (validate/schema.rs) — labels print only for a field whose mapped
 // type is plain text. Drift-pinned against those sources.
 
+import { record } from '../wire/record';
 import type { EnumRow, EnumValue } from './enumModel';
-import { record } from './schemaNode';
 
 /** The engine's field type for `(type, format)`, as `mapped()` decides it:
  * a number / integer is a number unless a currency / percentage / quantity

@@ -7,10 +7,10 @@
 // entry point only needs the roots.
 
 import { ARRAY_SOURCE_TYPES, bindingKey, bindingScope } from '../palette/bindingRefs';
-import { record } from '../palette/fieldDisplay';
 import type { PaletteGroup } from '../palette/model';
 import { MAX_USAGE_DEPTH, MAX_USAGE_NODES } from '../styles/usage';
 import { type Declaration, narrowDeclarations } from '../text/declModel';
+import { record } from '../wire/record';
 import { chipFormats } from './chipRefs';
 import { datedBinding, datedChip } from './datedBinding';
 import type { FormatRef } from './usage';

@@ -433,9 +433,8 @@ hostile geometry degrades to null before it can reach an op.
   (ending at `.cell` / `.item`) is `repeat` like everything under it,
   which is why this asks `tree/subTemplate`'s WIDENED
   `isOrInsideSubTemplate` — the frames used to fall to `section`.
-  Exports the untrusted-node read guards
-  `record` + `baseLength` the plan/handle models share; the `noBox`
-  refusal reads `panel/itemView.ts`'s shared `BOXLESS_TYPES` — so the
+  Exports `baseLength`, which `canvas/planResize.ts` and
+  `canvas/reparent.ts` share; the `noBox` refusal reads `panel/itemView.ts`'s shared `BOXLESS_TYPES` — so the
   plain-rule insert lands as an item the panel's endpoint fields are the
   only way to move.
 - `canvas/plan.ts` — the plan VOCABULARY + shared commit math:

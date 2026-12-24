@@ -23,6 +23,7 @@
 // `__proto__`).
 
 import { MAX_TEMPLATE_BYTES_CEILING, parseTemplate, readTemplate } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 
 /** Nesting cap — bounds hostile deep nesting / cyclic materialized structure. */
 export const MAX_USAGE_DEPTH = 32;
@@ -64,12 +65,6 @@ export interface StyleRef {
 export interface StyleUsage {
   readonly refs: Map<string, readonly StyleRef[]>;
   readonly truncated: boolean;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** Mutable walk state: the node budget, the truncation flag, and the

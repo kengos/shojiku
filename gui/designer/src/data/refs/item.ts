@@ -5,7 +5,7 @@
 
 import { ARRAY_SOURCE_TYPES, bindingKey, bindingScope } from '../../palette/bindingRefs';
 import { narrowDeclarations } from '../../text/declModel';
-import { record } from '../../tree/nodeFields';
+import { record } from '../../wire/record';
 import { recordInline, recordWhole, type Sink, type Site } from './collect';
 import type { Carrier, RefOwner } from './types';
 

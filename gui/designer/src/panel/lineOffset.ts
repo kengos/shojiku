@@ -15,6 +15,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
+import { record } from '../wire/record';
 import type { LineEnd } from './linePoints';
 
 export type OffsetAxis = 'x' | 'y';
@@ -50,12 +51,6 @@ const MAX_MAGNITUDE = 1e21;
 const NUMERAL_RE = /^-?\d+(?:\.\d+)?$/;
 
 const ABSENT: OffsetAxisView = { text: '', present: false, readable: true };
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function axisView(map: Record<string, unknown>, axis: OffsetAxis): OffsetAxisView {
   if (!Object.hasOwn(map, axis)) {

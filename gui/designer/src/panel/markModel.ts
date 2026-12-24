@@ -15,6 +15,7 @@
 // truncated rather than dropped.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 
 export { valueFormFor } from './rowConditionsModel';
 
@@ -59,12 +60,6 @@ export interface MarkRow {
 /** Longest display string a hostile document can put in the row — the
  * `visibilityModel` bound, for the same reason. */
 const MAX_DISPLAY = 80;
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 function text(value: unknown): string {
   if (typeof value !== 'string') {

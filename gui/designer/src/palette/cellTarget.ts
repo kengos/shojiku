@@ -7,7 +7,7 @@
 
 import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
-import { record } from './fieldDisplay';
+import { record } from '../wire/record';
 
 /** The sub-template keys whose `items` a drop can enter: a table column's
  * `cell:`, a `repeat` cell, a `repeat_flow` card's `item:`. */

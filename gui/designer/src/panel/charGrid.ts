@@ -13,7 +13,8 @@
 // UNSET — never a throw, never a partial object with holes.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 import { lengthOp, plainTextOp } from './model';
 
 /** The item type this section edits. */

@@ -5,6 +5,7 @@
 // actually changed, and drop a key rather than authoring the engine's default.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { type BorderStyleValue, MAX_STROKE_WIDTH } from './borderTypes';
 
 /** A line's stroke, as the panel edits it. `color: ''` = the engine default
@@ -15,12 +16,6 @@ export interface LineStyleView {
   readonly width: string;
   readonly color: string;
   readonly style: BorderStyleValue;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** A finite non-negative number as its authored text; anything else (hostile

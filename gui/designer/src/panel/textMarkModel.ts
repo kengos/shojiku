@@ -26,7 +26,8 @@
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { readItem } from '../text/declModel';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 import { readMark } from './markModel';
 import { bindMarkOps, unbindMarkOps } from './markOps';
 

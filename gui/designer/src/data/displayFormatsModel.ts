@@ -18,7 +18,8 @@
 
 import { MAX_SNIPPET_NODES, type Op, type SnippetValue } from '@shojiku/designer-core';
 import { moveOpFor } from '../tree/reorder';
-import { own, readSchemaNode, record } from './schemaNode';
+import { record } from '../wire/record';
+import { own, readSchemaNode } from './schemaNode';
 
 /** One declared variant; an empty `label` is written as no `label` at all. */
 export interface FormatRow {

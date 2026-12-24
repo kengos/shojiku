@@ -24,7 +24,8 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readItem } from '../text/declModel';
-import { display, record } from './itemView';
+import { record } from '../wire/record';
+import { display } from './itemView';
 
 /** The engine capability an older build lacks — it rejects `ruby` at PARSE. */
 export const RUBY_CAPABILITY = 'text.ruby';

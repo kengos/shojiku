@@ -17,7 +17,7 @@
 import type { CatalogField } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
-import { record } from '../itemView';
+import { record } from '../../wire/record';
 import { type FieldEdit, type FieldValues, isSet, sameValue, valueAt } from './fieldEdit';
 import { blocksOf, rowsOf } from './fieldGroups';
 import { ReadOnlyRow } from './ReadOnlyRow';

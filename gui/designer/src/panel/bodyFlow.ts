@@ -6,8 +6,9 @@
 // other direction, and the wire it switches between, is `bodyModel`.
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { lineFlowOps, lineTop } from './bodyLines';
-import { BODY_PATH, bodyMode, children, ITEMS, record } from './bodyModel';
+import { BODY_PATH, bodyMode, children, ITEMS } from './bodyModel';
 import { topRegion } from './bodyRegion';
 import { REQUIRED_BOX_WIRE_TYPES } from './itemView';
 

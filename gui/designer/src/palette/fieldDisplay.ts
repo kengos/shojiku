@@ -1,16 +1,11 @@
 // Display narrowing for the palette's UNTRUSTED sources: definitions text is
 // host-supplied in hosted mode, so every string that reaches the DOM is
 // clipped and every list is capped. Shared by the definitions walk
-// (`model.ts`), the template walk (`bindings.ts`) and the two panel models
-// that mirror the engine's type table (`panel/pickerModel`, `panel/formatModel`).
+// (`schemaWalk.ts`), the palette, the data-item editor (`data/`), the sample
+// editor (`sample/`) and the panel's binding picker (`panel/pickerModel`).
 
+import { record } from '../wire/record';
 import { MAX_ENUM_OPTIONS, MAX_TEXT_CHARS } from './caps';
-
-export function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 export function clip(value: string): string {
   return value.length > MAX_TEXT_CHARS ? `${value.slice(0, MAX_TEXT_CHARS)}…` : value;

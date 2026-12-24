@@ -55,6 +55,12 @@ session/tree/sidebar surfaces, the hook registry, and the test substrate.
   hostile node must stay deletable, and an op aimed at a ghost path is rejected
   by the op layer.
 
+## Values read from a document (`src/wire/`)
+
+- `wire/record.ts` — `record(value)`: the value when it is a map (an object
+  that is not `null` and not an array), else `undefined`. Import it to narrow
+  a value read from a document before reading keys off it.
+
 ## Layer tree + breadcrumb
 
 - `tree/model.ts` — pure layer-tree model: `buildTree(text)` → `TreeView`
@@ -73,7 +79,7 @@ session/tree/sidebar surfaces, the hook registry, and the test substrate.
   reports that one exists, which is what explains a COLLAPSED item whose row
   highlights nothing on canvas because it emits no placed box.
   `tree/nodeFields.ts` holds the pure field readers the node builders share
-  (`record`/`pickLabel`/`labelLine`/`bindingKey` + `MAX_LABEL_CHARS`), split
+  (`pickLabel`/`labelLine`/`bindingKey` + `MAX_LABEL_CHARS`), split
   out for the line budget — nothing there walks or recurses. `labelLine` is
   what keeps a MULTI-LINE value readable in a `nowrap` row: the first line plus
   a ` ⏎…` marker, the marker appended after clipping against a budget that pays

@@ -19,6 +19,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
 import { itemPosition, itemsOf, itemsOwner } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
+import { record } from '../wire/record';
 
 /** The drag axis: `y` for a column/flow stack, `x` for a `direction: row`. */
 export type Axis = 'x' | 'y';
@@ -29,12 +30,6 @@ export interface ReorderContext {
   /** The dragged child's document index. */
   readonly from: number;
   readonly axis: Axis;
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** The owners of an `items` list, kept apart because the engine's placement

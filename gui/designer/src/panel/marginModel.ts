@@ -11,6 +11,7 @@
 // default, and the first edit replaces it.
 
 import type { Op } from '@shojiku/designer-core';
+import { record } from '../wire/record';
 import { stepNumeral } from './model';
 
 export type MarginMode = 'uniform' | 'perSide';
@@ -45,12 +46,6 @@ export interface MarginView {
    * `unknown` is a node no form describes, whose shown values are the default
    * rather than the document's. */
   readonly backing: 'none' | 'scalar' | 'map' | 'unknown';
-}
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
 }
 
 /** A wire side value as text: a string verbatim, a finite number stringified,

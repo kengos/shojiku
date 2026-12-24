@@ -15,6 +15,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { FORMAT_DEFAULT_TYPES } from '../formats/model';
+import { record } from '../wire/record';
 
 /** The slots whose value may be an inline `{ pattern }`. `NamedFormatKind` is
  * `Date | Datetime` only; on the other four types an inline pattern warns
@@ -29,12 +30,6 @@ export type FormatDefaultValue =
   | { readonly kind: 'inline'; readonly pattern: string };
 
 const UNSET: FormatDefaultValue = { kind: 'unset' };
-
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined;
-}
 
 /** Read one slot. A garbage value (a number, a list, a map without a string
  * `pattern`) reads as UNSET — the row then shows the locale default, which is

@@ -11,7 +11,8 @@
 // they are and survive every edit that does not replace them.
 
 import type { Op } from '@shojiku/designer-core';
-import { own, readSchemaNode, record } from './schemaNode';
+import { record } from '../wire/record';
+import { own, readSchemaNode } from './schemaNode';
 
 const BAG = 'recommendedStyle';
 
