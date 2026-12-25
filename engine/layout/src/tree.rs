@@ -89,6 +89,7 @@ pub struct RectShape {
     pub w: f64,
     pub h: f64,
     pub stroke: Option<(f32, f32, f32)>,
+    /// Stroke width in pt. A width of 0 paints no stroke (see [`visible_stroke`]).
     pub stroke_width: f64,
     pub fill: Option<(f32, f32, f32)>,
     /// Paint alpha `0..=1` (`opacity`) applied to fill and stroke
@@ -154,6 +155,7 @@ pub struct LineShape {
     pub y1: f64,
     pub x2: f64,
     pub y2: f64,
+    /// Stroke width in pt. A width of 0 paints no stroke (see [`visible_stroke`]).
     pub width: f64,
     pub color: (f32, f32, f32),
     /// Paint alpha `0..=1` (`opacity`). Already sanity-clamped; `1.0`
@@ -190,6 +192,7 @@ impl Default for LineShape {
 pub struct PathShape {
     pub cmds: Vec<PathCmd>,
     pub stroke: Option<(f32, f32, f32)>,
+    /// Stroke width in pt. A width of 0 paints no stroke (see [`visible_stroke`]).
     pub stroke_width: f64,
     pub fill: Option<(f32, f32, f32)>,
     /// Paint alpha `0..=1`; already sanity-clamped; `1.0` = opaque.

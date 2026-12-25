@@ -2,7 +2,7 @@
 //! such a stroke is compared byte for byte with the page without it (the
 //! writer sets no dates or ids, so equal trees give equal bytes).
 
-use super::invisible::content_streams;
+use super::invisible::{content_streams, find};
 use super::*;
 use shojiku_image::AssetStore;
 use shojiku_layout::{
@@ -193,7 +193,7 @@ fn a_hand_built_path_is_stroked_with_round_caps_and_joins() {
 }
 
 #[test]
-fn a_hand_built_line_or_rect_is_stroked_at_its_opacity() {
+fn a_hand_built_line_rect_or_path_is_stroked_at_its_opacity() {
     let at = |opacity: f32| {
         let line = LineShape {
             x1: 10.0,
@@ -214,15 +214,28 @@ fn a_hand_built_line_or_rect_is_stroked_at_its_opacity() {
             opacity,
             ..Default::default()
         };
-        [
-            drawn(vec![LayoutItem::Line(line)]),
-            drawn(vec![LayoutItem::Rect(rect)]),
-        ]
+        let [_, mut path] = shapes(4.0, None);
+        if let LayoutItem::Path(shape) = &mut path {
+            shape.opacity = opacity;
+        }
+        [LayoutItem::Line(line), LayoutItem::Rect(rect), path].map(|item| drawn(vec![item]))
     };
-    let [line, rect] = at(0.5);
-    let [opaque_line, opaque_rect] = at(1.0);
-    assert_ne!(line, opaque_line);
-    assert_ne!(rect, opaque_rect);
+    // The stroke alpha is `/CA` in the page's graphics state.
+    let half = |pdf: &Vec<u8>| find(pdf, b"/CA 0.5").is_some();
+    assert_eq!(at(0.5).each_ref().map(half), [true, true, true]);
+    assert_eq!(at(1.0).each_ref().map(half), [false, false, false]);
+}
+
+#[test]
+fn an_svg_path_is_stroked_opaque() {
+    let pdf = page(&[
+        "{ type: image, box: { x: 10, y: 10, w: 40, h: 40 }, src: \"<svg viewBox='0 0 10 10'><path d='M1 1 L9 9' fill='none' stroke='#000000' stroke-width='1'/></svg>\" }",
+    ]);
+    // No `gs` operator: the stroke is at full alpha.
+    assert_eq!(
+        content(&pdf),
+        "q 10 90 m 50 90 l 50 50 l 10 50 l\nh\nW\nn\nq 4 0 0 -4 10 90 cm 0 0 0 RG 1 1 m 9 9 l\nS\nQ\nQ"
+    );
 }
 
 fn dashed(dash: Option<Dash>) -> [Vec<u8>; 2] {

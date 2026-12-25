@@ -298,6 +298,38 @@ fn a_hand_built_path_is_stroked_with_round_caps_and_joins() {
     );
 }
 
+#[test]
+fn a_dashed_line_starts_painted() {
+    let (w, _, rgba) = drawn(vec![LayoutItem::Line(LineShape {
+        x1: 10.0,
+        y1: 50.0,
+        x2: 90.0,
+        y2: 50.0,
+        width: 4.0,
+        dash: Some(Dash { on: 3.0, off: 3.0 }),
+        ..Default::default()
+    })]);
+    // At 2 px per pt: the start of the first dash, the first gap, the second
+    // dash.
+    assert_eq!(
+        [(21, 100), (29, 100), (33, 100)].map(|(x, y)| pixel(&rgba, w, x, y)),
+        [[0, 0, 0, 255], [255, 255, 255, 255], [0, 0, 0, 255]]
+    );
+}
+
+#[test]
+fn a_hand_built_path_is_stroked_at_its_opacity() {
+    let (w, _, rgba) = drawn(vec![LayoutItem::Path(PathShape {
+        cmds: vec![PathCmd::MoveTo(10.0, 50.0), PathCmd::LineTo(90.0, 50.0)],
+        stroke: Some((0.0, 0.0, 0.0)),
+        stroke_width: 4.0,
+        fill: None,
+        opacity: 0.5,
+    })]);
+    // Half black over white.
+    assert_eq!(pixel(&rgba, w, 100, 100), [127, 127, 127, 255]);
+}
+
 /// A decoded page: width, height and straight RGBA8.
 type Pixels = (u32, u32, Vec<u8>);
 
