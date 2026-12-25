@@ -6,11 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.regex.Pattern;
 
 /**
  * Resolving a template NAME to the sources behind it.
@@ -19,44 +14,12 @@ import java.util.regex.Pattern;
  * nothing outside this class may assume a directory is how names resolve — callers ask for {@code
  * "receipt_ja"} and get sources back.
  *
- * <p>THE REJECTION RULES ARE THE UNION ACROSS PLATFORMS, NOT THE HOST'S. Windows is a first-class
- * target, so a backslash is a separator, {@code C:name} is drive-relative, {@code \\host\share} is
- * a UNC path and CON/NUL are reserved devices — every one of them refused on EVERY platform. A
- * template name that is valid on one machine is valid on all of them, which is the only way the
- * same application deploys to both.
+ * <p>What a name may look like is {@link NameRules}, the same on every platform.
  */
 final class TemplateRoot {
 
   static final String TEMPLATE_FILE = "templates.yml";
   static final String DEFINITIONS_FILE = "definitions.yml";
-
-  /**
-   * Reserved DOS device names.
-   *
-   * <p>Windows resolves these no matter what directory you are in and no matter what extension you
-   * append.
-   */
-  private static final Set<String> DEVICES = buildDevices();
-
-  // A name is ONE segment. Refusing both separators outright subsumes traversal,
-  // absolute paths and nested lookups in a single rule — the simplest thing six
-  // other SDKs can mirror without drifting.
-  private static final Pattern SEPARATORS = Pattern.compile("[/\\\\]");
-  private static final Pattern DRIVE_RELATIVE = Pattern.compile("\\A[A-Za-z]:");
-  private static final Pattern TRAILING_DOTS_AND_SPACES = Pattern.compile("[.\\s]+\\z");
-
-  /** Each rule, and what a caller is told when it fires. */
-  private static final List<Rule> RULES =
-      List.of(
-          new Rule(
-              TemplateRoot::isSeparator,
-              "a name is one segment, so `/` and `\\` are never part of it "
-                  + "(which is also what makes `..` traversal impossible)"),
-          new Rule(TemplateRoot::isControl, "it contains a control character"),
-          new Rule(
-              TemplateRoot::isDriveRelative,
-              "it is drive-relative, which Windows resolves against that drive's current directory"),
-          new Rule(TemplateRoot::isDevice, "it is a reserved device name on Windows"));
 
   private final String path;
 
@@ -78,49 +41,14 @@ final class TemplateRoot {
         real.toString());
   }
 
-  private static Set<String> buildDevices() {
-    Set<String> devices = new java.util.HashSet<>(Set.of("CON", "PRN", "AUX", "NUL"));
-    for (int n = 1; n <= 9; n++) {
-      devices.add("COM" + n);
-      devices.add("LPT" + n);
-    }
-    return Set.copyOf(devices);
-  }
-
-  private static boolean isSeparator(String name) {
-    return SEPARATORS.matcher(name).find();
-  }
-
-  private static boolean isControl(String name) {
-    return name.chars().anyMatch(Character::isISOControl);
-  }
-
-  private static boolean isDriveRelative(String name) {
-    return DRIVE_RELATIVE.matcher(name).find();
-  }
-
-  /**
-   * Trailing dots and spaces are STRIPPED by Windows before it resolves a name.
-   *
-   * <p>So {@code CON.} and {@code "CON "} are the CON device just as {@code CON} is. Without that
-   * strip they slip past this rule and are refused later, by containment — still refused, but with
-   * a message about a missing template rather than about a reserved name.
-   */
-  private static boolean isDevice(String name) {
-    String stem = TRAILING_DOTS_AND_SPACES.matcher(name.split("\\.", -1)[0]).replaceAll("");
-    return DEVICES.contains(stem.toUpperCase(Locale.ROOT));
-  }
-
   private static void reject(String name) {
     if (name == null || name.isBlank()) {
       throw new RejectedException("template_name", "a template name must not be empty");
     }
-    for (Rule rule : RULES) {
-      if (rule.fires().test(name)) {
-        throw new RejectedException(
-            "template_name",
-            "`" + Texts.bounded(name) + "` is not a template name: " + rule.explanation());
-      }
+    String refusal = NameRules.refusal(name);
+    if (refusal != null) {
+      throw new RejectedException(
+          "template_name", "`" + Texts.bounded(name) + "` is not a template name: " + refusal);
     }
   }
 
@@ -145,11 +73,16 @@ final class TemplateRoot {
           "template_not_found", "no template by that name", String.valueOf(error.getMessage()));
     }
 
-    if (real.equals(root) || isUnder(real, root)) {
+    if (isInside(real, root)) {
       return real;
     }
     throw new RejectedException(
         "template_escapes_root", "the template resolves outside the template root");
+  }
+
+  /** Whether {@code real} is the root or lies under it. Both are resolved paths. */
+  private static boolean isInside(Path real, Path root) {
+    return real.equals(root) || isUnder(real, root);
   }
 
   private static boolean isUnder(Path real, Path root) {
@@ -177,6 +110,4 @@ final class TemplateRoot {
         ? read(file)
         : null;
   }
-
-  private record Rule(Predicate<String> fires, String explanation) {}
 }
