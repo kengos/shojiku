@@ -20,6 +20,7 @@ mkdir -p "$OUT"
 docker run --rm \
   --add-host=host.docker.internal:host-gateway \
   -e PORT="$PORT" \
+  -e SHOT_PAGE="${SHOT_PAGE:-}" \
   -e SHOT_PRESET="${SHOT_PRESET:-}" \
   -e SHOT_ITEM="${SHOT_ITEM:-}" \
   -e SHOT_LOCALE="${SHOT_LOCALE:-}" \

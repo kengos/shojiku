@@ -461,7 +461,9 @@ docs/designer-mount.md; hook registry: docs/designer-hooks.md.
   `make gui:e2e`); **`e2e/shot.js` + `run-shot.sh` (`make gui:shot`)**
   screenshot the RUNNING `gui:dev` into `.shots/` (catalog / editor /
   panel / document settings; `SHOT_ITEM=<tree label>` picks what the
-  panel shot shows, `SHOT_PRESET`/`SHOT_LOCALE`/`SHOT_SCHEME` the rest)
+  panel shot shows, `SHOT_PRESET`/`SHOT_LOCALE`/`SHOT_SCHEME` the rest;
+  `SHOT_PAGE=gallery` shoots the whole schema gallery page instead, light
+  and dark)
   — it asserts nothing and is not in `verify`: it exists because a
   chrome change that measures 0px of skew can still be visibly broken
   (a pill overlapping the border under it shipped exactly that way), and
@@ -475,4 +477,10 @@ docs/designer-mount.md; hook registry: docs/designer-hooks.md.
   (traversal-guarded; 404 on miss, NEVER the SPA fallback; 503 when
   unassembled). `.devcontainer/` = the editor-integrated variant over
   the shared pnpm store volume.
+- `gallery.html` + `gallery/main.tsx` — the dev-only schema gallery page
+  (`make gui:dev`, then `/gallery.html`): the stylesheet, the theme tokens,
+  the i18n provider and a scheme / language switch around `SchemaGallery`
+  from `@shojiku/designer/gallery`. `vite build` takes `index.html` alone, so
+  the page is not in the built app; outside `src/`, so outside the coverage
+  gate (typecheck, Biome and the line budget do cover it).
 - `src/css.d.ts` — the `declare module '*.css'` shim.

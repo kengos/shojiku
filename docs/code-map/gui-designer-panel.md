@@ -2433,8 +2433,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   open it drops the count; the open state is never written; no fields → no
   disclosure; an optional `footer` sits under the fields.
 - `gallery/` (subpath `@shojiku/designer/gallery` via `gallery/index.ts`; NOT in
-  the package barrel, so hosts never see it; no caller yet) — the schema
-  gallery a dev page mounts: `gallerySections.ts` `schemaGallery()` (pure:
+  the package barrel, so hosts never see it) — the schema gallery that the
+  dev-only page `designer-app/gallery.html` mounts: `gallerySections.ts` `schemaGallery()` (pure:
   iterates over `style` then every `itemTypes()` surface through
   `surfaceFields` with `COMPOSITES`, keeps the FIRST field per kind / per
   composite name (for `length` / `number`, the first one with a lower bound,

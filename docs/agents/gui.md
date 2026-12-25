@@ -1313,14 +1313,18 @@ map ([gui-designer](../code-map/gui-designer.md) /
   `script-src 'self'`; self-contained static shipping). **Dependency
   posture: `gui/` is liberal (a well-chosen library over hand-rolling);
   the ENGINE stays strict** (user direction).
-- **Component catalog page: RETIRED** (user direction, superseding the
-  earlier "component catalog first" call): the reusable chrome
-  primitives live in `designer/src/ui/` on the Tailwind + Headless UI
-  foundation, and that directory (plus this doc and the code map) IS
-  the inventory — the dev-only isolation page (`/catalog.html`) was
-  deleted once the Tailwind migration completed. Storybook stays
-  rejected for dependency surface; a future need for isolated
-  component rendering re-opens this as a fresh decision.
+- **Schema field gallery: a dev-only page** (`make gui:dev`, then
+  `/gallery.html`): every kind of field the key catalog can produce, in
+  each state it is drawn in (unset, set, a value the control cannot show,
+  out of range), over the real `SchemaFields`. The example keys are found
+  in the key catalog, so a new kind gets a section by itself; its `set` and
+  `unshowable` rows need an example value in `SAMPLES`
+  (`designer/src/gallery/gallerySections.ts`). The page is not in the built
+  app. It shows kinds and states, not every key.
+- **No page for the other components**: the reusable chrome primitives
+  live in `designer/src/ui/` on the Tailwind + Headless UI foundation,
+  and that directory (plus this doc and the code map) IS the inventory.
+  Storybook stays rejected for dependency surface.
 - **Namespace: unified `sj`** (superseded the earlier "keep
   `.shojiku-*`, no rename" stance). Hand-CSS classes are `.sj-*` and
   custom properties `--sj-*` — one family; Tailwind utilities stay
