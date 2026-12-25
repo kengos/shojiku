@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 144 files / 21692 lines; tests 293 files / 43974 lines
+### `layout` (L3) — 145 files / 21700 lines; tests 293 files / 43974 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -396,10 +396,11 @@ first sentence of its `//!` header.
 - `src/engine/char_grid/ruby.rs` 159 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
 - `src/engine/char_grid/sheet.rs` 239 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
 - `src/engine/container.rs` 182 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
-- `src/engine/decoration.rs` 156 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
+- `src/engine/decoration.rs` 155 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
 - `src/engine/decoration/dash.rs` 54 — Dash-pattern derivation for `borderStyle: dashed | dotted`.
 - `src/engine/decoration/paint.rs` 213 — Box decoration as DATA: a decorated box's fully resolved paint, plus the pure emitter over it.
 - `src/engine/decoration/radius.rs` 89 — `borderRadius` resolution: an authored [`Length`] plus the box's own size become the concrete [`Corners`] the tree carries.
+- `src/engine/decoration/side_colors.rs` 9 — Whether the four sides of a border are drawn in one colour.
 - `src/engine/flex.rs` 265 — Flex child placement (box-model Phase 2): the shared box-children walk.
 - `src/engine/flex/baseline.rs` 40 — Row baseline alignment (`alignItems: baseline`): per-atom first-text baselines and the cross shifts that line them up.
 - `src/engine/flex/child.rs` 64 — Placing and measuring ONE flex/grid child.
