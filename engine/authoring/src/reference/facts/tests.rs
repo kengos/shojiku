@@ -219,25 +219,27 @@ fn every_gated_node_names_a_declared_capability() {
     );
 }
 
-/// Every declared capability is either gated on a node or listed as having
-/// none, so a key added to the registry has to be placed.
+/// Every declared capability is gated on a node, named by a value or a
+/// surface's style key, or listed as stated by no keyword, so a key added to
+/// the registry has to be placed.
 #[test]
-fn every_capability_is_gated_or_listed_as_nodeless() {
+fn every_capability_is_written_somewhere_or_listed_as_unstated() {
     let catalog = catalog();
     let gated: BTreeSet<String> = capabilities::gated(&catalog)
         .into_iter()
         .map(|(_, key)| key)
+        .chain(capabilities::partial::named().map(str::to_string))
         .collect();
-    let nodeless: BTreeSet<&str> = capabilities::UNGATED.iter().copied().collect();
+    let unstated: BTreeSet<&str> = capabilities::UNGATED.iter().copied().collect();
     assert_eq!(
-        nodeless.len(),
+        unstated.len(),
         capabilities::UNGATED.len(),
         "a key is listed twice"
     );
     for key in CAPABILITIES {
         assert!(
-            gated.contains(*key) != nodeless.contains(key),
-            "`{key}` must be gated on a node or listed as nodeless, not both or neither"
+            gated.contains(*key) != unstated.contains(key),
+            "`{key}` must be written on a node or listed as unstated, not both or neither"
         );
     }
 }
