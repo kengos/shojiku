@@ -53,6 +53,9 @@ the manifest wire's key list) lives in `docs/engine/`
   fresh `String` per iteration, which made the renderer O(n²) in pattern
   length on a path a TEMPLATE reaches (patterns are unbounded up to the
   template size cap, and the caller is on the RENDER path).
+- `format/fill.rs` — `fill(layout, slots)`: the one pass that puts values
+  into a pack layout's placeholders (currency symbol and name layouts,
+  `unitFormat`, `percentFormat`); a value put in is never read again.
 - `format/money.rs` — the three currency variants (bare | `symbol` |
   `name`); precision chain field → pack → the compiled CLDR fractions
   table. `format_quantity` = semantic key → plural word + `unitFormat`

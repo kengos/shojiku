@@ -1,0 +1,4 @@
+1234
+item
+currency:
+  JPY: { symbol: "{amount}", name: "x{amount}x", symbolFormat: "{symbol} {amount}" }
