@@ -46,6 +46,7 @@ RSpec/DescribeClass:
     - "spec/shojiku/no_download_spec.rb"
     - "spec/shojiku/source_generate_spec.rb"
     - "spec/shojiku/concurrency_spec.rb"
+    - "spec/shojiku/definitions_file_spec.rb"
 
 Layout/LineLength:
   Max: 100

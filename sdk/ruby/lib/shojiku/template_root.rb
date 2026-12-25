@@ -8,14 +8,16 @@ module Shojiku
   # how names resolve — callers ask for `"receipt_ja"` and get sources back.
   #
   # What a name may look like is {NameRules}, the same on every platform.
+  # Which file holds the definitions, and whether it may be missing, is
+  # {DefinitionsFile}.
   class TemplateRoot
     TEMPLATE_FILE = "templates.yml"
-    DEFINITIONS_FILE = "definitions.yml"
 
     attr_reader :path
 
-    def initialize(path)
+    def initialize(path, definitions_file: DefinitionsFile.new(nil))
       @path = path
+      @definitions_file = definitions_file
     end
 
     # Resolves `name`, or raises {Rejected} naming why it will not.
@@ -30,12 +32,12 @@ module Shojiku
       real = contained!(dir)
       Sources.new(
         template: read!(File.join(real, TEMPLATE_FILE)),
-        definitions: optional(File.join(real, DEFINITIONS_FILE)),
+        definitions: definitions(File.join(real, @definitions_file.name)),
         assets_dir: real
       )
     end
 
-    # A refused name or an unreadable template, with the machine-readable
+    # A refused name or an unreadable file, with the machine-readable
     # `kind` the failure trace carries.
     class Rejected < StandardError
       attr_reader :kind, :cause_message
@@ -99,6 +101,44 @@ module Shojiku
       root = File.realpath(@path)
       real = File.realpath(path)
       real if real == root || real.start_with?("#{root}#{File::SEPARATOR}")
+    end
+
+    def definitions(path)
+      @definitions_file.required? ? required!(path) : optional(path)
+    end
+
+    # A definitions file the application named. Read through the path the
+    # containment check answered for, so what was checked is what is opened.
+    def required!(path)
+      real = real_path_inside(path)
+      unless real
+        raise Rejected.new("definitions_escapes_root",
+                           "the definitions file resolves outside the template root")
+      end
+
+      regular!(real)
+      utf8!(File.binread(real))
+    rescue SystemCallError => e
+      unreadable_definitions!(e.message)
+    end
+
+    # Asked before opening: opening a FIFO blocks until something writes to it.
+    def regular!(path)
+      unreadable_definitions!("the file is not a regular file") unless File.file?(path)
+    end
+
+    # The bytes as they are, never transcoded or guessed at: a file in another
+    # encoding is refused rather than read as damaged text.
+    def utf8!(bytes)
+      text = bytes.force_encoding(Encoding::UTF_8)
+      text.valid_encoding? ? text : unreadable_definitions!("the file is not valid UTF-8")
+    end
+
+    def unreadable_definitions!(reason)
+      raise Rejected.new("definitions_unreadable",
+                         "the definitions file `#{Echo.bounded(@definitions_file.name)}` " \
+                         "could not be read",
+                         cause_message: reason)
     end
 
     def read!(path)

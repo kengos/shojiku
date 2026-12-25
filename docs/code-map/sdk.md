@@ -38,8 +38,9 @@ contract behind it.
   the trailing-hash `params` breaks `generate(name, key: value)`).
 - `lib/shojiku/settings.rb` — one client's RESOLVED configuration
   (`Config` defaults merged with the constructor's arguments) and the
-  collaborators built lazily from it; where the precedence rules read as one
-  piece. `lib/shojiku/config.rb` — `Shojiku.configure` / `.config` /
+  collaborators built lazily from it, `DefinitionsFile` excepted (built at
+  once, so a bad name raises before the engine is opened); where the
+  precedence rules read as one piece. `lib/shojiku/config.rb` — `Shojiku.configure` / `.config` /
   `.reset_configuration!`; `merge` is nil-means-unset plus the ONE inversion
   (`strict` is OR-ed, so a declared lockdown cannot be lifted by a call site).
 - `lib/shojiku/outcome.rb` — Snapshot → `Result`, the two-level split made
@@ -70,11 +71,18 @@ contract behind it.
 - `lib/shojiku/library.rb` — discovery (`SHOJIKU_LIBRARY` → explicit config →
   the copy in a platform gem) + the ABI check at load. Deliberately the
   REVERSE precedence from the template root; both reasons are in the file.
-- `lib/shojiku/template_root.rb` — names are identifiers. Rejection rules are
-  the UNION across platforms (separators, control chars, drive-relative, DOS
-  devices) plus a realpath containment check no name-shape rule can make.
-  Layout `<root>/<name>/templates.yml` (+ optional `definitions.yml`,
-  `assets/`), behind this class so a bundle can take the lookup over.
+- `lib/shojiku/template_root.rb` — names are identifiers: `NameRules` plus a
+  realpath containment check no name-shape rule can make (`real_path_inside`,
+  shared by the template directory and a named definitions file; each names
+  its own refusal). Layout `<root>/<name>/templates.yml` (+ the definitions
+  file, `assets/`), behind this class so a bundle can take the lookup over.
+- `lib/shojiku/name_rules.rb` — pure: a name in, why it is refused or nil out.
+  The UNION across platforms (separators, control chars, drive-relative, DOS
+  devices). The blank check and the message stay with each caller.
+- `lib/shojiku/definitions_file.rb` — pure: the configured value in, `name` +
+  `required?` out. Unset = `definitions.yml`, optional; set = required. An
+  unusable name is `UsageError` (`docs/agents/sdk.md` § Naming the definitions
+  file).
 - `lib/shojiku/env.rb` — the ONE place the environment is read; one
   `enabled:` flag governs every `SHOJIKU_*` lookup.
 - `lib/shojiku/result.rb`, `failure.rb`, `diagnostic.rb` — the result/trace
