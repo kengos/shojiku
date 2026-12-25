@@ -47,7 +47,8 @@ pub(super) const KEYS: &[&str] = &[
     // `…cell.items[1]`, `…columns[2]`); `id` becomes an optional alias.
     // The GUI canvas hit-tests every item without GUI-side id injection.
     "inspect.boxes.all_items",
-    // A placed box says whether what it draws carries a link, so a canvas can show WHERE the links are without opening every item. The
+    // A placed box says whether what it draws carries a link, so a canvas
+    // can show WHERE the links are without opening every item. The
     // flag reports the RESOLVED, gate-passed link — a rejected URL and a
     // hidden item both report false, matching what the PDF will contain.
     "inspect.boxes.linked",
