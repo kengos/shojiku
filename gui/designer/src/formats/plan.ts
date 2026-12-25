@@ -12,8 +12,8 @@ import type { Op } from '@shojiku/designer-core';
 
 /** Why a create / rename / delete / edit was refused.
  *
- * `reserved_name`, `ambiguous_name` and `empty_pattern` are the three this set
- * does NOT share with the styles registry. A field-type name cannot name a format
+ * `reserved_name`, `ambiguous_name`, `unwritable_in_text` and `empty_pattern`
+ * are the four this set does NOT share with the styles registry. A field-type name cannot name a format
  * (`reserved_format_name`), and `NamedFormat.pattern` is a REQUIRED wire field
  * — authoring an entry without one produces a template the engine cannot
  * parse, which no gate would report because the op succeeds and the YAML is
@@ -23,6 +23,7 @@ export type FormatOpRefusal =
   | 'duplicate_name'
   | 'reserved_name'
   | 'ambiguous_name'
+  | 'unwritable_in_text'
   | 'too_many_formats'
   | 'empty_pattern'
   | 'truncated_usage'
@@ -45,6 +46,7 @@ export const REFUSAL_MESSAGE_KEY: Record<FormatOpRefusal, string> = {
   duplicate_name: 'styles.error.duplicateName',
   reserved_name: 'formats.error.reservedName',
   ambiguous_name: 'formats.error.ambiguousName',
+  unwritable_in_text: 'formats.error.unwritableInText',
   too_many_formats: 'formats.error.tooMany',
   empty_pattern: 'formats.error.emptyPattern',
   truncated_usage: 'styles.error.truncated',

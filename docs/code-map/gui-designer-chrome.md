@@ -280,7 +280,8 @@ resolved style.
   (create/edit; an EMPTY pattern is a refusal, never a write — the wire
   field is required and authoring without it produces a template the
   engine cannot parse) and `refOps.ts` (rename/delete, one transactional
-  batch, refused whole).
+  batch, refused whole; a format a TEXT uses cannot take a name
+  `chipCanCarry` refuses, since `{key:format}` could not spell it).
 - `formats/currencyCopy.ts` — `withCurrency(text, code)`: the document with
   ONE change, `defaults.currency` set through a designer-core `setScalar`
   (quoted, never spliced; creates `defaults:` when absent); `null` when the

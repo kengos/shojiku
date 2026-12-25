@@ -1557,6 +1557,8 @@ export const ja: LanguageCatalog = {
     'formats.error.reservedName': 'その名前はデータ型の名前なので、書式名には使えません。',
     'formats.error.ambiguousName':
       'その名前は他のデータ型の組み込み書式名と同じなので、書式名にすると紛らわしくなります。',
+    'formats.error.unwritableInText':
+      'この書式は文字の中で使われているため、名前に使えるのは半角英数字と _ - だけです。',
     'formats.error.tooMany': '書式の上限（256個）に達しています。',
     'formats.error.documentTooLarge': 'その名前に変更すると、文書がサイズ上限を超えてしまいます。',
     'formats.error.emptyPattern': 'パターンを入力してください。空のままでは保存できません。',

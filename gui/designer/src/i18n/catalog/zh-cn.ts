@@ -1442,6 +1442,8 @@ export const zhCn: LanguageCatalog = {
     'formats.error.emptyName': '请输入格式名称。',
     'formats.error.reservedName': '该名称是数据类型名，不能用作格式名。',
     'formats.error.ambiguousName': '该名称已是其他数据类型的内置格式名，用作格式名会产生歧义。',
+    'formats.error.unwritableInText':
+      '有文本正在使用该格式，因此名称只能包含半角字母、数字、_ 和 -。',
     'formats.error.tooMany': '已达到格式数量上限（256 个）。',
     'formats.error.documentTooLarge': '改用该名称会使文档超出大小上限。',
     'formats.error.emptyPattern': '请输入格式串——格式串为空时无法保存。',

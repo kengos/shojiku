@@ -24,7 +24,7 @@
 
 import { MAX_BATCH_OPS, type Op } from '@shojiku/designer-core';
 
-import { rewriteChipFormat } from './chipRefs';
+import { chipCanCarry, rewriteChipFormat } from './chipRefs';
 import { AMBIGUOUS_FORMAT_NAMES, RESERVED_FORMAT_NAMES } from './model';
 import { type FormatOpPlan, refuse } from './plan';
 import type { FormatRef, FormatUsage } from './usage';
@@ -112,7 +112,8 @@ function guardRefs(usage: FormatUsage, name: string): Guarded {
 }
 
 /** Plan a rename: the registry key AND every reference, in one batch. Refused
- * whole on an empty / duplicate / reserved / ambiguous target, a truncated
+ * whole on an empty / duplicate / reserved / ambiguous target, a name a text
+ * using the format could not carry, a truncated
  * usage walk, a non-addressable reference, an over-cap batch, or a result that
  * would not fit
  * the session's template-size cap. `existingNames` includes the source name, so
@@ -139,6 +140,9 @@ export function renameFormatOps(
   const guarded = guardRefs(usage, oldName);
   if (!guarded.ok) {
     return guarded.plan;
+  }
+  if (guarded.refs.some((ref) => ref.text !== undefined) && !chipCanCarry(newName)) {
+    return refuse('unwritable_in_text');
   }
   if (budget.textBytes + renameDelta(guarded.refs, oldName, newName) > budget.maxBytes) {
     return refuse('document_too_large');
