@@ -1229,7 +1229,10 @@ describe('BoxOverlay container marks', () => {
     expect(slots).toHaveLength(2);
     // The chip renders the label text and never intercepts the pointer.
     expect(mark?.getAttribute('style')).toContain('pointer-events: none');
-    expect(screen.getByText('コンテナ(横並び)')).toBeTruthy();
+    // Chip top 22 (16px chip + 2px gap above 40), text at its baseline.
+    const label = screen.getByText('コンテナ(横並び)');
+    expect(label.getAttribute('x')).toBe('26');
+    expect(Number(label.getAttribute('y'))).toBeCloseTo(33.6, 10);
     expect(container.querySelector('.sj-container-chip')).not.toBeNull();
   });
 

@@ -11,7 +11,7 @@
 // entry so a host cannot wire half of it.
 
 import type { PlacedBox } from '../engine/types';
-import { chipSafeText, chipWidth, fitChipText } from './chipText';
+import { chipBaseline, chipSafeText, chipWidth, fitChipText } from './chipText';
 import { LINK_BADGE_PX, linkBadges } from './linkBadge';
 
 /** What the host says about one linked item. `url` is shown VERBATIM — a URL is
@@ -90,5 +90,5 @@ export function linkHintChip(
 
 /** Where the text sits inside the chip. */
 export function hintTextOrigin(chip: LinkHintChip): { readonly x: number; readonly y: number } {
-  return { x: chip.x + HINT_PAD_PX, y: chip.y + HINT_HEIGHT_PX / 2 + HINT_FONT_PX * 0.36 };
+  return { x: chip.x + HINT_PAD_PX, y: chipBaseline(chip.y, HINT_HEIGHT_PX, HINT_FONT_PX) };
 }
