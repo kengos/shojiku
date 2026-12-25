@@ -89,6 +89,14 @@ platform binaries.
 
 ### Changed
 
+- **A date with a `+` sign is no longer a date.** `+2024-01-01` or
+  `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
+  `datetime` field now prints it as written and warns `format_error`, and a
+  value with no declared type prints as written without a warning. A locale
+  pack whose era `start` has a `+` on the month or day (`2019-+5-01`) is now
+  refused, as one with `+` on the year already was. RFC 3339 offsets such as
+  `+09:00` are not affected.
+
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
   `maxWidth` and `minHeight` / `maxHeight`.** They used to ignore the bounds, so a `list`

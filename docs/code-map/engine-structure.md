@@ -284,7 +284,7 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 21 files / 2445 lines; tests 25 files / 4437 lines
+### `formatter` (L2) — 21 files / 2465 lines; tests 25 files / 4505 lines
 
 - `src/format.rs` 236 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
@@ -294,7 +294,7 @@ first sentence of its `//!` header.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
 - `src/fuzz.rs` 28 — The harnesses the `formatter_pattern` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
 - `src/fuzz/paths.rs` 167 — The `formatter_pack_paths` harness: a locale pack's `fonts.uses` and an injected manifest through both bytes-first resolvers, and the one-path- segment rule for pack and locale ids.
-- `src/fuzz/pattern.rs` 137 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
+- `src/fuzz/pattern.rs` 153 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.
 - `src/lang/builtin.rs` 131 — Builtin locale packs (CLDR-generated YAML, compiled in via `include_str!`) and the per-key overlay merge over them.
 - `src/lang/era.rs` 88 — Era tables (wareki): the `eras:` wire types and the date→era lookup.
@@ -306,7 +306,7 @@ first sentence of its `//!` header.
 - `src/lang/read.rs` 44 — Reads a pack file from disk under the pack input cap, so the cap holds at the read and not only at the parse that follows it.
 - `src/lang/specs.rs` 101 — Pack value specs: number separators, per-code currency display, and semantic-unit display (plural categories + layout strings).
 - `src/lib.rs` 25 — Locale-aware value formatting.
-- `src/ymd.rs` 39 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
+- `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
 ### `image` (L2) — 28 files / 4196 lines; tests 30 files / 4255 lines
 

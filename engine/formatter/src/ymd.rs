@@ -1,5 +1,6 @@
 //! The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
+use std::str::FromStr;
 use time::{Date, Month};
 
 /// Whether the year may carry a leading `-`.
@@ -9,7 +10,8 @@ pub(crate) enum YearSign {
     MinusAllowed,
 }
 
-/// Reads `yyyy-mm-dd` as a day that exists on the calendar.
+/// Reads `yyyy-mm-dd` as a day that exists on the calendar. Each part is
+/// ASCII digits, with or without zero padding; no part takes a `+`.
 ///
 /// A leading `-` is the YEAR's sign, not a field separator, and is read only
 /// under [`YearSign::MinusAllowed`].
@@ -19,21 +21,23 @@ pub(crate) fn parse_ymd(s: &str, sign: YearSign) -> Option<Date> {
         _ => (false, s),
     };
     let mut parts = rest.split('-');
-    let year_field = parts.next()?;
-    // `i32::from_str` accepts a leading `+`, which after the strip above would
-    // make `-+542-01-01` parse.
-    if sign == YearSign::MinusAllowed && year_field.starts_with('+') {
-        return None;
-    }
-    // Any `-` was consumed above or split on, so this field parses
-    // non-negative and the negation cannot reach `i32::MIN`.
-    let magnitude: i32 = year_field.parse().ok()?;
+    // The year parses non-negative, so the negation cannot reach `i32::MIN`.
+    let magnitude: i32 = digits(parts.next()?)?;
     let year = if negative { -magnitude } else { magnitude };
-    let month: u8 = parts.next()?.parse().ok()?;
-    let day: u8 = parts.next()?.parse().ok()?;
+    let month: u8 = digits(parts.next()?)?;
+    let day: u8 = digits(parts.next()?)?;
     if parts.next().is_some() {
         return None;
     }
     let month = Month::try_from(month).ok()?;
     Date::from_calendar_date(year, month, day).ok()
+}
+
+/// The number a field of ASCII digits spells. `FromStr` on the integer types
+/// also takes a leading `+`.
+fn digits<T: FromStr>(field: &str) -> Option<T> {
+    if !field.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    field.parse().ok()
 }
