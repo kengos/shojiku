@@ -45,10 +45,15 @@ pub(crate) fn collect_annotations(
 /// as the rectangle around it, because an annotation is a rectangle.
 fn clip_area(clip: &ClipShape, depth: usize, area: Option<Rect>) -> Option<Rect> {
     clip_path(clip, depth)?;
-    // The edges are computed as the drawn outline computes them.
-    let (right, bottom) = (clip.x + clip.w, clip.y + clip.h);
-    let rect = Rect::from_ltrb(clip.x as f32, clip.y as f32, right as f32, bottom as f32)?;
-    visible_part(rect, area)
+    visible_part(edge_rect(clip.x, clip.y, clip.w, clip.h)?, area)
+}
+
+/// The rectangle of a box, or `None` when an `f32` edge is not finite or the
+/// size is negative. A clip group and a link both take their edges from here:
+/// each edge is summed before the cast, as the drawn outline sums it, so two
+/// boxes that only touch share the edge exactly and leave no sliver between.
+fn edge_rect(x: f64, y: f64, w: f64, h: f64) -> Option<Rect> {
+    Rect::from_ltrb(x as f32, y as f32, (x + w) as f32, (y + h) as f32)
 }
 
 /// The part of `rect` inside `area` (all of it when there is none); `None`
@@ -108,11 +113,7 @@ fn push_link(
     url: &str,
     out: &mut Vec<Annotation>,
 ) {
-    // `from_xywh` refuses a non-finite or negative size, also one that only
-    // the f32 cast makes infinite, and `visible_part` one that is 0.
-    let Some(rect) = Rect::from_xywh(x as f32, y as f32, w as f32, h as f32)
-        .and_then(|rect| visible_part(rect, area))
-    else {
+    let Some(rect) = edge_rect(x, y, w, h).and_then(|rect| visible_part(rect, area)) else {
         return;
     };
     let target = Target::Action(Action::Link(LinkAction::new(url.to_string())));

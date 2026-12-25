@@ -128,6 +128,25 @@ fn an_image_link_that_only_touches_the_container_is_not_written() {
 }
 
 #[test]
+fn a_text_link_that_ends_at_the_top_of_the_container_is_not_written() {
+    // The hidden line is 12.6pt high and ends where the container starts, at
+    // coordinates that f32 cannot hold: the link and the container must round
+    // that shared edge alike.
+    for y in ["5", "40.3", "70.7"] {
+        let rects = rects_of(&format!(
+            r#"
+      - type: container
+        box: {{ x: 0, y: {y}, w: 100, h: 20 }}
+        style: {{ overflow: hidden }}
+        items:
+          - {{ type: text, text: hello, link: {{ url: "https://example.com/" }}, box: {{ x: 0, y: -12.6, w: 50 }}, style: {{ fontSize: 9, lineHeight: 1.4 }} }}
+"#
+        ));
+        assert_eq!(rects, Vec::<[f64; 4]>::new(), "y: {y}");
+    }
+}
+
+#[test]
 fn a_link_that_fills_the_container_exactly_keeps_its_rectangle() {
     let items = image_in_a_box("x: 50, y: 30, w: 20, h: 20", "x: 0, y: 0, w: 20, h: 20");
     assert_eq!(rects_of(&items), vec![[50.0, 50.0, 70.0, 70.0]]);

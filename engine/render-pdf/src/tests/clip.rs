@@ -90,6 +90,13 @@ fn nested_clips_render_and_the_depth_cap_holds() {
     let past_cap = vec![clip(at_cap)];
     let bytes_past_cap = render_items(past_cap);
     assert!(bytes_past_cap.starts_with(b"%PDF-"));
+    // The rect draws at the cap, and one level deeper it does not.
+    let mut empty = Vec::new();
+    for _ in 0..shojiku_layout::MAX_CLIP_DEPTH {
+        empty = vec![clip(empty)];
+    }
+    assert_ne!(bytes_at_cap, render_items(empty.clone()));
+    assert_eq!(bytes_past_cap, render_items(vec![clip(empty)]));
 }
 
 #[test]

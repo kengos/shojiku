@@ -1198,20 +1198,20 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   lookup alias on top (geometry is identical with or without it). The
   renderer contract never sees the sidecar. Capability
   key `inspect.boxes.all_items`.
-- **A placement says whether a link will land on it** (`linked: true`), so a
-  canvas can show WHERE the hyperlinks are instead of asking the author to
-  select every item in turn. Like `hidden` it is an ENUMERATION of causes, not
-  a predicate over "the item authored a `link:`": the item's own `link:`
-  resolved and passed the URL gate, or at least one of a rich item's `spans:`
-  did — the ITEM is stamped either way, since the box addresses the item and
-  not the run. Three things involving a `link:` are deliberately unstamped: a
-  URL the gate REJECTED (a box promising a link the PDF will not carry is
-  worse than no mark at all), anything inside a hidden item (whose drawn
-  content was dropped, so there is nothing for an annotation to sit on), and a
-  collapsed item, which emits no box. Clipping does not change the flag: an
-  item cut away completely keeps it, though the PDF has no link there. It
-  follows that the flag cannot be derived from the document: two `repeat`
-  elements share one structural path and one may resolve a valid URL where the other does not. Skipped when
+- **A placement says whether it carries a link** (`linked: true`), so a canvas
+  can show WHERE the hyperlinks are instead of asking the author to select
+  every item in turn. Like `hidden` it is an ENUMERATION of causes, not a
+  predicate over "the item authored a `link:`": the item's own `link:` resolved
+  and passed the URL gate, or at least one of a rich item's `spans:` did — the
+  ITEM is stamped either way, since the box addresses the item and not the run.
+  Three things involving a `link:` are deliberately unstamped: a URL the gate
+  REJECTED (a box promising a link the PDF will not carry is worse than no mark
+  at all), anything inside a hidden item (whose drawn content was dropped, so
+  there is nothing for an annotation to sit on), and a collapsed item, which
+  emits no box. It follows that the flag cannot be derived from the document:
+  two `repeat` elements share one structural path and one may resolve a valid
+  URL where the other does not. Clipping does not change the flag: an item cut
+  away completely keeps it, though the PDF has no link there. Skipped when
   false, so a link-free document's wire is byte-identical. Capability key
   `inspect.boxes.linked`.
 - **An input-size bound on every authored-wire door** (16 MiB,
