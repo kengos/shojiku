@@ -126,6 +126,17 @@ platform binaries.
   `auto` column it adds no width, so the next column can overlap it. Give it
   a `w`.
 
+- **An `auto` grid column now applies `minWidth`, `maxWidth` and the side
+  margins of its cells.** Before, the column was as wide as each cell's
+  content or `w` alone: a text with `minWidth: 100` was overlapped by the
+  next column, a long text with `maxWidth: 40` left a column about as wide
+  as the unwrapped text, and a short text with side margins could be squeezed
+  until it broke after every character. Now each single-column cell counts
+  within its bounds, plus its margins, so this column, the ones after it and
+  any `fr` column can move. When the `auto` columns no longer fit, they
+  shrink together. A `%` bound or `%` margin of a cell counts as nothing for
+  this measurement.
+
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
   `maxWidth` and `minHeight` / `maxHeight`.** They used to ignore the bounds, so a `list`

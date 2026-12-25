@@ -303,8 +303,10 @@ Wire types stay in core; content measurement stays in layout.
   share-based behavior. `engine/intrinsic/leaf.rs` — the measured kinds:
   horizontal plain text (widest authored line, shaped through
   `run_width`) and containers (Σ children + gaps in a `row`, the widest
-  in a `column`; each child within its non-`%` `minWidth`/`maxWidth`;
-  collapsed children skipped).
+  in a `column`; collapsed children skipped). `outer_max_content` — the
+  width one child or cell takes (`w` or max-content, within its non-`%`
+  `minWidth`/`maxWidth`, plus side margins), shared by the container walk
+  and the grid's `auto` columns.
 - `engine/link.rs` — `link:`: `resolve_link` (scope-aware interpolation) +
   `check_link_url` (scheme allowlist + length/control/7-bit-ASCII gates, then
   `URI_EXCLUDED` bytes and an `@` in the `http`/`https` authority; each check
@@ -368,8 +370,8 @@ Wire types stay in core; content measurement stays in layout.
   `engine/grid/cells.rs` (`plan_cells` — the assignment pre-pass, run
   ONCE because `clamped_spans` warns; it carries each child's `FlexKind`
   so the later passes are handed the classification rather than
-  re-deriving it. `auto_column_widths` — per-column max-content,
-  single-column cells only; `measure_auto_rows` — the parked pass that
+  re-deriving it. `auto_column_widths` — per-column widest
+  `outer_max_content`, single-column cells only; `measure_auto_rows` — the parked pass that
   gives the `fr` ROW split the auto rows' heights, single-row cells only
   (a span's contribution is genuinely circular there, unlike on the
   column axis); `spec_columns`, which clamps SILENTLY since

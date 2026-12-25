@@ -1,9 +1,9 @@
 //! Per-kind max-content width: the text leaf and the container
 //! recursion. Every function here runs under the measure park its caller
-//! (`Ctx::max_content_width`) opened, and none of them place anything.
+//! opened, and none of them place anything.
 
-use shojiku_core::{ContainerItem, FlexDirection, Length, OptBox, TextItem, WritingMode};
-use shojiku_layout_box::{clamp_size, gaps_total, resolve_edges};
+use shojiku_core::{ContainerItem, FlexDirection, OptBox, TextItem, WritingMode};
+use shojiku_layout_box::{gaps_total, resolve_edges};
 
 use crate::font::{RunOptions, run_width};
 
@@ -54,10 +54,6 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `column` needs its widest child. A `grid` container returns
     /// `None` — its tracks resolve against a width that is exactly what
     /// this measurement is trying to produce.
-    ///
-    /// Each child counts within its `minWidth`/`maxWidth`, as it is
-    /// drawn. A `%` bound is left out, as in CSS: the width it is a share
-    /// of is the one being measured.
     pub(super) fn container_max_content(
         &mut self,
         container: &ContainerItem,
@@ -110,22 +106,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let Some(kind) = FlexKind::of(child) else {
                 continue;
             };
-            let child_box = kind.box_();
-            // An authored `w` IS the child's width; only an unsized child
-            // needs measuring.
-            let child_w = match self.resolve_x(child_box.w, basis) {
-                Some(w) => Some(w),
-                None => self.measure_kind(&kind, basis, depth + 1),
+            let Some(outer) = self.outer_max_content(&kind, basis, basis, depth + 1) else {
+                continue;
             };
-            let Some(w) = child_w else { continue };
-            let (min, max) = self.resolve_bounds_x(
-                without_percent(child_box.min_width),
-                without_percent(child_box.max_width),
-                basis,
-            );
-            let w = clamp_size(w, min, max);
-            let m = resolve_edges(child_box.margin.as_ref(), basis, &mut self.diags);
-            let outer = clamp_measured(w + m[1] + m[3]);
             total = clamp_measured(total + outer);
             widest = widest.max(outer);
             counted += 1;
@@ -156,10 +139,4 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let p = resolve_edges(b.padding.as_ref(), &basis, &mut self.diags);
         (p[1] + p[3]).max(0.0)
     }
-}
-
-/// The bound as measurement reads it: a `%` is dropped before resolving,
-/// so it cannot take a share of an outer width.
-fn without_percent(len: Option<Length>) -> Option<Length> {
-    len.filter(|l| !matches!(l, Length::Percent(_)))
 }

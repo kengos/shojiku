@@ -151,3 +151,11 @@ fn a_measured_container_reads_a_sized_child_and_a_checkbox() {
         r[0].1
     );
 }
+
+#[test]
+fn a_child_past_the_depth_cap_counts_as_nothing_in_the_measure() {
+    // The only text sits below the cap, so no level has a width to count
+    // and the row's child takes the whole row instead of the text's 40.
+    let (widths, _) = deep_row(MAX_CONTAINER_DEPTH + 8);
+    assert_eq!(widths, vec![200.0; MAX_CONTAINER_DEPTH - 1]);
+}
