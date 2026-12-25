@@ -267,16 +267,15 @@ Each remaining limit degrades loudly.
   in a vertical block (`vertical_text_unsupported`).
 - `textOverflow: shrink`/`ellipsis` on a rich (`spans:`) block falls back to
   visible (`span_overflow_unsupported`).
-- A block that warns `vertical_text_overflow` does not continue its columns
-  on the next page. The whole block is placed on one page, and the columns
-  that do not fit extend left past the box (a plain block with `ellipsis`
-  that cannot fit even one column draws none). Placed directly in a flow
-  region, a block that only has too many columns continues on the next page
-  without this warning. It warns there when not even one column fits, or when
-  `shrink` on a plain block still overflows at its 4 pt floor. In containers,
-  bands, absolute bodies and table cells, it warns when the columns do not
-  fit, unless `clip` cuts them off or `shrink` or `ellipsis` on a plain block
-  makes them fit.
+- A block that is placed whole although its columns do not fit
+  (`vertical_text_overflow`) stays on one page, and the columns that do not
+  fit extend left past the box. If not even one column fits, a plain block
+  with `ellipsis` draws none. Placed directly in a flow region, a block that
+  only has too many columns continues on the next page without this warning.
+  It warns there when not even one column fits, or when `shrink` on a plain
+  block still overflows at its 4 pt floor. In containers, bands, absolute
+  bodies and table cells, it warns when the columns do not fit, unless `clip`
+  cuts them off or `shrink` or `ellipsis` on a plain block makes them fit.
 - Ruby carries the same caps as horizontal text
   (`too_many_ruby_entries`, `ruby_entry_too_long`, `empty_ruby_entry`,
   `ruby_base_not_found`).
