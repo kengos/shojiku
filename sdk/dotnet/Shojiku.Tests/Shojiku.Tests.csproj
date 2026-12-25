@@ -38,7 +38,7 @@
     <ThresholdStat>total</ThresholdStat>
     <!--
       Source-generated code is the framework's, not this package's: the
-      [GeneratedRegex] partial methods in TemplateRoot expand into a state
+      [GeneratedRegex] partial methods in NameRules expand into a state
       machine with branches for inputs the four rules never produce. Holding
       generated output to this package's coverage bar would measure the
       generator.
