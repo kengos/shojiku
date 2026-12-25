@@ -83,7 +83,7 @@ impl FlowLayouter {
     }
 
     pub(in crate::engine) fn fits(&self, height: f64) -> bool {
-        self.cursor + height <= self.region_bottom
+        !exceeds(self.cursor + height, self.region_bottom)
     }
 
     /// The height of the flow region: `region_bottom - region_top`.
