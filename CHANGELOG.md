@@ -323,6 +323,14 @@ platform binaries.
 
 ### Fixed
 
+- **A vertical `spans` text no longer puts one column on each page when its
+  box is narrower than a column.** With `textOverflow: shrink` or
+  `ellipsis`, such a block directly in the flow was split into a page per
+  column. It is now placed whole on one page and warns
+  `vertical_text_overflow`, as `visible` already did. The columns past the
+  first extend left of the box, and off the paper when the box is near the
+  left edge: widen the box, or lower the font size or the `lineHeight`.
+
 - **The Designer's link field no longer refuses a URL that starts or ends
   with U+0085, and can replace a stored URL that ends in U+FEFF.** The field
   removed the characters JavaScript's `trim` removes, and the engine removes
