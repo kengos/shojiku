@@ -316,7 +316,7 @@ result LANDS:
   and `flexGrow`/`flexBasis`/`columnSpan`/`rowSpan` — move onto the container
   verbatim (it is now the owner's child and resolves against the basis the
   item did, in every owner); an emptied item box is dropped except on a
-  `REQUIRED_BOX_WIRE_TYPES` type (`rect`, where it is a required wire key); an
+  `requiresBox` type (`rect`, where it is a required wire key); an
   anchored `ellipse` keeps its keys; a `line` outside the flow body gives the
   container its topmost numeric endpoint `y` and shifts both endpoints by it.
   `widthAxis(box)` decides the WIDTH axis: any `%` in `w`/`minWidth`/`maxWidth`

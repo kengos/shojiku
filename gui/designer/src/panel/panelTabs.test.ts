@@ -3,8 +3,8 @@
 // The panel's type→surface table, walked over the ENGINE's own item types: the
 // one claim here that no per-type case can make is that exactly one wire type
 // reaches the tab-less branch, which is what lets `ItemPanel` render that
-// branch's note unconditionally. The variants are derived from `template.rs`
-// (the `noBoxWire.test.ts` shape), so a sixteenth type cannot slip past it.
+// branch's note unconditionally. The variants are derived from `template.rs`,
+// so a sixteenth type cannot slip past it.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

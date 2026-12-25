@@ -3,7 +3,7 @@
 // The drift guard for the child-layout controls' copies of the engine wire: the
 // item types laid out by flex, and the grid track cap a switch to a grid clamps
 // to. Each is DERIVED from the Rust rather than
-// restated — the same shape as `linkWire.test.ts` and `noBoxWire.test.ts`.
+// restated — the same shape as `linkWire.test.ts`.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';

@@ -25,7 +25,7 @@ import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
 import type { PlacedBox } from '../engine/types';
 import { readRecord, record } from '../wire/record';
 import { lineAnchored, linePinOps } from './bodyLines';
-import { NO_BOX_WIRE_TYPES } from './itemView';
+import { takesNoBox } from './itemView';
 import { childMarginInset, type PlacementGeometry } from './placementGeometry';
 
 export const BODY_PATH = 'sections.body';
@@ -120,11 +120,7 @@ export function toAbsoluteOps(
       return;
     }
     const line = type === 'line';
-    if (
-      node === undefined ||
-      (NO_BOX_WIRE_TYPES.has(type) && !line) ||
-      (line && lineAnchored(node))
-    ) {
+    if (node === undefined || (takesNoBox(type) && !line) || (line && lineAnchored(node))) {
       return;
     }
     const path = `${ITEMS}[${index}]`;

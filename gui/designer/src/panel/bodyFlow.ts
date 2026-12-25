@@ -10,7 +10,7 @@ import { record } from '../wire/record';
 import { lineFlowOps, lineTop } from './bodyLines';
 import { BODY_PATH, bodyMode, children, ITEMS } from './bodyModel';
 import { topRegion } from './bodyRegion';
-import { REQUIRED_BOX_WIRE_TYPES } from './itemView';
+import { requiresBox } from './itemView';
 
 /** Where a placed child sits: its `box` coordinate, a line's top endpoint
  * (for `y`) — 0 when it says nothing. */
@@ -69,7 +69,7 @@ export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
       return;
     }
     const emptied = Object.keys(box).length === 1;
-    if (emptied && REQUIRED_BOX_WIRE_TYPES.has(String(record(child)?.type))) {
+    if (emptied && requiresBox(String(record(child)?.type))) {
       return;
     }
     ops.push({ op: 'removeKey', path: `${ITEMS}[${target}]`, keys: ['box', 'y'] });

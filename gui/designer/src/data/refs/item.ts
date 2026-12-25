@@ -3,6 +3,7 @@
 // the engine interpolates, every span, and the `bindings:` declarations. See
 // `walk.ts` for the scope rules these frames implement.
 
+import { itemKeyFacts } from '@shojiku/designer-core';
 import { ARRAY_SOURCE_TYPES, bindingKey, bindingScope } from '../../palette/bindingRefs';
 import { narrowDeclarations } from '../../text/declModel';
 import { record } from '../../wire/record';
@@ -10,7 +11,6 @@ import { recordInline, recordWhole, type Sink, type Site } from './collect';
 import type { Carrier, RefOwner } from './types';
 
 const TEXT_TYPES = new Set(['text', 'qr_code', 'char_grid']);
-const LINK_TYPES = new Set(['text', 'image']);
 
 /** The frame a binding resolves under. */
 export function frameOf(binding: unknown, ambient: readonly string[]): readonly string[] {
@@ -64,7 +64,7 @@ export function itemSurfaces(
   if (entry !== null) {
     recordInline(sink, { ...site, frame: entry }, path, ['text'], item.text, 'inline');
   }
-  if (LINK_TYPES.has(type)) {
+  if (itemKeyFacts(type, 'link') !== undefined) {
     recordInline(sink, site, path, ['link', 'url'], record(item.link)?.url, 'link');
   }
   if (Array.isArray(item.spans)) {

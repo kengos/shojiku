@@ -1,8 +1,8 @@
-// Reads the engine's template STRUCTS off disk, for the drift guards that pin a
-// panel type set to the wire it authors (`panel/noBoxWire`, `panel/styleNamesWire`).
+// Reads the engine's template STRUCTS off disk, for the drift guards that
+// compare a designer copy with the wire (`ids/idWire`).
 // A literal-vs-literal assertion would let the engine grow or drop a key with the
-// guard still green; these read the Rust source instead, so the set a panel
-// gates on is DERIVED from the struct that parses what it writes.
+// guard still green; these read the Rust source instead, so the
+// expected value is DERIVED from the struct that parses the document.
 //
 // Suite substrate, not product code (coverage-excluded like the rest of
 // `testkit/`). Node env only; every consumer carries the

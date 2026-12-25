@@ -20,7 +20,7 @@ import { itemsOf } from '../tree/itemsPath';
 import { record } from '../wire/record';
 import { type ContainerNode, readContainerNode } from './containerNode';
 import { isFlexItem, trackFor } from './flexParticipants';
-import { REQUIRED_BOX_WIRE_TYPES } from './itemView';
+import { requiresBox } from './itemView';
 import { inBasisPopulation, type LayoutMode, MAX_GRID_TRACKS } from './layoutModel';
 import { directionOp } from './layoutOps';
 
@@ -75,7 +75,7 @@ function droppableSpans(child: unknown): readonly string[] {
   }
   const present = SPAN_KEYS.filter((key) => box[key] !== undefined);
   const emptied = Object.keys(box).length === present.length;
-  return emptied && REQUIRED_BOX_WIRE_TYPES.has(String(node?.type)) ? [] : present;
+  return emptied && requiresBox(String(node?.type)) ? [] : present;
 }
 
 function toFlex(path: string, from: ContainerNode, target: 'row' | 'column'): Op[] {

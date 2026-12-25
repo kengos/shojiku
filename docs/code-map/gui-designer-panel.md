@@ -220,8 +220,8 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
 
 ## Placement tab — the char_grid grid
 
-`char_grid` is in `CONTENT_TAB_TYPES` and `STYLED_TYPES` but deliberately
-NOT in `BORDERABLE_TYPES`: its `borderWidth` is the GRID RULING width (`0`
+`char_grid` has a content and a decoration tab, but `hasBorderBox` is false
+for it (it takes no `borderStyle`): its `borderWidth` is the GRID RULING width (`0`
 turns the ruling off), a different property under the same spelling, so the
 border cluster's per-side model must not reach it. Its decoration tab carries
 the glyphs' text keys, the fill and the opacity (`ItemDecorationSections`);
@@ -280,9 +280,9 @@ the ruling stays here with the grid.
   which is what says WHICH colour is set while the popover is closed.
   The CHARACTERS' ink (`style.color`, a different property from the ruling
   colour here) and their face/weight/size are on the decoration tab's Text
-  section (`CHAR_GRID_GLYPH_KEYS`), not in this cluster. The format toolbar
+  section (`charGridTextKeys`), not in this cluster. The format toolbar
   still offers nothing for this type (`readToolbar` keys off
-  `BORDERABLE_TYPES`).
+  `hasBorderBox`).
 - `panel/NumericComboField.tsx` — type a value, or open the ▼ and pick a
   common one; the word-processor font-size box, shaped like `FormatPicker`.
   NOT a `StepperField` with a menu: stepping walks a value you already have,
@@ -306,8 +306,8 @@ read side, never the reverse.
 - `panel/borderStyleChoices.ts` — `borderStyleChoices(capabilities)`: the line
   styles the pen and the line item offer (the catalog's `BorderStyleKind`,
   less the patterned ones an older engine parse-rejects).
-- `panel/borderTypes.ts` — what a border IS: `BORDERABLE_TYPES` (which excludes the THREE insertable
-  types whose stroke is not a border box — `line` and the two form
+- `panel/borderTypes.ts` — what a border IS: `hasBorderBox(type)` (the type
+  takes `borderStyle` in the key catalog; false for the THREE insertable types whose stroke is not a border box — `line` and the two form
   marks, each with its own editor), the editor-local `Pen`, the
   resolved `BorderProp`/`BorderView`/`RadiusView`, `MAX_STROKE_WIDTH`
   (the engine's shared 0..=1000 pt bound over BOTH stroke widths —
@@ -442,7 +442,8 @@ fields remain the only place the URL itself is readable, and the only surface
 that answers it per FRAGMENT.
 
 - `panel/linkModel.ts` — the READ side plus the two pure predicates.
-  `LINK_TYPES` (`text`/`image`) and `LINK_CAPABILITY` (`link.url` — an older
+  Which item types take a link is the key catalog's (`itemKeyFacts(type,
+  'link')`: `text`/`image`). `LINK_CAPABILITY` (`link.url` — an older
   engine parse-REJECTS the key, so the field is capability-gated the way
   `VisibilitySection` is). `readLinkUrl` degrades a hostile `link` to `''`
   (`Link.url` is required, so `link: {}` is a parse error rather than a link
@@ -796,19 +797,15 @@ presence is not a text binding.
   and `insert/bandPlacement`'s band-placement branch read it. It stays at two
   because its `noBox` arm short-circuits before the reorder classification, so
   admitting the repeaters would take canvas drag-reordering away from two
-  types that have it in a flow body. **`NO_BOX_WIRE_TYPES`** is the WIRE truth
-  — all four `Item` variants that omit `box_` (`line`, `page_break`, `repeat`,
-  `repeat_flow`) — and has exactly one consumer, `panelTabs`' tab gate,
-  because a placement tab over any of them authors a `deny_unknown_fields`
-  parse error. A drift-guard test pins it to the enum. Its mirror,
-  **`REQUIRED_BOX_WIRE_TYPES`** (`rect`: the one `box_` without a serde
-  default), is read by `insert/wrap`, which must not delete a box it emptied;
-  the same `noBoxWire.test.ts` pins it. **`STYLE_NAMES_WIRE_TYPES`** is the
-  other wire gate: the 11 `Item` variants whose struct takes `styleNames`,
-  read by `StyleSection` before it mounts the named-style picker — a `line`
-  has a decoration tab and no such key, and one tick there stopped the whole
-  document parsing. `styleNamesWire.test.ts` derives it from the structs
-  through the same `testkit/engineWire.ts`. And the ONE home for
+  types that have it in a flow body. **`takesNoBox(type)`** is the WIRE truth
+  — the four item types without a `box` in the key catalog (`line`,
+  `page_break`, `repeat`, `repeat_flow`) — because a box written on any of them
+  is a `deny_unknown_fields` parse error. Its mirror, **`requiresBox(type)`**
+  (`rect`: the one item invalid without its box), is read by `insert/wrap`,
+  which must not delete a box it emptied. **`takesStyleNames(type)`** is the
+  other wire gate, read by `StyleSection` before it mounts the named-style
+  picker: a `line` has a decoration tab and no such key, and one tick there
+  stopped the whole document parsing. All three read `itemKeyFacts`. And the ONE home for
   **`MARK_TYPES`**
   (`ellipse`/`checkbox` — the two form marks): they share a wire family,
   a presence predicate, and a paint rule that is emphatically NOT the
@@ -1169,26 +1166,24 @@ presence is not a text binding.
   hostile `box.type` withholds only the layout controls) and the container
   `LayoutSection` pointed at the frame path; a column cell gets neither (the
   table sizes it).
-- `panel/styleSurfaces.ts` (pure; imports only `hasCapability`) — the type→control table of the
-  text-and-box keys, one `Set` per key, each citing the layout code that honours
-  it: `TEXT_SURFACE_TYPES` (text/page_number/list), `TEXT_INHERIT_TYPES`
-  (container — its text keys only reach its children), `LETTER_SPACING_TYPES`
-  (the text surfaces + container + table — the table's text section mounts
-  `TextLookFields` for it, since every cell inherits it), `VALIGN_TYPES`,
-  `TEXT_OVERFLOW_TYPES`, `DECORATION_LINE_TYPES`, `OVERFLOW_TYPES`,
-  `OPACITY_TYPES` (every decorated type but a table — a line included, whose
-  stroke alpha is the same `style.opacity` key and its own alone; plus
-  `OPACITY_DECORATION_ONLY`: a QR code and a container fade only their own
-  fill and border), `PADDING_TYPES` (rect and the marks inset
-  nothing), `CHAR_GRID_GLYPH_KEYS` + `charGridTextKeys` (alignment too under
-  `char_grid.textAlign`) + `CHAR_GRID_OWN_KEYS` (size and alignment, read from
-  the grid's own layers only), plus `textHelpKey`/`overflowKeyOf`/
-  `fillTitleKey`/`openingSection`/`opacityOffered`.
-  `styleSurfaces.test.ts` pins the rows against the engine matrix, and
-  `keyCatalog.test.ts` holds every row — and the typesetting table, the engine
-  default floor and the inherited-key mirror — against the engine's key
-  catalog (`@shojiku/designer-core`'s reads): a control may only be offered
-  where the catalog says the type takes the key.
+- `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
+  offered. Whether a type takes a style key is the engine's key catalog's
+  answer (`itemTakesStyle`), read by the control itself (`TextLookFields`) or by
+  `overflowKeyOf` / `opacityOffered` / `charGridTextKeys` here. What the
+  catalog does not state stays here as sets, each citing the layout code that
+  decides it: `TEXT_SURFACE_TYPES` (text/page_number/list),
+  `TEXT_INHERIT_TYPES` (container — its text keys only reach its children),
+  `OPACITY_DECORATION_ONLY` (a QR code and a container fade only their own fill
+  and border), `PADDING_TYPES` (rect and the marks inset nothing) and
+  `CHAR_GRID_OWN_KEYS` (size and alignment, read from the grid's own layers
+  only). `opacityOffered` names `line` itself, whose `style:` is a shape of its
+  own; `charGridTextKeys` withholds the alignment without
+  `char_grid.textAlign`. Plus `textHelpKey`/`fillTitleKey`/`openingSection`.
+  `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
+  the twelve item types that have one (colour rows aside; of a table, its text
+  section), so a key the engine adds to a type changes that list;
+  `keyCatalog.test.ts` holds the tables that stay by hand — the engine default
+  floor and the inherited-key mirror among them — against the catalog.
 - `panel/charGridText.ts` (pure) — a char_grid's text-row reads:
   `ownLayersContext` (the cascade context without ancestors, `defaults.style`
   or the floor — an unset own-layer row shows no hint, since the hint would
@@ -1210,11 +1205,12 @@ presence is not a text binding.
   it; also the `ItemSection` shape the builder lists.
 - `panel/typesettingModel.ts` (pure) — the six typesetting `Style` keys
   (`writingMode`, `textOrientation`, `textCombineUpright`, `lineBreak`,
-  `textSpacingTrim`, `hangingPunctuation`) as data: which types' layout reads
-  which key (text/page_number/table/container all six, a list the vertical
-  three, horizontal `spans` no `hangingPunctuation`; a char_grid only
+  `textSpacingTrim`, `hangingPunctuation`) as data: which types take
+  which key, from the key catalog (text/page_number/table/container all six, a
+  list the vertical three, horizontal `spans` no `hangingPunctuation`; a char_grid only
   `textCombineUpright`, while its own `writingMode` field is vertical; shapes
-  and media none — each cited to `engine/layout/src/engine/`), the per-key and
+  and media none; what a key does in a char_grid and in horizontal `spans` cites
+  the layout code), the per-key and
   per-option capability gates (`style.writingMode.surfaces` past a plain text
   block, a container or a char_grid,
   `.all` for tate-chu-yoko in a list or spans, `strict_loose`), the
@@ -1367,7 +1363,7 @@ presence is not a text binding.
   `PanelTab`, `applicableTabs` (content / decoration / placement, fixed
   order), `placementBody(type)` (`box` | `points` for `line` | `repeatGrid`
   for `repeat`) and `tabLessNoteKey(path)`. **The placement tab is withheld
-  from BOX-LESS types** (`itemView.ts`'s `NO_BOX_WIRE_TYPES` — `line`,
+  from BOX-LESS types** (`itemView.ts`'s `takesNoBox` — `line`,
   `page_break` and BOTH repeaters; all four wire structs are
   `deny_unknown_fields` and take no `box:`, so offering the box fields
   authored a parse error) UNLESS the type has its own placement editor:
@@ -1392,11 +1388,11 @@ presence is not a text binding.
   empty (the old `panel.noEditable` placeholder was retired with it). The two
   FORM MARKS (`MARK_TYPES`) take ALL THREE: they are boxed, their
   presence is content, and their outline is decoration — reached through
-  `STYLED_TYPES` (which is `BORDERABLE_TYPES` plus `line`, the marks and
+  `isStyled` (`hasBorderBox`, or one of `line`, the marks and
   `char_grid`)
   rather than through the border set, because their editors differ. Tab
   bodies live beside it. The CONTENT tab is four siblings, not one — the
-  section, `LinkField.tsx` (self-gates on `LINK_TYPES`), `RubySection.tsx` and
+  section, `LinkField.tsx` (self-gates on the catalog's `link`), `RubySection.tsx` and
   `TextMarkSection.tsx` (each self-gates on `text`, keyed by path) — because `ContentSection` routes by
   early return: an `image` never reaches its bottom, and a `spans` text leaves
   at the spans editor, so a field added INSIDE it would appear for plain `text`

@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { BORDERABLE_TYPES } from './borderTypes';
+import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
+import { hasBorderBox } from './borderTypes';
 
-describe('BORDERABLE_TYPES', () => {
-  it('exposes every boxed item type the engine draws a border for', () => {
-    for (const type of ['text', 'rect', 'container', 'table', 'image', 'qr_code']) {
-      expect(BORDERABLE_TYPES.has(type)).toBe(true);
-    }
-    expect(BORDERABLE_TYPES.has('line')).toBe(false);
+describe('hasBorderBox', () => {
+  it('holds for every item type the engine draws a border box for', () => {
+    expect(WIRE_ITEM_TYPES.filter(hasBorderBox)).toEqual([
+      'text',
+      'rect',
+      'table',
+      'page_number',
+      'image',
+      'container',
+      'qr_code',
+      'list',
+    ]);
+  });
+
+  it('does not answer for a type the engine does not know', () => {
+    expect(hasBorderBox('nope')).toBe(false);
+    expect(hasBorderBox('constructor')).toBe(false);
   });
 });

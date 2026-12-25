@@ -11,7 +11,7 @@ import { FIELD_LABEL } from '../ui/chrome';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import { readRadius } from './borderRadius';
-import { BORDERABLE_TYPES } from './borderTypes';
+import { hasBorderBox } from './borderTypes';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { MARK_TYPES } from './itemView';
 import { LineStyleEditor } from './LineStyleEditor';
@@ -29,7 +29,7 @@ export function hasFillBorder(type: string, capabilities: readonly string[] | un
   if (type === 'char_grid') {
     return fill;
   }
-  return BORDERABLE_TYPES.has(type) && (fill || hasCapability(capabilities, 'style.border'));
+  return hasBorderBox(type) && (fill || hasCapability(capabilities, 'style.border'));
 }
 
 export function FillBorderFields({
@@ -62,7 +62,7 @@ export function FillBorderFields({
       />
     );
   }
-  const border = BORDERABLE_TYPES.has(view.type) && hasCapability(capabilities, 'style.border');
+  const border = hasBorderBox(view.type) && hasCapability(capabilities, 'style.border');
   return (
     <>
       {hasCapability(capabilities, 'style.backgroundColor') ? (

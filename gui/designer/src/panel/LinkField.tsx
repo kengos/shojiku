@@ -4,8 +4,8 @@
 // two gates and its wiring.
 //
 // It carries BOTH gates, like `CharGridMarkupField`: the TYPE test, because
-// only `text` and `image` have the key at the item level, and the CAPABILITY
-// test, because an older engine rejects `link:` at parse.
+// only the types the key catalog lists `link` on take it at the item level, and
+// the CAPABILITY test, because an older engine rejects `link:` at parse.
 //
 // A link is a PDF `/URI` annotation, so `render-png` paints none: the PREVIEW
 // still shows nothing. What the canvas shows is the box index's `linked` flag,
@@ -13,12 +13,13 @@
 // HAS a link, never where it goes. This field is still the only place the URL
 // itself exists.
 
+import { itemKeyFacts } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import { linkSurfaceNames } from '../text/declModel';
 import { readRecord } from '../wire/record';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { LinkUrlField } from './LinkUrlField';
-import { LINK_CAPABILITY, LINK_TYPES, readLinkUrl } from './linkModel';
+import { LINK_CAPABILITY, readLinkUrl } from './linkModel';
 import { linkCommitOps } from './linkOps';
 import { chipsFor, FieldHelp } from './panelHelpers';
 import { useReseedKey } from './useReseedKey';
@@ -34,7 +35,10 @@ export function LinkField(props: ItemPanelProps) {
   const currentUrl = readLinkUrl(controller.read, path);
   const seed = useReseedKey(currentUrl);
   const chips = chipsFor(props);
-  if (!LINK_TYPES.has(view.type) || !hasCapability(capabilities, LINK_CAPABILITY)) {
+  if (
+    itemKeyFacts(view.type, 'link') === undefined ||
+    !hasCapability(capabilities, LINK_CAPABILITY)
+  ) {
     return null;
   }
   return (

@@ -2,12 +2,15 @@
 // content kind, bindings, style names, image source summary, and the
 // registry-name reads.
 import { describe, expect, it } from 'vitest';
+import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
 import {
   BOXLESS_TYPES,
   imageSourceSummary,
-  NO_BOX_WIRE_TYPES,
   readItemView,
   registryNames,
+  requiresBox,
+  takesNoBox,
+  takesStyleNames,
 } from './itemView';
 
 describe('readItemView', () => {
@@ -100,28 +103,45 @@ describe('readItemView — data scope', () => {
   });
 });
 
-describe('NO_BOX_WIRE_TYPES', () => {
-  // What the set must EQUAL is pinned to the engine source in
-  // `noBoxWire.test.ts`, which derives the boxless variants from
-  // `template.rs` rather than restating them. These cases cover the
-  // relationship between the two sets, which is a gui-side decision and has
-  // no wire to read.
-  it('contains every member of the canvas set', () => {
-    for (const type of BOXLESS_TYPES) {
-      expect(NO_BOX_WIRE_TYPES.has(type)).toBe(true);
+describe('the keys an item type takes beside its content', () => {
+  it('takes no box on the four types without one', () => {
+    expect(WIRE_ITEM_TYPES.filter(takesNoBox)).toEqual([
+      'line',
+      'repeat',
+      'repeat_flow',
+      'page_break',
+    ]);
+  });
+
+  it('leaves the repeaters out of the canvas set, which keeps their drag-reordering', () => {
+    expect([...BOXLESS_TYPES]).toEqual(['line', 'page_break']);
+  });
+
+  it('requires a box on a rect alone', () => {
+    expect(WIRE_ITEM_TYPES.filter(requiresBox)).toEqual(['rect']);
+  });
+
+  it('takes named styles on every type with a style of its own but a line', () => {
+    expect(WIRE_ITEM_TYPES.filter(takesStyleNames)).toEqual([
+      'text',
+      'rect',
+      'table',
+      'page_number',
+      'image',
+      'container',
+      'qr_code',
+      'list',
+      'char_grid',
+      'ellipse',
+      'checkbox',
+    ]);
+  });
+
+  it('answers no for a type the engine does not know', () => {
+    for (const type of ['nope', '__proto__', 'constructor']) {
+      expect(takesNoBox(type), type).toBe(false);
+      expect(requiresBox(type), type).toBe(false);
+      expect(takesStyleNames(type), type).toBe(false);
     }
-  });
-
-  it('stays WIDER than the canvas set, which the repeaters must stay out of', () => {
-    // `BOXLESS_TYPES` also gates canvas manipulation, whose boxless arm
-    // short-circuits before the reorder classification — putting the repeaters
-    // in it would take drag-reordering away from two types that have it.
-    expect(BOXLESS_TYPES.has('repeat')).toBe(false);
-    expect(BOXLESS_TYPES.has('repeat_flow')).toBe(false);
-  });
-
-  it('does not answer for an inherited name', () => {
-    expect(NO_BOX_WIRE_TYPES.has('__proto__')).toBe(false);
-    expect(NO_BOX_WIRE_TYPES.has('constructor')).toBe(false);
   });
 });

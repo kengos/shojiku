@@ -1,11 +1,11 @@
 // The text-look controls that ride under the typography rows: letter spacing,
 // the decoration lines (underline and strikethrough, `DecorationChecks`) and
 // vertical alignment. Each
-// is offered only on the types whose engine honours it (`styleSurfaces`), and
-// only when the engine declares the key. Each shows its cascade-effective value
+// is offered only on the types that take the key, and only when the engine
+// declares it. Each shows its cascade-effective value
 // with the shared origin line, like every typography row above it.
 
-import { enumValues, type Op } from '@shojiku/designer-core';
+import { enumValues, itemTakesStyle, type Op } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
@@ -18,7 +18,6 @@ import { applyPanelOp, plainTextOp } from './model';
 import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import { styleOptionLabel } from './styleLabels';
-import { DECORATION_LINE_TYPES, LETTER_SPACING_TYPES, VALIGN_TYPES } from './styleSurfaces';
 import { letterSpacingOp, letterSpacingStepOp } from './textLookOps';
 
 /** A closed select's options plus the AUTHORED value when the list does not
@@ -70,7 +69,13 @@ export function TextLookFields({
   const spacing = effectiveValueIn(ctx, 'letterSpacing');
   const spacingShown = spacing.own;
   const spacingOffered =
-    LETTER_SPACING_TYPES.has(type) && hasCapability(capabilities, 'style.letterSpacing');
+    itemTakesStyle(type, 'letterSpacing') && hasCapability(capabilities, 'style.letterSpacing');
+  // A table takes the key too, but its text section already has the control, with
+  // the other alignment buttons (`TableBandFields`).
+  const valignOffered =
+    type !== 'table' &&
+    itemTakesStyle(type, 'verticalAlign') &&
+    hasCapability(capabilities, 'style.verticalAlign');
   return (
     <>
       {spacingOffered ? (
@@ -89,7 +94,8 @@ export function TextLookFields({
           <OriginBadge effective={spacing} onNavigate={onNavigate} />
         </div>
       ) : null}
-      {DECORATION_LINE_TYPES.has(type) && hasCapability(capabilities, 'style.textDecoration') ? (
+      {itemTakesStyle(type, 'textDecoration') &&
+      hasCapability(capabilities, 'style.textDecoration') ? (
         <DecorationChecks
           path={path}
           controller={controller}
@@ -98,9 +104,7 @@ export function TextLookFields({
           onNavigate={onNavigate}
         />
       ) : null}
-      {VALIGN_TYPES.has(type) && hasCapability(capabilities, 'style.verticalAlign')
-        ? select('verticalAlign', enumValues('VerticalAlign'))
-        : null}
+      {valignOffered ? select('verticalAlign', enumValues('VerticalAlign')) : null}
     </>
   );
 }

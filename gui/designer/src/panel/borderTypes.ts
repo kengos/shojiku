@@ -1,37 +1,24 @@
-// What a border IS, as the panel and the toolbar speak of it: the item types
-// that get a border box at all, the editor-local "pen", and the
+// What a border IS, as the panel and the toolbar speak of it: which item types
+// get a border box at all, the editor-local "pen", and the
 // resolved views the read side produces. A no-behavior leaf — every border
 // module plus the decoration tab, the item panel, the line-style editor and the
 // format toolbar import their vocabulary from here.
 
+import { itemTakesStyle } from '@shojiku/designer-core';
 import type { SideMap } from './borderSides';
 
-/** The item types whose own border/fill the editor decorates — every boxed item
- * the engine draws a border box for. The decoration tab's fill-and-border cluster and the
- * toolbar's border/fill controls both key off this set (the three text surfaces
- * additionally get typography — `TEXT_SURFACE_TYPES`).
+/** Whether the editor decorates the item's own border box and fill: true for
+ * every type the engine draws a border box for. The decoration tab's
+ * fill-and-border section and the toolbar's border and fill controls ask this.
  *
- * Three insertable types are excluded BECAUSE their stroke is not a border box,
- * and each has its own editor instead: `line`, whose stroke is its own
- * `width`/`color` shape (`LineStyleEditor`), and the two form marks
- * (`MARK_TYPES`), which stroke one closed path (`ShapeStyleEditor`).
- *
- * They are not the only types outside this set: `char_grid` reads its
- * `borderWidth` as the grid RULING, a different property under the same
- * spelling, and `repeat` / `repeat_flow` take no `style:` of their own (their
- * look is their frame's). Do not read this set's exclusions as one rule. */
-export const BORDERABLE_TYPES: ReadonlySet<string> = new Set([
-  'text',
-  // The two other text surfaces draw a border box too (`band.rs` for a page
-  // number, `list.rs` for a list), fill and border alike.
-  'page_number',
-  'list',
-  'rect',
-  'container',
-  'table',
-  'image',
-  'qr_code',
-]);
+ * `borderStyle` is the key that tells a border box apart. The two form marks
+ * (`MARK_TYPES`) and a `char_grid` take `borderWidth` as well, but stroke one
+ * closed path or the grid's ruling with it, and take no `borderStyle`; each has
+ * its own editor. A `line` strokes with its own shape (`LineStyleEditor`), and a
+ * `repeat` or `repeat_flow` takes no `style:` (its look is its frame's). */
+export function hasBorderBox(type: string): boolean {
+  return itemTakesStyle(type, 'borderStyle');
+}
 
 /** Where an effective border property resolves from (a subset of the general
  * cascade — borders are non-inherited, so never `inherited`/`default`). */

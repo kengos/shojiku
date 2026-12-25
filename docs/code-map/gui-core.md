@@ -216,8 +216,11 @@ files and `e2e/` excluded, with NO waiver list.
     designer control that offers an engine choice reads its list here.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
-    (the style keys a surface takes), `itemInitialOverrides`. An unknown
+    (the style keys a surface takes), `itemTakesStyle(type, key)`,
+    `itemInitialOverrides`. An unknown
     type or key falls to an empty answer, never a throw.
+  - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
+    of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:
     a node's SHAPE → the one `FieldSpec` kind a generic renderer draws
     (`enum` / `length` / `number` / `percent` / `boolean` / `color` / `ref`

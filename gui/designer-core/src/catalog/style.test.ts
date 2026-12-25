@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   itemInitialOverrides,
   itemStyleKeys,
+  itemTakesStyle,
   spanStyleKeys,
   styleKeyFacts,
   styleKeys,
@@ -46,6 +47,12 @@ describe('the key catalog reads', () => {
     expect(itemStyleKeys('nope')).toEqual([]);
     expect(spanStyleKeys()).toContain('textCombineUpright');
     expect(spanStyleKeys()).not.toContain('lineHeight');
+  });
+
+  it('says whether an item type takes one style key', () => {
+    expect(itemTakesStyle('list', 'textDecoration')).toBe(true);
+    expect(itemTakesStyle('list', 'textOverflow')).toBe(false);
+    expect(itemTakesStyle('nope', 'color')).toBe(false);
   });
 
   it('names where an item starts a key elsewhere', () => {

@@ -16,7 +16,7 @@
 import type { ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { blockFromNode } from '../insert/blockModel';
 import { isWrappable } from '../insert/wrap';
-import { BORDERABLE_TYPES } from '../panel/borderTypes';
+import { hasBorderBox } from '../panel/borderTypes';
 import { hasCapability } from '../panel/itemPanelProps';
 import { type ItemView, readItemView } from '../panel/itemView';
 import { seqPosition } from '../tree/reorder';
@@ -59,9 +59,7 @@ export function borderableView(
     return null;
   }
   const view = readItemView(node);
-  // A real `Set`, never a plain-object table: `type` is document-derived, so a
-  // prototype name (`constructor`) must miss rather than inherit a hit.
-  return view !== null && BORDERABLE_TYPES.has(view.type) ? view : null;
+  return view !== null && hasBorderBox(view.type) ? view : null;
 }
 
 export function contextMenuRows(input: ContextRowsInput): readonly ContextRow[] {

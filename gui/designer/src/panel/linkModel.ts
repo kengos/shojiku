@@ -3,8 +3,8 @@
 //
 // The wire carries `link` on THREE carriers (`engine/core/src/template`):
 // `TextItem`, `ImageItem` and `Span`. The first two are item types the property
-// panel selects, so they are what [`LINK_TYPES`] holds; a span's link belongs to
-// the rich-text editor and has no surface yet.
+// panel selects, and the item field asks the key catalog for them
+// (`itemKeyFacts`); a span's link belongs to the rich-text editor.
 //
 // Reading degrades rather than throws, like every other panel model: a hostile
 // `link` (a scalar, a sequence, an explicit null) reads as an empty URL. Such a
@@ -16,11 +16,6 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
-
-/** The item types whose wire struct carries a `link:` key. `qr_code` and
- * `char_grid` are separate structs and take none, so offering them the field
- * would author a `deny_unknown_fields` parse error. */
-export const LINK_TYPES: ReadonlySet<string> = new Set(['text', 'image']);
 
 /** The engine capability an older build lacks — it rejects the key at PARSE,
  * so the field must not be offered hopefully. */
