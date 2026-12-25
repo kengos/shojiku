@@ -245,10 +245,20 @@ map above for what each MEANS.
   `runtimes/<rid>/native/`, because a published app flattens the second into the
   first. `RequireAbi` is split out from the call that feeds it so the REFUSAL is
   testable against a library that only ever reports revision 1.
-- `TemplateRoot.cs` — same union-of-platforms rules, with `[GeneratedRegex]`
-  source generators; containment checks existence explicitly and compares
+- `TemplateRoot.cs` — containment checks existence explicitly and compares
   STRUCTURALLY (a sibling `root-evil` beats a prefix compare). It compares, and
-  opens the files through, what `RealPath.cs` answers.
+  opens the files through, what `RealPath.cs` answers. A named definitions
+  file is read as bytes and decoded by a throwing `UTF8Encoding`, never
+  `File.ReadAllText`.
+- `NameRules.cs` — pure: the union-of-platforms rules, with `[GeneratedRegex]`
+  source generators. `DefinitionsFile.cs` — pure: the configured value in,
+  `Name` + `Required` out, built eagerly by `Settings`; an unusable name is
+  `UsageException`.
+- `RegularFile.cs` — no ruby counterpart: the framework's file APIs report a
+  FIFO as an ordinary file and opening one blocks, so the kind is asked of
+  `System.Formats.Tar`'s writer (the public API that records a FIFO or device
+  without opening it) and only a regular file's content comes back. On Windows
+  only a directory is ruled out.
 - `RealPath.cs` — the `realpath` the framework lacks, with no ruby counterpart:
   it follows the links from the filesystem root down, one segment at a time (at
   most 40 links and 4,096 segments in all). `..` in the configured path is
@@ -256,7 +266,7 @@ map above for what each MEANS.
   before it are followed, and refused after what is not a directory. It drops
   the trailing separator, so `templates/` is the same root as `templates`; a
   missing path is not an error here.
-- `Shojiku.Tests/` — xunit against the REAL library, 21 suites / **257 tests**,
+- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **332 tests**,
   100% line coverage. One xunit COLLECTION, so the process-wide `Configuration`
   cannot leak between tests and the key generator runs once. Generated code is
   excluded from coverage by attribute (the regex generator's state machine is

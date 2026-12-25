@@ -4,7 +4,8 @@
 // over later, so nothing outside this class may assume a directory is how names
 // resolve — callers ask for "receipt_ja" and get sources back.
 //
-// What a name may look like is NameRules, the same on every platform.
+// What a name may look like is NameRules, the same on every platform. Which file
+// holds the definitions, and whether it may be missing, is DefinitionsFile.
 
 namespace Shojiku;
 
@@ -34,11 +35,19 @@ internal sealed class RejectedException : Exception
 internal sealed class TemplateRoot
 {
     internal const string TemplateFile = "templates.yml";
-    internal const string DefinitionsFile = "definitions.yml";
+
+    // The bytes as they are: this decoder refuses what is not UTF-8, and takes no
+    // byte order mark as a reason to read another encoding.
+    private static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
 
     private readonly string path;
+    private readonly DefinitionsFile definitions;
 
-    internal TemplateRoot(string path) => this.path = path;
+    internal TemplateRoot(string path, DefinitionsFile definitions)
+    {
+        this.path = path;
+        this.definitions = definitions;
+    }
 
     /// <summary>The configured root directory.</summary>
     internal string Path => path;
@@ -50,7 +59,7 @@ internal sealed class TemplateRoot
         var real = Contained(System.IO.Path.Combine(path, name));
         return new Sources(
             Read(System.IO.Path.Combine(real, TemplateFile)),
-            Optional(System.IO.Path.Combine(real, DefinitionsFile)),
+            Definitions(System.IO.Path.Combine(real, definitions.Name)),
             real);
     }
 
@@ -82,6 +91,48 @@ internal sealed class TemplateRoot
     }
 
     private static string? Optional(string file) => File.Exists(file) ? Read(file) : null;
+
+    private string? Definitions(string file) => definitions.Required ? Required(file) : Optional(file);
+
+    // A definitions file the application named. Read through the path the
+    // containment check answered for, so what was checked is what is opened.
+    private string Required(string file)
+    {
+        try
+        {
+            var root = RealPath.Of(path);
+            var real = RealPath.Of(file);
+            if (!System.IO.Path.Exists(real))
+            {
+                throw new FileNotFoundException($"no file at {file}, or no permission to reach it");
+            }
+
+            if (!IsInside(real, root))
+            {
+                throw new RejectedException(
+                    "definitions_escapes_root",
+                    "the definitions file resolves outside the template root");
+            }
+
+            var bytes = RegularFile.Read(real, OperatingSystem.IsWindows())
+                ?? throw UnreadableDefinitions("the file is not a regular file");
+            return StrictUtf8.GetString(bytes);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            throw UnreadableDefinitions("the file is not valid UTF-8");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            throw UnreadableDefinitions(error.Message);
+        }
+    }
+
+    private RejectedException UnreadableDefinitions(string reason) =>
+        new(
+            "definitions_unreadable",
+            $"the definitions file `{Text.Bounded(definitions.Name)}` could not be read",
+            reason);
 
     /// <summary>
     /// The check a name-shape rule cannot make.
