@@ -109,6 +109,9 @@ the manifest wire's key list) lives in `docs/engine/`
   `builtin/currency-fractions.yml` (the full CLDR table, engine-wide).
 - `lang/era.rs` — `EraSpec`/`EraDate`: strict `yyyy-mm-dd` wire + the
   date→era lookup.
+- `ymd.rs` — `parse_ymd`, the one `yyyy-mm-dd` reader, shared by params
+  dates (`format/`) and era start dates (`lang/era.rs`); `YearSign` says
+  whether the year may carry a `-`.
 - `lang/fonts.rs` — pack-manifest + locale-fonts wire.
   **`PackManifest`** (`packs/fonts/<pack>/manifest.yml`; camelCase,
   `deny_unknown`) — the manifest wire has ONE parse door, `from_yaml`, which

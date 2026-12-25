@@ -284,11 +284,11 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 20 files / 2431 lines; tests 25 files / 4437 lines
+### `formatter` (L2) — 21 files / 2445 lines; tests 25 files / 4437 lines
 
-- `src/format.rs` 235 — `format(value, type, locale, options) -> string`
+- `src/format.rs` 236 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
-- `src/format/datetime.rs` 209 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
+- `src/format/datetime.rs` 198 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
 - `src/format/money.rs` 125 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
 - `src/format/number.rs` 70 — Number rendering shared by every numeric type: precision clamping, trailing-zero trimming, and locale-separator grouping.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
@@ -297,7 +297,7 @@ first sentence of its `//!` header.
 - `src/fuzz/pattern.rs` 137 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.
 - `src/lang/builtin.rs` 131 — Builtin locale packs (CLDR-generated YAML, compiled in via `include_str!`) and the per-key overlay merge over them.
-- `src/lang/era.rs` 104 — Era tables (wareki): the `eras:` wire types and the date→era lookup.
+- `src/lang/era.rs` 88 — Era tables (wareki): the `eras:` wire types and the date→era lookup.
 - `src/lang/fonts.rs` 188 — Font-pack manifest + locale font-policy wire types.
 - `src/lang/fonts/pack_id.rs` 45 — What a font pack id may be.
 - `src/lang/packs.rs` 144 — Font-pack resolution: find each `uses` pack's `manifest.yml` across the font search dirs, confine face paths to the pack dir, and merge faces into one ordered list.
@@ -305,7 +305,8 @@ first sentence of its `//!` header.
 - `src/lang/packs/confine.rs` 78 — Path confinement for font-pack resolution: what a pack id may look like, and what a manifest's `file` may point at.
 - `src/lang/read.rs` 44 — Reads a pack file from disk under the pack input cap, so the cap holds at the read and not only at the parse that follows it.
 - `src/lang/specs.rs` 101 — Pack value specs: number separators, per-code currency display, and semantic-unit display (plural categories + layout strings).
-- `src/lib.rs` 24 — Locale-aware value formatting.
+- `src/lib.rs` 25 — Locale-aware value formatting.
+- `src/ymd.rs` 39 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
 ### `image` (L2) — 28 files / 4196 lines; tests 30 files / 4255 lines
 
