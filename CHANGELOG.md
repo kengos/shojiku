@@ -443,6 +443,9 @@ platform binaries.
   dashed or dotted border written that way now runs around the box as one
   line, and a solid one with `opacity` no longer has corners darker than its
   sides.
+- **The ▲▼ buttons for the font size and the border pen width in the Designer
+  keep the decimals you typed.** A step up from 10.25 gave 11.3 and now gives
+  11.25; a pen width of 2.25 stepped to 2.8 and now steps to 2.75.
 
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the

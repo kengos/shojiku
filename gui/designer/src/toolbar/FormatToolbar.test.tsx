@@ -450,6 +450,50 @@ describe('FormatToolbar — font size', () => {
     expect(doc()).toContain('fontSize: 1');
   });
 
+  const sized = (size: string) => `sections:
+  body:
+    type: flow
+    items:
+      - { type: text, text: hi, style: { fontSize: ${size} } }
+`;
+
+  it.each([
+    ['10.25', 'Increase font size', '11.25'],
+    ['10.25', 'Decrease font size', '9.25'],
+    ['1.25', 'Decrease font size', '1'],
+  ])('keeps the typed digits when stepping %s (%s → %s)', (size, button, next) => {
+    render(<Harness source={sized(size)} />);
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    expect(doc()).toContain(`fontSize: ${next} }`);
+  });
+
+  it.each(['"12mm"', '-4'])('disables the steppers for the size %s', (size) => {
+    render(<Harness source={sized(size)} />);
+    for (const name of ['Increase font size', 'Decrease font size']) {
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+
+  it('writes nothing when the step cannot move the size', () => {
+    const applied = vi.fn();
+    function Spied() {
+      const editor = useEditor(sized('100000000000000000'));
+      return (
+        <I18nProvider locale="en">
+          <FormatToolbar
+            controller={{ ...editor, apply: applied }}
+            path={PATH}
+            usage={buildStyleUsage(editor.text)}
+          />
+        </I18nProvider>
+      );
+    }
+    render(<Spied />);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase font size' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
+    expect(applied).not.toHaveBeenCalled();
+  });
+
   it('disables the steppers when no plain-number size resolves', () => {
     render(<Harness source={CAPTURE_ONLY_SRC} />);
     const up = screen.getByRole('button', { name: 'Increase font size' }) as HTMLButtonElement;

@@ -9,6 +9,7 @@ import {
   numberOp,
   placeholderOp,
   plainTextOp,
+  stepNumeral,
   stepValueOp,
 } from './model';
 import { styleNamesOp, toggleStyleName } from './styleNamesOps';
@@ -304,5 +305,20 @@ describe('bindingPickOps — applied as ONE undo step', () => {
     expect(session.text()).toContain('key: name');
     session.undo();
     expect(session.text()).toContain('scope: document');
+  });
+});
+
+describe('stepNumeral', () => {
+  it('rounds at the larger number of decimals of the value and the step', () => {
+    expect(stepNumeral('2', 0.5)).toBe('2.5');
+    expect(stepNumeral('0.1', 0.2)).toBe('0.3');
+    expect(stepNumeral('25.375', 1)).toBe('26.375');
+    // 2.2 - 1 is 1.2000000000000002 in binary floating point.
+    expect(stepNumeral('2.2', -1)).toBe('1.2');
+    expect(stepNumeral('2.25', -0.5)).toBe('1.75');
+  });
+
+  it('answers null when the step cannot move the value', () => {
+    expect(stepNumeral('100000000000000000', 0.5)).toBeNull();
   });
 });

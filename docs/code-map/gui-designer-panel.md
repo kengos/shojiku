@@ -408,7 +408,8 @@ read side, never the reverse.
     decoration tab, canvas context menu, format toolbar. It reports WHICH
     edge was clicked (`onEdge`); it knows nothing about ops.
   - `panel/BorderPen.tsx` — the pen row (width stepper / colour /
-    line-style select) and the two line-style capability gates. Editor
+    line-style select) and the two line-style capability gates. The stepper
+    moves 0.5pt through `model.stepNumeral`. Editor
     state only — nothing here writes the document. All three columns are
     top-aligned and take the SAME `FIELD_LABEL`: the row used to bottom-align
     them while only the stepper carried its own `mb-2`, and only the stepper's
@@ -933,7 +934,8 @@ presence is not a text binding.
   or root-addressed)/`bindingKeyOp`/`bindingPickOps` (a document pick
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
-  `stepValueOp`.
+  `stepValueOp`, and `stepNumeral` (a bare numeral moved by a signed step,
+  rounded at the larger decimal count of the two; `null` when it cannot move).
 - `panel/contentSwitch.ts` — `switchContentOps`, the text ⇄ data switch as one
   batch. It CARRIES the binding across: a text of one expression becomes that
   `data:`, a `data:` becomes `{key:format}` text, and what the text cannot say

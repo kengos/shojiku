@@ -128,7 +128,8 @@ resolved style.
   `ToggleButton`). The group rule it used to mint is now `ui/Sep`, shared with
   the slim toolbar and the align cluster.
 - `toolbar/TypographyGroup.tsx` — family + size field (change-guarded
-  commit-on-blur, ±1pt steppers, no datalist) + B/I (`aria-pressed`
+  commit-on-blur, ±1pt steppers that keep the typed decimals through
+  `panel/model.stepNumeral`, no datalist) + B/I (`aria-pressed`
   from EFFECTIVE state). The size box is hand-rolled rather than a
   `panel/StepperField`, so it carries the reseed wiring itself
   (`panel/useReseedKey`): `comboWire` authors nothing for a cleared box over an
