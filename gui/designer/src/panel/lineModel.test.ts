@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_STROKE_WIDTH } from './borderTypes';
 import { lineStyleOps, readLineStyle } from './lineModel';
 
 const KNOWN: readonly string[] = ['solid', 'double', 'dashed', 'dotted'];
@@ -96,10 +95,10 @@ describe('lineStyleOps', () => {
     // falls back to 1pt; the pen writes the cap so the file never carries the
     // out-of-range value. Same rule the border pen applies.
     expect(lineStyleOps(PATH, solid, { width: '1e300' })).toEqual([
-      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: MAX_STROKE_WIDTH },
+      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: 1000 },
     ]);
     expect(lineStyleOps(PATH, solid, { width: '1000' })).toEqual([
-      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: MAX_STROKE_WIDTH },
+      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: 1000 },
     ]);
   });
 
