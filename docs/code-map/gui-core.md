@@ -225,6 +225,8 @@ files and `e2e/` excluded, with NO waiver list.
   - `initials.ts` — what an unset key means and the range of a number, for any
     shape: `keyInitial(shape, key)` and `keyBounds(shape, key)`, where `shape`
     is a `$defs` name (`RowSpec`) or `Item.<type>` / `Body.<type>`; plus
+    `itemStyleInitial(type, key)` (the value an item type starts a style key at:
+    its own override, `undefined` where that is `null`, else the `Style` value),
     `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item
     type or a text's circle starts at a value of its own) and
     `lineStyleInitial(key)` (a `line`'s own shape). An unknown shape or key
@@ -276,8 +278,8 @@ files and `e2e/` excluded, with NO waiver list.
     `defaults.style` `x-shojiku-style-keys` / `item` of a `type` — its own
     keys less the structural set `type`/`id`/`box`/`style`/`styleNames`/
     `visible`/`data` / `itemStyle` of a `type` — the `Style` keys it takes,
-    each `initial` the type's own where `x-shojiku-initial-overrides` gives one
-    and `undefined` where that is `null`; no designer surface asks for it yet).
+    each `initial` what `itemStyleInitial` answers; no designer surface asks for
+    it yet).
     `capability` is the key's own (`surfaceNeeds` has what the type needs on
     top). The keys a hand-made control already owns are the
     caller's to take away; no capability filtering here (both live in the

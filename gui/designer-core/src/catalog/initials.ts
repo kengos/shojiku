@@ -5,6 +5,7 @@
 
 import { type CatalogNode, defNode, defs, itemBranch } from './defs';
 import { boundsOf, type FieldBounds } from './fieldKinds';
+import { styleKeyFacts } from './style';
 
 /** A shape by its name in the catalog: a `$defs` name (`RowSpec`), or
  * `Item.<type>` / `Body.<type>` for one type of a union told apart by `type:`.
@@ -41,6 +42,15 @@ export function keyBounds(shape: string, key: string): FieldBounds {
  * the cell). */
 export function itemInitialOverrides(type: string): Readonly<Record<string, unknown>> {
   return itemBranch(type)?.['x-shojiku-initial-overrides'] ?? {};
+}
+
+/** The value an item of `type` starts the style key `key` at: the type's own
+ * where it has one (`undefined` where the item works it out itself), else the
+ * key's initial value in `Style`. `undefined` also for a key `Style` does not
+ * have. An empty or unknown `type` answers with `Style`'s. */
+export function itemStyleInitial(type: string, key: string): unknown {
+  const own = itemInitialOverrides(type);
+  return Object.hasOwn(own, key) ? (own[key] ?? undefined) : styleKeyFacts(key)?.initial;
 }
 
 /** The value a key of a `line`'s own `style:` shape takes when nothing authors

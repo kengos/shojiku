@@ -12,7 +12,7 @@ export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';
 export {
-  itemInitialOverrides,
+  itemStyleInitial,
   keyBounds,
   keyInitial,
   lineStyleInitial,

@@ -11,7 +11,7 @@
 // locale pack's `fonts.default`, not a fixed id, so it is host-derived and
 // threaded in as `defaultFontFamily` (see `buildStyleFloor`).
 
-import { itemInitialOverrides, keyInitial, styleKeyFacts } from '@shojiku/designer-core';
+import { itemStyleInitial, keyInitial } from '@shojiku/designer-core';
 import { INHERITED_STYLE_FIELDS } from './defaultsModel';
 import { display } from './itemView';
 
@@ -21,8 +21,7 @@ import { display } from './itemView';
  * where absence is the value, or where the item works the value out itself (a
  * char_grid sizes its glyphs from the cell). */
 export function engineDefault(key: string, type = ''): string {
-  const own = itemInitialOverrides(type);
-  return display(Object.hasOwn(own, key) ? own[key] : styleKeyFacts(key)?.initial);
+  return display(itemStyleInitial(type, key));
 }
 
 /** What an unset `key` of a shape other than `Style` means, or `''` where the

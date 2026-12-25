@@ -6,7 +6,7 @@
 import { defs, itemBranch, type ObjectNode } from './defs';
 import type { CatalogField } from './fieldKinds';
 import { type CompositeNames, objectFields } from './fieldSpec';
-import { itemInitialOverrides } from './initials';
+import { itemStyleInitial } from './initials';
 import { itemStyleKeys } from './style';
 
 /** Where a panel edits keys of one catalog object:
@@ -53,20 +53,15 @@ export function surfaceFields(
   if (found === undefined) {
     return [];
   }
-  const { node, keys, overrides = {} } = found;
-  return objectFields(node, keys, composites).map((field) =>
-    Object.hasOwn(overrides, field.key)
-      ? { ...field, initial: overrides[field.key] ?? undefined }
-      : field,
-  );
+  const fields = objectFields(found.node, found.keys, composites);
+  return surface.kind === 'itemStyle'
+    ? fields.map((field) => ({ ...field, initial: itemStyleInitial(surface.type, field.key) }))
+    : fields;
 }
 
 interface Source {
   readonly node: ObjectNode;
   readonly keys: readonly string[];
-  /** The keys the surface starts at a value other than the node's; `null` where
-   * it works the value out itself. */
-  readonly overrides?: Readonly<Record<string, unknown>>;
 }
 
 function source(surface: CatalogSurface): Source | undefined {
@@ -79,11 +74,7 @@ function source(surface: CatalogSurface): Source | undefined {
     case 'item':
       return itemSource(surface.type);
     case 'itemStyle':
-      return {
-        node: Style,
-        keys: itemStyleKeys(surface.type),
-        overrides: itemInitialOverrides(surface.type),
-      };
+      return { node: Style, keys: itemStyleKeys(surface.type) };
   }
 }
 

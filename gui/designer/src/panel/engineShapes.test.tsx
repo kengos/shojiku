@@ -46,12 +46,8 @@ vi.mock('@shojiku/designer-core', async (original) => {
       release.initial[`${shape}.${key}`] ?? core.keyInitial(shape, key),
     keyBounds: (shape: string, key: string) =>
       release.bounds[`${shape}.${key}`] ?? core.keyBounds(shape, key),
-    styleKeyFacts: (key: string) => {
-      const facts = core.styleKeyFacts(key);
-      return facts !== undefined && key in release.style
-        ? { ...facts, initial: release.style[key] }
-        : facts;
-    },
+    itemStyleInitial: (type: string, key: string) =>
+      release.style[key] ?? core.itemStyleInitial(type, key),
   };
 });
 

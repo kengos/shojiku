@@ -1190,7 +1190,8 @@ presence is not a text binding.
 - `panel/engineDefaults.ts` (pure) — what an unset style key means, read from
   the key catalog: `engineDefault(key, type?)` (the root initial value, or the
   item type's own: a table's middle-aligned cells, a form mark's 1 pt outline, a
-  char_grid's ruling), `engineStyleDefaults()` (every inherited field but the
+  char_grid's ruling; designer-core's `itemStyleInitial` decides which),
+  `engineStyleDefaults()` (every inherited field but the
   host-derived `fontFamily`) and `buildStyleFloor`. A control that writes
   nothing for the default asks it too (`toolbar/wire`'s alignments, the border
   pen); a `line`'s own shape is read through `lineStyleInitial`. The keys of
