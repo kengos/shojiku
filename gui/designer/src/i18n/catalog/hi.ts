@@ -1294,6 +1294,8 @@ export const hi: LanguageCatalog = {
     'formats.error.reservedName': 'यह एक फ़ील्ड-प्रकार का नाम है, इसलिए प्रारूप का नाम नहीं बन सकता।',
     'formats.error.ambiguousName':
       'यह शब्द किसी अन्य फ़ील्ड-प्रकार के अंतर्निहित प्रारूप का नाम है, इसलिए यहाँ अस्पष्ट होगा।',
+    'formats.error.unwritableInText':
+      'कोई पाठ इस प्रारूप का उपयोग करता है, इसलिए नाम में केवल ASCII अक्षर, अंक, _ और - हो सकते हैं।',
     'formats.error.tooMany': 'प्रारूपों की सीमा (256) पूरी हो गई है।',
     'formats.error.documentTooLarge': 'उस नाम में बदलने पर दस्तावेज़ अपनी आकार-सीमा पार कर जाएगा।',
     'formats.error.emptyPattern': 'पैटर्न दर्ज करें — इसके बिना प्रारूप सहेजा नहीं जा सकता।',

@@ -935,7 +935,7 @@ presence is not a text binding.
   (+ `textAsBinding`/`bindingAsText`: the two modes both express "this item
   IS that field", so the switch CARRIES the binding across — a text of one
   expression becomes that data key with its format, a data key becomes
-  `{key}` text. Only mixed text (`{customer.name} 様`) has to be dropped,
+  `{key}` text, without a format the text cannot carry. Only mixed text (`{customer.name} 様`) has to be dropped,
   and `ContentSection` keeps it for the way back).
 - `panel/imageSourceOps.ts` — an image's source switch as pure plans:
   `imageSourceMode` (the same `hasData` the arms branch on, so both keys read

@@ -1443,6 +1443,8 @@ export const zhTw: LanguageCatalog = {
     'formats.error.emptyName': '請輸入格式名稱。',
     'formats.error.reservedName': '該名稱是資料型別名稱，不能用作格式名稱。',
     'formats.error.ambiguousName': '該名稱已是其他資料型別的內建格式名稱，用作格式名稱會產生歧義。',
+    'formats.error.unwritableInText':
+      '有文字正在使用該格式，因此名稱只能包含半形英文字母、數字、_ 和 -。',
     'formats.error.tooMany': '已達格式數量上限（256 個）。',
     'formats.error.documentTooLarge': '改用該名稱會使文件超出大小上限。',
     'formats.error.emptyPattern': '請輸入格式字串——內容為空時無法儲存。',

@@ -1544,6 +1544,8 @@ export const en: LanguageCatalog = {
     'formats.error.reservedName': 'That is a field type name, so it cannot name a format.',
     'formats.error.ambiguousName':
       'That word already names a built-in format on another field type, so it would be ambiguous here.',
+    'formats.error.unwritableInText':
+      'A text uses this format, so its name can only have ASCII letters, digits, _ and -.',
     'formats.error.tooMany': 'The format limit (256) is reached.',
     'formats.error.documentTooLarge':
       'Renaming to that name would push the document past its size limit.',

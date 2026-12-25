@@ -114,6 +114,20 @@ describe('renameFormatOps', () => {
     ).toBe(true);
   });
 
+  it('refuses a name the interpolation grammar cannot carry only when a TEXT uses the format', () => {
+    for (const name of ['締め日', 'a}b', 'a}{other', 'a b']) {
+      expect(
+        renameFormatOps('closing', name, ['closing'], usage({ closing: [BINDING, CHIP] }), ROOMY),
+      ).toEqual({
+        ok: false,
+        reason: 'unwritable_in_text',
+      });
+      expect(
+        renameFormatOps('closing', name, ['closing'], usage({ closing: [BINDING] }), ROOMY).ok,
+      ).toBe(true);
+    }
+  });
+
   it('measures a name in UTF-8 BYTES, not UTF-16 units', () => {
     // 「締め日」 is 9 bytes and 3 `.length` units; measuring by `.length`
     // would under-count every non-ASCII name by a factor of three.

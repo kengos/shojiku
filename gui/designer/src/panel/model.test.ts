@@ -306,6 +306,13 @@ describe('the two content modes over one binding', () => {
     expect(bindingAsText('total', 'symbol')).toBe('{total:symbol}');
   });
 
+  it.each(['a}b', 'a}{other', '締め日', 'a b'])(
+    'leaves out the format %s, which a text cannot carry',
+    (format) => {
+      expect(bindingAsText('total', format)).toBe('{total}');
+    },
+  );
+
   it('writes nothing for a key the bare grammar cannot spell', () => {
     // A declared name is the chip editor's business; `text:` has no way to
     // reach a key outside the interpolation charset.

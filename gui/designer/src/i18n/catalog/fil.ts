@@ -1352,6 +1352,8 @@ export const fil: LanguageCatalog = {
       'Pangalan iyan ng uri ng field, kaya hindi ito maaaring maging pangalan ng pormat.',
     'formats.error.ambiguousName':
       'Pangalan na iyan ng built-in na pormat sa ibang uri ng field, kaya magiging malabo dito.',
+    'formats.error.unwritableInText':
+      'Ginagamit ng isang teksto ang pormat na ito, kaya mga letrang ASCII, numero, _ at - lang ang puwede sa pangalan.',
     'formats.error.tooMany': 'Naabot na ang limitasyong 256 na pormat.',
     'formats.error.documentTooLarge':
       'Lalagpas sa laki-limitasyon ang dokumento kung papalitan ng pangalang iyon.',

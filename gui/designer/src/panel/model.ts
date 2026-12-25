@@ -10,7 +10,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
-import { chipWire } from '../text/chipModel';
+import { chipWire, chipWireWithFormat } from '../text/chipModel';
 import { parseRawSegments } from '../text/interpolate';
 import { readRecord, record } from '../wire/record';
 import type { ContentMode, ItemView } from './itemView';
@@ -188,13 +188,12 @@ export function textAsBinding(text: string): { key: string; format: string } | n
 
 /** The same binding written as text, for the other direction. Empty when the
  * key cannot be spelled in the interpolation charset (a declared name is the
- * chip editor's business, not a bare `text:`) — the switch then opens blank. */
+ * chip editor's business, not a bare `text:`) — the switch then opens blank. A
+ * format the charset cannot spell is left out, so the text stays one expression
+ * naming this key. */
 export function bindingAsText(key: string, format: string): string {
   const wire = chipWire(key);
-  if (wire === null) {
-    return '';
-  }
-  return format === '' ? wire : `{${key}:${format}}`;
+  return wire === null ? '' : chipWireWithFormat(wire, format === '' ? null : format);
 }
 
 /** The atomic content-mode switch (text ⇄ data): remove the key that is present
