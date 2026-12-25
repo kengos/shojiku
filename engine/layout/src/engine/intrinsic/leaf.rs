@@ -2,8 +2,8 @@
 //! recursion. Every function here runs under the measure park its caller
 //! (`Ctx::max_content_width`) opened, and none of them place anything.
 
-use shojiku_core::{ContainerItem, FlexDirection, TextItem, WritingMode};
-use shojiku_layout_box::{gaps_total, resolve_edges};
+use shojiku_core::{ContainerItem, FlexDirection, Length, TextItem, WritingMode};
+use shojiku_layout_box::{clamp_size, gaps_total, resolve_edges};
 
 use crate::font::{RunOptions, run_width};
 
@@ -54,6 +54,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `column` needs its widest child. A `grid` container returns
     /// `None` — its tracks resolve against a width that is exactly what
     /// this measurement is trying to produce.
+    ///
+    /// Each child counts within its `minWidth`/`maxWidth`, as it is
+    /// drawn. A `%` bound is left out, as in CSS: the width it is a share
+    /// of is the one being measured.
     pub(super) fn container_max_content(
         &mut self,
         container: &ContainerItem,
@@ -89,6 +93,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 None => self.measure_kind(&kind, basis, depth + 1),
             };
             let Some(w) = child_w else { continue };
+            let (min, max) = self.resolve_bounds_x(
+                without_percent(child_box.min_width),
+                without_percent(child_box.max_width),
+                basis,
+            );
+            let w = clamp_size(w, min, max);
             let m = resolve_edges(child_box.margin.as_ref(), basis, &mut self.diags);
             let outer = clamp_measured(w + m[1] + m[3]);
             total = clamp_measured(total + outer);
@@ -124,4 +134,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let p = resolve_edges(b.padding.as_ref(), &basis, &mut self.diags);
         (p[1] + p[3]).max(0.0)
     }
+}
+
+/// The bound as measurement reads it: a `%` is dropped before resolving,
+/// so it cannot take a share of an outer width.
+fn without_percent(len: Option<Length>) -> Option<Length> {
+    len.filter(|l| !matches!(l, Length::Percent(_)))
 }

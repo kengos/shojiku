@@ -83,7 +83,13 @@ child keeps a plain share of the row, exactly as `flexBasis: 0` would:
 - A **`container`** measures its own children — side by side in a `row`,
   the widest in a `column`. One with no flex children at all (only
   absolutely placed ones, or only a `line`) measures 0, as CSS says of a
-  flex container with nothing in flow.
+  flex container with nothing in flow. Each child's measured or authored
+  width counts within its `minWidth` and `maxWidth` (`minWidth` wins),
+  before its margins are added. A `%` bound is left out of the
+  measurement, as in CSS, because the container's width is not known
+  yet; it applies when the child is drawn. A child with no `w` and no
+  max-content width adds nothing to the container's width, not even its
+  `minWidth`, so it can overlap what stands next to the container.
 
 ## Participation rule
 
