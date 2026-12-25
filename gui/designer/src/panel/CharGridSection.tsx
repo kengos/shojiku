@@ -86,10 +86,10 @@ export function CharGridSection({
             // Both OPTIONAL keys state what their unset value means, the way
             // the placement tab's coordinates do: an unset cell side is
             // DERIVED (from the item's own width), an unset gap is a number the
-            // engine states. The COUNTS above get no placeholder on purpose — they are required
-            // keys, so an empty one is a broken document rather than a
-            // meaningful default. Found by looking at the running panel;
-            // jsdom shows an empty input either way.
+            // engine states. The COUNTS above get no placeholder on purpose —
+            // they are required keys, so an empty one is a broken document
+            // rather than a meaningful default. Found by looking at the running
+            // panel; jsdom shows an empty input either way.
             placeholder={
               key === 'cellSize'
                 ? t('panel.charGrid.cellSizeAuto')

@@ -90,6 +90,12 @@ describe('lineStyleOps', () => {
     expect(lineStyleOps(PATH, solid, { width: '-1' })).toEqual([]);
   });
 
+  it('authors a width of 0', () => {
+    expect(lineStyleOps(PATH, solid, { width: '0' })).toEqual([
+      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: 0 },
+    ]);
+  });
+
   it('clamps an over-cap width instead of authoring what the engine would warn on', () => {
     // The engine caps a line stroke at 0..=1000pt (`invalid_line_width`) and
     // falls back to 1pt; the pen writes the cap so the file never carries the

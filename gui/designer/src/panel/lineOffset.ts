@@ -120,7 +120,7 @@ export function lineOffsetOps(
   }
   const offsetKeys = [end, 'offset'];
   const dropOffset: Op = { op: 'removeKey', path, keys: offsetKeys };
-  if (text === '' || (NUMERAL_RE.test(text) && Number(text) === 0)) {
+  if (text === '' || (NUMERAL_RE.test(text) && Number(text) === Number(defaultOffset(axis)))) {
     if (view.shape === 'other') {
       return [dropOffset];
     }
@@ -146,7 +146,7 @@ export function lineOffsetOps(
 /** The ops for one ▲▼ step of `step` pt, or `[]` when the value cannot be
  * stepped (not a plain numeral, not anchored) or the step cannot move it. An
  * empty axis steps from its default. Routed through `lineOffsetOps`, so a
- * step landing on 0 removes the axis like a typed 0 does. */
+ * step landing on the default removes the axis like typing it does. */
 export function stepLineOffsetOps(
   path: string,
   view: LineOffsetView,

@@ -1,8 +1,8 @@
 // The two numeric look keys whose wire grammar the shared length builders do
-// not guard: `letterSpacing` (a signed length that refuses `%`, held
-// to the engine's range) and `opacity` (a 0..1 alpha the panel shows as a percentage). Both
-// refuse — return `null`, dispatch nothing — rather than author a value the
-// engine answers with an `invalid_*` diagnostic and ignores.
+// not guard: `letterSpacing` (a signed length that refuses `%`, held to the
+// engine's range) and `opacity` (a 0..1 alpha the panel shows as a percentage).
+// Both refuse — return `null`, dispatch nothing — rather than author a value
+// the engine answers with an `invalid_*` diagnostic and ignores.
 
 import type { Op } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
