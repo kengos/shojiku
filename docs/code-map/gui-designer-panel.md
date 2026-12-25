@@ -1208,6 +1208,10 @@ presence is not a text binding.
   (`alignItems: baseline`, `box.alignItems.baseline`; that only a row offers it
   is `AlignRow`'s). The line styles are `borderStyleChoices.ts`, the
   typesetting keys' options `typesettingOptions`.
+  `engineSupport.test.ts` spells out, for each item type, a text with spans, a
+  span and an unknown type, what these functions and `styleSurfaces` /
+  `typesettingModel` / `spanConversion` offer with every capability, with none
+  and with each one missing. It calls no table, so it holds whatever they read.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
   widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
   `letterSpacingBounds()`, and `capped(value, bounds)`.
