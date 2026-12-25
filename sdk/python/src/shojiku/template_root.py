@@ -90,7 +90,9 @@ class TemplateRoot:
                 "template_escapes_root",
                 "the template resolves outside the template root",
             )
-        except OSError as error:
+        # RuntimeError is how Python before 3.13 reports a link that never ends,
+        # and ValueError a name the file system cannot spell.
+        except (OSError, RuntimeError, ValueError) as error:
             raise RejectedError(
                 "template_not_found", "no template by that name", cause_message=str(error)
             ) from error
@@ -139,8 +141,7 @@ class TemplateRoot:
             return real.read_text(encoding="utf-8")
         except UnicodeDecodeError as error:
             raise self._unreadable_definitions("the file is not valid UTF-8") from error
-        # RuntimeError is how Python before 3.13 reports a link that never ends,
-        # and ValueError a name the file system cannot spell.
+        # The same two as for a template name.
         except (OSError, RuntimeError, ValueError) as error:
             raise self._unreadable_definitions(str(error)) from error
 
