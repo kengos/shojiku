@@ -10,7 +10,12 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { stepNumeral } from './model';
-import type { CustomDims, Orientation, PageView } from './pageSetupModel';
+import {
+  type CustomDims,
+  defaultOrientation,
+  type Orientation,
+  type PageView,
+} from './pageSetupModel';
 import type { SizeUnit } from './pageSizes';
 import {
   CUSTOM,
@@ -63,12 +68,12 @@ export function selectSizeOp(view: PageView, chosen: string): Op[] {
   return [{ op: 'setScalar', keys: ['page', 'size'], value: chosen }];
 }
 
-/** The op for an orientation-select change (named mode only): landscape writes
- * the key, portrait clears it (the default is unset) — or does nothing when it
+/** The op for an orientation-select change (named mode only): the engine's
+ * default clears the key, the other one writes it — or does nothing when it
  * is already absent, so no `key_not_found` op is dispatched. */
 export function orientationOp(view: PageView, next: Orientation): Op | null {
-  if (next === 'landscape') {
-    return { op: 'setScalar', keys: ['page', 'orientation'], value: 'landscape' };
+  if (next !== defaultOrientation()) {
+    return { op: 'setScalar', keys: ['page', 'orientation'], value: next };
   }
   return view.hasOrientation ? { op: 'removeKey', keys: ['page', 'orientation'] } : null;
 }

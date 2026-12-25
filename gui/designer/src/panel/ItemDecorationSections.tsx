@@ -85,6 +85,7 @@ export function ItemDecorationSections(props: ItemPanelProps) {
       ),
       body: (
         <OpacityField
+          type={type}
           path={path}
           controller={controller}
           ctx={ctx}

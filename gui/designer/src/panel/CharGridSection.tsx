@@ -25,6 +25,7 @@ import {
   writingModeOp,
 } from './charGrid';
 import type { CharGridInkView } from './charGridInk';
+import { shapeDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp, stepValueOp } from './model';
 import { StepperField } from './StepperField';
@@ -34,8 +35,6 @@ import { StepperField } from './StepperField';
 const COUNT_STEP = 1;
 /** Fallback increment for the grid lengths when the canvas grid is off. */
 const FALLBACK_STEP_PT = 1;
-/** `lineGap`/`charGap` default to 0 on the wire, so an empty field means 0. */
-const GAP_PLACEHOLDER = '0';
 
 export function CharGridSection({
   view,
@@ -86,12 +85,16 @@ export function CharGridSection({
             unitHint={t('stepper.unitHint')}
             // Both OPTIONAL keys state what their unset value means, the way
             // the placement tab's coordinates do: an unset cell side is
-            // DERIVED (from the item's own width), an unset gap is 0. The
-            // COUNTS above get no placeholder on purpose — they are required
+            // DERIVED (from the item's own width), an unset gap is a number the
+            // engine states. The COUNTS above get no placeholder on purpose — they are required
             // keys, so an empty one is a broken document rather than a
             // meaningful default. Found by looking at the running panel;
             // jsdom shows an empty input either way.
-            placeholder={key === 'cellSize' ? t('panel.charGrid.cellSizeAuto') : GAP_PLACEHOLDER}
+            placeholder={
+              key === 'cellSize'
+                ? t('panel.charGrid.cellSizeAuto')
+                : shapeDefault('CharGridSpec', key)
+            }
             onCommit={(raw) => dispatch(gridLengthOp(path, key, raw))}
             onStep={(dir) =>
               dispatch(stepValueOp(path, ['grid', key], view[key], dir, step, 'length'))
