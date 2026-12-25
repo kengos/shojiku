@@ -596,8 +596,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `ImageShape`.
 - **PDF backend** emits one borderless URI-action annotation per line
   rect (per run for rich), or the image draw box, after the page's
-  surface closes; clip groups recurse with the same depth cap and
-  fail-closed degenerate-rect guards as drawing. PNG ignores links (no
+  surface closes; each rect is cut to the area its clip groups leave
+  visible, and none is written when no area is left or the group itself
+  draws nothing. PNG ignores links (no
   annotation surface; links have no visual form) — the box index carries a
   per-placement `linked` flag instead, which is how a Designer marks a linked
   item over a PNG preview. Capability key `link.url`.
@@ -1207,9 +1208,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   URL the gate REJECTED (a box promising a link the PDF will not carry is
   worse than no mark at all), anything inside a hidden item (whose drawn
   content was dropped, so there is nothing for an annotation to sit on), and a
-  collapsed item, which emits no box. It follows that the flag cannot be
-  derived from the document: two `repeat` elements share one structural path
-  and one may resolve a valid URL where the other does not. Skipped when
+  collapsed item, which emits no box. Clipping does not change the flag: an
+  item cut away completely keeps it, though the PDF has no link there. It
+  follows that the flag cannot be derived from the document: two `repeat`
+  elements share one structural path and one may resolve a valid URL where the other does not. Skipped when
   false, so a link-free document's wire is byte-identical. Capability key
   `inspect.boxes.linked`.
 - **An input-size bound on every authored-wire door** (16 MiB,

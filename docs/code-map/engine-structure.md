@@ -364,9 +364,9 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 144 files / 21630 lines; tests 291 files / 43478 lines
+### `layout` (L3) — 144 files / 21631 lines; tests 291 files / 43490 lines
 
-- `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
+- `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
 - `src/engine.rs` 295 ▲ — Template + params -> positioned pages.
@@ -414,7 +414,7 @@ first sentence of its `//!` header.
 - `src/engine/image_fit.rs` 101 — Image `fit` math: the drawn size of an asset in its content box, held to the layout length cap, and the layout item that draws the asset at that size.
 - `src/engine/intrinsic.rs` 112 — Max-content (intrinsic) width measurement — the ONE machine two consumers read: the flex row planner's `flexBasis: content` sizing and the grid's `auto` COLUMN tracks.
 - `src/engine/intrinsic/leaf.rs` 127 — Per-kind max-content width: the text leaf and the container recursion.
-- `src/engine/link.rs` 219 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
+- `src/engine/link.rs` 220 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
 - `src/engine/list.rs` 236 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
 - `src/engine/list/vertical.rs` 157 — Vertical list building: each array entry is one COLUMN, laid right-to-left (the first entry rightmost).
 - `src/engine/marks.rs` 252 — Form marks (`ellipse`, `checkbox`): box-inscribed vector shapes whose *presence* is params-driven but whose *geometry* is template-fixed — an unmatched mark still reserves its box, so the blank↔filled one-template workflow never shifts layout between params sets.
@@ -496,7 +496,7 @@ first sentence of its `//!` header.
 - `src/fuzz/wrap.rs` 237 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
 - `src/lib.rs` 32 — Shojiku layout engine.
 - `src/style.rs` 264 — The style cascade: resolving authored [`Style`]s against inherited context into a fully concrete [`ComputedStyle`].
-- `src/tree.rs` 220 — The layout tree: fully positioned, fully formatted primitives.
+- `src/tree.rs` 217 — The layout tree: fully positioned, fully formatted primitives.
 - `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
 - `src/tree/meta.rs` 44 — Resolved document metadata: what the PDF says the document IS.
 - `src/tree/round.rs` 108 — Rounded-corner vocabulary for the tree's boxes, and the one rounded-rectangle path builder both renderers replay.
@@ -511,16 +511,16 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 867 lines; tests 21 files / 2598 lines
+### `render-pdf` (L4) — 6 files / 899 lines; tests 21 files / 2795 lines
 
-- `src/annot.rs` 89 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
+- `src/annot.rs` 123 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
 - `src/draw.rs` 275 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
 - `src/lib.rs` 127 — PDF rendering: draws a [`LayoutDocument`] with krilla.
 - `src/paint.rs` 95 — SVG paint -> krilla fill conversion (solid colors and linear/radial gradients) and the `Affine` -> krilla `Transform` conversion.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
-- `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
+- `src/text/vertical.rs` 111 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3103 lines
+### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3071 lines
 
 - `src/lib.rs` 275 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
 - `src/paint.rs` 251 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
@@ -529,7 +529,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 48 files / 5879 lines; tests 52 files / 7459 lines
+### `authoring` (L5) — 47 files / 5776 lines; tests 49 files / 6966 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -558,9 +558,8 @@ first sentence of its `//!` header.
 - `src/reference/annotate.rs` 45 — Merging the annotation layer into the derived catalog.
 - `src/reference/annotations.rs` 295 ▲ — The annotation layer's RULE: every catalog node carries prose, and every annotation names a real node.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
-- `src/reference/facts.rs` 194 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
+- `src/reference/facts.rs` 176 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/capabilities.rs` 230 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
-- `src/reference/facts/effects.rs` 85 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 240 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
 - `src/reference/facts/kinds.rs` 37 — Which catalog values carry a meaning their JSON type does not say: a string that is a colour, a number that is a fraction of one.
 - `src/reference/facts/refs.rs` 91 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, or a key of the params data.

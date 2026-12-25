@@ -70,7 +70,7 @@ pub fn render_pdf(
         // Link annotations are page-level, not surface draws:
         // collect them from the same tree, add after the surface closes.
         let mut annotations = Vec::new();
-        annot::collect_annotations(&page_layout.items, 0, &mut annotations);
+        annot::collect_annotations(&page_layout.items, 0, None, &mut annotations);
         let mut page = document.start_page_with(settings);
         let mut surface = page.surface();
         for item in &page_layout.items {

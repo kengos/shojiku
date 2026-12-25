@@ -31,8 +31,10 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   byte-identical.
 - `annot.rs` — per-run/image-box krilla link annotations (one loop over
   `line_runs` or, for a vertical block, `column_runs`; the rectangle is
-  `run_box`), added after the surface closes; clip recursion + fail-closed degenerate-rect
-  guards.
+  `run_box`), added after the surface closes; each rectangle is cut to the
+  area the enclosing clip groups share (**`visible_part`**, in f32), and one
+  with no area left is not written. A group is skipped when `draw.rs`'s
+  `clip_path` is `None`, as in drawing.
 - `draw.rs` — the krilla draw calls. **`box_path`** picks the plain rect
   or the layout-built rounded path so a box's fill, stroke and clip
   follow one curve; **`shape_stroke`** builds the krilla `Stroke` from
