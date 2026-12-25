@@ -348,7 +348,7 @@ bound lifecycle and module split as ruby.
 Loads `engine/napi` (a native addon) rather than the shared cdylib: node has
 no stdlib FFI. Floor 22, **ESM-only** (`"type": "module"`; dual CJS+ESM would
 double the build and split the addon-loading path, and `require(esm)` is
-unflagged from 22.12). Same bound lifecycle and the same 20-module split as
+unflagged from 22.12). Same bound lifecycle and the same module split as
 ruby — read `sdk/ruby`'s map above for what each module MEANS; the notes here
 are only where node differs.
 
@@ -356,7 +356,7 @@ are only where node differs.
   the built output and nothing else). Module names match ruby's file-for-file,
   camelCased: `artifact/client/config/diagnostic/engine/env/errors/failure/
   library/localPem/lockdown/log/outcome/request/result/settings/sources/
-  templateRoot/verificationReport/version` + `index.ts`.
+  templateRoot/nameRules/definitionsFile/verificationReport/version` + `index.ts`.
 - **Async-only, and that is contract rather than idiom.** Every lifecycle call
   returns a Promise (the addon runs the work on the libuv threadpool); there
   are deliberately no `*Sync` twins, because blocking node's single event loop
@@ -387,7 +387,11 @@ are only where node differs.
   `root-evil` (only a first SEGMENT that is `..` means outside; `..shared` is
   an ordinary name). Hostile control characters are written as ESCAPES in both the
   regex and the fixtures — a raw byte makes the file binary-classified and
-  silently absent from every `grep`.
+  silently absent from every `grep`. The regexes are in `nameRules.ts` and the
+  choice of definitions file in `definitionsFile.ts`, both pure; `settings.ts`
+  builds the latter at once, before the addon. A named file is read as bytes
+  and decoded by a fatal `TextDecoder` that keeps a byte order mark, since
+  `readFile(…, 'utf8')` replaces bad bytes.
 - **The lockfile is COMMITTED here, unlike ruby's** — and that is a
   difference between the package managers, not a change of mind. The
   reason `Gemfile.lock` is gitignored (a library's lockfile pinning its
@@ -408,8 +412,8 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 19 suites / **211 tests**, 100% on
-  all four axes (lines/statements/functions/branches). Mirrors ruby's 18 spec
+- `test/` — vitest against the REAL addon, 20 suites / **294 tests**, 100% on
+  all four axes (lines/statements/functions/branches). Mirrors ruby's spec
   files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates
   are copies of ruby's (`receipt` clean / `warns` a box one line-height short

@@ -6,19 +6,21 @@
  * resolve — callers ask for `"receipt_ja"` and get sources back.
  *
  * What a name may look like is `nameRules.ts`, the same on every platform.
+ * Which file holds the definitions, and whether it may be missing, is
+ * `definitionsFile.ts`.
  */
 
-import { readFile, realpath } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
+import { DefinitionsFile } from './definitionsFile.js';
 import { bounded } from './errors.js';
 import { refusal } from './nameRules.js';
 import type { Sources } from './sources.js';
 
 const TEMPLATE_FILE = 'templates.yml';
-const DEFINITIONS_FILE = 'definitions.yml';
 
 /**
- * A refused name or an unreadable template.
+ * A refused name or an unreadable file.
  *
  * Rejection is an exception INSIDE this class and a failed result outside it —
  * a hostile template name is a fact about the request, not a bug in the calling
@@ -36,12 +38,20 @@ export class RejectedError extends Error {
   }
 }
 
+// The bytes as they are, never guessed at: a file in another encoding is refused
+// rather than read as damaged text. `ignoreBOM` keeps a byte order mark in the
+// text, as `readFile(path, 'utf8')` does.
+const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
 /** One configured root, and the only thing that turns names into sources. */
 export class TemplateRoot {
   readonly path: string;
 
-  constructor(path: string) {
+  private readonly definitionsFile: DefinitionsFile;
+
+  constructor(path: string, definitionsFile: DefinitionsFile = new DefinitionsFile(null)) {
     this.path = path;
+    this.definitionsFile = definitionsFile;
   }
 
   /** Resolve `name`, or throw `RejectedError` naming why it will not. */
@@ -50,9 +60,52 @@ export class TemplateRoot {
     const real = await this.contained(join(this.path, name));
     return {
       template: await read(join(real, TEMPLATE_FILE)),
-      definitions: await optional(join(real, DEFINITIONS_FILE)),
+      definitions: await this.definitions(join(real, this.definitionsFile.name)),
       assetsDir: real,
     };
+  }
+
+  private definitions(path: string): Promise<string | null> {
+    return this.definitionsFile.required ? this.required(path) : optional(path);
+  }
+
+  /**
+   * A definitions file the application named. Read through the path the
+   * containment check answered for, so what was checked is what is opened.
+   */
+  private async required(path: string): Promise<string> {
+    let bytes: Buffer;
+    try {
+      const real = await this.realPathInside(path);
+      if (real === null) {
+        throw new RejectedError(
+          'definitions_escapes_root',
+          'the definitions file resolves outside the template root',
+        );
+      }
+      // Asked before opening: opening a FIFO blocks until something writes to it.
+      if (!(await stat(real)).isFile()) {
+        throw this.unreadableDefinitions('the file is not a regular file');
+      }
+      bytes = await readFile(real);
+    } catch (error) {
+      // The two refusals above pass through: neither has a system error's code.
+      throw this.unreadableDefinitions(systemReason(error));
+    }
+
+    try {
+      return UTF8.decode(bytes);
+    } catch (error) {
+      throw this.unreadableDefinitions(decodingReason(error));
+    }
+  }
+
+  private unreadableDefinitions(reason: string): RejectedError {
+    return new RejectedError(
+      'definitions_unreadable',
+      `the definitions file \`${bounded(this.definitionsFile.name)}\` could not be read`,
+      reason,
+    );
   }
 
   private async contained(directory: string): Promise<string> {
@@ -93,6 +146,26 @@ export class TemplateRoot {
     const inside = relative(root, real);
     return inside.split(sep)[0] !== '..' && !isAbsolute(inside) ? real : null;
   }
+}
+
+/**
+ * Why reading a named file failed, for a system error: an `Error` with a string
+ * `code`. Anything else is a fault rather than a fact about the file, and is
+ * rethrown as it is.
+ */
+export function systemReason(error: unknown): string {
+  if (error instanceof Error && typeof (error as NodeJS.ErrnoException).code === 'string') {
+    return String(error);
+  }
+  throw error;
+}
+
+/** The same for the decoder, which reports bytes it cannot read as a `TypeError`. */
+export function decodingReason(error: unknown): string {
+  if (error instanceof TypeError) {
+    return 'the file is not valid UTF-8';
+  }
+  throw error;
 }
 
 /**
