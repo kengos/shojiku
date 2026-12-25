@@ -762,4 +762,5 @@ services/props; nothing in the component reads the singleton.
   positive control that a broken definitions file does red. The unit suites
   build on their own fixtures; this is the one that crosses the seam.
 - `vitest.setup.ts` — jsdom RTL setup: auto-cleanup, `ImageData`/
-  `getContext` shims, the `PointerEvent` shim.
+  `getContext` shims, the `PointerEvent` shim, no-op pointer capture and
+  object URLs.

@@ -771,7 +771,7 @@ is Tailwind utilities over the `--sj-*` tokens.
   `IconButton`, `Menu`, `Segmented` and `ColorSwatchPicker`, none of which
   takes a side or forwards one.
 - `ui/ResizeHandle.tsx` — the WAI-ARIA window splitter (semantics-free;
-  caller owns state; pointer capture guarded for jsdom).
+  caller owns state; pointer capture guarded for a test DOM without it).
 - `ui/icons.tsx` — the hand-drawn inline-SVG icon set (`currentColor`,
   aria-hidden; hand-drawn is a consequence, not a rule — the line is in
   `gui/STYLE.md` § Icons). Carries the chrome marks + the layer tree's

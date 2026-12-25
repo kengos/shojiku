@@ -105,7 +105,7 @@ export function usePointerReorder<K, D, R>({
       if (!event.isPrimary) {
         return;
       }
-      // Guarded: jsdom implements no pointer capture; in a real browser this
+      // Guarded: a test DOM may have no pointer capture; in a real browser this
       // keeps the move/up stream on the pressed element while the pointer travels.
       event.currentTarget.setPointerCapture?.(event.pointerId);
       const start = along(axis, pointOf(event));
