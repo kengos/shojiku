@@ -1174,7 +1174,9 @@ presence is not a text binding.
   decides it: `TEXT_SURFACE_TYPES` (text/page_number/list),
   `TEXT_INHERIT_TYPES` (container — its text keys only reach its children),
   `OPACITY_DECORATION_ONLY` (a QR code and a container fade only their own fill
-  and border), `PADDING_TYPES` (rect and the marks inset nothing) and
+  and border; asked through `opacityDecorationOnly(type)`), `PADDING_TYPES`
+  (rect and the marks inset nothing; asked through
+  `paddingOffered(type, capabilities)`, with `box.padding`) and
   `CHAR_GRID_OWN_KEYS` (size and alignment, read from the grid's own layers
   only). `opacityOffered` names `line` itself, whose `style:` is a shape of its
   own; `charGridTextKeys` withholds the alignment without
@@ -1197,6 +1199,15 @@ presence is not a text binding.
   `unsetValues.test.tsx` spells out what each empty field shows and where its
   first ▲ goes; `engineShapes.test.tsx` replaces the catalog reads and checks
   that the fields follow.
+- `panel/valueChoices.ts` (pure) — which values of a choice the engine takes,
+  for the values that came later than their key: `textOverflowChoices` (`clip`
+  behind `style.textOverflow.clip`), `fitChoices` (`cover`/`none` behind
+  `image.fit.cover_none`), `combinedDecorationOffered` (an underline and a
+  strikethrough at once, `style.textDecoration.combined`; the decoration tab,
+  the catalog section and the inline editor all ask it) and `baselineOffered`
+  (`alignItems: baseline`, `box.alignItems.baseline`; that only a row offers it
+  is `AlignRow`'s). The line styles are `borderStyleChoices.ts`, the
+  typesetting keys' options `typesettingOptions`.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
   widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
   `letterSpacingBounds()`, and `capped(value, bounds)`.
@@ -1212,8 +1223,7 @@ presence is not a text binding.
   char_grid, whose `rows` give its own-layer contexts and vertical labels; an
   enum row's hint names its value in the option's words —
   + text colour + `TextLookFields`), `OverflowField` (`OverflowFields.tsx`:
-  `textOverflow` on a text surface, `overflow` on a container or frame; `clip`
-  behind `style.textOverflow.clip`), `FillBorderFields` (+`hasFillBorder`: a
+  `textOverflow` on a text surface, `overflow` on a container or frame), `FillBorderFields` (+`hasFillBorder`: a
   char_grid takes the fill alone), `OpacityField`, `StyleNamesPicker`.
 - `panel/itemTextSections.tsx` — the text half of that list, split out:
   `textSections(props, ctx, i18n)` → the 「Text」 section and, after it,
@@ -1582,7 +1592,7 @@ presence is not a text binding.
   `FitField` on an image column. `panel/FitField.tsx` — the `fit` picker an
   image item and an image column share: `ui/Select` options naming each
   `ImageFit` mode by its result with a drawn glyph, the default row clearing
-  the key, `cover`/`none` behind `image.fit.cover_none`.
+  the key, `cover`/`none` where `fitChoices` lists them.
 - `panel/IterableSourceSection.tsx` — `repeat_flow`/`repeat`/`list` source
   rebinding (+ a list's per-entry `text:` template): every scaffolded
   kind stays editable. For the cards and the grid it also offers the jump

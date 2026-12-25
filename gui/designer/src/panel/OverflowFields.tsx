@@ -16,6 +16,7 @@ import { applyPanelOp, plainTextOp } from './model';
 import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { styleOptionLabel } from './styleLabels';
 import { withAuthored } from './TextLookFields';
+import { textOverflowChoices } from './valueChoices';
 
 export interface OverflowFieldProps {
   /** `textOverflow` for a text surface, `overflow` for a box of items. */
@@ -46,13 +47,7 @@ export function OverflowField({
 }: OverflowFieldProps) {
   const { t } = useI18n();
   const effective = effectiveValueIn(ctx, styleKey);
-  // `textOverflow: clip` is declared on a capability of its own.
-  const base =
-    styleKey === 'overflow'
-      ? enumValues('Overflow')
-      : enumValues('TextOverflow').filter(
-          (value) => value !== 'clip' || hasCapability(capabilities, 'style.textOverflow.clip'),
-        );
+  const base = styleKey === 'overflow' ? enumValues('Overflow') : textOverflowChoices(capabilities);
   return (
     <div>
       <SelectField

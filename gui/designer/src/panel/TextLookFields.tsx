@@ -20,6 +20,7 @@ import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import { styleOptionLabel } from './styleLabels';
 import { letterSpacingOp, letterSpacingStepOp } from './textLookOps';
+import { combinedDecorationOffered } from './valueChoices';
 
 /** A closed select's options plus the AUTHORED value when the list does not
  * carry it — a legal value from a newer engine or a hand edit must show as
@@ -104,7 +105,7 @@ export function TextLookFields({
           path={path}
           controller={controller}
           ctx={ctx}
-          combined={hasCapability(capabilities, 'style.textDecoration.combined')}
+          combined={combinedDecorationOffered(capabilities)}
           onNavigate={onNavigate}
         />
       ) : null}

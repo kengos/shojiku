@@ -111,3 +111,14 @@ export function opacityOffered(type: string, capabilities: readonly string[] | u
     (type !== 'image' || hasCapability(capabilities, 'image.opacity'))
   );
 }
+
+/** Whether the type's opacity fades only its own fill and border, for the
+ * section's `?` to say so. */
+export function opacityDecorationOnly(type: string): boolean {
+  return OPACITY_DECORATION_ONLY.has(type);
+}
+
+/** Whether the type's padding field is offered against this engine. */
+export function paddingOffered(type: string, capabilities: readonly string[] | undefined): boolean {
+  return PADDING_TYPES.has(type) && hasCapability(capabilities, 'box.padding');
+}

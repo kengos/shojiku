@@ -6,7 +6,7 @@
 //
 // The empty row is the engine default (`contain`) said out loud, and picking it
 // clears the key. `cover` and `none` are offered only where the engine declares
-// them (`image.fit.cover_none`); one already authored still shows by name, marked
+// them (`fitChoices`); one already authored still shows by name, marked
 // as not drawn by this engine.
 
 import { enumValues } from '@shojiku/designer-core';
@@ -14,13 +14,7 @@ import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Select, type SelectOption } from '../ui/Select';
-import { hasCapability } from './itemPanelProps';
-
-/** The capability that admits `cover` and `none`. */
-export const FIT_COVER_NONE_CAPABILITY = 'image.fit.cover_none';
-
-/** The modes that capability admits. */
-const GATED_MODES: ReadonlySet<string> = new Set(['cover', 'none']);
+import { fitChoices } from './valueChoices';
 
 /** The picture's rectangle per mode, inside a 26×18 frame at (1,1). The rows
  * are in the order the field lists the modes. */
@@ -65,9 +59,8 @@ export interface FitFieldProps {
 export function FitField({ value, capabilities, onCommit }: FitFieldProps) {
   const { t } = useI18n();
   const all = fitModes();
-  const modes = hasCapability(capabilities, FIT_COVER_NONE_CAPABILITY)
-    ? all
-    : all.filter((mode) => !GATED_MODES.has(mode));
+  const offered = fitChoices(capabilities);
+  const modes = all.filter((mode) => offered.includes(mode));
   const option = (mode: string, label: string): SelectOption => ({
     value: mode,
     label,
