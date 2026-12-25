@@ -368,4 +368,18 @@ describe('FieldPicker — the ▼ is part of the control', () => {
     const badge = screen.getByText('Document');
     expect(badge.closest('span.items-stretch')).toBeNull();
   });
+
+  it('keeps the list open on a press on the label', () => {
+    draw('', OPTIONS);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a data field' }));
+    fireEvent.pointerDown(screen.getByText('Data key'));
+    expect(screen.getByRole('menu')).toBeTruthy();
+  });
+
+  it('closes on a press whose target is the document itself, which has no label', () => {
+    draw('', OPTIONS);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a data field' }));
+    fireEvent.pointerDown(document);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
 });

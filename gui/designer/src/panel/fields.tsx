@@ -1,7 +1,7 @@
-// The property panel's base field widgets — the label wrapper, the plain
+// The property panel's base field widgets — the label layouts, the plain
 // commit-on-blur text input, and the in-input unit badge the sibling widget
 // modules share. The stepper/seeded/choice widgets live beside this file
-// (`StepperField.tsx`, `SeededField.tsx`, `choiceFields.tsx`) and take their
+// (`StepperInput.tsx`, `SeededField.tsx`, `choiceFields.tsx`) and take their
 // badge helpers from here.
 //
 // Free-text/number inputs are UNCONTROLLED (commit on blur) so a keystroke does
@@ -37,14 +37,53 @@ export function Field({ label, children }: FieldProps) {
   );
 }
 
-/** A field whose control sits BESIDE a button — the pickers' ▼ toggle. The
- * house shape for this (it is `StepperField`'s ▲▼ row): the label is associated
- * by id rather than by wrapping (a `<label>` around the pair would forward
- * clicks to the BUTTON), the outer block owns the bottom margin so no margin
- * lands inside the row, and the row is `items-stretch` — the button takes the
- * input's height instead of being lined up on one of its edges, which is what
- * left the ▼ 8px low and 2px short. `after` renders under the row, inside the
- * same block (the bound-field line).
+/** The label above its control, tied to it by id. An input component that draws
+ * more than one element (a badge, a ▼, ▲▼) takes this instead of `Field`: inside
+ * a wrapping `<label>` a badge's text would join the computed name ("Width"
+ * would read "WidthAuto"), and a click on the label would reach the button. The
+ * block owns the bottom margin, so no margin lands inside the control's row. */
+export function LabelAbove({
+  label,
+  htmlFor,
+  help,
+  children,
+}: {
+  readonly label: string;
+  readonly htmlFor: string;
+  /** An optional `?` beside the label. */
+  readonly help?: ReactNode;
+  readonly children: ReactNode;
+}) {
+  const name = (
+    <label htmlFor={htmlFor} className={FIELD_LABEL}>
+      {label}
+    </label>
+  );
+  return (
+    <span className="mb-2 block">
+      {/* The `?` is a SIBLING of the label, never inside it: a `<label>`'s text
+        content becomes the control's accessible name, so a nested help button
+        would both rename the field and hand its own clicks to the input. With no
+        `?` there is no ROW either — a wrapper whose textContent equals the
+        label's is a second element answering to the field's name, which a
+        by-text query then addresses instead of the label. */}
+      {help === undefined ? (
+        name
+      ) : (
+        <span className="flex items-center gap-1">
+          {name}
+          {help}
+        </span>
+      )}
+      {children}
+    </span>
+  );
+}
+
+/** An input BESIDE a button — the pickers' ▼ toggle. The row is `items-stretch`
+ * (it is `StepperInput`'s ▲▼ row): the button takes the input's height instead
+ * of being lined up on one of its edges, which is what left the ▼ 8px low and
+ * 2px short.
  *
  * The row has NO GAP: an input and the ▼ that fills it are one control, so the
  * button sits flush and shares the input's right border (the caller's toggle
@@ -57,29 +96,17 @@ export function Field({ label, children }: FieldProps) {
  * is detached.** `StringListField`'s trash is the second kind and keeps its
  * gap — a destructive row action welded to an input reads as belonging to it,
  * which is exactly what makes it easy to press by mistake. */
-export function SideButtonField({
-  label,
-  htmlFor,
+export function SideButtonInput({
   button,
-  after,
   children,
 }: {
-  readonly label: string;
-  readonly htmlFor: string;
   readonly button: ReactNode;
-  readonly after?: ReactNode;
   readonly children: ReactNode;
 }) {
   return (
-    <span className="mb-2 block">
-      <label htmlFor={htmlFor} className={FIELD_LABEL}>
-        {label}
-      </label>
-      <span className="flex min-w-0 items-stretch">
-        <span className="min-w-0 flex-1">{children}</span>
-        {button}
-      </span>
-      {after}
+    <span className="flex min-w-0 items-stretch">
+      <span className="min-w-0 flex-1">{children}</span>
+      {button}
     </span>
   );
 }
@@ -99,55 +126,62 @@ export function FieldGroup({ label, children }: FieldProps) {
   );
 }
 
-export interface TextFieldProps {
-  readonly label: string;
+export interface TextInputProps {
+  /** The input's id, which the layout's `<label>` points at. */
+  readonly id: string;
   readonly value: string;
   readonly onCommit: (value: string) => void;
   readonly placeholder?: string;
-  /** The unit a BARE value carries (`'pt'`). See `StepperFieldProps.unit`. */
+  /** The unit a BARE value carries (`'pt'`). See `StepperInputProps.unit`. */
   readonly unit?: string;
   /** What ELSE this field's key accepts, shown as the badge's hover bubble.
    * See `showsUnitHint` — opt-in, because the wire decides. */
   readonly unitHint?: string;
 }
 
-export function TextField({ label, value, onCommit, placeholder, unit, unitHint }: TextFieldProps) {
-  const id = useId();
+/** A commit-on-blur text input with its unit badge, without its label. */
+export function TextInput({ id, value, onCommit, placeholder, unit, unitHint }: TextInputProps) {
   const shown = value === '' ? (placeholder ?? '') : value;
   const badge = badgeText(unit, shown);
   const hint = showsUnitHint(unit, shown, unitHint) ? unitHint : undefined;
   const [inputKey, reseed] = useReseedKey(value);
   return (
-    // Explicit htmlFor/id, not a wrapping label: the badge's text would
-    // otherwise fold into the computed label (see StepperField).
-    <span className="mb-2 block">
-      <label htmlFor={id} className={FIELD_LABEL}>
-        {label}
-      </label>
-      <span className={`relative flex min-w-0${hint === undefined ? '' : ' group/tip'}`}>
-        <input
-          key={inputKey}
-          id={id}
-          type="text"
-          className={`${INPUT} w-full min-w-0 ${badge === undefined ? '' : 'pr-9'}`}
-          defaultValue={value}
-          placeholder={placeholder}
-          // Unlike `StepperField` this widget has no changed-guard of its own
-          // (callers that need one apply it), so the reseed is conditioned on
-          // the text actually DIFFERING — an unchanged blur has nothing to
-          // take back and must not remount the input.
-          onBlur={(event) => {
-            const typed = event.currentTarget.value;
-            onCommit(typed);
-            if (typed !== value) {
-              reseed();
-            }
-          }}
-        />
-        {badge === undefined ? null : <UnitBadge text={badge} />}
-        {hint === undefined ? null : <TipBubble text={hint} />}
-      </span>
+    <span className={`relative flex min-w-0${hint === undefined ? '' : ' group/tip'}`}>
+      <input
+        key={inputKey}
+        id={id}
+        type="text"
+        className={`${INPUT} w-full min-w-0 ${badge === undefined ? '' : 'pr-9'}`}
+        defaultValue={value}
+        placeholder={placeholder}
+        // Unlike `StepperInput` this widget has no changed-guard of its own
+        // (callers that need one apply it), so the reseed is conditioned on
+        // the text actually DIFFERING — an unchanged blur has nothing to
+        // take back and must not remount the input.
+        onBlur={(event) => {
+          const typed = event.currentTarget.value;
+          onCommit(typed);
+          if (typed !== value) {
+            reseed();
+          }
+        }}
+      />
+      {badge === undefined ? null : <UnitBadge text={badge} />}
+      {hint === undefined ? null : <TipBubble text={hint} />}
     </span>
+  );
+}
+
+export interface TextFieldProps extends Omit<TextInputProps, 'id'> {
+  readonly label: string;
+}
+
+export function TextField({ label, ...input }: TextFieldProps) {
+  const id = useId();
+  return (
+    <LabelAbove label={label} htmlFor={id}>
+      <TextInput id={id} {...input} />
+    </LabelAbove>
   );
 }
 

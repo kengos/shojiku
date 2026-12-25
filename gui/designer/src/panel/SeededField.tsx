@@ -23,7 +23,7 @@ export interface SeededFieldProps {
   /** Datalist suggestions (the fontFamily combo); omit for a plain text field. */
   readonly options?: readonly string[];
   readonly listId?: string;
-  /** The unit a BARE value carries (`'pt'`). See `StepperFieldProps.unit`. */
+  /** The unit a BARE value carries (`'pt'`). See `StepperInputProps.unit`. */
   readonly unit?: string;
   /** The badge's hover bubble naming the other units the key takes. See
    * `showsUnitHint`. */

@@ -967,10 +967,15 @@ presence is not a text binding.
   which are map keys under the table, not paths) and `toggleStyleName`. Split
   from `model.ts` as its own concern: a list of references, not a leaf.
 - `panel/fields.tsx` — the base widgets: `Field` (label wrapper),
-  **`SideButtonField`** (a control BESIDE a button — the pickers' ▼: label by
-  `htmlFor` not by wrapping, the outer block owns the bottom margin so none
-  lands inside the row, and `items-stretch` gives the button the input's
-  height. The house shape, `StepperField`'s ▲▼ row; the button itself wears
+  `LabelAbove` (the label above a control, tied by `htmlFor` and not by
+  wrapping; the block owns the bottom margin so none lands inside the control's
+  row; an optional `help` is a SIBLING of the label, since nested in the
+  `<label>` it would join the input's accessible name and hand its clicks to the
+  input), `TextInput` (the text box alone) and `TextField` (it under
+  `LabelAbove`), and
+  **`SideButtonInput`** (an input BESIDE a button — the pickers' ▼:
+  `items-stretch` gives the button the input's
+  height. The house shape, `StepperInput`'s ▲▼ row; the button itself wears
   `PICKER_TOGGLE_FLUSH` — `PICKER_TOGGLE` plus the squared left corners and
   `border-l-0` that make it flush, paired with a `rounded-r-none` input.
   **The flush pair is its OWN constant, and that is the point**: flushness
@@ -989,7 +994,7 @@ presence is not a text binding.
   contenteditable is not labelable, so the text field's label reached
   past the editor to the insert-a-field button beside it: clicking the
   text pressed that button instead of placing a caret),
-  `TextField`, `UnitBadge` + `unitIsImplicit`/`badgeText` (the implicit
+  `UnitBadge` + `unitIsImplicit`/`badgeText` (the implicit
   `pt` badge shows only while the text is a bare numeral) and
   `showsUnitHint` — whether the field invites ANOTHER unit, which is
   OPT-IN per site because the WIRE decides. Among the fields that carry it:
@@ -1037,7 +1042,16 @@ presence is not a text binding.
   `CustomSizeFields`' `dimension(field, label)`, whose own call sites pass
   `t(…)`. Carries a positive control, because a sweep asserting an EMPTY list
   passes when the matcher accepts everything.
-- `panel/StepperField.tsx` — length/number input + ▲▼, the numeric primitive
+- **A field = a label layout + an input component that draws no label.** The
+  layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
+  `FormatPickerInput` take a required `id`; `SelectInput` and `CheckInput` an
+  optional one (their old fields wrap them in the `<label>`); `ColorValue` names
+  its own button with `label`. `StepperField`, `TextField`, `SelectField`,
+  `PanelColorRow`, `FieldPicker` and `FormatPicker` are those inputs with the
+  label above. `panel/labellessInputs.test.tsx`: what each input draws in each
+  state.
+- `panel/StepperInput.tsx` (+ `panel/StepperField.tsx`, it under `LabelAbove`
+  with the optional `?`) — length/number input + ▲▼, the numeric primitive
   both the property panel and the document-settings page reach for (one step op
   per click = one undo step; the column sits FLUSH against the input — no gap,
   the input's right corners squared, the column pulled back a pixel so the pair
@@ -1047,16 +1061,15 @@ presence is not a text binding.
   not take is snapped back; the nonce rides the INNER input, never this component,
   because remounting the widget between the ▲'s mousedown and mouseup
   destroys the button mid-click; optional `tag`
-  suffix badge with explicit htmlFor/id association; no key-repeat — an
+  suffix badge; no key-repeat — an
   op remounts the panel body). **Each button NAMES its field** —
   `stepper.increment`/`.decrement` take a `{field}` ICU arg fed the label —
   because one view renders several steppers (the placement tab maps x/y/w/h;
   page setup in custom mode renders three) and a bare "Increase" repeated
-  leaves a screen reader with identical controls. Two OPT-IN slots: `help`, a
-  `?` rendered as a SIBLING of the label (nested in the `<label>` it would join
-  the input's accessible name and hand its clicks to the input) — the slot
+  leaves a screen reader with identical controls. Two OPT-IN slots: the field's
+  `help` — the slot
   `NumericComboField` already had, so the panel has ONE shape for "this field
-  needs a sentence"; and `inputMode`, withheld by default because most call
+  needs a sentence"; and the input's `inputMode`, withheld by default because most call
   sites take length strings a decimal keypad cannot type, passed only where the
   WIRE refuses units (the three page-setup numerals). `stepHint` is the bubble shown while
   `canStep` is FALSE, and the CALLER owns the string: only it knows which
@@ -1067,7 +1080,8 @@ presence is not a text binding.
 - `panel/SeededField.tsx` — the document-settings style field whose
   UNSET state reads as unset (empty box, engine fallback as
   PLACEHOLDER; empty commits nothing, clearing an authored value does).
-- `panel/choiceFields.tsx` — the choice widgets: `SelectField` +
+- `panel/choiceFields.tsx` — the choice widgets: `SelectField` (`SelectInput`
+  is the select alone) +
   `CheckboxList` (controlled, commit-on-CHANGE) vs `ComboField`
   (free-text + datalist, uncontrolled commit-on-blur). `CheckboxList`
   names its `<fieldset>` by `aria-label` rather than leaving it to the
@@ -1115,7 +1129,7 @@ presence is not a text binding.
   the format picker), `filterOptions` (plain includes, never a
   RegExp), `scopeAuthorable` (the ONE home for the `binding.scope`
   capability — gates OFFERING/AUTHORING, never reading).
-- `panel/FieldPicker.tsx` — the `data.key` editor: the closed control
+- `panel/FieldPicker.tsx` — the `data.key` editor (`FieldPickerInput`): the closed control
   (free entry + a FLUSH ▼ toggle), the offer derivation and what a pick
   COMMITS. `panel/BoundFieldLine.tsx` is the line UNDER it — split out when the
   file hit the line budget — carrying `BoundField`: the document-scope badge
@@ -1133,7 +1147,7 @@ presence is not a text binding.
   the optional `onCreateField` tail (workshop mode, document scope only;
   the chip menus pass none). A pick hands back the OPTION, not just its
   key — every consumer needs the row's label/sample anyway.
-- `panel/FormatPicker.tsx` — the `data.format` editor: free entry +
+- `panel/FormatPicker.tsx` — the `data.format` editor (`FormatPickerInput`): free entry +
   popover of `formatOptions` rendered through `FormatOptionList`; shown
   only once a data key is picked.
 
@@ -1161,7 +1175,7 @@ presence is not a text binding.
   container cell), then the ordinary path-generic fields pointed at the
   frame — `EdgeFields` (padding, `FRAME_PADDING_RULES`), the fill
   `PanelColorField` (`style.backgroundColor`; its label + swatch + words row
-  is `PanelColorRow.tsx`, value in / value out, shared with the catalog
+  is `PanelColorRow.tsx` (`ColorValue` is the swatch and words alone), value in / value out, shared with the catalog
   section's colour widget), `BorderEditor`
   (`style.border`), `OverflowField` (`style.overflow`, which a repeat cell
   and a card honour) and `OpacityField` — and the jump back to the owner.
@@ -2437,7 +2451,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   where `refs` carries that kind, else text), colour (`PanelColorRow`, shared
   with the decoration tab's `PanelColorField`; decodes only what the chip's
   `isHexColor` draws) and
-  checkbox (unset shows the initial's state, which is the unset display);
+  checkbox (`CheckInput`; unset shows the initial's state, which is the unset display);
   `schema/numericControls.tsx` the `StepperField` ones (length with the
   `pt` badge + `stepper.unitHint` and number, both encoded under the
   catalog's bounds, an unset one stepping from its initial placeholder; the fraction shown as % through `opacityPercent` /

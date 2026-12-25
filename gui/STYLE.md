@@ -375,7 +375,7 @@ re-inventing them:
   than the default, because of one category: **any tip group wrapping a
   focusable TEXT FIELD**, where a reveal-on-focus parks a tooltip over the rows
   below for as long as the user types. Known instances — examples, not the
-  definition — are `StepperField`, `SeededField`, `fields.tsx`,
+  definition — are `StepperInput`, `SeededField`, `fields.tsx`,
   `TableTextCells` and `toolbar/TypographyGroup`'s font-size box; the last
   carries an `originHint`, so it is the likeliest next opt-in and the one where
   the trade-off must be re-judged rather than assumed. The band editors' origin

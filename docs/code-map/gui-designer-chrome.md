@@ -227,7 +227,8 @@ resolved style.
 ## Popover state
 
 - `hooks/usePopover.ts` — Escape / outside-pointerdown dismiss (Escape
-  stopPropagations so the window-level deselect never fires).
+  stopPropagations so the window-level deselect never fires). Given an
+  `inputId`, a press on that input's `<label>` does not count as outside.
 
 ## List reorder gesture
 

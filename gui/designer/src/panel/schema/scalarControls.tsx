@@ -72,17 +72,36 @@ function ColorControl({ label, shown = '', onShown }: WidgetProps) {
   return <PanelColorRow label={label} value={shown as string} onCommit={onShown} />;
 }
 
+/** The checkbox alone, without its label. */
+export function CheckInput({
+  id,
+  checked,
+  onToggle,
+}: {
+  /** The checkbox's id, for a layout that ties its label by id. Omitted inside
+   * a `<label>` that wraps the checkbox. */
+  readonly id?: string;
+  readonly checked: boolean;
+  readonly onToggle: () => void;
+}) {
+  return (
+    <input
+      id={id}
+      type="checkbox"
+      className="accent-accent"
+      checked={checked}
+      onChange={onToggle}
+    />
+  );
+}
+
 /** On or off. Unset shows the state the catalog's initial value stands for. */
 function BooleanControl({ field, label, shown, onShown }: WidgetProps) {
   const checked = shown === undefined ? field.initial === true : shown === true;
   return (
+    // biome-ignore lint/a11y/noLabelWithoutControl: the label wraps the checkbox `CheckInput` draws.
     <label className="mb-2 flex items-center gap-1.5 text-sm text-text">
-      <input
-        type="checkbox"
-        className="accent-accent"
-        checked={checked}
-        onChange={() => onShown(!checked)}
-      />
+      <CheckInput checked={checked} onToggle={() => onShown(!checked)} />
       {label}
     </label>
   );
