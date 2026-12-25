@@ -91,6 +91,18 @@ export interface AbsoluteLoss {
 
 export type AbsolutePlan = { readonly ops: Op[]; readonly loss: AbsoluteLoss };
 
+/** The `box.x`/`box.y` that keep a boxed child at `box` (page coordinates;
+ * `top`/`left` the margin origin), less the child's own margin. */
+function boxPinOps(read: ReadFn, path: string, box: PlacedBox, top: number, left: number): Op[] {
+  const inset = childMarginInset(read, path) ?? { left: 0, top: 0 };
+  const x = Math.round((box.border.x - left - inset.left) * 100) / 100;
+  const y = Math.round((box.border.y - top - inset.top) * 100) / 100;
+  return [
+    { op: 'setScalar', path, keys: ['box', 'x'], value: x },
+    { op: 'setScalar', path, keys: ['box', 'y'], value: y },
+  ];
+}
+
 /** The flow → absolute batch and what it changes; `null` when there is no
  * fresh geometry or the body is not a flow, `'tooMany'` past the op cap. */
 export function toAbsoluteOps(
@@ -146,11 +158,7 @@ export function toAbsoluteOps(
       ops.push(...(ends ?? []));
       return;
     }
-    const inset = childMarginInset(read, path) ?? { left: 0, top: 0 };
-    const x = Math.round((placed.box.border.x - left - inset.left) * 100) / 100;
-    const y = Math.round((placed.box.border.y - top - inset.top) * 100) / 100;
-    ops.push({ op: 'setScalar', path, keys: ['box', 'x'], value: x });
-    ops.push({ op: 'setScalar', path, keys: ['box', 'y'], value: y });
+    ops.push(...boxPinOps(read, path, placed.box, top, left));
   });
   // Last, and from the end, so every path above still names its child.
   for (const index of removed.reverse()) {
