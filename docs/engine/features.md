@@ -1798,7 +1798,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   (`x-shojiku-style-keys`) and where it starts one elsewhere
   (`x-shojiku-initial-overrides`); a value naming an item id, a named
   style, a format or a data key says so (`x-shojiku-ref`); a node an older
-  engine lacks names its capability key (`x-shojiku-capability`); a
+  engine lacks names its capability key (`x-shojiku-capability`), as does a
+  value (`x-shojiku-value-capabilities`) or an item type's style key
+  (`x-shojiku-style-capabilities`) that came later than the key; a
   colour string or a 0–1 fraction says so (`x-shojiku-value-kind`:
   `color`, `fraction`); every other key a template may leave out states the
   value it then takes (`cellPadding` 4, `page.margin` 25), unless no one

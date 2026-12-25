@@ -776,8 +776,9 @@ that option is closed, not merely unattractive.
 php therefore publishes as **`kengos/shojiku-php`, a derived repository
 that Packagist tracks**, produced by `git subtree split --prefix=sdk/php`
 (`scripts/release/split-php.sh` builds the commits;
-`publish-packages.yml`'s `php` job pushes them). Four rules hold it in
-place:
+`publish-packages.yml`'s `php` job pushes them, after the same approval
+in the `release` environment as that workflow's other jobs). Four rules
+hold it in place:
 
 - **It is a build ARTIFACT.** Never hand-edited; the monorepo stays the
   source, and `composer.json`'s `support.source` keeps pointing here — a

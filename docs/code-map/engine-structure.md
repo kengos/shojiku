@@ -284,15 +284,17 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 21 files / 2502 lines; tests 25 files / 4639 lines
+### `formatter` (L2) — 23 files / 2702 lines; tests 27 files / 4806 lines
 
-- `src/format.rs` 236 — `format(value, type, locale, options) -> string`
+- `src/format.rs` 238 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
 - `src/format/datetime.rs` 198 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
-- `src/format/money.rs` 125 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
+- `src/format/fill.rs` 26 — Filling the placeholders of a pack's layout (`"{symbol}{amount}"`) in one pass, so that a value which spells a placeholder is printed as written.
+- `src/format/money.rs` 121 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
 - `src/format/number.rs` 70 — Number rendering shared by every numeric type: precision clamping, trailing-zero trimming, and locale-separator grouping.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
-- `src/fuzz.rs` 28 — The harnesses the `formatter_pattern` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
+- `src/fuzz.rs` 35 — The harnesses the `formatter_pattern`, `formatter_amounts` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
+- `src/fuzz/amounts.rs` 169 — The `formatter_amounts` harness: one number formatted as a currency, a quantity and a percentage against a ja-JP pack with an overlaid value and layout tables, compared with the same layouts filled with marker characters.
 - `src/fuzz/paths.rs` 167 — The `formatter_pack_paths` harness: a locale pack's `fonts.uses` and an injected manifest through both bytes-first resolvers, and the one-path- segment rule for pack and locale ids.
 - `src/fuzz/pattern.rs` 153 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.
@@ -529,7 +531,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 48 files / 5879 lines; tests 52 files / 7459 lines
+### `authoring` (L5) — 49 files / 6057 lines; tests 53 files / 7675 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -558,8 +560,9 @@ first sentence of its `//!` header.
 - `src/reference/annotate.rs` 45 — Merging the annotation layer into the derived catalog.
 - `src/reference/annotations.rs` 295 ▲ — The annotation layer's RULE: every catalog node carries prose, and every annotation names a real node.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
-- `src/reference/facts.rs` 194 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
-- `src/reference/facts/capabilities.rs` 230 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts.rs` 201 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
+- `src/reference/facts/capabilities.rs` 225 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities/partial.rs` 176 — Capabilities that cover part of a key: one of its values, or its effect on one kind of item.
 - `src/reference/facts/effects.rs` 85 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 240 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
 - `src/reference/facts/kinds.rs` 37 — Which catalog values carry a meaning their JSON type does not say: a string that is a colour, a number that is a fraction of one.
@@ -664,7 +667,7 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 29 files / 655 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 30 files / 671 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
@@ -678,6 +681,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/core_ruby.rs` 21 — Aozora ruby (`｜base《reading》`): a hand-written scanner over authored text, so the one core door that is not serde.
 - `fuzz_targets/core_template.rs` 23 — The template wire: arbitrary text through the authored-document parser.
 - `fuzz_targets/fetch_redirects.rs` 17 — A font face's `url:` and the `Location` of every redirect hop.
+- `fuzz_targets/formatter_amounts.rs` 16 — One number formatted as a currency, a quantity and a percentage, rendered against the ja-JP pack with a hostile overlay of its separators, symbols, names, unit words and layouts.
 - `fuzz_targets/formatter_fontpack.rs` 34 — A font pack's `manifest.yml`.
 - `fuzz_targets/formatter_langpack.rs` 15 — A locale pack's YAML.
 - `fuzz_targets/formatter_pack_paths.rs` 22 — A locale pack's `fonts.uses` and an injected font-pack manifest, resolved by both bytes-first resolvers.

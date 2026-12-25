@@ -63,6 +63,12 @@ platform binaries.
   `fontSize` or `textAlign` (`x-shojiku-not-inherited`); and `rect`,
   `ellipse` and `checkbox` ignore `box.padding`
   (`x-shojiku-ignores-padding`).
+- **The key catalog gives the capability of single values and of style keys on
+  one item type.** An editor that talks to an older engine can leave out a
+  value it would refuse, such as `lineBreak: strict`, `fit: cover` or
+  `borderStyle: dashed` (`x-shojiku-value-capabilities`), and a style key it
+  would ignore on one item type, such as `opacity` on an `image` or
+  `writingMode` on a `list` (`x-shojiku-style-capabilities`).
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is
@@ -97,6 +103,13 @@ platform binaries.
   pack whose era `start` has a `+` on the month or day (`2019-+5-01`) is now
   refused, as one with `+` on the year already was. RFC 3339 offsets such as
   `+09:00` are not affected.
+
+- **A locale pack's symbol, name, unit or separator that contains a
+  placeholder is printed as written.** A pack's layouts were filled one
+  placeholder after another, so `symbol: "{amount}"` with `symbolFormat:
+  "{symbol} {amount}"` printed 1234 as `1,234 1,234`; it now prints
+  `{amount} 1,234`. The same holds for a currency name, a unit word or key
+  and a number separator. No shipped locale pack is affected.
 
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
@@ -333,6 +346,12 @@ platform binaries.
 
 ### Fixed
 
+- **The Go and JS SDKs no longer refuse some templates that are inside the
+  root.** In Go, a root of `.` refused every name, and any relative root
+  refused a template that is an absolute link into it. In JS, a template
+  linked to a directory of the root whose name starts with `..`, such as
+  `..shared`, was refused.
+
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
   text cannot carry, and emptied the field for a key such as `品名`. They now
@@ -486,6 +505,11 @@ platform binaries.
 
 ### Security
 
+- **The .NET SDK refuses a template whose links lead out of the template
+  root.** Some arrangements of links passed the check, and a template outside
+  the root was used; it is now a failed result of kind
+  `template_escapes_root`. A root that is itself a link now works, and so does
+  a template linked by its real path when a directory above the root is a link.
 - **A `link:` URL can no longer name a user before the host.** In
   `https://bank.example@evil.example/` the text before the `@` is a user
   name, so the link opens `evil.example` while a viewer's link preview

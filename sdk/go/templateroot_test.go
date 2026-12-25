@@ -312,3 +312,178 @@ func TestATrailingSeparatorDoesNotAdmitAPrefixSibling(t *testing.T) {
 		t.Errorf("kind = %q, want template_escapes_root", rejection.kind)
 	}
 }
+
+// Where a link LANDS decides, however many links and `..` segments it takes to
+// get there. The same cases run in the .NET and JS suites.
+
+// linkBase is a fresh directory with no link in its own path, so each case
+// adds its own.
+func linkBase(t *testing.T) string {
+	t.Helper()
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatalf("resolving the temporary directory: %v", err)
+	}
+	return base
+}
+
+func makeDir(t *testing.T, path string) {
+	t.Helper()
+	if err := os.MkdirAll(path, 0o755); err != nil {
+		t.Fatalf("creating %s: %v", path, err)
+	}
+}
+
+// plant makes path a renderable template directory.
+func plant(t *testing.T, path string) {
+	t.Helper()
+	makeDir(t, path)
+	source, err := os.ReadFile(filepath.Join(fixtureTemplates(t), "receipt", templateFile))
+	if err != nil {
+		t.Fatalf("reading the fixture template: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(path, templateFile), source, 0o644); err != nil {
+		t.Fatalf("writing the template: %v", err)
+	}
+}
+
+func link(t *testing.T, target, at string) {
+	t.Helper()
+	if err := os.Symlink(target, at); err != nil {
+		t.Fatalf("linking %s to %s: %v", at, target, err)
+	}
+}
+
+// assertOutcome generates `receipt` against root and compares what it ends
+// in: "used", or the kind of the refusal.
+func assertOutcome(t *testing.T, client *Client, want string) {
+	t.Helper()
+	got := "used"
+	if result := generate(t, client, "receipt"); !result.Success() {
+		got = result.Failure().Kind()
+	}
+	if got != want {
+		t.Errorf("outcome = %q, want %q", got, want)
+	}
+}
+
+func TestALinkThatLeavesTheRootThroughAnotherLinkIsRefused(t *testing.T) {
+	base := linkBase(t)
+	root := filepath.Join(base, "root")
+	makeDir(t, root)
+	plant(t, filepath.Join(base, "outside", "sub"))
+	link(t, filepath.Join(base, "outside"), filepath.Join(root, "hop"))
+	link(t, "hop/sub", filepath.Join(root, "receipt"))
+
+	assertOutcome(t, newTestClient(t, WithTemplates(root)), "template_escapes_root")
+}
+
+func TestAnAbsoluteLinkIntoARootWhoseParentIsALinkIsUsed(t *testing.T) {
+	base := linkBase(t)
+	root := filepath.Join(base, "real", "root")
+	plant(t, filepath.Join(root, "shared"))
+	link(t, filepath.Join(base, "real"), filepath.Join(base, "current"))
+	link(t, filepath.Join(root, "shared"), filepath.Join(root, "receipt"))
+
+	client := newTestClient(t, WithTemplates(filepath.Join(base, "current", "root")))
+	assertOutcome(t, client, "used")
+}
+
+func TestTheRootMayBeTheWorkingDirectory(t *testing.T) {
+	base := linkBase(t)
+	plant(t, filepath.Join(base, "receipt"))
+
+	for _, root := range []string{".", "./"} {
+		t.Run(root, func(t *testing.T) {
+			// The client first: its fixture paths are resolved from this
+			// package's directory. t.Chdir moves back, and refuses a parallel
+			// test.
+			client := newTestClient(t, WithTemplates(root))
+			t.Chdir(base)
+
+			assertOutcome(t, client, "used")
+		})
+	}
+}
+
+func TestAnAbsoluteLinkIntoARelativeRootIsUsed(t *testing.T) {
+	base := linkBase(t)
+	plant(t, filepath.Join(base, "root", "shared"))
+	link(t, filepath.Join(base, "root", "shared"), filepath.Join(base, "root", "receipt"))
+	client := newTestClient(t, WithTemplates("root"))
+	t.Chdir(base)
+
+	assertOutcome(t, client, "used")
+}
+
+func TestARelativeRootIsTakenFromWhereTheWorkingDirectoryReallyIs(t *testing.T) {
+	// `cd current && ./app` with a root of `../shared`: os.Getwd answers with
+	// the link the shell went through, and `..` from there as TEXT is a
+	// different directory from the one every other program opens.
+	base := linkBase(t)
+	release := filepath.Join(base, "releases", "5")
+	makeDir(t, release)
+	plant(t, filepath.Join(base, "releases", "shared", "receipt"))
+	link(t, release, filepath.Join(base, "current"))
+	client := newTestClient(t, WithTemplates("../shared"))
+	t.Chdir(filepath.Join(base, "current"))
+
+	assertOutcome(t, client, "used")
+}
+
+func TestARelativeRootWithNoWorkingDirectoryIsNotFound(t *testing.T) {
+	gone := filepath.Join(linkBase(t), "gone")
+	makeDir(t, gone)
+	client := newTestClient(t, WithTemplates("root"))
+	t.Chdir(gone)
+	if err := os.Remove(gone); err != nil {
+		t.Fatalf("removing the working directory: %v", err)
+	}
+
+	_, rejection := client.settings.root.resolve("receipt")
+
+	if rejection == nil || rejection.kind != "template_not_found" {
+		t.Fatalf("rejection = %+v, want template_not_found", rejection)
+	}
+}
+
+func TestADirectoryInTheRootWhoseNameStartsWithTwoDotsIsUsed(t *testing.T) {
+	base := linkBase(t)
+	plant(t, filepath.Join(base, "..shared"))
+	link(t, "..shared", filepath.Join(base, "receipt"))
+
+	assertOutcome(t, newTestClient(t, WithTemplates(base)), "used")
+}
+
+func TestParentSegmentsApplyWhereTheLinkBeforeThemLanded(t *testing.T) {
+	t.Run("inside the root", func(t *testing.T) {
+		base := linkBase(t)
+		makeDir(t, filepath.Join(base, "nested", "deep"))
+		plant(t, filepath.Join(base, "nested", "x"))
+		link(t, "nested/deep", filepath.Join(base, "hop"))
+		link(t, "hop/../x", filepath.Join(base, "receipt"))
+
+		assertOutcome(t, newTestClient(t, WithTemplates(base)), "used")
+	})
+
+	t.Run("outside the root", func(t *testing.T) {
+		base := linkBase(t)
+		root := filepath.Join(base, "root")
+		makeDir(t, filepath.Join(base, "outside", "deep"))
+		plant(t, filepath.Join(base, "outside", "x"))
+		// The decoy: what collapsing `hop/..` as text would find.
+		plant(t, filepath.Join(root, "x"))
+		link(t, filepath.Join(base, "outside", "deep"), filepath.Join(root, "hop"))
+		link(t, "hop/../x", filepath.Join(root, "receipt"))
+
+		assertOutcome(t, newTestClient(t, WithTemplates(root)), "template_escapes_root")
+	})
+}
+
+func TestLinksThatGoInACircleAreNotFound(t *testing.T) {
+	base := linkBase(t)
+	link(t, "loop", filepath.Join(base, "receipt"))
+	link(t, "receipt", filepath.Join(base, "loop"))
+
+	assertOutcome(t, newTestClient(t, WithTemplates(base)), "template_not_found")
+}

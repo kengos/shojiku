@@ -175,11 +175,15 @@ internal sealed partial class TemplateRoot
     /// inside the root? A symlink is what this exists for — it passes every rule
     /// above and still points out.
     /// <para>
-    /// The existence check is explicit: canonicalization here does NOT fail for
-    /// a path that is not there, so a missing template would canonicalize
-    /// happily and fall through to a confusing read error. And the containment
-    /// test is STRUCTURAL rather than a string prefix compare, which a sibling
-    /// directory named <c>root-evil</c> would beat.
+    /// The existence check is explicit: <see cref="RealPath"/> does NOT fail for
+    /// a path that is not there, so a missing template would resolve happily and
+    /// fall through to a confusing read error. And the containment test is
+    /// STRUCTURAL rather than a string prefix compare, which a sibling directory
+    /// named <c>root-evil</c> would beat.
+    /// </para>
+    /// <para>
+    /// The answer is the resolved path, and the files are opened through IT, so
+    /// that the directory opened is the one checked here.
     /// </para>
     /// </remarks>
     private string Contained(string directory)
@@ -188,13 +192,12 @@ internal sealed partial class TemplateRoot
         string real;
         try
         {
-            if (!Directory.Exists(path) || !Directory.Exists(directory))
+            root = RealPath.Of(path);
+            real = RealPath.Of(directory);
+            if (!Directory.Exists(root) || !Directory.Exists(real))
             {
                 throw new DirectoryNotFoundException($"no directory at {directory}");
             }
-
-            root = Canonical(path);
-            real = Canonical(directory);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
@@ -207,36 +210,6 @@ internal sealed partial class TemplateRoot
         }
 
         throw new RejectedException("template_escapes_root", "the template resolves outside the template root");
-    }
-
-    /// <summary>Absolute, symlinks followed, and with NO trailing separator.</summary>
-    /// <remarks>
-    /// The trim is what keeps this SDK's canonical form the same SHAPE as the other
-    /// six, whose canonicalizers (<c>realpath</c> and its equivalents) drop a trailing
-    /// separator as part of what they do. .NET's do not — <c>DirectoryInfo.FullName</c>
-    /// and <c>Path.GetFullPath</c> both preserve it — so a root configured as
-    /// <c>templates/</c> canonicalized to <c>/app/templates/</c> while every parent
-    /// <see cref="IsUnder"/> walks canonicalizes without one. No comparison could match,
-    /// and a perfectly good root was reported as <c>template_escapes_root</c>. Relative
-    /// versus absolute never mattered; the separator did.
-    /// <para>
-    /// <c>Path.TrimEndingDirectorySeparator</c> rather than a hand-rolled <c>TrimEnd</c>:
-    /// it deliberately leaves a ROOT path alone, so <c>/</c> stays <c>/</c> and
-    /// <c>C:\</c> stays <c>C:\</c> instead of becoming an empty string and a
-    /// drive-relative <c>C:</c>.
-    /// </para>
-    /// <para>
-    /// Normalizing HERE, not at the comparison: containment stays the structural walk
-    /// below. Making the root comparable by string-prefix instead would admit a sibling
-    /// directory named <c>&lt;root&gt;-evil</c>, which is exactly what that walk exists
-    /// to refuse.
-    /// </para>
-    /// </remarks>
-    private static string Canonical(string directory)
-    {
-        var info = new DirectoryInfo(directory);
-        var resolved = info.ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? info.FullName;
-        return System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(resolved));
     }
 
     private static bool IsUnder(string real, string root)
