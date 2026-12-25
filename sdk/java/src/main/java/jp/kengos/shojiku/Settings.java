@@ -11,8 +11,10 @@ import java.util.function.Supplier;
  * Keeping it out of the client keeps the precedence rules in one readable place instead of spread
  * across a builder.
  *
- * <p>Everything is built lazily and memoized: a text-first application never configures a template
- * root, and demanding one at construction would refuse a legitimate client.
+ * <p>The collaborators are built lazily and memoized: a text-first application never configures a
+ * template root, and demanding one at construction would refuse a legitimate client. {@link
+ * DefinitionsFile} is the exception, built at once: it needs nothing but the setting, and a name no
+ * template could use is reported when the client is built, template root or not.
  */
 final class Settings {
 
@@ -27,6 +29,7 @@ final class Settings {
 
   Settings(Config overrides) {
     this.config = Configuration.current().merge(overrides);
+    DefinitionsFile definitions = new DefinitionsFile(config.definitionsFile());
     this.env = memoize(() -> new Env(config.envEnabled()));
     this.log = memoize(() -> new Log(config.logger()));
     this.lockdown = memoize(() -> new Lockdown(config.isStrict(), config.providers()));
@@ -44,7 +47,7 @@ final class Settings {
         memoize(
             () -> {
               String root = resolveRoot(config.templates(), env());
-              return root == null ? null : new TemplateRoot(root);
+              return root == null ? null : new TemplateRoot(root, definitions);
             });
   }
 

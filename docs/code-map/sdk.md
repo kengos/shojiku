@@ -299,7 +299,7 @@ bound lifecycle and module split as ruby.
   surface), and `ShojikuLogger` (a one-method interface, so no logging
   dependency).
 - **A BUILDER, not keywords.** `ShojikuClient.builder().templates(…).build()`
-  and `LocalPem.builder()` — the ecosystem's answer to nine optional settings in
+  and `LocalPem.builder()` — the ecosystem's answer to ten optional settings in
   a language with no keyword arguments. `Config` is a record with `with*`
   derivations, and it is both the defaults and the per-client overrides.
 - **Synchronous**, with the five: rendering is CPU work with no I/O to overlap,
@@ -317,10 +317,15 @@ bound lifecycle and module split as ruby.
   cannot work: inside a jar it is a `jar:` URL naming no filesystem path.
   `packagedFrom` takes the loader as a parameter so a test can hand it a real
   jar; it and `requireAbi` are split out so their refusals can be exercised.
-- `TemplateRoot.java` — same union-of-platforms rules; containment uses
-  `toRealPath()` (which DOES raise for a missing path) and a structural
-  parent walk.
-- `src/test/java/` — JUnit 5 against the REAL library, 21 suites / **244
+- `TemplateRoot.java` — containment uses `toRealPath()` (which DOES raise for a
+  missing path) and a structural parent walk. A named definitions file must be
+  `Files.isRegularFile` before it is opened, and is decoded with a
+  `CharsetDecoder` that REPORTs; the cause text is the exception's `toString`,
+  since a file-system exception's message may be only a path.
+- `NameRules.java` — pure: the union-of-platforms rules. `DefinitionsFile.java`
+  — pure: the configured value in, `name` + `required` out, built eagerly by
+  `Settings`; an unusable name is `UsageException`.
+- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **321
   tests**, 100% line coverage via jacoco. One surefire fork, tests serial, so
   process-wide `Configuration` cannot leak. Fixture templates are copies of
   ruby's; hostile control characters are written as Java ESCAPES
