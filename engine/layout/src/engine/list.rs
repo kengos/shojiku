@@ -4,6 +4,7 @@
 //! a fixed slot; an auto-height list simply grows. Entries wider than
 //! the box take a per-entry ellipsis (the overflow clamp).
 
+use crate::engine::overflow::fit_count;
 use crate::font::{RunOptions, run_width};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use serde_json::Value;
@@ -107,7 +108,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 let avail = rb.content_h(h).max(0.0);
                 // `line_height > 0` (both factors sanity-guarded); the cast
                 // saturates and `min(total)` bounds it.
-                let n_fit = (avail / line_height).floor() as usize;
+                let n_fit = fit_count(avail, line_height);
                 if total <= n_fit {
                     total
                 } else {

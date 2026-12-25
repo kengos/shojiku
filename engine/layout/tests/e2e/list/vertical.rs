@@ -264,3 +264,23 @@ fn a_vertical_list_drawn_at_min_height_aligns_its_columns_within_the_box() {
     let line = &text_blocks(&doc.pages[0])[0].lines[0];
     assert_eq!((line.x, line.y), (190.0, 30.0));
 }
+
+#[test]
+fn columns_that_exactly_fill_the_box_are_all_kept() {
+    // Three 19.2pt columns (12pt at 1.6) in a 57.6pt box, then 0.005pt and
+    // 0.02pt short of them.
+    for (w, expected) in [
+        (57.6, vec!["あ", "い", "う"]),
+        (57.595, vec!["あ", "い", "う"]),
+        (57.58, vec!["あ", "+2"]),
+    ] {
+        let template = tmpl(&format!("x: 0, y: 0, w: {w}, h: 100"), "").replace(
+            "fontSize: 10, lineHeight: 1.0",
+            "fontSize: 12, lineHeight: 1.6",
+        );
+        let (doc, diags) = run(&template, json!({ "rows": ["あ", "い", "う"] }));
+        assert!(diags.items.is_empty(), "{w}: {diags:?}");
+        let columns = line_texts(text_blocks(&doc.pages[0])[0]);
+        assert_eq!(columns, expected, "{w}");
+    }
+}

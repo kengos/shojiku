@@ -112,3 +112,49 @@ fn auto_paginates_the_remainder_at_the_full_page_rate() {
     assert!(labels.contains(&"c0".to_string()));
     assert!(labels.contains(&"c14".to_string()));
 }
+
+#[test]
+fn a_started_page_takes_the_rows_that_exactly_fill_it() {
+    // Seven 14.4pt rows fill the 100.8pt region. A rect one row high
+    // leaves six of them on its page; 0.005pt more still does, 0.02pt
+    // more leaves five.
+    for (rect_h, first) in [(14.4, 6), (14.405, 6), (14.42, 5)] {
+        let (doc, diags) = run(
+            &format!(
+                r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: flow
+    box: {{ x: 0, y: 0, w: 400, h: 100.8 }}
+    items:
+      - {{ type: rect, box: {{ w: 10, h: {rect_h} }} }}
+      - type: repeat
+        data: {{ key: cells }}
+        breakBefore: auto
+        grid: {{ columns: 1, rows: 7 }}
+        cell:
+          items:
+            - type: text
+              data: {{ key: label }}
+              style: {{ fontSize: 5, lineHeight: 1.0 }}
+"#
+            ),
+            json!({ "cells": (1..=7).map(|i| json!({ "label": i.to_string() })).collect::<Vec<_>>() }),
+        );
+        assert!(diags.items.is_empty(), "{rect_h}: {diags:?}");
+        let pages: Vec<Vec<String>> = doc
+            .pages
+            .iter()
+            .map(|p| text_blocks(p).iter().flat_map(|b| line_texts(b)).collect())
+            .collect();
+        let labels = |of: std::ops::RangeInclusive<usize>| -> Vec<String> {
+            of.map(|i| i.to_string()).collect()
+        };
+        assert_eq!(
+            pages,
+            [labels(1..=first), labels(first + 1..=7)],
+            "{rect_h}"
+        );
+    }
+}
