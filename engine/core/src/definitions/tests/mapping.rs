@@ -1,6 +1,7 @@
 //! The `(type, format)` → field-type mapping table.
 
 use super::super::*;
+use crate::parse_definitions;
 
 fn leaf(yaml: &str) -> Schema {
     let doc = format!("type: object\nproperties:\n  f:\n{yaml}");

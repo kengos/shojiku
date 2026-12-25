@@ -1,7 +1,7 @@
 //! Unit tests for the `params` ceilings: input size and nesting depth.
 
 use super::*;
-use crate::{CoreError, MAX_INPUT_BYTES};
+use crate::{CoreError, MAX_INPUT_BYTES, parse_params};
 
 #[test]
 fn oversize_params_are_refused_before_the_parse() {

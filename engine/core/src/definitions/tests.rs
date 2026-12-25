@@ -7,6 +7,7 @@ mod mapping;
 mod size;
 
 use super::*;
+use crate::{CoreError, parse_definitions};
 
 const SAMPLE: &str = r#"
 version: 0.2.0

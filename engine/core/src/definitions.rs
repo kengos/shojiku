@@ -9,13 +9,12 @@
 //! table/repeat/list sources, JSON-Schema constraint keys
 //! (`required`/`minLength`/`minimum`/`enum`/…), `format` as the OPEN
 //! data-semantic vocabulary, and `displayFormat`/`displayFormats` for the
-//! presentation variants. The retired v1 `groups` form is detected and
-//! rejected with a migration hint.
+//! presentation variants. The retired v1 `groups` form is an unknown key here;
+//! the parse entry point (`crate::doors`) answers it with a migration hint.
 
-use crate::error::CoreError;
-use crate::validate::{Located, null_as_empty_warnings};
+use crate::read::{self, Noted, ReadError};
+use crate::yaml::Document;
 use serde::{Deserialize, Serialize};
-use shojiku_diagnostics::{Diagnostics, Echo};
 use std::collections::BTreeMap;
 
 mod schema;
@@ -54,43 +53,13 @@ pub struct Definitions {
     pub properties: BTreeMap<String, Schema>,
 }
 
-/// Parses definitions from YAML (or JSON, which is a YAML subset).
-/// Rejects non-finite numbers, locates structural errors to their field
-/// path (see [`crate::parse`]), enforces the schema caps, and answers the
-/// retired v1 `groups` form with a migration hint.
-pub fn parse_definitions(input: &str) -> Result<Definitions, CoreError> {
-    parse_definitions_reporting(input).map(|(defs, _)| defs)
-}
-
-/// [`parse_definitions`], and one `deprecated_syntax` warning (with `key` and
-/// without `path`, like every definitions diagnostic) for each key
-/// with no value, `~` or `null` where the wire type of the key is a list or a
-/// mapping, which serde-saphyr 2.0 reads as an empty list or mapping.
-/// [`parse_definitions`] does not return these warnings; a host that shows
-/// diagnostics calls `parse_definitions_reporting`.
-pub fn parse_definitions_reporting(input: &str) -> Result<(Definitions, Diagnostics), CoreError> {
-    let doc = crate::parse::read(input, "definitions")?;
-    let (defs, nulls): (Definitions, _) =
-        crate::parse::typed(&doc, "definitions", shape::check_depth)
-            .map_err(|e| v1_form_hint(doc.tree()).unwrap_or(e))?;
+/// Reads definitions from a document of the YAML door: refuses a schema that
+/// nests too deeply, locates structural errors to their field path, and
+/// enforces the schema caps. Also returns the path of each null node that the
+/// typed read accepted as an empty list or mapping.
+pub(crate) fn read_definitions(doc: &Document<'_>) -> Result<Noted<Definitions>, ReadError> {
+    shape::check_depth(doc.tree())?;
+    let (defs, nulls) = read::typed(doc, "definitions")?;
     shape::check_shape(&defs)?;
-    Ok((defs, null_as_empty_warnings(&nulls, Located::Key)))
-}
-
-/// Detects the retired v1 form (a top-level `groups:` list) so its parse
-/// error carries a migration pointer instead of a bare unknown-field. It
-/// reads the tree the door already returned, so a refused document is never
-/// read a second time.
-fn v1_form_hint(tree: &crate::yaml::Value) -> Option<CoreError> {
-    tree.get("groups").is_some().then(|| CoreError::Located {
-        what: "definitions",
-        path: Echo::from("groups"),
-        key: None,
-        line: 0,
-        column: 0,
-        message: "the `groups` list is the retired v1 form; definitions now use the \
-                  OpenAPI-schema shape (`type: object` + `properties`) — see \
-                  docs/engine/definitions.md"
-            .into(),
-    })
+    Ok((defs, nulls))
 }

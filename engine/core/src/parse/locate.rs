@@ -126,10 +126,8 @@ fn descend<'a>(mut node: &'a Value, segments: &[&Segment], path: &mut String) ->
 /// sits one key below the item and is that key being unknown. A key one of
 /// its structs rejects is deeper, and is not named.
 fn own_key(segments: &[&Segment], fault: &Fault) -> Option<String> {
-    match (segments, fault) {
-        ([Segment::Map { key }], Fault::UnknownField { field, .. }) if key == field => {
-            Some(key.clone())
-        }
+    match segments {
+        [Segment::Map { key }] if fault.unknown_field() == Some(key) => Some(key.clone()),
         _ => None,
     }
 }

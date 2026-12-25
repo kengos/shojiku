@@ -4,7 +4,7 @@ mod nested;
 mod paths;
 
 use super::*;
-use crate::definitions::parse_definitions;
+use crate::parse_definitions;
 
 fn sample() -> Catalog {
     let defs = parse_definitions(

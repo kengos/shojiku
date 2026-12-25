@@ -1,6 +1,8 @@
 //! Hostile-input caps and structural-key checks on the schema walk.
 
 use super::super::*;
+use crate::{CoreError, parse_definitions};
+use shojiku_diagnostics::Echo;
 
 /// A chain of `depth` nested objects ending in one string leaf.
 fn nested(depth: usize) -> String {

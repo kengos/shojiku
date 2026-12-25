@@ -50,8 +50,8 @@
 use super::error::YamlError;
 use super::parser;
 use super::read::keeping_path;
+use super::trail::Trail;
 use super::value::Value;
-use crate::parse::trail::Trail;
 use serde::de::DeserializeOwned;
 use std::cell::Cell;
 

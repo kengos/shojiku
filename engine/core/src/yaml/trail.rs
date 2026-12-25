@@ -35,7 +35,7 @@ impl<'a> Trail<'a> {
     }
 
     /// How many segments deep the walk is — a mark [`Self::spell_to`] takes.
-    pub(super) fn depth(&self) -> usize {
+    pub(crate) fn depth(&self) -> usize {
         self.segments.len()
     }
 
@@ -47,7 +47,7 @@ impl<'a> Trail<'a> {
     /// The path of the ancestor `depth` segments deep. A key joins with `.`
     /// unless nothing is spelled yet, so a root key and an empty key read as
     /// they always have.
-    pub(super) fn spell_to(&self, depth: usize) -> String {
+    pub(crate) fn spell_to(&self, depth: usize) -> String {
         let mut out = String::new();
         for segment in &self.segments[..depth] {
             match segment {
