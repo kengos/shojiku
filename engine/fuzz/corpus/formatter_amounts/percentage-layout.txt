@@ -1,0 +1,4 @@
+0.5
+item
+number: { decimalSeparator: "{amount}", groupSize: 1 }
+percentFormat: "{{amount} {other} {amount}% {"

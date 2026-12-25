@@ -133,7 +133,8 @@ false`), no clap.
   file), and `x-shojiku-initial`, `-inherited`, `-style-keys`, `-holds-content`,
   `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind`, `-effective-when`,
   `-style-effective-when`, `-inert-values`, `-decoration-only`,
-  `-not-inherited`, `-ignores-padding` — and `merge`, which writes them and returns
+  `-not-inherited`, `-ignores-padding`, `-value-capabilities`,
+  `-style-capabilities` — and `merge`, which writes them and returns
   the addresses that named no node.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
@@ -156,11 +157,14 @@ false`), no clap.
   `BorderColor` form's string but not the union; the two 0–1 opacities);
   `facts/capabilities.rs` — node → capability key, by naming rule plus the
   `NAMED`/`BOX`/template lists (a listed pair replaces the naming rule for
-  its node), and `UNGATED`, the keys with no node of
-  their own (a new value of an older key, a behaviour, a host feature). The
+  its node), and `UNGATED`, the keys no keyword
+  states (a new spelling of an older key, a behaviour, a host feature);
+  `capabilities/partial.rs` — `VALUES` (a `$defs` choice → value →
+  capability) and `STYLE_KEYS` (a surface → style key → the capabilities it
+  needs together). The
   tests require the committed `CATALOG` to carry every keyword with its
   value, merge into a copy and require every address to land,
-  every capability to be gated or `UNGATED` (exactly one), every value kind
+  every capability to be gated, in `partial` or `UNGATED`, every value kind
   to sit on a value of its JSON type (a fraction held to 0..1) and every
   `#rrggbb` string and 0..1 number to carry one, and the `Style`
   properties and item types to equal `StyleKey::ALL` / `ItemKind::ALL`.
