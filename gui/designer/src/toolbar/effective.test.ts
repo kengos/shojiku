@@ -2,7 +2,7 @@
 // cascade.ts (the read half: gathering the layers below one item, with every
 // guarded/hostile-subtree leg) has no separate public surface and is pinned
 // HERE through `effectiveStyles`.
-import type { ReadFn } from '@shojiku/designer-core';
+import { Editor, type ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { cascadeContext } from './cascade';
 import { effectiveStyles, effectiveValueIn } from './effective';
@@ -377,5 +377,243 @@ describe('a table column’s cascade layers', () => {
   it('leaves a non-column path resolving exactly as before', () => {
     const read = readOf({ [TABLE_PATH]: { type: 'table', style: { textAlign: 'right' } } });
     expect(effectiveStyles(read, TABLE_PATH).textAlign.value).toBe('right');
+  });
+});
+
+/** A read function over a real document holding `body` items. */
+function readDoc(items: readonly unknown[], root: Record<string, unknown> = {}): ReadFn {
+  const text = JSON.stringify({ ...root, sections: { body: { type: 'flow', items } } });
+  const editor = Editor.create(text);
+  return (path) => editor.read(path);
+}
+
+const TEXT = { type: 'text', text: 'x' };
+const DEFAULTS_18 = { defaults: { style: { fontSize: 18 } } };
+
+describe('the layers inside a table column’s cell', () => {
+  // The same document, with the same sizes, is laid out by the engine in
+  // engine/layout/tests/e2e/table/container_cell/styles.rs: a change of the
+  // engine's order fails there, and the order here has to follow it.
+  const TABLE = 'sections.body.items[0].items[1]';
+  const COLUMN = `${TABLE}.columns[2]`;
+  const INNER_TEXT = `${COLUMN}.cell.items[3].items[4]`;
+
+  type Layer = 'inner' | 'cell' | 'column' | 'row' | 'table' | 'outer';
+
+  function readWithout(removed: readonly Layer[]): ReadFn {
+    const size = (layer: Layer, fontSize: number) =>
+      removed.includes(layer) ? {} : { style: { fontSize } };
+    const inner = {
+      type: 'container',
+      ...size('inner', 8),
+      items: [TEXT, TEXT, TEXT, TEXT, TEXT],
+    };
+    const cell = { ...size('cell', 9), items: [TEXT, TEXT, TEXT, inner] };
+    const table = {
+      type: 'table',
+      data: { key: 'rows' },
+      ...size('table', 14),
+      row: { minHeight: 20, ...size('row', 13) },
+      columns: [{ label: 'a' }, { label: 'b' }, { label: 'c', ...size('column', 12), cell }],
+    };
+    return readDoc(
+      [{ type: 'container', ...size('outer', 16), items: [TEXT, table] }],
+      DEFAULTS_18,
+    );
+  }
+
+  it.each<[readonly Layer[], string, string]>([
+    [[], '8', 'inherited'],
+    [['inner'], '9', 'inherited'],
+    [['inner', 'cell'], '12', 'inherited'],
+    [['inner', 'cell', 'column'], '13', 'inherited'],
+    [['inner', 'cell', 'column', 'row'], '14', 'inherited'],
+    [['inner', 'cell', 'column', 'row', 'table'], '16', 'inherited'],
+    [['inner', 'cell', 'column', 'row', 'table', 'outer'], '18', 'default'],
+  ])('without %j the text is drawn at %s', (removed, value, origin) => {
+    expect(effectiveStyles(readWithout(removed), INNER_TEXT).fontSize).toEqual({
+      value,
+      cascade: value,
+      own: '',
+      origin,
+      styleName: '',
+    });
+  });
+
+  it('gives a selected cell its column, row, table and outer container, and not itself', () => {
+    const size = (removed: readonly Layer[]) =>
+      effectiveStyles(readWithout(removed), `${COLUMN}.cell`).fontSize;
+    expect(size([])).toMatchObject({ value: '9', cascade: '12', origin: 'own' });
+    expect(size(['column'])).toMatchObject({ value: '9', cascade: '13' });
+    expect(size(['column', 'row'])).toMatchObject({ value: '9', cascade: '14' });
+    expect(size(['column', 'row', 'table'])).toMatchObject({ value: '9', cascade: '16' });
+  });
+
+  it('gives a selected column its row, table and outer container, and not itself', () => {
+    const size = (removed: readonly Layer[]) =>
+      effectiveStyles(readWithout(removed), COLUMN).fontSize;
+    expect(size([])).toMatchObject({ value: '12', cascade: '13', origin: 'own' });
+    expect(size(['row'])).toMatchObject({ value: '12', cascade: '14' });
+    expect(size(['row', 'table'])).toMatchObject({ value: '12', cascade: '16' });
+  });
+
+  it('reads the named styles of the row', () => {
+    const read = readDoc(
+      [
+        {
+          type: 'table',
+          row: { styleNames: ['band'] },
+          columns: [{ cell: { items: [TEXT] } }],
+        },
+      ],
+      { styles: { band: { fontSize: 13 } } },
+    );
+    expect(
+      effectiveStyles(read, 'sections.body.items[0].columns[0].cell.items[0]').fontSize,
+    ).toMatchObject({ value: '13', origin: 'inherited' });
+  });
+
+  it('hands down no fill of the cell, no header style and no style of some rows only', () => {
+    const read = readDoc([
+      {
+        type: 'table',
+        header: { style: { fontSize: 20 } },
+        row: {
+          alternateStyle: { fontSize: 21 },
+          conditionalStyles: [{ when: { key: 'late' }, style: { fontSize: 22 } }],
+        },
+        columns: [{ cell: { style: { backgroundColor: '#eeeeee' }, items: [TEXT] } }],
+      },
+    ]);
+    const eff = effectiveStyles(read, 'sections.body.items[0].columns[0].cell.items[0]');
+    expect(eff.backgroundColor).toMatchObject({ value: '', origin: 'unset' });
+    expect(eff.fontSize).toMatchObject({ value: '', origin: 'unset' });
+  });
+
+  it('goes on to the outer container when the table cannot be read', () => {
+    const whole = readWithout(['inner', 'cell', 'column']);
+    const read: ReadFn = (path) => {
+      if (path === TABLE) {
+        throw new Error('unreadable');
+      }
+      return whole(path);
+    };
+    expect(effectiveStyles(read, INNER_TEXT).fontSize).toMatchObject({
+      value: '16',
+      origin: 'inherited',
+    });
+  });
+
+  it('skips the cell, not the column, when the table cannot be read', () => {
+    const whole = readWithout(['inner']);
+    const read: ReadFn = (path) => {
+      if (path === TABLE) {
+        throw new Error('unreadable');
+      }
+      return whole(path);
+    };
+    expect(effectiveStyles(read, INNER_TEXT).fontSize).toMatchObject({
+      value: '12',
+      origin: 'inherited',
+    });
+  });
+
+  it('reads no list and no section on the way out', () => {
+    const whole = readWithout([]);
+    const seen: string[] = [];
+    effectiveStyles((path) => {
+      seen.push(path);
+      return whole(path);
+    }, INNER_TEXT);
+    expect(seen).toContain(TABLE);
+    expect(seen.filter((path) => /(^sections|body|items|columns)$/.test(path))).toEqual([]);
+  });
+});
+
+describe.each([
+  ['a repeat’s cell', 'repeat', 'cell'],
+  ['a repeat_flow’s card', 'repeat_flow', 'item'],
+])('the layers inside %s', (_, type, frame) => {
+  const FRAME = `sections.body.items[0].${frame}`;
+
+  type Layer = 'inner' | 'frame';
+
+  function readWithout(removed: readonly Layer[]): ReadFn {
+    const size = (layer: Layer, fontSize: number) =>
+      removed.includes(layer) ? {} : { style: { fontSize } };
+    const inner = { type: 'container', ...size('inner', 8), items: [TEXT, TEXT, TEXT] };
+    return readDoc(
+      [{ type, data: { key: 'rows' }, [frame]: { ...size('frame', 9), items: [TEXT, inner] } }],
+      DEFAULTS_18,
+    );
+  }
+
+  it('reads the inner container, then the frame, then the document defaults', () => {
+    const size = (removed: readonly Layer[]) =>
+      effectiveStyles(readWithout(removed), `${FRAME}.items[1].items[2]`).fontSize;
+    expect(size([])).toMatchObject({ value: '8', origin: 'inherited' });
+    expect(size(['inner'])).toMatchObject({ value: '9', origin: 'inherited' });
+    expect(size(['inner', 'frame'])).toMatchObject({ value: '18', origin: 'default' });
+  });
+
+  it('gives a text directly in the frame the frame alone', () => {
+    expect(effectiveStyles(readWithout([]), `${FRAME}.items[0]`).fontSize).toMatchObject({
+      value: '9',
+      origin: 'inherited',
+    });
+  });
+
+  it('gives the selected frame no layer of its own', () => {
+    expect(effectiveStyles(readWithout([]), FRAME).fontSize).toMatchObject({
+      value: '9',
+      cascade: '18',
+      origin: 'own',
+    });
+  });
+});
+
+describe('the ancestor layers of nodes the rule names no layer for', () => {
+  const sizes = (read: ReadFn, path: string) =>
+    cascadeContext(read, path).ancestors.map(
+      (layer) => (layer.style as { fontSize?: number } | undefined)?.fontSize,
+    );
+
+  it('takes nothing from a repeat, a section or a `cell` key under a container', () => {
+    const read = readDoc([
+      {
+        type: 'repeat',
+        style: { fontSize: 30 },
+        cell: { items: [TEXT] },
+      },
+      {
+        type: 'container',
+        style: { fontSize: 16 },
+        cell: { style: { fontSize: 31 }, items: [TEXT] },
+      },
+      {
+        type: 'container',
+        style: { fontSize: 17 },
+        cell: { type: 'container', style: { fontSize: 32 }, items: [TEXT] },
+      },
+    ]);
+    expect(sizes(read, 'sections.body.items[0].cell.items[0]')).toEqual([undefined]);
+    expect(sizes(read, 'sections.body.items[1].cell.items[0]')).toEqual([16]);
+    expect(sizes(read, 'sections.body.items[2].cell.items[0]')).toEqual([17]);
+  });
+
+  it('walks nesting the engine does not draw by the same rule', () => {
+    const inTable = {
+      type: 'table',
+      style: { fontSize: 14 },
+      row: { style: { fontSize: 13 } },
+      columns: [{ style: { fontSize: 12 }, cell: { style: { fontSize: 9 }, items: [TEXT] } }],
+    };
+    const inRepeat = { type: 'repeat', cell: { style: { fontSize: 7 }, items: [inTable] } };
+    const read = readDoc([
+      { type: 'repeat_flow', item: { style: { fontSize: 6 }, items: [inRepeat] } },
+    ]);
+    expect(
+      sizes(read, 'sections.body.items[0].item.items[0].cell.items[0].columns[0].cell.items[0]'),
+    ).toEqual([9, 12, 13, 14, 7, 6]);
   });
 });

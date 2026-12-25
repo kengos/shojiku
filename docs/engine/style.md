@@ -25,7 +25,11 @@ engine default ← inherited ancestor ← named styles in listed order ← inlin
   per item (`MAX_STYLE_NAMES`); an unknown name warns
   `undefined_style_name`.
 - **Inherited**: a `container` (and `repeat` cell / `repeat_flow` card)
-  cascades its resolved *inherited* properties to descendants.
+  cascades its resolved *inherited* properties to descendants. An item in
+  a table column's `cell` takes them from, nearest first, that `cell`, the
+  column, the row's matching `conditionalStyles`, `alternateStyle` on even
+  rows, `row.style` / `row.styleNames`, and the table
+  ([table.md](table.md)).
 
 Unknown property keys are parse errors (`deny_unknown_fields`).
 

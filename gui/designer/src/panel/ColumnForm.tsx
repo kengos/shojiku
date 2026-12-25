@@ -10,7 +10,8 @@
 // A column HAS a structural path, so its cascade needs no composing: the shared
 // `cascadeContext` already puts the row band and the table under it
 // (`toolbar/cascade` § columnLayers), which is what makes a bold row band show
-// a checked Bold box here instead of an unchecked one.
+// a checked Bold box here instead of an unchecked one. In a `cell:` column the
+// column's own style is in turn a layer of every item in the cell.
 
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';

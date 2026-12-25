@@ -217,6 +217,39 @@ sections:
     );
   });
 
+  it('presses bold for a text in a bold repeat cell, and unpressing writes normal', () => {
+    render(
+      <Harness
+        path="sections.body.items[0].cell.items[0]"
+        source={`sections:
+  body:
+    type: flow
+    items:
+      - type: repeat
+        data: { key: rows }
+        cell:
+          style: { fontWeight: bold }
+          items:
+            - { type: text, text: hi }
+`}
+      />,
+    );
+    const bold = screen.getByRole('button', { name: 'Bold' });
+    expect(bold.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(bold);
+    expect(doc()).toBe(`sections:
+  body:
+    type: flow
+    items:
+      - type: repeat
+        data: { key: rows }
+        cell:
+          style: { fontWeight: bold }
+          items:
+            - { type: text, text: hi, style: { fontWeight: normal } }
+`);
+  });
+
   it('hints a document-defaults value on the control', () => {
     render(
       <Harness
