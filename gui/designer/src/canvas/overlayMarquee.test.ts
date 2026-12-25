@@ -4,7 +4,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlacedBox } from '../engine/types';
 import type { CanvasManipulate, OverlayDragContext } from './overlayDragModel';
-import { commitMarquee } from './overlayMarquee';
+import { commitMarquee, sweptRect } from './overlayMarquee';
 
 const docRead =
   (entries: Record<string, unknown>): ReadFn =>
@@ -67,5 +67,23 @@ describe('commitMarquee', () => {
       onMarquee,
     );
     expect(onMarquee).toHaveBeenCalledWith([], false);
+  });
+});
+
+describe('sweptRect', () => {
+  it('spans the two points in page pt, whichever corner the drag started from', () => {
+    // The overlay is 100px wide, shown 200px wide from (10, 20), at scale 2:
+    // one client px is a quarter of a pt.
+    const svg = { getBoundingClientRect: () => ({ left: 10, top: 20, width: 200 }) };
+    const view = {
+      svgRef: { current: svg as unknown as SVGSVGElement },
+      width: 100,
+      scale: 2,
+    };
+    const rect = { x: 5, y: 5, w: 15, h: 35 };
+    expect(sweptRect(view, { x: 90, y: 40 }, { x: 30, y: 180 })).toEqual(rect);
+    expect(sweptRect(view, { x: 30, y: 180 }, { x: 90, y: 40 })).toEqual(rect);
+    expect(sweptRect(view, { x: 30, y: 40 }, { x: 90, y: 180 })).toEqual(rect);
+    expect(sweptRect(view, { x: 90, y: 180 }, { x: 30, y: 40 })).toEqual(rect);
   });
 });

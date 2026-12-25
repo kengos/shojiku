@@ -1,8 +1,10 @@
 // The overlay drag's model: the canvas manipulation WIRING contract, the
 // gesture payloads a press arms, the context the pure models are asked over,
-// and what a RELEASE commits (a reorder move, a move/resize op batch, or a
-// marquee selection). All slot/plan math stays in `dropPlan`/`planMove`/
-// `planResize`/`marquee`; this module only decides which plan to ask for.
+// the conversion of pointer positions to page pt, the move/resize plan at a
+// pointer position (painted during the drag, committed on release), and what a
+// RELEASE commits (a reorder move or a move/resize op batch). All slot/plan
+// math stays in `dropPlan`/`planMove`/`planResize`; this module only decides
+// which plan to ask for.
 //
 // The context carries the overlay's SVG REF, not the element: every pointer
 // conversion must read the LIVE bounding rect at drop time, so a value read at
@@ -16,8 +18,13 @@ import type { ReorderContext } from './dnd';
 import { planDrop } from './dropPlan';
 import { type FixedReason, manipulationFor } from './manipulate';
 import type { PageMargin, PageSize } from './marginGuide';
-import { clientDeltaToPt, clientToPagePt, GUIDE_THRESHOLD_PX } from './overlayGeometry';
-import type { SnapOptions } from './plan';
+import {
+  clientDeltaToPt,
+  clientToPagePt,
+  GUIDE_THRESHOLD_PX,
+  ptPerClientPx,
+} from './overlayGeometry';
+import type { ManipulationPlan, SnapOptions } from './plan';
 import { planMove } from './planMove';
 import { planResize } from './planResize';
 import { reparentedPath, reparentOps } from './reparent';
@@ -44,7 +51,8 @@ export interface CanvasManipulate {
 }
 
 /** One armed drag: what the gesture means, captured at press. Move/resize
- * carry their press point so the drop can compute the full delta. */
+ * carry their press point: the plan is measured from it, during the drag and
+ * on release. */
 export type DragTask =
   | { readonly mode: 'reorder'; readonly path: string }
   | {
@@ -75,6 +83,19 @@ export interface OverlayDragContext {
   readonly page: PageSize;
   readonly margin: PageMargin | null;
   readonly manipulate: CanvasManipulate;
+}
+
+/** The part of the context a pointer conversion reads. */
+export type OverlayView = Pick<OverlayDragContext, 'svgRef' | 'width' | 'scale'>;
+
+/** The page point, in pt, under a pointer position. */
+export function pagePoint(view: OverlayView, point: DragPoint): DragPoint {
+  return clientToPagePt(view.svgRef.current, view.width, view.scale, point);
+}
+
+/** The pointer's travel between two positions, in page pt. */
+export function pageDelta(view: OverlayView, from: DragPoint, to: DragPoint): DragPoint {
+  return clientDeltaToPt(view.svgRef.current, view.width, view.scale, from, to);
 }
 
 /** The cross-parent move a release at `point` would commit, or `null` when
@@ -115,19 +136,29 @@ export function reparentAt(
 /** The snap options for a pointer state: grid + the guide threshold converted
  * to pt through the SAME live-rect ratio the pointer conversion uses. */
 export function snapOptionsFor(ctx: OverlayDragContext, point: DragPoint): SnapOptions {
-  const unit = clientDeltaToPt(
-    ctx.svgRef.current,
-    ctx.width,
-    ctx.scale,
-    { x: 0, y: 0 },
-    { x: 1, y: 0 },
-  ).x;
   return {
     grid: ctx.manipulate.grid,
-    threshold: GUIDE_THRESHOLD_PX * unit,
+    threshold: GUIDE_THRESHOLD_PX * ptPerClientPx(ctx.svgRef.current, ctx.width, ctx.scale),
     bypass: point.alt === true,
     axisLock: point.shift === true,
   };
+}
+
+/** The move or resize a drag plans with the pointer at `point`, measured from
+ * the task's press point. The live drag paints this plan and the release
+ * commits it, so a release writes what was painted. `null` when the drag is no
+ * longer valid. */
+export function manipulationPlanAt(
+  ctx: OverlayDragContext,
+  task: Extract<DragTask, { readonly mode: 'move' | 'resize' }>,
+  point: DragPoint,
+): ManipulationPlan | null {
+  const { read } = ctx.manipulate;
+  const delta = pageDelta(ctx, { x: task.startX, y: task.startY }, point);
+  const opts = snapOptionsFor(ctx, point);
+  return task.mode === 'move'
+    ? planMove(read, ctx.boxes, task.path, delta, opts)
+    : planResize(read, ctx.boxes, task.path, task.handle, delta, opts);
 }
 
 /** The reorder context for `path`, or `null` when it no longer classifies as
@@ -150,7 +181,7 @@ export function commitDrag(
   if (task.mode === 'refused') {
     return;
   }
-  const local = clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, point);
+  const local = pagePoint(ctx, point);
   // A drop over a DIFFERENT parent is a reparent for either RELOCATING
   // gesture: an order-placed item reorders within its own parent and reparents
   // out of it, and an absolutely placed one moves within its own parent and
@@ -176,18 +207,7 @@ export function commitDrag(
     }
     return;
   }
-  const delta = clientDeltaToPt(
-    ctx.svgRef.current,
-    ctx.width,
-    ctx.scale,
-    { x: task.startX, y: task.startY },
-    point,
-  );
-  const opts = snapOptionsFor(ctx, point);
-  const plan =
-    task.mode === 'move'
-      ? planMove(ctx.manipulate.read, ctx.boxes, task.path, delta, opts)
-      : planResize(ctx.manipulate.read, ctx.boxes, task.path, task.handle, delta, opts);
+  const plan = manipulationPlanAt(ctx, task, point);
   if (plan !== null && plan.ops.length > 0) {
     ctx.manipulate.onApply(task.path, plan.ops);
   } else {

@@ -1,8 +1,8 @@
 // Pure canvas geometry over rects and line segments: an axis's size, end and
 // center of a rect, the span of several rects, point containment, the finite
-// check, the line drawn across several rects, and pt→device-px scaling. The
-// overlay must scale by the SAME `scale` the engine rasterized at, so the SVG
-// shapes line up with the painted pixels.
+// check, a rect moved by an offset, the line drawn across several rects, and
+// pt→device-px scaling. The overlay must scale by the SAME `scale` the engine
+// rasterized at, so the SVG shapes line up with the painted pixels.
 
 import type { BoxRect } from '../engine/types';
 
@@ -67,6 +67,14 @@ export function isFiniteRect(rect: BoxRect): boolean {
     Number.isFinite(rect.w) &&
     Number.isFinite(rect.h)
   );
+}
+
+/** `rect` moved by `by`, its size unchanged. */
+export function translateRect(
+  rect: BoxRect,
+  by: { readonly x: number; readonly y: number },
+): BoxRect {
+  return { x: rect.x + by.x, y: rect.y + by.y, w: rect.w, h: rect.h };
 }
 
 /** A straight line between two points. The unit is the caller's: page pt in the

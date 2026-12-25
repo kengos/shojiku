@@ -67,6 +67,25 @@ describe('planResize', () => {
     ]);
   });
 
+  it('resizes the ghost from the page rect when the authored position differs from it', () => {
+    // The authored position is measured from a parent whose origin is at
+    // (50, 80) on the page.
+    const offsetRead = docRead({
+      'sections.body': { type: 'absolute' },
+      'sections.body.items[0]': { type: 'rect', box: { x: 15, y: 40, w: 100, h: 30 } },
+    });
+    const boxes = [placed('sections.body.items[0]', 65, 120, 100, 30)];
+    const delta = { x: -5, y: -10 };
+    const plan = planResize(offsetRead, boxes, 'sections.body.items[0]', 'nw', delta, NO_SNAP);
+    expect(plan?.ops).toEqual([
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'x'], value: 10 },
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'w'], value: 105 },
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'y'], value: 30 },
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'h'], value: 40 },
+    ]);
+    expect(plan?.ghost).toEqual({ x: 60, y: 110, w: 105, h: 40 });
+  });
+
   it('clamps at the minimum size instead of collapsing', () => {
     const plan = planResize(
       read,

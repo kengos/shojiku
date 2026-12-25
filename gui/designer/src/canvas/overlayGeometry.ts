@@ -54,6 +54,12 @@ export function byDepth(boxes: readonly PlacedBox[]): PlacedBox[] {
     .map((entry) => entry.box);
 }
 
+/** Overlay px per client px: `width` (the overlay's own width) over the width
+ * the browser shows it at. 1 when the shown width is 0 (jsdom). */
+function overlayPerClientPx(shownWidth: number, width: number): number {
+  return shownWidth > 0 ? width / shownWidth : 1;
+}
+
 /** Client coordinates → page pt, over the overlay's LIVE bounding rect so the
  * zoom CSS transform (and any ancestor transform) is factored out. A missing
  * element or an unmeasurable rect (jsdom) falls back to ratio 1. */
@@ -67,11 +73,17 @@ export function clientToPagePt(
     return { x: point.x / scale, y: point.y / scale };
   }
   const rect = el.getBoundingClientRect();
-  const ratio = rect.width > 0 ? width / rect.width : 1;
+  const ratio = overlayPerClientPx(rect.width, width);
   return {
     x: ((point.x - rect.left) * ratio) / scale,
     y: ((point.y - rect.top) * ratio) / scale,
   };
+}
+
+/** How many pt one client px is on the page. One over the scale when there is no
+ * element or its shown width is 0. */
+export function ptPerClientPx(el: Measurable | null, width: number, scale: number): number {
+  return overlayPerClientPx(el?.getBoundingClientRect().width ?? 0, width) / scale;
 }
 
 /** A client-space delta re-expressed in page pt (the same live-rect ratio). */

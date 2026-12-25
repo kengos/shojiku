@@ -4,9 +4,9 @@
 // reason: it selects, it never edits the document, and it shares nothing with
 // the box drag but the context bundle and the pointer conversion.
 
+import type { BoxRect } from '../engine/types';
 import { marqueeRect, marqueeSelection } from './marquee';
-import type { OverlayDragContext } from './overlayDragModel';
-import { clientToPagePt } from './overlayGeometry';
+import { type OverlayDragContext, type OverlayView, pagePoint } from './overlayDragModel';
 import type { DragPoint } from './useDrag';
 
 /** The rubber-band gesture, captured at press: the press point plus whether
@@ -17,6 +17,13 @@ export interface MarqueeTask {
   readonly additive: boolean;
 }
 
+/** The rect, in page pt, a rubber band covers between two pointer positions.
+ * The live band is painted from it and the release selects with it, so a
+ * release selects what the band covered. */
+export function sweptRect(view: OverlayView, start: DragPoint, point: DragPoint): BoxRect {
+  return marqueeRect(pagePoint(view, start), pagePoint(view, point));
+}
+
 /** Commit a released rubber band: map the swept rect (page pt) to the movable
  * items it intersects. */
 export function commitMarquee(
@@ -25,10 +32,6 @@ export function commitMarquee(
   point: DragPoint,
   onMarquee: (paths: readonly string[], additive: boolean) => void,
 ): void {
-  const start = clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, {
-    x: task.startX,
-    y: task.startY,
-  });
-  const rect = marqueeRect(start, clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, point));
+  const rect = sweptRect(ctx, { x: task.startX, y: task.startY }, point);
   onMarquee(marqueeSelection(ctx.manipulate.read, ctx.boxes, rect), task.additive);
 }

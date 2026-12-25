@@ -86,7 +86,7 @@ hostile geometry degrades to null before it can reach an op.
   (`'x' | 'y'`); `rectSize`/`rectEnd`/`rectCenter` per axis; `axisSpan`
   (smallest start and largest end of several rects); `rectContains` (edges
   included, unlike `marquee.ts` `rectsOverlap`, which treats touching as
-  separate); `isFiniteRect`; `Segment` with `lineAcross` (the line
+  separate); `isFiniteRect`; `translateRect`; `Segment` with `lineAcross` (the line
   perpendicular to an axis, spanning the rects) and `scaleSegment`;
   `scaleRect` pt→px; and `hitRect`/`MIN_HIT_PX`:
   an overlay side that is EXACTLY zero grows to 6px about its own centre.
@@ -182,13 +182,15 @@ hostile geometry degrades to null before it can reach an op.
 - `canvas/overlayGeometry.ts` — the overlay's pure geometry:
   `pathDepth`/`byDepth`, `clientToPagePt` (over the LIVE bounding rect
   so zoom factors out; unmeasurable → ratio 1), `clientDeltaToPt`,
+  `ptPerClientPx` (the same ratio for one px, used for the guide threshold),
   `handleCenter`/`boxCursor`/`arrowDelta`, `groupBounds` (null below
   two DISTINCT paths — repeat fragments count once).
 - `canvas/overlayMarquee.ts` — the rubber band's model, kept apart from
   the box drag for the same reason it has its own `useDrag` machine: it
   SELECTS and never edits, and shares nothing with the box drag but the
   context bundle and the pointer conversion. `MarqueeTask` +
-  `commitMarquee`.
+  `commitMarquee`, and `sweptRect`, the ONE rect both the live band and
+  the release read.
 - `canvas/useOverlayDrag.ts` — the overlay's pointer WIRING only: the
   box drag machine (move/resize/reorder/refused) + the marquee on its
   OWN `useDrag` instance, the once-per-session refusal report, and the
@@ -202,7 +204,10 @@ hostile geometry degrades to null before it can reach an op.
   gesture payloads, the `OverlayDragContext` bundle every computation is
   asked over (it carries the SVG **ref**, not the element — every
   pointer conversion must read the LIVE rect at drop time),
-  `snapOptionsFor`, `reorderContextFor`, `reparentAt`, and the
+  `pagePoint`/`pageDelta` (the pointer conversions over `OverlayView`, the
+  ref/width/scale part of the context), `snapOptionsFor`,
+  `manipulationPlanAt` (the ONE move/resize plan both `dragVisual` paints
+  and `commitDrag` commits), `reorderContextFor`, `reparentAt`, and the
   `commitDrag` release (the marquee's is `overlayMarquee`). Every release asks
   `reparentAt` FIRST — a drop over a different parent is a reparent
   whichever gesture armed the drag, and its `null` for the own-parent
@@ -450,7 +455,9 @@ hostile geometry degrades to null before it can reach an op.
   `SnapOptions`/`ManipulationPlan`/`MIN_SIZE_PT`,
   `GRID_STEPS`/`DEFAULT_GRID_STEP`/`normalizeGridStep` (the
   untrusted-step allowlist), `sourceRect` + `axisOp` (shared with
-  `align.ts`), `guideTargets`.
+  `align.ts`), `axisOps` (the changed-keys-only batch of move, nudge,
+  resize and reparent; one unwritable value refuses it), `gridStep` +
+  `snappedTarget` (guide, else grid), `guideTargets`.
 - `canvas/planMove.ts` — `planMove` (pointer drag; guide snap wins over
   grid snap per axis, `axisLock` on Shift) and `nudgeOps` (arrow key —
   a straight authored-space delta, never snapped). Both changed-keys-only.

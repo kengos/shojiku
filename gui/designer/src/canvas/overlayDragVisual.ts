@@ -6,18 +6,18 @@
 
 import type { BoxRect } from '../engine/types';
 import { type IndicatorLine, planDrop } from './dropPlan';
+import { translateRect } from './geometry';
 import type { GuideLine } from './guides';
 import {
   type DragTask,
+  manipulationPlanAt,
   type OverlayDragContext,
+  pageDelta,
+  pagePoint,
   reorderContextFor,
   reparentAt,
-  snapOptionsFor,
 } from './overlayDragModel';
-import { clientDeltaToPt, clientToPagePt } from './overlayGeometry';
-import { type ManipulationPlan, sourceRect } from './plan';
-import { planMove } from './planMove';
-import { planResize } from './planResize';
+import { sourceRect } from './plan';
 import type { DragSession } from './useDrag';
 
 export interface DragVisual {
@@ -75,16 +75,6 @@ function reparentVisual(
       };
 }
 
-/** The dragged box's own rect, carried by the pointer delta. */
-function ghostAt(source: BoxRect, from: DragPointPt, to: DragPointPt): BoxRect {
-  return { x: source.x + (to.x - from.x), y: source.y + (to.y - from.y), w: source.w, h: source.h };
-}
-
-interface DragPointPt {
-  readonly x: number;
-  readonly y: number;
-}
-
 /** The reorder gesture's visuals: the insertion line the drop would take, and
  * a ghost that follows the pointer from the dragged box's own rect. */
 function reorderVisual(
@@ -92,13 +82,12 @@ function reorderVisual(
   session: DragSession<DragTask>,
   path: string,
 ): DragVisual {
-  const point = clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, session.point);
+  const point = pagePoint(ctx, session.point);
   const plan = planDrop((p) => reorderContextFor(ctx, p), ctx.boxes, path, point);
   if (plan === null) {
     return NO_DRAG_VISUAL;
   }
-  const start = clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, session.start);
-  const ghost = ghostAt(plan.source, start, point);
+  const ghost = translateRect(plan.source, pageDelta(ctx, session.start, session.point));
   return (
     reparentVisual(ctx, path, point, ghost) ?? {
       dragPath: path,
@@ -121,7 +110,7 @@ export function dragVisual(ctx: OverlayDragContext, session: DragSession<DragTas
   if (task.mode === 'reorder') {
     return reorderVisual(ctx, session, task.path);
   }
-  const point = clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, session.point);
+  const point = pagePoint(ctx, session.point);
   // Only a RELOCATING gesture paints a receiver — a resize's handle routinely
   // leaves the item's own box without meaning anything about its parent (see
   // `commitDrag`, which excludes it from the release for the same reason).
@@ -133,27 +122,12 @@ export function dragVisual(ctx: OverlayDragContext, session: DragSession<DragTas
           ctx,
           task.path,
           point,
-          ghostAt(
-            source,
-            clientToPagePt(ctx.svgRef.current, ctx.width, ctx.scale, session.start),
-            point,
-          ),
+          translateRect(source, pageDelta(ctx, session.start, session.point)),
         );
   if (entering !== null) {
     return entering;
   }
-  const delta = clientDeltaToPt(
-    ctx.svgRef.current,
-    ctx.width,
-    ctx.scale,
-    session.start,
-    session.point,
-  );
-  const opts = snapOptionsFor(ctx, session.point);
-  const plan: ManipulationPlan | null =
-    task.mode === 'move'
-      ? planMove(ctx.manipulate.read, ctx.boxes, task.path, delta, opts)
-      : planResize(ctx.manipulate.read, ctx.boxes, task.path, task.handle, delta, opts);
+  const plan = manipulationPlanAt(ctx, task, session.point);
   if (plan === null) {
     return NO_DRAG_VISUAL;
   }

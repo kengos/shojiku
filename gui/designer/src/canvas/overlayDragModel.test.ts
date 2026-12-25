@@ -4,10 +4,14 @@ import type { PlacedBox } from '../engine/types';
 import {
   type CanvasManipulate,
   commitDrag,
+  manipulationPlanAt,
   type OverlayDragContext,
+  pageDelta,
+  pagePoint,
   reorderContextFor,
   snapOptionsFor,
 } from './overlayDragModel';
+import { dragVisual } from './overlayDragVisual';
 
 const docRead =
   (entries: Record<string, unknown>): ReadFn =>
@@ -135,6 +139,91 @@ describe('snapOptionsFor', () => {
     // follow. Capturing `svgRef.current` at build time would miss this.
     ref.current = measurable(0, 0, 50) as unknown as SVGSVGElement;
     expect(snapOptionsFor(ctx, { x: 0, y: 0 }).threshold).toBe(12);
+  });
+});
+
+describe('pagePoint and pageDelta', () => {
+  // The overlay is 100px wide, shown 200px wide from (10, 20), at scale 2: one
+  // client px is a quarter of a pt.
+  const view = {
+    svgRef: { current: measurable(10, 20, 200) as unknown as SVGSVGElement },
+    width: 100,
+    scale: 2,
+  };
+
+  it('converts a pointer position to page pt', () => {
+    expect(pagePoint(view, { x: 90, y: 40 })).toEqual({ x: 20, y: 5 });
+  });
+
+  it('converts the travel between two pointer positions to page pt', () => {
+    expect(pageDelta(view, { x: 90, y: 40 }, { x: 30, y: 180 })).toEqual({ x: -15, y: 35 });
+  });
+});
+
+describe('manipulationPlanAt', () => {
+  const path = 'sections.body.items[0]';
+  const overlay = measurable(10, 20, 200);
+
+  it('plans a move by the travel from the press point, snapped to the grid', () => {
+    const ctx = context(wiring(SOLO_DOC, 4), SOLO_BOXES, overlay);
+    // 30px and 50px of travel are 15pt and 25pt.
+    expect(
+      manipulationPlanAt(ctx, { mode: 'move', path, startX: 40, startY: 60 }, { x: 70, y: 110 }),
+    ).toEqual({
+      ops: [
+        { op: 'setScalar', path, keys: ['box', 'x'], value: 16 },
+        { op: 'setScalar', path, keys: ['box', 'y'], value: 24 },
+      ],
+      ghost: { x: 16, y: 24, w: 100, h: 30 },
+      guides: [],
+    });
+  });
+
+  it('plans a resize of the pressed handle by the travel from the press point', () => {
+    const ctx = context(wiring(SOLO_DOC), SOLO_BOXES, overlay);
+    expect(
+      manipulationPlanAt(
+        ctx,
+        { mode: 'resize', path, handle: 'e', startX: 40, startY: 60 },
+        { x: 70, y: 110 },
+      ),
+    ).toEqual({
+      ops: [{ op: 'setScalar', path, keys: ['box', 'w'], value: 115 }],
+      ghost: { x: 0, y: 0, w: 115, h: 30 },
+      guides: [],
+    });
+  });
+
+  it.each([
+    [
+      'move',
+      { mode: 'move', path, startX: 40, startY: 60 } as const,
+      { x: 0, y: 25, w: 100, h: 30 },
+      { op: 'setScalar', path, keys: ['box', 'y'], value: 25 },
+    ],
+    [
+      'resize',
+      { mode: 'resize', path, handle: 's', startX: 40, startY: 60 } as const,
+      { x: 0, y: 0, w: 100, h: 55 },
+      { op: 'setScalar', path, keys: ['box', 'h'], value: 55 },
+    ],
+  ])('commits on release what a %s painted at the same point', (_, task, ghost, op) => {
+    const manipulate = wiring(ABS_DOC);
+    const ctx = context(manipulate, ABS_BOXES);
+    // 22pt of travel puts the bottom edge at 52, 3pt from the middle of the
+    // sibling, so the guide puts the bottom edge at 55: the move commits y 25
+    // and the resize commits h 55.
+    const point = { x: 40, y: 82 };
+    const visual = dragVisual(ctx, {
+      payload: task,
+      pointerId: 1,
+      start: { x: 40, y: 60 },
+      point,
+      started: true,
+    });
+    expect(visual.ghost).toEqual(ghost);
+    commitDrag(ctx, task, point, vi.fn());
+    expect(manipulate.onApply).toHaveBeenCalledWith(path, [op]);
   });
 });
 

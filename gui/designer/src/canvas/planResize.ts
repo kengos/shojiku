@@ -5,18 +5,20 @@
 // writable in their authored form — an untouched relative `w` never blocks a
 // vertical drag — and the commit stays changed-keys-only like every other plan.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
 import { record } from '../wire/record';
+import { type Axis, rectEnd } from './geometry';
 import { type AxisGuide, axisGuide, type GuideLine, guideLineFor } from './guides';
-import { ptLength, snapLength } from './lengths';
+import { ptLength } from './lengths';
 import { baseLength, manipulationFor } from './manipulate';
 import {
-  axisOp,
+  axisOps,
   guideTargets,
   type ManipulationPlan,
   MIN_SIZE_PT,
   type SnapOptions,
+  snappedTarget,
   sourceRect,
 } from './plan';
 import { type Handle, handleKeys } from './resizeHandles';
@@ -35,26 +37,22 @@ function resizeAxis(
   trailing: boolean,
   basePos: number,
   baseSize: number,
-  sourcePos: number,
-  sourceSize: number,
+  source: BoxRect,
   delta: number,
-  axis: 'x' | 'y',
+  axis: Axis,
   siblings: readonly BoxRect[],
   opts: SnapOptions,
 ): AxisResize {
-  const step = opts.bypass ? 0 : opts.grid;
   if (trailing) {
-    const edge = sourcePos + sourceSize + delta;
+    const edge = rectEnd(source, axis) + delta;
     const guide = axisGuide([edge], siblings, axis, opts.threshold);
-    const size =
-      guide !== null ? baseSize + delta + guide.offset : snapLength(baseSize + delta, step);
+    const size = snappedTarget(baseSize, delta, guide, opts);
     return { position: basePos, size: Math.max(size, MIN_SIZE_PT), guide };
   }
   if (leading) {
-    const edge = sourcePos + delta;
+    const edge = source[axis] + delta;
     const guide = axisGuide([edge], siblings, axis, opts.threshold);
-    const position =
-      guide !== null ? basePos + delta + guide.offset : snapLength(basePos + delta, step);
+    const position = snappedTarget(basePos, delta, guide, opts);
     const size = Math.max(baseSize - (position - basePos), MIN_SIZE_PT);
     return { position: basePos + (baseSize - size), size, guide };
   }
@@ -110,8 +108,7 @@ export function planResize(
     handle.includes('e'),
     baseX.pt,
     baseW.pt,
-    source.x,
-    source.w,
+    source,
     delta.x,
     'x',
     siblings,
@@ -122,8 +119,7 @@ export function planResize(
     handle.includes('s'),
     baseY.pt,
     baseH.pt,
-    source.y,
-    source.h,
+    source,
     delta.y,
     'y',
     siblings,
@@ -141,16 +137,12 @@ export function planResize(
     w: { base: baseW, target: horizontal.size },
     h: { base: baseH, target: vertical.size },
   } as const;
-  const ops: Op[] = [];
-  for (const key of keys) {
-    const entry = targets[key];
-    const op = axisOp(path, key, entry.base, entry.target);
-    if (op === undefined) {
-      return null;
-    }
-    if (op !== null) {
-      ops.push(op);
-    }
+  const ops = axisOps(
+    path,
+    keys.map((key) => ({ key, ...targets[key] })),
+  );
+  if (ops === null) {
+    return null;
   }
   const guides: GuideLine[] = [];
   if (horizontal.guide !== null) {

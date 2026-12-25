@@ -21,7 +21,7 @@ import { readRecord, record } from '../wire/record';
 import { type Receiver, typeFitsOwner } from './dnd';
 import { baseLength } from './manipulate';
 import { marginInsets, type PageMargin } from './marginGuide';
-import { axisOp } from './plan';
+import { axisOps } from './plan';
 
 /** A point on the page, in pt. */
 export interface DropPoint {
@@ -65,12 +65,10 @@ function coordinateOps(
     return null;
   }
   const { left, top } = marginInsets(margin);
-  const opX = axisOp(path, 'x', baseX, at.x - left);
-  const opY = axisOp(path, 'y', baseY, at.y - top);
-  if (opX === undefined || opY === undefined) {
-    return null;
-  }
-  return [opX, opY].filter((op): op is Op => op !== null);
+  return axisOps(path, [
+    { key: 'x', base: baseX, target: at.x - left },
+    { key: 'y', base: baseY, target: at.y - top },
+  ]);
 }
 
 /** The `box` keys a move into an ORDER-placed owner clears.

@@ -11,6 +11,7 @@ import {
   rectSize,
   scaleRect,
   scaleSegment,
+  translateRect,
 } from './geometry';
 
 describe('scaleRect', () => {
@@ -166,5 +167,16 @@ describe('lineAcross', () => {
 
   it('draws a horizontal line spanning the rects in x for the y axis', () => {
     expect(lineAcross('y', 33, rects)).toEqual({ x1: 10, y1: 33, x2: 107, y2: 33 });
+  });
+});
+
+describe('translateRect', () => {
+  it('adds each axis of the offset to its own coordinate and keeps the size', () => {
+    expect(translateRect({ x: 10, y: 20, w: 30, h: 40 }, { x: 1.5, y: -7 })).toEqual({
+      x: 11.5,
+      y: 13,
+      w: 30,
+      h: 40,
+    });
   });
 });
