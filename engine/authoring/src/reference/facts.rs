@@ -20,6 +20,22 @@
 //!   that change its output, painted or inherited into what it holds;
 //! - `x-shojiku-holds-content` on the surfaces whose style cascades into
 //!   children or cells;
+//! - where a key has no effect or a smaller one ([`effects`]):
+//!   `x-shojiku-effective-when` on a `Style.<key>`, the writing mode of the
+//!   text it acts on (the resolved one, or a character grid's own
+//!   `writingMode`), which a style that is shared or inherited cannot tell by
+//!   itself;
+//!   `x-shojiku-style-effective-when` on a surface, the same per style key;
+//!   `x-shojiku-inert-values`, the values of a style key that a surface draws
+//!   like the key's initial value (they still replace one inherited or
+//!   taken from a named style);
+//!   `x-shojiku-decoration-only`, the style keys that reach an item's fill
+//!   and border and not what it holds;
+//!   `x-shojiku-not-inherited`, the inherited style keys a surface starts at
+//!   its own default unless its `styleNames` or `style` writes them; and
+//!   `x-shojiku-ignores-padding`, where `box.padding` moves nothing.
+//!   On `Item.text.spans` they are about the text item's `style:` when it has
+//!   spans;
 //! - `x-shojiku-ref` on a value that names something defined elsewhere in
 //!   the template or its data ([`refs`]); on a name-or-inline-map shape
 //!   (`FormatRef`) it is the string form that is the reference;
@@ -39,6 +55,7 @@ use shojiku_core::facts::{self, ScalarRange, Surface};
 use shojiku_core::{ItemKind, StyleKey};
 
 pub mod capabilities;
+pub mod effects;
 pub mod initials;
 pub mod kinds;
 pub mod refs;
@@ -114,6 +131,7 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
             ));
         }
     }
+    out.extend(effects::extensions());
     for (node, kind) in refs::references(catalog) {
         out.push(ext(node, "x-shojiku-ref", json!(kind.as_str())));
     }

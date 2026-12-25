@@ -180,7 +180,7 @@ capability gates which node, which values mean more than their JSON type
 every declared capability. The catalog generator writes all of them onto
 the nodes as keywords (`reference/facts.rs`), so the catalog and the guard
 cannot disagree; the Designer still carries hand copies until it reads the
-catalog. Three choices in that mapping are deliberate:
+catalog. These choices in that mapping are deliberate:
 
 - **No `default`.** JSON Schema's `default` is what a form generator writes
   into the document, and a written `fontSize: 10` stops the key inheriting
@@ -195,6 +195,33 @@ catalog. Three choices in that mapping are deliberate:
   template can add a warning, or an error for a table column's `type` beside
   `cell`. A test lays out a template with each key unset, at its
   stated value and at another one, which holds the table to the engine.
+- **`x-shojiku-style-keys` says that a key changes something; further
+  keywords narrow that** (`reference/facts/effects.rs`, which also names
+  some exceptions no keyword states).
+  - `x-shojiku-effective-when` on `Style.textOrientation` and
+    `textCombineUpright` names the writing mode they act in. It is the
+    resolved mode of the text the value reaches (a `char_grid`'s is its own
+    `writingMode`). A horizontal container still passes these keys on to
+    vertical text inside it, so where `x-shojiku-holds-content` is set, and in
+    a named style or `defaults.style`, the condition cannot be decided from
+    that style alone. On any other item `writingMode` may itself be inherited
+    or come from a named style, so read the resolved value, not the item's
+    `style` alone.
+  - `x-shojiku-style-effective-when` is the same per style key on one surface.
+  - `x-shojiku-inert-values` lists values that a surface draws like the key's
+    initial value. Such a value still replaces one that is inherited or
+    comes from a named style, so removing it can change the output.
+  - `x-shojiku-decoration-only` lists the keys that reach an item's fill and
+    border and not what it holds.
+  - `x-shojiku-not-inherited` lists the keys that start at the surface's own
+    default unless its `styleNames` or `style` writes them. A
+    `fontSize` in `em` or `%` there still resolves against the inherited size.
+  - `x-shojiku-ignores-padding` marks the items `box.padding` does not move. A
+    table directly in a flow body ignores only the top and bottom padding;
+    that depends on where the table is placed, so no keyword states it.
+
+  On `Item.text.spans` the keywords are about the text item's own `style:`
+  when it has at least one span, not about each span's `style:`.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the
   numbers, and a validator running format as an assertion may refuse a
