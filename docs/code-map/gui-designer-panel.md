@@ -931,12 +931,14 @@ presence is not a text binding.
   or root-addressed)/`bindingKeyOp`/`bindingPickOps` (a document pick
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
-  `stepValueOp`/`switchContentOps`
-  (+ `textAsBinding`/`bindingAsText`: the two modes both express "this item
-  IS that field", so the switch CARRIES the binding across — a text of one
-  expression becomes that data key with its format, a data key becomes
-  `{key}` text, without a format the text cannot carry. Only mixed text (`{customer.name} 様`) has to be dropped,
-  and `ContentSection` keeps it for the way back).
+  `stepValueOp`.
+- `panel/contentSwitch.ts` — `switchContentOps`, the text ⇄ data switch as one
+  batch. It CARRIES the binding across: a text of one expression becomes that
+  `data:`, a `data:` becomes `{key:format}` text, and what the text cannot say
+  (placeholder, `scope: document` out of a row, a key or format outside the
+  grammar) goes to the item's `bindings:` and comes back from it. Only mixed
+  text (`{customer.name} 様`) is dropped, and `ContentSection` keeps it for the
+  way back.
 - `panel/imageSourceOps.ts` — an image's source switch as pure plans:
   `imageSourceMode` (the same `hasData` the arms branch on, so both keys read
   as bound), `imageToDataOps`/`imageToFixedOps`, and `planImageSwitch` →

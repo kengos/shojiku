@@ -323,6 +323,15 @@ platform binaries.
 
 ### Fixed
 
+- **Switching an item between data and text in the Designer keeps the whole
+  binding.** Switching to text dropped `scope`, `placeholder` and a format the
+  text cannot carry, and emptied the field for a key such as `品名`. They now
+  go to the item's `bindings:`, and come back when it is switched to data.
+  Switching a text such as `{f1}`, where `bindings:` says that `f1` stands for
+  `品名`, wrote `f1` as the data key, so the value no longer printed. It now
+  writes `品名`. An engine too old for `bindings:` gets what `{key:format}`
+  can say, as before.
+
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
   `ellipsis`, such a block directly in the flow was split into a page per

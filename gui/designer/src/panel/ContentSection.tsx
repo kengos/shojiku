@@ -12,11 +12,13 @@ import type { Op } from '@shojiku/designer-core';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
+import { readRecord } from '../wire/record';
 import { CardGapField } from './CardGapField';
 import { CharGridMarkupField } from './CharGridMarkupField';
 import { BoundContent } from './contentBound';
 import { ImageContent } from './contentImage';
 import { PageNumberContent } from './contentParts';
+import { loneExpression, switchContentOps } from './contentSwitch';
 import { TextContentField } from './contentText';
 import { Field } from './fields';
 import { frameOf } from './frameModel';
@@ -26,7 +28,7 @@ import type { ItemPanelProps } from './itemPanelProps';
 import { type ContentMode, MARK_TYPES } from './itemView';
 import { ListMoreSettings } from './ListMoreSettings';
 import { MarkSection } from './MarkSection';
-import { applyPanelOp, switchContentOps, textAsBinding } from './model';
+import { applyPanelOp } from './model';
 import { chipsFor, HelpfulHeading, itemBindingTarget } from './panelHelpers';
 import { QrErrorCorrectionField } from './QrErrorCorrectionField';
 import { SpansSection } from './SpansSection';
@@ -129,11 +131,14 @@ export function ContentSection(props: ItemPanelProps) {
           value={view.contentMode}
           onChange={(event) => {
             const target = event.currentTarget.value as ContentMode;
-            if (target === 'data' && textAsBinding(view.text) === null) {
+            if (target === 'data' && loneExpression(view.text) === null) {
               dropped.current = view.text === '' ? null : { path, text: view.text };
             }
             const back = dropped.current?.path === path ? dropped.current.text : '';
-            controller.applyAll(switchContentOps(path, view, target, back));
+            const item = readRecord(controller.read, path);
+            controller.applyAll(
+              switchContentOps(path, view, target, { item, chips, restore: back }),
+            );
           }}
         >
           <option value="text">{t('panel.contentMode.text')}</option>
