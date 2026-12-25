@@ -238,6 +238,14 @@ files and `e2e/` excluded, with NO waiver list.
     `$defs` choice). Empty for an unknown name. They do not say whether the
     surface takes the key (`itemTakesStyle`), and do not look at an engine: the
     designer's `panel/engineSupport.ts` compares them with its capability list.
+  - `effects.ts` — where a style key a surface takes does nothing or less, as
+    the catalog writes it: `styleKeyCondition(surface, key)` (`{ writingMode }`,
+    from `x-shojiku-style-effective-when` on the surface, else
+    `x-shojiku-effective-when` on the `Style` key; `undefined` = always acts;
+    whether it holds for one item is the caller's), `inertValues(surface, key)`,
+    `decorationOnly(surface)`, `notInherited(surface)` (lists, empty for an
+    unknown name) and `ignoresPadding(surface)`. `StyleSurface` as in
+    `support.ts`.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:

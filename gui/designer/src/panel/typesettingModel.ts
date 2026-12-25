@@ -4,17 +4,16 @@
 // types read which key, which options an engine declares, and what a pick
 // authors. Framework-free; the section component renders over it.
 //
-// Which type takes which key, and which capabilities a key and an option need,
-// is read from the engine's key catalog. When a key has an effect is written
-// here, from the layout code: a char_grid combines digits only while its OWN
-// `writingMode` field is vertical (`char_grid.rs` — its direction is not a style
-// key), and horizontal `spans` never hang punctuation (`wrap/rich.rs` hard-codes
-// none), so a spans-carrying text drops that key while it is horizontal.
+// Which type takes which key, which capabilities a key and an option need, in
+// which writing mode a key does something and which options do nothing are all
+// read from the engine's key catalog.
 
 import {
   enumValues,
+  inertValues,
   itemTakesStyle,
   type Op,
+  styleKeyCondition,
   styleKeyNeeds,
   valueNeeds,
 } from '@shojiku/designer-core';
@@ -30,14 +29,6 @@ export const TYPESETTING_KEYS = [
   'hangingPunctuation',
 ] as const;
 export type TypesettingKey = (typeof TYPESETTING_KEYS)[number];
-
-/** The keys consulted only in a VERTICAL line. Shown while the effective
- * writing mode is vertical, or while the item authors one itself (so a value
- * left behind by a switch back to horizontal can still be cleared). */
-export const VERTICAL_ONLY_KEYS: ReadonlySet<TypesettingKey> = new Set([
-  'textOrientation',
-  'textCombineUpright',
-]);
 
 /** The wire's vertical writing mode (`WritingMode::VerticalRl`). */
 export const VERTICAL_RL = 'vertical_rl';
@@ -70,8 +61,25 @@ function allOptions(key: TypesettingKey): readonly string[] {
 export interface TypesettingSubject {
   readonly type: string;
   readonly hasSpans: boolean;
-  /** The cascade-effective writing mode is vertical. */
+  /** The writing mode its text ends up with is vertical: the cascade's answer,
+   * or a char_grid's own `writingMode` field. */
   readonly vertical: boolean;
+}
+
+function surfaceOf({ type, hasSpans }: TypesettingSubject) {
+  return { kind: 'item', type, spans: hasSpans } as const;
+}
+
+/** Whether the key does anything in the direction the text runs now. */
+export function keyActs(subject: TypesettingSubject, key: TypesettingKey): boolean {
+  const condition = styleKeyCondition(surfaceOf(subject), key);
+  return condition === undefined || (condition.writingMode === VERTICAL_RL) === subject.vertical;
+}
+
+/** Whether spans alone keep the key from doing anything: the text would take it
+ * in this direction without them. */
+function stoppedBySpans(subject: TypesettingSubject, key: TypesettingKey): boolean {
+  return keyActs({ ...subject, hasSpans: false }, key) && !keyActs(subject, key);
 }
 
 function keyOffered(
@@ -79,16 +87,15 @@ function keyOffered(
   key: TypesettingKey,
   capabilities: readonly string[] | undefined,
 ): boolean {
-  if (key === 'hangingPunctuation' && subject.hasSpans && !subject.vertical) {
-    return false;
-  }
-  const surface = { kind: 'item', type: subject.type, spans: subject.hasSpans } as const;
-  return supports(capabilities, styleKeyNeeds(surface, key));
+  return (
+    !stoppedBySpans(subject, key) && supports(capabilities, styleKeyNeeds(surfaceOf(subject), key))
+  );
 }
 
-/** The keys the type's engine reads AND this engine declares, in order. A
- * vertical-only key is still listed here; the section decides its visibility
- * (`VERTICAL_ONLY_KEYS`) from the effective mode and the item's own value. */
+/** The keys the type's engine reads AND this engine declares, in order, without
+ * the ones that do nothing because the text holds spans. A key that does nothing
+ * in this direction with or without spans is still listed here; the section
+ * decides whether to show it from `keyActs` and the item's own value. */
 export function typesettingKeys(
   subject: TypesettingSubject,
   capabilities: readonly string[] | undefined,
@@ -98,20 +105,18 @@ export function typesettingKeys(
   );
 }
 
-/** The key's options this engine can take. */
+/** The key's options this engine can take, without the ones that do nothing on
+ * an item of `type` when one is given (`all` in a char_grid, which combines runs
+ * of digits only). */
 export function typesettingOptions(
   key: TypesettingKey,
   capabilities: readonly string[] | undefined,
-  type?: string,
+  type = '',
 ): readonly string[] {
-  return allOptions(key).filter((option) => {
-    // A char_grid combines digit runs only: its cells take `{ digits: N }`,
-    // and `all` combines nothing there (`TextCombineUpright::digits`).
-    if (type === 'char_grid' && key === 'textCombineUpright' && option === 'all') {
-      return false;
-    }
-    return supports(capabilities, valueNeeds(CHOICE[key], option));
-  });
+  const inert = inertValues({ kind: 'item', type }, key);
+  return allOptions(key).filter(
+    (option) => !inert.includes(option) && supports(capabilities, valueNeeds(CHOICE[key], option)),
+  );
 }
 
 /** The token for a `textCombineUpright` the item carries in a shape the engine

@@ -37,6 +37,18 @@ export interface CatalogNode {
   readonly 'x-shojiku-initial-overrides'?: Readonly<Record<string, unknown>>;
   readonly 'x-shojiku-style-capabilities'?: Readonly<Record<string, readonly string[]>>;
   readonly 'x-shojiku-value-capabilities'?: Readonly<Record<string, string>>;
+  readonly 'x-shojiku-effective-when'?: StyleKeyCondition;
+  readonly 'x-shojiku-style-effective-when'?: Readonly<Record<string, StyleKeyCondition>>;
+  readonly 'x-shojiku-inert-values'?: Readonly<Record<string, readonly string[]>>;
+  readonly 'x-shojiku-decoration-only'?: readonly string[];
+  readonly 'x-shojiku-not-inherited'?: readonly string[];
+  readonly 'x-shojiku-ignores-padding'?: boolean;
+}
+
+/** What must hold for a style key to do anything: the text it reaches is
+ * written in this mode. */
+export interface StyleKeyCondition {
+  readonly writingMode: string;
 }
 
 /** A node whose keys are listed by name. */

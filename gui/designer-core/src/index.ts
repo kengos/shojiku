@@ -1,6 +1,13 @@
 // Public surface of designer-core.
 
-export { itemTypes, type StyleSurface } from './catalog/defs';
+export { itemTypes, type StyleKeyCondition, type StyleSurface } from './catalog/defs';
+export {
+  decorationOnly,
+  ignoresPadding,
+  inertValues,
+  notInherited,
+  styleKeyCondition,
+} from './catalog/effects';
 export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';

@@ -340,7 +340,10 @@ definitions
   an older engine lacks a value under is read from the catalog too
   (`valueNeeds`), and so are the ones a typesetting key or `opacity` needs on
   an item type (`styleKeyNeeds`). The capability that gates a whole control
-  (`style.border`, `text.ruby`) is still named by the control.
+  (`style.border`, `text.ruby`) is still named by the control. Where a key an
+  item type takes does nothing or less is read from the catalog as well: a key
+  that acts in vertical text only, a value a character grid ignores, padding
+  that moves nothing, and an `opacity` that fades only the fill and border.
   The keys a hand-made surface has no control for are drawn from the catalog
   itself, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's

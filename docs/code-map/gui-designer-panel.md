@@ -1172,16 +1172,14 @@ presence is not a text binding.
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
   answer (`itemTakesStyle`), read by the control itself (`TextLookFields`) or by
-  `overflowKeyOf` / `opacityOffered` / `charGridTextKeys` here. What the
-  catalog does not state stays here as sets, each citing the layout code that
-  decides it: `TEXT_SURFACE_TYPES` (text/page_number/list),
-  `TEXT_INHERIT_TYPES` (container — its text keys only reach its children),
-  `OPACITY_DECORATION_ONLY` (a QR code and a container fade only their own fill
-  and border; asked through `opacityDecorationOnly(type)`), `PADDING_TYPES`
-  (rect and the marks inset nothing; asked through
-  `paddingOffered(type, capabilities)`, with `box.padding`) and
-  `CHAR_GRID_OWN_KEYS` (size and alignment, read from the grid's own layers
-  only). `opacityOffered` names `line` itself, whose `style:` is a shape of its
+  `overflowKeyOf` / `opacityOffered` / `charGridTextKeys` here. The catalog also
+  answers `opacityDecorationOnly(type)` (`decorationOnly`: a QR code and a
+  container fade only their own fill and border) and
+  `paddingOffered(type, capabilities)` (the type has a `box` and not
+  `ignoresPadding`, which rect and the marks have; with `box.padding`). What the
+  catalog does not state stays here as two sets: `TEXT_SURFACE_TYPES`
+  (text/page_number/list) and `TEXT_INHERIT_TYPES` (container — its text keys
+  only reach its children). `opacityOffered` names `line` itself, whose `style:` is a shape of its
   own; what the key needs on a type is `styleKeyNeeds`'s answer.
   `charGridTextKeys` withholds a key by `surfaceNeeds` alone (the alignment
   without `char_grid.textAlign`), not by the key's own capability. Plus `textHelpKey`/`fillTitleKey`/`openingSection`.
@@ -1220,15 +1218,17 @@ presence is not a text binding.
   span and an unknown type, what these functions and `styleSurfaces` /
   `typesettingModel` / `spanConversion` offer with every capability, with none
   and with each one missing. It calls no table, so it holds whatever they read.
-  `engineReads.test.ts` replaces the catalog reads and checks that they follow.
+  `engineReads.test.tsx` replaces the catalog reads and checks that they follow.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
   widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
   `letterSpacingBounds()`, and `capped(value, bounds)`.
 - `panel/charGridText.ts` (pure) — a char_grid's text-row reads:
   `ownLayersContext` (the cascade context without ancestors, `defaults.style`
   or the floor — an unset own-layer row shows no hint, since the hint would
-  name the document defaults as its source), `charGridContextFor` (routes the two
-  own-layer keys through it), `charGridVertical` (the grid's own `writingMode`
+  name the document defaults as its source), `charGridContextFor` (routes the keys
+  the catalog's `notInherited` names, size and alignment, through it),
+  `charGridCombineHint` (no hint for an inherited value in the grid's
+  `inertValues`), `charGridVertical` (the grid's own `writingMode`
   field). `styleLabels.verticalOptionLabel` names `textAlign` top/middle/bottom
   for a vertical grid.
 - `panel/ItemDecorationSections.tsx` — builds the section list above; bodies are
@@ -1248,10 +1248,13 @@ presence is not a text binding.
   which key, from the key catalog (text/page_number/table/container all six, a
   list the vertical three, horizontal `spans` no `hangingPunctuation`; a char_grid only
   `textCombineUpright`, while its own `writingMode` field is vertical; shapes
-  and media none; what a key does in a char_grid and in horizontal `spans` cites
-  the layout code), the per-key and
+  and media none), `keyActs(subject, key)` (whether the catalog's
+  `styleKeyCondition` holds in the direction the text runs; `typesettingKeys`
+  leaves out a key that only the spans stop, the section hides the others), the
+  per-key and
   per-option capability gates (the catalog's `styleKeyNeeds` for the item type,
-  with spans or without, and `valueNeeds` for an option), the
+  with spans or without, and `valueNeeds` for an option; an option in the type's
+  `inertValues` is left out), the
   `textCombineUpright` codec (`combineToken`: `{ digits: N }` ↔ `digitsN`;
   absent is unset, and any other PRESENT shape the engine cannot parse is
   `UNREADABLE_COMBINE`, so the row stays visible and its 「not set」 row can
@@ -1315,7 +1318,7 @@ presence is not a text binding.
   own absolute unit (`edgeModel.steppedLength` over `canvas/lengths.stepLength`,
   shared with `sizeLimits`); a relative one gets the `stepper.relativeUnit` hint.
 - `panel/SpacingSections.tsx` — the placement tab's **Spacing** (padding on
-  `PADDING_TYPES`, margin) and **Size limits** (`sizeLimits.ts`: four
+  the types `styleSurfaces.paddingOffered` names, margin) and **Size limits** (`sizeLimits.ts`: four
   non-negative lengths, empty clears, ▲▼ by the canvas grid; a flow-body table
   gets width bounds only) sections, gated on `box.padding`/`box.margin`/
   `box.minmax`, mounted by `BoxSection` in both its arms.
