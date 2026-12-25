@@ -67,6 +67,12 @@ fn an_unlisted_code_keeps_its_own_decimal_places() {
 }
 
 #[test]
+fn a_listed_currency_with_no_name_passes() {
+    let input = "1\nitem\ncurrencyDefault: XTS\ncurrency:\n  XTS: { symbol: \"{amount}\" }\n";
+    assert_eq!(number_layouts(input), 5);
+}
+
+#[test]
 fn an_overlay_that_lists_a_marker_as_a_code_or_unit_passes() {
     let input = "1\nnone\ncurrencyDefault: XTS\n\
         currency:\n  \"\\uE004\": { symbol: s, name: n }\n\

@@ -284,7 +284,7 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 22 files / 2630 lines; tests 27 files / 4598 lines
+### `formatter` (L2) — 22 files / 2631 lines; tests 27 files / 4604 lines
 
 - `src/format.rs` 237 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
@@ -294,7 +294,7 @@ first sentence of its `//!` header.
 - `src/format/number.rs` 70 — Number rendering shared by every numeric type: precision clamping, trailing-zero trimming, and locale-separator grouping.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
 - `src/fuzz.rs` 35 — The harnesses the `formatter_pattern`, `formatter_amounts` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
-- `src/fuzz/amounts.rs` 168 — The `formatter_amounts` harness: one number formatted as a currency, a quantity and a percentage against a ja-JP pack with an overlaid value and layout tables, compared with the same layouts filled with marker characters.
+- `src/fuzz/amounts.rs` 169 — The `formatter_amounts` harness: one number formatted as a currency, a quantity and a percentage against a ja-JP pack with an overlaid value and layout tables, compared with the same layouts filled with marker characters.
 - `src/fuzz/paths.rs` 167 — The `formatter_pack_paths` harness: a locale pack's `fonts.uses` and an injected manifest through both bytes-first resolvers, and the one-path- segment rule for pack and locale ids.
 - `src/fuzz/pattern.rs` 137 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.

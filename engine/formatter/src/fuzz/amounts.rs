@@ -117,7 +117,8 @@ pub fn number_layouts(input: &str) -> usize {
         let ctx = FormatContext::default();
         let got = format_value(&value, Some(spec), variant, ctx, &pack);
         let expected = format_value(&value, Some(marked_spec), variant, ctx, &marked);
-        if let (Ok(got), Ok(expected)) = (got, expected) {
+        // A pair is compared when both give a text.
+        for (got, expected) in got.iter().zip(&expected) {
             assert_filled(&got.text, &expected.text, &values);
             compared += 1;
         }
