@@ -207,3 +207,69 @@ fn an_auto_grid_column_fits_a_container_with_a_bounded_child() {
         vec![(0.0, 260.0), (0.0, 40.0), (0.0, 40.0), (40.0, 220.0)]
     );
 }
+
+/// `first` in a container with `fontSize: 20` inside the 10pt-text row.
+fn in_20pt(items: &str) -> Vec<(f64, f64)> {
+    let inner = format!("{{ type: container, style: {{ fontSize: 20 }}, items: [{items}] }}");
+    let children = format!("- {inner}\n- {}\n", text("next", ""));
+    let yaml = container_body(ROW, &children);
+    boxes(&format!(
+        "defaults: {{ style: {{ fontSize: 10 }} }}\n{yaml}"
+    ))
+    .0
+}
+
+#[test]
+fn an_em_bound_reads_the_font_size_of_the_container_around_the_child() {
+    let long = format!("{{ type: text, text: \"{LONG}\", box: {{ maxWidth: 5em }} }}");
+    assert_eq!(
+        in_20pt(&long),
+        vec![(0.0, 260.0), (0.0, 100.0), (0.0, 100.0), (100.0, 24.6)]
+    );
+    assert_eq!(
+        in_20pt("{ type: text, text: \"ab\", box: { minWidth: 5em } }"),
+        vec![(0.0, 260.0), (0.0, 100.0), (0.0, 100.0), (100.0, 24.6)]
+    );
+}
+
+#[test]
+fn a_container_is_measured_with_its_own_font_size() {
+    assert_eq!(
+        in_20pt("{ type: text, text: \"abcd efgh\" }"),
+        vec![(0.0, 260.0), (0.0, 112.07), (0.0, 112.07), (112.07, 24.6)]
+    );
+    assert_eq!(
+        in_20pt("{ type: container, items: [{ type: text, text: \"ab\", box: { w: 5em } }] }"),
+        vec![
+            (0.0, 260.0),
+            (0.0, 100.0),
+            (0.0, 100.0),
+            (0.0, 100.0),
+            (100.0, 24.6)
+        ]
+    );
+}
+
+#[test]
+fn a_containers_own_style_does_not_reach_its_box_or_its_siblings() {
+    let inner = "{ type: container, box: { padding: { left: 1em } }, style: { fontSize: 20 }, \
+                 items: [{ type: text, text: \"ab\", box: { w: 5em } }] }";
+    let children = format!(
+        "- {inner}\n- {}\n",
+        "{ type: container, items: [{ type: text, text: \"x\", box: { w: 5em } }] }"
+    );
+    let yaml = container_body(ROW, &children);
+    let (got, _) = boxes(&format!(
+        "defaults: {{ style: {{ fontSize: 10 }} }}\n{yaml}"
+    ));
+    assert_eq!(
+        got,
+        vec![
+            (0.0, 260.0),
+            (0.0, 110.0),
+            (10.0, 100.0),
+            (110.0, 50.0),
+            (110.0, 50.0)
+        ]
+    );
+}

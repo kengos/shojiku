@@ -94,9 +94,11 @@ platform binaries.
   an `auto` column of a grid. Before, its width came from each child's
   content or `w` alone: a text with `maxWidth: 40` left the container, and
   what follows it, about as wide as the unwrapped text, and a short text
-  with `minWidth: 100` was overlapped by the next item. Now the container
-  is as wide as its children are drawn, so the items after it move. A `%`
-  bound is not used for this measurement.
+  with `minWidth: 100` was overlapped by the next item. Now each child
+  counts within its bounds, so the items after the container move. A `%`
+  bound is not used for this measurement. The container is also measured
+  with its own `style`: one with `fontSize: 20` in a 10pt row used to be
+  measured at 10pt, half as wide as its text.
 
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /

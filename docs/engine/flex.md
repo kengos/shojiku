@@ -87,7 +87,9 @@ child keeps a plain share of the row, exactly as `flexBasis: 0` would:
   width counts within its `minWidth` and `maxWidth` (`minWidth` wins),
   before its margins are added. A `%` bound is left out of the
   measurement, as in CSS, because the container's width is not known
-  yet; it applies when the child is drawn. A child with no `w` and no
+  yet; it applies when the child is drawn. A `checkbox` without `w` is the
+  exception: its `%` bound is measured against the width outside the
+  container. A child with no `w` and no
   max-content width adds nothing to the container's width, not even its
   `minWidth`, so it can overlap what stands next to the container.
 
