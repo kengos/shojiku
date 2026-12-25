@@ -284,7 +284,7 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 20 files / 2492 lines; tests 25 files / 4568 lines
+### `formatter` (L2) — 20 files / 2468 lines; tests 25 files / 4571 lines
 
 - `src/format.rs` 235 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
@@ -296,7 +296,7 @@ first sentence of its `//!` header.
 - `src/fuzz/paths.rs` 167 — The `formatter_pack_paths` harness: a locale pack's `fonts.uses` and an injected manifest through both bytes-first resolvers, and the one-path- segment rule for pack and locale ids.
 - `src/fuzz/pattern.rs` 137 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.
-- `src/lang/builtin.rs` 187 — Builtin locale packs (CLDR-generated YAML, compiled in via `include_str!`) and the per-key overlay merge over them.
+- `src/lang/builtin.rs` 163 — Builtin locale packs (CLDR-generated YAML, compiled in via `include_str!`) and the per-key overlay merge over them.
 - `src/lang/era.rs` 104 — Era tables (wareki): the `eras:` wire types and the date→era lookup.
 - `src/lang/fonts.rs` 193 — Font-pack manifest + locale font-policy wire types.
 - `src/lang/fonts/pack_id.rs` 45 — What a font pack id may be.
@@ -364,7 +364,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 143 files / 21588 lines; tests 290 files / 43496 lines
+### `layout` (L3) — 143 files / 21587 lines; tests 290 files / 43496 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -463,7 +463,7 @@ first sentence of its `//!` header.
 - `src/engine/text/ruby/cells.rs` 152 — Per-line glyph-cell builders for the ruby matcher: one [`Cell`] per arranged/shaped glyph of a drawn line, with rich runs re-based into the line's joined text so base locating works across span boundaries.
 - `src/engine/text/ruby/horizontal.rs` 126 — The horizontal ruby applier: readings as small horizontal blocks centered ABOVE their base run's em band, shrunk to the run's shaped width with the print floor, split proportionally when the base wraps across lines.
 - `src/engine/text/ruby/vertical.rs` 122 — The vertical ruby applier: readings as small upright vertical columns just right of their base run (JLREQ), shrunk to the run's shaped extent with the print floor, split proportionally when the base wraps across columns.
-- `src/engine/text/vblock.rs` 250 — Vertical plain-text block building.
+- `src/engine/text/vblock.rs` 249 — Vertical plain-text block building.
 - `src/engine/text/vcol.rs` 274 ▲ — Shared vertical-writing column geometry: per-column down-extent measurement, along-column `textAlign`, the logical `verticalAlign` column-stack shift, column-left stepping, and the down-extent `…` clamp.
 - `src/engine/text/voverflow.rs` 152 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
 - `src/engine/text/vrich.rs` 222 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.

@@ -9,7 +9,7 @@
 
 use super::{LangPack, LangPackError, LocaleFonts};
 use shojiku_core::yaml::{self, Value};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 /// Locale ids compiled into this engine build (surfaced through
 /// `shojiku capabilities` for GUI gating).
@@ -59,88 +59,63 @@ fn canonical_id(id: &str, ids: &[&'static str]) -> Option<&'static str> {
     }
 }
 
-/// Where in the pack [`deep_merge`] is.
-#[derive(Clone, Copy)]
+/// Where in the pack [`merged`] is.
+#[derive(Clone, Copy, PartialEq)]
 enum Place {
     Root,
-    /// `fonts`, whose wire type refuses a key it does not declare.
     Fonts,
+    /// A key `fonts` does not declare, which its wire type must refuse.
+    UnknownFont,
     Other,
 }
 
 impl Place {
     fn child(self, key: &str) -> Self {
-        match (self, key) {
-            (Place::Root, "fonts") => Place::Fonts,
+        match self {
+            Place::Root if key == "fonts" => Place::Fonts,
+            Place::Fonts if !LocaleFonts::KEYS.contains(&key) => Place::UnknownFont,
             _ => Place::Other,
         }
     }
-
-    /// Whether the wire type refuses `key` here, whatever its value.
-    fn refuses(self, key: &str) -> bool {
-        matches!(self, Place::Fonts) && !LocaleFonts::KEYS.contains(&key)
-    }
 }
 
-/// Deep-merges `overlay` into `base`: mappings merge per key
-/// (recursively), a new key going after the base's; scalars and sequences
-/// replace. A null removes the base's value: a mapping's key is taken out,
-/// so the pack reads it as left out; a sequence becomes an empty one, since a
-/// list left out may have a default of its own (`weekdaysShort`); a scalar
-/// is replaced by the null. A null for a key the base lacks is not put in,
+/// `overlay` deep-merged over `base` (`None`: the builtin has no such key);
+/// `None` is a key left out. Mappings merge per key, a new key going after
+/// the base's; scalars and sequences replace. A null removes the base's
+/// value: a mapping is left out; a sequence becomes an empty one, since a
+/// list left out may have a default of its own (`weekdaysShort`); a scalar is
+/// replaced by the null. A null for a key the base lacks is left out too,
 /// unless the wire type refuses the key: a misspelt key is still an error.
 /// Recursion depth is bounded by the YAML door's ([`yaml::MAX_DEPTH`]). Each
 /// key is found through an index, so a host-supplied overlay with many keys
-/// costs their count, not its square.
-fn deep_merge(base: &mut Value, overlay: Value, place: Place) {
+/// costs their count, not its square; the door refuses a repeated key, so the
+/// index holds the base's keys only.
+fn merged(base: Option<Value>, overlay: Value, place: Place) -> Option<Value> {
     match (base, overlay) {
-        (Value::Mapping(b), Value::Mapping(o)) => {
-            let mut index: HashMap<String, usize> = b
+        (None, Value::Null) if place != Place::UnknownFont => None,
+        (Some(Value::Mapping(_)), Value::Null) => None,
+        (Some(Value::Sequence(_)), Value::Null) => Some(Value::Sequence(Vec::new())),
+        (base, Value::Mapping(overlay)) => {
+            let mut entries: Vec<(String, Option<Value>)> = match base {
+                Some(Value::Mapping(b)) => b.into_iter().map(|(k, v)| (k, Some(v))).collect(),
+                _ => Vec::new(),
+            };
+            let index: HashMap<String, usize> = entries
                 .iter()
                 .enumerate()
                 .map(|(i, (key, _))| (key.clone(), i))
                 .collect();
-            let mut removed = HashSet::new();
-            for (key, value) in o {
-                let null = matches!(value, Value::Null);
+            for (key, value) in overlay {
+                let child = place.child(&key);
                 match index.get(&key) {
-                    Some(&i) if null && matches!(b[i].1, Value::Mapping(_)) => {
-                        removed.insert(i);
-                    }
-                    Some(&i) => deep_merge(&mut b[i].1, value, place.child(&key)),
-                    None if null && !place.refuses(&key) => {}
-                    None => {
-                        let value = added(value, place.child(&key));
-                        index.insert(key.clone(), b.len());
-                        b.push((key, value));
-                    }
+                    Some(&i) => entries[i].1 = merged(entries[i].1.take(), value, child),
+                    None => entries.push((key, merged(None, value, child))),
                 }
             }
-            let mut i = 0;
-            b.retain(|_| {
-                let keep = !removed.contains(&i);
-                i += 1;
-                keep
-            });
+            let kept = entries.into_iter().filter_map(|(k, v)| Some((k, v?)));
+            Some(Value::Mapping(kept.collect()))
         }
-        // A mapping's key is removed above, so this is a document that is
-        // nothing but a null: the pack it leaves has no keys at all.
-        (Value::Mapping(b), Value::Null) => b.clear(),
-        (Value::Sequence(b), Value::Null) => b.clear(),
-        (slot, value) => *slot = value,
-    }
-}
-
-/// The value of a key the base lacks. A mapping is merged into an empty one,
-/// so that a null inside it is left out too.
-fn added(value: Value, place: Place) -> Value {
-    match value {
-        Value::Mapping(o) => {
-            let mut new = Value::Mapping(Default::default());
-            deep_merge(&mut new, Value::Mapping(o), place);
-            new
-        }
-        other => other,
+        (_, value) => Some(value),
     }
 }
 
@@ -166,9 +141,10 @@ impl LangPack {
                 // case. `yaml` itself is compiled into the binary and needs
                 // no bound.
                 crate::lang::ensure_pack_size(overlay)?;
-                let mut base = yaml::parse(yaml)?.into_tree();
-                deep_merge(&mut base, yaml::parse(overlay)?.into_tree(), Place::Root);
-                yaml::from_value(&base)?
+                let base = yaml::parse(yaml)?.into_tree();
+                let overlay = yaml::parse(overlay)?.into_tree();
+                let pack = merged(Some(base), overlay, Place::Root);
+                yaml::from_value(&pack.unwrap_or(Value::Mapping(Vec::new())))?
             }
         };
         Ok(Some(pack))

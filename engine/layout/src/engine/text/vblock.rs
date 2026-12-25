@@ -202,10 +202,9 @@ impl Ctx<'_, '_> {
     /// whole instead of paginating its columns" — see `paginate::vertical`.
     /// For a direct flow item it is pushed when not even one column fits,
     /// or when a plain block's `shrink` still overflows at its floor. That
-    /// is why it
-    /// is the vertical case's OWN code and not a shared one: the marker
-    /// then cannot be tripped by an unrelated overflow landing in the
-    /// same diagnostics window.
+    /// is why it is the vertical case's OWN code and not a shared one: the
+    /// marker then cannot be tripped by an unrelated overflow landing in
+    /// the same diagnostics window.
     pub(super) fn warn_columns_overflow(&mut self, columns: usize, col_width: f64, content_w: f64) {
         self.diags.push(
             Diagnostic::new(Code::VerticalTextOverflow)

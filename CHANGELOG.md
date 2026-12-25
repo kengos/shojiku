@@ -145,12 +145,6 @@ platform binaries.
   `link_url_userinfo`; remove the user. An `@` in the path, the query, the
   fragment or a `mailto:` address is unchanged. The Designer's link field
   shows both refusals when you leave the field.
-- **A `shojiku_core::yaml::Value` read as a Rust type fails with
-  `shojiku_core::yaml::TreeError`**, where it failed with
-  `serde::de::value::Error`. The message is the same, except where a null is
-  read as a list or a mapping: it now says that one is needed. Only
-  Rust code that names the error type of `&Value`'s `Deserializer` has to
-  change; `yaml::from_value` still returns a `YamlError`.
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
   0.01pt pass, as the overflow warnings already do.** A reading that ran
   past its base run by that little used to shrink to fit, and a box that
@@ -225,7 +219,10 @@ platform binaries.
     are refused as well; they used to read as keys that were left out. The
     optional mappings of a template (such as `header:`, `footer:` and `box:`)
     still do. In a locale overlay a null still removes the builtin's table,
-    list or `fonts:` (a list is left empty).
+    list or `fonts:` (a list is left empty). A null on one entry
+    (`currency: { JPY: ~ }`) now takes that entry out, and a null on a key
+    the builtin lacks is ignored, except an unknown key under `fonts:`; both
+    used to be errors in most tables.
     This form had no deprecation release (docs/architecture.md
     § Deprecation).
   - Parse errors are worded by the new parser. An unclosed `[` or `{` is

@@ -221,6 +221,9 @@ fn overlay_null_inside_a_new_entry_is_the_key_left_out() {
 
 #[test]
 fn overlay_null_on_an_unknown_fonts_key_is_refused() {
+    // The keys the message below lists: a key added to `LocaleFonts` but not
+    // to `KEYS` would have its null refused.
+    assert_eq!(LocaleFonts::KEYS, ["uses", "default", "fallback"]);
     for id in BUILTIN_LOCALE_IDS {
         for overlay in ["fonts: { typo: ~ }", "fonts: { typo: 1 }"] {
             let message = refusal(id, overlay);
