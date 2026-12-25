@@ -284,7 +284,7 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 22 files / 2630 lines; tests 27 files / 4579 lines
+### `formatter` (L2) — 22 files / 2630 lines; tests 27 files / 4598 lines
 
 - `src/format.rs` 237 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.

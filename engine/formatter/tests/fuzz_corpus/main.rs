@@ -1,7 +1,7 @@
 //! The fuzz corpora for the formatter doors (the two pack manifests, the
 //! date-pattern renderer, the number layouts and the bytes-first pack
-//! resolvers), replayed
-//! through the same public entry points and harnesses the fuzz targets call.
+//! resolvers), replayed through the same public entry points and harnesses
+//! the fuzz targets call.
 //!
 //! Same contract as the core suite: nothing in CI builds `engine/fuzz`, so
 //! this is what keeps corpus and targets honest between on-demand runs, and
@@ -87,7 +87,7 @@ fn every_date_pattern_seed_renders_within_its_bounds() {
 }
 
 #[test]
-fn every_number_layout_seed_is_filled_as_written_or_is_refused() {
+fn every_number_layout_seed_is_filled_as_written() {
     let seeds = corpus("formatter_amounts");
     assert!(
         seeds.len() >= 5,
@@ -101,7 +101,7 @@ fn every_number_layout_seed_is_filled_as_written_or_is_refused() {
     assert_eq!(
         compared,
         seeds.len(),
-        "a number-layout seed compares nothing"
+        "a number-layout seed does not reach all five comparisons"
     );
 }
 

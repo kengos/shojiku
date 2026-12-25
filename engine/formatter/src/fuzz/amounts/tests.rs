@@ -60,3 +60,22 @@ fn a_text_that_differs_from_the_filled_markers_panics() {
     let values = [(SYMBOL, "{amount}".to_string())];
     assert_filled("1,234 1,234", &format!("{SYMBOL} 1,234"), &values);
 }
+
+#[test]
+fn an_unlisted_code_keeps_its_own_decimal_places() {
+    assert_eq!(number_layouts("1.5\nitem\ncurrencyDefault: KWD\n"), 5);
+}
+
+#[test]
+fn an_overlay_that_lists_a_marker_as_a_code_or_unit_passes() {
+    let input = "1\nnone\ncurrencyDefault: XTS\n\
+        currency:\n  \"\\uE004\": { symbol: s, name: n }\n\
+        units:\n  \"\\uE007\": { other: o }\n";
+    assert_eq!(number_layouts(input), 5);
+}
+
+#[test]
+fn a_unit_layout_that_holds_a_marker_is_not_compared() {
+    let input = "1\nitem\nunits:\n  item: { other: o, format: \"\\uE000{amount}\" }\n";
+    assert_eq!(number_layouts(input), 0);
+}
