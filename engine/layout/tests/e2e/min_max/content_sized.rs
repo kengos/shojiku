@@ -251,6 +251,18 @@ fn a_container_is_measured_with_its_own_font_size() {
 }
 
 #[test]
+fn a_container_is_measured_with_the_styles_it_names() {
+    let inner = "{ type: container, styleNames: [big], items: [{ type: text, text: \"ab\", box: { w: 5em } }] }";
+    let children = format!("- {inner}\n- {}\n", text("next", ""));
+    let yaml = container_body(ROW, &children);
+    let (got, _) = boxes(&format!("styles: {{ big: {{ fontSize: 20 }} }}\n{yaml}"));
+    assert_eq!(
+        got,
+        vec![(0.0, 260.0), (0.0, 100.0), (0.0, 100.0), (100.0, 24.6)]
+    );
+}
+
+#[test]
 fn a_containers_own_style_does_not_reach_its_box_or_its_siblings() {
     let inner = "{ type: container, box: { padding: { left: 1em } }, style: { fontSize: 20 }, \
                  items: [{ type: text, text: \"ab\", box: { w: 5em } }] }";
