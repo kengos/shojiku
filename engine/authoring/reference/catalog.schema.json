@@ -607,6 +607,9 @@
         }
       },
       "type": "object",
+      "x-shojiku-decoration-only": [
+        "opacity"
+      ],
       "x-shojiku-holds-content": true,
       "x-shojiku-style-keys": [
         "fontSize",
@@ -1278,7 +1281,18 @@
                 "$ref": "#/$defs/Span"
               },
               "type": "array",
-              "x-shojiku-capability": "text.spans"
+              "x-shojiku-capability": "text.spans",
+              "x-shojiku-inert-values": {
+                "textOverflow": [
+                  "shrink",
+                  "ellipsis"
+                ]
+              },
+              "x-shojiku-style-effective-when": {
+                "hangingPunctuation": {
+                  "writingMode": "vertical_rl"
+                }
+              }
             },
             "style": {
               "$ref": "#/$defs/Style",
@@ -1402,6 +1416,7 @@
           ],
           "type": "object",
           "x-shojiku-capability": "rect",
+          "x-shojiku-ignores-padding": true,
           "x-shojiku-style-keys": [
             "backgroundColor",
             "borderWidth",
@@ -1911,6 +1926,9 @@
           ],
           "type": "object",
           "x-shojiku-capability": "container",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-holds-content": true,
           "x-shojiku-style-keys": [
             "fontSize",
@@ -2160,6 +2178,9 @@
           ],
           "type": "object",
           "x-shojiku-capability": "qr_code",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-style-keys": [
             "backgroundColor",
             "borderWidth",
@@ -2447,10 +2468,19 @@
           ],
           "type": "object",
           "x-shojiku-capability": "char_grid",
+          "x-shojiku-inert-values": {
+            "textCombineUpright": [
+              "all"
+            ]
+          },
           "x-shojiku-initial-overrides": {
             "borderWidth": 0.5,
             "fontSize": null
           },
+          "x-shojiku-not-inherited": [
+            "fontSize",
+            "textAlign"
+          ],
           "x-shojiku-style-keys": [
             "fontSize",
             "fontFamily",
@@ -2544,6 +2574,7 @@
           ],
           "type": "object",
           "x-shojiku-capability": "ellipse",
+          "x-shojiku-ignores-padding": true,
           "x-shojiku-initial-overrides": {
             "borderWidth": 1.0
           },
@@ -2632,6 +2663,7 @@
           ],
           "type": "object",
           "x-shojiku-capability": "checkbox",
+          "x-shojiku-ignores-padding": true,
           "x-shojiku-initial-overrides": {
             "borderWidth": 1.0
           },
@@ -3938,6 +3970,9 @@
           ],
           "description": "Mirrors CSS `text-combine-upright`, as a subset — tate-chu-yoko. `none` combines nothing; `{ digits: n }` with n from 2 to 4 makes runs of up to n consecutive ASCII digits share one upright cell of a vertical column; `all` combines the whole styled scope into one cell, which is meant for a short span. Longer runs stay uncombined; out-of-range digits and unknown keywords are parse errors. Inert in horizontal text. Inherited; defaults to `none`.",
           "x-shojiku-capability": "style.textCombineUpright",
+          "x-shojiku-effective-when": {
+            "writingMode": "vertical_rl"
+          },
           "x-shojiku-inherited": true,
           "x-shojiku-initial": "none"
         },
@@ -3966,6 +4001,9 @@
           ],
           "description": "Mirrors CSS `text-orientation`, as a subset, and is consulted only inside a vertical block. Inherited; defaults to `mixed`.",
           "x-shojiku-capability": "style.textOrientation",
+          "x-shojiku-effective-when": {
+            "writingMode": "vertical_rl"
+          },
           "x-shojiku-inherited": true,
           "x-shojiku-initial": "mixed"
         },
