@@ -687,7 +687,7 @@ platform binaries.
   code, cache or artifact poisoning, and jobs left on the default token
   permissions, including in the workflows that publish. It analyses only the
   workflows, not the Rust, TypeScript or SDK code.
-- The `ci.yml`, `site-docs.yml` and `release-artifacts.yml` workflows now
+- The `ci.yml` and `release-artifacts.yml` workflows now
   state their token permissions in the file
   (`permissions: contents: read`) instead of taking whatever the
   repository's default is. Their jobs only read the repository, so each
@@ -718,11 +718,20 @@ platform binaries.
   tags are already public by then: the proof reports a broken image, it
   does not hold one back. `make proof:published` now includes it.
 - `make release:check` checks the workflow that publishes the packages, and
-  CI runs it on every pull request that changes a workflow. It fails when a
+  CI runs it on every pull request. It fails when a
   publishing job stops waiting for the approval of the `release`
   environment, when a job has a permission or a secret that is not on its
   list, when a publish could start after a failed build, and when another
   workflow uses the publishing secrets. It needs Python 3 with PyYAML and is
+  not part of `make verify`.
+- CI runs every job on every pull request, and a new last job, `All gates`,
+  fails unless all the others succeeded, so a branch rule can require that one
+  check. Until now a pull request that changed only documentation skipped
+  `ci.yml` and ran a smaller workflow, `site-docs.yml`, which is removed. A
+  pull request whose head commit says `[skip ci]` still runs nothing; once the
+  check is required, it cannot be merged until a commit without it is pushed.
+  `make ci:check` fails when `All gates` does not wait for every job or could
+  be missing from a pull request. It needs Python 3 with PyYAML, and jq, and is
   not part of `make verify`.
 
 ## [0.3.0] - 2026-10-14

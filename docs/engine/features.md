@@ -1767,7 +1767,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   ignored** — run
   with `--all-features` so a feature-gated optional dependency cannot
   ride in unchecked), trivy on the Docker job, Dependabot weekly,
-  **coverage blocking at 100% lines**; doc-only changes skip CI.
+  **coverage blocking at 100% lines**; every pull request runs the whole
+  CI, and its job `All gates` fails unless every other job succeeded.
 - **Key catalog + drift gate**: the per-key facts of the authorable wire
   are derived from the parser as a JSON Schema document, committed at
   `engine/authoring/reference/catalog.schema.json` and embedded as

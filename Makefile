@@ -26,6 +26,9 @@
 #     make release:check        the publish workflow still asks for approval,
 #                               and gives each job only its own permissions
 #                               and secrets (host python3 + PyYAML)
+#     make ci:check             the job `All gates` of ci.yml still waits for
+#                               every other job and runs on every pull
+#                               request (host python3 + PyYAML, jq)
 #     make docker:scripts       the self-test of the docker helper scripts
 #                               (the deps image helper and the gate volume
 #                               helper, against emulated docker and gh; no
@@ -42,8 +45,9 @@
 #     make gui:mutants         @mizchi/mutator over the gui/ changes, the
 #                               same way (MUTANTS_BASE=<ref>). Local only,
 #                               not CI, not verify
-#     make reference:docs      the engine suites that read docs/engine (what a
-#                               docs-only PR must not break; site-docs.yml runs it)
+#     make reference:docs      the engine suites that read docs/engine (what an
+#                               edit of the docs alone can break; CI runs them
+#                               in its coverage job)
 #     make <any>:<job> V=1      the same run, verbose, for debugging a failure
 #     make quiet T=<target>     the PASS/FAIL treatment for anything else
 #
@@ -201,6 +205,10 @@ endif
 #   release:check     -> job "versions" (publish-packages.yml: who starts it,
 #                                         which jobs wait for the approval, the
 #                                         permissions and secrets of each. Its
+#                                         tests run first. No Docker, seconds)
+#   ci:check          -> job "versions" (ci.yml: `All gates` waits for every
+#                                         other job and always runs, and no
+#                                         pull request is filtered out. Its
 #                                         tests run first. No Docker, seconds)
 #   docker:scripts    -> job "versions" (the docker helper scripts' self-test,
 #                                         against emulated docker and gh. No
@@ -715,6 +723,7 @@ include mk/secrets.mk
 include mk/skills.mk
 include mk/proof.mk
 include mk/release.mk
+include mk/ci.mk
 
 # The investigation surface. Not gates — they print state, they check nothing —
 # so they live in their own file. See mk/investigate.mk for why they exist.
@@ -778,12 +787,13 @@ verify: ## Nearly the full local CI mirror — see the note above _verify
 	@$(call gate,_verify,verify)
 
 # NOT the complete CI set, deliberately: `hooks:verify` needs host jq,
-# `skills:verify` and `release:check` need host python + PyYAML, and this
-# target's contract is "Docker and make, nothing else". All three run in CI.
+# `skills:verify` and `release:check` need host python + PyYAML, `ci:check`
+# needs both, and this target's contract is "Docker and make, nothing else".
+# All four run in CI.
 # Run them by hand before a push; saying so beats a success line that
 # overstates what was checked.
 _verify: _make-check _engine-lint _engine-wasm _engine-coverage _engine-deny _engine-package _reference-check _examples-check _sbom-lint _version-check _engine-napi _gui-verify _site-gates _site-check _sdk-ruby-verify _sdk-python-verify _sdk-dotnet-verify _sdk-java-verify _sdk-js-verify _sdk-php-verify _sdk-go-verify _docker-scripts _docker-verify
-	@echo "\n✅ verify passed. NOTE: hooks:verify, skills:verify and release:check are CI-only (host jq / python) — run them too before pushing."
+	@echo "\n✅ verify passed. NOTE: hooks:verify, skills:verify, release:check and ci:check are CI-only (host jq / python) — run them too before pushing."
 
 # NAME labels the run; it defaults to T so `make quiet T=<x>` is unchanged.
 RUN_NAME = $(if $(NAME),$(NAME),$(T))
@@ -864,8 +874,9 @@ _reference-check:
 
 # The engine suites that read docs/engine LIVE: the prose census and the
 # generated-table byte equality (authoring), and the embedded-page equality and
-# size cap (mcp). A markdown-only PR never starts ci.yml, so site-docs.yml runs
-# this one; it is a slice of engine:test, not a new claim.
+# size cap (mcp). For a quick answer after an edit of the docs alone: it is a
+# slice of engine:test, not a new claim, and CI runs the same suites in its
+# coverage job.
 reference\:docs: ## Fail if docs/engine breaks an engine suite that reads it (census, tables, MCP pages)
 	@$(call gate,_reference-docs,reference:docs)
 

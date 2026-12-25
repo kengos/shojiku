@@ -30,13 +30,7 @@ import pathlib
 import re
 import sys
 
-try:
-    import yaml
-except ImportError:
-    sys.exit(
-        "check-publish-workflow: PyYAML is required (workflows are YAML).\n"
-        "Fix: python3 -m pip install --user pyyaml"
-    )
+from workflow_yaml import parse
 
 PUBLISH = "publish-packages.yml"
 
@@ -71,22 +65,6 @@ PUBLISH_SECRETS = frozenset().union(*(job.secrets for job in JOBS.values()))
 
 
 # ---- reading a workflow ----------------------------------------------------
-
-
-def parse(content):
-    """The mapping in `content` ({} when it holds something else), or None when
-    it is not YAML.
-
-    BaseLoader keeps every scalar as the text in the file, so an empty value is
-    "". The default loader turns the key `on` into True and raises a ValueError
-    for a date that does not exist.
-    """
-    try:
-        workflow = yaml.load(content, Loader=yaml.BaseLoader)
-    except yaml.YAMLError:
-        return None
-    return workflow if isinstance(workflow, dict) else {}
-
 
 # ${{ … }}; a `}}` inside a quoted string does not end it.
 EXPRESSION = re.compile(r"\$\{\{((?:'[^']*'|(?!\}\})[^'])*)")
