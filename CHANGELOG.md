@@ -98,7 +98,11 @@ platform binaries.
   counts within its bounds, so the items after the container move. A `%`
   bound is not used for this measurement. The container is also measured
   with its own `style`: one with `fontSize: 20` in a 10pt row used to be
-  measured at 10pt, half as wide as its text.
+  measured at 10pt, half as wide as its text. A container whose own `style`
+  sets `writingMode: vertical_rl` now counts as vertical text, which has no
+  width to measure: in a row it takes a share of the free width, and in an
+  `auto` column it adds no width, so the next column can overlap it. Give it
+  a `w`.
 
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
