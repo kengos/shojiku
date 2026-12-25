@@ -19,7 +19,10 @@
           "const": "baseline",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "baseline": "box.alignItems.baseline"
+      }
     },
     "AnchorEdge": {
       "description": "Which point of an anchored target's border box the endpoint lands on — the `<anchor-side>` subset CSS Anchor Positioning defines. `top`, `right`, `bottom` and `left` name the edges and `center` the middle, which is also the default: CSS makes the side mandatory because its function answers a one-axis inset question, while a line endpoint is a point in both axes at once.",
@@ -295,7 +298,11 @@
         "dashed",
         "dotted"
       ],
-      "type": "string"
+      "type": "string",
+      "x-shojiku-value-capabilities": {
+        "dashed": "style.borderStyle.dashed_dotted",
+        "dotted": "style.borderStyle.dashed_dotted"
+      }
     },
     "BorderWidth": {
       "description": "A border stroke width in points: one number for all four sides, or a map naming `top`, `right`, `bottom` and `left` individually, whose unset sides are 0.",
@@ -376,7 +383,10 @@
           "const": "grid",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "grid": "box.grid"
+      }
     },
     "BreakBefore": {
       "description": "Where an imposition grid starts. `page` aligns it to a fresh page, which is the default; `auto` starts it at the flow cursor, so a title above the grid costs rows rather than a whole page.",
@@ -607,7 +617,15 @@
         }
       },
       "type": "object",
+      "x-shojiku-decoration-only": [
+        "opacity"
+      ],
       "x-shojiku-holds-content": true,
+      "x-shojiku-style-capabilities": {
+        "backgroundColor": [
+          "style.backgroundColor.box"
+        ]
+      },
       "x-shojiku-style-keys": [
         "fontSize",
         "fontFamily",
@@ -808,7 +826,10 @@
         {
           "const": "auto"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "auto": "margin.auto"
+      }
     },
     "EmptyBehavior": {
       "description": "What a table does when its bound array is empty. `collapse` hides the table entirely; `reserve` renders the header row only.",
@@ -1168,7 +1189,11 @@
           "const": "none",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "cover": "image.fit.cover_none",
+        "none": "image.fit.cover_none"
+      }
     },
     "InlineFormat": {
       "additionalProperties": false,
@@ -1278,7 +1303,30 @@
                 "$ref": "#/$defs/Span"
               },
               "type": "array",
-              "x-shojiku-capability": "text.spans"
+              "x-shojiku-capability": "text.spans",
+              "x-shojiku-inert-values": {
+                "textOverflow": [
+                  "shrink",
+                  "ellipsis"
+                ]
+              },
+              "x-shojiku-style-capabilities": {
+                "textCombineUpright": [
+                  "style.textCombineUpright.all",
+                  "style.writingMode.surfaces"
+                ],
+                "textOrientation": [
+                  "style.writingMode.surfaces"
+                ],
+                "writingMode": [
+                  "style.writingMode.surfaces"
+                ]
+              },
+              "x-shojiku-style-effective-when": {
+                "hangingPunctuation": {
+                  "writingMode": "vertical_rl"
+                }
+              }
             },
             "style": {
               "$ref": "#/$defs/Style",
@@ -1402,6 +1450,7 @@
           ],
           "type": "object",
           "x-shojiku-capability": "rect",
+          "x-shojiku-ignores-padding": true,
           "x-shojiku-style-keys": [
             "backgroundColor",
             "borderWidth",
@@ -1616,6 +1665,20 @@
             "borderWidth": 0.5,
             "verticalAlign": "middle"
           },
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "verticalAlign": [
+              "table.style.verticalAlign"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
           "x-shojiku-style-keys": [
             "fontSize",
             "fontFamily",
@@ -1703,6 +1766,17 @@
           ],
           "type": "object",
           "x-shojiku-capability": "page_number",
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
           "x-shojiku-style-keys": [
             "fontSize",
             "fontFamily",
@@ -1837,6 +1911,14 @@
           ],
           "type": "object",
           "x-shojiku-capability": "image",
+          "x-shojiku-style-capabilities": {
+            "backgroundColor": [
+              "style.backgroundColor.box"
+            ],
+            "opacity": [
+              "image.opacity"
+            ]
+          },
           "x-shojiku-style-keys": [
             "backgroundColor",
             "borderWidth",
@@ -1911,7 +1993,15 @@
           ],
           "type": "object",
           "x-shojiku-capability": "container",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-holds-content": true,
+          "x-shojiku-style-capabilities": {
+            "backgroundColor": [
+              "style.backgroundColor.box"
+            ]
+          },
           "x-shojiku-style-keys": [
             "fontSize",
             "fontFamily",
@@ -2160,6 +2250,9 @@
           ],
           "type": "object",
           "x-shojiku-capability": "qr_code",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-style-keys": [
             "backgroundColor",
             "borderWidth",
@@ -2255,6 +2348,18 @@
           ],
           "type": "object",
           "x-shojiku-capability": "list",
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.textCombineUpright.all",
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
           "x-shojiku-style-keys": [
             "fontSize",
             "fontFamily",
@@ -2447,9 +2552,23 @@
           ],
           "type": "object",
           "x-shojiku-capability": "char_grid",
+          "x-shojiku-inert-values": {
+            "textCombineUpright": [
+              "all"
+            ]
+          },
           "x-shojiku-initial-overrides": {
             "borderWidth": 0.5,
             "fontSize": null
+          },
+          "x-shojiku-not-inherited": [
+            "fontSize",
+            "textAlign"
+          ],
+          "x-shojiku-style-capabilities": {
+            "textAlign": [
+              "char_grid.textAlign"
+            ]
           },
           "x-shojiku-style-keys": [
             "fontSize",
@@ -2544,6 +2663,7 @@
           ],
           "type": "object",
           "x-shojiku-capability": "ellipse",
+          "x-shojiku-ignores-padding": true,
           "x-shojiku-initial-overrides": {
             "borderWidth": 1.0
           },
@@ -2632,6 +2752,7 @@
           ],
           "type": "object",
           "x-shojiku-capability": "checkbox",
+          "x-shojiku-ignores-padding": true,
           "x-shojiku-initial-overrides": {
             "borderWidth": 1.0
           },
@@ -2732,7 +2853,11 @@
           "const": "anywhere",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "loose": "style.lineBreak.strict_loose",
+        "strict": "style.lineBreak.strict_loose"
+      }
     },
     "LineStyle": {
       "additionalProperties": false,
@@ -3223,7 +3348,15 @@
           ],
           "type": "object"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "A3": "page.size.presets",
+        "A5": "page.size.presets",
+        "B4": "page.size.presets",
+        "B5": "page.size.presets",
+        "Legal": "page.size.presets",
+        "Tabloid": "page.size.presets"
+      }
     },
     "PageSpec": {
       "additionalProperties": false,
@@ -3687,6 +3820,12 @@
         }
       },
       "type": "object",
+      "x-shojiku-style-capabilities": {
+        "textCombineUpright": [
+          "style.textCombineUpright.all",
+          "style.writingMode.surfaces"
+        ]
+      },
       "x-shojiku-style-keys": [
         "fontSize",
         "fontFamily",
@@ -3938,6 +4077,9 @@
           ],
           "description": "Mirrors CSS `text-combine-upright`, as a subset — tate-chu-yoko. `none` combines nothing; `{ digits: n }` with n from 2 to 4 makes runs of up to n consecutive ASCII digits share one upright cell of a vertical column; `all` combines the whole styled scope into one cell, which is meant for a short span. Longer runs stay uncombined; out-of-range digits and unknown keywords are parse errors. Inert in horizontal text. Inherited; defaults to `none`.",
           "x-shojiku-capability": "style.textCombineUpright",
+          "x-shojiku-effective-when": {
+            "writingMode": "vertical_rl"
+          },
           "x-shojiku-inherited": true,
           "x-shojiku-initial": "none"
         },
@@ -3966,6 +4108,9 @@
           ],
           "description": "Mirrors CSS `text-orientation`, as a subset, and is consulted only inside a vertical block. Inherited; defaults to `mixed`.",
           "x-shojiku-capability": "style.textOrientation",
+          "x-shojiku-effective-when": {
+            "writingMode": "vertical_rl"
+          },
           "x-shojiku-inherited": true,
           "x-shojiku-initial": "mixed"
         },
@@ -4232,7 +4377,10 @@
           ],
           "type": "object"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "all": "style.textCombineUpright.all"
+      }
     },
     "TextDecoration": {
       "description": "The decoration lines drawn on text. `none` draws nothing; `underline` draws below the baseline; `line_through` draws across the glyphs; `underline line_through` draws both, and so does the same pair written `line_through underline`. On a vertical block an underline becomes the side line right of the em cell, following the JLREQ convention.",
@@ -4242,7 +4390,11 @@
         "line_through",
         "underline line_through",
         "line_through underline"
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "line_through underline": "style.textDecoration.combined",
+        "underline line_through": "style.textDecoration.combined"
+      }
     },
     "TextMark": {
       "additionalProperties": false,
@@ -4329,7 +4481,10 @@
           "const": "clip",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "clip": "style.textOverflow.clip"
+      }
     },
     "TextSpacingTrim": {
       "description": "How the internal space around fullwidth punctuation is trimmed. `space_all` trims nothing, leaving output unchanged; `normal` trims the space between two adjacent fullwidth punctuation glyphs to half-width; `trim_start` also trims a fullwidth opening bracket sitting at a line head.",

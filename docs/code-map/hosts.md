@@ -131,7 +131,10 @@ false`), no clap.
   generator writes a `default` into the document, which would stop a
   `Style` key inheriting or put a key an older engine lacks into the
   file), and `x-shojiku-initial`, `-inherited`, `-style-keys`, `-holds-content`,
-  `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind` — and `merge`, which writes them and returns
+  `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind`, `-effective-when`,
+  `-style-effective-when`, `-inert-values`, `-decoration-only`,
+  `-not-inherited`, `-ignores-padding`, `-value-capabilities`,
+  `-style-capabilities` — and `merge`, which writes them and returns
   the addresses that named no node.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
@@ -139,6 +142,13 @@ false`), no clap.
   `initials/tests.rs` holds each optional catalog key to one of the lists,
   `initials/tests/drawn.rs` lays out a template per stated key (unset =
   stated value ≠ another value).
+  `facts/effects.rs` — `extensions()`: where a style key has no effect
+  or a smaller one (vertical text only, inert values, decoration only, not
+  inherited) and where padding is ignored; its header lists the exceptions
+  it does not state; layout does not read it.
+  `effects/tests.rs` holds one item per surface and compares what is drawn
+  with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
+  inert values), `effects/tests/reach.rs` (padding, opacity, inheritance).
   `facts/refs.rs` — `RefKind` (item / style / format / dataKey), the named
   references, every `styleNames`/`alternateStyleNames` list by name, and
   `NOT_REFERENCES` for the reference-shaped names that are not one;
@@ -147,11 +157,14 @@ false`), no clap.
   `BorderColor` form's string but not the union; the two 0–1 opacities);
   `facts/capabilities.rs` — node → capability key, by naming rule plus the
   `NAMED`/`BOX`/template lists (a listed pair replaces the naming rule for
-  its node), and `UNGATED`, the keys with no node of
-  their own (a new value of an older key, a behaviour, a host feature). The
+  its node), and `UNGATED`, the keys no keyword
+  states (a new spelling of an older key, a behaviour, a host feature);
+  `capabilities/partial.rs` — `VALUES` (a `$defs` choice → value →
+  capability) and `STYLE_KEYS` (a surface → style key → the capabilities it
+  needs together). The
   tests require the committed `CATALOG` to carry every keyword with its
   value, merge into a copy and require every address to land,
-  every capability to be gated or `UNGATED` (exactly one), every value kind
+  every capability to be gated, in `partial` or `UNGATED`, every value kind
   to sit on a value of its JSON type (a fraction held to 0..1) and every
   `#rrggbb` string and 0..1 number to carry one, and the `Style`
   properties and item types to equal `StyleKey::ALL` / `ItemKind::ALL`.
