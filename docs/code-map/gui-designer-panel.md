@@ -305,7 +305,7 @@ read side, never the reverse.
   `withSide`). No-import leaf.
 - `panel/borderStyleChoices.ts` — `borderStyleChoices(capabilities)`: the line
   styles the pen and the line item offer (the catalog's `BorderStyleKind`,
-  less the patterned ones an older engine parse-rejects).
+  less the ones an older engine refuses, by `valueNeeds`).
 - `panel/borderTypes.ts` — what a border IS: `hasBorderBox(type)` (the type
   takes `borderStyle` in the key catalog; false for the THREE insertable types whose stroke is not a border box — `line` and the two form
   marks, each with its own editor), the editor-local `Pen`, the
@@ -609,6 +609,9 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   `intrinsic/leaf.rs`, since spans text is not measured; `hanging` on a
   horizontal block).
   `combineOffered` gates the per-fragment tate-chu-yoko toggle.
+  Which capabilities vertical spans and that toggle need is the catalog's answer
+  (`surfaceNeeds`: `writingMode` of a text with spans, `textCombineUpright` of a
+  span).
 
 - `panel/spansModel.ts` — the READ side. `narrowSpans` degrades every hostile
   shape (non-array `spans`, a non-map entry, a non-string `text`/`url`, a
@@ -1179,8 +1182,9 @@ presence is not a text binding.
   `paddingOffered(type, capabilities)`, with `box.padding`) and
   `CHAR_GRID_OWN_KEYS` (size and alignment, read from the grid's own layers
   only). `opacityOffered` names `line` itself, whose `style:` is a shape of its
-  own; `charGridTextKeys` withholds the alignment without
-  `char_grid.textAlign`. Plus `textHelpKey`/`fillTitleKey`/`openingSection`.
+  own; what the key needs on a type is `styleKeyNeeds`'s answer.
+  `charGridTextKeys` withholds a key by `surfaceNeeds` alone (the alignment
+  without `char_grid.textAlign`), not by the key's own capability. Plus `textHelpKey`/`fillTitleKey`/`openingSection`.
   `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
   the twelve item types that have one (colour rows aside; of a table, its text
   section), so a key the engine adds to a type changes that list;
@@ -1199,19 +1203,24 @@ presence is not a text binding.
   `unsetValues.test.tsx` spells out what each empty field shows and where its
   first ▲ goes; `engineShapes.test.tsx` replaces the catalog reads and checks
   that the fields follow.
+- `panel/engineSupport.ts` (pure) — `supports(capabilities, needs)`: whether
+  the engine declares every capability in a list that designer-core's
+  `styleKeyNeeds` / `surfaceNeeds` / `valueNeeds` read from the key catalog. A
+  gate on one whole control still names its capability itself
+  (`hasCapability`).
 - `panel/valueChoices.ts` (pure) — which values of a choice the engine takes,
-  for the values that came later than their key: `textOverflowChoices` (`clip`
-  behind `style.textOverflow.clip`), `fitChoices` (`cover`/`none` behind
-  `image.fit.cover_none`), `combinedDecorationOffered` (an underline and a
-  strikethrough at once, `style.textDecoration.combined`; the decoration tab,
-  the catalog section and the inline editor all ask it) and `baselineOffered`
-  (`alignItems: baseline`, `box.alignItems.baseline`; that only a row offers it
-  is `AlignRow`'s). The line styles are `borderStyleChoices.ts`, the
+  for the values that came later than their key; the capability of each is the
+  catalog's (`valueNeeds`): `textOverflowChoices` (`clip`), `fitChoices`
+  (`cover`/`none`), `combinedDecorationOffered` (an underline and a
+  strikethrough at once; the decoration tab, the catalog section and the inline
+  editor all ask it) and `baselineOffered` (`alignItems: baseline`; that only a
+  row offers it is `AlignRow`'s). The line styles are `borderStyleChoices.ts`, the
   typesetting keys' options `typesettingOptions`.
   `engineSupport.test.ts` spells out, for each item type, a text with spans, a
   span and an unknown type, what these functions and `styleSurfaces` /
   `typesettingModel` / `spanConversion` offer with every capability, with none
   and with each one missing. It calls no table, so it holds whatever they read.
+  `engineReads.test.ts` replaces the catalog reads and checks that they follow.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
   widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
   `letterSpacingBounds()`, and `capped(value, bounds)`.
@@ -1241,9 +1250,8 @@ presence is not a text binding.
   `textCombineUpright`, while its own `writingMode` field is vertical; shapes
   and media none; what a key does in a char_grid and in horizontal `spans` cites
   the layout code), the per-key and
-  per-option capability gates (`style.writingMode.surfaces` past a plain text
-  block, a container or a char_grid,
-  `.all` for tate-chu-yoko in a list or spans, `strict_loose`), the
+  per-option capability gates (the catalog's `styleKeyNeeds` for the item type,
+  with spans or without, and `valueNeeds` for an option), the
   `textCombineUpright` codec (`combineToken`: `{ digits: N }` ↔ `digitsN`;
   absent is unset, and any other PRESENT shape the engine cannot parse is
   `UNREADABLE_COMBINE`, so the row stays visible and its 「not set」 row can

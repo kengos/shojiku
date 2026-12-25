@@ -336,8 +336,11 @@ definitions
   because the catalog states no value for them.
   The values of a choice (`textAlign`, `fit`) are read from the catalog
   itself (`enumValues`), so a value the engine adds is offered without a
-  change to the control; its words and icon, and the capability an older
-  engine lacks it under, stay GUI-side.
+  change to the control; its words and icon stay GUI-side. The capability
+  an older engine lacks a value under is read from the catalog too
+  (`valueNeeds`), and so are the ones a typesetting key or `opacity` needs on
+  an item type (`styleKeyNeeds`). The capability that gates a whole control
+  (`style.border`, `text.ruby`) is still named by the control.
   The keys a hand-made surface has no control for are drawn from the catalog
   itself, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's

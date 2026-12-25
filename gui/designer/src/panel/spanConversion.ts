@@ -15,7 +15,7 @@
 // the item's settings the engine treats differently once it holds spans
 // (`conversionCauses`).
 
-import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
+import { type Op, type ReadFn, type SnippetValue, surfaceNeeds } from '@shojiku/designer-core';
 import { commitOps, declarationBatch } from '../text/declCommit';
 import type { PendingDecl } from '../text/declModel';
 import { otherSurfaceNames } from '../text/declModel';
@@ -26,15 +26,12 @@ import { effectiveValueIn } from '../toolbar/effective';
 import { ownerPathOf } from '../tree/itemsPath';
 import { readRecord } from '../wire/record';
 import { readContainerNode } from './containerNode';
+import { supports } from './engineSupport';
 import { boxOf } from './flexParticipants';
-import { hasCapability } from './itemPanelProps';
 import { inBasisPopulation } from './layoutModel';
 import { MAX_SPANS } from './spansModel';
 import { markStyleValue, type SnippetMap } from './spanWire';
 import { VERTICAL_RL } from './typesettingModel';
-
-/** Vertical writing on surfaces past a plain block, `spans` among them. */
-const SURFACES_CAPABILITY = 'style.writingMode.surfaces';
 
 /** The flow surface over a plain item: its whole text as ONE unmarked run. */
 export function plainRun(text: string): RunView {
@@ -184,10 +181,8 @@ export function spansAuthorable(
   capabilities: readonly string[] | undefined,
   vertical: boolean,
 ): boolean {
-  return (
-    hasCapability(capabilities, 'text.spans') &&
-    (!vertical || hasCapability(capabilities, SURFACES_CAPABILITY))
-  );
+  const verticalNeeds = surfaceNeeds({ kind: 'item', type: 'text', spans: true }, 'writingMode');
+  return supports(capabilities, ['text.spans', ...(vertical ? verticalNeeds : [])]);
 }
 
 /** Offer the per-fragment tate-chu-yoko toggle: on an engine honouring it per
@@ -199,8 +194,7 @@ export function combineOffered(
   runs: readonly RunView[],
 ): boolean {
   return (
-    hasCapability(capabilities, 'style.textCombineUpright.all') &&
-    hasCapability(capabilities, SURFACES_CAPABILITY) &&
+    supports(capabilities, surfaceNeeds({ kind: 'span' }, 'textCombineUpright')) &&
     (vertical || runs.some((run) => run.marks.combine !== ''))
   );
 }

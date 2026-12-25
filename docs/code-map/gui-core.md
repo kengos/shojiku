@@ -208,7 +208,11 @@ files and `e2e/` excluded, with NO waiver list.
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
-    node, `undefined` for an unknown or prototype-only name).
+    node, `undefined` for an unknown or prototype-only name), `surfaceNodes(surface)`
+    (the nodes whose keywords narrow the style keys of a `StyleSurface` = an
+    item of a `type`, with `spans: true` for a text that holds at least one, or
+    a `span`; a text with spans has two, the item's and its `spans` key's) and
+    `ownEntry(map, key)` (an own key of a keyword's map, else `undefined`).
   - `enumValues.ts` — `enumValues(name)`: the values of one of the engine's
     choices (a `$defs` name such as `TextAlign`), in the catalog's order,
     however the shape is written (one `enum`, a `const` per value, or a mix);
@@ -225,6 +229,15 @@ files and `e2e/` excluded, with NO waiver list.
     type or a text's circle starts at a value of its own) and
     `lineStyleInitial(key)` (a `line`'s own shape). An unknown shape or key
     answers `undefined` or an empty object, never a throw.
+  - `support.ts` — the capabilities an engine must declare for a style key or
+    a value to have its effect, as lists of names of which all are needed:
+    `surfaceNeeds(surface, key)` (`x-shojiku-style-capabilities`: what an item
+    type, a text with spans or a span needs beyond the key's own),
+    `styleKeyNeeds(surface, key)` (the key's own `x-shojiku-capability`, then
+    those) and `valueNeeds(choice, value)` (`x-shojiku-value-capabilities` of a
+    `$defs` choice). Empty for an unknown name. They do not say whether the
+    surface takes the key (`itemTakesStyle`), and do not look at an engine: the
+    designer's `panel/engineSupport.ts` compares them with its capability list.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:

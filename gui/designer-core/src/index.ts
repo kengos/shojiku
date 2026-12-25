@@ -1,6 +1,6 @@
 // Public surface of designer-core.
 
-export { itemTypes } from './catalog/defs';
+export { itemTypes, type StyleSurface } from './catalog/defs';
 export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';
@@ -20,6 +20,7 @@ export {
   styleKeyFacts,
   styleKeys,
 } from './catalog/style';
+export { styleKeyNeeds, surfaceNeeds, valueNeeds } from './catalog/support';
 export { type CatalogSurface, surfaceFields, surfaceKeys } from './catalog/surface';
 export {
   clampTemplateMaxBytes,

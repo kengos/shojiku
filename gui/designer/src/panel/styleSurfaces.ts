@@ -5,7 +5,8 @@
 // which types get the text section, and facts it only describes in prose, each
 // citing the layout code that decides it. Framework-free.
 
-import { itemStyleKeys, itemTakesStyle } from '@shojiku/designer-core';
+import { itemStyleKeys, itemTakesStyle, styleKeyNeeds, surfaceNeeds } from '@shojiku/designer-core';
+import { supports } from './engineSupport';
 import { hasCapability } from './itemPanelProps';
 
 /** Types whose OWN text the typography keys style (font, size, weight, slant,
@@ -37,10 +38,6 @@ export const PADDING_TYPES: ReadonlySet<string> = new Set([
   'table',
 ]);
 
-/** The capability under which a `char_grid` honours its own `textAlign`: a
- * partly filled line moves toward its end (downward when vertical). */
-export const CHAR_GRID_ALIGN_CAPABILITY = 'char_grid.textAlign';
-
 /** The keys a `char_grid` reads from its OWN style layers (its named styles and
  * its inline style) and never inherits: its cells are cell-relative, so an
  * ancestor's size or alignment must not shift them (`char_grid.rs`). Unset, the
@@ -48,11 +45,12 @@ export const CHAR_GRID_ALIGN_CAPABILITY = 'char_grid.textAlign';
 export const CHAR_GRID_OWN_KEYS: ReadonlySet<string> = new Set(['fontSize', 'textAlign']);
 
 /** The style keys a `char_grid` takes on this engine, for the typography rows to
- * pick theirs from. Its alignment came later than the item, under a capability
- * of its own. */
+ * pick theirs from. Only what the item type itself needs decides (its
+ * `textAlign` came later than the item), not the key's own capability. */
 export function charGridTextKeys(capabilities: readonly string[] | undefined): readonly string[] {
-  const align = hasCapability(capabilities, CHAR_GRID_ALIGN_CAPABILITY);
-  return itemStyleKeys('char_grid').filter((key) => align || key !== 'textAlign');
+  return itemStyleKeys('char_grid').filter((key) =>
+    supports(capabilities, surfaceNeeds({ kind: 'item', type: 'char_grid' }, key)),
+  );
 }
 
 /** The section-level `?` for the text section: only where the section does
@@ -100,15 +98,13 @@ export function openingSection(
 }
 
 /** Whether the type's opacity field is offered against this engine: the type
- * takes the key, `style.opacity` is declared, and for an image `image.opacity`
- * too (the asset's own alpha arrived on its own key). A `line` is named here
- * because its `style:` is a shape of its own (`LineStyle`), whose `opacity` the
- * catalog does not list among the item's style keys. */
+ * takes the key, and the engine declares what the key needs there. A `line` is
+ * named here because its `style:` is a shape of its own (`LineStyle`), whose
+ * `opacity` the catalog does not list among the item's style keys. */
 export function opacityOffered(type: string, capabilities: readonly string[] | undefined): boolean {
   return (
     (type === 'line' || itemTakesStyle(type, 'opacity')) &&
-    hasCapability(capabilities, 'style.opacity') &&
-    (type !== 'image' || hasCapability(capabilities, 'image.opacity'))
+    supports(capabilities, styleKeyNeeds({ kind: 'item', type }, 'opacity'))
   );
 }
 

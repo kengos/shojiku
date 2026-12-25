@@ -4,16 +4,22 @@
 // types read which key, which options an engine declares, and what a pick
 // authors. Framework-free; the section component renders over it.
 //
-// Which type takes which key is read from the engine's key catalog. When a key
-// has an effect is not in it, and is read from the layout code here: a char_grid
-// combines digits only while its OWN `writingMode` field is vertical
-// (`char_grid.rs` — its direction is not a style key), and horizontal `spans`
-// never hang punctuation (`wrap/rich.rs` hard-codes none), so a spans-carrying
-// text drops that key while it is horizontal.
+// Which type takes which key, and which capabilities a key and an option need,
+// is read from the engine's key catalog. When a key has an effect is written
+// here, from the layout code: a char_grid combines digits only while its OWN
+// `writingMode` field is vertical (`char_grid.rs` — its direction is not a style
+// key), and horizontal `spans` never hang punctuation (`wrap/rich.rs` hard-codes
+// none), so a spans-carrying text drops that key while it is horizontal.
 
-import { enumValues, itemTakesStyle, type Op } from '@shojiku/designer-core';
+import {
+  enumValues,
+  itemTakesStyle,
+  type Op,
+  styleKeyNeeds,
+  valueNeeds,
+} from '@shojiku/designer-core';
 import { record } from '../wire/record';
-import { hasCapability } from './itemPanelProps';
+import { supports } from './engineSupport';
 
 export const TYPESETTING_KEYS = [
   'writingMode',
@@ -33,12 +39,6 @@ export const VERTICAL_ONLY_KEYS: ReadonlySet<TypesettingKey> = new Set([
   'textCombineUpright',
 ]);
 
-const VERTICAL_KEYS: readonly TypesettingKey[] = [
-  'writingMode',
-  'textOrientation',
-  'textCombineUpright',
-];
-
 /** The wire's vertical writing mode (`WritingMode::VerticalRl`). */
 export const VERTICAL_RL = 'vertical_rl';
 
@@ -47,50 +47,24 @@ export const VERTICAL_RL = 'vertical_rl';
  * the engine parses — `engine/core/src/style/writing.rs`). */
 const COMBINE_DIGITS = ['digits2', 'digits3', 'digits4'] as const;
 
-/** The engine's named choice behind each key that takes one of a list of
- * keywords. `textCombineUpright` also takes a map, so its options are the
- * select's own tokens. */
-const CHOICE: Readonly<Record<Exclude<TypesettingKey, 'textCombineUpright'>, string>> = {
+/** The engine's named choice behind each key. */
+const CHOICE: Readonly<Record<TypesettingKey, string>> = {
   writingMode: 'WritingMode',
   textOrientation: 'TextOrientation',
+  textCombineUpright: 'TextCombineUpright',
   lineBreak: 'LineBreak',
   textSpacingTrim: 'TextSpacingTrim',
   hangingPunctuation: 'HangingPunctuation',
 };
 
-/** Every option the wire takes for a key, in the engine's declaration order. */
+/** Every option the wire takes for a key, in the engine's declaration order.
+ * `textCombineUpright` also takes a map, so its options are the select's own
+ * tokens. */
 function allOptions(key: TypesettingKey): readonly string[] {
   return key === 'textCombineUpright'
     ? ['none', ...COMBINE_DIGITS, 'all']
     : enumValues(CHOICE[key]);
 }
-
-/** The capability that declares each key; older engines parse-reject it. */
-const KEY_CAPABILITY: Readonly<Record<TypesettingKey, string>> = {
-  writingMode: 'style.writingMode',
-  textOrientation: 'style.textOrientation',
-  textCombineUpright: 'style.textCombineUpright',
-  lineBreak: 'style.lineBreak',
-  textSpacingTrim: 'style.textSpacingTrim',
-  hangingPunctuation: 'style.hangingPunctuation',
-};
-
-/** Options a later capability added on top of its key's own. */
-const OPTION_CAPABILITY: Readonly<Record<string, string>> = {
-  'lineBreak.strict': 'style.lineBreak.strict_loose',
-  'lineBreak.loose': 'style.lineBreak.strict_loose',
-  'textCombineUpright.all': 'style.textCombineUpright.all',
-};
-
-/** The surfaces past a plain text block — a list, a page number, a table's
- * cells, `spans` — draw vertically only on an engine declaring it (older ones
- * warn `vertical_text_unsupported` and stay horizontal). */
-const SURFACES_CAPABILITY = 'style.writingMode.surfaces';
-
-/** Types whose vertical keys arrived with the keys themselves, so the key's own
- * capability is the whole gate: a container hands them to what it holds, and a
- * vertical char_grid combined its digits from the start. */
-const OWN_SURFACE_TYPES: ReadonlySet<string> = new Set(['container', 'char_grid']);
 
 /** Where the item's text comes from, as far as the key table cares. */
 export interface TypesettingSubject {
@@ -100,33 +74,16 @@ export interface TypesettingSubject {
   readonly vertical: boolean;
 }
 
-function plainText(subject: TypesettingSubject): boolean {
-  return subject.type === 'text' && !subject.hasSpans;
-}
-
 function keyOffered(
   subject: TypesettingSubject,
   key: TypesettingKey,
   capabilities: readonly string[] | undefined,
 ): boolean {
-  if (!hasCapability(capabilities, KEY_CAPABILITY[key])) {
-    return false;
-  }
   if (key === 'hangingPunctuation' && subject.hasSpans && !subject.vertical) {
     return false;
   }
-  const verticalFamily = VERTICAL_KEYS.includes(key);
-  // A vertical char_grid has combined its digits since the key existed.
-  if (verticalFamily && !plainText(subject) && !OWN_SURFACE_TYPES.has(subject.type)) {
-    // A list and spans also need `.all` for tate-chu-yoko: that key is what
-    // marks it honoured per span and in a vertical list.
-    const extra =
-      key === 'textCombineUpright' && (subject.type === 'list' || subject.hasSpans)
-        ? hasCapability(capabilities, 'style.textCombineUpright.all')
-        : true;
-    return extra && hasCapability(capabilities, SURFACES_CAPABILITY);
-  }
-  return true;
+  const surface = { kind: 'item', type: subject.type, spans: subject.hasSpans } as const;
+  return supports(capabilities, styleKeyNeeds(surface, key));
 }
 
 /** The keys the type's engine reads AND this engine declares, in order. A
@@ -153,8 +110,7 @@ export function typesettingOptions(
     if (type === 'char_grid' && key === 'textCombineUpright' && option === 'all') {
       return false;
     }
-    const gate = OPTION_CAPABILITY[`${key}.${option}`];
-    return gate === undefined || hasCapability(capabilities, gate);
+    return supports(capabilities, valueNeeds(CHOICE[key], option));
   });
 }
 
