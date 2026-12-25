@@ -55,6 +55,16 @@ fn a_character_grid_does_not_turn_vertical_from_its_style() {
     assert!(!acts("Item.char_grid", turned, false));
 }
 
+/// A span is laid out in the direction of its text item, so a writing mode in
+/// the span's own `style:` does not count.
+#[test]
+fn a_span_does_not_turn_vertical_from_its_own_style() {
+    let combine = "textCombineUpright: { digits: 2 }";
+    let turned = "writingMode: vertical_rl, textCombineUpright: { digits: 2 }";
+    assert!(acts("Span", combine, true));
+    assert!(!acts("Span", turned, false));
+}
+
 /// The writing mode that counts is the one of the text a value reaches: a
 /// horizontal container passes the key on to vertical text inside it.
 #[test]

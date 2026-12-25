@@ -177,7 +177,11 @@ catalog NODES rather than style keys — which values are references, which
 capability gates which node, which values mean more than their JSON type
 (a colour string, a 0–1 fraction) — are tables beside the catalog
 (`engine/authoring` `reference/facts/`), checked against every node and
-every declared capability. The catalog generator writes all of them onto
+every declared capability. Two more are tables beside the catalog because
+layout has no use for them as data: the values of unset keys outside `Style`
+(`initials.rs`) and where a style key has no effect or a smaller one
+(`effects.rs`). Layout does not read those two; tests that lay items out hold
+them to it. The catalog generator writes all of them onto
 the nodes as keywords (`reference/facts.rs`), so the catalog and the guard
 cannot disagree; the Designer still carries hand copies until it reads the
 catalog. These choices in that mapping are deliberate:
@@ -199,14 +203,19 @@ catalog. These choices in that mapping are deliberate:
   keywords narrow that** (`reference/facts/effects.rs`, which also names
   some exceptions no keyword states).
   - `x-shojiku-effective-when` on `Style.textOrientation` and
-    `textCombineUpright` names the writing mode they act in. It is the
-    resolved mode of the text the value reaches (a `char_grid`'s is its own
-    `writingMode`). A horizontal container still passes these keys on to
-    vertical text inside it, so where `x-shojiku-holds-content` is set, and in
-    a named style or `defaults.style`, the condition cannot be decided from
-    that style alone. On any other item `writingMode` may itself be inherited
-    or come from a named style, so read the resolved value, not the item's
-    `style` alone.
+    `textCombineUpright` names the writing mode they act in: the resolved
+    mode of the text the value reaches. How to read it depends on the surface:
+    - one whose `x-shojiku-style-keys` has `writingMode`: its resolved
+      `writingMode`, which may be inherited or come from a named style;
+    - a `char_grid`: its own `writingMode` key, not a style key;
+    - a `Span`: its text item's. A `writingMode` in the span's own `style`
+      changes nothing;
+    - a style that also reaches what an item holds: not decidable from that
+      style alone, as a horizontal container passes these keys on to vertical
+      text inside it. These are the surfaces with `x-shojiku-holds-content`, a
+      named style, `defaults.style`, and a table's column and row styles
+      (`row.style`, `alternateStyle`, `conditionalStyles`), which carry no
+      keyword of their own and reach the items of a `cell:` column.
   - `x-shojiku-style-effective-when` is the same per style key on one surface.
   - `x-shojiku-inert-values` lists values that a surface draws like the key's
     initial value. Such a value still replaces one that is inherited or
@@ -215,7 +224,8 @@ catalog. These choices in that mapping are deliberate:
     border and not what it holds.
   - `x-shojiku-not-inherited` lists the keys that start at the surface's own
     default unless its `styleNames` or `style` writes them. A
-    `fontSize` in `em` or `%` there still resolves against the inherited size.
+    `fontSize` in `em` or `%` there, and any other `em` length of the item,
+    still resolves against the inherited size.
   - `x-shojiku-ignores-padding` marks the items `box.padding` does not move. A
     table directly in a flow body ignores only the top and bottom padding;
     that depends on where the table is placed, so no keyword states it.

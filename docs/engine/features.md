@@ -1806,7 +1806,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   style facts are `shojiku_core::facts`, the same tables the layout guards
   and validation's inert-key lists read, so a fact is written once; the
   reference, capability and value-kind facts are tables beside the
-  catalog, checked against every node and every declared capability. A
+  catalog, checked against every node and every declared capability. The
+  unset values outside `Style` and the effect keywords are tables there too,
+  which layout does not read: tests that lay items out hold them to it. A
   table's own style layers (column, row, header) carry no
   `x-shojiku-style-keys` yet.
 - **The reference's tables are assembled from a spec and audited against

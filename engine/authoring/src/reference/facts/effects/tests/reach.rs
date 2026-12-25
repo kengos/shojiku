@@ -68,6 +68,30 @@ fn an_opacity_leaves_the_content_opaque_exactly_where_it_is_marked() {
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
 
+/// The other two places that take a `ContainerItem`, laid out by code of
+/// their own: a `repeat`'s cell and a table column's.
+#[test]
+fn a_repeat_cell_and_a_table_cell_reach_as_far_as_a_repeat_flow_item() {
+    const CELL: &str = "cell: { box: { w: 60, BOX }, style: { STYLE }, items: [{ type: text, text: TEXT, box: { w: 40, h: 40 } }] }";
+    let repeat = "{ type: repeat, data: { key: rows }, CELL }";
+    let table = "{ type: table, data: { key: rows }, columns: [{ label: x, CELL }] }";
+    for template in [repeat, table] {
+        let drawn = |in_box: &str, style: &str| {
+            let item = template
+                .replace("CELL", CELL)
+                .replace("BOX", in_box)
+                .replace("STYLE", style)
+                .replace("TEXT", TEXT);
+            shapes("ContainerItem", &item, "")
+        };
+        assert_eq!(drawn("", ""), drawn("", "opacity: 0.5"), "{template}");
+        let bordered = drawn("", "borderWidth: 1");
+        let faded = drawn("", "borderWidth: 1, opacity: 0.5");
+        assert_ne!(bordered, faded, "{template}");
+        assert_ne!(drawn("", ""), drawn("padding: 5", ""), "{template}");
+    }
+}
+
 /// A value of each inherited key other than its initial one.
 const INHERITED: [(StyleKey, &str, bool); 14] = [
     (StyleKey::FontSize, "13", false),

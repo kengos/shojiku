@@ -22,9 +22,9 @@
 //!   children or cells;
 //! - where a key has no effect or a smaller one ([`effects`]):
 //!   `x-shojiku-effective-when` on a `Style.<key>`, the writing mode of the
-//!   text it acts on (the resolved one, or a character grid's own
-//!   `writingMode`), which a style that is shared or inherited cannot tell by
-//!   itself;
+//!   text it acts on (the resolved one, a character grid's own
+//!   `writingMode`, or for a span its text item's), which a style that is
+//!   shared or inherited cannot tell by itself;
 //!   `x-shojiku-style-effective-when` on a surface, the same per style key;
 //!   `x-shojiku-inert-values`, the values of a style key that a surface draws
 //!   like the key's initial value (they still replace one inherited or
