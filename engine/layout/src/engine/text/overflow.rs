@@ -13,7 +13,7 @@
 //! threading `line_start` here would couple the probe loop to line
 //! identity it does not have.
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::font::{FontFace, RunOptions, run_width, safe_prefix_widths};
 use crate::wrap::wrap_text_chain;
 use clamp::{MAX_SHAPINGS, kept_len};

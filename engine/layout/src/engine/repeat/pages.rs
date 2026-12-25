@@ -6,7 +6,7 @@
 #[cfg(test)]
 mod tests;
 
-use crate::engine::overflow::fit_count;
+use crate::fit::fit_count;
 use shojiku_core::GridDirection;
 
 /// How many full-height grid rows fit in `avail` (the region left under

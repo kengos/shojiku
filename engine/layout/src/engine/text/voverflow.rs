@@ -7,7 +7,7 @@
 //! swapped; the caller ([`super::vblock`]) owns diagnostics and the final
 //! block assembly.
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::font::vertical::char_down;
 use crate::font::{FontFace, RunOptions};
 use crate::wrap::{WrappedLine, wrap_vertical};

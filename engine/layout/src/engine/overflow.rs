@@ -1,12 +1,7 @@
 //! The horizontal-overflow policy: the one home for every "does this
 //! reach past the box that holds it?" check, so the rules can be read
 //! against each other instead of being inferred from three call sites.
-//! Also [`exceeds`] and its [`OVERFLOW_EPS`]: an overflow comparison
-//! that allows a slack calls it rather than writing its own, so the
-//! engine has one tolerance; [`fit_count`] is the same slack for a count
-//! of whole steps. Besides the warnings, `exceeds` decides whether content
-//! still fits (the flow cursor, `keepTogether`), and `fit_count` how many
-//! lines, columns, list entries and grid rows do.
+//! The comparison itself, with its slack, is [`exceeds`].
 //!
 //! Three bounds, one per placement context:
 //!
@@ -46,25 +41,7 @@
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::{Atom, Basis, Ctx};
-
-/// Slack for overflow verdicts, in pt: an excess at or below this
-/// is float noise from `%`/physical-unit resolution and text measuring,
-/// not an authoring error.
-pub(in crate::engine) const OVERFLOW_EPS: f64 = 0.01;
-
-/// Whether `extent` reaches past `limit` by more than [`OVERFLOW_EPS`].
-/// A fit check is its negation.
-pub(crate) fn exceeds(extent: f64, limit: f64) -> bool {
-    extent > limit + OVERFLOW_EPS
-}
-
-/// How many whole `pitch`-sized steps fit in `avail`, with the same
-/// slack as [`exceeds`]: `n` steps count when their total ends at most
-/// [`OVERFLOW_EPS`] past `avail`. `pitch` must be positive; a negative
-/// `avail` saturates the count to 0.
-pub(in crate::engine) fn fit_count(avail: f64, pitch: f64) -> usize {
-    ((avail + OVERFLOW_EPS) / pitch).floor() as usize
-}
+use crate::fit::exceeds;
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Warns when a definite-width band / absolute-body item reaches past
@@ -157,6 +134,3 @@ impl<'a, 'b> Ctx<'a, 'b> {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

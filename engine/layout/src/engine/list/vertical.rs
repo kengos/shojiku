@@ -11,7 +11,7 @@
 //! (`RunOptions::spacing_only`), and the list's own overflow model
 //! replaces `textOverflow`.
 
-use crate::engine::overflow::fit_count;
+use crate::fit::fit_count;
 use crate::font::RunOptions;
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};

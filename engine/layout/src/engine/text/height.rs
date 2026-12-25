@@ -9,7 +9,7 @@ use shojiku_core::VerticalAlign;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::{Basis, Insets, ResolvedBox, clamp_size};
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 
 use super::super::Ctx;
 

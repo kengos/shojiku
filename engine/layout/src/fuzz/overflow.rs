@@ -11,9 +11,8 @@
 //! fits with its `…` and does not end in an opening bracket or quote.
 
 use super::input::{Input, LENGTH};
-use crate::engine::{
-    MIN_SHRINK_FONT_PT, clamp_line, clamp_with_ellipsis_checked, exceeds, fit_font_size,
-};
+use crate::engine::{MIN_SHRINK_FONT_PT, clamp_line, clamp_with_ellipsis_checked, fit_font_size};
+use crate::fit::exceeds;
 use crate::font::{FontFace, RunOptions, run_width};
 use crate::wrap::{no_line_end, wrap_text_chain};
 use shojiku_core::LineBreak;

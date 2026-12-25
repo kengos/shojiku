@@ -184,20 +184,12 @@ Wire types stay in core; content measurement stays in layout.
   `flex.rs`'s `kinds` pre-pass AND its loop, `grid.rs`'s `n_grid` +
   `plan_cells`, and `intrinsic/leaf.rs`'s container measurement (a collapsed
   child adds no width and no gap).
-- `engine/overflow.rs` — `OVERFLOW_EPS` + `exceeds(extent, limit)`, the
-  slack-aware comparison an overflow warning or a "does it still fit?"
-  policy decision calls (a fit check is `!exceeds`); a comparison that
-  allows a slack calls it rather than writing its own. `fit_count(avail,
-  pitch)` is the same slack for a count of whole steps (the ellipsis line
-  and column caps, the list's entries, the lines and columns of a split
-  text, a `repeat`'s first-page rows). `FlowLayouter::fits` and a table's
-  `keepTogether` are fit checks through `exceeds`. Also the
-  horizontal-overflow POLICY, all three bounds in one file so they read
-  against each other. Each emits its OWN
-  number-only code (`sheet_overflow` / `child_overflow` /
-  `grid_column_overflow`) rather than a free-text `{detail}` arg, which
-  would hand a translating consumer a whole English sentence it can only
-  pass through — one code per reason, since a shared code with a
+- `engine/overflow.rs` — the horizontal-overflow POLICY (each comparison is
+  `fit.rs`'s `exceeds`), all three bounds in one file so they read against
+  each other. Each emits its OWN number-only code (`sheet_overflow` /
+  `child_overflow` / `grid_column_overflow`) rather than a free-text
+  `{detail}` arg, which would hand a translating consumer a whole English
+  sentence it can only pass through — one code per reason, since a shared code with a
   `{where}` arg would leak an English enum value the same way. The rest
   of the family lives beside its own sites (`flow_item_overflow`,
   `flex_row_overflow`, `vertical_text_overflow`). The three here:
@@ -329,7 +321,7 @@ Wire types stay in core; content measurement stays in layout.
   group, one file each: `fuzz/wrap.rs` (`wrap_spans_hung`),
   `fuzz/shape.rs` (`shape_run`), `fuzz/overflow.rs` (`fit_font_size`,
   `clamp_with_ellipsis`, `clamp_line` — `pub(crate)` for this and
-  re-exported from `engine.rs` with `MIN_SHRINK_FONT_PT` and `exceeds`),
+  re-exported from `engine.rs` with `MIN_SHRINK_FONT_PT`),
   each returns a `*Paths` that records which checked branches the input ran,
   and the replay asserts that some seed runs each one; `fuzz/input.rs` parses the `key=value`
   settings line and owns `text_chain`, the one list of chain faces (BIZ UD
@@ -605,6 +597,15 @@ Wire types stay in core; content measurement stays in layout.
 
 ### Cross-cutting
 
+- `fit.rs` — `OVERFLOW_EPS` + `exceeds(extent, limit)`, the
+  slack-aware comparison an overflow warning or a "does it still fit?"
+  policy decision calls (a fit check is `!exceeds`); a comparison that
+  allows a slack calls it rather than writing its own. `fit_count(avail,
+  pitch)` is the same slack for a count of whole steps (the ellipsis line
+  and column caps, the list's entries, the lines and columns of a split
+  text, a `repeat`'s first-page rows). `FlowLayouter::fits` and a table's
+  `keepTogether` are fit checks through `exceeds`. At the crate root and
+  importing nothing, so `engine` uses it and `wrap` can too.
 - `style.rs` — `ComputedStyle` all-concrete (+ `rem_root`) + cascade
   primitives `base(inherited)`/`overlaid(&Style)`; `font_rel()` = the
   em/rem basis of a computed style.

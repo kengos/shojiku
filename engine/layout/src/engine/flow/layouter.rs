@@ -4,7 +4,7 @@
 use std::ops::{Deref, DerefMut};
 
 use crate::boxes::translate_boxes;
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 
 use super::super::{Atom, Basis, PageBuild, translate};
