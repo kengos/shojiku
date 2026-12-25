@@ -55,32 +55,38 @@ final class TemplateRoot {
     }
   }
 
-  /**
-   * The check a name-shape rule cannot make.
-   *
-   * <p>After following whatever the filesystem has there, is the answer still inside the root? A
-   * symlink is what this exists for — it passes every rule above and still points out.
-   *
-   * <p>The existence check is explicit, so a missing template is named as one rather than falling
-   * through to a confusing read error. And the containment test is STRUCTURAL rather than a string
-   * prefix compare, which a sibling directory named {@code root-evil} would beat.
-   */
   private Path contained(Path directory) {
-    Path root;
-    Path real;
     try {
-      root = Paths.get(path).toRealPath();
-      real = directory.toRealPath();
+      return inside(
+          directory, "template_escapes_root", "the template resolves outside the template root");
+    } catch (RejectedException refused) {
+      throw refused;
     } catch (IOException | RuntimeException error) {
       throw new RejectedException(
           "template_not_found", "no template by that name", String.valueOf(error.getMessage()));
     }
+  }
 
-    if (isInside(real, root)) {
-      return real;
+  /**
+   * The check a name-shape rule cannot make.
+   *
+   * <p>After following whatever the filesystem has there, is the answer still inside the root? A
+   * symlink is what this exists for — it passes every rule a name has and still points out.
+   *
+   * <p>The answer is the resolved path, and the files are opened through it. The containment test
+   * is STRUCTURAL rather than a string prefix compare, which a sibling directory named {@code
+   * root-evil} would beat.
+   *
+   * @throws RejectedException when it is outside, as the caller words it
+   * @throws IOException when nothing is there, or it cannot be reached
+   */
+  private Path inside(Path file, String kind, String message) throws IOException {
+    Path root = Paths.get(path).toRealPath();
+    Path real = file.toRealPath();
+    if (!isInside(real, root)) {
+      throw new RejectedException(kind, message);
     }
-    throw new RejectedException(
-        "template_escapes_root", "the template resolves outside the template root");
+    return real;
   }
 
   /** Whether {@code real} is the root or lies under it. Both are resolved paths. */
@@ -124,11 +130,11 @@ final class TemplateRoot {
   // for, so what was checked is what is opened.
   private String required(Path directory) {
     try {
-      Path real = directory.resolve(definitions.name()).toRealPath();
-      if (!isInside(real, Paths.get(path).toRealPath())) {
-        throw new RejectedException(
-            "definitions_escapes_root", "the definitions file resolves outside the template root");
-      }
+      Path real =
+          inside(
+              directory.resolve(definitions.name()),
+              "definitions_escapes_root",
+              "the definitions file resolves outside the template root");
       // Asked before opening: opening a FIFO blocks until something writes to it.
       if (!Files.isRegularFile(real)) {
         throw unreadableDefinitions("the file is not a regular file");
