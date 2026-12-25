@@ -304,9 +304,9 @@ fn pack_name_reads_the_preferred_list_then_the_fallback_then_nothing() {
 }
 
 #[test]
-fn a_plus_sign_on_any_part_of_a_date_is_refused() {
+fn a_signed_part_makes_a_date_invalid() {
     let pack = ja_pack();
-    for value in ["+2024-01-01", "2024-+1-+1", "2024-01-+1"] {
+    for value in ["+2024-01-01", "2024-+1-+1", "2024-01-+1", "-5-01-01"] {
         for field_type in [FieldType::Date, FieldType::Datetime] {
             let err = format_value(
                 &json!(value),
@@ -325,9 +325,9 @@ fn a_plus_sign_on_any_part_of_a_date_is_refused() {
 }
 
 #[test]
-fn an_undeclared_value_with_a_plus_sign_is_a_plain_string() {
+fn an_untyped_value_with_a_signed_part_is_a_plain_string() {
     let pack = ja_pack();
-    for value in ["+2024-01-01", "2024-+1-+1", "2024-01-+1"] {
+    for value in ["+2024-01-01", "2024-+1-+1", "2024-01-+1", "-5-01-01"] {
         assert_eq!(fmt(&json!(value), None, None, &pack), value);
     }
 }
