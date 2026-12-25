@@ -1,9 +1,12 @@
 package shojiku
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 // The two files a template directory may hold.
@@ -32,6 +35,8 @@ type templateRejection struct {
 // how names resolve — callers ask for "receipt_ja" and get sources back.
 //
 // What a name may look like is [nameRefusal], the same on every platform.
+// Which file holds the definitions, and whether it may be missing, is
+// [definitionsSetting].
 //
 // This transport resolves to PATHS, not bytes. The CLI reads files, so
 // reading the template here only to hand the child a copy of it would add a
@@ -39,7 +44,10 @@ type templateRejection struct {
 // NOT change is that the name never becomes a path outside this type, and
 // that containment is proved after canonicalization rather than by the shape
 // of the string alone.
-type templateRoot struct{ path string }
+type templateRoot struct {
+	path        string
+	definitions definitionsSetting
+}
 
 // resolve resolves name, or says why it will not.
 func (r *templateRoot) resolve(name string) (sources, *templateRejection) {
@@ -54,9 +62,9 @@ func (r *templateRoot) resolve(name string) (sources, *templateRejection) {
 	if rejection := readable(template); rejection != nil {
 		return sources{}, rejection
 	}
-	definitions := filepath.Join(resolved, definitionsFile)
-	if readable(definitions) != nil {
-		definitions = ""
+	definitions, rejection := r.definitionsPath(filepath.Join(resolved, r.definitions.name()))
+	if rejection != nil {
+		return sources{}, rejection
 	}
 	return sources{template: template, definitions: definitions, assetsDir: resolved}, nil
 }
@@ -147,6 +155,71 @@ func realPath(path string) (string, error) {
 		return "", err
 	}
 	return filepath.EvalSymlinks(start + string(filepath.Separator) + path[split:])
+}
+
+// definitionsPath is the definitions file the engine is given, or "" for none.
+func (r *templateRoot) definitionsPath(path string) (string, *templateRejection) {
+	if r.definitions.required {
+		return r.requiredDefinitions(path)
+	}
+	if readable(path) != nil {
+		return "", nil
+	}
+	return path, nil
+}
+
+// requiredDefinitions checks a definitions file the application named. The
+// path answered is the one the containment check resolved, so what was checked
+// is what is read.
+func (r *templateRoot) requiredDefinitions(path string) (string, *templateRejection) {
+	resolved, inside, err := r.realPathInside(path)
+	if err != nil {
+		return "", r.unreadableDefinitions(ioReason(err))
+	}
+	if !inside {
+		return "", &templateRejection{
+			kind:    "definitions_escapes_root",
+			message: "the definitions file resolves outside the template root",
+		}
+	}
+	// Asked before opening: opening a FIFO blocks until something writes to it.
+	if info, err := os.Stat(resolved); err != nil || !info.Mode().IsRegular() {
+		return "", r.unreadableDefinitions("the file is not a regular file")
+	}
+	if why := utf8Problem(resolved); why != "" {
+		return "", r.unreadableDefinitions(why)
+	}
+	return resolved, nil
+}
+
+func (r *templateRoot) unreadableDefinitions(reason string) *templateRejection {
+	return &templateRejection{
+		kind:    "definitions_unreadable",
+		message: "the definitions file `" + bounded(r.definitions.name()) + "` could not be read",
+		cause:   reason,
+	}
+}
+
+// utf8Problem is why the file at path cannot be read as strict UTF-8, or "".
+// The CLI is handed the path, so what is read here is only the proof.
+func utf8Problem(path string) string {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return ioReason(err)
+	}
+	if !utf8.Valid(content) {
+		return "the file is not valid UTF-8"
+	}
+	return ""
+}
+
+// ioReason is what the file system said, without the path it said it about.
+func ioReason(err error) string {
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		return pathErr.Err.Error()
+	}
+	return err.Error()
 }
 
 // readable reports whether path is a file this package can hand to the engine.

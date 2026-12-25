@@ -574,7 +574,8 @@ both subprocess SDKs script.
 - ONE flat package (`package shojiku`) at the module root, so `./...` is that
   package alone and the coverage profile has nothing else in it. File names
   match php's classes: `client / settings / config / options / outcome /
-  request / sources / lockdown / log / engine / binary / templateroot / namerules / env /
+  request / sources / lockdown / log / engine / binary / templateroot / namerules /
+  definitionsfile / env /
   result / failure / diagnostic / artifact / verification / localpem /
   report / workspace / errors / text / version`, plus `verify_options.go`
   (the anchor forms) and `doc.go` (the package's three-things-to-know
@@ -599,6 +600,12 @@ both subprocess SDKs script.
   `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
   answers a relative path with a relative one, and leaves `..` to it: only the
   start of the path goes through `filepath.Abs`, which removes `..` as text.
+- `definitionsfile.go` — the configured definitions file name as a value: the
+  name, and whether every template must have it (a name somebody set, `""`
+  included, which is refused). A calculation; `newSettings` builds it before
+  the engine is looked for and hands it to `templateRoot`, which for a
+  required file proves it inside the root, regular and `utf8.Valid`, then
+  passes the RESOLVED path to the CLI.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the
