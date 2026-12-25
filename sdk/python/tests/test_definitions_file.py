@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import signal
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -271,12 +272,13 @@ class TestANamedFileThatCannotBeRead:
             generate("definitions.json"), "definitions.json", "No such file or directory"
         )
 
-    # Python 3.11 and 3.12 raise RuntimeError for this, 3.13 an OSError, each
-    # with words of its own.
+    # Python 3.11 and 3.12 raise RuntimeError for this, 3.13 and later an
+    # OSError, each with words of its own.
     def test_refuses_a_link_that_never_ends(self, tree: Tree, generate: Any) -> None:
         tree.link("definitions.json", "root/receipt/definitions.json")
+        reason = "Symlink loop" if sys.version_info < (3, 13) else "Too many levels of symbolic"
 
-        expect_unreadable(generate("definitions.json"), "definitions.json", "ymlink")
+        expect_unreadable(generate("definitions.json"), "definitions.json", reason)
 
     def test_refuses_a_file_in_shift_jis(self, tree: Tree, generate: Any) -> None:
         tree.write("root/receipt/definitions.json", NARROW.encode("shift_jis"))
