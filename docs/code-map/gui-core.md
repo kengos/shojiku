@@ -275,7 +275,11 @@ files and `e2e/` excluded, with NO waiver list.
     (`CatalogSurface` = `style` — every `Style` key / `defaultsStyle` — the
     `defaults.style` `x-shojiku-style-keys` / `item` of a `type` — its own
     keys less the structural set `type`/`id`/`box`/`style`/`styleNames`/
-    `visible`/`data`). The keys a hand-made control already owns are the
+    `visible`/`data` / `itemStyle` of a `type` — the `Style` keys it takes,
+    each `initial` the type's own where `x-shojiku-initial-overrides` gives one
+    and `undefined` where that is `null`; no designer surface asks for it yet).
+    `capability` is the key's own (`surfaceNeeds` has what the type needs on
+    top). The keys a hand-made control already owns are the
     caller's to take away; no capability filtering here (both live in the
     designer's `panel/schema/listedFields.ts`).
 - `scripts/normalize-examples.ts` — the `normalize:examples` one-shot:
