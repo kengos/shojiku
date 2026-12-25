@@ -93,47 +93,47 @@ func rejectName(name string) *templateRejection {
 	return nil
 }
 
-// contained is the check a name-shape rule cannot make: after following
-// whatever the filesystem has there, is the answer still inside the root? A
-// symlink is what this exists for — it passes every rule above and still
-// points out.
+// contained is the real path of a template's directory.
+func (r *templateRoot) contained(dir string) (string, *templateRejection) {
+	resolved, escape, err := r.follow(dir, templateRejection{
+		kind:    "template_escapes_root",
+		message: "the template resolves outside the template root",
+	})
+	if err != nil {
+		return "", &templateRejection{kind: "template_not_found", message: "no template by that name"}
+	}
+	return resolved, escape
+}
+
+// follow is the check a name-shape rule cannot make: after following whatever
+// the filesystem has at path, is the answer still inside the root? A symlink
+// is what this exists for — it passes every rule above and still points out.
+// outside is the refusal of one that does, answered as escape. A root or a
+// path that cannot be followed at all is the error, which each caller has its
+// own answer for.
 //
 // filepath.EvalSymlinks ERRORS on a path that does not exist, which is the Go
 // form of a trap every mirror has met at this check (php's realpath returns
 // false, python's non-strict resolve succeeds happily). Here the branch is
 // the ordinary error one, and a missing name is reported as not found rather
 // than canonicalized and read.
-func (r *templateRoot) contained(dir string) (string, *templateRejection) {
-	notFound := &templateRejection{kind: "template_not_found", message: "no template by that name"}
-	resolved, inside, err := r.realPathInside(dir)
-	if err != nil {
-		return "", notFound
-	}
-	if !inside {
-		return "", &templateRejection{
-			kind:    "template_escapes_root",
-			message: "the template resolves outside the template root",
-		}
-	}
-	return resolved, nil
-}
-
-// realPathInside follows every link in path and answers whether the result is
-// still inside the root, without deciding what a refusal is called. A root or
-// a path that cannot be followed at all is the error.
-func (r *templateRoot) realPathInside(path string) (resolved string, inside bool, err error) {
+func (r *templateRoot) follow(
+	path string, outside templateRejection,
+) (resolved string, escape *templateRejection, err error) {
 	root, err := realPath(r.path)
 	if err != nil {
-		return "", false, err
+		return "", nil, err
 	}
 	resolved, err = realPath(path)
 	if err != nil {
-		return "", false, err
+		return "", nil, err
 	}
 	// STRUCTURAL, not a bare prefix compare: a sibling directory named
 	// `<root>-evil` starts with the root's own path.
-	inside = resolved == root || strings.HasPrefix(resolved, root+string(filepath.Separator))
-	return resolved, inside, nil
+	if resolved != root && !strings.HasPrefix(resolved, root+string(filepath.Separator)) {
+		return "", &outside, nil
+	}
+	return resolved, nil, nil
 }
 
 // realPath is path made absolute, with every link followed.
@@ -172,15 +172,15 @@ func (r *templateRoot) definitionsPath(path string) (string, *templateRejection)
 // path answered is the one the containment check resolved, so what was checked
 // is what is read.
 func (r *templateRoot) requiredDefinitions(path string) (string, *templateRejection) {
-	resolved, inside, err := r.realPathInside(path)
+	resolved, escape, err := r.follow(path, templateRejection{
+		kind:    "definitions_escapes_root",
+		message: "the definitions file resolves outside the template root",
+	})
 	if err != nil {
 		return "", r.unreadableDefinitions(ioReason(err))
 	}
-	if !inside {
-		return "", &templateRejection{
-			kind:    "definitions_escapes_root",
-			message: "the definitions file resolves outside the template root",
-		}
+	if escape != nil {
+		return "", escape
 	}
 	// Asked before opening: opening a FIFO blocks until something writes to it.
 	if info, err := os.Stat(resolved); err != nil || !info.Mode().IsRegular() {
