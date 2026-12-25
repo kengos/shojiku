@@ -66,8 +66,12 @@ files and `e2e/` excluded, with NO waiver list.
   is capped (`MAX_KEY_DEPTH`, `setStrings` `MAX_STRING_VALUES`).
 - `keyOps.ts` — the five map-key ops. `setScalar`/`setStrings`
   auto-create missing intermediate maps; `removeKey` prunes maps left
-  empty. **`renameKey`** `{path?, keys, to}` replaces the `Pair`'s KEY
-  scalar IN PLACE (value node + position + comments preserved;
+  empty, except one an alias elsewhere uses, which stays as `{}`.
+  `removeKey` with `unlessAliased: true` succeeds without removing when an
+  alias elsewhere uses the value, a part of it or what contains it, or when
+  `keys` go through an alias: for an automatic clean-up only (the designer's
+  `contentSwitch.ts` and `declCommit.ts`). **`renameKey`**
+  `{path?, keys, to}` replaces the `Pair`'s KEY scalar IN PLACE (value node + position + comments preserved;
   `createNode(to)` authors a YAML-syntax `to` as a quoted scalar — no
   structural injection). **`putValue`** `{path?, keys, value}` is the
   map-key twin of `insertItem` — a JSON-shaped `SnippetValue` set at the
@@ -110,8 +114,16 @@ files and `e2e/` excluded, with NO waiver list.
   each touched block seq's head comment to its first entry for the move
   and back after it (`headComment.ts`), so entry 0's comment travels like
   any other's while a note about the list stays.
-- `anchors.ts` — reading YAML anchors and aliases, read-only.
-  **`touchesAnchors(node)`** = whether a subtree defines or uses one.
+- `anchors.ts` — what the document's YAML aliases point at, read-only.
+  **`aliasTargets(doc)`** = every alias → its node (the last one before it
+  with its name, as `eemeli/yaml` resolves; one walk).
+  **`aliasedFromOutside(doc, part, holders?)`** = whether an alias outside
+  `part` points inside it or at a holder; walks the document only when one of
+  them has an anchor. The ops that take a value away — `removeKey`,
+  `removeItem`, and a `setLeaf` that replaces a value (a scalar over a scalar
+  keeps its anchor) — refuse on it before mutating, `invalid_value` +
+  `ALIASED_REFUSAL`. `touchesAnchors(node)` = whether a subtree defines or
+  uses an anchor (`moveItem`).
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which
   `eemeli/yaml` parses onto the SEQ (`commentBefore`) where every later
   entry's sits on the entry. The author's blank line decides whose it is:
@@ -291,7 +303,9 @@ files and `e2e/` excluded, with NO waiver list.
   `serializeTemplate` fixed point.
 
 Tests are sibling-per-module (`keyOps.test.ts` = the five map-key ops,
-`seqOps.test.ts` = the four sequence ops, `seqMove.test.ts` = what a
+`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals in a
+document with anchors, through `Editor`, plus generated documents compared
+with the `yaml` package's own resolution, `seqMove.test.ts` = what a
 SECOND sequence brings to `moveItem` plus whose the comment above a
 seq's first entry is (`headComment.ts`), `snippet.test.ts` =
 `isSnippetValue`, `history.test.ts` = `trimHistory` + `historyEntry`,

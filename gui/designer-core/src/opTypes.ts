@@ -41,7 +41,15 @@ export type Op =
       readonly keys: readonly string[];
       readonly values: readonly string[];
     }
-  | { readonly op: 'removeKey'; readonly path?: string; readonly keys: readonly string[] }
+  | {
+      readonly op: 'removeKey';
+      readonly path?: string;
+      readonly keys: readonly string[];
+      /** For a clean-up nobody asked for by name: when a YAML alias elsewhere
+       * uses the value, a part of it or a value that contains it, or when
+       * `keys` go through an alias, the op succeeds and removes nothing. */
+      readonly unlessAliased?: boolean;
+    }
   | {
       readonly op: 'renameKey';
       readonly path?: string;

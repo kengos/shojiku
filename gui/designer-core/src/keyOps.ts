@@ -3,9 +3,10 @@
 // fully before mutating — the key-path shape first, then the target, then the
 // value — so a refusal leaves the document untouched.
 
-import { type Document, isScalar, type YAMLSeq } from 'yaml';
+import { type Document, isAlias, isScalar, type YAMLMap, type YAMLSeq } from 'yaml';
+import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
 import { setLeaf } from './opCreate';
-import { checkKeys, findPairByKey, resolveMap, walkIntermediates } from './opTarget';
+import { checkKeys, findPairByKey, nodesAbove, resolveMap, walkIntermediates } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult, pathLabel } from './opTypes';
 import { checkSnippetValue } from './snippet';
 
@@ -53,7 +54,7 @@ export function applyKeyOp(doc: Document, op: KeyOp): OpResult {
       if (!shape.ok) {
         return shape;
       }
-      return removeKeyPath(doc, op.path, op.keys);
+      return removeKeyPath(doc, op);
     }
     case 'renameKey': {
       const shape = checkKeys(op.keys);
@@ -141,7 +142,19 @@ function renameKeyPath(
   return OK;
 }
 
-function removeKeyPath(doc: Document, path: string | undefined, keys: readonly string[]): OpResult {
+/** Whether a key path that could not be walked meets an alias, so that what the
+ * rest of the keys name belongs to the anchored map and not to this one. */
+function throughAlias(map: YAMLMap, keys: readonly string[]): boolean {
+  return keys.some((_, index) => isAlias(map.getIn(keys.slice(0, index + 1))));
+}
+
+/** Remove the pair `keys` address, then the maps that leaves empty. Nothing an
+ * alias elsewhere uses goes: the addressed pair is refused (or, with
+ * `unlessAliased`, left alone), and an emptied map stays as `{}`, because
+ * removing it is a clean-up the op was not asked for. */
+function removeKeyPath(doc: Document, op: Extract<KeyOp, { op: 'removeKey' }>): OpResult {
+  const { path, keys } = op;
+  const spare = op.unlessAliased === true;
   const resolved = resolveMap(doc, path);
   if (!resolved.ok) {
     return resolved;
@@ -150,24 +163,29 @@ function removeKeyPath(doc: Document, path: string | undefined, keys: readonly s
   // Any missing or non-map intermediate fails there with the doc untouched.
   const walked = walkIntermediates(resolved.map, path, keys);
   if (!walked.ok) {
-    return walked;
+    return spare && throughAlias(resolved.map, keys) ? OK : walked;
   }
   const { chain } = walked;
   const map = chain[chain.length - 1];
   const intermediates = keys.slice(0, -1);
   const finalKey = keys[keys.length - 1];
-  if (!map.has(finalKey)) {
+  const pair = findPairByKey(map, finalKey);
+  if (pair === undefined) {
     return fail('key_not_found', `${pathLabel(path)} has no key path ${clip(keys.join('.'))}`);
+  }
+  if (aliasedFromOutside(doc, pair, spare ? [...nodesAbove(doc, path), ...chain] : [])) {
+    return spare ? OK : fail('invalid_value', ALIASED_REFUSAL);
   }
   map.delete(finalKey);
   // Prune from the deepest map upward: an intermediate emptied by the delete is
-  // removed from its own parent, stopping at the first still-populated map.
+  // removed from its own parent, stopping at the first map that is still
+  // populated or that an alias elsewhere uses.
   for (let i = intermediates.length - 1; i >= 0; i--) {
-    if (chain[i + 1].items.length === 0) {
-      chain[i].delete(intermediates[i]);
-    } else {
+    const emptied = findPairByKey(chain[i], intermediates[i]);
+    if (chain[i + 1].items.length > 0 || aliasedFromOutside(doc, emptied)) {
       break;
     }
+    chain[i].delete(intermediates[i]);
   }
   return OK;
 }
