@@ -20,6 +20,14 @@ from shojiku.sources import Sources
 
 TEMPLATE_FILE = "templates.yml"
 
+# What is said of a file that is not inside the root: the ``kind`` and the
+# message, by which file it is.
+_TEMPLATE_ESCAPES = ("template_escapes_root", "the template resolves outside the template root")
+_DEFINITIONS_ESCAPES = (
+    "definitions_escapes_root",
+    "the definitions file resolves outside the template root",
+)
+
 
 class RejectedError(Exception):
     """A refused name or an unreadable file.
@@ -43,14 +51,19 @@ class TemplateRoot:
         self._definitions_file = definitions_file or DefinitionsFile()
 
     def resolve(self, name: str) -> Sources:
-        """Resolve ``name``, or raise :class:`RejectedError` naming why it will not."""
+        """Resolve ``name``, or raise :class:`RejectedError` naming why it will not.
+
+        The root is followed once, and everything after is about the directory it
+        led to: a root that is a link can be switched to another directory while a
+        template is being read, and a second look would call the first one outside.
+        """
         self._identifier(name)
         self._reject(name)
-        real = self._contained(Path(self.path) / name)
+        root, directory = self._located(name)
         return Sources(
-            template=self._read(real / TEMPLATE_FILE),
-            definitions=self._definitions(real / self._definitions_file.name),
-            assets_dir=str(real),
+            template=self._template(root, directory / TEMPLATE_FILE),
+            definitions=self._definitions(root, directory / self._definitions_file.name),
+            assets_dir=str(directory),
         )
 
     @staticmethod
@@ -83,13 +96,11 @@ class TemplateRoot:
                 "template_name", f"`{bounded(name)}` is not a template name: {explanation}"
             )
 
-    def _contained(self, directory: Path) -> Path:
+    def _located(self, name: str) -> tuple[Path, Path]:
+        """The real root, and the real directory of the template in it."""
         try:
-            return self._inside(
-                directory,
-                "template_escapes_root",
-                "the template resolves outside the template root",
-            )
+            root = Path(self.path).resolve(strict=True)
+            return root, self._inside(root, root / name, _TEMPLATE_ESCAPES)
         # RuntimeError is how Python before 3.13 reports a link that never ends,
         # and ValueError a name the file system cannot spell.
         except (OSError, RuntimeError, ValueError) as error:
@@ -97,43 +108,56 @@ class TemplateRoot:
                 "template_not_found", "no template by that name", cause_message=str(error)
             ) from error
 
-    def _inside(self, path: Path, kind: str, message: str) -> Path:
+    @staticmethod
+    def _inside(root: Path, path: Path, refusal: tuple[str, str]) -> Path:
         """The check a name-shape rule cannot make.
 
         After following whatever the filesystem has there, is the answer still
         inside the root? A symlink is what this exists for — it passes every name
         rule and still points out.
 
-        The real path when it is inside, and the caller's ``kind`` and
-        ``message`` when it is not. A path that cannot be followed at all raises,
-        which each caller names.
+        The real path when it is inside, and the caller's refusal when it is not.
+        Every file is opened through the path this answers, so what was checked is
+        what is read. A path that cannot be followed at all raises, which each
+        caller names.
 
         ``strict=True`` matters: unlike ruby's ``File.realpath``, a plain
         ``resolve()`` in Python does NOT raise for a path that is not there, so a
         missing template would canonicalize happily and fall through to a
         confusing read error.
         """
-        root = Path(self.path).resolve(strict=True)
         real = path.resolve(strict=True)
         if real == root or root in real.parents:
             return real
-        raise RejectedError(kind, message)
+        raise RejectedError(*refusal)
 
-    def _definitions(self, path: Path) -> str | None:
-        return self._required(path) if self._definitions_file.required else self._optional(path)
+    def _template(self, root: Path, path: Path) -> str:
+        try:
+            real = self._inside(root, path, _TEMPLATE_ESCAPES)
+        except (OSError, RuntimeError) as error:
+            raise self._unreadable_template(error) from error
+        return self._read(real)
 
-    def _required(self, path: Path) -> str:
-        """A definitions file the application named.
+    def _definitions(self, root: Path, path: Path) -> str | None:
+        if self._definitions_file.required:
+            return self._required(root, path)
+        return self._optional(root, path)
 
-        Read through the path the containment check answered for, so what was
-        checked is what is opened.
+    def _optional(self, root: Path, path: Path) -> str | None:
+        """The ``definitions.yml`` of a root nobody named a file for.
+
+        What is not there, or leads to nothing, is a template without definitions.
         """
         try:
-            real = self._inside(
-                path,
-                "definitions_escapes_root",
-                "the definitions file resolves outside the template root",
-            )
+            real = self._inside(root, path, _DEFINITIONS_ESCAPES)
+        except (OSError, RuntimeError):
+            return None
+        return self._read(real) if real.is_file() else None
+
+    def _required(self, root: Path, path: Path) -> str:
+        """A definitions file the application named."""
+        try:
+            real = self._inside(root, path, _DEFINITIONS_ESCAPES)
             # Asked before opening: opening a FIFO blocks until something writes to it.
             if not real.is_file():
                 raise self._unreadable_definitions("the file is not a regular file")
@@ -153,14 +177,14 @@ class TemplateRoot:
         )
 
     @staticmethod
-    def _read(path: Path) -> str:
+    def _read(real: Path) -> str:
         try:
-            return path.read_text(encoding="utf-8")
+            return real.read_text(encoding="utf-8")
         except OSError as error:
-            raise RejectedError(
-                "template_unreadable", "the template could not be read", cause_message=str(error)
-            ) from error
+            raise TemplateRoot._unreadable_template(error) from error
 
     @staticmethod
-    def _optional(path: Path) -> str | None:
-        return TemplateRoot._read(path) if path.is_file() else None
+    def _unreadable_template(error: Exception) -> RejectedError:
+        return RejectedError(
+            "template_unreadable", "the template could not be read", cause_message=str(error)
+        )

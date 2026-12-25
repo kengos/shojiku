@@ -195,12 +195,13 @@ where python differs.
   `resolve()` does NOT raise for a missing path, so a non-strict resolve would
   canonicalize a nonexistent template happily and fall through. The name rules
   are `name_rules.py` and the choice of definitions file `definitions_file.py`,
-  both pure; `settings.py` builds the latter at once, before the library. A
-  named file also catches `RuntimeError` (a link loop before 3.13) and
-  `ValueError` (a name the file system cannot spell), and is read by the same
-  `read_text` as an unnamed one.
-- `tests/` — pytest against the REAL library, 20 modules mirroring ruby's
-  spec files (321 examples, 100% line coverage). `conftest.py` is the
+  both pure; `settings.py` builds the latter at once, before the library.
+  Following a path also catches `RuntimeError` (a link loop before 3.13) and,
+  where a name from outside is in it, `ValueError` (a name the file system
+  cannot spell). A named definitions file is read by the same `read_text` as an
+  unnamed one.
+- `tests/` — pytest against the REAL library, 22 modules mirroring ruby's
+  spec files (348 examples, 100% line coverage). `conftest.py` is the
   `spec_helper` + `engine_fixtures` equivalent; `keys` is session-scoped so the
   shared generator runs ONCE. Fixture templates are copies of ruby's
   (`receipt` clean / `warns` a box one line-height short / `broken` an image
