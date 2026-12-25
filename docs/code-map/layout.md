@@ -189,8 +189,9 @@ Wire types stay in core; content measurement stays in layout.
   policy decision calls (a fit check is `!exceeds`); a comparison that
   allows a slack calls it rather than writing its own. `fit_count(avail,
   pitch)` is the same slack for a count of whole steps (the ellipsis line
-  and column caps; the list and pagination counts still floor without
-  it). Also the
+  and column caps, the list's entries, the lines and columns of a split
+  text, a `repeat`'s first-page rows). `FlowLayouter::fits` and a table's
+  `keepTogether` are fit checks through `exceeds`. Also the
   horizontal-overflow POLICY, all three bounds in one file so they read
   against each other. Each emits its OWN
   number-only code (`sheet_overflow` / `child_overflow` /
@@ -656,7 +657,7 @@ Modules mirror the src module they target: `atoms`/`band`/`bindings/`
 (carriers/scopes/precedence)/`char_grid/`/`container`/`flex/`/`flow`
 (+`page_break`)/`grid/` (+auto/fr/spans/track_width/unresolved)/`link/`/`repeat/`/`repeat_flow/`/`table/`
 (geom/rows/style/boxes (+`boxes/groups` — the `headerGroups` box
-addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, slack)/glyphs/
+addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/glyphs/
 decoration/rich/line_break/spacing_trim/hanging/ruby/ and the vertical
 family: vertical, vertical_degrade, vertical_rich, vertical_knobs/,
 vertical_combine/, vertical_ruby/, vertical_paginate/)/`style`/

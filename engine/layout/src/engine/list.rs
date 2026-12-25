@@ -106,8 +106,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let kept = match rb.h_or_fill(basis) {
             Some(h) => {
                 let avail = rb.content_h(h).max(0.0);
-                // `line_height > 0` (both factors sanity-guarded); the cast
-                // saturates and `min(total)` bounds it.
+                // `line_height > 0`: both factors are sanity-guarded.
                 let n_fit = fit_count(avail, line_height);
                 if total <= n_fit {
                     total
