@@ -20,11 +20,33 @@
 //!   that change its output, painted or inherited into what it holds;
 //! - `x-shojiku-holds-content` on the surfaces whose style cascades into
 //!   children or cells;
+//! - where a key has no effect or a smaller one ([`effects`]):
+//!   `x-shojiku-effective-when` on a `Style.<key>`, the writing mode of the
+//!   text it acts on (the resolved one, a character grid's own
+//!   `writingMode`, or for a span its text item's), which a style that is
+//!   shared or inherited cannot tell by itself;
+//!   `x-shojiku-style-effective-when` on a surface, the same per style key;
+//!   `x-shojiku-inert-values`, the values of a style key that a surface draws
+//!   like the key's initial value (they still replace one inherited or
+//!   taken from a named style);
+//!   `x-shojiku-decoration-only`, the style keys that reach an item's fill
+//!   and border and not what it holds;
+//!   `x-shojiku-not-inherited`, the inherited style keys a surface starts at
+//!   its own default unless its `styleNames` or `style` writes them; and
+//!   `x-shojiku-ignores-padding`, where `box.padding` moves nothing.
+//!   On `Item.text.spans` they are about the text item's `style:` when it has
+//!   spans;
 //! - `x-shojiku-ref` on a value that names something defined elsewhere in
 //!   the template or its data ([`refs`]); on a name-or-inline-map shape
 //!   (`FormatRef`) it is the string form that is the reference;
 //! - `x-shojiku-capability` on a node an older engine may not carry
-//!   ([`capabilities`]);
+//!   ([`capabilities`]), and where it has the key but not all of it
+//!   ([`capabilities::partial`]): `x-shojiku-value-capabilities` on a choice,
+//!   the capability of each value that came later than the choice, and
+//!   `x-shojiku-style-capabilities` on a surface, for each style key that
+//!   came later there, the capabilities that must all be present. Both are
+//!   needed on top of the key's own. On `Item.text.spans` they are about the
+//!   text item's `style:` when it has spans, on `Span` about each span's;
 //! - `x-shojiku-value-kind` on a value whose meaning its JSON type does not
 //!   carry — a colour string, a 0–1 fraction ([`kinds`]);
 //! - `x-shojiku-form` on the two forms of a line endpoint, so a panel can
@@ -39,6 +61,7 @@ use shojiku_core::facts::{self, ScalarRange, Surface};
 use shojiku_core::{ItemKind, StyleKey};
 
 pub mod capabilities;
+pub mod effects;
 pub mod initials;
 pub mod kinds;
 pub mod refs;
@@ -114,6 +137,7 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
             ));
         }
     }
+    out.extend(effects::extensions());
     for (node, kind) in refs::references(catalog) {
         out.push(ext(node, "x-shojiku-ref", json!(kind.as_str())));
     }
@@ -123,6 +147,7 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
     for (node, key) in capabilities::gated(catalog) {
         out.push(ext(node, "x-shojiku-capability", Value::String(key)));
     }
+    out.extend(capabilities::partial::extensions());
     out.push(ext("PointSpec.@x", "x-shojiku-form", json!("point")));
     out.push(ext("PointSpec.@item", "x-shojiku-form", json!("anchor")));
     out

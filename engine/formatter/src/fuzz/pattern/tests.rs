@@ -59,3 +59,15 @@ fn a_text_longer_than_the_bound_panics() {
     let text = "x".repeat(LONGEST_NUMBER + 1);
     assert_rendered_length(&text, "y", &pack);
 }
+
+#[test]
+fn a_date_with_a_plus_sign_renders_nothing_unless_it_is_an_offset() {
+    assert_eq!(date_pattern("2024-+1-+1\nyyyy"), 0);
+    assert_eq!(date_pattern("2026-11-06T09:30:00+09:00\nyyyy"), 2);
+}
+
+#[test]
+#[should_panic(expected = "a date with a `+` formatted")]
+fn a_formatted_value_with_a_stray_plus_sign_panics() {
+    assert_no_plus_outside_rfc3339("+2024-01-01");
+}

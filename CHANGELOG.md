@@ -63,6 +63,25 @@ platform binaries.
   (`every_page`), so an editor can show the value in effect for a key the
   template leaves out. A key with no single unset value, such as
   `columnGap` (it takes `gap`) or `box.w`, carries none.
+- **The key catalog says where a style key has no effect or a smaller one.**
+  An editor can hide or explain a setting that has no effect of its own:
+  `textOrientation` and `textCombineUpright` act in vertical text only
+  (`x-shojiku-effective-when`), as `hangingPunctuation` does on a text with
+  `spans` (`x-shojiku-style-effective-when`); `textOverflow: shrink`
+  and `ellipsis` on a text with `spans`, and `textCombineUpright: all` on a
+  `char_grid`, are drawn like the key's
+  initial value (`x-shojiku-inert-values`); the `opacity` of a `container`, a
+  repeated cell or card, a table column's `cell` and a `qr_code` leaves the
+  content opaque (`x-shojiku-decoration-only`); a `char_grid` inherits no
+  `fontSize` or `textAlign` (`x-shojiku-not-inherited`); and `rect`,
+  `ellipse` and `checkbox` ignore `box.padding`
+  (`x-shojiku-ignores-padding`).
+- **The key catalog gives the capability of single values and of style keys on
+  one item type.** An editor that talks to an older engine can leave out a
+  value it would refuse, such as `lineBreak: strict`, `fit: cover` or
+  `borderStyle: dashed` (`x-shojiku-value-capabilities`), and a style key it
+  would ignore on one item type, such as `opacity` on an `image` or
+  `writingMode` on a `list` (`x-shojiku-style-capabilities`).
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is
@@ -88,6 +107,15 @@ platform binaries.
   could only be written in the file.
 
 ### Changed
+
+- **A date with a `+` sign is no longer a date.** `+2024-01-01` or
+  `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
+  `datetime` field, or a binding that names the type (`{a:date}`), now prints
+  it as written and warns `format_error`; a value whose type neither the
+  definitions nor the binding names prints as written without a warning. A locale
+  pack whose era `start` has a `+` on the month or day (`2019-+5-01`) is now
+  refused, as one with `+` on the year already was. RFC 3339 offsets such as
+  `+09:00` are not affected.
 
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
