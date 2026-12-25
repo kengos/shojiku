@@ -12,7 +12,6 @@ import type { IndicatorLine } from './dropPlan';
 import { scaleRect } from './geometry';
 import type { GuideLine } from './guides';
 import type { PageMargin, PageSize } from './marginGuide';
-import { marqueeRect } from './marquee';
 import {
   type CanvasManipulate,
   commitDrag,
@@ -20,8 +19,7 @@ import {
   type OverlayDragContext,
 } from './overlayDragModel';
 import { dragVisual, NO_DRAG_VISUAL } from './overlayDragVisual';
-import { clientToPagePt } from './overlayGeometry';
-import { commitMarquee, type MarqueeTask } from './overlayMarquee';
+import { commitMarquee, type MarqueeTask, sweptRect } from './overlayMarquee';
 import { type DragPoint, type UseDrag, useDrag } from './useDrag';
 
 export interface OverlayDragOptions {
@@ -144,10 +142,7 @@ export function useOverlayDrag({
   const marqueeSession = marquee.session;
   const marqueeBox: BoxRect | null =
     marqueeSession?.started === true
-      ? marqueeRect(
-          clientToPagePt(svgRef.current, width, scale, marqueeSession.start),
-          clientToPagePt(svgRef.current, width, scale, marqueeSession.point),
-        )
+      ? sweptRect({ svgRef, width, scale }, marqueeSession.start, marqueeSession.point)
       : null;
 
   return {

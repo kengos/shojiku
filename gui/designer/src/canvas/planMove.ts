@@ -6,11 +6,18 @@
 // stopped being valid.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import type { BoxRect, PlacedBox } from '../engine/types';
+import type { PlacedBox } from '../engine/types';
+import { translateRect } from './geometry';
 import { alignPositions, axisGuide, type GuideLine, guideLineFor } from './guides';
-import { snapLength } from './lengths';
 import { manipulationFor } from './manipulate';
-import { axisOp, guideTargets, type ManipulationPlan, type SnapOptions, sourceRect } from './plan';
+import {
+  axisOps,
+  guideTargets,
+  type ManipulationPlan,
+  type SnapOptions,
+  snappedTarget,
+  sourceRect,
+} from './plan';
 
 /** Plan a move drag at `delta` (page pt from the drag start): guide snap
  * (nearest sibling edge/center within threshold) wins over grid snap, per
@@ -38,12 +45,7 @@ export function planMove(
   }
   const baseX = ability.x;
   const baseY = ability.y;
-  const proposed: BoxRect = {
-    x: source.x + delta.x,
-    y: source.y + delta.y,
-    w: source.w,
-    h: source.h,
-  };
+  const proposed = translateRect(source, delta);
   // Shift axis-lock: constrain the move to its dominant axis; the minor axis
   // stays pinned to its base (no delta, no guide, no grid pull — "slide it
   // sideways, keep y"). A tie keeps x. Exactly one lock flag holds when armed.
@@ -57,34 +59,15 @@ export function planMove(
   const guideY = lockY
     ? null
     : axisGuide(alignPositions(proposed, 'y'), siblings, 'y', opts.threshold);
-  const step = opts.bypass ? 0 : opts.grid;
-  const targetX = lockX
-    ? baseX.pt
-    : guideX !== null
-      ? baseX.pt + delta.x + guideX.offset
-      : snapLength(baseX.pt + delta.x, step);
-  const targetY = lockY
-    ? baseY.pt
-    : guideY !== null
-      ? baseY.pt + delta.y + guideY.offset
-      : snapLength(baseY.pt + delta.y, step);
-  const ghost: BoxRect = {
-    x: source.x + (targetX - baseX.pt),
-    y: source.y + (targetY - baseY.pt),
-    w: source.w,
-    h: source.h,
-  };
-  const opX = axisOp(path, 'x', baseX, targetX);
-  const opY = axisOp(path, 'y', baseY, targetY);
-  if (opX === undefined || opY === undefined) {
+  const targetX = lockX ? baseX.pt : snappedTarget(baseX.pt, delta.x, guideX, opts);
+  const targetY = lockY ? baseY.pt : snappedTarget(baseY.pt, delta.y, guideY, opts);
+  const ghost = translateRect(source, { x: targetX - baseX.pt, y: targetY - baseY.pt });
+  const ops = axisOps(path, [
+    { key: 'x', base: baseX, target: targetX },
+    { key: 'y', base: baseY, target: targetY },
+  ]);
+  if (ops === null) {
     return null;
-  }
-  const ops: Op[] = [];
-  if (opX !== null) {
-    ops.push(opX);
-  }
-  if (opY !== null) {
-    ops.push(opY);
   }
   const guides: GuideLine[] = [];
   if (guideX !== null) {
@@ -107,17 +90,8 @@ export function nudgeOps(read: ReadFn, path: string, dx: number, dy: number): re
   if (ability.kind !== 'move') {
     return null;
   }
-  const opX = axisOp(path, 'x', ability.x, ability.x.pt + dx);
-  const opY = axisOp(path, 'y', ability.y, ability.y.pt + dy);
-  if (opX === undefined || opY === undefined) {
-    return null;
-  }
-  const ops: Op[] = [];
-  if (opX !== null) {
-    ops.push(opX);
-  }
-  if (opY !== null) {
-    ops.push(opY);
-  }
-  return ops;
+  return axisOps(path, [
+    { key: 'x', base: ability.x, target: ability.x.pt + dx },
+    { key: 'y', base: ability.y, target: ability.y.pt + dy },
+  ]);
 }

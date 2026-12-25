@@ -2,14 +2,15 @@
 // grid steps a drag quantizes against, the snap options a pointer state
 // resolves to, the plan shape a drag returns — plus the authored-space commit
 // math each plan shares: the dragged box's page rect, its sibling guide
-// targets, and the ONE changed-keys-only op an axis produces. Pure: no DOM, no
-// re-derived layout (geometry comes from the engine's inspect boxes).
+// targets, the value a drag snaps to, and the changed-keys-only ops of a box.
+// Pure: no DOM, no re-derived layout (geometry comes from the engine's inspect
+// boxes).
 
 import type { Op } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
 import { siblingRects } from './dnd';
-import type { GuideLine } from './guides';
-import { type AuthoredLength, formatLength } from './lengths';
+import type { AxisGuide, GuideLine } from './guides';
+import { type AuthoredLength, formatLength, snapLength } from './lengths';
 
 /** The editor-side grid steps offered (pt — the engine unit). 0 is "off". */
 export const GRID_STEPS: readonly number[] = [1, 2, 4, 6, 8];
@@ -39,6 +40,23 @@ export interface SnapOptions {
   /** Constrain a MOVE to its dominant axis (the minor axis stays at its base —
    * "slide sideways, keep y"). Resize ignores it. Default off. */
   readonly axisLock?: boolean;
+}
+
+/** The grid step a drag rounds to: the step of the options, or 0 (no rounding)
+ * while Alt bypasses snapping. */
+export function gridStep(opts: SnapOptions): number {
+  return opts.bypass ? 0 : opts.grid;
+}
+
+/** The value a drag of `delta` takes `base` to, on one axis: aligned with the
+ * sibling edge of `guide`, or rounded to the grid when no guide applies. */
+export function snappedTarget(
+  base: number,
+  delta: number,
+  guide: AxisGuide | null,
+  opts: SnapOptions,
+): number {
+  return guide !== null ? base + delta + guide.offset : snapLength(base + delta, gridStep(opts));
 }
 
 /** A planned manipulation at one pointer position: the (possibly empty)
@@ -104,4 +122,29 @@ export function axisOp(
     return null;
   }
   return { op: 'setScalar', path, keys: ['box', key], value: committed };
+}
+
+/** One `box` value a plan may write: the authored value it starts from and the
+ * value, in pt, it would take. */
+export interface AxisTarget {
+  readonly key: 'x' | 'y' | 'w' | 'h';
+  readonly base: AuthoredLength;
+  readonly target: number;
+}
+
+/** The ops of every entry whose value changed, in the order of `entries`.
+ * `null` when one target cannot be written (it is not finite, or rounding it
+ * overflows), which refuses the whole plan. */
+export function axisOps(path: string, entries: readonly AxisTarget[]): readonly Op[] | null {
+  const ops: Op[] = [];
+  for (const { key, base, target } of entries) {
+    const op = axisOp(path, key, base, target);
+    if (op === undefined) {
+      return null;
+    }
+    if (op !== null) {
+      ops.push(op);
+    }
+  }
+  return ops;
 }

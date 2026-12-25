@@ -47,6 +47,23 @@ describe('planMove', () => {
     expect(plan?.guides).toEqual([]);
   });
 
+  it('moves the ghost from the page rect when the authored position differs from it', () => {
+    // The authored position is measured from a parent whose origin is at
+    // (50, 80) on the page.
+    const offsetRead = docRead({
+      'sections.body': { type: 'absolute' },
+      'sections.body.items[0]': { type: 'rect', box: { x: 15, y: 40, w: 100, h: 30 } },
+    });
+    const boxes = [placed('sections.body.items[0]', 65, 120, 100, 30)];
+    const delta = { x: 7, y: -9 };
+    const plan = planMove(offsetRead, boxes, 'sections.body.items[0]', delta, NO_SNAP);
+    expect(plan?.ops).toEqual([
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'x'], value: 22 },
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'y'], value: 31 },
+    ]);
+    expect(plan?.ghost).toEqual({ x: 72, y: 111, w: 100, h: 30 });
+  });
+
   it('quantizes to the grid in authored space', () => {
     const plan = planMove(
       read,

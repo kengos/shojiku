@@ -9,6 +9,7 @@ import {
   groupBounds,
   handleCenter,
   pathDepth,
+  ptPerClientPx,
 } from './overlayGeometry';
 
 /** A box at the given rect — only `path`/`border` matter to this module. */
@@ -77,6 +78,21 @@ describe('clientDeltaToPt', () => {
     expect(
       clientDeltaToPt(measurable(50, 60, 200), 100, 2, { x: 100, y: 100 }, { x: 140, y: 180 }),
     ).toEqual({ x: 10, y: 20 });
+  });
+});
+
+describe('ptPerClientPx', () => {
+  it('divides the overlay width by the measured width and the scale', () => {
+    // 100px of overlay shown 400px wide at scale 2.
+    expect(ptPerClientPx(measurable(50, 60, 400), 100, 2)).toBe(0.125);
+  });
+
+  it('is one over the scale when there is no element to measure', () => {
+    expect(ptPerClientPx(null, 100, 2)).toBe(0.5);
+  });
+
+  it('is one over the scale when the measured width is 0', () => {
+    expect(ptPerClientPx(measurable(50, 60, 0), 100, 2)).toBe(0.5);
   });
 });
 
