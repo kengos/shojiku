@@ -565,7 +565,7 @@ both subprocess SDKs script.
 - ONE flat package (`package shojiku`) at the module root, so `./...` is that
   package alone and the coverage profile has nothing else in it. File names
   match php's classes: `client / settings / config / options / outcome /
-  request / sources / lockdown / log / engine / binary / templateroot / env /
+  request / sources / lockdown / log / engine / binary / templateroot / namerules / env /
   result / failure / diagnostic / artifact / verification / localpem /
   report / workspace / errors / text / version`, plus `verify_options.go`
   (the anchor forms) and `doc.go` (the package's three-things-to-know
@@ -584,7 +584,9 @@ both subprocess SDKs script.
   environment composed by `env.go`. `requireReport` is the ABI check's
   counterpart — one `capabilities` call per binary, MUTEX-guarded because a
   Go client is documented as safe for concurrent use.
-- `templateroot.go` — the same union-of-platforms rules, resolving to PATHS.
+- `namerules.go` — the union-of-platforms rules as a calculation (name in,
+  reason or "" out), shared with the definitions file name.
+- `templateroot.go` — those rules applied to a name, resolving to PATHS.
   `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
   answers a relative path with a relative one, and leaves `..` to it: only the
   start of the path goes through `filepath.Abs`, which removes `..` as text.

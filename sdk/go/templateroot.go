@@ -3,7 +3,6 @@ package shojiku
 import (
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 )
 
@@ -11,22 +10,6 @@ import (
 const (
 	templateFile    = "templates.yml"
 	definitionsFile = "definitions.yml"
-)
-
-// dosDevices are the reserved DOS device names. Windows resolves these no
-// matter what directory you are in and no matter what extension you append.
-var dosDevices = map[string]bool{
-	"CON": true, "PRN": true, "AUX": true, "NUL": true,
-	"COM1": true, "COM2": true, "COM3": true, "COM4": true, "COM5": true,
-	"COM6": true, "COM7": true, "COM8": true, "COM9": true,
-	"LPT1": true, "LPT2": true, "LPT3": true, "LPT4": true, "LPT5": true,
-	"LPT6": true, "LPT7": true, "LPT8": true, "LPT9": true,
-}
-
-var (
-	separatorRule     = regexp.MustCompile(`[/\\]`)
-	controlRule       = regexp.MustCompile(`[\x00-\x1f\x7f]`)
-	driveRelativeRule = regexp.MustCompile(`^[A-Za-z]:`)
 )
 
 // templateRejection is a refused template name, or a template that could not
@@ -48,12 +31,7 @@ type templateRejection struct {
 // lookup over later, so nothing outside this type may assume a directory is
 // how names resolve — callers ask for "receipt_ja" and get sources back.
 //
-// The rejection rules are the union across platforms, not the host's. Windows
-// is a first-class target (it is what the .NET SDK's market runs on), so a
-// backslash is a separator, `C:name` is drive-relative, `\\host\share` is a
-// UNC path and CON/NUL are reserved devices — every one of them refused on
-// EVERY platform. A template name that is valid on one machine is valid on
-// all of them, which is the only way the same application deploys to both.
+// What a name may look like is [nameRefusal], the same on every platform.
 //
 // This transport resolves to PATHS, not bytes. The CLI reads files, so
 // reading the template here only to hand the child a copy of it would add a
@@ -98,38 +76,13 @@ func rejectName(name string) *templateRejection {
 			message: "a template name must not be empty",
 		}
 	}
-	for _, rule := range []struct {
-		broken bool
-		why    string
-	}{
-		{separatorRule.MatchString(name), "a name is one segment, so `/` and `\\` are never " +
-			"part of it (which is also what makes `..` traversal impossible)"},
-		{controlRule.MatchString(name), "it contains a control character"},
-		{driveRelativeRule.MatchString(name), "it is drive-relative, which Windows resolves " +
-			"against that drive's current directory"},
-		{isDOSDevice(name), "it is a reserved device name on Windows"},
-	} {
-		if rule.broken {
-			return &templateRejection{
-				kind:    "template_name",
-				message: "`" + bounded(name) + "` is not a template name: " + rule.why,
-			}
+	if why := nameRefusal(name); why != "" {
+		return &templateRejection{
+			kind:    "template_name",
+			message: "`" + bounded(name) + "` is not a template name: " + why,
 		}
 	}
 	return nil
-}
-
-// isDOSDevice reports whether name resolves to a reserved Windows device.
-//
-// Trailing dots and spaces are STRIPPED by Windows before it resolves a name,
-// so `CON.` and `"CON "` are the CON device just as `CON` is. Without that
-// strip they slip past this rule and are refused later, by containment —
-// still refused, but with a message about a missing template rather than
-// about a reserved name.
-func isDOSDevice(name string) bool {
-	stem, _, _ := strings.Cut(name, ".")
-	stem = strings.TrimRight(stem, ". \t\n\r\x00\v")
-	return dosDevices[strings.ToUpper(stem)]
 }
 
 // contained is the check a name-shape rule cannot make: after following
@@ -144,23 +97,35 @@ func isDOSDevice(name string) bool {
 // than canonicalized and read.
 func (r *templateRoot) contained(dir string) (string, *templateRejection) {
 	notFound := &templateRejection{kind: "template_not_found", message: "no template by that name"}
-	root, err := realPath(r.path)
+	resolved, inside, err := r.realPathInside(dir)
 	if err != nil {
 		return "", notFound
 	}
-	resolved, err := realPath(dir)
-	if err != nil {
-		return "", notFound
-	}
-	// STRUCTURAL, not a prefix compare: a sibling directory named
-	// `<root>-evil` starts with the root's own path.
-	if resolved != root && !strings.HasPrefix(resolved, root+string(filepath.Separator)) {
+	if !inside {
 		return "", &templateRejection{
 			kind:    "template_escapes_root",
 			message: "the template resolves outside the template root",
 		}
 	}
 	return resolved, nil
+}
+
+// realPathInside follows every link in path and answers whether the result is
+// still inside the root, without deciding what a refusal is called. A root or
+// a path that cannot be followed at all is the error.
+func (r *templateRoot) realPathInside(path string) (resolved string, inside bool, err error) {
+	root, err := realPath(r.path)
+	if err != nil {
+		return "", false, err
+	}
+	resolved, err = realPath(path)
+	if err != nil {
+		return "", false, err
+	}
+	// STRUCTURAL, not a bare prefix compare: a sibling directory named
+	// `<root>-evil` starts with the root's own path.
+	inside = resolved == root || strings.HasPrefix(resolved, root+string(filepath.Separator))
+	return resolved, inside, nil
 }
 
 // realPath is path made absolute, with every link followed.
