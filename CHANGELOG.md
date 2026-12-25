@@ -14,17 +14,24 @@ platform binaries.
 ## [Unreleased]
 ### Added
 
-- **The Ruby SDK can read a template's definitions from a file you name.**
+- **The Ruby and Python SDKs can read a template's definitions from a file
+  you name.**
   `Shojiku::Client.new(definitions_file: "definitions.json")`, or
   `config.definitions_file = "definitions.json"` in `Shojiku.configure`,
   names the file for the whole template root, in place of
-  `definitions.yml`. Once you name a file, every template must have it: a
-  template without it is a failed result (`definitions_unreadable`), and so
-  is a file that is a link out of the template root
-  (`definitions_escapes_root`). A link inside the root works, so templates
-  can share one file. A name no template could use, such as
-  `../definitions.yml`, raises `Shojiku::UsageError` when the client is
-  built. Nothing changes if you do not set it.
+  `definitions.yml`. In Python it is
+  `shojiku.Client(definitions_file="definitions.json")`, or
+  `shojiku.configure(definitions_file="definitions.json")`. Once you name a
+  file, every template must have it: a template without it is a failed result
+  (`definitions_unreadable`), and so is a file that is a link out of the
+  template root (`definitions_escapes_root`). A link inside the root works, so
+  templates can share one file. A name no template could use, such as
+  `../definitions.yml`, raises `UsageError` (`Shojiku::UsageError`,
+  `shojiku.UsageError`) when the client is built. Nothing changes if you do
+  not set it. In Python, the undocumented constants `DEVICES`, `SEPARATORS`,
+  `DRIVE_RELATIVE`, `CONTROL`, `TRAILING_DOTS_AND_SPACES` and `RULES` moved
+  from `shojiku.template_root` to `shojiku.name_rules`, and
+  `DEFINITIONS_FILE` is now `shojiku.definitions_file.DEFAULT_NAME`.
 
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).

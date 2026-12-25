@@ -5,7 +5,8 @@ over later, so nothing outside this class may assume a directory is how names
 resolve — callers ask for ``"receipt_ja"`` and get sources back.
 
 What a name may look like is :mod:`shojiku.name_rules`, the same on every
-platform.
+platform. Which file holds the definitions, and whether it may be missing, is
+:mod:`shojiku.definitions_file`.
 """
 
 from __future__ import annotations
@@ -13,15 +14,15 @@ from __future__ import annotations
 from pathlib import Path
 
 from shojiku import name_rules
+from shojiku.definitions_file import DefinitionsFile
 from shojiku.errors import UsageError, bounded
 from shojiku.sources import Sources
 
 TEMPLATE_FILE = "templates.yml"
-DEFINITIONS_FILE = "definitions.yml"
 
 
 class RejectedError(Exception):
-    """A refused name or an unreadable template.
+    """A refused name or an unreadable file.
 
     Rejection is an exception INSIDE this class and a failed result outside it —
     a hostile template name is a fact about the request, not a bug in the
@@ -37,8 +38,9 @@ class RejectedError(Exception):
 class TemplateRoot:
     """One configured root, and the only thing that turns names into sources."""
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, definitions_file: DefinitionsFile | None = None) -> None:
         self.path = path
+        self._definitions_file = definitions_file or DefinitionsFile()
 
     def resolve(self, name: str) -> Sources:
         """Resolve ``name``, or raise :class:`RejectedError` naming why it will not."""
@@ -47,7 +49,7 @@ class TemplateRoot:
         real = self._contained(Path(self.path) / name)
         return Sources(
             template=self._read(real / TEMPLATE_FILE),
-            definitions=self._optional(real / DEFINITIONS_FILE),
+            definitions=self._definitions(real / self._definitions_file.name),
             assets_dir=str(real),
         )
 
@@ -114,6 +116,41 @@ class TemplateRoot:
         root = Path(self.path).resolve(strict=True)
         real = path.resolve(strict=True)
         return real if real == root or root in real.parents else None
+
+    def _definitions(self, path: Path) -> str | None:
+        return self._required(path) if self._definitions_file.required else self._optional(path)
+
+    def _required(self, path: Path) -> str:
+        """A definitions file the application named.
+
+        Read through the path the containment check answered for, so what was
+        checked is what is opened.
+        """
+        try:
+            real = self._real_path_inside(path)
+            if real is None:
+                raise RejectedError(
+                    "definitions_escapes_root",
+                    "the definitions file resolves outside the template root",
+                )
+            # Asked before opening: opening a FIFO blocks until something writes to it.
+            if not real.is_file():
+                raise self._unreadable_definitions("the file is not a regular file")
+            # Decoded strictly, and the same way an unnamed file is read.
+            return real.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            raise self._unreadable_definitions("the file is not valid UTF-8") from error
+        # RuntimeError is how Python before 3.13 reports a link that never ends,
+        # and ValueError a name the file system cannot spell.
+        except (OSError, RuntimeError, ValueError) as error:
+            raise self._unreadable_definitions(str(error)) from error
+
+    def _unreadable_definitions(self, reason: str) -> RejectedError:
+        return RejectedError(
+            "definitions_unreadable",
+            f"the definitions file `{bounded(self._definitions_file.name)}` could not be read",
+            cause_message=reason,
+        )
 
     @staticmethod
     def _read(path: Path) -> str:

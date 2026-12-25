@@ -158,7 +158,7 @@ contract behind it.
 
 Loads the same `engine/capi` through **ctypes** (stdlib, so no build step for
 a consumer and no C extension module — hence no abi3/interpreter-tag
-coupling). Floor 3.11. Same bound lifecycle as ruby, and the same 21-module
+coupling). Floor 3.11. Same bound lifecycle as ruby, and the same module
 split, deliberately: the frozen bar is "later stages diff their public surface
 against ruby's shape", which a re-grouped package would make unreadable. Read
 `sdk/ruby`'s map above for what each module MEANS — the notes below are only
@@ -167,8 +167,8 @@ where python differs.
 - `src/` layout (so the packaging test imports the INSTALLED wheel, not the
   source tree) + `py.typed`. Module names match ruby's file-for-file:
   `client/settings/config/outcome/request/sources/lockdown/log/engine/library/
-  template_root/env/result/failure/diagnostic/artifact/verification_report/
-  local_pem/errors/version`.
+  template_root/name_rules/definitions_file/env/result/failure/diagnostic/
+  artifact/verification_report/local_pem/errors/version`.
 - **Two recorded deviations, both spelling** (the contract is the
   PRECEDENCE, not the name — `docs/agents/sdk.md` § Per-language idiom): a per-call `lang=` argument replaces ruby's
   `with_lang` derived client — that is the frozen contract applied, since only
@@ -190,9 +190,14 @@ where python differs.
 - `template_root.py` — same union-of-platforms rules, but containment uses
   `Path.resolve(strict=True)`: unlike ruby's `File.realpath`, a plain
   `resolve()` does NOT raise for a missing path, so a non-strict resolve would
-  canonicalize a nonexistent template happily and fall through.
-- `tests/` — pytest against the REAL library, 19 modules mirroring ruby's 19
-  spec files (240 examples, 100% line coverage). `conftest.py` is the
+  canonicalize a nonexistent template happily and fall through. The name rules
+  are `name_rules.py` and the choice of definitions file `definitions_file.py`,
+  both pure; `settings.py` builds the latter at once, before the library. A
+  named file also catches `RuntimeError` (a link loop before 3.13) and
+  `ValueError` (a name the file system cannot spell), and is read by the same
+  `read_text` as an unnamed one.
+- `tests/` — pytest against the REAL library, 20 modules mirroring ruby's
+  spec files (321 examples, 100% line coverage). `conftest.py` is the
   `spec_helper` + `engine_fixtures` equivalent; `keys` is session-scoped so the
   shared generator runs ONCE. Fixture templates are copies of ruby's
   (`receipt` clean / `warns` a box one line-height short / `broken` an image

@@ -237,3 +237,81 @@ class TestTheShapeOfTheRoot:
             TemplateRoot(f"{root}/").resolve("receipt")
 
         assert caught.value.kind == "template_escapes_root"
+
+
+class TestLinksAndTheShapeOfTheRootTogether:
+    """Links whose answer depends on HOW they are followed.
+
+    A check that resolves only the last step, compares text, or compares a
+    relative path with an absolute one gets one of these wrong.
+    """
+
+    @staticmethod
+    def _template_at(base: Path, path: str) -> Path:
+        directory = base / path
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "templates.yml").write_text(f"name: {path}\n", encoding="utf-8")
+        return directory
+
+    def test_refuses_a_link_that_leaves_the_root_through_another_link(self, tmp_path: Path) -> None:
+        self._template_at(tmp_path, "outside/sub")
+        self._template_at(tmp_path, "root/other")
+        (tmp_path / "root/hop").symlink_to("../outside")
+        (tmp_path / "root/receipt").symlink_to("hop/sub")
+
+        with pytest.raises(RejectedError) as caught:
+            TemplateRoot(str(tmp_path / "root")).resolve("receipt")
+
+        assert caught.value.kind == "template_escapes_root"
+
+    # `hop/..` is the parent of what `hop` points AT, not the directory `hop` is
+    # in, so these two links name different places.
+    def test_climbs_from_where_a_link_leads(self, tmp_path: Path) -> None:
+        for path in ("root/deep/x", "root/deep/er", "root/x"):
+            self._template_at(tmp_path, path)
+        (tmp_path / "root/hop").symlink_to("deep/er")
+        (tmp_path / "root/receipt").symlink_to("hop/../x")
+
+        sources = TemplateRoot(str(tmp_path / "root")).resolve("receipt")
+
+        assert sources.template == "name: root/deep/x\n"
+
+    def test_accepts_an_absolute_link_into_a_root_reached_by_a_link(self, tmp_path: Path) -> None:
+        real = self._template_at(tmp_path, "real/root/shared")
+        (tmp_path / "alias").symlink_to("real")
+        (tmp_path / "real/root/receipt").symlink_to(real)
+
+        sources = TemplateRoot(str(tmp_path / "alias/root")).resolve("receipt")
+
+        assert sources.template == "name: real/root/shared\n"
+
+    def test_accepts_dot_as_the_root(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._template_at(tmp_path, "root/receipt")
+        monkeypatch.chdir(tmp_path / "root")
+
+        assert TemplateRoot(".").resolve("receipt").template == "name: root/receipt\n"
+
+    def test_accepts_an_absolute_link_inside_a_relative_root(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        shared = self._template_at(tmp_path, "root/shared")
+        (tmp_path / "root/receipt").symlink_to(shared)
+        monkeypatch.chdir(tmp_path)
+
+        assert TemplateRoot("root").resolve("receipt").template == "name: root/shared\n"
+
+    def test_accepts_a_link_to_the_root_itself(self, tmp_path: Path) -> None:
+        self._template_at(tmp_path, "root")
+        (tmp_path / "root/receipt").symlink_to(".")
+
+        sources = TemplateRoot(str(tmp_path / "root")).resolve("receipt")
+
+        assert sources.template == "name: root\n"
+
+    def test_accepts_a_directory_whose_name_starts_with_two_dots(self, tmp_path: Path) -> None:
+        self._template_at(tmp_path, "root/..shared")
+        (tmp_path / "root/receipt").symlink_to("..shared")
+
+        sources = TemplateRoot(str(tmp_path / "root")).resolve("receipt")
+
+        assert sources.template == "name: root/..shared\n"
