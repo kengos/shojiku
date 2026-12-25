@@ -205,7 +205,7 @@ fn a_non_string_key_is_refused_before_this_walk_runs() {
 /// needs. That the typed parse never ran is read off the error: a chain
 /// carrying an unknown key would otherwise fail on that key.
 fn on_a_deep_stack(yaml: String) -> Result<Template, CoreError> {
-    crate::yaml::on_a_deep_document_stack(move || parse_template(&yaml))
+    crate::testing::on_a_deep_document_stack(move || parse_template(&yaml))
 }
 
 #[test]

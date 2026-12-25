@@ -8,8 +8,8 @@
 
 use super::{pin, schema_of};
 use crate::{
-    BorderColor, BorderStyle, BorderStyleKind, BorderWidth, EdgeValue, EnumEntry, EqualsValue,
-    PageMargin, PointSpec, TextCombineUpright, TextDecoration, TrackSpec,
+    BorderColor, BorderStyle, BorderStyleKind, BorderWidth, EdgeValue, EqualsValue, PageMargin,
+    PointSpec, TextCombineUpright, TextDecoration, TrackSpec,
 };
 
 #[test]
@@ -110,20 +110,6 @@ fn track_spec_takes_a_whole_count_or_a_size_sequence() {
         // The visitor refuses fractional counts and strings by name — which
         // is why the schema says `integer`, not `number`.
         &["1.5", "\"1fr\"", "-1"],
-    );
-}
-
-#[test]
-fn enum_entry_takes_the_labeled_object_or_a_bare_scalar() {
-    pin::<EnumEntry>(
-        &[
-            "{ value: shipped, label: 出荷済み }",
-            "shipped",
-            "5",
-            "true",
-        ],
-        // An object goes to the labeled form, which is deny_unknown_fields.
-        &["{ value: shipped, labell: x }", "{ a: 1 }"],
     );
 }
 

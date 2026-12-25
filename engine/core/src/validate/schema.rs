@@ -1,11 +1,11 @@
-//! Definitions-schema diagnostics: what [`crate::checks`] finds in a
+//! Definitions-schema diagnostics: what [`docdefs`] finds in a
 //! definitions schema and in params against it, as diagnostics. All
 //! warnings — rendering proceeds (blanks are the placeholder feature's
 //! domain). They carry their location in the `key` arg, never in `path`
 //! (whose grammar is template box paths).
 
-use crate::checks::{Bound, Counted, Finding, check_definitions, check_params};
-use crate::definitions::Definitions;
+use docdefs::Definitions;
+use docdefs::{Bound, Counted, Finding, check_definitions, check_params};
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 

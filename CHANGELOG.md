@@ -191,8 +191,8 @@ platform binaries.
   `shojiku_authoring::reference::tables::parse`. Its `located_message()`
   is the one-string rendering they used to carry, with where the refusal
   happened; its `to_string()` is the message alone. `CoreError` and `LangPackError` no longer convert from a
-  `serde_yaml::Error`, and no crate but `shojiku-core` depends on the
-  YAML parser. An oversize font-pack manifest handed over as text
+  `serde_yaml::Error`, and no Shojiku crate depends on the YAML
+  parser directly. An oversize font-pack manifest handed over as text
   (an injected pack, or one added to the WASM session) is now refused with
   "the input is N bytes, over the 16777216-byte input cap" rather than
   "pack is N bytes, …"; one read from disk is still refused at the read.
@@ -209,25 +209,22 @@ platform binaries.
     infinite and is refused like `.inf`, where it used to be read as text.
   - A quoted string that runs over several lines must indent the
     following lines past its key.
-  - A `~` or `null` where a list or a mapping is wanted now reads as an
-    empty list or mapping, as a key with no value already did there, and as a `null`
-    already did in a locale overlay: `properties: ~` in definitions,
-    `faces: ~` in a font-pack manifest and `dateFormats: ~` in a locale
-    pack used to fail, and so did a template header's or footer's
-    `items: ~`. In a template or a definitions document, a key with no value,
-    `~` and `null` at a key whose wire type is a list or a mapping are
-    deprecated in this release: each warns `deprecated_syntax` and 0.5.0
-    refuses it (see Deprecated below). A locale pack, a locale overlay and a
-    font-pack manifest read it as empty with no warning, and refuse it once
-    the engine moves to serde-saphyr 2.1. Inside the template body or an item,
-    a `~`, a `null` and a key with no value all still fail, since those are
-    read through serde's buffering.
+  - **A key with no value where a list or a mapping is needed is a parse
+    error.** `properties:` in definitions, a template header's `items:`,
+    `faces:` in a font-pack manifest and `dateFormats:` in a locale pack
+    used to read as an empty one. The error names the key and says what an
+    empty one is: write `[]` or `{}`, or leave the key out. `enum` and
+    `items` in definitions with no value, `~` or `null` (a JSON `null` too)
+    are refused as well; they used to read as keys that were left out. The
+    optional mappings of a template (`header:`, `footer:`, `box:`) still do.
+    In a locale overlay a null still empties the builtin's list or table.
+    This form had no deprecation release (docs/architecture.md
+    § Deprecation).
   - Parse errors are worded by the new parser. An unclosed `[` or `{` is
     reported at the bracket that was opened rather than where the document
-    ended, the expected values are listed without backticks, and the
-    location reads `line L, column C`. A typed error's message leads with
-    its whole path, the unknown key included; a section of the wrong shape
-    reads "expected mapping start", and an empty font-pack manifest
+    ended, and the location reads `line L, column C`. A typed error's
+    message leads with its whole path, the unknown key included; a section
+    of the wrong shape reads "expected mapping start", and an empty font-pack manifest
     "unexpected end of input". A local tag is located at the node it tags
     (for a mapping, its first key) rather than at the tag, an unknown
     `type:` of a template section at the key rather than at its value, and
@@ -251,6 +248,11 @@ platform binaries.
 
 ### Changed
 
+- **Definitions and params are read by a crate of their own,
+  [`docdefs`](https://crates.io/crates/docdefs)**, so that another tool can
+  read the same two documents. `shojiku-core` exports its types under the
+  names they had, and the YAML door as `shojiku_core::yaml`. Nothing changes
+  for the CLI, the Docker image or the SDKs.
 - **Text is shaped by a newer HarfBuzz (harfrust 0.16, matching HarfBuzz
   15.1.0).** Every bundled example renders to the same bytes as before,
   across Latin, Japanese (horizontal and vertical), Chinese, Thai and
@@ -277,28 +279,11 @@ platform binaries.
   validation now says so, as it already did for text keys on them. A
   template that sets one renders exactly as before, with one more warning.
 - **The Rust crates are built as edition 2024 and use let chains, so
-  depending on them from crates.io needs rustc 1.88 or newer.** The crates
-  declare no `rust-version`, so an older compiler fails partway through the
-  build rather than being told the version up front. `cargo install
+  depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the
   CLI they drive is installed that way. The prebuilt CLI binaries, the
   Docker image and the five SDKs that carry the engine library need no Rust
   toolchain.
-
-### Deprecated
-
-- **A key with no value, `~` or `null` where the wire type of a key in a
-  template or a definitions document is a list or a mapping.** It still reads
-  as an empty list or mapping, with a `deprecated_syntax` warning from the
-  `validate` operation (the CLI, MCP, the Designer and the SDKs) and from
-  rendering: `properties:` in definitions, a template header's `items:`,
-  `document:` and `page:`. Write `[]` for an empty list and `{}` for an empty
-  mapping, or leave the key out. 0.5.0 refuses it. A definitions warning
-  names the key and has no `path`. Rust code that calls the parser directly
-  gets the warnings from `shojiku_core::parse_template_reporting` and
-  `shojiku_core::parse_definitions_reporting`; `parse_template` and
-  `parse_definitions` accept the same documents and do not return the
-  warnings.
 
 ### Removed
 

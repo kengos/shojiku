@@ -224,9 +224,9 @@ members (`MAX_ENUM_VALUES`) — labeled or bare.
 If a definitions file has **zero properties**, it defines no keys, so
 every template binding reports `unknown_data_key`. Validation surfaces
 the upstream cause once as `empty_definitions`. Write an empty mapping as
-`properties: {}`: a key with no value (`properties:`), `~` or `null` still
-reads as an empty mapping but is deprecated since 0.4.0 (`deprecated_syntax`,
-with the key in `key` and no `path`) and is refused from 0.5.0.
+`properties: {}`: a key with no value, `~` or `null` at `properties`,
+`required`, `displayFormats`, `enum` or `items`, or as a property's own
+schema, is a parse error.
 
 ## Limitations
 

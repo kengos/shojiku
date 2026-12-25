@@ -3,10 +3,11 @@
 // used at all, and which members can never match a value of the field's type —
 // plus which tree nodes the engine checks choices on at all (the rail's mark).
 //
-// Both mirror engine/core: `Schema::mapped` (the `(type, format)` → field-type
-// table, definitions/schema.rs) and the `definitions_enum_labels_ignored`
-// predicate (checks.rs) — labels print only for a field whose mapped
-// type is plain text. Drift-pinned against those sources.
+// Both mirror the engine's definitions reader (the crate `docdefs`):
+// `Schema::mapped` (the `(type, format)` → field-type table) and the
+// `definitions_enum_labels_ignored` predicate — labels print only for a field
+// whose mapped type is plain text. Asked of the real engine in
+// `integration/definitionsMirrors.test.ts`.
 
 import { record } from '../wire/record';
 import type { EnumRow, EnumValue } from './enumModel';

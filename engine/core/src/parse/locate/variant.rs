@@ -4,7 +4,7 @@
 //! Reading the enum itself buffers the node again, so its failure comes back
 //! with the path cut at the node, as the template parse's did. After the tag,
 //! serde reads the node as the struct the tag names; this module makes that
-//! same read on the tree ([`crate::yaml::trace`], which reads the tree as
+//! same read on the tree ([`trace`], which reads the tree as
 //! serde's re-read of the buffer does), from the node without its `type:` key, so the
 //! failure it reports is serde's first failure in the node, with the path
 //! below it. The item arms are one per [`ItemKind`], whose match the compiler
@@ -15,8 +15,8 @@ use crate::template::{
     ImageItem, Item, ItemKind, LineItem, ListItem, PageBreakItem, PageNumberItem, QrCodeItem,
     RectItem, RepeatFlowItem, RepeatItem, TableItem, TextItem,
 };
-use crate::yaml::fault::Fault;
-use crate::yaml::{Traced, Value, trace};
+use crate::yaml::Value;
+use docdefs::internal::{Failure, Traced, trace};
 use serde::de::DeserializeOwned;
 
 /// What a buffered node is read as.
@@ -29,12 +29,12 @@ pub(super) enum Holder {
 impl Holder {
     /// The node read as the enum, as the template parse read it: the failure
     /// serde reported, when this node is where it was.
-    pub(super) fn whole(self, node: &Value) -> Option<Fault> {
+    pub(super) fn whole(self, node: &Value) -> Option<Failure> {
         match self {
             Holder::Body => read::<Body>(node),
             Holder::Item => read::<Item>(node),
         }
-        .map(|traced| traced.fault)
+        .map(|traced| Failure::of_trace(&traced))
     }
 
     /// The node's first failure below its tag. `None` when the node reads

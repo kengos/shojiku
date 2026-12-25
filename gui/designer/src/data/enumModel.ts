@@ -22,8 +22,8 @@ import { enumSpelledCanonically } from './enumSource';
 import { own, readSchemaNode } from './schemaNode';
 import { type NumberRefusal, parseNumber } from './valueRules';
 
-/** The engine's member cap (`MAX_ENUM_VALUES`, engine/core definitions schema;
- * pinned by a drift test). */
+/** The engine's member cap (`MAX_ENUM_VALUES`, the crate `docdefs`;
+ * asked of the real engine in `integration/definitionsMirrors.test.ts`). */
 export const MAX_ENUM_VALUES = 256;
 
 export type EnumValue = string | number | boolean;

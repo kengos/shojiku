@@ -4,7 +4,7 @@
 //! header on [`super`]), so it carries no depth argument of its own.
 
 use super::{ArrayElement, ArrayGroup, Catalog, FieldSpec};
-use crate::definitions::{FieldType, Schema, SchemaType};
+use docdefs::{FieldType, Schema, SchemaType};
 use std::collections::{HashMap, HashSet};
 
 /// Registers one top-level-or-nested property under its dotted prefix.

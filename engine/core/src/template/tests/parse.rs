@@ -279,3 +279,15 @@ fn a_template_at_the_cap_is_still_parsed() {
     assert_eq!(template.len(), MAX_INPUT_BYTES);
     parse_template(&template).expect("the admitted maximum must parse");
 }
+
+#[test]
+fn a_header_with_no_value_is_a_band_left_out_and_its_items_are_not() {
+    let body = "  body: { type: flow, items: [] }\n";
+    let template = parse_template(&format!("sections:\n  header:\n{body}")).expect("reads");
+    assert!(template.sections.header.is_none());
+    let err =
+        parse_template(&format!("sections:\n  header:\n    items:\n{body}")).expect_err("refused");
+    let CoreError::Located { path, message, .. } = &err else { panic!("{err:?}") };
+    assert_eq!(path, "sections.header.items");
+    assert!(message.contains("an empty list is `[]`"), "{message}");
+}

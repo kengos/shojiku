@@ -1,8 +1,9 @@
 // The engine facts the display controls mirror, pinned to the engine's own
 // sources so a change there reds here: the unit keys every pack declares, the
-// decimal-places clamp, the bold spelling the template style accepts, and the
-// display-variant entry's shape. (The currency suggestions are pinned beside
-// their list, `panel/defaultsModel.test.ts`.)
+// decimal-places clamp, and the bold spelling the template style accepts. (The
+// currency suggestions are pinned beside their list,
+// `panel/defaultsModel.test.ts`; what definitions accept is asked of the real
+// engine in `integration/definitionsMirrors.test.ts`.)
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -32,11 +33,10 @@ describe('the engine sources the display controls mirror', () => {
     expect([...UNIT_SUGGESTIONS]).toEqual(everywhere);
   });
 
-  it('stops decimal places where the formatter clamps them, on a u32 wire', () => {
+  it('stops decimal places where the formatter clamps them', () => {
     expect(read('engine/formatter/src/format/number.rs')).toContain(
       `const MAX_PRECISION: u32 = ${MAX_PRECISION};`,
     );
-    expect(read('engine/core/src/definitions/schema.rs')).toContain('pub precision: Option<u32>,');
   });
 
   it('writes the bold spelling the template style accepts', () => {
@@ -46,14 +46,5 @@ describe('the engine sources the display controls mirror', () => {
       return [...body.matchAll(/^\s+([A-Z][A-Za-z]*),$/gm)].map((m) => m[1].toLowerCase());
     };
     expect(variants('FontWeight')).toContain(BOLD);
-  });
-
-  it('writes a display variant as the engine reads one: an id and an optional label', () => {
-    const schema = read('engine/core/src/definitions/schema.rs');
-    const body = schema.split('pub struct FormatVariant {')[1]?.split('}')[0] ?? '';
-    expect(body).toContain('pub id: String,');
-    expect(body).toContain('pub label: Option<String>,');
-    expect(body.match(/pub \w+:/g)).toHaveLength(2);
-    expect(schema).toContain('pub display_formats: Vec<FormatVariant>,');
   });
 });

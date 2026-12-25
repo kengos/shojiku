@@ -11,8 +11,6 @@
 //! this crate is deliberately renderer-agnostic.
 
 mod catalog;
-mod checks;
-mod definitions;
 mod doors;
 mod edges;
 mod error;
@@ -20,23 +18,23 @@ pub mod facts;
 mod geometry;
 mod interpolate;
 mod length;
-mod params;
 mod parse;
-mod read;
 mod ruby;
 #[cfg(feature = "schema")]
 mod schema;
 mod style;
 mod template;
+#[cfg(test)]
+mod testing;
 mod validate;
-pub mod yaml;
 
 pub use catalog::{ArrayElement, Catalog, FieldSpec};
-pub use definitions::{
+pub use docdefs::yaml;
+pub use docdefs::{
     Definitions, EnumEntry, FieldType, FormatVariant, LabeledEnumValue, MAX_ENUM_VALUES,
-    MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType,
+    MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType, is_blank, resolve_path,
 };
-pub use doors::{parse_definitions, parse_definitions_reporting, parse_params};
+pub use doors::{parse_definitions, parse_params};
 pub use edges::{EdgeSpec, EdgeValue};
 pub use error::CoreError;
 pub use geometry::{
@@ -46,7 +44,6 @@ pub use geometry::{
 };
 pub use interpolate::{Segment, parse_segments};
 pub use length::{DEFAULT_FONT_SIZE_PT, FontRel, Length, PhysicalUnit};
-pub use params::{is_blank, resolve_path};
 pub use ruby::{
     LinePlacement, MAX_NOTE_LEN, MAX_RUBY_LEN, RubySegment, RubyWarning, parse_aozora_ruby,
 };
@@ -66,7 +63,7 @@ pub use template::{
     MAX_RUBY_ENTRIES, MAX_SPANS, MarkBinding, Markup, NamedFormat, NamedFormatKind, PageBreakItem,
     PageNumberItem, QrCodeItem, RectItem, Repeat, RepeatFlowItem, RepeatItem, RowConditionalStyle,
     RowSpec, RubyPair, Sections, Span, TableHeaderSpec, TableItem, Template, TemplateDefaults,
-    TextItem, TextMark, parse_template, parse_template_reporting,
+    TextItem, TextMark, parse_template,
 };
 pub use validate::validate;
 pub use yaml::MAX_INPUT_BYTES;

@@ -7,7 +7,8 @@ parse
 message: the key `id` appears twice in one mapping at `.`, line 2 column 1
 
 ## lang-empty-value-table.yml
-ok id=xx dateFormats={}
+parse
+message: dateFormats: a mapping is needed here, but there is no value (an empty mapping is `{}`) at line 2, column 12
 
 ## lang-integer-past-64-bits.yml
 parse
@@ -22,7 +23,8 @@ parse
 message: mapping key `1` is not a string; every key must be one (quote it if it is a name) at `dateFormats`, line 3 column 3
 
 ## lang-null-table.yml
-ok id=xx dateFormats={}
+parse
+message: dateFormats: a mapping is needed here, but there is no value (an empty mapping is `{}`) at line 2, column 14
 
 ## lang-ok-minimal.yml
 ok id=xx dateFormats={}
@@ -51,7 +53,8 @@ error
 message: the key `version` appears twice in one mapping at `.`, line 2 column 1
 
 ## manifest-empty-value-faces.yml
-ok version=1 license=OFL-1.1 faces=0
+error
+message: faces: a list is needed here, but there is no value (an empty list is `[]`) at line 3, column 6
 
 ## manifest-empty.yml
 error
@@ -66,7 +69,8 @@ error
 message: mapping key `1` is not a string; every key must be one (quote it if it is a name) at `.`, line 4 column 1
 
 ## manifest-null-faces.yml
-ok version=1 license=OFL-1.1 faces=0
+error
+message: faces: a list is needed here, but there is no value (an empty list is `[]`) at line 3, column 8
 
 ## manifest-ok.yml
 ok version=1 license=OFL-1.1 faces=1
@@ -81,11 +85,11 @@ message: local YAML tags (`!name`) are not supported at `license`, line 2 column
 
 ## manifest-unknown-key.yml
 error
-message: licence: unknown field `licence`, expected one of version, license, redistributable, embeddingAttested, faces at line 4, column 1
+message: licence: unknown field `licence`, expected one of `version`, `license`, `redistributable`, `embeddingAttested`, `faces` at line 4, column 1
 
 ## manifest-unknown-weight.yml
 error
-message: faces[0].weight: unknown variant `heavyish`, expected one of normal, bold at line 7, column 13
+message: faces[0].weight: unknown variant `heavyish`, expected `normal` or `bold` at line 7, column 13
 
 ## overlay-duplicate-key.yml
 parse

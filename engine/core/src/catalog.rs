@@ -15,7 +15,7 @@
 //! over a parsed schema — the same arrangement the template tree relies
 //! on. Pinned by `nesting_at_the_parse_cap_flattens`.
 
-use crate::definitions::{Definitions, FieldType};
+use docdefs::{Definitions, FieldType};
 use std::collections::{HashMap, HashSet};
 
 mod flatten;

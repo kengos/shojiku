@@ -6,7 +6,7 @@
 
 use super::*;
 use crate::Length;
-use crate::validate::deprecated::{DEPRECATED_FORMS, DeprecatedForm, NULL_AS_EMPTY};
+use crate::validate::deprecated::{DEPRECATED_FORMS, DeprecatedForm};
 use crate::validate::validate_with;
 use shojiku_diagnostics::{ArgValue, Deprecation, Severity};
 
@@ -111,6 +111,4 @@ fn every_deprecated_form_is_removed_in_a_later_release_not_yet_reached() {
     };
     assert_windows_open(&windows(DEPRECATED_FORMS));
     assert_windows_open(&windows(&[PROBE]));
-    // The form that the parse recognises is checked by the same window test as the table rows.
-    assert_windows_open(&[("a null read as an empty list or mapping", NULL_AS_EMPTY)]);
 }

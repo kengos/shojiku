@@ -53,14 +53,6 @@ updates:
         versions: [">=0.3"]
       - dependency-name: pkcs8
         versions: [">=0.11"]
-      # Held below 2.1: serde-saphyr 2.1 refuses a YAML null (`~`, `null`, or a
-      # key with no value) where the field's type is a list or a mapping.
-      # shojiku 0.3.0 read a key with no value there as an empty list or
-      # mapping, so refusing it needs a deprecation release first
-      # (docs/architecture.md § Deprecation). Remove this entry together with
-      # the upper bound in engine/Cargo.toml.
-      - dependency-name: serde-saphyr
-        versions: [">=2.1"]
       # Held at 0.16.0: 0.16.1 raises the operation limit of one shaping call
       # (engine/Cargo.toml says why that is a decision of its own). Remove this
       # entry together with the exact version in engine/Cargo.toml.

@@ -48,9 +48,10 @@ sections:
 
 Write an empty list as `[]` and an empty mapping as `{}` (`items: []`,
 `document: {}`), or leave the key out. A key with no value (`items:`), `~` or
-`null` where the wire type of a key is a list or a mapping still reads as an
-empty list or mapping but is deprecated since 0.4.0 (`deprecated_syntax`,
-with the key in `path`) and is refused from 0.5.0.
+`null` where a list or a mapping is needed is a parse error. A few optional
+mappings read it as a key left out instead: `header:` and `footer:` of
+`sections`, `box:`, `style:` and `formats:` of `defaults`, and a table's
+`header:`.
 
 ## Top-level keys
 

@@ -1,5 +1,5 @@
 //! The typed parse of a template: the read every document takes
-//! ([`crate::read`]), with the two steps only a template needs.
+//! ([`docdefs`]), with the two steps only a template needs.
 //!
 //! Its nesting is bounded first, on the tree ([`nesting`]): the typed parse
 //! recurses far deeper per level than the tree did, so how deep it may go is
@@ -21,20 +21,17 @@
 //! top-level template keys) keep full path + accurate location.
 
 use crate::error::CoreError;
-use crate::read::{self, Noted};
+use docdefs::internal::document;
 use serde::de::DeserializeOwned;
 
 /// Reads `input` as a template, whose items are the tagged enum the module
 /// doc warns about: their nesting is bounded first (see [`nesting`]), and an
 /// in-item failure is re-located to the item that raised it (see
-/// [`locate`]). Also returns the path of each null node that the typed read
-/// accepted as an empty list or mapping.
-pub(crate) fn parse_template_checked<T: DeserializeOwned>(
-    input: &str,
-) -> Result<Noted<T>, CoreError> {
-    let doc = read::document(input, "template")?;
+/// [`locate`]).
+pub(crate) fn parse_template_checked<T: DeserializeOwned>(input: &str) -> Result<T, CoreError> {
+    let doc = document(input, "template")?;
     nesting::template(doc.tree())?;
-    doc.typed_noting_nulls()
+    doc.typed()
         .map_err(|err| match locate::item_fault(doc.tree(), &err) {
             Some(found) => CoreError::in_item("template", err, found),
             // A typed read is never refused for size, so no byte count is read.

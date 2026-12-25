@@ -108,6 +108,18 @@ fn overlay_null_overwrites_a_scalar() {
 }
 
 #[test]
+fn overlay_null_clears_a_table_and_a_list_and_an_empty_mapping_keeps_the_table() {
+    let load = |overlay: &str| {
+        LangPack::builtin("ja-JP", Some(overlay))
+            .expect("merge")
+            .expect("ja")
+    };
+    assert!(!load("dateFormats: {}").date_formats.is_empty());
+    assert!(load("dateFormats: ~").date_formats.is_empty());
+    assert!(load("weekdaysShort: ~").weekdays_short.is_empty());
+}
+
+#[test]
 fn invalid_overlay_yaml_is_a_parse_error() {
     let r = LangPack::builtin("ja-JP", Some(": not yaml: ["));
     assert!(matches!(r, Err(LangPackError::Parse(_))));

@@ -41,8 +41,8 @@ export const FORMAT_DEFAULT_TYPES: readonly string[] = [
  * types, and an entry that works on two while silently re-typing the value on
  * the rest is worse than one refused outright.
  *
- * Mirrors `FieldType::from_name` (`engine/core/src/definitions/schema.rs`) —
- * a drift-guard test pins the set. */
+ * Mirrors `FieldType::from_name` (the crate `docdefs`);
+ * `integration/definitionsMirrors.test.ts` asks the real engine for each. */
 export const RESERVED_FORMAT_NAMES: readonly string[] = [
   'string',
   'number',
