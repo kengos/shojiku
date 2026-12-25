@@ -53,8 +53,8 @@ export function TableTextSection(props: ItemPanelProps) {
         host={{ fontFamilies, verticalAlign: valign, fill: false }}
         onOp={(op: Op | null) => applyPanelOp(controller, op)}
       />
-      {/* Letter spacing is inherited by every cell like the keys above; the
-          table's decoration line and alignment box are not (`styleSurfaces`). */}
+      {/* Letter spacing is inherited by every cell like the keys above. A table
+          takes no decoration line, and its alignment is among the fields above. */}
       <TextLookFields
         type="table"
         path={path}

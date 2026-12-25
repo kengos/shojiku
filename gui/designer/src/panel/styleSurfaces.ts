@@ -1,10 +1,11 @@
-// Which text-and-box style controls an item TYPE is offered, as data. The rule
-// over every row: a control appears only on the types whose engine HONOURS the
-// key — a key the layout ignores for a type would be a control that changes
-// nothing (the table's vertical-alignment precedent). Each set below cites the
-// layout code that decides it, read from the engine source rather than the
-// reference prose. Framework-free; every lookup is a real `Set`.
+// Which text-and-box style controls an item TYPE is offered. A control appears
+// only on the types whose engine honours the key: on any other type it would
+// change nothing. Which style keys a type takes is read from the engine's key
+// catalog (`itemTakesStyle`). The sets here are what the catalog does not state:
+// which types get the text section, and facts it only describes in prose, each
+// citing the layout code that decides it. Framework-free.
 
+import { itemStyleKeys, itemTakesStyle } from '@shojiku/designer-core';
 import { hasCapability } from './itemPanelProps';
 
 /** Types whose OWN text the typography keys style (font, size, weight, slant,
@@ -17,56 +18,7 @@ export const TEXT_SURFACE_TYPES: ReadonlySet<string> = new Set(['text', 'page_nu
  * their own — a container's text keys reach its children through the cascade. */
 export const TEXT_INHERIT_TYPES: ReadonlySet<string> = new Set(['container']);
 
-/** Types letter spacing is offered on: the three text surfaces draw it, and a
- * container's and a table's own value is inherited by everything they hold
- * (`letterSpacing` is in the engine's inherited set, and a table's own style is
- * what its cells inherit — `table/atom.rs`). */
-export const LETTER_SPACING_TYPES: ReadonlySet<string> = new Set([
-  'text',
-  'page_number',
-  'list',
-  'container',
-  'table',
-]);
-
-/** Types that honour `verticalAlign` on their own box: plain text and a page
- * number (`text_block`). A list, an image, a QR code and a container do not —
- * the two atoms always centre, a container never reads it. */
-export const VALIGN_TYPES: ReadonlySet<string> = new Set(['text', 'page_number']);
-
-/** Types that honour `textOverflow`: the two `text_block` surfaces. A list cuts
- * each entry to one line with an ellipsis whatever the key says. */
-export const TEXT_OVERFLOW_TYPES: ReadonlySet<string> = new Set(['text', 'page_number']);
-
-/** Types that honour `textDecoration` (not inherited, so a container's would
- * reach nothing). */
-export const DECORATION_LINE_TYPES: ReadonlySet<string> = TEXT_SURFACE_TYPES;
-
-/** Types that honour `overflow` on their own box: a container. The two
- * sub-template frames (a repeat cell, a card) honour it too, and carry it on
- * their own form. */
-export const OVERFLOW_TYPES: ReadonlySet<string> = new Set(['container']);
-
-/** Types whose own painting takes `opacity`. Everything with a decoration tab
- * except a `table` (its grid is always drawn opaque). A `line` keeps its alpha
- * at the same `style.opacity` key (`atoms.rs` hands it to the stroke), but its
- * value is its own alone: its wire takes no `styleNames`, and nothing above it
- * reaches its stroke style. */
-export const OPACITY_TYPES: ReadonlySet<string> = new Set([
-  'text',
-  'page_number',
-  'list',
-  'image',
-  'qr_code',
-  'container',
-  'rect',
-  'char_grid',
-  'ellipse',
-  'checkbox',
-  'line',
-]);
-
-/** Of `OPACITY_TYPES`, the ones where it reaches only the item's own FILL and
+/** The types on which `opacity` reaches only the item's own FILL and
  * BORDER: a QR code's modules stay opaque (scannability), and a container's
  * opacity is not group compositing, so its children are untouched. */
 export const OPACITY_DECORATION_ONLY: ReadonlySet<string> = new Set(['qr_code', 'container']);
@@ -85,13 +37,6 @@ export const PADDING_TYPES: ReadonlySet<string> = new Set([
   'table',
 ]);
 
-/** A `char_grid`'s glyph keys: its characters take colour, face, weight and
- * slant, and a size only when the ITEM authors one (otherwise the cell decides,
- * `char_grid.rs`). Line height and letter spacing are not honoured for its
- * cells, so they are not offered; alignment is, where the engine declares
- * `char_grid.textAlign` (`charGridTextKeys`). */
-export const CHAR_GRID_GLYPH_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle'] as const;
-
 /** The capability under which a `char_grid` honours its own `textAlign`: a
  * partly filled line moves toward its end (downward when vertical). */
 export const CHAR_GRID_ALIGN_CAPABILITY = 'char_grid.textAlign';
@@ -102,11 +47,12 @@ export const CHAR_GRID_ALIGN_CAPABILITY = 'char_grid.textAlign';
  * size follows the cell and the alignment is the start of the line. */
 export const CHAR_GRID_OWN_KEYS: ReadonlySet<string> = new Set(['fontSize', 'textAlign']);
 
-/** A `char_grid`'s text rows against this engine. */
+/** The style keys a `char_grid` takes on this engine, for the typography rows to
+ * pick theirs from. Its alignment came later than the item, under a capability
+ * of its own. */
 export function charGridTextKeys(capabilities: readonly string[] | undefined): readonly string[] {
-  return hasCapability(capabilities, CHAR_GRID_ALIGN_CAPABILITY)
-    ? [...CHAR_GRID_GLYPH_KEYS, 'textAlign']
-    : CHAR_GRID_GLYPH_KEYS;
+  const align = hasCapability(capabilities, CHAR_GRID_ALIGN_CAPABILITY);
+  return itemStyleKeys('char_grid').filter((key) => align || key !== 'textAlign');
 }
 
 /** The section-level `?` for the text section: only where the section does
@@ -125,10 +71,10 @@ export function textHelpKey(type: string): string | undefined {
 
 /** Which overflow key the type honours, if any. */
 export function overflowKeyOf(type: string): 'textOverflow' | 'overflow' | null {
-  if (TEXT_OVERFLOW_TYPES.has(type)) {
+  if (itemTakesStyle(type, 'textOverflow')) {
     return 'textOverflow';
   }
-  return OVERFLOW_TYPES.has(type) ? 'overflow' : null;
+  return itemTakesStyle(type, 'overflow') ? 'overflow' : null;
 }
 
 /** The fill-and-border section's title: a `line`'s is its stroke, and a
@@ -153,12 +99,14 @@ export function openingSection(
   return (preferred ?? sections[0])?.id;
 }
 
-/** Whether the type's opacity field is offered against this engine: a type in
- * `OPACITY_TYPES`, `style.opacity` declared, and for an image `image.opacity`
- * too (the asset's own alpha arrived on its own key). */
+/** Whether the type's opacity field is offered against this engine: the type
+ * takes the key, `style.opacity` is declared, and for an image `image.opacity`
+ * too (the asset's own alpha arrived on its own key). A `line` is named here
+ * because its `style:` is a shape of its own (`LineStyle`), whose `opacity` the
+ * catalog does not list among the item's style keys. */
 export function opacityOffered(type: string, capabilities: readonly string[] | undefined): boolean {
   return (
-    OPACITY_TYPES.has(type) &&
+    (type === 'line' || itemTakesStyle(type, 'opacity')) &&
     hasCapability(capabilities, 'style.opacity') &&
     (type !== 'image' || hasCapability(capabilities, 'image.opacity'))
   );

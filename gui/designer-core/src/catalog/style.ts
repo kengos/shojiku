@@ -46,6 +46,11 @@ export function itemStyleKeys(type: string): readonly string[] {
   return itemBranch(type)?.['x-shojiku-style-keys'] ?? [];
 }
 
+/** Whether `key` changes what an item of `type` draws (`itemStyleKeys`). */
+export function itemTakesStyle(type: string, key: string): boolean {
+  return itemStyleKeys(type).includes(key);
+}
+
 /** The style keys a rich-text span paints with, in `Style` field order. */
 export function spanStyleKeys(): readonly string[] {
   return defs().Span['x-shojiku-style-keys'];

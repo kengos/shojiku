@@ -4,9 +4,11 @@ export { itemTypes } from './catalog/defs';
 export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';
+export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
 export {
   itemInitialOverrides,
   itemStyleKeys,
+  itemTakesStyle,
   type StyleKeyFacts,
   spanStyleKeys,
   styleKeyFacts,

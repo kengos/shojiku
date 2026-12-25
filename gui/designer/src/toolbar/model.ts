@@ -8,7 +8,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readBorder } from '../panel/borderModel';
 import { readRadius } from '../panel/borderRadius';
-import { BORDERABLE_TYPES, type BorderView, type RadiusView } from '../panel/borderTypes';
+import { type BorderView, hasBorderBox, type RadiusView } from '../panel/borderTypes';
 import { hasCapability } from '../panel/itemPanelProps';
 import { type ItemView, registryNames } from '../panel/itemView';
 import { STYLE_FIELDS } from '../panel/styleFieldSpecs';
@@ -56,7 +56,7 @@ export interface ToolbarModel {
 }
 
 /** Derive the toolbar model from an item view + the effective resolution.
- * Mirrors the panel's styled-type set (`BORDERABLE_TYPES`): the three text
+ * Only a type with a border box gets controls (`hasBorderBox`): the three text
  * surfaces (`text`, `page_number`, `list`) get typography + text color, and so
  * does a `table` — its own style's text
  * properties are what every cell inherits (the panel's 「文字」 section writes the
@@ -65,7 +65,7 @@ export interface ToolbarModel {
  * `qr_code`) get fill color; all get the style picker and the border control.
  * Any other type (or `null`) → no controls. */
 export function readToolbar(view: ItemView | null, eff: EffectiveStyles): ToolbarModel | null {
-  if (view === null || !BORDERABLE_TYPES.has(view.type)) {
+  if (view === null || !hasBorderBox(view.type)) {
     return null;
   }
   const typography = TYPOGRAPHY_TYPES.has(view.type);

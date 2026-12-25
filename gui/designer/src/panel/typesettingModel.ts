@@ -4,20 +4,14 @@
 // types read which key, which options an engine declares, and what a pick
 // authors. Framework-free; the section component renders over it.
 //
-// Every row is read from the layout code that consults the resolved value, not
-// from the reference prose (`engine/layout/src/engine/`): a plain text block
-// reads all six (`text.rs` → `vblock.rs`, `block/lines.rs`); a page number in a
-// band reads all six (`band.rs`); a table's cells inherit the table's style and
-// read all six (`table/rows.rs`, `rows/measure.rs`); a container reads none
-// itself and hands all six to what it holds (`container.rs`); a list reads only
-// the vertical three — its entries never wrap, its trim is forced to
-// `space_all` and nothing hangs (`list.rs`, `list/vertical.rs`); a char_grid
-// reads only tate-chu-yoko, and only while its OWN `writingMode` field is
-// vertical (`char_grid.rs` — its direction is not a style key). Horizontal
-// `spans` never hang punctuation (`wrap/rich.rs` hard-codes none), so a
-// spans-carrying text drops that key while it is horizontal.
+// Which type takes which key is read from the engine's key catalog. When a key
+// has an effect is not in it, and is read from the layout code here: a char_grid
+// combines digits only while its OWN `writingMode` field is vertical
+// (`char_grid.rs` — its direction is not a style key), and horizontal `spans`
+// never hang punctuation (`wrap/rich.rs` hard-codes none), so a spans-carrying
+// text drops that key while it is horizontal.
 
-import { enumValues, type Op } from '@shojiku/designer-core';
+import { enumValues, itemTakesStyle, type Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { hasCapability } from './itemPanelProps';
 
@@ -44,16 +38,6 @@ const VERTICAL_KEYS: readonly TypesettingKey[] = [
   'textOrientation',
   'textCombineUpright',
 ];
-
-/** Which keys each type's engine reads (see the header for the citations). */
-const KEYS_BY_TYPE: Readonly<Record<string, readonly TypesettingKey[]>> = {
-  text: TYPESETTING_KEYS,
-  page_number: TYPESETTING_KEYS,
-  table: TYPESETTING_KEYS,
-  container: TYPESETTING_KEYS,
-  list: VERTICAL_KEYS,
-  char_grid: ['textCombineUpright'],
-};
 
 /** The wire's vertical writing mode (`WritingMode::VerticalRl`). */
 export const VERTICAL_RL = 'vertical_rl';
@@ -152,8 +136,9 @@ export function typesettingKeys(
   subject: TypesettingSubject,
   capabilities: readonly string[] | undefined,
 ): readonly TypesettingKey[] {
-  const keys = Object.hasOwn(KEYS_BY_TYPE, subject.type) ? KEYS_BY_TYPE[subject.type] : [];
-  return keys.filter((key) => keyOffered(subject, key, capabilities));
+  return TYPESETTING_KEYS.filter(
+    (key) => itemTakesStyle(subject.type, key) && keyOffered(subject, key, capabilities),
+  );
 }
 
 /** The key's options this engine can take. */

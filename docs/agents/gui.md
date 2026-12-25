@@ -321,8 +321,12 @@ definitions
 - **Property Panel** exposes data binding, format selection (type-dependent:
   datetime/currency/quantity variants), style, box, layout mode, page break
   behavior, visibility conditions, and signature field settings.
-  It holds the style keys it edits and the engine default values as GUI-side
-  data. Those tables are checked against the engine's key catalog
+  Which keys an item type takes is read from the engine's key catalog. Once the
+  catalog lists a key on a type, letter spacing, decoration lines, vertical
+  alignment, overflow, typesetting, the link and the named styles appear on that
+  type, if it has the tab that holds the control. Which types get the text
+  section is a GUI-side set (`panel/styleSurfaces.ts`). The engine default values
+  and the inherited keys are GUI-side data, checked against the catalog
   (`agents/engine.md` § The key catalog) in `panel/keyCatalog.test.ts`; its
   header and case names say which table is held in which direction.
   The values of a choice (`textAlign`, `fit`) are read from the catalog

@@ -108,7 +108,7 @@ resolved style.
   author what the cascade already yields; `normal` appears only as a cascade
   override, never as a default restated. `null` = dispatch nothing.
 - `toolbar/model.ts` — pure toolbar model: `readToolbar` (the
-  selection-context control set keyed off `BORDERABLE_TYPES`; the three text
+  selection-context control set keyed off `hasBorderBox`; the three text
   surfaces (`text`, `page_number`, `list`) AND `table`
   get the text cluster, because a table's own style is what its cells inherit
   (the same keys as the panel's 「文字（表全体）」 section) and a table fill is never

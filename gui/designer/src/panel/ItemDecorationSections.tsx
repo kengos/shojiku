@@ -14,7 +14,7 @@ import { FillBorderFields, hasFillBorder } from './FillBorderFields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { enumSummary, fillSectionSummary, opacitySummary } from './itemSectionSummaries';
 import { type ItemSection, textSections } from './itemTextSections';
-import { STYLE_NAMES_WIRE_TYPES } from './itemView';
+import { takesStyleNames } from './itemView';
 import { OpacityField } from './OpacityField';
 import { OverflowField, overflowOffered } from './OverflowFields';
 import { PanelSection } from './PanelSection';
@@ -93,7 +93,7 @@ export function ItemDecorationSections(props: ItemPanelProps) {
       ),
     });
   }
-  if (STYLE_NAMES_WIRE_TYPES.has(type)) {
+  if (takesStyleNames(type)) {
     sections.push({
       id: 'item.styleNames',
       title: t('panel.field.styleNames'),

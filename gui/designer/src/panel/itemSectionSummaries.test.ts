@@ -64,6 +64,7 @@ describe('item text and stroke summaries', () => {
         l: { type: 'line', style: { width: 2, color: '#112233' } },
         m: { type: 'checkbox', style: { borderWidth: 1, backgroundColor: '#eeeeee' } },
         r: { type: 'rect' },
+        g: { type: 'char_grid', style: { borderWidth: 2 } },
       })[p];
     expect(fillSectionSummary(i18n, read, 'l', 'line', '')).toBe(
       ['2pt', '#112233'].join('panel.tableSection.sep'),
@@ -72,5 +73,9 @@ describe('item text and stroke summaries', () => {
       ['1pt', 'panel.tableSection.band.fill(#eeeeee)'].join('panel.tableSection.sep'),
     );
     expect(fillSectionSummary(i18n, read, 'r', 'rect', '')).toBe('panel.tableSection.band.unset');
+    // A char_grid's `borderWidth` is its ruling, which has a section of its own.
+    expect(fillSectionSummary(i18n, read, 'g', 'char_grid', '')).toBe(
+      'panel.tableSection.band.unset',
+    );
   });
 });

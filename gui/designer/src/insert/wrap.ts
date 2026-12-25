@@ -30,7 +30,7 @@
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { typeFitsOwner } from '../canvas/dnd';
-import { REQUIRED_BOX_WIRE_TYPES } from '../panel/itemView';
+import { requiresBox } from '../panel/itemView';
 import { ownerPathOf } from '../tree/itemsPath';
 import { seqPosition } from '../tree/reorder';
 import { record } from '../wire/record';
@@ -216,7 +216,7 @@ function splitPosition(node: Node, flowBody: boolean): { box: Node; item: Node }
     rest.w = '100%';
   }
   const item: Node = { ...node, box: rest };
-  if (Object.keys(rest).length === 0 && !REQUIRED_BOX_WIRE_TYPES.has(String(node.type))) {
+  if (Object.keys(rest).length === 0 && !requiresBox(String(node.type))) {
     delete item.box;
   }
   return { box: moved, item };

@@ -10,7 +10,7 @@
 //
 // Every mount must be on a node whose wire takes `styleNames` — the key is
 // `deny_unknown_fields`-checked, so a tick anywhere else stops the document
-// parsing. The item sites: `StyleSection` (gated on `STYLE_NAMES_WIRE_TYPES`,
+// parsing. The item sites: `StyleSection` (gated on `takesStyleNames`,
 // because the decoration tab also serves a `line`), `CharGridSection` (a
 // `char_grid` takes it) and `SpanInspector` (a span takes it). The table's
 // band-level lists go through `AdvancedStyles`, with `keys` naming the wire slot

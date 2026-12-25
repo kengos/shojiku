@@ -8,6 +8,7 @@
 // reads as unset, never as a crash — and no lookup indexes a plain-object table
 // with a document-derived key.
 
+import { itemKeyFacts, itemTypes } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 
@@ -19,9 +20,8 @@ export type BoxAxis = (typeof BOX_AXES)[number];
 /** The types this app treats as having no `box:` — `line` draws from
  * `from`/`to` points, `page_break` takes only `id`, and the engine rejects the
  * key on either as a parse error (`deny_unknown_fields`). The ONE home for
- * that: the placement tab, the placement classifier, canvas manipulation and
- * the band placement of an insert all consult this set rather than each
- * keeping its own type list.
+ * that: the placement classifier, canvas manipulation and the band placement of
+ * an insert all consult this set rather than each keeping its own type list.
  *
  * It is NOT the wire's full boxless list, and the difference is deliberate.
  * Of the 15 `Item` variants, FOUR omit `box_`: these two plus `repeat` and
@@ -33,60 +33,37 @@ export type BoxAxis = (typeof BOX_AXES)[number];
  * different predicate and is enforced where it belongs. */
 export const BOXLESS_TYPES: ReadonlySet<string> = new Set(['line', 'page_break']);
 
-/** The WIRE's boxless list — all four `Item` variants that omit `box_`, so
- * authoring `box.w` on any of them is the same `deny_unknown_fields` parse
- * error that stops the whole document rendering.
+/** Whether the engine takes no `box:` on an item of `type`: writing the key on
+ * one stops the whole document from parsing. False for a type the engine does
+ * not know.
  *
- * It exists BESIDE `BOXLESS_TYPES` rather than replacing it because the two
- * answer different questions, and the comment above says so: that set is the
- * CANVAS/placement one, whose boxless arm short-circuits before the reorder
- * classification, so putting the repeaters in it would take drag-reordering
- * away from two types that legitimately have it in a flow body.
- *
- * What that split missed is that the same set also gated the placement TAB.
- * The repeaters therefore reached `applicableTabs` as ordinary boxed items and
- * came back with `['box']` — for `repeat`, its ONLY tab — so the one control
- * the panel offered was the one that breaks the file. The tab gate reads the
- * wire truth; nothing else does. */
-export const NO_BOX_WIRE_TYPES: ReadonlySet<string> = new Set([
-  ...BOXLESS_TYPES,
-  'repeat',
-  'repeat_flow',
-]);
+ * True for `repeat` and `repeat_flow` too, which `BOXLESS_TYPES` leaves out for
+ * the canvas's sake (above), so a surface that would WRITE a box asks this. */
+export function takesNoBox(type: string): boolean {
+  return itemTypes().includes(type) && itemKeyFacts(type, 'box') === undefined;
+}
 
-/** The mirror of `NO_BOX_WIRE_TYPES`: the `Item` variants whose `box` is a
- * REQUIRED wire key (the field has no `#[serde(default)]`), so an edit that
- * removes the key authors a parse error. Pinned to the engine source by
- * `noBoxWire.test.ts`. */
-export const REQUIRED_BOX_WIRE_TYPES: ReadonlySet<string> = new Set(['rect']);
+/** Whether an item of `type` is invalid without its `box:`, so an edit that
+ * empties the box must leave the key in place. */
+export function requiresBox(type: string): boolean {
+  return itemKeyFacts(type, 'box')?.required === true;
+}
 
-/** The `Item` variants whose wire takes `styleNames` — the gate on the
- * named-style picker. `LineItem` (like `repeat`, `repeat_flow` and
- * `page_break`) has no such field and denies unknown ones, so one tick of a
- * picker mounted there authored a key that stops the WHOLE document parsing.
- * Pinned to the engine source by `styleNamesWire.test.ts`. */
-export const STYLE_NAMES_WIRE_TYPES: ReadonlySet<string> = new Set([
-  'text',
-  'char_grid',
-  'container',
-  'table',
-  'image',
-  'qr_code',
-  'list',
-  'page_number',
-  'rect',
-  'ellipse',
-  'checkbox',
-]);
+/** Whether the engine takes `styleNames` on an item of `type` — the gate on the
+ * named-style picker. On any other type (a `line`), one pick would write a key
+ * that stops the whole document from parsing. */
+export function takesStyleNames(type: string): boolean {
+  return itemKeyFacts(type, 'styleNames') !== undefined;
+}
 
 /** The two FORM MARKS — the box-inscribed vector shapes whose *presence* is
  * content (`engine/core/src/template/marks.rs`). They share a wire family, a
  * presence predicate, and a paint rule that is emphatically NOT the border
  * box's: `Ctx::shape_paint` strokes one closed path, reducing a per-side
  * `borderWidth` map to its top side with a warning and ignoring `borderRadius`
- * outright. So they are their own set rather than members of
- * `BORDERABLE_TYPES` — the item panel's content and decoration gates, the
- * content router and the decoration tab all consult this one home. */
+ * outright. So they are their own set, and `hasBorderBox` is false for them. The
+ * item panel's content and decoration gates, the content router and the
+ * decoration tab all consult this one home. */
 export const MARK_TYPES: ReadonlySet<string> = new Set(['ellipse', 'checkbox']);
 
 export interface ItemView {

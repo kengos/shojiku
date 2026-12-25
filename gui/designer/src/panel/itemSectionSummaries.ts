@@ -6,7 +6,7 @@
 import { enumValues, type ReadFn } from '@shojiku/designer-core';
 import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { hasAnyBorder, readBorder } from './borderModel';
-import { BORDERABLE_TYPES, type BorderView } from './borderTypes';
+import { type BorderView, hasBorderBox } from './borderTypes';
 import { MARK_TYPES } from './itemView';
 import { readLineStyle } from './lineModel';
 import { readShapeStyle } from './shapeStyle';
@@ -83,7 +83,7 @@ export function fillSectionSummary(
     const shape = readShapeStyle(read, path);
     return strokeSummary(i18n, shape.strokeWidth, shape.strokeColor, shape.fill);
   }
-  return fillSummary(i18n, fill, BORDERABLE_TYPES.has(type) ? readBorder(read, path) : null);
+  return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null);
 }
 
 function strokeSummary(i18n: SummaryI18n, width: string, color: string, fill: string): string {

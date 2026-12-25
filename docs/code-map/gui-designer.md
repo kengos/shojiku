@@ -724,8 +724,7 @@ services/props; nothing in the component reads the singleton.
   reads a generic type argument as a tag, so a rule that must exempt a module
   exempts it BY PATH). `engineWire.ts` reads the engine's template STRUCTS
   off disk (`itemVariants`/`structBody`/`templateSources`) for the drift guards
-  that derive a panel's type set from the wire (`panel/noBoxWire`,
-  `panel/styleNamesWire`, `ids/idWire`). `itemTypes.ts` is the 15 wire item
+  that compare a designer copy with the wire (`ids/idWire`). `itemTypes.ts` is the 15 wire item
   types as a literal for jsdom suites, which cannot read the engine source;
   `ids/idWire.test.ts` asserts it equals the `Item` enum. `schemaHost.tsx` is
   the catalog section's two hosts over a real editor (`LiveHost` — one op per

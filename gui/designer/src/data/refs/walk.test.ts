@@ -98,11 +98,11 @@ describe('readDataRefs — one case per carrier', () => {
     ]);
   });
 
-  it('image: data and link; qr_code and char_grid: data and text', () => {
+  it('image: data and link; qr_code and char_grid: data and text, never a link', () => {
     const refs = shape(
       [
         '      - { type: image, data: { key: i }, link: { url: "{il}" } }',
-        '      - { type: qr_code, data: { key: q }, text: "{qt}" }',
+        '      - { type: qr_code, data: { key: q }, text: "{qt}", link: { url: "{ql}" } }',
         '      - { type: char_grid, data: { key: g }, text: "{gt}" }',
         '',
       ].join('\n'),

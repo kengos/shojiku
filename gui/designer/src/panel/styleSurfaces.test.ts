@@ -1,30 +1,20 @@
-// Tests for styleSurfaces.ts — which types each text-and-box control is
-// offered on. Each expectation is a row of the engine's own honouring matrix,
-// read from the layout source; a type that ignores a key must not be offered it.
+// Tests for styleSurfaces.ts: what each item type is offered beyond the engine's
+// key catalog, and the two routes that read it. Which controls each type shows
+// is `controlsByType.test.tsx`'s.
 
 import { describe, expect, it } from 'vitest';
+import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
 import {
-  DECORATION_LINE_TYPES,
-  LETTER_SPACING_TYPES,
+  charGridTextKeys,
   OPACITY_DECORATION_ONLY,
-  OPACITY_TYPES,
   opacityOffered,
   overflowKeyOf,
   PADDING_TYPES,
-  TEXT_SURFACE_TYPES,
   textHelpKey,
-  VALIGN_TYPES,
 } from './styleSurfaces';
 
 describe('styleSurfaces', () => {
-  it('offers vertical alignment only where text_block reads it', () => {
-    expect([...VALIGN_TYPES]).toEqual(['text', 'page_number']);
-    for (const ignores of ['list', 'image', 'qr_code', 'container', 'char_grid', 'table']) {
-      expect(VALIGN_TYPES.has(ignores)).toBe(false);
-    }
-  });
-
-  it('routes each type to the overflow key it honours, or none', () => {
+  it('routes each type to the overflow key it takes, or none', () => {
     expect(overflowKeyOf('text')).toBe('textOverflow');
     expect(overflowKeyOf('page_number')).toBe('textOverflow');
     expect(overflowKeyOf('container')).toBe('overflow');
@@ -33,31 +23,50 @@ describe('styleSurfaces', () => {
     }
   });
 
-  it('offers letter spacing where it is drawn or inherited, never on a char_grid', () => {
-    for (const type of ['text', 'page_number', 'list', 'container', 'table']) {
-      expect(LETTER_SPACING_TYPES.has(type), type).toBe(true);
-    }
-    expect(LETTER_SPACING_TYPES.has('char_grid')).toBe(false);
+  it('offers opacity on every type that paints but a table, whose grid is always opaque', () => {
+    expect(WIRE_ITEM_TYPES.filter((type) => opacityOffered(type, undefined))).toEqual([
+      'text',
+      'rect',
+      'line',
+      'page_number',
+      'image',
+      'container',
+      'qr_code',
+      'list',
+      'char_grid',
+      'ellipse',
+      'checkbox',
+    ]);
   });
 
-  it('draws a decoration line on the three text surfaces only', () => {
-    expect([...DECORATION_LINE_TYPES]).toEqual([...TEXT_SURFACE_TYPES]);
-  });
-
-  it('never offers opacity on a table, whose grid is always drawn opaque', () => {
-    expect(OPACITY_TYPES.has('table')).toBe(false);
-    for (const only of OPACITY_DECORATION_ONLY) {
-      expect(OPACITY_TYPES.has(only)).toBe(true);
-    }
-  });
-
-  it('offers a line its stroke opacity under the same capability as a rect', () => {
-    expect(OPACITY_TYPES.has('line')).toBe(true);
-    // The stroke IS what a line draws, so the generic help applies, not the
-    // fill-and-border-only sentence.
-    expect(OPACITY_DECORATION_ONLY.has('line')).toBe(false);
+  it('offers opacity only on an engine that declares it, for an image on its own key too', () => {
     expect(opacityOffered('line', ['style.opacity'])).toBe(true);
     expect(opacityOffered('line', [])).toBe(false);
+    expect(opacityOffered('image', ['style.opacity'])).toBe(false);
+    expect(opacityOffered('image', ['style.opacity', 'image.opacity'])).toBe(true);
+  });
+
+  it('says opacity fades only the fill and border of a QR code and a container', () => {
+    expect([...OPACITY_DECORATION_ONLY]).toEqual(['qr_code', 'container']);
+  });
+
+  it('gives a char_grid its glyph keys, and its alignment where the engine declares it', () => {
+    expect(charGridTextKeys(undefined)).toEqual([
+      'fontSize',
+      'fontFamily',
+      'color',
+      'textAlign',
+      'backgroundColor',
+      'borderWidth',
+      'borderColor',
+      'fontWeight',
+      'fontStyle',
+      'opacity',
+      'textCombineUpright',
+    ]);
+    expect(charGridTextKeys([])).not.toContain('textAlign');
+    expect(charGridTextKeys([])).toContain('fontSize');
+    expect(charGridTextKeys(['char_grid.textAlign'])).toContain('textAlign');
   });
 
   it('never offers padding where the engine has nothing to inset', () => {
