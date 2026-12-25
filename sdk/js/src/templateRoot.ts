@@ -76,13 +76,11 @@ export class TemplateRoot {
   private async required(path: string): Promise<string> {
     let bytes: Buffer;
     try {
-      const real = await this.realPathInside(path);
-      if (real === null) {
-        throw new RejectedError(
-          'definitions_escapes_root',
-          'the definitions file resolves outside the template root',
-        );
-      }
+      const real = await this.inside(
+        path,
+        'definitions_escapes_root',
+        'the definitions file resolves outside the template root',
+      );
       // Asked before opening: opening a FIFO blocks until something writes to it.
       if (!(await stat(real)).isFile()) {
         throw this.unreadableDefinitions('the file is not a regular file');
@@ -109,21 +107,15 @@ export class TemplateRoot {
   }
 
   private async contained(directory: string): Promise<string> {
-    let real: string | null;
     try {
-      real = await this.realPathInside(directory);
+      return await this.inside(
+        directory,
+        'template_escapes_root',
+        'the template resolves outside the template root',
+      );
     } catch (error) {
-      throw new RejectedError('template_not_found', 'no template by that name', String(error));
+      throw refusalOr(error, 'template_not_found', 'no template by that name');
     }
-
-    if (real !== null) {
-      return real;
-    }
-
-    throw new RejectedError(
-      'template_escapes_root',
-      'the template resolves outside the template root',
-    );
   }
 
   /**
@@ -133,10 +125,10 @@ export class TemplateRoot {
    * inside the root? A symlink is what this exists for — it passes every name
    * rule and still points out.
    *
-   * The real path when it is inside, null when it is not. `realpath` rejects
-   * for a path that is not there, which each caller names.
+   * The real path when it is inside, and the refusal the caller gives when it is
+   * not. `realpath` rejects for a path that is not there, which each caller names.
    */
-  private async realPathInside(path: string): Promise<string | null> {
+  private async inside(path: string, kind: string, message: string): Promise<string> {
     const root = await realpath(this.path);
     const real = await realpath(path);
 
@@ -144,8 +136,16 @@ export class TemplateRoot {
     // The way out is a first SEGMENT that is `..`; a directory in the root may
     // have a name that only starts with those two characters.
     const inside = relative(root, real);
-    return inside.split(sep)[0] !== '..' && !isAbsolute(inside) ? real : null;
+    if (inside.split(sep)[0] === '..' || isAbsolute(inside)) {
+      throw new RejectedError(kind, message);
+    }
+    return real;
   }
+}
+
+/** A refusal already made, as it is; any other error as the cause of this one. */
+function refusalOr(error: unknown, kind: string, message: string): RejectedError {
+  return error instanceof RejectedError ? error : new RejectedError(kind, message, String(error));
 }
 
 /**
