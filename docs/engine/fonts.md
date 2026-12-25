@@ -350,7 +350,9 @@ variants, so `bold`/`italic` on it is synthetic.
 - `weekdaysShort` — the `E` token's names.
 - `eras` (`[{ name, start: "yyyy-mm-dd" }]`) + `eraYearOne` — the era
   table behind the `G`/`y` pattern tokens (wareki); see
-  [data-binding.md](data-binding.md).
+  [data-binding.md](data-binding.md). Each part of `start` is digits only,
+  with a `-` before the year for one before year 1 (`-542-01-01`); a `+`
+  refuses the pack.
 
 Every key can be overridden per key by an overlay file — an overlay only
 needs the keys it changes (see `packs/locale/README.md`).

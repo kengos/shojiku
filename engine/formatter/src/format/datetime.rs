@@ -3,22 +3,11 @@
 
 use super::FormatError;
 use crate::lang::LangPack;
+use crate::ymd::{YearSign, parse_ymd};
 use serde_json::Value;
 use shojiku_diagnostics::Echo;
 use time::format_description::well_known::Rfc3339;
-use time::{Date, OffsetDateTime, Weekday};
-
-pub(super) fn parse_simple_date(s: &str) -> Option<Date> {
-    let mut parts = s.split('-');
-    let year: i32 = parts.next()?.parse().ok()?;
-    let month: u8 = parts.next()?.parse().ok()?;
-    let day: u8 = parts.next()?.parse().ok()?;
-    if parts.next().is_some() {
-        return None;
-    }
-    let month = time::Month::try_from(month).ok()?;
-    Date::from_calendar_date(year, month, day).ok()
-}
+use time::{OffsetDateTime, Weekday};
 
 pub(super) fn parse_datetime(value: &Value) -> Result<OffsetDateTime, FormatError> {
     let s = match value {
@@ -32,7 +21,7 @@ pub(super) fn parse_datetime(value: &Value) -> Result<OffsetDateTime, FormatErro
     if let Ok(odt) = OffsetDateTime::parse(s, &Rfc3339) {
         return Ok(odt);
     }
-    if let Some(date) = parse_simple_date(s) {
+    if let Some(date) = parse_ymd(s, YearSign::Unsigned) {
         return Ok(date.midnight().assume_utc());
     }
     Err(FormatError::InvalidDatetime(Echo::inline(s)))
