@@ -103,7 +103,10 @@ the manifest wire's key list) lives in `docs/engine/`
   **`LangPack::builtin(id, overlay)`**: case-insensitive +
   unique-language-prefix id match; per-key deep merge over the door's
   `yaml::Value` (maps recurse through a key index, new keys append;
-  scalars/sequences REPLACE), then `yaml::from_value`. A `packs/locale/<id>.yml` is an
+  scalars/sequences REPLACE; a null removes the base's value — a mapping
+  loses its key, a list empties — and a null on a key the base lacks is not
+  put in, except an unknown `fonts` key, which `LocaleFonts` must refuse),
+  then `yaml::from_value`. A `packs/locale/<id>.yml` is an
   overlay for a builtin, a whole pack otherwise. Also
   `currency_fraction_digits` over the compiled
   `builtin/currency-fractions.yml` (the full CLDR table, engine-wide).

@@ -779,7 +779,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   / `noto-sans-devanagari` + `noto-sans` for Latin fallback), so a zh
   or hi document renders glyphs instead of `missing_glyph` boxes.
 - **Overlay merge**: a found `packs/locale/<id>.yml` deep-merges over
-  the builtin per key — mappings recurse, scalars/sequences replace —
+  the builtin per key — mappings recurse, scalars/sequences replace, and
+  a null (`~`) removes the builtin's value (a mapping's key is taken out,
+  a list becomes empty) —
   so user files carry only the keys they change; a non-builtin locale's
   file is the whole pack (the shipped packs above). An id matching
   neither errors listing the builtin ids + searched dirs; ids are

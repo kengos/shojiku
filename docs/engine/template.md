@@ -48,10 +48,9 @@ sections:
 
 Write an empty list as `[]` and an empty mapping as `{}` (`items: []`,
 `document: {}`), or leave the key out. A key with no value (`items:`), `~` or
-`null` where a list or a mapping is needed is a parse error. A few optional
-mappings read it as a key left out instead: `header:` and `footer:` of
-`sections`, `box:`, `style:` and `formats:` of `defaults`, and a table's
-`header:`.
+`null` where a list or a mapping is needed is a parse error. Some optional keys,
+such as `header:`, `box:` and `link:`, read it as a key left out instead; leave
+such a key out rather than writing it with no value.
 
 ## Top-level keys
 

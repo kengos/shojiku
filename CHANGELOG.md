@@ -222,8 +222,9 @@ platform binaries.
     empty one is: write `[]` or `{}`, or leave the key out. `enum` and
     `items` in definitions with no value, `~` or `null` (a JSON `null` too)
     are refused as well; they used to read as keys that were left out. The
-    optional mappings of a template (`header:`, `footer:`, `box:`) still do.
-    In a locale overlay a null still empties the builtin's list or table.
+    optional mappings of a template (such as `header:`, `footer:` and `box:`)
+    still do. In a locale overlay a null still removes the builtin's table,
+    list or `fonts:` (a list is left empty).
     This form had no deprecation release (docs/architecture.md
     § Deprecation).
   - Parse errors are worded by the new parser. An unclosed `[` or `{` is

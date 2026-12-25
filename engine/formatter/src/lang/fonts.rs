@@ -83,6 +83,11 @@ pub struct LocaleFonts {
     pub fallback: Vec<String>,
 }
 
+impl LocaleFonts {
+    /// The keys `fonts:` declares, as written; any other is refused.
+    pub(crate) const KEYS: [&str; 3] = ["uses", "default", "fallback"];
+}
+
 /// A face resolved for loading: id, absolute path, variant keys (defaults
 /// applied — `family` = `id`, `weight`/`style` = `normal`), the expected
 /// sha256, and whether the pack attests embedding rights.

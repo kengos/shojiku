@@ -276,8 +276,8 @@ inline:
   No form is marked today. Two forms became parse errors at once, with no
   warning release: in 0.3.0, a mapping key that is not a string, refused to
   close a hostile-input hole; in 0.4.0, a key with no value where a list or
-  a mapping is needed ([template.md](template.md) names the optional ones
-  that still read it as left out)
+  a mapping is needed (some optional template keys read it as left out:
+  [template.md](template.md))
   ([architecture.md](../architecture.md) § Deprecation).
 
 ## See also
