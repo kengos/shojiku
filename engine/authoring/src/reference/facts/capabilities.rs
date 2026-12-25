@@ -4,12 +4,16 @@
 //!
 //! Most pairs follow from the node's name: a `Style.<key>` is gated by
 //! `style.<key>`, an item type by its own name, and a few keys every item
-//! carries by one key each. The rest are listed in [`NAMED`]. A capability
+//! carries by one key each. The rest are listed in [`NAMED`]. A capability for
+//! one value of a key, or for a style key on one kind of item, is in
+//! [`partial`]. A capability
 //! that names behaviour rather than a key (`checkbox.auto_size`,
 //! `inspect.boxes`) has no node and is not here.
 
 use crate::CAPABILITIES;
 use serde_json::Value;
+
+pub mod partial;
 
 /// Pairs no naming rule produces.
 pub const NAMED: [(&str, &str); 55] = [
@@ -88,30 +92,22 @@ const BOX: [(&str, &str); 6] = [
     ("OptBox.flexBasis", "box.flexBasis"),
 ];
 
-/// Capabilities with no node of their own, so nothing above gates them. The
-/// completeness test holds every declared key to being gated or listed here.
-pub const UNGATED: [&str; 84] = [
-    // A new VALUE or spelling of a key that already exists: the node is
-    // older than the capability.
+/// Capabilities no keyword states. The completeness test holds every declared
+/// key to being gated, named in [`partial`] or listed here.
+pub const UNGATED: [&str; 70] = [
+    // A new spelling of a key that already exists: the node is older than the
+    // capability, and the spelling is a pattern, a whole form, a name in an
+    // open string, or a value that needs it only in some places (`auto` in
+    // grid columns, not in rows).
     "box.percent",
-    "box.alignItems.baseline",
     "grid.fr",
     "grid.auto",
-    "margin.auto",
-    "image.fit.cover_none",
-    "image.svg.gradient",
-    "page.size.presets",
     "length.physical",
     "length.em_rem",
     "style.fontSize.length",
     "style.letterSpacing.length",
     "flow.gap.length",
-    "style.lineBreak.strict_loose",
-    "style.textOverflow.clip",
-    "style.textCombineUpright.all",
-    "style.textDecoration.combined",
     "style.border.sides",
-    "style.borderStyle.dashed_dotted",
     "template.version.scalar",
     "table.column.width.length",
     "line.length",
@@ -122,10 +118,9 @@ pub const UNGATED: [&str; 84] = [
     "format.wareki",
     "format.patterns.cldr",
     "format.currency.variants",
-    "format.currency.coerce",
     "format.units.semantic",
+    // Keys of a locale pack, which the catalog does not describe.
     "format.number.groupSizes",
-    "format.dated.declared_first",
     // The definitions wire's shape as a whole, not one node of it.
     "definitions.schema",
     // BEHAVIOUR of keys that already exist: what they do, or where.
@@ -133,13 +128,11 @@ pub const UNGATED: [&str; 84] = [
     "flow.box.optional",
     "checkbox.auto_size",
     "char_grid.containers",
-    "char_grid.textAlign",
     "image.cells",
-    "image.opacity",
-    "style.backgroundColor.box",
-    "style.writingMode.surfaces",
+    "image.svg.gradient",
+    "format.currency.coerce",
+    "format.dated.declared_first",
     "style.writingMode.block_styles",
-    "table.style.verticalAlign",
     "table.header.style.verticalAlign",
     "table.headerGroups.style.fill",
     // What a HOST offers, outside the template wire.

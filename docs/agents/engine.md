@@ -232,6 +232,17 @@ catalog. These choices in that mapping are deliberate:
 
   On `Item.text.spans` the keywords are about the text item's own `style:`
   when it has at least one span, not about each span's `style:`.
+- **A capability can cover part of a key**
+  (`reference/facts/capabilities/partial.rs`).
+  `x-shojiku-value-capabilities` on a choice gives the capability of each
+  value that came later than the choice (`LineBreak` `strict`);
+  `x-shojiku-style-capabilities` on a surface gives, for a style key that came
+  to work there later than elsewhere, the capabilities that must all be
+  present (an image's `opacity`). Both come on top of the
+  `x-shojiku-capability` of the key itself. A table's rows are about the
+  table's own `style:` and its text cells, not a column's or a header's style
+  and not a `text` item in a `cell:` column. A declared capability that
+  no keyword states is listed in `UNGATED`, so a new one has to be placed.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the
   numbers, and a validator running format as an assertion may refuse a

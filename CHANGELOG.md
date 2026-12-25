@@ -63,6 +63,12 @@ platform binaries.
   `fontSize` or `textAlign` (`x-shojiku-not-inherited`); and `rect`,
   `ellipse` and `checkbox` ignore `box.padding`
   (`x-shojiku-ignores-padding`).
+- **The key catalog gives the capability of single values and of style keys on
+  one item type.** An editor that talks to an older engine can leave out a
+  value it would refuse, such as `lineBreak: strict`, `fit: cover` or
+  `borderStyle: dashed` (`x-shojiku-value-capabilities`), and a style key it
+  would ignore on one item type, such as `opacity` on an `image` or
+  `writingMode` on a `list` (`x-shojiku-style-capabilities`).
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is
