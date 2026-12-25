@@ -83,11 +83,85 @@ final class DefinitionsFileTest extends TestCase
         $this->assertNothingUndeclared($this->generate($this->named(null)));
     }
 
-    public function testUnsetUsesADefinitionsYmlThatIsALinkOutOfTheRoot(): void
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function linksThatReachNoFile(): array
     {
-        $this->link($this->write('outside/definitions.yml', self::NARROW), 'root/receipt/definitions.yml');
+        return [
+            'dangling' => ['nowhere.yml'],
+            // There is nothing outside the root to have resolved to.
+            'dangling out of the root' => ['../../outside/nowhere.yml'],
+            'never ending' => ['definitions.yml'],
+            'through a file' => ['templates.yml/definitions.yml'],
+            'to a directory in the root' => ['../_shared'],
+            'to the root itself' => ['..'],
+        ];
+    }
+
+    #[DataProvider('linksThatReachNoFile')]
+    public function testUnsetRendersWithoutADefinitionsYmlLinkThatReachesNoFile(string $target): void
+    {
+        mkdir($this->root.'/_shared');
+        // PHP's own `symlink` will not make a link that goes through a file.
+        exec(sprintf('ln -s %s %s', $target, escapeshellarg($this->root.'/receipt/definitions.yml')), $out, $status);
+        self::assertSame(0, $status);
+
+        $this->assertNothingUndeclared($this->generate($this->named(null)));
+    }
+
+    public function testUnsetRendersWithoutADefinitionsYmlThatIsADirectory(): void
+    {
+        mkdir($this->root.'/receipt/definitions.yml');
+
+        $this->assertNothingUndeclared($this->generate($this->named(null)));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function definitionsYmlLinksInTheRoot(): array
+    {
+        return [
+            'relative' => ['../_shared/definitions.yml'],
+            'absolute' => ['{dir}/root/_shared/definitions.yml'],
+        ];
+    }
+
+    #[DataProvider('definitionsYmlLinksInTheRoot')]
+    public function testUnsetFollowsADefinitionsYmlLinkInTheRoot(string $target): void
+    {
+        $this->write('root/_shared/definitions.yml', self::NARROW);
+        $this->link(str_replace('{dir}', $this->dir, $target), 'root/receipt/definitions.yml');
+        $this->link('root', 'alias');
 
         $this->assertNarrowUsed($this->generate($this->named(null)));
+        $this->assertNarrowUsed($this->generate($this->named(null, $this->dir.'/alias')));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function definitionsYmlLinksOutOfTheRoot(): array
+    {
+        return [
+            'absolute' => ['{dir}/outside/definitions.yml'],
+            'relative' => ['../../outside/definitions.yml'],
+            'through another link' => ['../hop/definitions.yml'],
+            'into a sibling sharing the prefix of the root' => ['../../root-evil/definitions.yml'],
+            'to a directory' => ['../../outside'],
+        ];
+    }
+
+    #[DataProvider('definitionsYmlLinksOutOfTheRoot')]
+    public function testUnsetRefusesADefinitionsYmlLinkOutOfTheRoot(string $target): void
+    {
+        $this->write('outside/definitions.yml', self::NARROW);
+        $this->write('root-evil/definitions.yml', self::NARROW);
+        $this->link('../outside', 'root/hop');
+        $this->link(str_replace('{dir}', $this->dir, $target), 'root/receipt/definitions.yml');
+
+        $this->assertEscape($this->generate($this->named(null)));
     }
 
     // ---- when a name is set -------------------------------------------------
@@ -278,7 +352,6 @@ final class DefinitionsFileTest extends TestCase
         $this->assertEscape($this->generate($this->named('definitions.json')));
     }
 
-    /** The same link is used while the name is not set, above. */
     public function testRefusesADefinitionsYmlThatIsALinkOutOfTheRootOnceItIsNamed(): void
     {
         $this->link($this->write('outside/definitions.yml', self::NARROW), 'root/receipt/definitions.yml');

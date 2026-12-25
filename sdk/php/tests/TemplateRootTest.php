@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Shojiku\Client;
 use Shojiku\Configuration;
 use Shojiku\Exception\UsageException;
+use Shojiku\Result;
 use Shojiku\Step;
 use Shojiku\TemplateRoot;
 
@@ -27,6 +28,7 @@ use Shojiku\TemplateRoot;
 final class TemplateRootTest extends TestCase
 {
     use EngineFixtures;
+    use StubBinary;
 
     /**
      * @return array<string, array{string}>
@@ -73,6 +75,32 @@ final class TemplateRootTest extends TestCase
         $failure = $result->failure();
         self::assertNotNull($failure);
         self::assertSame('template_not_found', $failure->kind());
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function namesTheFileSystemRefuses(): array
+    {
+        return [
+            'longer than a file name may be' => [str_repeat('x', 300)],
+            'longer than a path may be' => [str_repeat('x', 5000)],
+            'a link that never ends' => ['loop'],
+        ];
+    }
+
+    #[DataProvider('namesTheFileSystemRefuses')]
+    public function testANameTheFileSystemRefusesIsNotFound(string $name): void
+    {
+        $this->inTempDir(function (string $root) use ($name): void {
+            symlink('loop', $root.'/loop');
+
+            $this->assertRefused(
+                $this->client(['templates' => $root])->generate($name, []),
+                'template_not_found',
+                'no template by that name',
+            );
+        });
     }
 
     public function testADirectoryWithoutATemplateFileIsRefusedAsUnreadable(): void
@@ -122,6 +150,190 @@ final class TemplateRootTest extends TestCase
 
             self::assertNotNull($failure);
             self::assertSame('template_escapes_root', $failure->kind());
+        });
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function templateFileLinksOutOfTheRoot(): array
+    {
+        return [
+            'absolute' => ['{dir}/outside/templates.yml'],
+            'relative' => ['../../outside/templates.yml'],
+            'through another link' => ['../hop/templates.yml'],
+            'into a sibling sharing the prefix of the root' => ['../../root-evil/templates.yml'],
+            'to a directory' => ['../../outside'],
+        ];
+    }
+
+    #[DataProvider('templateFileLinksOutOfTheRoot')]
+    public function testATemplateFileLinkedOutOfTheRootIsRefusedBeforeTheEngineRuns(string $target): void
+    {
+        $this->inTempDir(function (string $dir) use ($target): void {
+            foreach (['root/receipt', 'outside', 'root-evil'] as $made) {
+                mkdir($dir.'/'.$made, 0o700, true);
+            }
+            foreach (['outside', 'root-evil'] as $elsewhere) {
+                file_put_contents($dir.'/'.$elsewhere.'/templates.yml', $this->sourceTemplate($this->textItem('name')));
+            }
+            symlink('../outside', $dir.'/root/hop');
+            symlink(str_replace('{dir}', $dir, $target), $dir.'/root/receipt/templates.yml');
+            // The template is reported first, so this one says nothing.
+            symlink('../../outside', $dir.'/root/receipt/definitions.yml');
+            $engine = $this->stubBinary($dir, 'touch '.escapeshellarg($dir.'/called'));
+
+            $result = $this->client(['templates' => $dir.'/root', 'binary' => $engine])->generate('receipt', []);
+
+            $this->assertRefused(
+                $result,
+                'template_escapes_root',
+                'the template resolves outside the template root',
+            );
+            self::assertFileDoesNotExist($dir.'/called');
+        });
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function templateFileLinksInTheRoot(): array
+    {
+        return [
+            'relative' => ['../_shared/templates.yml'],
+            'absolute' => ['{dir}/root/_shared/templates.yml'],
+        ];
+    }
+
+    #[DataProvider('templateFileLinksInTheRoot')]
+    public function testATemplateFileLinkedInsideTheRootRenders(string $target): void
+    {
+        $this->inTempDir(function (string $dir) use ($target): void {
+            mkdir($dir.'/root/receipt', 0o700, true);
+            mkdir($dir.'/root/_shared');
+            $shared = $dir.'/root/_shared/templates.yml';
+            file_put_contents($shared, $this->sourceTemplate($this->textItem('name')));
+            symlink(str_replace('{dir}', $dir, $target), $dir.'/root/receipt/templates.yml');
+            symlink('root', $dir.'/alias');
+
+            foreach (['/root', '/alias'] as $root) {
+                $result = $this->client(['templates' => $dir.$root])->generate('receipt', ['name' => 'Yamada']);
+
+                self::assertTrue($result->success(), (string) $result->failure());
+                // What was checked is what the engine is handed: not the link again.
+                self::assertSame(realpath($shared), (new TemplateRoot($dir.$root))->resolve('receipt')->template);
+            }
+        });
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function templateFileLinksThatLeadNowhere(): array
+    {
+        return [
+            'dangling' => ['nowhere.yml'],
+            // There is nothing outside the root to have resolved to.
+            'dangling out of the root' => ['../../outside/nowhere.yml'],
+            'never ending' => ['templates.yml'],
+        ];
+    }
+
+    #[DataProvider('templateFileLinksThatLeadNowhere')]
+    public function testATemplateFileLinkThatLeadsNowhereIsUnreadable(string $target): void
+    {
+        $this->inTempDir(function (string $root) use ($target): void {
+            mkdir($root.'/receipt');
+            symlink($target, $root.'/receipt/templates.yml');
+
+            $this->assertRefused(
+                $this->client(['templates' => $root])->generate('receipt', []),
+                'template_unreadable',
+                'the template could not be read',
+                'io',
+            );
+        });
+    }
+
+    /**
+     * What another process changes: PHP forgets a path it resolved when PHP
+     * itself changes it, and not when anyone else does.
+     *
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function changesFromOutside(): iterable
+    {
+        foreach (['template' => 'templates.yml', 'definitions' => 'definitions.yml'] as $source => $file) {
+            yield $file.' itself' => [$source, 'old/'.$file, 'ln -sfn ../new/'.$file.' receipt/'.$file];
+            yield 'a directory on the way to '.$file => [$source, 'current/'.$file, 'ln -sfn new current'];
+        }
+    }
+
+    #[DataProvider('changesFromOutside')]
+    public function testFollowsALinkAsItIsNowRatherThanAsItWas(string $source, string $target, string $change): void
+    {
+        $this->inTempDir(function (string $dir) use ($source, $target, $change): void {
+            $dir = (string) realpath($dir);
+            $file = basename($target);
+            foreach (['old', 'new', 'receipt'] as $made) {
+                mkdir($dir.'/'.$made);
+                file_put_contents($dir.'/'.$made.'/templates.yml', 'version: 0.1.0');
+                file_put_contents($dir.'/'.$made.'/definitions.yml', '{}');
+            }
+            symlink('old', $dir.'/current');
+            unlink($dir.'/receipt/'.$file);
+            symlink('../'.$target, $dir.'/receipt/'.$file);
+            // The root itself rather than a client: a render deletes its
+            // workspace, and any `unlink` makes PHP forget every path.
+            $root = new TemplateRoot($dir);
+            self::assertSame($dir.'/old/'.$file, get_object_vars($root->resolve('receipt'))[$source]);
+
+            exec('cd '.escapeshellarg($dir).' && '.$change, $out, $status);
+            self::assertSame(0, $status);
+
+            self::assertSame($dir.'/new/'.$file, get_object_vars($root->resolve('receipt'))[$source]);
+        });
+    }
+
+    /**
+     * A deployment that points its root at a new release may do so between any
+     * two steps of a lookup, so one lookup has to stay with the release it
+     * began in. The lookups run in a process of their own, which remembers no
+     * resolved path (as under `open_basedir`): the memory would hide a second
+     * look at the root.
+     */
+    public function testALookupStaysInTheRootItBeganIn(): void
+    {
+        $this->inTempDir(function (string $dir): void {
+            foreach (['1', '2'] as $release) {
+                mkdir($dir.'/'.$release.'/receipt', 0o700, true);
+                file_put_contents($dir.'/'.$release.'/receipt/templates.yml', 'version: 0.1.0');
+            }
+            symlink('1', $dir.'/current');
+            file_put_contents($dir.'/lookups.php', <<<'PHP'
+                <?php
+                [, $bootstrap, $templates] = $argv;
+                require $bootstrap;
+                $root = new Shojiku\TemplateRoot($templates);
+                for ($lookup = 0; $lookup < 3000; ++$lookup) {
+                    $root->resolve('receipt');
+                }
+                echo 'every lookup resolved';
+                PHP);
+            $lookups = proc_open(
+                [PHP_BINARY, '-d', 'realpath_cache_size=0', $dir.'/lookups.php', __DIR__.'/bootstrap.php', $dir.'/current'],
+                [1 => ['file', $dir.'/output', 'a'], 2 => ['file', $dir.'/output', 'a']],
+                $pipes,
+            );
+            self::assertIsResource($lookups);
+
+            for ($turn = 0; proc_get_status($lookups)['running']; ++$turn) {
+                symlink($turn % 2 === 0 ? '2' : '1', $dir.'/next');
+                rename($dir.'/next', $dir.'/current');
+            }
+            proc_close($lookups);
+
+            self::assertSame('every lookup resolved', file_get_contents($dir.'/output'));
         });
     }
 
@@ -270,5 +482,16 @@ final class TemplateRootTest extends TestCase
             self::assertNotNull($failure);
             self::assertSame('template_escapes_root', $failure->kind());
         });
+    }
+
+    private function assertRefused(Result $result, string $kind, string $message, ?string $cause = null): void
+    {
+        $failure = $result->failure();
+        self::assertNotNull($failure);
+        self::assertSame([], $result->diagnostics());
+        self::assertSame(Step::Generate, $failure->step());
+        self::assertSame($kind, $failure->kind());
+        self::assertSame($message, $failure->message());
+        self::assertSame($cause, $failure->cause()?->kind());
     }
 }

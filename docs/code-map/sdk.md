@@ -517,20 +517,24 @@ both subprocess SDKs script.
   reason or null out), shared with the definitions file name.
 - `TemplateRoot.php` — those rules applied to a name, resolving to PATHS
   rather than bytes (the CLI reads files; a copy would only add a rewrite).
-  `realpath()` returns FALSE rather than raising for a missing path, and
-  containment is a structural parent test.
+  `resolve` clears PHP's memory of resolved paths and follows the root ONCE;
+  the directory, `templates.yml` and the definitions file then each go
+  through `followed()`, which refuses what leads out of the root with the
+  kind and message its caller gives, and the CLI is handed the RESOLVED
+  paths. `realpath()` returns FALSE rather than raising for a missing path,
+  and containment is a structural parent test.
 - `DefinitionsFile.php` — the configured definitions file name as a value: the
   name, and whether every template must have it (a name somebody set). A
   calculation; refuses unusable names with `UsageException`. `Settings` builds
   it before the engine is looked for and hands it to `TemplateRoot`.
 - `Utf8File.php` — why a file cannot be read as strict UTF-8, or null; in
   blocks, through PCRE's `/u`, no extension. Only a REQUIRED definitions file
-  is checked, and the CLI is then handed the resolved path.
+  is checked.
 - `LocalPem.php` — the material lives in a private static `\WeakMap` keyed by
   the provider, not in properties: PHP has four dump functions and
   `__debugInfo()` covers one. Plus `__toString()` and `#[\SensitiveParameter]`
   (which is what keeps a constructor argument out of a stack trace).
-- `tests/` — phpunit against the REAL binary, 22 suites / **349 tests**
+- `tests/` — phpunit against the REAL binary, 22 suites / **380 tests**
   mirroring ruby's spec files (`Concurrency` has no meaning for a
   single-threaded subprocess SDK and is replaced by `Workspace`; `Subprocess`
   is added for the transport's own failure modes, `Utf8File` for the block

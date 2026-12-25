@@ -22,11 +22,20 @@ use Shojiku\Exception\UsageException;
  * rewrite between the operator's file and the render for no gain. What does
  * NOT change is that the name never becomes a path outside this class, and
  * that containment is proved after canonicalization rather than by the shape
- * of the string alone.
+ * of the string alone: of the template's directory, and of each file read
+ * from it. The path answered is the one that was proved, so what was checked
+ * is what is read.
  */
 final class TemplateRoot
 {
     public const TEMPLATE_FILE = 'templates.yml';
+
+    /** The refusal, kind and message, of what leads out of the root. */
+    private const TEMPLATE_ESCAPES = ['template_escapes_root', 'the template resolves outside the template root'];
+    private const DEFINITIONS_ESCAPES = [
+        'definitions_escapes_root',
+        'the definitions file resolves outside the template root',
+    ];
 
     public function __construct(
         private readonly string $path,
@@ -54,10 +63,10 @@ final class TemplateRoot
     {
         $this->identifier($name);
         $this->reject($name);
-        $real = $this->contained($this->path.DIRECTORY_SEPARATOR.$name);
-        $template = $real.DIRECTORY_SEPARATOR.self::TEMPLATE_FILE;
-        $this->readable($template);
-        $definitions = $this->definitions($real.DIRECTORY_SEPARATOR.$this->definitionsFile->name());
+        $root = $this->root();
+        $real = $this->contained($root, $name);
+        $template = $this->template($root, $real.DIRECTORY_SEPARATOR.self::TEMPLATE_FILE);
+        $definitions = $this->definitions($root, $real.DIRECTORY_SEPARATOR.$this->definitionsFile->name());
 
         return Sources::atPaths(
             template: $template,
@@ -107,17 +116,48 @@ final class TemplateRoot
     }
 
     /**
+     * The real path of the root. Asked for once per template, and everything
+     * else starts from the answer: were the root a link that changes meanwhile,
+     * two answers would make a template look outside its own root.
+     *
+     * PHP remembers resolved paths for minutes, and would answer for a link
+     * that another process has since changed. The whole memory is cleared
+     * rather than one path's, because a directory on the way may be the link
+     * that changed. `@` is there for the reason given at
+     * {@see self::followed()}.
+     *
      * @throws TemplateRejected
      */
-    private function contained(string $dir): string
+    private function root(): string
     {
-        return $this->followed($dir, 'template_escapes_root', 'the template resolves outside the template root')
-            ?? throw new TemplateRejected('template_not_found', 'no template by that name');
+        clearstatcache(true);
+        $root = @realpath($this->path);
+        if ($root === false) {
+            throw self::notFound();
+        }
+
+        return $root;
+    }
+
+    /**
+     * The real path of the template's directory.
+     *
+     * @throws TemplateRejected
+     */
+    private function contained(string $root, string $name): string
+    {
+        return self::followed($root, $root.DIRECTORY_SEPARATOR.$name, ...self::TEMPLATE_ESCAPES)
+            ?? throw self::notFound();
+    }
+
+    private static function notFound(): TemplateRejected
+    {
+        return new TemplateRejected('template_not_found', 'no template by that name');
     }
 
     /**
      * The check a name-shape rule cannot make: after following whatever the
-     * filesystem has at `$path`, is the answer still inside the root? A
+     * filesystem has at `$path`, is the answer still inside the real root? A
      * symlink is what this exists for — it passes every rule above and still
      * points out. `$kind` and `$message` are the refusal of one that does; the
      * real path is answered otherwise, or null when there is nothing to
@@ -132,11 +172,10 @@ final class TemplateRoot
      *
      * @throws TemplateRejected
      */
-    private function followed(string $path, string $kind, string $message): ?string
+    private static function followed(string $root, string $path, string $kind, string $message): ?string
     {
-        $root = @realpath($this->path);
         $real = @realpath($path);
-        if ($root === false || $real === false) {
+        if ($real === false) {
             return null;
         }
         if (!self::inside($root, $real)) {
@@ -158,38 +197,46 @@ final class TemplateRoot
     }
 
     /**
+     * The template path the engine is given.
+     *
+     * @throws TemplateRejected
+     */
+    private function template(string $root, string $path): string
+    {
+        $real = self::followed($root, $path, ...self::TEMPLATE_ESCAPES);
+        if ($real === null || !is_file($real) || !is_readable($real)) {
+            throw new TemplateRejected(
+                'template_unreadable',
+                'the template could not be read',
+                sprintf('%s is not a readable file', Text::bounded($path)),
+            );
+        }
+
+        return $real;
+    }
+
+    /**
      * The definitions path the engine is given, or null for none.
      *
      * @throws TemplateRejected
      */
-    private function definitions(string $path): ?string
+    private function definitions(string $root, string $path): ?string
     {
+        $real = self::followed($root, $path, ...self::DEFINITIONS_ESCAPES);
         if ($this->definitionsFile->required()) {
-            return $this->requiredDefinitions($path);
+            return $this->requiredDefinitions($real);
         }
 
-        return is_file($path) ? $path : null;
+        return $real !== null && is_file($real) ? $real : null;
     }
 
     /**
-     * A definitions file the application named. The path answered is the one
-     * the containment check resolved, so what was checked is what is read.
-     *
-     * PHP remembers resolved paths for minutes, and would answer for a link
-     * that another process has since changed. The whole memory is cleared
-     * rather than the one path's, because a directory on the way may be the
-     * link that changed.
+     * A definitions file the application named, `$real` being where it leads.
      *
      * @throws TemplateRejected
      */
-    private function requiredDefinitions(string $path): string
+    private function requiredDefinitions(?string $real): string
     {
-        clearstatcache(true);
-        $real = $this->followed(
-            $path,
-            'definitions_escapes_root',
-            'the definitions file resolves outside the template root',
-        );
         if ($real === null) {
             $this->unreadableDefinitions('no such file, a link that cannot be followed, or a path PHP may not open');
         }
@@ -219,19 +266,5 @@ final class TemplateRoot
             ),
             $reason,
         );
-    }
-
-    /**
-     * @throws TemplateRejected
-     */
-    private function readable(string $path): void
-    {
-        if (!is_file($path) || !is_readable($path)) {
-            throw new TemplateRejected(
-                'template_unreadable',
-                'the template could not be read',
-                sprintf('%s is not a readable file', Text::bounded($path)),
-            );
-        }
     }
 }
