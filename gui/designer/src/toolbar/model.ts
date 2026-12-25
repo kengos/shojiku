@@ -16,13 +16,6 @@ import { capturableStyleProps, updateTargetName } from '../styles/captureModel';
 import type { EffectiveStyles, EffectiveValue } from './effective';
 import { alignWire, comboWire, toggleWire } from './wire';
 
-/** The alignment values the toolbar offers. Mirrors the engine `TextAlign`
- * enum; pinned against `STYLE_FIELDS` by a unit test so it cannot drift from
- * the wire (a literal here stays fully coverable — a `STYLE_FIELDS` lookup
- * would leave a dead "key absent" branch). */
-export const ALIGN_VALUES = ['left', 'center', 'right'] as const;
-export type AlignValue = (typeof ALIGN_VALUES)[number];
-
 /** The `fontWeight` / `fontStyle` value a pressed toggle authors. The unpressed
  * state CLEARS the key (never authors `normal`), so only the "on" value is
  * named here; both are pinned against `STYLE_FIELDS` by a unit test. */
@@ -162,7 +155,7 @@ export function fontStyleOp(path: string, eff: EffectiveValue, next: boolean): O
 /** Click alignment `value`: clicking the active one reverts to the cascade
  * (drops the own key); otherwise author the minimal wire — nothing when the
  * cascade already yields it, an own key when it does not. */
-export function alignOp(path: string, eff: EffectiveValue, value: AlignValue): Op | null {
+export function alignOp(path: string, eff: EffectiveValue, value: string): Op | null {
   return alignWire(path, styleKeys('textAlign'), eff, value);
 }
 
@@ -187,8 +180,8 @@ export function colorOp(
   return comboWire(path, styleKeys(key), eff, value, false);
 }
 
-/** The `textAlign` options as the engine spells them — for the drift-guard
- * test to cross-check `ALIGN_VALUES` / `BOLD_VALUE` / `ITALIC_VALUE`. */
+/** A style key's options as the engine spells them — for the test that
+ * cross-checks `BOLD_VALUE` / `ITALIC_VALUE`. */
 export function styleEnumOptions(key: string): readonly string[] {
   const spec = STYLE_FIELDS.find((field) => field.key === key);
   return spec === undefined ? [] : spec.options;

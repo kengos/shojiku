@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { FORMAT_DEFAULT_TYPES } from '../formats/model';
 import {
   formatDefaultNameOp,
   formatDefaultPatternOp,
-  PATTERN_TYPES,
   readFormatDefaultsView,
+  takesPattern,
 } from './formatDefaultsModel';
 
 describe('readFormatDefaultsView', () => {
@@ -88,10 +89,10 @@ describe('formatDefaultPatternOp', () => {
   });
 });
 
-describe('PATTERN_TYPES', () => {
+describe('takesPattern', () => {
   it('is the dated pair only — `NamedFormatKind` has no third arm', () => {
     // On the other four an inline pattern warns `format_pattern_ignored` and
     // the default form renders, so no pattern surface is offered there.
-    expect(PATTERN_TYPES).toEqual(['date', 'datetime']);
+    expect(FORMAT_DEFAULT_TYPES.filter(takesPattern)).toEqual(['date', 'datetime']);
   });
 });

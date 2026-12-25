@@ -321,11 +321,14 @@ definitions
 - **Property Panel** exposes data binding, format selection (type-dependent:
   datetime/currency/quantity variants), style, box, layout mode, page break
   behavior, visibility conditions, and signature field settings.
-  It holds the style keys it edits, their enum vocabularies and the engine
-  default values as GUI-side data. Those tables are checked against the
-  engine's key catalog (`agents/engine.md` § The key catalog) in
-  `panel/keyCatalog.test.ts`; its header and case names say which table is
-  held in which direction, and no gate holds the enum vocabularies yet.
+  It holds the style keys it edits and the engine default values as GUI-side
+  data. Those tables are checked against the engine's key catalog
+  (`agents/engine.md` § The key catalog) in `panel/keyCatalog.test.ts`; its
+  header and case names say which table is held in which direction.
+  The values of a choice (`textAlign`, `fit`) are read from the catalog
+  itself (`enumValues`), so a value the engine adds is offered without a
+  change to the control; its words and icon, and the capability an older
+  engine lacks it under, stay GUI-side.
   The keys a hand-made surface has no control for are drawn from the catalog
   itself, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's

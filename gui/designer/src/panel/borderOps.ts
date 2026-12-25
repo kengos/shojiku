@@ -19,17 +19,11 @@ import {
   uniform,
   withSide,
 } from './borderSides';
-import {
-  type BorderProp,
-  type BorderStyleValue,
-  type BorderView,
-  MAX_STROKE_WIDTH,
-  type Pen,
-} from './borderTypes';
+import { type BorderProp, type BorderView, MAX_STROKE_WIDTH, type Pen } from './borderTypes';
 
 /** The pen's `style` in wire form: `solid` authors nothing (the default), so an
  * ordinary solid border stays a bare `borderWidth`. */
-function styleWire(style: BorderStyleValue): string {
+function styleWire(style: string): string {
   return style === 'solid' ? '' : style;
 }
 

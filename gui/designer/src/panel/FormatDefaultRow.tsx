@@ -20,7 +20,7 @@ import { useI18n } from '../i18n/context';
 import { BTN_SM, PICKER_POPOVER, PICKER_TOGGLE } from '../ui/chrome';
 import { IconChevronDown } from '../ui/icons';
 import { FormatOptionList } from './FormatOptionList';
-import { type FormatDefaultValue, PATTERN_TYPES } from './formatDefaultsModel';
+import { type FormatDefaultValue, takesPattern } from './formatDefaultsModel';
 import { variantLabelKey } from './formatLabels';
 import { isFixedType, variantOptions, variantSamples } from './formatModel';
 import { PatternField } from './PatternField';
@@ -68,7 +68,7 @@ export function FormatDefaultRow({
     value.kind === 'inline'
       ? []
       : variantSamples(catalog, type, value.kind === 'name' ? value.name : 'default');
-  const patternOpen = PATTERN_TYPES.includes(type) && (value.kind === 'inline' || writing);
+  const patternOpen = takesPattern(type) && (value.kind === 'inline' || writing);
 
   return (
     <div className="mb-2">
@@ -113,7 +113,7 @@ export function FormatDefaultRow({
                 onPick(spelling);
               }}
             />
-            {PATTERN_TYPES.includes(type) ? (
+            {takesPattern(type) ? (
               <button
                 type="button"
                 role="menuitem"

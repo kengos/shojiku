@@ -6,7 +6,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
-import { type BorderStyleValue, MAX_STROKE_WIDTH } from './borderTypes';
+import { MAX_STROKE_WIDTH } from './borderTypes';
 
 /** A line's stroke, as the panel edits it. `color: ''` = the engine default
  * (black); `style` is always concrete (`solid` when unauthored) so the select
@@ -15,7 +15,7 @@ export interface LineStyleView {
   /** The authored width as text (`''` = unset, which draws at 1pt). */
   readonly width: string;
   readonly color: string;
-  readonly style: BorderStyleValue;
+  readonly style: string;
 }
 
 /** A finite non-negative number as its authored text; anything else (hostile
@@ -26,7 +26,7 @@ function widthText(raw: unknown): string {
 
 /** A keyword the engine accepts, else `solid` — an unknown in-memory value
  * must not put a keyword in the picker that the engine would reject. */
-function styleValue(raw: unknown, known: readonly BorderStyleValue[]): BorderStyleValue {
+function styleValue(raw: unknown, known: readonly string[]): string {
   return known.find((value) => value === raw) ?? 'solid';
 }
 
@@ -34,11 +34,7 @@ function styleValue(raw: unknown, known: readonly BorderStyleValue[]): BorderSty
  * offers (passed in so this module needs no import cycle back to the border
  * model's constant). A path that holds no map, or a read that throws, reads as
  * an unstyled line. */
-export function readLineStyle(
-  read: ReadFn,
-  path: string,
-  known: readonly BorderStyleValue[],
-): LineStyleView {
+export function readLineStyle(read: ReadFn, path: string, known: readonly string[]): LineStyleView {
   const style = record(readRecord(read, path)?.style) ?? {};
   return {
     width: widthText(style.width),
@@ -51,7 +47,7 @@ export function readLineStyle(
 export interface LineStyleEdit {
   readonly width?: string;
   readonly color?: string;
-  readonly style?: BorderStyleValue;
+  readonly style?: string;
 }
 
 /** A scalar write, or a removal when the value is the engine's own default —

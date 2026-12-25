@@ -7,8 +7,6 @@
 // "an empty value clears the key" rule would author a template the engine
 // cannot parse — these tests are what pin that it never does.
 
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
@@ -19,7 +17,6 @@ import {
   gridLengthOp,
   MAX_GRID_COUNT,
   readCharGrid,
-  WRITING_MODES,
   writingModeOp,
 } from './charGrid';
 
@@ -173,24 +170,5 @@ describe('gridLengthOp / writingModeOp', () => {
       path: P,
       keys: ['writingMode'],
     });
-  });
-});
-
-describe('WRITING_MODES stays pinned to the engine wire', () => {
-  it('matches the WritingMode variants the engine deserializes', () => {
-    const src = readFileSync(
-      fileURLToPath(new URL('../../../../engine/core/src/style/writing.rs', import.meta.url)),
-      'utf8',
-    );
-    // `#[serde(rename_all = "snake_case")]`, so the wire spelling is the
-    // variant name snake-cased.
-    const body = src.slice(src.indexOf('pub enum WritingMode'));
-    const variants = [
-      ...body.slice(0, body.indexOf('}')).matchAll(/^\s{4}([A-Z][A-Za-z]*),$/gm),
-    ].map((m) => m[1].replace(/(?!^)([A-Z])/g, '_$1').toLowerCase());
-    // A regex that stopped matching would compare against an empty list and
-    // pass vacuously — pin that it found something first.
-    expect(variants.length).toBeGreaterThan(0);
-    expect([...WRITING_MODES].sort()).toEqual([...variants].sort());
   });
 });

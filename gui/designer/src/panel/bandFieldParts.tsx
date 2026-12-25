@@ -6,7 +6,8 @@
 // type-face row (`BandTypeFields`) and the column sheet's per-column row
 // (`TableColumnCells`) reach the same parts without importing the whole set.
 
-import { useId } from 'react';
+import { enumValues } from '@shojiku/designer-core';
+import { type ReactNode, useId } from 'react';
 import type { I18n } from '../i18n/context';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
@@ -25,14 +26,20 @@ import { Segmented } from '../ui/Segmented';
 import { TipBubble } from '../ui/TipBubble';
 import { documentOrigin } from './bandCascade';
 import { OriginBadge } from './OriginBadge';
+import { styleOptionLabel } from './styleLabels';
 
-/** The alignments the engine's `TextAlign` admits — three, not four; there is no
- * `justify` on the wire, so the control must not offer one. */
-const ALIGNMENTS = ['left', 'center', 'right'] as const;
+/** The icon of each alignment. A value without one shows its label alone. */
+const ALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
+  left: <IconAlignLeft size={15} />,
+  center: <IconAlignCenter size={15} />,
+  right: <IconAlignRight size={15} />,
+};
 
-/** The engine's `VerticalAlign` (`engine/core/src/style/enums.rs`), in
- * declaration order. A table row's cells default to `middle`. */
-const VERTICAL_ALIGNMENTS = ['top', 'middle', 'bottom'] as const;
+const VALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
+  top: <IconAlignTop size={15} />,
+  middle: <IconAlignMiddle size={15} />,
+  bottom: <IconAlignBottom size={15} />,
+};
 
 /** What an unset vertical alignment means inside a table row. */
 export const TABLE_VALIGN_DEFAULT = 'middle';
@@ -56,10 +63,10 @@ export function AlignSegment({
       ariaLabel={t('panel.field.textAlign')}
       describedBy={describedBy}
       value={value}
-      options={ALIGNMENTS.map((option) => ({
+      options={enumValues('TextAlign').map((option) => ({
         value: option,
-        label: t(`style.value.textAlign.${option}`),
-        icon: alignIcon(option),
+        label: styleOptionLabel(t, 'textAlign', option),
+        icon: ALIGN_ICONS[option],
       }))}
       // A native radio fires no change for the already-checked option, so
       // re-picking the alignment the cascade already yields authors nothing —
@@ -82,10 +89,10 @@ export function VAlignSegment({
     <Segmented
       ariaLabel={t('panel.field.verticalAlign')}
       value={value}
-      options={VERTICAL_ALIGNMENTS.map((option) => ({
+      options={enumValues('VerticalAlign').map((option) => ({
         value: option,
-        label: t(`style.value.verticalAlign.${option}`),
-        icon: valignIcon(option),
+        label: styleOptionLabel(t, 'verticalAlign', option),
+        icon: VALIGN_ICONS[option],
       }))}
       onChange={onChange}
     />
@@ -126,20 +133,6 @@ export function HintLabel({
  * nothing to say. */
 export function floorHint(t: I18n['t'], eff: EffectiveValue): string | undefined {
   return eff.origin === 'engine' ? originHint(t, eff) : undefined;
-}
-
-function alignIcon(value: (typeof ALIGNMENTS)[number]) {
-  if (value === 'left') {
-    return <IconAlignLeft size={15} />;
-  }
-  return value === 'center' ? <IconAlignCenter size={15} /> : <IconAlignRight size={15} />;
-}
-
-function valignIcon(value: (typeof VERTICAL_ALIGNMENTS)[number]) {
-  if (value === 'top') {
-    return <IconAlignTop size={15} />;
-  }
-  return value === 'middle' ? <IconAlignMiddle size={15} /> : <IconAlignBottom size={15} />;
 }
 
 /** One on/off property (bold, italic) as a checkbox over its effective value.

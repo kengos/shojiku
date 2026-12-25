@@ -7,14 +7,14 @@
 // three selections in the editor that have no `type:` of their own and so
 // cannot build an `ItemView`.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { BAND_LABEL_KEYS, type BandName } from '../insert/bandCreate';
 import { PANEL, SECTION_TITLE } from '../ui/chrome';
 import { BandDelete } from './BandDelete';
 import {
-  BAND_REPEATS,
   bandHeightOp,
   bandRepeatOp,
   effectiveRepeat,
@@ -44,10 +44,11 @@ export function BandForm({ controller, path, band }: BandFormProps) {
     applyPanelOp(controller, op);
   };
   // The document's own value keeps a seat even when it is not one of the
-  // engine's four modes: an older/newer file's mode stays visible and
+  // engine's modes: an older/newer file's mode stays visible and
   // selected rather than being silently displayed as the default.
   const current = effectiveRepeat(view.repeat);
-  const options = isKnownRepeat(current) ? BAND_REPEATS : [current, ...BAND_REPEATS];
+  const repeats = enumValues('Repeat');
+  const options = isKnownRepeat(current) ? repeats : [current, ...repeats];
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
       <section>
@@ -62,7 +63,7 @@ export function BandForm({ controller, path, band }: BandFormProps) {
           >
             {options.map((option) => (
               <option key={option} value={option}>
-                {isKnownRepeat(option) ? t(`panel.band.repeat.${option}`) : option}
+                {choiceLabel(t, 'panel.band.repeat', option)}
               </option>
             ))}
           </select>

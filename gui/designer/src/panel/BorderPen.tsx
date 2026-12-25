@@ -4,15 +4,12 @@
 // an older engine parse-rejects `dashed`/`dotted` outright.
 
 import type { Dispatch, SetStateAction } from 'react';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL } from '../ui/chrome';
-import {
-  BORDER_STYLE_VALUES,
-  type BorderStyleValue,
-  PATTERNED_BORDER_STYLES,
-  type Pen,
-} from './borderTypes';
+import { borderStyleChoices } from './borderStyleChoices';
+import type { Pen } from './borderTypes';
 import { hasCapability } from './itemPanelProps';
 import { StepperField } from './StepperField';
 
@@ -25,12 +22,6 @@ export interface BorderPenProps {
 export function BorderPen({ pen, setPen, capabilities }: BorderPenProps) {
   const { t } = useI18n();
   const styleControl = hasCapability(capabilities, 'style.borderStyle');
-  // An older engine parse-rejects `dashed`/`dotted`, so the picker offers
-  // them only when the engine says it understands them.
-  const patterned = hasCapability(capabilities, 'style.borderStyle.dashed_dotted');
-  const styleChoices = BORDER_STYLE_VALUES.filter(
-    (v) => patterned || !PATTERNED_BORDER_STYLES.includes(v),
-  );
 
   const stepWidth = (dir: 1 | -1) =>
     setPen((p) => ({
@@ -89,13 +80,13 @@ export function BorderPen({ pen, setPen, capabilities }: BorderPenProps) {
             onChange={(event) => {
               // Capture synchronously — `currentTarget` is null inside the
               // deferred functional-update callback.
-              const next = event.currentTarget.value as BorderStyleValue;
+              const next = event.currentTarget.value;
               setPen((p) => ({ ...p, style: next }));
             }}
           >
-            {styleChoices.map((value) => (
+            {borderStyleChoices(capabilities).map((value) => (
               <option key={value} value={value}>
-                {t(`border.style.${value}`)}
+                {choiceLabel(t, 'border.style', value)}
               </option>
             ))}
           </select>

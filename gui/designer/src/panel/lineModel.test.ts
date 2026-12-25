@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type BorderStyleValue, MAX_STROKE_WIDTH } from './borderTypes';
+import { MAX_STROKE_WIDTH } from './borderTypes';
 import { lineStyleOps, readLineStyle } from './lineModel';
 
-const KNOWN: readonly BorderStyleValue[] = ['solid', 'double', 'dashed', 'dotted'];
+const KNOWN: readonly string[] = ['solid', 'double', 'dashed', 'dotted'];
 const PATH = 'sections.body.items[0]';
 
 const read = (item: unknown) => () => item;

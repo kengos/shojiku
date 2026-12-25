@@ -9,8 +9,9 @@
 // selected segment, kept until another is picked. A bag that is not a map is reported and
 // left alone.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { clip } from '../palette/fieldDisplay';
 import { FIELD_LABEL, SECTION_TITLE } from '../ui/chrome';
@@ -22,7 +23,6 @@ import {
   readRecommended,
   readRowTitle,
   rowTitleOp,
-  TEXT_ALIGNS,
   textAlignOp,
 } from './recommendedStyle';
 
@@ -57,7 +57,8 @@ export function FieldOtherTools({ definitions, keysPath, editable, onDefEdit }: 
       </Shell>
     );
   }
-  const values: string[] = ['', ...TEXT_ALIGNS];
+  const aligns = enumValues('TextAlign');
+  const values: string[] = ['', ...aligns];
   if (read.textAlign !== '' && !values.includes(read.textAlign)) {
     values.push(read.textAlign);
   }
@@ -73,9 +74,11 @@ export function FieldOtherTools({ definitions, keysPath, editable, onDefEdit }: 
         options={values.map((value) => ({
           value,
           label:
-            (TEXT_ALIGNS as readonly string[]).includes(value) || value === ''
-              ? t(`data.otherTools.align.${value === '' ? 'none' : value}`)
-              : clip(value),
+            value === ''
+              ? t('data.otherTools.align.none')
+              : aligns.includes(value)
+                ? choiceLabel(t, 'data.otherTools.align', value)
+                : clip(value),
           disabled: !editable,
         }))}
         onChange={(value) => onDefEdit(textAlignOp(keysPath, read, value))}

@@ -12,6 +12,7 @@
 // (`TableItem::auto_page_break` and its siblings): only a real `false` turns a
 // default-on flag off, only a real `true` turns a default-off flag on.
 
+import { enumValues } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 
 /** The engine's auto-row floor when `row.minHeight` is unset
@@ -21,9 +22,8 @@ export const DEFAULT_ROW_MIN_HEIGHT = 24;
 /** The engine's `cellPadding` when unset (`TableItem::cell_padding`, 4pt). */
 export const DEFAULT_CELL_PADDING = 4;
 
-/** `emptyBehavior`'s two wire values, in the engine's declaration order. */
-export const EMPTY_BEHAVIORS = ['collapse', 'reserve'] as const;
-export type EmptyBehavior = (typeof EMPTY_BEHAVIORS)[number];
+/** What the engine does with zero rows when `emptyBehavior` is unset. */
+export const DEFAULT_EMPTY_BEHAVIOR = 'collapse';
 
 export interface TableSettingsView {
   /** `fixed` exactly when `row.height` is authored — the engine lets it win
@@ -36,7 +36,7 @@ export interface TableSettingsView {
   readonly minHeightAuthored: boolean;
   readonly headerHeight: string;
   readonly cellPadding: string;
-  readonly emptyBehavior: EmptyBehavior;
+  readonly emptyBehavior: string;
   readonly mergeEmptyCells: boolean;
   readonly autoPageBreak: boolean;
   readonly repeatHeader: boolean;
@@ -62,6 +62,7 @@ export function readTableSettings(raw: unknown): TableSettingsView {
   const row = record(own(table, 'row'));
   const header = record(own(table, 'header'));
   const rowHeight = own(row, 'height');
+  const emptyBehavior = own(table, 'emptyBehavior');
   return {
     rowMode: rowHeight === undefined ? 'auto' : 'fixed',
     rowHeight: lengthText(rowHeight),
@@ -69,7 +70,9 @@ export function readTableSettings(raw: unknown): TableSettingsView {
     minHeightAuthored: own(row, 'minHeight') !== undefined,
     headerHeight: lengthText(own(header, 'height')),
     cellPadding: lengthText(own(table, 'cellPadding')),
-    emptyBehavior: own(table, 'emptyBehavior') === 'reserve' ? 'reserve' : 'collapse',
+    emptyBehavior:
+      enumValues('EmptyBehavior').find((value) => value === emptyBehavior) ??
+      DEFAULT_EMPTY_BEHAVIOR,
     mergeEmptyCells: own(table, 'mergeEmptyCells') === true,
     autoPageBreak: own(table, 'autoPageBreak') !== false,
     repeatHeader: own(table, 'repeatHeader') !== false,

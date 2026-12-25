@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   editableKind,
   FORMAT_DEFAULT_TYPES,
-  FORMAT_KINDS,
   MAX_FORMATS,
   RESERVED_FORMAT_NAMES,
   readFormatsView,
@@ -71,8 +70,7 @@ describe('the wire constants this model mirrors', () => {
     ]);
   });
 
-  it('carries the two v1 entry kinds and the six default slots', () => {
-    expect(FORMAT_KINDS).toEqual(['date', 'datetime']);
+  it('carries the six default slots', () => {
     expect(FORMAT_DEFAULT_TYPES).toEqual([
       'date',
       'datetime',

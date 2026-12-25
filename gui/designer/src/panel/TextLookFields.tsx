@@ -5,7 +5,7 @@
 // only when the engine declares the key. Each shows its cascade-effective value
 // with the shared origin line, like every typography row above it.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
@@ -20,10 +20,6 @@ import { StepperField } from './StepperField';
 import { styleOptionLabel } from './styleLabels';
 import { DECORATION_LINE_TYPES, LETTER_SPACING_TYPES, VALIGN_TYPES } from './styleSurfaces';
 import { letterSpacingOp, letterSpacingStepOp } from './textLookOps';
-
-/** The wire's `VerticalAlign` (`engine/core/src/style/enums.rs`), in
- * declaration order. */
-const VERTICAL_ALIGN_VALUES = ['top', 'middle', 'bottom'] as const;
 
 /** A closed select's options plus the AUTHORED value when the list does not
  * carry it — a legal value from a newer engine or a hand edit must show as
@@ -103,7 +99,7 @@ export function TextLookFields({
         />
       ) : null}
       {VALIGN_TYPES.has(type) && hasCapability(capabilities, 'style.verticalAlign')
-        ? select('verticalAlign', VERTICAL_ALIGN_VALUES)
+        ? select('verticalAlign', enumValues('VerticalAlign'))
         : null}
     </>
   );

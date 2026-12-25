@@ -1,7 +1,7 @@
 // WHICH format references a rename may rewrite — the structural rule the usage
 // walk filters by.
 //
-// A `formats:` registry entry is `date`/`datetime`-KIND only (`FORMAT_KINDS`,
+// A `formats:` registry entry is `date`/`datetime`-KIND only (`NamedFormatKind`,
 // mirroring the engine's `NamedFormatKind`), and the engine consults the
 // registry in exactly one place: the dated arms of format dispatch
 // (`engine/formatter/src/format.rs` `render_dated`, `ctx.named` →
@@ -22,8 +22,8 @@
 // visible; under-rewriting a real dated reference leaves a dangling name the
 // engine warns about, which is the worse failure.
 
+import { enumValues } from '@shojiku/designer-core';
 import type { PaletteGroup } from '../palette/model';
-import { FORMAT_KINDS } from './model';
 
 /** The declared type of the field `key` names in `scope`, or `undefined` when
  * the definitions cannot answer (none loaded, or no such field). Scope
@@ -80,7 +80,7 @@ export function datedChip(
       if (type === undefined) {
         continue;
       }
-      if (FORMAT_KINDS.includes(type)) {
+      if (enumValues('NamedFormatKind').includes(type)) {
         return true;
       }
       resolvedAny = true;
@@ -106,5 +106,5 @@ export function datedBinding(
     return true;
   }
   const type = fieldTypeFor(groups, scope, key);
-  return type === undefined || FORMAT_KINDS.includes(type);
+  return type === undefined || enumValues('NamedFormatKind').includes(type);
 }

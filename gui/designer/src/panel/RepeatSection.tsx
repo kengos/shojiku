@@ -8,8 +8,9 @@
 // What a cell SHOWS is not here: those are ordinary items, listed under the grid
 // in the structure pane and edited like any other.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
@@ -20,8 +21,6 @@ import {
   CUT_MARKS_CAPABILITY,
   countSteppable,
   cutMarksOp,
-  FILL_ORDERS,
-  type FillOrder,
   fillOrderOp,
   GRID_COUNT_KEYS,
   GRID_GAP_KEYS,
@@ -100,11 +99,11 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
       <Segmented
         ariaLabel={t('panel.repeat.direction')}
         value={view.direction}
-        options={FILL_ORDERS.map((order) => ({
+        options={enumValues('GridDirection').map((order) => ({
           value: order,
-          label: t(`panel.repeat.direction.${order}`),
+          label: choiceLabel(t, 'panel.repeat.direction', order),
         }))}
-        onChange={(next) => dispatch(fillOrderOp(path, next as FillOrder))}
+        onChange={(next) => dispatch(fillOrderOp(path, next))}
       />
       {hasCapability(capabilities, BREAK_BEFORE_CAPABILITY) ? (
         <CheckRow

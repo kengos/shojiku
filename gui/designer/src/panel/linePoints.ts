@@ -17,7 +17,7 @@
 // The view is read from the WIRE (does this endpoint carry `item`?), never
 // from a UI mode flag, so an externally-authored document displays honestly.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { isIdText } from '../ids/idEdit';
 import { readRecord, record } from '../wire/record';
 
@@ -30,9 +30,6 @@ export const LINE_ANCHOR_FIELDS = ['from.item', 'from.edge', 'to.item', 'to.edge
 export type LineAnchorField = (typeof LINE_ANCHOR_FIELDS)[number];
 
 export type LineEnd = 'from' | 'to';
-
-/** The engine's `<anchor-side>` subset; `''` reads as the `center` default. */
-export const LINE_EDGES = ['top', 'right', 'bottom', 'left', 'center'] as const;
 
 /** Every endpoint value as authored text (`''` when unset, or when the
  * document carries something this panel will not display — a map, a
@@ -177,7 +174,7 @@ export function lineAnchorOps(
   if (!isIdText(text)) {
     return [];
   }
-  if (field.endsWith('.edge') && !LINE_EDGES.includes(text as (typeof LINE_EDGES)[number])) {
+  if (field.endsWith('.edge') && !enumValues('AnchorEdge').includes(text)) {
     return [];
   }
   return [{ op: 'setScalar', path, keys, value: text }];

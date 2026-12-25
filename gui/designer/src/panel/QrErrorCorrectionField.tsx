@@ -15,18 +15,15 @@
 // refuses it, and the whole document with it, so the default row or a level is
 // the repair.
 
+import { enumValues } from '@shojiku/designer-core';
 import { useId } from 'react';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL, INPUT } from '../ui/chrome';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { FieldHelp } from './panelHelpers';
-import {
-  EC_LEVELS,
-  errorCorrectionOf,
-  errorCorrectionOp,
-  UNREADABLE_LEVEL,
-} from './qrErrorCorrection';
+import { errorCorrectionOf, errorCorrectionOp, UNREADABLE_LEVEL } from './qrErrorCorrection';
 import { withAuthored } from './TextLookFields';
 
 export function QrErrorCorrectionField({ controller, path, view }: ItemPanelProps) {
@@ -36,7 +33,8 @@ export function QrErrorCorrectionField({ controller, path, view }: ItemPanelProp
     return null;
   }
   const own = errorCorrectionOf(controller.read, path);
-  const known: readonly string[] = EC_LEVELS;
+  // Least to most damage tolerated, the engine's own order.
+  const known = enumValues('EcLevel');
   return (
     <span className="mb-2 block">
       {/* The `?` is a sibling of the label, never inside it (StepperField's
@@ -59,7 +57,7 @@ export function QrErrorCorrectionField({ controller, path, view }: ItemPanelProp
         {withAuthored(known, own.shown).map((level) => (
           <option key={level} value={level}>
             {known.includes(level)
-              ? t(`panel.qr.ec.${level}`)
+              ? choiceLabel(t, 'panel.qr.ec', level)
               : level === UNREADABLE_LEVEL
                 ? t('panel.qr.ecUnreadable')
                 : t('panel.qr.ecInvalid', { value: level })}

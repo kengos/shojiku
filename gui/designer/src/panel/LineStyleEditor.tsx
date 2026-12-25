@@ -10,10 +10,11 @@
 // that changed, so an untouched authored form stays byte-exact.
 
 import type { EditorController } from '../editor/useEditor';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL, SELECT_SM } from '../ui/chrome';
-import { BORDER_STYLE_VALUES, type BorderStyleValue, PATTERNED_BORDER_STYLES } from './borderTypes';
+import { borderStyleChoices } from './borderStyleChoices';
 import { type LineStyleView, lineStyleOps } from './lineModel';
 import { useReseedKey } from './useReseedKey';
 
@@ -30,11 +31,6 @@ export function LineStyleEditor({ view, path, controller, capabilities }: LineSt
   // An older engine parse-rejects every `style:` keyword on a line, so the
   // whole picker is gated — not just the patterned options.
   const styleControl = capabilities === undefined || capabilities.includes('line.style');
-  const patterned =
-    capabilities === undefined || capabilities.includes('style.borderStyle.dashed_dotted');
-  const choices = BORDER_STYLE_VALUES.filter(
-    (value) => patterned || !PATTERNED_BORDER_STYLES.includes(value),
-  );
 
   return (
     <div className="mb-2">
@@ -85,13 +81,13 @@ export function LineStyleEditor({ view, path, controller, capabilities }: LineSt
               onChange={(event) => {
                 // Capture synchronously — `currentTarget` is null inside the
                 // deferred dispatch.
-                const style = event.currentTarget.value as BorderStyleValue;
+                const style = event.currentTarget.value;
                 controller.applyAll(lineStyleOps(path, view, { style }));
               }}
             >
-              {choices.map((value) => (
+              {borderStyleChoices(capabilities).map((value) => (
                 <option key={value} value={value}>
-                  {t(`border.style.${value}`)}
+                  {choiceLabel(t, 'border.style', value)}
                 </option>
               ))}
             </select>

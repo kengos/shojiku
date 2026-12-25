@@ -7,8 +7,9 @@
 // places on the wire and answer different questions, so a reader looking for the
 // ruling is not walking past the geometry to find it.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL, PANEL_SWATCH_TRIGGER } from '../ui/chrome';
@@ -16,8 +17,6 @@ import { Select } from '../ui/Select';
 import { SwatchValueLabel } from '../ui/SwatchValueLabel';
 import {
   type CharGridInkView,
-  KINSOKU_MODES,
-  type KinsokuMode,
   kinsokuOp,
   RUBY_SIZE_PRESETS,
   RULING_WIDTH_PRESETS,
@@ -139,11 +138,11 @@ export function CharGridInkFields({
         <Select
           label={t('panel.charGrid.kinsoku')}
           value={ink.kinsoku}
-          options={KINSOKU_MODES.map((mode) => ({
+          options={enumValues('KinsokuMode').map((mode) => ({
             value: mode,
-            label: t(`panel.charGrid.kinsoku.${mode}`),
+            label: choiceLabel(t, 'panel.charGrid.kinsoku', mode),
           }))}
-          onChange={(next) => dispatch(kinsokuOp(path, next as KinsokuMode))}
+          onChange={(next) => dispatch(kinsokuOp(path, next))}
         />
       </div>
     </div>

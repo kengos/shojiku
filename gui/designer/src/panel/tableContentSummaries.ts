@@ -7,6 +7,7 @@
 // Every string is catalog text; a document string (a data key, a group label)
 // is interpolated verbatim and rendered by React as text.
 
+import { choiceLabel } from '../i18n/choiceLabel';
 import { formatList, type MessageArgs } from '../i18n/format';
 import type { GroupRow } from './groupModel';
 import {
@@ -110,7 +111,7 @@ export function emptySummary(i18n: SummaryI18n, view: TableSettingsView, merge: 
   const { t } = i18n;
   return joinParts(i18n, [
     t('panel.tableSection.empty.zero', {
-      value: t(`panel.tableSettings.empty.${view.emptyBehavior}`),
+      value: choiceLabel(t, 'panel.tableSettings.empty', view.emptyBehavior),
     }),
     merge
       ? t(

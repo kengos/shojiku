@@ -5,6 +5,7 @@
 // Both keys are not inherited, so each select shows the item's own value and
 // the origin line only a named style can produce.
 
+import { enumValues } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
@@ -15,12 +16,6 @@ import { applyPanelOp, plainTextOp } from './model';
 import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { styleOptionLabel } from './styleLabels';
 import { withAuthored } from './TextLookFields';
-
-/** The wire's `TextOverflow` minus `clip`, which an engine declares on its own
- * capability; and `Overflow` (`engine/core/src/style/enums.rs`). */
-const TEXT_OVERFLOW_VALUES = ['visible', 'shrink', 'ellipsis'] as const;
-const CLIP = 'clip';
-const OVERFLOW_VALUES = ['visible', 'hidden'] as const;
 
 export interface OverflowFieldProps {
   /** `textOverflow` for a text surface, `overflow` for a box of items. */
@@ -51,12 +46,13 @@ export function OverflowField({
 }: OverflowFieldProps) {
   const { t } = useI18n();
   const effective = effectiveValueIn(ctx, styleKey);
-  const base: readonly string[] =
+  // `textOverflow: clip` is declared on a capability of its own.
+  const base =
     styleKey === 'overflow'
-      ? OVERFLOW_VALUES
-      : hasCapability(capabilities, 'style.textOverflow.clip')
-        ? [...TEXT_OVERFLOW_VALUES, CLIP]
-        : TEXT_OVERFLOW_VALUES;
+      ? enumValues('Overflow')
+      : enumValues('TextOverflow').filter(
+          (value) => value !== 'clip' || hasCapability(capabilities, 'style.textOverflow.clip'),
+        );
   return (
     <div>
       <SelectField

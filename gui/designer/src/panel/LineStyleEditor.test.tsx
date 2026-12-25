@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { swatchLabel } from '../testkit/swatchLabel';
-import { BORDER_STYLE_VALUES } from './borderTypes';
 import { LineStyleEditor } from './LineStyleEditor';
 import { readLineStyle } from './lineModel';
 
@@ -30,7 +29,7 @@ function Harness({
   return (
     <I18nProvider locale="en">
       <LineStyleEditor
-        view={readLineStyle(editor.read, PATH, BORDER_STYLE_VALUES)}
+        view={readLineStyle(editor.read, PATH, ['solid', 'double', 'dashed', 'dotted'])}
         path={PATH}
         controller={editor}
         capabilities={capabilities}

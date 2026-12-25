@@ -4,13 +4,14 @@
 // one closed path). A `char_grid` takes the fill alone: its `borderWidth` is the
 // grid ruling, edited on the placement tab.
 
+import { enumValues } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { FIELD_LABEL } from '../ui/chrome';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import { readRadius } from './borderRadius';
-import { BORDER_STYLE_VALUES, BORDERABLE_TYPES } from './borderTypes';
+import { BORDERABLE_TYPES } from './borderTypes';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { MARK_TYPES } from './itemView';
 import { LineStyleEditor } from './LineStyleEditor';
@@ -44,7 +45,7 @@ export function FillBorderFields({
     return (
       <LineStyleEditor
         key={path}
-        view={readLineStyle(controller.read, path, BORDER_STYLE_VALUES)}
+        view={readLineStyle(controller.read, path, enumValues('BorderStyleKind'))}
         path={path}
         controller={controller}
         capabilities={capabilities}

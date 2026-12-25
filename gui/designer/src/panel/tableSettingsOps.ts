@@ -13,14 +13,14 @@
 // default out, the `hiddenHeaderToggleOp` precedent: an unset key already means
 // it, and the file returns to what it was before the setting was touched.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { type GroupRow, groupCoverage } from './groupModel';
 import { lengthOp } from './model';
 import {
   DEFAULT_CELL_PADDING,
+  DEFAULT_EMPTY_BEHAVIOR,
   DEFAULT_ROW_MIN_HEIGHT,
-  EMPTY_BEHAVIORS,
   type TableSettingsView,
 } from './tableSettingsModel';
 
@@ -143,19 +143,19 @@ export function cellPaddingStepOp(path: string, current: string, dir: 1 | -1): O
 }
 
 /** An `emptyBehavior` pick. `collapse` is the engine default, so picking it
- * removes an authored `reserve`; re-picking what is on screen, or anything
- * outside the engine's two values, is no edit. */
+ * removes the key; re-picking what is on screen, or anything
+ * outside the engine's values, is no edit. */
 export function emptyBehaviorOp(
   path: string,
   current: TableSettingsView['emptyBehavior'],
   next: string,
 ): Op | null {
-  if (next === current || !(EMPTY_BEHAVIORS as readonly string[]).includes(next)) {
+  if (next === current || !enumValues('EmptyBehavior').includes(next)) {
     return null;
   }
-  return next === 'reserve'
-    ? { op: 'setScalar', path, keys: ['emptyBehavior'], value: 'reserve' }
-    : { op: 'removeKey', path, keys: ['emptyBehavior'] };
+  return next === DEFAULT_EMPTY_BEHAVIOR
+    ? { op: 'removeKey', path, keys: ['emptyBehavior'] }
+    : { op: 'setScalar', path, keys: ['emptyBehavior'], value: next };
 }
 
 /** The four table switches and the value each takes when unset. */

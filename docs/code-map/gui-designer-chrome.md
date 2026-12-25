@@ -35,6 +35,11 @@ tooltip replaces it — gated by `ui/chromeConvention.test.ts`).
   line, choosing `toolbar.styles.usageOne` vs `toolbar.styles.usage`.
   Shared by both registry rows and the style picker so the rule lives
   once rather than as a ternary per call site.
+- `i18n/choiceLabel.ts` — `choiceLabel(t, prefix, value)`: the words for one
+  value of an engine choice, or the value's own spelling when no language
+  words it. Its test holds that every value of the choices it lists is worded
+  in every language, so a value the engine adds to one fails there until
+  translated.
 - `i18n/catalog/` — one module per language (`en`/`ja`/`zh-tw`/`zh-cn`
   FULL — diagnostics + chrome; `hi`/`fil` chrome-only with per-key
   English diagnostic fallback). `i18n/catalog.ts` — `DEFAULT_CATALOG`

@@ -13,15 +13,17 @@
 // author `{}` — a template the engine cannot parse, and a failure no gate
 // reports because the op succeeds and the YAML stays valid.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { FORMAT_DEFAULT_TYPES } from '../formats/model';
 import { record } from '../wire/record';
 
-/** The slots whose value may be an inline `{ pattern }`. `NamedFormatKind` is
- * `Date | Datetime` only; on the other four types an inline pattern warns
+/** Whether a slot's value may be an inline `{ pattern }`: the kinds a named
+ * format takes (`NamedFormatKind`). On the other types an inline pattern warns
  * `format_pattern_ignored` and the default form renders, so no pattern surface
  * is offered there. */
-export const PATTERN_TYPES: readonly string[] = ['date', 'datetime'];
+export function takesPattern(type: string): boolean {
+  return enumValues('NamedFormatKind').includes(type);
+}
 
 /** What one slot currently holds. */
 export type FormatDefaultValue =

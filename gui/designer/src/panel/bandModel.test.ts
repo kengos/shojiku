@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BAND_REPEATS,
   bandHeightOp,
   bandRepeatOp,
   DEFAULT_REPEAT,
@@ -11,11 +10,11 @@ import {
 
 const PATH = 'sections.footer';
 
-describe('BAND_REPEATS', () => {
-  it('mirrors the engine `Repeat` enum, in its declaration order', () => {
-    // engine/core/src/template.rs — serde `rename_all = "snake_case"`, so
-    // anything not spelled exactly like this is a parse error.
-    expect(BAND_REPEATS).toEqual(['every_page', 'first_page', 'except_first_page', 'last_page']);
+/** The engine's modes, spelled out. */
+const REPEATS = ['every_page', 'first_page', 'except_first_page', 'last_page'];
+
+describe('DEFAULT_REPEAT', () => {
+  it('is the engine default for an absent key', () => {
     expect(DEFAULT_REPEAT).toBe('every_page');
   });
 });
@@ -64,7 +63,7 @@ describe('effectiveRepeat / isKnownRepeat', () => {
   });
 
   it('recognizes exactly the four wire modes', () => {
-    for (const mode of BAND_REPEATS) {
+    for (const mode of REPEATS) {
       expect(isKnownRepeat(mode)).toBe(true);
     }
     expect(isKnownRepeat('EveryPage')).toBe(false);
@@ -84,7 +83,7 @@ describe('bandRepeatOp', () => {
   });
 
   it('authors every one of the four modes', () => {
-    for (const mode of BAND_REPEATS) {
+    for (const mode of REPEATS) {
       const op = bandRepeatOp(PATH, mode === 'first_page' ? 'last_page' : 'first_page', mode);
       expect(op).toEqual({ op: 'setScalar', path: PATH, keys: ['repeat'], value: mode });
     }

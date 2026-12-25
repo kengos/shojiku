@@ -912,8 +912,8 @@ the panes never import each other.
 - `data/recommendedStyle.ts` — the hints for other tools: `readRecommended`
   (a map, or `unreadable` for a scalar / list / null bag), `textAlignOp` /
   `boldOp` MERGE into the bag (other keys kept; clearing the bag's last own
-  key removes the bag; an unreadable bag is never written), `TEXT_ALIGNS` /
-  `BOLD` drift-pinned to the style enums; `readRowTitle` / `rowTitleOp`
+  key removes the bag; an unreadable bag is never written), `BOLD`
+  drift-pinned to the style enum; `readRowTitle` / `rowTitleOp`
   (a table's `items.title`, never creating `items`).
 - `data/OtherToolsSection.tsx` — 「ほかのツール向けの情報」, open: a field's
   alignment as the shared `ui/Segmented` radio group (指定なし first, an
