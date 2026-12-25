@@ -11,6 +11,7 @@ mod format;
 #[doc(hidden)]
 pub mod fuzz;
 mod lang;
+mod ymd;
 
 pub use format::{
     FormatContext, FormatError, FormatWarning, Formatted, PATTERN_TOKENS, format_value,

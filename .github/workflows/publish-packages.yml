@@ -1,40 +1,51 @@
 name: Publish packages
 
 # The irreversible half of the release: pushes the assembled packages to the
-# registries. Manual only, and each registry runs ONLY when both hold:
-#
-#   * its name is in the `registries` input (so one bad upload never turns
-#     into five), and
-#   * its credential is available — a fork or a half-configured repository
-#     skips rather than fails.
+# registries. Manual only, and each job waits for the approval of the
+# `release` environment (below). A registry's steps run only when its name
+# is in the `registries` input, or the input is `all` (so one bad upload
+# never turns into five). That is the only test every registry shares: what
+# else one asks, and whether it then skips or fails, is in its own steps.
 #
 # RubyGems, PyPI, npm, NuGet and crates.io publish by OIDC Trusted
 # Publishing: each registry trades this run's GitHub-signed identity for a
 # short-lived credential, so there is no long-lived token to leak or to
 # expire mid-release (the crates.io token did, during the 0.3.0 run). They
-# have no secret to test, so their guard is the repository itself, which
-# keeps the fork-skips-rather-than-fails property. Every registry's trusted
+# have no secret to test, so their guard is the repository's owner: a fork
+# skips the publish rather than failing. Every registry's trusted
 # publisher is registered against owner `kengos`, repository `shojiku` and
 # THIS workflow's filename, so renaming this file breaks all five pushes.
-# PyPI, npm and crates.io are registered with the `release` environment as
-# well, which is why the `publish` and `crates` jobs run in it. A
-# deployment-branch rule set on that environment in the repository settings
-# is what limits those two jobs to `main` (and so also refuses a dry run
-# dispatched from another branch); nothing in this file can check that the
-# rule exists. The `php` job is outside it: its push uses a PAT, not OIDC.
+# Each has to be registered with the `release` environment as well: a
+# registration without one also accepts a job that waited for no approval.
+#
+# All three jobs run in `release`, `php` included although its push uses a
+# PAT and not OIDC. In this repository that environment's settings require a
+# reviewer's approval before a job starts and limit its jobs to `main`, so a
+# dry run waits for the approval too and is refused from another branch.
+# Nothing in this file checks that those settings exist.
+#
+# npm needs two things more. A new registration expires after 48 hours unless
+# a publish has succeeded with it, and a dry run does not count: register on
+# the day of the release. And it has to allow `npm publish`, because by
+# default it allows only `npm stage publish`.
 #
 # npm and crates.io register a trusted publisher only on a package that
 # already exists. So a NEW crate or a NEW npm package — a sixth platform,
 # say — is first published by hand with a personal token, then registered,
 # and only then published from here.
 #
-# Secrets, all repository secrets, for the registries that still need one:
+# Secrets, for the registries that still need one. The three Maven ones are
+# repository secrets, so the approval covers their use here, not the secrets
+# themselves:
 #   CENTRAL_API_TOKEN      Sonatype Portal user token as `user:password`
 #   GPG_PRIVATE_KEY    ASCII-armored private key (Central signs artifacts)
 #   GPG_PASSPHRASE     its passphrase
 #   SPLIT_REPO_TOKEN   fine-grained PAT, Contents: Read and write, scoped to
 #                      kengos/shojiku-php ONLY — `github.token` is scoped to
-#                      this repository and cannot push to another one
+#                      this repository and cannot push to another one.
+#                      Keep it ONLY as a secret of the `release` environment:
+#                      a repository secret works too, but a workflow on any
+#                      branch can read that one without the approval
 #
 # Maven stops at USER_MANAGED: the bundle uploads and validates, and the
 # final Publish click stays a human act in the Portal UI. The GitHub
@@ -46,20 +57,23 @@ name: Publish packages
 # creates only tags that already exist HERE, so the derived repo can never
 # serve a version the monorepo has not released. Since the release procedure
 # creates the tag by publishing the draft Release — i.e. AFTER this workflow
-# has run — php is dispatched a second time, on its own, once the tag exists.
+# has run — php is dispatched a second time, on its own, once the tag exists,
+# and that run waits for an approval of its own.
 #
 # `registries: all` runs the publish job's steps in the documented order
 # (ruby → python → npm → nuget → maven → release) and, beside them, the two
 # jobs that share nothing with it — crates and php — which are unordered
 # against the batch because nothing in it feeds them. A failing step aborts
-# the run, so the batch is re-dispatched WHOLE — which is why skipping what
-# is already published is the DEFAULT: gem reads "already been pushed" as
-# success, the PyPI action takes skip-existing, npm reads E403 "previously
-# published", nuget takes --skip-duplicate, and an existing Release is left
-# untouched. Maven is the one that does not self-heal — re-uploading a
-# published version leaves a deployment that FAILS validation in the Portal;
-# harmless to the run (the upload itself still returns 201), but drop
-# `maven` from the selection once it has shipped.
+# its own job, not the other two: when only crates or php failed,
+# re-dispatch that one alone. The publish job's batch is re-dispatched WHOLE
+# — which is why skipping what is already published is the DEFAULT: gem
+# reads "already been pushed" as success, the PyPI action takes
+# skip-existing, npm reads E403 "previously published", nuget takes
+# --skip-duplicate, and an existing Release is left untouched. Maven is the
+# one that does not self-heal — re-uploading a published version leaves a
+# deployment that FAILS validation in the Portal; harmless to the run (the
+# upload itself still returns 201), but drop `maven` from the selection once
+# it has shipped.
 #
 # `force` inverts that skipping. It does NOT overwrite: every registry here
 # treats a published version as immutable, so all `force` can do for them is
@@ -101,8 +115,7 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    # The environment PyPI's and npm's trusted publishers name. RubyGems and
-    # NuGet are registered without one.
+    # The environment every trusted publisher has to name (see the header).
     environment: release
     # Job-level so every publish step sees it without repeating it in seven
     # `env:` blocks. Steps merge job env with their own.
@@ -315,6 +328,7 @@ jobs:
             --api-key "$KEY" --source https://api.nuget.org/v3/index.json \
             $SKIP
 
+      # Skipped, with the job still green, when CENTRAL_API_TOKEN is empty.
       - name: Upload the Maven Central bundle (USER_MANAGED)
         if: contains(steps.sel.outputs.registries, 'maven') && env.KEY != ''
         env:
@@ -611,6 +625,8 @@ jobs:
   php:
     if: contains(inputs.registries, 'php') || inputs.registries == 'all'
     runs-on: ubuntu-latest
+    # See the header: this job needs the approval, not OIDC.
+    environment: release
     env:
       DRY_RUN: ${{ inputs.dry_run }}
       FORCE: ${{ inputs.force }}
@@ -638,17 +654,23 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Runs even without the secret below (a fork, a half-configured repo):
-      # the split asserts that every produced commit's tree really is
-      # sdk/php's, which is signal worth having on its own.
+      # Runs even without the secret below: the split asserts that every
+      # produced commit's tree really is sdk/php's, which is signal worth
+      # having on its own.
       - name: Split sdk/php
         run: scripts/release/split-php.sh
 
+      # A fork skips this. Here a missing token fails the job instead: a
+      # skipped push would leave it green, which reads as a publish.
       - name: Push the derived repository
-        if: github.repository_owner == 'kengos' && env.KEY != ''
+        if: github.repository_owner == 'kengos'
         env:
           KEY: ${{ secrets.SPLIT_REPO_TOKEN }}
         run: |
+          [ -n "$KEY" ] || {
+            echo "::error::SPLIT_REPO_TOKEN is empty — add it as a secret of the \`release\` environment (see the header of publish-packages.yml)"
+            exit 1
+          }
           # The push target is a LITERAL. Taking it from an input would let
           # anyone who can dispatch this workflow send the token to a
           # repository they control.
