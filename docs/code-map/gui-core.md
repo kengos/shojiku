@@ -110,6 +110,8 @@ files and `e2e/` excluded, with NO waiver list.
   each touched block seq's head comment to its first entry for the move
   and back after it (`headComment.ts`), so entry 0's comment travels like
   any other's while a note about the list stays.
+- `anchors.ts` — reading YAML anchors and aliases, read-only.
+  **`touchesAnchors(node)`** = whether a subtree defines or uses one.
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which
   `eemeli/yaml` parses onto the SEQ (`commentBefore`) where every later
   entry's sits on the entry. The author's blank line decides whose it is:
