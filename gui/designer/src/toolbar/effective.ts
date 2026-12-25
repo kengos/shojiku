@@ -16,10 +16,8 @@
 // `cascade` value (effective EXCLUDING the own layer) so toggling authors an
 // own key only when the cascade does not already yield the target.
 
-import type { ReadFn } from '@shojiku/designer-core';
-import { INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
+import { type ReadFn, styleKeyFacts } from '@shojiku/designer-core';
 import { display } from '../panel/itemView';
-import { TYPESETTING_KEYS } from '../panel/typesettingModel';
 import { record } from '../wire/record';
 import { type CascadeContext, cascadeContext, levelValue, namedValue, styleValue } from './cascade';
 
@@ -57,23 +55,11 @@ export interface EffectiveValue {
 
 export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
 
-/** Inherited properties (the ancestor/defaults layers apply only to these —
- * among the toolbar's keys everything but `backgroundColor`). `letterSpacing`
- * and the typesetting keys inherit too (docs/engine/style.md;
- * `ComputedStyle::base` in `engine/layout/src/style.rs` copies all six) though
- * the defaults editor does not offer them, so they are named here rather than
- * through that editor's field list. */
-const INHERITED_KEYS: ReadonlySet<string> = new Set([
-  ...INHERITED_STYLE_FIELDS.map((f) => f.key),
-  'letterSpacing',
-  ...TYPESETTING_KEYS,
-]);
-
 /** One style key's cascade-effective value over a prepared context — THE mirror
  * of the engine cascade (docs/engine/style.md), shared by the format toolbar
  * (`effectiveStyles`, the fixed `TOOLBAR_STYLE_KEYS`) and the property panel
  * (its full `STYLE_FIELDS` set). Never a second cascade. The own layer wins;
- * below it, named styles (later wins), then — for INHERITED keys only —
+ * below it, named styles (later wins), then — only for a key the engine inherits —
  * container ancestors innermost-out, then `defaults.style`. */
 export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
   const own = styleValue(key, record(ctx.item.style)?.[key]);
@@ -85,7 +71,7 @@ export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveVal
     cascade = named.value;
     origin = 'style';
     styleName = named.styleName;
-  } else if (INHERITED_KEYS.has(key)) {
+  } else if (styleKeyFacts(key)?.inherited === true) {
     for (const ancestor of ctx.ancestors) {
       const inherited = levelValue(ancestor, ctx.registry, key);
       if (inherited !== '') {

@@ -53,9 +53,9 @@ import {
   floorHint,
   HintLabel,
   OriginLine,
-  TABLE_VALIGN_DEFAULT,
   VAlignSegment,
 } from './bandFieldParts';
+import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { OriginBadge } from './OriginBadge';
 import { SwatchRow } from './ruleInputs';
@@ -215,9 +215,17 @@ export function TableBandFields({ ctx, path, keys, host, headerFill, onOp }: Tab
         <div className="mb-2">
           <span className={FIELD_LABEL}>{t('panel.field.verticalAlign')}</span>
           <VAlignSegment
-            value={alignedValue(valign.value, TABLE_VALIGN_DEFAULT)}
+            value={alignedValue(valign.value, engineDefault('verticalAlign', 'table'))}
             onChange={(value) =>
-              onOp(alignWire(path, at('verticalAlign'), valign, value, TABLE_VALIGN_DEFAULT))
+              onOp(
+                alignWire(
+                  path,
+                  at('verticalAlign'),
+                  valign,
+                  value,
+                  engineDefault('verticalAlign', 'table'),
+                ),
+              )
             }
           />
           <OriginLine effective={valign} />

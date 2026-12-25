@@ -24,6 +24,7 @@ import {
   rulingColorOp,
   rulingWidthOp,
 } from './charGridInk';
+import { engineDefault } from './engineDefaults';
 import { NumericComboField } from './NumericComboField';
 import { FieldHelp } from './panelHelpers';
 
@@ -55,22 +56,23 @@ export function CharGridInkFields({
   readonly path: string;
 }) {
   const { t } = useI18n();
+  const defaultWidth = engineDefault('borderWidth', 'char_grid');
   return (
     <div className="mt-3 grid grid-cols-2 gap-2">
       <NumericComboField
         label={t('panel.charGrid.rulingWidth')}
         help={<FieldHelp topic="rulingWidth" />}
         value={ink.rulingWidth}
-        // An unset width is the engine's 0.5pt, so the placeholder says so
+        // An unset width still draws the engine's own, so the placeholder says so
         // rather than leaving the field blank and unexplained.
-        placeholder="0.5"
+        placeholder={defaultWidth}
         unit="pt"
         presets={[
           {
             value: '',
-            label: '0.5',
+            label: defaultWidth,
             note: t('panel.charGrid.rulingDefault'),
-            sample: rulePreview('0.5'),
+            sample: rulePreview(defaultWidth),
           },
           { value: '0', note: t('panel.charGrid.rulingOff') },
           ...RULING_WIDTH_PRESETS.filter((preset) => preset !== '0').map((preset) => ({

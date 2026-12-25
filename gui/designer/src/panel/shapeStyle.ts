@@ -23,12 +23,6 @@ import { MAX_STROKE_WIDTH } from './borderTypes';
 import { plainTextOp } from './model';
 import { resolveUniform } from './uniformBorder';
 
-/** The outline width (pt) an absent `borderWidth` means — `DEFAULT_MARK_STROKE_PT`.
- * A mark's visible geometry is its function (a blank form's empty box must
- * print), so unlike a `rect` it strokes without anyone authoring a width. An
- * explicit `0` is what turns the outline off. */
-export const DEFAULT_MARK_STROKE_PT = '1';
-
 /** A form mark's paint, as the panel edits it. Display strings, so `''` reads
  * as "unset" everywhere and the placeholder can name the default. */
 export interface ShapeStyleView {

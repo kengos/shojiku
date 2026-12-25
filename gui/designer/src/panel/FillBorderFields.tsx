@@ -12,6 +12,7 @@ import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import { readRadius } from './borderRadius';
 import { hasBorderBox } from './borderTypes';
+import { engineDefault } from './engineDefaults';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { MARK_TYPES } from './itemView';
 import { LineStyleEditor } from './LineStyleEditor';
@@ -56,6 +57,7 @@ export function FillBorderFields({
     return (
       <ShapeStyleEditor
         key={path}
+        defaultWidth={engineDefault('borderWidth', view.type)}
         view={readShapeStyle(controller.read, path)}
         path={path}
         controller={controller}

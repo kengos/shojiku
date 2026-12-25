@@ -3,9 +3,11 @@ import {
   itemInitialOverrides,
   itemStyleKeys,
   itemTakesStyle,
+  lineStyleInitial,
   spanStyleKeys,
   styleKeyFacts,
   styleKeys,
+  textMarkInitialOverrides,
 } from './style';
 
 // Over the REAL committed catalog: these are the engine's facts, so each
@@ -60,5 +62,23 @@ describe('the key catalog reads', () => {
     expect(itemInitialOverrides('char_grid')).toEqual({ borderWidth: 0.5, fontSize: null });
     expect(itemInitialOverrides('text')).toEqual({});
     expect(itemInitialOverrides('nope')).toEqual({});
+  });
+});
+
+describe('lineStyleInitial', () => {
+  it('gives the value a line starts each stroke key at', () => {
+    expect(lineStyleInitial('style')).toBe('solid');
+    expect(lineStyleInitial('width')).toBe(1);
+  });
+
+  it('is undefined for a key the shape does not have', () => {
+    expect(lineStyleInitial('fontSize')).toBeUndefined();
+    expect(lineStyleInitial('constructor')).toBeUndefined();
+  });
+});
+
+describe('textMarkInitialOverrides', () => {
+  it('starts the outline at 1 pt', () => {
+    expect(textMarkInitialOverrides()).toEqual({ borderWidth: 1 });
   });
 });

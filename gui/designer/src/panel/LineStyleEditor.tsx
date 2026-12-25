@@ -9,12 +9,14 @@
 // Each control dispatches ONE op = one undo step, and writes only the property
 // that changed, so an untouched authored form stays byte-exact.
 
+import { lineStyleInitial } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL, SELECT_SM } from '../ui/chrome';
 import { borderStyleChoices } from './borderStyleChoices';
+import { display } from './itemView';
 import { type LineStyleView, lineStyleOps } from './lineModel';
 import { useReseedKey } from './useReseedKey';
 
@@ -46,7 +48,7 @@ export function LineStyleEditor({ view, path, controller, capabilities }: LineSt
             type="text"
             className="h-8 w-20 rounded-md border border-border bg-surface px-1 text-sm text-text"
             defaultValue={view.width}
-            placeholder="1"
+            placeholder={display(lineStyleInitial('width'))}
             onBlur={(event) => {
               const typed = event.currentTarget.value;
               if (typed === view.width) {

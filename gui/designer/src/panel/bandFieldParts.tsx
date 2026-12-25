@@ -41,9 +41,6 @@ const VALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
   bottom: <IconAlignBottom size={15} />,
 };
 
-/** What an unset vertical alignment means inside a table row. */
-export const TABLE_VALIGN_DEFAULT = 'middle';
-
 /** The three-way alignment control, shared by the band editors, the single-column
  * form, the column sheet's per-column row and the row-condition rules — one
  * control, one vocabulary, one set of glyphs, wherever a `textAlign` is picked. */

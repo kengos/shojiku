@@ -12,14 +12,15 @@ import { readRecord, record } from '../wire/record';
 import { namedValue, ownValue } from './borderModel';
 import { allEqual } from './borderSides';
 import type { BorderView } from './borderTypes';
+import { engineDefault } from './engineDefaults';
 import { styleOptionLabel } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
 
-/** A line style worth naming: `solid` is what an unset one draws. */
+/** A line style worth naming: not the one an unset key draws. */
 function namedLineStyle(style: string): boolean {
-  return style !== 'solid' && enumValues('BorderStyleKind').includes(style);
+  return style !== engineDefault('borderStyle') && enumValues('BorderStyleKind').includes(style);
 }
 
 /** An alignment's label, or — for a spelling the closed label map lacks, which a

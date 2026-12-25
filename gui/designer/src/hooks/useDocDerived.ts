@@ -55,7 +55,7 @@ export interface DocDerived {
    * rendered samples. `null` until the engine answers, and permanently on a
    * transport that cannot — the panel then explains nothing. */
   readonly localeFacts: LocaleFacts | null;
-  /** The static engine defaults plus the locale's default face (when the host
+  /** The key catalog's defaults plus the locale's default face (when the host
    * supplied it), so an unset inherited key reads as its real default. */
   readonly styleFloor: Readonly<Record<string, string>>;
 }

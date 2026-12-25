@@ -9,10 +9,12 @@ export {
   itemInitialOverrides,
   itemStyleKeys,
   itemTakesStyle,
+  lineStyleInitial,
   type StyleKeyFacts,
   spanStyleKeys,
   styleKeyFacts,
   styleKeys,
+  textMarkInitialOverrides,
 } from './catalog/style';
 export { type CatalogSurface, surfaceFields, surfaceKeys } from './catalog/surface';
 export {

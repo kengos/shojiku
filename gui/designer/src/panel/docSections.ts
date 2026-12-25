@@ -5,7 +5,7 @@
 import type { EditorController } from '../editor/useEditor';
 import { readDefaultsView } from './defaultsModel';
 import { readDocumentMetaView, readTemplateIdentity } from './documentMetaModel';
-import { ENGINE_STYLE_DEFAULTS } from './engineDefaults';
+import { engineDefault } from './engineDefaults';
 import { formatSectionSummary } from './formatSummary';
 import { readPageView, sizeLabel } from './pageSetupModel';
 import type { Translate } from './styleLabels';
@@ -48,8 +48,7 @@ export function sectionSummaries(
   t: Translate,
 ): Readonly<Record<DocSection, string>> {
   const defaults = readDefaultsView(controller.read('defaults'));
-  const size =
-    defaults.style.fontSize === '' ? ENGINE_STYLE_DEFAULTS.fontSize : defaults.style.fontSize;
+  const size = defaults.style.fontSize === '' ? engineDefault('fontSize') : defaults.style.fontSize;
   const family = defaults.style.fontFamily;
   const meta = readDocumentMetaView(controller.read('document'));
   return {

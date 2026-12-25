@@ -1,47 +1,63 @@
 import { describe, expect, it } from 'vitest';
-import { INHERITED_STYLE_FIELDS } from './defaultsModel';
-import { buildStyleFloor, ENGINE_STYLE_DEFAULTS } from './engineDefaults';
+import { buildStyleFloor, engineDefault, engineStyleDefaults } from './engineDefaults';
 
-describe('ENGINE_STYLE_DEFAULTS', () => {
-  it('carries the six static engine defaults (docs/engine/style.md)', () => {
-    expect(ENGINE_STYLE_DEFAULTS).toEqual({
-      fontSize: '10',
-      fontWeight: 'normal',
-      fontStyle: 'normal',
-      textAlign: 'left',
-      lineHeight: '1.4',
-      color: '#000000',
-    });
+const DEFAULTS = {
+  fontSize: '10',
+  fontWeight: 'normal',
+  fontStyle: 'normal',
+  textAlign: 'left',
+  lineHeight: '1.4',
+  color: '#000000',
+};
+
+describe('engineDefault', () => {
+  it('gives the value an unset key means at the document root', () => {
+    expect(engineDefault('fontSize')).toBe('10');
+    expect(engineDefault('borderStyle')).toBe('solid');
+    expect(engineDefault('verticalAlign')).toBe('top');
   });
 
-  it('deliberately omits fontFamily (host-derived) and backgroundColor (non-inherited)', () => {
-    expect('fontFamily' in ENGINE_STYLE_DEFAULTS).toBe(false);
-    expect('backgroundColor' in ENGINE_STYLE_DEFAULTS).toBe(false);
+  it('gives an item type its own value where it has one', () => {
+    expect(engineDefault('verticalAlign', 'table')).toBe('middle');
+    expect(engineDefault('borderWidth', 'ellipse')).toBe('1');
+    expect(engineDefault('borderWidth', 'checkbox')).toBe('1');
+    expect(engineDefault('borderWidth', 'char_grid')).toBe('0.5');
+    expect(engineDefault('fontSize', 'table')).toBe('10');
   });
 
-  it('covers every inherited style field except the host-derived fontFamily', () => {
-    // The seedable set = the inherited fields minus fontFamily (seeded from the
-    // host's default face, not a static constant).
-    const seedable = INHERITED_STYLE_FIELDS.map((f) => f.key).filter((k) => k !== 'fontFamily');
-    expect(seedable.sort()).toEqual(Object.keys(ENGINE_STYLE_DEFAULTS).sort());
+  it('is empty where absence is the value, or the item works it out', () => {
+    expect(engineDefault('backgroundColor')).toBe('');
+    expect(engineDefault('fontFamily')).toBe('');
+    expect(engineDefault('fontSize', 'char_grid')).toBe('');
+  });
+
+  it('is empty for a key the engine does not take', () => {
+    expect(engineDefault('nope')).toBe('');
+    expect(engineDefault('constructor', 'table')).toBe('');
+  });
+});
+
+describe('engineStyleDefaults', () => {
+  it('has every inherited style field but the host-derived fontFamily', () => {
+    expect(engineStyleDefaults()).toEqual(DEFAULTS);
   });
 });
 
 describe('buildStyleFloor', () => {
-  it('returns the static defaults when no default family is given', () => {
-    expect(buildStyleFloor()).toEqual(ENGINE_STYLE_DEFAULTS);
-    expect(buildStyleFloor(undefined)).toEqual(ENGINE_STYLE_DEFAULTS);
+  it('returns the catalog’s defaults when no default family is given', () => {
+    expect(buildStyleFloor()).toEqual(DEFAULTS);
+    expect(buildStyleFloor(undefined)).toEqual(DEFAULTS);
   });
 
   it('treats an empty family as absent (a floor entry is always a real value)', () => {
-    expect(buildStyleFloor('')).toEqual(ENGINE_STYLE_DEFAULTS);
+    expect(buildStyleFloor('')).toEqual(DEFAULTS);
     expect('fontFamily' in buildStyleFloor('')).toBe(false);
   });
 
   it('adds the host default face as the fontFamily floor', () => {
     const floor = buildStyleFloor('biz-udp-gothic');
     expect(floor.fontFamily).toBe('biz-udp-gothic');
-    // The static defaults are still present.
+    // The catalog's defaults are still present.
     expect(floor.fontSize).toBe('10');
   });
 });

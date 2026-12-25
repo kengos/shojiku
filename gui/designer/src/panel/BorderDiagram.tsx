@@ -9,6 +9,7 @@ import { useI18n } from '../i18n/context';
 import { isHexColor } from '../ui/chipContrast';
 import { SIDES, type Side } from './borderSides';
 import type { BorderView } from './borderTypes';
+import { engineDefault } from './engineDefaults';
 
 /** The diagram box geometry (a 96×64 paper rect inset by 6px). */
 const GEO: Readonly<Record<Side, { x1: number; y1: number; x2: number; y2: number }>> = {
@@ -48,7 +49,7 @@ function EdgeLine({ side, view }: { readonly side: Side; readonly view: BorderVi
   const raw = view.color.effective[side];
   const color = isHexColor(raw) ? raw : '#111827';
   const stroke = Math.min(Math.max(width, 1), 4);
-  const effective = view.style.effective[side] === '' ? 'solid' : view.style.effective[side];
+  const effective = view.style.effective[side] || engineDefault('borderStyle');
   if (effective !== 'double') {
     // dashed/dotted preview the real pattern (3× / 1× the stroke), so the
     // diagram shows what the page will print, not just "a line is here".

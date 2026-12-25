@@ -325,10 +325,12 @@ definitions
   catalog lists a key on a type, letter spacing, decoration lines, vertical
   alignment, overflow, typesetting, the link and the named styles appear on that
   type, if it has the tab that holds the control. Which types get the text
-  section is a GUI-side set (`panel/styleSurfaces.ts`). The engine default values
-  and the inherited keys are GUI-side data, checked against the catalog
-  (`agents/engine.md` § The key catalog) in `panel/keyCatalog.test.ts`; its
-  header and case names say which table is held in which direction.
+  section is a GUI-side set (`panel/styleSurfaces.ts`). Whether a style
+  key inherits comes from the catalog too (`agents/engine.md` § The key
+  catalog), and so do the default values that the document defaults editor, the
+  cascade floor, the alignment and border-style controls and the stroke-width
+  placeholders use. The placeholders of letter spacing, opacity and corner
+  radius are written by hand.
   The values of a choice (`textAlign`, `fit`) are read from the catalog
   itself (`enumValues`), so a value the engine adds is offered without a
   change to the control; its words and icon, and the capability an older

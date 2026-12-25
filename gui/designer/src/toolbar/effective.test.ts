@@ -219,6 +219,49 @@ describe('effectiveStyles — layer resolution', () => {
   });
 });
 
+describe('effectiveValueIn — which keys an ancestor hands down', () => {
+  const reached = (key: string) =>
+    effectiveValueIn(
+      { item: {}, registry: {}, defaults: {}, ancestors: [{ style: { [key]: 'x' } }], floor: {} },
+      key,
+    ).origin;
+
+  it.each([
+    'color',
+    'fontFamily',
+    'fontSize',
+    'fontStyle',
+    'fontWeight',
+    'hangingPunctuation',
+    'letterSpacing',
+    'lineBreak',
+    'lineHeight',
+    'textAlign',
+    'textCombineUpright',
+    'textOrientation',
+    'textSpacingTrim',
+    'writingMode',
+  ])('%s is inherited', (key) => {
+    expect(reached(key)).toBe('inherited');
+  });
+
+  it.each([
+    'backgroundColor',
+    'borderColor',
+    'borderRadius',
+    'borderStyle',
+    'borderWidth',
+    'opacity',
+    'overflow',
+    'textDecoration',
+    'textOverflow',
+    'verticalAlign',
+    'constructor',
+  ])('%s is not', (key) => {
+    expect(reached(key)).toBe('unset');
+  });
+});
+
 describe('effectiveStyles — engine-default floor', () => {
   const FLOOR = {
     fontSize: '10',

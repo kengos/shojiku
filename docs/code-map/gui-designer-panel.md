@@ -1182,8 +1182,14 @@ presence is not a text binding.
   `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
   the twelve item types that have one (colour rows aside; of a table, its text
   section), so a key the engine adds to a type changes that list;
-  `keyCatalog.test.ts` holds the tables that stay by hand — the engine default
-  floor and the inherited-key mirror among them — against the catalog.
+  `keyCatalog.test.ts` holds the two text-section sets against the catalog.
+- `panel/engineDefaults.ts` (pure) — what an unset style key means, read from
+  the key catalog: `engineDefault(key, type?)` (the root initial value, or the
+  item type's own: a table's middle-aligned cells, a form mark's 1 pt outline, a
+  char_grid's ruling), `engineStyleDefaults()` (every inherited field but the
+  host-derived `fontFamily`) and `buildStyleFloor`. A control that writes
+  nothing for the default asks it too (`toolbar/wire`'s alignments, the border
+  pen); a `line`'s own shape is read through `lineStyleInitial`.
 - `panel/charGridText.ts` (pure) — a char_grid's text-row reads:
   `ownLayersContext` (the cascade context without ancestors, `defaults.style`
   or the floor — an unset own-layer row shows no hint, since the hint would
@@ -1247,8 +1253,8 @@ presence is not a text binding.
   capability; `withAuthored` keeps a legal out-of-set authored value visible as
   itself (the closed-control-over-open-vocabulary rule), shared by the overflow
   selects. `letterSpacing` and the six typesetting keys are resolved through
-  the cascade as INHERITED keys (`toolbar/effective` names them beside the
-  defaults editor's inherited set, which does not offer them).
+  the cascade as INHERITED keys (`toolbar/effective` asks the key catalog which keys
+  inherit; the defaults editor does not offer these).
 - `panel/textLookOps.ts` (pure) — `letterSpacingOp` (signed, units but no `%`,
   ±`MAX_LETTER_SPACING_PT` — the engine's `letterSpacing` range, 1000),
   `opacityPercent`/`opacityOp` (the field shows a
@@ -2182,7 +2188,7 @@ conditional rules the next section owns).
 ## Document defaults + named styles
 
 - `panel/defaultsModel.ts` — pure (`readDefaultsView`,
-  `INHERITED_STYLE_FIELDS` (drift-guarded subset), `CURRENCY_SUGGESTIONS`
+  `INHERITED_STYLE_FIELDS` (the `STYLE_FIELDS` the key catalog marks inherited), `CURRENCY_SUGGESTIONS`
   — the 25 codes every shipped locale pack carries display data for, pinned
   to the packs' `currency:` tables and shared with the data-item editor's
   通貨 entry —, root-addressed `defaults.*` op builders).
@@ -2236,7 +2242,7 @@ conditional rules the next section owns).
   - `panel/DefaultsStyleFields.tsx` — the cascade-root half: one field
     renderer (color as `ColorSwatchPicker`, everything else
     `StyleFieldInput`; engine fallbacks as placeholders from
-    `engineDefaults.ts` `ENGINE_STYLE_DEFAULTS`) in ONE arrangement,
+    `engineDefaults.ts` `engineDefault`) in ONE arrangement,
     `DefaultsStyleSection` (the `STYLE_ROWS` grid, drift-guarded, with
     the intro line and the recommended body-size one-click hint), and
     under the grid the LIVE 「その他の設定」 (`unset: 'initial'`, one op
