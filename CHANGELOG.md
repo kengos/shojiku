@@ -314,6 +314,12 @@ platform binaries.
 
 ### Fixed
 
+- **The Go and JS SDKs no longer refuse some templates that are inside the
+  root.** In Go, a root of `.` refused every name, and any relative root
+  refused a template that is an absolute link into it. In JS, a template
+  linked to a directory of the root whose name starts with `..`, such as
+  `..shared`, was refused.
+
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
   text cannot carry, and emptied the field for a key such as `品名`. They now

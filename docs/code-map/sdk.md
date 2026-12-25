@@ -371,7 +371,8 @@ are only where node differs.
 - `templateRoot.ts` — the same union-of-platforms rules; containment uses
   `fs.realpath` (which DOES reject a missing path) plus a structural
   `path.relative` test, since a prefix compare is beaten by a sibling
-  `root-evil`. Hostile control characters are written as ESCAPES in both the
+  `root-evil` (only a first SEGMENT that is `..` means outside; `..shared` is
+  an ordinary name). Hostile control characters are written as ESCAPES in both the
   regex and the fixtures — a raw byte makes the file binary-classified and
   silently absent from every `grep`.
 - **The lockfile is COMMITTED here, unlike ruby's** — and that is a
@@ -394,7 +395,7 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 19 suites / **200 tests**, 100% on
+- `test/` — vitest against the REAL addon, 19 suites / **211 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's 18 spec
   files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates
