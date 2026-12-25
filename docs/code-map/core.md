@@ -136,9 +136,11 @@ injected at parse). The template model splits along CSS lines.
   `line_initial` for the `line` item's `LineStyle`; `surface_initial` for
   the surfaces that start a key elsewhere — a form mark's 1pt outline, a
   table's and a char_grid's 0.5pt ruling, a table's middle-aligned cells,
-  and `Initial::FromSurface` for a char_grid's cell-relative glyph size;
-  `LIST_OVERFLOW_TEXT`, a list's `+{count}` overflow line, read by layout's
-  horizontal and vertical list and by the catalog),
+  and `Initial::FromSurface` for a char_grid's cell-relative glyph size),
+  `facts/keys.rs` (the numbers and texts of unset keys outside
+  `Style`: `TABLE_CELL_PADDING_PT`, `ROW_MIN_HEIGHT_PT`,
+  `PAGE_NUMBER_FORMAT`, `PAGE_MARGIN_PT`, `TEXT_MARK_PADDING_EM`,
+  `LIST_OVERFLOW_TEXT`; read by the wire accessors, layout and the catalog),
   `range` → `ScalarRange` (the guard bounds and fallbacks, on the RESOLVED
   pt for the two lengths; `LINE_WIDTH`, and `OPACITY` shared with the line
   stroke), and `facts/paint.rs` — `painted_by` → the `Surface`s
