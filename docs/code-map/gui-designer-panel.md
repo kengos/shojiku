@@ -12,7 +12,8 @@ Panel-wide postures: pure models never throw — hostile/unreadable nodes
 degrade to unset/empty (and hostile list entries still yield rows so
 indices stay true); every edit dispatches named designer-core ops (a
 multi-part edit is ONE `applyAll` = one undo step); enum vocabularies are
-copied from the engine wire (drift-guard tests, never guessed from CSS);
+read from the key catalog with `enumValues` at use, never guessed from CSS
+(by hand still: column kinds, page orientation, `textCombineUpright`);
 free-text/number inputs are uncontrolled, commit-on-blur with a
 changed-guard, keyed by value. **A field whose commit can fail to MOVE that
 value additionally carries a reseed nonce** (`useReseedKey`), bumped after
@@ -94,9 +95,7 @@ the read side, never the reverse.
   `columnGap`/`rowGap`, `GapKey`)/`ratioOp` (each refuses (null) rather than
   authoring what the engine would warn on or discard) beside
   `directionOp`/`alignItemsOp`/`justifyContentOp`/`addSlotOp`, which always
-  author (typed enums, an always-valid append); the engine vocabularies
-  `ALIGN_VALUES`/`JUSTIFY_VALUES` (pinned to the engine enums by
-  `layoutWire.test.ts`); the ingress caps `MAX_FLEX_GROW`/`MAX_GAP_PT`.
+  author (a picked value, an always-valid append); the ingress caps `MAX_FLEX_GROW`/`MAX_GAP_PT`.
 - `panel/flexParticipants.ts` — which children the engine lays out by flex/grid
   (`isFlexItem`: a `FLEX_ITEM_TYPES` type with no `x`/`y` — never a `line`,
   `page_number`, `page_break` or repeat, several of which have no `box` on the
@@ -304,10 +303,10 @@ read side, never the reverse.
   map order), `Side`/`SideMap`, and the primitives every border module
   builds on (`uniform`/`allBlank`/`allEqual`/`sameSides`/`sparseMap`/
   `withSide`). No-import leaf.
-- `panel/borderTypes.ts` — what a border IS: `BORDER_STYLE_VALUES`
-  (drift-guarded against `engine/core/src/style/border.rs`),
-  `PATTERNED_BORDER_STYLES` (the capability-gated subset an older engine
-  parse-rejects), `BORDERABLE_TYPES` (which excludes the THREE insertable
+- `panel/borderStyleChoices.ts` — `borderStyleChoices(capabilities)`: the line
+  styles the pen and the line item offer (the catalog's `BorderStyleKind`,
+  less the patterned ones an older engine parse-rejects).
+- `panel/borderTypes.ts` — what a border IS: `BORDERABLE_TYPES` (which excludes the THREE insertable
   types whose stroke is not a border box — `line` and the two form
   marks, each with its own editor), the editor-local `Pen`, the
   resolved `BorderProp`/`BorderView`/`RadiusView`, `MAX_STROKE_WIDTH`
@@ -817,8 +816,8 @@ presence is not a text binding.
   content router, the decoration tab and `bandPlaced`'s full-width
   exemption all read this instead of spelling the pair out.
 - `panel/styleFieldSpecs.ts` — the style keys the panel edits, as data
-  (`STYLE_FIELDS`: widget kind + enum options copied from
-  `engine/core/src/style/enums.rs`). A no-import leaf shared by item
+  (`STYLE_FIELDS`: widget kind + enum options read from the engine's key
+  catalog). A leaf shared by item
   panel / defaults / registry / capture / format toolbar.
 - `panel/formatModel.ts` — `formatOptions`: the bound field's DECLARED
   variants first (`declared`, from `PickerOption.displayFormats`; see
@@ -1287,8 +1286,7 @@ presence is not a text binding.
   gets width bounds only) sections, gated on `box.padding`/`box.margin`/
   `box.minmax`, mounted by `BoxSection` in both its arms.
 - `panel/bandModel.ts` (pure) — one section band's two properties:
-  `BAND_REPEATS` (the engine's four `Repeat` modes, snake_case, in
-  declaration order), `readBandView` (own-property reads; a non-map band,
+  `readBandView` (own-property reads; a non-map band,
   a wrong-typed value or an inherited entry degrades to unset, and an
   UNKNOWN authored mode is reported verbatim rather than normalized away),
   `effectiveRepeat` (an absent `repeat:` means the engine's `every_page`),

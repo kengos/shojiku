@@ -32,29 +32,11 @@ export function directionOp(path: string, direction: 'row' | 'column'): Op {
   return { op: 'setScalar', path, keys: ['box', 'direction'], value: direction };
 }
 
-/** Cross-axis alignment values, the engine enum in its wire spellings
- * (docs/engine/flex.md). The alignment row offers `baseline` only in a row —
- * a stack and a grid fall back to `start` for it in the engine. */
-export const ALIGN_VALUES = ['start', 'center', 'end', 'stretch', 'baseline'] as const;
-export type AlignValue = (typeof ALIGN_VALUES)[number];
-
-export function alignItemsOp(path: string, value: AlignValue): Op {
+export function alignItemsOp(path: string, value: string): Op {
   return { op: 'setScalar', path, keys: ['box', 'alignItems'], value };
 }
 
-/** Main-axis distribution values, the engine enum in its wire spellings
- * (docs/engine/flex.md). */
-export const JUSTIFY_VALUES = [
-  'start',
-  'center',
-  'end',
-  'space_between',
-  'space_around',
-  'space_evenly',
-] as const;
-export type JustifyValue = (typeof JUSTIFY_VALUES)[number];
-
-export function justifyContentOp(path: string, value: JustifyValue): Op {
+export function justifyContentOp(path: string, value: string): Op {
   return { op: 'setScalar', path, keys: ['box', 'justifyContent'], value };
 }
 

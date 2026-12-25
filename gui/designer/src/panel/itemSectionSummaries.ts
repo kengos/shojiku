@@ -3,10 +3,10 @@
 // (`tableDecorationSummaries`), whose band text summary and "not set" wording
 // this reuses so the two panels speak one vocabulary.
 
-import type { ReadFn } from '@shojiku/designer-core';
+import { enumValues, type ReadFn } from '@shojiku/designer-core';
 import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { hasAnyBorder, readBorder } from './borderModel';
-import { BORDER_STYLE_VALUES, BORDERABLE_TYPES, type BorderView } from './borderTypes';
+import { BORDERABLE_TYPES, type BorderView } from './borderTypes';
 import { MARK_TYPES } from './itemView';
 import { readLineStyle } from './lineModel';
 import { readShapeStyle } from './shapeStyle';
@@ -76,7 +76,7 @@ export function fillSectionSummary(
   fill: string,
 ): string {
   if (type === 'line') {
-    const line = readLineStyle(read, path, BORDER_STYLE_VALUES);
+    const line = readLineStyle(read, path, enumValues('BorderStyleKind'));
     return strokeSummary(i18n, line.width, line.color, '');
   }
   if (MARK_TYPES.has(type)) {

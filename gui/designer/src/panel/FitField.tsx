@@ -9,6 +9,8 @@
 // them (`image.fit.cover_none`); one already authored still shows by name, marked
 // as not drawn by this engine.
 
+import { enumValues } from '@shojiku/designer-core';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Select, type SelectOption } from '../ui/Select';
@@ -17,20 +19,29 @@ import { hasCapability } from './itemPanelProps';
 /** The capability that admits `cover` and `none`. */
 export const FIT_COVER_NONE_CAPABILITY = 'image.fit.cover_none';
 
-type FitMode = 'contain' | 'cover' | 'stretch' | 'none';
+/** The modes that capability admits. */
+const GATED_MODES: ReadonlySet<string> = new Set(['cover', 'none']);
 
-const ALL_MODES: readonly FitMode[] = ['contain', 'cover', 'stretch', 'none'];
-const BASE_MODES: readonly FitMode[] = ['contain', 'stretch'];
-
-/** The picture's rectangle per mode, inside a 26×18 frame at (1,1). */
-const PICTURE: Readonly<Record<FitMode, readonly [number, number, number, number]>> = {
+/** The picture's rectangle per mode, inside a 26×18 frame at (1,1). The rows
+ * are in the order the field lists the modes. */
+const PICTURE: Readonly<Record<string, readonly [number, number, number, number]>> = {
   contain: [7, 3, 14, 14],
   cover: [1, 1, 26, 18],
   stretch: [1, 1, 26, 18],
   none: [10, 7, 8, 6],
 };
 
-function FitGlyph({ mode }: { readonly mode: FitMode }) {
+/** The engine's modes in `PICTURE`'s order, then any without a picture. */
+function fitModes(): readonly string[] {
+  const modes = enumValues('ImageFit');
+  const drawn = Object.keys(PICTURE);
+  return [
+    ...drawn.filter((mode) => modes.includes(mode)),
+    ...modes.filter((mode) => !drawn.includes(mode)),
+  ];
+}
+
+function FitGlyph({ mode }: { readonly mode: string }) {
   const [x, y, w, h] = PICTURE[mode];
   return (
     <svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true" className="shrink-0">
@@ -53,19 +64,22 @@ export interface FitFieldProps {
 
 export function FitField({ value, capabilities, onCommit }: FitFieldProps) {
   const { t } = useI18n();
-  const modes = hasCapability(capabilities, FIT_COVER_NONE_CAPABILITY) ? ALL_MODES : BASE_MODES;
-  const option = (mode: FitMode, label: string): SelectOption => ({
+  const all = fitModes();
+  const modes = hasCapability(capabilities, FIT_COVER_NONE_CAPABILITY)
+    ? all
+    : all.filter((mode) => !GATED_MODES.has(mode));
+  const option = (mode: string, label: string): SelectOption => ({
     value: mode,
     label,
-    icon: <FitGlyph mode={mode} />,
+    icon: Object.hasOwn(PICTURE, mode) ? <FitGlyph mode={mode} /> : undefined,
   });
   const options: SelectOption[] = [
     { value: '', label: t('panel.fit.default') },
-    ...modes.map((mode) => option(mode, t(`panel.fit.${mode}`))),
+    ...modes.map((mode) => option(mode, choiceLabel(t, 'panel.fit', mode))),
   ];
   // A mode the document already has but this engine does not draw keeps its
   // name, and says so rather than reading as a raw spelling.
-  const authored = ALL_MODES.find((mode) => mode === value && !modes.includes(mode));
+  const authored = all.find((mode) => mode === value && !modes.includes(mode));
   if (authored !== undefined) {
     options.push(
       option(authored, t('panel.fit.unsupported', { mode: t(`panel.fit.${authored}`) })),

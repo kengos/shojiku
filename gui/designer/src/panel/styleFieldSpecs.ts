@@ -1,12 +1,14 @@
-// The style keys the property panel edits, as data. A leaf module (no imports):
+// The style keys the property panel edits, as data. A leaf module
+// (it reads only the engine's key catalog):
 // the item panel, the document-defaults surface, the named-style registry, the
 // style-capture flow and the format toolbar all read this ONE table, so the
 // widget kind and the enum vocabulary can never drift between them.
 
+import { enumValues } from '@shojiku/designer-core';
+
 /** The style keys the MVP panel edits (the wire `Style` subset). `kind` picks
- * the field widget; `options` lists the enum choices for a select. Enum values
- * are copied from the engine (`engine/core/src/style/enums.rs`), never guessed
- * from CSS. */
+ * the field widget; `options` lists the enum choices for a select, read from
+ * the engine's key catalog when a field is drawn. */
 export interface StyleFieldSpec {
   readonly key: string;
   readonly labelKey: string;
@@ -23,19 +25,25 @@ export const STYLE_FIELDS: readonly StyleFieldSpec[] = [
     key: 'fontWeight',
     labelKey: 'panel.field.fontWeight',
     kind: 'select',
-    options: ['normal', 'bold'],
+    get options() {
+      return enumValues('FontWeight');
+    },
   },
   {
     key: 'fontStyle',
     labelKey: 'panel.field.fontStyle',
     kind: 'select',
-    options: ['normal', 'italic'],
+    get options() {
+      return enumValues('FontStyle');
+    },
   },
   {
     key: 'textAlign',
     labelKey: 'panel.field.textAlign',
     kind: 'select',
-    options: ['left', 'center', 'right'],
+    get options() {
+      return enumValues('TextAlign');
+    },
   },
   { key: 'lineHeight', labelKey: 'panel.field.lineHeight', kind: 'number', options: [] },
   { key: 'color', labelKey: 'panel.field.color', kind: 'text', options: [] },

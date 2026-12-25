@@ -1,6 +1,7 @@
 // Public surface of designer-core.
 
 export { itemTypes } from './catalog/defs';
+export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';
 export {

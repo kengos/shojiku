@@ -14,7 +14,7 @@
 // container where a scalar belongs, or a read that throws all degrade to the
 // engine's defaults — never a throw.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
@@ -37,10 +37,6 @@ export const GRID_GAP_KEYS = ['columnGap', 'rowGap'] as const;
 export type GridCountKey = (typeof GRID_COUNT_KEYS)[number];
 export type GridGapKey = (typeof GRID_GAP_KEYS)[number];
 
-/** The fill orders the engine accepts, the default first. */
-export const FILL_ORDERS = ['row', 'column'] as const;
-export type FillOrder = (typeof FILL_ORDERS)[number];
-
 /** The authored sheet, as display strings ('' = unset) plus the EFFECTIVE
  * choices, so a segment or a checkbox always shows what the engine will do. */
 export interface RepeatGridView {
@@ -50,7 +46,7 @@ export interface RepeatGridView {
   readonly rowGap: string;
   /** The `gap` shorthand both axis gaps fall back to ('' = unset). */
   readonly gap: string;
-  readonly direction: FillOrder;
+  readonly direction: string;
   /** `breakBefore` is `page` (or unset) — the grid aligns to a fresh sheet. */
   readonly startsOnNewPage: boolean;
   readonly cutMarks: boolean;
@@ -82,7 +78,7 @@ export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
     gap: display(grid.gap),
     // A value outside the vocabulary is not echoed as a selection: it would
     // misreport what the engine does with it (it refuses to parse it).
-    direction: FILL_ORDERS.find((order) => order === grid.direction) ?? 'row',
+    direction: enumValues('GridDirection').find((order) => order === grid.direction) ?? 'row',
     startsOnNewPage: item.breakBefore !== 'auto',
     cutMarks: item.cutMarks === true,
   };
@@ -189,7 +185,7 @@ export function gridGapStepOp(
 }
 
 /** A fill-order pick; the default `row` removes the key. */
-export function fillOrderOp(path: string, order: FillOrder): Op {
+export function fillOrderOp(path: string, order: string): Op {
   return plainTextOp(path, ['grid', 'direction'], order === 'row' ? '' : order);
 }
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { readItemView } from '../panel/itemView';
 import { type EffectiveStyles, type EffectiveValue, TOOLBAR_STYLE_KEYS } from './effective';
 import {
-  ALIGN_VALUES,
   alignOp,
   BOLD_VALUE,
   colorOp,
@@ -324,8 +323,8 @@ describe('combo commit ops', () => {
 });
 
 describe('enum values stay pinned to the engine wire', () => {
-  it('mirrors the STYLE_FIELDS textAlign options', () => {
-    expect([...ALIGN_VALUES]).toEqual(styleEnumOptions('textAlign'));
+  it('offers the engine alignments for textAlign', () => {
+    expect(styleEnumOptions('textAlign')).toEqual(['left', 'center', 'right']);
   });
 
   it('uses the STYLE_FIELDS fontWeight/fontStyle non-default option', () => {

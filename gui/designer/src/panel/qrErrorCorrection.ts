@@ -27,10 +27,6 @@ import { record } from '../wire/record';
 import { display } from './itemView';
 import { plainTextOp } from './model';
 
-/** The wire's levels, in the engine's own order (least to most damage
- * tolerated). */
-export const EC_LEVELS = ['low', 'medium', 'quartile', 'high'] as const;
-
 /** What the select shows for a value present in the file that no display
  * string can stand for — an empty string, a boolean, a list, a map. Every one
  * of them is refused by the engine like a misspelt level, so it gets a row of

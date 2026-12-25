@@ -11,22 +11,25 @@
 // verbatim — a closed control over the wire must not show it as unset. A re-pick
 // of the effective value authors nothing.
 
+import { enumValues } from '@shojiku/designer-core';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Select, type SelectOption } from '../ui/Select';
 import type { ContainerLayout } from './layoutModel';
-import { JUSTIFY_VALUES, type JustifyValue } from './layoutOps';
 
 /** Whether the arrangement offers the dropdown at all. */
 export function offersJustify(layout: ContainerLayout): boolean {
   return layout.mode !== 'grid' || layout.columnsIsList;
 }
 
-function labelKey(value: JustifyValue, vertical: boolean): string {
+/** Where the value's wording is: the three that pack the children to one place
+ * are named for the main axis. */
+function labelPrefix(value: string, vertical: boolean): string {
   if (value === 'start' || value === 'center' || value === 'end') {
-    return `panel.layout.justify.${vertical ? 'v' : 'h'}.${value}`;
+    return `panel.layout.justify.${vertical ? 'v' : 'h'}`;
   }
-  return `panel.layout.justify.${value}`;
+  return 'panel.layout.justify';
 }
 
 export function JustifySelect({
@@ -34,13 +37,13 @@ export function JustifySelect({
   onPick,
 }: {
   readonly layout: ContainerLayout;
-  readonly onPick: (value: JustifyValue) => void;
+  readonly onPick: (value: string) => void;
 }) {
   const { t } = useI18n();
   const vertical = layout.mode === 'column';
-  const options: SelectOption[] = JUSTIFY_VALUES.map((value) => ({
+  const options: SelectOption[] = enumValues('JustifyContent').map((value) => ({
     value,
-    label: t(labelKey(value, vertical)),
+    label: choiceLabel(t, labelPrefix(value, vertical), value),
   }));
   const current = layout.justifyContent;
   if (!options.some((option) => option.value === current)) {
@@ -59,7 +62,7 @@ export function JustifySelect({
           // always authorable; a re-pick of the current one (an out-of-vocabulary
           // value carried verbatim included) authors nothing.
           if (value !== current) {
-            onPick(value as JustifyValue);
+            onPick(value);
           }
         }}
       />

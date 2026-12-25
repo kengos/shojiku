@@ -8,7 +8,7 @@
 // snapshot on the first failing op — so one unguarded removal silently discards
 // the whole commit, including the text the reader just typed.
 
-import type { Op, SnippetValue } from '@shojiku/designer-core';
+import { enumValues, type Op, type SnippetValue } from '@shojiku/designer-core';
 import type { SerializedRun } from '../text/runSerialize';
 import type { RunMarks } from '../text/spanRuns';
 import { record } from '../wire/record';
@@ -183,10 +183,6 @@ function isScalar(value: unknown): value is string | number {
   return typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value));
 }
 
-/** The engine's two `BindingScope` spellings — anything else is a parse error
- * in the source, and is not copied onto a new node. */
-const SCOPES = new Set(['element', 'document']);
-
 /** The `data:` a re-inserted BOUND run is written with when its source is bound
  * to the SAME key: the run's key plus the source's `format`, `placeholder` and
  * `scope`. `undefined` for a text run, another key, or nothing to give — the
@@ -209,7 +205,8 @@ export function inheritedBinding(source: unknown, run: SerializedRun): SnippetMa
       out[option] = value;
     }
   }
-  if (typeof data.scope === 'string' && SCOPES.has(data.scope)) {
+  // Any other spelling is a parse error in the source, not worth copying.
+  if (typeof data.scope === 'string' && enumValues('BindingScope').includes(data.scope)) {
     out.scope = data.scope;
   }
   return Object.keys(out).length === 1 ? undefined : out;

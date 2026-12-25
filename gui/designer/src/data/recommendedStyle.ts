@@ -16,10 +16,6 @@ import { own, readSchemaNode } from './schemaNode';
 
 const BAG = 'recommendedStyle';
 
-/** The alignments the template style accepts (`TextAlign`,
- * engine/core/src/style/enums.rs; drift-pinned). */
-export const TEXT_ALIGNS = ['left', 'center', 'right'] as const;
-
 /** The bold spelling the template style accepts (`FontWeight`; drift-pinned). */
 export const BOLD = 'bold';
 

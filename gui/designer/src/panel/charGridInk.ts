@@ -22,17 +22,14 @@
 //     document defaults, no inherited value — so a control here must not badge an
 //     effective value it did not find in those two places.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';
 import { display } from './itemView';
 import { lengthOp, plainTextOp } from './model';
 import { resolveUniform } from './uniformBorder';
 
-/** Line-breaking rule sets the engine accepts, and its default. Copied from the
- * wire (`KinsokuMode`), never guessed. */
-export const KINSOKU_MODES = ['school', 'none'] as const;
-export type KinsokuMode = (typeof KINSOKU_MODES)[number];
-export const DEFAULT_KINSOKU: KinsokuMode = 'school';
+/** The engine's line-breaking rule set when `kinsoku` is unset. */
+export const DEFAULT_KINSOKU = 'school';
 
 /** The engine's stroke sanity range (`shojiku_core::facts::BORDER_WIDTH`; the
  * key catalog's `maximum` on `Style.borderWidth`). A width outside it is
@@ -66,7 +63,7 @@ export interface CharGridInkView {
   readonly widthFromStyle: string | null;
   /** The EFFECTIVE rule set — the engine's default when unset, so the control
    * always shows a real choice rather than an empty one. */
-  readonly kinsoku: KinsokuMode;
+  readonly kinsoku: string;
   /** `''` = unset (0.4 × the cell size). */
   readonly rubySize: string;
 }
@@ -99,7 +96,7 @@ export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
     rulingWidth: width.value,
     rulingColor: colour.value,
     widthFromStyle: width.styleName,
-    kinsoku: KINSOKU_MODES.find((m) => m === mode) ?? DEFAULT_KINSOKU,
+    kinsoku: enumValues('KinsokuMode').find((m) => m === mode) ?? DEFAULT_KINSOKU,
     rubySize: display(item.rubySize),
   };
 }
@@ -155,7 +152,7 @@ export function rulingColorOp(path: string, value: string): Op {
 
 /** A kinsoku pick. The engine's default is never authored — an unset key already
  * means it — so choosing `school` REMOVES the key. */
-export function kinsokuOp(path: string, mode: KinsokuMode): Op {
+export function kinsokuOp(path: string, mode: string): Op {
   return plainTextOp(path, ['kinsoku'], mode === DEFAULT_KINSOKU ? '' : mode);
 }
 

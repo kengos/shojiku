@@ -12,7 +12,7 @@
 // container where a scalar belongs, or a read that throws all degrade to
 // UNSET — never a throw, never a partial object with holes.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { display } from './itemView';
 import { lengthOp, plainTextOp } from './model';
@@ -24,13 +24,8 @@ export const CHAR_GRID_TYPE = 'char_grid';
  * parse-rejects the item entirely, so the controls must not be offered. */
 export const CHAR_GRID_CAPABILITY = 'char_grid';
 
-/** `writingMode` values the engine accepts (docs/engine/char_grid.md). Copied
- * from the wire, never guessed — the drift guard is the section's test. */
-export const WRITING_MODES = ['horizontal_tb', 'vertical_rl'] as const;
-export type WritingMode = (typeof WRITING_MODES)[number];
-
 /** The engine's default when `writingMode` is unset. */
-export const DEFAULT_WRITING_MODE: WritingMode = 'horizontal_tb';
+export const DEFAULT_WRITING_MODE = 'horizontal_tb';
 
 /** The `grid.*` length/count keys, in the order the section renders them. */
 export const GRID_COUNT_KEYS = ['charsPerLine', 'lines'] as const;
@@ -49,7 +44,7 @@ export interface CharGridView {
   readonly charGap: string;
   /** The EFFECTIVE writing mode — the engine's default when unset, so the
    * segment always shows a real choice rather than an empty state. */
-  readonly writingMode: WritingMode;
+  readonly writingMode: string;
 }
 
 const EMPTY: CharGridView = {
@@ -78,7 +73,7 @@ export function readCharGrid(read: ReadFn, path: string): CharGridView {
     charGap: display(grid.charGap),
     // An unknown/garbage value is NOT echoed back into the segment: showing it
     // as selected would misreport what the engine will do with it.
-    writingMode: WRITING_MODES.find((m) => m === mode) ?? DEFAULT_WRITING_MODE,
+    writingMode: enumValues('WritingMode').find((m) => m === mode) ?? DEFAULT_WRITING_MODE,
   };
 }
 
@@ -135,6 +130,6 @@ export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op 
 /** A writing-mode pick. The engine's default is never authored — an unset key
  * already means it — so picking `horizontal_tb` REMOVES the key rather than
  * writing it (the minimal-wire rule the rest of the panel follows). */
-export function writingModeOp(path: string, mode: WritingMode): Op {
+export function writingModeOp(path: string, mode: string): Op {
   return plainTextOp(path, ['writingMode'], mode === DEFAULT_WRITING_MODE ? '' : mode);
 }

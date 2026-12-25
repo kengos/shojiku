@@ -7,8 +7,9 @@
 // with the content because it decides which axis `charsPerLine` runs along: it
 // is geometry, not a content mode.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
@@ -21,8 +22,6 @@ import {
   GRID_COUNT_KEYS,
   GRID_LENGTH_KEYS,
   gridLengthOp,
-  WRITING_MODES,
-  type WritingMode,
   writingModeOp,
 } from './charGrid';
 import type { CharGridInkView } from './charGridInk';
@@ -103,14 +102,11 @@ export function CharGridSection({
       <Segmented
         ariaLabel={t('panel.charGrid.writingMode')}
         value={view.writingMode}
-        // Built FROM the wire vocabulary rather than repeating its spellings:
-        // the catalog keys are the wire values, so adding a mode upstream
-        // cannot leave a half-updated control behind.
-        options={WRITING_MODES.map((mode) => ({
+        options={enumValues('WritingMode').map((mode) => ({
           value: mode,
-          label: t(`panel.charGrid.mode.${mode}`),
+          label: choiceLabel(t, 'panel.charGrid.mode', mode),
         }))}
-        onChange={(next) => dispatch(writingModeOp(path, next as WritingMode))}
+        onChange={(next) => dispatch(writingModeOp(path, next))}
       />
       <CharGridInkFields ink={ink} dispatch={dispatch} path={path} />
       <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('panel.charGrid.hint')}</p>

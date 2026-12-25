@@ -6,32 +6,32 @@
 //
 // Colours and style names are document strings, interpolated verbatim.
 
-import type { ReadFn } from '@shojiku/designer-core';
+import { enumValues, type ReadFn } from '@shojiku/designer-core';
 import { formatList } from '../i18n/format';
 import { readRecord, record } from '../wire/record';
 import { namedValue, ownValue } from './borderModel';
 import { allEqual } from './borderSides';
 import type { BorderView } from './borderTypes';
+import { styleOptionLabel } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
 
-const ALIGNS: ReadonlySet<string> = new Set(['left', 'center', 'right']);
-const WEIGHTS: ReadonlySet<string> = new Set(['normal', 'bold']);
-const FONT_STYLES: ReadonlySet<string> = new Set(['normal', 'italic']);
-const VALIGNS: ReadonlySet<string> = new Set(['top', 'middle', 'bottom']);
-const LINE_STYLES: ReadonlySet<string> = new Set(['double', 'dashed', 'dotted']);
+/** A line style worth naming: `solid` is what an unset one draws. */
+function namedLineStyle(style: string): boolean {
+  return style !== 'solid' && enumValues('BorderStyleKind').includes(style);
+}
 
 /** An alignment's label, or — for a spelling the closed label map lacks, which a
  * document can carry — the spelling itself rather than the catalog KEY
  * `translate` returns for a miss. Shared with the rule chips. */
 export function alignLabel(t: SummaryI18n['t'], value: string): string {
-  return ALIGNS.has(value) ? t(`style.value.textAlign.${value}`) : value;
+  return styleOptionLabel(t, 'textAlign', value);
 }
 
 /** `alignLabel`'s vertical twin. */
 export function valignLabel(t: SummaryI18n['t'], value: string): string {
-  return VALIGNS.has(value) ? t(`style.value.verticalAlign.${value}`) : value;
+  return styleOptionLabel(t, 'verticalAlign', value);
 }
 
 export function styleSummary(i18n: SummaryI18n, view: TableStyleView, gridWidth: string): string {
@@ -80,7 +80,9 @@ export function borderSummary(i18n: SummaryI18n, view: BorderView, widthRaw: unk
   const style = view.style.effective.top;
   return joinParts(i18n, [
     t('panel.tableSection.border.grid', { value: `${width}pt` }),
-    allEqual(view.style.effective) && LINE_STYLES.has(style) ? t(`border.style.${style}`) : '',
+    allEqual(view.style.effective) && namedLineStyle(style)
+      ? styleOptionLabel(t, 'borderStyle', style)
+      : '',
     allEqual(view.color.effective) ? view.color.effective.top : '',
   ]);
 }
@@ -106,7 +108,7 @@ export function bandSummary(
       ? ''
       : t('panel.tableSection.band.fill', { value: band.backgroundColor }),
     band.color === '' ? '' : t('panel.tableSection.band.color', { value: band.color }),
-    WEIGHTS.has(band.fontWeight) ? t(`style.value.fontWeight.${band.fontWeight}`) : band.fontWeight,
+    styleOptionLabel(t, 'fontWeight', band.fontWeight),
     ...typeParts(i18n, band),
     valignPart(i18n, band, verticalAlign),
     styleNames.length === 0
@@ -128,9 +130,7 @@ function typeParts(i18n: SummaryI18n, band: BandView): readonly string[] {
   return [
     band.fontFamily,
     band.fontSize === '' ? '' : lengthText(band.fontSize),
-    FONT_STYLES.has(band.fontStyle)
-      ? i18n.t(`style.value.fontStyle.${band.fontStyle}`)
-      : band.fontStyle,
+    styleOptionLabel(i18n.t, 'fontStyle', band.fontStyle),
   ];
 }
 
@@ -141,9 +141,7 @@ export function textSummary(i18n: SummaryI18n, table: BandView, verticalAlign = 
   const { t } = i18n;
   const text = joinParts(i18n, [
     ...typeParts(i18n, table),
-    WEIGHTS.has(table.fontWeight)
-      ? t(`style.value.fontWeight.${table.fontWeight}`)
-      : table.fontWeight,
+    styleOptionLabel(t, 'fontWeight', table.fontWeight),
     table.color === '' ? '' : t('panel.tableSection.band.color', { value: table.color }),
     alignLabel(t, table.textAlign),
     valignPart(i18n, table, verticalAlign),

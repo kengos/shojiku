@@ -2,12 +2,7 @@
 // and the op a pick dispatches — including the picks that must dispatch nothing.
 
 import { describe, expect, it } from 'vitest';
-import {
-  EC_LEVELS,
-  errorCorrectionOf,
-  errorCorrectionOp,
-  UNREADABLE_LEVEL,
-} from './qrErrorCorrection';
+import { errorCorrectionOf, errorCorrectionOp, UNREADABLE_LEVEL } from './qrErrorCorrection';
 
 const P = 'sections.body.items[0]';
 const read = (node: unknown) => (path: string) => (path === P ? node : undefined);
@@ -21,13 +16,9 @@ const ABSENT = { shown: '', present: false };
 
 describe('errorCorrectionOf', () => {
   it('reads each engine level as its own spelling', () => {
-    for (const level of EC_LEVELS) {
+    for (const level of ['low', 'medium', 'quartile', 'high']) {
       expect(errorCorrectionOf(qr(level), P)).toEqual({ shown: level, present: true });
     }
-  });
-
-  it('keeps the engine order, least damage tolerated first', () => {
-    expect(EC_LEVELS).toEqual(['low', 'medium', 'quartile', 'high']);
   });
 
   it('reads an absent key as the default, with nothing to remove', () => {

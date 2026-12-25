@@ -6,9 +6,10 @@
 // replaced by these two in a grid. Ingress is the container gap's own rule
 // (`gapOp`), one per key.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
@@ -20,10 +21,10 @@ import { StepperField } from './StepperField';
 const GAP_STEP_PT = 1;
 
 /** The fill-order pick: the default `row` removes the key (minimal wire). */
-export function gridFillOrderOp(path: string, order: 'row' | 'column'): Op {
+export function gridFillOrderOp(path: string, order: string): Op {
   return order === 'row'
     ? { op: 'removeKey', path, keys: ['box', 'direction'] }
-    : { op: 'setScalar', path, keys: ['box', 'direction'], value: 'column' };
+    : { op: 'setScalar', path, keys: ['box', 'direction'], value: order };
 }
 
 export function GridGapFields({
@@ -56,7 +57,8 @@ export function GridGapFields({
       />
     );
   };
-  const order = box.direction === 'column' ? 'column' : 'row';
+  const orders = enumValues('GridDirection');
+  const order = orders.find((value) => value === box.direction) ?? 'row';
   return (
     <>
       <div className="grid grid-cols-2 gap-2">
@@ -67,11 +69,11 @@ export function GridGapFields({
       <Segmented
         ariaLabel={t('panel.layout.fill')}
         value={order}
-        options={[
-          { value: 'row', label: t('panel.layout.fill.row') },
-          { value: 'column', label: t('panel.layout.fill.column') },
-        ]}
-        onChange={(value) => dispatch(gridFillOrderOp(path, value === 'column' ? 'column' : 'row'))}
+        options={orders.map((value) => ({
+          value,
+          label: choiceLabel(t, 'panel.layout.fill', value),
+        }))}
+        onChange={(value) => dispatch(gridFillOrderOp(path, value))}
       />
     </>
   );

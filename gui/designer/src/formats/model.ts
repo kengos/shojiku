@@ -10,15 +10,12 @@
 // the shapes are deliberately parallel, because an author who has learnt one
 // registry surface should not have to learn a second.
 
+import { enumValues } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 
 /** The engine's `formats:` registry cap (`MAX_FORMATS`) — creating past it
  * would author a `too_many_formats`-warning template, so the model refuses. */
 export const MAX_FORMATS = 256;
-
-/** The entry kinds v1 supports (`NamedFormatKind` — `Date | Datetime`).
- * `quantity` entries are deferred until composition proves insufficient. */
-export const FORMAT_KINDS: readonly string[] = ['date', 'datetime'];
 
 /** The `defaults.formats` type slots, in the order every surface lists them.
  * Mirrors `FormatDefaults`, a typed struct where an unknown key is a parse
@@ -108,9 +105,9 @@ export function readFormatsView(raw: unknown): FormatEntry[] {
 }
 
 /** The kind an EDITING control seeds to. An entry whose wire `type:` is not one
- * of the two v1 kinds (a hand-written typo, a newer engine's kind) seeds to
- * `date` rather than leaving the control unset — the form's two-way choice has
- * no third arm to show it in. */
+ * of the engine's kinds (a hand-written typo, a newer engine's kind) seeds to
+ * `date` rather than leaving the control unset: the form lists only the
+ * engine's kinds, so it has no row to show another one in. */
 export function editableKind(kind: string): string {
-  return FORMAT_KINDS.includes(kind) ? kind : 'date';
+  return enumValues('NamedFormatKind').includes(kind) ? kind : 'date';
 }

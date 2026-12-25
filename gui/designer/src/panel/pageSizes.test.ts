@@ -1,3 +1,4 @@
+import { enumValues } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   CUSTOM,
@@ -14,6 +15,10 @@ import {
 describe('named size table', () => {
   it('lists the eight engine sizes in table order', () => {
     expect(PAGE_SIZE_NAMES).toEqual(['A3', 'A4', 'A5', 'B4', 'B5', 'Letter', 'Legal', 'Tabloid']);
+  });
+
+  it('has dimensions for every size name the engine takes', () => {
+    expect(PAGE_SIZE_NAMES).toEqual(enumValues('PageSize'));
   });
 
   it('stores portrait dimensions (w < h) for every named size', () => {

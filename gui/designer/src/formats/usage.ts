@@ -48,10 +48,14 @@
 // bounds, never throws, a real `Map` (registry names are attacker strings like
 // `__proto__`).
 
-import { MAX_TEMPLATE_BYTES_CEILING, parseTemplate, readTemplate } from '@shojiku/designer-core';
+import {
+  enumValues,
+  MAX_TEMPLATE_BYTES_CEILING,
+  parseTemplate,
+  readTemplate,
+} from '@shojiku/designer-core';
 import type { PaletteGroup } from '../palette/model';
 import { record } from '../wire/record';
-import { FORMAT_KINDS } from './model';
 import { NO_DECLARATIONS, push, type Walk, walkValue } from './usageWalk';
 
 /** One place a format name is written. `path` is the structural path of the
@@ -80,7 +84,7 @@ export interface FormatUsage {
 }
 
 /** Record the `defaults.formats.<type>` references. Only the DATED slots hold
- * one — `FORMAT_KINDS` is the registry's own kind set, which is exactly the
+ * one — `NamedFormatKind` is the registry's own kind set, which is exactly the
  * pair the engine consults the registry for. Root-addressed through literal key
  * segments, so they are always addressable; the inline `{ pattern }` form is a
  * definition rather than a reference and is skipped. */
@@ -89,7 +93,7 @@ function walkDefaults(walk: Walk, defaults: unknown): void {
   if (formats === undefined) {
     return;
   }
-  for (const type of FORMAT_KINDS) {
+  for (const type of enumValues('NamedFormatKind')) {
     const value = formats[type];
     if (typeof value === 'string' && value.length > 0) {
       push(walk, value, { keys: ['defaults', 'formats', type], addressable: true });

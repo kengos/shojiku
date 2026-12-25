@@ -7,7 +7,7 @@
 // Each field dispatches ONE op = one undo step, and only for the value that
 // changed, so an untouched authored form stays byte-exact.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { type JSX, useId } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
@@ -18,7 +18,6 @@ import { hasCapability } from './itemPanelProps';
 import { LineOffsetFields } from './LineOffsetFields';
 import {
   isAnchored,
-  LINE_EDGES,
   type LineAnchorField,
   type LineEnd,
   type LinePointField,
@@ -27,6 +26,7 @@ import {
   lineArmOps,
 } from './linePoints';
 import { PointField } from './PointField';
+import { withAuthored } from './TextLookFields';
 import { useAnchorTargets } from './useAnchorTargets';
 
 export interface LinePointsEditorProps {
@@ -95,10 +95,7 @@ export function LinePointsEditor({
       >
         <option value="">{t('panel.line.edgeCenter')}</option>
         {/* An authored keyword outside the set stays selectable back to. */}
-        {(view[name] === '' || LINE_EDGES.includes(view[name] as (typeof LINE_EDGES)[number])
-          ? LINE_EDGES
-          : [...LINE_EDGES, view[name]]
-        ).map((option) => (
+        {withAuthored(enumValues('AnchorEdge'), view[name]).map((option) => (
           <option key={option} value={option}>
             {option}
           </option>

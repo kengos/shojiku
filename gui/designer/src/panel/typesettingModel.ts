@@ -17,7 +17,7 @@
 // `spans` never hang punctuation (`wrap/rich.rs` hard-codes none), so a
 // spans-carrying text drops that key while it is horizontal.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { hasCapability } from './itemPanelProps';
 
@@ -63,16 +63,23 @@ export const VERTICAL_RL = 'vertical_rl';
  * the engine parses — `engine/core/src/style/writing.rs`). */
 const COMBINE_DIGITS = ['digits2', 'digits3', 'digits4'] as const;
 
-/** Every option the wire takes, per key, in the engine's declaration order
- * (`engine/core/src/style/{writing,enums}.rs`). */
-const OPTIONS: Readonly<Record<TypesettingKey, readonly string[]>> = {
-  writingMode: ['horizontal_tb', VERTICAL_RL],
-  textOrientation: ['mixed', 'upright'],
-  textCombineUpright: ['none', ...COMBINE_DIGITS, 'all'],
-  lineBreak: ['normal', 'strict', 'loose', 'anywhere'],
-  textSpacingTrim: ['space_all', 'normal', 'trim_start'],
-  hangingPunctuation: ['none', 'allow_end', 'force_end'],
+/** The engine's named choice behind each key that takes one of a list of
+ * keywords. `textCombineUpright` also takes a map, so its options are the
+ * select's own tokens. */
+const CHOICE: Readonly<Record<Exclude<TypesettingKey, 'textCombineUpright'>, string>> = {
+  writingMode: 'WritingMode',
+  textOrientation: 'TextOrientation',
+  lineBreak: 'LineBreak',
+  textSpacingTrim: 'TextSpacingTrim',
+  hangingPunctuation: 'HangingPunctuation',
 };
+
+/** Every option the wire takes for a key, in the engine's declaration order. */
+function allOptions(key: TypesettingKey): readonly string[] {
+  return key === 'textCombineUpright'
+    ? ['none', ...COMBINE_DIGITS, 'all']
+    : enumValues(CHOICE[key]);
+}
 
 /** The capability that declares each key; older engines parse-reject it. */
 const KEY_CAPABILITY: Readonly<Record<TypesettingKey, string>> = {
@@ -155,7 +162,7 @@ export function typesettingOptions(
   capabilities: readonly string[] | undefined,
   type?: string,
 ): readonly string[] {
-  return OPTIONS[key].filter((option) => {
+  return allOptions(key).filter((option) => {
     // A char_grid combines digit runs only: its cells take `{ digits: N }`,
     // and `all` combines nothing there (`TextCombineUpright::digits`).
     if (type === 'char_grid' && key === 'textCombineUpright' && option === 'all') {

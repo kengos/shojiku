@@ -5,9 +5,8 @@
 // spelling → catalog key so every surface that renders a style enum shows the
 // same localized wording while still committing the wire spelling.
 //
-// Closed vocabulary: the keys come from `STYLE_FIELDS`' own option lists, so a
-// lookup can never be handed an attacker string — but the tables are still
-// own-property-guarded, since a style key reaching here comes from a document.
+// A spelling can come from a document, so every lookup reads own properties
+// only: a spelling such as `constructor` has no wording and shows as itself.
 
 /** `style.value.<field>.<spelling>` for every enum option `STYLE_FIELDS` offers.
  * A field/spelling pair with no entry falls back to the wire spelling, so a new

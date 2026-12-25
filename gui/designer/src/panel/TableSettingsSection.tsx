@@ -7,8 +7,9 @@
 // `tableSettingsOps` (write); every control is ONE edit, i.e. one undo step, and
 // a control the engine would reject the key for is absent rather than disabled.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { Field } from './fields';
 import { hasCapability } from './itemPanelProps';
@@ -76,8 +77,11 @@ export function TableEmptyBody({ context }: { readonly context: TableSettingsCon
             dispatch(emptyBehaviorOp(path, view.emptyBehavior, event.currentTarget.value))
           }
         >
-          <option value="collapse">{t('panel.tableSettings.empty.collapse')}</option>
-          <option value="reserve">{t('panel.tableSettings.empty.reserve')}</option>
+          {enumValues('EmptyBehavior').map((value) => (
+            <option key={value} value={value}>
+              {choiceLabel(t, 'panel.tableSettings.empty', value)}
+            </option>
+          ))}
         </select>
       </Field>
       {hasCapability(capabilities, 'table.mergeEmptyCells') ? (

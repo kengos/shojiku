@@ -7,19 +7,12 @@
 // scalar, a list or a wrong-typed value at `sections.footer` reads as unset
 // fields, never as a crash.
 
-import type { Op } from '@shojiku/designer-core';
+import { enumValues, type Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { numberOp } from './model';
 
-/** The engine's `Repeat` modes, in its own declaration order. The wire values
- * are snake_case (serde `rename_all`); anything else is a parse error, so this
- * list is closed and the select never composes a value from the document. */
-export const BAND_REPEATS = ['every_page', 'first_page', 'except_first_page', 'last_page'] as const;
-
-export type BandRepeat = (typeof BAND_REPEATS)[number];
-
 /** The engine's default when `repeat:` is absent (`Repeat::EveryPage`). */
-export const DEFAULT_REPEAT: BandRepeat = 'every_page';
+export const DEFAULT_REPEAT = 'every_page';
 
 export interface BandView {
   /** The AUTHORED repeat value, verbatim — `''` when the key is absent or not
@@ -50,10 +43,11 @@ export function readBandView(raw: unknown): BandView {
   };
 }
 
-/** Whether a value is one of the engine's four modes — what the select uses to
- * decide whether the document's current value needs its own extra option. */
-export function isKnownRepeat(value: string): value is BandRepeat {
-  return (BAND_REPEATS as readonly string[]).includes(value);
+/** Whether a value is one of the engine's modes (`Repeat`; anything else is a
+ * parse error) — what the select uses to decide whether the document's current
+ * value needs its own extra option. */
+export function isKnownRepeat(value: string): boolean {
+  return enumValues('Repeat').includes(value);
 }
 
 /** What the band ACTUALLY does today: the authored mode, or the engine's

@@ -1,23 +1,10 @@
-// What a border IS, as the panel and the toolbar speak of it: the line-style
-// keywords the engine accepts (and the subset an older engine parse-rejects),
-// the item types that get a border box at all, the editor-local "pen", and the
+// What a border IS, as the panel and the toolbar speak of it: the item types
+// that get a border box at all, the editor-local "pen", and the
 // resolved views the read side produces. A no-behavior leaf — every border
 // module plus the decoration tab, the item panel, the line-style editor and the
 // format toolbar import their vocabulary from here.
 
 import type { SideMap } from './borderSides';
-
-/** The line styles the engine accepts (`BorderStyleKind`). Pinned
- * against `engine/core/src/style/border.rs` by a drift-guard test — a literal
- * here stays fully coverable (a source lookup would leave a dead branch), while
- * the test guarantees it cannot silently drift from the wire. */
-export const BORDER_STYLE_VALUES = ['solid', 'double', 'dashed', 'dotted'] as const;
-export type BorderStyleValue = (typeof BORDER_STYLE_VALUES)[number];
-
-/** The styles gated behind the `style.borderStyle.dashed_dotted` capability —
- * an older engine parse-REJECTS these keywords, so the picker must not offer
- * them against one. `solid`/`double` ride the older `style.borderStyle` key. */
-export const PATTERNED_BORDER_STYLES: readonly BorderStyleValue[] = ['dashed', 'dotted'];
 
 /** The item types whose own border/fill the editor decorates — every boxed item
  * the engine draws a border box for. The decoration tab's fill-and-border cluster and the
@@ -56,7 +43,7 @@ export type BorderOrigin = 'own' | 'style' | 'unset';
 export interface Pen {
   readonly width: number;
   readonly color: string;
-  readonly style: BorderStyleValue;
+  readonly style: string;
 }
 
 /** One resolved border property: the effective per-side values (for the

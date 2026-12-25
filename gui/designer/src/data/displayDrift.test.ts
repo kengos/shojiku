@@ -1,15 +1,15 @@
 // The engine facts the display controls mirror, pinned to the engine's own
 // sources so a change there reds here: the unit keys every pack declares, the
-// decimal-places clamp, the alignment and bold spellings the template style
-// accepts, and the display-variant entry's shape. (The currency suggestions are
-// pinned beside their list, `panel/defaultsModel.test.ts`.)
+// decimal-places clamp, the bold spelling the template style accepts, and the
+// display-variant entry's shape. (The currency suggestions are pinned beside
+// their list, `panel/defaultsModel.test.ts`.)
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { UNIT_SUGGESTIONS } from './DisplayKeyFields';
 import { MAX_PRECISION } from './displayRules';
-import { BOLD, TEXT_ALIGNS } from './recommendedStyle';
+import { BOLD } from './recommendedStyle';
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), '../..', path), 'utf8');
 
@@ -39,13 +39,12 @@ describe('the engine sources the display controls mirror', () => {
     expect(read('engine/core/src/definitions/schema.rs')).toContain('pub precision: Option<u32>,');
   });
 
-  it('writes the alignment and bold spellings the template style accepts', () => {
+  it('writes the bold spelling the template style accepts', () => {
     const enums = read('engine/core/src/style/enums.rs');
     const variants = (name: string) => {
       const body = enums.split(`pub enum ${name} {`)[1]?.split('}')[0] ?? '';
       return [...body.matchAll(/^\s+([A-Z][A-Za-z]*),$/gm)].map((m) => m[1].toLowerCase());
     };
-    expect(variants('TextAlign')).toEqual([...TEXT_ALIGNS]);
     expect(variants('FontWeight')).toContain(BOLD);
   });
 

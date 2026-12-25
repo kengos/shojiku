@@ -10,12 +10,14 @@
 // edit: a rename rewrites every reference and stays the row's overflow-menu
 // action, which is a different, transactional operation.
 
+import { enumValues } from '@shojiku/designer-core';
 import { useState } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import type { PatternProbe, ProbeResult } from '../engine/types';
 import { createFormatOps, updateFormatOps } from '../formats/fieldOps';
-import { editableKind, FORMAT_KINDS } from '../formats/model';
+import { editableKind } from '../formats/model';
 import { type FormatOpRefusal, REFUSAL_MESSAGE_KEY } from '../formats/plan';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
 import { FIELD_LABEL, SELECT_SM } from '../ui/chrome';
@@ -133,9 +135,9 @@ export function FormatForm(props: FormatFormProps) {
           value={kind}
           onChange={(event) => setKind(event.currentTarget.value)}
         >
-          {FORMAT_KINDS.map((option) => (
+          {enumValues('NamedFormatKind').map((option) => (
             <option key={option} value={option}>
-              {t(option === 'date' ? 'format.label.date' : 'format.label.datetime')}
+              {choiceLabel(t, 'format.label', option)}
             </option>
           ))}
         </select>
