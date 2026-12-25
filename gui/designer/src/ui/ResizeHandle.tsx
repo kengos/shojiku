@@ -3,7 +3,7 @@
 // keyboard-operable (←/→ nudge by `step`) and pointer-draggable. Semantics-free:
 // it reports a requested width via `onResize` (live) and `onCommit` (drag end /
 // key press); the caller owns the state + persistence. Pointer capture is
-// guarded for jsdom (which implements none), matching `useDrag`.
+// guarded for a test DOM that has none, matching `useDrag`.
 
 import { useRef } from 'react';
 
@@ -72,7 +72,7 @@ export function ResizeHandle({
       return;
     }
     event.preventDefault();
-    // Guarded: jsdom implements no pointer capture; a real browser keeps the
+    // Guarded: a test DOM may have no pointer capture; a real browser keeps the
     // move/up stream on this element while the pointer travels over the canvas.
     event.currentTarget.setPointerCapture?.(event.pointerId);
     session.current = { startX: event.clientX, startWidth: width, width };

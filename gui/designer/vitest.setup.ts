@@ -48,11 +48,10 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = ResizeObserverShim as unknown as typeof ResizeObserver;
 }
 
-// jsdom ships no PointerEvent (and no pointer capture): RTL's
-// `fireEvent.pointerDown(el, { pointerId, clientY })` would fall back to the
-// bare Event constructor and silently DROP those fields, so the drag tests
-// would exercise nothing. A MouseEvent-based shim keeps the coordinate init
-// and carries the pointer fields through.
+// jsdom ships no PointerEvent: RTL's `fireEvent.pointerDown(el, { pointerId,
+// clientY })` would fall back to the bare Event constructor and silently DROP
+// those fields, so the drag tests would exercise nothing. A MouseEvent-based
+// shim keeps the coordinate init and carries the pointer fields through.
 if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined') {
   class PointerEventShim extends window.MouseEvent {
     readonly pointerId: number;
@@ -66,4 +65,20 @@ if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined')
     }
   }
   window.PointerEvent = PointerEventShim as unknown as typeof PointerEvent;
+}
+
+// jsdom's `setPointerCapture` accepts only the id of the one mouse it models and
+// throws for every other pointer, because a dispatched event presses nothing.
+// The drag tests press with ids of their own, so capture does nothing here. A
+// test that checks capture replaces the method on its own element.
+if (typeof Element !== 'undefined') {
+  Element.prototype.setPointerCapture = () => {};
+}
+
+// Vitest's `URL.createObjectURL` reads a jsdom Blob through jsdom's internals,
+// which jsdom 31.3 moved, so it throws. jsdom has no object URLs of its own. A
+// fixed URL stands in; a test that checks the URL stubs `URL` itself.
+if (typeof window !== 'undefined') {
+  URL.createObjectURL = () => 'blob:jsdom';
+  URL.revokeObjectURL = () => {};
 }
