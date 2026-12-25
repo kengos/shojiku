@@ -342,6 +342,12 @@ platform binaries.
 
 ### Fixed
 
+- **The Go and JS SDKs no longer refuse some templates that are inside the
+  root.** In Go, a root of `.` refused every name, and any relative root
+  refused a template that is an absolute link into it. In JS, a template
+  linked to a directory of the root whose name starts with `..`, such as
+  `..shared`, was refused.
+
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
   text cannot carry, and emptied the field for a key such as `品名`. They now
@@ -495,6 +501,11 @@ platform binaries.
 
 ### Security
 
+- **The .NET SDK refuses a template whose links lead out of the template
+  root.** Some arrangements of links passed the check, and a template outside
+  the root was used; it is now a failed result of kind
+  `template_escapes_root`. A root that is itself a link now works, and so does
+  a template linked by its real path when a directory above the root is a link.
 - **A `link:` URL can no longer name a user before the host.** In
   `https://bank.example@evil.example/` the text before the `@` is a user
   name, so the link opens `evil.example` while a viewer's link preview
