@@ -2,8 +2,8 @@
 //! recursion. Every function here runs under the measure park its caller
 //! (`Ctx::max_content_width`) opened, and none of them place anything.
 
-use shojiku_core::{ContainerItem, FlexDirection, TextItem, WritingMode};
-use shojiku_layout_box::{gaps_total, resolve_edges};
+use shojiku_core::{ContainerItem, FlexDirection, Length, OptBox, TextItem, WritingMode};
+use shojiku_layout_box::{clamp_size, gaps_total, resolve_edges};
 
 use crate::font::{RunOptions, run_width};
 
@@ -54,6 +54,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `column` needs its widest child. A `grid` container returns
     /// `None` — its tracks resolve against a width that is exactly what
     /// this measurement is trying to produce.
+    ///
+    /// Each child counts within its `minWidth`/`maxWidth`, as it is
+    /// drawn. A `%` bound is left out, as in CSS: the width it is a share
+    /// of is the one being measured.
     pub(super) fn container_max_content(
         &mut self,
         container: &ContainerItem,
@@ -64,6 +68,31 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if b.type_ == Some(shojiku_core::BoxType::Grid) {
             return None;
         }
+        // The children inherit the container's own style, as when they are
+        // drawn; the container's box resolves with the style around it.
+        let saved_style = self.inherited.clone();
+        self.inherited = self.resolve_style(&container.style_names, &container.style);
+        let inner_basis = Basis {
+            font: self.font_rel(),
+            ..*basis
+        };
+        let content = self.children_max_content(container, &b, &inner_basis, depth);
+        self.inherited = saved_style;
+        Some(clamp_measured(
+            content? + self.padding_x(container.box_.as_ref()),
+        ))
+    }
+
+    /// The width a container's children need, under the style they inherit:
+    /// their sum and gaps in a row, the widest in a column, `None` when no
+    /// child has a width to count.
+    fn children_max_content(
+        &mut self,
+        container: &ContainerItem,
+        b: &OptBox,
+        basis: &Basis,
+        depth: usize,
+    ) -> Option<f64> {
         let row = b.direction.unwrap_or_default() == FlexDirection::Row;
         let gap = self.resolve_x(b.gap, basis).unwrap_or(0.0).max(0.0);
         let mut total = 0.0_f64;
@@ -89,6 +118,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 None => self.measure_kind(&kind, basis, depth + 1),
             };
             let Some(w) = child_w else { continue };
+            let (min, max) = self.resolve_bounds_x(
+                without_percent(child_box.min_width),
+                without_percent(child_box.max_width),
+                basis,
+            );
+            let w = clamp_size(w, min, max);
             let m = resolve_edges(child_box.margin.as_ref(), basis, &mut self.diags);
             let outer = clamp_measured(w + m[1] + m[3]);
             total = clamp_measured(total + outer);
@@ -98,20 +133,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if counted == 0 {
             return None;
         }
-        let inner = if row {
+        Some(if row {
             clamp_measured(total + gaps_total(gap, counted))
         } else {
             widest
-        };
-        Some(clamp_measured(
-            inner + self.padding_x(container.box_.as_ref()),
-        ))
+        })
     }
 
     /// Horizontal padding of an authored box, in pt — the difference
     /// between a content width and the border-box width every caller of
     /// this module works in.
-    fn padding_x(&mut self, b: Option<&shojiku_core::OptBox>) -> f64 {
+    fn padding_x(&mut self, b: Option<&OptBox>) -> f64 {
         let Some(b) = b else { return 0.0 };
         let basis = Basis {
             x: 0.0,
@@ -124,4 +156,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let p = resolve_edges(b.padding.as_ref(), &basis, &mut self.diags);
         (p[1] + p[3]).max(0.0)
     }
+}
+
+/// The bound as measurement reads it: a `%` is dropped before resolving,
+/// so it cannot take a share of an outer width.
+fn without_percent(len: Option<Length>) -> Option<Length> {
+    len.filter(|l| !matches!(l, Length::Percent(_)))
 }

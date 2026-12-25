@@ -111,6 +111,21 @@ platform binaries.
   `{amount} 1,234`. The same holds for a currency name, a unit word or key
   and a number separator. No shipped locale pack is affected.
 
+- **A container sized by its content now applies `minWidth` and `maxWidth`
+  of its children.** This concerns a `container` without `w` in a row or in
+  an `auto` column of a grid. Before, its width came from each child's
+  content or `w` alone: a text with `maxWidth: 40` left the container, and
+  what follows it, about as wide as the unwrapped text, and a short text
+  with `minWidth: 100` was overlapped by the next item. Now each child
+  counts within its bounds, so the items after the container move. A `%`
+  bound is not used for this measurement. The container is also measured
+  with its own `style`: one with `fontSize: 20` in a 10pt row used to be
+  measured at 10pt, half as wide as its text. A container whose own `style`
+  sets `writingMode: vertical_rl` now counts as vertical text, which has no
+  width to measure: in a row it takes a share of the free width, and in an
+  `auto` column it adds no width, so the next column can overlap it. Give it
+  a `w`.
+
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
   `maxWidth` and `minHeight` / `maxHeight`.** They used to ignore the bounds, so a `list`

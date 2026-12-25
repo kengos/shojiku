@@ -303,7 +303,8 @@ Wire types stay in core; content measurement stays in layout.
   share-based behavior. `engine/intrinsic/leaf.rs` — the measured kinds:
   horizontal plain text (widest authored line, shaped through
   `run_width`) and containers (Σ children + gaps in a `row`, the widest
-  in a `column`; collapsed children skipped).
+  in a `column`; each child within its non-`%` `minWidth`/`maxWidth`;
+  collapsed children skipped).
 - `engine/link.rs` — `link:`: `resolve_link` (scope-aware interpolation) +
   `check_link_url` (scheme allowlist + length/control/7-bit-ASCII gates, then
   `URI_EXCLUDED` bytes and an `@` in the `http`/`https` authority; each check
