@@ -85,28 +85,26 @@ class TemplateRoot:
 
     def _contained(self, directory: Path) -> Path:
         try:
-            real = self._real_path_inside(directory)
+            return self._inside(
+                directory,
+                "template_escapes_root",
+                "the template resolves outside the template root",
+            )
         except OSError as error:
             raise RejectedError(
                 "template_not_found", "no template by that name", cause_message=str(error)
             ) from error
 
-        if real is not None:
-            return real
-
-        raise RejectedError(
-            "template_escapes_root", "the template resolves outside the template root"
-        )
-
-    def _real_path_inside(self, path: Path) -> Path | None:
+    def _inside(self, path: Path, kind: str, message: str) -> Path:
         """The check a name-shape rule cannot make.
 
         After following whatever the filesystem has there, is the answer still
         inside the root? A symlink is what this exists for — it passes every name
         rule and still points out.
 
-        The real path when it is inside, None when it is not. A path that cannot
-        be followed at all raises, which each caller names.
+        The real path when it is inside, and the caller's ``kind`` and
+        ``message`` when it is not. A path that cannot be followed at all raises,
+        which each caller names.
 
         ``strict=True`` matters: unlike ruby's ``File.realpath``, a plain
         ``resolve()`` in Python does NOT raise for a path that is not there, so a
@@ -115,7 +113,9 @@ class TemplateRoot:
         """
         root = Path(self.path).resolve(strict=True)
         real = path.resolve(strict=True)
-        return real if real == root or root in real.parents else None
+        if real == root or root in real.parents:
+            return real
+        raise RejectedError(kind, message)
 
     def _definitions(self, path: Path) -> str | None:
         return self._required(path) if self._definitions_file.required else self._optional(path)
@@ -127,12 +127,11 @@ class TemplateRoot:
         checked is what is opened.
         """
         try:
-            real = self._real_path_inside(path)
-            if real is None:
-                raise RejectedError(
-                    "definitions_escapes_root",
-                    "the definitions file resolves outside the template root",
-                )
+            real = self._inside(
+                path,
+                "definitions_escapes_root",
+                "the definitions file resolves outside the template root",
+            )
             # Asked before opening: opening a FIFO blocks until something writes to it.
             if not real.is_file():
                 raise self._unreadable_definitions("the file is not a regular file")
