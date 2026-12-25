@@ -464,7 +464,7 @@ both subprocess SDKs script.
 - `src/` PSR-4 (`Shojiku\`), one class per file. Names match ruby's
   file-for-file, PascalCased: `Client/Settings/Configuration/Outcome/Request/
   Sources/Lockdown/Log/Engine/Binary/TemplateRoot/Env/Result/Failure/
-  Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version`, with
+  Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version/NameRules`, with
   `Binary` as the `Library` analogue (it finds a BINARY, not a cdylib).
   PSR-4's one-class-per-file rule splits what ruby keeps together:
   `Exception/*` (five exceptions + the marker interface they implement),
@@ -494,7 +494,9 @@ both subprocess SDKs script.
   `EngineFailureException` — the third failure shape a subprocess has, distinct
   from the contract's two levels because nobody determined anything about the
   document.
-- `TemplateRoot.php` — the same union-of-platforms rules, resolving to PATHS
+- `NameRules.php` — the union-of-platforms rules as a calculation (name in,
+  reason or null out), shared with the definitions file name.
+- `TemplateRoot.php` — those rules applied to a name, resolving to PATHS
   rather than bytes (the CLI reads files; a copy would only add a rewrite).
   `realpath()` returns FALSE rather than raising for a missing path, and
   containment is a structural parent test.
