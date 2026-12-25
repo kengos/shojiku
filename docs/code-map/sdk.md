@@ -72,10 +72,13 @@ contract behind it.
   the copy in a platform gem) + the ABI check at load. Deliberately the
   REVERSE precedence from the template root; both reasons are in the file.
 - `lib/shojiku/template_root.rb` — names are identifiers: `NameRules` plus a
-  realpath containment check no name-shape rule can make (`inside!`,
-  shared by the template directory and a named definitions file; each names
-  its own refusal). Layout `<root>/<name>/templates.yml` (+ the definitions
-  file, `assets/`), behind this class so a bundle can take the lookup over.
+  realpath containment check no name-shape rule can make (`inside!`, which the
+  template directory, `templates.yml` and the definitions file each pass
+  through once, with their own refusal). The root is followed once per
+  `resolve`. A name that is broken text, or whose encoding does not go into a
+  path with the root's, is `template_not_found`. Layout
+  `<root>/<name>/templates.yml` (+ the definitions file, `assets/`), behind this
+  class so a bundle can take the lookup over.
 - `lib/shojiku/name_rules.rb` — pure: a name in, why it is refused or nil out.
   The UNION across platforms (separators, control chars, drive-relative, DOS
   devices). The blank check and the message stay with each caller.

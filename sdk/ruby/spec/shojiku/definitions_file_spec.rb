@@ -97,16 +97,64 @@ RSpec.describe "the definitions file", :aggregate_failures do
       expect_nothing_undeclared(generate(client(templates: root)))
     end
 
-    it "uses a definitions.yml that is a link out of the root" do
-      link(write("outside/definitions.yml", narrow), "root/receipt/definitions.yml")
-
-      expect_narrow_used(generate(client(templates: root)))
-    end
-
     it "treats nil as not set" do
       write("root/receipt/definitions.yml", narrow)
 
       expect_narrow_used(generate_with(nil))
+    end
+  end
+
+  # What cannot be followed to a file is no definitions, and only what is
+  # followed to a place outside the root is refused.
+  describe "a definitions.yml nobody named that is not a plain file" do
+    it "refuses a link out of the root" do
+      link(write("outside/definitions.yml", narrow), "root/receipt/definitions.yml")
+
+      expect_escape(generate(client(templates: root)))
+    end
+
+    it "refuses a link to a directory outside the root" do
+      write("outside/x", "")
+      link("../../outside", "root/receipt/definitions.yml")
+
+      expect_escape(generate(client(templates: root)))
+    end
+
+    it "refuses a link into a sibling sharing the root's prefix" do
+      link(write("root-evil/definitions.yml", narrow), "root/receipt/definitions.yml")
+
+      expect_escape(generate(client(templates: root)))
+    end
+
+    it "follows a link to a file elsewhere in the root" do
+      write("root/_shared/definitions.yml", narrow)
+      link("../_shared/definitions.yml", "root/receipt/definitions.yml")
+
+      expect_narrow_used(generate(client(templates: root)))
+    end
+
+    { "a dangling link" => "nowhere.yml",
+      "a dangling link out of the root" => "../../outside/nowhere.yml",
+      "a link that never ends" => "definitions.yml",
+      "a link through a file" => "templates.yml/definitions.yml",
+      "a link to a directory in the root" => "../receipt" }.each do |description, target|
+      it "renders without definitions for #{description}" do
+        link(target, "root/receipt/definitions.yml")
+
+        expect_nothing_undeclared(generate(client(templates: root)))
+      end
+    end
+
+    it "renders without definitions for a directory" do
+      FileUtils.mkdir_p(File.join(root, "receipt/definitions.yml"))
+
+      expect_nothing_undeclared(generate(client(templates: root)))
+    end
+
+    it "renders without definitions for a FIFO, without opening it" do
+      File.mkfifo(File.join(root, "receipt/definitions.yml"))
+
+      expect_nothing_undeclared(Timeout.timeout(10) { generate(client(templates: root)) })
     end
   end
 
@@ -234,7 +282,6 @@ RSpec.describe "the definitions file", :aggregate_failures do
       expect_escape(generate_with("definitions.json"))
     end
 
-    # The same link is used while the name is not set, above.
     it "refuses a definitions.yml that is a link out of the root once it is named" do
       link(write("outside/definitions.yml", narrow), "root/receipt/definitions.yml")
 
