@@ -110,3 +110,25 @@ sections:
     assert_eq!(count("span_overflow_unsupported"), 1, "{diags:?}");
     assert_eq!(count("vertical_text_overflow"), 0, "{diags:?}");
 }
+
+#[test]
+fn a_rich_column_too_wide_for_the_box_warns_instead_of_paginating_under_every_unclipped_policy() {
+    // A 5pt box cannot hold one 10pt column, so no page can take over:
+    // the three columns stay on one page, as for a plain vertical block.
+    for (policy, unsupported) in [("visible", 0), ("shrink", 1), ("ellipsis", 1)] {
+        let (doc, diags) = run(
+            &tmpl(
+                "あいうえおかきくけ",
+                "w: 5, h: 30",
+                "10",
+                &format!(", textOverflow: {policy}"),
+            ),
+            json!({}),
+        );
+        let count = |code: &str| diags.iter().filter(|d| d.code == code).count();
+        assert_eq!(doc.pages.len(), 1, "{policy}");
+        assert_eq!(text_blocks(&doc.pages[0])[0].lines.len(), 3, "{policy}");
+        assert_eq!(count("vertical_text_overflow"), 1, "{policy}: {diags:?}");
+        assert_eq!(count("span_overflow_unsupported"), unsupported, "{policy}");
+    }
+}

@@ -118,28 +118,22 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let content_w = padding.content_w(w);
         let mut clip = false;
         if exceeds(stack_width(columns.len(), col_width), content_w) {
-            match computed.text_overflow {
-                // In a direct flow region the layouter paginates this
-                // overflow at column boundaries instead, so the warning is
-                // suppressed there — see `super::paginate`.
-                TextOverflow::Visible => {
-                    // Suppressed only when pagination can actually take
-                    // over: a column width no page can hold even one of
-                    // (a hostile-huge font) keeps the warning.
-                    if !self.flow_text || exceeds(col_width, content_w) {
-                        self.warn_columns_overflow(columns.len(), col_width, content_w);
-                    }
-                }
-                TextOverflow::Clip => clip = true,
+            if computed.text_overflow == TextOverflow::Clip {
+                clip = true;
+            } else {
                 // Parity with the horizontal rich block: per-span shrink /
-                // ellipsis is not modelled; warn and overflow like visible
-                // (which in a direct flow region means paginating).
-                TextOverflow::Shrink | TextOverflow::Ellipsis => {
+                // ellipsis is not modelled; warn and overflow like visible.
+                if computed.text_overflow != TextOverflow::Visible {
                     self.diags
                         .push(Diagnostic::new(Code::SpanOverflowUnsupported));
-                    if !self.flow_text {
-                        self.warn_columns_overflow(columns.len(), col_width, content_w);
-                    }
+                }
+                // In a direct flow region the layouter paginates this
+                // overflow at column boundaries instead (`super::paginate`),
+                // so the warning is suppressed there. A box narrower than
+                // one column cannot be paginated and keeps the warning,
+                // which places the block whole.
+                if !self.flow_text || exceeds(col_width, content_w) {
+                    self.warn_columns_overflow(columns.len(), col_width, content_w);
                 }
             }
         }
