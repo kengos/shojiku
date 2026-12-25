@@ -231,8 +231,9 @@ result LANDS:
 - `insert/bandGeometry.ts` — WHICH margin-box height a band insert places
   against: `documentContentHeightPt` (read off the document's own
   `page.size`/`orientation`/`margin` through `readPageView` + `readMarginView`
-  — exact, and available before any render; `null` for a percent margin or an
-  unrecognized size rather than a guess) and `bandBoxHeightPt` (render first
+  — exact, and available before any render; each margin side is judged from the
+  document's own value by `canvas/lengths.readLength`; `null` for a percent
+  margin, a side the engine refuses or an unrecognized size rather than a guess) and `bandBoxHeightPt` (render first
   — it reports what the engine actually laid out — document second, `NaN`
   last, which `bandInsertY` already reads as "unknown" and answers with the
   top of the box). The render-only reader answers a flat 792 with no

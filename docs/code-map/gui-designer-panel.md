@@ -551,7 +551,8 @@ that answers it per FRAGMENT.
   `mark: {}` (`removeKey` prunes the maps its `keys` name, never the one at its
   `path`). `markPaddingOp` writes a non-negative length (a bare number as a
   NUMBER) and refuses a sign (user decision — the engine shrinks the oval into
-  the glyphs), garbage, and an absolute length past `MAX_PADDING_PT`; a
+  the glyphs), garbage, and an absolute length (read by
+  `canvas/lengths.readLength`) past `MAX_PADDING_PT`; a
   `padding: null` reads as unset (serde's `None`), not unreadable; `%`/`em`/`rem` all resolve against the text's own
   font size in `pad_pt`, so a percentage is safe here, unlike `rubySize`.
   `textMarkWire.test.ts` (node env) reads the four fields, the one `mark` on
@@ -1353,7 +1354,8 @@ presence is not a text binding.
   every item on its one page, so they would land on top of page 1; it
   COUNTS everything that changes for the confirm (`AbsoluteLoss`): those
   deletions, children that continue past page 1, children the preview did
-  not draw (hidden under the sample data — kept, at the top of page 1),
+  not draw (hidden under the sample data) or whose position is not finite
+  (kept, at the top of page 1),
   `repeat`/`repeat_flow`/`page_break`, and the tables whose
   `TABLE_PAGINATION_KEYS` it removes — they act only on a table directly in
   a flowing body). `'tooMany'` over `MAX_BATCH_OPS`, `null` without fresh
@@ -1367,14 +1369,16 @@ presence is not a text binding.
   cursor-relative in a flow and margin-relative in an absolute body, so the
   switch rebases them (`linePinOps` by the preview's placed box, `lineFlowOps`
   by the top endpoint); an anchored line is absolutely placed in both and is
-  left alone; `%`/em endpoints cannot be rebased and are counted.
+  left alone; `%`/em endpoints cannot be rebased and are counted. Values are
+  written through `canvas/lengths.formatLength`; a non-finite one writes nothing.
 - `panel/bodyRegion.ts` (pure) — the body region is a WHOLE `BoxSpec` on the
   wire (x/y/w/h all required; a partial one is a parse error): `regionOps`
   completes a one-axis field edit with the whole-margin-box values
   (`REGION_DEFAULTS` 0/0/100%/100%) and removes the region once every axis
   is back at them; `topRegion` is the switch-back region — from the topmost
   child's `y` down to the footer band (the engine does not keep a flow out
-  of the bands), `null` without an exact page height.
+  of the bands), `null` when the page height is not exact or the region height is not
+  finite.
 - `panel/BodyForm.tsx` — what `sections.body` opens (routed by
   `PropertyPanel` before the item arm, so the body never shows the name
   field — a body takes no `id:`): the flow / fixed-position `Segmented` (the

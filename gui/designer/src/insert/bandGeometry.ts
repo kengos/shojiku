@@ -16,27 +16,26 @@
 // number, and `bandInsertY` degrades to the top of the box.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { readLength } from '../canvas/lengths';
 import { contentHeightPt } from '../hooks/geometry';
 import { readMarginView } from '../panel/marginModel';
 import { readPageView } from '../panel/pageSetupModel';
 import type { LastGoodPreview } from '../preview/reducer';
+import { record } from '../wire/record';
 
-/** One margin side in pt, or `null` when it is not exactly resolvable — a
- * percentage resolves against a dimension this module deliberately does not
- * re-derive, and a garbage value is not a length at all. */
-function sidePt(raw: string): number | null {
-  const bare = Number(raw);
-  if (Number.isFinite(bare)) {
-    return bare;
+/** One margin side of the document in pt, 0 when unset. `null` when it is not
+ * exactly resolvable: a percentage resolves against a dimension this module
+ * deliberately does not re-derive, and the engine refuses a negative value, a
+ * string without a unit and anything that is not a length. */
+function sidePt(raw: unknown): number | null {
+  if (raw === undefined || raw === null) {
+    return 0;
   }
-  const match = /^(\d+(?:\.\d+)?)(mm|cm|in|pt)$/.exec(raw);
-  if (match === null) {
+  const length = readLength(raw);
+  if (length === null || length.pt < 0 || (typeof raw === 'string' && length.unit === null)) {
     return null;
   }
-  const value = Number(match[1]);
-  const unit = match[2];
-  const perInch = { mm: 72 / 25.4, cm: 72 / 2.54, in: 72, pt: 1 } as const;
-  return value * perInch[unit as keyof typeof perInch];
+  return length.pt;
 }
 
 /** The margin box height the DOCUMENT declares, in pt. `null` when the page
@@ -51,9 +50,12 @@ export function documentContentHeightPt(read: ReadFn): number | null {
   if (view.backing === 'unknown') {
     return null;
   }
-  const sides = view.sides;
-  const top = sidePt(sides.top);
-  const bottom = sidePt(sides.bottom);
+  // Judged from the document's own values: the view holds display text. With no
+  // `margin` key the view's uniform value is the engine default.
+  const margin = view.backing === 'none' ? Number(view.uniform) : record(pageRaw)?.margin;
+  const sides = record(margin);
+  const top = sidePt(sides === undefined ? margin : sides.top);
+  const bottom = sidePt(sides === undefined ? margin : sides.bottom);
   if (top === null || bottom === null) {
     return null;
   }

@@ -22,6 +22,7 @@
 // pin from, so the switch is refused.
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
+import { formatLength } from '../canvas/lengths';
 import type { PlacedBox } from '../engine/types';
 import { readRecord, record } from '../wire/record';
 import { lineAnchored, linePinOps } from './bodyLines';
@@ -78,8 +79,9 @@ export interface AbsoluteLoss {
   /** Children drawn only after page 1 — DELETED: an absolute body draws every
    * item on its one page, so they would land on top of page 1. */
   readonly pastFirstPage: number;
-  /** Children the preview did not draw (hidden under the sample data) or a
-   * line whose endpoints cannot be rebased — kept, at the top of page 1. */
+  /** Children the preview did not draw (hidden under the sample data), a line
+   * whose endpoints cannot be rebased, or a position that is not finite — kept,
+   * at the top of page 1. */
   readonly unplaced: number;
   /** Children that start on page 1 and continue after it — cut at page 1. */
   readonly continued: number;
@@ -92,11 +94,21 @@ export interface AbsoluteLoss {
 export type AbsolutePlan = { readonly ops: Op[]; readonly loss: AbsoluteLoss };
 
 /** The `box.x`/`box.y` that keep a boxed child at `box` (page coordinates;
- * `top`/`left` the margin origin), less the child's own margin. */
-function boxPinOps(read: ReadFn, path: string, box: PlacedBox, top: number, left: number): Op[] {
+ * `top`/`left` the margin origin), less the child's own margin, or `null` when
+ * a position is not finite. */
+function boxPinOps(
+  read: ReadFn,
+  path: string,
+  box: PlacedBox,
+  top: number,
+  left: number,
+): Op[] | null {
   const inset = childMarginInset(read, path) ?? { left: 0, top: 0 };
-  const x = Math.round((box.border.x - left - inset.left) * 100) / 100;
-  const y = Math.round((box.border.y - top - inset.top) * 100) / 100;
+  const x = formatLength(box.border.x - left - inset.left, null);
+  const y = formatLength(box.border.y - top - inset.top, null);
+  if (x === null || y === null) {
+    return null;
+  }
   return [
     { op: 'setScalar', path, keys: ['box', 'x'], value: x },
     { op: 'setScalar', path, keys: ['box', 'y'], value: y },
@@ -152,13 +164,11 @@ export function toAbsoluteOps(
       loss.tablePaging += 1;
       ops.push(...paging.map((key): Op => ({ op: 'removeKey', path, keys: [key] })));
     }
-    if (line) {
-      const ends = linePinOps(node, path, placed.box, top, left);
-      loss.unplaced += ends === null ? 1 : 0;
-      ops.push(...(ends ?? []));
-      return;
-    }
-    ops.push(...boxPinOps(read, path, placed.box, top, left));
+    const pins = line
+      ? linePinOps(node, path, placed.box, top, left)
+      : boxPinOps(read, path, placed.box, top, left);
+    loss.unplaced += pins === null ? 1 : 0;
+    ops.push(...(pins ?? []));
   });
   // Last, and from the end, so every path above still names its child.
   for (const index of removed.reverse()) {

@@ -447,6 +447,14 @@ platform binaries.
   keep the decimals you typed.** A step up from 10.25 gave 11.3 and now gives
   11.25; a pen width of 2.25 stepped to 2.8 and now steps to 2.75.
 
+- **The Designer no longer measures the page by a top or bottom margin the
+  engine refuses.** A side such as `"36"`, `"1e2"` or `-5` was read as a
+  length. The page height now counts as unknown until the margin is fixed: a
+  footer item placed by that height goes to the top of the page, and switching
+  the body back to flow does not keep the space above the first item.
+- **Switching the body to fixed positions in the Designer writes `0`, not
+  `-0`,** for a position just below zero.
+
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
   text cannot carry, and emptied the field for a key such as `品名`. They now

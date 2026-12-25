@@ -244,6 +244,20 @@ describe('markPaddingOp', () => {
     expect(markPaddingOp(circled, '99999em')).not.toBeNull();
   });
 
+  it.each([
+    ['35277.77cm', '35277.78cm'],
+    ['352777.7mm', '352777.8mm'],
+  ])('bounds a metric entry at the same point: %s in, %s out', (inside, outside) => {
+    const circled = viewOf('{ type: text, text: 猫, mark: {} }');
+    expect(markPaddingOp(circled, inside)).toEqual({
+      op: 'setScalar',
+      path: MARK,
+      keys: ['padding'],
+      value: inside,
+    });
+    expect(markPaddingOp(circled, outside)).toBeNull();
+  });
+
   it('refuses a hostile paste over the length cap', () => {
     expect(markPaddingOp(circled, `${'1'.repeat(15)}pt`)).toBeNull();
   });
