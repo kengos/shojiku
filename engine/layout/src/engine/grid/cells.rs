@@ -49,7 +49,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
     }
 
     /// The max-content width of each `auto` column: the widest cell
-    /// placed in it. Returns one entry per column, `0.0` for columns
+    /// placed in it, within its `minWidth`/`maxWidth` and with its side
+    /// margins (`Ctx::outer_max_content`). Returns one entry per column, `0.0` for columns
     /// that are not `auto` (they never read it).
     ///
     /// Only children occupying a SINGLE column contribute. CSS spreads a
@@ -71,21 +72,24 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if !has_auto(spec) {
             return widths;
         }
+        // A cell's `%` is a share of its column, which is being sized here,
+        // so a `%` margin counts as nothing.
+        let margin_basis = Basis {
+            w: 0.0,
+            pct_w: None,
+            ..*inner
+        };
         for (index, kind, cell) in cells {
             if cell.cols != 1 || cell.col >= cols {
                 continue;
             }
-            let child_box = kind.box_();
-            // An authored `w` IS the cell's width demand; otherwise the
-            // child is measured like any other unsized box.
             let mark = self.enter_item(format!("items[{index}]"));
-            let measured = match self.resolve_x(child_box.w, inner) {
-                Some(w) => Some(w),
-                None => self.max_content_width(kind, inner, depth),
-            };
+            let parked = self.begin_measure();
+            let measured = self.outer_max_content(kind, inner, &margin_basis, depth);
+            self.end_measure(parked);
             self.leave_item(mark);
             if let Some(w) = measured {
-                widths[cell.col] = widths[cell.col].max(w.max(0.0));
+                widths[cell.col] = widths[cell.col].max(w);
             }
         }
         widths

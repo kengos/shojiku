@@ -7,11 +7,11 @@ use crate::common::*;
 use crate::flex::container_body;
 
 const ROW: &str = "{ x: 0, y: 0, w: 260, h: 40, direction: row }";
-const LONG: &str = "aaaa bbbb cccc dddd eeee";
+pub(super) const LONG: &str = "aaaa bbbb cccc dddd eeee";
 
 /// Every box's `(x, w)` to 2 decimals, and every `invalid_size_bound`
 /// message.
-fn boxes(yaml: &str) -> (Vec<(f64, f64)>, Vec<String>) {
+pub(super) fn boxes(yaml: &str) -> (Vec<(f64, f64)>, Vec<String>) {
     let out = run_full(yaml, json!({}));
     assert!(!out.diagnostics.has_errors(), "{:?}", out.diagnostics);
     let round = |v: f64| (v * 100.0).round() / 100.0;
@@ -28,11 +28,11 @@ fn boxes(yaml: &str) -> (Vec<(f64, f64)>, Vec<String>) {
     (boxes, warnings)
 }
 
-fn text(content: &str, bx: &str) -> String {
+pub(super) fn text(content: &str, bx: &str) -> String {
     format!("{{ type: text, text: \"{content}\", box: {{ {bx} }}, style: {{ fontSize: 10 }} }}")
 }
 
-fn container(bx: &str, items: &[String]) -> String {
+pub(super) fn container(bx: &str, items: &[String]) -> String {
     format!(
         "{{ type: container, box: {{ {bx} }}, items: [{}] }}",
         items.join(", ")
