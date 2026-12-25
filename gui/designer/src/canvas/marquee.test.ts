@@ -33,6 +33,19 @@ describe('rectsOverlap', () => {
     expect(rectsOverlap(base, { x: 30, y: 10, w: 5, h: 5 })).toBe(false); // shares the x=30 edge
   });
 
+  it('does not overlap a rect that is apart from, or touching, any of the four sides', () => {
+    // `base` spans 10..30 on both axes; each pair is one rect apart from that
+    // side and one rect touching it.
+    expect(rectsOverlap(base, { x: 35, y: 15, w: 5, h: 5 })).toBe(false); // right
+    expect(rectsOverlap(base, { x: 30, y: 15, w: 5, h: 5 })).toBe(false);
+    expect(rectsOverlap(base, { x: 1, y: 15, w: 5, h: 5 })).toBe(false); // left
+    expect(rectsOverlap(base, { x: 5, y: 15, w: 5, h: 5 })).toBe(false);
+    expect(rectsOverlap(base, { x: 15, y: 35, w: 5, h: 5 })).toBe(false); // bottom
+    expect(rectsOverlap(base, { x: 15, y: 30, w: 5, h: 5 })).toBe(false);
+    expect(rectsOverlap(base, { x: 15, y: 1, w: 5, h: 5 })).toBe(false); // top
+    expect(rectsOverlap(base, { x: 15, y: 5, w: 5, h: 5 })).toBe(false);
+  });
+
   it('never overlaps a non-finite rect (a hostile inspect geometry)', () => {
     expect(rectsOverlap(base, { x: Number.NaN, y: 10, w: 20, h: 20 })).toBe(false);
     expect(rectsOverlap({ x: Number.POSITIVE_INFINITY, y: 0, w: 1, h: 1 }, base)).toBe(false);

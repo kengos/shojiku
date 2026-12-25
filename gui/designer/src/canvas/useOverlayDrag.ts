@@ -11,7 +11,7 @@ import type { BoxRect, PlacedBox } from '../engine/types';
 import type { IndicatorLine } from './dropPlan';
 import { scaleRect } from './geometry';
 import type { GuideLine } from './guides';
-import type { PageMargin } from './marginGuide';
+import type { PageMargin, PageSize } from './marginGuide';
 import { marqueeRect } from './marquee';
 import {
   type CanvasManipulate,
@@ -22,7 +22,6 @@ import {
 import { dragVisual, NO_DRAG_VISUAL } from './overlayDragVisual';
 import { clientToPagePt } from './overlayGeometry';
 import { commitMarquee, type MarqueeTask } from './overlayMarquee';
-import type { PageSize } from './reparentTarget';
 import { type DragPoint, type UseDrag, useDrag } from './useDrag';
 
 export interface OverlayDragOptions {

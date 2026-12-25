@@ -20,9 +20,7 @@ import type { BoxRect, PlacedBox } from '../engine/types';
 import { itemPosition, itemsOf, itemsOwner } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
 import { readRecord, record } from '../wire/record';
-
-/** The drag axis: `y` for a column/flow stack, `x` for a `direction: row`. */
-export type Axis = 'x' | 'y';
+import type { Axis } from './geometry';
 
 export interface ReorderContext {
   /** The parent sequence path (`…items`) the drag reorders within. */

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { type MarginGuide, marginGuide, ORIGIN_MARKER_PX, type PageMargin } from './marginGuide';
+import {
+  type MarginGuide,
+  marginBox,
+  marginGuide,
+  marginInsets,
+  ORIGIN_MARKER_PX,
+  type PageMargin,
+} from './marginGuide';
 
 /** The engine's tuple is what the transport PARSES, never a proof — a hostile
  * envelope can carry any shape at all, so the hostile cases cast through here
@@ -138,6 +145,48 @@ describe('marginGuide', () => {
       ]) {
         expect(marginGuide(hostile(bad), 1, 595, 842)).toBeNull();
       }
+    });
+  });
+});
+
+describe('marginInsets', () => {
+  it('names the left and top margins and sums each axis', () => {
+    // [top, right, bottom, left], all four different.
+    expect(marginInsets([10, 20, 30, 40])).toEqual({
+      left: 40,
+      top: 10,
+      horizontal: 60,
+      vertical: 40,
+    });
+  });
+});
+
+describe('marginBox', () => {
+  it('returns the page inset by each margin, in pt', () => {
+    expect(marginBox({ width: 500, height: 400 }, [10, 20, 30, 40])).toEqual({
+      x: 40,
+      y: 10,
+      w: 440,
+      h: 360,
+    });
+  });
+
+  it('returns a negative size for margins larger than the page', () => {
+    expect(marginBox({ width: 50, height: 30 }, [10, 20, 30, 40])).toEqual({
+      x: 40,
+      y: 10,
+      w: -10,
+      h: -10,
+    });
+  });
+
+  it('subtracts the sum of the two margins of an axis from the page size', () => {
+    // 100 - (0.3 + 0.6) is 99.1, while 100 - 0.3 - 0.6 is 99.10000000000001.
+    expect(marginBox({ width: 100, height: 100 }, [0.3, 0.6, 0.6, 0.3])).toEqual({
+      x: 0.3,
+      y: 0.3,
+      w: 99.1,
+      h: 99.1,
     });
   });
 });

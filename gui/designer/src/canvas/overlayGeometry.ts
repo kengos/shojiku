@@ -6,7 +6,7 @@
 // minimal structural element shape so tests need no real element.
 
 import type { BoxRect, PlacedBox } from '../engine/types';
-import { scaleRect } from './geometry';
+import { axisSpan, rectCenter, rectEnd, scaleRect } from './geometry';
 import type { Handle } from './resizeHandles';
 import type { DragPoint } from './useDrag';
 
@@ -92,17 +92,17 @@ export function handleCenter(
   handle: Handle,
   r: BoxRect,
 ): { readonly cx: number; readonly cy: number } {
-  let cx = r.x + r.w / 2;
+  let cx = rectCenter(r, 'x');
   if (handle.includes('w')) {
     cx = r.x;
   } else if (handle.includes('e')) {
-    cx = r.x + r.w;
+    cx = rectEnd(r, 'x');
   }
-  let cy = r.y + r.h / 2;
+  let cy = rectCenter(r, 'y');
   if (handle.includes('n')) {
     cy = r.y;
   } else if (handle.includes('s')) {
-    cy = r.y + r.h;
+    cy = rectEnd(r, 'y');
   }
   return { cx, cy };
 }
@@ -148,22 +148,20 @@ export function groupBounds(
   scale: number,
 ): BoxRect | null {
   const groupPaths = new Set<string>();
-  let gx0 = Number.POSITIVE_INFINITY;
-  let gy0 = Number.POSITIVE_INFINITY;
-  let gx1 = Number.NEGATIVE_INFINITY;
-  let gy1 = Number.NEGATIVE_INFINITY;
+  const rects: BoxRect[] = [];
   for (const box of boxes) {
     if (!(multiSelected.has(box.path) || (box.path === primaryPath && primaryMovable))) {
       continue;
     }
     groupPaths.add(box.path);
-    const r = scaleRect(box.border, scale);
-    gx0 = Math.min(gx0, r.x);
-    gy0 = Math.min(gy0, r.y);
-    gx1 = Math.max(gx1, r.x + r.w);
-    gy1 = Math.max(gy1, r.y + r.h);
+    rects.push(scaleRect(box.border, scale));
   }
   // At least two distinct selected paths → the union frame (their rects are
-  // finite, so the accumulated bounds are too).
-  return groupPaths.size >= 2 ? { x: gx0, y: gy0, w: gx1 - gx0, h: gy1 - gy0 } : null;
+  // finite, so the spans are too).
+  if (groupPaths.size < 2) {
+    return null;
+  }
+  const x = axisSpan(rects, 'x');
+  const y = axisSpan(rects, 'y');
+  return { x: x.start, y: y.start, w: x.end - x.start, h: y.end - y.start };
 }

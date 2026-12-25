@@ -13,7 +13,7 @@
 
 import type { BoxRect } from '../engine/types';
 import type { IndicatorLine } from './dropPlan';
-import { scaleRect } from './geometry';
+import { scaleRect, scaleSegment } from './geometry';
 import type { GuideLine } from './guides';
 
 /** The pointer-following ghost: the dragged box's outline. */
@@ -44,20 +44,23 @@ export function GuideLines({
 }) {
   return (
     <>
-      {guides.map((line) => (
-        <line
-          key={`${line.x1}:${line.y1}:${line.x2}:${line.y2}`}
-          className="sj-guide"
-          x1={line.x1 * scale}
-          y1={line.y1 * scale}
-          x2={line.x2 * scale}
-          y2={line.y2 * scale}
-          stroke="#c2402a"
-          strokeWidth={1}
-          strokeDasharray="2 2"
-          style={{ pointerEvents: 'none' }}
-        />
-      ))}
+      {guides.map((line) => {
+        const px = scaleSegment(line, scale);
+        return (
+          <line
+            key={`${line.x1}:${line.y1}:${line.x2}:${line.y2}`}
+            className="sj-guide"
+            x1={px.x1}
+            y1={px.y1}
+            x2={px.x2}
+            y2={px.y2}
+            stroke="#c2402a"
+            strokeWidth={1}
+            strokeDasharray="2 2"
+            style={{ pointerEvents: 'none' }}
+          />
+        );
+      })}
     </>
   );
 }
@@ -72,13 +75,14 @@ export function DropLine({
   readonly line: IndicatorLine;
   readonly scale: number;
 }) {
+  const px = scaleSegment(line, scale);
   return (
     <line
       className="sj-drop-indicator"
-      x1={line.x1 * scale}
-      y1={line.y1 * scale}
-      x2={line.x2 * scale}
-      y2={line.y2 * scale}
+      x1={px.x1}
+      y1={px.y1}
+      x2={px.x2}
+      y2={px.y2}
       stroke="#c2402a"
       strokeWidth={2}
       style={{ pointerEvents: 'none' }}

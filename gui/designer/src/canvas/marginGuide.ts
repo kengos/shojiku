@@ -23,6 +23,39 @@ import type { BoxRect, InspectEnvelope } from '../engine/types';
  * the same tuple would drift silently if the envelope's shape ever changed. */
 export type PageMargin = InspectEnvelope['margin'];
 
+/** A page's size in PT, the unit the margins and the band heights are authored
+ * in. (The overlay measures in px, so the caller divides by the render
+ * scale.) */
+export interface PageSize {
+  readonly width: number;
+  readonly height: number;
+}
+
+/** The left and top margins, and the sum of the two margins of each axis. */
+export function marginInsets(margin: PageMargin): {
+  readonly left: number;
+  readonly top: number;
+  readonly horizontal: number;
+  readonly vertical: number;
+} {
+  // Read by index: an object or a number in place of the tuple gives undefined
+  // values, while destructuring it would throw.
+  return {
+    left: margin[3],
+    top: margin[0],
+    horizontal: margin[3] + margin[1],
+    vertical: margin[0] + margin[2],
+  };
+}
+
+/** The margin box of `page` in pt: the page inset by each margin. There is no
+ * guard inside, so margins larger than the page give a negative `w` or `h`;
+ * each caller decides what to do with an unusable box. */
+export function marginBox(page: PageSize, margin: PageMargin): BoxRect {
+  const { left, top, horizontal, vertical } = marginInsets(margin);
+  return { x: left, y: top, w: page.width - horizontal, h: page.height - vertical };
+}
+
 /** Room (px) the origin marker needs in the TOP margin band. Below it the
  * marker is dropped — it would otherwise draw off the page or over content —
  * and the rectangle carries the meaning on its own. */
@@ -90,10 +123,11 @@ export function marginGuide(
   if (!positive(scale) || !positive(width) || !positive(height)) {
     return null;
   }
-  const x = left * scale;
-  const y = top * scale;
-  const w = width - (left + right) * scale;
-  const h = height - (top + bottom) * scale;
+  const insets = marginInsets(raw as unknown as PageMargin);
+  const x = insets.left * scale;
+  const y = insets.top * scale;
+  const w = width - insets.horizontal * scale;
+  const h = height - insets.vertical * scale;
   if (!positive(w) || !positive(h)) {
     return null;
   }

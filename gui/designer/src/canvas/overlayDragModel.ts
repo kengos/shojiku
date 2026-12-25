@@ -15,13 +15,13 @@ import { seqPosition } from '../tree/reorder';
 import type { ReorderContext } from './dnd';
 import { planDrop } from './dropPlan';
 import { type FixedReason, manipulationFor } from './manipulate';
-import type { PageMargin } from './marginGuide';
+import type { PageMargin, PageSize } from './marginGuide';
 import { clientDeltaToPt, clientToPagePt, GUIDE_THRESHOLD_PX } from './overlayGeometry';
 import type { SnapOptions } from './plan';
 import { planMove } from './planMove';
 import { planResize } from './planResize';
 import { reparentedPath, reparentOps } from './reparent';
-import { type PageSize, planReparent, type ReparentPlan } from './reparentTarget';
+import { planReparent, type ReparentPlan } from './reparentTarget';
 import type { Handle } from './resizeHandles';
 import type { DragPoint } from './useDrag';
 

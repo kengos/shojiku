@@ -341,8 +341,9 @@ editor operations take the whole `editor: EditorController` and destructure ONCE
 lists name the destructured stable fields, never `editor` itself.
 
 - `hooks/geometry.ts` — shared page-geometry vocabulary (NON-hook):
-  `PageHit`, `contentWidthPt`/`contentHeightPt` (pixel-derived, callers
-  floor). (Which band an insert target is: `insert/flowPlacement`'s
+  `PageHit`, `contentWidthPt`/`contentHeightPt` (the size of
+  `canvas/marginGuide`'s `marginBox` over the pixel-derived page size;
+  callers floor). (Which band an insert target is: `insert/flowPlacement`'s
   `insertTargetBand`.)
 - `hooks/useDocumentCore.ts` — the head: transport + i18n handles,
   `useTemplateCap`, `useEditor` (a `DocumentEditor` whose history carries

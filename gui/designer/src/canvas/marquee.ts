@@ -9,6 +9,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
+import { isFiniteRect, rectEnd } from './geometry';
 import { manipulationFor } from './manipulate';
 import type { DragPoint } from './useDrag';
 
@@ -22,20 +23,19 @@ export function marqueeRect(a: DragPoint, b: DragPoint): BoxRect {
   };
 }
 
-function allFinite(r: BoxRect): boolean {
-  return (
-    Number.isFinite(r.x) && Number.isFinite(r.y) && Number.isFinite(r.w) && Number.isFinite(r.h)
-  );
-}
-
 /** Whether two rects overlap in area. Edge-touching counts as separated (no
  * overlap), and a non-finite coordinate on either rect never overlaps — a
  * hostile inspect geometry cannot force a selection. */
 export function rectsOverlap(a: BoxRect, b: BoxRect): boolean {
-  if (!allFinite(a) || !allFinite(b)) {
+  if (!isFiniteRect(a) || !isFiniteRect(b)) {
     return false;
   }
-  return !(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  return !(
+    rectEnd(a, 'x') <= b.x ||
+    rectEnd(b, 'x') <= a.x ||
+    rectEnd(a, 'y') <= b.y ||
+    rectEnd(b, 'y') <= a.y
+  );
 }
 
 /** The movable item paths on `pageBoxes` whose border rect the marquee `rect`
