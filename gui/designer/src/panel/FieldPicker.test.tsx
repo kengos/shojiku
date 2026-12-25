@@ -376,6 +376,14 @@ describe('FieldPicker — the ▼ is part of the control', () => {
     expect(screen.getByRole('menu')).toBeTruthy();
   });
 
+  it("closes on a press on another field's label", () => {
+    render(<label htmlFor="other">Other</label>);
+    draw('', OPTIONS);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a data field' }));
+    fireEvent.pointerDown(screen.getByText('Other'));
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('closes on a press whose target is the document itself, which has no label', () => {
     draw('', OPTIONS);
     fireEvent.click(screen.getByRole('button', { name: 'Choose a data field' }));

@@ -1034,7 +1034,7 @@ presence is not a text binding.
   `percent_of_auto` under an auto-height parent) live in the glossary's
   `units` term and in `border.radiusHint`, which have room for them.
 - `panel/stepperNames.test.ts` — the node-env source GATE over the stepper
-  labels, in the shape `ui/chromeConvention` set. The ▲▼ accessible name is
+  labels (`<StepperField` and `<StepperInput`), in the shape `ui/chromeConvention` set. The ▲▼ accessible name is
   built FROM the field's label (`stepper.increment` takes `{field}`), which
   makes the label an a11y surface: it must be catalog text, never a document
   value. The rule the walker enforces is "a `t(…)` call, or a bare parameter the
@@ -2493,8 +2493,12 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   open it drops the count; the open state is never written; no fields → no
   disclosure; an optional `footer` sits under the fields.
 - `gallery/` (subpath `@shojiku/designer/gallery` via `gallery/index.ts`; NOT in
-  the package barrel, so hosts never see it) — the schema gallery that the
-  dev-only page `designer-app/gallery.html` mounts: `gallerySections.ts` `schemaGallery()` (pure:
+  the package barrel, so hosts never see it) — what the
+  dev-only page `designer-app/gallery.html` mounts: `GalleryPage.tsx` (the
+  subpath exports it as `SchemaGallery`, the name the page imports) draws
+  `PanelRowGallery.tsx` (`ui/PanelRow` with each label-less input, at 255 / 237 /
+  410px: the property panel, a card in it, a dialog), then the schema gallery:
+  `gallerySections.ts` `schemaGallery()` (pure:
   iterates over `style` then every `itemTypes()` surface through
   `surfaceFields` with `COMPOSITES`, keeps the FIRST field per kind / per
   composite name (for `length` / `number`, the first one with a lower bound,
