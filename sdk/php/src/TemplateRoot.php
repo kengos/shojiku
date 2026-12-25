@@ -107,9 +107,21 @@ final class TemplateRoot
     }
 
     /**
+     * @throws TemplateRejected
+     */
+    private function contained(string $dir): string
+    {
+        return $this->followed($dir, 'template_escapes_root', 'the template resolves outside the template root')
+            ?? throw new TemplateRejected('template_not_found', 'no template by that name');
+    }
+
+    /**
      * The check a name-shape rule cannot make: after following whatever the
-     * filesystem has there, is the answer still inside the root? A symlink is
-     * what this exists for — it passes every rule above and still points out.
+     * filesystem has at `$path`, is the answer still inside the root? A
+     * symlink is what this exists for — it passes every rule above and still
+     * points out. `$kind` and `$message` are the refusal of one that does; the
+     * real path is answered otherwise, or null when there is nothing to
+     * follow to, which each caller has its own answer for.
      *
      * `realpath()` returns FALSE for a path that does not exist rather than
      * raising, which is the php form of a trap every mirror has met: a
@@ -120,18 +132,15 @@ final class TemplateRoot
      *
      * @throws TemplateRejected
      */
-    private function contained(string $dir): string
+    private function followed(string $path, string $kind, string $message): ?string
     {
         $root = @realpath($this->path);
-        $real = @realpath($dir);
+        $real = @realpath($path);
         if ($root === false || $real === false) {
-            throw new TemplateRejected('template_not_found', 'no template by that name');
+            return null;
         }
         if (!self::inside($root, $real)) {
-            throw new TemplateRejected(
-                'template_escapes_root',
-                'the template resolves outside the template root',
-            );
+            throw new TemplateRejected($kind, $message);
         }
 
         return $real;
@@ -169,24 +178,20 @@ final class TemplateRoot
      * PHP remembers resolved paths for minutes, and would answer for a link
      * that another process has since changed. The whole memory is cleared
      * rather than the one path's, because a directory on the way may be the
-     * link that changed. `@` is there for the reason given at
-     * {@see self::contained()}.
+     * link that changed.
      *
      * @throws TemplateRejected
      */
     private function requiredDefinitions(string $path): string
     {
         clearstatcache(true);
-        $root = @realpath($this->path);
-        $real = @realpath($path);
-        if ($root === false || $real === false) {
+        $real = $this->followed(
+            $path,
+            'definitions_escapes_root',
+            'the definitions file resolves outside the template root',
+        );
+        if ($real === null) {
             $this->unreadableDefinitions('no such file, a link that cannot be followed, or a path PHP may not open');
-        }
-        if (!self::inside($root, $real)) {
-            throw new TemplateRejected(
-                'definitions_escapes_root',
-                'the definitions file resolves outside the template root',
-            );
         }
         // Asked before opening: opening a FIFO blocks until something writes
         // to it.
