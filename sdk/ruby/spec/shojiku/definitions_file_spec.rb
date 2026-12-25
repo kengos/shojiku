@@ -412,7 +412,9 @@ RSpec.describe "the definitions file", :aggregate_failures do
   # What the rules above must not catch: dots and spaces are refused only when
   # nothing else is there.
   describe "names it accepts" do
-    [".definitions", "..definitions.json", "my definitions.json", "定義.json"].each do |name|
+    [
+      ".definitions", "..definitions.json", "my definitions.json", "定義.json", "\u00a0"
+    ].each do |name|
       it "reads `#{name}`" do
         write("root/receipt/#{name}", narrow)
 

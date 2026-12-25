@@ -351,9 +351,10 @@ pass, never treat it as local idiom.
 - **The template layout** is `<root>/<name>/templates.yml` plus optional
   `definitions.yml` and `assets/` — the same shape as `examples/*/`, so
   an example directory IS a template-root entry. Naming another definitions
-  file, which is then required, is decided for all seven and built so far in
-  `sdk/ruby` (§ Naming the definitions file). The layout stays behind a
-  resolver interface so a bundle can take the lookup over later.
+  file, which is then required, is decided for all seven (§ Naming the
+  definitions file); an SDK's README describes it once that SDK has it.
+  The layout stays behind a resolver interface so a bundle can take the
+  lookup over later.
 - **Artifact metadata**: `bytes` (binary), `page_count`, `diagnostics`,
   `write(path)`, `sign(provider)`, `verify(anchors:)`. `page_count` is
   absent (not zero) on a SIGNED artifact — signing appends a revision to
