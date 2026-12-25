@@ -22,15 +22,20 @@ import { readRecord, record } from '../wire/record';
 import { type ChipMeta, type ChipOptionRow, chipMetaMap } from './chipModel';
 import { interpolationKeys } from './interpolate';
 
-/** One item-local declaration as the GUI reads and writes it. The engine also
- * allows `format`/`placeholder` there; the GUI never authors them (YAML stays
- * the expert path) and never rewrites a declaration it did not mint, so a
- * hand-authored one is carried through untouched. */
+/** One item-local declaration as the GUI reads and writes it. The insert menus
+ * author only a key and a scope; the switch from data to text also writes the
+ * `format` and `placeholder` the binding had. A declaration the GUI did not
+ * mint is never rewritten. */
 export interface Declaration {
   readonly key: string;
   /** `document` = the escape out of a row scope; `null` = the ambient scope
    * (the engine's default, which never serializes). */
   readonly scope: 'document' | null;
+  /** Absent when the declaration names none. */
+  readonly format?: string;
+  /** Absent when the declaration has none. An empty one is kept: it silences
+   * the engine's blank-value warning. */
+  readonly placeholder?: string;
 }
 
 /** A declaration staged by a chip insertion, applied with the text at commit
@@ -41,8 +46,9 @@ export interface PendingDecl extends Declaration {
 
 /** Narrow an item's raw `bindings:` value to the declarations the GUI acts on.
  * Untrusted input degrades rather than throws: a non-map, a non-record entry
- * and a missing/empty/non-string `key` are dropped, and a garbage `scope`
- * reads as the ambient one (the engine's own default).
+ * and a missing/empty/non-string `key` are dropped, a garbage `scope` reads as
+ * the ambient one (the engine's own default), and a `format` or `placeholder`
+ * that is not text reads as none.
  *
  * Deliberately UNCAPPED, unlike the palette's display lists: the count is
  * already bounded by the template's own size cap, every consumer here is one
@@ -64,7 +70,12 @@ export function narrowDeclarations(value: unknown): ReadonlyMap<string, Declarat
     if (typeof key !== 'string' || key === '') {
       continue;
     }
-    out.set(name, { key, scope: decl.scope === 'document' ? 'document' : null });
+    out.set(name, {
+      key,
+      scope: decl.scope === 'document' ? 'document' : null,
+      ...(typeof decl.format === 'string' && decl.format !== '' ? { format: decl.format } : {}),
+      ...(typeof decl.placeholder === 'string' ? { placeholder: decl.placeholder } : {}),
+    });
   }
   return out;
 }

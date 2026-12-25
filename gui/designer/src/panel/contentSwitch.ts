@@ -8,14 +8,14 @@
 // or a format outside its characters) goes to the item's `bindings:` map and
 // comes back from it, so only mixed text, which no `data:` can hold, is dropped.
 //
-// Names and keys are untrusted strings (`__proto__` is a legal YAML key), so a
-// declaration is looked up with `Object.hasOwn` and taken names in a `Set`.
+// Names and keys are untrusted strings (`__proto__` is a legal YAML key), so
+// declarations are read into a real `Map` and taken names into a `Set`.
 
 import type { Op, SnippetValue } from '@shojiku/designer-core';
 import type { ChipContext } from '../text/chipContext';
 import { chipFormatOf, chipWire, chipWireWithFormat } from '../text/chipModel';
 import { mintDeclName } from '../text/declMint';
-import { otherSurfaceNames } from '../text/declModel';
+import { narrowDeclarations, otherSurfaceNames } from '../text/declModel';
 import { parseRawSegments } from '../text/interpolate';
 import { record } from '../wire/record';
 import type { ContentMode, ItemView } from './itemView';
@@ -40,17 +40,6 @@ export function loneExpression(text: string): { name: string; format: string | n
     : { name: only.key, format: only.format };
 }
 
-/** The item's declaration of `name`, when it is one the engine could resolve. */
-function declarationOf(
-  bindings: Record<string, unknown>,
-  name: string,
-): { readonly key: string; readonly decl: Record<string, unknown> } | undefined {
-  const decl = Object.hasOwn(bindings, name) ? record(bindings[name]) : undefined;
-  return decl !== undefined && typeof decl.key === 'string' && decl.key !== ''
-    ? { key: decl.key, decl }
-    : undefined;
-}
-
 function toDataOps(path: string, view: ItemView, ctx: SwitchContext): Op[] {
   const ops: Op[] = view.hasText ? [{ op: 'removeKey', path, keys: ['text'] }] : [];
   const set = (key: string, value: string) => {
@@ -61,20 +50,18 @@ function toDataOps(path: string, view: ItemView, ctx: SwitchContext): Op[] {
     set('key', '');
     return ops;
   }
-  const bindings = record(ctx.item?.bindings) ?? {};
-  const declared = declarationOf(bindings, expr.name);
+  const declared = narrowDeclarations(ctx.item?.bindings).get(expr.name);
   set('key', declared?.key ?? expr.name);
-  if (declared?.decl.scope === 'document') {
+  if (declared?.scope === 'document') {
     set('scope', 'document');
   }
   // An inline `:format` wins over the declaration's, as in the engine.
-  const format = expr.format ?? declared?.decl.format;
-  if (typeof format === 'string' && format !== '') {
+  const format = expr.format ?? declared?.format;
+  if (format !== undefined) {
     set('format', format);
   }
-  // An empty placeholder is kept: it silences the blank-value warning.
-  if (typeof declared?.decl.placeholder === 'string') {
-    set('placeholder', declared.decl.placeholder);
+  if (declared?.placeholder !== undefined) {
+    set('placeholder', declared.placeholder);
   }
   if (declared !== undefined && !otherSurfaceNames(ctx.item).has(expr.name)) {
     // Another item may share the declaration through a YAML anchor.
