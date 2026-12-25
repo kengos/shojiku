@@ -9,10 +9,10 @@ pub(super) use cell::{CellScope, check_cell_bindings};
 pub(super) use decl::check_declarations;
 
 use crate::catalog::Catalog;
-use crate::definitions::FieldType;
 use crate::interpolate::{Segment, parse_segments};
-use crate::params::resolve_path;
 use crate::template::{Bindings, ChildHolder, Item, Link, NamedFormat};
+use docdefs::FieldType;
+use docdefs::resolve_path;
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 use std::collections::BTreeMap;

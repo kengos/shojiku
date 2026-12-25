@@ -1,8 +1,8 @@
 //! The crate error type for parsing untrusted input artifacts.
 
 use crate::parse::locate::ItemFault;
-use crate::read::ReadError;
 use crate::yaml::YamlError;
+use docdefs::internal;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode, Echo};
 use thiserror::Error;
 
@@ -70,21 +70,21 @@ pub enum CoreError {
 
 impl From<serde_json::Error> for CoreError {
     fn from(err: serde_json::Error) -> Self {
-        ReadError::from(err).into()
+        docdefs::Error::from(err).into()
     }
 }
 
 /// Every error of reading a document is the variant of the same name.
-impl From<ReadError> for CoreError {
-    fn from(err: ReadError) -> Self {
+impl From<docdefs::Error> for CoreError {
+    fn from(err: docdefs::Error) -> Self {
         match err {
-            ReadError::Parse(message) => CoreError::Parse(message),
-            ReadError::Json(message) => CoreError::Json(message),
-            ReadError::NonFinite(what) => CoreError::NonFinite(what),
-            ReadError::TooLarge { what, bytes, limit } => {
+            docdefs::Error::Parse(message) => CoreError::Parse(message),
+            docdefs::Error::Json(message) => CoreError::Json(message),
+            docdefs::Error::NonFinite(what) => CoreError::NonFinite(what),
+            docdefs::Error::TooLarge { what, bytes, limit } => {
                 CoreError::TooLarge { what, bytes, limit }
             }
-            ReadError::Located {
+            docdefs::Error::Located {
                 what,
                 path,
                 line,
@@ -105,9 +105,9 @@ impl From<ReadError> for CoreError {
 impl CoreError {
     /// The error a parse door returns for a refusal of the YAML door
     /// ([`crate::yaml`]), reading a `what` of `bytes` bytes: the one mapping
-    /// of a refusal, [`ReadError::from_yaml`].
+    /// of a refusal, [`internal::error_from_yaml`].
     pub(crate) fn from_yaml(what: &'static str, bytes: usize, err: YamlError) -> Self {
-        ReadError::from_yaml(what, bytes, err).into()
+        internal::error_from_yaml(what, bytes, err).into()
     }
 
     /// A typed-read failure re-located to the template item that raised it

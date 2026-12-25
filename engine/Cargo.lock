@@ -460,6 +460,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "docdefs"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7c52e8b4c1cf89ab6450dc5854fcea40436f01b6610f33e5b483bada60b1b6ea"
+dependencies = [
+ "schemars",
+ "serde",
+ "serde-saphyr",
+ "serde_json",
+ "serde_path_to_error",
+ "thiserror",
+]
+
+[[package]]
 name = "dyn-clone"
 version = "1.0.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -689,9 +703,9 @@ dependencies = [
 
 [[package]]
 name = "granit-parser"
-version = "2.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da55feca5d1625466bae068f9fd4b87892caeae70c3fe671ddb0f50d41aebf37"
+checksum = "bfca8de6ceb4723d6793dd7af8e5afbcff4232e619b4314bb060ed80e36e477c"
 dependencies = [
  "arraydeque",
  "smallvec",
@@ -1517,9 +1531,9 @@ dependencies = [
 
 [[package]]
 name = "serde-saphyr"
-version = "2.0.0"
+version = "3.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a253edfdea34032da21af84e16fcc94f4c7a6ba237f9f3bc2dbf43cea8535c44"
+checksum = "5587fbafefea75483aab6909a20bb990d235b20b98e9d021e41c761cc9b38d02"
 dependencies = [
  "annotate-snippets",
  "base64 0.23.1",
@@ -1679,10 +1693,10 @@ dependencies = [
 name = "shojiku-core"
 version = "0.3.0"
 dependencies = [
+ "docdefs",
  "regex-lite",
  "schemars",
  "serde",
- "serde-saphyr",
  "serde_json",
  "serde_path_to_error",
  "shojiku-diagnostics",
@@ -1693,6 +1707,7 @@ dependencies = [
 name = "shojiku-diagnostics"
 version = "0.3.0"
 dependencies = [
+ "docdefs",
  "serde",
  "serde_json",
 ]

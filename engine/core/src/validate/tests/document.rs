@@ -96,6 +96,6 @@ fn over_cap_lists_warn_per_list() {
 
 #[test]
 fn a_template_without_metadata_says_nothing() {
-    let template = doc_tpl("");
+    let template = doc_tpl("  {}\n");
     assert!(validate(None, &template, Some(&json!({}))).is_empty());
 }

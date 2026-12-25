@@ -3,8 +3,6 @@
 // type, and the one-op-per-edit row builders with their refusals — including
 // the capacity bound (designer-core's snippet budget and the engine's cap).
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { MAX_SNIPPET_NODES } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { applyDefinitionOps } from './definitionsEdit';
@@ -122,15 +120,6 @@ describe('capacity', () => {
     const labeled = (n: number) => Array.from({ length: n }, (_, i) => pair(`v${i}`, 'L'));
     expect(fits(labeled(85))).toBe(true);
     expect(fits(labeled(86))).toBe(false);
-  });
-
-  it('mirrors the engine member cap it stands in for', () => {
-    const source = readFileSync(
-      resolve(process.cwd(), '../../engine/core/src/definitions/schema.rs'),
-      'utf8',
-    );
-    const declared = /pub const MAX_ENUM_VALUES: usize = (\d+);/.exec(source);
-    expect(Number(declared?.[1])).toBe(MAX_ENUM_VALUES);
   });
 });
 

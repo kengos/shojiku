@@ -2,9 +2,9 @@
 //! valid, does the params tree actually contain the data?
 
 use crate::catalog::Catalog;
-use crate::definitions::Definitions;
-use crate::params::resolve_path;
 use crate::template::Template;
+use docdefs::Definitions;
+use docdefs::resolve_path;
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 
@@ -31,7 +31,6 @@ use bindings::{
 use box_keys::{check_box_keys, check_table_pagination_keys};
 use collect::{check_container_depth, collect_images, collect_repeats, walk_sections};
 use deprecated::{DEPRECATED_FORMS, DeprecatedForm, check_deprecated};
-pub(crate) use deprecated::{Located, null_as_empty_warnings};
 use document::check_document;
 use formats::check_formats;
 use presence::check_presence;

@@ -10,8 +10,8 @@
 //! is never echoed; only the key names the field.
 
 use crate::catalog::{ArrayElement, Catalog, FieldSpec};
-use crate::definitions::FieldType;
 use crate::template::EqualsValue;
+use docdefs::FieldType;
 use serde_json::Value;
 
 /// What a binding key resolves to. An ARRAY source is the multi-select

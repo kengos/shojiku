@@ -5,7 +5,7 @@ fast, and shared by every SDK, the GUI preview, and the CLI:
 
 ```text
 engine/
-  core/           shared types: definitions, params, templates model
+  core/           shared types: templates model; definitions and params (from the crate docdefs)
   layout/         layout algorithm (absolute/flow/grid/table/group, page break)
   layout-box/     pure box-model math under layout/
   render-pdf/     PDF backend

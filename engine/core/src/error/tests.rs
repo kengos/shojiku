@@ -52,8 +52,9 @@ fn structural_yaml_and_json_errors_degrade_to_parse_error() {
     assert!(diag.args.contains_key("detail"));
 
     let json = serde_json::from_str::<i32>("{").unwrap_err();
-    let diag = CoreError::from(json).to_diagnostic();
-    assert_eq!(diag.code, "parse_error");
+    let err = CoreError::from(json);
+    assert!(matches!(err, CoreError::Json(_)), "{err:?}");
+    assert_eq!(err.to_diagnostic().code, "parse_error");
 }
 
 #[test]

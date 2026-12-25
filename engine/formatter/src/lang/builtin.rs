@@ -59,8 +59,9 @@ fn canonical_id(id: &str, ids: &[&'static str]) -> Option<&'static str> {
 }
 
 /// Deep-merges `overlay` into `base`: mappings merge per key
-/// (recursively), a new key going after the base's; scalars, sequences, and
-/// nulls replace. Recursion depth is bounded by the YAML door's
+/// (recursively), a new key going after the base's; scalars and sequences
+/// replace. A null clears: a mapping or a sequence of the base becomes an empty
+/// one, which `{}` cannot say of a mapping since it merges nothing. Recursion depth is bounded by the YAML door's
 /// ([`yaml::MAX_DEPTH`]). Each key is found through an index, so a
 /// host-supplied overlay with many keys costs their count, not its square.
 fn deep_merge(base: &mut Value, overlay: Value) {
@@ -81,6 +82,8 @@ fn deep_merge(base: &mut Value, overlay: Value) {
                 }
             }
         }
+        (Value::Mapping(b), Value::Null) => b.clear(),
+        (Value::Sequence(b), Value::Null) => b.clear(),
         (slot, value) => *slot = value,
     }
 }

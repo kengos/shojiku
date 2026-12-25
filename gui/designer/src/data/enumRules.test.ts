@@ -1,10 +1,8 @@
 // The engine mirrors behind the choices notices: the `(type, format)` field-type
 // table, the labels-ignored predicate (unknown formats keep labels; the labeled
 // FORM counts even with an empty label) and the type-mismatch flag — each
-// pinned to the engine source it stands in for.
+// asked of the real engine in `integration/definitionsMirrors.test.ts`.
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { EnumRow } from './enumModel';
 import { engineFieldType, labelsIgnored, memberMismatch } from './enumRules';
@@ -70,39 +68,5 @@ describe('memberMismatch', () => {
     expect(memberMismatch('integer', 'x')).toBe(true);
     expect(memberMismatch('boolean', 'true')).toBe(true);
     expect(memberMismatch('boolean', false)).toBe(false);
-  });
-});
-
-describe('the engine sources these mirror', () => {
-  const read = (file: string) =>
-    readFileSync(resolve(process.cwd(), `../../engine/core/src/${file}`), 'utf8');
-
-  it('still warns on labels exactly when the mapped type is not text', () => {
-    const source = read('checks.rs');
-    expect(source).toContain('.any(|entry| entry.label().is_some());');
-    expect(source).toContain('if labeled && field_type != FieldType::String {');
-  });
-
-  it('still maps (type, format) the way engineFieldType does', () => {
-    const source = read('definitions/schema.rs');
-    for (const arm of [
-      'SchemaType::Number | SchemaType::Integer => FieldType::Number,',
-      'SchemaType::Boolean => FieldType::Boolean,',
-      '_ => FieldType::String,',
-      '(SchemaType::String, "date-time") => Some(FieldType::Datetime),',
-      '(SchemaType::String, "date") => Some(FieldType::Date),',
-      '(SchemaType::String, "image") => Some(FieldType::Image),',
-      '(SchemaType::Number | SchemaType::Integer, "currency") => Some(FieldType::Currency),',
-      '(SchemaType::Number | SchemaType::Integer, "percentage") => Some(FieldType::Percentage),',
-      '(SchemaType::Number | SchemaType::Integer, "quantity") => Some(FieldType::Quantity),',
-    ]) {
-      expect(source).toContain(arm);
-    }
-    // The population too: a NEW refining arm (or known format) must fail here,
-    // or the notice would silently miss it.
-    expect(source.split('=> Some(FieldType::').length - 1).toBe(6);
-    expect(source).toContain(
-      '"date-time" | "date" | "image" | "currency" | "percentage" | "quantity"',
-    );
   });
 });

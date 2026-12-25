@@ -74,7 +74,7 @@ fn a_chain_spelled_through_a_field_number_is_refused_not_read() {
     // but the door meets the outermost `5:` first, in document order, so the
     // refusal is the key's, not the depth's.
     let deepest = body(&chain_via_5(61));
-    let result = crate::yaml::on_a_deep_document_stack(move || {
+    let result = crate::testing::on_a_deep_document_stack(move || {
         parse_template(&deepest).map(|_: Template| ())
     });
     assert!(

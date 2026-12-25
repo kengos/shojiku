@@ -11,10 +11,10 @@
 
 use super::equals::{EqualsFault, EqualsTarget, equals_fault, reads_as_boolean, resolve_target};
 use crate::catalog::Catalog;
-use crate::params::resolve_path;
 use crate::template::{
     BindingScope, CheckboxItem, EllipseItem, EqualsValue, Item, MarkBinding, Template, TextItem,
 };
+use docdefs::resolve_path;
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
 

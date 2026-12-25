@@ -18,7 +18,7 @@
 //! container's own fields stays theirs however exactly an item inside
 //! repeats it: serde failed there first. The tree is read as serde re-reads
 //! a buffered enum (a `null` list is refused, not read as empty: see
-//! [`crate::yaml::trace`]), and every read is checked against the fault
+//! [`docdefs::internal::trace`]), and every read is checked against the fault
 //! serde reported; where the two still disagree (an enum's wrong shape is
 //! worded differently), the walk stops at the deepest node it confirmed: a
 //! body keeps serde's own error, an item is named with no key. The work is
@@ -29,8 +29,8 @@
 
 mod variant;
 
-use crate::yaml::fault::Fault;
 use crate::yaml::{Value, YamlError};
+use docdefs::internal::Failure;
 use serde_path_to_error::Segment;
 use variant::Holder;
 
@@ -46,7 +46,7 @@ pub(crate) struct ItemFault {
 /// tree `raw`. `None` when the failure is not inside an item — the original
 /// error then stands as serde gave it.
 pub(crate) fn item_fault(raw: &Value, err: &YamlError) -> Option<ItemFault> {
-    let fault = err.fault.as_deref()?;
+    let fault = &Failure::of(err)?;
     let mut path = err.path.as_ref()?.as_str().to_owned();
     let (mut node, mut holder) = boundary(raw, &path)?;
     (holder.whole(node)? == *fault).then_some(())?;
@@ -54,7 +54,10 @@ pub(crate) fn item_fault(raw: &Value, err: &YamlError) -> Option<ItemFault> {
         path: path.clone(),
         key: None,
     });
-    while let Some(traced) = holder.first_failure(node).filter(|t| t.fault == *fault) {
+    while let Some(traced) = holder
+        .first_failure(node)
+        .filter(|t| Failure::of_trace(t) == *fault)
+    {
         let segments: Vec<&Segment> = traced.path.iter().collect();
         let Some(end) = item_end(&segments) else {
             return found.map(|item| ItemFault {
@@ -125,9 +128,9 @@ fn descend<'a>(mut node: &'a Value, segments: &[&Segment], path: &mut String) ->
 /// The item's own top-level key the fault rejects as unknown: the failure
 /// sits one key below the item and is that key being unknown. A key one of
 /// its structs rejects is deeper, and is not named.
-fn own_key(segments: &[&Segment], fault: &Fault) -> Option<String> {
+fn own_key(segments: &[&Segment], fault: &Failure) -> Option<String> {
     match segments {
-        [Segment::Map { key }] if fault.unknown_field() == Some(key) => Some(key.clone()),
+        [Segment::Map { key }] if fault.unknown_field() == Some(key.as_str()) => Some(key.clone()),
         _ => None,
     }
 }

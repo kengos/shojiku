@@ -31,11 +31,13 @@ allow = [
 
 [bans]
 multiple-versions = "warn"
-# The YAML door (shojiku_core::yaml) is the one place the engine reads and
-# writes YAML, so no crate but shojiku-core may depend on the parser crate.
-# engine/clippy.toml holds the same line at the call site.
+# The YAML door (`docdefs::yaml`, re-exported as `shojiku_core::yaml`) is the
+# one place the engine reads and writes YAML: every refusal that does not
+# depend on the document (input size, depth, duplicate and non-string keys,
+# non-finite numbers, local tags) is made there. A crate that depended on the
+# parser itself could skip all of it.
 deny = [
-    { crate = "serde-saphyr", wrappers = ["shojiku-core"] },
+    { crate = "serde-saphyr", wrappers = ["docdefs"] },
 ]
 
 [sources]

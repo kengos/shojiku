@@ -1,5 +1,5 @@
 //! Unit tests for the template parse: the cost of its walks over a long key
-//! above a long sequence.
+//! above a long sequence, and a template at the container bound.
 
 use super::*;
 
@@ -34,4 +34,18 @@ fn a_long_key_over_a_long_sequence_costs_the_walks_their_sum_not_product() {
     let unknown = format!("{body}? {key}\n: [{zeros}]\n");
     let err = template_within_deadline(unknown).expect_err("unknown key");
     assert!(matches!(err, CoreError::Located { .. }), "{err:?}");
+}
+
+#[test]
+fn a_legal_template_at_the_container_bound_is_read() {
+    // The deepest nesting a valid template reaches through containers alone:
+    // two levels per container, under the root, `sections`, `body` and the
+    // body's `items`.
+    let mut item = "{ type: text, text: x }".to_owned();
+    for _ in 0..crate::template::MAX_CONTAINER_DEPTH {
+        item = format!("{{ type: container, items: [ {item} ] }}");
+    }
+    let doc = format!("sections:\n  body:\n    type: flow\n    items: [ {item} ]\n");
+    assert!(crate::yaml::parse(&doc).is_ok());
+    assert!(crate::template::parse_template(&doc).is_ok());
 }

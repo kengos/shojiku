@@ -11,7 +11,7 @@
 //! wrong about precisely the keys authors get wrong.
 //!
 //! So they are written here, out of the wire files: these impls in-file
-//! would push `definitions/schema.rs`, `edges.rs` and `style/border.rs` past
+//! would push `edges.rs` and `style/border.rs` past
 //! the 300-line budget, while one `cfg_attr` line per type does not.
 //!
 //! Two shapes appear:

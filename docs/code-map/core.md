@@ -160,58 +160,33 @@ injected at parse). The template model splits along CSS lines.
 
 ### Definitions / params / interpolation
 
-- `definitions.rs` — the OpenAPI-schema definitions wire, isomorphic to
-  the params JSON: `Definitions` root object schema; `read_definitions` =
-  depth check, typed read, shape walk over a `Document`, failing with
-  `ReadError` (`read.rs`). `definitions/schema.rs` — `Schema` (recursive node:
-  `type` + `format` (open vocabulary; `Schema::mapped()` maps known
-  `(type, format)` → `FieldType`) + JSON-Schema constraints + authoring
-  keys incl. `displayFormat(s)`/`placeholder`); `EnumEntry` = bare
-  scalar | `LabeledEnumValue` `{value, label}` (hand deserialize: any
-  MAPPING is read as the labeled form strictly, so a pair-key typo is a
-  parse error, never a silently-kept object member; per-entry authored
-  form round-trips); `FieldType::as_str` (the diagnostics spelling,
-  round-trips `from_name`); depth/node/enum caps.
-  `definitions/shape.rs` — `check_depth`, the `MAX_SCHEMA_DEPTH` walk over
-  the pass-1 tree that `read_definitions` runs BEFORE the typed parse (the
-  typed `Schema` recursion is what it protects; same Located path + message,
-  same pre-order: `items`, then `properties` in key order), plus the
-  post-parse walk enforcing the node/enum caps + structural-key checks as
-  Located errors (incl. labeled entries need a scalar `value`).
-- `template/parse.rs` — `parse_template` / `parse_template_reporting`.
+- **`docdefs`** (crates.io; https://github.com/kengos/docdefs) — the reader and
+  checker of definitions and params, with the YAML door and `Echo`. It knows
+  no templates and no diagnostics. `shojiku-core` re-exports what its callers
+  use under the old paths (`Definitions`, `Schema`, `EnumEntry`, `FieldType`,
+  `resolve_path`, `is_blank`, the caps, `yaml`); `shojiku-diagnostics`
+  re-exports `Echo`. `docdefs::internal` is what only this crate uses (no
+  semver promise): `document`, `error_from_yaml`, `Trail`, `trace`, `Failure`.
+  A change to the definitions wire is a release of that crate first.
+- `template/parse.rs` — `parse_template`.
 - `doors.rs` — the public parse entry points of definitions and params:
-  `parse_definitions` / `parse_definitions_reporting` / `parse_params` = the
-  readers below with `ReadError` turned into `CoreError`, the migration-hint
-  error for the retired v1 `groups:` form, and the null warnings. New
-  diagnostics or hints about these documents go here, not in the readers.
-- `read.rs` — the read every document takes, and `ReadError`, its error,
-  which knows nothing of templates: `document` (the `yaml` door below) and
-  `typed` (the door's typed read of the source,
-  `Document::typed_noting_nulls`, which hands back the `NullAsEmpty` records
-  with the value, `Noted<T>`). `ReadError::from_yaml` is the ONE mapping of a
-  door refusal: `Syntax` → `Parse`, `NonFinite` → `NonFinite`, `TooLarge` →
-  `TooLarge`, everything else (key, duplicate, depth, range, tag, typed
-  read) → `Located` with the door's path and line/column.
-  **Outside tests, `read.rs`, `definitions`, `params`, `checks` and `yaml`
-  use nothing else of this crate; keep it so.**
+  `parse_definitions` / `parse_params` = docdefs' readers with its `Error`
+  turned into `CoreError`, plus the migration-hint error for the retired v1
+  `groups:` form. New diagnostics or hints about these documents go here.
 - `parse.rs` — the template's typed parse, `parse_template_checked`:
-  `read::document`, the nesting bound over the door's tree, the typed read,
-  and the re-locating of a failure inside an item. The two public entry
-  points that keep the `NullAsEmpty` records are `parse_template_reporting` /
-  `parse_definitions_reporting` (`(model, Diagnostics)`: one
-  `deprecated_syntax` per record, see `validate/deprecated.rs`);
-  `parse_template` / `parse_definitions` do not return the warnings.
+  `internal::document`, the nesting bound over the door's tree, the typed
+  read, and the re-locating of a failure inside an item.
   **The door's depth bound (`MAX_DEPTH` = 120) keeps the walks over the pass-1 tree
   stack-safe. It does NOT bound the TYPED parse — the tagged-enum
   buffering is a second recursion, far deeper per level — which is what the
   check between the two reads is for: `parse/nesting.rs` for a template,
-  `definitions/shape.rs` `check_depth` for definitions. A new recursive wire type needs its own
+  docdefs' own depth check for definitions. A new recursive wire type needs its own
   bound there, not a post-parse cap.** A non-string key — which the
   tagged-enum buffering would read as a field NUMBER (`5:` on a container =
   `items:`, slipping past nesting's `items:` count) — is the door's refusal,
   pinned in `template/tests/non_string_keys.rs` by a 61-deep `5:` chain on a
   2 MiB thread.
-  `yaml/trail.rs` — `Trail`: the path the template walks (nesting)
+  docdefs' `Trail`: the path the template walks (nesting)
   carry as BORROWED segments, spelled only when one reports (the
   `yaml` door spells its refusal paths through it too). Formatting the path at every node copied the whole prefix per
   child — a long explicit key over a long sequence was quadratic inside
@@ -231,24 +206,20 @@ injected at parse). The template model splits along CSS lines.
   reported path (`sections.body`, or a band's `items[i]`) is read as the
   variant struct its tag names (`parse/locate/variant.rs`: `FlowBody` /
   `AbsoluteBody`, one arm per `ItemKind`, from the node without `type:`,
-  through `yaml::trace` — `yaml/strict.rs`, the tree read as serde's
-  buffered re-read (`ContentDeserializer`) reads it where the door's read
-  differs: `null` a unit value, `{}` a unit, `{}`/`[]` a unit struct, a
-  non-negative integer unsigned — keeping the path as `serde_path_to_error`
-  segments); when that read fails with the reported `Fault` at a path
+  through docdefs' `internal::trace`, the tree read as serde's buffered
+  re-read (`ContentDeserializer`) reads it, keeping the path as
+  `serde_path_to_error` segments); when that read fails with the reported
+  `Failure` at a path
   entering an `items:` element, the failure is inside that item and the
   same read is made on it. No candidate is compared, so a failure in a
   section's or container's own fields that an item repeats exactly stays
   theirs. It reports the deepest item reached, `key` (the item's own
   top-level key: the failure one map segment below the item and the one
-  `Fault::unknown_field` names; deeper keys such as `box.style` are not
+  `Failure::unknown_field` names; deeper keys such as `box.style` are not
   named) and no line/column (`CoreError::Located.key`); a failure in the
   body's own fields, or any disagreement between the strict read and
   serde's (an enum's wrong shape is worded differently), keeps serde's
   error or stops at the item last confirmed.
-- `params.rs` — `read_params` (the door's tree → `serde_json`) +
-  `resolve_path` dotted lookup + `is_blank`
-  (the shared absent/null/`""` predicate placeholders key off).
 - `catalog.rs` — the schema tree flattens to dotted-key lookup tables
   (`scalars` + `arrays`, the latter of `ArrayGroup { fields, row_arrays,
   element }`) with `FieldSpec` — the compatibility keystone that let
@@ -290,7 +261,7 @@ injected at parse). The template model splits along CSS lines.
   whose `Deserialize` is hand-written** (`TextDecoration` among them, in
   `schema/border.rs`), where the derive would describe
   the Rust shape instead of the accepted wire form. Living out of the wire
-  files is what keeps `definitions/schema.rs`, `edges.rs` and
+  files is what keeps `edges.rs` and
   `style/border.rs` under the 300-line budget.
   **A hand-written schema fails toward being too WIDE** (a `*Repr`
   delegate says "any number or string" where `flexBasis` takes `content`
@@ -321,22 +292,8 @@ injected at parse). The template model splits along CSS lines.
 - `validate.rs` — orchestration root (definitions present → schema-quality
   walk; + params → params-vs-schema checks).
 - `validate/deprecated.rs` — the `DEPRECATED_FORMS` table (forms recognised
-  on the parsed model; empty today) and the one form recognised during the
-  parse instead: `NULL_AS_EMPTY` (window 0.4.0 → 0.5.0, in the same
-  window test as the rows) + `null_as_empty_warnings(&[NullAsEmpty],
-  Located::Path | Located::Key)` — a template's warning sets `path`, a
-  definitions one only `key`. Called by the two `parse_*_reporting`
-  entry points, not by `validate`.
-- `checks.rs` — the checks of definitions and of params against them, with
-  no diagnostics: `check_definitions` (a known `format` on a base type it
-  does not apply to, labeled `enum` entries on a non-text field) and
-  `check_params` (`required`, type/range/length/enum — membership matches
-  each `EnumEntry`'s VALUE, unknown keys — the unknown subtree is NOT
-  entered, the hostile-recursion guard; blank values skip checks). Each
-  hands a `Finding` (`checks/finding.rs`) to the caller's `Report` as it is
-  made. A finding's `key` is the document's own text, unbounded and
-  unsanitized; it holds no params string value.
-- `validate/schema.rs` — the one mapping of a `Finding` onto its
+  on the parsed model; empty today) and the walk that reports them.
+- `validate/schema.rs` — the one mapping of a `docdefs::Finding` onto its
   diagnostic (`params_*`, `definitions_format_ignored`,
   `definitions_enum_labels_ignored`) and the words of its args; locations
   in the `key` arg, never `path`.
@@ -405,78 +362,15 @@ injected at parse). The template model splits along CSS lines.
   diagnostic args) and `TooLarge` (numbers only, never any of the input;
   maps onto the existing `parse_error` code rather than minting one — a
   refused input never became a document). Every
-  `ReadError` becomes the variant of the same name; `from_yaml` is
-  `ReadError::from_yaml`, for the template parse, and `in_item` is the re-located one.
-- `yaml.rs` (+ `yaml/`) — **`shojiku_core::yaml`, the one YAML door**:
-  core's template/definitions/params doors, the formatter's pack doors, the
-  authoring reference readers and the mcp gallery/front-matter readers all
-  read through it, and every YAML the engine writes (`PackManifest::to_yaml`,
-  the round-trip tests) goes out through its `to_string` (`yaml/write.rs`;
-  a `Serialize` failure is kind `Write`). The parser is serde-saphyr, and
-  `yaml/parser.rs` holds its one configuration (strict booleans, `<<` an
-  ordinary key, unknown tags refused, NaN and duplicate keys passed to the
-  visitor, `MAX_ALIAS_EVENTS` = 100,000 replayed events per document, budgets
-  at or above what 16 MiB holds) and the one `read` every read goes
-  through, plus `has_document` (reading the stream as a `bool` fails with
-  `Eof` only when the parser synthesized the null of an empty, blank,
-  comment-only, BOM-only or `...`-only stream). serde-saphyr appears nowhere
-  else: `engine/clippy.toml` refuses its functions and types outside
-  `yaml/{parser,write,error,fault}.rs` (each use there under an `#[expect(…, reason)]`), and `engine/deny.toml` bans it
-  for any crate but `shojiku-core`. `MAX_INPUT_BYTES` (16 MiB, twice the Designer's
-  8 MiB template ceiling) lives here. `parse(input) -> Document` reads into the engine's own `Value`
-  (`yaml/value.rs`: Null/Bool/Int/UInt/Float/String/Sequence/Mapping as
-  `Vec<(String, Value)>` in document order, `get`, `Serialize`) and makes
-  every refusal DURING that one read, in `yaml/build.rs` (the `serde`
-  visitor; `build/key.rs` the key visitor): size (`MAX_INPUT_BYTES`), depth
-  (`MAX_DEPTH` = 120, counted here; the parser is set a few levels deeper
-  so this bound is the one that fires), non-string key, duplicate key,
-  non-finite number (`.nan`, and a number past `f64`, which reads as
-  infinite; an integer past 64 bits reads as a float), local tag (`!name`,
-  refused by the parser and reported as kind `Tag` with the path where the
-  read stopped; standard `!!str` tags are the parser's to resolve, and
-  `!!int abc` is its own refusal, kind `Syntax`), and aliases past
-  `MAX_ALIAS_EVENTS` (the parser's refusal, kind `Syntax`). A path is
-  gathered as the error unwinds and spelled through `yaml/trail.rs`
-  (root = `.`). The read recurses once per level: a document at
-  `MAX_DEPTH` needs about 3 MiB of stack in a debug build, and
-  `DEEP_DOCUMENT_STACK` (4 MiB) is the thread size tests read one on
-  (`on_a_deep_document_stack` in-crate). An empty document reads as
-  `Null`. `Document::typed` / `from_str` re-read the SOURCE
-  with `serde_path_to_error` (parser scalar rules, line/column; the
-  message leads with the path below the root, and `fault` keeps what serde
-  failed on, read off the parser's error by `fault::of_parser`);
-  `from_value` reads a subtree through `yaml/read.rs`'s `Deserializer` for
-  `&Value` (strict: a scalar is the type it was read as, except that a
-  `null` where a list or mapping is wanted reads as an empty one, as
-  serde_yaml's `from_value` did — an overlay clears a table that way; path,
-  no location; its error is `yaml/fault.rs`'s `TreeError`, which keeps what
-  serde failed on as a `Fault` — unknown field, wrong type, … with the names
-  serde gave — beside serde's own wording); the crate-private `trace`
-  (`yaml/strict.rs`) is the same read the way serde re-reads a buffered
-  enum (`null` a unit value, `{}` a unit, a non-negative integer unsigned),
-  returning the failure's `Fault` and
-  its path as segments (`Traced`), for the template parse's locate.
-  `YamlError { kind: YamlErrorKind, path, line, column, message }`
-  (`yaml/error.rs`, `#[non_exhaustive]`, Echo fields, plus the crate-private
-  `fault`, set by both typed reads; the template parse compares the
-  each buffered node's re-read from the tree with the typed parse's); `located_message()` renders a refusal as one string
-  with its path and line/column after the message (a typed read's and a
-  syntax error's message already carry theirs) — what every door with a
-  one-string error uses.
-  `yaml/nulls.rs` (+ `nulls/{walk,visit,access}.rs`; crate-private, called by
-  `read.rs` and `parse.rs`) is `Document::typed_noting_nulls`: the same typed read of the source,
-  through a `Deserializer` wrapper generic over the parser's (`Walk`) that
-  carries the door's `Value` node of each position and records
-  `NullAsEmpty { path, wants }` (`Trail`-spelled, root `.`) where
-  `seq`/`map`/`struct` met a null that serde-saphyr 2.0 reads as empty (2.1
-  refuses it). An input with no document (empty, blank, comment-only, a byte
-  order mark alone, a lone `...`) is not recorded (2.1 accepts it); `---`, `~`, `null` are. `option` and
-  `newtype_struct` keep the node; every other hint, `deserialize_any`
-  (buffered enums, flatten) included, is forwarded untracked, as are tuples
-  and externally tagged enum payloads (no wire type uses them). The value
-  and the error are `typed`'s: `Walk` wraps only serde-saphyr's own
-  deserializer, and a child with no tree node (the bytes of a `!!binary` list)
-  is read without `Walk`.
+  `docdefs::Error` becomes the variant of the same name; `from_yaml` is
+  `internal::error_from_yaml`, for the template parse, and `in_item` is the re-located one.
+- `shojiku_core::yaml` = **`docdefs::yaml`, the one YAML door**: core's
+  template door, the formatter's pack doors, the authoring reference readers
+  and the mcp gallery/front-matter readers all read through it, and every YAML
+  the engine writes goes out through its `to_string`. Its rules (size, depth
+  120, string keys, no duplicates, finite numbers, no local tags, alias bound;
+  a null is no list or mapping) are that crate's module doc. No crate here
+  depends on the parser, and `engine/deny.toml` refuses one that would.
   `tests/parse_positions/` (near-e2e) is the golden
   record of what the template/definitions/params doors report on
   broken documents — variant, path, key, line, column, message, or `ok`
@@ -511,30 +405,11 @@ injected at parse). The template model splits along CSS lines.
   String|Number|Bool (strings control-char-stripped + clipped;
   non-finite clamped). `render.rs` — single-pass `{name}` template
   substitution (arg values never re-scanned).
-- `echo.rs` — **the workspace's ONE bounded-echo guard**, and the type
-  that applies it structurally. `sanitize(s, max)` strips control
-  characters (log/terminal-injection guard) AND the bidirectional
-  formatting characters (the "Trojan Source" family — NOT control
-  characters, so `char::is_control` misses every one of them; ZWJ/ZWNJ
-  are deliberately kept because they carry meaning in real text), then
-  clips by CHARACTER
-  count — in that order, so a hostile string cannot pad itself to push
-  an escape past the cap; `sanitize_marked` adds the `…` truncation
-  marker (and must filter by the same predicate, or the marker lies). Caps: `MAX_ECHO` 200 (one echoed value — a field path, a pack
-  id) and `MAX_MESSAGE` 400 (a whole assembled message at a host
-  boundary), with a `const` assertion that the message cap is not the
-  tighter of the two. `Echo` is the guard as a FIELD TYPE: an error
-  variant declaring `Echo` instead of `String` cannot be constructed
-  with unsanitized text, so the decision survives the next variant
-  somebody adds. It `Deref`s to `str` and compares against `&str`, so
-  it drops into code that held a `String`. `Echo::clipped_to(s, max)`
-  is for values the DOMAIN bounds more tightly (a locale id at 64, a
-  currency code at 32). **`Echo::inline`** is the third flavour: the
-  cap for a value composed INTO a message that then occupies ONE arg
-  (`MAX_INLINE_ECHO` 80, asserted at compile time to be at most half of
-  `MAX_ECHO`). Without it the value eats the arg budget and the prose
-  explaining the failure disappears — which is the moment a reader needs
-  it. Prefer a value's own arg where the code's template allows one;
+- `Echo`, `sanitize`, `sanitize_marked` and their caps — **the workspace's ONE
+  bounded-echo guard**, re-exported from docdefs. An error variant declaring
+  `Echo` instead of `String` cannot be constructed with unsanitized text.
+  `Echo::inline` is for a value composed INTO a message that then occupies
+  ONE arg. Prefer a value's own arg where the code's template allows one;
   `invalid_image_asset`/`invalid_image_data` are single-`{detail}` slots,
   which is why they clip instead. **`Diagnostic::with_path` does NOT
   sanitize** — nearly every path is engine-built from indices, but the two

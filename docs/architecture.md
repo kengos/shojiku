@@ -450,9 +450,10 @@ somewhere the tie-break above then decides in favour of.
 
 The authored wire (item 1) and the diagnostics registry (item 2) change
 incompatibly in one way only: a form or code is deprecated first and
-removed in a later release. Two cases, both below, go further while
-deprecated: a code replaced by more specific codes may stop being emitted,
-and a security fix may refuse a form with no deprecation release at all.
+removed in a later release. Two cases, both below, go further: a
+code replaced by more specific codes may stop being emitted, and a security
+fix may refuse a form with no deprecation release at all. One form went the
+same way in 0.4 without being a security fix.
 
 - Before 1.0, it is deprecated in one minor release and removed in the
   next. The first ones were deprecated in 0.3 and go in 0.4.
@@ -462,19 +463,14 @@ and a security fix may refuse a form with no deprecation release at all.
 A deprecation is listed in the `Deprecated` section of
 [CHANGELOG.md](../CHANGELOG.md) and marked on the reference page that
 documents the form or code. A form an author can still write is also
-reported as a `deprecated_syntax` warning for as long as it parses (a form
-recognised on the parsed model by `validate`, a null read as an empty list
-or mapping by the parse), so a template shows the notice in the CLI's
-report, the MCP server, the Designer and every SDK before the release that
-stops reading it. One table in the engine lists the forms recognised on the parsed
-model, and a new deprecation is a row in it, never a new code. The one form
-that a check over the parsed model cannot recognise (a null read as an empty
-list or mapping, since `items:` and `items: []` parse to the same model) is
-recognised by the parse; its window sits in the same module as the table and
-the same test checks it. A code that nothing emits any more gets no
+reported by `validate` as a `deprecated_syntax` warning for as long as it
+parses, so a template shows the notice in the CLI's report, the MCP
+server, the Designer and every SDK before the release that stops reading
+it. One table in the engine lists those forms, and a new deprecation is a
+row in it, never a new code. A code that nothing emits any more gets no
 warning, since no document can trigger it; the changelog and the
-reference carry its notice. Each table row, the null form's window and each
-deprecated code in the registry records the release that removes it, and an engine test fails
+reference carry its notice. Each table row and each deprecated code in the
+registry records the release that removes it, and an engine test fails
 once the workspace version reaches that release with the row or code still
 there.
 
@@ -496,6 +492,13 @@ A style or format named by a bare number was harmless, but which mappings
 the typed parse buffers is a detail of serde, not of the wire, so the key
 is refused everywhere — and, since every document is read through one YAML
 reader, in params, definitions and packs as well.
+
+**One exception, in 0.4.** A key with no value where a list or a mapping is
+needed (a header's `items:`, `properties:` in definitions) read as an empty one in 0.3 and is a parse
+error in 0.4, with no deprecation release. The parser stopped accepting it,
+and keeping it for one more release meant holding every parser update back.
+The error names the key and what to write (`[]` or `{}`). It is listed under
+`Changed` in the changelog.
 
 Capability keys stay append-only (item 3): a key that disappeared would
 read to every consumer as a feature that disappeared. The MCP tool
