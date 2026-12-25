@@ -11,9 +11,9 @@
 
 use super::error::{YamlError, YamlErrorKind};
 use super::parser;
+use super::trail::Trail;
 use super::value::Value;
 use super::{MAX_DEPTH, MAX_INPUT_BYTES};
-use crate::parse::trail::Trail;
 use key::Key;
 use serde::de::{self, DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
 use std::cell::RefCell;

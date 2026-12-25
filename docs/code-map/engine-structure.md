@@ -178,17 +178,18 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 105 files / 13168 lines; tests 114 files / 17240 lines
+### `core` (L1) — 107 files / 13272 lines; tests 115 files / 17259 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/checks.rs` 252 — The checks of a definitions schema and of params against it: required keys, value types, ranges, enum membership, unknown keys, and a schema's own declarations that have no effect.
 - `src/checks/finding.rs` 71 — What the checks of definitions and params find, as data.
-- `src/definitions.rs` 96 — `definitions` — the data dictionary for the Designer, AI, and validation.
+- `src/definitions.rs` 65 — `definitions` — the data dictionary for the Designer, AI, and validation.
 - `src/definitions/schema.rs` 279 ▲ — The OpenAPI-style schema node: types, constraints, the Shojiku authoring keys, and the `(type, format)` → field-type mapping.
-- `src/definitions/shape.rs` 165 — Structural checks over a definitions schema: the root must be an object, nesting/node/enum caps hold, and structural keys sit on the right base types (serde can't express those conditionals).
+- `src/definitions/shape.rs` 164 — Structural checks over a definitions schema: the root must be an object, nesting/node/enum caps hold, and structural keys sit on the right base types (serde can't express those conditionals).
+- `src/doors.rs` 59 — The parse entry points of definitions and params: the readers ([`crate::definitions`], [`crate::params`]) with this crate's error, the migration hint for the retired v1 definitions, and the `deprecated_syntax` warnings of the parse.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
-- `src/error.rs` 184 — The crate error type for parsing untrusted input artifacts.
+- `src/error.rs` 193 — The crate error type for parsing untrusted input artifacts.
 - `src/facts.rs` 55 — The engine's per-key facts about the style wire, as data.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
 - `src/facts/initial.rs` 107 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
@@ -203,13 +204,13 @@ first sentence of its `//!` header.
 - `src/geometry/point_spec.rs` 185 — A `line` endpoint: authored coordinates, or an anchor to another item.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
-- `src/lib.rs` 70 — Shojiku data model.
-- `src/params.rs` 48 — `params` — runtime data supplied by the calling application.
-- `src/parse.rs` 87 — Two-pass typed parse shared by the template and definitions entry points.
-- `src/parse/locate.rs` 138 — Re-locates a template parse failure that the tagged-enum buffering cut short.
+- `src/lib.rs` 72 — Shojiku data model.
+- `src/params.rs` 46 — `params` — runtime data supplied by the calling application.
+- `src/parse.rs` 48 — The typed parse of a template: the read every document takes ([`crate::read`]), with the two steps only a template needs.
+- `src/parse/locate.rs` 136 — Re-locates a template parse failure that the tagged-enum buffering cut short.
 - `src/parse/locate/variant.rs` 94 — The typed read of a buffered node's VARIANT struct: the one read that says where inside a `Body` or an `Item` serde failed.
 - `src/parse/nesting.rs` 117 — The template nesting bound, checked on the pass-1 tree before the typed parse reads the document.
-- `src/parse/trail.rs` 68 — The path a walk over the pass-1 tree is at, kept as segments borrowed from the tree and spelled out only when a walk reports it.
+- `src/read.rs` 97 — The read every document takes (definitions, params and templates), and the error of a read.
 - `src/ruby.rs` 284 ▲ — Aozora-bunko markup (`|base《reading》` ruby + `［＃…］` notes) — the `markup: aozora` grammar for `char_grid` content.
 - `src/ruby/grammar.rs` 121 — `［＃…］` note-body grammars beyond the sheet break: the large-writing span notes and the per-line placement notes.
 - `src/ruby/note.rs` 42 — `［＃…］` aozora notes inside `markup: aozora` content: the scan that finds a note's body and recognizes the sheet break.
@@ -271,11 +272,11 @@ first sentence of its `//!` header.
 - `src/validate/spans.rs` 65 — Structural checks for rich-text `spans`: content exclusivity, the MAX_SPANS cap, and span-inapplicable style keys.
 - `src/validate/styles.rs` 156 — `styleNames` cross-checks against the named-style registry, with the MAX_STYLES / MAX_STYLE_NAMES sanity caps.
 - `src/validate/tables.rs` 232 — Table checks: the bound array group, per-column content shape (`data` vs `cell` exclusivity), row-relative column keys, the row `conditionalStyles` predicates (and the `scope` they ignore), and the array-scoped bindings inside a `cell:` column's sub-template.
-- `src/yaml.rs` 190 — The one door YAML (and JSON, a subset of it) enters the engine through, and the one it is written out through ([`to_string`]).
+- `src/yaml.rs` 191 — The one door YAML (and JSON, a subset of it) enters the engine through, and the one it is written out through ([`to_string`]).
 - `src/yaml/build.rs` 190 — Reads a document into a [`Value`], refusing what the door refuses at the node that breaks the rule rather than in a walk afterwards.
 - `src/yaml/build/key.rs` 79 — The visitor for a mapping key: a string is the key, unless the mapping already holds it; anything else is refused as the key of the mapping that holds it.
 - `src/yaml/error.rs` 164 — What the YAML door reports when it refuses a document, or cannot write a value out.
-- `src/yaml/fault.rs` 181 — What a typed read of a [`super::Value`] failed on, kept as `serde` reported it rather than only as prose.
+- `src/yaml/fault.rs` 192 — What a typed read of a [`super::Value`] failed on, kept as `serde` reported it rather than only as prose.
 - `src/yaml/nulls.rs` 120 — A typed read of a document's source that records each path where the typed read asked for a list, a mapping or a struct and the YAML node is null.
 - `src/yaml/nulls/access.rs` 155 — The accesses [`Walk`](super::Walk) wraps the parser's with.
 - `src/yaml/nulls/visit.rs` 110 — The visitors [`Walk`](super::Walk) passes the parser for the hints whose visitor reads child values.
@@ -283,6 +284,7 @@ first sentence of its `//!` header.
 - `src/yaml/parser.rs` 76 — The parser crate, configured once: every read of the door (the tree and the typed read) goes through [`read`], so both see the same YAML.
 - `src/yaml/read.rs` 169 — Typed reads: from a document's source, and from a [`Value`] subtree.
 - `src/yaml/strict.rs` 155 — The tree read the way `serde` re-reads a buffered enum (its private `ContentDeserializer`), where that differs from the door's own tree read: a `null` is a unit value wherever it lands, so a list, a mapping or a struct refuses it and only an `Option` takes it (as `None`); a unit, or a unit variant's payload, takes an empty mapping, and a unit struct an empty mapping or list; a non-negative integer is read as unsigned, so a variant named by its index reads.
+- `src/yaml/trail.rs` 68 — The path a walk over the pass-1 tree is at, kept as segments borrowed from the tree and spelled out only when a walk reports it.
 - `src/yaml/value.rs` 68 — The tree a YAML document is read into, owned by the engine rather than by the parser.
 - `src/yaml/write.rs` 14 — Writes a value as YAML, through the same parser crate the door reads with.
 

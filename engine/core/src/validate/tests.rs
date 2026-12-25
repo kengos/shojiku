@@ -29,7 +29,7 @@ mod tables;
 mod visibility;
 
 use super::*;
-use crate::definitions::parse_definitions;
+use crate::parse_definitions;
 use crate::style::{MAX_STYLE_NAMES, MAX_STYLES};
 use crate::template::{MAX_CONTAINER_DEPTH, MAX_ROW_CONDITIONAL_STYLES, MAX_SPANS, parse_template};
 use serde_json::json;

@@ -1,6 +1,7 @@
 //! Unit tests for the `params` runtime-data model.
 
 use super::*;
+use crate::parse_params;
 use serde_json::json;
 
 #[test]

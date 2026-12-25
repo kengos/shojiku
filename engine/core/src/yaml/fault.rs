@@ -46,6 +46,17 @@ pub(crate) enum Fault {
     DuplicateField(String),
 }
 
+impl Fault {
+    /// The rejected key, when the failure is a key the struct does not have.
+    /// This and equality are all that a caller outside the door reads.
+    pub(crate) fn unknown_field(&self) -> Option<&str> {
+        match self {
+            Fault::UnknownField { field, .. } => Some(field),
+            _ => None,
+        }
+    }
+}
+
 /// The kind of a failure the parser reported for a typed read, when it is
 /// one `serde` reports. `None` for the parser's own errors.
 #[expect(

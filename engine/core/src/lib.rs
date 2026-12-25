@@ -13,6 +13,7 @@
 mod catalog;
 mod checks;
 mod definitions;
+mod doors;
 mod edges;
 mod error;
 pub mod facts;
@@ -21,6 +22,7 @@ mod interpolate;
 mod length;
 mod params;
 mod parse;
+mod read;
 mod ruby;
 #[cfg(feature = "schema")]
 mod schema;
@@ -32,9 +34,9 @@ pub mod yaml;
 pub use catalog::{ArrayElement, Catalog, FieldSpec};
 pub use definitions::{
     Definitions, EnumEntry, FieldType, FormatVariant, LabeledEnumValue, MAX_ENUM_VALUES,
-    MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType, parse_definitions,
-    parse_definitions_reporting,
+    MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType,
 };
+pub use doors::{parse_definitions, parse_definitions_reporting, parse_params};
 pub use edges::{EdgeSpec, EdgeValue};
 pub use error::CoreError;
 pub use geometry::{
@@ -44,7 +46,7 @@ pub use geometry::{
 };
 pub use interpolate::{Segment, parse_segments};
 pub use length::{DEFAULT_FONT_SIZE_PT, FontRel, Length, PhysicalUnit};
-pub use params::{is_blank, parse_params, resolve_path};
+pub use params::{is_blank, resolve_path};
 pub use ruby::{
     LinePlacement, MAX_NOTE_LEN, MAX_RUBY_LEN, RubySegment, RubyWarning, parse_aozora_ruby,
 };

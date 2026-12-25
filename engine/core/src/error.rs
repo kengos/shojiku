@@ -1,7 +1,8 @@
 //! The crate error type for parsing untrusted input artifacts.
 
 use crate::parse::locate::ItemFault;
-use crate::yaml::{MAX_INPUT_BYTES, YamlError, YamlErrorKind};
+use crate::read::ReadError;
+use crate::yaml::YamlError;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode, Echo};
 use thiserror::Error;
 
@@ -69,36 +70,44 @@ pub enum CoreError {
 
 impl From<serde_json::Error> for CoreError {
     fn from(err: serde_json::Error) -> Self {
-        CoreError::Json(Echo::from(err.to_string()))
+        ReadError::from(err).into()
+    }
+}
+
+/// Every error of reading a document is the variant of the same name.
+impl From<ReadError> for CoreError {
+    fn from(err: ReadError) -> Self {
+        match err {
+            ReadError::Parse(message) => CoreError::Parse(message),
+            ReadError::Json(message) => CoreError::Json(message),
+            ReadError::NonFinite(what) => CoreError::NonFinite(what),
+            ReadError::TooLarge { what, bytes, limit } => {
+                CoreError::TooLarge { what, bytes, limit }
+            }
+            ReadError::Located {
+                what,
+                path,
+                line,
+                column,
+                message,
+            } => CoreError::Located {
+                what,
+                path,
+                key: None,
+                line,
+                column,
+                message,
+            },
+        }
     }
 }
 
 impl CoreError {
     /// The error a parse door returns for a refusal of the YAML door
-    /// ([`crate::yaml`]), reading a `what` of `bytes` bytes. A refusal the
-    /// door locates (a key, a duplicate, the depth, a number, a tag, or a
-    /// typed read's field) is [`CoreError::Located`] with the door's path and
-    /// line/column; the root is spelled `.`. Attacker-controlled text (an
-    /// unbounded key name, a deep path) is already bounded by the [`Echo`]
-    /// fields the door hands over.
+    /// ([`crate::yaml`]), reading a `what` of `bytes` bytes: the one mapping
+    /// of a refusal, [`ReadError::from_yaml`].
     pub(crate) fn from_yaml(what: &'static str, bytes: usize, err: YamlError) -> Self {
-        match err.kind {
-            YamlErrorKind::TooLarge => CoreError::TooLarge {
-                what,
-                bytes,
-                limit: MAX_INPUT_BYTES,
-            },
-            YamlErrorKind::Syntax => CoreError::Parse(err.message),
-            YamlErrorKind::NonFinite => CoreError::NonFinite(what),
-            _ => CoreError::Located {
-                what,
-                path: err.path.unwrap_or(Echo::from(".")),
-                key: None,
-                line: err.line,
-                column: err.column,
-                message: err.message,
-            },
-        }
+        ReadError::from_yaml(what, bytes, err).into()
     }
 
     /// A typed-read failure re-located to the template item that raised it

@@ -186,5 +186,6 @@ mod read;
 mod strict;
 #[cfg(test)]
 mod tests;
+pub(crate) mod trail;
 mod value;
 mod write;

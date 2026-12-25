@@ -161,9 +161,9 @@ injected at parse). The template model splits along CSS lines.
 ### Definitions / params / interpolation
 
 - `definitions.rs` — the OpenAPI-schema definitions wire, isomorphic to
-  the params JSON: `Definitions` root object schema; `parse_definitions` =
-  checked parse + shape walk + a migration-hint error for the retired v1
-  `groups:` form. `definitions/schema.rs` — `Schema` (recursive node:
+  the params JSON: `Definitions` root object schema; `read_definitions` =
+  depth check, typed read, shape walk over a `Document`, failing with
+  `ReadError` (`read.rs`). `definitions/schema.rs` — `Schema` (recursive node:
   `type` + `format` (open vocabulary; `Schema::mapped()` maps known
   `(type, format)` → `FieldType`) + JSON-Schema constraints + authoring
   keys incl. `displayFormat(s)`/`placeholder`); `EnumEntry` = bare
@@ -173,33 +173,45 @@ injected at parse). The template model splits along CSS lines.
   form round-trips); `FieldType::as_str` (the diagnostics spelling,
   round-trips `from_name`); depth/node/enum caps.
   `definitions/shape.rs` — `check_depth`, the `MAX_SCHEMA_DEPTH` walk over
-  the pass-1 tree that `parse::typed` runs BEFORE the typed parse (the
+  the pass-1 tree that `read_definitions` runs BEFORE the typed parse (the
   typed `Schema` recursion is what it protects; same Located path + message,
   same pre-order: `items`, then `properties` in key order), plus the
   post-parse walk enforcing the node/enum caps + structural-key checks as
   Located errors (incl. labeled entries need a scalar `value`).
 - `template/parse.rs` — `parse_template` / `parse_template_reporting`.
-- `parse.rs` — two-pass typed parse shared by template/definitions:
-  `read` (the `yaml` door below → `CoreError::from_yaml`), then the
-  caller's `Bound` over the door's tree, then pass 2, the door's typed read
-  of the source (`Document::typed_noting_nulls`) → `CoreError::Located`
-  (path + line/column), and hands back the `NullAsEmpty` records with the
-  value (`Noted<T>`; `parse_template_checked` / `typed` both). The two public
-  entry points that keep them are `parse_template_reporting` /
+- `doors.rs` — the public parse entry points of definitions and params:
+  `parse_definitions` / `parse_definitions_reporting` / `parse_params` = the
+  readers below with `ReadError` turned into `CoreError`, the migration-hint
+  error for the retired v1 `groups:` form, and the null warnings. New
+  diagnostics or hints about these documents go here, not in the readers.
+- `read.rs` — the read every document takes, and `ReadError`, its error,
+  which knows nothing of templates: `document` (the `yaml` door below) and
+  `typed` (the door's typed read of the source,
+  `Document::typed_noting_nulls`, which hands back the `NullAsEmpty` records
+  with the value, `Noted<T>`). `ReadError::from_yaml` is the ONE mapping of a
+  door refusal: `Syntax` → `Parse`, `NonFinite` → `NonFinite`, `TooLarge` →
+  `TooLarge`, everything else (key, duplicate, depth, range, tag, typed
+  read) → `Located` with the door's path and line/column.
+  **Outside tests, `read.rs`, `definitions`, `params`, `checks` and `yaml`
+  use nothing else of this crate; keep it so.**
+- `parse.rs` — the template's typed parse, `parse_template_checked`:
+  `read::document`, the nesting bound over the door's tree, the typed read,
+  and the re-locating of a failure inside an item. The two public entry
+  points that keep the `NullAsEmpty` records are `parse_template_reporting` /
   `parse_definitions_reporting` (`(model, Diagnostics)`: one
   `deprecated_syntax` per record, see `validate/deprecated.rs`);
-  `parse_template` / `parse_definitions` do not return the warnings. **The door's
-  depth bound (`MAX_DEPTH` = 120) keeps the walks over the pass-1 tree
+  `parse_template` / `parse_definitions` do not return the warnings.
+  **The door's depth bound (`MAX_DEPTH` = 120) keeps the walks over the pass-1 tree
   stack-safe. It does NOT bound the TYPED parse — the tagged-enum
   buffering is a second recursion, far deeper per level — which is what the
-  `Bound` is for: `parse/nesting.rs` for a template, `definitions/shape.rs`
-  `check_depth` for definitions. A new recursive wire type needs its own
+  check between the two reads is for: `parse/nesting.rs` for a template,
+  `definitions/shape.rs` `check_depth` for definitions. A new recursive wire type needs its own
   bound there, not a post-parse cap.** A non-string key — which the
   tagged-enum buffering would read as a field NUMBER (`5:` on a container =
   `items:`, slipping past nesting's `items:` count) — is the door's refusal,
   pinned in `template/tests/non_string_keys.rs` by a 61-deep `5:` chain on a
   2 MiB thread.
-  `parse/trail.rs` — `Trail`: the path the template walks (nesting)
+  `yaml/trail.rs` — `Trail`: the path the template walks (nesting)
   carry as BORROWED segments, spelled only when one reports (the
   `yaml` door spells its refusal paths through it too). Formatting the path at every node copied the whole prefix per
   child — a long explicit key over a long sequence was quadratic inside
@@ -228,13 +240,13 @@ injected at parse). The template model splits along CSS lines.
   same read is made on it. No candidate is compared, so a failure in a
   section's or container's own fields that an item repeats exactly stays
   theirs. It reports the deepest item reached, `key` (the item's own
-  top-level key: the failure one map segment below the item and a
-  `Fault::UnknownField` naming it; deeper keys such as `box.style` are not
+  top-level key: the failure one map segment below the item and the one
+  `Fault::unknown_field` names; deeper keys such as `box.style` are not
   named) and no line/column (`CoreError::Located.key`); a failure in the
   body's own fields, or any disagreement between the strict read and
   serde's (an enum's wrong shape is worded differently), keeps serde's
   error or stops at the item last confirmed.
-- `params.rs` — params parse (the door's tree → `serde_json`) +
+- `params.rs` — `read_params` (the door's tree → `serde_json`) +
   `resolve_path` dotted lookup + `is_blank`
   (the shared absent/null/`""` predicate placeholders key off).
 - `catalog.rs` — the schema tree flattens to dotted-key lookup tables
@@ -392,11 +404,9 @@ injected at parse). The template model splits along CSS lines.
   `Located` (echoed path/message clipped; fields map into typed
   diagnostic args) and `TooLarge` (numbers only, never any of the input;
   maps onto the existing `parse_error` code rather than minting one — a
-  refused input never became a document). `from_yaml` is the ONE mapping of
-  a door refusal onto the existing variants: `Syntax` → `Parse`,
-  `NonFinite` → `NonFinite`, `TooLarge` → `TooLarge`, everything else
-  (key, duplicate, depth, range, tag, typed read) → `Located` with the
-  door's path and line/column; `in_item` is the re-located one.
+  refused input never became a document). Every
+  `ReadError` becomes the variant of the same name; `from_yaml` is
+  `ReadError::from_yaml`, for the template parse, and `in_item` is the re-located one.
 - `yaml.rs` (+ `yaml/`) — **`shojiku_core::yaml`, the one YAML door**:
   core's template/definitions/params doors, the formatter's pack doors, the
   authoring reference readers and the mcp gallery/front-matter readers all
@@ -426,7 +436,7 @@ injected at parse). The template model splits along CSS lines.
   read stopped; standard `!!str` tags are the parser's to resolve, and
   `!!int abc` is its own refusal, kind `Syntax`), and aliases past
   `MAX_ALIAS_EVENTS` (the parser's refusal, kind `Syntax`). A path is
-  gathered as the error unwinds and spelled through `parse/trail.rs`
+  gathered as the error unwinds and spelled through `yaml/trail.rs`
   (root = `.`). The read recurses once per level: a document at
   `MAX_DEPTH` needs about 3 MiB of stack in a debug build, and
   `DEEP_DOCUMENT_STACK` (4 MiB) is the thread size tests read one on
@@ -454,7 +464,7 @@ injected at parse). The template model splits along CSS lines.
   syntax error's message already carry theirs) — what every door with a
   one-string error uses.
   `yaml/nulls.rs` (+ `nulls/{walk,visit,access}.rs`; crate-private, called by
-  `parse.rs`) is `Document::typed_noting_nulls`: the same typed read of the source,
+  `read.rs` and `parse.rs`) is `Document::typed_noting_nulls`: the same typed read of the source,
   through a `Deserializer` wrapper generic over the parser's (`Walk`) that
   carries the door's `Value` node of each position and records
   `NullAsEmpty { path, wants }` (`Trail`-spelled, root `.`) where

@@ -26,12 +26,12 @@
 //!
 //! The walk itself recurses once per tree level and so shares the door's
 //! bound, like every other walk over the pass-1 tree; the holder's path is
-//! spelled only when it refuses ([`super::trail`]).
+//! spelled only when it refuses ([`crate::yaml::trail`]).
 
-use super::trail::Trail;
 use crate::error::CoreError;
 use crate::template::MAX_CONTAINER_DEPTH;
 use crate::yaml::Value;
+use crate::yaml::trail::Trail;
 use shojiku_diagnostics::Echo;
 
 /// The only keys on a valid route from the root to an `items:` sequence. A

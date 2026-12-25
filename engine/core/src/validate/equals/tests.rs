@@ -2,7 +2,7 @@
 //! from either surface that consumes it.
 
 use super::*;
-use crate::definitions::parse_definitions;
+use crate::parse_definitions;
 
 fn catalog() -> Catalog {
     let defs = parse_definitions(

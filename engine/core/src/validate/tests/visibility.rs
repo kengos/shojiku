@@ -7,7 +7,7 @@
 //! at all, which is the half a mark fixture could never exercise.
 
 use super::*;
-use crate::definitions::parse_definitions;
+use crate::parse_definitions;
 
 fn vdefs() -> Definitions {
     parse_definitions(

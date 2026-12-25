@@ -3,7 +3,8 @@
 //! gets to `json_type`: the blank skip catches it first).
 
 use super::{Bound, Counted, Finding, check_definitions, check_params, json_type};
-use crate::definitions::{Definitions, FieldType, SchemaType, parse_definitions};
+use crate::definitions::{Definitions, FieldType, SchemaType};
+use crate::parse_definitions;
 use serde_json::json;
 
 #[test]

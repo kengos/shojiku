@@ -10,7 +10,7 @@
 
 use super::Definitions;
 use super::schema::{MAX_ENUM_VALUES, MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType};
-use crate::error::CoreError;
+use crate::read::ReadError;
 use crate::yaml::Value;
 use shojiku_diagnostics::Echo;
 
@@ -21,7 +21,7 @@ struct Walk {
 
 /// Checks the parsed definitions' shape; any violation is a located
 /// parse error (line 0 — the path names the offending schema node).
-pub(super) fn check_shape(defs: &Definitions) -> Result<(), CoreError> {
+pub(super) fn check_shape(defs: &Definitions) -> Result<(), ReadError> {
     if defs.schema_type != SchemaType::Object {
         return Err(err(
             "type",
@@ -43,11 +43,11 @@ pub(super) fn check_shape(defs: &Definitions) -> Result<(), CoreError> {
 /// walk reported when the cap lived there. Being a pass of its own ahead of
 /// the typed parse, it also wins over every other schema error: a file both
 /// too deep and over the node or enum cap (or mistyped) reports the depth.
-pub(super) fn check_depth(raw: &Value) -> Result<(), CoreError> {
+pub(super) fn check_depth(raw: &Value) -> Result<(), ReadError> {
     for_each_property(raw, "properties", 1)
 }
 
-fn depth_node(node: &Value, path: &str, depth: usize) -> Result<(), CoreError> {
+fn depth_node(node: &Value, path: &str, depth: usize) -> Result<(), ReadError> {
     if depth > MAX_SCHEMA_DEPTH {
         return Err(err(
             path,
@@ -61,7 +61,7 @@ fn depth_node(node: &Value, path: &str, depth: usize) -> Result<(), CoreError> {
 }
 
 /// Every schema under `node`'s `properties`, in key order.
-fn for_each_property(node: &Value, path: &str, depth: usize) -> Result<(), CoreError> {
+fn for_each_property(node: &Value, path: &str, depth: usize) -> Result<(), ReadError> {
     let Some(Value::Mapping(props)) = node.get("properties") else {
         return Ok(());
     };
@@ -73,7 +73,7 @@ fn for_each_property(node: &Value, path: &str, depth: usize) -> Result<(), CoreE
     Ok(())
 }
 
-fn check_node(walk: &mut Walk, path: &str, schema: &Schema) -> Result<(), CoreError> {
+fn check_node(walk: &mut Walk, path: &str, schema: &Schema) -> Result<(), ReadError> {
     walk.nodes += 1;
     if walk.nodes > MAX_SCHEMA_NODES {
         return Err(err(
@@ -110,7 +110,7 @@ fn check_node(walk: &mut Walk, path: &str, schema: &Schema) -> Result<(), CoreEr
 /// scalar value: a labeled container could never match a params value
 /// (membership is checked for scalar-typed fields only), so accepting one
 /// would promise a label that can never render.
-fn check_enum_entries(path: &str, schema: &Schema) -> Result<(), CoreError> {
+fn check_enum_entries(path: &str, schema: &Schema) -> Result<(), ReadError> {
     let Some(values) = &schema.enum_values else {
         return Ok(());
     };
@@ -136,7 +136,7 @@ fn check_required_declared(
     path: &str,
     required: &[String],
     properties: &std::collections::BTreeMap<String, super::Schema>,
-) -> Result<(), CoreError> {
+) -> Result<(), ReadError> {
     for key in required {
         if !properties.contains_key(key) {
             return Err(err(
@@ -153,11 +153,10 @@ fn check_required_declared(
 /// `path` comes from the document; `message` is always a literal from this
 /// module, but both take the same bounded type so the distinction never has
 /// to be re-derived by whoever adds the next check.
-fn err(path: &str, message: &str) -> CoreError {
-    CoreError::Located {
+fn err(path: &str, message: &str) -> ReadError {
+    ReadError::Located {
         what: "definitions",
         path: Echo::from(path),
-        key: None,
         line: 0,
         column: 0,
         message: Echo::from(message),

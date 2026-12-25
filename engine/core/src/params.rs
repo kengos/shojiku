@@ -1,14 +1,12 @@
 //! `params` — runtime data supplied by the calling application.
 
-use crate::error::CoreError;
+use crate::read::ReadError;
 use serde_json::Value;
 
-/// Parses params from JSON or YAML into a JSON value tree, through the YAML
-/// door ([`crate::yaml`]; YAML is a superset of JSON). Non-finite numbers
-/// are refused there: `serde_json` would silently turn them into `null`,
-/// hiding data problems from validation.
-pub fn parse_params(input: &str) -> Result<Value, CoreError> {
-    let doc = crate::parse::read(input, "params")?;
+/// Reads params from JSON or YAML into a JSON value tree, through the YAML
+/// door ([`crate::yaml`]), which refuses a non-finite number.
+pub(crate) fn read_params(input: &str) -> Result<Value, ReadError> {
+    let doc = crate::read::document(input, "params")?;
     Ok(serde_json::to_value(doc.into_tree())?)
 }
 

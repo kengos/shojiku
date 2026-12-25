@@ -2,7 +2,7 @@
 //! (scalar + repeat-cell scope), and the boolean-type hint.
 
 use super::*;
-use crate::definitions::parse_definitions;
+use crate::parse_definitions;
 
 fn mdefs() -> Definitions {
     parse_definitions(
