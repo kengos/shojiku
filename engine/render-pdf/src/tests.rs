@@ -17,6 +17,7 @@ mod unusable_geometry;
 mod vertical;
 mod vertical_decoration;
 mod vertical_position;
+mod vertical_stroke;
 
 use super::*;
 use crate::draw::*;

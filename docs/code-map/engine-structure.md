@@ -511,14 +511,14 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 860 lines; tests 20 files / 2536 lines
+### `render-pdf` (L4) — 6 files / 862 lines; tests 21 files / 2585 lines
 
 - `src/annot.rs` 89 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
 - `src/draw.rs` 270 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
 - `src/lib.rs` 127 — PDF rendering: draws a [`LayoutDocument`] with krilla.
 - `src/paint.rs` 95 — SVG paint -> krilla fill conversion (solid colors and linear/radial gradients) and the `Affine` -> krilla `Transform` conversion.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
-- `src/text/vertical.rs` 111 — Vertical text drawing for the PDF backend.
+- `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
 ### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3071 lines
 

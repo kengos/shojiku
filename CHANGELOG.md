@@ -150,6 +150,9 @@ platform binaries.
   `shojiku-layout` gains `visible_stroke` and `VisibleStroke`, the rule both
   renderers follow.
 
+- **Vertical text drawn right after a stroked shape no longer takes that
+  shape's stroke as an outline in the PDF.**
+
 - **A `link:` URL must now be 7-bit ASCII.** A PDF `/URI` action holds
   7-bit ASCII, but a URL with a Japanese path, a non-ASCII domain name, or an
   invisible character (a bidi override, a zero-width character) was
