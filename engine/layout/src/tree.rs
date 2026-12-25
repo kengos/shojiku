@@ -11,10 +11,12 @@ use shojiku_image::PathCmd;
 mod affine;
 mod meta;
 mod round;
+mod stroke;
 mod text;
 pub use affine::{italic_skew, rotate_cw90_about, scale_about};
 pub use meta::{DEFAULT_DOCUMENT_TITLE, DocumentMetadata};
-pub use round::{Corners, Dash, rect_cmds, rounded_rect_cmds};
+pub use round::{Corners, rect_cmds, rounded_rect_cmds};
+pub use stroke::Dash;
 pub use text::{DecorationSpec, RunView, TextBlock, TextLine, TextRun};
 
 /// A laid-out document: every page's primitives, ready to draw.

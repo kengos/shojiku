@@ -1,12 +1,11 @@
-//! Rounded-corner + dash vocabulary for the tree's stroked primitives,
-//! and the one rounded-rectangle path builder both renderers replay.
+//! Rounded-corner vocabulary for the tree's boxes, and the one
+//! rounded-rectangle path builder both renderers replay.
 //!
 //! Layout owns the geometry (the repo's layout-decides/renderers-execute
 //! split): a `borderRadius` becomes concrete [`Corners`] in pt here, and
 //! the renderers either hand the radii to a native rounded-rect call or
 //! play [`rounded_rect_cmds`] back through their existing [`PathCmd`]
-//! machinery. Dash intervals are likewise resolved to pt by layout so
-//! neither backend re-derives a pattern from the style.
+//! machinery.
 
 use super::PathCmd;
 use serde::Serialize;
@@ -64,15 +63,6 @@ impl Corners {
             ry: self.ry * f,
         }
     }
-}
-
-/// One repeat of a dash pattern in pt: `on` painted, `off` skipped.
-/// Layout derives both from the stroke width, so the renderers only pass
-/// them to their dashing API.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
-pub struct Dash {
-    pub on: f64,
-    pub off: f64,
 }
 
 /// The outline of the rectangle at `(x, y)`, `w` wide and `h` tall, with
