@@ -209,6 +209,11 @@ files and `e2e/` excluded, with NO waiver list.
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
     node, `undefined` for an unknown or prototype-only name).
+  - `enumValues.ts` — `enumValues(name)`: the values of one of the engine's
+    choices (a `$defs` name such as `TextAlign`), in the catalog's order,
+    however the shape is written (one `enum`, a `const` per value, or a mix);
+    empty for a shape that names no values and for an unknown name. Every
+    designer control that offers an engine choice reads its list here.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemInitialOverrides`. An unknown
