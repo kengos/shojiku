@@ -50,6 +50,19 @@ platform binaries.
   (`every_page`), so an editor can show the value in effect for a key the
   template leaves out. A key with no single unset value, such as
   `columnGap` (it takes `gap`) or `box.w`, carries none.
+- **The key catalog says where a style key has no effect or a smaller one.**
+  An editor can hide or explain a setting that has no effect of its own:
+  `textOrientation` and `textCombineUpright` act in vertical text only
+  (`x-shojiku-effective-when`), as `hangingPunctuation` does on a text with
+  `spans` (`x-shojiku-style-effective-when`); `textOverflow: shrink`
+  and `ellipsis` on a text with `spans`, and `textCombineUpright: all` on a
+  `char_grid`, are drawn like the key's
+  initial value (`x-shojiku-inert-values`); the `opacity` of a `container`, a
+  repeated cell or card, a table column's `cell` and a `qr_code` leaves the
+  content opaque (`x-shojiku-decoration-only`); a `char_grid` inherits no
+  `fontSize` or `textAlign` (`x-shojiku-not-inherited`); and `rect`,
+  `ellipse` and `checkbox` ignore `box.padding`
+  (`x-shojiku-ignores-padding`).
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is

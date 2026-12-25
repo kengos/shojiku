@@ -1802,13 +1802,21 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   colour string or a 0–1 fraction says so (`x-shojiku-value-kind`:
   `color`, `fraction`); every other key a template may leave out states the
   value it then takes (`cellPadding` 4, `page.margin` 25), unless no one
-  value says it (a `box.direction` depends on `box.type`); and the two forms of a line endpoint are tagged
+  value says it (a `box.direction` depends on `box.type`); a key that acts in
+  vertical text only (`x-shojiku-effective-when`, or
+  `x-shojiku-style-effective-when` on one surface), a value drawn like the
+  key's initial one (`x-shojiku-inert-values`), an `opacity` that does not fade the content
+  (`x-shojiku-decoration-only`), a style key a surface does not inherit
+  (`x-shojiku-not-inherited`) and an item `box.padding` does not move
+  (`x-shojiku-ignores-padding`) are marked; and the two forms of a line endpoint are tagged
   (`x-shojiku-form`). No `default` is written: a form generator copies a
   `default` into the document, which would stop a key inheriting. The
   style facts are `shojiku_core::facts`, the same tables the layout guards
   and validation's inert-key lists read, so a fact is written once; the
   reference, capability and value-kind facts are tables beside the
-  catalog, checked against every node and every declared capability. A
+  catalog, checked against every node and every declared capability. The
+  unset values outside `Style` and the effect keywords are tables there too,
+  which layout does not read: tests that lay items out hold them to it. A
   table's own style layers (column, row, header) carry no
   `x-shojiku-style-keys` yet.
 - **The reference's tables are assembled from a spec and audited against

@@ -131,7 +131,9 @@ false`), no clap.
   generator writes a `default` into the document, which would stop a
   `Style` key inheriting or put a key an older engine lacks into the
   file), and `x-shojiku-initial`, `-inherited`, `-style-keys`, `-holds-content`,
-  `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind` — and `merge`, which writes them and returns
+  `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind`, `-effective-when`,
+  `-style-effective-when`, `-inert-values`, `-decoration-only`,
+  `-not-inherited`, `-ignores-padding` — and `merge`, which writes them and returns
   the addresses that named no node.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
@@ -139,6 +141,13 @@ false`), no clap.
   `initials/tests.rs` holds each optional catalog key to one of the lists,
   `initials/tests/drawn.rs` lays out a template per stated key (unset =
   stated value ≠ another value).
+  `facts/effects.rs` — `extensions()`: where a style key has no effect
+  or a smaller one (vertical text only, inert values, decoration only, not
+  inherited) and where padding is ignored; its header lists the exceptions
+  it does not state; layout does not read it.
+  `effects/tests.rs` holds one item per surface and compares what is drawn
+  with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
+  inert values), `effects/tests/reach.rs` (padding, opacity, inheritance).
   `facts/refs.rs` — `RefKind` (item / style / format / dataKey), the named
   references, every `styleNames`/`alternateStyleNames` list by name, and
   `NOT_REFERENCES` for the reference-shaped names that are not one;
