@@ -218,43 +218,84 @@ fn a_dash_with_an_empty_part_is_drawn_solid() {
     assert_ne!(rect, solid[1]);
 }
 
+/// A page with a 10x10 SVG drawn 50pt square, holding one red square path
+/// stroked as given.
+fn svg_square(stroke: Option<(f32, f32, f32)>, stroke_width: f64) -> Pixels {
+    let mut store = AssetStore::empty();
+    store.insert(Asset {
+        id: "svg".to_string(),
+        kind: AssetKind::Svg(SvgTree {
+            width: 10.0,
+            height: 10.0,
+            paths: vec![SvgPath {
+                cmds: rect_cmds(2.0, 2.0, 6.0, 6.0).to_vec(),
+                fill: Some(SvgPaint::Solid((1.0, 0.0, 0.0))),
+                stroke,
+                stroke_width,
+            }],
+            warnings: Vec::new(),
+        }),
+    });
+    let mut doc = base_doc();
+    doc.pages[0].items.push(LayoutItem::Image(ImageShape {
+        asset_id: "svg".to_string(),
+        x: 10.0,
+        y: 10.0,
+        w: 50.0,
+        h: 50.0,
+        opacity: 1.0,
+        link: None,
+    }));
+    decode(&render_png(&doc, fonts(), &store, &PngOptions::default()).expect("render")[0])
+}
+
 #[test]
 fn an_svg_stroke_that_is_not_drawn_does_not_hide_the_fill() {
-    let page = |stroke: Option<(f32, f32, f32)>, stroke_width: f64| {
-        let mut store = AssetStore::empty();
-        store.insert(Asset {
-            id: "svg".to_string(),
-            kind: AssetKind::Svg(SvgTree {
-                width: 10.0,
-                height: 10.0,
-                paths: vec![SvgPath {
-                    cmds: rect_cmds(2.0, 2.0, 6.0, 6.0).to_vec(),
-                    fill: Some(SvgPaint::Solid((1.0, 0.0, 0.0))),
-                    stroke,
-                    stroke_width,
-                }],
-                warnings: Vec::new(),
-            }),
-        });
-        let mut doc = base_doc();
-        doc.pages[0].items.push(LayoutItem::Image(ImageShape {
-            asset_id: "svg".to_string(),
-            x: 10.0,
-            y: 10.0,
-            w: 50.0,
-            h: 50.0,
-            opacity: 1.0,
-            link: None,
-        }));
-        decode(&render_png(&doc, fonts(), &store, &PngOptions::default()).expect("render")[0])
-    };
-    let filled = page(None, 1.0);
+    let filled = svg_square(None, 1.0);
     // The path covers 20..50pt of the page, drawn at 2 px per pt.
     assert_eq!(pixel(&filled.2, filled.0, 70, 70), [255, 0, 0, 255]);
     for width in NO_STROKE {
-        assert_eq!(page(Some((0.0, 0.0, 0.0)), width), filled, "{width}");
+        assert_eq!(svg_square(Some((0.0, 0.0, 0.0)), width), filled, "{width}");
     }
-    assert_ne!(page(Some((0.0, 0.0, 0.0)), 1.0), filled);
+    assert_ne!(svg_square(Some((0.0, 0.0, 0.0)), 1.0), filled);
+}
+
+#[test]
+fn an_svg_path_whose_stroke_alone_passes_the_device_range_is_not_drawn() {
+    let black = Some((0.0, 0.0, 0.0));
+    let blank = drawn(vec![]);
+    // One viewBox unit is 10 px, and the check reaches twice the stroke
+    // width past the path: 800,000 stays within MAX_DEVICE_PX (2^24 px),
+    // 1,000,000 passes it.
+    assert_ne!(svg_square(black, 800_000.0), blank);
+    assert_eq!(svg_square(black, 1_000_000.0), blank);
+}
+
+#[test]
+fn a_hand_built_path_is_stroked_with_round_caps_and_joins() {
+    let (w, _, rgba) = drawn(vec![LayoutItem::Path(PathShape {
+        cmds: vec![
+            PathCmd::MoveTo(20.0, 50.0),
+            PathCmd::LineTo(60.0, 50.0),
+            PathCmd::LineTo(60.0, 80.0),
+        ],
+        stroke: Some((0.0, 0.0, 0.0)),
+        stroke_width: 20.0,
+        fill: None,
+        opacity: 1.0,
+    })]);
+    // At 2 px per pt: past the start inside the round cap, past the corner
+    // of a square cap, inside the round join, and past it where a miter
+    // join would reach.
+    assert_eq!(
+        [(28, 100), (24, 84), (132, 88), (138, 82)].map(|(x, y)| pixel(&rgba, w, x, y)),
+        [
+            [0, 0, 0, 255],
+            [255, 255, 255, 255],
+            [0, 0, 0, 255],
+            [255, 255, 255, 255],
+        ]
+    );
 }
 
 /// A decoded page: width, height and straight RGBA8.

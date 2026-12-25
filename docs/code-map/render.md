@@ -85,9 +85,10 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   byte-identical to that page of the all-pages fns. Canvas caps live
   here. A uniform `scale` (px/pt) is the only transform.
 - `paint.rs` — the tiny-skia `Painter`. `box_path`/`shape_stroke` mirror the
-  PDF backend's (same rounded path, same `visible_stroke` rule); `draw_path` plays back `LayoutItem::Path` via the shared
-  `build_path` with round caps/joins; clip groups are an intersected
-  `Mask` threaded through every draw call. **`solid_paint`** (solid color
+  PDF backend's (same rounded path, same `visible_stroke` rule);
+  `draw_path` plays back `LayoutItem::Path` via the shared `build_path`
+  with round caps/joins; clip groups are an intersected `Mask` threaded
+  through every draw call. **`solid_paint`** (solid color
   + opacity, anti-aliased) is the one solid `Paint` every fill and stroke
   uses; **`affine_transform`**: `Affine` → tiny-skia `Transform`.
 - `paint/text.rs` — per-`RunView` glyph-outline fills

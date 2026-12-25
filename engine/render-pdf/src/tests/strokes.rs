@@ -183,6 +183,48 @@ fn a_hand_built_rect_or_path_without_a_visible_stroke_keeps_its_fill() {
     assert_ne!(filled[0], drawn(vec![]));
 }
 
+#[test]
+fn a_hand_built_path_is_stroked_with_round_caps_and_joins() {
+    let [_, path] = shapes(2.0, None);
+    assert_eq!(
+        content(&drawn(vec![path])),
+        "q 1 0 0 -1 0 100 cm 0 0 0 RG 2 w 1 J 1 j 10 10 m 40 10 l 40 40 l 10 40 l\nh\nS\nQ"
+    );
+}
+
+#[test]
+fn a_hand_built_line_or_rect_is_stroked_at_its_opacity() {
+    let at = |opacity: f32| {
+        let line = LineShape {
+            x1: 10.0,
+            y1: 50.0,
+            x2: 90.0,
+            y2: 50.0,
+            width: 4.0,
+            opacity,
+            ..Default::default()
+        };
+        let rect = RectShape {
+            x: 10.0,
+            y: 10.0,
+            w: 60.0,
+            h: 30.0,
+            stroke: Some((0.0, 0.0, 0.0)),
+            stroke_width: 4.0,
+            opacity,
+            ..Default::default()
+        };
+        [
+            drawn(vec![LayoutItem::Line(line)]),
+            drawn(vec![LayoutItem::Rect(rect)]),
+        ]
+    };
+    let [line, rect] = at(0.5);
+    let [opaque_line, opaque_rect] = at(1.0);
+    assert_ne!(line, opaque_line);
+    assert_ne!(rect, opaque_rect);
+}
+
 fn dashed(dash: Option<Dash>) -> [Vec<u8>; 2] {
     let line = LineShape {
         x1: 10.0,
