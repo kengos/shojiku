@@ -63,6 +63,12 @@ platform binaries.
   `fontSize` or `textAlign` (`x-shojiku-not-inherited`); and `rect`,
   `ellipse` and `checkbox` ignore `box.padding`
   (`x-shojiku-ignores-padding`).
+- **The key catalog gives the capability of single values and of style keys on
+  one item type.** An editor that talks to an older engine can leave out a
+  value it would refuse, such as `lineBreak: strict`, `fit: cover` or
+  `borderStyle: dashed` (`x-shojiku-value-capabilities`), and a style key it
+  would ignore on one item type, such as `opacity` on an `image` or
+  `writingMode` on a `list` (`x-shojiku-style-capabilities`).
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is
@@ -88,6 +94,48 @@ platform binaries.
   could only be written in the file.
 
 ### Changed
+
+- **A date with a `+` sign is no longer a date.** `+2024-01-01` or
+  `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
+  `datetime` field, or a binding that names the type (`{a:date}`), now prints
+  it as written and warns `format_error`; a value whose type neither the
+  definitions nor the binding names prints as written without a warning. A locale
+  pack whose era `start` has a `+` on the month or day (`2019-+5-01`) is now
+  refused, as one with `+` on the year already was. RFC 3339 offsets such as
+  `+09:00` are not affected.
+
+- **A locale pack's symbol, name, unit or separator that contains a
+  placeholder is printed as written.** A pack's layouts were filled one
+  placeholder after another, so `symbol: "{amount}"` with `symbolFormat:
+  "{symbol} {amount}"` printed 1234 as `1,234 1,234`; it now prints
+  `{amount} 1,234`. The same holds for a currency name, a unit word or key
+  and a number separator. No shipped locale pack is affected.
+
+- **A container sized by its content now applies `minWidth` and `maxWidth`
+  of its children.** This concerns a `container` without `w` in a row or in
+  an `auto` column of a grid. Before, its width came from each child's
+  content or `w` alone: a text with `maxWidth: 40` left the container, and
+  what follows it, about as wide as the unwrapped text, and a short text
+  with `minWidth: 100` was overlapped by the next item. Now each child
+  counts within its bounds, so the items after the container move. A `%`
+  bound is not used for this measurement. The container is also measured
+  with its own `style`: one with `fontSize: 20` in a 10pt row used to be
+  measured at 10pt, half as wide as its text. A container whose own `style`
+  sets `writingMode: vertical_rl` now counts as vertical text, which has no
+  width to measure: in a row it takes a share of the free width, and in an
+  `auto` column it adds no width, so the next column can overlap it. Give it
+  a `w`.
+
+- **An `auto` grid column now applies `minWidth`, `maxWidth` and the side
+  margins of its cells.** Before, the column was as wide as each cell's
+  content or `w` alone: a text with `minWidth: 100` was overlapped by the
+  next column, a long text with `maxWidth: 40` left a column about as wide
+  as the unwrapped text, and a short text with side margins could be squeezed
+  until it broke after every character. Now each single-column cell counts
+  within its bounds, plus its margins, so this column, the ones after it and
+  any `fr` column can move. When the `auto` columns no longer fit, they
+  shrink together. A `%` bound or `%` margin of a cell counts as nothing for
+  this measurement.
 
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
@@ -343,6 +391,12 @@ platform binaries.
 
 ### Fixed
 
+- **The Go and JS SDKs no longer refuse some templates that are inside the
+  root.** In Go, a root of `.` refused every name, and any relative root
+  refused a template that is an absolute link into it. In JS, a template
+  linked to a directory of the root whose name starts with `..`, such as
+  `..shared`, was refused.
+
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
   text cannot carry, and emptied the field for a key such as `品名`. They now
@@ -496,6 +550,11 @@ platform binaries.
 
 ### Security
 
+- **The .NET SDK refuses a template whose links lead out of the template
+  root.** Some arrangements of links passed the check, and a template outside
+  the root was used; it is now a failed result of kind
+  `template_escapes_root`. A root that is itself a link now works, and so does
+  a template linked by its real path when a directory above the root is a link.
 - **A `link:` URL can no longer name a user before the host.** In
   `https://bank.example@evil.example/` the text before the `@` is a user
   name, so the link opens `evil.example` while a viewer's link preview

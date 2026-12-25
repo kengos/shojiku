@@ -14,7 +14,7 @@
  */
 
 import { readFile, realpath } from 'node:fs/promises';
-import { isAbsolute, join, relative } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { bounded } from './errors.js';
 import type { Sources } from './sources.js';
 
@@ -129,8 +129,10 @@ export class TemplateRoot {
     }
 
     // Structural, not a prefix compare: a sibling `root-evil` beats the latter.
+    // The way out is a first SEGMENT that is `..`; a directory in the root may
+    // have a name that only starts with those two characters.
     const inside = relative(root, real);
-    if (inside === '' || (!inside.startsWith('..') && !isAbsolute(inside))) {
+    if (inside.split(sep)[0] !== '..' && !isAbsolute(inside)) {
       return real;
     }
 

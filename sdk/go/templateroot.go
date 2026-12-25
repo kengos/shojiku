@@ -144,11 +144,11 @@ func isDOSDevice(name string) bool {
 // than canonicalized and read.
 func (r *templateRoot) contained(dir string) (string, *templateRejection) {
 	notFound := &templateRejection{kind: "template_not_found", message: "no template by that name"}
-	root, err := filepath.EvalSymlinks(r.path)
+	root, err := realPath(r.path)
 	if err != nil {
 		return "", notFound
 	}
-	resolved, err := filepath.EvalSymlinks(dir)
+	resolved, err := realPath(dir)
 	if err != nil {
 		return "", notFound
 	}
@@ -161,6 +161,27 @@ func (r *templateRoot) contained(dir string) (string, *templateRejection) {
 		}
 	}
 	return resolved, nil
+}
+
+// realPath is path made absolute, with every link followed.
+//
+// filepath.EvalSymlinks answers a relative path with a relative one, unless
+// an absolute link is on the way, and those two forms do not compare: `.` is
+// the parent of nothing. filepath.Abs alone would be wrong too, because it
+// removes `..` as text and os.Getwd may answer with a link the shell went
+// through. So only the START of the path goes through it — `/`, a Windows
+// volume, or the working directory — and the rest is left for EvalSymlinks,
+// which applies `..` once the links before it are followed.
+func realPath(path string) (string, error) {
+	split := len(filepath.VolumeName(path))
+	for split < len(path) && os.IsPathSeparator(path[split]) {
+		split++
+	}
+	start, err := filepath.Abs(path[:split])
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(start + string(filepath.Separator) + path[split:])
 }
 
 // readable reports whether path is a file this package can hand to the engine.
