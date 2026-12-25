@@ -239,7 +239,10 @@ catalog. These choices in that mapping are deliberate:
   `x-shojiku-style-capabilities` on a surface gives, for a style key that came
   to work there later than elsewhere, the capabilities that must all be
   present (an image's `opacity`). Both come on top of the
-  `x-shojiku-capability` of the key itself. A table's rows are about the
+  `x-shojiku-capability` of the key itself. They say what a value or a key
+  needs, not where it is allowed: `EdgeValue` `auto` is a value of
+  `box.margin` only. On `Item.text.spans` the style keys are the text item's
+  `style:` when it has at least one span; on `Span`, each span's own. A table's rows are about the
   table's own `style:` and its text cells, not a column's or a header's style
   and not a `text` item in a `cell:` column. A declared capability that
   no keyword states is listed in `UNGATED`, so a new one has to be placed.

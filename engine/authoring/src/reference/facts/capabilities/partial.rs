@@ -15,7 +15,9 @@ use shojiku_core::StyleKey;
 mod tests;
 
 /// A choice by its `$defs` name, and the values an older engine refuses or
-/// does not know, each with its capability.
+/// does not know, each with its capability. A row says what a value needs, not
+/// where it is allowed: `auto` is a value of `box.margin` only, though
+/// `EdgeValue` is also the shape of a padding and a page margin's sides.
 pub const VALUES: [(&str, &[(&str, &str)]); 10] = [
     ("AlignItems", &[("baseline", "box.alignItems.baseline")]),
     (

@@ -107,7 +107,6 @@ pub const UNGATED: [&str; 70] = [
     "style.fontSize.length",
     "style.letterSpacing.length",
     "flow.gap.length",
-    "style.border.sides",
     "template.version.scalar",
     "table.column.width.length",
     "line.length",
@@ -119,6 +118,9 @@ pub const UNGATED: [&str; 70] = [
     "format.patterns.cldr",
     "format.currency.variants",
     "format.units.semantic",
+    // The map form of `borderWidth` and `borderColor`. The two forms could
+    // carry the keyword, as `PointSpec.@item` does; no row states it yet.
+    "style.border.sides",
     // Keys of a locale pack, which the catalog does not describe.
     "format.number.groupSizes",
     // The definitions wire's shape as a whole, not one node of it.

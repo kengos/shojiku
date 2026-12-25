@@ -101,6 +101,33 @@ fn every_choice_is_in_one_of_the_two_lists() {
     assert_eq!(found, placed);
 }
 
+/// The values each choice in [`VALUES`] had from the start. With the later ones
+/// they are all there are, so a new value has to be placed too.
+#[test]
+fn every_value_of_a_choice_with_later_ones_is_an_older_or_a_later_one() {
+    let older = json!({
+        "AlignItems": ["start", "center", "end", "stretch"],
+        "BorderStyleKind": ["solid", "double"],
+        "BoxType": ["flex"],
+        "EdgeValue": [],
+        "ImageFit": ["contain", "stretch"],
+        "LineBreak": ["normal", "anywhere"],
+        "PageSize": ["A4", "Letter"],
+        "TextCombineUpright": ["none"],
+        "TextDecoration": ["none", "underline", "line_through"],
+        "TextOverflow": ["visible", "shrink", "ellipsis"],
+    });
+    for (shape, later) in VALUES {
+        let mut placed = older[shape].as_array().expect(shape).clone();
+        placed.extend(later.iter().map(|(value, _)| json!(value)));
+        let mut found = choices(&node(shape));
+        for values in [&mut placed, &mut found] {
+            values.sort_by_key(Value::to_string);
+        }
+        assert_eq!(found, placed, "{shape}");
+    }
+}
+
 /// What an older engine lacked cannot be read from this one, so the rows are
 /// written out here for a change to one of them to be deliberate.
 #[test]
