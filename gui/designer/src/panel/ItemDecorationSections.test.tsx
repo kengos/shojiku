@@ -8,7 +8,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-import { ENGINE_STYLE_DEFAULTS } from './engineDefaults';
+import { engineStyleDefaults } from './engineDefaults';
 import { PropertyPanel } from './PropertyPanel';
 
 const P = 'sections.body.items[0]';
@@ -535,7 +535,7 @@ describe('a char_grid’s own alignment', () => {
     open(
       doc('{ type: char_grid, writingMode: vertical_rl, grid: { charsPerLine: 20, lines: 10 } }'),
       undefined,
-      ENGINE_STYLE_DEFAULTS,
+      engineStyleDefaults(),
     );
     expect(optionLabels()).toEqual(expect.arrayContaining(['Top', 'Middle', 'Bottom']));
     expect(optionLabels()).not.toContain('Left');
@@ -555,7 +555,7 @@ describe('a char_grid’s own alignment', () => {
     open(
       doc(GRID, 'defaults:\n  style: { textAlign: center, fontSize: 14 }\n'),
       undefined,
-      ENGINE_STYLE_DEFAULTS,
+      engineStyleDefaults(),
     );
     // The alignment falls to the engine's start of the line, not the document's
     // centre; the size has no hint at all, since the cell decides it.

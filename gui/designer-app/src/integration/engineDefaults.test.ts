@@ -1,11 +1,10 @@
 // @vitest-environment node
 //
-// The GUI-side engine-default constants (`ENGINE_STYLE_DEFAULTS`, the document-
-// defaults seed + cascade-mirror floor) pinned against the REAL wasm engine: a
+// The defaults the GUI reads from the key catalog (`engineStyleDefaults`, the
+// document-defaults seed + cascade-mirror floor) against the REAL wasm engine: a
 // document that authors those six values explicitly must render pixel-identical
-// to one that authors none (the engine already applies exactly them by default).
-// If the literal ever drifts from the engine, this render diverges — the seed
-// would then display a value the engine does not actually use. The host-derived
+// to one that authors none. If the catalog states a value the engine does not
+// use, this render differs. The host-derived
 // default `fontFamily` (the boot result's `defaultFamily`) is pinned the same
 // way: authoring it changes nothing.
 //
@@ -15,7 +14,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createWasmTransport, ENGINE_STYLE_DEFAULTS } from '@shojiku/designer';
+import { createWasmTransport, engineStyleDefaults } from '@shojiku/designer';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { FontFile, FontIndex, FontPack } from '../assets/manifest';
 import { LAZY_THRESHOLD } from '../build/assemble';
@@ -147,15 +146,15 @@ async function renderPage(transport: ReturnType<typeof createWasmTransport>, tex
   return outcome.pages[0];
 }
 
-describe('ENGINE_STYLE_DEFAULTS against the real engine', () => {
+describe('engineStyleDefaults against the real engine', () => {
   it('renders identically whether the six defaults are authored or implicit', async () => {
     const { transport } = await bootedTransport();
     const base = await renderPage(transport, template());
-    const seeded = await renderPage(transport, template(ENGINE_STYLE_DEFAULTS));
+    const seeded = await renderPage(transport, template(engineStyleDefaults()));
     expect(seeded.width).toBe(base.width);
     expect(seeded.height).toBe(base.height);
     // Authoring exactly the engine defaults must not change a single pixel — the
-    // proof the GUI literal matches what the engine already does.
+    // proof the catalog states what the engine already does.
     expect(bytesEqual(seeded.rgba, base.rgba)).toBe(true);
   });
 

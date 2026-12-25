@@ -16,6 +16,7 @@
 // there would make a later change to the band stop reaching this level.
 
 import type { Op } from '@shojiku/designer-core';
+import { engineDefault } from '../panel/engineDefaults';
 import { lengthOp, plainTextOp } from '../panel/model';
 import type { EffectiveValue } from './effective';
 
@@ -39,7 +40,7 @@ export function toggleWire(
 /** The alignment a resolution MEANS on canvas (`''` = the engine default,
  * `left` for a horizontal alignment; a vertical one in a table row passes
  * `middle`). */
-export function alignedValue(value: string, fallback = 'left'): string {
+export function alignedValue(value: string, fallback = engineDefault('textAlign')): string {
   return value === '' ? fallback : value;
 }
 
@@ -52,7 +53,7 @@ export function alignWire(
   keys: readonly string[],
   eff: EffectiveValue,
   value: string,
-  fallback = 'left',
+  fallback = engineDefault('textAlign'),
 ): Op | null {
   if (
     value === alignedValue(eff.value, fallback) ||

@@ -164,7 +164,7 @@ result LANDS:
   unsized, the engine matches its frame to the inherited font's
   cap-height square, which is the size an author wants beside a label and
   cannot compute. Neither authors a `style`: a mark's outline already
-  defaults to 1 pt black (`DEFAULT_MARK_STROKE_PT`), because its visible
+  defaults to 1 pt black (the type's own initial value in the key catalog), because its visible
   geometry is its function. The plain rule authors neither
   `style` (the engine's own 1 pt black is already visible) nor `box` (a
   parse error on a `line`), and reaches its end with `x: "100%"` rather

@@ -16,22 +16,18 @@ import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL } from '../ui/chrome';
 import { applyPanelOp } from './model';
-import {
-  DEFAULT_MARK_STROKE_PT,
-  fillOp,
-  type ShapeStyleView,
-  strokeColorOp,
-  strokeWidthOp,
-} from './shapeStyle';
+import { fillOp, type ShapeStyleView, strokeColorOp, strokeWidthOp } from './shapeStyle';
 import { useReseedKey } from './useReseedKey';
 
 export interface ShapeStyleEditorProps {
+  /** The outline width the engine draws while none is authored. */
+  readonly defaultWidth: string;
   readonly view: ShapeStyleView;
   readonly path: string;
   readonly controller: EditorController;
 }
 
-export function ShapeStyleEditor({ view, path, controller }: ShapeStyleEditorProps) {
+export function ShapeStyleEditor({ defaultWidth, view, path, controller }: ShapeStyleEditorProps) {
   const { t } = useI18n();
   const [widthKey, reseedWidth] = useReseedKey(view.strokeWidth);
 
@@ -52,7 +48,7 @@ export function ShapeStyleEditor({ view, path, controller }: ShapeStyleEditorPro
             defaultValue={view.strokeWidth}
             // The DEFAULT, not a hint to type something: an empty field draws a
             // 1 pt outline.
-            placeholder={DEFAULT_MARK_STROKE_PT}
+            placeholder={defaultWidth}
             onBlur={(event) => {
               const typed = event.currentTarget.value;
               if (typed === view.strokeWidth) {

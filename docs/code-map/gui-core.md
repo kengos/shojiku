@@ -217,7 +217,8 @@ files and `e2e/` excluded, with NO waiver list.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemTakesStyle(type, key)`,
-    `itemInitialOverrides`. An unknown
+    `itemInitialOverrides`, `textMarkInitialOverrides`, `lineStyleInitial(key)`
+    (a `line`'s own shape). An unknown
     type or key falls to an empty answer, never a throw.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.

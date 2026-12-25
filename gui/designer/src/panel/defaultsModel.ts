@@ -6,21 +6,16 @@
 // parity — the panel never mutates the document), reusing the shared leaf
 // builders with an omitted `path` (the document root).
 
-import type { Op } from '@shojiku/designer-core';
+import { type Op, styleKeyFacts } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { lengthOp, numberOp, plainTextOp } from './model';
 import { STYLE_FIELDS, type StyleFieldSpec } from './styleFieldSpecs';
 
-/** Style keys that do NOT inherit ([style.md] — among the panel's editable
- * subset only `backgroundColor` is non-inherited). They are dead controls at
- * the cascade root (`defaults.style`), so the defaults editor omits them; the
- * drift-guard test pins that the derived set stays exactly the inherited ones. */
-const NON_INHERITED_AT_ROOT = new Set<string>(['backgroundColor']);
-
-/** The `defaults.style` editable fields: the inherited subset of `STYLE_FIELDS`
- * (a cascade-root style only makes sense for inherited properties). */
+/** The `defaults.style` editable fields: the subset of `STYLE_FIELDS` the engine
+ * inherits. A key that does not inherit (`backgroundColor`) is a dead control at
+ * the cascade root, so the defaults editor omits it. */
 export const INHERITED_STYLE_FIELDS: readonly StyleFieldSpec[] = STYLE_FIELDS.filter(
-  (field) => !NON_INHERITED_AT_ROOT.has(field.key),
+  (field) => styleKeyFacts(field.key)?.inherited === true,
 );
 
 /** The currency codes the pickers suggest — the document currency and a data

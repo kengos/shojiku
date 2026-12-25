@@ -25,7 +25,7 @@ import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL, PANEL_SWATCH_TRIGGER } from '../ui/chrome';
 import { record } from '../wire/record';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS, readDefaultsView } from './defaultsModel';
-import { ENGINE_STYLE_DEFAULTS } from './engineDefaults';
+import { engineDefault } from './engineDefaults';
 import { applyPanelOp } from './model';
 import { StyleFieldInput } from './StyleFieldInput';
 import { fieldEditOp } from './schema/fieldEdit';
@@ -72,10 +72,10 @@ function fieldByKey(key: string) {
 const FONT_SIZE_FIELD = fieldByKey('fontSize');
 
 /** The engine default seeded into a defaults-style field: the locale's default
- * face for `fontFamily` (host-derived, may be absent), the static engine
- * default otherwise. */
+ * face for `fontFamily` (host-derived, may be absent), the catalog's
+ * initial value otherwise. */
 function seedFor(key: string, defaultFontFamily?: string): string | undefined {
-  return key === 'fontFamily' ? defaultFontFamily : ENGINE_STYLE_DEFAULTS[key];
+  return key === 'fontFamily' ? defaultFontFamily : engineDefault(key);
 }
 
 /** The document's default text colour as a swatch picker — the same primitive
@@ -136,7 +136,7 @@ function useStyleField({ controller, fontFamilies, defaultFontFamily }: Defaults
         key={spec.key}
         label={t(spec.labelKey)}
         value={view.style[spec.key]}
-        fallback={ENGINE_STYLE_DEFAULTS.color}
+        fallback={engineDefault('color')}
         onCommit={(v) => dispatch(defaultStyleOp(spec, v))}
       />
     ) : (

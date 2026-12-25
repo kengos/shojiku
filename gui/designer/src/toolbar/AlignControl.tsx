@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { usePopover } from '../hooks/usePopover';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
+import { engineDefault } from '../panel/engineDefaults';
 import { TOUR_ANCHORS } from '../tutorial/anchors';
 import { IconAlignCenter, IconAlignLeft, IconAlignRight } from '../ui/icons';
 import { TipBubble } from '../ui/TipBubble';
@@ -43,7 +44,7 @@ export function AlignControl({
   // A non-enum authored value shows the left glyph (the engine default) and
   // checks no row. `data-align` carries the SHOWN value for tests/tooling.
   const aligns = enumValues('TextAlign');
-  const shown = aligns.includes(active) ? active : 'left';
+  const shown = aligns.includes(active) ? active : engineDefault('textAlign');
   return (
     <div className="group/tip relative" ref={rootRef}>
       {open ? null : <TipBubble text={hintTitle(t('toolbar.align'), originHint(t, eff))} />}

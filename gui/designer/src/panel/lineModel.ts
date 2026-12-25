@@ -4,12 +4,12 @@
 // write it — but the write rules are the same: author only the property that
 // actually changed, and drop a key rather than authoring the engine's default.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { lineStyleInitial, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { MAX_STROKE_WIDTH } from './borderTypes';
 
 /** A line's stroke, as the panel edits it. `color: ''` = the engine default
- * (black); `style` is always concrete (`solid` when unauthored) so the select
+ * (black); `style` is always concrete (the engine's default when unauthored) so the select
  * shows the effective choice rather than an unlabelled empty option. */
 export interface LineStyleView {
   /** The authored width as text (`''` = unset, which draws at 1pt). */
@@ -24,10 +24,15 @@ function widthText(raw: unknown): string {
   return typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 ? String(raw) : '';
 }
 
-/** A keyword the engine accepts, else `solid` — an unknown in-memory value
+/** The stroke pattern the engine draws when none is authored. */
+function defaultStyle(): string {
+  return String(lineStyleInitial('style'));
+}
+
+/** A keyword the engine accepts, else the default — an unknown in-memory value
  * must not put a keyword in the picker that the engine would reject. */
 function styleValue(raw: unknown, known: readonly string[]): string {
-  return known.find((value) => value === raw) ?? 'solid';
+  return known.find((value) => value === raw) ?? defaultStyle();
 }
 
 /** Read the line's stroke at `path`. `known` is the keyword set the picker
@@ -51,7 +56,7 @@ export interface LineStyleEdit {
 }
 
 /** A scalar write, or a removal when the value is the engine's own default —
- * authoring `solid` or an empty colour would put a value in the file the user
+ * authoring the default pattern or an empty colour would put a value in the file the user
  * never chose. */
 function scalarOp(path: string, key: string, value: string | number | null): Op {
   const keys = ['style', key];
@@ -61,8 +66,7 @@ function scalarOp(path: string, key: string, value: string | number | null): Op 
 /** The ops for one edit, or `[]` when nothing changed. */
 export function lineStyleOps(path: string, view: LineStyleView, edit: LineStyleEdit): Op[] {
   if (edit.style !== undefined && edit.style !== view.style) {
-    // `solid` is the engine default: remove the key rather than author it.
-    return [scalarOp(path, 'style', edit.style === 'solid' ? null : edit.style)];
+    return [scalarOp(path, 'style', edit.style === defaultStyle() ? null : edit.style)];
   }
   if (edit.color !== undefined && edit.color !== view.color) {
     return [scalarOp(path, 'color', edit.color === '' ? null : edit.color)];

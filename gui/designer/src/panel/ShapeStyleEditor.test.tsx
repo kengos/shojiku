@@ -26,7 +26,12 @@ function Harness({ source = ELLIPSE }: { readonly source?: string }) {
   const editor = useEditor(source);
   return (
     <I18nProvider locale="en">
-      <ShapeStyleEditor view={readShapeStyle(editor.read, PATH)} path={PATH} controller={editor} />
+      <ShapeStyleEditor
+        defaultWidth="1"
+        view={readShapeStyle(editor.read, PATH)}
+        path={PATH}
+        controller={editor}
+      />
       <pre data-testid="doc">{editor.text}</pre>
       <button type="button" data-testid="undo" onClick={editor.undo}>
         undo

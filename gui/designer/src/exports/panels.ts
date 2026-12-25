@@ -19,7 +19,7 @@ export { FieldPalette, type FieldPaletteProps } from '../palette/FieldPalette';
 export { filterGroups } from '../palette/filter';
 export { type PaletteField, type PaletteGroup, readDefinitionsView } from '../palette/model';
 export { buildUsage, fieldUsage, groupUsage, type UsageIndex } from '../palette/usage';
-export { buildStyleFloor, ENGINE_STYLE_DEFAULTS } from '../panel/engineDefaults';
+export { buildStyleFloor, engineStyleDefaults } from '../panel/engineDefaults';
 export { PageSetup, type PageSetupProps } from '../panel/PageSetup';
 export { PropertyPanel, type PropertyPanelProps } from '../panel/PropertyPanel';
 // Page-setup model + reference data (pure; reused by any host building its own

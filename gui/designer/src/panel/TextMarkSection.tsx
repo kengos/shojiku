@@ -16,6 +16,7 @@
 // unticking the last named style through `keys: ['mark', 'styleNames']` would
 // take an otherwise-empty `mark: {}` — the always-drawn circle — with it.
 
+import { textMarkInitialOverrides } from '@shojiku/designer-core';
 import { useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { cascadeContext } from '../toolbar/cascade';
@@ -24,6 +25,7 @@ import { BTN_SM, INPUT } from '../ui/chrome';
 import { Field } from './fields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { hasCapability } from './itemPanelProps';
+import { display } from './itemView';
 import { MarkBindingFields } from './MarkBindingFields';
 import { readMark } from './markModel';
 import { applyPanelOp } from './model';
@@ -148,6 +150,7 @@ function TextMarkFields({ props, view }: { props: ItemPanelProps; view: TextMark
             />
           </div>
           <ShapeStyleEditor
+            defaultWidth={display(textMarkInitialOverrides().borderWidth)}
             view={readShapeStyle(controller.read, view.markPath)}
             path={view.markPath}
             controller={controller}

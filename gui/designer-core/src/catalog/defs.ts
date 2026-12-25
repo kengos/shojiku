@@ -53,8 +53,10 @@ export interface ItemBranch extends ObjectNode {
  * catalog carries each, with these keywords on them. */
 interface Defs {
   readonly Style: ObjectNode;
+  readonly LineStyle: ObjectNode;
   readonly Item: { readonly oneOf: readonly ItemBranch[] };
   readonly Span: { readonly 'x-shojiku-style-keys': readonly string[] };
+  readonly TextMark: { readonly 'x-shojiku-initial-overrides': Readonly<Record<string, unknown>> };
   readonly TemplateDefaults: {
     readonly properties: { readonly style: { readonly 'x-shojiku-style-keys': readonly string[] } };
   };

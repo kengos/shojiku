@@ -35,7 +35,7 @@ export function insertSnippet(
       return { type: 'rect', box: { w: 120, h: 60 }, style: { borderWidth: 1 } };
     case 'ellipse':
       // No `style`: a form mark's outline defaults to 1 pt black when NO layer
-      // authors a `borderWidth` (`DEFAULT_MARK_STROKE_PT`), because a mark's
+      // authors a `borderWidth` (the type's own initial value), because a mark's
       // visible geometry is its function — so it draws without authoring a
       // value the user never chose (the `line` precedent). The box IS
       // required: an unanchored ellipse with no positive `w`/`h` is skipped

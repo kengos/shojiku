@@ -20,11 +20,12 @@ import {
   withSide,
 } from './borderSides';
 import { type BorderProp, type BorderView, MAX_STROKE_WIDTH, type Pen } from './borderTypes';
+import { engineDefault } from './engineDefaults';
 
-/** The pen's `style` in wire form: `solid` authors nothing (the default), so an
+/** The pen's `style` in wire form: the engine's default authors nothing, so an
  * ordinary solid border stays a bare `borderWidth`. */
 function styleWire(style: string): string {
-  return style === 'solid' ? '' : style;
+  return style === engineDefault('borderStyle') ? '' : style;
 }
 
 /** Clamp a desired width per-side to the engine's 0..=1000 range (a hostile pen
@@ -128,7 +129,7 @@ function matchesPen(view: BorderView, side: Side, pen: Pen): boolean {
   return (
     view.width.effective[side] === pen.width &&
     view.color.effective[side] === pen.color &&
-    (view.style.effective[side] === '' ? 'solid' : view.style.effective[side]) === pen.style
+    (view.style.effective[side] || engineDefault('borderStyle')) === pen.style
   );
 }
 
