@@ -364,7 +364,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 144 files / 21588 lines; tests 290 files / 43401 lines
+### `layout` (L3) — 144 files / 21627 lines; tests 291 files / 43478 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -500,7 +500,7 @@ first sentence of its `//!` header.
 - `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
 - `src/tree/meta.rs` 44 — Resolved document metadata: what the PDF says the document IS.
 - `src/tree/round.rs` 108 — Rounded-corner vocabulary for the tree's boxes, and the one rounded-rectangle path builder both renderers replay.
-- `src/tree/stroke.rs` 15 — Stroke vocabulary for the tree's stroked primitives.
+- `src/tree/stroke.rs` 54 — Stroke vocabulary for the tree's stroked primitives, and the one rule both renderers read for what a stroke paints.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
 - `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
 - `src/wrap.rs` 140 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
@@ -511,21 +511,21 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 851 lines; tests 19 files / 2288 lines
+### `render-pdf` (L4) — 6 files / 860 lines; tests 20 files / 2494 lines
 
 - `src/annot.rs` 89 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
-- `src/draw.rs` 261 — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
+- `src/draw.rs` 270 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
 - `src/lib.rs` 127 — PDF rendering: draws a [`LayoutDocument`] with krilla.
 - `src/paint.rs` 95 — SVG paint -> krilla fill conversion (solid colors and linear/radial gradients) and the `Affine` -> krilla `Transform` conversion.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 111 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 6 files / 1051 lines; tests 17 files / 2761 lines
+### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3030 lines
 
 - `src/lib.rs` 275 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
-- `src/paint.rs` 256 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
+- `src/paint.rs` 251 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
 - `src/paint/gradient.rs` 75 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.
-- `src/paint/image.rs` 197 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
+- `src/paint/image.rs` 194 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 

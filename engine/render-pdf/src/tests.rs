@@ -11,6 +11,7 @@ mod marks;
 mod metadata;
 mod patterns;
 mod spans;
+mod strokes;
 mod text_position;
 mod unusable_geometry;
 mod vertical;

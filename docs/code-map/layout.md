@@ -643,7 +643,9 @@ Wire types stay in core; content measurement stays in layout.
   `rounded_rect_cmds` — the ONE rounded-rect path both renderers
   replay; `rect_cmds`, the square-corner outline its square branch
   returns and both backends' `rect_path` builds from); stroke vocabulary
-  in `tree/stroke.rs` (`Dash`). Shapes carry
+  in `tree/stroke.rs` (`Dash`; **`visible_stroke`** → `VisibleStroke`, the ONE
+  rule both renderers read for whether a stroke paints and whether its dash
+  is used). Shapes carry
   radius/dash/opacity/link; `LayoutItem::Path` (form marks),
   `LayoutItem::Clip` (the one nested node, renderer recursion capped);
   `TextBlock` carries spacing/trim/synthetics/`decorations` (a list: both

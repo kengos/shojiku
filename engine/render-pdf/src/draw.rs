@@ -13,7 +13,8 @@ use krilla::surface::Surface;
 use krilla::text::Font;
 use shojiku_image::{AssetKind, AssetStore, PathCmd, RasterFormat, SvgTree};
 use shojiku_layout::{
-    Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, rect_cmds, rounded_rect_cmds,
+    Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, VisibleStroke, rect_cmds,
+    rounded_rect_cmds, visible_stroke,
 };
 use std::collections::HashMap;
 
@@ -49,41 +50,48 @@ pub(crate) fn draw_item(
         }
         LayoutItem::Text(block) => draw_text(surface, block, embedded)?,
         LayoutItem::Rect(shape) => {
-            surface.set_fill(shape.fill.map(|color| solid_fill(color, shape.opacity)));
-            surface.set_stroke(shape.stroke.map(|color| {
-                let mut stroke = solid_stroke(color, shape.stroke_width, shape.opacity);
-                stroke.dash = dash_of(shape.dash);
-                stroke
-            }));
-            // A degenerate path (NaN from hostile metrics) is skipped
-            // rather than written into the PDF.
-            if let Some(path) = box_path(shape.x, shape.y, shape.w, shape.h, shape.radius) {
-                surface.draw_path(&path);
-            }
+            let fill = shape.fill.map(|color| solid_fill(color, shape.opacity));
+            let stroke = shape.stroke.and_then(|color| {
+                shape_stroke(color, shape.stroke_width, shape.dash, shape.opacity)
+            });
+            let path = box_path(shape.x, shape.y, shape.w, shape.h, shape.radius);
+            paint_path(surface, path, fill, stroke);
         }
         LayoutItem::Line(shape) => {
-            surface.set_fill(None);
-            let mut stroke = solid_stroke(shape.color, shape.width, shape.opacity);
-            stroke.dash = dash_of(shape.dash);
-            surface.set_stroke(Some(stroke));
-            if let Some(path) = line_path(shape.x1, shape.y1, shape.x2, shape.y2) {
-                surface.draw_path(&path);
-            }
+            let stroke = shape_stroke(shape.color, shape.width, shape.dash, shape.opacity);
+            let path = line_path(shape.x1, shape.y1, shape.x2, shape.y2);
+            paint_path(surface, path, None, stroke);
         }
         LayoutItem::Image(shape) => draw_image_shape(surface, shape, assets)?,
         LayoutItem::Path(shape) => {
-            surface.set_fill(shape.fill.map(|color| solid_fill(color, shape.opacity)));
-            surface.set_stroke(
-                shape
-                    .stroke
-                    .map(|color| round_stroke(color, shape.stroke_width, shape.opacity)),
-            );
-            if let Some(path) = svg_path(&shape.cmds) {
-                surface.draw_path(&path);
-            }
+            let fill = shape.fill.map(|color| solid_fill(color, shape.opacity));
+            let stroke = shape
+                .stroke
+                .and_then(|color| shape_stroke(color, shape.stroke_width, None, shape.opacity))
+                .map(rounded);
+            paint_path(surface, svg_path(&shape.cmds), fill, stroke);
         }
     }
     Ok(())
+}
+
+/// Paints `path` with `fill`, then `stroke`. With neither it draws nothing:
+/// krilla fills a path black when it is given no fill and no stroke. A
+/// degenerate path (NaN from hostile metrics) is skipped rather than
+/// written into the PDF.
+fn paint_path(
+    surface: &mut Surface<'_>,
+    path: Option<Path>,
+    fill: Option<Fill>,
+    stroke: Option<Stroke>,
+) {
+    let Some(path) = path else { return };
+    if fill.is_none() && stroke.is_none() {
+        return;
+    }
+    surface.set_fill(fill);
+    surface.set_stroke(stroke);
+    surface.draw_path(&path);
 }
 
 /// Draws one placed image (raster embed or SVG vector playback).
@@ -141,14 +149,11 @@ pub(crate) fn draw_svg(surface: &mut Surface<'_>, tree: &SvgTree, shape: &ImageS
         &tree.viewbox_to_box(shape.x, shape.y, shape.w, shape.h),
     ));
     for path in &tree.paths {
-        surface.set_fill(path.fill.as_ref().map(crate::paint::svg_fill));
-        surface.set_stroke(
-            path.stroke
-                .map(|color| solid_stroke(color, path.stroke_width, 1.0)),
-        );
-        if let Some(built) = svg_path(&path.cmds) {
-            surface.draw_path(&built);
-        }
+        let fill = path.fill.as_ref().map(crate::paint::svg_fill);
+        let stroke = path
+            .stroke
+            .and_then(|color| shape_stroke(color, path.stroke_width, None, 1.0));
+        paint_path(surface, svg_path(&path.cmds), fill, stroke);
     }
     surface.pop();
 }
@@ -195,20 +200,6 @@ pub(crate) fn box_path(x: f64, y: f64, w: f64, h: f64, radius: Corners) -> Optio
     svg_path(&rounded_rect_cmds(x, y, w, h, radius))
 }
 
-/// The krilla dash for a layout dash pattern. Both intervals are
-/// strictly positive by construction (see the layout side's floor), and
-/// the phase is 0 so a pattern starts painted at the path's first point.
-pub(crate) fn dash_of(dash: Option<Dash>) -> Option<StrokeDash> {
-    let Dash { on, off } = dash?;
-    // krilla forwards the array to tiny-skia, which REJECTS a
-    // non-positive or non-finite interval by dropping the whole stroke.
-    // Falling back to solid keeps a hand-built tree visible.
-    (on.is_finite() && on > 0.0 && off.is_finite() && off > 0.0).then(|| StrokeDash {
-        array: vec![on as f32, off as f32],
-        offset: 0.0,
-    })
-}
-
 /// Builds a single segment path; `None` for degenerate coordinates.
 pub(crate) fn line_path(x1: f64, y1: f64, x2: f64, y2: f64) -> Option<Path> {
     let mut pb = PathBuilder::new();
@@ -236,13 +227,31 @@ pub(crate) fn solid_stroke(color: (f32, f32, f32), width: f64, opacity: f32) -> 
     }
 }
 
-/// A round-capped, round-joined stroke for form-mark paths (`ellipse`,
+/// The krilla stroke for a stroke of the layout tree or of an SVG path;
+/// `None` when [`visible_stroke`] says it paints nothing.
+fn shape_stroke(
+    color: (f32, f32, f32),
+    width: f64,
+    dash: Option<Dash>,
+    opacity: f32,
+) -> Option<Stroke> {
+    let VisibleStroke { width, dash } = visible_stroke(width, dash)?;
+    Some(Stroke {
+        dash: dash.map(|lengths| StrokeDash {
+            array: lengths.to_vec(),
+            offset: 0.0,
+        }),
+        ..solid_stroke(color, width.into(), opacity)
+    })
+}
+
+/// `stroke` with round caps and joins, for form-mark paths (`ellipse`,
 /// `checkbox` check) — butt caps / miter joins read as broken there.
-pub(crate) fn round_stroke(color: (f32, f32, f32), width: f64, opacity: f32) -> Stroke {
+fn rounded(stroke: Stroke) -> Stroke {
     Stroke {
         line_cap: LineCap::Round,
         line_join: LineJoin::Round,
-        ..solid_stroke(color, width, opacity)
+        ..stroke
     }
 }
 
