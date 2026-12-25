@@ -15,7 +15,7 @@ use serde_json::Value;
 use shojiku_core::{AlignItems, Bindings, EmptyBehavior, TableItem, VerticalAlign, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 
 use super::decoration;
 use super::flex::h_auto_shift;

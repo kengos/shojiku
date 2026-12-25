@@ -9,7 +9,7 @@
 //! line already determined (`known`); only a candidate with no known width
 //! is shaped, and at most [`MAX_SHAPINGS`] of those are.
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::wrap::no_line_end;
 
 /// The most candidate prefixes one clamp shapes by themselves. A candidate

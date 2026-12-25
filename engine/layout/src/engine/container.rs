@@ -6,7 +6,7 @@ use shojiku_core::{BindingScope, ContainerItem, ImageItem, MAX_CONTAINER_DEPTH, 
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use crate::boxes::translate_boxes;
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::tree::{ClipShape, Corners, LayoutItem};
 
 use super::{Atom, Basis, Ctx, placed_box, translate};

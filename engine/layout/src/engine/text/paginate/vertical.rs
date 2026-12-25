@@ -13,7 +13,7 @@
 //! unrelated overflow landing in the same window cannot trip it.
 
 use crate::boxes::PlacedBox;
-use crate::engine::overflow::{exceeds, fit_count};
+use crate::fit::{exceeds, fit_count};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use shojiku_diagnostics::DiagnosticCode as Code;
 use shojiku_layout_box::ResolvedBox;

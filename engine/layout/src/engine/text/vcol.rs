@@ -6,7 +6,7 @@
 
 use std::ops::Range;
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::font::vertical::{centered_on_axis, char_down, column_axis, combined_advance, em_right};
 use crate::font::{FontFace, RunOptions, vertical_extent};
 use crate::tree::DecorationSpec;
