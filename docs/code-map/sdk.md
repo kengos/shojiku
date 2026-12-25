@@ -549,6 +549,10 @@ both subprocess SDKs script.
   environment composed by `env.go`. `requireReport` is the ABI check's
   counterpart — one `capabilities` call per binary, MUTEX-guarded because a
   Go client is documented as safe for concurrent use.
+- `templateroot.go` — the same union-of-platforms rules, resolving to PATHS.
+  `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
+  answers a relative path with a relative one, and leaves `..` to it: only the
+  start of the path goes through `filepath.Abs`, which removes `..` as text.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the
