@@ -235,7 +235,7 @@ first sentence of its `//!` header.
 - `src/template/items/generated.rs` 158 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
 - `src/template/kind.rs` 97 — [`ItemKind`] — an item's `type:` as a value, without the item.
 - `src/template/link.rs` 25 — Hyperlink wire (`link:`): a URL attached to a text/image item or span.
-- `src/template/marks.rs` 169 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (an always-drawn frame with a params-driven check).
+- `src/template/marks.rs` 169 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (a frame with a params-driven check).
 - `src/template/parse.rs` 12 — The template's parse entry point.
 - `src/template/repeat_flow.rs` 40 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in normal flow and paginating card-by-card.
 - `src/template/ruby.rs` 37 — Ruby (furigana) annotations on a text item: reading pairs matched against the item's resolved content at layout time.

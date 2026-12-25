@@ -26,7 +26,7 @@ pub(super) const KEYS: &[&str] = &[
     // Explicit flow page break (fresh-page no-op, so breaks collapse).
     "page_break",
     // Form marks — box-inscribed ellipse (circled-text / decoration) and a
-    // checkbox (always-drawn frame + params-driven check); presence binds
+    // checkbox (frame + params-driven check); presence binds
     // via `data: { key, equals }`, geometry stays template-fixed.
     "ellipse",
     "checkbox",
