@@ -84,7 +84,7 @@ internal sealed class TemplateRoot
         {
             return File.ReadAllText(file, System.Text.Encoding.UTF8);
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        catch (Exception error) when (IsSystemFailure(error))
         {
             throw new RejectedException("template_unreadable", "the template could not be read", error.Message);
         }
@@ -100,20 +100,10 @@ internal sealed class TemplateRoot
     {
         try
         {
-            var root = RealPath.Of(path);
-            var real = RealPath.Of(file);
-            if (!System.IO.Path.Exists(real))
-            {
-                throw new FileNotFoundException($"no file at {file}, or no permission to reach it");
-            }
-
-            if (!IsInside(real, root))
-            {
-                throw new RejectedException(
-                    "definitions_escapes_root",
-                    "the definitions file resolves outside the template root");
-            }
-
+            var real = Inside(
+                file,
+                "definitions_escapes_root",
+                "the definitions file resolves outside the template root");
             var bytes = RegularFile.Read(real, OperatingSystem.IsWindows())
                 ?? throw UnreadableDefinitions("the file is not a regular file");
             return StrictUtf8.GetString(bytes);
@@ -122,7 +112,7 @@ internal sealed class TemplateRoot
         {
             throw UnreadableDefinitions("the file is not valid UTF-8");
         }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        catch (Exception error) when (IsSystemFailure(error))
         {
             throw UnreadableDefinitions(error.Message);
         }
@@ -134,50 +124,65 @@ internal sealed class TemplateRoot
             $"the definitions file `{Text.Bounded(definitions.Name)}` could not be read",
             reason);
 
+    /// <remarks>
+    /// Whether there is a directory at all is asked first and here, so that a
+    /// link to a file is no template wherever it leads.
+    /// </remarks>
+    private string Contained(string directory)
+    {
+        try
+        {
+            if (!Directory.Exists(RealPath.Of(path)) || !Directory.Exists(RealPath.Of(directory)))
+            {
+                throw new DirectoryNotFoundException($"no directory at {directory}");
+            }
+
+            return Inside(
+                directory,
+                "template_escapes_root",
+                "the template resolves outside the template root");
+        }
+        catch (Exception error) when (IsSystemFailure(error))
+        {
+            throw new RejectedException("template_not_found", "no template by that name", error.Message);
+        }
+    }
+
     /// <summary>
     /// The check a name-shape rule cannot make.
     /// </summary>
     /// <remarks>
     /// After following whatever the filesystem has there, is the answer still
     /// inside the root? A symlink is what this exists for — it passes every rule
-    /// above and still points out.
+    /// a name has and still points out.
     /// <para>
     /// The existence check is explicit: <see cref="RealPath"/> does NOT fail for
-    /// a path that is not there, so a missing template would resolve happily and
-    /// fall through to a confusing read error. And the containment test is
-    /// STRUCTURAL rather than a string prefix compare, which a sibling directory
-    /// named <c>root-evil</c> would beat.
+    /// a path that is not there. And the containment test is STRUCTURAL rather
+    /// than a string prefix compare, which a sibling directory named
+    /// <c>root-evil</c> would beat.
     /// </para>
     /// <para>
     /// The answer is the resolved path, and the files are opened through IT, so
-    /// that the directory opened is the one checked here.
+    /// that what is opened is what was checked here.
     /// </para>
     /// </remarks>
-    private string Contained(string directory)
+    /// <exception cref="RejectedException">It is outside: the caller's kind and message.</exception>
+    /// <exception cref="IOException">Nothing is there, or it cannot be reached.</exception>
+    private string Inside(string file, string kind, string message)
     {
-        string root;
-        string real;
-        try
+        var root = RealPath.Of(path);
+        var real = RealPath.Of(file);
+        if (!System.IO.Path.Exists(real))
         {
-            root = RealPath.Of(path);
-            real = RealPath.Of(directory);
-            if (!Directory.Exists(root) || !Directory.Exists(real))
-            {
-                throw new DirectoryNotFoundException($"no directory at {directory}");
-            }
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-        {
-            throw new RejectedException("template_not_found", "no template by that name", error.Message);
+            throw new FileNotFoundException($"no file at {file}, or no permission to reach it");
         }
 
-        if (IsInside(real, root))
-        {
-            return real;
-        }
-
-        throw new RejectedException("template_escapes_root", "the template resolves outside the template root");
+        return IsInside(real, root) ? real : throw new RejectedException(kind, message);
     }
+
+    /// <summary>What the file system throws for a path it cannot follow or read.</summary>
+    private static bool IsSystemFailure(Exception error) =>
+        error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException;
 
     /// <summary>Whether <paramref name="real"/> is the root or lies under it. Both are resolved paths.</summary>
     private static bool IsInside(string real, string root) =>
