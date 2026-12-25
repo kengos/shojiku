@@ -57,9 +57,12 @@ describe('the text circle wire the panel mirrors', () => {
 
   it('names the same default clearance, resolved against the font size', () => {
     const source = read('layout/src/engine/text/mark.rs');
-    const match = /const DEFAULT_PAD_EM: f64 = ([\d.]+);/.exec(source);
-    expect(match, 'DEFAULT_PAD_EM moved').not.toBeNull();
+    const match = /pub const TEXT_MARK_PADDING_EM: f64 = ([\d.]+);/.exec(
+      read('core/src/facts/keys.rs'),
+    );
+    expect(match, 'TEXT_MARK_PADDING_EM moved').not.toBeNull();
     expect(`${match?.[1]}em`).toBe(DEFAULT_MARK_PADDING);
+    expect(source).toContain('= shojiku_core::facts::TEXT_MARK_PADDING_EM;');
     // `%`, `em` and `rem` all resolve against the text's own size here, so a
     // percentage is safe to offer (unlike `rubySize`, which takes the parent width).
     expect(source).toMatch(/len\.resolve\(\s*size,\s*FontRel \{\s*em: size,\s*rem: size,/);

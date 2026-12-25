@@ -1792,8 +1792,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   style, a format or a data key says so (`x-shojiku-ref`); a node an older
   engine lacks names its capability key (`x-shojiku-capability`); a
   colour string or a 0–1 fraction says so (`x-shojiku-value-kind`:
-  `color`, `fraction`); a list's `overflowText` states its `+{count}`
-  initial; and the two forms of a line endpoint are tagged
+  `color`, `fraction`); every other key a template may leave out states the
+  value it then takes (`cellPadding` 4, `page.margin` 25), unless no one
+  value says it (a `box.direction` depends on `box.type`); and the two forms of a line endpoint are tagged
   (`x-shojiku-form`). No `default` is written: a form generator copies a
   `default` into the document, which would stop a key inheriting. The
   style facts are `shojiku_core::facts`, the same tables the layout guards

@@ -131,10 +131,14 @@ false`), no clap.
   generator writes a `default` into the document, which would stop a
   `Style` key inheriting or put a key an older engine lacks into the
   file), and `x-shojiku-initial`, `-inherited`, `-style-keys`, `-holds-content`,
-  `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind` (plus
-  `x-shojiku-initial` on `Item.list.overflowText` from
-  `facts::LIST_OVERFLOW_TEXT`) — and `merge`, which writes them and returns
+  `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind` — and `merge`, which writes them and returns
   the addresses that named no node.
+  `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
+  with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
+  `UNSTATED_ANYWHERE`: the optional keys with no one value, with why;
+  `initials/tests.rs` holds each optional catalog key to one of the lists,
+  `initials/tests/drawn.rs` lays out a template per stated key (unset =
+  stated value ≠ another value).
   `facts/refs.rs` — `RefKind` (item / style / format / dataKey), the named
   references, every `styleNames`/`alternateStyleNames` list by name, and
   `NOT_REFERENCES` for the reference-shaped names that are not one;

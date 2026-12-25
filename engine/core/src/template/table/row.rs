@@ -60,7 +60,8 @@ pub struct RowSpec {
 impl RowSpec {
     /// Effective `minHeight` (default 24pt).
     pub fn min_height(&self) -> Length {
-        self.min_height.unwrap_or(Length::Pt(24.0))
+        self.min_height
+            .unwrap_or(Length::Pt(crate::facts::ROW_MIN_HEIGHT_PT))
     }
 
     /// Whether the author wrote nothing — skipped on serialization so a

@@ -7,7 +7,7 @@
 //! the rest, which a validator ignores:
 //!
 //! - `x-shojiku-initial` on each `Style.<key>` and `LineStyle.<key>`, and on
-//!   a list's `overflowText`. NOT
+//!   every other key with one value for being unset ([`initials`]). NOT
 //!   `default`: a form generator writes a `default` into the document, and a
 //!   written `fontSize: 10` would stop the key inheriting — or, on a key an
 //!   older engine lacks, be refused at parse;
@@ -39,6 +39,7 @@ use shojiku_core::facts::{self, ScalarRange, Surface};
 use shojiku_core::{ItemKind, StyleKey};
 
 pub mod capabilities;
+pub mod initials;
 pub mod kinds;
 pub mod refs;
 #[cfg(test)]
@@ -87,11 +88,9 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
     }
     bounds(&mut out, "LineStyle.width", facts::LINE_WIDTH);
     bounds(&mut out, "LineStyle.opacity", facts::OPACITY);
-    out.push(ext(
-        "Item.list.overflowText",
-        "x-shojiku-initial",
-        json!(facts::LIST_OVERFLOW_TEXT),
-    ));
+    for (node, value) in initials::stated() {
+        out.push(ext(node, "x-shojiku-initial", value));
+    }
     for (node, surface) in styled_nodes() {
         let keys: Vec<&str> = facts::keys()
             .filter(|key| facts::takes(surface, *key))

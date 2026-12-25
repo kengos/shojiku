@@ -177,16 +177,17 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 86 files / 10351 lines; tests 98 files / 14634 lines
+### `core` (L1) — 87 files / 10380 lines; tests 98 files / 14634 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
 - `src/error.rs` 193 — The crate error type for parsing untrusted input artifacts.
-- `src/facts.rs` 55 — The engine's per-key facts about the style wire, as data.
+- `src/facts.rs` 60 — The engine's per-key facts about the style wire, as data.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
-- `src/facts/initial.rs` 107 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
+- `src/facts/initial.rs` 103 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
+- `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
 - `src/facts/paint.rs` 138 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
@@ -231,7 +232,7 @@ first sentence of its `//!` header.
 - `src/template/formats.rs` 126 — Template presentation defaults: the `defaults:` block (root style + per-type format defaults) and the top-level `formats:` named registry — the CSS-`:root` analog that lets a document say "dates look like THIS everywhere" while placements stay `data: { key }`.
 - `src/template/imposition.rs` 207 — Container and imposition (n-up) items: nested boxes, the `repeat` grid spec, and their hostile-input caps.
 - `src/template/items.rs` 174 — Leaf items: text (static/interpolated/bound), rect, line, image, and page-number.
-- `src/template/items/generated.rs` 156 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
+- `src/template/items/generated.rs` 158 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
 - `src/template/kind.rs` 97 — [`ItemKind`] — an item's `type:` as a value, without the item.
 - `src/template/link.rs` 25 — Hyperlink wire (`link:`): a URL attached to a text/image item or span.
 - `src/template/marks.rs` 169 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (an always-drawn frame with a params-driven check).
@@ -240,9 +241,9 @@ first sentence of its `//!` header.
 - `src/template/ruby.rs` 37 — Ruby (furigana) annotations on a text item: reading pairs matched against the item's resolved content at layout time.
 - `src/template/sections.rs` 44 — Where a template's items live: the header band, the body and the footer band, each with the template path its diagnostics are addressed under.
 - `src/template/spans.rs` 47 — Inline rich-text spans: styled fragments inside one text item.
-- `src/template/table.rs` 175 — Data-driven tables: columns, row spec, header spec, and empty-data behavior.
+- `src/template/table.rs` 176 — Data-driven tables: columns, row spec, header spec, and empty-data behavior.
 - `src/template/table/column.rs` 84 — Table columns: what one column binds and renders per row — a bound value (text / QR / image) or a freely composed `cell:` sub-template.
-- `src/template/table/row.rs` 90 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
+- `src/template/table/row.rs` 91 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
 - `src/template/visibility.rs` 75 — Params-conditional visibility: the `visible:` key every item carries.
 - `src/testing.rs` 15 — What this crate's unit tests share.
 - `src/validate.rs` 238 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
@@ -527,7 +528,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 46 files / 5537 lines; tests 47 files / 6445 lines
+### `authoring` (L5) — 47 files / 5776 lines; tests 49 files / 6966 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -556,8 +557,9 @@ first sentence of its `//!` header.
 - `src/reference/annotate.rs` 45 — Merging the annotation layer into the derived catalog.
 - `src/reference/annotations.rs` 295 ▲ — The annotation layer's RULE: every catalog node carries prose, and every annotation names a real node.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
-- `src/reference/facts.rs` 177 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
+- `src/reference/facts.rs` 176 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/capabilities.rs` 230 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/initials.rs` 240 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
 - `src/reference/facts/kinds.rs` 37 — Which catalog values carry a meaning their JSON type does not say: a string that is a colour, a number that is a fraction of one.
 - `src/reference/facts/refs.rs` 91 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, or a key of the params data.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.

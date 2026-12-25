@@ -144,7 +144,9 @@ pub struct PageNumberItem {
 impl PageNumberItem {
     /// Effective format template (default `{page} / {pages}`).
     pub fn format(&self) -> &str {
-        self.format.as_deref().unwrap_or("{page} / {pages}")
+        self.format
+            .as_deref()
+            .unwrap_or(crate::facts::PAGE_NUMBER_FORMAT)
     }
 }
 

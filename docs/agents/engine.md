@@ -187,6 +187,14 @@ catalog. Three choices in that mapping are deliberate:
   from its container (and a key an older engine lacks is then refused at
   parse). The initial value is `x-shojiku-initial`, with
   `x-shojiku-initial-overrides` on the surfaces that start a key elsewhere.
+  Keys outside `Style` carry it too (`reference/facts/initials.rs`): a key
+  whose unset value depends on something else (`columnGap` takes `gap`)
+  carries none and is listed there with the reason, so a new optional key
+  has to be placed, unless its name is one that means the same everywhere
+  (`id`, `style`, `visible`) or its whole shape is listed. The value is for showing: writing it into a
+  template can add a warning, or an error for a table column's `type` beside
+  `cell`. A test lays out a template with each key unset, at its
+  stated value and at another one, which holds the table to the engine.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the
   numbers, and a validator running format as an assertion may refuse a

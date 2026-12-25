@@ -44,6 +44,12 @@ platform binaries.
   keeping its own table of key names. A list's `overflowText` now states
   its initial value, `+{count}`, the same text the engine draws when it is
   unset.
+- **The key catalog states the unset value of keys outside `Style` too.**
+  64 more keys carry `x-shojiku-initial`, such as a table's `cellPadding`
+  (4), `row.minHeight` (24), `page.margin` (25) and a band's `repeat`
+  (`every_page`), so an editor can show the value in effect for a key the
+  template leaves out. A key with no single unset value, such as
+  `columnGap` (it takes `gap`) or `box.w`, carries none.
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is

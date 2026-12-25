@@ -39,12 +39,14 @@
         "x": {
           "description": "Horizontal shift of the resolved anchor point, in points.",
           "format": "double",
-          "type": "number"
+          "type": "number",
+          "x-shojiku-initial": 0
         },
         "y": {
           "description": "Vertical shift of the resolved anchor point, in points.",
           "format": "double",
-          "type": "number"
+          "type": "number",
+          "x-shojiku-initial": 0
         }
       },
       "type": "object"
@@ -77,7 +79,8 @@
               "type": "null"
             }
           ],
-          "description": "Which pages this band is drawn on. Defaults to `every_page`."
+          "description": "Which pages this band is drawn on. Defaults to `every_page`.",
+          "x-shojiku-initial": "every_page"
         }
       },
       "type": "object"
@@ -117,7 +120,8 @@
             }
           ],
           "description": "Which data this binding resolves against. Defaults to `element` inside a table row, a repeat cell or a card, and to the top-level params everywhere else.",
-          "x-shojiku-capability": "binding.scope"
+          "x-shojiku-capability": "binding.scope",
+          "x-shojiku-initial": "element"
         }
       },
       "required": [
@@ -165,7 +169,8 @@
                   "type": "null"
                 }
               ],
-              "description": "The vertical space in points between stacked items."
+              "description": "The vertical space in points between stacked items.",
+              "x-shojiku-initial": 0
             },
             "items": {
               "description": "The items to stack, in document order.",
@@ -222,21 +227,25 @@
             "bottom": {
               "description": "The bottom side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
               "type": "string",
+              "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "left": {
               "description": "The left side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
               "type": "string",
+              "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "right": {
               "description": "The right side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
               "type": "string",
+              "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "top": {
               "description": "The top side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
               "type": "string",
+              "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             }
           },
@@ -255,19 +264,23 @@
           "properties": {
             "bottom": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The bottom side's stroke pattern: one `BorderStyleKind` keyword."
+              "description": "The bottom side's stroke pattern: one `BorderStyleKind` keyword.",
+              "x-shojiku-initial": "solid"
             },
             "left": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The left side's stroke pattern: one `BorderStyleKind` keyword."
+              "description": "The left side's stroke pattern: one `BorderStyleKind` keyword.",
+              "x-shojiku-initial": "solid"
             },
             "right": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The right side's stroke pattern: one `BorderStyleKind` keyword."
+              "description": "The right side's stroke pattern: one `BorderStyleKind` keyword.",
+              "x-shojiku-initial": "solid"
             },
             "top": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The top side's stroke pattern: one `BorderStyleKind` keyword."
+              "description": "The top side's stroke pattern: one `BorderStyleKind` keyword.",
+              "x-shojiku-initial": "solid"
             }
           },
           "type": "object"
@@ -297,22 +310,26 @@
             "bottom": {
               "description": "The bottom side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number"
+              "type": "number",
+              "x-shojiku-initial": 0
             },
             "left": {
               "description": "The left side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number"
+              "type": "number",
+              "x-shojiku-initial": 0
             },
             "right": {
               "description": "The right side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number"
+              "type": "number",
+              "x-shojiku-initial": 0
             },
             "top": {
               "description": "The top side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number"
+              "type": "number",
+              "x-shojiku-initial": 0
             }
           },
           "type": "object"
@@ -398,7 +415,8 @@
               "type": "null"
             }
           ],
-          "description": "Space between cells along a line, which is what separates workbook-style boxes. Defaults to 0."
+          "description": "Space between cells along a line, which is what separates workbook-style boxes. Defaults to 0.",
+          "x-shojiku-initial": 0
         },
         "charsPerLine": {
           "description": "Cells per line. Required, and at least 1.",
@@ -415,7 +433,8 @@
               "type": "null"
             }
           ],
-          "description": "Space between lines, which is the ruby band. Defaults to 0. Ruby for the FIRST line draws outside the grid, so reserve room with box padding or leftover box width."
+          "description": "Space between lines, which is the ruby band. Defaults to 0. Ruby for the FIRST line draws outside the grid, so reserve room with box padding or leftover box width.",
+          "x-shojiku-initial": 0
         },
         "lines": {
           "description": "Lines per sheet. Required, and at least 1.",
@@ -466,7 +485,8 @@
               "type": "null"
             }
           ],
-          "description": "Object-fit for a `type: image` column, with the same meanings as the `image` item. Defaults to `contain`; `cover` and `none` overflow is clipped. On any other column it warns `ignored_column_key`."
+          "description": "Object-fit for a `type: image` column, with the same meanings as the `image` item. Defaults to `contain`; `cover` and `none` overflow is clipped. On any other column it warns `ignored_column_key`.",
+          "x-shojiku-initial": "contain"
         },
         "id": {
           "description": "A stable name for this column, giving one box-index placement per cell — the header cell included — inset by the cell padding.",
@@ -505,7 +525,8 @@
             }
           ],
           "description": "How the bound value renders. Defaults to `text`. Meaningful only beside `data`; on a `cell:` column it is a `column_content_conflict`.",
-          "x-shojiku-capability": "table.column.type"
+          "x-shojiku-capability": "table.column.type",
+          "x-shojiku-initial": "text"
         },
         "width": {
           "anyOf": [
@@ -725,7 +746,8 @@
               "type": "null"
             }
           ],
-          "description": "The bottom side's spacing. `%` resolves against the parent's WIDTH, not its height."
+          "description": "The bottom side's spacing. `%` resolves against the parent's WIDTH, not its height.",
+          "x-shojiku-initial": 0
         },
         "left": {
           "anyOf": [
@@ -736,7 +758,8 @@
               "type": "null"
             }
           ],
-          "description": "The left side's spacing. `%` resolves against the parent's width."
+          "description": "The left side's spacing. `%` resolves against the parent's width.",
+          "x-shojiku-initial": 0
         },
         "right": {
           "anyOf": [
@@ -747,7 +770,8 @@
               "type": "null"
             }
           ],
-          "description": "The right side's spacing. `%` resolves against the parent's width."
+          "description": "The right side's spacing. `%` resolves against the parent's width.",
+          "x-shojiku-initial": 0
         },
         "top": {
           "anyOf": [
@@ -758,7 +782,8 @@
               "type": "null"
             }
           ],
-          "description": "The top side's spacing. `%` resolves against the parent's WIDTH, as the CSS margin and padding rule says, so a vertical edge stays definite inside an auto-height container."
+          "description": "The top side's spacing. `%` resolves against the parent's WIDTH, as the CSS margin and padding rule says, so a vertical edge stays definite inside an auto-height container.",
+          "x-shojiku-initial": 0
         }
       },
       "type": "object"
@@ -1000,7 +1025,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "x-shojiku-initial": 1
         },
         "direction": {
           "anyOf": [
@@ -1011,7 +1037,8 @@
               "type": "null"
             }
           ],
-          "description": "The order cells fill in. Defaults to `row`."
+          "description": "The order cells fill in. Defaults to `row`.",
+          "x-shojiku-initial": "row"
         },
         "gap": {
           "anyOf": [
@@ -1023,7 +1050,8 @@
             }
           ],
           "description": "Both axes at once, the CSS shorthand. Defaults to 0; a per-axis key wins over it.",
-          "x-shojiku-capability": "repeat.grid.gap"
+          "x-shojiku-capability": "repeat.grid.gap",
+          "x-shojiku-initial": 0
         },
         "rowGap": {
           "anyOf": [
@@ -1043,7 +1071,8 @@
           "type": [
             "integer",
             "null"
-          ]
+          ],
+          "x-shojiku-initial": 1
         }
       },
       "type": "object"
@@ -1440,7 +1469,8 @@
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "x-shojiku-initial": true
             },
             "box": {
               "anyOf": [
@@ -1460,7 +1490,8 @@
               "type": [
                 "number",
                 "null"
-              ]
+              ],
+              "x-shojiku-initial": 4.0
             },
             "columns": {
               "description": "The table's columns, in the order they are drawn. Required.",
@@ -1482,7 +1513,8 @@
                   "type": "null"
                 }
               ],
-              "description": "What an empty bound array produces. Defaults to `collapse`."
+              "description": "What an empty bound array produces. Defaults to `collapse`.",
+              "x-shojiku-initial": "collapse"
             },
             "header": {
               "anyOf": [
@@ -1516,7 +1548,8 @@
                 "boolean",
                 "null"
               ],
-              "x-shojiku-capability": "table.keepTogether"
+              "x-shojiku-capability": "table.keepTogether",
+              "x-shojiku-initial": false
             },
             "mergeEmptyCells": {
               "description": "Whether empty text cells in a body row merge the way a spreadsheet merges cells: an empty cell joins the nearest non-empty cell to its left, which extends rightward over it. An empty cell with no value to its left stays its own cell, so a leading run and an all-empty row draw as authored; put a section heading in the first column to have it read as one wide cell. The merged cell is the absorbing column's own, so that column's `style` (its `textAlign` above all) governs the whole merged width. Defaults to false. Absorbed cells lose their column-`id` placement, and QR, image and `cell:` cells always count as content.",
@@ -1524,14 +1557,16 @@
                 "boolean",
                 "null"
               ],
-              "x-shojiku-capability": "table.mergeEmptyCells"
+              "x-shojiku-capability": "table.mergeEmptyCells",
+              "x-shojiku-initial": false
             },
             "repeatHeader": {
               "description": "Whether the header row is redrawn on continuation pages. Defaults to true. Inert outside a flow body.",
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "x-shojiku-initial": true
             },
             "row": {
               "$ref": "#/$defs/RowSpec",
@@ -1622,7 +1657,8 @@
               "type": [
                 "string",
                 "null"
-              ]
+              ],
+              "x-shojiku-initial": "{page} / {pages}"
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
@@ -1736,7 +1772,8 @@
                   "type": "null"
                 }
               ],
-              "description": "Mirrors CSS `object-fit`, always centred. Defaults to `contain`. `cover` and `none` clip anything past the content box, and an SVG clips under every fit because nothing stops a path being drawn outside its own viewBox."
+              "description": "Mirrors CSS `object-fit`, always centred. Defaults to `contain`. `cover` and `none` clip anything past the content box, and an SVG clips under every fit because nothing stops a path being drawn outside its own viewBox.",
+              "x-shojiku-initial": "contain"
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
@@ -1913,7 +1950,8 @@
                 }
               ],
               "description": "Where the grid starts. Defaults to `page`.",
-              "x-shojiku-capability": "repeat.breakBefore"
+              "x-shojiku-capability": "repeat.breakBefore",
+              "x-shojiku-initial": "page"
             },
             "cell": {
               "$ref": "#/$defs/ContainerItem",
@@ -1925,7 +1963,8 @@
                 "boolean",
                 "null"
               ],
-              "x-shojiku-capability": "repeat.cutMarks"
+              "x-shojiku-capability": "repeat.cutMarks",
+              "x-shojiku-initial": false
             },
             "data": {
               "$ref": "#/$defs/Binding",
@@ -1985,7 +2024,8 @@
                   "type": "null"
                 }
               ],
-              "description": "The space between cards, resolving `%` against the region height. Defaults to 0; negative clamps to 0 and out-of-range drops with `length_out_of_range`."
+              "description": "The space between cards, resolving `%` against the region height. Defaults to 0; negative clamps to 0 and out-of-range drops with `length_out_of_range`.",
+              "x-shojiku-initial": 0
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
@@ -2067,7 +2107,8 @@
                   "type": "null"
                 }
               ],
-              "description": "How much damage the code tolerates. Defaults to `medium`. A higher level can need more modules for the same content, and content is capped at 1 KiB (`qr_content_too_long`) because params are untrusted and modules fan out into tree items. The level is a minimum: while the content still fits the same code size at a higher level, the code is drawn at that level."
+              "description": "How much damage the code tolerates. Defaults to `medium`. A higher level can need more modules for the same content, and content is capped at 1 KiB (`qr_content_too_long`) because params are untrusted and modules fan out into tree items. The level is a minimum: while the content still fits the same code size at a higher level, the code is drawn at that level.",
+              "x-shojiku-initial": "medium"
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
@@ -2324,7 +2365,8 @@
                   "type": "null"
                 }
               ],
-              "description": "Which line-breaking rule set assigns the cells."
+              "description": "Which line-breaking rule set assigns the cells.",
+              "x-shojiku-initial": "school"
             },
             "markup": {
               "anyOf": [
@@ -2395,7 +2437,8 @@
                   "type": "null"
                 }
               ],
-              "description": "Whether lines run left-to-right down the sheet or top-to-bottom with columns right-to-left."
+              "description": "Whether lines run left-to-right down the sheet or top-to-bottom with columns right-to-left.",
+              "x-shojiku-initial": "horizontal_tb"
             }
           },
           "required": [
@@ -2531,7 +2574,8 @@
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "x-shojiku-initial": false
             },
             "data": {
               "anyOf": [
@@ -2787,7 +2831,8 @@
             }
           ],
           "description": "Which data the key resolves against inside a cell. `element` is the default; `document` reads top-level params, which a page-global flag needs. Ignored on a table row condition, which warns `row_condition_scope_ignored`.",
-          "x-shojiku-capability": "binding.scope"
+          "x-shojiku-capability": "binding.scope",
+          "x-shojiku-initial": "element"
         }
       },
       "required": [
@@ -2845,7 +2890,8 @@
             }
           ],
           "description": "Mirrors CSS `align-items`: cross-axis alignment of the children. `stretch`, the default, fills an unset cross size. A cross-axis `auto` margin opts a child out, since an auto margin beats alignment everywhere else here too.",
-          "x-shojiku-capability": "box.flex"
+          "x-shojiku-capability": "box.flex",
+          "x-shojiku-initial": "stretch"
         },
         "columnGap": {
           "anyOf": [
@@ -2867,7 +2913,8 @@
             "integer",
             "null"
           ],
-          "x-shojiku-capability": "grid.span"
+          "x-shojiku-capability": "grid.span",
+          "x-shojiku-initial": 1
         },
         "columns": {
           "anyOf": [
@@ -2879,7 +2926,8 @@
             }
           ],
           "description": "The grid's column tracks: a COUNT, which splits the content width equally after the gaps, or a track LIST mixing lengths, `fr` weights and `auto`, where an `auto` track is sized to the widest cell placed in it. Defaults to one column. Without `box.type: grid` it warns `grid_key_ignored`.",
-          "x-shojiku-capability": "box.grid"
+          "x-shojiku-capability": "box.grid",
+          "x-shojiku-initial": 1
         },
         "direction": {
           "anyOf": [
@@ -2903,7 +2951,8 @@
             }
           ],
           "description": "Mirrors CSS `flex-basis`, narrowed to two spellings. The main size this child STARTS FROM before `flexGrow` shares out the rest. `content`, the default, is its max-content width — the width at which its text would not wrap; `0` starts it at nothing so `flexGrow` divides the whole row, which is CSS's `flex: 1`. A length basis is deliberately not accepted, because `w` already sizes a child. A row key: a column child's basis is its content height, which the engine measures rather than letting you name.",
-          "x-shojiku-capability": "box.flexBasis"
+          "x-shojiku-capability": "box.flexBasis",
+          "x-shojiku-initial": "content"
         },
         "flexGrow": {
           "description": "Mirrors CSS `flex-grow`: this child's share of the LEFTOVER main-axis size, among the children with no authored size on that axis. Defaults to 0 — the CSS default, where nothing grows unless asked. A child key, so it is valid on a leaf; inert on a child with an authored main-axis size and under grid, where cells are track-sized. Works on both axes, each on its own main axis.",
@@ -2924,7 +2973,8 @@
             }
           ],
           "description": "The main-axis space between flex children, and the both-axes shorthand under grid, where the per-axis keys win. `%` resolves against the main-axis content size; negative becomes 0. Defaults to 0. Absolutely placed children ignore it.",
-          "x-shojiku-capability": "box.flex"
+          "x-shojiku-capability": "box.flex",
+          "x-shojiku-initial": 0
         },
         "h": {
           "anyOf": [
@@ -2947,7 +2997,8 @@
             }
           ],
           "description": "Mirrors CSS `justify-content`: how leftover main-axis space is distributed, which needs a definite main size — an auto-height column has none, so it is inert there. Under grid it distributes leftover width across tracks, which is meaningful only for a track list. Defaults to `start`. Negative free space degrades the CSS way.",
-          "x-shojiku-capability": "box.flex"
+          "x-shojiku-capability": "box.flex",
+          "x-shojiku-initial": "start"
         },
         "margin": {
           "anyOf": [
@@ -2959,7 +3010,8 @@
             }
           ],
           "description": "Outer spacing: a bare number for all four sides, or a per-side map whose UNSET SIDES ARE 0 rather than inherited. `%` resolves against the parent's WIDTH on all four sides, the CSS margin rule, so vertical edges stay definite inside auto-height containers. Flow siblings space additively with `gap` — there is no margin collapse. Negative values are allowed; a side may also be `auto`, which absorbs free space under flex placement and horizontally in a flow, and resolves to 0 elsewhere. Positional shorthand strings are rejected with a pointer to the map form, and the bare string `auto` likewise.",
-          "x-shojiku-capability": "box.margin"
+          "x-shojiku-capability": "box.margin",
+          "x-shojiku-initial": 0
         },
         "maxHeight": {
           "anyOf": [
@@ -3019,7 +3071,8 @@
             }
           ],
           "description": "Inner spacing, in the same forms as `margin` but without `auto` and without negative values. Insets the content WITHOUT growing the box, as border-box sizing implies: it narrows a text item's wrap width, a container's child basis, an image's fit box and a `repeat` cell. An auto height grows by the vertical padding; an explicit one does not, and content past the content box then warns. `rect` has no content and ignores it.",
-          "x-shojiku-capability": "box.padding"
+          "x-shojiku-capability": "box.padding",
+          "x-shojiku-initial": 0
         },
         "rowGap": {
           "anyOf": [
@@ -3041,7 +3094,8 @@
             "integer",
             "null"
           ],
-          "x-shojiku-capability": "grid.span"
+          "x-shojiku-capability": "grid.span",
+          "x-shojiku-initial": 1
         },
         "rows": {
           "anyOf": [
@@ -3065,7 +3119,8 @@
             }
           ],
           "description": "The layout mode for this box's children. Unset behaves like `flex`; `grid` is explicit-only, which is why grid keys never imply the mode on their own. Only meaningful on a box with children — on a leaf it warns `layout_key_on_leaf`.",
-          "x-shojiku-capability": "box.flex"
+          "x-shojiku-capability": "box.flex",
+          "x-shojiku-initial": "flex"
         },
         "w": {
           "anyOf": [
@@ -3176,15 +3231,18 @@
       "properties": {
         "margin": {
           "$ref": "#/$defs/PageMargin",
-          "description": "The printable-area insets, and with them the coordinate origin: `x: 0` and `y: 0` mean the margin corner for the bands, both body kinds and the flow region. The all-sides form is a bare POINT number only — one value with a unit is a parse error, and units go in the per-side map, whose unset sides are 0 rather than 25. Sides resolve `%` against the page WIDTH on all four edges, the CSS rule. Margins that would consume a whole page axis fall back to 0 on that axis with `page_margin_too_large`, so the origin always has positive room. Absolute items may use NEGATIVE coordinates to reach into the margin, which is bleed and crop-mark territory."
+          "description": "The printable-area insets, and with them the coordinate origin: `x: 0` and `y: 0` mean the margin corner for the bands, both body kinds and the flow region. The all-sides form is a bare POINT number only — one value with a unit is a parse error, and units go in the per-side map, whose unset sides are 0 rather than 25. Sides resolve `%` against the page WIDTH on all four edges, the CSS rule. Margins that would consume a whole page axis fall back to 0 on that axis with `page_margin_too_large`, so the origin always has positive room. Absolute items may use NEGATIVE coordinates to reach into the margin, which is bleed and crop-mark territory.",
+          "x-shojiku-initial": 25.0
         },
         "orientation": {
           "$ref": "#/$defs/Orientation",
-          "description": "The sheet's orientation, which swaps the two dimensions of a NAMED size. Defaults to `portrait`. It is a no-op for a custom size, which already states its dimensions literally, so nothing is double-swapped; that combination warns `orientation_ignored`."
+          "description": "The sheet's orientation, which swaps the two dimensions of a NAMED size. Defaults to `portrait`. It is a no-op for a custom size, which already states its dimensions literally, so nothing is double-swapped; that combination warns `orientation_ignored`.",
+          "x-shojiku-initial": "portrait"
         },
         "size": {
           "$ref": "#/$defs/PageSize",
-          "description": "The paper size: a named preset, or custom dimensions. Custom sides are absolute lengths — `%` is rejected, since there is no parent to resolve against — and each is capped at 14,400 pt, the PDF page limit."
+          "description": "The paper size: a named preset, or custom dimensions. Custom sides are absolute lengths — `%` is rejected, since there is no parent to resolve against — and each is capped at 14,400 pt, the PDF page limit.",
+          "x-shojiku-initial": "A4"
         }
       },
       "type": "object"
@@ -3216,7 +3274,8 @@
           "properties": {
             "edge": {
               "$ref": "#/$defs/AnchorEdge",
-              "description": "The anchor form's landing point on the target's border box: `top`, `right`, `bottom`, `left` or `center`, which is the default."
+              "description": "The anchor form's landing point on the target's border box: `top`, `right`, `bottom`, `left` or `center`, which is the default.",
+              "x-shojiku-initial": "center"
             },
             "item": {
               "description": "The anchor form's required key: the `id` of the item this endpoint attaches to. It makes the whole line absolutely positioned, and an id no item carries warns `anchor_unknown_target` and draws nothing.",
@@ -3319,7 +3378,8 @@
               "type": "null"
             }
           ],
-          "description": "The height an auto row grows from. Defaults to 24 pt."
+          "description": "The height an auto row grows from. Defaults to 24 pt.",
+          "x-shojiku-initial": 24.0
         },
         "style": {
           "$ref": "#/$defs/Style",
@@ -4009,7 +4069,8 @@
             "boolean",
             "null"
           ],
-          "x-shojiku-capability": "table.header.visuallyHidden"
+          "x-shojiku-capability": "table.header.visuallyHidden",
+          "x-shojiku-initial": false
         }
       },
       "type": "object"
@@ -4207,7 +4268,8 @@
               "type": "null"
             }
           ],
-          "description": "The clearance between the glyph band and the oval. Unset applies an em-proportional default with a perceptual OVERSHOOT baked in, since a round shape flush with the caps reads smaller than it is. A negative value clamps so the oval stays positive."
+          "description": "The clearance between the glyph band and the oval. Unset applies an em-proportional default with a perceptual OVERSHOOT baked in, since a round shape flush with the caps reads smaller than it is. A negative value clamps so the oval stays positive.",
+          "x-shojiku-initial": "0.4em"
         },
         "style": {
           "$ref": "#/$defs/Style",
@@ -4331,7 +4393,8 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "x-shojiku-initial": false
         },
         "equals": {
           "anyOf": [
@@ -4358,7 +4421,8 @@
               "type": "null"
             }
           ],
-          "description": "Which data the key resolves against inside a repeat cell. Defaults to `element`, so each element decides for itself; `document` is the escape a page-global flag needs."
+          "description": "Which data the key resolves against inside a repeat cell. Defaults to `element`, so each element decides for itself; `document` is the escape a page-global flag needs.",
+          "x-shojiku-initial": "element"
         }
       },
       "required": [
