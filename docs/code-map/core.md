@@ -315,14 +315,19 @@ injected at parse). The template model splits along CSS lines.
   Located::Path | Located::Key)` — a template's warning sets `path`, a
   definitions one only `key`. Called by the two `parse_*_reporting`
   entry points, not by `validate`.
-- `validate/schema.rs` — params-vs-schema validation (`required`,
-  type/range/length/enum — membership matches each `EnumEntry`'s VALUE,
-  `params_unknown_key` — the unknown subtree is NOT entered, the
-  hostile-recursion guard; blank values skip checks; locations in the
-  `key` arg, never `path`; values never echoed) + the definitions
-  quality walk (`definitions_format_ignored`,
-  `definitions_enum_labels_ignored` — labeled entries on a non-text
-  field).
+- `checks.rs` — the checks of definitions and of params against them, with
+  no diagnostics: `check_definitions` (a known `format` on a base type it
+  does not apply to, labeled `enum` entries on a non-text field) and
+  `check_params` (`required`, type/range/length/enum — membership matches
+  each `EnumEntry`'s VALUE, unknown keys — the unknown subtree is NOT
+  entered, the hostile-recursion guard; blank values skip checks). Each
+  hands a `Finding` (`checks/finding.rs`) to the caller's `Report` as it is
+  made. A finding's `key` is the document's own text, unbounded and
+  unsanitized; it holds no params string value.
+- `validate/schema.rs` — the one mapping of a `Finding` onto its
+  diagnostic (`params_*`, `definitions_format_ignored`,
+  `definitions_enum_labels_ignored`) and the words of its args; locations
+  in the `key` arg, never `path`.
 - `validate/document.rs` — the `document:` block: the two list caps plus
   the same interpolation-key and suspect-key checks the drawn strings
   get, addressed `document.<key>` / `document.<key>[n]`. Catalog-free —

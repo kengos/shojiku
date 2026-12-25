@@ -5,7 +5,7 @@
 //
 // Both mirror engine/core: `Schema::mapped` (the `(type, format)` → field-type
 // table, definitions/schema.rs) and the `definitions_enum_labels_ignored`
-// predicate (validate/schema.rs) — labels print only for a field whose mapped
+// predicate (checks.rs) — labels print only for a field whose mapped
 // type is plain text. Drift-pinned against those sources.
 
 import { record } from '../wire/record';

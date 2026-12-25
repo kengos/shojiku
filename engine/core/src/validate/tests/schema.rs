@@ -1,9 +1,10 @@
 //! Params-vs-schema validation: required keys, type/range/enum checks,
 //! unknown params keys, and the format-coherence warning. Edge cases
-//! (mismatch wording, non-object roots, format coherence) live in the
-//! child module.
+//! (mismatch wording, non-object roots, format coherence) live in
+//! `coherence`, the exact args and what they echo of the document in `echo`.
 
 mod coherence;
+mod echo;
 
 use super::*;
 
