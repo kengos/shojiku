@@ -1773,7 +1773,7 @@
     - keys: ["vertical_text_overflow"]
       cells:
         "Code": "`vertical_text_overflow`"
-        "Meaning": "a vertical text block needs `columns` columns (`needed` pt) but its box is `avail` pt wide. The flow paginator reads this code's PRESENCE as \"a policy already resolved this block's overflow\", so it places whole instead of paginating its columns"
+        "Meaning": "a vertical text block needs `columns` columns (`needed` pt) but its box is `avail` pt wide. The block is placed whole: its columns do not continue on another page. A block placed directly in a flow that only has too many columns does not warn: it continues on the next page"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["sheet_overflow"]
       cells:

@@ -198,9 +198,11 @@ impl Ctx<'_, '_> {
     /// columns than its content width holds (the warning every vertical
     /// surface shares).
     ///
-    /// The flow paginator reads this code's PRESENCE as "a policy already
-    /// resolved this block's overflow, so place it whole instead of
-    /// paginating its columns" — see `paginate::vertical`. That is why it
+    /// The flow paginator reads this code's PRESENCE as "place this block
+    /// whole instead of paginating its columns" — see `paginate::vertical`.
+    /// For a direct flow item it is pushed when not even one column fits,
+    /// or when a plain block's `shrink` still overflows at its floor. That
+    /// is why it
     /// is the vertical case's OWN code and not a shared one: the marker
     /// then cannot be tripped by an unrelated overflow landing in the
     /// same diagnostics window.

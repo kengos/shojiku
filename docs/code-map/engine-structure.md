@@ -177,13 +177,13 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 87 files / 10380 lines; tests 98 files / 14653 lines
+### `core` (L1) — 87 files / 10379 lines; tests 98 files / 14654 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
-- `src/error.rs` 193 — The crate error type for parsing untrusted input artifacts.
+- `src/error.rs` 192 — The crate error type for parsing untrusted input artifacts.
 - `src/facts.rs` 60 — The engine's per-key facts about the style wire, as data.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
 - `src/facts/initial.rs` 103 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
@@ -364,7 +364,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 143 files / 21581 lines; tests 290 files / 43401 lines
+### `layout` (L3) — 143 files / 21588 lines; tests 290 files / 43496 lines
 
 - `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -453,8 +453,8 @@ first sentence of its `//!` header.
 - `src/engine/text/metrics.rs` 130 — Inspect text-metrics builder: per-line baseline + cap/em band for an id-carrying horizontal text item, per-column axis + em band for a vertical one — so the Designer (and an AI patch loop) can snap overlays to the glyph band instead of pixel-measuring a preview.
 - `src/engine/text/overflow.rs` 213 — Text overflow policies: `shrink` (fit-to-box font scaling) and `ellipsis` (line clamp + `…`) for definite-height boxes.
 - `src/engine/text/overflow/clamp.rs` 89 — The cut-point search of the `…` clamp, separated from the shaping so the number of times it shapes can be counted and bounded.
-- `src/engine/text/paginate.rs` 273 ▲ — Long-text pagination: a flow text item taller than the flow region splits at the last fitting line and continues page by page, like table rows — instead of warning (`section_overflow`) and drawing over.
-- `src/engine/text/paginate/vertical.rs` 170 — Vertical column pagination: a flow vertical-writing block needing more columns than its box width holds continues on the NEXT page (fragments of whole columns, right-to-left reading order preserved) instead of extending left past the box.
+- `src/engine/text/paginate.rs` 274 ▲ — Long-text pagination: a flow text item taller than the flow region splits at the last fitting line and continues page by page, like table rows — instead of warning (`section_overflow`) and drawing over.
+- `src/engine/text/paginate/vertical.rs` 174 — Vertical column pagination: a flow vertical-writing block needing more columns than its box width holds continues on the NEXT page (fragments of whole columns, right-to-left reading order preserved) instead of extending left past the box.
 - `src/engine/text/resolve.rs` 201 — Binding resolution: the ONE place a bound params value becomes a display string.
 - `src/engine/text/rich.rs` 216 — Rich text blocks: resolving `spans` into styled runs on a uniform line grid — one shared baseline and line height per block, so mixed sizes sit on a baseline grid and long-text pagination keeps its uniform-line capacity math.
 - `src/engine/text/rich/lines.rs` 79 — Line positioning for rich blocks: alignment from summed run widths, then runs laid left to right on the block's shared baseline grid.
@@ -463,7 +463,7 @@ first sentence of its `//!` header.
 - `src/engine/text/ruby/cells.rs` 152 — Per-line glyph-cell builders for the ruby matcher: one [`Cell`] per arranged/shaped glyph of a drawn line, with rich runs re-based into the line's joined text so base locating works across span boundaries.
 - `src/engine/text/ruby/horizontal.rs` 126 — The horizontal ruby applier: readings as small horizontal blocks centered ABOVE their base run's em band, shrunk to the run's shaped width with the print floor, split proportionally when the base wraps across lines.
 - `src/engine/text/ruby/vertical.rs` 122 — The vertical ruby applier: readings as small upright vertical columns just right of their base run (JLREQ), shrunk to the run's shaped extent with the print floor, split proportionally when the base wraps across columns.
-- `src/engine/text/vblock.rs` 248 — Vertical plain-text block building.
+- `src/engine/text/vblock.rs` 250 — Vertical plain-text block building.
 - `src/engine/text/vcol.rs` 274 ▲ — Shared vertical-writing column geometry: per-column down-extent measurement, along-column `textAlign`, the logical `verticalAlign` column-stack shift, column-left stepping, and the down-extent `…` clamp.
 - `src/engine/text/voverflow.rs` 152 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
 - `src/engine/text/vrich.rs` 222 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.

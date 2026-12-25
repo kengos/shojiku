@@ -85,9 +85,12 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   structural mistake carries the field PATH and the YAML line/column
   instead of a bare location-less serde message. Plain-struct inputs
   (definitions, top-level template keys) get the full path + accurate
-  location; internally-tagged enums (`Body`/`Item`) truncate the path to
-  the enum boundary but the message still names the bad key and the
-  expected fields. Echoed key/path text is clipped at the error boundary.
+  location. Inside an internally-tagged enum (`Body`/`Item`) the parser
+  cuts the path at the enum boundary. An error in an item is then located
+  to the item's own path, with no line/column, and an unknown key on the
+  item is also given as `key`. The message still names the bad key and the
+  expected fields. Echoed text is clipped at the error boundary, so a long
+  message is cut.
 - **Page sizes**: named presets — ISO A (`A3`/`A4`/`A5`), JIS B
   (`B4`/`B5` — the Japanese B series), North American
   (`Letter`/`Legal`/`Tabloid`) — plus custom `{ w, h }`

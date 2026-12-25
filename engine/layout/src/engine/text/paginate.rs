@@ -109,10 +109,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
         layouter: &mut FlowLayouter,
     ) {
         let definite_h = text.box_.as_ref().is_some_and(|b| b.h.is_some());
-        // Mark the diagnostics high-water so the vertical arm can tell a
-        // policy-handled overflow (shrink at its floor warned) from a
-        // visible-behaving one (suppressed under `flow_text`) — only the
-        // latter paginates.
+        // Mark the diagnostics high-water so the vertical arm can tell
+        // whether the builder warned `vertical_text_overflow` for this item
+        // (not even one column fits, or a plain block's `shrink` still
+        // overflows at its floor): it then places the block whole. Under
+        // `flow_text` other column overflows do not warn, and paginate.
         let mark = self.diags.len();
         self.flow_text = true;
         self.ruby_anchors.clear();

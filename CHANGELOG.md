@@ -147,7 +147,8 @@ platform binaries.
   shows both refusals when you leave the field.
 - **A `shojiku_core::yaml::Value` read as a Rust type fails with
   `shojiku_core::yaml::TreeError`**, where it failed with
-  `serde::de::value::Error`. The message is word for word the same. Only
+  `serde::de::value::Error`. The message is the same, except where a null is
+  read as a list or a mapping: it now says that one is needed. Only
   Rust code that names the error type of `&Value`'s `Deserializer` has to
   change; `yaml::from_value` still returns a `YamlError`.
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
@@ -252,8 +253,6 @@ platform binaries.
   that thread more. The Rust crate gains
   `shojiku_core::yaml::MAX_ALIAS_EVENTS` and `DEEP_DOCUMENT_STACK` (the
   4 MiB the tests use), and `YamlErrorKind::OutOfRange` is gone.
-
-### Changed
 
 - **Definitions and params are read by a crate of their own,
   [`docdefs`](https://crates.io/crates/docdefs)**, so that another tool can
