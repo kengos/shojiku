@@ -104,6 +104,13 @@ platform binaries.
   refused, as one with `+` on the year already was. RFC 3339 offsets such as
   `+09:00` are not affected.
 
+- **A locale pack's symbol, name, unit or separator that contains a
+  placeholder is printed as written.** A pack's layouts were filled one
+  placeholder after another, so `symbol: "{amount}"` with `symbolFormat:
+  "{symbol} {amount}"` printed 1234 as `1,234 1,234`; it now prints
+  `{amount} 1,234`. The same holds for a currency name, a unit word or key
+  and a number separator. No shipped locale pack is affected.
+
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
   `maxWidth` and `minHeight` / `maxHeight`.** They used to ignore the bounds, so a `list`

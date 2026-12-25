@@ -284,15 +284,17 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 21 files / 2465 lines; tests 25 files / 4505 lines
+### `formatter` (L2) — 23 files / 2665 lines; tests 27 files / 4672 lines
 
-- `src/format.rs` 236 — `format(value, type, locale, options) -> string`
+- `src/format.rs` 238 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
 - `src/format/datetime.rs` 198 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
-- `src/format/money.rs` 125 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
+- `src/format/fill.rs` 26 — Filling the placeholders of a pack's layout (`"{symbol}{amount}"`) in one pass, so that a value which spells a placeholder is printed as written.
+- `src/format/money.rs` 121 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
 - `src/format/number.rs` 70 — Number rendering shared by every numeric type: precision clamping, trailing-zero trimming, and locale-separator grouping.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
-- `src/fuzz.rs` 28 — The harnesses the `formatter_pattern` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
+- `src/fuzz.rs` 35 — The harnesses the `formatter_pattern`, `formatter_amounts` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
+- `src/fuzz/amounts.rs` 169 — The `formatter_amounts` harness: one number formatted as a currency, a quantity and a percentage against a ja-JP pack with an overlaid value and layout tables, compared with the same layouts filled with marker characters.
 - `src/fuzz/paths.rs` 167 — The `formatter_pack_paths` harness: a locale pack's `fonts.uses` and an injected manifest through both bytes-first resolvers, and the one-path- segment rule for pack and locale ids.
 - `src/fuzz/pattern.rs` 153 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.
@@ -665,7 +667,7 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 29 files / 655 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 30 files / 671 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
@@ -679,6 +681,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/core_ruby.rs` 21 — Aozora ruby (`｜base《reading》`): a hand-written scanner over authored text, so the one core door that is not serde.
 - `fuzz_targets/core_template.rs` 23 — The template wire: arbitrary text through the authored-document parser.
 - `fuzz_targets/fetch_redirects.rs` 17 — A font face's `url:` and the `Location` of every redirect hop.
+- `fuzz_targets/formatter_amounts.rs` 16 — One number formatted as a currency, a quantity and a percentage, rendered against the ja-JP pack with a hostile overlay of its separators, symbols, names, unit words and layouts.
 - `fuzz_targets/formatter_fontpack.rs` 34 — A font pack's `manifest.yml`.
 - `fuzz_targets/formatter_langpack.rs` 15 — A locale pack's YAML.
 - `fuzz_targets/formatter_pack_paths.rs` 22 — A locale pack's `fonts.uses` and an injected font-pack manifest, resolved by both bytes-first resolvers.
