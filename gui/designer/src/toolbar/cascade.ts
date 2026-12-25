@@ -9,7 +9,7 @@
 // the toolbar. Registry names are attacker strings, so the named-style lookup
 // is own-property-guarded — never a prototype walk.
 
-import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
+import { formatPath, type PathSegment, parsePath, type ReadFn } from '@shojiku/designer-core';
 import { columnPathInfo } from '../panel/columnsModel';
 import { display } from '../panel/itemView';
 import { combineToken } from '../panel/typesettingModel';
@@ -93,25 +93,32 @@ function columnLayers(read: ReadFn, path: string): Record<string, unknown>[] {
   return rowLayer === undefined ? [table] : [rowLayer, table];
 }
 
-/** The ancestor LAYERS of `path`, innermost first: a table column's row band and
- * its table (see `columnLayers`), then the `container`-typed ancestor items. A
- * path that does not parse contributes none (the item layers still resolve). */
+/** The layers an item inside the node at `segments` inherits from that node: the
+ * node itself when it is a `container` item, else none. */
+function nodeLayers(read: ReadFn, segments: readonly PathSegment[]): Record<string, unknown>[] {
+  if (segments[segments.length - 1].kind !== 'index') {
+    return [];
+  }
+  const node = readRecord(read, formatPath(segments));
+  return node !== undefined && node.type === 'container' ? [node] : [];
+}
+
+/** The ancestor LAYERS of `path`, innermost first: one walk from the selected
+ * node outward, one path segment at a time. The selected node is the item layer
+ * and not an ancestor, so its own step adds only what a table column sits on
+ * (`columnLayers`). A path that does not parse contributes none (the item layers
+ * still resolve). */
 function ancestorLayers(read: ReadFn, path: string): Record<string, unknown>[] {
-  let segments: ReturnType<typeof parsePath>;
+  let segments: PathSegment[];
   try {
     segments = parsePath(path);
   } catch {
     return [];
   }
-  const out: Record<string, unknown>[] = columnLayers(read, path);
-  for (let k = segments.length - 2; k > 0; k--) {
-    if (segments[k].kind !== 'index') {
-      continue;
-    }
-    const ancestor = readRecord(read, formatPath(segments.slice(0, k + 1)));
-    if (ancestor !== undefined && ancestor.type === 'container') {
-      out.push(ancestor);
-    }
+  const out: Record<string, unknown>[] = [];
+  for (let end = segments.length; end > 0; end--) {
+    const step = segments.slice(0, end);
+    out.push(...(end === segments.length ? columnLayers(read, path) : nodeLayers(read, step)));
   }
   return out;
 }
