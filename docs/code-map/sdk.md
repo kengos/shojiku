@@ -619,15 +619,18 @@ both subprocess SDKs script.
 - `namerules.go` — the union-of-platforms rules as a calculation (name in,
   reason or "" out), shared with the definitions file name.
 - `templateroot.go` — those rules applied to a name, resolving to PATHS.
+  `resolve` follows the root ONCE and looks the name up in that real path;
+  the directory, `templates.yml` and the definitions file then each go
+  through `follow`, which refuses what leads out of the root with the
+  refusal its caller gives, and the CLI is handed the RESOLVED paths.
   `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
   answers a relative path with a relative one, and leaves `..` to it: only the
   start of the path goes through `filepath.Abs`, which removes `..` as text.
 - `definitionsfile.go` — the configured definitions file name as a value: the
   name, and whether every template must have it (a name somebody set, `""`
   included, which is refused). A calculation; `newSettings` builds it before
-  the engine is looked for and hands it to `templateRoot`, which for a
-  required file proves it inside the root, regular and `utf8.Valid`, then
-  passes the RESOLVED path to the CLI.
+  the engine is looked for and hands it to `templateRoot`, which also proves
+  a required file regular and `utf8.Valid`.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the

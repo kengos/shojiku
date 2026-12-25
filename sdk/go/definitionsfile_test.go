@@ -176,11 +176,69 @@ func TestWhileNoNameIsSetDefinitionsAreAsBefore(t *testing.T) {
 		tree.write("root/receipt/definitions.json", narrowDefinitions)
 		assertNothingUndeclared(t, generateRank(t, tree.client()))
 	})
-	t.Run("a definitions.yml linked out of the root is used", func(t *testing.T) {
+	t.Run("a directory is no definitions", func(t *testing.T) {
 		tree := newDefinitionsTree(t)
-		tree.link(tree.write("outside/definitions.yml", narrowDefinitions), "root/receipt/definitions.yml")
-		assertNarrowUsed(t, generateRank(t, tree.client()))
+		tree.mkdir("root/receipt/definitions.yml")
+		assertNothingUndeclared(t, generateRank(t, tree.client()))
 	})
+	for _, nowhere := range []linkCase{
+		{"a dangling link", "nowhere.yml"},
+		// There is nothing outside the root to have resolved to.
+		{"a dangling link out of the root", "../../outside/nowhere.yml"},
+		{"a link that never ends", "definitions.yml"},
+		{"a link through a file", "templates.yml/definitions.yml"},
+		{"a link to a directory in the root", "../_shared"},
+		{"a link to the root itself", ".."},
+	} {
+		t.Run(nowhere.name+" is no definitions", func(t *testing.T) {
+			tree := newDefinitionsTree(t)
+			tree.mkdir("root/_shared")
+			tree.link(nowhere.target, "root/receipt/definitions.yml")
+			assertNothingUndeclared(t, generateRank(t, tree.client()))
+		})
+	}
+}
+
+func TestADefinitionsYmlNobodyNamedMustBeInsideTheRoot(t *testing.T) {
+	for _, inside := range []linkCase{
+		{"a relative link", "../_shared/definitions.yml"},
+		{"an absolute link", "{dir}/root/_shared/definitions.yml"},
+	} {
+		t.Run(inside.name+" inside is followed", func(t *testing.T) {
+			tree := newDefinitionsTree(t)
+			tree.write("root/_shared/definitions.yml", narrowDefinitions)
+			tree.link(strings.ReplaceAll(inside.target, "{dir}", tree.dir), "root/receipt/definitions.yml")
+			tree.link("root", "alias")
+			assertNarrowUsed(t, generateRank(t, tree.client()))
+			assertNarrowUsed(t, generateRank(t, tree.client(WithTemplates(tree.path("alias")))))
+		})
+	}
+	for _, outside := range linksOutOfTheRoot("definitions.yml") {
+		t.Run(outside.name+" out of it is refused", func(t *testing.T) {
+			tree := newDefinitionsTree(t)
+			tree.write("outside/definitions.yml", narrowDefinitions)
+			tree.write("root-evil/definitions.yml", narrowDefinitions)
+			tree.link("../outside", "root/hop")
+			tree.link(strings.ReplaceAll(outside.target, "{dir}", tree.dir), "root/receipt/definitions.yml")
+			assertEscape(t, generateRank(t, tree.client()))
+		})
+	}
+}
+
+type linkCase struct{ name, target string }
+
+// linksOutOfTheRoot are the ways a link in a template's directory leads to
+// file, or to the directory holding it, outside the root. `{dir}` is the
+// directory above the root, which also holds `outside` and `root-evil`;
+// `root/hop` is a link to `outside`.
+func linksOutOfTheRoot(file string) []linkCase {
+	return []linkCase{
+		{"an absolute link", "{dir}/outside/" + file},
+		{"a relative link", "../../outside/" + file},
+		{"a link through another link", "../hop/" + file},
+		{"a link into a sibling sharing the root's prefix", "../../root-evil/" + file},
+		{"a link to a directory", "../../outside"},
+	}
 }
 
 func TestANamedDefinitionsFile(t *testing.T) {
@@ -322,7 +380,6 @@ func TestANamedDefinitionsFileThatIsALink(t *testing.T) {
 		tree.link(tree.write("outside/definitions.json", narrowDefinitions), "root/receipt/definitions.json")
 		assertEscape(t, generateRank(t, tree.client(named)))
 	})
-	// The same link is used while the name is not set, above.
 	t.Run("definitions.yml out of the root, once named", func(t *testing.T) {
 		tree := newDefinitionsTree(t)
 		tree.link(tree.write("outside/definitions.yml", narrowDefinitions), "root/receipt/definitions.yml")
@@ -372,6 +429,27 @@ func TestTheEngineIsHandedTheResolvedDefinitionsPath(t *testing.T) {
 	want, err := filepath.EvalSymlinks(shared)
 	if rejection != nil || err != nil || resolved.definitions != want {
 		t.Errorf("definitions = %q (%+v, %v), want %q", resolved.definitions, rejection, err, want)
+	}
+}
+
+func TestTheEngineIsHandedTheResolvedPathsWithNoNameSet(t *testing.T) {
+	tree := newDefinitionsTree(t)
+	tree.rename("root/receipt", "root/_shared")
+	tree.write("root/_shared/definitions.yml", narrowDefinitions)
+	tree.link("../_shared/templates.yml", "root/receipt/templates.yml")
+	tree.link("../_shared/definitions.yml", "root/receipt/definitions.yml")
+
+	resolved, rejection := (&templateRoot{path: tree.root}).resolve("receipt")
+
+	shared, err := filepath.EvalSymlinks(tree.path("root/_shared"))
+	if rejection != nil || err != nil {
+		t.Fatalf("rejection = %+v, err = %v", rejection, err)
+	}
+	if want := filepath.Join(shared, "templates.yml"); resolved.template != want {
+		t.Errorf("template = %q, want %q", resolved.template, want)
+	}
+	if want := filepath.Join(shared, "definitions.yml"); resolved.definitions != want {
+		t.Errorf("definitions = %q, want %q", resolved.definitions, want)
 	}
 }
 
