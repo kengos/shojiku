@@ -50,8 +50,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
     /// The max-content width of each `auto` column: the widest cell
     /// placed in it, within its `minWidth`/`maxWidth` and with its side
-    /// margins (`Ctx::outer_max_content`). Returns one entry per column, `0.0` for columns
-    /// that are not `auto` (they never read it).
+    /// margins (`Ctx::outer_max_content`). Returns one entry per column,
+    /// `0.0` for columns that are not `auto` (they never read it).
     ///
     /// Only children occupying a SINGLE column contribute. CSS spreads a
     /// spanning child's contribution across the tracks it covers; doing

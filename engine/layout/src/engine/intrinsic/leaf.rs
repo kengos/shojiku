@@ -1,6 +1,6 @@
 //! Per-kind max-content width: the text leaf and the container
 //! recursion. Every function here runs under the measure park its caller
-//! (`Ctx::max_content_width`) opened, and none of them place anything.
+//! opened, and none of them place anything.
 
 use shojiku_core::{ContainerItem, FlexDirection, OptBox, TextItem, WritingMode};
 use shojiku_layout_box::{gaps_total, resolve_edges};
@@ -54,10 +54,6 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `column` needs its widest child. A `grid` container returns
     /// `None` — its tracks resolve against a width that is exactly what
     /// this measurement is trying to produce.
-    ///
-    /// Each child counts within its `minWidth`/`maxWidth`, as it is
-    /// drawn. A `%` bound is left out, as in CSS: the width it is a share
-    /// of is the one being measured.
     pub(super) fn container_max_content(
         &mut self,
         container: &ContainerItem,

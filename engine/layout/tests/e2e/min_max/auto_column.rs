@@ -153,3 +153,35 @@ fn a_negative_bound_inside_a_container_cell_is_warned_once() {
         vec!["minWidth resolved to -5pt, which is negative; ignoring it"]
     );
 }
+
+#[test]
+fn the_widest_cell_of_a_column_decides_its_width() {
+    let grid = "{ x: 0, y: 0, w: 260, h: 40, type: grid, columns: [auto, auto] }";
+    let children = format!(
+        "- {}\n- {}\n- {}\n",
+        text("ab", "w: 100"),
+        text("next", ""),
+        text("cd", "w: 40")
+    );
+    let (got, _) = boxes(&container_body(grid, &children));
+    assert_eq!(
+        got,
+        vec![(0.0, 260.0), (0.0, 100.0), (100.0, 24.6), (0.0, 40.0)]
+    );
+}
+
+#[test]
+fn a_spanning_cell_does_not_widen_an_auto_column() {
+    let grid = "{ x: 0, y: 0, w: 260, h: 40, type: grid, columns: [auto, auto] }";
+    let children = format!(
+        "- {}\n- {}\n- {}\n",
+        text("wide", "columnSpan: 2, minWidth: 100"),
+        text("ab", ""),
+        text("next", "")
+    );
+    let (got, _) = boxes(&container_body(grid, &children));
+    assert_eq!(
+        got,
+        vec![(0.0, 260.0), (0.0, 100.0), (0.0, 13.6), (13.6, 24.6)]
+    );
+}
