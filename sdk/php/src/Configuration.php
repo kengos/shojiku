@@ -40,6 +40,7 @@ final class Configuration
      */
     public const SETTINGS = [
         'templates', 'fontDirs', 'localeDirs', 'lang', 'binary', 'logger', 'strict', 'providers', 'env',
+        'definitionsFile',
     ];
 
     private static ?self $global = null;
@@ -59,6 +60,7 @@ final class Configuration
         public readonly bool $strict = false,
         public readonly ?array $providers = null,
         public readonly bool $env = true,
+        public readonly ?string $definitionsFile = null,
     ) {
     }
 
@@ -132,6 +134,7 @@ final class Configuration
             strict: $this->strict || (self::asBool($overrides, 'strict') ?? false),
             providers: self::asProviders($overrides) ?? $this->providers,
             env: self::asBool($overrides, 'env') ?? $this->env,
+            definitionsFile: self::asString($overrides, 'definitionsFile') ?? $this->definitionsFile,
         );
     }
 

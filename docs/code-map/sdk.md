@@ -464,7 +464,8 @@ both subprocess SDKs script.
 - `src/` PSR-4 (`Shojiku\`), one class per file. Names match ruby's
   file-for-file, PascalCased: `Client/Settings/Configuration/Outcome/Request/
   Sources/Lockdown/Log/Engine/Binary/TemplateRoot/Env/Result/Failure/
-  Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version/NameRules`, with
+  Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version/NameRules/
+  DefinitionsFile`, with
   `Binary` as the `Library` analogue (it finds a BINARY, not a cdylib).
   PSR-4's one-class-per-file rule splits what ruby keeps together:
   `Exception/*` (five exceptions + the marker interface they implement),
@@ -500,14 +501,22 @@ both subprocess SDKs script.
   rather than bytes (the CLI reads files; a copy would only add a rewrite).
   `realpath()` returns FALSE rather than raising for a missing path, and
   containment is a structural parent test.
+- `DefinitionsFile.php` — the configured definitions file name as a value: the
+  name, and whether every template must have it (a name somebody set). A
+  calculation; refuses unusable names with `UsageException`. `Settings` builds
+  it before the engine is looked for and hands it to `TemplateRoot`.
+- `Utf8File.php` — why a file cannot be read as strict UTF-8, or null; in
+  blocks, through PCRE's `/u`, no extension. Only a REQUIRED definitions file
+  is checked, and the CLI is then handed the resolved path.
 - `LocalPem.php` — the material lives in a private static `\WeakMap` keyed by
   the provider, not in properties: PHP has four dump functions and
   `__debugInfo()` covers one. Plus `__toString()` and `#[\SensitiveParameter]`
   (which is what keeps a constructor argument out of a stack trace).
-- `tests/` — phpunit against the REAL binary, 20 suites / **213 tests**
-  mirroring ruby's 19 spec files (`Concurrency` has no meaning for a
+- `tests/` — phpunit against the REAL binary, 22 suites / **349 tests**
+  mirroring ruby's spec files (`Concurrency` has no meaning for a
   single-threaded subprocess SDK and is replaced by `Workspace`; `Subprocess`
-  is added for the transport's own failure modes), 100% line coverage. `EngineFixtures` is the
+  is added for the transport's own failure modes, `Utf8File` for the block
+  edges of the UTF-8 check), 100% line coverage. `EngineFixtures` is the
   `spec_helper` + `engine_fixtures` equivalent; `StubBinary` writes a shell
   script that stands in for the engine, for the "what if the thing on the
   other end is not what we think" cases only. Fixture templates are copies of
