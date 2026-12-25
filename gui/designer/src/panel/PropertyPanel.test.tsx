@@ -454,7 +454,7 @@ describe('PropertyPanel', () => {
       fireEvent.blur(editor);
       expect(controller.applyAll).toHaveBeenCalledWith([
         { op: 'removeKey', path: CELL, keys: ['text'] },
-        { op: 'removeKey', path: CELL, keys: ['bindings', 'f1'] },
+        { op: 'removeKey', path: CELL, keys: ['bindings', 'f1'], unlessAliased: true },
       ]);
     });
 

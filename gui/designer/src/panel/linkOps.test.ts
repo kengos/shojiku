@@ -131,7 +131,7 @@ describe('linkCommitOps', () => {
     });
     expect(ops).toEqual([
       { op: 'setScalar', path: P, keys: ['link', 'url'], value: 'https://x.test/' },
-      { op: 'removeKey', path: P, keys: ['bindings', 'f1'] },
+      { op: 'removeKey', path: P, keys: ['bindings', 'f1'], unlessAliased: true },
     ]);
   });
 

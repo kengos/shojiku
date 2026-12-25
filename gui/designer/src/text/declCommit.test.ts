@@ -134,7 +134,7 @@ describe('commitOps', () => {
     });
     expect(ops).toEqual([
       { op: 'setScalar', path: ITEM, keys: ['text'], value: '{total}' },
-      { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'] },
+      { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'], unlessAliased: true },
     ]);
   });
 
@@ -204,7 +204,12 @@ describe('commitOps', () => {
       newText: filler,
       pending: [],
     });
-    expect(ops[1]).toEqual({ op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'] });
+    expect(ops[1]).toEqual({
+      op: 'removeKey',
+      path: ITEM,
+      keys: ['bindings', 'f1'],
+      unlessAliased: true,
+    });
   });
 
   it('prunes nothing when the item cannot be read', () => {
@@ -233,7 +238,7 @@ describe('commitOps', () => {
       });
       expect(ops).toEqual([
         { op: 'setScalar', path: ITEM, keys: ['text'], value: '{tax} と {total}' },
-        { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'] },
+        { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'], unlessAliased: true },
       ]);
     });
 
@@ -248,7 +253,7 @@ describe('commitOps', () => {
       expect(ops).toEqual([
         { op: 'setScalar', path: ITEM, keys: ['text'], value: '{f2} と {total}' },
         { op: 'putValue', path: ITEM, keys: ['bindings', 'f2'], value: { key: '住所' } },
-        { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'] },
+        { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'], unlessAliased: true },
       ]);
     });
 
@@ -337,6 +342,35 @@ describe('the ops a commit produces against a real document', () => {
       key: '項目1',
       scope: null,
     });
+  });
+
+  it('keeps an orphaned declaration that another item shares through an anchor', () => {
+    const editor = Editor.create(
+      [
+        'sections:',
+        '  body:',
+        '    type: flow',
+        '    items:',
+        "      - { type: text, text: '{f1}', bindings: &b { f1: { key: 品名 } } }",
+        "      - { type: text, text: '{f1}', bindings: *b }",
+        '',
+      ].join('\n'),
+    );
+    for (const path of [ITEM, 'sections.body.items[1]']) {
+      const ops = commitOps({
+        read: (at) => editor.read(at),
+        path,
+        oldText: '{f1}',
+        newText: '合計',
+        pending: [],
+      });
+      expect(editor.applyAll(ops)).toEqual({ ok: true });
+      expect(editor.read(path)).toEqual({
+        type: 'text',
+        text: '合計',
+        bindings: { f1: { key: '品名' } },
+      });
+    }
   });
 
   it('removes the whole map when the last declaration is pruned', () => {

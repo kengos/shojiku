@@ -15,14 +15,14 @@ function open(body: string) {
   return Editor.create(`${HEAD}${body.replace(/^/gm, '        ')}\n`);
 }
 
-function flip(session: Editor, target: ContentMode, setup: Setup = {}) {
-  const item = session.read(PATH) as Record<string, unknown>;
+function flip(session: Editor, target: ContentMode, setup: Setup = {}, path = PATH) {
+  const item = session.read(path) as Record<string, unknown>;
   const view = readItemView(item);
   if (view === null) {
     throw new Error('not an item');
   }
   const { restore = '', ...chips } = setup;
-  const ops = switchContentOps(PATH, view, target, {
+  const ops = switchContentOps(path, view, target, {
     item,
     chips: { options: [], documentOptions: [], scope: null, canDeclare: true, ...chips },
     restore,
@@ -212,5 +212,31 @@ describe('there and back', () => {
     expect(session.text()).toBe(asText);
     session.undo();
     expect(session.text()).toBe(before);
+  });
+});
+
+describe('a declaration shared through a YAML anchor', () => {
+  it.each([
+    ['the declaration', ['bindings: { f1: &d { key: 品名 } }', 'bindings: { f1: *d }']],
+    ['the map of declarations', ['bindings: &b { f1: { key: 品名 } }', 'bindings: *b']],
+  ])('switches either item and keeps %s', (_what, [own, other]) => {
+    const text = `- type: text\n  text: '{f1}'\n  ${own}\n- type: text\n  text: '{f1}'\n  ${other}\n`;
+    const list = 'sections:\n  body:\n    type: flow\n    items:\n';
+    const session = Editor.create(`${list}${text.replace(/^(?=.)/gm, '      ')}`);
+    const before = session.text();
+    const items = 'sections.body.items';
+    const bindings = { f1: { key: '品名' } };
+    flip(session, 'data');
+    expect(session.read(items)).toEqual([
+      { type: 'text', data: { key: '品名' }, bindings },
+      { type: 'text', text: '{f1}', bindings },
+    ]);
+    session.undo();
+    expect(session.text()).toBe(before);
+    flip(session, 'data', {}, `${items}[1]`);
+    expect(session.read(items)).toMatchObject([
+      { type: 'text', text: '{f1}', bindings },
+      { type: 'text', data: { key: '品名' } },
+    ]);
   });
 });
