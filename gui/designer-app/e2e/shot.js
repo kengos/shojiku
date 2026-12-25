@@ -14,6 +14,8 @@
 const { chromium } = require('@playwright/test');
 
 const BASE = process.env.BASE_URL;
+// `gallery` shoots the dev-only schema gallery page instead of the app.
+const PAGE = process.env.SHOT_PAGE || '';
 const OUT = process.env.OUT_DIR || '/out';
 // The preset the shots are taken in, and (optionally) the layer-tree entry to
 // select before the panel shot — both by visible text.
@@ -31,14 +33,29 @@ async function shoot(page, name, locator) {
   console.log(`${OUT}/${name}.png`);
 }
 
-(async () => {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({
+const newPage = (browser, colorScheme) =>
+  browser.newPage({
     viewport: { width: 1280, height: 800 },
     deviceScaleFactor: 2,
-    colorScheme: SCHEME,
+    colorScheme,
     locale: LOCALE,
   });
+
+// The whole gallery page, once per color scheme.
+async function shootGallery(browser) {
+  for (const scheme of ['light', 'dark']) {
+    const page = await newPage(browser, scheme);
+    await page.goto(`${BASE}/gallery.html`, { waitUntil: 'networkidle' });
+    await page.getByRole('heading', { level: 2 }).first().waitFor();
+    const path = `${OUT}/gallery-${scheme}.png`;
+    await page.screenshot({ path, fullPage: true });
+    console.log(path);
+    await page.close();
+  }
+}
+
+async function shootApp(browser) {
+  const page = await newPage(browser, SCHEME);
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await shoot(page, 'catalog');
 
@@ -68,6 +85,14 @@ async function shoot(page, name, locator) {
     await page.waitForTimeout(1500);
     await shoot(page, 'doc-settings');
   }
+}
+
+(async () => {
+  if (PAGE !== '' && PAGE !== 'gallery') {
+    throw new Error(`unknown SHOT_PAGE: ${PAGE} (use gallery, or leave it unset)`);
+  }
+  const browser = await chromium.launch();
+  await (PAGE === 'gallery' ? shootGallery(browser) : shootApp(browser));
   await browser.close();
 })().catch((error) => {
   console.error(error.message);
