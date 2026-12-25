@@ -72,7 +72,7 @@ contract behind it.
   the copy in a platform gem) + the ABI check at load. Deliberately the
   REVERSE precedence from the template root; both reasons are in the file.
 - `lib/shojiku/template_root.rb` — names are identifiers: `NameRules` plus a
-  realpath containment check no name-shape rule can make (`real_path_inside`,
+  realpath containment check no name-shape rule can make (`inside!`,
   shared by the template directory and a named definitions file; each names
   its own refusal). Layout `<root>/<name>/templates.yml` (+ the definitions
   file, `assets/`), behind this class so a bundle can take the lookup over.

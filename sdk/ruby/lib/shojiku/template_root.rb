@@ -82,11 +82,7 @@ module Shojiku
     end
 
     def contained!(dir)
-      real = real_path_inside(dir)
-      return real if real
-
-      raise Rejected.new("template_escapes_root",
-                         "the template resolves outside the template root")
+      inside!(dir, "template_escapes_root", "the template resolves outside the template root")
     rescue Errno::ENOENT, Errno::ENOTDIR => e
       raise Rejected.new("template_not_found", "no template by that name", cause_message: e.message)
     end
@@ -95,12 +91,15 @@ module Shojiku
     # filesystem has there, is the answer still inside the root? A symlink is
     # what this exists for — it passes every name rule and still points out.
     #
-    # The real path when it is inside, nil when it is not. A path that cannot
-    # be followed at all raises its `Errno`, which each caller names.
-    def real_path_inside(path)
+    # The real path when it is inside, and the caller's `kind` and `message`
+    # when it is not. A path that cannot be followed at all raises its
+    # `Errno`, which each caller names.
+    def inside!(path, kind, message)
       root = File.realpath(@path)
       real = File.realpath(path)
-      real if real == root || real.start_with?("#{root}#{File::SEPARATOR}")
+      return real if real == root || real.start_with?("#{root}#{File::SEPARATOR}")
+
+      raise Rejected.new(kind, message)
     end
 
     def definitions(path)
@@ -110,12 +109,8 @@ module Shojiku
     # A definitions file the application named. Read through the path the
     # containment check answered for, so what was checked is what is opened.
     def required!(path)
-      real = real_path_inside(path)
-      unless real
-        raise Rejected.new("definitions_escapes_root",
-                           "the definitions file resolves outside the template root")
-      end
-
+      real = inside!(path, "definitions_escapes_root",
+                     "the definitions file resolves outside the template root")
       regular!(real)
       utf8!(File.binread(real))
     rescue SystemCallError => e
