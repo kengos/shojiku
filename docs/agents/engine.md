@@ -177,10 +177,14 @@ catalog NODES rather than style keys — which values are references, which
 capability gates which node, which values mean more than their JSON type
 (a colour string, a 0–1 fraction) — are tables beside the catalog
 (`engine/authoring` `reference/facts/`), checked against every node and
-every declared capability. The catalog generator writes all of them onto
+every declared capability. Two more are tables beside the catalog because
+layout has no use for them as data: the values of unset keys outside `Style`
+(`initials.rs`) and where a style key has no effect or a smaller one
+(`effects.rs`). Layout does not read those two; tests that lay items out hold
+them to it. The catalog generator writes all of them onto
 the nodes as keywords (`reference/facts.rs`), so the catalog and the guard
 cannot disagree; the Designer still carries hand copies until it reads the
-catalog. Three choices in that mapping are deliberate:
+catalog. These choices in that mapping are deliberate:
 
 - **No `default`.** JSON Schema's `default` is what a form generator writes
   into the document, and a written `fontSize: 10` stops the key inheriting
@@ -195,6 +199,53 @@ catalog. Three choices in that mapping are deliberate:
   template can add a warning, or an error for a table column's `type` beside
   `cell`. A test lays out a template with each key unset, at its
   stated value and at another one, which holds the table to the engine.
+- **`x-shojiku-style-keys` says that a key changes something; further
+  keywords narrow that** (`reference/facts/effects.rs`, which also names
+  some exceptions no keyword states).
+  - `x-shojiku-effective-when` on `Style.textOrientation` and
+    `textCombineUpright` names the writing mode they act in: the resolved
+    mode of the text the value reaches. How to read it depends on the surface:
+    - one whose `x-shojiku-style-keys` has `writingMode`: its resolved
+      `writingMode`, which may be inherited or come from a named style;
+    - a `char_grid`: its own `writingMode` key, not a style key;
+    - a `Span`: its text item's. A `writingMode` in the span's own `style`
+      changes nothing;
+    - a style that also reaches what an item holds: not decidable from that
+      style alone, as a horizontal container passes these keys on to vertical
+      text inside it. These are the surfaces with `x-shojiku-holds-content`, a
+      named style, `defaults.style`, and a table's column and row styles
+      (`row.style`, `alternateStyle`, `conditionalStyles`), which carry no
+      keyword of their own and reach the items of a `cell:` column.
+  - `x-shojiku-style-effective-when` is the same per style key on one surface.
+  - `x-shojiku-inert-values` lists values that a surface draws like the key's
+    initial value. Such a value still replaces one that is inherited or
+    comes from a named style, so removing it can change the output.
+  - `x-shojiku-decoration-only` lists the keys that reach an item's fill and
+    border and not what it holds.
+  - `x-shojiku-not-inherited` lists the keys that start at the surface's own
+    default unless its `styleNames` or `style` writes them. A
+    `fontSize` in `em` or `%` there, and any other `em` length of the item,
+    still resolves against the inherited size.
+  - `x-shojiku-ignores-padding` marks the items `box.padding` does not move. A
+    table directly in a flow body ignores only the top and bottom padding;
+    that depends on where the table is placed, so no keyword states it.
+
+  On `Item.text.spans` the keywords are about the text item's own `style:`
+  when it has at least one span, not about each span's `style:`.
+- **A capability can cover part of a key**
+  (`reference/facts/capabilities/partial.rs`).
+  `x-shojiku-value-capabilities` on a choice gives the capability of each
+  value that came later than the choice (`LineBreak` `strict`);
+  `x-shojiku-style-capabilities` on a surface gives, for a style key that came
+  to work there later than elsewhere, the capabilities that must all be
+  present (an image's `opacity`). Both come on top of the
+  `x-shojiku-capability` of the key itself. They say what a value or a key
+  needs, not where it is allowed: `EdgeValue` `auto` is a value of
+  `box.margin` only. On `Item.text.spans` the style keys are the text item's
+  `style:` when it has at least one span; on `Span`, each span's own. A table's rows are about the
+  table's own `style:` and its text cells, not a column's or a header's style
+  and not a `text` item in a `cell:` column. A declared capability that
+  no keyword states is listed in `UNGATED`, so a new one has to be placed.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the
   numbers, and a validator running format as an assertion may refuse a

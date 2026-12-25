@@ -109,6 +109,9 @@ the manifest wire's key list) lives in `docs/engine/`
   `builtin/currency-fractions.yml` (the full CLDR table, engine-wide).
 - `lang/era.rs` — `EraSpec`/`EraDate`: strict `yyyy-mm-dd` wire + the
   date→era lookup.
+- `ymd.rs` — `parse_ymd`, the one `yyyy-mm-dd` reader, shared by params
+  dates (`format/`) and era start dates (`lang/era.rs`); `YearSign` says
+  whether the year may carry a `-`.
 - `lang/fonts.rs` — pack-manifest + locale-fonts wire.
   **`PackManifest`** (`packs/fonts/<pack>/manifest.yml`; camelCase,
   `deny_unknown`) — the manifest wire has ONE parse door, `from_yaml`, which
@@ -165,7 +168,8 @@ the manifest wire's key list) lives in `docs/engine/`
   replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses for two fuzz
   targets ([verify.md](verify.md)). `date_pattern` (`pattern.rs`): a `formats:` registry pattern through `format_value`
   against ja-JP with an overlay that may rewrite the era and name tables;
-  asserts an era year ≥ 1 and an output length bounded by the pattern.
+  asserts an era year ≥ 1, an output length bounded by the pattern, and that
+  no value with a `+` formats unless it is RFC 3339.
   `pack_paths` (`paths.rs`): locale pack + manifest through both bytes-first
   resolvers, with bytes supplied for every declared `file`; asserts that
   no face resolves from a `file` that is absolute or has a `..` segment,
