@@ -13,6 +13,10 @@ module Shojiku
   class TemplateRoot
     TEMPLATE_FILE = "templates.yml"
 
+    # How much of a system error a refused name's cause keeps. The error quotes
+    # the path, and with it a name of any length.
+    REASON_LIMIT = 256
+
     attr_reader :path
 
     def initialize(path, definitions_file: DefinitionsFile.new(nil))
@@ -27,13 +31,13 @@ module Shojiku
     # request, not a bug in the calling program.
     def resolve(name)
       identifier!(name)
+      readable!(name)
       reject!(name)
-      dir = File.join(@path, name)
-      real = contained!(dir)
+      real = contained!(name)
       Sources.new(
         template: read!(File.join(real, TEMPLATE_FILE)),
-        definitions: definitions(File.join(real, @definitions_file.name)),
-        assets_dir: real
+        definitions: definitions(real),
+        assets_dir: utf8_path(real)
       )
     end
 
@@ -67,6 +71,15 @@ module Shojiku
             "already hold go to `generate_source`."
     end
 
+    # Text in a broken encoding, or in one such as UTF-16 where ASCII is not
+    # ASCII, raises from the rules below and from `File.join`. Such a name is
+    # answered like one that is not there, and is not looked for.
+    def readable!(name)
+      return if name.encoding.ascii_compatible? && name.valid_encoding?
+
+      not_found!("the name is not valid text in an ASCII-compatible encoding")
+    end
+
     def reject!(name)
       raise Rejected.new("template_name", "a template name must not be empty") if blank?(name)
 
@@ -81,10 +94,17 @@ module Shojiku
       name.strip.empty?
     end
 
-    def contained!(dir)
-      inside!(dir, "template_escapes_root", "the template resolves outside the template root")
-    rescue Errno::ENOENT, Errno::ENOTDIR => e
-      raise Rejected.new("template_not_found", "no template by that name", cause_message: e.message)
+    # An encoding can also be fine by itself and still not go into one path with
+    # the root's, which `File.join` says with `Encoding::CompatibilityError`.
+    def contained!(name)
+      inside!(File.join(@path, name), "template_escapes_root",
+              "the template resolves outside the template root")
+    rescue SystemCallError, Encoding::CompatibilityError => e
+      not_found!(e.message[0, REASON_LIMIT])
+    end
+
+    def not_found!(reason)
+      raise Rejected.new("template_not_found", "no template by that name", cause_message: reason)
     end
 
     # The check a name-shape rule cannot make: after following whatever the
@@ -102,18 +122,26 @@ module Shojiku
       raise Rejected.new(kind, message)
     end
 
-    def definitions(path)
-      @definitions_file.required? ? required!(path) : optional(path)
+    # A path takes the encoding of the name it was made from, and the request to
+    # the engine is JSON, which can only say it in UTF-8. The directory was found
+    # by its bytes, so those are what is passed on, and not a conversion of them.
+    def utf8_path(path)
+      utf8 = path.dup.force_encoding(Encoding::UTF_8)
+      utf8.valid_encoding? ? utf8 : path
+    end
+
+    def definitions(dir)
+      @definitions_file.required? ? required!(dir) : optional(dir)
     end
 
     # A definitions file the application named. Read through the path the
     # containment check answered for, so what was checked is what is opened.
-    def required!(path)
-      real = inside!(path, "definitions_escapes_root",
+    def required!(dir)
+      real = inside!(File.join(dir, @definitions_file.name), "definitions_escapes_root",
                      "the definitions file resolves outside the template root")
       regular!(real)
       utf8!(File.binread(real))
-    rescue SystemCallError => e
+    rescue SystemCallError, Encoding::CompatibilityError => e
       unreadable_definitions!(e.message)
     end
 
@@ -143,7 +171,8 @@ module Shojiku
                          cause_message: e.message)
     end
 
-    def optional(path)
+    def optional(dir)
+      path = File.join(dir, @definitions_file.name)
       File.file?(path) ? read!(path) : nil
     end
   end
