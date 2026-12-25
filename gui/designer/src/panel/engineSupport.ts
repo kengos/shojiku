@@ -2,6 +2,7 @@
 // key or a value needs comes from the engine's key catalog (`styleKeyNeeds`,
 // `surfaceNeeds` and `valueNeeds` in designer-core).
 
+import { enumValues, valueNeeds } from '@shojiku/designer-core';
 import { hasCapability } from './itemPanelProps';
 
 /** Whether the engine declares every capability in `needs`; an absent
@@ -11,4 +12,13 @@ export function supports(
   needs: readonly string[],
 ): boolean {
   return needs.every((need) => hasCapability(capabilities, need));
+}
+
+/** The values of the named choice `choice` that the engine takes, in the
+ * catalog's order. */
+export function offeredValues(
+  capabilities: readonly string[] | undefined,
+  choice: string,
+): readonly string[] {
+  return enumValues(choice).filter((value) => supports(capabilities, valueNeeds(choice, value)));
 }

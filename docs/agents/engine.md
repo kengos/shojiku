@@ -188,10 +188,9 @@ ranges of its stroke-width and letter-spacing fields, the capabilities of
 its typesetting keys, of `opacity` and of the values that came later than their
 choice, and where one of its style keys or `box.padding` has no effect or a
 smaller one from the catalog. Which capability gates a whole control is still
-written in the Designer by hand. So is what changes when a plain text gets its
-first span, and the Designer still offers a text with spans the `textOverflow`
-values that `x-shojiku-inert-values` lists for it. These choices in that mapping
-are deliberate:
+written in the Designer by hand. The Designer still offers a text with spans the
+`textOverflow` values that `x-shojiku-inert-values` lists for it. These choices
+in that mapping are deliberate:
 
 - **No `default`.** JSON Schema's `default` is what a form generator writes
   into the document, and a written `fontSize: 10` stops the key inheriting

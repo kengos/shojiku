@@ -1,9 +1,9 @@
 // Which text-and-box style controls an item TYPE is offered. A control appears
 // only on the types whose engine honours the key: on any other type it would
 // change nothing. Which style keys a type takes, and where one reaches less than
-// the whole item, is read from the engine's key catalog. The sets here are what
-// the catalog does not state: whether a type's text keys style its own text or
-// what it holds. Framework-free.
+// the whole item, is read from the engine's key catalog. The sets here are the
+// Designer's own choice of which types get the text section, and which of those
+// say that the keys style what the item holds. Framework-free.
 
 import {
   decorationOnly,

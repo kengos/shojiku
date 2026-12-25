@@ -12,6 +12,7 @@ import { I18nProvider } from '../i18n/context';
 
 import { borderStyleChoices } from './borderStyleChoices';
 import { charGridCombineHint, charGridContextFor } from './charGridText';
+import { conversionCauses } from './conversionCauses';
 import { PropertyPanel } from './PropertyPanel';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
 import {
@@ -266,5 +267,31 @@ describe('a style key that does less on one item type', () => {
     // A line has no `box` to write one in.
     expect(paddingOffered('line', undefined)).toBe(false);
     expect(paddingOffered('rect', [])).toBe(false);
+  });
+});
+
+describe('what changes when a plain text gets spans', () => {
+  const causes = (style: Record<string, string>) =>
+    conversionCauses(
+      (path) =>
+        path === 'sections.body.items[0]' ? { type: 'text', text: 'a', style } : undefined,
+      'sections.body.items[0]',
+    );
+  const vertical = { writingMode: 'vertical_rl' };
+
+  it('names an overflow value where a text with spans draws it like the initial one', () => {
+    release.inert = { 'text+spans.textOverflow': ['ellipsis', 'clip'] };
+    expect(causes({ textOverflow: 'shrink' })).toEqual([]);
+    expect(causes({ textOverflow: 'ellipsis' })).toEqual(['ellipsis']);
+    // Only the two values that have a sentence of their own are named.
+    expect(causes({ textOverflow: 'clip' })).toEqual([]);
+  });
+
+  it('names hanging punctuation in the direction where spans stop it', () => {
+    release.condition = { 'text+spans.hangingPunctuation': { writingMode: 'horizontal_tb' } };
+    expect(causes({ hangingPunctuation: 'allow_end' })).toEqual([]);
+    expect(causes({ hangingPunctuation: 'allow_end', ...vertical })).toEqual(['hanging']);
+    release.condition = { 'text+spans.hangingPunctuation': undefined };
+    expect(causes({ hangingPunctuation: 'allow_end' })).toEqual([]);
   });
 });

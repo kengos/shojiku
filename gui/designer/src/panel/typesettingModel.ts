@@ -70,7 +70,9 @@ function surfaceOf({ type, hasSpans }: TypesettingSubject) {
   return { kind: 'item', type, spans: hasSpans } as const;
 }
 
-/** Whether the key does anything in the direction the text runs now. */
+/** Whether the direction of the subject's own text meets the key's condition.
+ * A container or a table can still pass the key on to text inside it that runs
+ * the other way; that is not looked at here. */
 export function keyActs(subject: TypesettingSubject, key: TypesettingKey): boolean {
   const condition = styleKeyCondition(surfaceOf(subject), key);
   return condition === undefined || (condition.writingMode === VERTICAL_RL) === subject.vertical;

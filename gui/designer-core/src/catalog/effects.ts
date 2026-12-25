@@ -8,7 +8,9 @@ import { defs, ownEntry, type StyleKeyCondition, type StyleSurface, surfaceNodes
 /** What must hold for `key` in the `style:` of `surface` to do anything;
  * `undefined` where it always does something. The writing mode named is the one
  * the text ends up with. For a `char_grid` that is its own `writingMode` key,
- * and for a span its text's. It does not say whether the surface takes the key
+ * and for a span its text's. On a surface that also reaches what it holds (a
+ * container, a table), the text inside may run another way, so the surface's
+ * own mode does not settle it. It does not say whether the surface takes the key
  * at all (`itemTakesStyle`). */
 export function styleKeyCondition(
   surface: StyleSurface,

@@ -601,17 +601,18 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   edit authors nothing); anything marked → ONE batch of `putValue spans` + a
   presence-guarded `text:` removal + the declaration batch, leaving `bindings:`,
   `ruby:`, `mark:`, `link:` and the block style where they are.
-  `conversionCauses` names what the engine treats differently once an item holds
-  spans (`shrink` / `ellipsis` — the item's one `textOverflow` value →
-  `span_overflow_unsupported`; `width` a horizontal text the engine sizes
-  something from — `measuredChild` climbs widthless flex containers to the
-  first row (child basis ≠ 0) or grid with an `auto` column, mirroring
-  `intrinsic/leaf.rs`, since spans text is not measured; `hanging` on a
-  horizontal block).
   `combineOffered` gates the per-fragment tate-chu-yoko toggle.
   Which capabilities vertical spans and that toggle need is the catalog's answer
   (`surfaceNeeds`: `writingMode` of a text with spans, `textCombineUpright` of a
   span).
+- `panel/conversionCauses.ts` — `conversionCauses` names what the engine
+  treats differently once an item holds spans (`shrink` / `ellipsis` — the item's one `textOverflow` value, where the
+  catalog's `inertValues` of a text with spans lists it →
+  `span_overflow_unsupported`; `width` a horizontal text the engine sizes
+  something from — `measuredChild` climbs widthless flex containers to the
+  first row (child basis ≠ 0) or grid with an `auto` column, mirroring
+  `intrinsic/leaf.rs`, since spans text is not measured; `hanging` where
+  `keyActs` says the key does nothing on a text with spans in this direction).
 
 - `panel/spansModel.ts` — the READ side. `narrowSpans` degrades every hostile
   shape (non-array `spans`, a non-map entry, a non-string `text`/`url`, a
@@ -1176,9 +1177,9 @@ presence is not a text binding.
   answers `opacityDecorationOnly(type)` (`decorationOnly`: a QR code and a
   container fade only their own fill and border) and
   `paddingOffered(type, capabilities)` (the type has a `box` and not
-  `ignoresPadding`, which rect and the marks have; with `box.padding`). What the
-  catalog does not state stays here as two sets: `TEXT_SURFACE_TYPES`
-  (text/page_number/list) and `TEXT_INHERIT_TYPES` (container — its text keys
+  `ignoresPadding`, which rect and the marks have; with `box.padding`). Which types
+  get the text section is the Designer's choice, kept here as two sets:
+  `TEXT_SURFACE_TYPES` (text/page_number/list) and `TEXT_INHERIT_TYPES` (container — its text keys
   only reach its children). `opacityOffered` names `line` itself, whose `style:` is a shape of its
   own; what the key needs on a type is `styleKeyNeeds`'s answer.
   `charGridTextKeys` withholds a key by `surfaceNeeds` alone (the alignment
@@ -1204,7 +1205,9 @@ presence is not a text binding.
   that the fields follow.
 - `panel/engineSupport.ts` (pure) — `supports(capabilities, needs)`: whether
   the engine declares every capability in a list that designer-core's
-  `styleKeyNeeds` / `surfaceNeeds` / `valueNeeds` read from the key catalog. A
+  `styleKeyNeeds` / `surfaceNeeds` / `valueNeeds` read from the key catalog, and
+  `offeredValues(capabilities, choice)`: the values of a named choice that the
+  engine takes, which the pickers below are made from. A
   gate on one whole control still names its capability itself
   (`hasCapability`).
 - `panel/valueChoices.ts` (pure) — which values of a choice the engine takes,

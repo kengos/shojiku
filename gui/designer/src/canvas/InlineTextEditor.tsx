@@ -6,7 +6,7 @@
 // which items qualify); commit writes ONE `plainTextOp`, Escape cancels.
 
 import type { BoxRect } from '../engine/types';
-import type { ConversionCause } from '../panel/spanConversion';
+import type { ConversionCause } from '../panel/conversionCauses';
 import type { ChipContext } from '../text/chipContext';
 import type { PendingDecl } from '../text/declModel';
 import type { SerializedRun } from '../text/runSerialize';

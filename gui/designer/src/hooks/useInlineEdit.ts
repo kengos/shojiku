@@ -17,13 +17,9 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import type { PaletteGroup } from '../palette/model';
+import { type ConversionCause, conversionCauses } from '../panel/conversionCauses';
 import { readItemView } from '../panel/itemView';
-import {
-  type ConversionCause,
-  combineOffered,
-  conversionCauses,
-  flowSeed,
-} from '../panel/spanConversion';
+import { combineOffered, flowSeed } from '../panel/spanConversion';
 import { combinedDecorationOffered } from '../panel/valueChoices';
 import type { ChipContext } from '../text/chipContext';
 import { chipContextFor } from '../text/chipContext';

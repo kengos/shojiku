@@ -333,7 +333,10 @@ definitions
   shape (a page margin, a table's row height). The ranges of stroke widths and
   letter spacing are read there as well. The placeholders of corner radius, of a
   box's `x` and `y`, and of a stack's height shares are written by hand,
-  because the catalog states no value for them.
+  because the catalog states no value for them. How far one press of a step
+  button moves a number stays in the Designer: it is a matter of editing
+  comfort, and the engine takes any number in the range (whole numbers only
+  for a count, such as a grid's columns).
   The values of a choice (`textAlign`, `fit`) are read from the catalog
   itself (`enumValues`), so a value the engine adds is offered without a
   change to the control; its words and icon stay GUI-side. The capability
