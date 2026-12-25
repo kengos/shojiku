@@ -220,7 +220,12 @@ Capability key: `binding.declarations` (older engines parse-reject it).
 
 Runtime data owned by the calling application, close to ISO-normalized
 values: ISO/RFC 3339 datetimes, `yyyy-mm-dd` dates, plain numbers —
-display formatting is the engine's job. Params never supply geometry:
+display formatting is the engine's job. In a `yyyy-mm-dd` date each part
+is digits only (zero padding is optional): a `+` or `-` on any part, as in
+`+2024-01-01`, makes it not a date. A `date` or `datetime` field, or a binding
+that names the type (`{a:date}`), then prints the value as written and warns
+`format_error`; when neither the definitions nor the binding names a type,
+the value is a plain string. Params never supply geometry:
 all `x`/`y`/`w`/`h` are template-owned.
 
 ## Formats

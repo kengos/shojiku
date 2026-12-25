@@ -5,6 +5,8 @@ use crate::{FormatContext, LangPack, format_value};
 use serde_json::Value;
 use shojiku_core::{FieldSpec, FieldType, NamedFormat, NamedFormatKind};
 use std::collections::BTreeMap;
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 
 #[cfg(test)]
 mod tests;
@@ -30,8 +32,8 @@ const LONGEST_NUMBER: usize = 11;
 /// # Panics
 ///
 /// Panics when `LangPack::era_for` returns an era year below 1 for the
-/// value's `yyyy-mm-dd` prefix, or when [`assert_rendered_length`] fails for
-/// a rendered text.
+/// value's `yyyy-mm-dd` prefix, or when [`assert_rendered_length`] or
+/// [`assert_no_plus_outside_rfc3339`] fails for a rendered value.
 pub fn date_pattern(input: &str) -> usize {
     let mut lines = input.splitn(3, '\n');
     let value = lines.next().unwrap_or_default();
@@ -67,11 +69,25 @@ pub fn date_pattern(input: &str) -> usize {
         let spec = field_spec(field_type);
         let value = Value::String(value.to_string());
         if let Ok(formatted) = format_value(&value, Some(&spec), Some(NAME), ctx, &pack) {
+            assert_no_plus_outside_rfc3339(value.as_str().unwrap_or_default());
             assert_rendered_length(&formatted.text, pattern, &pack);
             rendered += 1;
         }
     }
     rendered
+}
+
+/// Asserts that `value`, which formatted as a date, holds a `+` only if it is
+/// an RFC 3339 datetime, where the `+` opens the UTC offset.
+///
+/// # Panics
+///
+/// Panics when a value that is not RFC 3339 holds a `+`.
+fn assert_no_plus_outside_rfc3339(value: &str) {
+    assert!(
+        !value.contains('+') || OffsetDateTime::parse(value, &Rfc3339).is_ok(),
+        "a date with a `+` formatted: {value}"
+    );
 }
 
 /// Asserts that `text`, rendered from `pattern`, has at most as many
