@@ -511,7 +511,7 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 902 lines; tests 22 files / 2883 lines
+### `render-pdf` (L4) — 6 files / 902 lines; tests 22 files / 2887 lines
 
 - `src/annot.rs` 124 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
 - `src/draw.rs` 275 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.

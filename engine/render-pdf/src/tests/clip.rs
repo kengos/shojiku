@@ -105,8 +105,10 @@ fn degenerate_clip_rects_are_skipped_fail_closed() {
     // clip path (the rect_path fail-closed arm).
     for (x, w, h) in [
         (0.0, 0.0, 50.0),
+        (0.0, 50.0, 0.0),
         (0.0, 50.0, f64::NAN),
         (0.0, -10.0, 50.0),
+        (0.0, 50.0, -10.0),
         (f64::NAN, 50.0, 50.0),
     ] {
         let clip = LayoutItem::Clip(ClipShape {
@@ -117,8 +119,10 @@ fn degenerate_clip_rects_are_skipped_fail_closed() {
             items: vec![rect(0.0, 0.0, 50.0, 50.0)],
             ..Default::default()
         });
-        let bytes = render_items(vec![clip]);
-        assert!(bytes.starts_with(b"%PDF-"), "x={x} w={w} h={h}");
+        assert!(
+            render_items(vec![clip]) == render_items(Vec::new()),
+            "x={x} w={w} h={h}"
+        );
     }
 }
 
