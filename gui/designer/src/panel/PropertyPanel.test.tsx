@@ -579,6 +579,25 @@ describe('PropertyPanel', () => {
     ]);
   });
 
+  it.each([
+    ['the bundled engine', undefined, true],
+    ['an engine with declarations', ['binding.declarations'], true],
+    ['an engine without them', [], false],
+  ])('declares a placeholder on the switch to text against %s', (_, capabilities, declares) => {
+    const controller = makeController({
+      [PATH]: { type: 'text', data: { key: 'total', placeholder: '-' } },
+      formats: {},
+    });
+    draw(<PropertyPanel controller={controller} path={PATH} capabilities={capabilities} />);
+    fireEvent.change(screen.getByLabelText('Content source'), { target: { value: 'text' } });
+    const value = { key: 'total', placeholder: '-' };
+    expect(controller.applyAll).toHaveBeenCalledWith([
+      { op: 'removeKey', path: PATH, keys: ['data'] },
+      ...(declares ? [{ op: 'putValue', path: PATH, keys: ['bindings', 'total'], value }] : []),
+      { op: 'setScalar', path: PATH, keys: ['text'], value: '{total}' },
+    ]);
+  });
+
   it('offers back the mixed text no binding could hold, on the way back', () => {
     // `{customer.name} 様` is not one field, so the switch to data has to drop
     // it — but switching straight back must not cost the reader the sentence.
@@ -605,8 +624,11 @@ describe('PropertyPanel', () => {
     ]);
   });
 
-  it('keeps nothing when the text it drops is empty', () => {
-    const controller = makeController({ [PATH]: { type: 'text', text: '' }, formats: {} });
+  it.each([
+    ['is empty', ''],
+    ['went into the binding', '{total}'],
+  ])('keeps nothing when the text %s', (_, text) => {
+    const controller = makeController({ [PATH]: { type: 'text', text }, formats: {} });
     const { rerender } = draw(<PropertyPanel controller={controller} path={PATH} />);
     fireEvent.change(screen.getByLabelText('Content source'), { target: { value: 'data' } });
     const bound = makeController(
