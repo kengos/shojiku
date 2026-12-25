@@ -28,6 +28,12 @@ describe('contentWidthPt', () => {
   it('uses the full page width when the inspect margins are absent', () => {
     expect(contentWidthPt({ pages: [page], inspect: null, scale: 2 })).toBe(100);
   });
+
+  it('never reports a non-positive width', () => {
+    expect(
+      contentWidthPt({ pages: [page], inspect: inspectWith([0, 200, 0, 200]), scale: 2 }),
+    ).toBe(1);
+  });
 });
 
 describe('contentHeightPt', () => {

@@ -6,7 +6,8 @@
 // cell'.
 
 import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
-import type { BoxRect, PlacedBox } from '../engine/types';
+import { rectContains } from '../canvas/geometry';
+import type { PlacedBox } from '../engine/types';
 import { record } from '../wire/record';
 
 /** The sub-template keys whose `items` a drop can enter: a table column's
@@ -82,15 +83,6 @@ function cellTargetFor(read: ReadFn, boxPath: string): CellTarget | null {
   return null;
 }
 
-function contains(rect: BoxRect, point: { readonly x: number; readonly y: number }): boolean {
-  return (
-    point.x >= rect.x &&
-    point.x <= rect.x + rect.w &&
-    point.y >= rect.y &&
-    point.y <= rect.y + rect.h
-  );
-}
-
 /** The innermost cell under the pointer on this page, or `null` over anything
  * else (the flow body, a plain table, empty page space). */
 export function cellUnder(
@@ -100,7 +92,7 @@ export function cellUnder(
 ): CellTarget | null {
   let best: CellTarget | null = null;
   for (const box of pageBoxes) {
-    if (!contains(box.border, point)) {
+    if (!rectContains(box.border, point)) {
       continue;
     }
     const target = cellTargetFor(read, box.path);

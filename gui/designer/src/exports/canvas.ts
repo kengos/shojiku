@@ -15,7 +15,6 @@ export {
 // pure slot/indicator drop model, and the generic pointer drag state machine
 // (move/resize and palette drags reuse it).
 export {
-  type Axis,
   type ReorderContext,
   reorderContext,
   type SiblingBox,
@@ -29,7 +28,7 @@ export {
   planDrop,
   slotToDocIndex,
 } from '../canvas/dropPlan';
-export { scaleRect } from '../canvas/geometry';
+export { type Axis, scaleRect } from '../canvas/geometry';
 export {
   type AxisGuide,
   alignPositions,

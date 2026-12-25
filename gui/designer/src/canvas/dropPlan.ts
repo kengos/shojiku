@@ -8,7 +8,8 @@
 
 import type { BoxRect, PlacedBox } from '../engine/types';
 import { type MoveItemOp, moveOpFor } from '../tree/reorder';
-import { type Axis, type ReorderContext, type SiblingBox, siblingRects } from './dnd';
+import { type ReorderContext, type SiblingBox, siblingRects } from './dnd';
+import { type Axis, lineAcross, rectCenter, rectEnd, type Segment } from './geometry';
 
 /** The insertion slot (0..=siblings.length, in sibling-LIST space) for a
  * pointer at `coord` on the drag axis — before the first sibling whose
@@ -23,9 +24,7 @@ export function dropSlotFor(
     return null;
   }
   for (let i = 0; i < siblings.length; i++) {
-    const rect = siblings[i].rect;
-    const midpoint = axis === 'y' ? rect.y + rect.h / 2 : rect.x + rect.w / 2;
-    if (coord < midpoint) {
+    if (coord < rectCenter(siblings[i].rect, axis)) {
       return i;
     }
   }
@@ -64,28 +63,13 @@ export function indicatorLine(
   if (after !== undefined) {
     rects.push(after.rect);
   }
-  if (axis === 'y') {
-    const beforeEdge = before === undefined ? undefined : before.rect.y + before.rect.h;
-    const afterEdge = after === undefined ? undefined : after.rect.y;
-    const y = edgePosition(beforeEdge, afterEdge);
-    const x1 = Math.min(...rects.map((r) => r.x));
-    const x2 = Math.max(...rects.map((r) => r.x + r.w));
-    return { x1, y1: y, x2, y2: y };
-  }
-  const beforeEdge = before === undefined ? undefined : before.rect.x + before.rect.w;
-  const afterEdge = after === undefined ? undefined : after.rect.x;
-  const x = edgePosition(beforeEdge, afterEdge);
-  const y1 = Math.min(...rects.map((r) => r.y));
-  const y2 = Math.max(...rects.map((r) => r.y + r.h));
-  return { x1: x, y1, x2: x, y2 };
+  const beforeEdge = before === undefined ? undefined : rectEnd(before.rect, axis);
+  const afterEdge = after === undefined ? undefined : after.rect[axis];
+  return lineAcross(axis, edgePosition(beforeEdge, afterEdge), rects);
 }
 
-export interface IndicatorLine {
-  readonly x1: number;
-  readonly y1: number;
-  readonly x2: number;
-  readonly y2: number;
-}
+/** The insertion line of a drop, in the same pt space as the boxes. */
+export type IndicatorLine = Segment;
 
 /** The line position between two neighbouring edges: their midpoint, or the
  * one present edge at an extreme slot. (Callers guarantee at least one.) */
@@ -132,7 +116,7 @@ export function planDrop(
   if (source === undefined) {
     return null;
   }
-  const slot = dropSlotFor(siblings, context.axis === 'y' ? point.y : point.x, context.axis);
+  const slot = dropSlotFor(siblings, point[context.axis], context.axis);
   if (slot === null) {
     return null;
   }

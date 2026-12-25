@@ -19,29 +19,13 @@ import { seqLength } from '../tree/selection';
 import { readRecord } from '../wire/record';
 import { type Receiver, receiverFor, siblingRects } from './dnd';
 import { dropSlotFor, type IndicatorLine, indicatorLine, slotToDocIndex } from './dropPlan';
-import type { PageMargin } from './marginGuide';
+import { rectContains, rectEnd } from './geometry';
+import { marginBox, type PageMargin, type PageSize } from './marginGuide';
 import { pathDepth } from './overlayGeometry';
 import type { DropPoint, ReparentTarget } from './reparent';
 
-/** The page the drop happens on, in PT — the unit the margins and the band
- * heights are authored in. (The overlay itself measures in px; the caller
- * divides by the render scale.) */
-export interface PageSize {
-  readonly width: number;
-  readonly height: number;
-}
-
 function positiveFinite(value: number): boolean {
   return Number.isFinite(value) && value > 0;
-}
-
-function contains(rect: BoxRect, point: DropPoint): boolean {
-  return (
-    point.x >= rect.x &&
-    point.x <= rect.x + rect.w &&
-    point.y >= rect.y &&
-    point.y <= rect.y + rect.h
-  );
 }
 
 /** The page region a band declares: the top `height` of the margin box for a
@@ -55,18 +39,17 @@ export function bandRegion(
   margin: PageMargin,
 ): BoxRect | null {
   const height = readRecord(read, `sections.${band}`)?.height;
-  const boxWidth = page.width - margin[3] - margin[1];
-  const boxHeight = page.height - margin[0] - margin[2];
-  if (!positiveFinite(boxWidth) || !positiveFinite(boxHeight)) {
+  const box = marginBox(page, margin);
+  if (!positiveFinite(box.w) || !positiveFinite(box.h)) {
     return null;
   }
   // A band taller than the margin box states nothing useful about where it
   // sits, so it declares no region rather than one covering the whole page.
-  if (typeof height !== 'number' || !(height > 0) || height > boxHeight) {
+  if (typeof height !== 'number' || !(height > 0) || height > box.h) {
     return null;
   }
-  const y = band === 'header' ? margin[0] : margin[0] + boxHeight - height;
-  return { x: margin[3], y, w: boxWidth, h: height };
+  const y = band === 'header' ? box.y : rectEnd(box, 'y') - height;
+  return { x: box.x, y, w: box.w, h: height };
 }
 
 /** The owner under the pointer: a band whose declared region holds it, else
@@ -82,7 +65,7 @@ export function receiverUnder(
   if (margin !== null) {
     for (const band of ['header', 'footer'] as const) {
       const region = bandRegion(read, band, page, margin);
-      if (region !== null && contains(region, point)) {
+      if (region !== null && rectContains(region, point)) {
         return receiverFor(read, `sections.${band}`);
       }
     }
@@ -91,7 +74,7 @@ export function receiverUnder(
   let bestDepth = -1;
   for (const box of pageBoxes) {
     const depth = pathDepth(box.path);
-    if (!contains(box.border, point) || depth <= bestDepth) {
+    if (!rectContains(box.border, point) || depth <= bestDepth) {
       continue;
     }
     const receiver = receiverFor(read, box.path);
@@ -140,7 +123,7 @@ export function planReparent(
   if (siblings === null) {
     return null;
   }
-  const slot = dropSlotFor(siblings, axis === 'y' ? point.y : point.x, axis);
+  const slot = dropSlotFor(siblings, point[axis], axis);
   if (slot === null) {
     return null;
   }

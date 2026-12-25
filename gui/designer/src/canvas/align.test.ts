@@ -81,6 +81,16 @@ describe('alignOps — gating', () => {
     expect(alignOps(read, BOXES, [A], 'left')).toEqual([]);
     expect(alignOps(read, BOXES, [], 'left')).toEqual([]);
   });
+
+  it('leaves a single item with an unrounded position as authored', () => {
+    // 59.1 + 10.2 - 10.2 is slightly below 59.1, and subtracting that
+    // difference from 26.005 would round to 26 instead of 26.01.
+    const single = docRead({
+      'sections.body': { type: 'absolute' },
+      [A]: { type: 'rect', box: { x: 26.005, y: 0, w: 10.2, h: 10 } },
+    });
+    expect(alignOps(single, [placed(A, 59.1, 0, 10.2, 10)], [A], 'right')).toEqual([]);
+  });
 });
 
 describe('distributeOps', () => {
@@ -96,8 +106,32 @@ describe('distributeOps', () => {
     expect(distributeOps(read, BOXES, ALL, 'vertical')).toEqual([yOp(B, 55)]);
   });
 
+  it('places two middle items one gap apart', () => {
+    // Four items on x: 0(w10) 15(w10) 40(w20) 100(w10). span=110, sizes=50,
+    // gap=20 → the middle two lead at 10+20=30 and 30+10+20=60.
+    const D = 'sections.body.items[3]';
+    const four = docRead({
+      'sections.body': { type: 'absolute' },
+      [A]: { type: 'rect', box: { x: 0, y: 0, w: 10, h: 10 } },
+      [B]: { type: 'rect', box: { x: 15, y: 0, w: 10, h: 10 } },
+      [C]: { type: 'rect', box: { x: 40, y: 0, w: 20, h: 10 } },
+      [D]: { type: 'rect', box: { x: 100, y: 0, w: 10, h: 10 } },
+    });
+    const boxes = [
+      placed(A, 0, 0, 10, 10),
+      placed(B, 15, 0, 10, 10),
+      placed(C, 40, 0, 20, 10),
+      placed(D, 100, 0, 10, 10),
+    ];
+    expect(distributeOps(four, boxes, [A, B, C, D], 'horizontal')).toEqual([
+      xOp(B, 30),
+      xOp(C, 60),
+    ]);
+  });
+
   it('emits nothing for fewer than three movable targets', () => {
     expect(distributeOps(read, BOXES, [A, B], 'horizontal')).toEqual([]);
+    expect(distributeOps(read, BOXES, [], 'horizontal')).toEqual([]);
   });
 
   it('emits no op for a middle item already evenly spaced', () => {

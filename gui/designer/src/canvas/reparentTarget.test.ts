@@ -50,6 +50,11 @@ describe('bandRegion', () => {
     expect(bandRegion(READ, 'footer', PAGE, MARGIN)).toEqual({ x: 20, y: 360, w: 160, h: 20 });
   });
 
+  it('gives a band exactly as tall as the margin box the whole margin box', () => {
+    const read = readOf({ ...DOC, 'sections.header': { height: 360, items: [] } });
+    expect(bandRegion(read, 'header', PAGE, MARGIN)).toEqual({ x: 20, y: 20, w: 160, h: 360 });
+  });
+
   it('declares no region without a usable height', () => {
     for (const height of [undefined, 0, -5, '40', Number.NaN, 5000]) {
       const read = readOf({ ...DOC, 'sections.header': { height, items: [] } });
@@ -89,6 +94,27 @@ describe('receiverUnder', () => {
   it('takes the INNERMOST receiving box under the pointer', () => {
     expect(receiverUnder(READ, BOXES, { x: 100, y: 170 }, PAGE, MARGIN)?.items).toBe(
       'sections.body.items[1].items[0].items',
+    );
+  });
+
+  it('takes the innermost receiving box when the enclosing box comes later in the list', () => {
+    expect(receiverUnder(READ, [...BOXES].reverse(), { x: 100, y: 170 }, PAGE, MARGIN)?.items).toBe(
+      'sections.body.items[1].items[0].items',
+    );
+  });
+
+  it('takes the first of two overlapping receiving boxes at the same depth', () => {
+    const read = readOf({
+      'sections.body': { type: 'absolute', items: [{}, {}] },
+      'sections.body.items[0]': { type: 'container', items: [] },
+      'sections.body.items[1]': { type: 'container', items: [] },
+    });
+    const boxes = [
+      box('sections.body.items[0]', 20, 80, 100, 100),
+      box('sections.body.items[1]', 60, 80, 100, 100),
+    ];
+    expect(receiverUnder(read, boxes, { x: 100, y: 100 }, PAGE, null)?.items).toBe(
+      'sections.body.items[0].items',
     );
   });
 

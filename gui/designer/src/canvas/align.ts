@@ -12,6 +12,7 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import type { BoxRect, PlacedBox } from '../engine/types';
+import { type Axis, axisSpan, isFiniteRect, rectEnd, rectSize } from './geometry';
 import type { AuthoredLength } from './lengths';
 import { manipulationFor } from './manipulate';
 import { axisOp, sourceRect } from './plan';
@@ -35,14 +36,6 @@ interface Target {
 export const MIN_ALIGN = 2;
 export const MIN_DISTRIBUTE = 3;
 
-/** Whether every coordinate of a rect is finite — a hostile inspect geometry
- * (NaN/inf) is dropped so one bad rect never poisons the group's min/max. */
-function finiteRect(r: BoxRect): boolean {
-  return (
-    Number.isFinite(r.x) && Number.isFinite(r.y) && Number.isFinite(r.w) && Number.isFinite(r.h)
-  );
-}
-
 /** Resolve `paths` to their movable targets on `pageBoxes`, in order, deduped
  * by path (a caller may pass the primary alongside the multi-set). A path that
  * is not movable, uses a relative unit (`manipulationFor` → not `move`), or
@@ -64,7 +57,9 @@ export function alignTargets(
       continue;
     }
     const rect = sourceRect(pageBoxes, path);
-    if (rect === null || !finiteRect(rect)) {
+    // A rect with a non-finite number is skipped, so one bad inspect rect
+    // never makes the group's span NaN or infinite.
+    if (rect === null || !isFiniteRect(rect)) {
       continue;
     }
     out.push({ path, rect, x: ability.x, y: ability.y });
@@ -84,22 +79,11 @@ export function movableCount(
 
 const HORIZONTAL_ALIGN = new Set<AlignKind>(['left', 'centerX', 'right']);
 
-/** Per-axis accessors so the align/distribute math is written once. */
-function axisOf(horizontal: boolean) {
-  const key = horizontal ? 'x' : 'y';
-  return {
-    key,
-    pos: (r: BoxRect) => (horizontal ? r.x : r.y),
-    size: (r: BoxRect) => (horizontal ? r.w : r.h),
-    base: (t: Target) => (horizontal ? t.x : t.y),
-  } as const;
-}
-
 /** The op moving one target's leading edge to `newLead` (page pt), or null
  * when the value is unchanged / cannot be written back in the authored form. */
 function moveOp(
   t: Target,
-  key: 'x' | 'y',
+  key: Axis,
   base: AuthoredLength,
   currentLead: number,
   newLead: number,
@@ -122,19 +106,21 @@ export function alignOps(
   if (targets.length < MIN_ALIGN) {
     return [];
   }
-  const a = axisOf(HORIZONTAL_ALIGN.has(kind));
-  const lo = Math.min(...targets.map((t) => a.pos(t.rect)));
-  const hi = Math.max(...targets.map((t) => a.pos(t.rect) + a.size(t.rect)));
+  const axis: Axis = HORIZONTAL_ALIGN.has(kind) ? 'x' : 'y';
+  const { start: lo, end: hi } = axisSpan(
+    targets.map((t) => t.rect),
+    axis,
+  );
   const ops: Op[] = [];
   for (const t of targets) {
-    const s = a.size(t.rect);
+    const s = rectSize(t.rect, axis);
     const newLead =
       kind === 'left' || kind === 'top'
         ? lo
         : kind === 'right' || kind === 'bottom'
           ? hi - s
           : (lo + hi) / 2 - s / 2; // centerX / middle
-    const op = moveOp(t, a.key, a.base(t), a.pos(t.rect), newLead);
+    const op = moveOp(t, axis, t[axis], t.rect[axis], newLead);
     if (op !== null) {
       ops.push(op);
     }
@@ -155,22 +141,22 @@ export function distributeOps(
   if (targets.length < MIN_DISTRIBUTE) {
     return [];
   }
-  const a = axisOf(kind === 'horizontal');
-  const sorted = [...targets].sort((p, q) => a.pos(p.rect) - a.pos(q.rect));
+  const axis: Axis = kind === 'horizontal' ? 'x' : 'y';
+  const sorted = [...targets].sort((p, q) => p.rect[axis] - q.rect[axis]);
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
-  const span = a.pos(last.rect) + a.size(last.rect) - a.pos(first.rect);
-  const totalSize = sorted.reduce((sum, t) => sum + a.size(t.rect), 0);
+  const span = rectEnd(last.rect, axis) - first.rect[axis];
+  const totalSize = sorted.reduce((sum, t) => sum + rectSize(t.rect, axis), 0);
   const gap = (span - totalSize) / (sorted.length - 1);
   const ops: Op[] = [];
-  let cursor = a.pos(first.rect) + a.size(first.rect) + gap;
+  let cursor = rectEnd(first.rect, axis) + gap;
   for (let i = 1; i < sorted.length - 1; i += 1) {
     const t = sorted[i];
-    const op = moveOp(t, a.key, a.base(t), a.pos(t.rect), cursor);
+    const op = moveOp(t, axis, t[axis], t.rect[axis], cursor);
     if (op !== null) {
       ops.push(op);
     }
-    cursor += a.size(t.rect) + gap;
+    cursor += rectSize(t.rect, axis) + gap;
   }
   return ops;
 }

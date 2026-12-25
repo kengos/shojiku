@@ -20,7 +20,7 @@ import { isOrInsideSubTemplate } from '../tree/subTemplate';
 import { readRecord, record } from '../wire/record';
 import { type Receiver, typeFitsOwner } from './dnd';
 import { baseLength } from './manipulate';
-import type { PageMargin } from './marginGuide';
+import { marginInsets, type PageMargin } from './marginGuide';
 import { axisOp } from './plan';
 
 /** A point on the page, in pt. */
@@ -64,8 +64,9 @@ function coordinateOps(
   if (baseX === null || baseY === null) {
     return null;
   }
-  const opX = axisOp(path, 'x', baseX, at.x - margin[3]);
-  const opY = axisOp(path, 'y', baseY, at.y - margin[0]);
+  const { left, top } = marginInsets(margin);
+  const opX = axisOp(path, 'x', baseX, at.x - left);
+  const opY = axisOp(path, 'y', baseY, at.y - top);
   if (opX === undefined || opY === undefined) {
     return null;
   }

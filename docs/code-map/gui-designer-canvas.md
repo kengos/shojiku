@@ -82,7 +82,13 @@ hostile geometry degrades to null before it can reach an op.
 
 ## Paint + overlay
 
-- `canvas/geometry.ts` — `scaleRect` pt→px, plus `hitRect`/`MIN_HIT_PX`:
+- `canvas/geometry.ts` — pure rect and line-segment math. `Axis`
+  (`'x' | 'y'`); `rectSize`/`rectEnd`/`rectCenter` per axis; `axisSpan`
+  (smallest start and largest end of several rects); `rectContains` (edges
+  included, unlike `marquee.ts` `rectsOverlap`, which treats touching as
+  separate); `isFiniteRect`; `Segment` with `lineAcross` (the line
+  perpendicular to an axis, spanning the rects) and `scaleSegment`;
+  `scaleRect` pt→px; and `hitRect`/`MIN_HIT_PX`:
   an overlay side that is EXACTLY zero grows to 6px about its own centre.
   An axis-aligned `line` has a zero-thickness placement box by design and
   the box index hands the hit tolerance to the overlay
@@ -299,7 +305,9 @@ hostile geometry degrades to null before it can reach an op.
   since SVG has no auto-sized background) and `fitChipText` cuts by CODE POINT
   for the one chip whose text is not ours to shorten.
 - `canvas/marginGuide.ts` — pure: the margin box as canvas geometry.
-  `marginGuide(margin, scale, width, height)` turns the engine's RESOLVED
+  `PageSize` (pt), `marginInsets` (left, top, and the two sums) and
+  `marginBox(page, margin)` (no guard; each caller decides what an unusable
+  box means). `marginGuide(margin, scale, width, height)` turns the engine's RESOLVED
   `inspect.margin` (`[t,r,b,l]` pt, post-clamp) into the px rect the
   overlay paints, plus whether the top band has room for the `0,0` origin
   marker (`ORIGIN_MARKER_PX`). It exists because the coordinate origin IS
@@ -415,7 +423,7 @@ hostile geometry degrades to null before it can reach an op.
 - `canvas/reparentTarget.ts` — where a canvas cross-parent drop LANDS:
   `bandRegion` (the band's own rect is not in `inspect`, so its region
   is the `sections.<band>.height` the DOCUMENT declares, taken from the
-  top of the margin box for a header and the bottom for a footer — the
+  top of the `marginBox` for a header and the bottom for a footer — the
   shape `insert/bandPlacement` already places a fresh band item by),
   `receiverUnder` (bands FIRST — a declared band strip wins outright, so a
   container inside a header is not reachable this way — then innermost-hit
@@ -425,8 +433,9 @@ hostile geometry degrades to null before it can reach an op.
   `dropPlan` one, never a second implementation.
 - `canvas/dropPlan.ts` — the DROP half: `dropSlotFor` (list space) /
   `slotToDocIndex` (document space — a page may show a sparse run) /
-  `indicatorLine`, and `planDrop` (`{op: MoveItemOp|null, line,
-  source}`; op math shared with `tree/model`).
+  `indicatorLine` (a `lineAcross` of the neighbouring siblings), and
+  `planDrop` (`{op: MoveItemOp|null, line, source}`; op math shared with
+  `tree/model`).
 - `canvas/manipulate.ts` — the pure CLASSIFICATION model:
   `manipulationFor` → move | reorder | `{kind:'fixed', reason}` (the
   chip/refusal vocabulary). A repeat's or a repeat_flow's FRAME path
@@ -466,7 +475,8 @@ hostile geometry degrades to null before it can reach an op.
   form every length key takes); unit constants from `panel/pageSizes` —
   never a second mapping.
 - `canvas/guides.ts` — smart-guide math (`alignPositions`/`axisGuide`/
-  `guideLineFor`).
+  `guideLineFor`, which is a `lineAcross` of the moving box and the
+  winning sibling).
 - `canvas/useDrag.ts` — the generic pointer drag state machine
   (semantics-free; box/palette/marquee drags reuse it; the LIST reorders use
   `hooks/usePointerReorder.ts` instead, which starts on its own axis only and

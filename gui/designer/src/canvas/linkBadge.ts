@@ -16,6 +16,7 @@
 // annotation rects, which live on the layout tree rather than in this sidecar.
 
 import type { PlacedBox } from '../engine/types';
+import { rectEnd } from './geometry';
 
 /** Diameter of the badge disc in overlay px. A CONSTANT, like `HANDLE_PX` and
  * `ORIGIN_MARKER_PX`: chrome does not grow with the render scale (it rides the
@@ -62,7 +63,7 @@ function inkAnchor(box: PlacedBox): { readonly right: number; readonly mid: numb
   }
   // No glyph metrics: an image, whose ink is its draw box, and anything else
   // the engine may stamp later.
-  return finite({ right: box.border.x + box.border.w, mid: box.border.y });
+  return finite({ right: rectEnd(box.border, 'x'), mid: box.border.y });
 }
 
 function finite<T extends Record<string, number>>(value: T): T | null {

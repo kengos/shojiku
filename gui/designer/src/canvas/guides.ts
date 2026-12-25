@@ -5,14 +5,10 @@
 // models.
 
 import type { BoxRect } from '../engine/types';
+import { type Axis, lineAcross, rectCenter, rectEnd, type Segment } from './geometry';
 
 /** One alignment guide line, in the same pt space as the boxes. */
-export interface GuideLine {
-  readonly x1: number;
-  readonly y1: number;
-  readonly x2: number;
-  readonly y2: number;
-}
+export type GuideLine = Segment;
 
 /** The winning alignment on one axis: how far the candidate must shift to
  * align (`offset`), the aligned position (`at`), and the sibling that won. */
@@ -24,10 +20,8 @@ export interface AxisGuide {
 
 /** The alignment positions a box offers on an axis: leading edge, center,
  * trailing edge. */
-export function alignPositions(rect: BoxRect, axis: 'x' | 'y'): readonly number[] {
-  return axis === 'x'
-    ? [rect.x, rect.x + rect.w / 2, rect.x + rect.w]
-    : [rect.y, rect.y + rect.h / 2, rect.y + rect.h];
+export function alignPositions(rect: BoxRect, axis: Axis): readonly number[] {
+  return [rect[axis], rectCenter(rect, axis), rectEnd(rect, axis)];
 }
 
 /** The nearest sibling alignment within `threshold` of any candidate
@@ -36,7 +30,7 @@ export function alignPositions(rect: BoxRect, axis: 'x' | 'y'): readonly number[
 export function axisGuide(
   candidates: readonly number[],
   siblings: readonly BoxRect[],
-  axis: 'x' | 'y',
+  axis: Axis,
   threshold: number,
 ): AxisGuide | null {
   if (!Number.isFinite(threshold) || threshold <= 0) {
@@ -64,13 +58,6 @@ export function axisGuide(
 /** The guide line for an axis hit: perpendicular to the axis at the aligned
  * position, spanning the union of the (snapped) moving box and the winning
  * sibling. */
-export function guideLineFor(guide: AxisGuide, ghost: BoxRect, axis: 'x' | 'y'): GuideLine {
-  if (axis === 'x') {
-    const y1 = Math.min(ghost.y, guide.sibling.y);
-    const y2 = Math.max(ghost.y + ghost.h, guide.sibling.y + guide.sibling.h);
-    return { x1: guide.at, y1, x2: guide.at, y2 };
-  }
-  const x1 = Math.min(ghost.x, guide.sibling.x);
-  const x2 = Math.max(ghost.x + ghost.w, guide.sibling.x + guide.sibling.w);
-  return { x1, y1: guide.at, x2, y2: guide.at };
+export function guideLineFor(guide: AxisGuide, ghost: BoxRect, axis: Axis): GuideLine {
+  return lineAcross(axis, guide.at, [ghost, guide.sibling]);
 }

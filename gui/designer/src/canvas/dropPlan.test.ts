@@ -47,6 +47,11 @@ describe('dropSlotFor', () => {
     expect(dropSlotFor(ROW, 90, 'x')).toBe(2);
   });
 
+  it('places the slot after a sibling whose midpoint is exactly at the pointer', () => {
+    expect(dropSlotFor(STACK, 15, 'y')).toBe(1);
+    expect(dropSlotFor(ROW, 15, 'x')).toBe(1);
+  });
+
   it('refuses a non-finite coordinate', () => {
     expect(dropSlotFor(STACK, Number.NaN, 'y')).toBeNull();
     expect(dropSlotFor(STACK, Number.POSITIVE_INFINITY, 'y')).toBeNull();
