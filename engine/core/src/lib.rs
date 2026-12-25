@@ -11,6 +11,7 @@
 //! this crate is deliberately renderer-agnostic.
 
 mod catalog;
+mod checks;
 mod definitions;
 mod edges;
 mod error;

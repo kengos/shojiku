@@ -78,7 +78,7 @@ describe('the engine sources these mirror', () => {
     readFileSync(resolve(process.cwd(), `../../engine/core/src/${file}`), 'utf8');
 
   it('still warns on labels exactly when the mapped type is not text', () => {
-    const source = read('validate/schema.rs');
+    const source = read('checks.rs');
     expect(source).toContain('.any(|entry| entry.label().is_some());');
     expect(source).toContain('if labeled && field_type != FieldType::String {');
   });

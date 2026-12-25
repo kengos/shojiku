@@ -178,10 +178,12 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 103 files / 12990 lines; tests 113 files / 16988 lines
+### `core` (L1) — 105 files / 13168 lines; tests 114 files / 17240 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
+- `src/checks.rs` 252 — The checks of a definitions schema and of params against it: required keys, value types, ranges, enum membership, unknown keys, and a schema's own declarations that have no effect.
+- `src/checks/finding.rs` 71 — What the checks of definitions and params find, as data.
 - `src/definitions.rs` 96 — `definitions` — the data dictionary for the Designer, AI, and validation.
 - `src/definitions/schema.rs` 279 ▲ — The OpenAPI-style schema node: types, constraints, the Shojiku authoring keys, and the `(type, format)` → field-type mapping.
 - `src/definitions/shape.rs` 165 — Structural checks over a definitions schema: the root must be an object, nesting/node/enum caps hold, and structural keys sit on the right base types (serde can't express those conditionals).
@@ -201,7 +203,7 @@ first sentence of its `//!` header.
 - `src/geometry/point_spec.rs` 185 — A `line` endpoint: authored coordinates, or an anchor to another item.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
-- `src/lib.rs` 69 — Shojiku data model.
+- `src/lib.rs` 70 — Shojiku data model.
 - `src/params.rs` 48 — `params` — runtime data supplied by the calling application.
 - `src/parse.rs` 87 — Two-pass typed parse shared by the template and definitions entry points.
 - `src/parse/locate.rs` 138 — Re-locates a template parse failure that the tagged-enum buffering cut short.
@@ -264,7 +266,7 @@ first sentence of its `//!` header.
 - `src/validate/formats.rs` 56 — Presentation-defaults checks: the `formats:` registry (reserved names, size cap) and `defaults.formats` (inline patterns only make sense on date/datetime).
 - `src/validate/presence.rs` 223 — Presence-binding validation, for both surfaces that carry one: a form mark's `data:` and any item's `visible:`.
 - `src/validate/ruby.rs` 54 — Structural checks for text-item `ruby` readings: empty entries, the MAX_RUBY_ENTRIES cap, and the per-entry length cap.
-- `src/validate/schema.rs` 237 — Definitions-schema checks: params-vs-schema validation (required keys, value types, ranges, enum membership, unknown keys) and the format/base-type coherence warning.
+- `src/validate/schema.rs` 91 — Definitions-schema diagnostics: what [`crate::checks`] finds in a definitions schema and in params against it, as diagnostics.
 - `src/validate/shapes.rs` 45 — Shape-style checks: inert style keys on the inline style of `rect`/ `ellipse`/`checkbox`/text `mark` items (`shape_style_ignored`) — each shape paints with only part of the box-decoration subset of [`Style`] (`crate::facts::painted_by`).
 - `src/validate/spans.rs` 65 — Structural checks for rich-text `spans`: content exclusivity, the MAX_SPANS cap, and span-inapplicable style keys.
 - `src/validate/styles.rs` 156 — `styleNames` cross-checks against the named-style registry, with the MAX_STYLES / MAX_STYLE_NAMES sanity caps.
