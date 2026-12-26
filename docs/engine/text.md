@@ -114,8 +114,14 @@ subset, inherited) selects the kinsoku strictness:
 
 Line-end kinsoku (an opening bracket or opening quote never ends a line)
 applies the same way in `normal`/`strict`/`loose`; only `anywhere` drops
-it. Prohibited characters are pushed off line edges by push-out (moving
-the preceding character down).
+it. Prohibited characters are pushed off line edges by push-out: the line
+break moves back to the last place in that line where a break is allowed,
+and what follows it moves down to the next line.
+
+- A line with no such place is cut at the box width, so a prohibited
+  character can then start or end a line.
+- A line that receives characters is not wrapped again, so it can be wider
+  than the box, by up to about one line.
 
 ### The character sets
 

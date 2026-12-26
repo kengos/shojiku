@@ -538,8 +538,10 @@ Wire types stay in core; content measurement stays in layout.
   via each span's chain); `wrap/rich/width.rs` (measurement half,
   tate-chu-yoko-aware); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
   all` runs are atomic); `wrap/kinsoku.rs` (the per-mode kinsoku prohibition
-  sets — the single home shared by wrapper, ellipsis clamp, and hang
-  pass); `wrap/hang.rs` (the hanging-punctuation post-pass `apply_hang`, at most one
+  sets — the single home shared by the two post-passes and the ellipsis
+  clamp); `wrap/push_out.rs` (the kinsoku post-pass `apply_kinsoku`: a
+  prohibited break moves back to the last allowed place in its line, a line
+  with none keeps its break); `wrap/hang.rs` (the hanging-punctuation post-pass `apply_hang`, at most one
   hung comma per line, shared `hangable` predicate); `wrap/thai.rs` (the
   Thai word segmenter behind the tokenizer — `is_thai`, the
   combining-mark predicate the hard-break arm consults, and

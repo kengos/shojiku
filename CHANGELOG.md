@@ -258,6 +258,15 @@ platform binaries.
   `link_url_userinfo`; remove the user. An `@` in the path, the query, the
   fragment or a `mailto:` address is unchanged. The Designer's link field
   shows both refusals when you leave the field.
+
+- **A line break that a forbidden character makes wrong moves back to the
+  last allowed place in the line.** A line with no such place is cut at the
+  box width, so a forbidden character can start or end a line there. A line
+  that receives characters can be wider than the box, by up to about one
+  line. Spaces between characters that move down together are kept. Text
+  whose breaks all have an allowed place breaks as before, apart from those
+  spaces.
+
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
   0.01pt pass, as the overflow warnings already do.** A reading that ran
   past its base run by that little used to shrink to fit, and a box that
@@ -716,6 +725,8 @@ platform binaries.
 - **Splitting Thai text into words takes less memory.** Each word the line
   breaker finds in a Thai text now reserves storage for its own characters
   only. Lines break where they did before.
+
+- **Wrapping some texts into lines takes less time and memory.**
 
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the

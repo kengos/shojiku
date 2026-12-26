@@ -1,6 +1,7 @@
 //! The kinsoku character-class tables and the per-mode line-start /
-//! line-end prohibition predicates — the single home shared by the line
-//! wrapper (`wrap::rich`) and the ellipsis clamp (`engine::text::overflow`).
+//! line-end prohibition predicates — the single home shared by the two wrap
+//! post-passes (`wrap::push_out`, `wrap::hang`) and the ellipsis clamp
+//! (`engine::text::overflow`).
 //! Classes are pure `match` predicates so hostile input never panics. The
 //! sets track a pragmatic subset of the CSS Text 3 `line-break` table
 //! (`normal` | `strict` | `loose`) rather than the whole of it.

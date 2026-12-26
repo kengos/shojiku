@@ -206,10 +206,8 @@ fn every_mode_keeps_full_stops_off_a_line_start() {
 fn all_prohibited_line_start_paragraph_terminates_without_losing_text() {
     let store = ja_store();
     let face = store.get("biz-ud-gothic").unwrap();
-    // 10k chars that may never start a line: every wrapped line head is a
-    // violation kinsoku cannot fix without emptying a line. The pass must
-    // terminate (each pull strictly shrinks the earlier line, floor 1)
-    // and keep every char.
+    // 10k chars that may never start a line: no line has an allowed break
+    // inside, so every violation stays, and every char must be kept.
     let text = "、".repeat(10_000);
     for mode in [LineBreak::Normal, LineBreak::Strict, LineBreak::Loose] {
         let lines = wrap_text(face, &text, 10.0, 25.0, mode, 0.0);

@@ -376,13 +376,13 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   may start a line), `strict` (also holds small kana, `ー`, and `〜゠`
   back), `loose` (only closing brackets, closing quotes and commas/full
   stops held; centered punctuation `・：；！？` and inseparables `‥…`
-  freed), and
-  `anywhere` (no kinsoku). Line-end kinsoku (opening brackets and opening
-  quotes) applies in every
-  mode but `anywhere`; prohibited characters are pushed off line edges by
-  push-out. The prohibition sets live in one place (`shojiku-layout`
-  `wrap::kinsoku`), shared with the ellipsis clamp. One set serves
-  Japanese and Chinese: the bracket classes are keyed on
+  freed), and `anywhere` (no kinsoku). Line-end kinsoku (opening brackets
+  and opening quotes) applies in every mode but `anywhere`; prohibited
+  characters are pushed off line edges by push-out (`wrap::push_out`): the
+  break moves back to the last allowed place in the line, and a line with
+  none is cut at the box width. The prohibition sets live in one place
+  (`shojiku-layout` `wrap::kinsoku`), shared with the ellipsis clamp. One
+  set serves Japanese and Chinese: the bracket classes are keyed on
   `General_Category` (`Ps` opens, `Pe` closes), which takes in the white
   forms `〖〗〘〙〚〛` and the double-prime forms `〝〞〟` — named quotation
   marks but categorized as structural open/close. Only `‘’“”` need the

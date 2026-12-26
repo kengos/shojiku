@@ -166,3 +166,19 @@ fn a_line_overflowing_before_its_last_unit_panics() {
     let faces: Vec<&FontFace> = test_chain().iter().collect();
     assert_width(&[span(&faces, "aaaa")], &[line(0, "aaaa")], 5.0);
 }
+
+#[test]
+fn a_line_made_of_two_adjacent_lines_passes_with_its_hung_character() {
+    let free = [line(0, "あい"), line(0, "うえ"), line(0, "。お")];
+    assert_moved_one_line(&free, &[line(0, "あ"), line(0, "いうえ"), line(0, "。お")]);
+    let mut hung = line(0, "いうえ。");
+    hung.hung = true;
+    assert_moved_one_line(&free, &[line(0, "あ"), hung, line(0, "お")]);
+}
+
+#[test]
+#[should_panic(expected = "from more than two lines")]
+fn a_line_made_of_three_lines_panics() {
+    let free = [line(0, "あい"), line(0, "うえ"), line(0, "。お")];
+    assert_moved_one_line(&free, &[line(0, "あ"), line(0, "いうえ。"), line(0, "お")]);
+}

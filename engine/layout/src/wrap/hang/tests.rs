@@ -64,6 +64,24 @@ fn a_line_receives_at_most_one_hung_char() {
 }
 
 #[test]
+fn each_line_receives_its_own_hung_char_when_every_comma_line_drops() {
+    let mut lines = ["あ", "、", "い", "。", "う", "え、"].map(line).to_vec();
+    let hung = apply_hang(&mut lines, AllowEnd, Normal);
+    let texts: Vec<String> = lines.iter().map(|l| text(l)).collect();
+    assert_eq!(texts, vec!["あ、", "い。", "う", "え、"]);
+    assert_eq!(hung, vec![true, true, false, false]);
+}
+
+#[test]
+fn an_empty_line_receives_nothing() {
+    let mut lines = vec![line(""), line("、い")];
+    let hung = apply_hang(&mut lines, AllowEnd, Normal);
+    assert_eq!(text(&lines[0]), "");
+    assert_eq!(text(&lines[1]), "、い");
+    assert_eq!(hung, vec![false, false]);
+}
+
+#[test]
 fn a_comma_run_head_is_not_hangable_and_stays() {
     // "、、い": pulling the first comma would expose another prohibited
     // char, so the head is not hangable — kinsoku push-out owns it.

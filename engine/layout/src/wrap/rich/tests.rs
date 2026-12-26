@@ -99,6 +99,33 @@ fn kinsoku_moves_chars_across_span_boundaries() {
 }
 
 #[test]
+fn several_chars_moved_together_keep_their_own_spans() {
+    let faces = fixed();
+    let spans = [
+        span("目次・・", &faces, 10.0),
+        span("・・・・・・・・・・１", &faces, 10.0),
+    ];
+    let lines = wrap_spans(&spans, 50.0, LineBreak::Normal);
+    assert_eq!(
+        line_texts(&lines),
+        vec!["目", "次・・・・・・・・", "・・・・１"]
+    );
+    assert_eq!(
+        lines[1],
+        vec![
+            RichPiece {
+                span: 0,
+                text: "次・・".into()
+            },
+            RichPiece {
+                span: 1,
+                text: "・・・・・・".into()
+            },
+        ]
+    );
+}
+
+#[test]
 fn strict_mode_kinsoku_also_crosses_span_boundaries() {
     let faces = fixed();
     // The small `っ` heads the second span: strict pulls the first
