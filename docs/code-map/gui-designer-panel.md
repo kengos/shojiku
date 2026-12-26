@@ -2414,7 +2414,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   node's comments / `putValue` for a map), a DRAFT host keeps it until its
   own save. Also the reads every field shares: `valueAt` (own keys only),
   `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
-  changed-guard the section applies to every report.
+  first changed-guard of `fieldChange`.
 - `schema/entries.ts` — what a typed or stepped numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
   numeral → number, an absolute length as typed, out of bounds → `null`, an
@@ -2478,11 +2478,13 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   is for a per-side map only (a plain record; an array gets the generic one). Writes nothing; the value survives edits around
   it. A key with no control and no value draws nothing.
 - `schema/SchemaFields.tsx` — the renderer: places each field (control /
-  read-only / nothing), lays the blocks out, encodes the display a control
-  reports, and reports a `FieldEdit` only when the value moves — a refused
-  entry, a re-pick and a blur over the same display (`12` over the number
-  12) report nothing, the guard derived from `decode` like `shows`; emptying
-  a `required` field (a declaration's `key`) reports nothing either.
+  read-only / nothing) and lays the blocks out. `schema/FieldRow.tsx` draws
+  one placed field and reports what `schema/fieldChange.ts` answers (pure:
+  the display a control was left in → a `FieldEdit`, or `null` for no edit).
+  Only a moved value is an edit: a refused entry, a re-pick and a blur over
+  the same display (`12` over the number 12) are not, the guard derived from
+  `decode` like `shows`; emptying a `required` field (a declaration's `key`)
+  is not either.
 - `schema/listedFields.ts` — what a surface lists: `listedFields(surface,
   owned)` = `surfaceFields` less the owned keys (each surface's ONE
   owned-keys function, read off the table its rows render from), and
@@ -2510,7 +2512,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   values never written back). Not named `schemaGallery.ts`: on a
   case-insensitive filesystem an import of `./SchemaGallery` without an
   extension finds that `.ts` file before `SchemaGallery.tsx`.
-- Tests: `fieldEdit.test.ts` (pure), `catalogLabels.test.ts` (every key a
+- Tests: `fieldEdit.test.ts` and `fieldChange.test.ts` (pure), `catalogLabels.test.ts` (every key a
   surface can list has an en label, every style enum spelling a word, the
   new strings in all six catalogs, the group partition),
   `SchemaFields.test.tsx` (one case per kind on the real named-style fields
