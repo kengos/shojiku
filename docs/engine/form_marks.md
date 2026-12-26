@@ -111,9 +111,10 @@ pair never shifts layout.
 
 ## `checkbox`
 
-The **frame** (a stroked box) is chrome and always draws; the **check
-mark** is content, drawn when static `checked: true` is set or `data:`
-matches. An empty box is the blank-form state.
+The **frame** (a stroked box) is chrome and draws whether or not the box
+is checked (`borderWidth: 0` draws no frame); the **check mark** is
+content, drawn when static `checked: true` is set or `data:` matches. An
+empty box is the blank-form state.
 
 ```yaml
 - { type: checkbox, box: { x: 40, y: 100, w: 10, h: 10 }, data: { key: agree } }        # bound to a boolean

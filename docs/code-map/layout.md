@@ -622,8 +622,8 @@ Wire types stay in core; content measurement stays in layout.
   category as `visible:`, and a defensible future widening, but not one
   the field makes today). (Skip-serialized, so the wire is byte-unchanged
   for a document that triggers neither; a COLLAPSED item emits no
-  `PlacedBox` at all.) `PlacedBox.linked` = a PDF link annotation will land
-  on this placement, so a canvas can mark it — also an ENUMERATION (the
+  `PlacedBox` at all.) `PlacedBox.linked` = the placement's drawn items
+  carry a link (clipping does not change it), so a canvas can mark it — also an ENUMERATION (the
   item's own gated `link:`, or any one of a rich item's span links), also
   skip-serialized. Stamped by the atom builders through `engine/link.rs`'s
   `linked`, and CLEARED by `visibility::blank`/`blank_since` beside
@@ -642,10 +642,13 @@ Wire types stay in core; content measurement stays in layout.
   both backends draw decorations from and render-pdf's `annot.rs` takes
   link rectangles from);
   `tree/affine.rs` (`italic_skew`, `rotate_cw90_about`, `scale_about`,
-  f64 `Affine`s; both backends narrow them to f32 in `affine_transform`); corner/dash vocabulary in `tree/round.rs` (`Corners`,
-  `Dash`, `rounded_rect_cmds` — the ONE rounded-rect path both renderers
+  f64 `Affine`s; both backends narrow them to f32 in `affine_transform`); corner vocabulary in `tree/round.rs` (`Corners`,
+  `rounded_rect_cmds` — the ONE rounded-rect path both renderers
   replay; `rect_cmds`, the square-corner outline its square branch
-  returns and both backends' `rect_path` builds from). Shapes carry
+  returns and both backends' `rect_path` builds from); stroke vocabulary
+  in `tree/stroke.rs` (`Dash`; **`visible_stroke`** → `VisibleStroke`, the ONE
+  rule both renderers read for whether a stroke paints and whether its dash
+  is used). Shapes carry
   radius/dash/opacity/link; `LayoutItem::Path` (form marks),
   `LayoutItem::Clip` (the one nested node, renderer recursion capped);
   `TextBlock` carries spacing/trim/synthetics/`decorations` (a list: both

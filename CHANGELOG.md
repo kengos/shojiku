@@ -211,6 +211,31 @@ platform binaries.
   (it was 100pt). The rest is left for auto margins and `justifyContent`.
   Weights adding up to 1 or more lay out as before.
 
+- **A stroke of width 0 draws nothing, in the PDF and in the PNG.** A `line`
+  with `style.width: 0` and an SVG image's `stroke-width="0"` used to draw
+  a thin line in both. An `ellipse`, a `checkbox` or a text's `mark` with
+  `borderWidth: 0` and no `backgroundColor` was filled black in the PDF,
+  while the PNG drew no frame; both now draw none. A shape's fill is drawn
+  as before. For Rust code that builds a layout tree by hand, a rect or path
+  stroke of width 0 is no longer a thin line in the PDF, and a dash pattern
+  whose painted length is 0 is a solid line in the PNG too;
+  `shojiku-layout` gains `visible_stroke` and `VisibleStroke`, the rule both
+  renderers follow.
+
+- **Vertical text in the PDF is no longer outlined in the stroke of a shape
+  drawn before it.** Vertical text after a line, a border or a grid, such as
+  text in a bordered cell or on manuscript paper, was drawn with that stroke
+  around its glyphs and looked bolder than in the PNG.
+
+- **A link in the PDF is cut where its content is.** A `link` on a text or
+  an image that `overflow: hidden` or `textOverflow: clip` cuts used to stay
+  clickable over its whole area, also where nothing was drawn, and so did a
+  `fit: cover` image over the part its box cuts away. The clickable
+  rectangle now ends at the edge of the clipping box, and a link whose
+  content is cut away completely is not written. With `borderRadius` on the
+  clipping box it ends at the rectangle around the rounded box. What is
+  drawn does not change.
+
 - **A `link:` URL must now be 7-bit ASCII.** A PDF `/URI` action holds
   7-bit ASCII, but a URL with a Japanese path, a non-ASCII domain name, or an
   invisible character (a bidi override, a zero-width character) was

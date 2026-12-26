@@ -11,7 +11,7 @@ use crate::RenderPngError;
 use shojiku_image::{Affine, AssetStore, PathCmd};
 use shojiku_layout::{
     ClipShape, Corners, Dash, FontFace, FontStore, LayoutItem, LineShape, MAX_CLIP_DEPTH,
-    PathShape, RectShape, rect_cmds, rounded_rect_cmds,
+    PathShape, RectShape, VisibleStroke, rect_cmds, rounded_rect_cmds, visible_stroke,
 };
 use std::collections::HashMap;
 use tiny_skia::{
@@ -123,13 +123,9 @@ impl Painter<'_> {
             let paint = solid_paint(fill, shape.opacity);
             pixmap.fill_path(&path, &paint, FillRule::Winding, self.transform, mask);
         }
-        if let (Some(color), true) = (shape.stroke, shape.stroke_width > 0.0) {
+        let stroke = shape_stroke(shape.stroke_width, shape.dash);
+        if let Some((color, stroke)) = shape.stroke.zip(stroke) {
             let paint = solid_paint(color, shape.opacity);
-            let stroke = Stroke {
-                width: shape.stroke_width as f32,
-                dash: dash_of(shape.dash),
-                ..Default::default()
-            };
             pixmap.stroke_path(&path, &paint, &stroke, self.transform, mask);
         }
     }
@@ -144,29 +140,27 @@ impl Painter<'_> {
             let paint = solid_paint(fill, shape.opacity);
             pixmap.fill_path(&path, &paint, FillRule::Winding, self.transform, mask);
         }
-        if let (Some(color), true) = (shape.stroke, shape.stroke_width > 0.0) {
+        let stroke = shape_stroke(shape.stroke_width, None);
+        if let Some((color, stroke)) = shape.stroke.zip(stroke) {
             let paint = solid_paint(color, shape.opacity);
             let stroke = Stroke {
-                width: shape.stroke_width as f32,
                 line_cap: LineCap::Round,
                 line_join: LineJoin::Round,
-                ..Default::default()
+                ..stroke
             };
             pixmap.stroke_path(&path, &paint, &stroke, self.transform, mask);
         }
     }
 
     pub(crate) fn draw_line(&self, pixmap: &mut Pixmap, shape: &LineShape, mask: Option<&Mask>) {
+        let Some(stroke) = shape_stroke(shape.width, shape.dash) else {
+            return;
+        };
         let mut pb = PathBuilder::new();
         pb.move_to(shape.x1 as f32, shape.y1 as f32);
         pb.line_to(shape.x2 as f32, shape.y2 as f32);
         let Some(path) = pb.finish() else { return };
         let paint = solid_paint(shape.color, shape.opacity);
-        let stroke = Stroke {
-            width: shape.width as f32,
-            dash: dash_of(shape.dash),
-            ..Default::default()
-        };
         pixmap.stroke_path(&path, &paint, &stroke, self.transform, mask);
     }
 }
@@ -181,14 +175,15 @@ pub(crate) fn box_path(x: f64, y: f64, w: f64, h: f64, radius: Corners) -> Optio
     build_path(&rounded_rect_cmds(x, y, w, h, radius), 0.0, 0.0)
 }
 
-/// The tiny-skia dash for a layout dash pattern, or `None` for a solid
-/// stroke. `StrokeDash::new` rejects a non-positive or non-finite
-/// interval — and `stroke_path` then draws NOTHING AT ALL rather than
-/// falling back — so an unusable pattern degrades to solid here instead
-/// of silently blanking the stroke.
-pub(crate) fn dash_of(dash: Option<Dash>) -> Option<StrokeDash> {
-    let Dash { on, off } = dash?;
-    StrokeDash::new(vec![on as f32, off as f32], 0.0)
+/// The tiny-skia stroke for a stroke of the layout tree or of an SVG path;
+/// `None` when [`visible_stroke`] says it paints nothing.
+fn shape_stroke(width: f64, dash: Option<Dash>) -> Option<Stroke> {
+    let VisibleStroke { width, dash } = visible_stroke(width, dash)?;
+    Some(Stroke {
+        width,
+        dash: dash.and_then(|lengths| StrokeDash::new(lengths.to_vec(), 0.0)),
+        ..Default::default()
+    })
 }
 
 /// Builds a tiny-skia path from flattened commands, translated by
