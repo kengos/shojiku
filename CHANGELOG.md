@@ -503,6 +503,21 @@ platform binaries.
   read the way it is decoded. Encoders normally write a scaling code of
   zero, so ordinary WebP images are unaffected.
 
+- **Content that exactly fits is no longer moved to the next page or
+  dropped.** Rounding in the arithmetic could count one too few: three
+  19.2pt lines in a 57.6pt box held two, so a list drew one entry and `+2`,
+  long text split a line early, and the last row of a table that filled the
+  page went to the next one (with `autoPageBreak: false` it was dropped
+  with `row_overflow`). The same applies to any items stacked in a flow
+  body, to the cards of a `repeat_flow`, to the columns of a vertical list
+  or text and to the rows of a `repeat` with `breakBefore: auto`. A
+  `keepTogether` table that starts partway down a page and is exactly as
+  tall as the region now always moves to the next page as a whole instead
+  of splitting, and an item that exactly fits the region no longer warns
+  `section_overflow`. An excess of up to 0.01pt now passes, as the
+  overflow warnings already do. Templates that sit on such a boundary can
+  place later content differently and have a different number of pages.
+
 ### Security
 
 - **The .NET SDK refuses a template whose links lead out of the template

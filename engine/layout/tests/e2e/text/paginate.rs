@@ -4,6 +4,7 @@
 //! keeps atom-unit behavior everywhere else.
 
 mod decoration;
+mod exact_fit;
 mod slack;
 
 use crate::common::*;

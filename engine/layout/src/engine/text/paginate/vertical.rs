@@ -13,7 +13,7 @@
 //! unrelated overflow landing in the same window cannot trip it.
 
 use crate::boxes::PlacedBox;
-use crate::engine::overflow::exceeds;
+use crate::engine::overflow::{exceeds, fit_count};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use shojiku_diagnostics::DiagnosticCode as Code;
 use shojiku_layout_box::ResolvedBox;
@@ -89,7 +89,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // `line_height` is sanity-clamped positive and `content_w` finite,
         // so the cap is well-defined; at least one column per page keeps
         // the loop advancing on any hostile ratio.
-        let cap = ((content_w / col_w).floor().max(1.0)) as usize;
+        let cap = fit_count(content_w, col_w).max(1);
         let chunks: Vec<&[TextLine]> = f.block.lines.chunks(cap).collect();
         for (k, chunk) in chunks.iter().enumerate() {
             if k > 0 && !layouter.break_page(&mut self.diags) {

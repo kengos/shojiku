@@ -12,7 +12,7 @@
 mod vertical;
 
 use crate::boxes::PlacedBox;
-use crate::engine::overflow::exceeds;
+use crate::engine::overflow::{exceeds, fit_count};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use shojiku_core::TextItem;
 use shojiku_layout_box::ResolvedBox;
@@ -189,7 +189,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // Lines that fit from the current cursor; an exhausted page
             // breaks first so capacity is measured against usable space.
             let mut avail = layouter.remaining() - lead_i - tail;
-            if (avail / per_line) < 1.0 && !layouter.fresh_page {
+            if fit_count(avail, per_line) == 0 && !layouter.fresh_page {
                 if !layouter.break_page(&mut self.diags) {
                     return; // page cap hit; `page_overflow` already emitted
                 }
@@ -198,7 +198,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // At least one line per fragment: a single line taller than
             // the page cannot fit anywhere — `place` warns and moves on,
             // so the loop always advances (no hostile-metrics spin).
-            let capacity = ((avail / per_line).floor()).max(0.0) as usize;
+            let capacity = fit_count(avail, per_line);
             let take = capacity.max(1).min(block.lines.len() - i);
             // Capacity above was measured against the ordinary tail: which
             // fragment is last is only known once `take` is, and a last

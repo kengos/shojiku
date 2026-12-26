@@ -6,6 +6,7 @@
 #[cfg(test)]
 mod tests;
 
+use crate::engine::overflow::fit_count;
 use shojiku_core::GridDirection;
 
 /// How many full-height grid rows fit in `avail` (the region left under
@@ -25,13 +26,9 @@ pub(super) fn first_page_rows(avail: f64, slot_h: f64, row_gap: f64, rows: usize
     if avail.is_nan() || avail <= 0.0 {
         return 0;
     }
-    let fitting = ((avail + row_gap) / pitch).floor();
-    if fitting.is_nan() || fitting <= 0.0 {
-        return 0;
-    }
-    // `as` saturates, and `rows` (already clamped to the per-page cap) bounds
-    // the result regardless of how tiny the pitch is.
-    (fitting as usize).min(rows)
+    // `rows` (already clamped to the per-page cap) bounds the result
+    // regardless of how tiny the pitch is.
+    fit_count(avail + row_gap, pitch).min(rows)
 }
 
 /// Where one element's cell lands: the page (offset from the grid's first
