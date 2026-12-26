@@ -153,7 +153,8 @@
   doors takes a `&str`, so fuzzing the bytes would measure the decoder.
   Each wire target also touches the step AFTER the parse — a parse that
   succeeds and a tree that is then walked are different code: `validate`
-  for the template, path resolution for params, the catalog flatten for
+  for the template (through `shojiku_core::fuzz`, which asserts what it may
+  report), path resolution for params, the catalog flatten for
   definitions, the segment walk for ruby, the pack accessors for the locale
   pack, and `resolve_face_bytes` for the font pack (deliberately, not
   `face_specs`: only the resolver runs the path-confinement check the

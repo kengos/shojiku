@@ -15,6 +15,8 @@ mod doors;
 mod edges;
 mod error;
 pub mod facts;
+#[doc(hidden)]
+pub mod fuzz;
 mod geometry;
 mod interpolate;
 mod length;

@@ -3,7 +3,7 @@
 //! traversal that feeds them stay separately readable.
 
 use crate::template::{ChildHolder, Item};
-use shojiku_diagnostics::Diagnostics;
+use shojiku_diagnostics::DiagnosticCollector;
 
 use super::super::BindingCtx;
 use super::{DeclCtx, check_item_keys, check_item_structure};
@@ -21,7 +21,7 @@ pub(in crate::validate) fn check_declarations(
     items: &[Item],
     bindings: &BindingCtx<'_>,
     prefix: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     walk_structure(items, prefix, diags);
     let ctx = DeclCtx {
@@ -34,7 +34,7 @@ pub(in crate::validate) fn check_declarations(
 /// Every item, descending through each construct that nests one. Paths
 /// mirror the walks that own those constructs, so a reader sees the same
 /// address the key checks report.
-fn walk_structure(items: &[Item], prefix: &str, diags: &mut Diagnostics) {
+fn walk_structure(items: &[Item], prefix: &str, diags: &mut DiagnosticCollector) {
     for (i, item) in items.iter().enumerate() {
         let path = format!("{prefix}[{i}]");
         check_item_structure(item, &path, diags);
@@ -44,7 +44,7 @@ fn walk_structure(items: &[Item], prefix: &str, diags: &mut Diagnostics) {
     }
 }
 
-fn walk_keys(items: &[Item], ctx: &DeclCtx<'_>, prefix: &str, diags: &mut Diagnostics) {
+fn walk_keys(items: &[Item], ctx: &DeclCtx<'_>, prefix: &str, diags: &mut DiagnosticCollector) {
     for (i, item) in items.iter().enumerate() {
         let path = format!("{prefix}[{i}]");
         check_item_keys(item, ctx, &path, diags);

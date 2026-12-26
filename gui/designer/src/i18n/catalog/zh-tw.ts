@@ -173,6 +173,8 @@ export const zhTw: LanguageCatalog = {
       '項目宣告了 {count} 個 bindings（超過上限 {max}）；請檢查是否為產生器造成的膨脹',
     too_many_document_entries:
       '`document.{key}` 有 {count} 個項目（超過上限 {max}）；僅寫入前 {max} 個',
+    template_findings_omitted:
+      '範本驗證最多回報前 {max} 個錯誤和前 {max} 個警告；另外還發現 {count} 個問題',
     document_metadata_control_chars: '`document.{key}` 含有控制字元；不會寫入 PDF',
     document_metadata_too_long: '`document.{key}` 超過 {max} 位元組；不會寫入 PDF',
     invalid_document_language:

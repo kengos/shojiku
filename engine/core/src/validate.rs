@@ -6,7 +6,9 @@ use crate::template::Template;
 use docdefs::Definitions;
 use docdefs::resolve_path;
 use serde_json::Value;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{
+    Collected, Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Diagnostics,
+};
 
 mod bindings;
 mod box_keys;
@@ -40,11 +42,18 @@ use spans::check_spans;
 use styles::check_style_names;
 use tables::check_tables;
 
+/// The most errors, and the most warnings, reported of one template; one more
+/// diagnostic counts the rest.
+const MAX_TEMPLATE_FINDINGS: usize = 1000;
+
 /// Validates a template against optional definitions and optional params.
 ///
 /// - With `definitions`: unknown binding keys are errors, undeclared format
 ///   variants are warnings.
 /// - With `params`: keys that don't resolve produce `missing_data` warnings.
+///
+/// Of the template, at most the first 1,000 errors and 1,000 warnings are
+/// reported; `template_findings_omitted` counts the rest.
 pub fn validate(
     definitions: Option<&Definitions>,
     template: &Template,
@@ -64,9 +73,25 @@ fn validate_with(
     let catalog = definitions.map(Catalog::from_definitions);
     let mut diags = Diagnostics::new();
     check_data(definitions, params, &mut diags);
-    check_template(forms, template, catalog.as_ref(), params, &mut diags);
-    // Collapse any `(code, path)` a walk emitted more than once.
+    // Two findings can read the same once their args are clipped.
     diags.dedup();
+
+    // The template's own findings are limited apart from those of the data,
+    // so the data never uses up what the template can report.
+    let mut found = DiagnosticCollector::new(MAX_TEMPLATE_FINDINGS);
+    check_template(forms, template, catalog.as_ref(), params, &mut found);
+    let Collected {
+        diagnostics,
+        omitted,
+    } = found.finish();
+    diags.extend(diagnostics);
+    if omitted > 0 {
+        diags.push(
+            Diagnostic::new(Code::TemplateFindingsOmitted)
+                .arg("max", MAX_TEMPLATE_FINDINGS)
+                .arg("count", omitted),
+        );
+    }
     diags
 }
 
@@ -94,7 +119,7 @@ fn check_template(
     template: &Template,
     catalog: Option<&Catalog>,
     params: Option<&Value>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     // Deprecated wire forms are a fact about the template's own spelling,
     // so they are reported whether or not definitions came with it.
@@ -188,7 +213,7 @@ fn check_repeats(
     template: &Template,
     catalog: Option<&Catalog>,
     params: Option<&Value>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let binding_ctx = BindingCtx {
         catalog,
@@ -231,7 +256,7 @@ pub(in crate::validate) fn check_array_params(
     key: &str,
     kind: &str,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let Some(params) = params else { return };
     match resolve_path(params, key) {

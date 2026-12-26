@@ -3,7 +3,7 @@
 
 use std::collections::HashSet;
 
-use crate::{Diagnostic, DiagnosticCode, Diagnostics};
+use crate::{Diagnostic, DiagnosticCode, Diagnostics, Severity};
 
 /// Collects diagnostics: each distinct one once, and at most `limit` of each
 /// severity, in the order they were pushed.
@@ -17,8 +17,9 @@ pub struct DiagnosticCollector {
     kept: Diagnostics,
     /// The identities of `kept`.
     seen: HashSet<(DiagnosticCode, Option<String>, String)>,
-    /// How many of `kept` each severity has, by its discriminant.
-    counts: [usize; 3],
+    errors: usize,
+    warnings: usize,
+    infos: usize,
     omitted: usize,
 }
 
@@ -40,7 +41,9 @@ impl DiagnosticCollector {
             limit,
             kept: Diagnostics::new(),
             seen: HashSet::new(),
-            counts: [0; 3],
+            errors: 0,
+            warnings: 0,
+            infos: 0,
             omitted: 0,
         }
     }
@@ -52,7 +55,11 @@ impl DiagnosticCollector {
         if self.seen.contains(&identity) {
             return;
         }
-        let count = &mut self.counts[diagnostic.severity as usize];
+        let count = match diagnostic.severity {
+            Severity::Error => &mut self.errors,
+            Severity::Warning => &mut self.warnings,
+            Severity::Info => &mut self.infos,
+        };
         if *count >= self.limit {
             self.omitted += 1;
             return;

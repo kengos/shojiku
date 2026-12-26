@@ -1,5 +1,5 @@
-//! The `validate` tool: parse + validate the sources and answer the full
-//! diagnostics list (parse failures surface as diagnostics, not errors —
+//! The `validate` tool: parse + validate the sources and answer the
+//! diagnostics (parse failures surface as diagnostics, not errors —
 //! the client renders them like any other finding).
 
 use super::pipeline::ToolFailure;

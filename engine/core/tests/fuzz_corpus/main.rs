@@ -9,11 +9,10 @@
 //!
 //! The bar is "does not panic". Every door here returns a `Result` or a
 //! warning list, so a seed being REFUSED is a pass — the defect these guard
-//! against is a panic on a boundary, not a rejection.
+//! against is a panic on a boundary, not a rejection. The template harness
+//! also asserts what `validate` may report.
 
-use shojiku_core::{
-    Catalog, parse_aozora_ruby, parse_definitions, parse_params, parse_template, validate,
-};
+use shojiku_core::{Catalog, fuzz, parse_aozora_ruby, parse_definitions, parse_params};
 
 /// Every seed committed for one fuzz target, as text.
 ///
@@ -41,7 +40,7 @@ fn corpus(target: &str) -> Vec<(String, String)> {
 #[test]
 fn every_template_seed_parses_or_is_refused() {
     let seeds = corpus("core_template");
-    assert!(seeds.len() >= 4, "the committed template seeds are missing");
+    assert!(seeds.len() >= 7, "the committed template seeds are missing");
     // A positive control: at least one seed must actually PARSE, or the
     // suite would be green over a corpus of nothing but garbage and would
     // never reach the code it exists to exercise.
@@ -52,13 +51,7 @@ fn every_template_seed_parses_or_is_refused() {
     // descends every section, item and binding the parse only shaped.
     let refused: Vec<&str> = seeds
         .iter()
-        .filter(|(_, text)| match parse_template(text) {
-            Ok(template) => {
-                let _ = validate(None, &template, None);
-                false
-            }
-            Err(_) => true,
-        })
+        .filter(|(_, text)| !fuzz::template(text))
         .map(|(name, _)| name.as_str())
         .collect();
     assert!(

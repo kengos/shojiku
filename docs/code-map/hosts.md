@@ -600,7 +600,7 @@ host over authoring.
   one `application/json` envelope naming each match's owning shape.
 - `tools.rs` — dispatcher + content parts (base64 PNG image parts +
   diagnostics JSON part; `failure_result` — in-band `isError` carries a
-  message OR full diagnostics). `tools/examples.rs` — `list_examples`
+  message OR the diagnostics). `tools/examples.rs` — `list_examples`
   (the catalog + how to fetch) and `get_example` (delegates to
   `resources::read`, so the two entry points cannot drift; an unreadable
   target comes back in-band as `isError` rather than as a protocol

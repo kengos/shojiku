@@ -291,8 +291,15 @@ injected at parse). The template model splits along CSS lines.
 
 ### Validation
 
-- `validate.rs` — orchestration root (definitions present → schema-quality
-  walk; + params → params-vs-schema checks).
+- `validate.rs` — orchestration root. `check_data` (definitions present →
+  schema-quality walk; + params → params-vs-schema checks) fills a plain
+  `Diagnostics`; `check_template` fills a `DiagnosticCollector` limited to
+  `MAX_TEMPLATE_FINDINGS` per severity, and `template_findings_omitted`
+  counts the rest. Every check file below but `schema.rs` pushes into the
+  collector.
+- `fuzz.rs` (+ `fuzz/tests.rs`, replayed by `tests/fuzz_corpus/`) — the
+  doc-hidden harness of `core_template`: validates a template alone and
+  against fixed definitions with empty params, and asserts that limit.
 - `validate/deprecated.rs` — the `DEPRECATED_FORMS` table (forms recognised
   on the parsed model; empty today) and the walk that reports them.
 - `validate/schema.rs` — the one mapping of a `docdefs::Finding` onto its
