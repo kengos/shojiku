@@ -120,8 +120,8 @@ files and `e2e/` excluded, with NO waiver list.
   **`aliasedFromOutside(doc, part, holders?)`** = whether an alias outside
   `part` points inside it or at a holder; walks the document only when one of
   them has an anchor. The ops that take a value away — `removeKey`,
-  `removeItem`, and a `setLeaf` that replaces a value (a scalar over a scalar
-  keeps its anchor) — refuse on it before mutating, `invalid_value` +
+  `removeItem`, and a `setLeaf` that replaces a value (`setScalar` over a
+  scalar keeps its anchor) — refuse on it before mutating, `invalid_value` +
   `ALIASED_REFUSAL`. `touchesAnchors(node)` = whether a subtree defines or
   uses an anchor (`moveItem`).
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which

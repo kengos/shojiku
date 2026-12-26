@@ -3,7 +3,7 @@
 // fully before mutating — the key-path shape first, then the target, then the
 // value — so a refusal leaves the document untouched.
 
-import { type Document, isAlias, isScalar, type YAMLMap, type YAMLSeq } from 'yaml';
+import { type Document, isAlias, isMap, isScalar, type YAMLMap, type YAMLSeq } from 'yaml';
 import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
 import { setLeaf } from './opCreate';
 import { checkKeys, findPairByKey, nodesAbove, resolveMap, walkIntermediates } from './opTarget';
@@ -145,7 +145,14 @@ function renameKeyPath(
 /** Whether a key path that could not be walked meets an alias, so that what the
  * rest of the keys name belongs to the anchored map and not to this one. */
 function throughAlias(map: YAMLMap, keys: readonly string[]): boolean {
-  return keys.some((_, index) => isAlias(map.getIn(keys.slice(0, index + 1))));
+  let node: unknown = map;
+  for (const key of keys.slice(0, -1)) {
+    node = isMap(node) ? node.get(key, true) : undefined;
+    if (isAlias(node)) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Remove the pair `keys` address, then the maps that leaves empty. Nothing an

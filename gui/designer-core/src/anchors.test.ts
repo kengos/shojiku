@@ -327,6 +327,19 @@ describe('removeKey with unlessAliased', () => {
     });
   });
 
+  it('does not look through a list, which no key names', () => {
+    const editor = Editor.create('x: &x { q: 1 }\ns: [*x]\n');
+    for (const keys of [
+      ['s', '0'],
+      ['s', '0', 'q'],
+    ]) {
+      expect(editor.apply({ op: 'removeKey', keys, unlessAliased: true })).toMatchObject({
+        ok: false,
+        error: { code: 'not_a_map' },
+      });
+    }
+  });
+
   it('refuses as before when the flag is not given', () => {
     const text = source('- bindings: &b { f1: 1 }', '- bindings: *b');
     const op: Op = { op: 'removeKey', path: SECOND, keys: ['bindings', 'f1'] };

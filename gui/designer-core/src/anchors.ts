@@ -18,7 +18,7 @@ export function touchesAnchors(node: unknown): boolean {
   // Collections in a parsed document hold only nodes — the same invariant
   // `duplicateItem`'s `clone()` cast rests on — so this is total.
   visit(node as Node, (_key, child) => {
-    if (isAlias(child) || (isNode(child) && typeof child.anchor === 'string')) {
+    if (isAlias(child) || (isNode(child) && hasAnchor(child))) {
       touches = true;
       return visit.BREAK;
     }

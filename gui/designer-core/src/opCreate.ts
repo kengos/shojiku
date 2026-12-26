@@ -76,7 +76,7 @@ export function resolveSeqForInsert(doc: Document, path: string): InsertResolve 
  * (all-missing) maps. So a failure returns with the document untouched.
  *
  * Between the passes the value about to be replaced is checked for anchors an
- * alias elsewhere uses. A scalar written over a scalar is not a replacement:
+ * alias elsewhere uses. `setScalar` over a scalar is not a replacement:
  * `writeLeaf` keeps the anchor. */
 export function setLeaf(
   doc: Document,

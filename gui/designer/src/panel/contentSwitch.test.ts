@@ -217,9 +217,13 @@ describe('there and back', () => {
 
 describe('a declaration shared through a YAML anchor', () => {
   it.each([
-    ['the declaration', ['bindings: { f1: &d { key: 品名 } }', 'bindings: { f1: *d }']],
-    ['the map of declarations', ['bindings: &b { f1: { key: 品名 } }', 'bindings: *b']],
-  ])('switches either item and keeps %s', (_what, [own, other]) => {
+    ['the declaration', ['bindings: { f1: &d { key: 品名 } }', 'bindings: { f1: *d }'], {}],
+    [
+      'the map of declarations',
+      ['bindings: &b { f1: { key: 品名 } }', 'bindings: *b'],
+      { bindings: { f1: { key: '品名' } } },
+    ],
+  ])('switches either item and keeps %s', (_what, [own, other], left) => {
     const text = `- type: text\n  text: '{f1}'\n  ${own}\n- type: text\n  text: '{f1}'\n  ${other}\n`;
     const list = 'sections:\n  body:\n    type: flow\n    items:\n';
     const session = Editor.create(`${list}${text.replace(/^(?=.)/gm, '      ')}`);
@@ -234,9 +238,9 @@ describe('a declaration shared through a YAML anchor', () => {
     session.undo();
     expect(session.text()).toBe(before);
     flip(session, 'data', {}, `${items}[1]`);
-    expect(session.read(items)).toMatchObject([
+    expect(session.read(items)).toEqual([
       { type: 'text', text: '{f1}', bindings },
-      { type: 'text', data: { key: '品名' } },
+      { type: 'text', data: { key: '品名' }, ...left },
     ]);
   });
 });

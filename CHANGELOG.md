@@ -477,9 +477,9 @@ platform binaries.
   alias (`*d`) outside it used that anchor, deleting or replacing it left the
   alias without its anchor, so saving and undo failed; with an earlier anchor
   of the same name, the alias silently took that value instead. Such an edit
-  is now refused and changes nothing. Switching an item between data and
-  text, or editing its text, still works and keeps a `bindings:` entry that
-  another item shares.
+  is now refused and changes nothing. When switching an item between data and
+  text, or editing its text, leaves a `bindings:` entry unused, that entry is
+  now kept if another item shares it.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
