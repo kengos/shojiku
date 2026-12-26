@@ -9,7 +9,7 @@
 // against `MAX_PARAMS_BYTES`, the definitions against the definitions cap. The
 // rename itself only ever names the node by its keys path from the tree walk.
 
-import { Editor, MAX_TEMPLATE_BYTES, type Op } from '@shojiku/designer-core';
+import { MAX_TEMPLATE_BYTES, type Op } from '@shojiku/designer-core';
 import { MAX_PARAMS_BYTES } from '../sample/model';
 import { renameSampleKey } from '../sample/rekey';
 import type { SampleSet } from '../sample/variants';
@@ -21,6 +21,7 @@ import type { DefsNode } from './defsTree';
 import { refsUnder, relativeKey } from './refs/match';
 import { type RewriteRefusal, rewritePlan } from './refs/rewrite';
 import type { RefIndex } from './refs/types';
+import { applyScratch, bytes } from './scratch';
 
 /** Everything a rename / delete reads, as it is NOW. */
 export interface RestructureInput {
@@ -62,8 +63,6 @@ export type RestructurePlan =
   | ({ readonly ok: true } & Restructure)
   | { readonly ok: false; readonly reason: RestructureRefusal };
 
-const bytes = (text: string): number => new TextEncoder().encode(text).length;
-
 /** The refusals a typed name earns before anything is planned — cheap enough
  * to run on every keystroke (the name rules, an unchanged or taken name, and
  * the two that ask the template: a `{key}` that could not spell it, and a
@@ -98,20 +97,6 @@ function templateHalf(
   const to = [...from.split('.').slice(0, -1), name].join('.');
   const plan = rewritePlan(refsUnder(refs.refs, node), { frame: node.scope ?? [], from, to }, name);
   return plan.ok ? { ops: plan.ops, reason: null } : { ops: [], reason: plan.reason };
-}
-
-/** The text after `ops` on a scratch editor, or `null` when the text does not
- * parse or the batch is refused. */
-export function applyScratch(text: string, ops: readonly Op[], maxBytes: number): string | null {
-  if (ops.length === 0) {
-    return text;
-  }
-  try {
-    const scratch = Editor.create(text, { maxBytes });
-    return scratch.applyAll(ops).ok ? scratch.text() : null;
-  } catch {
-    return null;
-  }
 }
 
 /** `set` with `rewrite` applied to every variant's text; the same set (and the
