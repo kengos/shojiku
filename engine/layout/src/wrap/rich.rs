@@ -12,7 +12,7 @@ use fill::fill_paragraph;
 use super::hang::apply_hang;
 use super::push_out::apply_kinsoku;
 use crate::font::FontFace;
-use shojiku_core::{HangingPunctuation, LineBreak, TextCombine, TextOrientation};
+use shojiku_core::{HangingPunctuation, LineBreak, TextCombine, TextOrientation, TextSpacingTrim};
 
 /// One styled input fragment: resolved text plus its measurement inputs
 /// (the span's face chain, clamped size, and letter spacing).
@@ -31,6 +31,10 @@ pub struct RichSpan<'a> {
     /// `all` the span's WHOLE content, matching the combined arrangement.
     /// `None` (and every horizontal span) measures per char.
     pub combine: Option<TextCombine>,
+    /// The block's `textSpacingTrim`, which the block builders shape each
+    /// run with.
+    #[expect(dead_code, reason = "the rule that measures a run comes next")]
+    pub trim: TextSpacingTrim,
 }
 
 /// One fragment of a wrapped line: the input-span index it came from and

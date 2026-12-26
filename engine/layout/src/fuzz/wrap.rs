@@ -64,6 +64,7 @@ pub fn wrap(chain: &[FontFace], input: &str) -> WrapPaths {
     let hanging = input.hanging();
     let orient = input.orient();
     let combine = input.combine();
+    let trim = input.trim();
     let spans: Vec<RichSpan> = input
         .spans()
         .into_iter()
@@ -75,6 +76,7 @@ pub fn wrap(chain: &[FontFace], input: &str) -> WrapPaths {
             letter_spacing,
             orient,
             combine,
+            trim,
         })
         .collect();
 

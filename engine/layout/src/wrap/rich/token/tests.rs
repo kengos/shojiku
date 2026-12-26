@@ -3,6 +3,7 @@
 //! tokens reserve.
 
 use super::*;
+use shojiku_core::TextSpacingTrim;
 
 /// "ภาษาไทย": ภาษา ("language") + ไทย ("Thai"), no space between them.
 const LANGUAGE: &str = "ภาษาไทย";
@@ -19,6 +20,7 @@ fn words(parts: &[&str]) -> Vec<Vec<Styled>> {
             letter_spacing: 0.0,
             orient: None,
             combine: None,
+            trim: TextSpacingTrim::SpaceAll,
         })
         .collect();
     let paragraph: Vec<Styled> = parts
