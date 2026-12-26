@@ -487,3 +487,160 @@ func TestLinksThatGoInACircleAreNotFound(t *testing.T) {
 
 	assertOutcome(t, newTestClient(t, WithTemplates(base)), "template_not_found")
 }
+
+func TestATemplateFileMustBeInsideTheRoot(t *testing.T) {
+	for _, inside := range []linkCase{
+		{"a relative link", "../_shared/templates.yml"},
+		{"an absolute link", "{dir}/root/_shared/templates.yml"},
+	} {
+		t.Run(inside.name+" inside is followed", func(t *testing.T) {
+			tree := newDefinitionsTree(t)
+			tree.rename("root/receipt", "root/_shared")
+			tree.link(strings.ReplaceAll(inside.target, "{dir}", tree.dir), "root/receipt/templates.yml")
+			tree.link("root", "alias")
+			assertNothingUndeclared(t, generateRank(t, tree.client()))
+			assertNothingUndeclared(t, generateRank(t, tree.client(WithTemplates(tree.path("alias")))))
+		})
+	}
+	for _, outside := range linksOutOfTheRoot("templates.yml") {
+		t.Run(outside.name+" out of it is refused before the engine runs", func(t *testing.T) {
+			tree := newDefinitionsTree(t)
+			tree.rename("root/receipt", "outside")
+			tree.write("root-evil/templates.yml", sourceTemplate(textItem("customer.rank")))
+			tree.link("../outside", "root/hop")
+			tree.link(strings.ReplaceAll(outside.target, "{dir}", tree.dir), "root/receipt/templates.yml")
+			// The template is reported first, so this one says nothing.
+			tree.link("../../outside", "root/receipt/definitions.yml")
+			called := tree.path("called")
+			engine := stubBinary(t, "touch '"+called+"'")
+
+			result := generateRank(t, tree.client(WithBinary(engine)))
+
+			assertRefused(t, result, "template_escapes_root", "the template resolves outside the template root")
+			if _, err := os.Lstat(called); !os.IsNotExist(err) {
+				t.Errorf("the engine was called (%v)", err)
+			}
+		})
+	}
+	for _, nowhere := range []linkCase{
+		{"a dangling link", "nowhere.yml"},
+		// There is nothing outside the root to have resolved to.
+		{"a dangling link out of the root", "../../outside/nowhere.yml"},
+		{"a link that never ends", "templates.yml"},
+	} {
+		t.Run(nowhere.name+" is unreadable", func(t *testing.T) {
+			tree := newDefinitionsTree(t)
+			tree.rename("root/receipt", "root/_shared")
+			tree.link(nowhere.target, "root/receipt/templates.yml")
+
+			result := generateRank(t, tree.client())
+
+			assertRefused(t, result, "template_unreadable", "the template could not be read")
+			if cause := result.Failure().Cause(); cause == nil || cause.Kind() != "io" {
+				t.Errorf("cause = %v, want an io one", cause)
+			}
+		})
+	}
+}
+
+func TestAMissingRootDoesNotFallBackToTheWorkingDirectory(t *testing.T) {
+	base := linkBase(t)
+	plant(t, filepath.Join(base, "receipt"))
+	client := newTestClient(t, WithTemplates(filepath.Join(base, "absent")))
+	t.Chdir(base)
+
+	assertOutcome(t, client, "template_not_found")
+}
+
+// A deployment that points its root at a new release may do so between any two
+// steps of a lookup, so one lookup has to stay with the release it began in.
+func TestALookupStaysInTheRootItBeganIn(t *testing.T) {
+	base := linkBase(t)
+	for _, release := range []string{"1", "2"} {
+		plant(t, filepath.Join(base, release, "receipt"))
+		definitions := filepath.Join(base, release, "receipt", "definitions.yml")
+		if err := os.WriteFile(definitions, []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	current := filepath.Join(base, "current")
+	link(t, "1", current)
+	stop, stopped := make(chan struct{}), make(chan error, 1)
+	go func() {
+		for turn := 0; ; turn++ {
+			select {
+			case <-stop:
+				stopped <- nil
+				return
+			default:
+			}
+			next := filepath.Join(base, "next")
+			err := os.Symlink([]string{"2", "1"}[turn%2], next)
+			if err == nil {
+				err = os.Rename(next, current)
+			}
+			if err != nil {
+				stopped <- err
+				return
+			}
+		}
+	}()
+
+	root := &templateRoot{path: current}
+	for range 3000 {
+		if _, rejection := root.resolve("receipt"); rejection != nil {
+			t.Errorf("rejection = %+v, want none", rejection)
+			break
+		}
+	}
+
+	close(stop)
+	if err := <-stopped; err != nil {
+		t.Fatalf("switching the root: %v", err)
+	}
+}
+
+// The root is a path, so what a `..` in it means is up to the links before it.
+func TestParentSegmentsInTheRootApplyWhereTheLinkBeforeThemLanded(t *testing.T) {
+	base := linkBase(t)
+	makeDir(t, filepath.Join(base, "releases", "5"))
+	plant(t, filepath.Join(base, "releases", "shared", "receipt"))
+	link(t, "releases/5", filepath.Join(base, "current"))
+
+	assertOutcome(t, newTestClient(t, WithTemplates(base+"/current/../shared")), "used")
+}
+
+func TestANameTheFileSystemRefusesIsNotFound(t *testing.T) {
+	for _, refused := range []struct{ why, name string }{
+		{"longer than a file name may be", strings.Repeat("x", 300)},
+		{"longer than a path may be", strings.Repeat("x", 5000)},
+		{"a link that never ends", "loop"},
+	} {
+		t.Run(refused.why, func(t *testing.T) {
+			base := linkBase(t)
+			link(t, "loop", filepath.Join(base, "loop"))
+
+			result := generate(t, newTestClient(t, WithTemplates(base)), refused.name)
+
+			assertRefused(t, result, "template_not_found", "no template by that name")
+			if cause := result.Failure().Cause(); cause != nil {
+				t.Errorf("cause = %v, want none", cause)
+			}
+		})
+	}
+}
+
+// assertRefused compares the whole refusal but for its cause.
+func assertRefused(t *testing.T, result *Result, kind, message string) {
+	t.Helper()
+	failure := result.Failure()
+	if failure == nil {
+		t.Fatal("the result succeeded")
+	}
+	if failure.Step() != StepGenerate || failure.Kind() != kind || failure.Message() != message {
+		t.Errorf("failure = %v, want generate/%s: %s", failure, kind, message)
+	}
+	if len(result.Diagnostics()) != 0 {
+		t.Errorf("diagnostics = %v, want none", result.Diagnostics())
+	}
+}

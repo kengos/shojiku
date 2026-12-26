@@ -9,10 +9,11 @@ lists every target.
 
 A few cheap targets are the exception and run on the host, because putting a
 container around them would cost more than they take: `make hooks:verify` needs
-`jq`, and `make release:check`, `make skills:verify` and `make skills:eval` need
-Python 3 with PyYAML (`python3 -m pip install --user pyyaml`). Each says so by
-name if the tool is missing. They are CI-only in the sense that `make verify`
-does not run them — run them yourself before pushing.
+`jq`, `make release:check`, `make skills:verify` and `make skills:eval` need
+Python 3 with PyYAML (`python3 -m pip install --user pyyaml`), and
+`make ci:check` needs both. Each says so by name if the tool is missing. They
+are CI-only in the sense that `make verify` does not run them — run them
+yourself before pushing.
 
 ## Checking your work
 
@@ -65,10 +66,8 @@ slices.
   by re-running `make engine:map`, not by picking a side.
 - **`make skills:verify`** gates the eval cases over the skills — that every
   case in `skills/evals/` parses and every product skill still has a case or an
-  exemption carrying a reason. It never calls a model, so it costs nothing. It
-  runs on every PR that can affect it — including a markdown-only one, which is
-  the common shape for a skill change and which `ci.yml` skips entirely
-  (`site-docs.yml` carries it for exactly that reason). **`make skills:eval` is the other half and is NOT a gate**:
+  exemption carrying a reason. It never calls a model, so it costs nothing. CI
+  runs it on every PR. **`make skills:eval` is the other half and is NOT a gate**:
   it puts each case to a real agent and scores the answer, which costs money and
   is not deterministic. Run it when you change a skill, not on every commit
   (`make skills:eval CASE='<glob>'` for one case). Both need PyYAML.
@@ -92,6 +91,14 @@ slices.
   prints names the file and the broken rule. A new job in that workflow starts from
   `permissions: {}`, and gets more by an edit of that list in the same pull
   request.
+
+- **`make ci:check`** gates `ci.yml` itself. Its job `All gates` fails unless
+  every other job succeeded, and is the one check for the branch rule of `main`
+  to require. So `All gates` has to wait for every job (a new one goes into its
+  `needs`) and run with `if: always()`, `pull_request` may have no filter, and
+  no job may have `continue-on-error`. A pull request whose head commit says
+  `[skip ci]` runs nothing, so it cannot be merged until a commit without it is
+  pushed.
 
 - **`make make:check`** is the gate over this surface itself: it refuses
   a target filed under the wrong `mk/<scope>.mk`, a public target with no

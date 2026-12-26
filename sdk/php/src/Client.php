@@ -47,9 +47,17 @@ final class Client
     private readonly Settings $settings;
 
     /**
+     * `$definitionsFile` names the file each template's definitions are in, in
+     * place of `definitions.yml`, for the whole template root. Once it is
+     * given, every template must have that file.
+     *
      * @param list<string>|null $fontDirs
      * @param list<string>|null $localeDirs
      * @param array<string, SigningProvider>|null $providers
+     * @param string|null $definitionsFile
+     *
+     * @throws UsageException on a definitions file name that is not a string,
+     *                        or that no template could use
      */
     public function __construct(
         ?string $templates = null,
@@ -61,6 +69,11 @@ final class Client
         ?bool $strict = null,
         ?array $providers = null,
         ?bool $env = null,
+        // `mixed`, so that Configuration's own check refuses what is not a
+        // string. For a `?string` PHP itself would answer first, and
+        // differently by caller: a file without `strict_types` has 7 turned
+        // into the name "7", any other gets a TypeError.
+        mixed $definitionsFile = null,
     ) {
         $this->settings = new Settings([
             'templates' => $templates,
@@ -72,6 +85,7 @@ final class Client
             'strict' => $strict,
             'providers' => $providers,
             'env' => $env,
+            'definitionsFile' => $definitionsFile,
         ]);
     }
 

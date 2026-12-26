@@ -99,6 +99,14 @@ Windows device name (`CON`, `NUL`, `COM1`…) is refused on every platform.
 The resolved directory must be inside the root once its links are
 followed. A refused name is a failed result, not an exception.
 
+`templates.yml` and the definitions file must be inside the root once their
+links are followed, too. A link to another place in the root works. A link
+that leads out of it is a failed result, of kind `template_escapes_root` for
+`templates.yml` and `definitions_escapes_root` for the definitions file. The
+root itself may be a link. If your template files are links to files kept
+elsewhere, keep those files inside the root, or make the directory that
+holds them the root.
+
 ### Naming the definitions file
 
 If your definitions file has another name, for example because another
@@ -120,8 +128,7 @@ client built afterwards, and a client's own option beats it.
   `definitions.yml`, name it here.
 - **Templates can share one file through a link inside the root**, such as
   `app/templates/receipt_ja/definitions.json` →
-  `../_shared/definitions.json`. A link that leads out of the root is a
-  failed result of kind `definitions_escapes_root`.
+  `../_shared/definitions.json`.
 - The name follows the rules for template names, and a name made only of
   dots and spaces, such as `..`, is refused too. It is your application's
   setting rather than part of a request, so a bad one throws `UsageError`

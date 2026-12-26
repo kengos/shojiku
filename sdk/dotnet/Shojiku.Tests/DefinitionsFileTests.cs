@@ -90,12 +90,63 @@ public sealed class DefinitionsFileTests : ShojikuTest, IDisposable
         AssertNothingUndeclared(Generate(Client(Root)));
     }
 
-    [Fact]
-    public void WithNoNameADefinitionsYmlLinkedOutOfTheRootIsStillUsed()
+    [Theory]
+    [InlineData("../_shared/definitions.yml")]
+    [InlineData(null)]
+    public void WithNoNameALinkInsideTheRootIsFollowed(string? target)
     {
-        Link("root/receipt/definitions.yml", Write("outside/definitions.yml", Narrow));
+        var shared = Write("root/_shared/definitions.yml", Narrow);
+        Link("root/receipt/definitions.yml", target ?? shared);
+        Link("current", "root");
 
         AssertNarrowUsed(Generate(Client(Root)));
+        AssertNarrowUsed(Generate(Client(At("current"))));
+    }
+
+    [Theory]
+    [InlineData("../../outside/definitions.yml")]
+    [InlineData("../../root-evil/definitions.yml")]
+    [InlineData("../hop/definitions.yml")]
+    [InlineData("../../outside")]
+    [InlineData(null)]
+    public void WithNoNameALinkOutOfTheRootIsRefused(string? target)
+    {
+        var outside = Write("outside/definitions.yml", Narrow);
+        Write("root-evil/definitions.yml", Narrow);
+        Link("root/hop", "../outside");
+        Link("root/receipt/definitions.yml", target ?? outside);
+
+        AssertEscape(Generate(Client(Root)));
+    }
+
+    // The framework finds a link whatever it leads to, so there is a file here,
+    // and it cannot be read.
+    [Theory]
+    [InlineData("nowhere.yml")]
+    [InlineData("../../outside/nowhere.yml")]
+    [InlineData("definitions.yml")]
+    [InlineData("templates.yml/definitions.yml")]
+    public void WithNoNameALinkThatLeadsNowhereIsUnreadable(string target)
+    {
+        Link("root/receipt/definitions.yml", target);
+
+        AssertTemplateUnreadable(Generate(Client(Root)));
+    }
+
+    [Fact]
+    public void WithNoNameADirectoryIsNoDefinitions()
+    {
+        Directory.CreateDirectory(At("root/receipt/definitions.yml"));
+
+        AssertNothingUndeclared(Generate(Client(Root)));
+    }
+
+    [Fact]
+    public void WithNoNameALinkToADirectoryInTheRootIsNoDefinitions()
+    {
+        Link("root/receipt/definitions.yml", "../receipt");
+
+        AssertNothingUndeclared(Generate(Client(Root)));
     }
 
     [Fact]
@@ -323,7 +374,6 @@ public sealed class DefinitionsFileTests : ShojikuTest, IDisposable
 
     [Theory]
     [InlineData("outside/definitions.json", "definitions.json")]
-    // The same link is used while the name is not set, above.
     [InlineData("outside/definitions.yml", "definitions.yml")]
     [InlineData("root-evil/definitions.json", "definitions.json")]
     public void ALinkOutOfTheRootIsRefused(string target, string name)
@@ -537,6 +587,17 @@ public sealed class DefinitionsFileTests : ShojikuTest, IDisposable
         Assert.Equal((Step.Generate, "io"), (cause.Step, cause.Kind));
         Assert.StartsWith(reason, cause.Message, StringComparison.Ordinal);
         Assert.Null(cause.Cause);
+    }
+
+    private static void AssertTemplateUnreadable(Result<DocumentArtifact> result)
+    {
+        Assert.True(result.Failed);
+        Assert.Empty(result.Diagnostics);
+        var failure = result.Failure!;
+        Assert.Equal(
+            (Step.Generate, "template_unreadable", "the template could not be read"),
+            (failure.Step, failure.Kind, failure.Message));
+        Assert.Equal((Step.Generate, "io"), (failure.Cause!.Step, failure.Cause.Kind));
     }
 
     private static void AssertEscape(Result<DocumentArtifact> result)

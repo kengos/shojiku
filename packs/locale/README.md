@@ -38,8 +38,9 @@ builtin:
   normal route — a new locale is a pack, never engine code.
 - **Has a builtin** (`ja-jp.yml` / `en-us.yml` — neither is shipped):
   the file is an **overlay**, deep-merged over the builtin per key —
-  mappings merge recursively, scalars and sequences replace — so it only
-  needs the keys it changes.
+  mappings merge recursively, scalars and sequences replace, and a null
+  (`~`) removes the builtin's value (a text the pack needs, such as
+  `unitFormat`, cannot be null) — so it only needs the keys it changes.
 
 ```yaml
 # packs/locale/ja-jp.yml — override one currency symbol, add a variant.

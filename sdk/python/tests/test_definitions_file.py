@@ -147,13 +147,6 @@ class TestWhenNoNameIsSet:
 
         expect_nothing_undeclared(generate())
 
-    def test_uses_a_definitions_yml_that_is_a_link_out_of_the_root(
-        self, tree: Tree, generate: Any
-    ) -> None:
-        tree.link(tree.write("outside/definitions.yml", NARROW), "root/receipt/definitions.yml")
-
-        expect_narrow_used(generate())
-
 
 class TestWhenANameIsSet:
     def test_uses_the_file_by_that_name(self, tree: Tree, generate: Any) -> None:
@@ -231,6 +224,68 @@ def alarm() -> Iterator[None]:
     yield
     signal.alarm(0)
     signal.signal(signal.SIGALRM, previous)
+
+
+# What cannot be followed to a file is no definitions, and only what is followed
+# to a place outside the root is refused.
+class TestADefinitionsYmlNobodyNamedThatIsNotAPlainFile:
+    def test_refuses_a_link_out_of_the_root(self, tree: Tree, generate: Any) -> None:
+        tree.link(tree.write("outside/definitions.yml", NARROW), "root/receipt/definitions.yml")
+
+        expect_escape(generate())
+
+    def test_refuses_a_link_to_a_directory_outside_the_root(
+        self, tree: Tree, generate: Any
+    ) -> None:
+        tree.write("outside/x", "")
+        tree.link("../../outside", "root/receipt/definitions.yml")
+
+        expect_escape(generate())
+
+    def test_refuses_a_link_into_a_sibling_sharing_the_roots_prefix(
+        self, tree: Tree, generate: Any
+    ) -> None:
+        tree.link(tree.write("root-evil/definitions.yml", NARROW), "root/receipt/definitions.yml")
+
+        expect_escape(generate())
+
+    def test_follows_a_link_to_a_file_elsewhere_in_the_root(
+        self, tree: Tree, generate: Any
+    ) -> None:
+        tree.write("root/_shared/definitions.yml", NARROW)
+        tree.link("../_shared/definitions.yml", "root/receipt/definitions.yml")
+
+        expect_narrow_used(generate())
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            pytest.param("nowhere.yml", id="dangling"),
+            pytest.param("../../outside/nowhere.yml", id="dangling-out-of-the-root"),
+            pytest.param("definitions.yml", id="never-ending"),
+            pytest.param("templates.yml/definitions.yml", id="through-a-file"),
+            pytest.param("../receipt", id="to-a-directory-in-the-root"),
+        ],
+    )
+    def test_renders_without_definitions_for_a_link(
+        self, tree: Tree, generate: Any, target: str
+    ) -> None:
+        tree.link(target, "root/receipt/definitions.yml")
+
+        expect_nothing_undeclared(generate())
+
+    def test_renders_without_definitions_for_a_directory(self, tree: Tree, generate: Any) -> None:
+        (tree.base / "root/receipt/definitions.yml").mkdir()
+
+        expect_nothing_undeclared(generate())
+
+    @pytest.mark.usefixtures("alarm")
+    def test_renders_without_definitions_for_a_fifo_unopened(
+        self, tree: Tree, generate: Any
+    ) -> None:
+        os.mkfifo(tree.base / "root/receipt/definitions.yml")
+
+        expect_nothing_undeclared(generate())
 
 
 # The gate runs as root, which ignores permission bits, so "unreadable" is made
@@ -329,7 +384,6 @@ class TestANamedFileThatIsALink:
 
         expect_escape(generate("definitions.json"))
 
-    # The same link is used while the name is not set, above.
     def test_refuses_a_definitions_yml_that_links_out_once_it_is_named(
         self, tree: Tree, generate: Any
     ) -> None:

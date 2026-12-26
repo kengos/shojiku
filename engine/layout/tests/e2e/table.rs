@@ -4,12 +4,14 @@
 //! columns in `table/container_cell/`, styling in `table/style.rs`,
 //! per-row conditional styles in `table/conditional/`, the
 //! `verticalAlign` precedence across a table's layers in `table/valign.rs`,
-//! and the box-index sidecar in `table/boxes.rs`.
+//! the box-index sidecar in `table/boxes.rs`, and rows that exactly fill
+//! the region in `table/exact_fit.rs`.
 
 mod boxes;
 mod cells;
 mod conditional;
 mod container_cell;
+mod exact_fit;
 mod frame;
 mod geom;
 mod header_labels;

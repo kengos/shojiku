@@ -32,7 +32,7 @@ pub enum CoreError {
         limit: usize,
     },
     /// A structural parse failure located to a field path. `path`
-    /// (`sections.body.items[3].columns[0]`) plus the 1-based `line`/
+    /// (`properties.order.items`) plus the 1-based `line`/
     /// `column` pinpoint the offending key — a read of the pass-1 tree
     /// (`yaml::from_value`) would drop the location, and reading without
     /// the path is why one mistyped top-level key used to surface only as
@@ -44,9 +44,8 @@ pub enum CoreError {
     /// A failure inside a template ITEM is located to the item itself
     /// (`sections.body.items[0]`): the tagged-enum buffering loses the path
     /// inside it, so `line`/`column` are 0 there, and `key` names the item's
-    /// own top-level key when the failure is that key being unknown (checked:
-    /// the item without it no longer complains) — the one fact a tool needs
-    /// to remove it.
+    /// own top-level key when the failure is that key being unknown: the one
+    /// fact a tool needs to remove it.
     #[error("failed to parse {what} at `{path}`: {message}")]
     Located {
         what: &'static str,

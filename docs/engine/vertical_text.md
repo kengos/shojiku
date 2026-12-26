@@ -52,8 +52,10 @@ cells.
   it; with no region height, a `maxHeight` alone is the length). The box of
   a block with no `h` is as tall as its tallest wrapped column (not as the
   length it wrapped against), raised to `minHeight` or cut to `maxHeight`.
-- **`box.w`** bounds how many columns fit; more columns than fit warn
-  `vertical_text_overflow` (they still draw, extending left).
+- **`box.w`** bounds how many columns fit. In a block placed directly in a
+  flow region, the rest continue on the next page. Elsewhere they warn
+  `vertical_text_overflow` and still draw, extending left (see
+  [Limitations](#limitations)).
 - **`lineHeight`** is the em multiplier for the **column width** (the gap
   between columns), mirroring how it sets line spacing in horizontal text.
 - **`textAlign`** distributes a short column *along* its length, inside
@@ -265,9 +267,15 @@ Each remaining limit degrades loudly.
   in a vertical block (`vertical_text_unsupported`).
 - `textOverflow: shrink`/`ellipsis` on a rich (`spans:`) block falls back to
   visible (`span_overflow_unsupported`).
-- A block needing more columns than its box is wide warns
-  (`vertical_text_overflow`); the flow paginator reads that as the signal to
-  move it.
+- A block that is placed whole although its columns do not fit
+  (`vertical_text_overflow`) stays on one page, and the columns that do not
+  fit extend left past the box. If not even one column fits, a plain block
+  with `ellipsis` draws none. Placed directly in a flow region, a block that
+  only has too many columns continues on the next page without this warning.
+  It warns there when not even one column fits, or when `shrink` on a plain
+  block still overflows at its 4 pt floor. In containers, bands, absolute
+  bodies and table cells, it warns when the columns do not fit, unless `clip`
+  cuts them off or `shrink` or `ellipsis` on a plain block makes them fit.
 - Ruby carries the same caps as horizontal text
   (`too_many_ruby_entries`, `ruby_entry_too_long`, `empty_ruby_entry`,
   `ruby_base_not_found`).

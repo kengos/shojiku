@@ -11,6 +11,7 @@
 //! (`RunOptions::spacing_only`), and the list's own overflow model
 //! replaces `textOverflow`.
 
+use crate::engine::overflow::fit_count;
 use crate::font::RunOptions;
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
@@ -55,7 +56,7 @@ impl Ctx<'_, '_> {
         // so the division is always well-defined; a hostile-huge size makes
         // `n_fit` 0 (every entry overflows), never a panic.
         let total = entries.len();
-        let n_fit = (content_w / col_width).floor() as usize;
+        let n_fit = fit_count(content_w, col_width);
         let kept = if total <= n_fit {
             total
         } else {

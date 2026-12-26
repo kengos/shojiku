@@ -14,15 +14,16 @@ platform binaries.
 ## [Unreleased]
 ### Added
 
-- **The Ruby, Python, JS, .NET and Java SDKs can read a template's
-  definitions from a file you name.** One name, such as `definitions.json`,
-  holds for the whole template root, in place of `definitions.yml`. Once you
-  name a file, every template must have it: a template without it is a
-  failed result (`definitions_unreadable`), and so is a file that is a link
-  out of the template root (`definitions_escapes_root`). A link inside the
-  root works, so templates can share one file. A name no template could use,
-  such as `../definitions.yml`, is a usage error when the client is built.
-  Nothing changes if you do not set it.
+- **Every SDK can read a template's definitions from a file you name.** One
+  name, such as `definitions.json`, holds for the whole template root, in
+  place of `definitions.yml`. Once you name a file, every template must have
+  it: a template without it is a failed result (`definitions_unreadable`),
+  and so is a file that is a link out of the template root
+  (`definitions_escapes_root`). A link inside the root works, so templates
+  can share one file. A name no template could use, such as
+  `../definitions.yml`, is a usage error when the client is built. If you do
+  not set it, the file is `definitions.yml`, and a template may leave it
+  out.
   - Ruby: `definitions_file:` in `Client.new` and `Shojiku.configure`.
   - Python: `definitions_file=` in `Client` and `shojiku.configure`.
   - JS: `definitionsFile` in `new Client` and `configure`.
@@ -34,6 +35,9 @@ platform binaries.
     record `Config` has a new last component, so code that calls `new
     Config(…)` no longer compiles, and code already compiled against the old
     constructor fails when it runs; use the `withXxx` methods.
+  - PHP: `definitionsFile:` in `new Client`, `['definitionsFile' => …]` in
+    `Configuration::configure`.
+  - Go: `WithDefinitionsFile(…)` in `NewClient` and `Configure`.
 
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
@@ -252,11 +256,6 @@ platform binaries.
   `link_url_userinfo`; remove the user. An `@` in the path, the query, the
   fragment or a `mailto:` address is unchanged. The Designer's link field
   shows both refusals when you leave the field.
-- **A `shojiku_core::yaml::Value` read as a Rust type fails with
-  `shojiku_core::yaml::TreeError`**, where it failed with
-  `serde::de::value::Error`. The message is word for word the same. Only
-  Rust code that names the error type of `&Value`'s `Deserializer` has to
-  change; `yaml::from_value` still returns a `YamlError`.
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
   0.01pt pass, as the overflow warnings already do.** A reading that ran
   past its base run by that little used to shrink to fit, and a box that
@@ -329,8 +328,12 @@ platform binaries.
     empty one is: write `[]` or `{}`, or leave the key out. `enum` and
     `items` in definitions with no value, `~` or `null` (a JSON `null` too)
     are refused as well; they used to read as keys that were left out. The
-    optional mappings of a template (`header:`, `footer:`, `box:`) still do.
-    In a locale overlay a null still empties the builtin's list or table.
+    optional mappings of a template (such as `header:`, `footer:` and `box:`)
+    still do. In a locale overlay a null still removes the builtin's table,
+    list or `fonts:` (a list is left empty). A null on one entry
+    (`currency: { JPY: ~ }`) now takes that entry out, and a null on a key
+    the builtin lacks is ignored, except an unknown key under `fonts:`; both
+    used to be errors in most tables.
     This form had no deprecation release (docs/architecture.md
     § Deprecation).
   - Parse errors are worded by the new parser. An unclosed `[` or `{` is
@@ -359,8 +362,6 @@ platform binaries.
   `shojiku_core::yaml::MAX_ALIAS_EVENTS` and `DEEP_DOCUMENT_STACK` (the
   4 MiB the tests use), and `YamlErrorKind::OutOfRange` is gone.
 
-### Changed
-
 - **Undocumented constants of the Ruby `Shojiku::TemplateRoot` moved.**
   `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL` and `RULES` are now in
   `Shojiku::NameRules`, and `DEFINITIONS_FILE` is
@@ -369,6 +370,9 @@ platform binaries.
   `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL`,
   `TRAILING_DOTS_AND_SPACES` and `RULES` are now in `shojiku.name_rules`,
   and `DEFINITIONS_FILE` is `shojiku.definitions_file.DEFAULT_NAME`.
+- **Undocumented constants of the PHP `Shojiku\TemplateRoot` moved.**
+  `DEVICES` is now `Shojiku\NameRules::DEVICES`, and `DEFINITIONS_FILE` is
+  `Shojiku\DefinitionsFile::DEFAULT_NAME`.
 - **Definitions and params are read by a crate of their own,
   [`docdefs`](https://crates.io/crates/docdefs)**, so that another tool can
   read the same two documents. `shojiku-core` exports its types under the
@@ -429,11 +433,23 @@ platform binaries.
 
 ### Fixed
 
+- **A template name the file system cannot look up is a failed result in the
+  Ruby, Python and Java SDKs.** Some raised an exception from `generate`: in
+  Ruby a very long name, a link that never ends, and text in a broken or
+  incompatible encoding; in Python a link that never ends (3.11 and 3.12) and
+  an unpaired surrogate; in Java a name that no path can be made of. The kind
+  is `template_not_found`, as in the other SDKs. In Ruby, a template
+  directory that cannot be reached, for example for lack of permission, is
+  that failure too instead of an exception. Also in Ruby, a template whose
+  name or root is Japanese text tagged as binary now renders; it raised a
+  `UsageError` about the params.
 - **The Go and JS SDKs no longer refuse some templates that are inside the
   root.** In Go, a root of `.` refused every name, and any relative root
   refused a template that is an absolute link into it. In JS, a template
   linked to a directory of the root whose name starts with `..`, such as
-  `..shared`, was refused.
+  `..shared`, was refused. In both, a root with `..` after a link, such as
+  `current/../shared`, refused every template unless both readings of the
+  path led to the same place.
 - **`borderRadius` no longer disappears when `borderColor` writes black on
   only some sides.** A side that is left out is drawn black, but it counted as
   another colour, so the border was drawn one side at a time with square
@@ -614,8 +630,33 @@ platform binaries.
   read the way it is decoded. Encoders normally write a scaling code of
   zero, so ordinary WebP images are unaffected.
 
+- **Content that exactly fits is no longer moved to the next page or
+  dropped.** Rounding in the arithmetic could count one too few: three
+  19.2pt lines in a 57.6pt box held two, so a list drew one entry and `+2`,
+  long text split a line early, and the last row of a table that filled the
+  page went to the next one (with `autoPageBreak: false` it was dropped
+  with `row_overflow`). The same applies to any items stacked in a flow
+  body, to the cards of a `repeat_flow`, to the columns of a vertical list
+  or text and to the rows of a `repeat` with `breakBefore: auto`. A
+  `keepTogether` table that starts partway down a page and is exactly as
+  tall as the region now always moves to the next page as a whole instead
+  of splitting, and an item that exactly fits the region no longer warns
+  `section_overflow`. An excess of up to 0.01pt now passes, as the
+  overflow warnings already do. Templates that sit on such a boundary can
+  place later content differently and have a different number of pages.
+
 ### Security
 
+- **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
+  out of the template root.** Only the template's directory was checked, so
+  such a file was read. It is now a failed result, of kind
+  `template_escapes_root` or `definitions_escapes_root`. Links to another
+  place in the root work as before, and so does a root that is itself a link.
+  **If your template files are links to files kept elsewhere**, as in a
+  layout made by Nix or Bazel, make the directory that holds those files the
+  template root, or keep the files inside the root. On
+  Windows and macOS, write an absolute link with the same upper and lower
+  case as the root.
 - **The .NET SDK refuses a template whose links lead out of the template
   root.** Some arrangements of links passed the check, and a template outside
   the root was used; it is now a failed result of kind
@@ -723,7 +764,7 @@ platform binaries.
   code, cache or artifact poisoning, and jobs left on the default token
   permissions, including in the workflows that publish. It analyses only the
   workflows, not the Rust, TypeScript or SDK code.
-- The `ci.yml`, `site-docs.yml` and `release-artifacts.yml` workflows now
+- The `ci.yml` and `release-artifacts.yml` workflows now
   state their token permissions in the file
   (`permissions: contents: read`) instead of taking whatever the
   repository's default is. Their jobs only read the repository, so each
@@ -754,11 +795,20 @@ platform binaries.
   tags are already public by then: the proof reports a broken image, it
   does not hold one back. `make proof:published` now includes it.
 - `make release:check` checks the workflow that publishes the packages, and
-  CI runs it on every pull request that changes a workflow. It fails when a
+  CI runs it on every pull request. It fails when a
   publishing job stops waiting for the approval of the `release`
   environment, when a job has a permission or a secret that is not on its
   list, when a publish could start after a failed build, and when another
   workflow uses the publishing secrets. It needs Python 3 with PyYAML and is
+  not part of `make verify`.
+- CI runs every job on every pull request, and a new last job, `All gates`,
+  fails unless all the others succeeded, so a branch rule can require that one
+  check. Until now a pull request that changed only documentation skipped
+  `ci.yml` and ran a smaller workflow, `site-docs.yml`, which is removed. A
+  pull request whose head commit says `[skip ci]` still runs nothing; once the
+  check is required, it cannot be merged until a commit without it is pushed.
+  `make ci:check` fails when `All gates` does not wait for every job or could
+  be missing from a pull request. It needs Python 3 with PyYAML, and jq, and is
   not part of `make verify`.
 
 ## [0.3.0] - 2026-10-14

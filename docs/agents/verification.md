@@ -125,7 +125,17 @@ working offline, or changing a gate's own recipe and wanting the answer
 before it reaches CI. It is still correct, just no longer routine.
 
 Note the trigger: CI fires on `pull_request`, so opening the PR is what
-starts it — pushing a feature branch alone runs nothing.
+starts it — pushing a feature branch alone runs nothing. Every pull request
+runs every job, a documentation-only one included.
+
+`All gates` is the last job of `ci.yml` and the one check for the branch rule
+of `main` to require: it fails unless every other job succeeded, and a skipped
+or cancelled job did not. `make ci:check` (CI job `versions`) reads `ci.yml` and
+fails when that job does not wait for every other one, does not always run or
+loses its name, when `pull_request` has a filter, and when a job has
+`continue-on-error`. `make verify` does not run it, because it needs host
+python3 with PyYAML, and jq. Its PASS says nothing about the rule itself, which is in
+the settings on GitHub.
 
 ## A green workspace build is not a publishable crate
 

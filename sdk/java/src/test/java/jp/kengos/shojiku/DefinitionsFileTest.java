@@ -79,6 +79,9 @@ class DefinitionsFileTest extends Fixtures {
   private static final String NOTHING_LEFT =
       "nothing is left of it once trailing dots and spaces are removed";
 
+  /** Stands for an absolute link target, which only the running test knows. */
+  private static final String ABSOLUTE = "absolute";
+
   private Path dir;
 
   @BeforeEach
@@ -116,10 +119,65 @@ class DefinitionsFileTest extends Fixtures {
   }
 
   @Test
-  void withNoNameADefinitionsYmlLinkedOutOfTheRootIsStillUsed() throws IOException {
+  void withNoNameALinkInsideTheRootIsFollowed() throws IOException {
+    link("current", Paths.get("root"));
+    ShojikuClient direct = client().templates(root()).build();
+    ShojikuClient linked = client().templates(dir.resolve("current").toString()).build();
+    Path shared = write("root/_shared/definitions.yml", NARROW);
+
+    for (Path target : List.of(Paths.get("../_shared/definitions.yml"), shared)) {
+      link("root/receipt/definitions.yml", target);
+      assertNarrowUsed(generate(direct));
+      assertNarrowUsed(generate(linked));
+      Files.delete(dir.resolve("root/receipt/definitions.yml"));
+    }
+  }
+
+  @Test
+  void withNoNameAnAbsoluteLinkOutOfTheRootIsRefused() throws IOException {
     link("root/receipt/definitions.yml", write("outside/definitions.yml", NARROW));
 
-    assertNarrowUsed(generate(client().templates(root()).build()));
+    assertEscape(generate(client().templates(root()).build()));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "../../outside/definitions.yml",
+        "../../root-evil/definitions.yml",
+        "../hop/definitions.yml",
+        "../../outside"
+      })
+  void withNoNameALinkOutOfTheRootIsRefused(String target) throws IOException {
+    write("outside/definitions.yml", NARROW);
+    write("root-evil/definitions.yml", NARROW);
+    link("root/hop", Paths.get("../outside"));
+    link("root/receipt/definitions.yml", Paths.get(target));
+
+    assertEscape(generate(client().templates(root()).build()));
+  }
+
+  @ParameterizedTest
+  // Nowhere, to itself, through a file, and to a directory in the root.
+  @ValueSource(
+      strings = {
+        "nowhere.yml",
+        "../../outside/nowhere.yml",
+        "definitions.yml",
+        "templates.yml/definitions.yml",
+        "../receipt"
+      })
+  void withNoNameALinkThatLeadsToNoFileIsNoDefinitions(String target) throws IOException {
+    link("root/receipt/definitions.yml", Paths.get(target));
+
+    assertNothingUndeclared(generate(client().templates(root()).build()));
+  }
+
+  @Test
+  void withNoNameADirectoryIsNoDefinitions() throws IOException {
+    Files.createDirectory(dir.resolve("root/receipt/definitions.yml"));
+
+    assertNothingUndeclared(generate(client().templates(root()).build()));
   }
 
   @Test
@@ -312,7 +370,6 @@ class DefinitionsFileTest extends Fixtures {
   }
 
   @ParameterizedTest
-  // The same definitions.yml link is used while the name is not set, above.
   @MethodSource("linksOutOfTheRoot")
   void aLinkOutOfTheRootIsRefused(String target, String name) throws IOException {
     link("root/receipt/" + name, write(target, NARROW));
@@ -398,6 +455,103 @@ class DefinitionsFileTest extends Fixtures {
     link("root/linked", Paths.get(target));
 
     assertNothingUndeclared(client().templates(root()).build().generate("linked", PARAMS));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "../../outside/templates.yml",
+        "../../root-evil/templates.yml",
+        "../hop/templates.yml",
+        "../../outside",
+        ABSOLUTE
+      })
+  void aTemplateFileThatLinksOutOfTheRootIsRefused(String target) throws IOException {
+    Path outside = write("outside/templates.yml", TEMPLATE);
+    write("root-evil/templates.yml", TEMPLATE);
+    link("root/hop", Paths.get("../outside"));
+    Files.delete(dir.resolve("root/receipt/templates.yml"));
+    link("root/receipt/templates.yml", target.equals(ABSOLUTE) ? outside : Paths.get(target));
+    // Out of the root too, and not what is reported: templates.yml comes first.
+    link("root/receipt/definitions.yml", outside);
+
+    Result<DocumentArtifact> result = generate(client().templates(root()).build());
+
+    assertEquals(List.of(), result.diagnostics());
+    assertEquals(Step.GENERATE, result.failure().step());
+    assertEquals("template_escapes_root", result.failure().kind());
+    assertEquals("the template resolves outside the template root", result.failure().message());
+    assertNull(result.failure().cause());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"../_shared/templates.yml", ABSOLUTE})
+  void aTemplateFileThatLinksInsideTheRootIsUsed(String target) throws IOException {
+    Path shared = write("root/_shared/templates.yml", TEMPLATE);
+    Files.delete(dir.resolve("root/receipt/templates.yml"));
+    link("root/receipt/templates.yml", target.equals(ABSOLUTE) ? shared : Paths.get(target));
+    link("current", Paths.get("root"));
+
+    assertNothingUndeclared(generate(client().templates(root()).build()));
+    assertNothingUndeclared(
+        generate(client().templates(dir.resolve("current").toString()).build()));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"../../outside/templates.yml", "templates.yml"})
+  void aTemplateFileWhoseLinkLeadsNowhereIsUnreadable(String target) throws IOException {
+    Files.delete(dir.resolve("root/receipt/templates.yml"));
+    link("root/receipt/templates.yml", Paths.get(target));
+
+    Failure failure = generate(client().templates(root()).build()).failure();
+
+    assertEquals(Step.GENERATE, failure.step());
+    assertEquals("template_unreadable", failure.kind());
+    assertEquals("the template could not be read", failure.message());
+    assertEquals("io", failure.cause().kind());
+  }
+
+  static Stream<Arguments> linksThatMove() {
+    return Stream.of(
+        Arguments.of("current", null),
+        Arguments.of("current", "definitions.yml"),
+        Arguments.of("one/receipt", "definitions.yml"));
+  }
+
+  @ParameterizedTest
+  @MethodSource("linksThatMove")
+  void whereALinkLedIsKeptToWhenItMovesMeanwhile(String moved, String definitionsFile)
+      throws Exception {
+    // A release switch: a link moves to an empty directory while a template is being read, and the
+    // rest still comes from where the link led at first.
+    write("one/first/definitions.yml", WIDE);
+    Files.createDirectory(dir.resolve("empty"));
+    Files.createDirectory(dir.resolve("one/empty"));
+    link("one/receipt", Paths.get("first"));
+    link("current", Paths.get("one"));
+    String fifo = dir.resolve("one/first/templates.yml").toString();
+    assertEquals(0, new ProcessBuilder("mkfifo", fifo).start().waitFor());
+    String current = dir.resolve("current").toString();
+    ShojikuClient client = client().templates(current).definitionsFile(definitionsFile).build();
+
+    // Reading a FIFO waits for its writer, which moves the link first.
+    Process writer =
+        new ProcessBuilder(
+                "sh",
+                "-c",
+                "exec 3>\"$1\"; ln -sfn empty \"$2\"; cat \"$3\" >&3",
+                "sh",
+                fifo,
+                dir.resolve(moved).toString(),
+                dir.resolve("root/receipt/templates.yml").toString())
+            .start();
+    try {
+      assertNothingUndeclared(
+          assertTimeoutPreemptively(Duration.ofSeconds(10), () -> generate(client)));
+      assertEquals(Paths.get("empty"), Files.readSymbolicLink(dir.resolve(moved)));
+    } finally {
+      writer.destroy();
+    }
   }
 
   // ---- Where the name comes from ----------------------------------------------

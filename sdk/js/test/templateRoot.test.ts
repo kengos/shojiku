@@ -10,7 +10,17 @@
  * about the request, not a bug in the calling program.
  */
 
-import { copyFile, mkdir, mkdtemp, realpath, symlink, writeFile } from 'node:fs/promises';
+import { execFileSync, spawn } from 'node:child_process';
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readlink,
+  realpath,
+  symlink,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join, relative } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -62,6 +72,17 @@ describe('refused name classes', () => {
   it('refuses a control character', async () => {
     expect((await refused('recei\x00pt')).failure?.kind).toBe('template_name');
     expect((await refused('recei\x1bpt')).failure?.kind).toBe('template_name');
+  });
+
+  it('reports a name longer than a file name may be as no template by that name', async () => {
+    const failure = (await refused('x'.repeat(300))).failure;
+
+    expect([failure?.step, failure?.kind, failure?.message, failure?.cause?.kind]).toEqual([
+      'generate',
+      'template_not_found',
+      'no template by that name',
+      'io',
+    ]);
   });
 
   it('refuses reserved DOS device names, with or without an extension', async () => {
@@ -175,6 +196,25 @@ describe('containment', () => {
     const result = await makeClient({ templates: base }).generate('broken-entry', {});
 
     expect(result.failure?.kind).toBe('template_unreadable');
+  });
+
+  // The root is a path, so what a `..` in it means is up to the links before it.
+  it('applies `..` in the root where the link before it landed', async () => {
+    const base = await mkdtemp(join(tmpdir(), 'shojiku-parent-'));
+    const receipt = join(base, 'releases', 'shared', 'receipt');
+    await mkdir(receipt, { recursive: true });
+    await mkdir(join(base, 'releases', '5'));
+    await copyFile(
+      join(FIXTURE_TEMPLATES, 'receipt', 'templates.yml'),
+      join(receipt, 'templates.yml'),
+    );
+    await symlink('releases/5', join(base, 'current'));
+
+    // Not `join`, which would remove the `..`.
+    const client = makeClient({ templates: `${base}/current/../shared` });
+    const result = await client.generate('receipt', { customer: { name: 'x' } });
+
+    expect(result.failure).toBeNull();
   });
 
   it('resolves the ordinary case against the configured root', async () => {
@@ -365,6 +405,12 @@ describe('links and the root', () => {
     expect(await outcome(root)).toBe('template_escapes_root');
   });
 
+  it('reports any name as not found when the root is not there', async () => {
+    const base = await makeBase();
+
+    expect(await outcome(join(base, 'absent'))).toBe('template_not_found');
+  });
+
   it('reports links that go in a circle as no template by that name', async () => {
     const base = await makeBase();
     await symlink('loop', join(base, 'receipt'));
@@ -372,4 +418,114 @@ describe('links and the root', () => {
 
     expect(await outcome(base)).toBe('template_not_found');
   });
+
+  /** A template in `base/root` whose `templates.yml` is a link to `target`. */
+  async function linked(base: string, target: string) {
+    await plant(join(base, 'root', 'receipt'));
+    await unlink(join(base, 'root', 'receipt', 'templates.yml'));
+    await symlink(target, join(base, 'root', 'receipt', 'templates.yml'));
+    return makeClient({ templates: join(base, 'root') });
+  }
+
+  it.each([
+    ['absolutely', (base: string) => join(base, 'outside', 'templates.yml')],
+    ['relatively', () => '../../outside/templates.yml'],
+    ['through another link', () => '../hop/templates.yml'],
+    ['to a sibling sharing its prefix', () => '../../root-evil/templates.yml'],
+    ['to a directory', () => '../../outside'],
+  ])('refuses a templates.yml that links out of the root %s', async (_, target) => {
+    const base = await makeBase();
+    await plant(join(base, 'outside'));
+    await plant(join(base, 'root-evil'));
+    const client = await linked(base, target(base));
+    await symlink('../outside', join(base, 'root', 'hop'));
+    // Out of the root too, and not what is reported: templates.yml comes first.
+    await symlink('../../outside/templates.yml', join(base, 'root', 'receipt', 'definitions.yml'));
+
+    const result = await client.generate('receipt', {});
+
+    expect(result.diagnostics).toEqual([]);
+    expect([
+      result.failure?.step,
+      result.failure?.kind,
+      result.failure?.message,
+      result.failure?.cause,
+    ]).toEqual([
+      'generate',
+      'template_escapes_root',
+      'the template resolves outside the template root',
+      null,
+    ]);
+  });
+
+  it.each([
+    ['relative', () => '../_shared/templates.yml'],
+    ['absolute', (base: string) => join(base, 'root', '_shared', 'templates.yml')],
+  ])('follows a templates.yml that is a %s link inside the root', async (_, target) => {
+    const base = await makeBase();
+    await plant(join(base, 'root', '_shared'));
+    const client = await linked(base, target(base));
+    await symlink('root', join(base, 'current'));
+
+    expect((await client.generate('receipt', {})).success).toBe(true);
+    expect(await outcome(join(base, 'current'))).toBe('used');
+  });
+
+  it.each([
+    ['leads nowhere', '../../outside/templates.yml'],
+    ['leads to itself', 'templates.yml'],
+  ])('calls a templates.yml whose link %s unreadable', async (_, target) => {
+    const failure = (await (await linked(await makeBase(), target)).generate('receipt', {}))
+      .failure;
+
+    expect([failure?.step, failure?.kind, failure?.message, failure?.cause?.kind]).toEqual([
+      'generate',
+      'template_unreadable',
+      'the template could not be read',
+      'io',
+    ]);
+  });
+
+  // A release switch: a link moves to an empty directory while a template is
+  // being read, and the rest still comes from where the link led at first.
+  it.each([
+    ['the root', 'current', null],
+    ['the root', 'current', 'definitions.yml'],
+    ['the template', join('one', 'receipt'), 'definitions.yml'],
+  ])(
+    'keeps to where the link of %s led (%j, definitions file %j)',
+    { timeout: 10_000 },
+    async (_, moved, definitionsFile) => {
+      const base = await makeBase();
+      const receipt = join(base, 'one', 'first');
+      await mkdir(receipt, { recursive: true });
+      await mkdir(join(base, 'empty'));
+      await mkdir(join(base, 'one', 'empty'));
+      await symlink('first', join(base, 'one', 'receipt'));
+      await copyFile(
+        join(FIXTURE_TEMPLATES, 'receipt', 'definitions.yml'),
+        join(receipt, 'definitions.yml'),
+      );
+      await symlink('one', join(base, 'current'));
+      // Reading a FIFO waits for its writer, which moves the link first.
+      execFileSync('mkfifo', [join(receipt, 'templates.yml')]);
+      const writer = spawn('sh', [
+        '-c',
+        'exec 3>"$1"; ln -sfn empty "$2"; cat "$3" >&3',
+        'sh',
+        join(receipt, 'templates.yml'),
+        join(base, moved),
+        join(FIXTURE_TEMPLATES, 'receipt', 'templates.yml'),
+      ]);
+      try {
+        const client = makeClient({ templates: join(base, 'current'), definitionsFile });
+        const result = await client.generate('receipt', { customer: { name: 'x' } });
+
+        expect(result.failure).toBeNull();
+        expect(await readlink(join(base, moved))).toBe('empty');
+      } finally {
+        writer.kill();
+      }
+    },
+  );
 });

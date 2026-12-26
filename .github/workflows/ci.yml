@@ -1,40 +1,24 @@
 name: CI
 
-# Every job runs a `make` target — the SAME target a contributor runs locally,
-# in the SAME pinned container. CI keeps no second copy of the cargo flags,
-# the coverage threshold or the image tags; when a gate changes it changes in
-# the Makefile, and both sides move together. "Green on my machine" and "green
-# in CI" therefore mean the same thing.
+# Every job but `All gates` runs a `make` target — the SAME target a
+# contributor runs locally, in the SAME pinned container. CI keeps no second
+# copy of the cargo flags, the coverage threshold or the image tags; when a gate
+# changes it changes in the Makefile, and both sides move together. "Green on my
+# machine" and "green in CI" therefore mean the same thing.
 #
-# Doc- and chore-only changes skip the whole gate: if every changed path
-# matches `paths-ignore`, no job runs. For a manual escape hatch on a commit
-# that does touch code, put `[skip ci]` in the commit message. (A marker can
-# only ever SKIP, never start: these filters are evaluated against the EVENT,
-# so a filtered-out workflow never runs and nothing is there to read one.)
-#
-# "No job runs" is not the same as "nothing is checked". A few of the paths
-# ignored here are read by the site — `docs/engine/**`, `CHANGELOG.md`,
-# `README.md` — so `site-docs.yml` runs `make site:verify` over exactly those,
-# with no Rust and no wasm. Anything else ignored here really is inert.
+# Every job runs on every pull request, documentation included, and the last
+# one, `All gates`, fails unless all the others succeeded. It is the one check
+# for the branch rule of `main` to require. A required check that never starts
+# leaves the pull request waiting forever, so there is no path filter here, and
+# a head commit that says `[skip ci]` cannot be merged until a commit without
+# it is pushed. `make ci:check` holds this file to that.
 on:
-  # main takes no force pushes (repository ruleset), so every push to it
-  # diffs against real history and starts a run. This stays as the manual
-  # trigger for the doc-only case the path filters below skip entirely, and
-  # for re-running a gate without a new commit: `gh workflow run ci.yml`.
+  # The manual trigger, for running the gates again without a new commit:
+  # `gh workflow run ci.yml --ref <branch>`.
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - '.gitignore'
-      - 'LICENSE*'
   pull_request:
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - '.gitignore'
-      - 'LICENSE*'
 
 # The token reads the repository and nothing else. No job here writes to
 # GitHub through it: the cache and artifact actions authenticate with the
@@ -60,6 +44,8 @@ concurrency:
 
 jobs:
   engine-lint:
+    # The structure map check is in here too: docs/code-map/engine-structure.md
+    # is generated, so an edit of it by hand fails this job.
     name: engine — budget / fmt / clippy
     runs-on: ubuntu-latest
     steps:
@@ -71,7 +57,9 @@ jobs:
 
   engine-coverage:
     # The instrumented run IS the test gate — a failing test fails it — so
-    # there is no separate `make engine:test` job.
+    # there is no separate `make engine:test` job. Some suites read
+    # `docs/engine/` live (`make reference:docs` is that slice), so an edit of
+    # the documentation alone can fail this job.
     name: engine — coverage (100% lines)
     runs-on: ubuntu-latest
     steps:
@@ -173,6 +161,10 @@ jobs:
     #
     # Cheap enough to run on every PR (no Docker, seconds), and it has to: the
     # PR that bumps the version is exactly the one it is about.
+    #
+    # Documentation alone can fail this job: `make:check` and the work-item
+    # sweep of `hooks:verify` read every tracked file, and the skills and their
+    # eval graders that `skills:verify` reads are markdown.
     name: versions (release coordinates == workspace version)
     runs-on: ubuntu-latest
     steps:
@@ -181,7 +173,7 @@ jobs:
       - run: make make:check
       - run: make hooks:verify
       - run: make docker:scripts
-      # skills:verify and release:check parse YAML, so they need PyYAML.
+      # skills:verify, release:check and ci:check parse YAML, so they need PyYAML.
       # Installed explicitly rather than assumed off the runner image: an image
       # that stops shipping it would redden a gate that has nothing to do with
       # the change.
@@ -191,6 +183,7 @@ jobs:
       - run: python3 -m pip install --quiet pyyaml
       - run: make skills:verify
       - run: make release:check
+      - run: make ci:check
 
   wasm:
     name: wasm (build + size budget)
@@ -257,6 +250,9 @@ jobs:
           if-no-files-found: warn
 
   site:
+    # The site reads `docs/engine/**` (the reference pages), CHANGELOG.md (the
+    # engine versions it may pin) and README.md (the gallery), so an edit of
+    # those alone can fail this job.
     name: site (tsc / vitest / data check / Pages build)
     needs: wasm
     runs-on: ubuntu-latest
@@ -402,3 +398,43 @@ jobs:
         with:
           target: proof:java
           env: CAPI_PREBUILT=1 CLI_PREBUILT=1 NAPI_PREBUILT=1
+
+  all-gates:
+    # Reads the results of the jobs in `needs`, so a new job has to be added
+    # there; `make ci:check` fails until it is. A skipped or cancelled job counts
+    # as not succeeded. `if: always()` because a failed job would otherwise make
+    # this one skipped, which GitHub counts as passed.
+    name: All gates
+    if: always()
+    needs:
+      - engine-lint
+      - engine-coverage
+      - examples
+      - reference
+      - deny
+      - package
+      - sbom
+      - versions
+      - wasm
+      - gui
+      - gui-e2e
+      - site
+      - docker
+      - engine-artifacts
+      - sdk
+      - sdk-js
+      - install-proof
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jobs=$(jq -e length <<<"$NEEDS")
+          bad=$(jq 'map(select(.result != "success")) | length' <<<"$NEEDS")
+          others=$(jq -r 'to_entries[] | select(.value.result != "success") | "\(.key): \(.value.result)"' <<<"$NEEDS")
+          if [ -n "$others" ]; then
+            echo "$others"
+            echo "All gates: $bad of $jobs jobs did not succeed"
+            exit 1
+          fi
+          echo "All gates: all $jobs jobs succeeded"

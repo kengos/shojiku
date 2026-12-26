@@ -54,42 +54,51 @@ export class TemplateRoot {
     this.definitionsFile = definitionsFile;
   }
 
-  /** Resolve `name`, or throw `RejectedError` naming why it will not. */
+  /**
+   * Resolve `name`, or throw `RejectedError` naming why it will not.
+   *
+   * The root is followed ONCE, and everything below is looked up in and compared
+   * with that answer: a root that is a link may be moved to another release
+   * meanwhile, and nothing in the old one has left it.
+   */
   async resolve(name: string): Promise<Sources> {
     reject(name);
-    const real = await this.contained(join(this.path, name));
+    const root = await this.realRoot();
+    const real = await contained(root, join(root, name));
     return {
-      template: await read(join(real, TEMPLATE_FILE)),
-      definitions: await this.definitions(join(real, this.definitionsFile.name)),
+      template: await read(root, join(real, TEMPLATE_FILE)),
+      definitions: await this.definitions(root, join(real, this.definitionsFile.name)),
       assetsDir: real,
     };
   }
 
-  private definitions(path: string): Promise<string | null> {
-    return this.definitionsFile.required ? this.required(path) : optional(path);
+  private async realRoot(): Promise<string> {
+    try {
+      return await realpath(this.path);
+    } catch (error) {
+      throw notFound(error);
+    }
+  }
+
+  private definitions(root: string, path: string): Promise<string | null> {
+    return this.definitionsFile.required ? this.required(root, path) : optional(root, path);
   }
 
   /**
    * A definitions file the application named. Read through the path the
    * containment check answered for, so what was checked is what is opened.
    */
-  private async required(path: string): Promise<string> {
+  private async required(root: string, path: string): Promise<string> {
     let bytes: Buffer;
     try {
-      const real = await this.realPathInside(path);
-      if (real === null) {
-        throw new RejectedError(
-          'definitions_escapes_root',
-          'the definitions file resolves outside the template root',
-        );
-      }
+      const real = await definitionsInside(root, path);
       // Asked before opening: opening a FIFO blocks until something writes to it.
       if (!(await stat(real)).isFile()) {
         throw this.unreadableDefinitions('the file is not a regular file');
       }
       bytes = await readFile(real);
     } catch (error) {
-      // The two refusals above pass through: neither has a system error's code.
+      // The refusals above pass through: none has a system error's code.
       throw this.unreadableDefinitions(systemReason(error));
     }
 
@@ -107,45 +116,64 @@ export class TemplateRoot {
       reason,
     );
   }
+}
 
-  private async contained(directory: string): Promise<string> {
-    let real: string | null;
-    try {
-      real = await this.realPathInside(directory);
-    } catch (error) {
-      throw new RejectedError('template_not_found', 'no template by that name', String(error));
-    }
-
-    if (real !== null) {
-      return real;
-    }
-
-    throw new RejectedError(
-      'template_escapes_root',
-      'the template resolves outside the template root',
-    );
+async function contained(root: string, directory: string): Promise<string> {
+  try {
+    return await templateInside(root, directory);
+  } catch (error) {
+    throw notFound(error);
   }
+}
 
-  /**
-   * The check a name-shape rule cannot make.
-   *
-   * After following whatever the filesystem has there, is the answer still
-   * inside the root? A symlink is what this exists for — it passes every name
-   * rule and still points out.
-   *
-   * The real path when it is inside, null when it is not. `realpath` rejects
-   * for a path that is not there, which each caller names.
-   */
-  private async realPathInside(path: string): Promise<string | null> {
-    const root = await realpath(this.path);
-    const real = await realpath(path);
+function notFound(error: unknown): RejectedError {
+  return refusalOr(error, 'template_not_found', 'no template by that name');
+}
 
-    // Structural, not a prefix compare: a sibling `root-evil` beats the latter.
-    // The way out is a first SEGMENT that is `..`; a directory in the root may
-    // have a name that only starts with those two characters.
-    const inside = relative(root, real);
-    return inside.split(sep)[0] !== '..' && !isAbsolute(inside) ? real : null;
+function templateInside(root: string, path: string): Promise<string> {
+  return inside(
+    root,
+    path,
+    'template_escapes_root',
+    'the template resolves outside the template root',
+  );
+}
+
+function definitionsInside(root: string, path: string): Promise<string> {
+  return inside(
+    root,
+    path,
+    'definitions_escapes_root',
+    'the definitions file resolves outside the template root',
+  );
+}
+
+/**
+ * The check a name-shape rule cannot make.
+ *
+ * After following whatever the filesystem has there, is the answer still
+ * inside the root? A symlink is what this exists for — it passes every name
+ * rule and still points out.
+ *
+ * The real path when it is inside, and the refusal the caller gives when it is
+ * not. `realpath` rejects for a path that is not there, which each caller names.
+ */
+async function inside(root: string, path: string, kind: string, message: string): Promise<string> {
+  const real = await realpath(path);
+
+  // Structural, not a prefix compare: a sibling `root-evil` beats the latter.
+  // The way out is a first SEGMENT that is `..`; a directory in the root may
+  // have a name that only starts with those two characters.
+  const way = relative(root, real);
+  if (way.split(sep)[0] === '..' || isAbsolute(way)) {
+    throw new RejectedError(kind, message);
   }
+  return real;
+}
+
+/** A refusal already made, as it is; any other error as the cause of this one. */
+function refusalOr(error: unknown, kind: string, message: string): RejectedError {
+  return error instanceof RejectedError ? error : new RejectedError(kind, message, String(error));
 }
 
 /**
@@ -187,11 +215,11 @@ function reject(name: string): void {
   }
 }
 
-async function read(path: string): Promise<string> {
+async function read(root: string, path: string): Promise<string> {
   try {
-    return await readFile(path, 'utf8');
+    return await readFile(await templateInside(root, path), 'utf8');
   } catch (error) {
-    throw new RejectedError('template_unreadable', 'the template could not be read', String(error));
+    throw refusalOr(error, 'template_unreadable', 'the template could not be read');
   }
 }
 
@@ -199,25 +227,22 @@ async function read(path: string): Promise<string> {
  * The definitions file, which a template need not have.
  *
  * ABSENCE is what makes it optional — not unreadability. Only "no such file"
- * means there are none; anything else is a deployment problem, and swallowing
- * it would render the document as though it declared no schema at all.
+ * means there are none, and a link that leads nowhere is that too; anything else
+ * is a deployment problem, and swallowing it would render the document as though
+ * it declared no schema at all.
  *
  * Testing the two apart is why this branches on the ERRNO rather than on an
  * `isFile()` probe: a probe reports a directory-where-a-file-belongs as
  * absent, which is the very case a gate container running as root can produce
  * and a `chmod` cannot.
  */
-async function optional(path: string): Promise<string | null> {
+async function optional(root: string, path: string): Promise<string | null> {
   try {
-    return await readFile(path, 'utf8');
+    return await readFile(await definitionsInside(root, path), 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;
     }
-    throw new RejectedError(
-      'template_unreadable',
-      'the definitions file could not be read',
-      String(error),
-    );
+    throw refusalOr(error, 'template_unreadable', 'the definitions file could not be read');
   }
 }

@@ -12,7 +12,7 @@
 mod vertical;
 
 use crate::boxes::PlacedBox;
-use crate::engine::overflow::exceeds;
+use crate::engine::overflow::{exceeds, fit_count};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use shojiku_core::TextItem;
 use shojiku_layout_box::ResolvedBox;
@@ -109,10 +109,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
         layouter: &mut FlowLayouter,
     ) {
         let definite_h = text.box_.as_ref().is_some_and(|b| b.h.is_some());
-        // Mark the diagnostics high-water so the vertical arm can tell a
-        // policy-handled overflow (shrink at its floor warned) from a
-        // visible-behaving one (suppressed under `flow_text`) — only the
-        // latter paginates.
+        // Mark the diagnostics high-water so the vertical arm can tell
+        // whether the builder warned `vertical_text_overflow` for this item
+        // (not even one column fits, or a plain block's `shrink` still
+        // overflows at its floor): it then places the block whole. Under
+        // `flow_text` other column overflows do not warn, and paginate.
         let mark = self.diags.len();
         self.flow_text = true;
         self.ruby_anchors.clear();
@@ -188,7 +189,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // Lines that fit from the current cursor; an exhausted page
             // breaks first so capacity is measured against usable space.
             let mut avail = layouter.remaining() - lead_i - tail;
-            if (avail / per_line) < 1.0 && !layouter.fresh_page {
+            if fit_count(avail, per_line) == 0 && !layouter.fresh_page {
                 if !layouter.break_page(&mut self.diags) {
                     return; // page cap hit; `page_overflow` already emitted
                 }
@@ -197,7 +198,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // At least one line per fragment: a single line taller than
             // the page cannot fit anywhere — `place` warns and moves on,
             // so the loop always advances (no hostile-metrics spin).
-            let capacity = ((avail / per_line).floor()).max(0.0) as usize;
+            let capacity = fit_count(avail, per_line);
             let take = capacity.max(1).min(block.lines.len() - i);
             // Capacity above was measured against the ordinary tail: which
             // fragment is last is only known once `take` is, and a last
