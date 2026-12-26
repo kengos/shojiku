@@ -1,8 +1,8 @@
 // The catalog-driven field section: the catalog fields the host lists, laid out
-// in the `FIELD_GROUPS` blocks with short controls two to a row. It picks each
-// field's control by its kind (`widgetFor`), and `FieldRow` draws it and reports
-// each change as a `FieldEdit`; the section never writes, and no key name
-// decides anything here.
+// in the `FIELD_GROUPS` blocks, one row per field. It picks each field's control
+// by its kind (`widgetFor`), and `FieldRow` draws it and reports each change as
+// a `FieldEdit`; the section never writes, and no key name decides anything
+// here.
 //
 // A value its control cannot show (`shows`) is drawn on the read-only row and
 // never reported, so it survives every edit made around it; a key with no
@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
 import { FieldRow, type Placed } from './FieldRow';
 import { type FieldEdit, type FieldValues, isSet, valueAt } from './fieldEdit';
-import { blocksOf, rowsOf } from './fieldGroups';
+import { blocksOf } from './fieldGroups';
 import { editedField, shows, widgetFor } from './widgets';
 import type { SchemaContext } from './widgetTypes';
 
@@ -44,7 +44,6 @@ function place(
 export function SchemaFields({ fields, values, context, onEdit }: SchemaFieldsProps) {
   const { t } = useI18n();
   const placed = fields.flatMap((field) => place(field, values, context) ?? []);
-  const short = (item: Placed) => item.widget?.short === true;
   return (
     <div className="flex flex-col gap-1">
       {blocksOf(placed, (item) => item.field.key).map((block) => (
@@ -55,15 +54,8 @@ export function SchemaFields({ fields, values, context, onEdit }: SchemaFieldsPr
           {block.titleKey === undefined ? null : (
             <span className={`${FIELD_LABEL} font-semibold`}>{t(block.titleKey)}</span>
           )}
-          {rowsOf(block.items, short).map((row) => (
-            <div
-              key={row[0].field.key}
-              className={row.length === 2 ? 'grid grid-cols-2 gap-x-3.5' : ''}
-            >
-              {row.map((item) => (
-                <FieldRow key={item.field.key} placed={item} context={context} onEdit={onEdit} />
-              ))}
-            </div>
+          {block.items.map((item) => (
+            <FieldRow key={item.field.key} placed={item} context={context} onEdit={onEdit} />
           ))}
         </div>
       ))}

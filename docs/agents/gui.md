@@ -351,7 +351,9 @@ definitions
   itself, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's
   content tab, where the `bindings:` declarations get a disclosure of their
-  own); each surface states the keys it owns in one function read off the
+  own), one row per key: the label left, the control right, and only the
+  data-key and format pickers and a value that cannot be changed there below
+  their label; each surface states the keys it owns in one function read off the
   table its rows render from. The panel may edit a deliberate SUBSET,
   but every key and value it does carry must be one the parser accepts,
   and a spelling the engine has retired must fail a gate rather than

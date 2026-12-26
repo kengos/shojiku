@@ -1,6 +1,7 @@
 // The control kinds no named-style key has — a checkbox, a reference picker,
 // an entry map, a shape the catalog could not read, a composite with no
-// editor — over fixture fields, plus what needs a fixture initial: a number
+// editor — over fixture fields, and what each kind draws while unset and where
+// its row puts it, plus what needs a fixture initial: a number
 // stepped from its initial while unset (and `-0` written as 0), and the list's
 // `overflowText` with its catalog initial as the placeholder.
 
@@ -13,6 +14,7 @@ import type { PickerOption } from '../pickerModel';
 import { COMPOSITES } from './composites';
 import type { FieldEdit } from './fieldEdit';
 import { widgetFor } from './widgets';
+import type { RefOptions } from './widgetTypes';
 
 function field(key: string, spec: CatalogField['spec'], initial?: unknown): CatalogField {
   return { key, spec, capability: undefined, required: false, initial };
@@ -135,6 +137,86 @@ describe('a reference key', () => {
     expect(screen.queryByRole('button', { name: 'Choose a data field' })).toBeNull();
     fireEvent.blur(screen.getByLabelText('Text'), { target: { value: 'heading' } });
     expect(doc()).toContain('text: heading');
+  });
+});
+
+describe('an unset key', () => {
+  it('draws an empty control of its kind', () => {
+    const kinds: readonly CatalogField['spec'][] = [
+      { kind: 'ref', ref: 'dataKey' },
+      { kind: 'ref', ref: 'format' },
+      { kind: 'text' },
+      { kind: 'enum', values: ['a'] },
+      { kind: 'composite', name: 'TextCombineUpright' },
+    ];
+    const pickers = { dataKey: DATA_KEYS, format: FORMATS };
+    const values = kinds.map((spec) => {
+      const { unmount } = render(
+        <LiveHost
+          source={source()}
+          fields={[field('text', spec)]}
+          context={{ unset: 'blank', refs: pickers }}
+        />,
+      );
+      const { value } = screen.getByLabelText('Text') as HTMLInputElement;
+      unmount();
+      return value;
+    });
+    expect(values).toEqual(['', '', '', '', '']);
+  });
+
+  it('reads a null as unset', () => {
+    render(
+      <LiveHost source={source('color: ~')} fields={[field('color', { kind: 'boolean' }, true)]} />,
+    );
+    expect((screen.getByRole('checkbox', { name: 'Color' }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+  });
+});
+
+describe('the place of the control', () => {
+  it('is below the label for the two pickers, and beside it for everything else', () => {
+    const kinds: readonly CatalogField['spec'][] = [
+      { kind: 'ref', ref: 'dataKey' },
+      { kind: 'ref', ref: 'format' },
+      { kind: 'ref', ref: 'style' },
+      { kind: 'text' },
+      { kind: 'enum', values: ['a'] },
+      { kind: 'length', bounds: {} },
+      { kind: 'number', bounds: {} },
+      { kind: 'percent' },
+      { kind: 'color' },
+      { kind: 'boolean' },
+      { kind: 'composite', name: 'TextDecoration' },
+      { kind: 'composite', name: 'TextCombineUpright' },
+    ];
+    const place = (spec: CatalogField['spec'], refs?: RefOptions) => {
+      const { container, unmount } = render(
+        <LiveHost
+          source={source()}
+          fields={[field('text', spec)]}
+          context={{ unset: 'blank', refs }}
+        />,
+      );
+      const beside = container.querySelector('[class*="grid-cols-"]') !== null;
+      unmount();
+      return beside ? 'beside' : 'below';
+    };
+    const pickers = { dataKey: DATA_KEYS, format: FORMATS };
+    expect(kinds.map((spec) => place(spec, pickers))).toEqual([
+      'below',
+      'below',
+      ...Array.from({ length: 10 }, () => 'beside'),
+    ]);
+    // Without the host's names, a reference is a text box like any other.
+    expect(kinds.slice(0, 2).map((spec) => place(spec))).toEqual(['beside', 'beside']);
+  });
+
+  it('ties the label to the checkbox beside it', () => {
+    render(<LiveHost source={source()} fields={[field('lineHeight', { kind: 'boolean' })]} />);
+    fireEvent.click(screen.getByText('Line height'));
+    expect(doc()).toContain('lineHeight: true');
   });
 });
 

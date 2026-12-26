@@ -5,7 +5,7 @@
 // read-only row and survive edits around them.
 
 import { surfaceFields } from '@shojiku/designer-core';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LiveHost } from '../../testkit/schemaHost';
 import { swatchLabel } from '../../testkit/swatchLabel';
@@ -46,6 +46,12 @@ function blur(label: string, text: string) {
   fireEvent.blur(input, { target: { value: text } });
 }
 
+/** The controls on the read-only row named `label`. */
+function controlsOn(label: string): Element[] {
+  const row = screen.getByRole('group', { name: label });
+  return Array.from(row.querySelectorAll('input, select, button'));
+}
+
 describe('an enum key', () => {
   it('writes the picked spelling, removes the key on the unset row, and undoes byte for byte', () => {
     const src = source('lineBreak: normal');
@@ -82,7 +88,7 @@ describe('an enum key', () => {
     const src = source('lineBreak: 3');
     const edits: FieldEdit[] = [];
     render(<LiveHost source={src} fields={fields('lineBreak', 'verticalAlign')} edits={edits} />);
-    expect(screen.queryByLabelText('Line-break rules')).toBeNull();
+    expect(controlsOn('Line-break rules')).toEqual([]);
     expect(
       screen.getByText("This setting has a value that can't be shown or changed here."),
     ).toBeTruthy();
@@ -99,9 +105,9 @@ describe('an enum key', () => {
         fields={fields('lineBreak', 'borderColor', 'textCombineUpright')}
       />,
     );
-    expect(screen.queryByLabelText('Line-break rules')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Border color' })).toBeNull();
-    expect(screen.queryByLabelText('Horizontal in vertical')).toBeNull();
+    expect(controlsOn('Line-break rules')).toEqual([]);
+    expect(controlsOn('Border color')).toEqual([]);
+    expect(controlsOn('Horizontal in vertical')).toEqual([]);
     // Not a per-side map, so not the border sentence.
     expect(
       screen.getAllByText("This setting has a value that can't be shown or changed here."),
@@ -200,7 +206,7 @@ describe('a number and a percent key', () => {
 
   it('shows a fraction it cannot write as a plain percentage on the read-only row', () => {
     render(<LiveHost source={source('opacity: 1e-7')} fields={fields('opacity')} />);
-    expect(screen.queryByLabelText('Opacity')).toBeNull();
+    expect(controlsOn('Opacity')).toEqual([]);
     expect(
       screen.getByText("This setting has a value that can't be shown or changed here."),
     ).toBeTruthy();
@@ -231,7 +237,7 @@ describe('a key that also takes a per-side map', () => {
   it('shows a per-side map read-only and keeps it through an edit of another key', () => {
     const src = source('borderWidth: { top: 1, bottom: 2 }');
     render(<LiveHost source={src} fields={fields('borderWidth', 'borderRadius')} />);
-    expect(screen.queryByLabelText('Border width')).toBeNull();
+    expect(controlsOn('Border width')).toEqual([]);
     expect(
       screen.getByText("Each side has its own border. This can't be changed here."),
     ).toBeTruthy();
@@ -242,7 +248,7 @@ describe('a key that also takes a per-side map', () => {
   it('shows a percentage radius read-only and keeps it through an edit of another key', () => {
     const src = source('borderRadius: 50%');
     render(<LiveHost source={src} fields={fields('borderRadius', 'borderWidth')} />);
-    expect(screen.queryByLabelText('Corner radius')).toBeNull();
+    expect(controlsOn('Corner radius')).toEqual([]);
     expect(
       screen.getByText("This setting has a value that can't be shown or changed here."),
     ).toBeTruthy();
@@ -254,6 +260,7 @@ describe('a key that also takes a per-side map', () => {
     const src = source();
     render(<LiveHost source={src} fields={fields('borderColor')} />);
     fireEvent.click(screen.getByRole('button', { name: 'Border color' }));
+    expect(screen.getByText('Point at a color to read its name')).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: swatchLabel('#b91c1c') }));
     expect(changed(src)).toEqual(['    borderColor: "#b91c1c"']);
     expect(screen.getByText(swatchLabel('#b91c1c'))).toBeTruthy();
@@ -362,7 +369,28 @@ describe('text', () => {
 });
 
 describe('layout', () => {
-  it('heads each group, pairs short controls, and rules the last group', () => {
+  /** The labels in each row that places its control beside the label. */
+  function rows(container: HTMLElement): (string | null)[][] {
+    return Array.from(container.querySelectorAll('[class*="grid-cols-"]'), (row) =>
+      Array.from(row.querySelectorAll('label'), (label) => label.textContent),
+    );
+  }
+
+  it('given opacity, lineBreak, letterSpacing, they come in the order letter spacing, line break, opacity, one per row', () => {
+    const { container } = render(
+      <LiveHost source={source()} fields={fields('opacity', 'lineBreak', 'letterSpacing')} />,
+    );
+    expect(rows(container)).toEqual([['Letter spacing'], ['Line-break rules'], ['Opacity']]);
+    expect(
+      Array.from(container.querySelectorAll('input, select'), (control) => control.id),
+    ).toEqual(
+      ['Letter spacing', 'Line-break rules', 'Opacity'].map(
+        (label) => screen.getByLabelText(label).id,
+      ),
+    );
+  });
+
+  it('heads each group and rules the last group', () => {
     const { container } = render(
       <LiveHost
         source={source()}
@@ -378,7 +406,25 @@ describe('layout', () => {
     expect(screen.getByText('Spacing & lines')).toBeTruthy();
     expect(screen.getByText('Vertical writing & line breaking')).toBeTruthy();
     expect(screen.queryByText('Border')).toBeNull();
-    expect(container.querySelectorAll('.grid-cols-2')).toHaveLength(1);
     expect(container.querySelectorAll('.border-t')).toHaveLength(1);
+  });
+
+  it('names the two decoration boxes and a colour swatch as groups', () => {
+    render(<LiveHost source={source()} fields={fields('textDecoration', 'borderColor')} />);
+    const lines = screen.getByRole('group', { name: 'Underline & strikethrough' });
+    expect(within(lines).getAllByRole('checkbox')).toHaveLength(2);
+    const color = screen.getByRole('group', { name: 'Border color' });
+    expect(within(color).getByRole('button', { name: 'Border color' })).toBeTruthy();
+  });
+
+  it('puts a value it cannot show below its label, over the whole width', () => {
+    const { container } = render(
+      <LiveHost source={source('lineBreak: 3')} fields={fields('lineBreak', 'opacity')} />,
+    );
+    expect(rows(container)).toEqual([['Opacity']]);
+    const row = screen.getByRole('group', { name: 'Line-break rules' });
+    expect(row.textContent).toBe(
+      "This setting has a value that can't be shown or changed here.You can edit it in the template file (YAML).",
+    );
   });
 });

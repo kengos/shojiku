@@ -1,10 +1,11 @@
-// One field of the catalog-driven section: its control, or the read-only row for
-// a value no control here can show. A control draws a display, never the wire
-// value; the row reports what the display the author leaves writes
-// (`fieldChange`), and nothing where it writes nothing.
+// One field of the catalog-driven section as a row: its label and its control,
+// or the read-only row for a value no control here can show. A control draws a
+// display, never the wire value; the row reports what the display the author
+// leaves writes (`fieldChange`), and nothing where it writes nothing.
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
+import { PanelRow } from '../../ui/PanelRow';
 import { record } from '../../wire/record';
 import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
@@ -43,6 +44,17 @@ export function FieldRow({ placed, context, onEdit }: FieldRowProps) {
     }
   };
   return (
-    <widget.Control field={field} label={label} shown={shown} context={context} onShown={onShown} />
+    <PanelRow label={label} kind={widget.row} wide={widget.wide}>
+      {({ controlId }) => (
+        <widget.Control
+          field={field}
+          label={label}
+          controlId={controlId}
+          shown={shown}
+          context={context}
+          onShown={onShown}
+        />
+      )}
+    </PanelRow>
   );
 }

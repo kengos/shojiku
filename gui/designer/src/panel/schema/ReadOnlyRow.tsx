@@ -5,7 +5,7 @@
 // every edit made around it.
 
 import { useI18n } from '../../i18n/context';
-import { FIELD_LABEL } from '../../ui/chrome';
+import { PanelRow } from '../../ui/PanelRow';
 
 export function ReadOnlyRow({
   label,
@@ -17,12 +17,15 @@ export function ReadOnlyRow({
 }) {
   const { t } = useI18n();
   return (
-    <div className="mb-2">
-      <span className={FIELD_LABEL}>{label}</span>
-      <p className="m-0 text-sm text-text">
-        {t(sides ? 'panel.schema.readOnly.sides' : 'panel.schema.readOnly.value')}
-      </p>
-      <p className="m-0 text-xs text-muted">{t('panel.schema.readOnly.where')}</p>
-    </div>
+    <PanelRow label={label} kind="group" wide>
+      {() => (
+        <>
+          <p className="m-0 text-sm text-text">
+            {t(sides ? 'panel.schema.readOnly.sides' : 'panel.schema.readOnly.value')}
+          </p>
+          <p className="m-0 text-xs text-muted">{t('panel.schema.readOnly.where')}</p>
+        </>
+      )}
+    </PanelRow>
   );
 }

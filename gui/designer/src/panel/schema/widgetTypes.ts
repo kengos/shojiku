@@ -4,6 +4,7 @@
 
 import type { CatalogField, SnippetValue } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
+import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
 import type { PickerOption } from '../pickerModel';
 
@@ -32,20 +33,29 @@ export type Shown = string | boolean;
 
 /** What one control is handed: the display of the object's own value
  * (`undefined` when unset), and where to report the display the author
- * left it in. The section encodes that display and writes only a change. */
+ * left it in. The row encodes that display and writes only a change; it also
+ * draws the label, so a control draws none. */
 export interface WidgetProps {
   readonly field: CatalogField;
+  /** The field's name, for a button inside the control. */
   readonly label: string;
+  /** The id the control takes in an `input` row, which the row's label points
+   * at. */
+  readonly controlId: string;
   readonly shown: Shown | undefined;
   readonly context: SchemaContext;
   readonly onShown: (next: Shown) => void;
 }
 
-/** A control and the codec between the wire value and what it draws — the
- * widget's whole knowledge of the wire. */
+/** A control, how its row holds it, and the codec between the wire value and
+ * what it draws — the widget's whole knowledge of the wire. */
 export interface Widget {
-  /** Whether the control fits half a row (paired two per row). */
-  readonly short: boolean;
+  /** What the row's label names: one `input`, or a `group` (two checkboxes, a
+   * colour swatch). */
+  readonly row: PanelRowProps['kind'];
+  /** Whether the control goes below the label, at full width: a picker, whose
+   * open list is as wide as its input. */
+  readonly wide?: boolean;
   /** The display a present wire value draws as; `null` where the control has
    * none. */
   readonly decode: (value: unknown) => Shown | null;

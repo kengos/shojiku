@@ -61,18 +61,3 @@ export function blocksOf<T>(items: readonly T[], keyOf: (item: T) => string): Fi
     .filter((block) => block.items.length > 0)
     .map((block, index) => ({ ...block, ruled: index > 0 && block.titleKey === undefined }));
 }
-
-/** `items` in rows: two short items in a row pair up, anything else takes a
- * row to itself. */
-export function rowsOf<T>(items: readonly T[], short: (item: T) => boolean): T[][] {
-  const rows: T[][] = [];
-  for (const item of items) {
-    const last = rows.at(-1);
-    if (last !== undefined && last.length === 1 && short(last[0]) && short(item)) {
-      last.push(item);
-    } else {
-      rows.push([item]);
-    }
-  }
-  return rows;
-}
