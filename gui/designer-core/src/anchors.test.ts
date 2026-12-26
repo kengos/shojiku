@@ -6,7 +6,7 @@
 // over generated documents.
 
 import { describe, expect, it } from 'vitest';
-import { type Alias, type Document, type Node, visit, type YAMLSeq } from 'yaml';
+import { Alias, type Document, type Node, visit, type YAMLSeq } from 'yaml';
 import { parseTemplate } from './document';
 import { Editor } from './editor';
 import { applyOp, type Op } from './ops';
@@ -625,6 +625,108 @@ describe('moving an item', () => {
   });
 });
 
+describe('duplicating an item', () => {
+  const copy = (index: number): Op => ({ op: 'duplicateItem', path: ITEMS, index });
+
+  it('gives the copy an anchor of its own, so an alias elsewhere stays with the original', () => {
+    turns(
+      source('- s: &d { a: 1 }', '- s: *d'),
+      copy(0),
+      source('- s: &d { a: 1 }', '- s: &d1 { a: 1 }', '- s: *d'),
+    );
+  });
+
+  it('points the aliases inside the copy at the copy', () => {
+    turns(
+      source('- &i { s: &d a, t: *d, &k u: *k }', '- s: *d'),
+      copy(0),
+      source(
+        '- &i { s: &d a, t: *d, &k u: *k }',
+        '- &i1 { s: &d1 a, t: *d1, &k1 u: *k1 }',
+        '- s: *d',
+      ),
+    );
+  });
+
+  it('keeps an alias to an anchor outside the item', () => {
+    turns(
+      source('- s: &d a', '- s: *d', '  t: &e b', '- *d'),
+      copy(1),
+      source('- s: &d a', '- s: *d', '  t: &e b', '- s: *d', '  t: &e1 b', '- *d'),
+    );
+    turns(source('- s: &d a', '- *d'), copy(1), source('- s: &d a', '- *d', '- *d'));
+  });
+
+  it('takes the smallest free number, in place of the one the name ends with', () => {
+    turns(
+      source('- s: &d2 a', '- t: &d3 b'),
+      copy(0),
+      source('- s: &d2 a', '- s: &d1 a', '- t: &d3 b'),
+    );
+    turns(
+      source('- s: [ &d a, &d b, *d, &d c ]', '- t: &d2 b', '- t: &d1x5 b'),
+      copy(0),
+      source(
+        '- s: [ &d a, &d b, *d, &d c ]',
+        '- s: [ &d1 a, &d3 b, *d3, &d4 c ]',
+        '- t: &d2 b',
+        '- t: &d1x5 b',
+      ),
+    );
+    turns(source('- s: &d1x5 a'), copy(0), source('- s: &d1x5 a', '- s: &d1x1 a'));
+    turns(source('- s: &12 a'), copy(0), source('- s: &12 a', '- s: &1 a'));
+  });
+
+  it('does not take the name of an alias that has no anchor', () => {
+    const doc = parseTemplate(source('- s: &d a', '- s: *d1'));
+    expect(applyOp(doc, copy(0))).toEqual({ ok: true });
+    expect(doc.getIn(['sections', 'body', 'items', 1, 's'], true)).toMatchObject({ anchor: 'd2' });
+  });
+
+  it('refuses when the item gives the name of an alias to another value further on', () => {
+    refuses(
+      source('- s: &d a', '- s: *d', '  t: &d b', '  u: *d'),
+      copy(1),
+      refused('an alias in the copy would point at another YAML anchor than in the original'),
+    );
+  });
+
+  it('does not read the rest of the document when what is copied has no anchor', () => {
+    const doc = parseTemplate(source('- s: a', '- s: &l b', '- s: *l'));
+    let read = false;
+    Object.defineProperty(doc.getIn(['sections', 'body', 'items', 1, 's'], true), 'anchor', {
+      get: () => {
+        read = true;
+        return 'l';
+      },
+    });
+    expect(applyOp(doc, copy(0))).toEqual({ ok: true });
+    expect(read).toBe(false);
+  });
+
+  it('leaves the original alone when the copy is edited or removed', () => {
+    const text = source('- s: &d { a: 1 }', '- s: *d');
+    const editor = Editor.create(text);
+    expect(editor.apply(copy(0))).toEqual({ ok: true });
+    expect(editor.apply({ op: 'setScalar', path: SECOND, keys: ['s', 'a'], value: 9 })).toEqual({
+      ok: true,
+    });
+    expect(editor.read(ITEMS)).toEqual([{ s: { a: 1 } }, { s: { a: 9 } }, { s: { a: 1 } }]);
+    expect(editor.apply({ op: 'removeItem', path: ITEMS, index: 1 })).toEqual({ ok: true });
+    expect(editor.text()).toBe(text);
+  });
+
+  // A search from 1 for each anchor, or a match tried from each digit of a
+  // name, takes the square of the length: far past the time limit of a test.
+  it('names the anchors of a long item in time that follows its length', () => {
+    const count = 20_000;
+    const digits = '1'.repeat(200_000);
+    const doc = parseTemplate(`l:\n  - [ ${'&d a, '.repeat(count)}&${digits}x a, &${digits} a ]\n`);
+    expect(applyOp(doc, { op: 'duplicateItem', path: 'l', index: 0 })).toEqual({ ok: true });
+    expect(doc.getIn(['l', 1, count - 1], true)).toMatchObject({ anchor: `d${count}` });
+  });
+});
+
 // Generated documents, with the `yaml` package's own `Alias.resolve` as the
 // answer to "what does this alias point at".
 describe('against the resolution of the yaml package', () => {
@@ -778,5 +880,75 @@ describe('against the resolution of the yaml package', () => {
       outcomes[result.ok ? 'applied' : 'refused'] += 1;
     }
     expect(outcomes).toEqual({ refused: 190, applied: 110 });
+  });
+
+  it('copies an item so that each alias of the copy matches its original', () => {
+    const outcomes = { refused: 0, copied: 0, inside: 0, outside: 0 };
+    for (let seed = 1; seed <= DOCUMENTS; seed++) {
+      const next = numbers(seed * 7919);
+      const text = twoLists(next);
+      const index = next(4);
+      const at = `${text}duplicate ${index}`;
+      const doc = parseTemplate(text);
+      const before = resolved(doc);
+      const nodes = (row: number) => {
+        const out: unknown[] = [];
+        visit(itemsOf(doc, 'l')[row], { Node: (_key, node) => void out.push(node) });
+        return out;
+      };
+      const original = nodes(index);
+
+      // The original's aliases to a node outside it, each with the node its
+      // name stands for just after the item, where the copy goes.
+      const probed = parseTemplate(text);
+      const probedBefore = resolved(probed);
+      const inItem = new Set<unknown>();
+      visit(itemsOf(probed, 'l')[index], { Node: (_key, node) => void inItem.add(node) });
+      const outer = [...probedBefore].filter(
+        ([alias, target]) => inItem.has(alias) && !inItem.has(target),
+      );
+      const drifts = outer.some(([alias, target]) => {
+        const probe = new Alias(alias.source);
+        itemsOf(probed, 'l').splice(index + 1, 0, probe);
+        const drift = probe.resolve(probed) !== target;
+        itemsOf(probed, 'l').splice(index + 1, 1);
+        return drift;
+      });
+
+      const result = applyOp(doc, { op: 'duplicateItem', path: 'l', index });
+      expect(result, at).toMatchObject(
+        drifts ? { ok: false, error: { code: 'aliased' } } : { ok: true },
+      );
+      if (!result.ok) {
+        expect(String(doc), at).toBe(text);
+        outcomes.refused += 1;
+        continue;
+      }
+      const after = resolved(doc);
+      expect(
+        [...before].every(([alias, target]) => after.get(alias) === target),
+        at,
+      ).toBe(true);
+      const copied = nodes(index + 1);
+      original.forEach((node, i) => {
+        const target = before.get(node as Alias);
+        if (target !== undefined) {
+          const twin = original.indexOf(target);
+          expect(after.get(copied[i] as Alias), at).toBe(twin < 0 ? target : copied[twin]);
+          outcomes[twin < 0 ? 'outside' : 'inside'] += 1;
+        }
+      });
+      const names = (list: unknown[]) =>
+        list.flatMap((node) => (node as { anchor?: string }).anchor ?? []);
+      const fresh = names(copied);
+      expect(new Set(fresh).size, at).toBe(fresh.length);
+      expect(
+        fresh.filter((name) => text.includes(`&${name} `)),
+        at,
+      ).toEqual([]);
+      expect(String(parseTemplate(String(doc))), at).toBe(String(doc));
+      outcomes.copied += 1;
+    }
+    expect(outcomes).toEqual({ refused: 29, copied: 271, inside: 186, outside: 165 });
   });
 });
