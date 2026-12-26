@@ -10,9 +10,11 @@ import { useI18n } from '../../i18n/context';
 import { PanelRow } from '../../ui/PanelRow';
 import { record } from '../../wire/record';
 import { ClearButton } from './ClearButton';
-import { fieldChange, unsetDisplay } from './fieldChange';
+import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { ReadOnlyRow } from './ReadOnlyRow';
+import { UnsetNote } from './UnsetNote';
+import { unsetValue } from './unsetValue';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
 
 /** One field as drawn: its control, or `undefined` for the read-only row. */
@@ -47,19 +49,20 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     return <ReadOnlyRow label={label} sides={sides} action={action} />;
   }
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
-  // A control with no unset state of its own draws one on every surface.
-  const unset =
-    context.unset === 'blank' && widget.drawsUnsetAs === undefined
-      ? undefined
-      : unsetDisplay(field, widget);
+  const unset = unsetValue(field, widget, context.unset);
   const onShown = (next: Shown) => {
-    const edit = fieldChange({ field, widget, value }, next, unset);
+    const edit = fieldChange({ field, widget, value }, next, unset.shown);
     if (edit !== null) {
       onEdit(edit);
     }
   };
+  const onSource = typeof context.unset === 'string' ? undefined : context.unset.onSource;
+  const note =
+    value === undefined && (unset.source !== null || unset.placeholder !== undefined) ? (
+      <UnsetNote unset={unset} onSource={onSource} />
+    ) : undefined;
   return (
-    <PanelRow label={label} kind={widget.row} wide={widget.wide} action={action}>
+    <PanelRow label={label} kind={widget.row} wide={widget.wide} action={action} note={note}>
       {({ controlId, describedBy }) => (
         <widget.Control
           field={field}
@@ -67,7 +70,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
           controlId={controlId}
           describedBy={describedBy}
           shown={shown}
-          unset={unset}
+          unset={unset.shown}
           context={context}
           onShown={onShown}
         />

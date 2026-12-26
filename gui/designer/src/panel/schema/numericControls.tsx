@@ -88,6 +88,7 @@ function PercentControl({
  * value outside them is a display the field would refuse to author. */
 export const MEASURE: Widget = {
   row: 'input',
+  placeholder: true,
   decode: scalarText,
   encode: (shown, field) => {
     const { bounds } = field.spec as SpecOf<'length' | 'number'>;
@@ -101,6 +102,7 @@ export const MEASURE: Widget = {
  * (`1e-7`, `'40%'`) or clamps (`2`) does not survive the round trip. */
 export const PERCENT: Widget = {
   row: 'input',
+  placeholder: true,
   decode: (value) => {
     const text = scalarText(value);
     return text === null ? null : opacityPercent(text);

@@ -1043,6 +1043,12 @@ presence is not a text binding.
   `CustomSizeFields`' `dimension(field, label)`, whose own call sites pass
   `t(…)`. Carries a positive control, because a sweep asserting an EMPTY list
   passes when the matcher accepts everything.
+- `panel/valueInEffect.ts` (pure) — `valueInEffect(effective, initial)` →
+  `{ value, source }`: what removing the item's own value leaves, and the place in
+  the document that made it (`style` with its name / `container` / `document`;
+  `null` for a value of the engine). `panel/SourceLine.tsx` draws the source: a
+  button to the document settings for a style and the defaults
+  (`DefaultsSection`), text for a container.
 - **A field = a label layout + an input component that draws no label.** The
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
   `FormatPickerInput` and `CheckInput` take a required `id`; `SelectInput` an
@@ -2428,10 +2434,12 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `numberEntry` (both write `-0` as `0`), `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over empty text),
   `textEntry` (empty removes). `null` = refused, write nothing.
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
-  section: `unset` `blank` | `initial` — a named style shows no initials, a
+  section: `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
-  placeholders and 「…（未設定）」 — plus `capabilities` and the `refs`
-  picker options) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `decode`,
+  placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
+  `onSource`) is for an item's `style`: the value it renders with, drawn the
+  same way, and its source line — plus `capabilities` and the `refs`
+  picker options) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers only (their open
@@ -2445,8 +2453,17 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   instead). A control is handed two displays, `shown` (`undefined` while the
   key is unset) and `unset` (what to draw then), and reports one; it never sees
   the wire value, and draws no label (an `input` row's control takes
-  `controlId`). `FieldRow` works `unset` out, once, for the control and for
-  `fieldChange`.
+  `controlId` and `describedBy`). `placeholder` marks a control that draws
+  `unset` as its placeholder.
+- `schema/unsetValue.ts` (pure) — `unsetValue(field, widget, unset)` →
+  `{ shown, placeholder, source, unread }`, worked out once per row by `FieldRow`
+  for the control, `fieldChange` and the note: the initial value or
+  `valueInEffect`'s, through the widget's `decode` (an on/off key's `'true'` /
+  `'false'` first becomes its boolean). `unread` = the text `decode` has no
+  display for (a style's `color: blue`), which the source line writes out.
+- `schema/UnsetNote.tsx` — the row's `note` while the key is unset: the
+  placeholder's value as a hidden description (not every screen reader reads
+  a placeholder) and the `SourceLine`.
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
   widget. `sides` takes its one-value arm's control (`editedField`), a
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /
@@ -2466,7 +2483,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   checkbox (`CheckInput`);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
   `pt` badge + `stepper.unitHint` and number, both encoded under the
-  catalog's bounds, an unset one stepping from its initial placeholder; the fraction shown as % through `opacityPercent` /
+  catalog's bounds, an unset one stepping from its placeholder; the fraction shown as % through `opacityPercent` /
   `fractionFromPercent`).
 - `schema/composites.tsx` — `COMPOSITES`, keyed by `$defs` name, VALUE-IN /
   VALUE-OUT (no controller: one section serves the named-style form's draft
@@ -2493,7 +2510,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
   label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
   the display a control was left in, and the display without the key
-  (`unsetDisplay`: the catalog's initial, else `drawsUnsetAs`) → a `FieldEdit`,
+  (`unsetValue`'s `shown`) → a `FieldEdit`,
   or `null` for no edit).
   Only a moved value is an edit: a refused entry, a re-pick and a blur over
   the same display (`12` over the number 12) are not, the guard derived from
@@ -2521,7 +2538,10 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   dev-only page `designer-app/gallery.html` mounts: `GalleryPage.tsx` (the
   subpath exports it as `SchemaGallery`, the name the page imports) draws
   `PanelRowGallery.tsx` (`ui/PanelRow` with each label-less input, at 255 / 237 /
-  410px: the property panel, a card in it, a dialog), then the schema gallery:
+  410px: the property panel, a card in it, a dialog), `UnsetValueGallery.tsx`
+  (an item's unset fields over a fixed cascade: one row per source) — both
+  draw their boxes with `Panel.tsx` (`Panel`, the widths `PANELS` /
+  `PROPERTY_PANEL_WIDTH`) — then the schema gallery:
   `gallerySections.ts` `schemaGallery()` (pure:
   iterates over `style` then every `itemTypes()` surface through
   `surfaceFields` with `COMPOSITES`, keeps the FIRST field per kind / per
@@ -2534,7 +2554,9 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   values never written back). Not named `schemaGallery.ts`: on a
   case-insensitive filesystem an import of `./SchemaGallery` without an
   extension finds that `.ts` file before `SchemaGallery.tsx`.
-- Tests: `fieldEdit.test.ts` and `fieldChange.test.ts` (pure), `catalogLabels.test.ts` (every key a
+- Tests: `fieldEdit.test.ts`, `fieldChange.test.ts` and `unsetValue.test.ts` (pure),
+  `SchemaItemFields.test.tsx` (an item's fields: value and source per layer, a
+  style's underline taken off and put back, ▲▼ from the value shown), `catalogLabels.test.ts` (every key a
   surface can list has an en label, every style enum spelling a word, the
   new strings in all six catalogs, the group partition),
   `SchemaFields.test.tsx` (one case per kind on the real named-style fields
@@ -2547,7 +2569,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   its row puts it; a number stepped from its initial and `-0`; `overflowText` with its `+{count}`
   initial), `SchemaDisclosure.test.tsx` (the closed/count/open legs, opening
   authors nothing, and the draft host: nothing written until save, then one
-  undo step). The two hosts are `testkit/schemaHost.tsx`.
+  undo step). The hosts are `testkit/schemaHost.tsx`.
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, sizes 16 / 7 / 2 pinned.
   The mounts: `panel/StyleFormMore.test.tsx` (through `StylesManager`:

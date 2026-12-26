@@ -50,11 +50,12 @@ describe('labels', () => {
     const added = Object.keys(en).filter(
       (key) =>
         key.startsWith('panel.schema.') ||
+        key.startsWith('panel.source.') ||
         ['borderWidth', 'borderStyle', 'borderColor', 'borderRadius', 'textDecoration']
           .concat(['overflowText', 'bindings'])
           .some((field) => key === `panel.field.${field}`),
     );
-    expect(added).toHaveLength(17);
+    expect(added).toHaveLength(20);
     for (const [language, catalog] of Object.entries(CATALOG)) {
       expect([language, added.filter((key) => !Object.hasOwn(catalog.chrome, key))]).toEqual([
         language,
@@ -135,6 +136,25 @@ describe('the words of an unset field', () => {
       'zh-tw': '{value}（未設定）',
       hi: '{value} (सेट नहीं)',
       fil: '{value} (hindi nakatakda)',
+    });
+  });
+
+  it('say where the value of an unset field comes from in all six languages', () => {
+    const lines = Object.entries(CATALOG).map(([language, { chrome }]) => [
+      language,
+      [
+        chrome['panel.schema.unsetValue'],
+        chrome['panel.source.unread'],
+        chrome['panel.source.open'],
+      ],
+    ]);
+    expect(Object.fromEntries(lines)).toEqual({
+      en: ['Value when not set: {value}', '{source} ({value})', '{source}, {place}'],
+      ja: ['未設定のときの値 {value}', '{source}（{value}）', '{source}、{place}'],
+      'zh-cn': ['未设置时的值：{value}', '{source}（{value}）', '{source}，{place}'],
+      'zh-tw': ['未設定時的值：{value}', '{source}（{value}）', '{source}，{place}'],
+      hi: ['सेट न होने पर मान: {value}', '{source} ({value})', '{source}, {place}'],
+      fil: ['Halaga kapag hindi nakatakda: {value}', '{source} ({value})', '{source}, {place}'],
     });
   });
 });

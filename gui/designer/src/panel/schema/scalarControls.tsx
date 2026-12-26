@@ -22,7 +22,7 @@ import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
 export type SpecOf<K extends FieldSpec['kind']> = Extract<FieldSpec, { kind: K }>;
 
 /** A select's unset row: 「…（未設定）」 naming the value `unset`, or
- * 「（既定）」 where the surface shows no initials. */
+ * 「（既定）」 where the surface shows none. */
 export function noneLabelOf(
   t: Translate,
   { field, context, unset }: Pick<WidgetProps, 'field' | 'context' | 'unset'>,
@@ -67,9 +67,9 @@ function TextControl({ controlId, describedBy, shown = '', unset, onShown }: Wid
   );
 }
 
-/** A colour from the swatch picker, named in words beside the chip. `label`
- * names the swatch button. */
-function ColorControl({ label, shown = '', onShown }: WidgetProps) {
+/** A colour from the swatch picker, named in words beside the chip; unset, the one it
+ * renders with. `label` names the swatch button. */
+function ColorControl({ label, unset = '', shown = unset, onShown }: WidgetProps) {
   return <ColorValue label={label} value={shown as string} onCommit={onShown} />;
 }
 
@@ -151,13 +151,19 @@ export const ENUM: Widget = {
 /** A string or a finite number, as the input shows it. */
 export const TEXT: Widget = {
   row: 'input',
+  placeholder: true,
   decode: scalarText,
   encode: encodeText,
   Control: TextControl,
 };
-/** The same codec as text: a picker shows the value's text. */
-export const DATA_KEY: Widget = { ...TEXT, wide: true, Control: DataKeyControl };
-export const FORMAT: Widget = { ...TEXT, wide: true, Control: FormatControl };
+/** The same codec as text: a picker shows the value's text, and no placeholder. */
+export const DATA_KEY: Widget = {
+  ...TEXT,
+  placeholder: false,
+  wide: true,
+  Control: DataKeyControl,
+};
+export const FORMAT: Widget = { ...DATA_KEY, Control: FormatControl };
 /** Only the `#rrggbb` the chip and its label can draw (`isHexColor`). */
 export const COLOR: Widget = {
   row: 'group',

@@ -21,15 +21,6 @@ export interface FieldPlace {
   readonly value: unknown;
 }
 
-/** What the field shows once its key is removed: the initial value as its
- * control draws it; `undefined` where there is nothing to show. */
-export function unsetDisplay(
-  field: CatalogField,
-  widget: Pick<Widget, 'decode' | 'drawsUnsetAs'>,
-): Shown | undefined {
-  return widget.decode(field.initial) ?? widget.drawsUnsetAs;
-}
-
 /** The edit that leaves the field showing `next`; `null` for no edit. `base` is
  * what the field shows once its key is removed. */
 export function fieldChange(

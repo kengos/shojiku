@@ -1,11 +1,10 @@
 // What one field writes for the display it is left in: an edit of its key, a
-// removal, or nothing when the display does not move the value, and what the
-// field shows once its key is removed.
+// removal, or nothing when the display does not move the value.
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { COMPOSITES } from './composites';
-import { fieldChange, unsetDisplay } from './fieldChange';
+import { fieldChange } from './fieldChange';
 import { MEASURE, PERCENT } from './numericControls';
 import { BOOLEAN, ENUM, TEXT } from './scalarControls';
 import type { Shown, Widget } from './widgetTypes';
@@ -91,21 +90,5 @@ describe('fieldChange', () => {
     expect(fieldChange({ field: on, widget, value }, next, base)).toEqual(
       expected === null ? null : { keys: [on.key], ...expected },
     );
-  });
-});
-
-describe('unsetDisplay', () => {
-  it('is the initial value as the control draws it', () => {
-    const initial = (on: CatalogField, value: unknown) => ({ ...on, initial: value });
-    expect(unsetDisplay(initial(OPACITY, 1), PERCENT)).toBe('100');
-    expect(unsetDisplay(initial(WEIGHT, 'normal'), ENUM)).toBe('normal');
-    expect(unsetDisplay(initial(LINES, 'underline'), DECORATION)).toBe('underline');
-    expect(unsetDisplay(initial(BREAK, true), BOOLEAN)).toBe(true);
-  });
-
-  it('is an empty box where there is no initial value, and nothing for another control', () => {
-    expect(unsetDisplay(LINES, DECORATION)).toBe('none');
-    expect(unsetDisplay(BREAK, BOOLEAN)).toBe(false);
-    expect(unsetDisplay(WEIGHT, ENUM)).toBeUndefined();
   });
 });
