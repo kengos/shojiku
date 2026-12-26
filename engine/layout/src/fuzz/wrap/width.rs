@@ -15,18 +15,18 @@ use crate::wrap::{RichSpan, WrappedLine, is_thai_combining, is_thai_leading_vowe
 /// `paths` which of them happened.
 ///
 /// The width is the wrapper's own estimate (one [`char_width`] or
-/// [`char_down`] per character over the character's span). A unit starts at every character
-/// boundary except three: before a space or tab, because the wrapper
-/// appends spaces to the current line with no width check and never starts
-/// a line with one; before a Thai vowel written above or below the
-/// character before it, or a Thai tone mark; and between a Thai
-/// leading vowel and a following character that is not itself a leading
-/// vowel. The wrapper's character-by-character break never breaks at any
-/// of the three. The wrapper's greedy fill, which places one token at a
-/// time (a Latin word, one CJK character or one Thai segment), breaks at
-/// the last two only between tokens, where the line before the token fits,
-/// so leaving them out never makes the check fail on a line the wrapper
-/// produces.
+/// [`char_down`] per character over the character's span). A unit
+/// starts at every character boundary except three: before a space or
+/// tab, because the wrapper appends spaces to the current line with no
+/// width check and never starts a line with one; before a Thai vowel
+/// written above or below the character before it, or a Thai tone mark;
+/// and between a Thai leading vowel and a following character that is
+/// not itself a leading vowel. The wrapper's character-by-character
+/// break never breaks at any of the three. The wrapper's greedy fill,
+/// which places one token at a time (a Latin word, one CJK character or
+/// one Thai segment), breaks at the last two only between tokens, where
+/// the line before the token fits, so leaving them out never makes the
+/// check fail on a line the wrapper produces.
 pub(super) fn assert_width(
     spans: &[RichSpan],
     lines: &[WrappedLine],

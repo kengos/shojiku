@@ -51,6 +51,24 @@ fn is_cjk(c: char) -> bool {
     )
 }
 
+/// The one horizontal, untrimmed span plain text is wrapped as.
+fn plain_span<'a>(
+    chain: &'a [&'a FontFace],
+    text: &'a str,
+    size: f64,
+    letter_spacing: f64,
+) -> RichSpan<'a> {
+    RichSpan {
+        text,
+        faces: chain,
+        size,
+        letter_spacing,
+        orient: None,
+        combine: None,
+        trim: TextSpacingTrim::SpaceAll,
+    }
+}
+
 /// Wraps `text` to fit `max_width` pt at `size` pt, splitting paragraphs on
 /// `\n`. A line may be up to 0.01pt wider than `max_width`. `letter_spacing`
 /// (pt, may be negative) widens every measured advance, matching
@@ -82,15 +100,7 @@ pub fn wrap_text_chain(
     line_break: LineBreak,
     letter_spacing: f64,
 ) -> Vec<String> {
-    let span = RichSpan {
-        text,
-        faces: chain,
-        size,
-        letter_spacing,
-        orient: None,
-        combine: None,
-        trim: TextSpacingTrim::SpaceAll,
-    };
+    let span = plain_span(chain, text, size, letter_spacing);
     wrap_spans(std::slice::from_ref(&span), max_width, line_break)
         .into_iter()
         .map(|line| line.into_iter().map(|piece| piece.text).collect())
@@ -107,15 +117,7 @@ pub(crate) fn estimated_text_lines(
     line_break: LineBreak,
     letter_spacing: f64,
 ) -> usize {
-    let span = RichSpan {
-        text,
-        faces: chain,
-        size,
-        letter_spacing,
-        orient: None,
-        combine: None,
-        trim: TextSpacingTrim::SpaceAll,
-    };
+    let span = plain_span(chain, text, size, letter_spacing);
     estimated_line_count(&[span], max_width, line_break, HangingPunctuation::None)
 }
 
