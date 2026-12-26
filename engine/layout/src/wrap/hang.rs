@@ -14,10 +14,39 @@
 //! runs.
 
 use super::kinsoku::{is_comma_full_stop, no_line_start};
-use shojiku_core::{HangingPunctuation, LineBreak};
+use shojiku_core::{HangingPunctuation, LineBreak, TextCombine};
 
 /// A char tagged with its input span (mirrors `wrap::rich::Styled`).
 type Styled = (char, usize);
+
+/// The length of the comma or full stop that hangs at the end of a line.
+/// `run` is the line's last run and `combine` its `textCombineUpright`;
+/// `measure` gives the length a run is drawn at.
+///
+/// The punctuation is measured as a run of its own, as it is drawn. Its
+/// per-character estimate is longer than the vertical form of a
+/// proportional face. The run's length less that of the text before the
+/// punctuation is no measure either: a closing bracket there is trimmed
+/// only while the punctuation follows it.
+///
+/// Zero when the punctuation shares one `textCombineUpright: all` cell
+/// with other characters: the cell is drawn whole, so no part of it hangs.
+///
+/// `measure` is a `&dyn Fn` rather than a generic parameter so that this
+/// function compiles to a single instantiation.
+pub(crate) fn hung_length(
+    run: &str,
+    combine: Option<TextCombine>,
+    measure: &dyn Fn(&str) -> f64,
+) -> f64 {
+    let Some((at, _)) = run.char_indices().next_back() else {
+        return 0.0;
+    };
+    if combine == Some(TextCombine::All) && at > 0 {
+        return 0.0;
+    }
+    measure(&run[at..])
+}
 
 /// Whether hanging is active (either mode hangs; they differ only in
 /// alignment, decided by the returned `hung` flags).

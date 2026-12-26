@@ -5,11 +5,10 @@
 use shojiku_core::{TextOrientation, TextSpacingTrim};
 
 use super::super::rich::SpanRun;
-use super::super::vcol::{align_extent, vertical_decoration_specs};
+use super::super::vcol::{align_extent, column_extent, vertical_decoration_specs};
 use crate::font::RunOptions;
-use crate::font::vertical::char_down;
 use crate::tree::TextRun;
-use crate::wrap::WrappedLine;
+use crate::wrap::{WrappedLine, hung_length};
 
 /// One positioned vertical rich column: its runs, inked down-extent, and
 /// the hung-exclusion alignment basis (one unit — never parallel vectors).
@@ -34,18 +33,20 @@ pub(super) fn place_col(
     trim: TextSpacingTrim,
     col_width: f64,
 ) -> PlacedCol {
+    let measure = |s: &SpanRun<'_>, run: &str, line_start: bool| {
+        let opts = RunOptions {
+            letter_spacing: s.letter_spacing,
+            trim,
+            line_start,
+            combine: s.combine,
+        };
+        column_extent(&s.chain.faces, run, s.size, orient, opts)
+    };
     let mut down = 0.0;
     let mut runs = Vec::with_capacity(col.pieces.len());
     for (i, p) in col.pieces.iter().enumerate() {
         let s = &spans[p.span];
-        let opts = RunOptions {
-            letter_spacing: s.letter_spacing,
-            trim,
-            line_start: i == 0,
-            combine: s.combine,
-        };
-        let extent =
-            super::super::vcol::column_extent(&s.chain.faces, &p.text, s.size, orient, opts);
+        let extent = measure(s, &p.text, i == 0);
         runs.push(TextRun {
             text: p.text.clone(),
             span: p.span,
@@ -69,20 +70,16 @@ pub(super) fn place_col(
         });
         down += extent;
     }
-    let extent = down;
-    let hung_adv = if col.hung {
-        col.pieces.last().map_or(0.0, |p| {
+    let hung = match col.pieces.last() {
+        Some(p) if col.hung => {
             let s = &spans[p.span];
-            p.text.chars().next_back().map_or(0.0, |c| {
-                char_down(&s.chain.faces, c, s.size, orient, s.letter_spacing)
-            })
-        })
-    } else {
-        0.0
+            hung_length(&p.text, s.combine, &|run| measure(s, run, false))
+        }
+        _ => 0.0,
     };
     PlacedCol {
         runs,
-        extent,
-        align_extent: align_extent(extent, hung_adv),
+        extent: down,
+        align_extent: align_extent(down, hung),
     }
 }
