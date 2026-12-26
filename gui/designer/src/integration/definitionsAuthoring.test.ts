@@ -481,7 +481,8 @@ describe('a rename cascade, read by the real engine', () => {
       if (!plan.ok) {
         throw new Error(plan.reason);
       }
-      const template = applyScratch(CENSUS, plan.templateOps, 1_048_576) ?? '';
+      const scratch = applyScratch(CENSUS, plan.templateOps, 1_048_576);
+      const template = scratch.ok ? scratch.text : '';
       const defs = applyDefinitionOps(CENSUS_DEFS, plan.edits);
       const params = plan.sampleSet.variants[0]?.text ?? '';
       expect(template).not.toBe(CENSUS);

@@ -14,6 +14,7 @@ import type { DefinitionsOwnership } from '../hooks/useDefinitionsOwnership';
 import { useDefsRestructure } from '../hooks/useDefsRestructure';
 import type { DocDerived } from '../hooks/useDocDerived';
 import type { DocViews } from '../hooks/useDocViews';
+import type { EditNotice } from '../hooks/useEditNotice';
 import type { PreviewSession } from '../hooks/usePreviewSession';
 import type { SampleData } from '../hooks/useSampleData';
 import type { HostConfig } from '../hostConfig';
@@ -33,14 +34,14 @@ export interface FullscreenViewProps {
   /** The session's template-size cap (`useTemplateCap`). */
   readonly maxBytes: number;
   readonly onParamsChange: (params: string) => void;
-  /** Why the last edit did not happen — `useEditNotice`. */
-  readonly editNotice: string | null;
+  readonly notice: EditNotice;
 }
 
 /** The open view under the notice the canvas topbar shows elsewhere: a view
  * covers that bar, and deleting a format or a style is done in here. */
-export function FullscreenView({ editNotice, ...view }: FullscreenViewProps) {
+export function FullscreenView(props: FullscreenViewProps) {
   const { t } = useI18n();
+  const { editNotice } = props.notice;
   return (
     <div className="flex min-h-0 min-w-0 flex-col">
       {editNotice !== null ? (
@@ -48,7 +49,7 @@ export function FullscreenView({ editNotice, ...view }: FullscreenViewProps) {
           <NoticePill>{t(editNotice)}</NoticePill>
         </div>
       ) : null}
-      <OpenView {...view} />
+      <OpenView {...props} />
     </div>
   );
 }
@@ -63,7 +64,8 @@ function OpenView({
   host,
   maxBytes,
   onParamsChange,
-}: Omit<FullscreenViewProps, 'editNotice'>) {
+  notice,
+}: FullscreenViewProps) {
   // Locals, not property reads: narrowing follows a local binding, and the
   // grouped bundles must not be read through inside the JSX.
   const { capabilities, defaultFontFamily, engineLocale, fontFamilies, locale, synth } = host;
@@ -76,6 +78,7 @@ function OpenView({
     defs,
     maxBytes,
     sampleReadOnly: host.sampleDataReadOnly,
+    refuseAliased: notice.refuseAliased,
   });
 
   if (docViewOpen) {

@@ -81,7 +81,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     paletteGroups: defs.paletteGroups,
     workshop: sample.workshop,
   });
-  const { editNotice, refuseCopy } = useEditNotice(editor);
+  const notice = useEditNotice(editor);
   const selectionOps = useSelectionOps({
     editor,
     deselectClearing: multi.deselectClearing,
@@ -89,7 +89,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     dataViewOpenRef: views.dataViewOpenRef,
     closeDocView: views.closeDocView,
     closeDataView: views.closeDataView,
-    refuseCopy,
+    refuseCopy: notice.refuseCopy,
   });
   const blocks = useBlocks({
     blocks: hostBlocks,
@@ -97,7 +97,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     editor,
     multiSel: multi.multiSel,
     previewRef: inserts.previewRef,
-    refuseCopy,
+    refuseCopy: notice.refuseCopy,
   });
 
   const applyDiagnosticFix = useDiagnosticFix(editor.applyAll);
@@ -159,7 +159,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     inserts,
     blocks,
     selectionOps,
-    editNotice,
+    notice,
     marks,
     save,
     tutorial,

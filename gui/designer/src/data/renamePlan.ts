@@ -21,7 +21,7 @@ import type { DefsNode } from './defsTree';
 import { refsUnder, relativeKey } from './refs/match';
 import { type RewriteRefusal, rewritePlan } from './refs/rewrite';
 import type { RefIndex } from './refs/types';
-import { applyScratch, bytes } from './scratch';
+import { applyScratch } from './scratch';
 
 /** Everything a rename / delete reads, as it is NOW. */
 export interface RestructureInput {
@@ -45,7 +45,7 @@ export type RestructureRefusal =
   | 'walk_truncated'
   | 'too_large'
   | 'edit_cap'
-  /** The document refused the template half because of a YAML alias. */
+  /** The template or the definitions refused it because of a YAML alias. */
   | 'aliased';
 
 /** A planned rename / delete: what each document becomes. */
@@ -131,8 +131,8 @@ function cascadePlan(
     } {
   const template = templateHalf(input.refs, node, name);
   const result = applyScratch(input.templateText, template.ops, input.maxBytes);
-  if (result === null || bytes(result) > input.maxBytes) {
-    return { ok: false, reason: 'too_large' };
+  if (!result.ok) {
+    return result;
   }
   const sampleSet = mapVariants(input.sampleSet, (text) =>
     renameSampleKey(text, node.keysPath, name),
@@ -166,8 +166,8 @@ export function planRename(input: RestructureInput, node: DefsNode, name: string
   }
   const renamed = { op: 'renameKey', keys: node.keysPath, to: name } as const;
   const defs = applyScratch(input.definitions, [renamed], MAX_TEMPLATE_BYTES);
-  if (defs === null || bytes(defs) > MAX_TEMPLATE_BYTES) {
-    return { ok: false, reason: 'too_large' };
+  if (!defs.ok) {
+    return defs;
   }
   const parent = node.keysPath.slice(0, -1);
   const effect: DefsEffect = { kind: 'rename', parent, from: node.name, to: name };

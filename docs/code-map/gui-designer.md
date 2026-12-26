@@ -380,8 +380,8 @@ lists name the destructured stable fields, never `editor` itself.
   `sampleReadOnly` host's samples are left alone); `undo` is the data-item
   editor's undo — the editor's own undo, taken only when the newest step is
   a definitions one (after a rename it returns the node's old keys path, so
-  the editor keeps it selected; `false` otherwise). A template batch the
-  document refuses is `aliased` or `too_large`.
+  the editor keeps it selected; `false` otherwise). A refusal because of a YAML
+  alias also goes to `refuseAliased`.
 - `hooks/useDefsStepSamples.ts` — the sample half of an undo / redo that
   crosses a definitions step, from ANY control (toolbar, ⌘Z, the data-item
   editor): subscribes to the editor and re-applies the step's effect to the
@@ -551,7 +551,9 @@ lists name the destructured stable fields, never `editor` itself.
   it, `FullscreenView` — until the next committed edit. `refuseCopy` sets it for
   a duplicate (`useSelectionOps`) and a block insert (`useBlocks`); the hook
   also hears EVERY refused edit from the editor's `subscribeRefused` and shows
-  one sentence for the code `aliased`, so no call site reports an alias itself.
+  one sentence for the code `aliased`, so no call site reports an alias itself,
+  except a plan that tried its ops on a copy first (`refuseAliased`, called by
+  `useDefsRestructure`).
 - `hooks/useSelectionShortcuts.ts` — the window keydown effect over pure
   `shortcuts.ts`, guarded by `isEditableTarget` (exported here, and
   re-exported from `Designer.tsx`). Escape's deselect also stands down for a

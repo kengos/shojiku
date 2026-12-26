@@ -153,6 +153,8 @@ describe('rename', () => {
     select('合計');
     fireEvent.click(screen.getByRole('button', { name: 'データ名を変更' }));
     const form = screen.getByRole('form', { name: 'データ名を変更' });
+    // Nor for the unchanged name the form opens with: the button is simply off.
+    expect(within(form).queryByRole('status')).toBeNull();
     fireEvent.change(within(form).getByLabelText('新しいデータ名'), { target: { value: 'grand' } });
     fireEvent.submit(form);
     expect(rename).toHaveBeenCalledTimes(1);

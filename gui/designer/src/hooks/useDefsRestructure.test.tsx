@@ -6,7 +6,7 @@
 // but only takes back a definitions step; the edit-list cap; a refused batch.
 
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_DEFS_EDITS } from '../data/defsPlan';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
 import { type DefsNode, readDefsTree } from '../data/defsTree';
@@ -29,6 +29,9 @@ const SET: SampleSet = {
     { id: 'other', text: '{"total": 2, "note": "b"}', origin: 'user', name: 'other' },
   ],
 };
+
+const refuseAliased = vi.fn();
+beforeEach(() => refuseAliased.mockClear());
 
 function useAll(
   definitions: string | undefined,
@@ -58,6 +61,7 @@ function useAll(
     defs,
     maxBytes,
     sampleReadOnly: sampleDataReadOnly,
+    refuseAliased,
   });
   return { editor, sample, defs, restructure };
 }
@@ -229,6 +233,7 @@ describe('useDefsRestructure', () => {
         'edit_cap',
       );
     });
+    expect(refuseAliased).not.toHaveBeenCalled();
     expect(result.current.editor.text).toBe(TEMPLATE);
   });
 });
@@ -256,6 +261,7 @@ describe('useDefsRestructure — a template batch the editor refuses', () => {
           editor: refusing,
           maxBytes: 1_048_576,
           sampleReadOnly: false,
+          refuseAliased,
         }),
       };
     });
@@ -296,6 +302,18 @@ describe('useDefsRestructure — the quiet arms', () => {
         'empty_name',
       );
     });
+  });
+
+  it('hands a refusal because of an alias to the notice', () => {
+    const defs = '$defs: &p { total: { type: number } }\ntype: object\nproperties: *p\n';
+    const { result } = renderHook(() => useAll(defs, 1_048_576));
+    act(() => {
+      expect(result.current.restructure.rename(nodeOf(defs, 'properties', 'total'), 'grand')).toBe(
+        'aliased',
+      );
+    });
+    expect(refuseAliased.mock.calls).toEqual([[]]);
+    expect(result.current.editor.canUndo).toBe(false);
   });
 
   it('has nothing to undo on a fresh document, and undoes a plain edit', () => {
