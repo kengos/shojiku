@@ -39,7 +39,7 @@ export interface DesignerWiring extends CanvasWiring {
   readonly inserts: ReturnType<typeof useInsertActions>;
   readonly blocks: ReturnType<typeof useBlocks>;
   readonly selectionOps: ReturnType<typeof useSelectionOps>;
-  readonly editNotice: EditNotice['editNotice'];
+  readonly notice: EditNotice;
   readonly marks: ReturnType<typeof useContainerMarks>;
   readonly save: ReturnType<typeof useSaveFlow>;
   readonly tutorial: ReturnType<typeof useTutorialWiring>;

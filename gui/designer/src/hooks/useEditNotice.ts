@@ -5,7 +5,9 @@
 // - a copy (⌘D, a saved-block insert) whose ids cannot all be renamed
 //   (`ids/copyIds` › `CopyRefusal`), through `refuseCopy`;
 // - ANY edit the document refuses because of a YAML alias (`aliased`): heard
-//   from the editor, so no surface that edits has to report it.
+//   from the editor, so no surface that edits has to report it. Only a plan that
+//   tries its ops on a copy of the document first, and so never sends them, has
+//   to: through `refuseAliased`.
 //
 // The notice is a catalog key, and it clears on the next committed edit (the
 // user has moved on).
@@ -18,6 +20,7 @@ export interface EditNotice {
   /** The catalog key to show, or `null`. */
   readonly editNotice: string | null;
   readonly refuseCopy: (reason: CopyRefusal) => void;
+  readonly refuseAliased: () => void;
 }
 
 export function useEditNotice({
@@ -26,18 +29,19 @@ export function useEditNotice({
 }: Pick<DocumentEditor<unknown, unknown>, 'subscribe' | 'subscribeRefused'>): EditNotice {
   const [editNotice, setEditNotice] = useState<string | null>(null);
   useEffect(() => subscribe(() => setEditNotice(null)), [subscribe]);
+  const refuseAliased = useCallback(() => setEditNotice('edit.notice.aliased'), []);
   useEffect(
     () =>
       subscribeRefused((error) => {
         if (error.code === 'aliased') {
-          setEditNotice('edit.notice.aliased');
+          refuseAliased();
         }
       }),
-    [subscribeRefused],
+    [subscribeRefused, refuseAliased],
   );
   const refuseCopy = useCallback(
     (reason: CopyRefusal) => setEditNotice(`copy.notice.${reason}`),
     [],
   );
-  return { editNotice, refuseCopy };
+  return { editNotice, refuseCopy, refuseAliased };
 }

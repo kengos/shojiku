@@ -149,4 +149,44 @@ describe('Designer', () => {
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
     expect(await screen.findByText(SENTENCE)).toBeTruthy();
   });
+
+  const rows = (first: string, second: string) =>
+    `sections:\n  body:\n    type: flow\n    items:\n      - ${first}\n      - ${second}\n`;
+  const TOTAL = 'type: object\nproperties:\n  total: { type: string }\n';
+
+  it.each([
+    [
+      'the template',
+      rows('{ type: text, data: &d { key: total } }', '{ type: text, data: *d }'),
+      TOTAL,
+    ],
+    [
+      'the definitions',
+      rows('{ type: text, data: { key: total } }', '{ type: rect }'),
+      `$defs: &p { total: { type: string } }\ntype: object\nproperties: *p\n`,
+    ],
+  ])(
+    'says it above the data items when a rename meets an alias in %s',
+    async (_w, source, defs) => {
+      const onChange = vi.fn();
+      draw(makeTransport(), { source, definitions: defs, onChange });
+      pickMenu('File', 'Edit data fields…');
+      const row = within(screen.getByRole('navigation'))
+        .getAllByRole('button')
+        .find((button) => (button.textContent ?? '').startsWith('total'));
+      fireEvent.click(row as HTMLElement);
+      fireEvent.click(screen.getByRole('button', { name: 'Change data name' }));
+      const form = screen.getByRole('form', { name: 'Change data name' });
+      // An unchanged name is no refusal to report: the button is simply off.
+      expect(within(form).queryByRole('status')).toBeNull();
+      fireEvent.change(within(form).getByLabelText('New data name'), {
+        target: { value: 'grand' },
+      });
+      expect(screen.queryByText(SENTENCE)).toBeNull();
+      fireEvent.submit(form);
+      expect(await screen.findByText(SENTENCE)).toBeTruthy();
+      expect(within(form).queryByRole('status')).toBeNull();
+      expect(onChange).not.toHaveBeenCalledWith(expect.stringContaining('grand'));
+    },
+  );
 });

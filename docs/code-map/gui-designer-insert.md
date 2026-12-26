@@ -693,8 +693,8 @@ and `edit.ts` both import `model.ts` and never each other.
   edits, template text + its `RefIndex`, session `maxBytes`, the
   `SampleSet`), `renameRefusal` (per keystroke: the add form's name rules,
   `same_name`, `key_exists`, and the template's `not_interpolatable` /
-  `binding_capture` / `too_many_refs` / `walk_truncated`; `too_large`
-  and `edit_cap` wait for the full plan, `aliased` for the document) and
+  `binding_capture` / `too_many_refs` / `walk_truncated`; `too_large`,
+  `edit_cap` and `aliased` wait for the full plan) and
   `planRename` (the template + sample cascade measured — template vs
   `maxBytes`, each variant vs `MAX_PARAMS_BYTES` — + the edit list, the
   parent's `required` entry renamed
@@ -702,7 +702,7 @@ and `edit.ts` both import `model.ts` and never each other.
   `Restructure {templateOps, sampleSet, edits, effect, keysPath}`;
   `mapVariants`.
 - `data/scratch.ts` — `applyScratch(text, ops, maxBytes)`: the text a batch
-  leaves, tried on a copy, or `null`.
+  leaves, tried on a copy, or why there is none (`aliased` / `too_large`).
 - `data/deletePlan.ts` — `planDelete` (no template ops — references stay;
   every variant loses the value, the effect records what and where) and
   `samplesAcross` (what an undo / redo that crosses a definitions step does to

@@ -3,18 +3,30 @@
 
 import { Editor, type Op } from '@shojiku/designer-core';
 
-export const bytes = (text: string): number => new TextEncoder().encode(text).length;
+const bytes = (text: string): number => new TextEncoder().encode(text).length;
 
-/** The text after `ops` on a scratch editor, or `null` when the text does not
- * parse or the batch is refused. */
-export function applyScratch(text: string, ops: readonly Op[], maxBytes: number): string | null {
-  if (ops.length === 0) {
-    return text;
+type Scratch =
+  | { readonly ok: true; readonly text: string }
+  | { readonly ok: false; readonly reason: 'aliased' | 'too_large' };
+
+const TOO_LARGE: Scratch = { ok: false, reason: 'too_large' };
+
+/** The text after `ops` on a scratch editor, held to `maxBytes`. A text that
+ * does not parse, and a batch refused for anything but a YAML alias, count as
+ * too large to handle. */
+export function applyScratch(text: string, ops: readonly Op[], maxBytes: number): Scratch {
+  let after = text;
+  if (ops.length > 0) {
+    try {
+      const scratch = Editor.create(text, { maxBytes });
+      const result = scratch.applyAll(ops);
+      if (!result.ok) {
+        return result.error.code === 'aliased' ? { ok: false, reason: 'aliased' } : TOO_LARGE;
+      }
+      after = scratch.text();
+    } catch {
+      return TOO_LARGE;
+    }
   }
-  try {
-    const scratch = Editor.create(text, { maxBytes });
-    return scratch.applyAll(ops).ok ? scratch.text() : null;
-  } catch {
-    return null;
-  }
+  return bytes(after) > maxBytes ? TOO_LARGE : { ok: true, text: after };
 }
