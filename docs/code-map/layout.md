@@ -418,8 +418,8 @@ Wire types stay in core; content measurement stays in layout.
   `segment()`; prepare's binding resolve descends into `columns[{col}]`
   itself — and `row_atom`; vertical text cells fill via
   `vertical_text_block`), `table/rows/measure.rs` (`measure_row`: auto-row
-  height, measuring via `column_extent` — the untrimmed upper bound so a
-  measured row never re-wraps), `table/rows/prepare.rs`
+  height, measuring via `column_extent` — the untrimmed upper bound of the
+  drawn column, which the wrapper therefore keeps whole), `table/rows/prepare.rs`
   (one `Rc`-shared row element feeds every `cell:` column's `Scope`),
   `table/rows/cell.rs` (`cell:` columns:
   `measure_cell`/`cell_container` — the cell fills the column rectangle;
@@ -495,14 +495,15 @@ Wire types stay in core; content measurement stays in layout.
 - `text/vcol.rs` — shared vertical-writing column geometry (vblock/vrich/list/table
   cells): `column_extent` (shaped, `RunOptions`-aware so measure == draw),
   `along_offset`/`column_left`/`stack_shift`/`stack_width` (columns × column
-  width)/`align_extent` (extent minus the hung char), `wrap_length` (the wrap length from the
+  width)/`align_extent` (extent minus `wrap::hung_length`), `wrap_length` (the wrap length from the
   border-box `ResolvedBox::limit_h`, ∞ when unconstrained), `Cols` (its
   `align_len` is the block's own content height) + `Cols::origin` (a column's
   top-left, shared by vblock/vrich), `vertical_decoration_specs`,
   `clamp_column_down`/`trim_to` (line-end-kinsoku- and tate-chu-yoko-aware down-clamp).
 - `text/voverflow.rs` — vertical `textOverflow` policy math (`VWrap::wrap` is
   the one `wrap_vertical` call; `fit_columns_size` calls
-  `text/overflow.rs`'s `largest_fitting_size` for the bisection).
+  `text/overflow.rs`'s `largest_fitting_size` for the bisection and counts
+  columns with `wrap::estimated_line_count`, as the horizontal search does).
 - `text/vrich.rs` — vertical-writing rich spans (`vertical_rich_atom`): axes-swapped
   `TextRun`s, per-run side-band decoration.
 - `text/mark.rs` — text-anchored circled-text overlay (paint-only); reads
@@ -527,14 +528,20 @@ Wire types stay in core; content measurement stays in layout.
   engine measuring per-char *down*-advance; tate-chu-yoko groups measure as one
   cell). `wrap/rich.rs` — the styled-char engine `wrap_spans`/
   `wrap_spans_hung` (tokens cross span boundaries, per-char measurement
-  via each span's chain); `wrap/rich/width.rs` (measurement half,
-  tate-chu-yoko-aware); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
+  via each span's chain) and `estimated_line_count` (the same without the
+  drawn-length rule, for the `shrink` searches); `wrap/rich/fill.rs` (the
+  greedy fill of one paragraph); `wrap/rich/unbroken.rs` (the rule after it:
+  a paragraph the fill broke stays one line when its drawn length fits);
+  `wrap/rich/width.rs` (measurement half, tate-chu-yoko-aware: the per-char
+  estimates and `drawn_length`, equal to what the block builders measure); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
   all` runs are atomic); `wrap/kinsoku.rs` (the per-mode kinsoku prohibition
   sets — the single home shared by the two post-passes and the ellipsis
   clamp); `wrap/push_out.rs` (the kinsoku post-pass `apply_kinsoku`: a
   prohibited break moves back to the last allowed place in its line, a line
   with none keeps its break); `wrap/hang.rs` (the hanging-punctuation post-pass `apply_hang`, at most one
-  hung comma per line, shared `hangable` predicate); `wrap/thai.rs` (the
+  hung comma per line, shared `hangable` predicate; `line_end_hangs`, the
+  `force_end` test the drawn-length rule shares; `hung_length`, the one
+  measure of a hung character, given the caller's own run measure); `wrap/thai.rs` (the
   Thai word segmenter behind the tokenizer — `is_thai`, the
   combining-mark predicate the hard-break arm consults, and
   `break_indices`, which converts ICU4X's byte offsets to char indices
@@ -605,8 +612,8 @@ Wire types stay in core; content measurement stays in layout.
   and column caps, the list's entries, the lines and columns of a split
   text, a `repeat`'s first-page rows). `FlowLayouter::fits` and a table's
   `keepTogether` are fit checks through `exceeds`. At the crate root and
-  importing nothing, so `engine` and `wrap` (the three line-fit checks of
-  `wrap/rich.rs`) both use it.
+  importing nothing, so `engine` and `wrap` (the line-fit checks of
+  `wrap/rich/fill.rs` and `wrap/rich/unbroken.rs`) both use it.
 - `style.rs` — `ComputedStyle` all-concrete (+ `rem_root`) + cascade
   primitives `base(inherited)`/`overlaid(&Style)`; `font_rel()` = the
   em/rem basis of a computed style.
@@ -669,7 +676,7 @@ Modules mirror the src module they target: `atoms`/`band`/`bindings/`
 (carriers/scopes/precedence)/`char_grid/`/`container`/`flex/`/`flow`
 (+`page_break`)/`grid/` (+auto/fr/spans/track_width/unresolved)/`link/`/`repeat/`/`repeat_flow/`/`table/`
 (geom/rows/style/boxes (+`boxes/groups` — the `headerGroups` box
-addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/exact_fit (wrapping at the exact width)/glyphs/
+addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/exact_fit (wrapping at the exact width)/drawn_fit (a line whose drawn length fits)/glyphs/
 decoration/rich/line_break/spacing_trim/hanging/ruby/ and the vertical
 family: vertical, vertical_degrade, vertical_rich, vertical_knobs/,
 vertical_combine/, vertical_ruby/, vertical_paginate/)/`style`/

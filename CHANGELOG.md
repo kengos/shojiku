@@ -680,6 +680,29 @@ platform binaries.
   away or appear, and `ellipsis` can cut at a different place.
   `textOverflow: shrink` can settle on a very slightly different size.
 
+- **Text that fits its box as drawn is no longer broken.** Lines were
+  filled with the sum of the characters' own widths, which is longer than
+  the drawn text when a font joins letters (`office`), when
+  `textSpacingTrim` tightens brackets, and in vertical text with brackets
+  or commas. So an `auto` grid column, a child of a `row` and a vertical
+  text or table row with no height could be sized for their text and still
+  break it, without a warning. A paragraph that fits as drawn now stays on
+  one line (one column, in vertical text) in every box, one with a written
+  size too. Such a box can become shorter, or taller when a `maxHeight`
+  had split a vertical text in two; content after it moves, and the number
+  of pages can change. `text_overflow` and `vertical_text_overflow`
+  warnings, `ellipsis` and `shrink` go away where the text now fits. A
+  full-width space at the end of a text that fills its box no longer adds
+  an empty line. Text that needs several lines breaks where it did before.
+
+- **A vertical column that ends in hung punctuation is placed by its real
+  length.** With `hangingPunctuation`, a comma or full stop past the end
+  of a column was taken for longer than it is drawn, so a box with no
+  height was shorter than its text (26.3pt for `国国国。` at 10pt, now
+  30pt), and a column with `textAlign: right` or `center` started too low.
+  A `textCombineUpright: all` cell that ends in such a character and holds
+  others now counts whole in the height of the box.
+
 ### Security
 
 - **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link

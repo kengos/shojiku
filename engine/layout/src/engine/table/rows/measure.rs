@@ -43,17 +43,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     let spacing = self.sane_letter_spacing(cell.computed.letter_spacing);
                     let cell_h = if cell.computed.writing_mode == WritingMode::VerticalRl {
                         // vertical-writing: the row is as tall as the longest column
-                        // (one column per `\n`-split paragraph, unconstrained),
-                        // so the render pass (`box_h = row_h`) wraps nothing.
+                        // (one column per `\n`-split paragraph, unconstrained).
                         let orient = cell.computed.text_orientation;
-                        // Measured UNTRIMMED (`spacing_only`) on purpose:
-                        // the wrapper breaks columns on untrimmed per-char
-                        // estimates, so the untrimmed extent is the safe
-                        // upper bound that keeps the render pass (box_h =
-                        // row_h) from re-wrapping — a trimmed measure
-                        // would come in under the break estimate and split
-                        // the column (the horizontal probes follow the
-                        // same rule; see `engine/text/overflow.rs`).
+                        // Measured without the trim, which only shortens
+                        // the column the render pass draws in `box_h =
+                        // row_h`: it fits, so the wrapper keeps it whole.
                         let opts = crate::font::RunOptions::spacing_only(spacing);
                         let extent = text
                             .split('\n')
