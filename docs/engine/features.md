@@ -1115,9 +1115,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   Styled by the unified `Style` decoration subset (+ `styleNames`);
   when no layer authors `borderWidth` the outline defaults to 1 pt
   black — a mark's visible geometry is its function.
-- **`type: checkbox`**: an always-drawn stroked frame (chrome) plus a
-  check mark (an open round-stroked polyline) drawn when `checked: true`
-  or `data:` matches (`data` wins over `checked`).
+- **`type: checkbox`**: a stroked frame (chrome) drawn whether or not the
+  box is checked, plus a check mark (an open round-stroked polyline) drawn
+  when `checked: true` or `data:` matches (`data` wins over `checked`).
 - **Params-conditional item presence `visible: { key, equals?, scope?, collapse? }`**
   on EVERY item type: the form-mark predicate above, generalized to the whole
   item vocabulary (type-strict equality, array-contains multi-select, a bare

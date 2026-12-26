@@ -1,11 +1,11 @@
 //! Image drawing for the PNG painter: raster embed (decoded RGBA) and
 //! SVG vector playback, both under the active clip mask.
 
-use super::{Painter, affine_transform, build_path, solid_paint};
+use super::{Painter, affine_transform, build_path, shape_stroke, solid_paint};
 use crate::RenderPngError;
 use shojiku_image::{AssetKind, RgbaImage, SvgTree, decode_raster};
 use shojiku_layout::ImageShape;
-use tiny_skia::{FillRule, Mask, Pixmap, PixmapPaint, Stroke, Transform};
+use tiny_skia::{FillRule, Mask, Pixmap, PixmapPaint, Transform};
 
 impl Painter<'_> {
     pub(crate) fn draw_image(
@@ -83,19 +83,16 @@ impl Painter<'_> {
             let Some(built) = build_path(&path.cmds, 0.0, 0.0) else {
                 continue;
             };
-            let stroke_width = path.stroke.map_or(0.0, |_| path.stroke_width as f32);
+            let stroke = path.stroke.zip(shape_stroke(path.stroke_width, None));
+            let stroke_width = stroke.as_ref().map_or(0.0, |(_, stroke)| stroke.width);
             if !within_device_range(&built, transform, stroke_width) {
                 continue;
             }
             if let Some(paint) = path.fill.as_ref().and_then(super::gradient::svg_paint) {
                 pixmap.fill_path(&built, &paint, FillRule::Winding, transform, mask);
             }
-            if let Some(color) = path.stroke {
+            if let Some((color, stroke)) = stroke {
                 let paint = solid_paint(color, 1.0);
-                let stroke = Stroke {
-                    width: path.stroke_width as f32,
-                    ..Default::default()
-                };
                 pixmap.stroke_path(&built, &paint, &stroke, transform, mask);
             }
         }

@@ -631,7 +631,7 @@
         "Key": "`style.width`"
         "Type": "number (pt)"
         "Default": "`1`"
-        "Description": "Stroke width. Capped 0..=1000 pt — it shares `borderWidth`'s bound, since both reach the renderers' stroke math directly. A negative, non-finite, or over-cap width warns `invalid_line_width` and strokes at the 1 pt default (unlike `borderWidth`, whose `0` legitimately means \"no border\", a `line` that strokes nothing draws nothing). An authored `0` passes through undiagnosed."
+        "Description": "Stroke width. Capped 0..=1000 pt — it shares `borderWidth`'s bound, since both reach the renderers' stroke math directly. A negative, non-finite, or over-cap width warns `invalid_line_width` and strokes at the 1 pt default (unlike `borderWidth`, whose `0` legitimately means \"no border\", a `line` that strokes nothing draws nothing). A width of `0` draws nothing, without a warning."
     - keys: ["style"]
       cells:
         "Key": "`style.color`"

@@ -11,7 +11,7 @@
 Postures stated once: renderers never re-measure, re-format or re-shape —
 shaping happened once in the layout font layer (`shape_run`); a renderer
 draws the decided glyph ids/advances/offsets. The two backends paint the
-SAME tree and mirror each other's conventions (`box_path`, `dash_of`,
+SAME tree and mirror each other's conventions (`box_path`, `shape_stroke`,
 `rect_path`, `build_chain`, `affine_transform`) so a fix in one is
 checked against the other. Both read the layout names rather than
 recompute: `TextBlock::line_runs`/`column_runs` (runs and their page
@@ -35,12 +35,14 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   guards.
 - `draw.rs` — the krilla draw calls. **`box_path`** picks the plain rect
   or the layout-built rounded path so a box's fill, stroke and clip
-  follow one curve; **`dash_of`** maps a tree `Dash` to a krilla
-  `StrokeDash`, rejecting non-positive/non-finite intervals (tiny-skia
-  would answer those by dropping the whole stroke). Raster images via
+  follow one curve; **`shape_stroke`** builds the krilla `Stroke` from
+  layout's `visible_stroke` (a stroke that paints nothing is `None`, an
+  unusable dash is solid); **`paint_path`** is the one `draw_path` call for
+  rects, lines, marks and SVG paths, and skips a path with neither fill nor
+  stroke (krilla would fill it black). Raster images via
   krilla's `raster-images` feature (pure codecs — no ttf-parser); SVG +
   form-mark paths (`LayoutItem::Path`) played back via `svg_path`, marks
-  stroked with `round_stroke`; clip groups via `push_clip_path`/`pop`.
+  stroked through `rounded`; clip groups via `push_clip_path`/`pop`.
 - `paint.rs` — **`svg_fill`**: `SvgPaint` → krilla `Fill`, solid +
   linear/radial gradients; **`affine_transform`**: `Affine` → krilla
   `Transform` (gradients, synthetic italic, vertical glyph matrices,
@@ -82,11 +84,11 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   bounds-checked via `page_at` → `RenderPngError::PageOutOfRange`) are
   byte-identical to that page of the all-pages fns. Canvas caps live
   here. A uniform `scale` (px/pt) is the only transform.
-- `paint.rs` — the tiny-skia `Painter`. `box_path`/`dash_of` mirror the
-  PDF backend's (same rounded path, same solid fallback for an unusable
-  dash pattern); `draw_path` plays back `LayoutItem::Path` via the shared
-  `build_path` with round caps/joins; clip groups are an intersected
-  `Mask` threaded through every draw call. **`solid_paint`** (solid color
+- `paint.rs` — the tiny-skia `Painter`. `box_path`/`shape_stroke` mirror the
+  PDF backend's (same rounded path, same `visible_stroke` rule);
+  `draw_path` plays back `LayoutItem::Path` via the shared `build_path`
+  with round caps/joins; clip groups are an intersected `Mask` threaded
+  through every draw call. **`solid_paint`** (solid color
   + opacity, anti-aliased) is the one solid `Paint` every fill and stroke
   uses; **`affine_transform`**: `Affine` → tiny-skia `Transform`.
 - `paint/text.rs` — per-`RunView` glyph-outline fills
@@ -101,7 +103,7 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
 - `paint/image.rs` — raster embed (via `shojiku_image::decode_raster`)
   and SVG replayed as paths. **`within_device_range`** skips (silently —
   a renderer has no diagnostic channel) a path whose device bounds,
-  widened for the stroke, reach past `MAX_DEVICE_PX` (2^24) from the
+  widened for the stroke when it is drawn, reach past `MAX_DEVICE_PX` (2^24) from the
   canvas origin: tiny-skia's scan converter panics on far-away curves
   (measured from about 8e8 px). The SVG parser's range keeps every
   ordinary image far inside it; only an image drawn more than about
