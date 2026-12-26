@@ -20,8 +20,8 @@ fn page_of(item: LayoutItem) -> (u32, Vec<u8>) {
 
 #[test]
 fn a_stroke_only_rect_of_zero_width_paints_no_pixels() {
-    // tiny-skia draws a hairline for a stroke width of 0, so the width check
-    // in draw_rect is the only thing keeping the page blank.
+    // tiny-skia draws a hairline for a stroke width of 0, so the painter must
+    // not hand it one.
     let (_, rgba) = page_of(LayoutItem::Rect(RectShape {
         x: 10.0,
         y: 10.0,

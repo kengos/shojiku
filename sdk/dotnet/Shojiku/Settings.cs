@@ -6,9 +6,11 @@
 // the precedence rules in one readable place instead of spread across a
 // constructor.
 //
-// Everything is built lazily and memoized: a bytes-first application never
-// configures a template root, and demanding one at construction would refuse a
-// legitimate client.
+// The collaborators are built lazily and memoized: a bytes-first application
+// never configures a template root, and demanding one at construction would
+// refuse a legitimate client. DefinitionsFile is the exception, built at once:
+// it needs nothing but the setting, and a name no template could use is reported
+// when the client is built, template root or not.
 
 namespace Shojiku;
 
@@ -28,6 +30,7 @@ internal sealed class Settings : IDisposable
     {
         config = Configuration.Current.Merge(overrides);
         Lang = config.Lang;
+        var definitions = new DefinitionsFile(config.DefinitionsFile);
 
         env = new Lazy<Env>(() => new Env(config.Env));
         log = new Lazy<Log>(() => new Log(config.Logger));
@@ -38,7 +41,7 @@ internal sealed class Settings : IDisposable
         templateRoot = new Lazy<TemplateRoot?>(() =>
         {
             var root = config.Templates ?? Env.Get("SHOJIKU_TEMPLATE_ROOT");
-            return root is null ? null : new TemplateRoot(root);
+            return root is null ? null : new TemplateRoot(root, definitions);
         });
     }
 

@@ -43,7 +43,9 @@ type Client struct{ settings *settings }
 // It returns an error when no usable binary can be found — the reference SDK
 // opens its engine in the constructor for exactly this reason, so a client
 // cannot exist over an engine that is not installed and a container learns
-// that at boot rather than at the first request.
+// that at boot rather than at the first request. A definitions file name no
+// template could use (see [WithDefinitionsFile]) is a [UsageError], returned
+// before the binary is looked for.
 func NewClient(opts ...Option) (*Client, error) {
 	settings, err := newSettings(opts)
 	if err != nil {

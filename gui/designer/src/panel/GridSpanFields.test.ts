@@ -18,6 +18,7 @@ describe('spanOp', () => {
     const remove = { op: 'removeKey', path: PATH, keys: ['box', 'columnSpan'] };
     expect(spanOp(PATH, 'columnSpan', '1', 3, 2)).toEqual(remove);
     expect(spanOp(PATH, 'columnSpan', '', 3, 2)).toEqual(remove);
+    expect(spanOp(PATH, 'columnSpan', '  ', 3, 2)).toEqual(remove);
     expect(spanOp(PATH, 'columnSpan', '1', 3, undefined)).toBeNull();
   });
 

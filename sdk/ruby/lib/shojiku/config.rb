@@ -28,7 +28,7 @@ module Shojiku
     # Every setting a client can take, which is also what {#merge} accepts —
     # so a misspelled key is a named error rather than a silently ignored one.
     ATTRIBUTES = %i[
-      templates font_dirs locale_dirs lang library logger strict providers env
+      templates definitions_file font_dirs locale_dirs lang library logger strict providers env
     ].freeze
 
     attr_accessor(*ATTRIBUTES)

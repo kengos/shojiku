@@ -1,6 +1,6 @@
 // The note under the flow surface that tells a reader, BEFORE their first
 // mark, what the engine will treat differently once this plain text holds
-// spans (`panel/spanConversion.conversionCauses`). Information only: nothing
+// spans (`panel/conversionCauses.conversionCauses`). Information only: nothing
 // is blocked and nothing is asked — marking still converts, and the engine's
 // own warning follows where it has one.
 //
@@ -9,7 +9,7 @@
 // small inline editor buried the part that differs.
 
 import { useI18n } from '../i18n/context';
-import type { ConversionCause } from '../panel/spanConversion';
+import type { ConversionCause } from '../panel/conversionCauses';
 
 /** Chrome, like the bar above the item: the note sits over the page, so it
  * takes the bar's surface rather than the page's ink. */

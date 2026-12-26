@@ -1,5 +1,6 @@
 //! Era tables (wareki): the `eras:` wire types and the date→era lookup.
 
+use crate::ymd::{YearSign, parse_ymd};
 use serde::de::Error as DeError;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -59,34 +60,17 @@ fn truncated(s: &str) -> String {
 
 /// Strict `yyyy-mm-dd` parse; the day must exist on the real calendar.
 ///
-/// A leading `-` is the YEAR's sign, not a field separator: an era can begin
-/// before year 1. The Buddhist era does — CLDR writes its start
-/// `-542-01-01`, and [`era_for`]'s plain subtraction then yields the
-/// Buddhist year (2026 → 2569) with no special case anywhere else.
+/// The year may be negative: an era can begin before year 1. The Buddhist era
+/// does — CLDR writes its start `-542-01-01`, and [`era_for`]'s plain
+/// subtraction then yields the Buddhist year (2026 → 2569) with no special
+/// case anywhere else.
 fn parse_era_date(s: &str) -> Option<EraDate> {
-    let (negative, rest) = match s.strip_prefix('-') {
-        Some(rest) => (true, rest),
-        None => (false, s),
-    };
-    let mut parts = rest.split('-');
-    let year_field = parts.next()?;
-    // `i32::from_str` accepts a leading `+`, which after the strip above would
-    // make `-+542-01-01` parse. The wire takes one sign, in one place.
-    if year_field.starts_with('+') {
-        return None;
-    }
-    // The sign was consumed above, so this field parses non-negative and the
-    // negation cannot reach `i32::MIN`.
-    let magnitude: i32 = year_field.parse().ok()?;
-    let year = if negative { -magnitude } else { magnitude };
-    let month: u8 = parts.next()?.parse().ok()?;
-    let day: u8 = parts.next()?.parse().ok()?;
-    if parts.next().is_some() {
-        return None;
-    }
-    let m = time::Month::try_from(month).ok()?;
-    time::Date::from_calendar_date(year, m, day).ok()?;
-    Some(EraDate { year, month, day })
+    let date = parse_ymd(s, YearSign::MinusAllowed)?;
+    Some(EraDate {
+        year: date.year(),
+        month: u8::from(date.month()),
+        day: date.day(),
+    })
 }
 
 /// The era containing `date` (the one with the latest start not after it)

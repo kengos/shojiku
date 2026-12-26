@@ -22,7 +22,7 @@ import { FieldHelp } from './panelHelpers';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import {
   fillTitleKey,
-  OPACITY_DECORATION_ONLY,
+  opacityDecorationOnly,
   opacityOffered,
   openingSection,
   overflowKeyOf,
@@ -79,12 +79,13 @@ export function ItemDecorationSections(props: ItemPanelProps) {
       title: t('panel.field.opacity'),
       summary: opacitySummary(i18n, own('opacity')),
       help: t(
-        OPACITY_DECORATION_ONLY.has(type)
+        opacityDecorationOnly(type)
           ? 'panel.itemSection.opacity.decorationHelp'
           : 'panel.itemSection.opacity.help',
       ),
       body: (
         <OpacityField
+          type={type}
           path={path}
           controller={controller}
           ctx={ctx}

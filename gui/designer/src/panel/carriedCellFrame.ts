@@ -4,7 +4,7 @@
 // alignment; a `cell:` sub-template gets neither (its items are placed from the
 // cell's own corner — `cell_container` is handed no padding, and
 // `verticalAlign` does not inherit). So the carried frame states both itself:
-// `box.padding` = the table's `cellPadding` (the engine's 4pt when unset), and
+// `box.padding` = the table's `cellPadding` (the engine's own when unset), and
 // `box.justifyContent` along the frame's default column direction = the
 // column's effective vertical alignment (top → the default start, middle →
 // center, bottom → end), resolved through the same table layers the engine's
@@ -16,7 +16,7 @@ import { cascadeContext } from '../toolbar/cascade';
 import { isRecord } from '../wire/record';
 import { tableValignIn } from './bandCascade';
 import { columnPathInfo } from './columnsModel';
-import { DEFAULT_CELL_PADDING } from './tableSettingsModel';
+import { defaultCellPadding } from './tableSettingsModel';
 
 function own(value: unknown, key: string): unknown {
   return isRecord(value) && Object.hasOwn(value, key) ? value[key] : undefined;
@@ -28,7 +28,7 @@ function paddingOf(table: unknown): string | number {
   if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) {
     return raw;
   }
-  return typeof raw === 'string' && raw.trim() !== '' ? raw : DEFAULT_CELL_PADDING;
+  return typeof raw === 'string' && raw.trim() !== '' ? raw : defaultCellPadding();
 }
 
 /** The `box` for the cell a switch into free layout creates at `columnPath`. */

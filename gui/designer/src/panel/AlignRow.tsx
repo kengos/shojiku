@@ -57,10 +57,6 @@ const HORIZONTAL: Readonly<Record<string, AlignLook>> = {
   stretch: { label: 'panel.layout.align.h.stretch', Icon: IconAlignStretchH },
 };
 
-/** The engine capability that admits `alignItems: baseline` (older engines
- * parse-reject the value). */
-export const BASELINE_CAPABILITY = 'box.alignItems.baseline';
-
 /** The buttons an arrangement offers, in the engine's order. */
 function alignChoices(mode: LayoutMode, baseline: boolean): readonly AlignChoice[] {
   const looks = mode === 'column' ? HORIZONTAL : VERTICAL;
@@ -113,7 +109,7 @@ export function AlignRow({
   /** The EFFECTIVE alignment — a garbage authored value simply reads as no
    * active button (the engine is the validator). */
   readonly alignItems: string;
-  /** The engine accepts `baseline` (`BASELINE_CAPABILITY`). */
+  /** The engine accepts `baseline` (`baselineOffered`). */
   readonly baseline: boolean;
   readonly onPick: (value: string) => void;
 }) {

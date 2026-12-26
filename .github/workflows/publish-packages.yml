@@ -1,40 +1,66 @@
 name: Publish packages
 
 # The irreversible half of the release: pushes the assembled packages to the
-# registries. Manual only, and each registry runs ONLY when both hold:
+# registries. Manual only. A registry's steps run only when its name is in
+# the `registries` input, or the input is `all` (so one bad upload never
+# turns into five). That is the only test every registry shares: what else
+# one asks, and whether it then skips or fails, is in its own steps.
 #
-#   * its name is in the `registries` input (so one bad upload never turns
-#     into five), and
-#   * its credential is available — a fork or a half-configured repository
-#     skips rather than fails.
+# A job that can publish only publishes. `assemble` and `crates-verify` do
+# the building and checking, with read-only permissions, no secret and no
+# approval. `publish`, `crates` and `php` hold what it takes to publish (the
+# OIDC exchange, or a secret) and wait for the approval of the `release`
+# environment (below):
+#   assemble      -> publish   the packages of five registries + the CLI files
+#   crates-verify -> crates    the crates, published from source
+#   php                        the derived repository
+# When a job fails, the one it feeds does not start. The approver of
+# `publish` can read the package inventory in the finished `assemble`, and
+# the approver of `crates` the build result in `crates-verify`.
+#
+# Every action of the three publishing jobs is pinned by commit SHA;
+# Dependabot bumps the SHA and its version comment together.
 #
 # RubyGems, PyPI, npm, NuGet and crates.io publish by OIDC Trusted
 # Publishing: each registry trades this run's GitHub-signed identity for a
 # short-lived credential, so there is no long-lived token to leak or to
 # expire mid-release (the crates.io token did, during the 0.3.0 run). They
-# have no secret to test, so their guard is the repository itself, which
-# keeps the fork-skips-rather-than-fails property. Every registry's trusted
+# have no secret to test, so their guard is the repository's owner: a fork
+# skips the publish rather than failing. Every registry's trusted
 # publisher is registered against owner `kengos`, repository `shojiku` and
 # THIS workflow's filename, so renaming this file breaks all five pushes.
-# PyPI, npm and crates.io are registered with the `release` environment as
-# well, which is why the `publish` and `crates` jobs run in it. A
-# deployment-branch rule set on that environment in the repository settings
-# is what limits those two jobs to `main` (and so also refuses a dry run
-# dispatched from another branch); nothing in this file can check that the
-# rule exists. The `php` job is outside it: its push uses a PAT, not OIDC.
+# Each has to be registered with the `release` environment as well: a
+# registration without one also accepts a job that waited for no approval.
+#
+# `php` runs in `release` too, although its push uses a PAT and not OIDC. In
+# this repository that environment's settings require a reviewer's approval
+# before a job starts and limit its jobs to `main`, so a dry run of `publish`
+# or `php` waits for the approval too and is refused from another branch.
+# Each job asks when it is ready to start, so `all` can ask three times.
+# Nothing in this file checks that those settings exist.
+#
+# npm needs two things more. A new registration expires after 48 hours unless
+# a publish has succeeded with it, and a dry run does not count: register on
+# the day of the release. And it has to allow `npm publish`, because by
+# default it allows only `npm stage publish`.
 #
 # npm and crates.io register a trusted publisher only on a package that
 # already exists. So a NEW crate or a NEW npm package — a sixth platform,
 # say — is first published by hand with a personal token, then registered,
 # and only then published from here.
 #
-# Secrets, all repository secrets, for the registries that still need one:
+# Secrets, for the registries that still need one. Keep all four ONLY as
+# secrets of the `release` environment, not as repository secrets, so that
+# only a job that waited for the approval can read them:
 #   CENTRAL_API_TOKEN      Sonatype Portal user token as `user:password`
 #   GPG_PRIVATE_KEY    ASCII-armored private key (Central signs artifacts)
 #   GPG_PASSPHRASE     its passphrase
 #   SPLIT_REPO_TOKEN   fine-grained PAT, Contents: Read and write, scoped to
 #                      kengos/shojiku-php ONLY — `github.token` is scoped to
 #                      this repository and cannot push to another one
+# In this repository a missing one fails the job that needs it, on a dry run
+# too; a fork skips the step. `publish` checks the Maven three before it
+# uploads to any registry.
 #
 # Maven stops at USER_MANAGED: the bundle uploads and validates, and the
 # final Publish click stays a human act in the Portal UI. The GitHub
@@ -46,20 +72,23 @@ name: Publish packages
 # creates only tags that already exist HERE, so the derived repo can never
 # serve a version the monorepo has not released. Since the release procedure
 # creates the tag by publishing the draft Release — i.e. AFTER this workflow
-# has run — php is dispatched a second time, on its own, once the tag exists.
+# has run — php is dispatched a second time, on its own, once the tag exists,
+# and that run waits for an approval of its own.
 #
 # `registries: all` runs the publish job's steps in the documented order
-# (ruby → python → npm → nuget → maven → release) and, beside them, the two
+# (ruby → python → npm → nuget → maven → release) and, beside them, the
 # jobs that share nothing with it — crates and php — which are unordered
-# against the batch because nothing in it feeds them. A failing step aborts
-# the run, so the batch is re-dispatched WHOLE — which is why skipping what
-# is already published is the DEFAULT: gem reads "already been pushed" as
-# success, the PyPI action takes skip-existing, npm reads E403 "previously
-# published", nuget takes --skip-duplicate, and an existing Release is left
-# untouched. Maven is the one that does not self-heal — re-uploading a
-# published version leaves a deployment that FAILS validation in the Portal;
-# harmless to the run (the upload itself still returns 201), but drop
-# `maven` from the selection once it has shipped.
+# against the batch because nothing in it feeds them. A failure does not
+# stop the other two: when only crates or php failed, re-dispatch that one
+# alone. The publish job's batch is re-dispatched WHOLE — which is why
+# skipping what is already published is the DEFAULT: gem reads "already been
+# pushed" as success, the PyPI action takes skip-existing, npm reads E403
+# "previously published", nuget takes --skip-duplicate, and an existing
+# Release is left untouched. Maven is the
+# one that does not self-heal — re-uploading a published version leaves a
+# deployment that FAILS validation in the Portal; harmless to the run (the
+# upload itself still returns 201), but drop `maven` from the selection once
+# it has shipped.
 #
 # `force` inverts that skipping. It does NOT overwrite: every registry here
 # treats a published version as immutable, so all `force` can do for them is
@@ -70,9 +99,11 @@ name: Publish packages
 # `dry_run` stops each step at the last action before its registry is
 # touched, but runs everything up to there for real: twine check, npm
 # publish --dry-run, gpg --verify over every Central signature,
-# sha256sum -c over the Release assets. None of the credential-minting
-# steps runs on a dry run (the NuGet key is single-use); whether
-# `npm publish --dry-run` performs its own OIDC exchange is npm's call.
+# sha256sum -c over the Release assets, the build of every crate from its
+# archive (the `crates` job itself does not run). None of the
+# credential-minting steps runs on a dry run (the NuGet key is single-use);
+# whether `npm publish --dry-run` performs its own OIDC exchange is npm's
+# call.
 on:
   workflow_dispatch:
     inputs:
@@ -99,25 +130,31 @@ on:
         default: false
 
 jobs:
-  publish:
+  # Builds the packages `publish` uploads.
+  assemble:
+    # The same names the expansion below gives `all`, less crates and php,
+    # which have jobs of their own.
+    if: >-
+      inputs.registries == 'all'
+      || contains(inputs.registries, 'ruby')
+      || contains(inputs.registries, 'python')
+      || contains(inputs.registries, 'npm')
+      || contains(inputs.registries, 'nuget')
+      || contains(inputs.registries, 'maven')
+      || contains(inputs.registries, 'release')
     runs-on: ubuntu-latest
-    # The environment PyPI's and npm's trusted publishers name. RubyGems and
-    # NuGet are registered without one.
-    environment: release
-    # Job-level so every publish step sees it without repeating it in seven
-    # `env:` blocks. Steps merge job env with their own.
-    env:
-      DRY_RUN: ${{ inputs.dry_run }}
-      FORCE: ${{ inputs.force }}
-    # Declaring any permission drops the rest, so the ones the job relies on
-    # are named here: `contents` for the checkout AND for creating the
-    # GitHub Release, `actions` for reading a DIFFERENT run's artifacts.
+    # `contents` is for the checkout, `actions` for reading a DIFFERENT run's
+    # artifacts.
     permissions:
-      contents: write
+      contents: read
       actions: read
-      id-token: write
+    outputs:
+      registries: ${{ steps.sel.outputs.registries }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # `all` expands ONCE here rather than being ORed into every step's
       # `if:`. The input reaches the shell through env, never interpolated
@@ -148,6 +185,80 @@ jobs:
           echo "== inventory =="
           cat dist/release/packages/SHA256SUMS
 
+      # `twine check` is the real metadata validation PyPI applies — a dry run
+      # that skipped it would prove nothing.
+      - name: Check the PyPI wheels (dry run)
+        if: contains(steps.sel.outputs.registries, 'python') && github.repository_owner == 'kengos' && inputs.dry_run
+        run: |
+          echo "DRY RUN — not uploading. Running twine check instead:"
+          pipx run twine check dist/release/packages/python/*.whl
+
+      # A job can wait 30 days for its approval, so the packages are kept as
+      # long.
+      - name: Hand the packages to the publish job
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: dist/release/packages
+          if-no-files-found: error
+          retention-days: 30
+
+  # Uploads what `assemble` built. It has no checkout: it needs the packages
+  # and nothing else of the repository. It has no `if:` either: it is skipped
+  # when `assemble` is.
+  publish:
+    needs: assemble
+    runs-on: ubuntu-latest
+    # The environment every trusted publisher has to name (see the header).
+    environment: release
+    # Job-level so every publish step sees it without repeating it in seven
+    # `env:` blocks. Steps merge job env with their own.
+    env:
+      DRY_RUN: ${{ inputs.dry_run }}
+      FORCE: ${{ inputs.force }}
+    # Declaring any permission drops the rest, so the ones the job relies on
+    # are named here: `contents` for creating the GitHub Release, `id-token`
+    # for the OIDC exchanges. An artifact of this same run needs neither.
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      # The first step, so that a missing secret stops this job before any
+      # upload: what the steps below publish cannot be taken back. It gets
+      # only whether each secret is set, not the value. A fork skips this and
+      # the Maven upload.
+      - name: Check the Maven secrets
+        if: contains(needs.assemble.outputs.registries, 'maven') && github.repository_owner == 'kengos'
+        env:
+          HAS_CENTRAL_API_TOKEN: ${{ secrets.CENTRAL_API_TOKEN != '' }}
+          HAS_GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY != '' }}
+          HAS_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE != '' }}
+        run: |
+          missing=
+          [ "$HAS_CENTRAL_API_TOKEN" = true ] || missing="$missing CENTRAL_API_TOKEN"
+          [ "$HAS_GPG_PRIVATE_KEY" = true ] || missing="$missing GPG_PRIVATE_KEY"
+          [ "$HAS_GPG_PASSPHRASE" = true ] || missing="$missing GPG_PASSPHRASE"
+          if [ -n "$missing" ]; then
+            echo "::error::missing:$missing — add them as secrets of the \`release\` environment"
+            exit 1
+          fi
+          echo "Maven secrets present: CENTRAL_API_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE"
+
+      # By id, so that it is the artifact THIS run's `assemble` uploaded. A
+      # single artifact is unpacked straight into `path`, not into a folder
+      # of its name.
+      - name: Download the packages
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          artifact-ids: ${{ needs.assemble.outputs.artifact-id }}
+          path: dist/release/packages
+
+      # The download step only warns when the content does not match its digest.
+      - name: Verify the packages
+        working-directory: dist/release/packages
+        run: sha256sum -c SHA256SUMS
+
       # RubyGems publishes by OIDC Trusted Publishing (see the header). An
       # API key is not merely unnecessary here, it does not WORK: the
       # account has MFA enabled, so `gem push` blocks on a WebAuthn prompt
@@ -155,16 +266,12 @@ jobs:
       # `execution expired`
       # (runs 30704974839 / 30705072838 / 30705395788 / 30724747817, all of
       # which looked like a network fault and were not).
-      # SHA-pinned rather than tag-pinned like the actions around it: this
-      # one MINTS a publishing credential, so a moved tag would be a supply
-      # chain compromise of the release itself. (rubygems/release-gem pins
-      # this same action the same way.) Dependabot bumps the SHA + comment.
       - name: RubyGems credentials (OIDC Trusted Publishing)
-        if: contains(steps.sel.outputs.registries, 'ruby') && github.repository_owner == 'kengos' && !inputs.dry_run
+        if: contains(needs.assemble.outputs.registries, 'ruby') && github.repository_owner == 'kengos' && !inputs.dry_run
         uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
 
       - name: Publish to RubyGems
-        if: contains(steps.sel.outputs.registries, 'ruby') && github.repository_owner == 'kengos'
+        if: contains(needs.assemble.outputs.registries, 'ruby') && github.repository_owner == 'kengos'
         run: |
           # The PLAIN gem goes first — it is the push that registers the name —
           # then the platform gems. Each push retries, because rubygems.org
@@ -210,22 +317,14 @@ jobs:
             push_gem "$gem"
           done
 
-      # `twine check` is the real metadata validation PyPI applies — a dry run
-      # that skipped it would prove nothing.
-      - name: Check the PyPI wheels (dry run)
-        if: contains(steps.sel.outputs.registries, 'python') && github.repository_owner == 'kengos' && inputs.dry_run
-        run: |
-          echo "DRY RUN — not uploading. Running twine check instead:"
-          pipx run twine check dist/release/packages/python/*.whl
-
-      # SHA-pinned for the same reason as the RubyGems action: it mints the
-      # publishing credential. It also signs a PEP 740 attestation per wheel.
+      # Mints the publishing credential and signs a PEP 740 attestation per
+      # wheel.
       # skip-existing: a batch run that stops midway is re-dispatched as a
       # whole, so every step has to tolerate the versions it already
       # published. Without it PyPI 400s on the re-run and the steps after it
       # never execute.
       - name: Publish to PyPI (OIDC Trusted Publishing)
-        if: contains(steps.sel.outputs.registries, 'python') && github.repository_owner == 'kengos' && !inputs.dry_run
+        if: contains(needs.assemble.outputs.registries, 'python') && github.repository_owner == 'kengos' && !inputs.dry_run
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist/release/packages/python/
@@ -234,20 +333,20 @@ jobs:
       # npm's OIDC exchange needs npm 11.5.1+ on Node 22.14+, which the
       # runner's preinstalled Node is not guaranteed to carry.
       - name: Set up Node for npm
-        if: contains(steps.sel.outputs.registries, 'npm') && github.repository_owner == 'kengos'
+        if: contains(needs.assemble.outputs.registries, 'npm') && github.repository_owner == 'kengos'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
-          # The newest 24.x rather than whichever one the runner has cached:
-          # early 24.x releases bundled an npm older than 11.5.1.
-          check-latest: true
+          # An exact version, so that the npm that publishes is a known one
+          # (this release bundles npm 11.21.3). Dependabot does not bump it:
+          # move it by hand, to a release at least 7 days old.
+          node-version: '24.24.0'
 
       # No token and no `.npmrc`: npm publish finds the OIDC environment on
       # its own, exchanges it for a credential scoped to the one package, and
       # attaches provenance because the repository and the packages are
       # public.
       - name: Publish to npm (OIDC Trusted Publishing)
-        if: contains(steps.sel.outputs.registries, 'npm') && github.repository_owner == 'kengos'
+        if: contains(needs.assemble.outputs.registries, 'npm') && github.repository_owner == 'kengos'
         run: |
           # An older npm does not attempt the exchange at all and dies on a
           # bare E401/ENEEDAUTH, so say which requirement failed instead.
@@ -262,11 +361,12 @@ jobs:
           # E403. A re-dispatched batch must survive that, so the already-
           # published case is read off the error and treated as success —
           # the same rule the gem push applies to "already been pushed".
+          # The packages are already built, so no lifecycle script runs.
           # npm is the one registry with a real dry-run: it packs, resolves
           # and contacts the registry exactly as a publish would, then stops.
           [ "$DRY_RUN" = true ] && DRY=--dry-run || DRY=
           publish_pkg() {
-            out=$(npm publish --access public $DRY "$1" 2>&1) && { echo "$out"; return 0; }
+            out=$(npm publish --ignore-scripts --access public $DRY "$1" 2>&1) && { echo "$out"; return 0; }
             echo "$out"
             case "$out" in
               *"previously published"*|*"cannot publish over"*)
@@ -291,14 +391,14 @@ jobs:
       # is minted here, immediately before the push, rather than up front —
       # and not at all on a dry run, which would burn one for nothing.
       - name: NuGet login (OIDC)
-        if: contains(steps.sel.outputs.registries, 'nuget') && github.repository_owner == 'kengos' && !inputs.dry_run
+        if: contains(needs.assemble.outputs.registries, 'nuget') && github.repository_owner == 'kengos' && !inputs.dry_run
         id: nuget-login
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         with:
           user: kengos
 
       - name: Publish to NuGet
-        if: contains(steps.sel.outputs.registries, 'nuget') && github.repository_owner == 'kengos'
+        if: contains(needs.assemble.outputs.registries, 'nuget') && github.repository_owner == 'kengos'
         env:
           KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         run: |
@@ -315,8 +415,9 @@ jobs:
             --api-key "$KEY" --source https://api.nuget.org/v3/index.json \
             $SKIP
 
+      # "Check the Maven secrets" above has made sure that all three are set.
       - name: Upload the Maven Central bundle (USER_MANAGED)
-        if: contains(steps.sel.outputs.registries, 'maven') && env.KEY != ''
+        if: contains(needs.assemble.outputs.registries, 'maven') && github.repository_owner == 'kengos'
         env:
           KEY: ${{ secrets.CENTRAL_API_TOKEN }}
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
@@ -374,9 +475,12 @@ jobs:
           echo "deployment uploaded — validate & publish from the Portal UI"
 
       - name: Publish the GitHub Release (CLI binaries)
-        if: contains(steps.sel.outputs.registries, 'release')
+        if: contains(needs.assemble.outputs.registries, 'release')
         env:
           GH_TOKEN: ${{ github.token }}
+          # Without a checkout, `gh` has no git remote to read it from.
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ github.ref_name }}
           TAG_INPUT: ${{ inputs.tag }}
         run: |
           cd dist/release/packages/cli
@@ -414,50 +518,65 @@ jobs:
           else
             gh release create "$tag" ./* \
               --draft \
-              --target "${{ github.ref_name }}" \
+              --target "$TARGET" \
               --title "$tag" \
               --notes 'CLI binaries for linux x64/arm64, macOS x64/arm64 and Windows x64. The fonts and locale packs ship once, in `shojiku-<version>-packs.tar.gz` — extract it beside the binary and the CLI finds `./packs` on its own. Checksums for every asset are in `SHA256SUMS`.'
           fi
           gh release view "$tag" --json isDraft,tagName,assets \
             --jq '{tag: .tagName, draft: .isDraft, assets: [.assets[].name]}'
 
-  # crates.io is a SEPARATE job because it shares nothing with the one above:
-  # it publishes SOURCE, so it needs neither the binary matrix nor the
-  # assembled packages, and it needs a Rust toolchain the other job does not.
-  # `all` is re-tested here rather than reading the `sel` step, which lives in
-  # a job this one deliberately does not depend on.
-  crates:
+  # crates.io has jobs of its own because it shares nothing with the two
+  # above: it publishes SOURCE, so it needs neither the binary matrix nor the
+  # assembled packages, and it needs a Rust toolchain they do not.
+  #
+  # Packages every publishable crate and builds each one from its own archive.
+  crates-verify:
     if: contains(inputs.registries, 'crates') || inputs.registries == 'all'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # The runner's preinstalled stable Rust, deliberately NOT the pinned
+      # container the gates use: this repeats a build that the pinned gates
+      # already proved, so tying it to the pin would add an EIGHTH place the
+      # Rust version has to be bumped (the seven are listed in
+      # .github/dependabot.yml) for no reproducibility gain.
+      # `cargo publish --workspace` needs cargo 1.90+ for the dependency
+      # ordering; the version is printed so a failure names the toolchain.
+      - name: Build every crate from its archive
+        working-directory: engine
+        run: |
+          cargo --version
+          cargo publish --workspace --dry-run --locked
+
+  # Uploads the crates and builds nothing: it packages them again from the
+  # same commit, on a runner of its own. A dry run ends at `crates-verify`.
+  crates:
+    needs: crates-verify
+    if: (contains(inputs.registries, 'crates') || inputs.registries == 'all') && !inputs.dry_run
+    runs-on: ubuntu-latest
     environment: release
-    env:
-      DRY_RUN: ${{ inputs.dry_run }}
-      FORCE: ${{ inputs.force }}
     # `id-token` is what the crates.io exchange reads; naming it drops the
     # defaults, so `contents` is named for the checkout.
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      # SHA-pinned for the same reason as the RubyGems action. The token it
-      # returns lives 30 minutes (crates.io's fixed lifetime) and its post
-      # step revokes it when the job ends. Not minted on a dry run, which
-      # uploads nothing.
+      # The token it returns lives 30 minutes (crates.io's fixed lifetime)
+      # and its post step revokes it when the job ends.
       - name: crates.io credentials (OIDC Trusted Publishing)
-        if: github.repository_owner == 'kengos' && !inputs.dry_run
+        if: github.repository_owner == 'kengos'
         id: crates-auth
         uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
 
-      # The runner's preinstalled stable Rust, deliberately NOT the pinned
-      # container the gates use: publishing packages source and re-verifies a
-      # build that the pinned gates already proved, so tying it to the pin
-      # would add a SEVENTH place the Rust version has to be bumped
-      # (Dockerfile ×3, Makefile, release-artifacts.yml, the install-proof
-      # script) for no reproducibility gain.
-      # `cargo publish --workspace` needs cargo 1.90+ for the dependency
-      # ordering; the version is printed so a failure names the toolchain.
       - name: Publish to crates.io
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.crates-auth.outputs.token }}
@@ -484,11 +603,6 @@ jobs:
           # publish loop says why it is 20 minutes and not 30).
           last_start=1200
           cargo --version
-          if [ "$DRY_RUN" = true ]; then
-            echo "DRY RUN — packaging and verifying every crate, uploading none:"
-            cargo publish --workspace --dry-run --locked
-            exit 0
-          fi
           if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
             echo "no crates.io credential (not the kengos repository) — skipping"
             exit 0
@@ -548,18 +662,18 @@ jobs:
             [ "$code" = 200 ] && { echo "== $c@$ver is already on crates.io — skipping"; continue; }
             attempt=1
             while :; do
-              # The token dies 30 minutes after it was minted, and the upload
-              # comes at the END of a publish, after packaging and the verify
-              # build. So no publish STARTS later than 20 minutes in; the rest
-              # is left to a re-dispatch, which mints a fresh token and
-              # resumes where this run stopped. A build slower than the
-              # remaining 10 minutes still fails, on the auth branch below.
+              # The token dies 30 minutes after it was minted. So no publish
+              # STARTS later than 20 minutes in, which leaves the last one 10
+              # minutes to package and upload; the rest is left to a
+              # re-dispatch, which mints a fresh token and resumes where this
+              # run stopped.
               if [ $(( $(date +%s) - minted )) -ge $last_start ]; then
                 echo "the crates.io token is about to expire — stopping before $c"
                 break 2
               fi
               echo "== publishing $c (attempt $attempt)"
-              out=$(cargo publish -p "$c" --locked 2>&1) && { echo "$out"; break; }
+              # `crates-verify` has built every crate published here.
+              out=$(cargo publish -p "$c" --locked --no-verify 2>&1) && { echo "$out"; break; }
               echo "$out"
               case "$out" in
                 *"429"*|*"Too Many Requests"*)
@@ -606,11 +720,13 @@ jobs:
 
   # php is a SEPARATE job for the same reason crates is: it publishes SOURCE,
   # so it needs neither the binary matrix nor the assembled packages. It also
-  # needs the FULL history, which the `publish` job's checkout does not fetch.
+  # needs the FULL history, which no other job fetches.
   # `artifacts_run_id` is unused here, exactly as it is unused by crates.
   php:
     if: contains(inputs.registries, 'php') || inputs.registries == 'all'
     runs-on: ubuntu-latest
+    # See the header: this job needs the approval, not OIDC.
+    environment: release
     env:
       DRY_RUN: ${{ inputs.dry_run }}
       FORCE: ${{ inputs.force }}
@@ -633,22 +749,28 @@ jobs:
       # `remote: Permission to kengos/shojiku-php.git denied to
       # github-actions[bot]`. Nothing here needs the job token after the
       # checkout: the split is entirely local.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      # Runs even without the secret below (a fork, a half-configured repo):
-      # the split asserts that every produced commit's tree really is
-      # sdk/php's, which is signal worth having on its own.
+      # Runs even without the secret below: the split asserts that every
+      # produced commit's tree really is sdk/php's, which is signal worth
+      # having on its own.
       - name: Split sdk/php
         run: scripts/release/split-php.sh
 
+      # A fork skips this. Here a missing token fails the job instead: a
+      # skipped push would leave it green, which reads as a publish.
       - name: Push the derived repository
-        if: github.repository_owner == 'kengos' && env.KEY != ''
+        if: github.repository_owner == 'kengos'
         env:
           KEY: ${{ secrets.SPLIT_REPO_TOKEN }}
         run: |
+          [ -n "$KEY" ] || {
+            echo "::error::SPLIT_REPO_TOKEN is empty — add it as a secret of the \`release\` environment (see the header of publish-packages.yml)"
+            exit 1
+          }
           # The push target is a LITERAL. Taking it from an input would let
           # anyone who can dispatch this workflow send the token to a
           # repository they control.

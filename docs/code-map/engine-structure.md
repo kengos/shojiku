@@ -177,16 +177,17 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 86 files / 10351 lines; tests 98 files / 14634 lines
+### `core` (L1) — 87 files / 10380 lines; tests 98 files / 14634 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
 - `src/error.rs` 193 — The crate error type for parsing untrusted input artifacts.
-- `src/facts.rs` 55 — The engine's per-key facts about the style wire, as data.
+- `src/facts.rs` 60 — The engine's per-key facts about the style wire, as data.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
-- `src/facts/initial.rs` 107 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
+- `src/facts/initial.rs` 103 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
+- `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
 - `src/facts/paint.rs` 138 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
@@ -231,18 +232,18 @@ first sentence of its `//!` header.
 - `src/template/formats.rs` 126 — Template presentation defaults: the `defaults:` block (root style + per-type format defaults) and the top-level `formats:` named registry — the CSS-`:root` analog that lets a document say "dates look like THIS everywhere" while placements stay `data: { key }`.
 - `src/template/imposition.rs` 207 — Container and imposition (n-up) items: nested boxes, the `repeat` grid spec, and their hostile-input caps.
 - `src/template/items.rs` 174 — Leaf items: text (static/interpolated/bound), rect, line, image, and page-number.
-- `src/template/items/generated.rs` 156 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
+- `src/template/items/generated.rs` 158 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
 - `src/template/kind.rs` 97 — [`ItemKind`] — an item's `type:` as a value, without the item.
 - `src/template/link.rs` 25 — Hyperlink wire (`link:`): a URL attached to a text/image item or span.
-- `src/template/marks.rs` 169 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (an always-drawn frame with a params-driven check).
+- `src/template/marks.rs` 169 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (a frame with a params-driven check).
 - `src/template/parse.rs` 12 — The template's parse entry point.
 - `src/template/repeat_flow.rs` 40 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in normal flow and paginating card-by-card.
 - `src/template/ruby.rs` 37 — Ruby (furigana) annotations on a text item: reading pairs matched against the item's resolved content at layout time.
 - `src/template/sections.rs` 44 — Where a template's items live: the header band, the body and the footer band, each with the template path its diagnostics are addressed under.
 - `src/template/spans.rs` 47 — Inline rich-text spans: styled fragments inside one text item.
-- `src/template/table.rs` 175 — Data-driven tables: columns, row spec, header spec, and empty-data behavior.
+- `src/template/table.rs` 176 — Data-driven tables: columns, row spec, header spec, and empty-data behavior.
 - `src/template/table/column.rs` 84 — Table columns: what one column binds and renders per row — a bound value (text / QR / image) or a freely composed `cell:` sub-template.
-- `src/template/table/row.rs` 90 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
+- `src/template/table/row.rs` 91 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
 - `src/template/visibility.rs` 75 — Params-conditional visibility: the `visible:` key every item carries.
 - `src/testing.rs` 15 — What this crate's unit tests share.
 - `src/validate.rs` 238 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
@@ -283,20 +284,22 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 20 files / 2431 lines; tests 25 files / 4437 lines
+### `formatter` (L2) — 23 files / 2665 lines; tests 27 files / 4672 lines
 
-- `src/format.rs` 235 — `format(value, type, locale, options) -> string`
+- `src/format.rs` 238 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
-- `src/format/datetime.rs` 209 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
-- `src/format/money.rs` 125 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
+- `src/format/datetime.rs` 198 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
+- `src/format/fill.rs` 26 — Filling the placeholders of a pack's layout (`"{symbol}{amount}"`) in one pass, so that a value which spells a placeholder is printed as written.
+- `src/format/money.rs` 121 — Currency and quantity rendering: the three currency variants (`default` = bare amount, `symbol`, `name`), the CLDR fractions precision chain, and semantic-unit quantities with plural words from the pack.
 - `src/format/number.rs` 70 — Number rendering shared by every numeric type: precision clamping, trailing-zero trimming, and locale-separator grouping.
 - `src/format/text.rs` 77 — The text arm: values that draw as words — plain strings, booleans and image references — plus the `enum` display-label lookup layered over them.
-- `src/fuzz.rs` 28 — The harnesses the `formatter_pattern` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
+- `src/fuzz.rs` 35 — The harnesses the `formatter_pattern`, `formatter_amounts` and `formatter_pack_paths` fuzz targets and the corpus replay tests both run.
+- `src/fuzz/amounts.rs` 169 — The `formatter_amounts` harness: one number formatted as a currency, a quantity and a percentage against a ja-JP pack with an overlaid value and layout tables, compared with the same layouts filled with marker characters.
 - `src/fuzz/paths.rs` 167 — The `formatter_pack_paths` harness: a locale pack's `fonts.uses` and an injected manifest through both bytes-first resolvers, and the one-path- segment rule for pack and locale ids.
-- `src/fuzz/pattern.rs` 137 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
+- `src/fuzz/pattern.rs` 153 — The `formatter_pattern` harness: a date/datetime pattern rendered by `format_value` against a ja-JP pack with an overlaid era and name table.
 - `src/lang.rs` 192 — Locale packs: builtin (CLDR-generated, compiled in) + the `packs/locale/<id>.yml` per-key overlay, era tables, and font-pack resolution.
 - `src/lang/builtin.rs` 131 — Builtin locale packs (CLDR-generated YAML, compiled in via `include_str!`) and the per-key overlay merge over them.
-- `src/lang/era.rs` 104 — Era tables (wareki): the `eras:` wire types and the date→era lookup.
+- `src/lang/era.rs` 88 — Era tables (wareki): the `eras:` wire types and the date→era lookup.
 - `src/lang/fonts.rs` 188 — Font-pack manifest + locale font-policy wire types.
 - `src/lang/fonts/pack_id.rs` 45 — What a font pack id may be.
 - `src/lang/packs.rs` 144 — Font-pack resolution: find each `uses` pack's `manifest.yml` across the font search dirs, confine face paths to the pack dir, and merge faces into one ordered list.
@@ -304,7 +307,8 @@ first sentence of its `//!` header.
 - `src/lang/packs/confine.rs` 78 — Path confinement for font-pack resolution: what a pack id may look like, and what a manifest's `file` may point at.
 - `src/lang/read.rs` 44 — Reads a pack file from disk under the pack input cap, so the cap holds at the read and not only at the parse that follows it.
 - `src/lang/specs.rs` 101 — Pack value specs: number separators, per-code currency display, and semantic-unit display (plural categories + layout strings).
-- `src/lib.rs` 24 — Locale-aware value formatting.
+- `src/lib.rs` 25 — Locale-aware value formatting.
+- `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
 ### `image` (L2) — 28 files / 4196 lines; tests 30 files / 4255 lines
 
@@ -363,9 +367,9 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 143 files / 21581 lines; tests 290 files / 43401 lines
+### `layout` (L3) — 145 files / 21710 lines; tests 293 files / 44068 lines
 
-- `src/boxes.rs` 165 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
+- `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
 - `src/engine.rs` 295 ▲ — Template + params -> positioned pages.
@@ -392,10 +396,11 @@ first sentence of its `//!` header.
 - `src/engine/char_grid/ruby.rs` 159 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
 - `src/engine/char_grid/sheet.rs` 239 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
 - `src/engine/container.rs` 182 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
-- `src/engine/decoration.rs` 156 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
+- `src/engine/decoration.rs` 155 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
 - `src/engine/decoration/dash.rs` 54 — Dash-pattern derivation for `borderStyle: dashed | dotted`.
 - `src/engine/decoration/paint.rs` 213 — Box decoration as DATA: a decorated box's fully resolved paint, plus the pure emitter over it.
 - `src/engine/decoration/radius.rs` 89 — `borderRadius` resolution: an authored [`Length`] plus the box's own size become the concrete [`Corners`] the tree carries.
+- `src/engine/decoration/side_colors.rs` 19 — Whether the four sides of a border are drawn in one colour.
 - `src/engine/flex.rs` 265 — Flex child placement (box-model Phase 2): the shared box-children walk.
 - `src/engine/flex/baseline.rs` 40 — Row baseline alignment (`alignItems: baseline`): per-atom first-text baselines and the cross shifts that line them up.
 - `src/engine/flex/child.rs` 64 — Placing and measuring ONE flex/grid child.
@@ -407,13 +412,13 @@ first sentence of its `//!` header.
 - `src/engine/flow/layouter.rs` 170 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
 - `src/engine/fragments.rs` 116 — Per-page vertical extents of a paginating item's placed atoms, emitted as the item's own `PlacedBox` fragments (one per page it spans).
 - `src/engine/grid.rs` 283 ▲ — Static grid child placement (box-model Phase 3, `box.type: grid`): children without authored `box.x`/`box.y` tile the column tracks in fill order (`direction`), rows are explicit tracks or sized by their tallest child, and `justifyContent` distributes leftover track space.
-- `src/engine/grid/cells.rs` 183 — Cell assignment and `auto` column measurement.
+- `src/engine/grid/cells.rs` 187 — Cell assignment and `auto` column measurement.
 - `src/engine/grid/span.rs` 107 — Grid span placement: the occupancy map that assigns each grid child its `(column, row)` cell honoring `columnSpan`/`rowSpan`.
 - `src/engine/grid/tracks.rs` 254 — `TrackSpec` resolution: the wire form (count or track list) to per-track pt sizes, with the hostile-input caps — track counts and list lengths clamp to `MAX_GRID_TRACKS` with a diagnostic, negative tracks clamp to 0, and `rows: N` needs a definite height to split.
 - `src/engine/image_fit.rs` 101 — Image `fit` math: the drawn size of an asset in its content box, held to the layout length cap, and the layout item that draws the asset at that size.
-- `src/engine/intrinsic.rs` 112 — Max-content (intrinsic) width measurement — the ONE machine two consumers read: the flex row planner's `flexBasis: content` sizing and the grid's `auto` COLUMN tracks.
-- `src/engine/intrinsic/leaf.rs` 127 — Per-kind max-content width: the text leaf and the container recursion.
-- `src/engine/link.rs` 219 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
+- `src/engine/intrinsic.rs` 151 — Max-content (intrinsic) width measurement — the ONE machine two consumers read: the flex row planner's `flexBasis: content` sizing and the grid's `auto` COLUMN tracks.
+- `src/engine/intrinsic/leaf.rs` 142 — Per-kind max-content width: the text leaf and the container recursion.
+- `src/engine/link.rs` 220 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
 - `src/engine/list.rs` 236 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
 - `src/engine/list/vertical.rs` 157 — Vertical list building: each array entry is one COLUMN, laid right-to-left (the first entry rightmost).
 - `src/engine/marks.rs` 252 — Form marks (`ellipse`, `checkbox`): box-inscribed vector shapes whose *presence* is params-driven but whose *geometry* is template-fixed — an unmatched mark still reserves its box, so the blank↔filled one-template workflow never shifts layout between params sets.
@@ -495,10 +500,11 @@ first sentence of its `//!` header.
 - `src/fuzz/wrap.rs` 237 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
 - `src/lib.rs` 32 — Shojiku layout engine.
 - `src/style.rs` 264 — The style cascade: resolving authored [`Style`]s against inherited context into a fully concrete [`ComputedStyle`].
-- `src/tree.rs` 215 — The layout tree: fully positioned, fully formatted primitives.
+- `src/tree.rs` 220 — The layout tree: fully positioned, fully formatted primitives.
 - `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
 - `src/tree/meta.rs` 44 — Resolved document metadata: what the PDF says the document IS.
-- `src/tree/round.rs` 118 — Rounded-corner + dash vocabulary for the tree's stroked primitives, and the one rounded-rectangle path builder both renderers replay.
+- `src/tree/round.rs` 108 — Rounded-corner vocabulary for the tree's boxes, and the one rounded-rectangle path builder both renderers replay.
+- `src/tree/stroke.rs` 54 — Stroke vocabulary for the tree's stroked primitives, and the one rule both renderers read for what a stroke paints.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
 - `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
 - `src/wrap.rs` 140 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
@@ -509,25 +515,25 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 851 lines; tests 19 files / 2288 lines
+### `render-pdf` (L4) — 6 files / 902 lines; tests 22 files / 2887 lines
 
-- `src/annot.rs` 89 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
-- `src/draw.rs` 261 — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
+- `src/annot.rs` 124 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
+- `src/draw.rs` 275 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
 - `src/lib.rs` 127 — PDF rendering: draws a [`LayoutDocument`] with krilla.
 - `src/paint.rs` 95 — SVG paint -> krilla fill conversion (solid colors and linear/radial gradients) and the `Affine` -> krilla `Transform` conversion.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
-- `src/text/vertical.rs` 111 — Vertical text drawing for the PDF backend.
+- `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 6 files / 1051 lines; tests 17 files / 2761 lines
+### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3103 lines
 
 - `src/lib.rs` 275 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
-- `src/paint.rs` 256 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
+- `src/paint.rs` 251 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
 - `src/paint/gradient.rs` 75 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.
-- `src/paint/image.rs` 197 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
+- `src/paint/image.rs` 194 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 46 files / 5537 lines; tests 47 files / 6445 lines
+### `authoring` (L5) — 49 files / 6052 lines; tests 53 files / 7675 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -556,8 +562,11 @@ first sentence of its `//!` header.
 - `src/reference/annotate.rs` 45 — Merging the annotation layer into the derived catalog.
 - `src/reference/annotations.rs` 295 ▲ — The annotation layer's RULE: every catalog node carries prose, and every annotation names a real node.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
-- `src/reference/facts.rs` 177 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
-- `src/reference/facts/capabilities.rs` 230 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts.rs` 201 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
+- `src/reference/facts/capabilities.rs` 225 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities/partial.rs` 176 — Capabilities that cover part of a key: one of its values, or its effect on one kind of item.
+- `src/reference/facts/effects.rs` 85 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
+- `src/reference/facts/initials.rs` 235 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
 - `src/reference/facts/kinds.rs` 37 — Which catalog values carry a meaning their JSON type does not say: a string that is a colour, a number that is a fraction of one.
 - `src/reference/facts/refs.rs` 91 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, or a key of the params data.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.
@@ -660,7 +669,7 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 29 files / 655 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 30 files / 671 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
@@ -674,6 +683,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/core_ruby.rs` 21 — Aozora ruby (`｜base《reading》`): a hand-written scanner over authored text, so the one core door that is not serde.
 - `fuzz_targets/core_template.rs` 23 — The template wire: arbitrary text through the authored-document parser.
 - `fuzz_targets/fetch_redirects.rs` 17 — A font face's `url:` and the `Location` of every redirect hop.
+- `fuzz_targets/formatter_amounts.rs` 16 — One number formatted as a currency, a quantity and a percentage, rendered against the ja-JP pack with a hostile overlay of its separators, symbols, names, unit words and layouts.
 - `fuzz_targets/formatter_fontpack.rs` 34 — A font pack's `manifest.yml`.
 - `fuzz_targets/formatter_langpack.rs` 15 — A locale pack's YAML.
 - `fuzz_targets/formatter_pack_paths.rs` 22 — A locale pack's `fonts.uses` and an injected font-pack manifest, resolved by both bytes-first resolvers.

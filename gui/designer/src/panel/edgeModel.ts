@@ -15,6 +15,7 @@
 
 import { readLength, stepLength } from '../canvas/lengths';
 import { isRecord } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 
 export type EdgeKey = 'padding' | 'margin';
 export type EdgeSide = 'top' | 'right' | 'bottom' | 'left';
@@ -96,7 +97,18 @@ export function readEdge(node: unknown, key: EdgeKey): EdgeView {
   return { mode: 'perSide', uniform: '', sides };
 }
 
-/** Whether ▲▼ can move a value: unset (0), or an absolute length — a bare
+/** What the all-sides field means while it is empty. */
+export function unsetEdge(key: EdgeKey): string {
+  return shapeDefault('OptBox', key);
+}
+
+/** What one side means while it is empty: its own default beside other authored
+ * sides, else the whole key's. */
+export function unsetSide(key: EdgeKey, view: EdgeView, side: EdgeSide): string {
+  return view.mode === 'perSide' ? shapeDefault('EdgeMapRepr', side) : unsetEdge(key);
+}
+
+/** Whether ▲▼ can move a value: unset, or an absolute length — a bare
  * number or a `pt`/`mm`/`cm`/`in` one, stepped in its own unit. A relative
  * length (`%`, `em`, `rem`) and `auto` cannot be stepped by points. */
 export function edgeSteppable(text: string): boolean {

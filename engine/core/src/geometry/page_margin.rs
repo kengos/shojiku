@@ -46,7 +46,7 @@ impl PageMargin {
 
 impl Default for PageMargin {
     fn default() -> Self {
-        Self::uniform_pt(25.0)
+        Self::uniform_pt(crate::facts::PAGE_MARGIN_PT)
     }
 }
 

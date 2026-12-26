@@ -16,6 +16,8 @@ import {
   MAX_EDGE_CHARS,
   NUMERAL,
   steppedEdge,
+  unsetEdge,
+  unsetSide,
 } from './edgeModel';
 
 /** A typed side value as the wire value it authors, or `null` to refuse it.
@@ -123,7 +125,7 @@ export function edgeSideStepOps(
   dir: number,
   rules: EdgeRules,
 ): Op[] | null {
-  const next = steppedEdge(view.sides[side], dir, rules);
+  const next = steppedEdge(view.sides[side] || unsetSide(key, view, side), dir, rules);
   return next === null ? null : edgeSideOps(path, key, view, side, next, rules);
 }
 
@@ -135,6 +137,6 @@ export function edgeUniformStepOps(
   dir: number,
   rules: EdgeRules,
 ): Op[] | null {
-  const next = steppedEdge(view.uniform, dir, rules);
+  const next = steppedEdge(view.uniform || unsetEdge(key), dir, rules);
   return next === null ? null : edgeUniformOps(path, key, view, next, rules);
 }

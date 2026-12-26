@@ -48,6 +48,11 @@ public sealed class ShojikuClient : IDisposable
     /// <param name="strict">Whether to refuse the bytes entrance and unregistered providers.</param>
     /// <param name="providers">Signing providers this client may be asked for by name.</param>
     /// <param name="env">Whether <c>SHOJIKU_*</c> lookups happen at all.</param>
+    /// <param name="definitionsFile">
+    /// The file each template's definitions are in, in place of <c>definitions.yml</c>, for the whole
+    /// template root. Once it is given, every template must have that file.
+    /// </param>
+    /// <exception cref="UsageException">No template could use <paramref name="definitionsFile"/>.</exception>
     public ShojikuClient(
         string? templates = null,
         IReadOnlyList<string>? fontDirs = null,
@@ -57,7 +62,8 @@ public sealed class ShojikuClient : IDisposable
         IShojikuLogger? logger = null,
         bool? strict = null,
         IReadOnlyDictionary<string, object>? providers = null,
-        bool? env = null)
+        bool? env = null,
+        string? definitionsFile = null)
     {
         settings = new Settings(new ClientOptions(
             templates,
@@ -68,7 +74,8 @@ public sealed class ShojikuClient : IDisposable
             logger,
             strict,
             providers,
-            env));
+            env,
+            definitionsFile));
         engine = new Engine(settings.Library);
     }
 

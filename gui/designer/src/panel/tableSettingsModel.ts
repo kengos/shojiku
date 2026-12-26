@@ -8,22 +8,36 @@
 // string or a table that is not a map at all degrade to the engine defaults
 // rather than throwing. Lengths are reported VERBATIM (a number stringified), so
 // an authored `50%` stays on screen and is never rewritten by a field that only
-// displayed it. The booleans are read STRICTLY against the engine's own default
-// (`TableItem::auto_page_break` and its siblings): only a real `false` turns a
-// default-on flag off, only a real `true` turns a default-off flag on.
+// displayed it. The booleans are read STRICTLY: only a real `true` or `false`
+// moves a flag off the engine's own default.
 
 import { enumValues } from '@shojiku/designer-core';
 import { record } from '../wire/record';
+import { shapeDefault, shapeFlag } from './engineDefaults';
 
-/** The engine's auto-row floor when `row.minHeight` is unset
- * (`RowSpec::min_height`, 24pt). The height steppers start from it. */
-export const DEFAULT_ROW_MIN_HEIGHT = 24;
+/** The auto-row floor when `row.minHeight` is unset (pt). The height steppers
+ * start from it. */
+export function defaultRowMinHeight(): number {
+  return Number(shapeDefault('RowSpec', 'minHeight'));
+}
 
-/** The engine's `cellPadding` when unset (`TableItem::cell_padding`, 4pt). */
-export const DEFAULT_CELL_PADDING = 4;
+/** The `cellPadding` when unset (pt). */
+export function defaultCellPadding(): number {
+  return Number(shapeDefault('Item.table', 'cellPadding'));
+}
 
 /** What the engine does with zero rows when `emptyBehavior` is unset. */
-export const DEFAULT_EMPTY_BEHAVIOR = 'collapse';
+export function defaultEmptyBehavior(): string {
+  return shapeDefault('Item.table', 'emptyBehavior');
+}
+
+/** The table's four switches, by the key each one writes. */
+export type TableFlag = 'autoPageBreak' | 'repeatHeader' | 'keepTogether' | 'mergeEmptyCells';
+
+/** The state of a switch when its key is unset. */
+export function defaultFlag(flag: TableFlag): boolean {
+  return shapeFlag('Item.table', flag);
+}
 
 export interface TableSettingsView {
   /** `fixed` exactly when `row.height` is authored — the engine lets it win
@@ -57,6 +71,12 @@ function lengthText(value: unknown): string {
   return typeof value === 'string' ? value : '';
 }
 
+/** A switch's state: the authored boolean, or the default for anything else. */
+function flagState(table: Record<string, unknown> | undefined, flag: TableFlag): boolean {
+  const value = own(table, flag);
+  return typeof value === 'boolean' ? value : defaultFlag(flag);
+}
+
 export function readTableSettings(raw: unknown): TableSettingsView {
   const table = record(raw);
   const row = record(own(table, 'row'));
@@ -72,10 +92,10 @@ export function readTableSettings(raw: unknown): TableSettingsView {
     cellPadding: lengthText(own(table, 'cellPadding')),
     emptyBehavior:
       enumValues('EmptyBehavior').find((value) => value === emptyBehavior) ??
-      DEFAULT_EMPTY_BEHAVIOR,
-    mergeEmptyCells: own(table, 'mergeEmptyCells') === true,
-    autoPageBreak: own(table, 'autoPageBreak') !== false,
-    repeatHeader: own(table, 'repeatHeader') !== false,
-    keepTogether: own(table, 'keepTogether') === true,
+      defaultEmptyBehavior(),
+    mergeEmptyCells: flagState(table, 'mergeEmptyCells'),
+    autoPageBreak: flagState(table, 'autoPageBreak'),
+    repeatHeader: flagState(table, 'repeatHeader'),
+    keepTogether: flagState(table, 'keepTogether'),
   };
 }

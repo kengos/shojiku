@@ -64,9 +64,10 @@ resolves to a result you query — `success`, the artifact, and the
 engine's diagnostics (an overflowing box, an unknown field). A failure
 carries a trace: which step failed, and its structured cause, so it is
 data you log and inspect rather than an exception you catch. What *does*
-throw is programmer misuse — a template name that is not a string, both
-forms of the same material at once, unwrapping a result you have not
-checked — and an environment with no engine in it.
+throw is programmer misuse — a template name that is not a string, a
+definitions file name no template could use, both forms of the same
+material at once, unwrapping a result you have not checked — and an
+environment with no engine in it.
 
 **Everything is async.** Rendering is CPU work, and the addon runs it on
 the libuv threadpool so your event loop stays free. There are
@@ -78,6 +79,62 @@ are identifiers, never paths. An explicit `templates` beats the
 environment; `SHOJIKU_LIBRARY` is the one lookup that resolves the other
 way round, because where the engine lives is a deployment decision.
 `new Client({ env: false })` disables every `SHOJIKU_*` lookup at once.
+
+### Template layout
+
+Each template is a directory under the root, named as you pass it to
+`generate`:
+
+```text
+app/templates/
+  receipt_ja/
+    templates.yml     (required)
+    definitions.yml   (optional; you can give it another name, see below)
+    assets/           (optional — bundled images resolve against it)
+```
+
+A name is one path segment, never a path. A name with `/` or `\` in it, a
+control character, a drive prefix such as `C:receipt`, or a reserved
+Windows device name (`CON`, `NUL`, `COM1`…) is refused on every platform.
+The resolved directory must be inside the root once its links are
+followed. A refused name is a failed result, not an exception.
+
+`templates.yml` and the definitions file must be inside the root once their
+links are followed, too. A link to another place in the root works. A link
+that leads out of it is a failed result, of kind `template_escapes_root` for
+`templates.yml` and `definitions_escapes_root` for the definitions file. The
+root itself may be a link. If your template files are links to files kept
+elsewhere, keep those files inside the root, or make the directory that
+holds them the root.
+
+### Naming the definitions file
+
+If your definitions file has another name, for example because another
+tool reads the same file, say so once for the whole template root:
+
+```js
+const client = new Client({
+  templates: 'app/templates',
+  definitionsFile: 'definitions.json',
+});
+```
+
+`configure({ definitionsFile: 'definitions.json' })` sets it for every
+client built afterwards, and a client's own option beats it.
+
+- **Once you name a file, every template must have it.** A template
+  without it is a failed result of kind `definitions_unreadable`, as is a
+  file that cannot be read or is not UTF-8. To require
+  `definitions.yml`, name it here.
+- **Templates can share one file through a link inside the root**, such as
+  `app/templates/receipt_ja/definitions.json` →
+  `../_shared/definitions.json`.
+- The name follows the rules for template names, and a name made only of
+  dots and spaces, such as `..`, is refused too. It is your application's
+  setting rather than part of a request, so a bad one throws `UsageError`
+  from `new Client(…)`.
+
+### Sources you already hold
 
 Sources your application already holds go to `generateSource` instead —
 fetching them is your act, and nothing here opens a socket:

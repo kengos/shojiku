@@ -121,6 +121,7 @@ describe('gridCountStepOp', () => {
       keys: ['grid', 'columns'],
       value: 2,
     });
+    expect(gridCountStepOp(P, 'columns', ' ', 1, '')).toMatchObject({ value: 2 });
     expect(gridCountStepOp(P, 'rows', '4', -1, '2')).toEqual({
       op: 'setScalar',
       path: P,

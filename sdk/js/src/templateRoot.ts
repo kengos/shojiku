@@ -5,46 +5,22 @@
  * over later, so nothing outside this class may assume a directory is how names
  * resolve — callers ask for `"receipt_ja"` and get sources back.
  *
- * **The rejection rules are the union across platforms, not the host's.**
- * Windows is a first-class target (it is what the .NET SDK's market runs on),
- * so a backslash is a separator, `C:name` is drive-relative, `\\host\share` is
- * a UNC path and `CON`/`NUL` are reserved devices — every one of them refused
- * on EVERY platform. A template name that is valid on one machine is valid on
- * all of them, which is the only way the same application deploys to both.
+ * What a name may look like is `nameRules.ts`, the same on every platform.
+ * Which file holds the definitions, and whether it may be missing, is
+ * `definitionsFile.ts`.
  */
 
-import { readFile, realpath } from 'node:fs/promises';
-import { isAbsolute, join, relative } from 'node:path';
+import { readFile, realpath, stat } from 'node:fs/promises';
+import { isAbsolute, join, relative, sep } from 'node:path';
+import { DefinitionsFile } from './definitionsFile.js';
 import { bounded } from './errors.js';
+import { refusal } from './nameRules.js';
 import type { Sources } from './sources.js';
 
-/**
- * Reserved DOS device names. Windows resolves these no matter what directory
- * you are in and no matter what extension you append.
- */
-const DEVICES = new Set([
-  'CON',
-  'PRN',
-  'AUX',
-  'NUL',
-  ...Array.from({ length: 9 }, (_, index) => `COM${index + 1}`),
-  ...Array.from({ length: 9 }, (_, index) => `LPT${index + 1}`),
-]);
-
-// A name is ONE segment. Refusing both separators outright subsumes traversal,
-// absolute paths and nested lookups in a single rule — the simplest thing six
-// other SDKs can mirror without drifting.
-const SEPARATORS = /[/\\]/;
-const DRIVE_RELATIVE = /^[A-Za-z]:/;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: refusing control characters is the point, so the class must contain them
-const CONTROL = /[\x00-\x1f\x7f]/;
-const TRAILING_DOTS_AND_SPACES = /[.\s]+$/;
-
 const TEMPLATE_FILE = 'templates.yml';
-const DEFINITIONS_FILE = 'definitions.yml';
 
 /**
- * A refused name or an unreadable template.
+ * A refused name or an unreadable file.
  *
  * Rejection is an exception INSIDE this class and a failed result outside it —
  * a hostile template name is a fact about the request, not a bug in the calling
@@ -62,83 +38,162 @@ export class RejectedError extends Error {
   }
 }
 
-/**
- * Trailing dots and spaces are STRIPPED by Windows before it resolves a name,
- * so `CON.` and `"CON "` are the CON device just as `CON` is. Without that
- * strip they slip past this rule and are refused later, by containment — still
- * refused, but with a message about a missing template rather than about a
- * reserved name.
- */
-function isDevice(name: string): boolean {
-  const stem = name.split('.')[0].replace(TRAILING_DOTS_AND_SPACES, '');
-  return DEVICES.has(stem.toUpperCase());
-}
-
-/** Each rule, what fires it, and what a caller is told when it does. */
-const RULES: ReadonlyArray<readonly [(name: string) => boolean, string]> = [
-  [
-    (name) => SEPARATORS.test(name),
-    'a name is one segment, so `/` and `\\` are never part of it ' +
-      '(which is also what makes `..` traversal impossible)',
-  ],
-  [(name) => CONTROL.test(name), 'it contains a control character'],
-  [
-    (name) => DRIVE_RELATIVE.test(name),
-    'it is drive-relative, which Windows resolves against that drive’s current directory',
-  ],
-  [isDevice, 'it is a reserved device name on Windows'],
-];
+// The bytes as they are, never guessed at: a file in another encoding is refused
+// rather than read as damaged text. `ignoreBOM` keeps a byte order mark in the
+// text, as `readFile(path, 'utf8')` does.
+const UTF8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 
 /** One configured root, and the only thing that turns names into sources. */
 export class TemplateRoot {
   readonly path: string;
 
-  constructor(path: string) {
+  private readonly definitionsFile: DefinitionsFile;
+
+  constructor(path: string, definitionsFile: DefinitionsFile = new DefinitionsFile(null)) {
     this.path = path;
+    this.definitionsFile = definitionsFile;
   }
 
-  /** Resolve `name`, or throw `RejectedError` naming why it will not. */
+  /**
+   * Resolve `name`, or throw `RejectedError` naming why it will not.
+   *
+   * The root is followed ONCE, and everything below is looked up in and compared
+   * with that answer: a root that is a link may be moved to another release
+   * meanwhile, and nothing in the old one has left it.
+   */
   async resolve(name: string): Promise<Sources> {
     reject(name);
-    const real = await this.contained(join(this.path, name));
+    const root = await this.realRoot();
+    const real = await contained(root, join(root, name));
     return {
-      template: await read(join(real, TEMPLATE_FILE)),
-      definitions: await optional(join(real, DEFINITIONS_FILE)),
+      template: await read(root, join(real, TEMPLATE_FILE)),
+      definitions: await this.definitions(root, join(real, this.definitionsFile.name)),
       assetsDir: real,
     };
   }
 
-  /**
-   * The check a name-shape rule cannot make.
-   *
-   * After following whatever the filesystem has there, is the answer still
-   * inside the root? A symlink is what this exists for — it passes every rule
-   * above and still points out.
-   *
-   * `realpath` rejects for a path that is not there, which is what makes a
-   * missing template a named refusal rather than a confusing read error later.
-   */
-  private async contained(directory: string): Promise<string> {
-    let root: string;
-    let real: string;
+  private async realRoot(): Promise<string> {
     try {
-      root = await realpath(this.path);
-      real = await realpath(directory);
+      return await realpath(this.path);
     } catch (error) {
-      throw new RejectedError('template_not_found', 'no template by that name', String(error));
+      throw notFound(error);
+    }
+  }
+
+  private definitions(root: string, path: string): Promise<string | null> {
+    return this.definitionsFile.required ? this.required(root, path) : optional(root, path);
+  }
+
+  /**
+   * A definitions file the application named. Read through the path the
+   * containment check answered for, so what was checked is what is opened.
+   */
+  private async required(root: string, path: string): Promise<string> {
+    let bytes: Buffer;
+    try {
+      const real = await definitionsInside(root, path);
+      // Asked before opening: opening a FIFO blocks until something writes to it.
+      if (!(await stat(real)).isFile()) {
+        throw this.unreadableDefinitions('the file is not a regular file');
+      }
+      bytes = await readFile(real);
+    } catch (error) {
+      // The refusals above pass through: none has a system error's code.
+      throw this.unreadableDefinitions(systemReason(error));
     }
 
-    // Structural, not a prefix compare: a sibling `root-evil` beats the latter.
-    const inside = relative(root, real);
-    if (inside === '' || (!inside.startsWith('..') && !isAbsolute(inside))) {
-      return real;
+    try {
+      return UTF8.decode(bytes);
+    } catch (error) {
+      throw this.unreadableDefinitions(decodingReason(error));
     }
+  }
 
-    throw new RejectedError(
-      'template_escapes_root',
-      'the template resolves outside the template root',
+  private unreadableDefinitions(reason: string): RejectedError {
+    return new RejectedError(
+      'definitions_unreadable',
+      `the definitions file \`${bounded(this.definitionsFile.name)}\` could not be read`,
+      reason,
     );
   }
+}
+
+async function contained(root: string, directory: string): Promise<string> {
+  try {
+    return await templateInside(root, directory);
+  } catch (error) {
+    throw notFound(error);
+  }
+}
+
+function notFound(error: unknown): RejectedError {
+  return refusalOr(error, 'template_not_found', 'no template by that name');
+}
+
+function templateInside(root: string, path: string): Promise<string> {
+  return inside(
+    root,
+    path,
+    'template_escapes_root',
+    'the template resolves outside the template root',
+  );
+}
+
+function definitionsInside(root: string, path: string): Promise<string> {
+  return inside(
+    root,
+    path,
+    'definitions_escapes_root',
+    'the definitions file resolves outside the template root',
+  );
+}
+
+/**
+ * The check a name-shape rule cannot make.
+ *
+ * After following whatever the filesystem has there, is the answer still
+ * inside the root? A symlink is what this exists for — it passes every name
+ * rule and still points out.
+ *
+ * The real path when it is inside, and the refusal the caller gives when it is
+ * not. `realpath` rejects for a path that is not there, which each caller names.
+ */
+async function inside(root: string, path: string, kind: string, message: string): Promise<string> {
+  const real = await realpath(path);
+
+  // Structural, not a prefix compare: a sibling `root-evil` beats the latter.
+  // The way out is a first SEGMENT that is `..`; a directory in the root may
+  // have a name that only starts with those two characters.
+  const way = relative(root, real);
+  if (way.split(sep)[0] === '..' || isAbsolute(way)) {
+    throw new RejectedError(kind, message);
+  }
+  return real;
+}
+
+/** A refusal already made, as it is; any other error as the cause of this one. */
+function refusalOr(error: unknown, kind: string, message: string): RejectedError {
+  return error instanceof RejectedError ? error : new RejectedError(kind, message, String(error));
+}
+
+/**
+ * Why reading a named file failed, for a system error: an `Error` with a string
+ * `code`. Anything else is a fault rather than a fact about the file, and is
+ * rethrown as it is.
+ */
+export function systemReason(error: unknown): string {
+  if (error instanceof Error && typeof (error as NodeJS.ErrnoException).code === 'string') {
+    return String(error);
+  }
+  throw error;
+}
+
+/** The same for the decoder, which reports bytes it cannot read as a `TypeError`. */
+export function decodingReason(error: unknown): string {
+  if (error instanceof TypeError) {
+    return 'the file is not valid UTF-8';
+  }
+  throw error;
 }
 
 /**
@@ -151,21 +206,20 @@ function reject(name: string): void {
     throw new RejectedError('template_name', 'a template name must not be empty');
   }
 
-  for (const [fires, explanation] of RULES) {
-    if (fires(name)) {
-      throw new RejectedError(
-        'template_name',
-        `\`${bounded(name)}\` is not a template name: ${explanation}`,
-      );
-    }
+  const explanation = refusal(name);
+  if (explanation !== null) {
+    throw new RejectedError(
+      'template_name',
+      `\`${bounded(name)}\` is not a template name: ${explanation}`,
+    );
   }
 }
 
-async function read(path: string): Promise<string> {
+async function read(root: string, path: string): Promise<string> {
   try {
-    return await readFile(path, 'utf8');
+    return await readFile(await templateInside(root, path), 'utf8');
   } catch (error) {
-    throw new RejectedError('template_unreadable', 'the template could not be read', String(error));
+    throw refusalOr(error, 'template_unreadable', 'the template could not be read');
   }
 }
 
@@ -173,25 +227,22 @@ async function read(path: string): Promise<string> {
  * The definitions file, which a template need not have.
  *
  * ABSENCE is what makes it optional — not unreadability. Only "no such file"
- * means there are none; anything else is a deployment problem, and swallowing
- * it would render the document as though it declared no schema at all.
+ * means there are none, and a link that leads nowhere is that too; anything else
+ * is a deployment problem, and swallowing it would render the document as though
+ * it declared no schema at all.
  *
  * Testing the two apart is why this branches on the ERRNO rather than on an
  * `isFile()` probe: a probe reports a directory-where-a-file-belongs as
  * absent, which is the very case a gate container running as root can produce
  * and a `chmod` cannot.
  */
-async function optional(path: string): Promise<string | null> {
+async function optional(root: string, path: string): Promise<string | null> {
   try {
-    return await readFile(path, 'utf8');
+    return await readFile(await definitionsInside(root, path), 'utf8');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;
     }
-    throw new RejectedError(
-      'template_unreadable',
-      'the definitions file could not be read',
-      String(error),
-    );
+    throw refusalOr(error, 'template_unreadable', 'the definitions file could not be read');
   }
 }

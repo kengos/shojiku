@@ -6,16 +6,20 @@
 import { defs, itemBranch, type ObjectNode } from './defs';
 import type { CatalogField } from './fieldKinds';
 import { type CompositeNames, objectFields } from './fieldSpec';
+import { itemStyleInitial } from './initials';
+import { itemStyleKeys } from './style';
 
 /** Where a panel edits keys of one catalog object:
  * - `style` — a named style (`styles.<name>`): every `Style` key;
  * - `defaultsStyle` — `defaults.style`: the `Style` keys it takes;
  * - `item` — an item of `type`: its own keys, less the structural ones every
- *   item panel edits through its own sections. */
+ *   item panel edits through its own sections;
+ * - `itemStyle` — the `style:` of an item of `type`: the `Style` keys it takes. */
 export type CatalogSurface =
   | { readonly kind: 'style' }
   | { readonly kind: 'defaultsStyle' }
-  | { readonly kind: 'item'; readonly type: string };
+  | { readonly kind: 'item'; readonly type: string }
+  | { readonly kind: 'itemStyle'; readonly type: string };
 
 /** The item keys no generic section lists: the discriminator, the identity
  * and geometry, the style and its names, the visibility condition and the
@@ -31,19 +35,28 @@ const STRUCTURAL_ITEM_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 /** The keys a surface takes, in catalog order; empty for an item type the
- * catalog does not know. */
+ * catalog does not know, and for the `itemStyle` of one that takes no `Style`
+ * key. */
 export function surfaceKeys(surface: CatalogSurface): readonly string[] {
   return source(surface)?.keys ?? [];
 }
 
 /** `surfaceKeys` with each key's kind, capability, requiredness and initial
- * value; `composites` as for `fieldSpec`. */
+ * value; `composites` as for `fieldSpec`. The capability is the key's own: what
+ * an item type needs on top is `surfaceNeeds`'s answer, and when a key acts is
+ * `styleKeyCondition`'s. */
 export function surfaceFields(
   surface: CatalogSurface,
   composites: CompositeNames,
 ): readonly CatalogField[] {
   const found = source(surface);
-  return found === undefined ? [] : objectFields(found.node, found.keys, composites);
+  if (found === undefined) {
+    return [];
+  }
+  const fields = objectFields(found.node, found.keys, composites);
+  return surface.kind === 'itemStyle'
+    ? fields.map((field) => ({ ...field, initial: itemStyleInitial(surface.type, field.key) }))
+    : fields;
 }
 
 interface Source {
@@ -60,6 +73,8 @@ function source(surface: CatalogSurface): Source | undefined {
       return { node: Style, keys: TemplateDefaults.properties.style['x-shojiku-style-keys'] };
     case 'item':
       return itemSource(surface.type);
+    case 'itemStyle':
+      return { node: Style, keys: itemStyleKeys(surface.type) };
   }
 }
 

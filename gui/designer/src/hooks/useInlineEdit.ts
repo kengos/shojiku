@@ -17,13 +17,10 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import type { PaletteGroup } from '../palette/model';
+import { type ConversionCause, conversionCauses } from '../panel/conversionCauses';
 import { readItemView } from '../panel/itemView';
-import {
-  type ConversionCause,
-  combineOffered,
-  conversionCauses,
-  flowSeed,
-} from '../panel/spanConversion';
+import { combineOffered, flowSeed } from '../panel/spanConversion';
+import { combinedDecorationOffered } from '../panel/valueChoices';
 import type { ChipContext } from '../text/chipContext';
 import { chipContextFor } from '../text/chipContext';
 import { commitOps } from '../text/declCommit';
@@ -176,8 +173,7 @@ export function useInlineEdit({
     [editing, paletteGroups, read, params, capabilities],
   );
 
-  const combinedDecoration =
-    capabilities === undefined || capabilities.includes('style.textDecoration.combined');
+  const combinedDecoration = combinedDecorationOffered(capabilities);
   const editingFlow = useMemo(
     () =>
       editing === null || editing.runs === null

@@ -4,13 +4,10 @@
 
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL, INPUT } from '../ui/chrome';
+import { shapeDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
 import { HelpfulHeading } from './panelHelpers';
-
-/** The engine's own page-number pattern, shown as the field's placeholder so
- * an unset value reads as a value rather than a blank. */
-const DEFAULT_PAGE_FORMAT = '{page} / {pages}';
 
 /** A pattern is a label, not a document — long enough for the ja default `- {page}ページ -`,
  * short enough that the field can never carry a payload. */
@@ -35,7 +32,8 @@ export function PageNumberContent(props: ItemPanelProps) {
         className={INPUT}
         defaultValue={view.pageFormat}
         maxLength={MAX_PAGE_FORMAT_CHARS}
-        placeholder={DEFAULT_PAGE_FORMAT}
+        // An unset pattern reads as the engine's own rather than as a blank.
+        placeholder={shapeDefault('Item.page_number', 'format')}
         onBlur={(e) => {
           if (e.target.value !== view.pageFormat) {
             applyPanelOp(controller, plainTextOp(path, ['format'], e.target.value));

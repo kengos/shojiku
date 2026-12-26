@@ -1,8 +1,8 @@
 //! Per-kind max-content width: the text leaf and the container
 //! recursion. Every function here runs under the measure park its caller
-//! (`Ctx::max_content_width`) opened, and none of them place anything.
+//! opened, and none of them place anything.
 
-use shojiku_core::{ContainerItem, FlexDirection, TextItem, WritingMode};
+use shojiku_core::{ContainerItem, FlexDirection, OptBox, TextItem, WritingMode};
 use shojiku_layout_box::{gaps_total, resolve_edges};
 
 use crate::font::{RunOptions, run_width};
@@ -64,6 +64,31 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if b.type_ == Some(shojiku_core::BoxType::Grid) {
             return None;
         }
+        // The children inherit the container's own style, as when they are
+        // drawn; the container's box resolves with the style around it.
+        let saved_style = self.inherited.clone();
+        self.inherited = self.resolve_style(&container.style_names, &container.style);
+        let inner_basis = Basis {
+            font: self.font_rel(),
+            ..*basis
+        };
+        let content = self.children_max_content(container, &b, &inner_basis, depth);
+        self.inherited = saved_style;
+        Some(clamp_measured(
+            content? + self.padding_x(container.box_.as_ref()),
+        ))
+    }
+
+    /// The width a container's children need, under the style they inherit:
+    /// their sum and gaps in a row, the widest in a column, `None` when no
+    /// child has a width to count.
+    fn children_max_content(
+        &mut self,
+        container: &ContainerItem,
+        b: &OptBox,
+        basis: &Basis,
+        depth: usize,
+    ) -> Option<f64> {
         let row = b.direction.unwrap_or_default() == FlexDirection::Row;
         let gap = self.resolve_x(b.gap, basis).unwrap_or(0.0).max(0.0);
         let mut total = 0.0_f64;
@@ -81,16 +106,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let Some(kind) = FlexKind::of(child) else {
                 continue;
             };
-            let child_box = kind.box_();
-            // An authored `w` IS the child's width; only an unsized child
-            // needs measuring.
-            let child_w = match self.resolve_x(child_box.w, basis) {
-                Some(w) => Some(w),
-                None => self.measure_kind(&kind, basis, depth + 1),
+            let Some(outer) = self.outer_max_content(&kind, basis, basis, depth + 1) else {
+                continue;
             };
-            let Some(w) = child_w else { continue };
-            let m = resolve_edges(child_box.margin.as_ref(), basis, &mut self.diags);
-            let outer = clamp_measured(w + m[1] + m[3]);
             total = clamp_measured(total + outer);
             widest = widest.max(outer);
             counted += 1;
@@ -98,20 +116,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if counted == 0 {
             return None;
         }
-        let inner = if row {
+        Some(if row {
             clamp_measured(total + gaps_total(gap, counted))
         } else {
             widest
-        };
-        Some(clamp_measured(
-            inner + self.padding_x(container.box_.as_ref()),
-        ))
+        })
     }
 
     /// Horizontal padding of an authored box, in pt — the difference
     /// between a content width and the border-box width every caller of
     /// this module works in.
-    fn padding_x(&mut self, b: Option<&shojiku_core::OptBox>) -> f64 {
+    fn padding_x(&mut self, b: Option<&OptBox>) -> f64 {
         let Some(b) = b else { return 0.0 };
         let basis = Basis {
             x: 0.0,

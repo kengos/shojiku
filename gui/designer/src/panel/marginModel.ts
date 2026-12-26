@@ -12,6 +12,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 import { stepNumeral } from './model';
 
 export type MarginMode = 'uniform' | 'perSide';
@@ -20,8 +21,10 @@ export type MarginSide = 'top' | 'right' | 'bottom' | 'left';
 /** The four sides in wire order (CSS order: top, right, bottom, left). */
 export const MARGIN_SIDES: readonly MarginSide[] = ['top', 'right', 'bottom', 'left'];
 
-/** The engine's default all-sides margin (pt) when `page.margin` is absent. */
-const DEFAULT_MARGIN = '25';
+/** The all-sides margin (pt) when `page.margin` is absent. */
+function defaultMargin(): string {
+  return shapeDefault('PageSpec', 'margin');
+}
 
 /** Hostile-string clip: a side value longer than this is rejected (no-op). */
 const MAX_MARGIN_CHARS = 12;
@@ -38,7 +41,7 @@ export interface MarginView {
   /** The uniform all-sides numeral as text (the `uniform` input seed). */
   readonly uniform: string;
   /** Each side's authored value verbatim; an unset side reads `"0"` (the wire
-   * treats an unset per-side entry as 0, not the 25 default). */
+   * treats an unset per-side entry as 0, not the all-sides default). */
   readonly sides: Sides;
   readonly hasMarginKey: boolean;
   /** The wire form currently under `page.margin` — drives the per-side edit op
@@ -64,7 +67,7 @@ function uniformSides(value: string): Sides {
 }
 
 /** Read the margin view from a materialized `page:` node (or `undefined` — no
- * `page:` key, treated as the default 25pt uniform). */
+ * `page:` key, treated as the default uniform margin). */
 export function readMarginView(pageRaw: unknown): MarginView {
   const page = record(pageRaw);
   const raw = page?.margin;
@@ -94,8 +97,8 @@ export function readMarginView(pageRaw: unknown): MarginView {
   // default; a uniform write replaces it.
   return {
     mode: 'uniform',
-    uniform: DEFAULT_MARGIN,
-    sides: uniformSides(DEFAULT_MARGIN),
+    uniform: defaultMargin(),
+    sides: uniformSides(defaultMargin()),
     hasMarginKey,
     backing: hasMarginKey ? 'unknown' : 'none',
   };
@@ -105,7 +108,7 @@ export function readMarginView(pageRaw: unknown): MarginView {
  * numeral (so collapsing a uniform-looking map keeps its value), else the
  * default — units/`%` have no single uniform numeral. */
 function uniformSeed(sides: Sides): string {
-  return BARE_NUMERAL.test(sides.top) ? sides.top : DEFAULT_MARGIN;
+  return BARE_NUMERAL.test(sides.top) ? sides.top : defaultMargin();
 }
 
 /** Coerce a side input to its wire scalar: a bare numeral → a pt number, a

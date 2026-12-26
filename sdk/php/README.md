@@ -75,11 +75,64 @@ signature that does not verify is a **failed** result, so a caller who
 checks only `success()` is never told a forgery is fine.
 
 Exceptions are reserved for programmer misuse — a template name that is
-not a string, both forms of the same material at once, unwrapping a
-result you did not check — plus the two the environment can produce: a
-missing binary (`BinaryNotFoundException`, which names the install
-channels) and one too old to report what it did
-(`IncompatibleEngineException`).
+not a string, a definitions file name no template could use, both forms
+of the same material at once, unwrapping a result you did not check —
+plus the two the environment can produce: a missing binary
+(`BinaryNotFoundException`, which names the install channels) and one too
+old to report what it did (`IncompatibleEngineException`).
+
+## Templates
+
+Template names are **identifiers, never paths**. A name resolves against
+the configured template root:
+
+```text
+app/templates/
+  receipt_ja/
+    templates.yml     (required)
+    definitions.yml   (optional; you can give it another name, see below)
+    assets/           (optional — bundled images resolve against it)
+```
+
+Names containing a path separator, a drive letter, a UNC prefix, a
+control character, or a reserved Windows device name (`CON`, `NUL`,
+`COM1`, …) are refused on **every** platform, and a name that resolves
+outside the root, through a symlink or `..`, is refused too. Each of those
+is a *failed result*. A name that is not a string throws.
+
+`templates.yml` and the definitions file must be inside the root as well,
+once links are followed. A link to another place in the root is fine, and
+the root itself may be a link. A link that leads out of the root is a
+failed result, of kind `template_escapes_root` for `templates.yml` and
+`definitions_escapes_root` for the definitions file. If your files are
+links to another place, use that place as the root, or put the shared
+files in the root. On macOS, write an absolute link with the same upper
+and lower case as the root.
+
+### Naming the definitions file
+
+If your definitions file has another name, for example because another
+tool reads the same file, say so once for the whole template root:
+
+```php
+$client = new Client(
+    templates: 'app/templates',
+    definitionsFile: 'definitions.json',
+);
+```
+
+- **Once you name a file, every template must have it.** A template
+  without it is a failed result of kind `definitions_unreadable`, as is a
+  file that cannot be read or is not UTF-8. To require
+  `definitions.yml`, name it here.
+- **Templates can share one file through a link inside the root**, such as
+  `app/templates/receipt_ja/definitions.json` →
+  `../_shared/definitions.json`. A link that leads out of the root is a
+  failed result of kind `definitions_escapes_root`.
+- The name follows the rules for template names, and a name made only of
+  dots and spaces, such as `..`, is refused too. It is your application's
+  setting rather than part of a request, so a bad one throws
+  `Shojiku\Exception\UsageException` from `new Client`.
 
 ## Templates the application already holds
 
@@ -105,6 +158,7 @@ not apply here, because there is no root to be contained by.
 ```php
 Shojiku\Configuration::configure([
     'templates' => 'app/templates',
+    'definitionsFile' => 'definitions.json', // only if yours is not definitions.yml
     'lang' => 'ja-JP',
     'strict' => true,
     'providers' => ['invoice' => new LocalPem(key: '/etc/shojiku/signer.key', cert: '/etc/shojiku/signer.crt')],

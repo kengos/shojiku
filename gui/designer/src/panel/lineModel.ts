@@ -6,7 +6,7 @@
 
 import { lineStyleInitial, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
-import { MAX_STROKE_WIDTH } from './borderTypes';
+import { capped, lineWidthBounds } from './engineBounds';
 
 /** A line's stroke, as the panel edits it. `color: ''` = the engine default
  * (black); `style` is always concrete (the engine's default when unauthored) so the select
@@ -86,7 +86,7 @@ export function lineStyleOps(path: string, view: LineStyleView, edit: LineStyleE
     // pen clamps — the engine would only warn (`invalid_line_width`) and draw
     // at 1pt, so a hostile pen must not be able to author the value at all.
     return Number.isFinite(value) && value >= 0
-      ? [scalarOp(path, 'width', Math.min(value, MAX_STROKE_WIDTH))]
+      ? [scalarOp(path, 'width', capped(value, lineWidthBounds()))]
       : [];
   }
   return [];
