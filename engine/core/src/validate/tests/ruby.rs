@@ -56,6 +56,14 @@ fn an_over_long_base_or_text_warns_and_at_the_cap_passes() {
         diags.iter().all(|d| d.code != "ruby_entry_too_long"),
         "a base AT the cap passes"
     );
+    let tpl_at = tpl(&format!(
+        "      - type: text\n        text: 吾輩\n        ruby:\n          - {{ base: 吾, text: \"{at_cap}\" }}\n"
+    ));
+    let diags = validate(None, &tpl_at, None);
+    assert!(
+        diags.iter().all(|d| d.code != "ruby_entry_too_long"),
+        "a reading AT the cap passes"
+    );
 
     let over = "猫".repeat(crate::ruby::MAX_RUBY_LEN + 1);
     let tpl_base = tpl(&format!(

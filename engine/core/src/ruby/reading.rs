@@ -66,7 +66,7 @@ pub(super) fn check_reading(closed: bool, base: &str, ruby: &str) -> Option<Ruby
     if base.is_empty() {
         return Some(RubyWarning::NoBase);
     }
-    if ruby.chars().count() > MAX_RUBY_LEN {
+    if ruby.chars().nth(MAX_RUBY_LEN).is_some() {
         return Some(RubyWarning::RubyTooLong);
     }
     None

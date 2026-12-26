@@ -29,7 +29,7 @@ describe('the ruby wire the panel mirrors', () => {
     const match = /pub const MAX_RUBY_LEN: usize = (\d+);/.exec(source);
     expect(match, 'MAX_RUBY_LEN moved').not.toBeNull();
     expect(Number(match?.[1])).toBe(MAX_RUBY_CHARS);
-    expect(read('core/src/validate/ruby.rs')).toContain('s.chars().count() > MAX_RUBY_LEN');
+    expect(read('core/src/validate/ruby.rs')).toContain('s.chars().nth(MAX_RUBY_LEN).is_some()');
   });
 
   it('finds both keys on the text item struct, and the capability that gates them', () => {

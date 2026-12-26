@@ -50,5 +50,5 @@ fn check_text_ruby(text: &TextItem, path: &str, diags: &mut DiagnosticCollector)
 /// search needle over params-driven content, so its length is bounded to
 /// keep the layout-time scan linear in the content.
 fn over_cap(s: &str) -> bool {
-    s.chars().count() > MAX_RUBY_LEN
+    s.chars().nth(MAX_RUBY_LEN).is_some()
 }
