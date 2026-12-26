@@ -76,9 +76,8 @@ fn push_out_does_not_re_expose_a_trailing_space() {
 
 #[test]
 fn a_line_of_only_a_prohibited_quote_is_not_emptied() {
-    // The `len() > 1` guard: pulling the previous line's last character
-    // down must never empty it, so a pathological one-character line just
-    // keeps its violation instead of losing text or looping.
+    // A break needs at least one character in front of it, so a
+    // one-character line keeps its violation instead of losing text.
     let text = "あ”あ";
     let lines = wrap_text(fixed(), text, 10.0, 10.0, LineBreak::Normal, 0.0);
     assert_eq!(lines.concat(), text, "no character may be dropped");

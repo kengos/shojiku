@@ -726,7 +726,7 @@ platform binaries.
   breaker finds in a Thai text now reserves storage for its own characters
   only. Lines break where they did before.
 
-- **Text layout does less work when a line-break rule cannot be met.**
+- **Wrapping some texts into lines takes less time and memory.**
 
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the
