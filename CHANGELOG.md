@@ -265,6 +265,15 @@ platform binaries.
   `link_url_userinfo`; remove the user. An `@` in the path, the query, the
   fragment or a `mailto:` address is unchanged. The Designer's link field
   shows both refusals when you leave the field.
+
+- **A line break that a forbidden character makes wrong moves back to the
+  last allowed place in the line.** A line with no such place is cut at the
+  box width, so a forbidden character can start or end a line there. A line
+  that receives characters can be wider than the box, by up to about one
+  line. Spaces between characters that move down together are kept. Text
+  whose breaks all have an allowed place breaks as before, apart from those
+  spaces.
+
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
   0.01pt pass, as the overflow warnings already do.** A reading that ran
   past its base run by that little used to shrink to fit, and a box that
@@ -736,6 +745,7 @@ platform binaries.
   values, lists and mappings and 16 MiB of text, and its anchors (`&name`)
   200,000 values and 16 MiB of text. A document over one is a parse error
   that names the limit.
+- **Text layout does less work when a line-break rule cannot be met.**
 
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the
