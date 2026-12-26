@@ -168,6 +168,16 @@ describe('text to data', () => {
     });
   });
 
+  it('keeps a declaration the link uses as its 65th expression', () => {
+    const url = `https://x.test/${Array.from({ length: 64 }, (_, i) => `{k${i}}`).join('')}{f1}`;
+    const body = `text: '{f1}'\nlink: { url: '${url}' }\nbindings: { f1: { key: 品名 } }`;
+    expect(switched(body, 'data')).toEqual({
+      data: { key: '品名' },
+      link: { url },
+      bindings: { f1: { key: '品名' } },
+    });
+  });
+
   it.each([
     'bindings: { f1: 3 }',
     'bindings: { f1: { key: 3 } }',

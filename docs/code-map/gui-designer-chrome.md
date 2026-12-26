@@ -357,7 +357,8 @@ resolved style.
 - `text/interpolate.ts` — pure `{key}`/`{key:format}` segment parser
   mirroring `engine/core/src/interpolate.rs` (same charsets, `{{`
   escape, malformed-stays-literal; the ONE deviation is the display-side
-  `MAX_TEXT_EXPRS` cap). One scan, two projections (`parseSegments` /
+  `MAX_TEXT_EXPRS` cap, which `interpolationKeys` does not apply: a name set
+  that missed one would let a live declaration go). One scan, two projections (`parseSegments` /
   `parseRawSegments` — concatenating `raw` reproduces the input).
 - `text/chipModel.ts` — pure chip model: `chipMetaMap` (real `Map`),
   `buildEditorNodes` (raw segments → text nodes + atomic labeled chip
@@ -400,8 +401,7 @@ resolved style.
     surface (it is TOLD the other-surfaces set). `commitOps` is that plus
     the `text:` write; the panel's link field pairs it with the `link:`
     write instead, so there is ONE prune rule rather than one per surface.
-    Either way ONE `applyAll`; past the `MAX_TEXT_EXPRS` cap the prune
-    stands DOWN entirely (the engine has no such cap).
+    Either way ONE `applyAll`.
 - `text/InsertFieldMenu.tsx` — the icon-only insert trigger over
   `FieldMenuButton`. Its `label` is a PROP: the content tab shows two of
   these at once for a text item (one for `text:`, one for the link URL),

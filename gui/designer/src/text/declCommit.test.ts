@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { commitOps } from './declCommit';
 import { mintDeclName } from './declMint';
 import { readDeclarations } from './declModel';
-import { MAX_TEXT_EXPRS } from './interpolate';
 
 /** A read function over a flat path → materialized-value table. */
 function readOf(doc: Record<string, unknown>): ReadFn {
@@ -180,36 +179,35 @@ describe('commitOps', () => {
     expect(ops).toHaveLength(1);
   });
 
-  it('stands the prune down past the display-side expression cap', () => {
-    // The GUI stops reading expressions at `MAX_TEXT_EXPRS`; the engine never
-    // does. Past the cap a name can look unreferenced while the page still
-    // resolves it, so dropping its declaration would break a live reference.
-    const filler = Array.from({ length: MAX_TEXT_EXPRS }, (_, i) => `{k${i}}`).join('');
-    const ops = commitOps({
-      read,
-      path: ITEM,
-      oldText: `{f1}${filler}`,
-      newText: filler,
-      pending: [],
-    });
-    expect(ops).toHaveLength(1);
-  });
-
-  it('still prunes while the text stays under the cap', () => {
-    const filler = Array.from({ length: MAX_TEXT_EXPRS - 2 }, (_, i) => `{k${i}}`).join('');
-    const ops = commitOps({
-      read,
-      path: ITEM,
-      oldText: `{f1}${filler}`,
-      newText: filler,
-      pending: [],
-    });
-    expect(ops[1]).toEqual({
+  it('reads the names of a text past the display-side expression cap', () => {
+    // The editor shows no chip past `MAX_TEXT_EXPRS`, but the engine resolves
+    // every expression, so a name out there still holds its declaration.
+    const filler = Array.from({ length: 64 }, (_, i) => `{k${i}}`).join('');
+    const commit = (oldText: string, newText: string) =>
+      commitOps({ read, path: ITEM, oldText, newText, pending: [] }).slice(1);
+    expect(commit(`{f1}${filler}`, `${filler}{f1}`)).toEqual([]);
+    const dropped = {
       op: 'removeKey',
       path: ITEM,
       keys: ['bindings', 'f1'],
       unlessAliased: true,
+    };
+    expect(commit(`{f1}${filler}`, filler)).toEqual([dropped]);
+    expect(commit(`${filler}{f1}`, filler)).toEqual([dropped]);
+  });
+
+  it('keeps a declaration the link uses past the cap', () => {
+    const filler = Array.from({ length: 64 }, (_, i) => `{k${i}}`).join('');
+    const linked = readOf({
+      [ITEM]: {
+        type: 'text',
+        text: '{f1}',
+        link: { url: `https://example.test/${filler}{f1}` },
+        bindings: { f1: { key: '品名' } },
+      },
     });
+    const ops = commitOps({ read: linked, path: ITEM, oldText: '{f1}', newText: 'a', pending: [] });
+    expect(ops).toEqual([{ op: 'setScalar', path: ITEM, keys: ['text'], value: 'a' }]);
   });
 
   it('prunes nothing when the item cannot be read', () => {
@@ -278,10 +276,8 @@ describe('commitOps', () => {
       ]);
     });
 
-    it('prunes nothing past the display-side expression cap', () => {
-      // The GUI stops READING expressions at the cap; the engine has no such
-      // bound, so a name this layer can no longer see is still live wire.
-      const many = Array.from({ length: MAX_TEXT_EXPRS + 1 }, (_, i) => `{k${i}}`).join('');
+    it('prunes past the display-side expression cap too', () => {
+      const many = Array.from({ length: 65 }, (_, i) => `{k${i}}`).join('');
       const ops = commitOps({
         read,
         path: ITEM,
@@ -289,7 +285,9 @@ describe('commitOps', () => {
         newText: `{tax}${many}`,
         pending: [],
       });
-      expect(ops.filter((op) => op.op === 'removeKey')).toEqual([]);
+      expect(ops.slice(1)).toEqual([
+        { op: 'removeKey', path: ITEM, keys: ['bindings', 'f1'], unlessAliased: true },
+      ]);
     });
   });
 });
