@@ -108,9 +108,8 @@ _engine-toolchain:
 # layers, the per-file dispatch/walk index over the item-tree enums, and the
 # module tree with each //! header's first sentence. Derived, so it can
 # only be current or wrong — the check rides `engine:lint`, which CI runs on
-# every .rs / Cargo.toml change, and site-docs.yml runs it on a docs-only PR
-# (a hand edit of the map itself). A merge conflict in the file is resolved by
-# `engine:map`, never by hand.
+# every pull request, so a hand edit of the map alone fails too. A merge
+# conflict in the file is resolved by `engine:map`, never by hand.
 #
 # Node in $(NODE_IMAGE) rather than a host pipeline: host grep/awk differ
 # between macOS and Linux (BSD grep has no `\b`), and the map must come out
