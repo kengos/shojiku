@@ -10,10 +10,8 @@ export const ALIASED_REFUSAL =
 
 const hasAnchor = (node: Node): boolean => !isAlias(node) && node.anchor !== undefined;
 
-/** Whether `node` touches anchors at all — defines one, or aliases one.
- * A move involving none cannot change any anchor/alias pair's relative order,
- * so it needs no verification and pays nothing. */
-export function touchesAnchors(node: unknown): boolean {
+/** Whether `node` defines an anchor or aliases one. */
+function touchesAnchors(node: unknown): boolean {
   let touches = false;
   // Collections in a parsed document hold only nodes — the same invariant
   // `duplicateItem`'s `clone()` cast rests on — so this is total.
@@ -40,6 +38,17 @@ export function aliasTargets(doc: Document): ReadonlyMap<Alias, Node | undefined
     }
   });
   return targets;
+}
+
+/** Notes what every alias points at before `node` is moved. The answer, asked
+ * for after the move, is whether they all still point there. Moving a node that
+ * touches no anchor cannot change that, so it costs no walk of the document. */
+export function watchAliases(doc: Document, node: unknown): () => boolean {
+  if (!touchesAnchors(node)) {
+    return () => true;
+  }
+  const before = aliasTargets(doc);
+  return () => [...aliasTargets(doc)].every(([alias, target]) => before.get(alias) === target);
 }
 
 /** Whether an alias outside `part` (a node, a pair or a raw value) points at an

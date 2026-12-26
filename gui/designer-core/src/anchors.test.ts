@@ -1,11 +1,12 @@
 // Tests for what the ops do in a document with YAML anchors: an op that
-// removes a value refuses when an alias outside it uses an anchor inside it, and
-// an op never edits through an alias.
-// Driven through `Editor`, the entry point a host has. The last suite compares
-// the refusal with what the `yaml` package resolves, over generated documents.
+// removes a value refuses when an alias outside it uses an anchor inside it, a
+// move or a duplicate leaves every alias pointing where it did, and an op never
+// edits through an alias. Driven through `Editor`, the entry point a host has.
+// The last suite compares the outcome with what the `yaml` package resolves,
+// over generated documents.
 
 import { describe, expect, it } from 'vitest';
-import { type Alias, type Document, visit } from 'yaml';
+import { type Alias, type Document, type Node, visit, type YAMLSeq } from 'yaml';
 import { parseTemplate } from './document';
 import { Editor } from './editor';
 import { applyOp, type Op } from './ops';
@@ -18,18 +19,14 @@ const SECOND = `${ITEMS}[1]`;
 const source = (...lines: string[]) =>
   ['sections:', '  body:', '    items:', ...lines.map((line) => `      ${line}`), ''].join('\n');
 
-const REFUSED = {
-  ok: false,
-  error: {
-    code: 'aliased',
-    message: 'a YAML alias elsewhere uses an anchor inside the value being removed',
-  },
-};
+const refused = (message: string) => ({ ok: false, error: { code: 'aliased', message } });
+const REFUSED = refused('a YAML alias elsewhere uses an anchor inside the value being removed');
+const MOVE_REFUSED = refused('moving this item would change what a YAML alias points at');
 
 /** The op is refused and leaves no trace: same bytes, no undo step. */
-function refuses(text: string, op: Op) {
+function refuses(text: string, op: Op, refusal = REFUSED) {
   const editor = Editor.create(text);
-  expect(editor.apply(op)).toEqual(REFUSED);
+  expect(editor.apply(op)).toEqual(refusal);
   expect(editor.text()).toBe(text);
   expect(editor.canUndo()).toBe(false);
 }
@@ -529,23 +526,102 @@ describe('editing through an alias', () => {
   });
 });
 
-describe('moving an item past an alias to it', () => {
-  it('names the alias when it refuses, within a list and across two', () => {
-    const text = `${source('- { a: &x 1 }', '- { b: *x }')}after: []\n`;
-    for (const op of [
-      { op: 'moveItem', path: ITEMS, from: 0, to: 1 },
-      { op: 'moveItem', path: ITEMS, from: 0, to: 0, toPath: 'after' },
-    ] satisfies Op[]) {
+describe('moving an item', () => {
+  const move = (from: number, to: number): Op => ({ op: 'moveItem', path: ITEMS, from, to });
+  const EARLIER = `styles:\n  s: &d { key: other }\n`;
+
+  it('refuses to put an anchor after its alias, with or without an earlier one of that name', () => {
+    refuses(SHARED_DECLARATION, move(0, 1), MOVE_REFUSED);
+    refuses(EARLIER + SHARED_DECLARATION, move(0, 1), MOVE_REFUSED);
+  });
+
+  it('refuses to put an alias before its anchor when an earlier one has that name', () => {
+    refuses(EARLIER + SHARED_DECLARATION, move(1, 0), MOVE_REFUSED);
+  });
+
+  it('refuses to put an anchor between an alias and the anchor of that name it uses', () => {
+    refuses(source('- s: &d a', '- s: *d', '- s: &d b'), move(2, 1), MOVE_REFUSED);
+  });
+
+  it('refuses the same moves into another list', () => {
+    const text = source(
+      '- s: &d a',
+      '- items:',
+      '    - s: *d',
+      '- items: # a note',
+      '',
+      '    []',
+      '- s: &d b',
+      '- s: *d',
+    );
+    const canonical = Editor.create(text).text();
+    const into = (from: number, list: number, to: number): Op => ({
+      op: 'moveItem',
+      path: ITEMS,
+      from,
+      to,
+      toPath: `${ITEMS}[${list}].items`,
+    });
+    refuses(canonical, into(0, 1, 1), MOVE_REFUSED);
+    refuses(canonical, into(3, 1, 0), MOVE_REFUSED);
+    // The empty list keeps its `[]` and its comment through the refusal.
+    refuses(canonical, into(4, 2, 0), MOVE_REFUSED);
+  });
+
+  it.each([
+    ['within a list', 1, undefined],
+    ['into another list', 0, 'm'],
+  ])(
+    'leaves every byte as it was, the comment above the first entry too, %s',
+    (_what, to, toPath) => {
+      const list = (name: string, first: string, ...rest: string[]) =>
+        [`${name}:`, '  - x: 0', '', `  # about ${name}`, `  - ${first}`, ...rest].join('\n');
+      const text = [
+        'styles: { s: &d 1 }',
+        list('l', 's: &d a', '  - s: *d'),
+        list('m', 't: 1'),
+        '',
+      ].join('\n');
       const editor = Editor.create(text);
-      expect(editor.apply(op)).toEqual({
-        ok: false,
-        error: {
-          code: 'aliased',
-          message: 'moving this item would place a YAML anchor after an alias to it',
-        },
-      });
-      expect(editor.text()).toBe(text);
-    }
+      // The second entry is now the first, with a comment that is still its own.
+      editor.applyAll([
+        { op: 'removeItem', path: 'l', index: 0 },
+        { op: 'removeItem', path: 'm', index: 0 },
+      ]);
+      const before = editor.text();
+      expect(before).toContain('# about l');
+      expect(editor.apply({ op: 'moveItem', path: 'l', from: 0, to, toPath })).toEqual(
+        MOVE_REFUSED,
+      );
+      expect(editor.text()).toBe(before);
+    },
+  );
+
+  it('moves an anchor and an alias that keep their pairs', () => {
+    turns(
+      source('- s: &d a', '- t: 1', '- s: *d'),
+      move(0, 1),
+      source('- t: 1', '- s: &d a', '- s: *d'),
+    );
+    turns(
+      source('- t: 1', '- s: { a: &d x, b: *d }'),
+      move(1, 0),
+      source('- s: { a: &d x, b: *d }', '- t: 1'),
+    );
+    turns(EARLIER + source('- s: *d', '- t: 1'), move(0, 1), EARLIER + source('- t: 1', '- s: *d'));
+  });
+
+  it('does not read the rest of the document when what moves has no anchor', () => {
+    const doc = parseTemplate(source('- s: a', '- t: 1', '- s: &l b', '- s: *l'));
+    let read = false;
+    Object.defineProperty(doc.getIn(['sections', 'body', 'items', 2, 's'], true), 'anchor', {
+      get: () => {
+        read = true;
+        return 'l';
+      },
+    });
+    expect(applyOp(doc, move(0, 1))).toEqual({ ok: true });
+    expect(read).toBe(false);
   });
 });
 
@@ -662,5 +738,45 @@ describe('against the resolution of the yaml package', () => {
       }
     }
     expect(outcomes).toEqual({ refused: 49, applied: 156, keptEmpty: 2, elsewhere: 95 });
+  });
+
+  /** A canonical document with a list `l` of four items and a list `m` of two. */
+  function twoLists(next: (below: number) => number): string {
+    const seen: string[] = [];
+    const row = () => `  - { a: ${value(next, 0, seen)}, b: ${value(next, 0, seen)} }\n`;
+    return String(parseTemplate(`l:\n${row()}${row()}${row()}${row()}m:\n${row()}${row()}`));
+  }
+
+  const itemsOf = (doc: Document, list: string) => (doc.get(list) as YAMLSeq<Node>).items;
+
+  it('refuses exactly the moves that would move an alias', () => {
+    const outcomes = { refused: 0, applied: 0 };
+    for (let seed = 1; seed <= DOCUMENTS; seed++) {
+      const next = numbers(seed * 7919);
+      const text = twoLists(next);
+      const [path, toPath] = [
+        ['l', 'l'],
+        ['l', 'm'],
+        ['m', 'l'],
+      ][seed % 3];
+      const from = next(path === 'l' ? 4 : 2);
+      const to = next(path === 'm' ? 5 : toPath === 'l' ? 4 : 3);
+      const op: Op = { op: 'moveItem', path, from, to, toPath };
+      const at = `${text}${JSON.stringify(op)}`;
+
+      const plain = parseTemplate(text);
+      const plainBefore = resolved(plain);
+      const [moved] = itemsOf(plain, path).splice(from, 1);
+      itemsOf(plain, toPath).splice(to, 0, moved);
+
+      const doc = parseTemplate(text);
+      const before = resolved(doc);
+      const result = applyOp(doc, op);
+      expect(result, at).toEqual(unmoved(plain, plainBefore) ? { ok: true } : MOVE_REFUSED);
+      expect(String(doc), at).toBe(result.ok ? String(plain) : text);
+      expect(unmoved(doc, before), at).toBe(true);
+      outcomes[result.ok ? 'applied' : 'refused'] += 1;
+    }
+    expect(outcomes).toEqual({ refused: 190, applied: 110 });
   });
 });
