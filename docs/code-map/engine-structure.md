@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 145 files / 21722 lines; tests 297 files / 44640 lines
+### `layout` (L3) — 146 files / 21737 lines; tests 297 files / 44640 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -507,10 +507,11 @@ first sentence of its `//!` header.
 - `src/tree/stroke.rs` 54 — Stroke vocabulary for the tree's stroked primitives, and the one rule both renderers read for what a stroke paints.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
 - `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
-- `src/wrap.rs` 140 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
+- `src/wrap.rs` 141 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
 - `src/wrap/hang.rs` 89 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
-- `src/wrap/kinsoku.rs` 202 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the line wrapper (`wrap::rich`) and the ellipsis clamp (`engine::text::overflow`).
-- `src/wrap/rich.rs` 286 ▲ — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.
+- `src/wrap/kinsoku.rs` 203 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the two wrap post-passes (`wrap::push_out`, `wrap::hang`) and the ellipsis clamp (`engine::text::overflow`).
+- `src/wrap/push_out.rs` 58 — Kinsoku push-out as a wrap post-pass: a character that may not start or end a line moves off the line edge the greedy wrap put it at.
+- `src/wrap/rich.rs` 241 — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.
 - `src/wrap/rich/token.rs` 110 — Tokenizing for the styled-char wrapping engine: greedy-fill units over `(char, span)` pairs — Latin words, single CJK chars, space runs, and atomic `textCombineUpright: all` span runs.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
