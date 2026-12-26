@@ -672,10 +672,13 @@ platform binaries.
   happened in vertical text, `spans` and table cells, and to padded text in
   an `auto` grid column or a `row` that takes its width from that text. A
   line may now be up to 0.01pt wider than its box, as the overflow warnings
-  already allow. Such text takes fewer lines than before, so content after
-  it can move up and a document can have fewer pages, a `text_overflow` or
-  `vertical_text_overflow` warning can go away, and `ellipsis` can cut less.
-  `textOverflow: shrink` can settle on a very slightly larger size.
+  already allow. Such text usually takes fewer lines than before.
+  It can take one more when a word is exactly as wide as the line: the word
+  now moves to the next line whole instead of being cut in two. Content
+  after the text can move up or down, a document can have a different number
+  of pages, a `text_overflow` or `vertical_text_overflow` warning can go
+  away or appear, and `ellipsis` can cut at a different place.
+  `textOverflow: shrink` can settle on a very slightly different size.
 
 ### Security
 
