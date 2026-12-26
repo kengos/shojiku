@@ -132,10 +132,10 @@ test = false
 doc = false
 bench = false
 
-# The scalar doors: URL and path checks, and the date-pattern renderer. Each
-# target is one call into the owning crate's hidden `fuzz` module, where the
-# asserted properties are checked, so the corpus replay tests run the same
-# checks.
+# The scalar doors: URL and path checks, the date-pattern renderer and the
+# number layouts. Each target is one call into the owning crate's hidden
+# `fuzz` module, where the asserted properties are checked, so the corpus
+# replay tests run the same checks.
 [[bin]]
 name = "fetch_redirects"
 path = "fuzz_targets/fetch_redirects.rs"
@@ -153,6 +153,13 @@ bench = false
 [[bin]]
 name = "formatter_pattern"
 path = "fuzz_targets/formatter_pattern.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "formatter_amounts"
+path = "fuzz_targets/formatter_amounts.rs"
 test = false
 doc = false
 bench = false
