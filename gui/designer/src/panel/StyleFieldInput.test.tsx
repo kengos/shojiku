@@ -56,13 +56,13 @@ describe('StyleFieldInput', () => {
   });
 
   it('keeps the unset option selected in seed mode, so nothing reads as authored', () => {
-    draw(SELECT, { seedMode: true, seed: 'normal', noneLabel: 'Not set (Regular)' });
+    draw(SELECT, { seedMode: true, seed: 'normal', noneLabel: 'Regular (not set)' });
     const select = screen.getByLabelText('Field') as HTMLSelectElement;
     expect(Array.from(select.options, (o) => o.value)).toEqual(['', 'normal', 'bold']);
     expect(select.value).toBe('');
     // The unset option is where the engine fallback is NAMED — the old form
     // seeded it as the selected value, which read as a setting the user made.
-    expect(select.options[0].textContent).toBe('Not set (Regular)');
+    expect(select.options[0].textContent).toBe('Regular (not set)');
   });
 
   it('shows the authored value over the unset option in seed mode (select)', () => {

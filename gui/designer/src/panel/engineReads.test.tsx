@@ -240,7 +240,15 @@ describe('a style key that does less on one item type', () => {
   it('drops an inherited value from a char_grid’s hint where it does nothing', () => {
     release.inert = { 'char_grid.textCombineUpright': ['digits4'] };
     const from = (value: string) =>
-      ({ value, cascade: value, own: '', origin: 'inherited', styleName: '' }) as const;
+      ({
+        value,
+        cascade: value,
+        own: '',
+        origin: 'inherited',
+        styleName: '',
+        cascadeOrigin: 'inherited',
+        cascadeStyleName: '',
+      }) as const;
     expect(charGridCombineHint(from('digits4')).origin).toBe('unset');
     expect(charGridCombineHint(from('all')).origin).toBe('inherited');
   });

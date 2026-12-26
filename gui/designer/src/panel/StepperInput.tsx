@@ -1,18 +1,20 @@
 // The ▲▼ stepper input alone: a commit-on-blur length/number input with
 // one-step-per-click buttons, without its label. The layout around it draws the
 // label and points it at `id`: `StepperField` puts it above. The badge helpers
-// come from `fields.tsx`.
+// come from `unitBadge.tsx`.
 
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { IconChevronDown, IconChevronUp } from '../ui/icons';
 import { TipBubble } from '../ui/TipBubble';
-import { badgeText, showsUnitHint, UnitBadge } from './fields';
+import { badgeText, showsUnitHint, UnitBadge } from './unitBadge';
 import { useReseedKey } from './useReseedKey';
 
 export interface StepperInputProps {
   /** The input's id, which the layout's `<label>` points at. */
   readonly id: string;
+  /** The id of the element that describes the input, such as a row's note. */
+  readonly describedBy?: string;
   /** The field's name, which the ▲▼ buttons say. The input takes its own name
    * from the layout's `<label>`. */
   readonly label: string;
@@ -62,6 +64,7 @@ export interface StepperInputProps {
  * which would drop input focus). */
 export function StepperInput({
   id,
+  describedBy,
   label,
   value,
   onCommit,
@@ -100,6 +103,7 @@ export function StepperInput({
         <input
           key={inputKey}
           id={id}
+          aria-describedby={describedBy}
           type="text"
           inputMode={inputMode}
           className={`${INPUT} w-full min-w-0 rounded-r-none ${badge === undefined ? '' : 'pr-11'} ${

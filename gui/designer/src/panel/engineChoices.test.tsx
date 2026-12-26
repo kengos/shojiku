@@ -80,7 +80,15 @@ const itemProps = (type: string, node: object) =>
   }) as unknown as ItemPanelProps;
 
 const CTX: CascadeContext = { item: {}, registry: {}, defaults: {}, ancestors: [], floor: {} };
-const NO_EFFECT = { value: '', cascade: '', own: '', origin: 'unset', styleName: '' } as const;
+const NO_EFFECT = {
+  value: '',
+  cascade: '',
+  own: '',
+  origin: 'unset',
+  styleName: '',
+  cascadeOrigin: 'unset',
+  cascadeStyleName: '',
+} as const;
 const none = () => {};
 
 /** The words a native select offers. */

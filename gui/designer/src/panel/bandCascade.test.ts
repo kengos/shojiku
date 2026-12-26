@@ -1,7 +1,7 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { cascadeContext } from '../toolbar/cascade';
-import { effectiveValueIn } from '../toolbar/effective';
+import { type EffectiveValue, effectiveValueIn, type StyleOrigin } from '../toolbar/effective';
 import {
   bandContext,
   bandInk,
@@ -263,14 +263,22 @@ describe('bandInk — what the miniature draws', () => {
 });
 
 describe('documentOrigin — which origins earn a LINE', () => {
+  const from = (origin: StyleOrigin): EffectiveValue => ({
+    value: 'x',
+    cascade: 'x',
+    own: '',
+    origin,
+    styleName: '',
+    cascadeOrigin: 'unset',
+    cascadeStyleName: '',
+  });
+
   it.each(['style', 'inherited', 'default'] as const)('narrates %s', (origin) => {
-    expect(documentOrigin({ value: 'x', cascade: 'x', own: '', origin, styleName: '' })).toBe(true);
+    expect(documentOrigin(from(origin))).toBe(true);
   });
 
   it.each(['own', 'unset', 'engine'] as const)('stays silent about %s', (origin) => {
-    expect(documentOrigin({ value: 'x', cascade: 'x', own: '', origin, styleName: '' })).toBe(
-      false,
-    );
+    expect(documentOrigin(from(origin))).toBe(false);
   });
 });
 
@@ -292,6 +300,8 @@ describe('headerFillOf — resolved, then floored', () => {
       own: '',
       origin: 'engine',
       styleName: '',
+      cascadeOrigin: 'engine',
+      cascadeStyleName: '',
     });
   });
 
@@ -299,6 +309,30 @@ describe('headerFillOf — resolved, then floored', () => {
     expect(
       headerFill(docWith({ type: 'table', header: { style: { backgroundColor: '#dbe7ff' } } })),
     ).toMatchObject({ value: '#dbe7ff', own: '#dbe7ff', origin: 'own' });
+  });
+
+  it('says what an authored fill gives way to: the named style, else the floor', () => {
+    const header = { style: { backgroundColor: '#dbe7ff' } };
+    const own = { value: '#dbe7ff', own: '#dbe7ff', origin: 'own', styleName: '' };
+    expect(headerFill(docWith({ type: 'table', header }))).toEqual({
+      ...own,
+      cascade: FLOOR,
+      cascadeOrigin: 'engine',
+      cascadeStyleName: '',
+    });
+    expect(
+      headerFill(
+        docWith(
+          { type: 'table', header: { ...header, styleNames: ['dark'] } },
+          { styles: { dark: { backgroundColor: '#1f2937' } } },
+        ),
+      ),
+    ).toEqual({
+      ...own,
+      cascade: '#1f2937',
+      cascadeOrigin: 'style',
+      cascadeStyleName: 'dark',
+    });
   });
 
   it('reports a fill arriving through `styleNames`, rather than the floor', () => {
@@ -345,11 +379,14 @@ describe('tableValignIn — a cell falls back through the table layers', () => {
       row: { style: { verticalAlign: 'top' } },
       columns: [{}],
     });
-    expect(tableValignIn(cascadeContext(reader(doc), COLUMN, FLOOR))).toMatchObject({
+    expect(tableValignIn(cascadeContext(reader(doc), COLUMN, FLOOR))).toEqual({
       value: 'top',
       cascade: 'top',
       own: '',
       origin: 'inherited',
+      styleName: '',
+      cascadeOrigin: 'inherited',
+      cascadeStyleName: '',
     });
     const bare = docWith({ type: 'table', style: { verticalAlign: 'bottom' }, columns: [{}] });
     expect(tableValignIn(cascadeContext(reader(bare), COLUMN, FLOOR)).value).toBe('bottom');
@@ -361,11 +398,14 @@ describe('tableValignIn — a cell falls back through the table layers', () => {
       row: { style: { verticalAlign: 'top' } },
       columns: [{ style: { verticalAlign: 'middle' } }],
     });
-    expect(tableValignIn(cascadeContext(reader(doc), COLUMN, FLOOR))).toMatchObject({
+    expect(tableValignIn(cascadeContext(reader(doc), COLUMN, FLOOR))).toEqual({
       value: 'middle',
       cascade: 'top',
       own: 'middle',
       origin: 'own',
+      styleName: '',
+      cascadeOrigin: 'inherited',
+      cascadeStyleName: '',
     });
   });
 

@@ -77,8 +77,14 @@ describe('the defaults.style More settings', () => {
     }
     expect(screen.queryByLabelText('Opacity')).toBeNull();
     expect((screen.getByLabelText('Letter spacing') as HTMLInputElement).placeholder).toBe('0');
+    expect(
+      screen.getByRole('textbox', {
+        name: 'Letter spacing',
+        description: 'Value when not set: 0',
+      }),
+    ).toBeTruthy();
     const lineBreak = screen.getByLabelText('Line-break rules') as HTMLSelectElement;
-    expect(lineBreak.options[0].textContent).toMatch(/^Not set \(/);
+    expect(lineBreak.options[0].textContent).toBe('Standard (not set)');
   });
 
   it('writes exactly the edited key at once, removes it when cleared, and undoes', () => {

@@ -103,9 +103,10 @@ export function tableValignIn(ctx: CascadeContext): EffectiveValue {
   for (const layer of ctx.ancestors.slice(0, end + 1)) {
     const value = levelValue(layer, ctx.registry, 'verticalAlign');
     if (value !== '') {
+      const below = { cascade: value, cascadeOrigin: 'inherited', cascadeStyleName: '' } as const;
       return eff.own === ''
-        ? { value, cascade: value, own: '', origin: 'inherited', styleName: '' }
-        : { ...eff, cascade: value };
+        ? { ...below, value, own: '', origin: 'inherited', styleName: '' }
+        : { ...eff, ...below };
     }
   }
   return eff;
@@ -121,10 +122,13 @@ export function tableValignIn(ctx: CascadeContext): EffectiveValue {
  * be stating something false. */
 export function headerFillOf(ctx: CascadeContext, floorFill: string): EffectiveValue {
   const resolved = effectiveValueIn(ctx, 'backgroundColor');
-  if (resolved.value !== '') {
+  if (resolved.cascade !== '') {
     return resolved;
   }
-  return { value: floorFill, cascade: floorFill, own: '', origin: 'engine', styleName: '' };
+  const below = { cascade: floorFill, cascadeOrigin: 'engine', cascadeStyleName: '' } as const;
+  return resolved.own === ''
+    ? { ...below, value: floorFill, own: '', origin: 'engine', styleName: '' }
+    : { ...resolved, ...below };
 }
 
 /** What the MINIATURE draws for one band: the effective ink, not the authored

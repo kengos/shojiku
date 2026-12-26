@@ -257,7 +257,7 @@ describe('DocumentDefaults', () => {
       ]) {
         const select = screen.getByLabelText(label) as HTMLSelectElement;
         expect(select.value).toBe('');
-        expect(select.options[0].textContent).toBe(`Not set (${fallback})`);
+        expect(select.options[0].textContent).toBe(`${fallback} (not set)`);
       }
       // The wire stays empty (no keys written).
       expect(doc()).not.toContain('defaults:');
@@ -267,7 +267,7 @@ describe('DocumentDefaults', () => {
       render(<Harness source={BASE} />);
       const weight = screen.getByLabelText('Weight') as HTMLSelectElement;
       expect(Array.from(weight.options, (o) => o.textContent)).toEqual([
-        'Not set (Regular)',
+        'Regular (not set)',
         'Regular',
         'Bold',
       ]);

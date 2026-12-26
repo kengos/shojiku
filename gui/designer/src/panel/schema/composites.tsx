@@ -24,7 +24,7 @@ import type { Shown, Widget, WidgetProps } from './widgetTypes';
  * wire value. Either order of the two-line value reads as both, and on an engine
  * that takes one line at a time ticking one box clears the other
  * (`toggledDecoration`, as on the decoration tab). */
-function TextDecorationControl({ shown = 'none', context, onShown }: WidgetProps) {
+function TextDecorationControl({ unset, shown = unset, context, onShown }: WidgetProps) {
   const current = shown as Decoration;
   const combined = combinedDecorationOffered(context.capabilities);
   return (
@@ -48,21 +48,17 @@ function readDecoration(value: unknown): Decoration | null {
 /** `TextCombineUpright`: the tate-chu-yoko select over the token codec the
  * typesetting section uses (`{ digits: N }` is the `digitsN` row; a shape the
  * engine cannot parse is its own row, so the unset row can remove it). */
-function TextCombineUprightControl({
-  field,
-  controlId,
-  shown = '',
-  context,
-  onShown,
-}: WidgetProps) {
+function TextCombineUprightControl(props: WidgetProps) {
+  const { field, controlId, describedBy, shown = '', context, onShown } = props;
   const { t } = useI18n();
   const token = shown as string;
   return (
     <SelectInput
       id={controlId}
+      describedBy={describedBy}
       value={token}
       options={withAuthored(typesettingOptions('textCombineUpright', context.capabilities), token)}
-      noneLabel={noneLabelOf(t, field, context)}
+      noneLabel={noneLabelOf(t, props)}
       optionLabel={(option) => styleOptionLabel(t, field.key, option)}
       onCommit={onShown}
     />
