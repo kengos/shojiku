@@ -139,13 +139,13 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 6 files / 763 lines; tests 5 files / 550 lines
+### `diagnostics` (L0) — 6 files / 767 lines; tests 5 files / 550 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
 - `src/code.rs` 280 ▲ — The closed diagnostic-code registry.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
-- `src/lib.rs` 220 — Structured diagnostics shared across the Shojiku engine.
+- `src/lib.rs` 224 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
 ### `signing` (L0) — 26 files / 2962 lines; tests 28 files / 4207 lines
@@ -177,7 +177,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 87 files / 10379 lines; tests 98 files / 14654 lines
+### `core` (L1) — 87 files / 10392 lines; tests 98 files / 14654 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -246,7 +246,7 @@ first sentence of its `//!` header.
 - `src/template/table/row.rs` 91 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
 - `src/template/visibility.rs` 75 — Params-conditional visibility: the `visible:` key every item carries.
 - `src/testing.rs` 15 — What this crate's unit tests share.
-- `src/validate.rs` 238 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
+- `src/validate.rs` 251 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
 - `src/validate/bindings.rs` 255 — Per-item scalar binding checks: `data:` keys, interpolation segments, and their format variants.
 - `src/validate/bindings/cell.rs` 195 — Array-scoped binding checks for `repeat` cell / `repeat_flow` card / table `cell:` column contents: every `data:` key and `{{key}}` segment must be a declared field of the bound array group (table-column style) — unless the binding authors `scope: document`, which is checked against the top-level scalars instead.
 - `src/validate/bindings/decl.rs` 239 — Named binding declarations (`bindings:`): does each declaration point at a real key, can its name be referenced, is it actually used, and does it quietly shadow an ambient key of the same name?
