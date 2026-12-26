@@ -49,18 +49,18 @@ name: Publish packages
 # say — is first published by hand with a personal token, then registered,
 # and only then published from here.
 #
-# Secrets, for the registries that still need one. The three Maven ones are
-# repository secrets, so the approval covers their use here, not the secrets
-# themselves:
+# Secrets, for the registries that still need one. Keep all four ONLY as
+# secrets of the `release` environment, not as repository secrets, so that
+# only a job that waited for the approval can read them:
 #   CENTRAL_API_TOKEN      Sonatype Portal user token as `user:password`
 #   GPG_PRIVATE_KEY    ASCII-armored private key (Central signs artifacts)
 #   GPG_PASSPHRASE     its passphrase
 #   SPLIT_REPO_TOKEN   fine-grained PAT, Contents: Read and write, scoped to
 #                      kengos/shojiku-php ONLY — `github.token` is scoped to
-#                      this repository and cannot push to another one.
-#                      Keep it ONLY as a secret of the `release` environment:
-#                      a repository secret works too, but a workflow on any
-#                      branch can read that one without the approval
+#                      this repository and cannot push to another one
+# In this repository a missing one fails the job that needs it, on a dry run
+# too; a fork skips the step. `publish` checks the Maven three before it
+# uploads to any registry.
 #
 # Maven stops at USER_MANAGED: the bundle uploads and validates, and the
 # final Publish click stays a human act in the Portal UI. The GitHub
@@ -224,6 +224,27 @@ jobs:
       contents: write
       id-token: write
     steps:
+      # The first step, so that a missing secret stops this job before any
+      # upload: what the steps below publish cannot be taken back. It gets
+      # only whether each secret is set, not the value. A fork skips this and
+      # the Maven upload.
+      - name: Check the Maven secrets
+        if: contains(needs.assemble.outputs.registries, 'maven') && github.repository_owner == 'kengos'
+        env:
+          HAS_CENTRAL_API_TOKEN: ${{ secrets.CENTRAL_API_TOKEN != '' }}
+          HAS_GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY != '' }}
+          HAS_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE != '' }}
+        run: |
+          missing=
+          [ "$HAS_CENTRAL_API_TOKEN" = true ] || missing="$missing CENTRAL_API_TOKEN"
+          [ "$HAS_GPG_PRIVATE_KEY" = true ] || missing="$missing GPG_PRIVATE_KEY"
+          [ "$HAS_GPG_PASSPHRASE" = true ] || missing="$missing GPG_PASSPHRASE"
+          if [ -n "$missing" ]; then
+            echo "::error::missing:$missing — add them as secrets of the \`release\` environment"
+            exit 1
+          fi
+          echo "Maven secrets present: CENTRAL_API_TOKEN GPG_PRIVATE_KEY GPG_PASSPHRASE"
+
       # By id, so that it is the artifact THIS run's `assemble` uploaded. A
       # single artifact is unpacked straight into `path`, not into a folder
       # of its name.
@@ -394,9 +415,9 @@ jobs:
             --api-key "$KEY" --source https://api.nuget.org/v3/index.json \
             $SKIP
 
-      # Skipped, with the job still green, when CENTRAL_API_TOKEN is empty.
+      # "Check the Maven secrets" above has made sure that all three are set.
       - name: Upload the Maven Central bundle (USER_MANAGED)
-        if: contains(needs.assemble.outputs.registries, 'maven') && env.KEY != ''
+        if: contains(needs.assemble.outputs.registries, 'maven') && github.repository_owner == 'kengos'
         env:
           KEY: ${{ secrets.CENTRAL_API_TOKEN }}
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}

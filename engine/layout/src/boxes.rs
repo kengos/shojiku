@@ -78,7 +78,7 @@ pub struct PlacedBox {
     /// document that triggers neither cause.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub hidden: bool,
-    /// The placement will carry at least one PDF link annotation — so a
+    /// What the placement draws carries at least one link — so a
     /// Designer can show WHERE the links are without opening every item.
     /// Like [`hidden`](Self::hidden) this is an ENUMERATION of causes, not
     /// a predicate over "the item authored a `link:`":
@@ -99,6 +99,9 @@ pub struct PlacedBox {
     ///   items, so there is nothing for an annotation to sit on; such a box
     ///   reports `hidden: true` and this flag false;
     /// - a `link:` on a COLLAPSED item, which emits no `PlacedBox` at all.
+    ///
+    /// It does not depend on clipping: an item that `overflow: hidden` cuts
+    /// away completely keeps the flag, though the PDF has no annotation for it.
     ///
     /// It says nothing about WHICH line or run carries the link, because
     /// the box addresses the item. A consumer wanting the annotation rects
