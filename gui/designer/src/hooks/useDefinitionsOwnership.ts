@@ -62,6 +62,10 @@ export function useDefinitionsOwnership({
 }: DefinitionsOwnershipOptions): DefinitionsOwnership {
   const defsEdits = editor.companion;
   const defsBase = definitions ?? stub;
+  const effectiveDefinitions = useMemo(() => {
+    const base = defsBase ?? (defsEdits.length > 0 ? EMPTY_DEFINITIONS : undefined);
+    return base === undefined ? undefined : applyDefinitionOps(base, defsEdits);
+  }, [defsBase, defsEdits]);
   // The live list is capped where a restore caps it, so a restore never drops
   // the newest edits: an edit past the cap is refused, nothing silently lost.
   // Read LIVE: two edits in one tick (a blur then a click) must each see the
@@ -74,8 +78,13 @@ export function useDefinitionsOwnership({
     }
     // The re-apply skips a refused op without a word, so ask before `op` joins
     // the list. Only an alias is a reason: an op that misses is legal there
-    // (`applyDefinitionOps`).
-    const text = applyDefinitionOps(defsBase ?? EMPTY_DEFINITIONS, current);
+    // (`applyDefinitionOps`). Applying a long list is slow, and the text on
+    // screen has it applied already, unless another edit of this tick changed
+    // the list since.
+    const text =
+      current === defsEdits && effectiveDefinitions !== undefined
+        ? effectiveDefinitions
+        : applyDefinitionOps(defsBase ?? EMPTY_DEFINITIONS, current);
     const trial = applyScratch(text, [op], MAX_TEMPLATE_BYTES);
     if (!trial.ok && trial.reason === 'aliased') {
       return 'aliased';
@@ -83,10 +92,6 @@ export function useDefinitionsOwnership({
     editor.applyAll([], { companion: next, effect: { kind: 'edit' } });
     return null;
   };
-  const effectiveDefinitions = useMemo(() => {
-    const base = defsBase ?? (defsEdits.length > 0 ? EMPTY_DEFINITIONS : undefined);
-    return base === undefined ? undefined : applyDefinitionOps(base, defsEdits);
-  }, [defsBase, defsEdits]);
   // What the engine validate/preview consumes: the engineer definitions with
   // edits folded in (always), or — blank-start — the merged workshop defs ONLY
   // once edited (a pristine/empty stub would only inject `empty_definitions`/

@@ -213,7 +213,8 @@ describe('useDefsRestructure', () => {
       keys: ['properties', name, 'title'],
       value: 'x',
     });
-    const seed = Array.from({ length: MAX_DEFS_EDITS - 1 }, (_, i) => edit(`f${i}`));
+    // All on one data item, so that the document stays small.
+    const seed = Array.from({ length: MAX_DEFS_EDITS - 1 }, () => edit('f'));
     const { result } = renderHook(() => useAll(DEFS, 1_048_576, undefined, false, seed));
     act(() => {
       expect(result.current.defs.editDefinition(edit('last'))).toBeNull();
