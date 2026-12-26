@@ -491,8 +491,10 @@ platform binaries.
   has instead of adding a second one, and no switch or text edit drops a
   declaration that is used after the 64th field of a text or a link. Choosing
   `total` from the insert menu, in an item whose `bindings:` reads another
-  field as `total`, now prints `total` and not that other field. When an item
-  can't be switched, the panel now says why.
+  field as `total`, now prints `total` and not that other field. The menu also
+  keeps a `bindings:` entry that names no field, and takes another name. A
+  switch back to text no longer brings back a mixed text kept by an older
+  switch. When an item can't be switched, the panel now says why.
 
 - **Deleting something in the Designer no longer breaks a YAML alias that
   uses it.** When an item, a key or a value held an anchor (`&d`) and an

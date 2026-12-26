@@ -383,13 +383,14 @@ resolved style.
   - `text/declModel.ts` — the READ side: `readDeclarations`
     (hostile-safe, deliberately UNCAPPED so a minted name cannot collide
     with a hidden real one), `declaredNames` (every name, `null` for one
-    whose entry names no key), `chipMetaFor` (a declaration WINS over a
-    same-named ambient field), and the two per-SURFACE name sets that keep
-    a mint from redirecting a neighbour: `otherSurfaceNames`
-    (`link.url` + spans — for an edit of `text:`) and `linkSurfaceNames`
-    (`text:` + spans — for an edit of `link.url`, the property panel's
-    `LinkField`). Each omits the surface being edited, because the commit
-    compares that one directly; both mirror `validate/bindings/decl.rs`.
+    whose entry names no key; `readDeclarations` answers the same),
+    `chipMetaFor` (a declaration WINS over a same-named ambient field),
+    and the two per-SURFACE name sets that keep a mint from redirecting a
+    neighbour: `otherSurfaceNames` (`link.url` + spans — for an edit of
+    `text:`) and `linkSurfaceNames` (`text:` + spans — for an edit of
+    `link.url`, the property panel's `LinkField`). Each omits the surface
+    being edited, because the commit compares that one directly; both
+    mirror `validate/bindings/decl.rs`.
   - `text/declMint.ts` — `mintDeclName` (TOTAL; bounded loop; never
     opens with a digit/dot) + `planReference`, the ONE decision of which
     `{name}` stands for a binding, called by the insert menus and by the

@@ -174,7 +174,8 @@ function declare(ref: Reference, need: Need, ctx: InsertContext, known: InsertCo
 
 /** Plan the `{name}` that says exactly `ref`: the key's own name when it does,
  * else the first declared name that does (one staged earlier counts), else a
- * new declaration. */
+ * new declaration. "First" is in the order written, except that names that are
+ * whole numbers come first (JavaScript's key order). */
 export function planReference(ref: Reference, ctx: InsertContext): ChipInsert {
   const need = needOf(ref, ctx.scope !== null);
   // A staged declaration is written over one of the same name.

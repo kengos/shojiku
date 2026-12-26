@@ -80,17 +80,22 @@ export function narrowDeclarations(value: unknown): ReadonlyMap<string, Declarat
   return out;
 }
 
-/** Every name `bindings:` declares, in the order written: `null` for one that
+/** Every name `bindings:` declares: `null` for one that
  * [`narrowDeclarations`] drops. The engine reads `{name}` through the map
- * whatever the entry says, so such a name is not free, nor its own key. */
+ * whatever the entry says, so such a name is not free, nor its own key. The
+ * names are in the order written, except that names that are whole numbers
+ * come first (JavaScript's key order). */
 export function declaredNames(value: unknown): ReadonlyMap<string, Declaration | null> {
   const known = narrowDeclarations(value);
   return new Map(Object.keys(record(value) ?? {}).map((name) => [name, known.get(name) ?? null]));
 }
 
 /** The declarations the item at `path` already carries. */
-export function readDeclarations(read: ReadFn, path: string): ReadonlyMap<string, Declaration> {
-  return narrowDeclarations(readRecord(read, path)?.bindings);
+export function readDeclarations(
+  read: ReadFn,
+  path: string,
+): ReadonlyMap<string, Declaration | null> {
+  return declaredNames(readRecord(read, path)?.bindings);
 }
 
 function collectNames(out: Set<string>, value: unknown): void {
@@ -201,12 +206,15 @@ export function readOtherSurfaceNames(read: ReadFn, path: string): ReadonlySet<s
 export function chipMetaFor(
   options: readonly ChipOptionRow[],
   documentOptions: readonly ChipOptionRow[],
-  declared: ReadonlyMap<string, Declaration>,
+  declared: ReadonlyMap<string, Declaration | null>,
 ): ReadonlyMap<string, ChipMeta> {
   const ambient = chipMetaMap(options);
   const atDocument = chipMetaMap(documentOptions);
   const out = new Map(ambient);
   for (const [name, decl] of declared) {
+    if (decl === null) {
+      continue;
+    }
     const source = decl.scope === 'document' ? atDocument : ambient;
     out.set(name, source.get(decl.key) ?? { label: decl.key, sample: '' });
   }

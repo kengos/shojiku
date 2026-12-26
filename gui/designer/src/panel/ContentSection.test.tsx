@@ -86,6 +86,29 @@ describe('the switch between data and text', () => {
     });
   });
 
+  it('forgets a mixed text once the item has been switched from another one', () => {
+    open(
+      page(
+        item("text: '{f1} san'\nbindings: { f1: { key: 品名, placeholder: '-', format: symbol } }"),
+      ),
+    );
+    const setData = (key: string, value: string) =>
+      act(() => {
+        session.apply({ op: 'setScalar', path: FIRST, keys: ['data', key], value });
+      });
+    switchTo('data');
+    setData('key', '品名');
+    setData('placeholder', '-');
+    setData('format', 'name');
+    switchTo('text');
+    expect(read().text).toBe('{f1:name}');
+    switchTo('data');
+    expect(read()).not.toHaveProperty('bindings.f1');
+    setData('key', '');
+    switchTo('text');
+    expect(read().text).toBe('');
+  });
+
   it('names a declaration past the fields of the row and of the document', () => {
     // `total` is a field of both, `total1` of the row only, `total2` of the
     // document only.
@@ -155,6 +178,16 @@ describe('the insert menus', () => {
     });
   });
 
+  it.each([
+    [/^Total/, 'total', "{ key: '' }", '{total1}', { total1: { key: 'total' } }],
+    [/^Product/, 'f1', "{ key: '', placeholder: keep }", '{f2}', { f2: { key: '品名' } }],
+  ])('leaves %s the name of an entry that names no field', (field, name, entry, text, added) => {
+    open(page(item(`text: a\nbindings: { ${name}: ${entry} }`)));
+    const before = (read().bindings as Record<string, unknown>)[name];
+    retype(field);
+    expect(read()).toEqual({ text, bindings: { [name]: before, ...added } });
+  });
+
   /** Add `field` at the end of the link. */
   function pickForLink(field: RegExp) {
     const url = screen.getByLabelText('Link') as HTMLInputElement;
@@ -171,6 +204,16 @@ describe('the insert menus', () => {
       text: 'a',
       link: { url: 'https://x.test/{total1}' },
       bindings: { total: { key: 'b' }, total1: { key: 'total' } },
+    });
+  });
+
+  it('leaves an entry that names no field alone in a link too', () => {
+    open(page(item("text: a\nlink: { url: 'https://x.test/' }\nbindings: { total: { key: '' } }")));
+    pickForLink(/^Total/);
+    expect(read()).toEqual({
+      text: 'a',
+      link: { url: 'https://x.test/{total1}' },
+      bindings: { total: { key: '' }, total1: { key: 'total' } },
     });
   });
 

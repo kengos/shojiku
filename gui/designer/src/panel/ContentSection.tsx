@@ -137,8 +137,11 @@ export function ContentSection(props: ItemPanelProps) {
           value={view.contentMode}
           onChange={(event) => {
             const target = event.currentTarget.value as ContentMode;
-            if (target === 'data' && loneExpression(view.text) === null) {
-              dropped.current = view.text === '' ? null : { path, text: view.text };
+            // Every switch to data decides again, so a text an earlier one
+            // kept never comes back after a later one.
+            if (target === 'data') {
+              const lost = view.text !== '' && loneExpression(view.text) === null;
+              dropped.current = lost ? { path, text: view.text } : null;
             }
             const back = dropped.current?.path === path ? dropped.current.text : '';
             const item = readRecord(controller.read, path);
