@@ -6,12 +6,14 @@
 //! with [`wrap_spans_hung`] and asserts what the wrapper documents: no
 //! character is lost or duplicated, every paragraph gives at least one line
 //! and the line count is at most the character count plus the paragraph
-//! count, a line wider than the box overflows only in its last unit that
-//! cannot be split (the characters before that unit fit the box), a hung
-//! line ends in the punctuation that hangs, and kinsoku moves a character
-//! down by at most one line.
+//! count, a line wider than the box by more than the engine's overflow
+//! slack overflows only in its last unit that cannot be split (the
+//! characters before that unit fit the box within the slack), a hung line
+//! ends in the punctuation that hangs, and kinsoku moves a character down by
+//! at most one line.
 
 use super::input::{Input, LENGTH};
+use crate::fit::OVERFLOW_EPS;
 use crate::font::{FontFace, char_width};
 use crate::wrap::{
     RichSpan, WrappedLine, is_comma_full_stop, is_thai_combining, is_thai_leading_vowel,
@@ -191,10 +193,10 @@ fn assert_moved_one_line(free: &[WrappedLine], lines: &[WrappedLine]) {
     }
 }
 
-/// A line wider than `width` overflows only in its last unit that cannot
-/// be split: the characters before that unit fit the box. Returns whether
-/// some line is wider than `width`, and whether some such line has at least
-/// one character before its last unit.
+/// A line wider than `width` by more than [`slack`] overflows only in its
+/// last unit that cannot be split: the characters before that unit fit the
+/// box within the same slack. Returns whether some line is that wide, and
+/// whether some such line has at least one character before its last unit.
 ///
 /// The width is the wrapper's own measure (one [`char_width`] per
 /// character over the character's span). A unit starts at every character
@@ -251,9 +253,10 @@ fn unit_starts(prev: char, c: char) -> bool {
         && !(is_thai_leading_vowel(prev) && !is_thai_leading_vowel(c))
 }
 
-/// The rounding slack of a sum of advances compared against `width`: the
-/// wrapper adds token by token and the harness char by char, so the two
-/// sums can differ in the last bits.
+/// How far past `width` a sum of advances still counts as fitting: the
+/// wrapper's own [`OVERFLOW_EPS`], and a rounding slack, because the wrapper
+/// adds token by token and the harness char by char, so the two sums can
+/// differ in the last bits.
 fn slack(width: f64) -> f64 {
-    1e-9 * width.max(1.0)
+    OVERFLOW_EPS + 1e-9 * width.max(1.0)
 }

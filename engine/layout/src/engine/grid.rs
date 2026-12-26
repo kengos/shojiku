@@ -17,7 +17,7 @@ use shojiku_core::{FlexDirection, Item, OptBox};
 use shojiku_layout_box::{cross_offset, gaps_total, main_spacing, span_extent, track_offsets};
 
 use crate::boxes::PlacedBox;
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::tree::LayoutItem;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 

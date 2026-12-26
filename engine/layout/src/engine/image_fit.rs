@@ -6,7 +6,7 @@ use shojiku_core::ImageFit;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 use shojiku_layout_box::{MAX_RESOLVED_PT, centered_start};
 
-use super::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::tree::{ClipShape, ImageShape, LayoutItem};
 
 /// `object-fit` math (CSS): the drawn size for an `iw × ih` asset in a

@@ -11,6 +11,7 @@ use width::{token_width, width_of};
 
 use super::hang::apply_hang;
 use super::push_out::apply_kinsoku;
+use crate::fit::exceeds;
 use crate::font::FontFace;
 use shojiku_core::{HangingPunctuation, LineBreak, TextCombine, TextOrientation};
 
@@ -77,8 +78,9 @@ impl WrappedLine {
 /// (which may sit inside any span). Returns lines of per-span pieces.
 /// Same policy as the plain wrapper it generalizes: greedy fill, CJK
 /// chars break anywhere, an over-wide token hard-breaks per char, and
-/// [`LineBreak::Normal`] applies kinsoku per paragraph. No hanging
-/// punctuation (see [`wrap_spans_hung`]).
+/// [`LineBreak::Normal`] applies kinsoku per paragraph. A line fits until
+/// its summed advances [`exceeds`] `max_width`, so it may be 0.01pt wider.
+/// No hanging punctuation (see [`wrap_spans_hung`]).
 pub fn wrap_spans(
     spans: &[RichSpan],
     max_width: f64,
@@ -171,13 +173,13 @@ fn wrap_paragraph(
 
         // Note: an empty `current` always has width 0, so the two clauses
         // collapse to "the piece fits the remaining space".
-        if current_width + piece_width <= max_width {
+        if !exceeds(current_width + piece_width, max_width) {
             current.extend(piece);
             current_width += piece_width;
             continue;
         }
 
-        if piece_width <= max_width || atomic {
+        if !exceeds(piece_width, max_width) || atomic {
             // An atomic (`all`) token wider than the whole line still
             // places whole on its own line: it draws as ONE cell, so a
             // hard-break could only desynchronize measure and draw. The
@@ -210,7 +212,7 @@ fn wrap_paragraph(
                 .is_some_and(|&(c, _)| super::thai::is_thai_leading_vowel(c))
                 && !super::thai::is_thai_leading_vowel(sc.0);
             let breakable = !super::thai::is_thai_combining(sc.0) && !after_leading_vowel;
-            if breakable && !current.is_empty() && current_width + cw > max_width {
+            if breakable && !current.is_empty() && exceeds(current_width + cw, max_width) {
                 push_line(&mut current, &mut current_width, lines);
             }
             current.push(sc);

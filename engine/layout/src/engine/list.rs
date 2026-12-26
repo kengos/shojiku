@@ -4,7 +4,7 @@
 //! a fixed slot; an auto-height list simply grows. Entries wider than
 //! the box take a per-entry ellipsis (the overflow clamp).
 
-use crate::engine::overflow::fit_count;
+use crate::fit::fit_count;
 use crate::font::{RunOptions, run_width};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use serde_json::Value;

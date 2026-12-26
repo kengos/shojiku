@@ -8,6 +8,7 @@
 mod boxes;
 mod color;
 mod engine;
+mod fit;
 mod font;
 #[doc(hidden)]
 pub mod fuzz;

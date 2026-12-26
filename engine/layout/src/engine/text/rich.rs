@@ -9,7 +9,7 @@
 mod lines;
 mod resolve;
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::style::ComputedStyle;
 use crate::tree::{DecorationSpec, LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans};

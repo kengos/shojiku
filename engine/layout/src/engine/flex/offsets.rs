@@ -9,7 +9,7 @@ use shojiku_layout_box::{
     resolve_flex_lengths,
 };
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 
 use super::super::{Atom, Basis, Ctx};
 use super::{FlexKind, FlexSpec};

@@ -12,7 +12,7 @@ use shojiku_layout_box::centered_start;
 
 use super::super::super::{Atom, Basis, Ctx};
 use super::{Cell, MIN_RUBY_PT, fit, match_entries, push_ruby_items, slice_extent};
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::font::RunOptions;
 use crate::font::vertical::{column_axis, em_right};
 use crate::style::ComputedStyle;

@@ -7,7 +7,7 @@ mod lines;
 pub(in crate::engine) use glyphs::collect_missing;
 use lines::wrap_plain;
 
-use crate::engine::overflow::{exceeds, fit_count};
+use crate::fit::{exceeds, fit_count};
 use crate::style::ComputedStyle;
 use crate::tree::{DecorationSpec, LayoutItem, TextBlock};
 use crate::wrap::WrappedLine;
