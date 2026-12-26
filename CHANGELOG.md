@@ -665,6 +665,18 @@ platform binaries.
   overflow warnings already do. Templates that sit on such a boundary can
   place later content differently and have a different number of pages.
 
+- **Text that exactly fills its line is no longer broken.** Rounding in
+  the arithmetic could make a line of text a little wider than its box, and
+  the last character or word dropped to a line of its own, without a
+  warning: nine 14.4pt characters in a 129.6pt box took two lines. The same
+  happened in vertical text, `spans` and table cells, and to padded text in
+  an `auto` grid column or a `row` that takes its width from that text. A
+  line may now be up to 0.01pt wider than its box, as the overflow warnings
+  already allow. Such text takes fewer lines than before, so content after
+  it can move up and a document can have fewer pages, a `text_overflow` or
+  `vertical_text_overflow` warning can go away, and `ellipsis` can cut less.
+  `textOverflow: shrink` can settle on a very slightly larger size.
+
 ### Security
 
 - **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
