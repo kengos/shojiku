@@ -488,6 +488,15 @@ platform binaries.
   writes `品名`. An engine too old for `bindings:` gets what `{key:format}`
   can say, as before.
 
+- **Deleting something in the Designer no longer breaks a YAML alias that
+  uses it.** When an item, a key or a value held an anchor (`&d`) and an
+  alias (`*d`) outside it used that anchor, deleting or replacing it left the
+  alias without its anchor, so saving and undo failed; with an earlier anchor
+  of the same name, the alias silently took that value instead. Such an edit
+  is now refused and changes nothing. When switching an item between data and
+  text, or editing its text, leaves a `bindings:` entry unused, that entry is
+  now kept if another item shares it.
+
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
   `ellipsis`, such a block directly in the flow was split into a page per

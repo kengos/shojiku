@@ -18,8 +18,9 @@
 // separated from the first entry by a blank line stays with the list
 // (`headComment.ts`).
 
-import type { Document, Node, YAMLSeq } from 'yaml';
-import { isAlias, isCollection, isMap, isNode, visit } from 'yaml';
+import type { Document, YAMLSeq } from 'yaml';
+import { isCollection, isMap } from 'yaml';
+import { touchesAnchors } from './anchors';
 import { keepAsListNote, lift, settle } from './headComment';
 import { inRange, inSlotRange, resolveSeq } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult } from './opTypes';
@@ -48,22 +49,6 @@ function holds(root: unknown, target: YAMLSeq): boolean {
     }
   }
   return false;
-}
-
-/** Whether `node` touches anchors at all — defines one, or aliases one.
- * A move involving none cannot change any anchor/alias pair's relative order,
- * so it needs no verification and pays nothing. */
-function touchesAnchors(node: unknown): boolean {
-  let touches = false;
-  // Collections in a parsed document hold only nodes — the same invariant
-  // `duplicateItem`'s `clone()` cast rests on — so this is total.
-  visit(node as Node, (_key, child) => {
-    if (isAlias(child) || (isNode(child) && typeof child.anchor === 'string')) {
-      touches = true;
-      return visit.BREAK;
-    }
-  });
-  return touches;
 }
 
 /** Whether the document can still be WRITTEN OUT. `eemeli/yaml` verifies

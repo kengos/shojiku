@@ -62,7 +62,8 @@ export interface DeclarationBatchInput extends CommitInput {
  * A declaration is pruned only when the old text referenced it, the new text
  * does not, and no other surface of the item still does — so a chip deleted
  * from the text takes its declaration with it while an externally authored or
- * link-URL-only one is left alone. It exists by construction (it was read from
+ * link-URL-only one is left alone. One that another item shares through a YAML
+ * anchor stays too (`unlessAliased`). It exists by construction (it was read from
  * the item's own map), so the `removeKey` can never fail the batch with
  * `key_not_found`; an unreadable item yields no declarations and therefore no
  * prune at all, and a text past the display-side expression cap stands the
@@ -104,7 +105,7 @@ export function declarationBatch(input: DeclarationBatchInput): readonly Op[] {
   const before = new Set(interpolationKeys(oldText));
   for (const name of declared.keys()) {
     if (before.has(name) && !used.has(name) && !others.has(name)) {
-      ops.push({ op: 'removeKey', path, keys: ['bindings', name] });
+      ops.push({ op: 'removeKey', path, keys: ['bindings', name], unlessAliased: true });
     }
   }
   return ops;

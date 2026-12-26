@@ -4,6 +4,7 @@
 // splice, so a refusal leaves the document untouched.
 
 import type { Document, Node } from 'yaml';
+import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
 import { resolveSeqForInsert } from './opCreate';
 import { inRange, inSlotRange, resolveSeq } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult } from './opTypes';
@@ -79,6 +80,9 @@ export function applySeqOp(doc: Document, op: SeqOp): OpResult {
       const { items } = resolved.seq;
       if (!inRange(op.index, items.length)) {
         return fail('index_out_of_range', `remove ${op.index} out of range for ${clip(op.path)}`);
+      }
+      if (aliasedFromOutside(doc, items[op.index])) {
+        return fail('invalid_value', ALIASED_REFUSAL);
       }
       // The emptied sequence is kept (`items: []`), never pruned — removal
       // stays reversible and a flow body with zero items is valid wire.

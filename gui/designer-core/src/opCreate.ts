@@ -4,7 +4,17 @@
 // auto-create is DEFERRED behind a thunk so index validation can still refuse
 // with the document untouched. The read-only counterparts live in `opTarget.ts`.
 
-import { type Document, isMap, isScalar, isSeq, Scalar, type YAMLMap, type YAMLSeq } from 'yaml';
+import {
+  type Document,
+  isMap,
+  isNode,
+  isScalar,
+  isSeq,
+  Scalar,
+  type YAMLMap,
+  type YAMLSeq,
+} from 'yaml';
+import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
 import { checkKeys, findPairByKey, resolveMap } from './opTarget';
 import { clip, fail, OK, type OpError, type OpResult } from './opTypes';
 import { parsePath, toYamlPath } from './path';
@@ -63,7 +73,11 @@ export function resolveSeqForInsert(doc: Document, path: string): InsertResolve 
  * mutation-safe: pass one walks the EXISTING chain and fails on a non-map
  * intermediate (the only place that can happen — once a key is missing every
  * key below it is missing too) without mutating; pass two creates the remaining
- * (all-missing) maps. So a failure returns with the document untouched. */
+ * (all-missing) maps. So a failure returns with the document untouched.
+ *
+ * Between the passes the value about to be replaced is checked for anchors an
+ * alias elsewhere uses. `setScalar` over a scalar is not a replacement:
+ * `writeLeaf` keeps the anchor. */
 export function setLeaf(
   doc: Document,
   path: string | undefined,
@@ -90,6 +104,12 @@ export function setLeaf(
       return fail('not_a_map', `${clip(intermediates[cursor])} is not a map`);
     }
     map = child;
+  }
+  const previous =
+    cursor === intermediates.length ? findPairByKey(map, keys[keys.length - 1])?.value : undefined;
+  const keepsAnchor = isScalar(previous) && !isNode(leaf);
+  if (!keepsAnchor && aliasedFromOutside(doc, previous)) {
+    return fail('invalid_value', ALIASED_REFUSAL);
   }
   for (; cursor < intermediates.length; cursor++) {
     const fresh = doc.createNode({}) as unknown as YAMLMap;

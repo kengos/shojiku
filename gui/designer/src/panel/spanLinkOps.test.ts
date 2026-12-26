@@ -87,7 +87,7 @@ describe('spanLinkCommitOps', () => {
       { op: 'removeKey', path: 'sections.body.items[0].spans[0]', keys: ['link'] },
       // The declaration the cleared URL orphaned goes with it — same prune rule
       // as every other surface, and it addresses the ITEM, where bindings live.
-      { op: 'removeKey', path: PATH, keys: ['bindings', 'f1'] },
+      { op: 'removeKey', path: PATH, keys: ['bindings', 'f1'], unlessAliased: true },
     ]);
   });
 

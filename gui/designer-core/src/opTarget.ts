@@ -5,7 +5,16 @@
 // before touching anything. The resolvers that CREATE a missing target live in
 // `opCreate.ts`.
 
-import { type Document, isMap, isScalar, isSeq, type Pair, type YAMLMap, type YAMLSeq } from 'yaml';
+import {
+  type Document,
+  isMap,
+  isScalar,
+  isSeq,
+  type Node,
+  type Pair,
+  type YAMLMap,
+  type YAMLSeq,
+} from 'yaml';
 import { clip, fail, OK, type OpError, type OpResult, pathLabel } from './opTypes';
 import { parsePath, toYamlPath } from './path';
 
@@ -40,6 +49,13 @@ export function resolveMap(doc: Document, path: string | undefined): MapResolve 
     return { ok: false, error: { code: 'not_a_map', message: `${clip(path)} is not a map` } };
   }
   return { ok: true, map: node };
+}
+
+/** The nodes a path goes through before the one it names, from the root down
+ * (none when `path` is absent). The path must resolve. */
+export function nodesAbove(doc: Document, path: string | undefined): readonly Node[] {
+  const steps = path === undefined ? [] : toYamlPath(parsePath(path));
+  return steps.map((_, index) => doc.getIn(steps.slice(0, index)) as Node);
 }
 
 export function resolveSeq(doc: Document, path: string): SeqResolve {
