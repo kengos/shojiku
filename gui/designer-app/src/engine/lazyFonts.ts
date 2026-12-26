@@ -2,10 +2,11 @@
 // whose document needs an absent (heavy) pack reports it via a diagnostic; this
 // fetches the absent packs in the background, injects them, reloads the subset
 // store, and signals the app to re-render with the upgraded fonts. The trigger
-// is (`missing_glyph` OR `unknown_font_family`) — the typed diagnostic CODE
-// (never message parsing) — intersected with the non-empty absent set.
+// is (`missing_glyph` OR `unknown_font_family` OR `layout_findings_omitted`) —
+// the typed diagnostic CODE (never message parsing) — intersected with the
+// non-empty absent set.
 //
-// Both codes matter: a rare-glyph document produces `missing_glyph` (the loaded
+// The first two both matter: a rare-glyph document produces `missing_glyph` (the loaded
 // faces lack a glyph), but a preset that AUTHORS a lazy-tier `fontFamily` never
 // does — the family is absent at boot, so the engine reports
 // `unknown_font_family` and falls back to a face that HAS the glyphs. Widening
@@ -13,6 +14,9 @@
 // non-empty: fetching the heavy pack is the right disambiguation even when the
 // unknown family is a genuine typo, since after the upgrade the diagnostic
 // either clears (it was the lazy pack) or persists truthfully (it was a typo).
+//
+// `layout_findings_omitted` says the layout found more than it lists, so either
+// of the two can be among what is not listed.
 //
 // A single-flight guard fetches the WHOLE absent set once and never retries
 // after success/error. The fetch set is the boot-derived pack list, NEVER
@@ -40,6 +44,16 @@ export const MISSING_GLYPH = 'missing_glyph';
  * lazy-tier family emits this — not `missing_glyph` — until its pack loads. */
 export const UNKNOWN_FONT_FAMILY = 'unknown_font_family';
 
+/** The diagnostic code that says the layout found more than its list holds: a
+ * font finding can be among the rest. */
+export const LAYOUT_FINDINGS_OMITTED = 'layout_findings_omitted';
+
+const UPGRADE_TRIGGERS: readonly string[] = [
+  MISSING_GLYPH,
+  UNKNOWN_FONT_FAMILY,
+  LAYOUT_FINDINGS_OMITTED,
+];
+
 export type LazyStatus = 'idle' | 'fetching' | 'upgraded' | 'error';
 
 export interface LazyFontLoaderDeps {
@@ -58,7 +72,7 @@ export interface LazyFontLoaderDeps {
 }
 
 function hasUpgradeTrigger(diagnostics: Diagnostics): boolean {
-  return diagnostics.items.some((d) => d.code === MISSING_GLYPH || d.code === UNKNOWN_FONT_FAMILY);
+  return diagnostics.items.some((d) => UPGRADE_TRIGGERS.includes(d.code));
 }
 
 /** Holds the fetch→inject→reload state for the absent font packs. Stable across

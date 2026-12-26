@@ -124,6 +124,28 @@ describe('LazyFontLoader.observe', () => {
     expect(engine.subsetCalls).toBe(1);
   });
 
+  it('upgrades when the layout says it found more than it lists', async () => {
+    const loader = new LazyFontLoader({
+      engine: fakeEngine(),
+      fonts: fakeFonts(),
+      packIds: () => ['ipamj-mincho'],
+      absentPackIds: ['ipamj-mincho'],
+    });
+    const omitted: Diagnostics = {
+      items: [
+        {
+          severity: 'warning',
+          code: 'layout_findings_omitted',
+          category: 'limits',
+          message: '',
+          args: { max: 1000, count: 1 },
+        },
+      ],
+    };
+    expect(await loader.observe(omitted)).toBe(true);
+    expect(loader.status).toBe('upgraded');
+  });
+
   it('stays idle on unknown_font_family when there are no absent packs', async () => {
     const fonts = fakeFonts();
     const loader = new LazyFontLoader({

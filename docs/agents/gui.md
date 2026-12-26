@@ -611,7 +611,8 @@ renders), so image-bearing presets preview correctly. The engine is booted **per
 `engineLocale`, so switching the UI locale never strands the engine on the
 wrong font packs; the **fetch→inject→reload lazy font loop** rides the
 shipped subset seam (`loadFontsSubset` returns the absent heavy packs; a
-`missing_glyph` OR an `unknown_font_family` diagnostic triggers a
+`missing_glyph`, an `unknown_font_family` or a `layout_findings_omitted`
+diagnostic (either of the first two can be among what is not listed) triggers a
 single-flight background fetch that re-injects the FULL pack set — the
 engine consumes injected packs on each load — and swaps the transport
 identity so the preview upgrades without user action). The

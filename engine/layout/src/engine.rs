@@ -125,9 +125,8 @@ struct Ctx<'a, 'b> {
     /// repeated binding warns once, not per row.
     warned_formats: std::collections::HashSet<String>,
     /// Row `conditionalStyles` entries already warned about, keyed by
-    /// code + entry path. Every body row evaluates every entry, so a long
-    /// bound array would otherwise build one duplicate per row before the
-    /// output dedup ever collapses them.
+    /// code + entry path. Every body row evaluates every entry, so without
+    /// this a long bound array would report one duplicate per row.
     warned_row_conditions: std::collections::HashSet<String>,
     /// Remaining budget for placements the flex walk makes a SECOND
     /// time — see `flex::MAX_REFLOW_PLACEMENTS` for what spends it and

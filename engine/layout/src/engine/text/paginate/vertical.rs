@@ -7,9 +7,9 @@
 //! (`SplitChrome::overflow_warned`) is not split: the whole block is placed
 //! on one page. The builder warns it when not even one column fits
 //! (`visible`, `shrink` and `ellipsis`), and when a plain block's `shrink`
-//! still overflows at its floor. A plain block whose `shrink` or `ellipsis` made the columns fit has
-//! nothing to split. A `spans` block models neither policy, so it paginates
-//! like `visible`.
+//! still overflows at its floor. A plain block whose `shrink` or `ellipsis`
+//! made the columns fit has nothing to split. A `spans` block models neither
+//! policy, so it paginates like `visible`.
 
 use crate::boxes::PlacedBox;
 use crate::engine::overflow::{exceeds, fit_count};
