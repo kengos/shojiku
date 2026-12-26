@@ -140,7 +140,7 @@ export function ContentSection(props: ItemPanelProps) {
             // Every switch to data decides again, so a text an earlier one
             // kept never comes back after a later one.
             if (target === 'data') {
-              const lost = view.text !== '' && loneExpression(view.text) === null;
+              const lost = loneExpression(view.text) === null;
               dropped.current = lost ? { path, text: view.text } : null;
             }
             const back = dropped.current?.path === path ? dropped.current.text : '';
