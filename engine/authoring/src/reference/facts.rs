@@ -40,7 +40,13 @@
 //!   the template or its data ([`refs`]); on a name-or-inline-map shape
 //!   (`FormatRef`) it is the string form that is the reference;
 //! - `x-shojiku-capability` on a node an older engine may not carry
-//!   ([`capabilities`]);
+//!   ([`capabilities`]), and where it has the key but not all of it
+//!   ([`capabilities::partial`]): `x-shojiku-value-capabilities` on a choice,
+//!   the capability of each value that came later than the choice, and
+//!   `x-shojiku-style-capabilities` on a surface, for each style key that
+//!   came later there, the capabilities that must all be present. Both are
+//!   needed on top of the key's own. On `Item.text.spans` they are about the
+//!   text item's `style:` when it has spans, on `Span` about each span's;
 //! - `x-shojiku-value-kind` on a value whose meaning its JSON type does not
 //!   carry — a colour string, a 0–1 fraction ([`kinds`]);
 //! - `x-shojiku-form` on the two forms of a line endpoint, so a panel can
@@ -141,6 +147,7 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
     for (node, key) in capabilities::gated(catalog) {
         out.push(ext(node, "x-shojiku-capability", Value::String(key)));
     }
+    out.extend(capabilities::partial::extensions());
     out.push(ext("PointSpec.@x", "x-shojiku-form", json!("point")));
     out.push(ext("PointSpec.@item", "x-shojiku-form", json!("anchor")));
     out

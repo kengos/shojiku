@@ -1,6 +1,7 @@
 //! The fuzz corpora for the formatter doors (the two pack manifests, the
-//! date-pattern renderer and the bytes-first pack resolvers), replayed
-//! through the same public entry points and harnesses the fuzz targets call.
+//! date-pattern renderer, the number layouts and the bytes-first pack
+//! resolvers), replayed through the same public entry points and harnesses
+//! the fuzz targets call.
 //!
 //! Same contract as the core suite: nothing in CI builds `engine/fuzz`, so
 //! this is what keeps corpus and targets honest between on-demand runs, and
@@ -83,6 +84,25 @@ fn every_date_pattern_seed_renders_within_its_bounds() {
         .count();
     // Positive control: a zero means every seed stopped before the renderer.
     assert!(rendered >= 1, "no date-pattern seed renders");
+}
+
+#[test]
+fn every_number_layout_seed_is_filled_as_written() {
+    let seeds = corpus("formatter_amounts");
+    assert!(
+        seeds.len() >= 5,
+        "the committed number-layout seeds are missing"
+    );
+    let compared = seeds
+        .iter()
+        .filter(|text| shojiku_formatter::fuzz::number_layouts(text) == 5)
+        .count();
+    // Positive control: every committed seed reaches all five comparisons.
+    assert_eq!(
+        compared,
+        seeds.len(),
+        "a number-layout seed does not reach all five comparisons"
+    );
 }
 
 #[test]

@@ -381,6 +381,8 @@ TRIVY_IMAGE  := aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a
 # top-level `Digest:`). A changed SHOJIKU_BUILDKIT_IMAGE applies only to a
 # builder created after the change: an existing builder keeps the buildkit
 # image it was created with until `docker buildx rm shojiku` removes it.
+# The image workflows (.github/workflows/) give the builders of their pushing
+# jobs this same value; raise both by hand (Dependabot sees neither).
 SHOJIKU_BUILDER := shojiku
 export SHOJIKU_BUILDER
 export SHOJIKU_BUILDKIT_IMAGE := moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c

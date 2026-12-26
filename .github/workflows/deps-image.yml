@@ -162,17 +162,21 @@ jobs:
     permissions:
       contents: read
       packages: write
+    # This job can push images, so its actions and the images they run are pinned.
     steps:
       # The head commit of a pull request (not the merge commit checked out by
       # default), so the key is the one the gates compute from the same tree.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # Equals SHOJIKU_BUILDKIT_IMAGE in the Makefile; raise both by hand (Dependabot does not see it).
+          driver-opts: image=moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -212,7 +216,7 @@ jobs:
       # attestation manifest would otherwise turn each digest into an index.
       # No build cache: the key is already the cache key, and the whole image
       # is one build.
-      - uses: docker/build-push-action@v7
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: build
         if: steps.recheck.outputs.skip == 'false'
         with:
@@ -234,7 +238,7 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/digests"
           touch "${RUNNER_TEMP}/digests/${DIGEST#sha256:}"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.recheck.outputs.skip == 'false'
         with:
           name: digests-${{ matrix.arch }}
@@ -261,17 +265,21 @@ jobs:
       # next to the image.
       id-token: write
       attestations: write
+    # This job can push images, so its actions and the images they run are pinned.
     steps:
       # The head commit of a pull request (not the merge commit checked out by
       # default), so the key is the one the gates compute from the same tree.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
-      - uses: docker/setup-buildx-action@v4
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          # Equals SHOJIKU_BUILDKIT_IMAGE in the Makefile; raise both by hand (Dependabot does not see it).
+          driver-opts: image=moby/buildkit:v0.35.1@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -288,7 +296,7 @@ jobs:
           exists=$(scripts/deps-tag-exists.sh "$IMAGE" "$KEY")
           echo "skip=${exists}" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         if: steps.recheck.outputs.skip == 'false'
         with:
           path: ${{ runner.temp }}/digests
@@ -335,7 +343,7 @@ jobs:
       # same-repository pull request's run signs it as well, so the attestation
       # shows that a deps-image.yml run of this repository built the image, not
       # that main did.
-      - uses: actions/attest-build-provenance@v4
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         id: attest
         if: steps.recheck.outputs.skip == 'false' || steps.attested.outputs.attested == 'false'
         with:

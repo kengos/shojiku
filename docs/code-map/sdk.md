@@ -234,11 +234,16 @@ map above for what each MEANS.
   testable against a library that only ever reports revision 1.
 - `TemplateRoot.cs` — same union-of-platforms rules, with `[GeneratedRegex]`
   source generators; containment checks existence explicitly and compares
-  STRUCTURALLY (a sibling `root-evil` beats a prefix compare). `Canonical`
-  TRIMS the trailing separator: .NET's `Path.GetFullPath` preserves one where
-  the other six SDKs' realpath equivalents drop it, so a root written
-  `templates/` used to contain nothing at all.
-- `Shojiku.Tests/` — xunit against the REAL library, 20 suites / **231 tests**,
+  STRUCTURALLY (a sibling `root-evil` beats a prefix compare). It compares, and
+  opens the files through, what `RealPath.cs` answers.
+- `RealPath.cs` — the `realpath` the framework lacks, with no ruby counterpart:
+  it follows the links from the filesystem root down, one segment at a time (at
+  most 40 links and 4,096 segments in all). `..` in the configured path is
+  applied as text first; `..` in a link's target is applied once the links
+  before it are followed, and refused after what is not a directory. It drops
+  the trailing separator, so `templates/` is the same root as `templates`; a
+  missing path is not an error here.
+- `Shojiku.Tests/` — xunit against the REAL library, 21 suites / **257 tests**,
   100% line coverage. One xunit COLLECTION, so the process-wide `Configuration`
   cannot leak between tests and the key generator runs once. Generated code is
   excluded from coverage by attribute (the regex generator's state machine is
@@ -366,7 +371,8 @@ are only where node differs.
 - `templateRoot.ts` — the same union-of-platforms rules; containment uses
   `fs.realpath` (which DOES reject a missing path) plus a structural
   `path.relative` test, since a prefix compare is beaten by a sibling
-  `root-evil`. Hostile control characters are written as ESCAPES in both the
+  `root-evil` (only a first SEGMENT that is `..` means outside; `..shared` is
+  an ordinary name). Hostile control characters are written as ESCAPES in both the
   regex and the fixtures — a raw byte makes the file binary-classified and
   silently absent from every `grep`.
 - **The lockfile is COMMITTED here, unlike ruby's** — and that is a
@@ -389,7 +395,7 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 19 suites / **200 tests**, 100% on
+- `test/` — vitest against the REAL addon, 19 suites / **211 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's 18 spec
   files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates
@@ -544,6 +550,10 @@ both subprocess SDKs script.
   environment composed by `env.go`. `requireReport` is the ABI check's
   counterpart — one `capabilities` call per binary, MUTEX-guarded because a
   Go client is documented as safe for concurrent use.
+- `templateroot.go` — the same union-of-platforms rules, resolving to PATHS.
+  `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
+  answers a relative path with a relative one, and leaves `..` to it: only the
+  start of the path goes through `filepath.Abs`, which removes `..` as text.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the

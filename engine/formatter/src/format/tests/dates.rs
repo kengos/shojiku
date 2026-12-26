@@ -302,3 +302,44 @@ fn pack_name_reads_the_preferred_list_then_the_fallback_then_nothing() {
     assert_eq!(pack_name(&preferred, &fallback, 1), Some(&"F1".to_string()));
     assert_eq!(pack_name(&preferred, &fallback, 2), None);
 }
+
+#[test]
+fn a_signed_part_makes_a_date_invalid() {
+    let pack = ja_pack();
+    for value in ["+2024-01-01", "2024-+1-+1", "2024-01-+1", "-5-01-01"] {
+        for field_type in [FieldType::Date, FieldType::Datetime] {
+            let err = format_value(
+                &json!(value),
+                Some(&spec(field_type)),
+                None,
+                FormatContext::default(),
+                &pack,
+            )
+            .expect_err(value);
+            assert_eq!(
+                err.to_string(),
+                format!("value `{value}` is not a valid datetime (RFC 3339 expected)")
+            );
+        }
+    }
+}
+
+#[test]
+fn an_untyped_value_with_a_signed_part_is_a_plain_string() {
+    let pack = ja_pack();
+    for value in ["+2024-01-01", "2024-+1-+1", "2024-01-+1", "-5-01-01"] {
+        assert_eq!(fmt(&json!(value), None, None, &pack), value);
+    }
+}
+
+#[test]
+fn a_date_need_not_be_zero_padded() {
+    let pack = ja_pack();
+    let out = fmt(
+        &json!("2024-1-1"),
+        Some(&spec(FieldType::Date)),
+        None,
+        &pack,
+    );
+    assert_eq!(out, "2024/01/01(月)");
+}
