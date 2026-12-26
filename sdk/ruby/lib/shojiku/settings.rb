@@ -9,15 +9,18 @@ module Shojiku
   # keeps the precedence rules in one readable place instead of spread across
   # a constructor.
   #
-  # Everything is built lazily and memoized: a bytes-first application never
-  # configures a template root, and demanding one at construction would refuse
-  # a legitimate client.
+  # The collaborators are built lazily and memoized: a bytes-first application
+  # never configures a template root, and demanding one at construction would
+  # refuse a legitimate client. {DefinitionsFile} is the exception, built at
+  # once: it needs nothing but the setting, and a name no template could use
+  # is reported when the client is built, template root or not.
   class Settings
     attr_reader :lang
 
     def initialize(**overrides)
       @config = Shojiku.config.merge(overrides)
       @lang = @config.lang
+      @definitions_file = DefinitionsFile.new(@config.definitions_file)
     end
 
     # A copy that renders in `lang`, for {Client#with_lang}. Everything
@@ -61,7 +64,7 @@ module Shojiku
       return @template_root if defined?(@template_root)
 
       root = @config.templates || env["SHOJIKU_TEMPLATE_ROOT"]
-      @template_root = root ? TemplateRoot.new(root) : nil
+      @template_root = root ? TemplateRoot.new(root, definitions_file: @definitions_file) : nil
     end
 
     protected

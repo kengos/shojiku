@@ -32,10 +32,14 @@ module Shojiku
   class Client
     ANCHOR_FORMS = "`anchors:` (paths) or `anchors_pem:` (bytes)"
 
-    def initialize(templates: nil, font_dirs: nil, locale_dirs: nil, lang: nil, library: nil,
-                   logger: nil, strict: nil, providers: nil, env: nil)
+    # `definitions_file:` names the file each template's definitions are in,
+    # in place of `definitions.yml`, for the whole template root. Once it is
+    # given, every template must have that file.
+    def initialize(templates: nil, definitions_file: nil, font_dirs: nil, locale_dirs: nil,
+                   lang: nil, library: nil, logger: nil, strict: nil, providers: nil, env: nil)
       @settings = Settings.new(
-        templates:, font_dirs:, locale_dirs:, lang:, library:, logger:, strict:, providers:, env:
+        templates:, definitions_file:, font_dirs:, locale_dirs:, lang:, library:, logger:,
+        strict:, providers:, env:
       )
       @engine = Engine.new(@settings.library)
     end
