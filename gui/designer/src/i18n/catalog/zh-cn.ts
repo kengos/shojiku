@@ -318,7 +318,7 @@ export const zhCn: LanguageCatalog = {
       '选择“文本”可输入不变的文字，选择“数据”则从参数中取值，内容会随数据自动更新。',
     'help.style.title': '值来自哪里',
     'help.style.body':
-      '留空的装饰控件仍会显示，因为它会继承所应用的样式或文档默认值。每个字段下方的提示会显示实际生效的值及其来源。',
+      '未设置的项目会显示实际使用的值。下方的一行说明该值的来源：所应用的样式、上一级或文档默认值。没有注明来源时，就是标准值。',
     'help.placementChild.title': '坐标的起点',
     'help.placementChild.body': 'X 和 Y 从该元素所在容器的左上角开始计算。',
     'help.placement.title': '坐标的起点',

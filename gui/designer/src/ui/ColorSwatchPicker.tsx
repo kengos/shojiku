@@ -16,8 +16,8 @@ import { TipBubble } from './TipBubble';
 export interface ColorSwatchPickerProps {
   /** The trigger's accessible name. */
   readonly label: string;
-  /** The id of an element describing the trigger — a caller's hover hint that
-   * belongs in the DESCRIPTION channel rather than in the name. */
+  /** The id of an element describing the trigger — such as the line
+   * that says where its color comes from. Not part of the name. */
   readonly describedBy?: string;
   /** The effective color (`''` = unset — the chip renders the paper token). */
   readonly value: string;

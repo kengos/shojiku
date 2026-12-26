@@ -378,8 +378,8 @@ re-inventing them:
   definition — are `StepperInput`, `SeededField`, `fields.tsx`,
   `TableTextCells` and `toolbar/TypographyGroup`'s font-size box; the last
   carries an `originHint`, so it is the likeliest next opt-in and the one where
-  the trade-off must be re-judged rather than assumed. The band editors' origin
-  hints are the worked example of both.
+  the trade-off must be re-judged rather than assumed. `data/ItemListPane`'s
+  undo hint is the worked example of the `id`.
   The bubble is width-bounded, because a label may interpolate a
   document-derived name.
   **Constraint to know**: the bubble is `absolute` inside its wrapper, so a

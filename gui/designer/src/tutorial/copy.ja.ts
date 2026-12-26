@@ -128,7 +128,7 @@ export const COPY_JA: Record<string, string> = {
   'topic-placement.unpin':
     'もう一度「自動」を押すと固定が解除され、元の並びに戻ります（再フロー）。位置は自動で計算し直されます。',
   'topic-style.origin':
-    '「御請求書」をクリックし、右パネルの「装飾」タブを開きます。自分の値を持たない項目には、実効値とその出どころ（スタイル「タイトル」由来、親要素から継承、文書の既定値由来）を示す行が付きます。',
+    '「御請求書」をクリックし、右パネルの「装飾」タブを開きます。未設定の項目には、実際に使われる値が表示されます。その値がスタイルなどから来ているときは、下に出どころ（スタイル「タイトル」由来、親要素から継承、文書の既定値由来）が出ます。',
   'topic-style.update':
     'まず「タイトル」スタイル自体を更新します。タイトルのサイズを変えてから、書式バーの「スタイル」→「「タイトル」を選択に合わせて更新」を選ぶと、変えた書式がスタイルに移り、そのスタイルを使っている箇所がまとめて追従します。',
   'topic-style.override':
@@ -152,7 +152,7 @@ export const TOPIC_SUBTITLES_JA: Record<string, string> = {
   'topic-table': 'Excel から表を貼り付け',
   'topic-footer': 'ヘッダー帯、ページ番号',
   'topic-placement': '固定と自動を切り替えて再フロー',
-  'topic-style': '由来バッジの見分け、スタイル一括更新',
+  'topic-style': '値の出どころの見分け、スタイル一括更新',
 };
 
 /** Launcher section headers + the trust-note intro. */

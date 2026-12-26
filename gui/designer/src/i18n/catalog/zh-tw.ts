@@ -318,7 +318,7 @@ export const zhTw: LanguageCatalog = {
       '選擇「文字」可輸入不變的文字，選擇「資料」則從參數取值，內容會隨資料自動更新。',
     'help.style.title': '值來自哪裡',
     'help.style.body':
-      '留空的裝飾控制項仍會顯示，因為它會繼承所套用的樣式或文件預設值。每個欄位下方的提示會顯示實際生效的值及其來源。',
+      '未設定的項目會顯示實際使用的值。下方的一行說明該值的來源：所套用的樣式、上一層或文件預設值。沒有註明來源時，就是標準值。',
     'help.placementChild.title': '座標的起點',
     'help.placementChild.body': 'X 與 Y 從此元素所在容器的左上角開始計算。',
     'help.placement.title': '座標的起點',

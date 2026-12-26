@@ -137,7 +137,7 @@ const PLACEMENT = topic('topic-placement', CHAPTER_SEEDS.ch3, [
 ]);
 
 // Style & format provenance — this document's title uses the "title" style
-// (already bold, 21pt). Order: read the origin badge → update the style and
+// (already bold, 21pt). Order: read where a value comes from → update the style and
 // watch it follow → override directly so the origin flips to "this element"
 // and following stops (the reverse order would let the override hide the
 // update and contradict the story). ch1.bold/size/style collide with the

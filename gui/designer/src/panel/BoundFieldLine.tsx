@@ -47,8 +47,8 @@ export function BoundField({
             <span className="sj-chip-label">{option.label}</span>
           </span>
           {/* Separated, not just spaced: read cold, `[今回納品数] 数量 61` looks like
-          one run of text whose pill stops halfway. The dot is the same one the
-          origin badge uses to list a value's attributes. */}
+          one run of text whose pill stops halfway. The dot sets the
+          type apart as an attribute of the value. */}
           <span aria-hidden="true">·</span>
           <span className="whitespace-nowrap">
             {typeLabelKey === undefined ? option.type : t(typeLabelKey)}

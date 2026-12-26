@@ -1050,12 +1050,18 @@ presence is not a text binding.
 - `panel/valueInEffect.ts` (pure) — `valueInEffect(effective, initial)` →
   `{ value, source }`: what removing the item's own value leaves, and the place in
   the document that made it (`style` with its name / `container` / `document`;
-  `null` for a value of the engine). `panel/SourceLine.tsx` draws the source: a
+  `null` for a value of the engine); `sourceOf(effective)` is the place alone.
+  `panel/SourceLine.tsx` draws the source: a
   button to the document settings for a style and the defaults
   (`DefaultsSection`, `hooks/useDocViews.ts`), text for a container.
   `panel/UnsetNote.tsx` — what is said under an unset field: the placeholder's
   value as a hidden description (not every screen reader reads a placeholder)
-  and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say.
+  and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say, `hasVisibleNote`
+  whether one can see it. `panel/UnsetField.tsx` puts that note under a
+  hand-made field and describes the control with it; `panel/StyleSelect.tsx` is
+  the select over one style key (its unset row names the value, `unsetLabel`).
+  Both take the initial value from `engineDefault(key, type)`. Suite:
+  `itemValueSources.test.tsx`, through the real panel.
 - **A field = a label layout + an input component that draws no label.** The
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
   `FormatPickerInput` and `CheckInput` take a required `id`; `SelectInput` an
@@ -1110,7 +1116,7 @@ presence is not a text binding.
   (`ItemDecorationSections`) and nowhere else for a non-table item. Options are the registry's names UNION the ones
   the item already carries, so a name deleted from the registry still
   renders ticked and can be removed; a plain OWN-VALUE read, with no
-  cascade and no origin badge, because `authored()` looks nowhere else.
+  cascade and no source line, because `authored()` looks nowhere else.
 - `panel/charGridMarkup.ts` + `panel/CharGridMarkupField.tsx` — the
   content-interpretation switch (`markup: aozora`), on the CONTENT tab
   because it decides what the bound text MEANS. `Markup` has exactly one
@@ -1303,15 +1309,16 @@ presence is not a text binding.
   `TextCombineUpright` editor.
 - `panel/TypesettingSection.tsx` — `typesettingParts(props, i18n)` → the
   section's summary, `?` and body (or `null` when the type gets no key): one
-  inherited-select per key (own value, `withAuthored`, `OriginBadge` with the
-  option LABEL via its `valueLabel`), ONE visibility predicate — a key shows
+  inherited-select per key (`panel/StyleSelect.tsx`, with the item's `type` for
+  the engine's initial value), ONE visibility predicate — a key shows
   when the item authors it, or when it is offered and honoured in the mode the
   item reads now (so the vertical-only pair while horizontal, and hanging
   punctuation in horizontal spans, never hide an authored value) — and a note
   when a
   circled (`mark:`) text is vertical — the engine skips the circle there. The
-  unreadable 縦中横 row's own label names the 「not set」 row (composed from
-  its label key, brackets dropped); the origin line keeps the short label. Both
+  unreadable 縦中横 row's own label quotes the text of the unset row, which is
+  how to remove it. A `char_grid` ignores an inherited 縦中横, so its unset row
+  is then plain 「not set」. Both
   decoration tabs wrap it in their own `PanelSection` (`item.typesetting`,
   `table.typesetting`).
 - `panel/TextLookFields.tsx` — letter spacing (stepper, `letterSpacingOp`),
@@ -1323,7 +1330,7 @@ presence is not a text binding.
   `DecorationBoxes.tsx`, value in / value out, shared with the catalog
   section's `TextDecoration` composite) and vertical alignment (select),
   each gated by type AND
-  capability; `withAuthored` keeps a legal out-of-set authored value visible as
+  capability; `withAuthored` (`panel/choiceFields.tsx`) keeps a legal out-of-set authored value visible as
   itself (the closed-control-over-open-vocabulary rule), shared by the overflow
   selects. `letterSpacing` and the six typesetting keys are resolved through
   the cascade as INHERITED keys (`toolbar/effective` asks the key catalog which keys
@@ -1335,7 +1342,8 @@ presence is not a text binding.
   carried is `null`, so a converted view is never written back untouched;
   `fractionFromPercent` is the typed-percent → fraction rule both it and the
   catalog section's `percent` control use),
-  `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
+  `initialOpacity(type)` (the engine's, as a percentage), `steppedOpacity`,
+  `toggledDecoration` (one decoration checkbox's next value,
   shared with the catalog section's `TextDecoration` editor), and the ▲▼ op
   builders.
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
@@ -1570,10 +1578,9 @@ presence is not a text binding.
     it sits in the table-style section under the banner reporting it as
     ineffective and offering to clear it (`IneffectiveFillBanner`, rendered with
     or without `table.style`, so the section exists whenever a fill does),
-    rather than hiding a key the panel could then never remove. Each unset style field carries
-    a `panel/OriginBadge.tsx` effective-value hint (resolved value — or its
-    option label, through `valueLabel` — + origin default/style/inherited + a
-    to-document-settings jump; the engine-floor origin shows no jump).
+    rather than hiding a key the panel could then never remove. Each unset style field shows
+    the value the item renders with IN the field and, under it, only the place in
+    the document that made it (`UnsetField` / `StyleSelect` above).
 - `panel/TableColumnsSection.tsx` — the body of the 「Columns」 section for a
   selected table (no heading of its own): source rebinding via the array-group
   picker, then per-column label / ▲▼ reorder / delete / a plain-text kind
@@ -1849,8 +1856,8 @@ conditional rules the next section owns).
   unset) and `readTableStyle` → `{header, headerFill, row, zebra,
   ineffectiveFill, hiddenHeader}` (`hiddenHeader` reads `=== true`, so a
   document putting `"true"`/`1`/`{}` there cannot light the control up). `headerFill` is packaged as the same `EffectiveValue` the
-  item style fields use, so an UNSET header fill renders through the shared
-  `OriginBadge` as the engine floor `#ededed` rather than as a blank swatch;
+  item style fields use, so an UNSET header fill renders as the
+  engine floor `#ededed` rather than as a blank swatch;
   `TABLE_HEADER_FILL` mirrors `engine/layout/src/engine/table.rs` and a
   drift-guard test reads that file. Colours are reported VERBATIM — the render
   site decides what may become CSS.
@@ -1931,7 +1938,7 @@ conditional rules the next section owns).
   there) — and `TableBandFields` uses it only for a `'table'` `ValignHost`
   (`headerValignHost`/`bodyValignHost` map the engine's two keys; `'own'` is an
   engine with the header key alone, whose cells never fall back);
-  `documentOrigin(eff)` is the badge predicate. A column needs none of this —
+  A column needs none of this —
   it has a path, so `toolbar/cascade` already puts the row band and the table
   under it. `backgroundColor` travels none of these ANCESTOR layers (it does not
   inherit): a cell looks like it carries the row band's fill because the row
@@ -1959,23 +1966,18 @@ conditional rules the next section owns).
   layers under it out to the table (never past it), so a column over a `top`
   band shows `top` and re-picking `middle` authors it. The
   shared parts — `AlignSegment`, `VAlignSegment` (unset = `middle`, via
-  `alignWire`'s `fallback`), `BandToggle`, `HintLabel`, `OriginLine`,
-  `floorHint` — live in `panel/bandFieldParts.tsx`. Every
+  `alignWire`'s `fallback`), `BandToggle`, `BandField` (a control and the
+  `UnsetField` note under it, the source as text) — live in `panel/bandFieldParts.tsx`. Every
   control shows its CASCADE-EFFECTIVE state — the toolbar's semantics, so a
   column whose row band is bold shows a CHECKED box — and therefore authors
   through `toolbar/wire`; a control rendering an inherited value over a raw
-  set/clear either does nothing when clicked or makes the value jump. Origin is
-  told twice over by weight: a value the DOCUMENT made (named style / ancestor /
-  `defaults.style`) gets the shared `OriginBadge` LINE, a value the ENGINE floor
-  made gets a hover bubble that is ALSO the control's `aria-describedby` target
-  (the hover group is the whole FIELD, so pointing at the control shows it, and
-  the origin is a DESCRIPTION rather than part of the name — a name is re-read
-  on every visit, and these three always resolve), because
-  `textAlign`/`color`/`fontWeight`
-  always resolve and a line apiece would be permanent chrome saying nothing. The
-  header band's floor FILL is the deliberate exception and keeps its line —
-  `#ededed` is a grey nobody authored (a header group passes its band fill the
-  same way). SIX hosts render it: the header band, the body band, a column's
+  set/clear either does nothing when clicked or makes the value jump. A
+  value the DOCUMENT made (named style / ancestor / `defaults.style`) gets a
+  line that names its source and describes the control (`aria-describedby`, not
+  part of the name — a name is re-read on every visit). A value the ENGINE
+  starts at gets no line: the control shows it, the header band's `#ededed`
+  included, whose swatch has the colour in words beside it
+  (`ruleInputs.tsx`'s `SwatchRow` over `ColorValue`). SIX hosts render it: the header band, the body band, a column's
   cells (`ColumnForm`), one row-condition rule (`RuleControls`), one header group
   (`GroupStyleFields`) and the table (`TableTextSection`). The column sheet's
   per-column row (`TableColumnCells`) takes `AlignSegment` alone from
@@ -2053,7 +2055,7 @@ conditional rules the next section owns).
     and chips, own-property walk via `pickerModel`'s `step`, strings and numbers
     only, a value too long to show whole SKIPPED rather than truncated).
   - `ruleInputs.tsx` — `SwatchRow`, the labelled colour row the band and rule
-    editors compose.
+    editors compose (`ColorValue`: the swatch and its colour in words).
 - `panel/rowConditionsModel.ts` (pure, READ) — `readRawEntries`/
   `readRowConditions`/`valueFormFor`/`openedRule` (the open rule, `null` once
   an undo took it away); a hostile entry still yields a row

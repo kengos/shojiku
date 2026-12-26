@@ -367,7 +367,7 @@ export const en: LanguageCatalog = {
       'Choose Text to type words that stay the same, or Data to pull a value from your data so it updates automatically.',
     'help.style.title': 'Where a value comes from',
     'help.style.body':
-      'A blank decoration control still renders — it inherits from an applied style or the document default. The hint under each field shows the effective value and its source.',
+      'A setting left unset shows the value the element renders with. The line under it says where that value comes from: an applied style, the level above or the document defaults. Where no source is given, it is the standard value.',
     'help.placementChild.title': 'Where coordinates start',
     'help.placementChild.body':
       'X and Y are measured from the top-left corner of the container this element sits in.',

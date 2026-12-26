@@ -266,9 +266,9 @@ describe('the chip’s contrast ring', () => {
   });
 
   it('describes its trigger when given an id, without touching the NAME', () => {
-    draw({ describedBy: 'origin-hint' });
+    draw({ describedBy: 'source-line' });
     const trigger = screen.getByRole('button', { name: 'Fill' });
-    expect(trigger.getAttribute('aria-describedby')).toBe('origin-hint');
+    expect(trigger.getAttribute('aria-describedby')).toBe('source-line');
   });
 
   it('leaves aria-describedby off when no hint is given', () => {

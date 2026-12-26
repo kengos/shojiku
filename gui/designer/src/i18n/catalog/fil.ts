@@ -142,7 +142,7 @@ export const fil: LanguageCatalog = {
       'Piliin ang "Teksto" para sa mga salitang hindi nagbabago, o "Datos" para kumuha ng halaga mula sa iyong datos na awtomatikong nag-uupdate.',
     'help.style.title': 'Saan nagmumula ang halaga',
     'help.style.body':
-      'Lumalabas pa rin ang blangkong kontrol ng dekorasyon — minana nito ang inilapat na estilo o ang default ng dokumento. Ipinapakita ng pahiwatig sa ilalim ng bawat field ang epektibong halaga at pinagmulan nito.',
+      'Ipinapakita ng setting na hindi itinakda ang halagang talagang ginagamit. Sinasabi ng linya sa ilalim nito kung saan galing ang halaga: sa inilapat na estilo, sa antas sa itaas o sa default ng dokumento. Kung walang nakasulat na pinagmulan, ito ang karaniwang halaga.',
     'help.placementChild.title': 'Saan nagsisimula ang mga coordinate',
     'help.placementChild.body':
       'Sinusukat ang X at Y mula sa itaas-kaliwang sulok ng lalagyan kung saan nakalagay ang elementong ito.',
