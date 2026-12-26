@@ -326,14 +326,19 @@ bound lifecycle and module split as ruby.
   `packagedFrom` takes the loader as a parameter so a test can hand it a real
   jar; it and `requireAbi` are split out so their refusals can be exercised.
 - `TemplateRoot.java` — containment uses `toRealPath()` (which DOES raise for a
-  missing path) and a structural parent walk. A named definitions file must be
+  missing path) and a structural parent walk. The root is resolved once per
+  `resolve`; the template directory, `templates.yml` and the definitions file
+  each go through `inside`, which refuses with its caller's kind and message.
+  While no name is set, a `definitions.yml` that is not a regular file or a link
+  that leads nowhere is no definitions. A name Java cannot make a path of is
+  `template_not_found`. A named definitions file must be
   `Files.isRegularFile` before it is opened, and is decoded with a
   `CharsetDecoder` that REPORTs; the cause text is the exception's `toString`,
   since a file-system exception's message may be only a path.
 - `NameRules.java` — pure: the union-of-platforms rules. `DefinitionsFile.java`
   — pure: the configured value in, `name` + `required` out, built eagerly by
   `Settings`; an unusable name is `UsageException`.
-- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **321
+- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **351
   tests**, 100% line coverage via jacoco. One surefire fork, tests serial, so
   process-wide `Configuration` cannot leak. Fixture templates are copies of
   ruby's; hostile control characters are written as Java ESCAPES

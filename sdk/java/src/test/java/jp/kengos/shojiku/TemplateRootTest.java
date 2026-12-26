@@ -119,6 +119,18 @@ class TemplateRootTest extends Fixtures {
     assertNotFound(client().build().generate(name, null));
   }
 
+  @ParameterizedTest
+  // The second is a directory that IS there, so the root is what is missing.
+  @ValueSource(strings = {"receipt", ".."})
+  void anyNameIsNotFoundInARootThatIsNotThere(String name) {
+    assertNotFound(client().templates(TEMPLATES + "/absent").build().generate(name, null));
+  }
+
+  @Test
+  void nothingIsFoundInARootJavaCannotMakeAPathOf() {
+    assertNotFound(client().templates(TEMPLATES + "/a\uD800").build().generate("receipt", null));
+  }
+
   @Test
   void aLinkToItselfIsNotFound() throws IOException {
     Path root = Files.createTempDirectory("shojiku-loop");

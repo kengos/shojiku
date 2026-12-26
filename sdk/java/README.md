@@ -176,6 +176,12 @@ control character, or a reserved Windows device name (`CON`, `NUL`,
 outside the root through a symlink is refused too. A refused name is a
 failed result, not an exception.
 
+`templates.yml` and the definitions file must be inside the root once their
+links are followed, too. A link to another place in the root works. A link
+that leads out of it is a failed result, of kind `template_escapes_root` for
+`templates.yml` and `definitions_escapes_root` for the definitions file. Keep
+shared files inside the root; the root itself may be a link.
+
 ### Naming the definitions file
 
 If your definitions file has another name, for example because another
@@ -198,10 +204,8 @@ the builder argument wins.
   `definitions.yml`, name it here.
 - **Templates can share one file through a link inside the root**, such as
   `src/main/templates/receipt_ja/definitions.json` →
-  `../_shared/definitions.json`. A link that leads out of the root is a
-  failed result of kind `definitions_escapes_root`. On Windows, Git may
-  check a link out as a small text file; set `core.symlinks` to `true`
-  before you clone.
+  `../_shared/definitions.json`. On Windows, Git may check a link out as a
+  small text file; set `core.symlinks` to `true` before you clone.
 - The name follows the rules for template names, and a name made only of
   dots and spaces, such as `..`, is refused too. It is your application's
   setting rather than part of a request, so a bad one throws

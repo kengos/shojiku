@@ -7,7 +7,6 @@ import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -37,11 +36,18 @@ final class TemplateRoot {
     return path;
   }
 
-  /** Resolve {@code name}, or throw {@link RejectedException} naming why it will not. */
+  /**
+   * Resolve {@code name}, or throw {@link RejectedException} naming why it will not.
+   *
+   * <p>The root is followed ONCE, and everything below is looked up in and compared with that
+   * answer: a root that is a link may be moved to another release meanwhile, and nothing in the old
+   * one has left it.
+   */
   Sources resolve(String name) {
     reject(name);
-    Path real = contained(name);
-    return new Sources(read(real.resolve(TEMPLATE_FILE)), definitions(real), real.toString());
+    Path root = realRoot();
+    Path real = contained(root, name);
+    return new Sources(template(root, real), definitions(root, real), real.toString());
   }
 
   private static void reject(String name) {
@@ -55,19 +61,41 @@ final class TemplateRoot {
     }
   }
 
-  private Path contained(String name) {
+  private Path realRoot() {
+    try {
+      return Paths.get(path).toRealPath();
+    } catch (IOException | RuntimeException error) {
+      throw notFound(error);
+    }
+  }
+
+  private static Path contained(Path root, String name) {
     try {
       // Made into a path in here: Java refuses to for a name no file can have.
-      return inside(
-          Paths.get(path, name),
-          "template_escapes_root",
-          "the template resolves outside the template root");
+      return templateInside(root, root.resolve(name));
     } catch (RejectedException refused) {
       throw refused;
     } catch (IOException | RuntimeException error) {
-      throw new RejectedException(
-          "template_not_found", "no template by that name", String.valueOf(error.getMessage()));
+      throw notFound(error);
     }
+  }
+
+  private static RejectedException notFound(Exception error) {
+    return new RejectedException(
+        "template_not_found", "no template by that name", String.valueOf(error.getMessage()));
+  }
+
+  private static Path templateInside(Path root, Path file) throws IOException {
+    return inside(
+        root, file, "template_escapes_root", "the template resolves outside the template root");
+  }
+
+  private static Path definitionsInside(Path root, Path file) throws IOException {
+    return inside(
+        root,
+        file,
+        "definitions_escapes_root",
+        "the definitions file resolves outside the template root");
   }
 
   /**
@@ -83,8 +111,7 @@ final class TemplateRoot {
    * @throws RejectedException when it is outside, as the caller words it
    * @throws IOException when nothing is there, or it cannot be reached
    */
-  private Path inside(Path file, String kind, String message) throws IOException {
-    Path root = Paths.get(path).toRealPath();
+  private static Path inside(Path root, Path file, String kind, String message) throws IOException {
     Path real = file.toRealPath();
     if (!isInside(real, root)) {
       throw new RejectedException(kind, message);
@@ -106,38 +133,52 @@ final class TemplateRoot {
     return false;
   }
 
-  private static String read(Path file) {
+  private static String template(Path root, Path directory) {
     try {
-      return Files.readString(file, StandardCharsets.UTF_8);
-    } catch (IOException | RuntimeException error) {
-      throw new RejectedException(
-          "template_unreadable",
-          "the template could not be read",
-          String.valueOf(error.getMessage()));
+      return read(templateInside(root, directory.resolve(TEMPLATE_FILE)));
+    } catch (IOException error) {
+      throw unreadableTemplate(error);
     }
   }
 
-  private static String optional(Path file) {
-    return Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) || Files.isRegularFile(file)
-        ? read(file)
-        : null;
+  private static String read(Path real) {
+    try {
+      return Files.readString(real, StandardCharsets.UTF_8);
+    } catch (IOException | RuntimeException error) {
+      throw unreadableTemplate(error);
+    }
   }
 
-  private String definitions(Path directory) {
+  private static RejectedException unreadableTemplate(Exception error) {
+    return new RejectedException(
+        "template_unreadable",
+        "the template could not be read",
+        String.valueOf(error.getMessage()));
+  }
+
+  // Outside the root is refused, a directory included. Inside it, anything but a regular file is no
+  // definitions, and so is a link that leads nowhere.
+  private static String optional(Path root, Path file) {
+    Path real;
+    try {
+      real = definitionsInside(root, file);
+    } catch (IOException error) {
+      return null;
+    }
+    return Files.isRegularFile(real) ? read(real) : null;
+  }
+
+  private String definitions(Path root, Path directory) {
     return definitions.required()
-        ? required(directory)
-        : optional(directory.resolve(definitions.name()));
+        ? required(root, directory)
+        : optional(root, directory.resolve(definitions.name()));
   }
 
   // A definitions file the application named. Read through the path the containment check answered
   // for, so what was checked is what is opened.
-  private String required(Path directory) {
+  private String required(Path root, Path directory) {
     try {
-      Path real =
-          inside(
-              directory.resolve(definitions.name()),
-              "definitions_escapes_root",
-              "the definitions file resolves outside the template root");
+      Path real = definitionsInside(root, directory.resolve(definitions.name()));
       // Asked before opening: opening a FIFO blocks until something writes to it.
       if (!Files.isRegularFile(real)) {
         throw unreadableDefinitions("the file is not a regular file");
