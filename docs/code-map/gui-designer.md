@@ -543,6 +543,8 @@ lists name the destructured stable fields, never `editor` itself.
   selects the surviving neighbour. A table's header group is removed through
   `panel/tableSettingsOps`' `removeHeaderGroupOp`, so the last one takes the
   `headerGroups` key with it — the same file the group form's button leaves.
+- `hooks/useDiagnosticFix.ts` — a diagnostics quick-fix's op batch as one
+  `applyAll`, so one undo step.
 - `hooks/useSelectionShortcuts.ts` — the window keydown effect over pure
   `shortcuts.ts`, guarded by `isEditableTarget` (exported here, and
   re-exported from `Designer.tsx`). Escape's deselect also stands down for a
