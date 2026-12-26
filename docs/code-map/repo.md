@@ -567,8 +567,8 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   rule's WORDING is present: a model that has loaded a skill quotes it back, so
   a grep-shaped grader passes for free.
 - `mk/` — Makefile includes, ONE FILE PER SCOPE: `engine.mk`, `gui.mk`,
-  `site.mk`, `sdk.mk`, `docker.mk`, `hooks.mk`, `secrets.mk`, `skills.mk`, `investigate.mk`, `proof.mk`
-  (ten — `ls mk/` is the check). Each holds both halves of
+  `site.mk`, `sdk.mk`, `docker.mk`, `hooks.mk`, `secrets.mk`, `skills.mk`, `investigate.mk`, `proof.mk`,
+  `release.mk` (eleven — `ls mk/` is the check). Each holds both halves of
   its GATES — the public `<scope>:<job>` wrapper and the private
   `_<scope>-<job>` target carrying the recipe; a NON-gate target (the two
   model-calling ones in `skills.mk`, the `docker:clean:*` housekeeping in
@@ -647,6 +647,15 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   count so a rule that silently stops matching fails instead of reading
   clean, and a self-test runs the real scanner over a known-bad fixture
   (one case per rule, both escape hatches) before the tree is touched.
+  `check-publish-workflow.py` — `make release:check`, CI job `versions`, host
+  python3 + PyYAML, not in `make verify`: what has to stay true of
+  `publish-packages.yml` (trigger, approval, per-job permissions and secrets in
+  the table `JOBS`, pinned actions, `cargo publish --no-verify`, no container
+  or services in a publishing job, no publish after a failed build), and that no other workflow uses its secrets or the
+  `release` environment. `problems(files)` maps file names and contents to the
+  list of problems and does no I/O; `main` reads the folder, prints and sets
+  the exit code. A job missing from `JOBS` gets no permission and no secret.
+  `check_publish_workflow_test.py` runs first in the same target.
   `gate-diagnose.sh` — the failure READER beside `gate-culprits.sh`:
   culprits answer WHICH FILE, or for a failed quiet `docker-build.sh` build
   WHICH STEP (the `docker build failed at step #N` heading + that step's
