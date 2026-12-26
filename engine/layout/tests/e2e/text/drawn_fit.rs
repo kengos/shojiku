@@ -230,3 +230,16 @@ fn horizontal_spans_do_not_hang_so_their_full_stop_is_measured() {
     let (spans, _) = run(&spans, json!({}));
     assert_eq!(lines(&spans), [["国国", "国。"]]);
 }
+
+#[test]
+fn a_full_stop_allow_end_need_not_hang_counts_in_the_aligned_line() {
+    for (align, x) in [("right", 5.0), ("center", 2.5)] {
+        let style = format!(
+            "textAlign: {align}, hangingPunctuation: allow_end, fontFamily: biz-ud-gothic, textSpacingTrim: normal"
+        );
+        let (doc, _) = run(&text("「国」「国」。", "w: 60", &style, ""), json!({}));
+        let block = text_blocks(&doc.pages[0])[0];
+        assert_eq!(line_texts(block), ["「国」「国」。"], "{align}");
+        assert_eq!(block.lines[0].x, x, "{align}");
+    }
+}
