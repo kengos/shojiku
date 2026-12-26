@@ -133,6 +133,14 @@ platform binaries.
   and the first 1,000 warnings of the layout. When the layout finds more, one
   `layout_findings_omitted` warning follows them, and its `count` is how many
   more it found. With 1,000 or fewer of each, nothing changes.
+- Preparing the images of a render, preview or inspect has the same two
+  limits: at most the first 1,000 errors and the first 1,000 warnings are
+  reported, and one `asset_findings_omitted` warning counts the rest. A
+  problem that several rows share is now returned once also when an image
+  error refuses the document, and `prepare_assets` and
+  `prepare_assets_injected` of `shojiku-image` return each distinct
+  diagnostic once. With 1,000 or fewer of each and no image error, what a
+  render, preview or inspect returns does not change.
 - The functions of `shojiku-layout-box` that report a diagnostic
   (`resolve_x`, `resolve_y`, `resolve_bounds_x`, `resolve_bounds_y`,
   `resolve_edges` and `ResolvedBox::resolve`) take `&mut impl DiagnosticSink`,

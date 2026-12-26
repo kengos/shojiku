@@ -177,6 +177,8 @@ export const zhCn: LanguageCatalog = {
       '模板验证最多报告前 {max} 个错误和前 {max} 个警告；另外还发现 {count} 个问题',
     layout_findings_omitted:
       '布局最多报告前 {max} 个错误和前 {max} 个警告；另外还发现 {count} 个问题',
+    asset_findings_omitted:
+      '准备图片时最多报告前 {max} 个错误和前 {max} 个警告；另外还发现 {count} 个问题',
     document_metadata_control_chars: '`document.{key}` 含有控制字符；不会写入 PDF',
     document_metadata_too_long: '`document.{key}` 超过 {max} 字节；不会写入 PDF',
     invalid_document_language:

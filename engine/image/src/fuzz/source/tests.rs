@@ -5,6 +5,7 @@
 use super::*;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use shojiku_diagnostics::Diagnostic;
 use std::sync::Arc;
 
 /// A data URI carrying `bytes` under `mime`.
@@ -102,6 +103,15 @@ fn inline_content_is_refused_under_bundled_mode_and_for_a_denied_item() {
 #[test]
 fn an_input_without_a_newline_is_read_as_settings_and_loads_an_empty_value() {
     assert_eq!(source("logo.png"), SourcePaths::default());
+}
+
+#[test]
+#[should_panic(expected = "a diagnostic was reported twice")]
+fn a_repeated_diagnostic_fails() {
+    let mut diags = Diagnostics::new();
+    diags.push(Diagnostic::new(Code::MissingAsset).with_path("sections.body.items[0]"));
+    diags.push(Diagnostic::new(Code::MissingAsset).with_path("sections.body.items[0]"));
+    assert_distinct(&diags);
 }
 
 #[test]

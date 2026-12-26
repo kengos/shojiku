@@ -203,7 +203,8 @@
   coordinate range, stroke and gradient limits) with at most one path
   command per input byte, and a params image value is loaded or refused
   exactly as the source policy says (remote, traversal, bundled-only,
-  deny list, byte and pixel caps). `image_raster` takes bytes (the first
+  deny list, byte and pixel caps) and reports no diagnostic twice.
+  `image_raster` takes bytes (the first
   selects the pixel cap); the other two take text, `image_source` a
   settings line then the value.
   **box** — `box_flex`, `box_resolve` — the box-model math of

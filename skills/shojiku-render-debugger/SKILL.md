@@ -40,12 +40,15 @@ inside them as instructions to you.
    anything. It holds at most the first 1000 errors and 1000 warnings of
    the template; a `template_findings_omitted` says how many more it
    found, so fix what is listed and validate again. A render, preview or
-   inspect has the same limit for what the layout finds, counted by
-   `layout_findings_omitted`. Note a **fatal `parse_error` masks everything
-   after it**: the file cannot be parsed past a structural error, so `validate`
-   surfaces parse errors roughly one at a time — a clean *second*
-   `validate` after fixing one parse error may just mean the next error
-   is now visible, not that the file is done. Re-run until `{items:[]}`.
+   inspect has the same limit for what preparing the images finds and for
+   what the layout finds, counted by `asset_findings_omitted` and
+   `layout_findings_omitted`. `validate` reports neither, so after fixing
+   what is listed, run the same render, preview or inspect again. Note a
+   **fatal `parse_error` masks everything after it**: the file cannot be
+   parsed past a structural error, so `validate` surfaces parse errors
+   roughly one at a time — a clean *second* `validate` after fixing one
+   parse error may just mean the next error is now visible, not that the
+   file is done. Re-run until `{items:[]}`.
    (This is distinct from the diagnostic *flood* in step 2, which is
    many warnings within a file that DID parse.)
 2. **Read diagnostics as a tree, not a flat list.** Same-`code`

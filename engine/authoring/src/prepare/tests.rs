@@ -151,6 +151,33 @@ sections:
 }
 
 #[test]
+fn an_asset_error_every_row_shares_is_returned_once() {
+    let tmpl = r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 0, w: 500, h: 700 }
+    items:
+      - type: table
+        data: { key: rows }
+        columns: [{ data: { key: photo }, type: image, width: 100 }]
+"#;
+    let row = r#"{"photo": "https://example.com/a.png"}"#;
+    let refused = run(tmpl, &format!(r#"{{"rows": [{row}, {row}, {row}]}}"#)).unwrap_err();
+    assert_eq!(
+        listed(&refused),
+        [(
+            "remote_asset_unsupported",
+            Some("sections.body.items[0]"),
+            "remote image `https://example.com/a.png` is not fetched by the engine; \
+             bundle the file with the template instead"
+                .to_owned()
+        )]
+    );
+}
+
+#[test]
 fn gates_layout_errors() {
     // Thousands of rows in a tiny region exceed the page cap — a layout-stage
     // error, not a validation one.
@@ -191,6 +218,36 @@ fn missing(key: usize) -> (&'static str, Option<&'static str>, String) {
         Some("sections.body.items[0]"),
         format!("params do not contain `k{key}`"),
     )
+}
+
+#[test]
+fn a_render_lists_what_validation_then_the_images_then_the_layout_reported() {
+    let tmpl = format!(
+        "{}      - type: image\n        data: {{ key: photo }}\n        box: {{ w: 50, h: 50 }}\n",
+        with_text("{注}")
+    );
+    let prepared = run(&tmpl, r#"{"photo": "data:image/png;base64,AAAA"}"#).unwrap();
+    let expected = [
+        (
+            "interpolation_key_charset",
+            Some("sections.body.items[0]"),
+            "`{注}` prints literally: an interpolation key accepts only A-Z a-z 0-9 _ . — \
+             declare a name under `bindings` to bind this key"
+                .to_owned(),
+        ),
+        (
+            "invalid_image_data",
+            Some("sections.body.items[1]"),
+            "inline image: unsupported or malformed image data: unrecognized image format"
+                .to_owned(),
+        ),
+        (
+            "missing_asset",
+            Some("sections.body.items[1]"),
+            "image asset `dyn:photo` was not loaded; item skipped".to_owned(),
+        ),
+    ];
+    assert_eq!(listed(&prepared.diagnostics), expected);
 }
 
 const VALIDATION_OMITTED: &str = "validation reported at most the first 1000 errors and \

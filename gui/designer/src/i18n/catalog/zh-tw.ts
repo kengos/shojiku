@@ -177,6 +177,8 @@ export const zhTw: LanguageCatalog = {
       '範本驗證最多回報前 {max} 個錯誤和前 {max} 個警告；另外還發現 {count} 個問題',
     layout_findings_omitted:
       '版面最多回報前 {max} 個錯誤和前 {max} 個警告；另外還發現 {count} 個問題',
+    asset_findings_omitted:
+      '準備影像時最多回報前 {max} 個錯誤和前 {max} 個警告；另外還發現 {count} 個問題',
     document_metadata_control_chars: '`document.{key}` 含有控制字元；不會寫入 PDF',
     document_metadata_too_long: '`document.{key}` 超過 {max} 位元組；不會寫入 PDF',
     invalid_document_language:

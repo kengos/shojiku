@@ -6,6 +6,7 @@ mod column_cells;
 mod document_scope;
 mod dynamic_assets;
 mod injected_assets;
+mod omitted;
 mod repeat_cells;
 mod static_assets;
 

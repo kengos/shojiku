@@ -231,6 +231,8 @@ export const ja: LanguageCatalog = {
       'テンプレートの検証で報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
     layout_findings_omitted:
       'レイアウトで報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
+    asset_findings_omitted:
+      '画像の準備で報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
     document_metadata_control_chars:
       '`document.{key}` に制御文字が含まれています。PDF には書き込まれません',
     document_metadata_too_long:

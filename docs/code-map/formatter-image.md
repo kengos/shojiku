@@ -269,7 +269,10 @@ the manifest wire's key list) lives in `docs/engine/`
   inheritance with a cycle guard, focal point.
 - `svg/gradient/parse.rs` — per-element + `<stop>` attribute/`style=`
   parsing.
-- `prepare.rs` — `prepare_assets` root: the template+params walk. The
+- `prepare.rs` — `prepare_assets` root: the template+params walk. Every
+  function below it reports into one `DiagnosticCollector` limited to
+  `MAX_ASSET_FINDINGS` per severity, and `asset_findings_omitted` counts
+  the rest (`tests/omitted.rs`). The
   top-level `image_items` walk also descends into every per-element cell
   (repeat/repeat_flow cells AND a table column's `cell:`) via the
   `in_cell` flag, collecting images whose source is SHARED across
@@ -323,7 +326,7 @@ the manifest wire's key list) lives in `docs/engine/`
   through `prepare_assets_injected` with a policy line — remote never
   loads, a bundled path loads exactly when confined and injected within
   the caps, traversal is reported, disallowed inline content gets no
-  asset. `tree::assert_tree` is the ONE check of `svg/bound.rs`'s limits
+  asset, no diagnostic is reported twice. `tree::assert_tree` is the ONE check of `svg/bound.rs`'s limits
   on an accepted tree (viewBox size, point range, stroke and gradient
   limits, at most one path command per input byte), shared by all three;
   `bound.rs`'s constants and `MAX_GRADIENT_STOPS` are `pub(crate)`,

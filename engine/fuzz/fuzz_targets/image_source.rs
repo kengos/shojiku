@@ -5,8 +5,8 @@
 //! with `/`, and names an injected file within the byte and pixel caps, a
 //! `..` or absolute path is reported as traversal, a denied item or
 //! disallowed inline content gets no asset, every asset is within the
-//! caps, and a second load of the same value gives the same asset and the
-//! same diagnostics.
+//! caps, no diagnostic is reported twice, and a second load of the same value
+//! gives the same asset and the same diagnostics.
 //!
 //! The harness is in `shojiku_image::fuzz`, where the corpus replay test
 //! runs the same code.

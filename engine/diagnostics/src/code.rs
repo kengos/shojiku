@@ -236,6 +236,7 @@ diagnostic_codes! {
     TooManyDocumentEntries = "too_many_document_entries", Warning, Limits, "`document.{key}` lists {count} entries (over the {max} cap); only the first {max} are written";
     TemplateFindingsOmitted = "template_findings_omitted", Warning, Limits, "validation reported at most the first {max} errors and {max} warnings in the template, and found {count} more";
     LayoutFindingsOmitted = "layout_findings_omitted", Warning, Limits, "layout reported at most the first {max} errors and {max} warnings, and found {count} more";
+    AssetFindingsOmitted = "asset_findings_omitted", Warning, Limits, "image preparation reported at most the first {max} errors and {max} warnings, and found {count} more";
     LinkUrlTooLong = "link_url_too_long", Warning, Limits, "link URL exceeds {max} bytes; link dropped";
     QrContentTooLong = "qr_content_too_long", Warning, Limits, "qr_code content is {bytes} bytes (over the {max} cap); item skipped";
     CharGridClamped = "char_grid_clamped", Warning, Limits, "grid {columns}×{lines} is outside 1..={max} cells per sheet; clamped to {clamped_columns}×{clamped_lines}";

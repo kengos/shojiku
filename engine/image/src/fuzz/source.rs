@@ -10,9 +10,9 @@
 //! exactly when it has no `..` or root component and names an injected
 //! file within the caps, and a `..` or absolute path is reported as
 //! traversal; a denied item, or inline content the policy does not allow,
-//! becomes no asset; an asset is within the byte and pixel caps; and a
-//! second load of the same value gives the same asset and the same
-//! diagnostics.
+//! becomes no asset; an asset is within the byte and pixel caps; no
+//! diagnostic is reported twice; and a second load of the same value gives
+//! the same asset and the same diagnostics.
 
 use super::tree::assert_tree;
 use crate::policy::{AssetMode, AssetPolicy};
@@ -116,12 +116,20 @@ pub fn source(input: &str) -> SourcePaths {
         summary(&store) == summary(&again) && diags == again_diags,
         "loading the same value twice gave different results"
     );
+    assert_distinct(&diags);
     let asset = store.get(ASSET_KEY).map(|a| &a.kind);
     let codes: Vec<Code> = diags.items.iter().map(|d| d.code).collect();
     if let Some(kind) = asset {
         assert_caps(kind, value, &policy);
     }
     check_rules(value.trim(), asset, &codes, &policy)
+}
+
+/// Asserts that no diagnostic is reported twice.
+fn assert_distinct(diags: &Diagnostics) {
+    let mut once = diags.clone();
+    once.dedup();
+    assert!(once == *diags, "a diagnostic was reported twice");
 }
 
 /// Asserts the rule for the value's source form and returns which branch
