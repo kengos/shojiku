@@ -23,11 +23,19 @@ function doc(item: string, styles = ''): string {
 `;
 }
 
-function Harness({ text, capabilities }: { text: string; capabilities?: readonly string[] }) {
+function Harness({
+  text,
+  capabilities,
+  path,
+}: {
+  text: string;
+  capabilities?: readonly string[];
+  path: string;
+}) {
   const editor = useEditor(text);
   return (
     <I18nProvider locale="en">
-      <PropertyPanel controller={editor} path={P} capabilities={capabilities} />
+      <PropertyPanel controller={editor} path={path} capabilities={capabilities} />
       <pre data-testid="doc">{editor.text}</pre>
       <button type="button" data-testid="undo" onClick={editor.undo}>
         undo
@@ -36,8 +44,8 @@ function Harness({ text, capabilities }: { text: string; capabilities?: readonly
   );
 }
 
-function open(text: string, capabilities?: readonly string[]) {
-  render(<Harness text={text} capabilities={capabilities} />);
+function open(text: string, capabilities?: readonly string[], path = P) {
+  render(<Harness text={text} capabilities={capabilities} path={path} />);
 }
 
 function mock(node: unknown): EditorController {
@@ -245,6 +253,17 @@ describe('the vertical-text note', () => {
         '{ type: text, text: 猫, mark: {}, styleNames: [tate] }',
         'styles:\n  tate: { writingMode: vertical_rl }\n',
       ),
+    );
+    expect(screen.getByText(VERTICAL_NOTE)).not.toBeNull();
+  });
+
+  it('follows a vertical writing mode inherited from a repeat cell', () => {
+    open(
+      doc(
+        '{ type: repeat, data: { key: rows }, cell: { style: { writingMode: vertical_rl }, items: [{ type: text, text: 猫, mark: {} }] } }',
+      ),
+      undefined,
+      `${P}.cell.items[0]`,
     );
     expect(screen.getByText(VERTICAL_NOTE)).not.toBeNull();
   });
