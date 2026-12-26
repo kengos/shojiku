@@ -95,7 +95,7 @@ jobs:
           [[ $key =~ ^[0-9a-f]{16}$ ]] || { echo "not a key: $key" >&2; exit 1; }
           echo "key=$key" >> "$GITHUB_OUTPUT"
 
-      - uses: docker/login-action@v4
+      - uses: docker/login-action@v4.8.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
