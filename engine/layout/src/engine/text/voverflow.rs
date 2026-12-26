@@ -121,7 +121,8 @@ pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64
 /// column count fits `content_w` (the column width scales as
 /// `size * lh_mult`). Returns the floor even if it still overflows — the
 /// caller detects that by re-measuring and warns. Each probe is one
-/// wrap pass by the per-character estimate; [`largest_fitting_size`], the bisection the horizontal fit
+/// wrap pass by the per-character estimate;
+/// [`largest_fitting_size`], the bisection the horizontal fit
 /// (`fit_font_size`) also calls, bounds the number of probes.
 pub(super) fn fit_columns_size(
     v: &VWrap,

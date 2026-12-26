@@ -1,7 +1,8 @@
 //! Lengths along the wrapping axis — the measurement half of the
 //! styled-char engine, tate-chu-yoko-aware: the per-char and per-token
-//! estimates the greedy fill adds up, and the length a line is drawn at. Split from
-//! [`super`] (the tokenize/assemble half) for the line budget.
+//! estimates the greedy fill adds up, and the length a line is drawn
+//! at. Split from [`super`] (the tokenize/assemble half) for the line
+//! budget.
 
 use shojiku_core::TextCombine;
 

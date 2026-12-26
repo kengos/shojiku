@@ -8,8 +8,9 @@
 //! three over the body and asserts what each documents: the shrunk size
 //! stays between the floor and the authored size and fits whenever it is
 //! above the floor (the search counts the lines of the per-character
-//! estimate, which are never fewer than the wrapped ones), and a clamped line is a prefix of the original that
-//! fits with its `…` and does not end in an opening bracket or quote.
+//! estimate, which are never fewer than the wrapped ones), and a
+//! clamped line is a prefix of the original that fits with its `…` and
+//! does not end in an opening bracket or quote.
 
 use super::input::{Input, LENGTH};
 use crate::engine::{MIN_SHRINK_FONT_PT, clamp_line, clamp_with_ellipsis_checked, fit_font_size};
