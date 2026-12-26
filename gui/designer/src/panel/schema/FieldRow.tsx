@@ -13,6 +13,7 @@ import { hasUnsetNote, UnsetNote } from '../UnsetNote';
 import { ClearButton } from './ClearButton';
 import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
+import { fieldLabel } from './fieldLabel';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
@@ -38,7 +39,7 @@ export interface FieldRowProps {
 export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   const { t } = useI18n();
   const { field, widget, value } = placed;
-  const label = t(`panel.field.${field.key}`);
+  const label = fieldLabel(t, field.key);
   const action =
     value === undefined || field.required ? undefined : (
       <ClearButton field={label} onClear={onClear} />
