@@ -745,7 +745,7 @@ platform binaries.
   values, lists and mappings and 16 MiB of text, and its anchors (`&name`)
   200,000 values and 16 MiB of text. A document over one is a parse error
   that names the limit.
-- **Text layout does less work when a line-break rule cannot be met.**
+- **Wrapping some texts into lines takes less time and memory.**
 
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the

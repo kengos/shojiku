@@ -10,8 +10,8 @@
 //! NOT hangable, so kinsoku push-out handles it the ordinary way. A line
 //! receives **at most one** hung character (standard hanging punctuation hangs a
 //! single character into the margin), so the pass is one bounded pull per
-//! line — no push-out / pull-up oscillation and no merging of pathological
-//! comma runs.
+//! line — no push-out / pull-up oscillation and no merging of comma
+//! runs.
 
 use super::kinsoku::{is_comma_full_stop, no_line_start};
 use shojiku_core::{HangingPunctuation, LineBreak};

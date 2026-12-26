@@ -54,8 +54,8 @@ fn prohibited(
 fn last_allowed_break(line: &[Styled], mode: LineBreak) -> Option<usize> {
     (1..line.len()).rev().find(|&at| {
         let head = line[at].0;
-        // Keep this order: the scan back over the spaces before `at` comes
-        // after the checks that read `head` alone.
+        // Look for the character before `at` only when `head` may start a
+        // line.
         !head.is_whitespace()
             && !no_line_start(head, mode)
             && !line[..at]
