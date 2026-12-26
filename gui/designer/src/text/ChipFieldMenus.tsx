@@ -1,7 +1,7 @@
 // The chip editor's field-picking chrome: the insert menu, and — while a chip
 // is selected — the menu that RE-PICKS that chip's field in place.
 //
-// Both menus plan through the same pure `planChipInsert`, so a replace mints,
+// Both menus plan through the same pure `planReference`, so a replace mints,
 // reuses and scopes a declaration exactly as an insert does. Nothing here knows
 // about pruning the declaration a replace orphaned: the commit batch
 // (`text/declCommit`) already removes a declared name the old text referenced
@@ -16,7 +16,7 @@ import type { PickerOption } from '../panel/pickerModel';
 import { IconChevronDown } from '../ui/icons';
 import type { ChipContext } from './chipContext';
 import { CHIP_WIRE_ATTR, type ChipMeta, chipLabelOf, serializeEditor } from './chipModel';
-import { type ChipInsert, planChipInsert } from './declMint';
+import { type ChipInsert, planReference } from './declMint';
 import type { PendingDecl } from './declModel';
 import { insertChipAt, replaceChipAt } from './editorHandlers';
 import { FieldMenuButton } from './FieldMenuButton';
@@ -49,14 +49,17 @@ export function ChipFieldMenus({ chips, editor, staging, onReplaced }: ChipField
   // Read from the LIVE editor at pick time, never from a value captured when
   // this component rendered: the text has moved on with every keystroke since.
   const plan = (option: PickerOption, documentScoped: boolean): ChipInsert => {
-    const planned = planChipInsert(option.key, documentScoped, {
-      scope: chips.scope,
-      declared: chips.declared,
-      pending: staging.pending,
-      text: serializeEditor(editor.el),
-      offeredKeys: [...chips.options, ...chips.documentOptions].map((row) => row.key),
-      otherNames: chips.otherNames,
-    });
+    const planned = planReference(
+      { key: option.key, scope: documentScoped ? 'document' : null },
+      {
+        scope: chips.scope,
+        declared: chips.declared,
+        pending: staging.pending,
+        text: serializeEditor(editor.el),
+        offeredKeys: [...chips.options, ...chips.documentOptions].map((row) => row.key),
+        otherNames: chips.otherNames,
+      },
+    );
     if (planned.decl !== null) {
       staging.onStage(planned.decl);
     }

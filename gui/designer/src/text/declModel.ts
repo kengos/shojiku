@@ -80,6 +80,14 @@ export function narrowDeclarations(value: unknown): ReadonlyMap<string, Declarat
   return out;
 }
 
+/** Every name `bindings:` declares, in the order written: `null` for one that
+ * [`narrowDeclarations`] drops. The engine reads `{name}` through the map
+ * whatever the entry says, so such a name is not free, nor its own key. */
+export function declaredNames(value: unknown): ReadonlyMap<string, Declaration | null> {
+  const known = narrowDeclarations(value);
+  return new Map(Object.keys(record(value) ?? {}).map((name) => [name, known.get(name) ?? null]));
+}
+
 /** The declarations the item at `path` already carries. */
 export function readDeclarations(read: ReadFn, path: string): ReadonlyMap<string, Declaration> {
   return narrowDeclarations(readRecord(read, path)?.bindings);

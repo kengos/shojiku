@@ -17,8 +17,14 @@ import {
 } from './declModel';
 import { interpolationKeys } from './interpolate';
 
-function declValue(decl: Declaration): SnippetValue {
-  return decl.scope === 'document' ? { key: decl.key, scope: 'document' } : { key: decl.key };
+/** A declaration as the file holds it. */
+export function declValue({ key, scope, format, placeholder }: Declaration): SnippetValue {
+  return {
+    key,
+    ...(scope === null ? {} : { scope }),
+    ...(format === undefined ? {} : { format }),
+    ...(placeholder === undefined ? {} : { placeholder }),
+  };
 }
 
 /** What one chip-editor commit writes. */

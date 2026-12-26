@@ -5,17 +5,24 @@
 // The seed CARRIES THE BINDING ACROSS: a text of one expression becomes the
 // `data:` it stands for, and a `data:` becomes `{key}` or `{key:format}`. What
 // that grammar cannot say (a placeholder, `scope: document` out of a row, a key
-// or a format outside its characters) goes to the item's `bindings:` map and
-// comes back from it, so only mixed text, which no `data:` can hold, is dropped.
+// or a format outside its characters) goes to the item's `bindings:` map, or is
+// read through a declaration already there that says the same, and comes back
+// from it, so only mixed text, which no `data:` can hold, is dropped.
 //
 // Names and keys are untrusted strings (`__proto__` is a legal YAML key), so
 // declarations are read into a real `Map` and taken names into a `Set`.
 
-import type { Op, SnippetValue } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
 import type { ChipContext } from '../text/chipContext';
-import { chipFormatOf, chipWire, chipWireWithFormat } from '../text/chipModel';
-import { mintDeclName } from '../text/declMint';
-import { narrowDeclarations, otherSurfaceNames } from '../text/declModel';
+import { chipWire, chipWireWithFormat } from '../text/chipModel';
+import { declValue } from '../text/declCommit';
+import { planReference } from '../text/declMint';
+import {
+  declaredNames,
+  narrowDeclarations,
+  otherSurfaceNames,
+  type PendingDecl,
+} from '../text/declModel';
 import { parseRawSegments } from '../text/interpolate';
 import { record } from '../wire/record';
 import type { ContentMode, ItemView } from './itemView';
@@ -47,6 +54,8 @@ function toDataOps(path: string, view: ItemView, ctx: SwitchContext): Op[] {
   };
   const expr = loneExpression(view.text);
   if (expr === null) {
+    // The declarations of a mixed text stay, unused (the engine warns with
+    // `unused_binding`): switching straight back restores that text.
     set('key', '');
     return ops;
   }
@@ -74,56 +83,42 @@ function toDataOps(path: string, view: ItemView, ctx: SwitchContext): Op[] {
 function dataAsText(
   view: ItemView,
   ctx: SwitchContext,
-): { readonly text: string; readonly decl?: { name: string; value: SnippetValue } } {
+): { readonly text: string; readonly decl: PendingDecl | null } {
   const { dataKey: key } = view;
-  if (key === '') {
-    return { text: ctx.restore };
-  }
   const { chips, item } = ctx;
-  const bare = chipWire(key);
   const format = view.format === '' ? null : view.format;
-  const inline = (wire: string) => chipWireWithFormat(wire, format);
+  if (key === '') {
+    return { text: ctx.restore, decl: null };
+  }
   if (!chips.canDeclare) {
-    return { text: bare === null ? ctx.restore : inline(bare) };
+    const bare = chipWire(key);
+    return { text: bare === null ? ctx.restore : chipWireWithFormat(bare, format), decl: null };
   }
   const placeholder = record(item?.data)?.placeholder;
-  const formatFits = chipFormatOf(inline('{f}')) === format;
-  // Outside a row the two scopes are the same, so `document` says nothing.
-  const escapesRow = view.dataScope === 'document' && chips.scope !== null;
-  const declared = Object.keys(record(item?.bindings) ?? {});
-  if (
-    bare !== null &&
-    formatFits &&
-    !escapesRow &&
-    typeof placeholder !== 'string' &&
-    // A name already declared would resolve to that declaration instead.
-    !declared.includes(key)
-  ) {
-    return { text: inline(bare) };
-  }
-  const taken = new Set([...chips.options, ...chips.documentOptions].map((row) => row.key));
-  if (!escapesRow) {
-    // Declaring a field under its own key redirects nothing.
-    taken.delete(key);
-  }
-  for (const name of [...declared, ...otherSurfaceNames(item)]) {
-    taken.add(name);
-  }
-  const { name, wire } = mintDeclName(key, taken);
-  const value: SnippetValue = {
-    key,
-    ...(view.dataScope === 'document' ? { scope: 'document' } : {}),
-    ...(formatFits || format === null ? {} : { format }),
-    ...(typeof placeholder === 'string' ? { placeholder } : {}),
-  };
-  return { text: inline(wire), decl: { name, value } };
+  const { wire, decl } = planReference(
+    {
+      key,
+      scope: view.dataScope === 'document' ? 'document' : null,
+      format,
+      placeholder: typeof placeholder === 'string' ? placeholder : null,
+    },
+    {
+      scope: chips.scope,
+      declared: declaredNames(item?.bindings),
+      pending: [],
+      text: '',
+      offeredKeys: [...chips.options, ...chips.documentOptions].map((row) => row.key),
+      otherNames: [...otherSurfaceNames(item)],
+    },
+  );
+  return { text: wire, decl };
 }
 
 function toTextOps(path: string, view: ItemView, ctx: SwitchContext): Op[] {
   const ops: Op[] = view.hasData ? [{ op: 'removeKey', path, keys: ['data'] }] : [];
   const { text, decl } = dataAsText(view, ctx);
-  if (decl !== undefined) {
-    ops.push({ op: 'putValue', path, keys: ['bindings', decl.name], value: decl.value });
+  if (decl !== null) {
+    ops.push({ op: 'putValue', path, keys: ['bindings', decl.name], value: declValue(decl) });
   }
   ops.push({ op: 'setScalar', path, keys: ['text'], value: text });
   return ops;

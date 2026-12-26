@@ -110,6 +110,62 @@ describe('data to text', () => {
     });
   });
 
+  it.each([
+    // The name is the key.
+    ["{ key: total, placeholder: '-' }", "total: { key: total, placeholder: '-' }", '{total}'],
+    // The text carries the format, so the one declared does not count.
+    ['{ key: 品名, format: symbol }', 'f1: { key: 品名, format: symbol }', '{f1:symbol}'],
+    ['{ key: 品名, format: symbol }', 'f1: { key: 品名, format: 締め日 }', '{f1:symbol}'],
+    ['{ key: total, format: symbol }', 'total: { key: total, format: name }', '{total:symbol}'],
+    ['{ key: 品名, format: 締め日 }', 'f1: { key: 品名, format: 締め日 }', '{f1}'],
+    // Outside a row the two scopes are the same.
+    ['{ key: 品名 }', 'f1: { key: 品名, scope: document }', '{f1}'],
+    ['{ key: 品名, scope: document }', 'f1: { key: 品名 }', '{f1}'],
+    // The key's own name first, then the first of the others.
+    ["{ key: a, placeholder: '' }", "b: { key: a, placeholder: '' }, c: { key: a }", '{b}'],
+    ['{ key: a }', 'b: { key: a }, a: { key: a }', '{a}'],
+    ['{ key: 品名 }', '品 名: { key: 品名 }, g: { key: 品名 }, h: { key: 品名 }', '{g}'],
+  ])('reads %s through a declaration that says the same: { %s }', (data, bindings, text) => {
+    const session = open(`data: ${data}\nbindings: { ${bindings} }`);
+    const before = session.read(`${PATH}.bindings`);
+    flip(session, 'text');
+    expect(session.read(PATH)).toEqual({ type: 'text', text, bindings: before });
+  });
+
+  it.each([
+    ['{ key: 品名 }', "{ key: 品名, placeholder: '' }", '{f2}', { key: '品名' }],
+    ["{ key: 品名, placeholder: '' }", '{ key: 品名 }', '{f2}', { key: '品名', placeholder: '' }],
+    ['{ key: 品名 }', '{ key: 品名, format: symbol }', '{f2}', { key: '品名' }],
+    ['{ key: 品名, format: 締め日 }', '{ key: 品名 }', '{f2}', { key: '品名', format: '締め日' }],
+    ['{ key: 品名 }', '{ key: 住所 }', '{f2}', { key: '品名' }],
+  ])('declares %s beside one that says %s', (data, declared, text, value) => {
+    const session = open(`data: ${data}\nbindings: { f1: ${declared} }`);
+    const f1 = session.read(`${PATH}.bindings.f1`);
+    flip(session, 'text');
+    expect(session.read(PATH)).toEqual({ type: 'text', text, bindings: { f1, f2: value } });
+  });
+
+  it('tells the scopes apart inside a row', () => {
+    const body = 'data: { key: 品名, scope: document }\nbindings: { f1: { key: 品名 } }';
+    expect(switched(body, 'text', IN_ROW)).toEqual({
+      text: '{f2}',
+      bindings: { f1: { key: '品名' }, f2: { key: '品名', scope: 'document' } },
+    });
+    const own = 'data: { key: total }\nbindings: { total: { key: total, scope: document } }';
+    expect(switched(own, 'text', IN_ROW)).toEqual({
+      text: '{total1}',
+      bindings: { total: { key: 'total', scope: 'document' }, total1: { key: 'total' } },
+    });
+  });
+
+  it('never resolves through a declaration that names no field', () => {
+    const body = "data: { key: total }\nbindings: { total: { key: '' } }";
+    expect(switched(body, 'text')).toEqual({
+      text: '{total1}',
+      bindings: { total: { key: '' }, total1: { key: 'total' } },
+    });
+  });
+
   it('writes no declaration an older engine would refuse', () => {
     const old: Setup = { ...IN_ROW, canDeclare: false, restore: 'kept' };
     const full = "data: { key: total, scope: document, placeholder: '-', format: 締め日 }";
@@ -226,6 +282,18 @@ describe('there and back', () => {
 });
 
 describe('a declaration shared through a YAML anchor', () => {
+  it('switches the item to data and back without a second declaration', () => {
+    const own = open("text: '{f1}'\nbindings: &b { f1: { key: 品名 } }").text();
+    const source = `${own}      - { type: text, text: '{f1}', bindings: *b }\n`;
+    for (const at of [0, 1]) {
+      const both = Editor.create(source);
+      const before = both.read('sections.body.items');
+      flip(both, 'data', {}, `sections.body.items[${at}]`);
+      flip(both, 'text', {}, `sections.body.items[${at}]`);
+      expect(both.read('sections.body.items')).toEqual(before);
+    }
+  });
+
   it.each([
     ['the declaration', ['bindings: { f1: &d { key: 品名 } }', 'bindings: { f1: *d }'], {}],
     [

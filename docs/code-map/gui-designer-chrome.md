@@ -382,7 +382,8 @@ resolved style.
   (writability decided by round-tripping through `chipWire`):
   - `text/declModel.ts` — the READ side: `readDeclarations`
     (hostile-safe, deliberately UNCAPPED so a minted name cannot collide
-    with a hidden real one), `chipMetaFor` (a declaration WINS over a
+    with a hidden real one), `declaredNames` (every name, `null` for one
+    whose entry names no key), `chipMetaFor` (a declaration WINS over a
     same-named ambient field), and the two per-SURFACE name sets that keep
     a mint from redirecting a neighbour: `otherSurfaceNames`
     (`link.url` + spans — for an edit of `text:`) and `linkSurfaceNames`
@@ -390,12 +391,15 @@ resolved style.
     `LinkField`). Each omits the surface being edited, because the commit
     compares that one directly; both mirror `validate/bindings/decl.rs`.
   - `text/declMint.ts` — `mintDeclName` (TOTAL; bounded loop; never
-    opens with a digit/dot) + `planChipInsert` (bare `{key}` when it
-    suffices; reuses an equivalent existing/pending declaration; the
-    taken set spans declarations ∪ pending ∪ text names ∪ every offered
-    key ∪ the EDITING surface's other-surface names — a minted name can
-    neither shadow a real key nor redirect whichever of the item's
-    surfaces it is not editing).
+    opens with a digit/dot) + `planReference`, the ONE decision of which
+    `{name}` stands for a binding, called by the insert menus and by the
+    content switch: the key's own name when it already says the same, else
+    the first declared or staged name that does, else a new declaration. A
+    `format`/`placeholder` left out of the `Reference` means "any" (a menu
+    knows only the field); `null` means "none". The taken set spans
+    declarations ∪ pending ∪ text names ∪ every offered key ∪ the EDITING
+    surface's other-surface names — a minted name can neither shadow a real
+    key nor redirect whichever of the item's surfaces it is not editing.
   - `text/declCommit.ts` — `declarationBatch`: the staged declarations a
     new text references + the prune of one this edit orphaned, for ANY
     surface (it is TOLD the other-surfaces set). `commitOps` is that plus
