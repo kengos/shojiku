@@ -1,8 +1,8 @@
 // The two numeric look keys whose wire grammar the shared length builders do
-// not guard: `letterSpacing` (a signed length that refuses `%`, capped at
-// ±1000pt) and `opacity` (a 0..1 alpha the panel shows as a percentage). Both
-// refuse — return `null`, dispatch nothing — rather than author a value the
-// engine answers with an `invalid_*` diagnostic and ignores.
+// not guard: `letterSpacing` (a signed length that refuses `%`, held to the
+// engine's range) and `opacity` (a 0..1 alpha the panel shows as a percentage).
+// Both refuse — return `null`, dispatch nothing — rather than author a value
+// the engine answers with an `invalid_*` diagnostic and ignores.
 
 import type { Op } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
@@ -14,9 +14,9 @@ import {
   hasUnderline,
 } from '../text/spanRuns';
 import type { EffectiveValue } from '../toolbar/effective';
-
-/** The engine's letter-spacing bound (`invalid_letter_spacing` past it). */
-export const MAX_LETTER_SPACING_PT = 1000;
+import { letterSpacingBounds } from './engineBounds';
+import { engineDefault, shapeDefault } from './engineDefaults';
+import { inBounds } from './schema/entries';
 
 const SIGNED_NUMERAL = /^-?\d+(?:\.\d+)?$/;
 /** `%` is a parse error on this key — CSS letter-spacing has no percentage. */
@@ -38,9 +38,9 @@ export function letterSpacingOp(path: string, own: string, entry: string): Op | 
   }
   if (SIGNED_NUMERAL.test(text)) {
     const value = Number(text);
-    return Math.abs(value) > MAX_LETTER_SPACING_PT
-      ? null
-      : { op: 'setScalar', path, keys, value: Object.is(value, -0) ? 0 : value };
+    return inBounds(value, letterSpacingBounds())
+      ? { op: 'setScalar', path, keys, value: Object.is(value, -0) ? 0 : value }
+      : null;
   }
   return SPACING_LENGTH.test(text) ? { op: 'setScalar', path, keys, value: text } : null;
 }
@@ -88,11 +88,19 @@ export function opacityOp(path: string, own: string, entry: string): Op | null {
 /** ▲▼ step for the opacity field, in percentage points. */
 export const OPACITY_STEP = 10;
 
+/** The percentage an unset `opacity` draws at: on an item of `type` when one is
+ * given (a `line` has a style shape of its own), else on any style. */
+export function unsetOpacity(type = ''): string {
+  return opacityPercent(
+    type === 'line' ? shapeDefault('LineStyle', 'opacity') : engineDefault('opacity', type),
+  );
+}
+
 /** The percentage one ▲▼ click produces, clamped to 0..100; `null` at the
- * bound or over a value that is not a number. `shown` is what the field shows
- * (`''` = unset, which is fully opaque). */
-export function steppedOpacity(shown: string, dir: number): string | null {
-  const base = shown === '' ? '100' : shown;
+ * bound or over a value that is not a number. `shown` is what the field shows;
+ * an empty one steps from `unset`. */
+export function steppedOpacity(shown: string, dir: number, unset = unsetOpacity()): string | null {
+  const base = shown === '' ? unset : shown;
   if (!SIGNED_NUMERAL.test(base)) {
     return null;
   }
@@ -105,22 +113,29 @@ export function steppedOpacity(shown: string, dir: number): string | null {
  * at body sizes. */
 const SPACING_STEP_PT = 0.5;
 
-/** One letter-spacing ▲▼ click over the shown value (`''` = 0), through the
- * same ingress as a typed entry; `null` over a value the stepper cannot move
- * (a relative unit, garbage). */
+/** One letter-spacing ▲▼ click over the shown value (`unset` when empty),
+ * through the same ingress as a typed entry; `null` over a value the stepper
+ * cannot move (a relative unit, garbage). */
 export function letterSpacingStepOp(
   path: string,
   own: string,
   shown: string,
   dir: number,
+  unset = engineDefault('letterSpacing'),
 ): Op | null {
-  const next = stepLength(shown === '' ? '0' : shown, dir, SPACING_STEP_PT);
+  const next = stepLength(shown === '' ? unset : shown, dir, SPACING_STEP_PT);
   return next === null ? null : letterSpacingOp(path, own, String(next));
 }
 
-/** One opacity ▲▼ click. */
-export function opacityStepOp(path: string, own: string, shown: string, dir: number): Op | null {
-  const next = steppedOpacity(shown, dir);
+/** One opacity ▲▼ click; an empty field steps from `unset`. */
+export function opacityStepOp(
+  path: string,
+  own: string,
+  shown: string,
+  dir: number,
+  unset = unsetOpacity(),
+): Op | null {
+  const next = steppedOpacity(shown, dir, unset);
   return next === null ? null : opacityOp(path, own, next);
 }
 

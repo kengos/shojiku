@@ -5,7 +5,7 @@
 // both ways, the cascade's origin line, the capability gates, the circle note,
 // and the closed summary.
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
@@ -154,6 +154,89 @@ describe('which keys a type shows', () => {
     expect(screen.getByText(/text in every cell/)).not.toBeNull();
     pick('Writing direction', 'vertical_rl');
     expect(file()).toContain('writingMode: vertical_rl');
+  });
+});
+
+describe('the two vertical-only keys, on every kind of item that takes one', () => {
+  const D = 'Writing direction';
+  const O = 'Character orientation';
+  const C = 'Horizontal in vertical';
+  const L = 'Line-break rules';
+  const T = 'Punctuation spacing';
+  const H = 'Hanging punctuation';
+  /** An item's source with `style` holding these entries, and the fields of a
+   * horizontal and of a vertical one that sets neither key. */
+  const KINDS: readonly (readonly [string, (style: string) => string, string[], string[]])[] = [
+    ['text', (s) => `{ type: text, text: a, style: { ${s} } }`, [D, L, T, H], [D, O, C, L, T, H]],
+    [
+      'text with spans',
+      (s) => `{ type: text, spans: [{ text: a }], style: { ${s} } }`,
+      [D, L, T],
+      [D, O, C, L, T, H],
+    ],
+    [
+      'page number',
+      (s) => `{ type: page_number, style: { ${s} } }`,
+      [D, L, T, H],
+      [D, O, C, L, T, H],
+    ],
+    ['list', (s) => `{ type: list, data: { key: rows }, style: { ${s} } }`, [D], [D, O, C]],
+    [
+      'table',
+      (s) => `{ type: table, data: { key: rows }, columns: [], style: { ${s} } }`,
+      [D, L, T, H],
+      [D, O, C, L, T, H],
+    ],
+    [
+      'container',
+      (s) => `{ type: container, items: [], style: { ${s} } }`,
+      [D, L, T, H],
+      [D, O, C, L, T, H],
+    ],
+  ];
+  const VERTICAL = 'writingMode: vertical_rl';
+  const FIELD_ORDER = [D, O, C, L, T, H];
+  const plus = (fields: string[], own: string) =>
+    FIELD_ORDER.filter((name) => fields.includes(name) || name === own);
+
+  it.each(KINDS)('hides them on a horizontal %s that sets neither', (_, item, horizontal) => {
+    open(doc(item('')));
+    expect(shownFields()).toEqual(horizontal);
+  });
+
+  it.each(KINDS)('shows both on a vertical %s', (_, item, __, vertical) => {
+    open(doc(item(VERTICAL)));
+    expect(shownFields()).toEqual(vertical);
+  });
+
+  it.each(KINDS)('shows a horizontal %s the one it sets', (_, item, horizontal) => {
+    open(doc(item('textOrientation: upright')));
+    expect(shownFields()).toEqual(plus(horizontal, O));
+    cleanup();
+    open(doc(item('textCombineUpright: all')));
+    expect(shownFields()).toEqual(plus(horizontal, C));
+  });
+
+  it.each(KINDS)('shows a vertical %s both when it sets one', (_, item, __, vertical) => {
+    open(doc(item(`${VERTICAL}, textOrientation: upright`)));
+    expect(shownFields()).toEqual(vertical);
+    cleanup();
+    open(doc(item(`${VERTICAL}, textCombineUpright: all`)));
+    expect(shownFields()).toEqual(vertical);
+  });
+
+  it('goes by a char_grid’s own direction, not by a style that names one', () => {
+    const grid = 'grid: { charsPerLine: 5, lines: 2 }';
+    open(
+      doc(
+        `{ type: char_grid, writingMode: vertical_rl, ${grid}, style: { textCombineUpright: none } }`,
+      ),
+    );
+    expect(shownFields()).toEqual([C]);
+    cleanup();
+    render(<Harness text={doc(`{ type: char_grid, ${grid}, style: { ${VERTICAL} } }`)} path={P} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+    expect(screen.queryByRole('button', { name: SECTION })).toBeNull();
   });
 });
 

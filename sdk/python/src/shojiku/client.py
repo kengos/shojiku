@@ -50,7 +50,7 @@ ANCHOR_FORMS = "`anchors` (paths) or `anchors_pem` (bytes)"
 class Client:
     """A configured engine and the sources to render with it."""
 
-    # Nine settings, and every one of them is the cross-language contract's —
+    # Ten settings, and every one of them is the cross-language contract's —
     # collapsing them into an options object would be this SDK inventing a shape
     # the other six do not have.
     def __init__(  # noqa: PLR0913
@@ -64,7 +64,12 @@ class Client:
         strict: bool | None = None,
         providers: dict[str, Any] | None = None,
         env: bool | None = None,
+        definitions_file: str | None = None,
     ) -> None:
+        """``definitions_file`` names the file each template's definitions are
+        in, in place of ``definitions.yml``, for the whole template root. Once it
+        is given, every template must have that file.
+        """
         self._settings = Settings(
             templates=templates,
             font_dirs=font_dirs,
@@ -75,6 +80,7 @@ class Client:
             strict=strict,
             providers=providers,
             env=env,
+            definitions_file=definitions_file,
         )
         self._engine = Engine(self._settings.library)
 

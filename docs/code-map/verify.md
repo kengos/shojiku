@@ -144,7 +144,7 @@
 - `engine/fuzz/` — the libFuzzer crate, **outside the engine workspace**
   (`exclude = ["fuzz"]`; nightly + a sanitizer runtime + a C++ compiler for
   libFuzzer itself, and it ships nowhere, so `cargo test`/`llvm-cov`/`deny`
-  should all keep describing what does). TWENTY-SEVEN targets in seven groups.
+  should all keep describing what does). TWENTY-EIGHT targets in seven groups.
   **sign** — `pdf_document`, `verify_document`, `contents_window`,
   `cms_container`, `trust_anchors` — reads bytes out of a PDF nobody vetted.
   **wire** — `core_template`, `core_params`, `core_definitions`,
@@ -159,9 +159,10 @@
   `face_specs`: only the resolver runs the path-confinement check the
   traversal seed is for).
   **scalar** — `fetch_redirects`, `link_url`, `formatter_pattern`,
-  `formatter_pack_paths` — the single-value checks: a font's fetch URL and
+  `formatter_amounts`, `formatter_pack_paths` — the single-value checks: a font's fetch URL and
   every redirect hop, a link URL after interpolation, a date pattern with a
-  hostile era table, the bytes-first pack resolvers with BOTH the locale
+  hostile era table, one number as a currency, a quantity and a percentage
+  with hostile symbols, names, unit words, separators and layouts, the bytes-first pack resolvers with BOTH the locale
   pack's `uses` and the manifest varied (and bytes supplied for every
   declared `file`, so only a resolver check can refuse a face), plus the
   pack-id and locale-id charset checks. Each scalar target is one call into
@@ -170,7 +171,8 @@
   `shojiku_authoring::fuzz`), which ASSERTS a documented property rather
   than only surviving the input — no request to a host outside the default
   allowlist, an accepted link URL obeys the gate's own rule, an era year is
-  never below 1, no face resolves from an absolute `file` or one with a `..`
+  never below 1, a value put into a number layout is printed as written
+  (compared with the same layout filled with marker characters), no face resolves from an absolute `file` or one with a `..`
   segment, the strict
   and subset resolvers agree, an accepted id is one path segment — so the
   replay suites run the same assertions the fuzzer does.
@@ -256,7 +258,8 @@
   garbage it never really read; each scalar one asserts that at least one
   seed reaches the asserted step (a redirect hop followed, a link URL
   accepted and one refused, a pattern rendered, a face resolved, a locale
-  id accepted); each text one asserts that some seed runs every checked
+  id accepted; for `formatter_amounts`, every seed reaches all five
+  comparisons); each text one asserts that some seed runs every checked
   branch its harness reports (a line wider than the box under the width
   rule and one within it, a character moved by kinsoku or hanging, a hung
   line; a segment a chain face covers, a character no face maps, a glyph

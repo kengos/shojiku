@@ -1,32 +1,18 @@
 package shojiku
 
 import (
+	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
+	"unicode/utf8"
 )
 
 // The two files a template directory may hold.
 const (
 	templateFile    = "templates.yml"
 	definitionsFile = "definitions.yml"
-)
-
-// dosDevices are the reserved DOS device names. Windows resolves these no
-// matter what directory you are in and no matter what extension you append.
-var dosDevices = map[string]bool{
-	"CON": true, "PRN": true, "AUX": true, "NUL": true,
-	"COM1": true, "COM2": true, "COM3": true, "COM4": true, "COM5": true,
-	"COM6": true, "COM7": true, "COM8": true, "COM9": true,
-	"LPT1": true, "LPT2": true, "LPT3": true, "LPT4": true, "LPT5": true,
-	"LPT6": true, "LPT7": true, "LPT8": true, "LPT9": true,
-}
-
-var (
-	separatorRule     = regexp.MustCompile(`[/\\]`)
-	controlRule       = regexp.MustCompile(`[\x00-\x1f\x7f]`)
-	driveRelativeRule = regexp.MustCompile(`^[A-Za-z]:`)
 )
 
 // templateRejection is a refused template name, or a template that could not
@@ -48,39 +34,57 @@ type templateRejection struct {
 // lookup over later, so nothing outside this type may assume a directory is
 // how names resolve — callers ask for "receipt_ja" and get sources back.
 //
-// The rejection rules are the union across platforms, not the host's. Windows
-// is a first-class target (it is what the .NET SDK's market runs on), so a
-// backslash is a separator, `C:name` is drive-relative, `\\host\share` is a
-// UNC path and CON/NUL are reserved devices — every one of them refused on
-// EVERY platform. A template name that is valid on one machine is valid on
-// all of them, which is the only way the same application deploys to both.
+// What a name may look like is [nameRefusal], the same on every platform.
+// Which file holds the definitions, and whether it may be missing, is
+// [definitionsSetting].
 //
 // This transport resolves to PATHS, not bytes. The CLI reads files, so
 // reading the template here only to hand the child a copy of it would add a
 // rewrite between the operator's file and the render for no gain. What does
 // NOT change is that the name never becomes a path outside this type, and
 // that containment is proved after canonicalization rather than by the shape
-// of the string alone.
-type templateRoot struct{ path string }
+// of the string alone: of the template's directory, and of each file read from
+// it. The path answered is the one that was proved, so what was checked is
+// what is read.
+type templateRoot struct {
+	path        string
+	definitions definitionsSetting
+}
 
 // resolve resolves name, or says why it will not.
 func (r *templateRoot) resolve(name string) (sources, *templateRejection) {
 	if rejection := rejectName(name); rejection != nil {
 		return sources{}, rejection
 	}
+	root, err := realPath(r.path)
+	if err != nil {
+		return sources{}, templateNotFound()
+	}
+	return (&templateRoot{path: root, definitions: r.definitions}).lookUp(name)
+}
+
+// lookUp resolves an accepted name in a root whose path is already the real
+// one. The root is followed once per template, and everything else starts from
+// the answer: were it a link that changes meanwhile, two answers would make a
+// template look outside its own root.
+func (r *templateRoot) lookUp(name string) (sources, *templateRejection) {
 	resolved, rejection := r.contained(filepath.Join(r.path, name))
 	if rejection != nil {
 		return sources{}, rejection
 	}
-	template := filepath.Join(resolved, templateFile)
-	if rejection := readable(template); rejection != nil {
+	template, rejection := r.templatePath(filepath.Join(resolved, templateFile))
+	if rejection != nil {
 		return sources{}, rejection
 	}
-	definitions := filepath.Join(resolved, definitionsFile)
-	if readable(definitions) != nil {
-		definitions = ""
+	definitions, rejection := r.definitionsPath(filepath.Join(resolved, r.definitions.name()))
+	if rejection != nil {
+		return sources{}, rejection
 	}
 	return sources{template: template, definitions: definitions, assetsDir: resolved}, nil
+}
+
+func templateNotFound() *templateRejection {
+	return &templateRejection{kind: "template_not_found", message: "no template by that name"}
 }
 
 // rejectName applies every name-shape rule, or returns nil.
@@ -98,85 +102,165 @@ func rejectName(name string) *templateRejection {
 			message: "a template name must not be empty",
 		}
 	}
-	for _, rule := range []struct {
-		broken bool
-		why    string
-	}{
-		{separatorRule.MatchString(name), "a name is one segment, so `/` and `\\` are never " +
-			"part of it (which is also what makes `..` traversal impossible)"},
-		{controlRule.MatchString(name), "it contains a control character"},
-		{driveRelativeRule.MatchString(name), "it is drive-relative, which Windows resolves " +
-			"against that drive's current directory"},
-		{isDOSDevice(name), "it is a reserved device name on Windows"},
-	} {
-		if rule.broken {
-			return &templateRejection{
-				kind:    "template_name",
-				message: "`" + bounded(name) + "` is not a template name: " + rule.why,
-			}
+	if why := nameRefusal(name); why != "" {
+		return &templateRejection{
+			kind:    "template_name",
+			message: "`" + bounded(name) + "` is not a template name: " + why,
 		}
 	}
 	return nil
 }
 
-// isDOSDevice reports whether name resolves to a reserved Windows device.
-//
-// Trailing dots and spaces are STRIPPED by Windows before it resolves a name,
-// so `CON.` and `"CON "` are the CON device just as `CON` is. Without that
-// strip they slip past this rule and are refused later, by containment —
-// still refused, but with a message about a missing template rather than
-// about a reserved name.
-func isDOSDevice(name string) bool {
-	stem, _, _ := strings.Cut(name, ".")
-	stem = strings.TrimRight(stem, ". \t\n\r\x00\v")
-	return dosDevices[strings.ToUpper(stem)]
+// templateEscapes is the refusal of a template, its directory or its file,
+// that leads out of the root.
+var templateEscapes = templateRejection{
+	kind:    "template_escapes_root",
+	message: "the template resolves outside the template root",
 }
 
-// contained is the check a name-shape rule cannot make: after following
-// whatever the filesystem has there, is the answer still inside the root? A
-// symlink is what this exists for — it passes every rule above and still
-// points out.
+// contained is the real path of a template's directory.
+func (r *templateRoot) contained(dir string) (string, *templateRejection) {
+	resolved, escape, err := r.follow(dir, templateEscapes)
+	if err != nil {
+		return "", templateNotFound()
+	}
+	return resolved, escape
+}
+
+// follow is the check a name-shape rule cannot make: after following whatever
+// the filesystem has at path, is the answer still inside the root? A symlink
+// is what this exists for — it passes every rule above and still points out.
+// outside is the refusal of one that does, answered as escape. A path that
+// cannot be followed at all is the error, which each caller has its own answer
+// for. r's own path has to be the real one, as it is in [templateRoot.lookUp].
 //
 // filepath.EvalSymlinks ERRORS on a path that does not exist, which is the Go
 // form of a trap every mirror has met at this check (php's realpath returns
 // false, python's non-strict resolve succeeds happily). Here the branch is
 // the ordinary error one, and a missing name is reported as not found rather
 // than canonicalized and read.
-func (r *templateRoot) contained(dir string) (string, *templateRejection) {
-	notFound := &templateRejection{kind: "template_not_found", message: "no template by that name"}
-	root, err := filepath.EvalSymlinks(r.path)
+func (r *templateRoot) follow(
+	path string, outside templateRejection,
+) (resolved string, escape *templateRejection, err error) {
+	resolved, err = realPath(path)
 	if err != nil {
-		return "", notFound
+		return "", nil, err
 	}
-	resolved, err := filepath.EvalSymlinks(dir)
-	if err != nil {
-		return "", notFound
-	}
-	// STRUCTURAL, not a prefix compare: a sibling directory named
+	// STRUCTURAL, not a bare prefix compare: a sibling directory named
 	// `<root>-evil` starts with the root's own path.
-	if resolved != root && !strings.HasPrefix(resolved, root+string(filepath.Separator)) {
-		return "", &templateRejection{
-			kind:    "template_escapes_root",
-			message: "the template resolves outside the template root",
-		}
+	if resolved != r.path && !strings.HasPrefix(resolved, r.path+string(filepath.Separator)) {
+		return "", &outside, nil
 	}
-	return resolved, nil
+	return resolved, nil, nil
 }
 
-// readable reports whether path is a file this package can hand to the engine.
+// realPath is path made absolute, with every link followed.
 //
-// A STRUCTURAL check — is it a regular file — rather than a permission probe.
-// The gate container runs as root, where a mode-based "unreadable" fixture
-// proves nothing, so the shape that can actually be tested is the one that is
-// checked.
-func readable(path string) *templateRejection {
-	info, err := os.Stat(path)
-	if err != nil || !info.Mode().IsRegular() {
-		return &templateRejection{
+// filepath.EvalSymlinks answers a relative path with a relative one, unless
+// an absolute link is on the way, and those two forms do not compare: `.` is
+// the parent of nothing. filepath.Abs alone would be wrong too, because it
+// removes `..` as text and os.Getwd may answer with a link the shell went
+// through. So only the START of the path goes through it — `/`, a Windows
+// volume, or the working directory — and the rest is left for EvalSymlinks,
+// which applies `..` once the links before it are followed.
+func realPath(path string) (string, error) {
+	split := len(filepath.VolumeName(path))
+	for split < len(path) && os.IsPathSeparator(path[split]) {
+		split++
+	}
+	start, err := filepath.Abs(path[:split])
+	if err != nil {
+		return "", err
+	}
+	return filepath.EvalSymlinks(start + string(filepath.Separator) + path[split:])
+}
+
+// templatePath is the template file the engine is given.
+func (r *templateRoot) templatePath(path string) (string, *templateRejection) {
+	resolved, escape, err := r.follow(path, templateEscapes)
+	if escape != nil {
+		return "", escape
+	}
+	if err != nil || !isRegular(resolved) {
+		return "", &templateRejection{
 			kind:    "template_unreadable",
 			message: "the template could not be read",
 			cause:   bounded(path) + " is not a readable file",
 		}
 	}
-	return nil
+	return resolved, nil
+}
+
+// definitionsPath is the definitions file the engine is given, or "" for none.
+func (r *templateRoot) definitionsPath(path string) (string, *templateRejection) {
+	resolved, escape, err := r.follow(path, templateRejection{
+		kind:    "definitions_escapes_root",
+		message: "the definitions file resolves outside the template root",
+	})
+	switch {
+	case escape != nil:
+		return "", escape
+	case r.definitions.required && err != nil:
+		return "", r.unreadableDefinitions(ioReason(err))
+	case r.definitions.required:
+		return r.requiredDefinitions(resolved)
+	case err != nil || !isRegular(resolved):
+		return "", nil
+	}
+	return resolved, nil
+}
+
+// requiredDefinitions checks a definitions file the application named,
+// resolved being where it leads.
+func (r *templateRoot) requiredDefinitions(resolved string) (string, *templateRejection) {
+	// Asked before opening: opening a FIFO blocks until something writes to it.
+	if !isRegular(resolved) {
+		return "", r.unreadableDefinitions("the file is not a regular file")
+	}
+	if why := utf8Problem(resolved); why != "" {
+		return "", r.unreadableDefinitions(why)
+	}
+	return resolved, nil
+}
+
+func (r *templateRoot) unreadableDefinitions(reason string) *templateRejection {
+	return &templateRejection{
+		kind:    "definitions_unreadable",
+		message: "the definitions file `" + bounded(r.definitions.name()) + "` could not be read",
+		cause:   reason,
+	}
+}
+
+// utf8Problem is why the file at path cannot be read as strict UTF-8, or "".
+// The CLI is handed the path, so what is read here is only the proof.
+func utf8Problem(path string) string {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return ioReason(err)
+	}
+	if !utf8.Valid(content) {
+		return "the file is not valid UTF-8"
+	}
+	return ""
+}
+
+// ioReason is what the file system said, without the path it said it about.
+func ioReason(err error) string {
+	var pathErr *fs.PathError
+	if errors.As(err, &pathErr) {
+		return pathErr.Err.Error()
+	}
+	return err.Error()
+}
+
+// isRegular reports whether path is a file this package can hand to the
+// engine.
+//
+// A STRUCTURAL check — is it a regular file — rather than a permission probe.
+// The gate container runs as root, where a mode-based "unreadable" fixture
+// proves nothing, so the shape that can actually be tested is the one that is
+// checked.
+func isRegular(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.Mode().IsRegular()
 }

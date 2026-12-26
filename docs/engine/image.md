@@ -87,9 +87,10 @@ not double-blend at their seams). Out-of-range or non-finite values warn
     may lie at most 1000 viewBox widths (x) or heights (y) from the
     viewBox origin. A shape with a coordinate farther out, or with an
     infinite or NaN one, is not drawn. A stroke wider than 1000 times the
-    viewBox's smaller side is not drawn (the shape's fill still is), and a
-    gradient whose coordinates, radius or transform entries exceed twice
-    the range is not used. Each warns `svg_unsupported`. The image is
+    viewBox's smaller side is not drawn (the shape's fill still is). A
+    stroke of width 0 is not drawn either, without a warning. A gradient
+    whose coordinates, radius or transform entries exceed twice the range
+    is not used. Each of the others warns `svg_unsupported`. The image is
     clipped to its viewBox, so a shape lying wholly that far out was
     invisible anyway; only a shape that crosses the viewBox and also
     reaches past the range has a visible part left undrawn — a shape

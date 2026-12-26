@@ -41,6 +41,45 @@ describe('surfaceKeys', () => {
   });
 });
 
+describe('the style keys an item type takes', () => {
+  const fields = (type: string) => surfaceFields({ kind: 'itemStyle', type }, COMPOSITES);
+  const field = (type: string, key: string) => fields(type).find((one) => one.key === key);
+
+  it('lists them in the order the item type states them', () => {
+    const ellipse = ['backgroundColor', 'borderWidth', 'borderColor', 'opacity'];
+    expect(surfaceKeys({ kind: 'itemStyle', type: 'ellipse' })).toEqual(ellipse);
+    expect(fields('ellipse').map(({ key }) => key)).toEqual(ellipse);
+  });
+
+  it.each(['line', 'page_break', 'nope', 'constructor'])('lists none for %s', (type) => {
+    expect(surfaceKeys({ kind: 'itemStyle', type })).toEqual([]);
+    expect(fields(type)).toEqual([]);
+  });
+
+  it('carries what the catalog says of the key', () => {
+    expect(field('image', 'opacity')).toEqual({
+      key: 'opacity',
+      spec: { kind: 'percent' },
+      // The key's own: what the item type needs on top is `surfaceNeeds`'s.
+      capability: 'style.opacity',
+      required: false,
+      initial: 1,
+    });
+  });
+
+  it.each([
+    ['a table’s border', 'table', 'borderWidth', 0.5],
+    ['a table’s alignment', 'table', 'verticalAlign', 'middle'],
+    ['an ellipse’s outline', 'ellipse', 'borderWidth', 1],
+    ['a key the item starts where every item does', 'table', 'fontSize', 10],
+    ['a rectangle’s border', 'rect', 'borderWidth', 0],
+    ['a char_grid’s size, which it takes from its cells', 'char_grid', 'fontSize', undefined],
+    ['a key with no value of its own', 'text', 'backgroundColor', undefined],
+  ])('starts %s where the engine does', (_, type, key, initial) => {
+    expect(field(type, key)).toHaveProperty('initial', initial);
+  });
+});
+
 describe('surfaceFields', () => {
   it('reads every Style key to a kind a control edits', () => {
     const kinds = Object.fromEntries(

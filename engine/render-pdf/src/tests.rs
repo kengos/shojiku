@@ -1,6 +1,7 @@
 //! PDF-backend tests: shared render harness.
 
 mod clip;
+mod clipped_links;
 mod decoration;
 mod docs;
 mod fonts;
@@ -11,11 +12,13 @@ mod marks;
 mod metadata;
 mod patterns;
 mod spans;
+mod strokes;
 mod text_position;
 mod unusable_geometry;
 mod vertical;
 mod vertical_decoration;
 mod vertical_position;
+mod vertical_stroke;
 
 use super::*;
 use crate::draw::*;

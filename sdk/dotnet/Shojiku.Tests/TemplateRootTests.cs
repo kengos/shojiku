@@ -82,6 +82,16 @@ public sealed class TemplateRootTests(EngineFixture engine) : ShojikuTest(engine
     }
 
     [Fact]
+    public void ANameLongerThanAFileNameMayBeIsNotFound()
+    {
+        var failure = Engine.Client().Generate(new string('x', 300)).Failure!;
+
+        Assert.Equal(
+            (Step.Generate, "template_not_found", "no template by that name", "io"),
+            (failure.Step, failure.Kind, failure.Message, failure.Cause!.Kind));
+    }
+
+    [Fact]
     public void ASymlinkPointingOutsideTheRootIsNotFollowed()
     {
         // The check a name-shape rule cannot make: this name passes every rule

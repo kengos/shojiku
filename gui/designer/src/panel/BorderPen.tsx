@@ -10,6 +10,7 @@ import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL } from '../ui/chrome';
 import { borderStyleChoices } from './borderStyleChoices';
 import type { Pen } from './borderTypes';
+import { borderWidthBounds, capped } from './engineBounds';
 import { hasCapability } from './itemPanelProps';
 import { StepperField } from './StepperField';
 
@@ -19,19 +20,23 @@ export interface BorderPenProps {
   readonly capabilities?: readonly string[];
 }
 
+/** The thinnest pen: at 0 an edge click would draw nothing. */
+const MIN_PEN_PT = 0.5;
+
 export function BorderPen({ pen, setPen, capabilities }: BorderPenProps) {
   const { t } = useI18n();
   const styleControl = hasCapability(capabilities, 'style.borderStyle');
 
+  const penWidth = (width: number) => capped(Math.max(MIN_PEN_PT, width), borderWidthBounds());
   const stepWidth = (dir: 1 | -1) =>
     setPen((p) => ({
       ...p,
-      width: Math.min(1000, Math.max(0.5, Math.round((p.width + dir * 0.5) * 10) / 10)),
+      width: penWidth(Math.round((p.width + dir * 0.5) * 10) / 10),
     }));
   const commitWidth = (raw: string) => {
     const n = Number(raw);
     if (Number.isFinite(n)) {
-      setPen((p) => ({ ...p, width: Math.min(1000, Math.max(0.5, n)) }));
+      setPen((p) => ({ ...p, width: penWidth(n) }));
     }
   };
 

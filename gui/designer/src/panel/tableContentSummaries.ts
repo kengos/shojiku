@@ -11,8 +11,8 @@ import { choiceLabel } from '../i18n/choiceLabel';
 import { formatList, type MessageArgs } from '../i18n/format';
 import type { GroupRow } from './groupModel';
 import {
-  DEFAULT_CELL_PADDING,
-  DEFAULT_ROW_MIN_HEIGHT,
+  defaultCellPadding,
+  defaultRowMinHeight,
   type TableSettingsView,
 } from './tableSettingsModel';
 
@@ -66,7 +66,7 @@ export function columnsSummary(i18n: SummaryI18n, count: number, dataKey: string
 export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights: boolean): string {
   const { t } = i18n;
   const padding = t('panel.tableSection.rows.padding', {
-    value: lengthText(view.cellPadding === '' ? String(DEFAULT_CELL_PADDING) : view.cellPadding),
+    value: lengthText(view.cellPadding === '' ? String(defaultCellPadding()) : view.cellPadding),
   });
   if (!heights) {
     return padding;
@@ -75,9 +75,7 @@ export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights:
     view.rowMode === 'fixed'
       ? t('panel.tableSection.rows.fixed', { value: lengthText(view.rowHeight) })
       : t('panel.tableSection.rows.auto', {
-          value: lengthText(
-            view.minHeight === '' ? String(DEFAULT_ROW_MIN_HEIGHT) : view.minHeight,
-          ),
+          value: lengthText(view.minHeight === '' ? String(defaultRowMinHeight()) : view.minHeight),
         });
   const header = t('panel.tableSection.rows.header', {
     value: view.headerHeight === '' ? t('panel.tableSettings.auto') : lengthText(view.headerHeight),

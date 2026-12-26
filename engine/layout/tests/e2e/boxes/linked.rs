@@ -1,5 +1,5 @@
-//! `PlacedBox.linked` — the box index's answer to "will a PDF link
-//! annotation land here?", which is what lets a canvas show WHERE the
+//! `PlacedBox.linked` — the box index's answer to "does what this item
+//! draws carry a link?", which is what lets a canvas show WHERE the
 //! links are without opening every item.
 //!
 //! The flag is derived from the DRAWN items rather than from the authored
@@ -123,6 +123,18 @@ fn an_image_reports_its_link_inside_and_outside_a_clip() {
         &assets,
     );
     assert!(!find(page_boxes(&out, 0), "logo").linked);
+}
+
+#[test]
+fn a_link_cut_away_by_its_container_is_still_reported() {
+    // The PDF writes no annotation for it; the flag is about the item's URL.
+    let out = run_full(
+        &flow_page(
+            "      - type: container\n        box: { w: 60, h: 30 }\n        style: { overflow: hidden }\n        items:\n          - type: text\n            id: cut\n            text: hello\n            box: { x: 100, y: 0, w: 50 }\n            link: { url: \"https://example.com\" }\n",
+        ),
+        json!({}),
+    );
+    assert!(find(page_boxes(&out, 0), "cut").linked);
 }
 
 #[test]

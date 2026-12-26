@@ -1,5 +1,5 @@
 //! Form marks: box-inscribed `ellipse` (circled-text / decoration) and
-//! `checkbox` (an always-drawn frame with a params-driven check). Both
+//! `checkbox` (a frame with a params-driven check). Both
 //! render as vector paths, never font glyphs, so determinism never hangs
 //! on font coverage. A mark's *presence* is content: `data:` binds it to
 //! params via a [`MarkBinding`], while its geometry stays template-fixed

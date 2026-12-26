@@ -96,12 +96,12 @@ wrapper the caller queries:
 
 Exceptions remain what each language reserves for programmer misuse
 (nil where a value is required, a template name that is not a string, a
-client used after close), following that ecosystem's norms. Two more
-things count as misuse rather than as outcomes, and both are deliberate:
-passing an entrance a `strict:` client disables (see below), and
-unwrapping a result that failed — an SDK may offer a raising accessor
-for scripts, but calling it without checking success is asserting the
-operation worked.
+definitions file name no template could use, a client used after close),
+following that ecosystem's norms. Two more things count as misuse rather
+than as outcomes, and both are deliberate: passing an entrance a `strict:`
+client disables (see below), and unwrapping a result that failed — an SDK
+may offer a raising accessor for scripts, but calling it without checking
+success is asserting the operation worked.
 
 ### Locking input down (`strict:`)
 
@@ -233,6 +233,20 @@ exactly why the lookup must be hardened:
   traversal are rejected as a failed result, and the resolved file must
   still be inside the root after canonicalization — a name must not be
   able to escape the root via symlinks or encoding tricks;
+- **the files are held to that rule as well as the directory.** A
+  `templates.yml` that resolves outside the root is `template_escapes_root`,
+  and a definitions file that does is `definitions_escapes_root`, named or
+  not. Each file is opened, or handed to the CLI, through the path the check
+  resolved. A link that leads nowhere is not an escape, wherever it points:
+  it is `template_unreadable` for `templates.yml`, and while no name is set
+  a `definitions.yml` that cannot be followed keeps each SDK's own answer
+  (no definitions, or `template_unreadable`). The root is resolved once per
+  lookup, and the template is looked up in that answer, so moving a root
+  that is a link to another release does not look like an escape;
+- **a template name never raises.** One the file system cannot look up (too
+  long, a link that never ends, text it cannot spell) is
+  `template_not_found`, like a name that is not there. Only a name that is
+  not a string is misuse;
 - **the rejection rules are the union across platforms, not the host's
   own.** Windows is a first-class target (it is what the .NET SDK's
   market runs on), so a backslash is a separator, `C:name` is
@@ -255,6 +269,64 @@ exactly why the lookup must be hardened:
   prefix compare, which would admit a sibling named `<root>-evil` —
   normalizing the root makes that mistake easier to reach, so each SDK
   pins it with a test.
+
+### Naming the definitions file
+
+A template's definitions are in `definitions.yml` unless the application
+names another file, such as `definitions.json`: the engine reads the text
+and does not care what the file is called. This is the decision for all
+seven SDKs, and each SDK's README describes the option.
+
+- **One name for the whole root**, spelled `definitions_file` in the
+  language's own casing, as a client argument and in the `configure` idiom.
+  The client argument wins, and null means "not given", so an argument
+  cannot take a configured name back to unset. There is no `SHOJIKU_*`
+  variable: the name is the application's decision, not the deployment's.
+- **A named file is required.** A template without it is a failed result.
+  A misspelled name that read as "no definitions" would silently switch
+  off the check for undeclared keys. Naming `definitions.yml` itself
+  therefore means "required". While no name is set, `definitions.yml` is
+  optional and no other name is looked for.
+- **A named file must be inside the root after its links are followed**,
+  and is opened through the resolved path. A link to another place in the
+  root is how several templates share one file. The same holds for
+  `templates.yml`, and for `definitions.yml` while no name is set (see the
+  template root above).
+- **The failures**, both with `step` `generate`:
+
+  | `kind` | When | Message | Cause |
+  | --- | --- | --- | --- |
+  | `definitions_unreadable` | the file is missing, a directory, a dangling link, unreadable, or not valid UTF-8 | ``the definitions file `<name>` could not be read`` | kind `io`, always present; its text may differ by language |
+  | `definitions_escapes_root` | the file resolves outside the root | `the definitions file resolves outside the template root` | none |
+
+  `templates.yml` is read first, so a template with neither file is
+  `template_unreadable`. A link that leads nowhere is
+  `definitions_unreadable` even when it points out of the root; a link to a
+  directory outside the root is `definitions_escapes_root`. What is not a
+  regular file is `definitions_unreadable`, and it is not opened.
+
+  The UTF-8 check decodes the bytes strictly. Do not use an API that guesses
+  the encoding from a byte order mark or replaces bad bytes.
+- **An unusable name is programmer misuse**, raised where the client is
+  built, before the engine is looked for and whether or not a template root
+  is configured. A template name arrives with a request; this one is the
+  application's own setting. The rules for template names apply, and two
+  more. The checks run in this order, and the first that fires is reported:
+  1. an empty or blank name: `a definitions file name must not be empty`;
+  2. the rules for template names (one segment, no control character, not
+     drive-relative, not a reserved device), in the order and with the
+     reasons template names have;
+  3. a name with nothing left once trailing dots and spaces are removed,
+     such as `..`; its reason is
+     `nothing is left of it once trailing dots and spaces are removed`.
+
+  In these two rules, "blank" and "spaces" are one list in every language:
+  U+0020, U+0009 to U+000D, and U+3000. A language's own trim removes a
+  different set. The reserved-device rule keeps the trimming each SDK
+  already has for template names. The other refusals read `` `<name>` is
+  not a definitions file name: <reason>``, with the name bounded and
+  stripped like every echoed value. A name that is not a string is the
+  same exception.
 
 ## The decisions the reference froze
 
@@ -293,8 +365,11 @@ pass, never treat it as local idiom.
   deployment decision that has to be able to win over application code.
 - **The template layout** is `<root>/<name>/templates.yml` plus optional
   `definitions.yml` and `assets/` — the same shape as `examples/*/`, so
-  an example directory IS a template-root entry. It stays behind a
-  resolver interface so a bundle can take the lookup over later.
+  an example directory IS a template-root entry. Naming another definitions
+  file, which is then required, is decided for all seven (§ Naming the
+  definitions file); an SDK's README describes it once that SDK has it.
+  The layout stays behind a resolver interface so a bundle can take the
+  lookup over later.
 - **Artifact metadata**: `bytes` (binary), `page_count`, `diagnostics`,
   `write(path)`, `sign(provider)`, `verify(anchors:)`. `page_count` is
   absent (not zero) on a SIGNED artifact — signing appends a revision to
@@ -776,8 +851,8 @@ that option is closed, not merely unattractive.
 php therefore publishes as **`kengos/shojiku-php`, a derived repository
 that Packagist tracks**, produced by `git subtree split --prefix=sdk/php`
 (`scripts/release/split-php.sh` builds the commits;
-`publish-packages.yml`'s `php` job pushes them). Four rules hold it in
-place:
+`publish-packages.yml`'s `php` job pushes them, after an approval in the
+`release` environment). Four rules hold it in place:
 
 - **It is a build ARTIFACT.** Never hand-edited; the monorepo stays the
   source, and `composer.json`'s `support.source` keeps pointing here — a

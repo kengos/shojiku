@@ -161,9 +161,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
     }
 }
 
-/// Whether these drawn items will produce at least one PDF link
-/// annotation — the value `PlacedBox.linked` carries, read off what the
-/// item actually DREW rather than off what it authored.
+/// Whether these drawn items carry at least one link — the value of
+/// `PlacedBox.linked`, read off what the item actually DREW rather than off
+/// what it authored.
 ///
 /// Asking the drawn tree, instead of stamping at each of the five
 /// `resolve_link` call sites, is what lets ONE function answer for plain
@@ -171,8 +171,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
 /// one of them ends as a `link` on a tree primitive, and a URL
 /// [`Ctx::resolve_link`] rejected ends as `None` there. It mirrors
 /// `render-pdf`'s `collect_annotations` walk — same items, same recursion
-/// into clip groups (a `fit: cover` image is wrapped in one) — because the
-/// two must agree: this flag promises exactly what that walk will emit.
+/// into clip groups (a `fit: cover` image is wrapped in one). The walk also
+/// cuts each link to its clip groups and writes none for a link that is cut
+/// away completely; this flag does not depend on clipping.
 ///
 /// No clip-depth cap, unlike the renderer's walk: this reads an atom
 /// layout has just built, whose nesting is bounded by construction, never

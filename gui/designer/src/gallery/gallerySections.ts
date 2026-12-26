@@ -59,7 +59,10 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   enum: { set: 'italic', unshowable: 42 },
   number: { set: 1.5, unshowable: { value: 1.5 } },
   percent: { set: 0.5, unshowable: { value: 0.5 } },
-  boolean: { set: true, unshowable: 'yes' },
+  // The control writes no key for a field's initial value, so an authored one gets
+  // the read-only row. The first boolean's initial is `true`; the test "gives
+  // every set value a control that shows it…" fails if that changes.
+  boolean: { set: false, unshowable: 'yes' },
   ref: { set: 'title', unshowable: ['title'] },
   map: { set: { name: { key: 'customer_name' } } },
   opaque: { set: { href: 'https://example.com' } },

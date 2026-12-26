@@ -10,7 +10,7 @@
 // without the unmount path the reader's typing is simply discarded.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ConversionCause } from '../panel/spanConversion';
+import type { ConversionCause } from '../panel/conversionCauses';
 import { ChipFieldMenus } from './ChipFieldMenus';
 import { ConversionNote } from './ConversionNote';
 import type { ChipContext } from './chipContext';

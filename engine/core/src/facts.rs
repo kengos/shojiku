@@ -16,13 +16,14 @@
 //! The key catalog renders them, and tests in `shojiku-layout` hold the
 //! cascade to the inheritance and initial-value rows. The `line` item's
 //! stroke style is not a [`crate::Style`]; its two bounded keys are
-//! [`LINE_WIDTH`] and [`OPACITY`]. A list's overflow line, not a style key
-//! either, starts as [`LIST_OVERFLOW_TEXT`].
+//! [`LINE_WIDTH`] and [`OPACITY`]. `keys.rs` holds the values of unset keys
+//! that are not style keys at all, such as [`TABLE_CELL_PADDING_PT`].
 
 use crate::style::StyleKey;
 
 mod inherit;
 mod initial;
+mod keys;
 mod paint;
 mod ranges;
 #[cfg(test)]
@@ -30,8 +31,12 @@ mod tests;
 
 pub use inherit::inherits;
 pub use initial::{
-    GRID_STROKE_PT, Initial, LIST_OVERFLOW_TEXT, MARK_STROKE_PT, TABLE_CELL_VERTICAL_ALIGN,
-    initial, line_initial, surface_initial,
+    GRID_STROKE_PT, Initial, MARK_STROKE_PT, TABLE_CELL_VERTICAL_ALIGN, initial, line_initial,
+    surface_initial,
+};
+pub use keys::{
+    LIST_OVERFLOW_TEXT, PAGE_MARGIN_PT, PAGE_NUMBER_FORMAT, ROW_MIN_HEIGHT_PT,
+    TABLE_CELL_PADDING_PT, TEXT_MARK_PADDING_EM,
 };
 pub use paint::{Surface, holds_content, painted_by, takes};
 pub use ranges::{
