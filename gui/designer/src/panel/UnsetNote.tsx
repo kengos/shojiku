@@ -15,15 +15,23 @@ export interface UnsetSaid {
   readonly source: ValueSource | null;
   /** The value as written, where the control cannot show it. */
   readonly unread: string | undefined;
+  /** Say that the key is not set, on a control that looks the same with the
+   * value it shows written out. */
+  readonly notSet?: boolean;
 }
 
 /** Whether there is a note to draw at all. */
-export function hasUnsetNote({ placeholder, source }: UnsetSaid): boolean {
-  return source !== null || placeholder !== undefined;
+export function hasUnsetNote(said: UnsetSaid): boolean {
+  return hasVisibleNote(said) || said.placeholder !== undefined;
+}
+
+/** Whether the note has a line one can see. */
+export function hasVisibleNote({ source, notSet = false }: UnsetSaid): boolean {
+  return source !== null || notSet;
 }
 
 export function UnsetNote({
-  said: { placeholder, source, unread },
+  said: { placeholder, source, unread, notSet = false },
   onSource,
 }: {
   readonly said: UnsetSaid;
@@ -37,6 +45,7 @@ export function UnsetNote({
         <p className="sr-only">{t('panel.schema.unsetValue', { value: placeholder })}</p>
       )}
       {source === null ? null : <SourceLine source={source} unread={unread} onOpen={onSource} />}
+      {notSet ? <p className="m-0 mt-0.5 text-sm text-muted">{t('color.unset')}</p> : null}
     </div>
   );
 }

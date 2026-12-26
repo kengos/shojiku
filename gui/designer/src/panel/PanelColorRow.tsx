@@ -4,11 +4,17 @@
 // to learn what is set. Value in, value out: the decoration tab's cascade field
 // draws the row, and the catalog section's colour widget `ColorValue` alone.
 
-import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
+import { isHexColor } from '../ui/chipContrast';
 import { FIELD_LABEL, PANEL_SWATCH_TRIGGER } from '../ui/chrome';
 import { SwatchValueLabel } from '../ui/SwatchValueLabel';
+
+/** A colour value the swatch and its words cannot show; `undefined` for one they
+ * can, and for none at all. */
+export function unreadColor(value: string): string | undefined {
+  return value === '' || isHexColor(value) ? undefined : value;
+}
 
 /** The swatch and its words alone, without the visible label. */
 export function ColorValue({
@@ -44,21 +50,20 @@ export function ColorValue({
 
 export function PanelColorRow({
   label,
+  describedBy,
   value,
   onCommit,
-  children,
 }: {
   readonly label: string;
+  /** The id of the element that describes the swatch button. */
+  readonly describedBy?: string;
   readonly value: string;
   readonly onCommit: (value: string) => void;
-  /** Drawn under the row (the decoration tab's origin badge). */
-  readonly children?: ReactNode;
 }) {
   return (
     <div className="mb-2">
       <span className={FIELD_LABEL}>{label}</span>
-      <ColorValue label={label} value={value} onCommit={onCommit} />
-      {children}
+      <ColorValue label={label} describedBy={describedBy} value={value} onCommit={onCommit} />
     </div>
   );
 }

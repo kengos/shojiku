@@ -475,12 +475,11 @@ describe('Designer', () => {
     ].join('\n');
     draw(makeTransport(), { source });
     // Select the text item, open the 装飾 tab, and click an origin hint's jump.
-    // Every unset inherited field shows a 既定値 hint over the engine floor, but
-    // only the AUTHORED one (fontSize, from `defaults.style`) carries a jump —
-    // the engine floor has nothing to visit.
+    // Only the AUTHORED value (fontSize, from `defaults.style`) has a source to
+    // open; the values the engine starts at have none.
     fireEvent.click(screen.getByRole('button', { name: 'hi' }));
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
-    const jumps = screen.getAllByRole('button', { name: 'Document settings' });
+    const jumps = screen.getAllByRole('button', { name: /, Document settings$/ });
     expect(jumps).toHaveLength(1);
     fireEvent.click(jumps[0]);
     // Selection cleared → the fullscreen view shows, with the defaults section

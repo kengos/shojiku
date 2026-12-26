@@ -157,13 +157,19 @@ const CONTROLS: readonly (readonly [
     'the vertical alignment of a text',
     () => <TextLookFields type="text" path={P} controller={controller({})} ctx={CTX} />,
     select('Vertical alignment'),
-    ['(default)', 'Top', 'Middle', 'Bottom'],
+    ['Top (not set)', 'Top', 'Middle', 'Bottom'],
   ],
   [
     'what a text does past its box',
     () => <OverflowField styleKey="textOverflow" path={P} controller={controller({})} ctx={CTX} />,
     select('Text overflow'),
-    ['(default)', 'Let it stick out', 'Shrink to fit', 'Shorten with "…"', 'Cut off at the edge'],
+    [
+      'Let it stick out (not set)',
+      'Let it stick out',
+      'Shrink to fit',
+      'Shorten with "…"',
+      'Cut off at the edge',
+    ],
   ],
   [
     'what a text does past its box, with clip',
@@ -177,7 +183,13 @@ const CONTROLS: readonly (readonly [
       />
     ),
     select('Text overflow'),
-    ['(default)', 'Let it stick out', 'Shrink to fit', 'Shorten with "…"', 'Cut off at the edge'],
+    [
+      'Let it stick out (not set)',
+      'Let it stick out',
+      'Shrink to fit',
+      'Shorten with "…"',
+      'Cut off at the edge',
+    ],
   ],
   [
     'what a text does past its box, before clip',
@@ -191,13 +203,13 @@ const CONTROLS: readonly (readonly [
       />
     ),
     select('Text overflow'),
-    ['(default)', 'Let it stick out', 'Shrink to fit', 'Shorten with "…"'],
+    ['Let it stick out (not set)', 'Let it stick out', 'Shrink to fit', 'Shorten with "…"'],
   ],
   [
     'what a box does past its edge',
     () => <OverflowField styleKey="overflow" path={P} controller={controller({})} ctx={CTX} />,
     select('Content overflow'),
-    ['(default)', 'Let it stick out', 'Cut off at the edge'],
+    ['Let it stick out (not set)', 'Let it stick out', 'Cut off at the edge'],
   ],
   [
     'an image fit',

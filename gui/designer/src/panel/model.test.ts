@@ -1,4 +1,4 @@
-import { Editor } from '@shojiku/designer-core';
+import { Editor, type FieldBounds } from '@shojiku/designer-core';
 import { describe, expect, it, vi } from 'vitest';
 import {
   applyPanelOp,
@@ -48,6 +48,20 @@ describe('stepValueOp', () => {
 
   it('dispatches nothing when the step overflows to non-finite', () => {
     expect(stepValueOp('p', ['box', 'x'], '1', 1, 1e308, 'length')).toBeNull();
+  });
+
+  it('dispatches nothing for a step out of the range', () => {
+    const size = (current: string, dir: number, bounds: FieldBounds) =>
+      stepValueOp('p', ['style', 'fontSize'], current, dir, 1, 'length', bounds);
+    const bounds = { exclusiveMinimum: 0, maximum: 10 };
+    expect(size('1', -1, bounds)).toBeNull();
+    expect(size('10', 1, bounds)).toBeNull();
+    // 1.001 - 1 is above 0, and is written as 0.
+    expect(size('1.001', -1, bounds)).toBeNull();
+    // The range is in points: 4mm is 11.3 pt, and one less is still above 10.
+    expect(size('4mm', -1, bounds)).toBeNull();
+    expect(size('9', 1, bounds)).toMatchObject({ value: 10 });
+    expect(size('1', -1, {})).toMatchObject({ value: 0 });
   });
 });
 

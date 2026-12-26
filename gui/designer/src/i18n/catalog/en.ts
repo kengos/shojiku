@@ -1163,7 +1163,6 @@ export const en: LanguageCatalog = {
       'These settings apply to the text in every cell, unless a column or row sets its own.',
     'panel.itemSection.typesetting.markVertical':
       'The circle around this text is not drawn while the text is vertical.',
-    'panel.itemSection.typesetting.notSet': '(Not set)',
     'panel.itemSection.typesetting.invalidOwn': 'Invalid value (choose “{notSet}” to remove)',
     'panel.field.writingMode': 'Writing direction',
     'panel.field.textOrientation': 'Character orientation',

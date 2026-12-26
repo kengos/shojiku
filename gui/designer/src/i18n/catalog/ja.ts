@@ -1180,7 +1180,6 @@ export const ja: LanguageCatalog = {
       'すべてのセルの文字に適用されます（列や行で個別に設定したものを除く）。',
     'panel.itemSection.typesetting.markVertical':
       '縦書きのあいだ、この文字の丸囲みは描かれません。',
-    'panel.itemSection.typesetting.notSet': '（指定なし）',
     'panel.itemSection.typesetting.invalidOwn': '無効な値（「{notSet}」で削除）',
     'panel.field.writingMode': '書字方向',
     'panel.field.textOrientation': '文字の向き',

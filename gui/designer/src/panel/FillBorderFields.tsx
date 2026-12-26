@@ -71,6 +71,7 @@ export function FillBorderFields({
         <PanelColorField
           label={t('panel.field.backgroundColor')}
           styleKey="backgroundColor"
+          type={view.type}
           ctx={ctx}
           path={path}
           controller={controller}

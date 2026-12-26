@@ -20,7 +20,8 @@ export interface ValueInEffect {
   readonly source: ValueSource | null;
 }
 
-function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): ValueSource | null {
+/** The place that made the value left once the item's own is gone. */
+export function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): ValueSource | null {
   switch (cascadeOrigin) {
     case 'style':
       return { kind: 'style', name: cascadeStyleName };

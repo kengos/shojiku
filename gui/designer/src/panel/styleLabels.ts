@@ -124,9 +124,14 @@ export function verticalOptionLabel(t: Translate, field: string, option: string)
 /** The label for a select's UNSET option: the value in effect, then that it is
  * not set. The value comes first because a narrow select cuts off the end of
  * its text. A box filled with the value alone would read as a setting the user
- * had made. */
-export function unsetLabel(t: Translate, field: string, engineDefault: string | undefined): string {
-  return engineDefault === undefined
+ * had made. `wording` names the value. */
+export function unsetLabel(
+  t: Translate,
+  field: string,
+  value: string | undefined,
+  wording = styleOptionLabel,
+): string {
+  return value === undefined
     ? t('defaults.unset')
-    : t('defaults.unsetWith', { value: styleOptionLabel(t, field, engineDefault) });
+    : t('defaults.unsetWith', { value: wording(t, field, value) });
 }

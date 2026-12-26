@@ -1077,7 +1077,6 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.typesetting.tableHelp':
       '这些设置应用于每个单元格的文字（列或行已单独设置的除外）。',
     'panel.itemSection.typesetting.markVertical': '文字为竖排时，不会绘制此文字的圆圈。',
-    'panel.itemSection.typesetting.notSet': '（未设置）',
     'panel.itemSection.typesetting.invalidOwn': '无效值（选“{notSet}”即可删除）',
     'panel.field.writingMode': '书写方向',
     'panel.field.textOrientation': '字符方向',

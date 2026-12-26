@@ -1,14 +1,12 @@
 // The 「vertical text & line breaks」 section of a decoration tab: the six
-// typesetting keys over the item's own `style`, each an inherited-select like
-// the vertical-alignment row (own value in the select, the cascade's answer on
-// the origin line under it, the section's own 「not set」 row removes the key —
-// not the panel's shared 「(default)」 row, which reads as false under an
-// inherited value and next to the 「Off」 options two of these keys have).
+// typesetting keys over the item's own `style`, each a select of the item's own
+// value whose unset row names the value the item renders with (`StyleSelect`).
 // Which keys a type gets, and which options this engine takes, is
-// `typesettingModel`'s; this file only decides what is on screen. `typesettingParts` answers `null` when the type
-// gets no key — an empty section would be a heading that opens onto nothing —
-// and the two decoration tabs (`ItemDecorationSections`,
-// `TableDecorationSections`) wrap what it returns in their own `PanelSection`.
+// `typesettingModel`'s; this file only decides what is on screen.
+// `typesettingParts` answers `null` when the type gets no key — an empty section
+// would be a heading that opens onto nothing — and the two decoration tabs
+// (`ItemDecorationSections`, `TableDecorationSections`) wrap what it returns in
+// their own `PanelSection`.
 //
 // The two vertical-only keys hide while the item reads horizontal, and hanging
 // punctuation while horizontal spans ignore it — unless the item authors the
@@ -20,10 +18,10 @@ import { useI18n } from '../i18n/context';
 import { type CascadeContext, cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { charGridCombineHint, charGridVertical } from './charGridText';
-import { SelectField, withAuthored } from './choiceFields';
+import { engineDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
-import { OriginBadge } from './OriginBadge';
+import { StyleSelect } from './StyleSelect';
 import { styleOptionLabel, type Translate } from './styleLabels';
 import { joinParts, type SummaryI18n } from './tableContentSummaries';
 import {
@@ -115,34 +113,30 @@ interface TypesettingFieldsProps {
 function TypesettingFields({ props, ctx, keys, note }: TypesettingFieldsProps) {
   const { t } = useI18n();
   const { controller, path, capabilities } = props;
+  const { type } = props.view;
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
   return (
     <>
       {keys.map((key) => {
         const effective = effectiveValueIn(ctx, key);
+        const below =
+          type === 'char_grid' && key === 'textCombineUpright'
+            ? charGridCombineHint(effective)
+            : effective;
+        // A combination the grid ignores is no value of its own either: the row
+        // then says only that the key is not set.
+        const ignored = below.cascade !== effective.cascade;
         return (
-          <div key={key}>
-            <SelectField
-              label={t(`panel.field.${key}`)}
-              value={effective.own}
-              options={withAuthored(
-                typesettingOptions(key, capabilities, props.view.type),
-                effective.own,
-              )}
-              noneLabel={t('panel.itemSection.typesetting.notSet')}
-              optionLabel={(option) => ownOptionLabel(t, key, option)}
-              onCommit={(next) => dispatch(typesettingOp(path, key, effective.own, next))}
-            />
-            <OriginBadge
-              effective={
-                props.view.type === 'char_grid' && key === 'textCombineUpright'
-                  ? charGridCombineHint(effective)
-                  : effective
-              }
-              onNavigate={props.onNavigateDefaults}
-              valueLabel={(value) => styleOptionLabel(t, key, value)}
-            />
-          </div>
+          <StyleSelect
+            key={key}
+            styleKey={key}
+            effective={below}
+            initial={ignored ? '' : engineDefault(key, type)}
+            options={typesettingOptions(key, capabilities, type)}
+            optionLabel={(option, unsetRow) => ownOptionLabel(t, key, option, unsetRow)}
+            onCommit={(next) => dispatch(typesettingOp(path, key, effective.own, next))}
+            onSource={props.onNavigateDefaults}
+          />
         );
       })}
       {note === null ? null : <p className="mt-1 text-[11px] leading-relaxed text-muted">{note}</p>}
@@ -150,17 +144,14 @@ function TypesettingFields({ props, ctx, keys, note }: TypesettingFieldsProps) {
   );
 }
 
-/** A select row's wording. The unreadable `textCombineUpright` row says how to
- * get out — pick the 「not set」 row, which removes it — naming that row by its
- * own label (brackets dropped, so it can be quoted) rather than retyping it.
- * The origin line keeps the short label: a value from a style, an ancestor or
- * the defaults is not removed by this item's 「not set」. */
-function ownOptionLabel(t: Translate, key: string, option: string): string {
-  if (key === 'textCombineUpright' && option === UNREADABLE_COMBINE) {
-    const notSet = t('panel.itemSection.typesetting.notSet').replace(/^[(（](.*)[)）]$/u, '$1');
-    return t('panel.itemSection.typesetting.invalidOwn', { notSet });
-  }
-  return styleOptionLabel(t, key, option);
+/** The words for a value in the list. The unreadable `textCombineUpright` says
+ * how to get out — pick the unset row, which removes it — naming that row by its
+ * own text. The unset row itself keeps the short words: a value from a style, a
+ * container or the defaults is not removed by picking it. */
+function ownOptionLabel(t: Translate, key: string, option: string, unsetRow: string): string {
+  return key === 'textCombineUpright' && option === UNREADABLE_COMBINE
+    ? t('panel.itemSection.typesetting.invalidOwn', { notSet: unsetRow })
+    : styleOptionLabel(t, key, option);
 }
 
 function hasMark(node: unknown): boolean {

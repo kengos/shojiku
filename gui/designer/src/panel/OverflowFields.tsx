@@ -2,25 +2,25 @@
 // surfaces that honour it (the text shrinks, ends in "…", is cut, or runs past
 // the box), `overflow` for a box that holds other items (a container, and the
 // two sub-template frames through `FrameForm`) — hide what sticks out, or not.
-// Both keys are not inherited, so each select shows the item's own value and
-// the origin line only a named style can produce.
+// Both keys are not inherited, so only a named style can give an item a value
+// other than the one the engine starts at.
 
 import { enumValues } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
-import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { SelectField, withAuthored } from './choiceFields';
+import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
-import { OriginBadge } from './OriginBadge';
-import { styleOptionLabel } from './styleLabels';
+import { StyleSelect } from './StyleSelect';
 import { textOverflowChoices } from './valueChoices';
 
 export interface OverflowFieldProps {
   /** `textOverflow` for a text surface, `overflow` for a box of items. */
   readonly styleKey: 'textOverflow' | 'overflow';
+  /** The item's type; left out for a repeat's cell or card, which has none. */
+  readonly type?: string;
   readonly path: string;
   readonly controller: EditorController;
   readonly ctx: CascadeContext;
@@ -39,26 +39,22 @@ export function overflowOffered(
 
 export function OverflowField({
   styleKey,
+  type,
   path,
   controller,
   ctx,
   capabilities,
   onNavigate,
 }: OverflowFieldProps) {
-  const { t } = useI18n();
-  const effective = effectiveValueIn(ctx, styleKey);
   const base = styleKey === 'overflow' ? enumValues('Overflow') : textOverflowChoices(capabilities);
   return (
-    <div>
-      <SelectField
-        label={t(`panel.field.${styleKey}`)}
-        value={effective.own}
-        options={withAuthored(base, effective.own)}
-        noneLabel={t('panel.field.formatNone')}
-        optionLabel={(option) => styleOptionLabel(t, styleKey, option)}
-        onCommit={(v) => applyPanelOp(controller, plainTextOp(path, ['style', styleKey], v))}
-      />
-      <OriginBadge effective={effective} onNavigate={onNavigate} />
-    </div>
+    <StyleSelect
+      styleKey={styleKey}
+      effective={effectiveValueIn(ctx, styleKey)}
+      initial={engineDefault(styleKey, type)}
+      options={base}
+      onCommit={(v) => applyPanelOp(controller, plainTextOp(path, ['style', styleKey], v))}
+      onSource={onNavigate}
+    />
   );
 }

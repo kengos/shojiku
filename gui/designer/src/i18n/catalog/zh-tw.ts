@@ -1077,7 +1077,6 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.typesetting.tableHelp':
       '這些設定套用到每個儲存格的文字（欄或列已個別設定者除外）。',
     'panel.itemSection.typesetting.markVertical': '文字為直排時，不會繪製此文字的圓圈。',
-    'panel.itemSection.typesetting.notSet': '（未設定）',
     'panel.itemSection.typesetting.invalidOwn': '無效的值（選「{notSet}」即可刪除）',
     'panel.field.writingMode': '書寫方向',
     'panel.field.textOrientation': '字元方向',

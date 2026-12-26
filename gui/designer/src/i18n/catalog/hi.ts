@@ -914,7 +914,6 @@ export const hi: LanguageCatalog = {
       'ये सेटिंग हर सेल के टेक्स्ट पर लागू होती हैं, जब तक किसी कॉलम या पंक्ति की अपनी सेटिंग न हो।',
     'panel.itemSection.typesetting.markVertical':
       'टेक्स्ट ऊर्ध्वाधर होने पर इसके चारों ओर का घेरा नहीं बनता।',
-    'panel.itemSection.typesetting.notSet': '(सेट नहीं)',
     'panel.itemSection.typesetting.invalidOwn': 'अमान्य मान (हटाने के लिए “{notSet}” चुनें)',
     'panel.field.writingMode': 'लेखन दिशा',
     'panel.field.textOrientation': 'अक्षरों की दिशा',

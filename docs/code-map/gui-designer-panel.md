@@ -1060,8 +1060,9 @@ presence is not a text binding.
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
   `FormatPickerInput` and `CheckInput` take a required `id`; `SelectInput` an
   optional one (`SelectField` wraps it in the `<label>`); `ColorValue` names
-  its own button with `label`. All but `ColorValue`, which sits in a group, take
-  `describedBy`, the id of the element that describes them. `StepperField`, `TextField`, `SelectField`,
+  its own button with `label`. All take
+  `describedBy`, the id of the element that describes them (a `ui/PanelRow` group
+  describes itself, so its controls leave it out). `StepperField`, `TextField`, `SelectField`,
   `PanelColorRow`, `FieldPicker` and `FormatPicker` are those inputs with the
   label above; the catalog-driven section puts the inputs in `ui/PanelRow`.
   `panel/labellessInputs.test.tsx`: what each input draws in each

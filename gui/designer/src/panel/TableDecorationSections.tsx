@@ -80,6 +80,7 @@ export function TableDecorationSections(props: ItemPanelProps) {
             <PanelColorField
               label={t('panel.field.backgroundColor')}
               styleKey="backgroundColor"
+              type="table"
               ctx={cascadeContext(controller.read, path, floor)}
               path={path}
               controller={controller}

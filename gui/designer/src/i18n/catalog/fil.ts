@@ -958,7 +958,6 @@ export const fil: LanguageCatalog = {
       'Nalalapat ang mga setting na ito sa teksto ng bawat cell, maliban kung may sariling setting ang column o row.',
     'panel.itemSection.typesetting.markVertical':
       'Hindi iginuguhit ang bilog sa paligid ng tekstong ito habang patayo ito.',
-    'panel.itemSection.typesetting.notSet': '(Hindi nakatakda)',
     'panel.itemSection.typesetting.invalidOwn':
       'Invalid na value (piliin ang “{notSet}” para alisin)',
     'panel.field.writingMode': 'Direksyon ng pagsulat',

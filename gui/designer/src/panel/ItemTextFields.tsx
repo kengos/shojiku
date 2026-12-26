@@ -41,7 +41,7 @@ export function ItemTextFields({
       <TypographyFields
         controller={controller}
         path={path}
-        style={view.style}
+        type={view.type}
         fontFamilies={props.fontFamilies}
         ctx={ctx}
         onNavigate={onNavigate}
@@ -51,6 +51,7 @@ export function ItemTextFields({
       <PanelColorField
         label={t('panel.field.color')}
         styleKey="color"
+        type={view.type}
         ctx={ctx}
         path={path}
         controller={controller}

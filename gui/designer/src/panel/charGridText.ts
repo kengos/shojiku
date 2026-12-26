@@ -14,10 +14,9 @@ import { readCharGrid } from './charGrid';
 
 const CHAR_GRID = { kind: 'item', type: 'char_grid' } as const;
 
-/** `ctx` cut down to the char_grid's own layers, with no floor either: the
- * panel's hint names an engine default as coming from the document defaults,
- * which a grid never reads, so an unset row shows no hint — the select's
- * 「(default)」 row says the rest (the start of the line; the cell's size). */
+/** `ctx` cut down to the char_grid's own layers, with no floor either: a grid
+ * takes these keys from nowhere else, so an unset row shows what the engine
+ * starts a grid at (the start of the line), or nothing (the cell's size). */
 export function ownLayersContext(ctx: CascadeContext): CascadeContext {
   return { ...ctx, ancestors: [], defaults: {}, floor: {} };
 }
@@ -31,7 +30,7 @@ export function charGridContextFor(ctx: CascadeContext): (key: string) => Cascad
 
 /** What a char_grid's tate-chu-yoko row says it inherits. The grid reads the
  * key through the cascade but combines digit runs only, so an inherited `all`
- * does nothing there (`inertValues`) and is shown as no hint rather than as a value.
+ * does nothing there (`inertValues`) and is shown as no value.
  * The grid's own value stays; it then hides nothing. */
 export function charGridCombineHint(effective: EffectiveValue): EffectiveValue {
   const inert = inertValues(CHAR_GRID, 'textCombineUpright');

@@ -3,7 +3,8 @@
 // merely displays: `opacityOp` refuses a commit that would author the value the
 // item already carries, and the stepper's own changed-guard skips a
 // tab-through. Not inherited: a named style is the only other place a value can
-// come from, and the origin line says so. A `line` has not even that — its wire
+// come from. Unset, the field shows the value the item draws at as its
+// placeholder, steps from it, and says under it which style made it. A `line` has not even that — its wire
 // takes no `styleNames` — so in any document the engine accepts, the cascade
 // reduces to its own key for one.
 
@@ -14,15 +15,16 @@ import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { applyPanelOp } from './model';
-import { OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import {
+  initialOpacity,
   opacityOp,
   opacityPercent,
   opacityStepOp,
   steppedOpacity,
-  unsetOpacity,
 } from './textLookOps';
+import { UnsetField } from './UnsetField';
+import { valueInEffect } from './valueInEffect';
 
 export interface OpacityFieldProps {
   /** The item's type; left out for a repeat's cell or card, which has none. */
@@ -39,27 +41,27 @@ export function OpacityField({ type, path, controller, ctx, help, onNavigate }: 
   const { t } = useI18n();
   const effective = effectiveValueIn(ctx, 'opacity');
   const shown = opacityPercent(effective.own);
-  const unset = unsetOpacity(type);
+  const { value, source } = valueInEffect(effective, initialOpacity(type));
+  const unset = opacityPercent(value);
   return (
-    <div>
-      <StepperField
-        label={t('panel.field.opacity')}
-        value={shown}
-        placeholder={unset}
-        unit="%"
-        help={help}
-        canStep={
-          steppedOpacity(shown, 1, unset) !== null || steppedOpacity(shown, -1, unset) !== null
-        }
-        onCommit={(v) => applyPanelOp(controller, opacityOp(path, effective.own, v))}
-        onStep={(dir) =>
-          applyPanelOp(controller, opacityStepOp(path, effective.own, shown, dir, unset))
-        }
-      />
-      <OriginBadge
-        effective={{ ...effective, value: `${opacityPercent(effective.value)}%` }}
-        onNavigate={onNavigate}
-      />
-    </div>
+    <UnsetField own={effective.own} placeholder={unset} source={source} onSource={onNavigate}>
+      {(describedBy) => (
+        <StepperField
+          label={t('panel.field.opacity')}
+          describedBy={describedBy}
+          value={shown}
+          placeholder={unset}
+          unit="%"
+          help={help}
+          canStep={
+            steppedOpacity(shown, 1, unset) !== null || steppedOpacity(shown, -1, unset) !== null
+          }
+          onCommit={(v) => applyPanelOp(controller, opacityOp(path, effective.own, v))}
+          onStep={(dir) =>
+            applyPanelOp(controller, opacityStepOp(path, effective.own, shown, dir, unset))
+          }
+        />
+      )}
+    </UnsetField>
   );
 }
