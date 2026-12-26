@@ -38,7 +38,14 @@ export interface RestructureInput {
 }
 
 export type RestructureRefusal =
-  AddFieldRefusal | RewriteRefusal | 'same_name' | 'walk_truncated' | 'too_large' | 'edit_cap';
+  | AddFieldRefusal
+  | RewriteRefusal
+  | 'same_name'
+  | 'walk_truncated'
+  | 'too_large'
+  | 'edit_cap'
+  /** The document refused the template half because of a YAML alias. */
+  | 'aliased';
 
 /** A planned rename / delete: what each document becomes. */
 export interface Restructure {

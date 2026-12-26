@@ -99,6 +99,7 @@ export function Designer(props: DesignerProps) {
           pdf={w.pdf}
           inserts={w.inserts}
           selectionOps={w.selectionOps}
+          editNotice={w.editNotice}
           uiEvent={w.tutorial.uiEvent}
           session={w.session}
           host={w.host}

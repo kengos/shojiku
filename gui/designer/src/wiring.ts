@@ -17,6 +17,7 @@ import { useCopilot } from './hooks/useCopilot';
 import { useDiagnosticFix } from './hooks/useDiagnosticFix';
 import { useDocumentCore } from './hooks/useDocumentCore';
 import { useDocViews } from './hooks/useDocViews';
+import { useEditNotice } from './hooks/useEditNotice';
 import { useEditorPrefs } from './hooks/useEditorPrefs';
 import { useInsertActions } from './hooks/useInsertActions';
 import { useMultiSelect } from './hooks/useMultiSelect';
@@ -80,6 +81,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     paletteGroups: defs.paletteGroups,
     workshop: sample.workshop,
   });
+  const { editNotice, refuseCopy } = useEditNotice(editor);
   const selectionOps = useSelectionOps({
     editor,
     deselectClearing: multi.deselectClearing,
@@ -87,16 +89,15 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     dataViewOpenRef: views.dataViewOpenRef,
     closeDocView: views.closeDocView,
     closeDataView: views.closeDataView,
+    refuseCopy,
   });
-  // After the selection ops: a block insert reports a refused copy through
-  // the same notice ⌘D does.
   const blocks = useBlocks({
     blocks: hostBlocks,
     onBlocksChange,
     editor,
     multiSel: multi.multiSel,
     previewRef: inserts.previewRef,
-    refuseCopy: selectionOps.refuseCopy,
+    refuseCopy,
   });
 
   const applyDiagnosticFix = useDiagnosticFix(editor.applyAll);
@@ -158,6 +159,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     inserts,
     blocks,
     selectionOps,
+    editNotice,
     marks,
     save,
     tutorial,

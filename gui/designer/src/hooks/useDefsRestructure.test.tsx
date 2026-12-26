@@ -234,14 +234,18 @@ describe('useDefsRestructure', () => {
 });
 
 describe('useDefsRestructure — a template batch the editor refuses', () => {
-  it('changes nothing else when the template half does not land', () => {
+  it.each([
+    ['invalid_value', 'too_large'],
+    // Not a size: the strip above the view says why (`hooks/useEditNotice`).
+    ['aliased', 'aliased'],
+  ] as const)('changes nothing else when the template half fails with %s', (code, refusal) => {
     const { result } = renderHook(() => {
       const all = useAll(DEFS, 1_048_576);
       const refusing = {
         ...all.editor,
         applyAll: () => ({
           ok: false as const,
-          error: { code: 'invalid_value' as const, message: 'x' },
+          error: { code, message: 'x' },
           index: 0,
         }),
       };
@@ -257,7 +261,7 @@ describe('useDefsRestructure — a template batch the editor refuses', () => {
     });
     act(() => {
       expect(result.current.refused.rename(nodeOf(DEFS, 'properties', 'total'), 'grand')).toBe(
-        'too_large',
+        refusal,
       );
     });
     expect(result.current.defs.edits).toEqual([]);

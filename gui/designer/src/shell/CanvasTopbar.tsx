@@ -1,5 +1,5 @@
 // The canvas topbar: the breadcrumb, the placement chip, and the transient
-// copy/pdf/image notices. Every string it renders is a CATALOG key — never document
+// edit/pdf/image notices. Every string it renders is a CATALOG key — never document
 // content and never engine text (a failed render's reasons stay in the
 // diagnostics panel below the canvas).
 
@@ -29,8 +29,8 @@ export interface CanvasTopbarProps {
   readonly image: ImageImport;
   readonly pdf: PdfAction;
   readonly treeView: TreeView | null;
-  /** Why the last copy (⌘D / block insert) did not happen — `useCopyNotice`. */
-  readonly copyNotice: string | null;
+  /** Why the last edit did not happen — `useEditNotice`. */
+  readonly editNotice: string | null;
 }
 
 export function CanvasTopbar({
@@ -39,7 +39,7 @@ export function CanvasTopbar({
   image,
   pdf,
   treeView,
-  copyNotice,
+  editNotice,
 }: CanvasTopbarProps) {
   const { t } = useI18n();
   // Locals, not property reads: narrowing follows a local binding.
@@ -79,10 +79,10 @@ export function CanvasTopbar({
           {t(chipKey)}
         </output>
       ) : null}
-      {copyNotice !== null ? (
-        // A refused copy changes nothing on the page, so this is the only
-        // answer the key press gets — a catalog string, never document text.
-        <NoticePill>{t(copyNotice)}</NoticePill>
+      {editNotice !== null ? (
+        // A refused edit changes nothing on the page, so this is the only
+        // answer the action gets — a catalog string, never document text.
+        <NoticePill>{t(editNotice)}</NoticePill>
       ) : null}
       {pdf.pdfNotice !== null ? (
         // The PDF action's transient state (rendering / failed) — a

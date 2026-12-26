@@ -20,6 +20,7 @@ import type { HostConfig } from '../hostConfig';
 import { useI18n } from '../i18n/context';
 import { DocumentSettingsPage } from '../panel/DocumentSettingsPage';
 import { canUndoSample } from '../sample/history';
+import { NoticePill } from '../ui/NoticePill';
 
 export interface FullscreenViewProps {
   readonly editor: DocumentEditor<DefsEdits, DefsEffect>;
@@ -32,9 +33,27 @@ export interface FullscreenViewProps {
   /** The session's template-size cap (`useTemplateCap`). */
   readonly maxBytes: number;
   readonly onParamsChange: (params: string) => void;
+  /** Why the last edit did not happen — `useEditNotice`. */
+  readonly editNotice: string | null;
 }
 
-export function FullscreenView({
+/** The open view under the notice the canvas topbar shows elsewhere: a view
+ * covers that bar, and deleting a format or a style is done in here. */
+export function FullscreenView({ editNotice, ...view }: FullscreenViewProps) {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-h-0 min-w-0 flex-col">
+      {editNotice !== null ? (
+        <div className="flex border-b border-border bg-chrome px-3 py-1">
+          <NoticePill>{t(editNotice)}</NoticePill>
+        </div>
+      ) : null}
+      <OpenView {...view} />
+    </div>
+  );
+}
+
+function OpenView({
   editor,
   views,
   defs,
@@ -44,7 +63,7 @@ export function FullscreenView({
   host,
   maxBytes,
   onParamsChange,
-}: FullscreenViewProps) {
+}: Omit<FullscreenViewProps, 'editNotice'>) {
   // Locals, not property reads: narrowing follows a local binding, and the
   // grouped bundles must not be read through inside the JSX.
   const { capabilities, defaultFontFamily, engineLocale, fontFamilies, locale, synth } = host;

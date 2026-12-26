@@ -46,7 +46,8 @@ export function ContentSection(props: ItemPanelProps) {
   // another type unmounts that component and this one stays.
   const droppedImage = useRef<ImageMemory | null>(null);
   const { controller, path, view, capabilities } = props;
-  // The switch the document refused. The reason holds for this item in this
+  // The switch the document refused, unless a YAML alias is the cause: that one
+  // is said above the page (`hooks/useEditNotice`). The reason holds for this item in this
   // document, so another selection or any edit ends it.
   const [refused, setRefused] = useState<{ path: string; revision: number } | null>(null);
   if (refused !== null && (refused.path !== path || refused.revision !== controller.revision)) {
@@ -146,7 +147,8 @@ export function ContentSection(props: ItemPanelProps) {
             const back = dropped.current?.path === path ? dropped.current.text : '';
             const item = readRecord(controller.read, path);
             const ops = switchContentOps(path, view, target, { item, chips, restore: back });
-            if (!controller.applyAll(ops).ok) {
+            const result = controller.applyAll(ops);
+            if (!result.ok && result.error.code !== 'aliased') {
               setRefused({ path, revision: controller.revision });
             }
           }}

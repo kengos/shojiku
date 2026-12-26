@@ -235,6 +235,8 @@ export const hi: LanguageCatalog = {
     'panel.ellipse.anchoredHint': 'स्थिति उस आइटम का अनुसरण करती है; नीचे का आकार आपका ही है।',
     'copy.notice.too_many': 'कुछ नहीं जोड़ा गया: एक साथ बहुत अधिक नामों को फिर से क्रमांकित करना होगा।',
     'copy.notice.unreadable': 'कुछ नहीं जोड़ा गया: यह हिस्सा डुप्लिकेट नाम जाँचने के लिए बहुत बड़ा या जटिल है।',
+    'edit.notice.aliased':
+      'कुछ नहीं बदला गया: यह YAML एलियास के ज़रिए किसी दूसरे हिस्से के साथ मान साझा करता है।',
     'panel.id.label': 'नाम (ID)',
     'panel.id.placeholder': 'सेट नहीं',
     'panel.id.help':
@@ -835,7 +837,7 @@ export const hi: LanguageCatalog = {
     'panel.contentMode.image': 'स्थिर छवि',
     'panel.contentMode.data': 'डेटा बाइंडिंग',
     'panel.contentMode.refused':
-      'यह आइटम बदला नहीं जा सकता: इसका `bindings:` या `data:` मैप के रूप में नहीं लिखा है, या यह YAML एंकर या एलियास के ज़रिए किसी दूसरे आइटम के साथ मान साझा करता है।',
+      'यह आइटम बदला नहीं जा सकता: इसका `bindings:` या `data:` मैप के रूप में नहीं लिखा है।',
     'panel.field.text': 'पाठ',
     'panel.field.text.keys': 'नई पंक्ति के लिए Enter · पूरा करने के लिए {mod}Enter',
     'panel.field.dataKey': 'डेटा कुंजी',

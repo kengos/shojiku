@@ -14,6 +14,7 @@ import {
   type EditorListener,
   type EditorStep,
   type Op,
+  type OpError,
   type OpResult,
 } from '@shojiku/designer-core';
 import { useCallback, useRef, useState } from 'react';
@@ -48,6 +49,8 @@ export interface EditorController {
   replaceDocument(text: string): void;
 }
 
+export type RefusalListener = (error: OpError) => void;
+
 /** The controller with the history's COMPANION channel: what the document
  * composer holds (the panels take the plain `EditorController`). */
 export interface DocumentEditor<C, E> extends EditorController {
@@ -61,6 +64,9 @@ export interface DocumentEditor<C, E> extends EditorController {
   /** One undo step: the ops, plus the `step`'s companion and effect. */
   applyAll(ops: readonly Op[], step?: EditorStep<C, E>): BatchResult;
   subscribe(listener: EditorListener<E>): () => void;
+  /** Observe refused edits, whichever surface sent them. STABLE across a
+   * `replaceDocument` swap, like `subscribe`. */
+  subscribeRefused(listener: RefusalListener): () => void;
 }
 
 /** Seed an editing session from template `source` (once — the Editor then owns
@@ -100,6 +106,28 @@ export function useEditor<C = undefined, E = never>(
     };
   }, []);
 
+  const refusalListenersRef = useRef<Set<RefusalListener>>(new Set());
+  const subscribeRefused = useCallback((listener: RefusalListener) => {
+    refusalListenersRef.current.add(listener);
+    return () => {
+      refusalListenersRef.current.delete(listener);
+    };
+  }, []);
+  /** Bump the revision for an edit that landed, report one that did not. */
+  const settle = useCallback(
+    <R extends OpResult | BatchResult>(result: R): R => {
+      if (result.ok) {
+        bump();
+      } else {
+        for (const listener of refusalListenersRef.current) {
+          listener(result.error);
+        }
+      }
+      return result;
+    },
+    [bump],
+  );
+
   const replaceDocument = useCallback(
     (text: string) => {
       // Carry the session's current cap so a swap back into a legally-large
@@ -112,26 +140,11 @@ export function useEditor<C = undefined, E = never>(
     [editor, bridge, bump],
   );
 
-  const apply = useCallback(
-    (op: Op) => {
-      const result = editor.apply(op);
-      if (result.ok) {
-        bump();
-      }
-      return result;
-    },
-    [editor, bump],
-  );
+  const apply = useCallback((op: Op) => settle(editor.apply(op)), [editor, settle]);
 
   const applyAll = useCallback(
-    (ops: readonly Op[], step?: EditorStep<C, E>) => {
-      const result = editor.applyAll(ops, step);
-      if (result.ok) {
-        bump();
-      }
-      return result;
-    },
-    [editor, bump],
+    (ops: readonly Op[], step?: EditorStep<C, E>) => settle(editor.applyAll(ops, step)),
+    [editor, settle],
   );
 
   const read = useCallback((path: string) => editor.read(path), [editor]);
@@ -188,6 +201,7 @@ export function useEditor<C = undefined, E = never>(
     clearSelection,
     setMaxBytes,
     subscribe,
+    subscribeRefused,
     replaceDocument,
   };
 }
