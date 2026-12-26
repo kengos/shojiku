@@ -189,6 +189,19 @@ describe('moveItem across sequences', () => {
     ).toBe('invalid_value');
   });
 
+  it.each([
+    [{ from: 3, to: 0, toPath: NEST }, 'index_out_of_range', `move 3->0 out of range for ${BODY}`],
+    [{ from: 0, to: 3 }, 'index_out_of_range', `move 0->3 out of range for ${BODY}`],
+    [{ from: 0, to: 2, toPath: NEST }, 'index_out_of_range', `move 0->2 out of range for ${NEST}`],
+    [{ from: 1, to: 0, toPath: NEST }, 'invalid_value', `${NEST} is inside the item being moved`],
+  ])('says what is wrong with %j', (at, code, message) => {
+    const doc = parseTemplate(FIXTURE);
+    expect(applyOp(doc, { op: 'moveItem', path: BODY, ...at })).toEqual({
+      ok: false,
+      error: { code, message },
+    });
+  });
+
   it('clips a hostile destination path in the error message', () => {
     const doc = parseTemplate(FIXTURE);
     const toPath = `sections.body.${'x'.repeat(400)}`;
@@ -432,6 +445,16 @@ describe('moveItem — whose comment the one above the first entry is', () => {
     expect(move(source, 0, 2).endsWith('# first\n            - when: { key: a } # inline\n')).toBe(
       true,
     );
+  });
+
+  it('leaves the document as a parse of its text would, for the next op', () => {
+    const doc = parseTemplate(RULES);
+    expect(applyOp(doc, { op: 'moveItem', path: RULE_PATH, from: 0, to: 1 }).ok).toBe(true);
+    const reparsed = parseTemplate(String(doc));
+    for (const each of [doc, reparsed]) {
+      expect(applyOp(each, { op: 'removeItem', path: RULE_PATH, index: 0 }).ok).toBe(true);
+    }
+    expect(String(doc)).toBe(String(reparsed));
   });
 
   it('joins the entry part ABOVE a comment the first entry carries in memory', () => {

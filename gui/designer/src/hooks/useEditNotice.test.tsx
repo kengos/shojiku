@@ -30,6 +30,9 @@ const SHARED = [
 const ALIASED = 'edit.notice.aliased';
 const SENTENCE = 'Nothing was changed: this shares a value with another part through a YAML alias.';
 
+/** The second item gives the name of the anchor it uses to a map of its own. */
+const REUSED = SHARED.replace('style: *s }', 'style: *s, box: &s { w: 1 } }');
+
 /** The second item takes its `data:` and its `style:` from the first. */
 const USER = [
   'formats:',
@@ -51,20 +54,21 @@ function mount(source = SHARED) {
 }
 
 describe('useEditNotice', () => {
-  it.each<[string, Op]>([
+  it.each<[string, Op, string?]>([
     ['deleting an item', { op: 'removeItem', path: ITEMS, index: 0 }],
     ['moving an item', { op: 'moveItem', path: ITEMS, from: 0, to: 1 }],
+    ['duplicating an item', { op: 'duplicateItem', path: ITEMS, index: 1 }, REUSED],
     ['clearing a value', { op: 'removeKey', path: `${ITEMS}[0]`, keys: ['style'] }],
     ['deleting a format', { op: 'removeKey', keys: ['formats', 'stamp'] }],
-  ])('names the alias when it refuses %s, alone or in a batch', (_what, op) => {
+  ])('names the alias when it refuses %s, alone or in a batch', (_what, op, source = SHARED) => {
     for (const send of ['apply', 'applyAll'] as const) {
-      const hook = mount();
+      const hook = mount(source);
       act(() => {
         const { editor } = hook.result.current;
         const result = send === 'apply' ? editor.apply(op) : editor.applyAll([op]);
         expect(result.ok).toBe(false);
       });
-      expect(hook.result.current.editor.text).toBe(SHARED);
+      expect(hook.result.current.editor.text).toBe(source);
       expect(hook.result.current.notice.editNotice).toBe(ALIASED);
     }
   });

@@ -20,7 +20,7 @@
 
 import type { Document, YAMLSeq } from 'yaml';
 import { isCollection, isMap } from 'yaml';
-import { touchesAnchors } from './anchors';
+import { watchAliases } from './anchors';
 import { keepAsListNote, lift, settle } from './headComment';
 import { inRange, inSlotRange, resolveSeq } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult } from './opTypes';
@@ -51,116 +51,79 @@ function holds(root: unknown, target: YAMLSeq): boolean {
   return false;
 }
 
-/** Whether the document can still be WRITTEN OUT. `eemeli/yaml` verifies
- * alias order at stringify time and throws `Unresolved alias (the anchor must
- * be set before the alias)`, and `serializeTemplate` is a bare `toString()`,
- * so a move that strands an anchor would surface as a crashing save rather
- * than a diagnostic. The library is the only exact oracle for this — a
- * boundary-crossing heuristic refuses the ordinary shape (a shared `anchors:`
- * block at the top of the file, aliased throughout) that is perfectly safe. */
-function writable(doc: Document): boolean {
-  try {
-    doc.toString();
-    return true;
-  } catch {
-    return false;
-  }
+/** Take the element at `at` out of `from` and put it in `to` at `slot`, the
+ * index it has there afterwards. Within one list the inverse is the same call
+ * with the two ends exchanged. */
+function relocate(from: unknown[], at: number, to: unknown[], slot: number): void {
+  const [node] = from.splice(at, 1);
+  to.splice(slot, 0, node);
 }
 
-/** Run `move` with the entry's part of every touched sequence's head comment
- * lifted onto its first entry, so it rides the splice — and the anchor
- * rollback — like any other entry's comment. */
-function carried(seqs: YAMLSeq[], move: () => OpResult): OpResult {
-  for (const seq of seqs) {
-    lift(seq);
+const ANCHOR_REFUSAL = 'moving this item would change what a YAML alias points at';
+
+/** Move the element, or refuse and leave the document byte-identical. The move
+ * is tried and taken back before anything else is touched: what the aliases
+ * point at afterwards can only be read from the moved tree, while a comment
+ * that was lifted and settled does not always come back as it was. */
+function relocated(
+  doc: Document,
+  source: { readonly seq: YAMLSeq; readonly at: number },
+  target: { readonly seq: YAMLSeq; readonly at: number },
+): OpResult {
+  const from = source.seq.items;
+  const to = target.seq.items;
+  const aliasesHold = watchAliases(doc, from[source.at]);
+  relocate(from, source.at, to, target.at);
+  const holds = aliasesHold();
+  relocate(to, target.at, from, source.at);
+  if (!holds) {
+    return fail('aliased', ANCHOR_REFUSAL);
   }
-  const result = move();
-  for (const seq of seqs) {
-    settle(seq);
+  // The entry's part of each list's head comment rides on its first entry, so
+  // it travels like any other entry's comment.
+  const seqs = new Set([source.seq, target.seq]);
+  seqs.forEach(lift);
+  // As in `insertItem`: the first element to land in an empty sequence clears
+  // the flow flag, so an authored `items: []` stops reading as `items: [ … ]`.
+  const empty = to.length === 0;
+  if (empty) {
+    target.seq.flow = false;
   }
-  return result;
+  relocate(from, source.at, to, target.at);
+  if (empty) {
+    keepAsListNote(target.seq);
+  }
+  seqs.forEach(settle);
+  return OK;
 }
 
-const ANCHOR_REFUSAL = 'moving this item would place a YAML anchor after an alias to it';
-
-/** The reorder inside one sequence: `to` is the index the element takes once
- * it has been lifted out, so both indices address the CURRENT list. */
-function moveWithin(doc: Document, seq: YAMLSeq, op: MoveOp): OpResult {
-  const { items } = seq;
-  if (!inRange(op.to, items.length)) {
-    return fail(
-      'index_out_of_range',
-      `move ${op.from}->${op.to} out of range for ${clip(op.path)}`,
-    );
-  }
-  return carried([seq], () => {
-    const [node] = items.splice(op.from, 1);
-    items.splice(op.to, 0, node);
-    if (touchesAnchors(node) && !writable(doc)) {
-      items.splice(op.to, 1);
-      items.splice(op.from, 0, node);
-      return fail('aliased', ANCHOR_REFUSAL);
-    }
-    return OK;
-  });
-}
-
-/** Apply a `moveItem`. Every refusal happens before the first splice, so a
- * failed move leaves the document byte-identical. */
+/** Apply a `moveItem`. Every refusal leaves the document byte-identical. */
 export function applyMoveItem(doc: Document, op: MoveOp): OpResult {
   const source = resolveSeq(doc, op.path);
   if (!source.ok) {
     return source;
   }
   const items = source.seq.items;
+  const outOfRange = (path: string) =>
+    fail('index_out_of_range', `move ${op.from}->${op.to} out of range for ${clip(path)}`);
   if (!inRange(op.from, items.length)) {
-    return fail(
-      'index_out_of_range',
-      `move ${op.from}->${op.to} out of range for ${clip(op.path)}`,
-    );
+    return outOfRange(op.path);
   }
-  if (op.toPath === undefined) {
-    return moveWithin(doc, source.seq, op);
-  }
-  const dest = resolveSeq(doc, op.toPath);
-  if (!dest.ok) {
-    return dest;
+  const toPath = op.toPath ?? op.path;
+  const target = resolveSeq(doc, toPath);
+  if (!target.ok) {
+    return target;
   }
   // Identity, not string equality: two spellings of one path address the same
   // node, and a move onto itself must keep the post-splice index rule.
-  if (dest.seq === source.seq) {
-    return moveWithin(doc, source.seq, op);
-  }
-  if (!inSlotRange(op.to, dest.seq.items.length)) {
-    return fail(
-      'index_out_of_range',
-      `move ${op.from}->${op.to} out of range for ${clip(op.toPath)}`,
-    );
-  }
-  if (holds(items[op.from], dest.seq)) {
-    return fail('invalid_value', `${clip(op.toPath)} is inside the item being moved`);
-  }
-  const target = dest.seq;
-  return carried([source.seq, target], () => {
-    // As in `insertItem`: the first element to land in an empty sequence
-    // clears the flow flag, so an authored `items: []` stops reading as
-    // `items: [ … ]`.
-    const flow = target.flow;
-    const empty = target.items.length === 0;
-    if (empty) {
-      target.flow = false;
+  if (target.seq === source.seq) {
+    if (!inRange(op.to, items.length)) {
+      return outOfRange(op.path);
     }
-    const [node] = items.splice(op.from, 1);
-    target.items.splice(op.to, 0, node);
-    if (touchesAnchors(node) && !writable(doc)) {
-      target.items.splice(op.to, 1);
-      target.flow = flow;
-      items.splice(op.from, 0, node);
-      return fail('aliased', ANCHOR_REFUSAL);
-    }
-    if (empty) {
-      keepAsListNote(target);
-    }
-    return OK;
-  });
+  } else if (!inSlotRange(op.to, target.seq.items.length)) {
+    return outOfRange(toPath);
+  } else if (holds(items[op.from], target.seq)) {
+    return fail('invalid_value', `${clip(toPath)} is inside the item being moved`);
+  }
+  return relocated(doc, { seq: source.seq, at: op.from }, { seq: target.seq, at: op.to });
 }
