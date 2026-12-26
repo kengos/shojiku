@@ -669,7 +669,8 @@ target-gated).
   hints surfaced to the host), the retained `FontStore` (`load_fonts` =
   verified injected load; `load_fonts_subset` = the lenient browser
   preview load returning absent `uses` pack ids the host lazily
-  fetches + re-injects on `missing_glyph` OR `unknown_font_family`),
+  fetches + re-injects on `missing_glyph`, `unknown_font_family` OR
+  `layout_findings_omitted`),
   injected asset byte map.
 - `formats.rs` — the format catalog's pure core, INCLUDING the probe-list
   parser, plus `Session::locale_facts(template_src, locale_id, overlay)`.

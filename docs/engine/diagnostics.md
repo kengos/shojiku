@@ -48,10 +48,8 @@ ICU catalog) can render its own message and the engine never translates:
   offending node. Engine-synthesized structure only: a data key rides in
   `args.key`, never here. Layout-stage diagnostics carry the innermost
   item being laid out — including `page_overflow`, which names the item
-  that ran the page count away. Only what is raised before the walk
-  descends into anything carries no path (`page_margin_too_large`,
-  `orientation_ignored`), and `layout_findings_omitted`, which counts what
-  the whole layout found. A once-per-key warning (an unknown
+  that ran the page count away. What is about the whole document, not
+  one item, carries no path (`layout_findings_omitted`, for example). A once-per-key warning (an unknown
   `fontFamily`, a repeated formatter degradation) names the FIRST item
   that triggered it. Capability key: `diagnostics.layout.path`.
 - **`origin`** — the engine source location (`file:line`) that emitted

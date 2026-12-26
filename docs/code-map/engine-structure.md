@@ -370,12 +370,12 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 151 files / 22152 lines; tests 305 files / 46551 lines
+### `layout` (L3) — 151 files / 22151 lines; tests 305 files / 46598 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
-- `src/engine.rs` 258 — Template + params -> positioned pages.
+- `src/engine.rs` 257 — Template + params -> positioned pages.
 - `src/engine/absolute.rs` 211 — The one absolute-placement dispatch: an item laid out at its authored `box.y` in a band, the absolute body, or a container — plus the one item walk the band and the absolute body share.
 - `src/engine/anchor.rs` 143 — Anchored line endpoints: the deferred record and its page resolution.
 - `src/engine/anchor/band.rs` 59 — The rectangle an anchored `ellipse` circles.

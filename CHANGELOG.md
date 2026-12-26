@@ -132,10 +132,12 @@ platform binaries.
 - A render, preview or inspect also reports at most the first 1,000 errors
   and the first 1,000 warnings of the layout. When the layout finds more, one
   `layout_findings_omitted` warning follows them, and its `count` is how many
-  more it found. With 1,000 or fewer of each, nothing changes. The functions
-  of `shojiku-layout-box` that report a diagnostic now take
-  `&mut impl DiagnosticSink`, a new trait of `shojiku-diagnostics`, where
-  they took `&mut Diagnostics`; passing `&mut Diagnostics` still works.
+  more it found. With 1,000 or fewer of each, nothing changes.
+- The functions of `shojiku-layout-box` that report a diagnostic
+  (`resolve_x`, `resolve_y`, `resolve_bounds_x`, `resolve_bounds_y`,
+  `resolve_edges` and `ResolvedBox::resolve`) take `&mut impl DiagnosticSink`,
+  a new trait of `shojiku-diagnostics`, where they took `&mut Diagnostics`.
+  Passing `&mut Diagnostics` still works.
 - **A date with a `+` sign is no longer a date.** `+2024-01-01` or
   `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
   `datetime` field, or a binding that names the type (`{a:date}`), now prints
