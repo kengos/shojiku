@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { known, STYLE_KEY_NAMES } from '../testkit/styleKeyNames';
 import { COMBINE_KEY, INHERITED_STYLE_KEYS, MARK_KEYS } from './spanWire';
 
 interface Shape {
@@ -38,12 +39,27 @@ describe('the keys a split carries over', () => {
   it('reads the catalog it is pinned to (positive controls)', () => {
     // Without these, a parse that matched nothing would compare two empty
     // sets and pass.
-    expect(fields).toHaveLength(24);
-    expect(fields).toContain('fontSize');
-    expect(ignored).toHaveLength(16);
-    expect(ignored).toContain('lineHeight');
+    expect([...known(fields)].sort()).toEqual([...STYLE_KEY_NAMES].sort());
+    expect([...known(ignored)].sort()).toEqual([
+      'backgroundColor',
+      'borderColor',
+      'borderRadius',
+      'borderStyle',
+      'borderWidth',
+      'hangingPunctuation',
+      'lineBreak',
+      'lineHeight',
+      'opacity',
+      'overflow',
+      'textAlign',
+      'textOrientation',
+      'textOverflow',
+      'textSpacingTrim',
+      'verticalAlign',
+      'writingMode',
+    ]);
     expect(honoured.every((key) => fields.includes(key))).toBe(true);
-    expect(honoured).toEqual([
+    expect(known(honoured)).toEqual([
       'fontSize',
       'fontFamily',
       'color',

@@ -28,12 +28,10 @@ describe('the key catalog reads', () => {
   });
 
   it('lists the style keys each item type takes', () => {
-    expect(itemStyleKeys('ellipse')).toEqual([
-      'backgroundColor',
-      'borderWidth',
-      'borderColor',
-      'opacity',
-    ]);
+    expect(itemStyleKeys('ellipse')).toEqual(
+      expect.arrayContaining(['backgroundColor', 'borderWidth', 'borderColor', 'opacity']),
+    );
+    expect(itemStyleKeys('ellipse')).not.toContain('fontSize');
     expect(itemStyleKeys('char_grid')).toContain('textAlign');
     // A line strokes with its own shape; an unknown type takes nothing.
     expect(itemStyleKeys('line')).toEqual([]);

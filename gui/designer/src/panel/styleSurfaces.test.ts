@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
+import { known } from '../testkit/styleKeyNames';
 import {
   charGridTextKeys,
   opacityDecorationOnly,
@@ -51,7 +52,7 @@ describe('styleSurfaces', () => {
   });
 
   it('gives a char_grid its glyph keys, and its alignment where the engine declares it', () => {
-    expect(charGridTextKeys(undefined)).toEqual([
+    expect(known(charGridTextKeys(undefined))).toEqual([
       'fontSize',
       'fontFamily',
       'color',

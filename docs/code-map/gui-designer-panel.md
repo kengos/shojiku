@@ -2552,8 +2552,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `gallerySections.ts` `schemaGallery()` (pure:
   iterates over `style` then every `itemTypes()` surface through
   `surfaceFields` with `COMPOSITES`, keeps the FIRST field per kind / per
-  composite name (for `length` / `number`, the first one with a lower bound,
-  else the first) as a `GallerySection`, and its rows `unset` / `set` / `unshowable` /
+  composite name as a `GallerySection`, and its rows `unset` / `set` / `unshowable` /
   `outOfRange` from a per-kind `SAMPLES` table; `outOfRange` is derived
   from the field's lower bound minus one; `galleryCases` builds one field's
   rows) and `SchemaGallery.tsx` (one heading per section, one row per state

@@ -1,9 +1,9 @@
 // How the catalog-driven section orders and heads its fields. The catalog
 // lists keys alphabetically by wire name, which reads as no order at all, so
 // the Designer keeps one table of key → group — the only table of key names
-// the section has, held by a partition test against every key a style
-// disclosure can list. A key in no group (an item's own key) comes first, in
-// catalog order, under no heading.
+// the section has, held by a test against the known keys a style disclosure
+// lists. A key in no group (an item's own key, or one the engine has added since)
+// comes first, in catalog order, under no heading.
 
 /** One group: its heading (none for the last, which sits under a rule) and its
  * keys in display order. */

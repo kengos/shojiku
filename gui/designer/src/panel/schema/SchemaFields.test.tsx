@@ -102,7 +102,9 @@ describe('an enum key', () => {
       );
       const { options, value } = screen.getByLabelText(label) as HTMLSelectElement;
       unmount();
-      return { options: Array.from(options, (option) => option.value), value };
+      // The known choices in the order offered; one the engine adds is left aside.
+      const values = Array.from(options, (option) => option.value);
+      return { options: values.filter((one) => one === '' || all.includes(one)), value };
     };
     expect(offered([`style.${key}`])).toEqual({ options: ['', ...supported], value: '' });
     expect(offered()).toEqual({ options: ['', ...all], value: '' });

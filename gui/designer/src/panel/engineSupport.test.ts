@@ -4,6 +4,7 @@
 // get their answers from must leave this file as it is.
 
 import { describe, expect, it } from 'vitest';
+import { known } from '../testkit/styleKeyNames';
 import { NO_MARKS } from '../text/spanRuns';
 import { borderStyleChoices } from './borderStyleChoices';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
@@ -373,7 +374,7 @@ describe('the text keys of a char_grid', () => {
   check([
     {
       name: 'charGridTextKeys',
-      ask: charGridTextKeys,
+      ask: (capabilities) => known(charGridTextKeys(capabilities)),
       all: [
         'fontSize',
         'fontFamily',

@@ -32,12 +32,12 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(styleNode('fontStyle'))).toEqual({
       kind: 'enum',
       choice: 'FontStyle',
-      values: ['normal', 'italic'],
+      values: expect.arrayContaining(['normal', 'italic']),
     });
     expect(spec(styleNode('lineBreak'))).toEqual({
       kind: 'enum',
       choice: 'LineBreak',
-      values: ['normal', 'strict', 'loose', 'anywhere'],
+      values: expect.arrayContaining(['normal', 'strict', 'loose', 'anywhere']),
     });
   });
 
@@ -139,7 +139,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
       scalar: {
         kind: 'enum',
         choice: 'BorderStyleKind',
-        values: ['solid', 'double', 'dashed', 'dotted'],
+        values: expect.arrayContaining(['solid', 'double', 'dashed', 'dotted']),
       },
     });
     expect(spec(styleNode('borderWidth'))).toEqual({
@@ -189,12 +189,14 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(entryField(bindings, 'scope')?.spec).toEqual({
       kind: 'enum',
       choice: 'BindingScope',
-      values: ['element', 'document'],
+      values: expect.arrayContaining(['element', 'document']),
     });
     expect(entryField(bindings, 'format')?.spec).toEqual({ kind: 'ref', ref: 'format' });
     // The named-style registry is a map too, of every Style key.
     const styles = spec(def('Template').properties.styles);
-    expect(styles.kind === 'map' && styles.entry.length).toBe(24);
+    expect(styles.kind === 'map' && styles.entry.map(({ key }) => key)).toEqual(
+      Object.keys(defs().Style.properties),
+    );
   });
 
   it('reads a fixed-key object, an array and an untyped node as opaque', () => {
