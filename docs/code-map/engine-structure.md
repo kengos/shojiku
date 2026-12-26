@@ -139,15 +139,16 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 7 files / 853 lines; tests 6 files / 697 lines
+### `diagnostics` (L0) — 8 files / 884 lines; tests 7 files / 742 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
 - `src/code.rs` 281 ▲ — The closed diagnostic-code registry.
 - `src/collector.rs` 83 — Collecting diagnostics under a limit: which of them are kept, and how many are left out.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
-- `src/lib.rs` 226 — Structured diagnostics shared across the Shojiku engine.
+- `src/lib.rs` 228 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
+- `src/sink.rs` 29 — Where a diagnostic is reported to, for code that does not need to know what becomes of it.
 
 ### `signing` (L0) — 26 files / 2962 lines; tests 28 files / 4207 lines
 
@@ -343,7 +344,7 @@ first sentence of its `//!` header.
 - `src/svg/style.rs` 247 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
 - `src/svg/walk.rs` 268 — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 
-### `layout-box` (L2) — 12 files / 1764 lines; tests 11 files / 1804 lines
+### `layout-box` (L2) — 12 files / 1776 lines; tests 11 files / 1806 lines
 
 - `src/flex.rs` 139 — Flex distribution math: main-axis spacing (`justifyContent`), cross-axis alignment (`alignItems`), and auto-margin free-space absorption.
 - `src/flex/item.rs` 58 — [`FlexItem`]: one unsized (flex-share) child as the flexible-length resolution sees it — its basis, grow weight and clamp bounds, all on the OUTER main size.
@@ -355,7 +356,7 @@ first sentence of its `//!` header.
 - `src/grid.rs` 42 — Static-grid track math (box-model Phase 3): equal-track sizing and cumulative track offsets.
 - `src/insets.rs` 51 — [`Insets`]: the four padding sides of a box and the content-box quantities derived from them (content left edge, width and height, the height with padding added back).
 - `src/lib.rs` 77 — Box-model math for the layout pass: the positioning bases, guarded length/edge resolution, and the resolved CSS box.
-- `src/resolve.rs` 142 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
+- `src/resolve.rs` 154 — Guarded length/edge resolution: `%` -> absolute pt against a [`Basis`], with the range caps untrusted templates require.
 - `src/resolved.rs` 222 — [`ResolvedBox`]: one item box (`OptBox`) resolved against its parent — margins, padding, and the border-box position/size, with the content-box helpers every item kind shares.
 
 ### `fetch` (L3) — 8 files / 880 lines; tests 9 files / 1285 lines

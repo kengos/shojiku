@@ -411,6 +411,9 @@ injected at parse). The template model splits along CSS lines.
   diagnostic once (`Diagnostic::identity`, the rule `dedup` uses) and at most
   `limit` of each severity; `finish()` → `Collected { diagnostics, omitted }`.
   What a kept list was OF is the caller's to say.
+- `sink.rs` — `DiagnosticSink`: the one-method trait (`push`) a function that
+  only reports takes (`shojiku-layout-box`), implemented by `Diagnostics` and
+  `DiagnosticCollector`.
 - `deprecation.rs` — `Deprecation { since, removed_in }` + `is_due_at`
   (major.minor.patch, pre-release ignored so an rc is already due) — shared
   by the code registry and core's `DEPRECATED_FORMS` table.
