@@ -404,8 +404,13 @@ are only where node differs.
   `fs.realpath` (which DOES reject a missing path) plus a structural
   `path.relative` test, since a prefix compare is beaten by a sibling
   `root-evil` (only a first SEGMENT that is `..` means outside; `..shared` is
-  an ordinary name). Hostile control characters are written as ESCAPES in both the
-  regex and the fixtures — a raw byte makes the file binary-classified and
+  an ordinary name). The root is resolved once per `resolve`; the template
+  directory, `templates.yml` and the definitions file each go through `inside`,
+  which refuses with its caller's kind and message. While no name is set, only
+  a `definitions.yml` that is missing or a link that leads nowhere is no
+  definitions; anything else that cannot be read is `template_unreadable`.
+  Hostile control characters are written as ESCAPES in both the regex and the
+  fixtures — a raw byte makes the file binary-classified and
   silently absent from every `grep`. The regexes are in `nameRules.ts` and the
   choice of definitions file in `definitionsFile.ts`, both pure; `settings.ts`
   builds the latter at once, before the addon. A named file is read as bytes
@@ -431,7 +436,7 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 20 suites / **294 tests**, 100% on
+- `test/` — vitest against the REAL addon, 20 suites / **319 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's spec
   files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates

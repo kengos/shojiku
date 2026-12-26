@@ -119,6 +119,18 @@ function expectUnreadable(result: Result<DocumentArtifact>, name: string, reason
   expect(result.failure?.cause?.message).toContain(reason);
 }
 
+/** The same for a `definitions.yml` nobody named, which has a kind of its own. */
+function expectUnreadableUnnamed(result: Result<DocumentArtifact>): void {
+  expect(result.failed).toBe(true);
+  expect(result.diagnostics).toEqual([]);
+  expect(whole(result.failure)).toEqual([
+    'generate',
+    'template_unreadable',
+    'the definitions file could not be read',
+    ['generate', 'io', null],
+  ]);
+}
+
 function expectEscape(result: Result<DocumentArtifact>): void {
   expect(result.failed).toBe(true);
   expect(result.diagnostics).toEqual([]);
@@ -147,10 +159,69 @@ describe('when no name is set', () => {
     expectNothingUndeclared(await generate());
   });
 
-  it('uses a definitions.yml that is a link out of the root', async () => {
-    await link(await put('outside/definitions.yml', NARROW), 'root/receipt/definitions.yml');
+  it('follows a relative link to a file elsewhere in the root', async () => {
+    await put('root/_shared/definitions.yml', NARROW);
+    await link('../_shared/definitions.yml', 'root/receipt/definitions.yml');
 
     expectNarrowUsed(await generate());
+  });
+
+  it('follows an absolute link, through a root that is a link itself', async () => {
+    await link(await put('root/_shared/definitions.yml', NARROW), 'root/receipt/definitions.yml');
+    await link('root', 'current');
+
+    expectNarrowUsed(await generate({ templates: join(dir, 'current') }));
+  });
+
+  it.each(['outside', 'root-evil'])('refuses a link to a file in %s', async (outside) => {
+    await link(await put(`${outside}/definitions.yml`, NARROW), 'root/receipt/definitions.yml');
+
+    expectEscape(await generate());
+  });
+
+  it('refuses a relative link out of the root', async () => {
+    await put('outside/definitions.yml', NARROW);
+    await link('../../outside/definitions.yml', 'root/receipt/definitions.yml');
+
+    expectEscape(await generate());
+  });
+
+  it('refuses a link that leaves the root through another link', async () => {
+    await put('outside/definitions.yml', NARROW);
+    await link('../outside', 'root/hop');
+    await link('../hop/definitions.yml', 'root/receipt/definitions.yml');
+
+    expectEscape(await generate());
+  });
+
+  it('refuses a link to a directory outside the root', async () => {
+    await put('outside/x', '');
+    await link('../../outside', 'root/receipt/definitions.yml');
+
+    expectEscape(await generate());
+  });
+
+  it('has no definitions when there is nothing where the link leads', async () => {
+    await link('../../outside/nowhere.yml', 'root/receipt/definitions.yml');
+
+    expectNothingUndeclared(await generate());
+  });
+
+  // Something is there and it cannot be read, which is not the same as none.
+  it.each([
+    ['a link to itself', 'definitions.yml'],
+    ['a link through a file', 'templates.yml/definitions.yml'],
+    ['a link to a directory in the root', '../receipt'],
+  ])('refuses %s as unreadable', async (_, target) => {
+    await link(target, 'root/receipt/definitions.yml');
+
+    expectUnreadableUnnamed(await generate());
+  });
+
+  it('refuses a directory as unreadable', async () => {
+    await mkdir(join(root, 'receipt/definitions.yml'));
+
+    expectUnreadableUnnamed(await generate());
   });
 
   it.each([null, undefined])('treats %s as not set', async (definitionsFile) => {
@@ -307,7 +378,6 @@ describe('a named file that is a link', () => {
     expectEscape(await named('definitions.json'));
   });
 
-  // The same link is used while the name is not set, above.
   it('refuses a definitions.yml that links out of the root once it is named', async () => {
     await link(await put('outside/definitions.yml', NARROW), 'root/receipt/definitions.yml');
 
