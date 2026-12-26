@@ -47,8 +47,13 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     return <ReadOnlyRow label={label} sides={sides} action={action} />;
   }
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
+  // A control with no unset state of its own draws one on every surface.
+  const unset =
+    context.unset === 'blank' && widget.drawsUnsetAs === undefined
+      ? undefined
+      : unsetDisplay(field, widget);
   const onShown = (next: Shown) => {
-    const edit = fieldChange({ field, widget, value }, next, unsetDisplay(field, widget));
+    const edit = fieldChange({ field, widget, value }, next, unset);
     if (edit !== null) {
       onEdit(edit);
     }
@@ -61,6 +66,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
           label={label}
           controlId={controlId}
           shown={shown}
+          unset={unset}
           context={context}
           onShown={onShown}
         />

@@ -43,6 +43,10 @@ export interface WidgetProps {
    * at. */
   readonly controlId: string;
   readonly shown: Shown | undefined;
+  /** What the field shows without the key, for the control to draw while
+   * `shown` is `undefined`: a placeholder, a name in a select's unset row, a
+   * box's state. `undefined` where there is nothing to show. */
+  readonly unset: Shown | undefined;
   readonly context: SchemaContext;
   readonly onShown: (next: Shown) => void;
 }

@@ -9,17 +9,17 @@ import { StepperInput } from '../StepperInput';
 import { fractionFromPercent, opacityPercent, steppedOpacity } from '../textLookOps';
 import { lengthEntry, numberEntry, steppedMeasure } from './entries';
 import { scalarText } from './fieldEdit';
-import { placeholderOf, type SpecOf } from './scalarControls';
+import type { SpecOf } from './scalarControls';
 import type { Widget, WidgetProps } from './widgetTypes';
 
 /** A length or a number, stepped by one and held to the catalog's bounds; an
- * unset field steps from the initial value it shows as its placeholder. */
-function MeasureControl({ field, label, controlId, shown = '', context, onShown }: WidgetProps) {
+ * unset field steps from the value it shows as its placeholder. */
+function MeasureControl({ field, label, controlId, shown = '', unset, onShown }: WidgetProps) {
   const { t } = useI18n();
   const length = field.spec.kind === 'length';
   const { bounds } = field.spec as SpecOf<'length' | 'number'>;
   const text = shown as string;
-  const placeholder = placeholderOf(field, context);
+  const placeholder = unset as string | undefined;
   const base = text === '' ? (placeholder ?? '') : text;
   return (
     <StepperInput
@@ -44,20 +44,21 @@ function MeasureControl({ field, label, controlId, shown = '', context, onShown 
 }
 
 /** A 0–1 fraction shown and typed as 0–100 %. */
-function PercentControl({ field, label, controlId, shown = '', context, onShown }: WidgetProps) {
+function PercentControl({ label, controlId, shown = '', unset, onShown }: WidgetProps) {
   const text = shown as string;
-  const initial = placeholderOf(field, context);
+  const placeholder = unset as string | undefined;
+  const stepped = (dir: 1 | -1) => steppedOpacity(text, dir, placeholder);
   return (
     <StepperInput
       id={controlId}
       label={label}
       value={text}
-      placeholder={initial === undefined ? undefined : opacityPercent(initial)}
+      placeholder={placeholder}
       unit="%"
-      canStep={steppedOpacity(text, 1) !== null || steppedOpacity(text, -1) !== null}
+      canStep={stepped(1) !== null || stepped(-1) !== null}
       onCommit={onShown}
       onStep={(dir) => {
-        const next = steppedOpacity(text, dir);
+        const next = stepped(dir);
         if (next !== null) {
           onShown(next);
         }

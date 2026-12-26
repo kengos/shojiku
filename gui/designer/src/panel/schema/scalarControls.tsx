@@ -3,7 +3,7 @@
 // box, the swatch picker, a checkbox, the data-key and format pickers — with the
 // codec between the wire value and what the control draws.
 
-import type { CatalogField, FieldSpec } from '@shojiku/designer-core';
+import type { FieldSpec } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { isHexColor } from '../../ui/chipContrast';
 import { SelectInput } from '../choiceFields';
@@ -15,24 +15,21 @@ import { styleOptionLabel, type Translate, unsetLabel } from '../styleLabels';
 import { withAuthored } from '../TextLookFields';
 import { textEntry } from './entries';
 import { scalarText } from './fieldEdit';
-import type { RefOptions, SchemaContext, Shown, Widget, WidgetProps } from './widgetTypes';
+import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** The spec of one kind. A control is only ever handed the kind the registry
  * routes to it, so the casts below name a fact, not a hope. */
 export type SpecOf<K extends FieldSpec['kind']> = Extract<FieldSpec, { kind: K }>;
 
-/** The text an unset input shows: the catalog's initial value where the
- * surface shows initials, nothing where it does not. */
-export function placeholderOf(field: CatalogField, context: SchemaContext): string | undefined {
-  return context.unset === 'initial' ? (scalarText(field.initial) ?? undefined) : undefined;
-}
-
-/** A select's unset row: 「未設定（…）」 naming the initial value, or
+/** A select's unset row: 「未設定（…）」 naming the value `unset`, or
  * 「（既定）」 where the surface shows no initials. */
-export function noneLabelOf(t: Translate, field: CatalogField, context: SchemaContext): string {
-  return context.unset === 'initial'
-    ? unsetLabel(t, field.key, placeholderOf(field, context))
-    : t('panel.field.formatNone');
+export function noneLabelOf(
+  t: Translate,
+  { field, context, unset }: Pick<WidgetProps, 'field' | 'context' | 'unset'>,
+): string {
+  return context.unset === 'blank'
+    ? t('panel.field.formatNone')
+    : unsetLabel(t, field.key, unset as string | undefined);
 }
 
 /** A typed or picked text: empty removes the key. */
@@ -40,7 +37,8 @@ const encodeText = (shown: Shown) => textEntry(shown as string);
 
 /** A closed set: the wire spellings, localized, plus an authored value
  * outside them shown as its own spelling (`withAuthored`). */
-function EnumControl({ field, controlId, shown = '', context, onShown }: WidgetProps) {
+function EnumControl(props: WidgetProps) {
+  const { field, controlId, shown = '', onShown } = props;
   const { t } = useI18n();
   const value = shown as string;
   return (
@@ -48,7 +46,7 @@ function EnumControl({ field, controlId, shown = '', context, onShown }: WidgetP
       id={controlId}
       value={value}
       options={withAuthored((field.spec as SpecOf<'enum'>).values, value)}
-      noneLabel={noneLabelOf(t, field, context)}
+      noneLabel={noneLabelOf(t, props)}
       optionLabel={(option) => styleOptionLabel(t, field.key, option)}
       onCommit={onShown}
     />
@@ -56,12 +54,12 @@ function EnumControl({ field, controlId, shown = '', context, onShown }: WidgetP
 }
 
 /** Free text, committed on blur. */
-function TextControl({ field, controlId, shown = '', context, onShown }: WidgetProps) {
+function TextControl({ controlId, shown = '', unset, onShown }: WidgetProps) {
   return (
     <TextInput
       id={controlId}
       value={shown as string}
-      placeholder={placeholderOf(field, context)}
+      placeholder={unset as string | undefined}
       onCommit={onShown}
     />
   );
@@ -95,9 +93,9 @@ export function CheckInput({
   );
 }
 
-/** On or off. Unset shows the state the catalog's initial value stands for. */
-function BooleanControl({ field, controlId, shown, onShown }: WidgetProps) {
-  const checked = shown === undefined ? field.initial === true : shown === true;
+/** On or off. */
+function BooleanControl({ controlId, unset, shown = unset, onShown }: WidgetProps) {
+  const checked = shown === true;
   return <CheckInput id={controlId} checked={checked} onToggle={() => onShown(!checked)} />;
 }
 

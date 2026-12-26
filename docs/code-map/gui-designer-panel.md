@@ -2440,9 +2440,11 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   with no unset state (the checkbox, the decoration boxes) and gives its display
   with no value and no initial: such a control's display that equals the one
   without the key removes the key (`fieldChange`; a required key is written
-  instead). A control is handed a
-  display and reports one; it never sees the wire value, and draws no label
-  (an `input` row's control takes `controlId`).
+  instead). A control is handed two displays, `shown` (`undefined` while the
+  key is unset) and `unset` (what to draw then), and reports one; it never sees
+  the wire value, and draws no label (an `input` row's control takes
+  `controlId`). `FieldRow` works `unset` out, once, for the control and for
+  `fieldChange`.
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
   widget. `sides` takes its one-value arm's control (`editedField`), a
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /
@@ -2459,7 +2461,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   takes the host's `refs` and gives a `ref` its picker where they carry that
   kind, else text), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
-  checkbox (`CheckInput`; unset shows the initial's state);
+  checkbox (`CheckInput`);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
   `pt` badge + `stepper.unitHint` and number, both encoded under the
   catalog's bounds, an unset one stepping from its initial placeholder; the fraction shown as % through `opacityPercent` /
