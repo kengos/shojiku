@@ -26,9 +26,11 @@ use super::Ctx;
 mod dash;
 mod paint;
 mod radius;
+mod side_colors;
 
 pub(super) use dash::dash_pattern;
 pub(in crate::engine) use paint::{DecorationPaint, SideBorders, push_side_borders};
+pub(in crate::engine) use side_colors::one_color;
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Prepends the decoration for a border box at `(x, 0)` (atom
@@ -91,10 +93,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // `double` needs two lines per side and drops to the band path.
         let style = computed.border_styles[0];
         let uniform = widths.iter().all(|w| *w == widths[0])
-            && computed
-                .border_colors
-                .iter()
-                .all(|c| *c == computed.border_colors[0])
+            && one_color(&computed.border_colors)
             && computed.border_styles.iter().all(|s| *s == style)
             && style != BorderStyleKind::Double;
         if uniform {

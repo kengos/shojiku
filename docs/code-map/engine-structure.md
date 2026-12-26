@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 144 files / 21692 lines; tests 293 files / 43974 lines
+### `layout` (L3) — 145 files / 21710 lines; tests 293 files / 44068 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -396,10 +396,11 @@ first sentence of its `//!` header.
 - `src/engine/char_grid/ruby.rs` 159 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
 - `src/engine/char_grid/sheet.rs` 239 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
 - `src/engine/container.rs` 182 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
-- `src/engine/decoration.rs` 156 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
+- `src/engine/decoration.rs` 155 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
 - `src/engine/decoration/dash.rs` 54 — Dash-pattern derivation for `borderStyle: dashed | dotted`.
 - `src/engine/decoration/paint.rs` 213 — Box decoration as DATA: a decorated box's fully resolved paint, plus the pure emitter over it.
 - `src/engine/decoration/radius.rs` 89 — `borderRadius` resolution: an authored [`Length`] plus the box's own size become the concrete [`Corners`] the tree carries.
+- `src/engine/decoration/side_colors.rs` 19 — Whether the four sides of a border are drawn in one colour.
 - `src/engine/flex.rs` 265 — Flex child placement (box-model Phase 2): the shared box-children walk.
 - `src/engine/flex/baseline.rs` 40 — Row baseline alignment (`alignItems: baseline`): per-atom first-text baselines and the cross shifts that line them up.
 - `src/engine/flex/child.rs` 64 — Placing and measuring ONE flex/grid child.
@@ -532,7 +533,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 49 files / 6057 lines; tests 53 files / 7675 lines
+### `authoring` (L5) — 49 files / 6052 lines; tests 53 files / 7675 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -565,7 +566,7 @@ first sentence of its `//!` header.
 - `src/reference/facts/capabilities.rs` 225 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
 - `src/reference/facts/capabilities/partial.rs` 176 — Capabilities that cover part of a key: one of its values, or its effect on one kind of item.
 - `src/reference/facts/effects.rs` 85 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
-- `src/reference/facts/initials.rs` 240 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
+- `src/reference/facts/initials.rs` 235 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
 - `src/reference/facts/kinds.rs` 37 — Which catalog values carry a meaning their JSON type does not say: a string that is a colour, a number that is a fraction of one.
 - `src/reference/facts/refs.rs` 91 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, or a key of the params data.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.

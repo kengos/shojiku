@@ -228,7 +228,9 @@ Wire types stay in core; content measurement stays in layout.
   `decoration/dash.rs` (`dash_pattern`, the pure
   keyword→interval table, floored); `decoration/radius.rs`
   (`corner_radius`/`resolve_corners` — `borderRadius` → `Corners`, per-axis
-  `%`, hostile values → square; `warn_radius_ignored` shared reporter).
+  `%`, hostile values → square; `warn_radius_ignored` shared reporter);
+  `decoration/side_colors.rs` (`one_color` — whether the four sides draw one
+  colour, also asked for a table's inner grid).
 - `engine/flex/child.rs` — placing and measuring ONE flex/grid child
   (`flex_child_atom` + the parked `measure_row_cross`), split from `flex.rs`
   for the line budget.
