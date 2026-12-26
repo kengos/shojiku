@@ -64,7 +64,8 @@ import { boldOp, readRecommended, rowTitleOp, textAlignOp } from '../data/recomm
 import { refsUnder } from '../data/refs/match';
 import { type DataRef, DOCUMENT_OWNER } from '../data/refs/types';
 import { readDataRefs } from '../data/refs/walk';
-import { applyScratch, planRename, type RestructureInput } from '../data/renamePlan';
+import { planRename, type RestructureInput } from '../data/renamePlan';
+import { applyScratch } from '../data/scratch';
 import { findNode } from '../data/treeModel';
 import { exampleOp, placeholderOp, rangeOp } from '../data/valueRules';
 import type { EngineTransport } from '../engine/transport';

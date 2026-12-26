@@ -700,7 +700,9 @@ and `edit.ts` both import `model.ts` and never each other.
   parent's `required` entry renamed
   in place, the `MAX_DEFS_EDITS` cap, the definitions cap) → one
   `Restructure {templateOps, sampleSet, edits, effect, keysPath}`;
-  `applyScratch`, `mapVariants`.
+  `mapVariants`.
+- `data/scratch.ts` — `applyScratch(text, ops, maxBytes)`: the text a batch
+  leaves, tried on a copy, or `null`.
 - `data/deletePlan.ts` — `planDelete` (no template ops — references stay;
   every variant loses the value, the effect records what and where) and
   `samplesAcross` (what an undo / redo that crosses a definitions step does to
