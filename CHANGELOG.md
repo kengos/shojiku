@@ -522,13 +522,12 @@ platform binaries.
   leave the old name in the list's text or its `bindings:`. Cancelling a
   refused rename now also removes the reason from the screen.
 
-- **The Designer no longer writes a format name that a text cannot carry.**
-  `{key:format}` takes ASCII letters, digits, `_` and `-` only, while a
-  `formats:` entry takes any name. Switching an item from data to text wrote
-  `{total:締め日}`, which prints with its braces, and a name holding `}` could
-  be read as another field. The format is now left out (`{total}`). Renaming
-  a format that a text uses to such a name is refused with the reason; a
-  format used only by `format:` keys still takes any name.
+- **The Designer no longer renames a format to a name that a text using it
+  cannot carry.** `{key:format}` takes ASCII letters, digits, `_` and `-`
+  only, while a `formats:` entry takes any name. A rename to `締め日` turned
+  the text into `{total:締め日}`, which prints with its braces, and a name
+  holding `}` could be read as another field. Such a rename is now refused with
+  the reason; a format used only by `format:` keys still takes any name.
 
 - **The Designer's link field no longer refuses a URL that starts or ends
   with U+0085, and can replace a stored URL that ends in U+FEFF.** The field
