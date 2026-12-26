@@ -1396,7 +1396,6 @@ export const ja: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'pt の数値で入れ直してください（例: -2）',
     'panel.line.pointsHint':
       '親からの相対位置です。数値だけならポイント、100% と書けば親の端まで届きます。ずらしは pt の数値のみで指定します（mm 不可）。Y はプラスで下へ動きます。',
-    'panel.effective.label': '実効値',
     'panel.effective.jump': '文書設定へ',
     'panel.source.unread': '{source}（{value}）',
     'panel.source.open': '{source}、{place}',

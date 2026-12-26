@@ -1129,7 +1129,6 @@ export const hi: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'इसे pt की संख्या से बदलें, जैसे -2',
     'panel.line.pointsHint':
       'मूल तत्व के सापेक्ष। केवल संख्या का अर्थ पॉइंट है; मूल तत्व के किनारे तक पहुँचने के लिए 100% भी लिख सकते हैं। ऑफ़सेट केवल पॉइंट में दें (mm नहीं); धनात्मक Y नीचे ले जाता है।',
-    'panel.effective.label': 'प्रभावी',
     'panel.effective.jump': 'दस्तावेज़ सेटिंग्स',
     'panel.source.unread': '{source} ({value})',
     'panel.source.open': '{source}, {place}',

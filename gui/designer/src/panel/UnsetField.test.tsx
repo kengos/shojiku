@@ -21,7 +21,7 @@ function spacing(source: { readonly kind: 'container' } | null) {
 
 describe('UnsetField', () => {
   it('moves the space from the field to a line under it', () => {
-    expect(spacing({ kind: 'container' })).toEqual(['[&>*]:mb-0', 'mb-2']);
+    expect(spacing({ kind: 'container' })).toEqual(['[&>*]:mb-0 [&_fieldset]:mb-0', 'mb-2']);
   });
 
   it('adds no space for a note that is only read out', () => {

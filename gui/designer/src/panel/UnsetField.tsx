@@ -38,14 +38,17 @@ export function UnsetField({
     notSet,
   };
   const noted = own === '' && hasUnsetNote(said);
-  // A line one can see takes the place of the space under the field.
+  // A line one can see takes the place of the space under the field, and of the
+  // one a segmented control (a `<fieldset>`) leaves under itself.
   const visible = noted && hasVisibleNote(said);
   // The field sits in the same elements with and without a note. Under others
   // React would draw it anew when its key is set, and the control would lose the
   // focus, or a click whose press set the key.
   return (
     <div>
-      <div className={visible ? '[&>*]:mb-0' : undefined}>{children(noted ? id : undefined)}</div>
+      <div className={visible ? '[&>*]:mb-0 [&_fieldset]:mb-0' : undefined}>
+        {children(noted ? id : undefined)}
+      </div>
       {noted ? (
         <div id={id} className={visible ? 'mb-2' : undefined}>
           <UnsetNote said={said} onSource={onSource} />

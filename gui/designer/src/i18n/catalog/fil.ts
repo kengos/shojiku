@@ -1181,7 +1181,6 @@ export const fil: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'Palitan ng numero (pt), hal. -2',
     'panel.line.pointsHint':
       'Nakabatay sa magulang. Ang purong numero ay points; maaari ring isulat ang 100% para maabot ang gilid ng magulang. Ang usog ay sa points lamang (hindi mm); pababa ang positibong Y.',
-    'panel.effective.label': 'Epektibo',
     'panel.effective.jump': 'Mga setting ng dokumento',
     'panel.source.unread': '{source} ({value})',
     'panel.source.open': '{source}, {place}',

@@ -8,14 +8,14 @@
 // through a field that shows an inherited value must author nothing, and the
 // family combo has no guard of its own.
 
-import type { Op } from '@shojiku/designer-core';
+import { keyBounds, type Op } from '@shojiku/designer-core';
 import { useId } from 'react';
 import { readLength } from '../canvas/lengths';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { comboWire } from '../toolbar/wire';
-import { OriginLine } from './bandFieldParts';
+import { BandField } from './bandFieldParts';
 import { ComboField } from './choiceFields';
 import { stepValueOp } from './model';
 import { StepperField } from './StepperField';
@@ -47,30 +47,48 @@ export function BandTypeFields({
   const listId = useId();
   return (
     <>
-      <ComboField
-        label={t('panel.field.fontFamily')}
-        value={family.value}
-        options={fontFamilies}
-        listId={listId}
-        onCommit={(raw) => {
-          if (raw !== family.value) {
-            onOp(comboWire(path, familyKeys, family, raw, false));
-          }
-        }}
-      />
-      <OriginLine effective={family} />
-      <StepperField
-        label={t('panel.field.fontSize')}
-        value={size.value}
-        canStep={readLength(size.value) !== null}
-        unit="pt"
-        unitHint={t('stepper.unitHint')}
-        onCommit={(raw) => onOp(comboWire(path, sizeKeys, size, raw, true))}
-        onStep={(dir) =>
-          onOp(stepValueOp(path, sizeKeys, size.value, dir, FONT_SIZE_STEP_PT, 'length'))
-        }
-      />
-      <OriginLine effective={size} />
+      <BandField effective={family}>
+        {(describedBy) => (
+          <ComboField
+            label={t('panel.field.fontFamily')}
+            describedBy={describedBy}
+            value={family.value}
+            options={fontFamilies}
+            listId={listId}
+            onCommit={(raw) => {
+              if (raw !== family.value) {
+                onOp(comboWire(path, familyKeys, family, raw, false));
+              }
+            }}
+          />
+        )}
+      </BandField>
+      <BandField effective={size}>
+        {(describedBy) => (
+          <StepperField
+            label={t('panel.field.fontSize')}
+            describedBy={describedBy}
+            value={size.value}
+            canStep={readLength(size.value) !== null}
+            unit="pt"
+            unitHint={t('stepper.unitHint')}
+            onCommit={(raw) => onOp(comboWire(path, sizeKeys, size, raw, true))}
+            onStep={(dir) =>
+              onOp(
+                stepValueOp(
+                  path,
+                  sizeKeys,
+                  size.value,
+                  dir,
+                  FONT_SIZE_STEP_PT,
+                  'length',
+                  keyBounds('Style', 'fontSize'),
+                ),
+              )
+            }
+          />
+        )}
+      </BandField>
     </>
   );
 }

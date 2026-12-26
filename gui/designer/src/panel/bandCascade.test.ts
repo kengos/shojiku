@@ -1,11 +1,10 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { cascadeContext } from '../toolbar/cascade';
-import { type EffectiveValue, effectiveValueIn, type StyleOrigin } from '../toolbar/effective';
+import { effectiveValueIn } from '../toolbar/effective';
 import {
   bandContext,
   bandInk,
-  documentOrigin,
   headerFillOf,
   readBandCascades,
   ruleContext,
@@ -262,30 +261,9 @@ describe('bandInk — what the miniature draws', () => {
   });
 });
 
-describe('documentOrigin — which origins earn a LINE', () => {
-  const from = (origin: StyleOrigin): EffectiveValue => ({
-    value: 'x',
-    cascade: 'x',
-    own: '',
-    origin,
-    styleName: '',
-    cascadeOrigin: 'unset',
-    cascadeStyleName: '',
-  });
-
-  it.each(['style', 'inherited', 'default'] as const)('narrates %s', (origin) => {
-    expect(documentOrigin(from(origin))).toBe(true);
-  });
-
-  it.each(['own', 'unset', 'engine'] as const)('stays silent about %s', (origin) => {
-    expect(documentOrigin(from(origin))).toBe(false);
-  });
-});
-
 // `table_header_atom` resolves the header's own style AND its `styleNames`, and
 // falls back to `#ededed` only when THAT produced nothing. Reading the wire alone
-// would report the floor for a header tinted through a named style — and then the
-// origin line, the one floor value this panel defends showing, would be false.
+// would report the floor for a header tinted through a named style.
 describe('headerFillOf — resolved, then floored', () => {
   const FLOOR = '#ededed';
 

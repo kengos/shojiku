@@ -1,19 +1,15 @@
 // The small parts every styled-band control row is built from: the horizontal
-// and vertical alignment segments, the on/off checkbox (bold, italic), the field
-// label that carries an engine-floor origin bubble, and the origin LINE a
-// document-made value earns. Split out of
+// and vertical alignment segments, the on/off checkbox (bold, italic), and the
+// line under a control that says where a value from elsewhere comes from. Split out of
 // `TableBandFields` (which composes them into the band's control set) so the
 // type-face row (`BandTypeFields`) and the column sheet's per-column row
 // (`TableColumnCells`) reach the same parts without importing the whole set.
 
 import { enumValues } from '@shojiku/designer-core';
-import { type ReactNode, useId } from 'react';
-import type { I18n } from '../i18n/context';
+import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
-import { originHint } from '../toolbar/fmtChrome';
-import { FIELD_LABEL } from '../ui/chrome';
 import {
   IconAlignBottom,
   IconAlignCenter,
@@ -23,10 +19,9 @@ import {
   IconAlignTop,
 } from '../ui/icons';
 import { Segmented } from '../ui/Segmented';
-import { TipBubble } from '../ui/TipBubble';
-import { documentOrigin } from './bandCascade';
-import { OriginBadge } from './OriginBadge';
 import { styleOptionLabel } from './styleLabels';
+import { UnsetField } from './UnsetField';
+import { sourceOf } from './valueInEffect';
 
 /** The icon of each alignment. A value without one shows its label alone. */
 const ALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
@@ -50,7 +45,7 @@ export function AlignSegment({
   onChange,
 }: {
   readonly value: string;
-  /** The id of the field's origin bubble, where there is one to point at. */
+  /** The id of the line that describes the control, where there is one. */
   readonly describedBy?: string;
   readonly onChange: (value: string) => void;
 }) {
@@ -76,15 +71,19 @@ export function AlignSegment({
 /** The top / middle / bottom control — `AlignSegment`'s vertical twin. */
 export function VAlignSegment({
   value,
+  describedBy,
   onChange,
 }: {
   readonly value: string;
+  /** The id of the line that describes the control, where there is one. */
+  readonly describedBy?: string;
   readonly onChange: (value: string) => void;
 }) {
   const { t } = useI18n();
   return (
     <Segmented
       ariaLabel={t('panel.field.verticalAlign')}
+      describedBy={describedBy}
       value={value}
       options={enumValues('VerticalAlign').map((option) => ({
         value: option,
@@ -96,46 +95,33 @@ export function VAlignSegment({
   );
 }
 
-/** The origin LINE, shown only for a value the document created. */
-export function OriginLine({ effective }: { readonly effective: EffectiveValue }) {
-  return documentOrigin(effective) ? <OriginBadge effective={effective} /> : null;
-}
-
-/** A field label carrying the engine-floor origin as the gdoc-style bubble.
- * The bubble is DESCRIBED by the control (`hintId`) rather than folded into
- * its name; the hover group lives on the field wrapper, so the bubble shows
- * for the control as well as for the label. */
-export function HintLabel({
-  label,
-  hint,
-  hintId,
+/** One control of a band over the place in the document that made the value it
+ * shows, while the band has none of its own. A value the engine starts at has no
+ * such place, so nothing is said of it. */
+export function BandField({
+  effective,
+  unread,
+  children,
 }: {
-  readonly label: string;
-  readonly hint: string | undefined;
-  readonly hintId: string;
+  readonly effective: EffectiveValue;
+  /** The value as written, where the control cannot show it. */
+  readonly unread?: string;
+  /** The control, given the id of the line that describes it. */
+  readonly children: (describedBy: string | undefined) => ReactNode;
 }) {
-  if (hint === undefined) {
-    return <span className={FIELD_LABEL}>{label}</span>;
-  }
   return (
-    <span className={`${FIELD_LABEL} relative w-fit`}>
-      {label}
-      <TipBubble text={hint} id={hintId} />
-    </span>
+    <UnsetField
+      own={effective.own}
+      source={sourceOf(effective)}
+      unread={unread}
+      onSource={undefined}
+    >
+      {children}
+    </UnsetField>
   );
 }
 
-/** The origin hint for a value that came from the ENGINE floor, and only that:
- * a document-made value earns the line instead, and own/unset values have
- * nothing to say. */
-export function floorHint(t: I18n['t'], eff: EffectiveValue): string | undefined {
-  return eff.origin === 'engine' ? originHint(t, eff) : undefined;
-}
-
-/** One on/off property (bold, italic) as a checkbox over its effective value.
- * The bubble is a SIBLING of the label, never inside it: a `<label>` wrapping
- * its input takes its name from its text CONTENT, so a bubble in there would be
- * read as part of the name ("BoldFrom document defaults"). */
+/** One on/off property (bold, italic) as a checkbox over its effective value. */
 export function BandToggle({
   ctx,
   property,
@@ -149,25 +135,20 @@ export function BandToggle({
   readonly label: string;
   readonly onToggle: (eff: EffectiveValue, on: boolean) => void;
 }) {
-  const { t } = useI18n();
   const eff = effectiveValueIn(ctx, property);
-  const hint = floorHint(t, eff);
-  const hintId = useId();
   return (
-    <>
-      <div className="group/tip relative mt-1 w-fit">
-        <label className="flex items-center gap-1.5 text-sm text-text">
+    <BandField effective={eff}>
+      {(describedBy) => (
+        <label className="mt-1 flex w-fit items-center gap-1.5 text-sm text-text">
           <input
             type="checkbox"
             checked={eff.value === onValue}
-            aria-describedby={hint === undefined ? undefined : hintId}
+            aria-describedby={describedBy}
             onChange={(event) => onToggle(eff, event.currentTarget.checked)}
           />
           {label}
         </label>
-        {hint === undefined ? null : <TipBubble text={hint} id={hintId} />}
-      </div>
-      <OriginLine effective={eff} />
-    </>
+      )}
+    </BandField>
   );
 }

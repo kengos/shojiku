@@ -1286,7 +1286,6 @@ export const zhCn: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': '请改为以 pt 为单位的数字，如 -2',
     'panel.line.pointsHint':
       '相对于父元素。纯数字表示磅；也可以写 100% 以延伸到父元素边缘。偏移只接受磅值（不支持 mm）；Y 为正时向下移动。',
-    'panel.effective.label': '生效值',
     'panel.effective.jump': '前往文档设置',
     'panel.source.unread': '{source}（{value}）',
     'panel.source.open': '{source}，{place}',

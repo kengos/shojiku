@@ -1382,7 +1382,6 @@ export const en: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'Replace with a number in pt, e.g. -2',
     'panel.line.pointsHint':
       'Relative to the parent. A plain number is points; you can also write 100% to reach the parent’s edge. Offsets move an attached end in points only (not mm); positive Y moves down.',
-    'panel.effective.label': 'Effective',
     'panel.effective.jump': 'Document settings',
     'panel.source.unread': '{source} ({value})',
     'panel.source.open': '{source}, {place}',

@@ -77,12 +77,15 @@ function alignment(name: string) {
   return screen.getByRole<HTMLInputElement>('radio', { name });
 }
 
-/** The origin LINES on screen, as text. Queried through the `Effective` label
- * the badge carries, because an engine-floor HINT renders the very same origin
- * string in an aria-hidden bubble — a bare `getByText` cannot tell a line from a
- * bubble, which is the whole distinction under test. */
+/** The source LINES on screen, as text. */
 function originLines(): string[] {
-  return screen.queryAllByText('Effective').map((label) => label.closest('p')?.textContent ?? '');
+  return [...document.querySelectorAll('p')].map((line) => line.textContent ?? '');
+}
+
+/** What a control is described by, or `null`. */
+function described(control: Element): string | null {
+  const id = control.getAttribute('aria-describedby');
+  return id === null ? null : (document.getElementById(id)?.textContent ?? '');
 }
 
 /** The colour a swatch trigger PAINTS. The trigger carries no text — the value
@@ -239,128 +242,89 @@ describe('TableBandFields — where the value came from', () => {
 
   it('narrates a `defaults.style` value', () => {
     band(docWith({ type: 'table' }, { defaults: { style: { color: '#00aa00' } } }), 'row');
-    expect(originLines()).toEqual(['Effective #00aa00·From document defaults']);
+    expect(originLines()).toEqual(['From document defaults']);
+    expect(screen.getByText('#00aa00')).not.toBeNull();
   });
 
-  // The density rule: `textAlign`, `color` and `fontWeight` ALWAYS resolve, so a
-  // line apiece would be permanent chrome on every band saying nothing. The
-  // origin still rides along, as the decorative hover bubble.
-  it('renders NO line for an engine-floor value, only the hover hint', () => {
+  // `textAlign`, `color` and `fontWeight` always resolve to something, and
+  // nothing in the document made a value the engine starts at.
+  it('says nothing about a value the engine starts at, and shows it', () => {
     band(docWith({ type: 'table' }), 'row');
     expect(originLines()).toEqual([]);
-    // One bubble per always-resolving property: alignment, colour, bold. They
-    // are what a LINE apiece would have cost the panel.
-    const hints = screen.getAllByText('From document defaults');
-    expect(hints).toHaveLength(3);
-    // SPEC CHANGE: these used to be `aria-hidden`, which made the origin
-    // mouse-only. Each is now the DESCRIPTION of the control it explains, so it
-    // has to stay readable — and each therefore carries an id.
-    for (const hint of hints) {
-      expect(hint.getAttribute('aria-hidden')).toBeNull();
-      expect(hint.id).not.toBe('');
+    expect(screen.queryByText('From document defaults')).toBeNull();
+    expect(alignment('Left').checked).toBe(true);
+    expect(chipFill('Color')).toContain('rgb(0, 0, 0)');
+    for (const control of [
+      screen.getByRole('group', { name: 'Text alignment' }),
+      screen.getByRole('button', { name: 'Color' }),
+      boldBox(),
+    ]) {
+      expect(described(control)).toBeNull();
     }
   });
 
-  // The bubble said where a value came from and said it only to a mouse,
-  // and for two of the three it did not even do that: the hover group sat on the
-  // LABEL, so pointing at the control showed nothing.
-  describe('the origin reaches a keyboard, and the CONTROL shows it', () => {
-    /** The element the given control points at with `aria-describedby`. */
-    function description(control: Element) {
-      const id = control.getAttribute('aria-describedby');
-      return id === null ? null : document.getElementById(id);
-    }
+  describe('the source of a value describes the control that shows it', () => {
+    const TYPE = {
+      fontFamily: 'noto-sans',
+      fontSize: 12,
+      fontWeight: 'bold',
+      fontStyle: 'italic',
+      color: '#00aa00',
+      textAlign: 'right',
+    };
+    const controls = () => [
+      screen.getByLabelText('Font family'),
+      screen.getByLabelText('Font size'),
+      boldBox(),
+      screen.getByRole('checkbox', { name: 'Italic' }),
+      screen.getByRole('button', { name: 'Color' }),
+      screen.getByRole('group', { name: 'Text alignment' }),
+    ];
 
-    it('describes all three floor-valued controls with their own origin', () => {
-      band(docWith({ type: 'table' }), 'row');
-      const controls = [
-        screen.getByRole('group', { name: 'Text alignment' }),
-        screen.getByRole('button', { name: 'Color' }),
-        boldBox(),
-      ];
-      for (const control of controls) {
-        expect(description(control)?.textContent).toBe('From document defaults');
-      }
+    it.each(['header', 'row', 'column'] as const)('on every control of the %s', (owner) => {
+      band(
+        docWith({ type: 'table', style: { ...TYPE, verticalAlign: 'top' }, columns: [{}] }),
+        owner,
+        { host: { verticalAlign: 'table' }, headerFill: owner === 'header' },
+      );
+      const all = [...controls(), screen.getByRole('group', { name: 'Vertical alignment' })];
+      expect(all.map(described)).toEqual(all.map(() => 'Inherited from the level above'));
+      expect(originLines()).toEqual(all.map(() => 'Inherited from the level above'));
     });
 
-    it('keeps the control NAMES clean — the origin is a description, not a name', () => {
-      // A name is re-read on every visit, and these three values always
-      // resolve, so folding the origin into the name would rebuild in audio
-      // exactly the permanent chrome the visible-line rule rejects.
-      band(docWith({ type: 'table' }), 'row');
-      expect(screen.getByRole('group', { name: 'Text alignment' })).not.toBeNull();
-      expect(screen.getByRole('button', { name: 'Color' })).not.toBeNull();
-      expect(boldBox()).not.toBeNull();
-    });
-
-    it('describes nothing when the value was authored HERE', () => {
+    it('and not on a control whose value was authored HERE', () => {
       band(
         docWith({
           type: 'table',
-          row: { style: { color: '#c00000', textAlign: 'right', fontWeight: 'bold' } },
+          style: { ...TYPE, fontSize: 9 },
+          row: { style: { ...TYPE, verticalAlign: 'top' } },
         }),
         'row',
+        { host: { verticalAlign: 'table' } },
       );
-      for (const control of [
-        screen.getByRole('group', { name: 'Text alignment' }),
-        screen.getByRole('button', { name: 'Color' }),
-        boldBox(),
-      ]) {
-        expect(control.getAttribute('aria-describedby')).toBeNull();
-      }
+      const all = [...controls(), screen.getByRole('group', { name: 'Vertical alignment' })];
+      expect(all.map(described)).toEqual(all.map(() => null));
     });
 
-    it('puts the hover group on the FIELD, so the control shows the bubble too', () => {
-      // The defect: two of the three groups wrapped only the label, so hovering
-      // the thing whose value you are asking about produced nothing.
-      band(docWith({ type: 'table' }), 'row');
-      for (const control of [
-        screen.getByRole('group', { name: 'Text alignment' }),
-        screen.getByRole('button', { name: 'Color' }),
-        boldBox(),
-      ]) {
-        const bubble = document.getElementById(
-          control.getAttribute('aria-describedby') as string,
-        ) as HTMLElement;
-        const group = bubble.closest('.group\\/tip');
-        expect(group).not.toBeNull();
-        expect(group?.contains(control)).toBe(true);
-      }
+    it('on the background a named style supplies', () => {
+      band(
+        docWith(
+          { type: 'table', header: { styleNames: ['tint'] } },
+          { styles: { tint: { backgroundColor: '#eef2ff' } } },
+        ),
+        'header',
+        { headerFill: true },
+      );
+      expect(described(screen.getByRole('button', { name: 'Background' }))).toBe(
+        'From style "tint"',
+      );
+      expect(screen.getByText('#eef2ff')).not.toBeNull();
     });
+  });
 
-    it('reveals the bubble on keyboard FOCUS as well as hover', () => {
-      // Without this the description reaches a screen reader and nothing
-      // reaches a sighted keyboard user, who has no way to summon a
-      // hover-only bubble at all.
-      band(docWith({ type: 'table' }), 'row');
-      const bubble = screen.getAllByText('From document defaults')[0];
-      expect(bubble.className).toContain('group-hover/tip:opacity-100');
-      expect(bubble.className).toContain('group-focus-within/tip:opacity-100');
-    });
-
-    it('describes the control in EVERY host the band editors have', () => {
-      // One component, four render sites: the header band, the body band, a
-      // column's cells, and a row-condition rule (covered beside the rule
-      // card's own tests). The header band is the one that differs — it passes
-      // a `headerFill` — so a per-host check is not merely the same assertion
-      // three times.
-      for (const owner of ['header', 'row', 'column'] as const) {
-        band(docWith({ type: 'table' }), owner, owner === 'header' ? { headerFill: true } : {});
-        for (const control of [screen.getByRole('group', { name: 'Text alignment' }), boldBox()]) {
-          const id = control.getAttribute('aria-describedby');
-          expect(id, `${owner}: no description`).not.toBeNull();
-          expect(document.getElementById(id as string)?.textContent).toBe('From document defaults');
-        }
-        cleanup();
-      }
-    });
-
-    it('authors nothing by describing anything', () => {
-      // Reaching the keyboard is CHROME: no wire moved, so a render must
-      // still emit no op.
-      const onOp = band(docWith({ type: 'table' }), 'row');
-      expect(onOp).not.toHaveBeenCalled();
-    });
+  it('writes out a colour the swatch cannot show', () => {
+    band(docWith({ type: 'table', style: { color: 'blue' } }), 'row');
+    expect(originLines()).toEqual(['Inherited from the level above (blue)']);
   });
 
   it('renders no line and no hint for values authored HERE', () => {
@@ -376,11 +340,13 @@ describe('TableBandFields — where the value came from', () => {
     expect(screen.queryByText('Inherited from the level above')).toBeNull();
   });
 
-  // The one place a floor value is worth a line: `#ededed` is a grey nobody
-  // authored and nobody expects, unlike `left` or `#000000`.
-  it('keeps the header band’s engine-floor FILL line', () => {
+  // `#ededed` is a grey nobody wrote, so the swatch shows it and names it, but no
+  // place in the document made it.
+  it('shows the fill the engine gives the header band, with no source', () => {
     band(docWith({ type: 'table' }), 'header', { headerFill: true });
-    expect(screen.getByText('Effective')).not.toBeNull();
+    expect(screen.getByText('#ededed')).not.toBeNull();
+    expect(chipFill('Background')).toContain('rgb(237, 237, 237)');
+    expect(originLines()).toEqual([]);
   });
 
   // `backgroundColor` reaches no ANCESTOR layer, but a named style is not an
@@ -394,7 +360,7 @@ describe('TableBandFields — where the value came from', () => {
       ),
       'row',
     );
-    expect(originLines()).toContain('Effective #eef2ff·From style "tint"');
+    expect(originLines()).toEqual(['From style "tint"']);
   });
 
   // Paint order is not a cascade: the row band draws beneath a cell, but
@@ -630,5 +596,47 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     band(docWith({ type: 'table' }), 'column', { host: { fill: false } });
     expect(screen.queryByText('Background')).toBeNull();
     expect(screen.getByText('Color')).toBeTruthy();
+  });
+});
+
+describe('TableBandFields — labels and typed values', () => {
+  it('labels the alignment controls and names the units a size takes', () => {
+    band(docWith({ type: 'table' }), 'row', { host: { verticalAlign: 'own' } });
+    expect(screen.getByText('Text alignment', { selector: 'span' })).toBeTruthy();
+    expect(screen.getByText('Vertical alignment', { selector: 'span' })).toBeTruthy();
+    expect(screen.queryByText('mm, cm, in too')).toBeNull();
+    cleanup();
+    band(docWith({ type: 'table', style: { fontSize: 9 } }), 'row');
+    expect(screen.getByText('mm, cm, in too')).toBeTruthy();
+  });
+
+  it('has nothing to step a relative size from', () => {
+    band(docWith({ type: 'table', style: { fontSize: '2em' } }), 'row');
+    const button = screen.getByRole('button', { name: 'Increase Font size' });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('steps a size down to the smallest one the engine takes', () => {
+    const onOp = band(docWith({ type: 'table', style: { fontSize: 1 } }), 'row');
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Font size' }));
+    expect(onOp.mock.calls).toEqual([[null]]);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Font size' }));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: 'setScalar',
+      path: TABLE,
+      keys: ['row', 'style', 'fontSize'],
+      value: 2,
+    });
+  });
+
+  it('writes a font family of digits as text', () => {
+    const onOp = band(docWith({ type: 'table' }), 'row');
+    fireEvent.blur(screen.getByLabelText('Font family'), { target: { value: '12' } });
+    expect(onOp).toHaveBeenCalledWith({
+      op: 'setScalar',
+      path: TABLE,
+      keys: ['row', 'style', 'fontFamily'],
+      value: '12',
+    });
   });
 });

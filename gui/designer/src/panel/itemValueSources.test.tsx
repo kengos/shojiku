@@ -388,6 +388,25 @@ describe('a control whose key goes from unset to set and back', () => {
     expect(file()).not.toContain('fontWeight: normal');
     holds(weight);
   });
+
+  it('keeps a control of a table', () => {
+    open(
+      doc(
+        '{ type: table, data: { key: rows }, columns: [{ label: A, data: { key: a } }] }',
+        'defaults:\n  style: { fontWeight: bold }\n',
+      ),
+    );
+    const bold = screen.getAllByRole('checkbox', { name: 'Bold' })[0];
+    expect(described(bold)).toBe('From document defaults');
+    bold.focus();
+    fireEvent.click(bold);
+    expect(file()).toContain('fontWeight: normal');
+    expect(described(bold)).toBeNull();
+    holds(bold);
+    fireEvent.click(bold);
+    expect(file()).not.toContain('fontWeight: normal');
+    holds(bold);
+  });
 });
 
 describe('a character grid', () => {
