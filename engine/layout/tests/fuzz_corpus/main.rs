@@ -77,7 +77,7 @@ fn chain() -> &'static [FontFace] {
 #[test]
 fn every_wrap_seed_keeps_the_wrapping_properties() {
     let seeds = corpus("layout_wrap");
-    assert!(seeds.len() >= 13, "the committed wrap seeds are missing");
+    assert!(seeds.len() >= 14, "the committed wrap seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|text| wrap(chain(), text)).collect();
     // Positive controls: the width rule ran on a line wider than the box
     // and on lines within it, kinsoku or hanging moved a character, and a
