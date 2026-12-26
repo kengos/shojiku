@@ -370,19 +370,19 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 145 files / 21721 lines; tests 297 files / 44640 lines
+### `layout` (L3) — 146 files / 21770 lines; tests 298 files / 44755 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
-- `src/engine.rs` 295 ▲ — Template + params -> positioned pages.
+- `src/engine.rs` 260 — Template + params -> positioned pages.
 - `src/engine/absolute.rs` 211 — The one absolute-placement dispatch: an item laid out at its authored `box.y` in a band, the absolute body, or a container — plus the one item walk the band and the absolute body share.
 - `src/engine/anchor.rs` 143 — Anchored line endpoints: the deferred record and its page resolution.
 - `src/engine/anchor/band.rs` 59 — The rectangle an anchored `ellipse` circles.
 - `src/engine/anchor/defer.rs` 85 — Deferral: the one place a [`PendingAnchor`] is made.
 - `src/engine/anchor/index.rs` 90 — The target index the drain resolves against: every anchorable placement, by page and id, built ONCE for the whole drain.
 - `src/engine/anchor/resolve.rs` 250 — The drain: every deferred item, resolved against the finished pages.
-- `src/engine/assemble.rs` 149 — The layout entry point: seeds the cascade root and the page basis, walks the body, then assembles each page as header + body + footer in sheet coordinates.
+- `src/engine/assemble.rs` 144 — The layout entry point: seeds the cascade root and the page basis, walks the body, then assembles each page as header + body + footer in sheet coordinates.
 - `src/engine/atoms.rs` 230 — Leaf item atoms: rect, image (contain/cover/stretch/none fit against the prepared asset store; cover/none clipped to the box, and every SVG clipped to it whatever the fit), and line.
 - `src/engine/band.rs` 87 — Header/footer bands: which pages a band repeats on, its items placed per page through the shared absolute walk, and `page_number` substitution ({page}/{pages}).
 - `src/engine/cell.rs` 193 — The slot-filling, data-scoped cell: the ONE home for the container a `repeat` places per array element and a table column's `cell:` places per row.
@@ -412,7 +412,7 @@ first sentence of its `//!` header.
 - `src/engine/flex/offsets.rs` 241 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 141 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.
 - `src/engine/flow.rs` 146 — Flow-section placement: the flow item walk; the paginating cursor lives in [`layouter`].
-- `src/engine/flow/layouter.rs` 170 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
+- `src/engine/flow/layouter.rs` 171 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
 - `src/engine/fragments.rs` 116 — Per-page vertical extents of a paginating item's placed atoms, emitted as the item's own `PlacedBox` fragments (one per page it spans).
 - `src/engine/grid.rs` 283 ▲ — Static grid child placement (box-model Phase 3, `box.type: grid`): children without authored `box.x`/`box.y` tile the column tracks in fill order (`direction`), rows are explicit tracks or sized by their tallest child, and `justifyContent` distributes leftover track space.
 - `src/engine/grid/cells.rs` 187 — Cell assignment and `auto` column measurement.
@@ -430,12 +430,13 @@ first sentence of its `//!` header.
 - `src/engine/overflow.rs` 162 — The horizontal-overflow policy: the one home for every "does this reach past the box that holds it?" check, so the rules can be read against each other instead of being inferred from three call sites.
 - `src/engine/path.rs` 93 — The structural path stack: addresses every laid-out item in the validate-diagnostic grammar (`sections.body.items[3].items[0]`, `…cell.items[1]`, `…columns[2]`) so `inspect` emits a stable `PlacedBox.path` for id-less items too, not only id-carrying ones.
 - `src/engine/predicate.rs` 81 — Pure presence predicate shared by the declarative `{ key, equals?
-- `src/engine/qr.rs` 176 — QR code items: content is encoded at *layout* time and emitted as run-length-merged module [`RectShape`]s — no tree/renderer/asset change, which is what lets a `qr_code` work inside `repeat` cells with element-scoped bindings on day one.
+- `src/engine/qr.rs` 170 — QR code items: content is encoded at *layout* time and emitted as run-length-merged module [`RectShape`]s — no tree/renderer/asset change, which is what lets a `qr_code` work inside `repeat` cells with element-scoped bindings on day one.
 - `src/engine/repeat.rs` 206 — Imposition / n-up (`type: repeat`): tiles data-scoped cells into a rigid columns x rows grid that fills the flow region and paginates.
 - `src/engine/repeat/cell.rs` 44 — One imposition cell: the `repeat` face of the shared slot-filling cell — a grid slot at an absolute page position, always definite.
 - `src/engine/repeat/marks.rs` 251 — Cut marks for an imposition grid: short ticks just outside the grid's bounding box at every cut position, so the imposed sheet can be cut without measuring.
 - `src/engine/repeat/pages.rs` 123 — Pure imposition page math: how many grid rows fit on the first page, and which page/slot each bound element lands in.
 - `src/engine/repeat_flow.rs` 77 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in flow with `gap` and paginating card-by-card.
+- `src/engine/reports.rs` 99 — What the walk reports, and where the walk is: every diagnostic is located at the item being laid out when it is reported.
 - `src/engine/resolve.rs` 155 — Resolve-pass primitives: thin `Ctx` bridges to the box-model math in `shojiku-layout-box` (length/edge resolution, `ResolvedBox`), the page margin resolution, and the layered style resolver (engine default <- inherited <- named styles <- inline).
 - `src/engine/resolve/sane.rs` 157 — Sanity guards over the style scalars a template can set to anything: color, font size, line height, letter spacing, and the two stroke widths.
 - `src/engine/sheet.rs` 21 — Sheet-level placement: the one emit tail every band and absolute-body item goes through, and the page-edge overflow check it carries.
@@ -445,12 +446,12 @@ first sentence of its `//!` header.
 - `src/engine/table/geom.rs` 113 — Table geometry resolution: `Length` column widths (with the unsized equal-share fallback) and the guarded row/header heights + cell padding, all resolved against the flow region.
 - `src/engine/table/rows.rs` 275 ▲ — Row and header atom building: measure/render-consistent cell text blocks (border-box cell padding, so cell decoration covers the full cell), the row-band decoration, the grid stroke, and the per-cell `PlacedBox`es.
 - `src/engine/table/rows/cell.rs` 97 — The `cell:` column arm: a table cell hosting freely placed items.
-- `src/engine/table/rows/measure.rs` 91 — Auto-row height measurement: what each cell needs before the row is drawn.
+- `src/engine/table/rows/measure.rs` 94 — Auto-row height measurement: what each cell needs before the row is drawn.
 - `src/engine/table/rows/prepare.rs` 206 — Preparing cells from columns: the header row's labels (interpolated against top-level params, like any other static text) and one body row's content, each resolved under the right style cascade before `row_atom` measures and draws them.
 - `src/engine/table/span.rs` 130 — Table spanning: the `headerGroups` group row (cells spanning several columns above the labels) and the `mergeEmptyCells` body transform (a value extends right over the empty cells after it).
 - `src/engine/table/style.rs` 155 — Table style resolution: the authored grid border (with the table's 0.5pt default), the zebra row cascade, and the authored-or-default folds for the non-inherited properties whose table defaults differ from the engine initial values.
 - `src/engine/table/style/conditional.rs` 88 — Per-row conditional style layers: which `row.conditionalStyles` entries a body row's own element selects, and the layers they add on top of the base/zebra row style.
-- `src/engine/text.rs` 212 — Text content and atoms: binding/interpolation resolution and the text-item atom (margins + padding); block building lives in [`block`] (plain) and [`rich`] (spans).
+- `src/engine/text.rs` 211 — Text content and atoms: binding/interpolation resolution and the text-item atom (margins + padding); block building lives in [`block`] (plain) and [`rich`] (spans).
 - `src/engine/text/block.rs` 252 — Wrapped + aligned text-block building: border-box padding, vertical alignment, the box decoration (via `super::super::decoration`), and (via [`glyphs`]) the missing-glyph diagnostic.
 - `src/engine/text/block/glyphs.rs` 70 — Missing-glyph (tofu) diagnostics: the capped distinct-offender scan shared by plain blocks and rich spans.
 - `src/engine/text/block/lines.rs` 115 — Plain-text line placement for [`super`]'s `text_block`: wrapping with the block's settings, then measuring and aligning each wrapped line (including the hanging-punctuation exclusion) into placed [`TextLine`]s.
@@ -463,7 +464,7 @@ first sentence of its `//!` header.
 - `src/engine/text/paginate.rs` 266 — Long-text pagination: a flow text item taller than the flow region splits at the last fitting line and continues page by page, like table rows — instead of warning (`section_overflow`) and drawing over.
 - `src/engine/text/paginate/vertical.rs` 169 — Vertical column pagination: a flow vertical-writing block needing more columns than its box width holds continues on the NEXT page (fragments of whole columns, right-to-left reading order preserved) instead of extending left past the box.
 - `src/engine/text/resolve.rs` 201 — Binding resolution: the ONE place a bound params value becomes a display string.
-- `src/engine/text/rich.rs` 217 — Rich text blocks: resolving `spans` into styled runs on a uniform line grid — one shared baseline and line height per block, so mixed sizes sit on a baseline grid and long-text pagination keeps its uniform-line capacity math.
+- `src/engine/text/rich.rs` 211 — Rich text blocks: resolving `spans` into styled runs on a uniform line grid — one shared baseline and line height per block, so mixed sizes sit on a baseline grid and long-text pagination keeps its uniform-line capacity math.
 - `src/engine/text/rich/lines.rs` 79 — Line positioning for rich blocks: alignment from summed run widths, then runs laid left to right on the block's shared baseline grid.
 - `src/engine/text/rich/resolve.rs` 142 — Span resolution for rich blocks: per-span style cascade, content binding, font chains, the MAX_SPANS layout guard, the shared missing-glyph budget, and the block-wide uniform grid.
 - `src/engine/text/ruby.rs` 215 — Ruby (furigana) readings on text items: template-authored `ruby: [{ base, text }]` pairs matched against the DRAWN text of a finished block (post-policy, so what the reader sees is what is annotated) and emitted as small ordinary [`crate::tree::TextBlock`]s — beside the base column (vertical, JLREQ) or above the base run (horizontal) — so the renderers need no ruby knowledge.
@@ -473,7 +474,7 @@ first sentence of its `//!` header.
 - `src/engine/text/vblock.rs` 252 — Vertical plain-text block building.
 - `src/engine/text/vcol.rs` 274 ▲ — Shared vertical-writing column geometry: per-column down-extent measurement, along-column `textAlign`, the logical `verticalAlign` column-stack shift, column-left stepping, and the down-extent `…` clamp.
 - `src/engine/text/voverflow.rs` 152 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
-- `src/engine/text/vrich.rs` 225 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.
+- `src/engine/text/vrich.rs` 224 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.
 - `src/engine/text/vrich/place.rs` 88 — Vertical rich column positioning: one wrapped column's pieces into stacked [`TextRun`]s with the shaped extent / hung-exclusion bases.
 - `src/engine/translate.rs` 82 — Whole-item translation over the layout tree: shifting positioned items vertically (flow cursor, margins) and horizontally (flex placement), recursing into clip groups.
 - `src/engine/visibility.rs` 218 — Params-conditional item visibility: turns an item's `visible:` binding into one of three placement verdicts, and blanks the atom of a hidden one.

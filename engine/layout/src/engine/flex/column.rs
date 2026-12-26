@@ -71,9 +71,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let weight = if b.h.is_some() {
                 0.0
             } else {
-                let mark = self.enter_item(format!("items[{index}]"));
+                self.diags.enter(&format!("items[{index}]"));
                 let w = self.grow_weight(b.flex_grow.unwrap_or(0.0));
-                self.leave_item(mark);
+                self.diags.leave();
                 if kind.draws_at_fill_h() { w } else { 0.0 }
             };
             weights.push(weight);
@@ -151,9 +151,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 let b = kind.box_();
                 match measured {
                     Some((basis, margin)) if *weight > 0.0 => {
-                        let mark = self.enter_item(format!("items[{index}]"));
+                        self.diags.enter(&format!("items[{index}]"));
                         let bounds = self.resolve_bounds_y(b.min_height, b.max_height, inner);
-                        self.leave_item(mark);
+                        self.diags.leave();
                         FlexItem::outer(*basis, *weight, bounds, *margin)
                     }
                     Some((basis, _)) => FlexItem::fixed(*basis),

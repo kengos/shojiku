@@ -115,12 +115,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 // The column's binding resolves HERE, so its `missing_data`
                 // / formatter diagnostics are raised inside the column they
                 // belong to rather than on the whole table.
-                let mark = self.enter_item(format!("columns[{col}]"));
+                self.diags.enter(&format!("columns[{col}]"));
                 let content = self.cell_content(table, column, (row, index), element.as_ref());
                 let mut computed = self.resolve_style(&column.style_names, &column.style);
                 computed.vertical_align =
                     self.cell_valign((&column.style_names, &column.style), &cell_outer);
-                self.leave_item(mark);
+                self.diags.leave();
                 Cell {
                     width,
                     content,

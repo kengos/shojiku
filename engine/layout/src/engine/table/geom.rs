@@ -35,9 +35,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 c.width.map(|len| {
                     // A width problem belongs to the column that authored
                     // it, like every other per-column diagnostic.
-                    let mark = self.enter_item(format!("columns[{col}]"));
+                    self.diags.enter(&format!("columns[{col}]"));
                     let w = self.column_width(len, region);
-                    self.leave_item(mark);
+                    self.diags.leave();
                     w
                 })
             })

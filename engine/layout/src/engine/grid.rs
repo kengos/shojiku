@@ -121,7 +121,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 continue;
             }
             let hide = self.hide_mark(visibility[i]);
-            let mark = self.enter_item(format!("items[{i}]"));
+            self.diags.enter(&format!("items[{i}]"));
             match FlexKind::of(child) {
                 Some(kind) => {
                     // `cell_plan` was built with the same `FlexKind::of`
@@ -168,7 +168,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     }
                 }
             }
-            self.leave_item(mark);
+            self.diags.leave();
         }
 
         // Row heights: explicit tracks keep their size (a taller child

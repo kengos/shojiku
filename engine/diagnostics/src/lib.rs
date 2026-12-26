@@ -179,7 +179,7 @@ impl Diagnostics {
     /// Fills in the location of diagnostics pushed since `from` that carry
     /// none, leaving any that already named their own location untouched.
     ///
-    /// This is how a walk gives its diagnostics an address without every
+    /// With this a walk can give its diagnostics an address without every
     /// emit site knowing where it is: the walk notes [`len`](Self::len)
     /// on entering a node and calls this on leaving it. Inner nodes leave
     /// first, so the DEEPEST enclosing node wins and outer ones skip what

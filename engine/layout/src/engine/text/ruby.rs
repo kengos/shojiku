@@ -17,7 +17,7 @@ mod vertical;
 use std::ops::Range;
 
 use shojiku_core::{MAX_RUBY_ENTRIES, MAX_RUBY_LEN, RubyPair};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticSink};
 
 use crate::tree::LayoutItem;
 
@@ -76,7 +76,7 @@ struct MatchedRun {
 fn match_entries(
     line_texts: &[String],
     ruby: &[RubyPair],
-    diags: &mut Diagnostics,
+    diags: &mut impl DiagnosticSink,
 ) -> Vec<MatchedRun> {
     let joined: String = line_texts.concat();
     let mut cursor = 0usize;

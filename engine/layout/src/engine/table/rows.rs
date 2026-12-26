@@ -122,7 +122,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // An authored cell is addressable as `<table>.<its own address>`
         // (one box per cell per row — a repeated path, like a repeat cell
         // per element); a synthesized one emits none.
-        let table_path = self.current_path();
+        let table_path = self.diags.path().to_string();
         let mut cx = region_x;
         for cell in cells {
             // Descend into the cell's own address so anything it reports
@@ -130,7 +130,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // sub-template's children) names that column or header group
             // rather than the whole table.
             let segment = cell.path.segment();
-            let mark = segment.clone().map(|seg| self.enter_item(seg));
+            if let Some(segment) = &segment {
+                self.diags.enter(segment);
+            }
             match &cell.content {
                 // Cells use row/column geometry, not box min/max.
                 CellContent::Text(text) => {
@@ -183,10 +185,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     self.cell_container(cell, pair, (cx, row_h), (&mut items, &mut boxes));
                 }
             }
-            if let Some(mark) = mark {
-                self.leave_item(mark);
-            }
             if let Some(segment) = &segment {
+                self.diags.leave();
                 boxes.push(cell_box(
                     &format!("{table_path}.{segment}"),
                     cell.id.as_deref(),

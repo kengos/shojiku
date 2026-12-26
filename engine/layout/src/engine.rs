@@ -34,6 +34,7 @@ mod predicate;
 mod qr;
 mod repeat;
 mod repeat_flow;
+mod reports;
 mod resolve;
 mod sheet;
 mod table;
@@ -98,7 +99,9 @@ struct PageBuild {
 
 struct Ctx<'a, 'b> {
     input: &'b LayoutInput<'a>,
-    diags: Diagnostics,
+    /// The diagnostics reported so far, and the path of the item currently
+    /// being laid out, which locates them.
+    diags: reports::Reports,
     /// The computed style inherited by the item currently being laid out.
     /// Carried as engine state (like `diags`) rather than threaded through
     /// every walk signature: containers cascade their own `style` onto it
@@ -141,14 +144,6 @@ struct Ctx<'a, 'b> {
     /// design. This flag survives the park; `layout()` reports it once,
     /// at document scope, which is also the only honest scope for it.
     reflow_exhausted: bool,
-    /// The structural path segments of the item currently being laid out,
-    /// in the validate-diagnostic grammar. Pushed/popped via
-    /// `enter_item`/`leave_item` as the walk descends into sections, items,
-    /// container children, and `repeat`/`repeat_flow`/table steps;
-    /// `current_path` joins them for each `PlacedBox` so id-less items are
-    /// addressable too, and `leave_item` stamps the same address onto the
-    /// diagnostics the item emitted.
-    path: Vec<String>,
     /// The resolved page margins `[top, right, bottom, left]` in pt — the
     /// only place in the walk that knows where the PHYSICAL sheet edges
     /// are (every other coordinate is margin-box relative). Written once
@@ -180,36 +175,6 @@ struct Ctx<'a, 'b> {
     /// it from the flow entirely and page assembly draws it against the
     /// finished box index — see [`anchor`].
     pending_anchors: Vec<anchor::PendingAnchor>,
-}
-
-impl Ctx<'_, '_> {
-    /// The current item's structural address (`sections.body.items[3]`),
-    /// joined from the path stack.
-    fn current_path(&self) -> String {
-        self.path.join(".")
-    }
-
-    /// Descends into a node: pushes its path segment and returns the mark
-    /// [`leave_item`](Self::leave_item) needs. Every walk that appends a
-    /// path segment goes through this pair, so a diagnostic emitted
-    /// anywhere under the node gets the node's address without the emit
-    /// site knowing it — including the ones raised by free functions and by
-    /// `shojiku-layout-box`, which have no `Ctx` at all.
-    fn enter_item(&mut self, segment: String) -> usize {
-        self.path.push(segment);
-        self.diags.len()
-    }
-
-    /// Leaves a node entered by [`enter_item`](Self::enter_item): stamps
-    /// its address onto every diagnostic it emitted that has none, then
-    /// pops the segment. Nested nodes leave first, so the deepest one wins.
-    /// Diagnostics raised before any descent (a page-level margin warning)
-    /// stay pathless, which is what a document-scope statement should be.
-    fn leave_item(&mut self, mark: usize) {
-        let path = self.current_path();
-        self.diags.set_missing_paths(mark, &path);
-        self.path.pop();
-    }
 }
 
 /// A `repeat` cell's data scope: the bound array element, its group key,

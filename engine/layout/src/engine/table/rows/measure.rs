@@ -31,7 +31,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // metrics, so the guard warnings (unknown family, hostile size
             // or letter-spacing) are raised HERE — inside the cell's own
             // column, like the drawing pass below.
-            let mark = cell.path.segment().map(|seg| self.enter_item(seg));
+            let segment = cell.path.segment();
+            if let Some(segment) = &segment {
+                self.diags.enter(segment);
+            }
             match &cell.content {
                 CellContent::Text(text) => {
                     // Resolve the same chain the cell will draw with, so
@@ -81,8 +84,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 }
                 CellContent::Qr(_) | CellContent::Image { .. } => {}
             }
-            if let Some(mark) = mark {
-                self.leave_item(mark);
+            if segment.is_some() {
+                self.diags.leave();
             }
             cx += cell.width;
         }

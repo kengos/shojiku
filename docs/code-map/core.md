@@ -395,9 +395,9 @@ injected at parse). The template model splits along CSS lines.
   `Diagnostics::dedup()` collapses `(code, path, message)` duplicates at
   output boundaries (end of `validate()`/`layout()` + CLI post-extend);
   `Diagnostics::set_missing_paths(from, path)` back-fills the location of
-  everything pushed since `from` that carries none — the hook a walk uses
-  to locate diagnostics its emit sites could not (out-of-range `from` is a
-  no-op, never a panic).
+  everything pushed since `from` that carries none (out-of-range `from` is
+  a no-op, never a panic). The engine no longer calls it: layout locates a
+  diagnostic when it is reported (`engine/reports.rs`).
 - `code.rs` — `DiagnosticCode`: the closed code registry (never renamed/
   repurposed; removal only after a deprecation release — architecture
   § Deprecation) —

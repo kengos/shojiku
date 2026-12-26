@@ -71,18 +71,21 @@ Wire types stay in core; content measurement stays in layout.
 
 - `engine.rs` — module root: shared engine state; the
   `LayoutInput`/`LayoutOutput` `{ document, boxes, margin, diagnostics }`
-  wire; `Ctx` (the `inherited` style cascade, the `scope` data axis, the
-  `path` segment stack joined by `current_path()`, the once-per-key warning
-  ledgers — all parked by `begin_measure` — and `page_margin`, the resolved
+  wire; `Ctx` (the `inherited` style cascade, the `scope` data axis,
+  `diags: Reports`, the once-per-key warning ledgers that `begin_measure`
+  parks, and `page_margin`, the resolved
   page margins the cut marks read). `Atom` lives here (`Atom::boxed` — a leaf atom
   that records its `ResolvedBox` and takes the vertical margins); `Basis` re-exported.
-  **`enter_item`/`leave_item` are the ONLY way the path stack moves**: the
-  pair pushes a segment and, on the way out, stamps that address onto every
-  diagnostic the node emitted without one (`Diagnostics::set_missing_paths`).
-  Inner nodes leave first, so the deepest wins and a diagnostic that named
-  its own location keeps it — which is how free functions, the flow
-  paginator and `shojiku-layout-box` get located without a `Ctx`. A
-  diagnostic raised before any descent stays unlocated (document scope).
+- `engine/reports.rs` — `Reports` (`Ctx.diags`): the diagnostics reported so
+  far AND the path of the item being laid out. `enter`/`leave` are the ONLY
+  way that path moves, and `path()` is what `PlacedBox`es are addressed with.
+  `push` gives a diagnostic without a path the current one, so the deepest
+  node wins, a diagnostic that named its own location keeps it, and one
+  raised before any descent stays unlocated (document scope). It implements
+  `DiagnosticSink`, which is how free functions, the flow paginator and
+  `shojiku-layout-box` get located without a `Ctx`. `mute`/`unmute` discard
+  what a measure pass reports; `finish()` → `Diagnostics`, each distinct one
+  once.
 - `engine/assemble.rs` — `layout()` itself: cascade root, page basis
   (margin box; degenerate axes fall back), body walk, then per-page
   header+body+footer assembly in sheet coordinates. Re-exported so
@@ -108,8 +111,8 @@ Wire types stay in core; content measurement stays in layout.
   while a header/footer copy — `layout_band` runs once per page and pins
   what it deferred via `pin_to_band_page` — resolves on its OWN page, and
   draws nothing (silently) where the id is placed only on other pages.
-  The drain stamps each record's `path` onto whatever resolving it raised
-  (`set_missing_paths`), since it runs outside every item. `band.rs` reads the target's inked band
+  The drain enters each record's `path` while it resolves it
+  (`Reports::enter`), since it runs outside every item. `band.rs` reads the target's inked band
   from `PlacedBox.text` (`Lines`/`Columns`), falling back to the border
   box; an unsized oval takes that band plus `BAND_PAD_FRACTION` clearance,
   the deferred analogue of the text `mark:` overlay's `DEFAULT_PAD_EM`.
@@ -253,7 +256,7 @@ Wire types stay in core; content measurement stays in layout.
 - `engine/cell.rs` — the ONE slot-filling, data-scoped cell shared by
   `repeat` and table `cell:` columns: `layout_cell_slot(cell, CellSlot,
   Scope) → CellFill` (definite or auto-height slot); also
-  `begin_measure`/`end_measure` — parks diags AND the warning ledgers so a
+  `begin_measure`/`end_measure` — mutes the `Reports` AND parks the warning ledgers so a
   measure pass is silent without eating the render pass's warnings.
 - `engine/container.rs` — container box + cascade push/restore +
   `guarded_image_atom`; `clip_children` (`overflow: hidden` wraps children
@@ -675,6 +678,6 @@ vertical_combine/, vertical_ruby/, vertical_paginate/)/`style`/
 `page_orientation` — plus cross-cutting `format`/`defaults`/`limits`/
 `units/`/`box_model/`/`min_max/`/`boxes`/`clip/`/`marks/`/`text_metrics`/
 `diagnostic_paths/` (contexts/emitters/columns/hostile — every diagnostic
-names its item; targets the `enter_item`/`leave_item` pair, not one src
+names its item; targets how every walk uses `engine/reports.rs`, not one src
 module),
 with `common.rs` fixtures.

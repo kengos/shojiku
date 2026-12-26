@@ -63,7 +63,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // Everything resolved here belongs to THIS child, so its
             // diagnostics are stamped with the child's address, not the
             // container's.
-            let mark = self.enter_item(format!("items[{index}]"));
+            self.diags.enter(&format!("items[{index}]"));
             let mut b = kind.box_();
             if let (FlexKind::Checkbox(_), Some(sq)) = (kind, cap_square) {
                 b.w = b.w.or(Some(shojiku_core::Length::Pt(sq)));
@@ -104,7 +104,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 flexible.push(FlexItem::outer(basis + h_margin, weight, bounds, h_margin));
             }
             outers.push(outer);
-            self.leave_item(mark);
+            self.diags.leave();
         }
         let fixed: f64 = outers.iter().flatten().sum();
         let gaps = gaps_total(gap, n);

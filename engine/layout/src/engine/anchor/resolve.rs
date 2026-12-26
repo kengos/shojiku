@@ -54,14 +54,14 @@ impl Ctx<'_, '_> {
                     // The drain runs after the walk has left every item, so
                     // nothing else would locate what resolving raises (the
                     // coordinate half of a mixed line resolves HERE).
-                    let mark = self.diags.len();
+                    self.diags.enter(&p.path);
                     let r = match &p.kind {
                         PendingKind::Line(line) => {
                             self.resolve_line(p, line, &index, basis, top_margin)
                         }
                         PendingKind::Ellipse(e) => self.resolve_ellipse(p, e, &index),
                     };
-                    self.diags.set_missing_paths(mark, &p.path);
+                    self.diags.leave();
                     r
                 })
                 .collect()

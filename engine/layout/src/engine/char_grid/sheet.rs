@@ -97,7 +97,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         self.push_ruby(&mut items, prep, sheet, &faces, &paint);
 
         let boxes = vec![placed_box(
-            &self.current_path(),
+            self.diags.path(),
             item.id.as_deref(),
             rb,
             prep.w,

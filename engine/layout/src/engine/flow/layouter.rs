@@ -5,8 +5,9 @@ use std::ops::{Deref, DerefMut};
 
 use crate::boxes::translate_boxes;
 use crate::engine::overflow::exceeds;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
+use super::super::reports::Reports;
 use super::super::{Atom, Basis, PageBuild, translate};
 
 /// Hard cap to keep a runaway template from looping forever. Shared with
@@ -104,7 +105,7 @@ impl FlowLayouter {
     }
 
     /// Starts a new page; returns false when the page cap is hit.
-    pub(in crate::engine) fn break_page(&mut self, diags: &mut Diagnostics) -> bool {
+    pub(in crate::engine) fn break_page(&mut self, diags: &mut Reports) -> bool {
         if self.pages.len() >= MAX_PAGES {
             if !self.truncated {
                 diags.push(Diagnostic::new(Code::PageOverflow).arg("max", MAX_PAGES));
@@ -123,7 +124,7 @@ impl FlowLayouter {
     pub(in crate::engine) fn page_at(
         &mut self,
         target: usize,
-        diags: &mut Diagnostics,
+        diags: &mut Reports,
     ) -> Option<&mut PageBuild> {
         while self.pages.len() <= target {
             if !self.break_page(diags) {
@@ -134,7 +135,7 @@ impl FlowLayouter {
     }
 
     /// Places an atom at the cursor, breaking the page first if needed.
-    pub(in crate::engine) fn place(&mut self, atom: Atom, diags: &mut Diagnostics) {
+    pub(in crate::engine) fn place(&mut self, atom: Atom, diags: &mut Reports) {
         if self.truncated {
             return;
         }

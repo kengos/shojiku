@@ -216,7 +216,7 @@ impl Ctx<'_, '_> {
             self.diags.push(
                 Diagnostic::new(Code::CutMarksClipped)
                     .arg("sides", clipped_sides)
-                    .with_path(self.current_path()),
+                    .with_path(self.diags.path()),
             );
         }
     }
