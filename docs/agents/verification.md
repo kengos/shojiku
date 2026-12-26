@@ -141,11 +141,12 @@ says why).
 `cargo publish --workspace --dry-run`, which packages every published
 member and builds each one from its extracted tarball, resolving the
 sibling crates to their own fresh tarballs rather than to whatever is on
-crates.io. It is the release workflow's dry run (`publish-packages.yml`),
-also run on every pull request, so the break shows up in the change that
-causes it. Two differences: it runs on the pinned toolchain rather than
-the runner's stable Rust, and it passes `--allow-dirty`, because a gate
-is normally run before committing.
+crates.io. The release workflow runs the same command before it publishes
+the crates (`publish-packages.yml`, job `crates-verify`); the gate runs on
+every pull request, so the break shows up in the change that causes it.
+Two differences: the gate runs on the pinned toolchain rather than the
+runner's stable Rust, and it passes `--allow-dirty`, because a gate is
+normally run before committing.
 
 A `cargo package -p` loop is NOT a substitute: one crate at a time, a
 sibling dependency resolves to the version already published, so the

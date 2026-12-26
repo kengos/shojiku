@@ -3,7 +3,7 @@
 //! fractions precision chain, and semantic-unit quantities with plural
 //! words from the pack.
 
-use super::{FormatWarning, Formatted, Pick, format_number};
+use super::{FormatWarning, Formatted, Pick, fill, format_number};
 use crate::lang::{LangPack, currency_fraction_digits};
 use shojiku_core::FieldSpec;
 
@@ -70,16 +70,14 @@ pub(super) fn format_currency(
                     (format!("{code} "), "{symbol}{amount}")
                 }
             };
-            layout
-                .replace("{symbol}", &symbol)
-                .replace("{amount}", &digits)
+            fill(layout, &[("{symbol}", &symbol), ("{amount}", &digits)])
         }
         "name" => match display.and_then(|c| c.name.clone()) {
             Some(name) => {
                 let layout = display
                     .map(|c| c.name_format.as_str())
                     .unwrap_or("{amount} {name}");
-                layout.replace("{name}", &name).replace("{amount}", &digits)
+                fill(layout, &[("{name}", &name), ("{amount}", &digits)])
             }
             None => {
                 warning = warning.or(Some(FormatWarning::UnknownCurrency(clip(code))));
@@ -108,17 +106,15 @@ pub(super) fn format_quantity(amount: f64, spec: Option<&FieldSpec>, pack: &Lang
         Some(unit) => {
             let layout = unit.format.as_deref().unwrap_or(&pack.unit_format);
             Formatted {
-                text: layout
-                    .replace("{amount}", &digits)
-                    .replace("{unit}", unit.word(amount)),
+                text: fill(
+                    layout,
+                    &[("{amount}", &digits), ("{unit}", unit.word(amount))],
+                ),
                 warning: None,
             }
         }
         None => Formatted {
-            text: pack
-                .unit_format
-                .replace("{amount}", &digits)
-                .replace("{unit}", key),
+            text: fill(&pack.unit_format, &[("{amount}", &digits), ("{unit}", key)]),
             warning: Some(FormatWarning::UnknownUnit(clip(key))),
         },
     }
