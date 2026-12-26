@@ -7,7 +7,7 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { PanelRow } from '../../ui/PanelRow';
 import { record } from '../../wire/record';
-import { fieldChange } from './fieldChange';
+import { fieldChange, unsetDisplay } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
@@ -38,7 +38,7 @@ export function FieldRow({ placed, context, onEdit }: FieldRowProps) {
   }
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
   const onShown = (next: Shown) => {
-    const edit = fieldChange({ field, widget, value }, next);
+    const edit = fieldChange({ field, widget, value }, next, unsetDisplay(field, widget));
     if (edit !== null) {
       onEdit(edit);
     }

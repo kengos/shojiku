@@ -2429,14 +2429,18 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   section: `unset` `blank` | `initial` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
   placeholders and 「未設定（…）」 — plus `capabilities` and the `refs`
-  picker options) and `Widget` (`row`, `wide`, `decode`, `encode`,
-  `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
+  picker options) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `decode`,
+  `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers only (their open
   list is as wide as the input). A widget is a CODEC between the wire value and what its control draws
   (`Shown`, always a primitive). `decode` is the display a present value draws
   as (`null` = none); `encode` the wire value a display authors (`undefined` =
-  the unset display, removes; `null` = refused). A control is handed a
+  the unset display, removes; `null` = refused). `drawsUnsetAs` marks a control
+  with no unset state (the checkbox, the decoration boxes) and gives its display
+  with no value and no initial: such a control's display that equals the one
+  without the key removes the key (`fieldChange`; a required key is written
+  instead). A control is handed a
   display and reports one; it never sees the wire value, and draws no label
   (an `input` row's control takes `controlId`).
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
@@ -2444,19 +2448,18 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /
   `opaque` have none. `shows` is THE rule for whether a control can show a
   present value, derived from the codec and never written per widget: it
-  decodes, its display is not the unset display (encode is neither
-  `undefined` nor `null`), and re-encoding lands on the same display. So
-  `''`, `textDecoration: none` / `overline`, a boolean equal to its initial,
-  an out-of-bounds measure, a `%` length, `opacity: 2` / `'40%'` / `1e-7` and `#ABC` all go
+  decodes, encode is neither `undefined` nor `null`, and re-encoding lands on
+  the same display. So `''`, `textDecoration: overline`, an out-of-bounds measure, a `%` length, `opacity: 2` / `'40%'` / `1e-7` and `#ABC` all go
   to the read-only row, while the reversed two-line decoration and
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
-  not byte round-trip). `schema/scalarControls.tsx` holds the select
+  not byte round-trip), as do `textDecoration: none` and a boolean equal to its
+  initial. `schema/scalarControls.tsx` holds the select
   (`withAuthored`, `styleOptionLabel`; any string decodes), text and
   the data-key and format pickers (`scalarText` / `textEntry`; `widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
   kind, else text), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
-  checkbox (`CheckInput`; unset shows the initial's state, which is the unset display);
+  checkbox (`CheckInput`; unset shows the initial's state);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
   `pt` badge + `stepper.unitHint` and number, both encoded under the
   catalog's bounds, an unset one stepping from its initial placeholder; the fraction shown as % through `opacityPercent` /
@@ -2466,8 +2469,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   and the live surfaces): `TextDecoration` (two checkboxes over the one
   value, either two-line order reads as both; the next value is the
   decoration tab's own `toggledDecoration`, so without
-  `style.textDecoration.combined` ticking one clears the other; with no
-  cascade to compare against, clearing both removes the key) and
+  `style.textDecoration.combined` ticking one clears the other) and
   `TextCombineUpright` (the `combineToken` / `combineValue` select; an
   unparseable shape is its own removable `invalid` row). The same map is the
   `composites` argument `surfaceFields` takes.
@@ -2486,7 +2488,9 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   read-only / nothing) and lays the blocks out, one row per field.
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
   label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
-  the display a control was left in → a `FieldEdit`, or `null` for no edit).
+  the display a control was left in, and the display without the key
+  (`unsetDisplay`: the catalog's initial, else `drawsUnsetAs`) → a `FieldEdit`,
+  or `null` for no edit).
   Only a moved value is an edit: a refused entry, a re-pick and a blur over
   the same display (`12` over the number 12) are not, the guard derived from
   `decode` like `shows`; emptying a `required` field (a declaration's `key`)

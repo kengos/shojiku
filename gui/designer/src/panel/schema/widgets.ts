@@ -55,7 +55,7 @@ export function editedField(field: CatalogField): CatalogField {
 }
 
 /** Whether a widget can show a present value: it has a display, that display
- * is not the unset one, and authoring from it lands on the same display. */
+ * writes a value, and the value written lands on the same display. */
 export function shows(widget: Widget, field: CatalogField, value: unknown): boolean {
   const shown = widget.decode(value);
   if (shown === null) {

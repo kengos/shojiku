@@ -56,6 +56,10 @@ export interface Widget {
   /** Whether the control goes below the label, at full width: a picker, whose
    * open list is as wide as its input. */
   readonly wide?: boolean;
+  /** Set for a control that has no unset state of its own, a checkbox: the
+   * display it draws where the key has no value and no initial value. Leaving
+   * such a control as it would be without the key removes the key. */
+  readonly drawsUnsetAs?: Shown;
   /** The display a present wire value draws as; `null` where the control has
    * none. */
   readonly decode: (value: unknown) => Shown | null;

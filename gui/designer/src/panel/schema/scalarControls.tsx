@@ -142,10 +142,10 @@ export const COLOR: Widget = {
   encode: encodeText,
   Control: ColorControl,
 };
-/** A tick; the state the initial stands for is the unset display. */
 export const BOOLEAN: Widget = {
   row: 'input',
+  drawsUnsetAs: false,
   decode: (value) => (typeof value === 'boolean' ? value : null),
-  encode: (shown, field) => (shown === (field.initial === true) ? undefined : shown),
+  encode: (shown) => shown,
   Control: BooleanControl,
 };

@@ -21,9 +21,9 @@ import { noneLabelOf } from './scalarControls';
 import type { Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** `TextDecoration`: an underline box and a strikethrough box over the one
- * wire value. Either order of the two-line value reads as both; clearing both
- * removes the key, and on an engine that takes one line at a time ticking one
- * box clears the other (`toggledDecoration`, as on the decoration tab). */
+ * wire value. Either order of the two-line value reads as both, and on an engine
+ * that takes one line at a time ticking one box clears the other
+ * (`toggledDecoration`, as on the decoration tab). */
 function TextDecorationControl({ shown = 'none', context, onShown }: WidgetProps) {
   const current = shown as Decoration;
   const combined = combinedDecorationOffered(context.capabilities);
@@ -33,6 +33,16 @@ function TextDecorationControl({ shown = 'none', context, onShown }: WidgetProps
       onToggle={(line) => onShown(toggledDecoration(current, line, combined))}
     />
   );
+}
+
+/** The decoration a value writes; `null` for a spelling the engine does not
+ * take (`overline`), which `decorationOf` reads as no line. */
+function readDecoration(value: unknown): Decoration | null {
+  if (typeof value !== 'string') {
+    return null;
+  }
+  const decoration = decorationOf(value);
+  return decoration === 'none' && value !== 'none' ? null : decoration;
 }
 
 /** `TextCombineUpright`: the tate-chu-yoko select over the token codec the
@@ -64,10 +74,9 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
     'TextDecoration',
     {
       row: 'group',
-      // A spelling `decorationOf` cannot read (`overline`) draws as no line,
-      // which is also how `none` and unset draw: none of them can be shown.
-      decode: (value: unknown) => (typeof value === 'string' ? decorationOf(value) : null),
-      encode: (shown: Shown) => (shown === 'none' ? undefined : shown),
+      drawsUnsetAs: 'none',
+      decode: readDecoration,
+      encode: (shown: Shown) => shown,
       Control: TextDecorationControl,
     },
   ],
