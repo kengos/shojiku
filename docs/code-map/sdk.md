@@ -251,9 +251,13 @@ map above for what each MEANS.
   testable against a library that only ever reports revision 1.
 - `TemplateRoot.cs` — containment checks existence explicitly and compares
   STRUCTURALLY (a sibling `root-evil` beats a prefix compare). It compares, and
-  opens the files through, what `RealPath.cs` answers. A named definitions
-  file is read as bytes and decoded by a throwing `UTF8Encoding`, never
-  `File.ReadAllText`.
+  opens the files through, what `RealPath.cs` answers. The root is resolved once
+  per `Resolve`; the template directory, `templates.yml` and the definitions
+  file each go through `Inside`, which refuses with its caller's kind and
+  message. While no name is set, a directory in the root called
+  `definitions.yml` is no definitions and a link that leads nowhere is
+  `template_unreadable`. A named definitions file is read as bytes and decoded
+  by a throwing `UTF8Encoding`, never `File.ReadAllText`.
 - `NameRules.cs` — pure: the union-of-platforms rules, with `[GeneratedRegex]`
   source generators. `DefinitionsFile.cs` — pure: the configured value in,
   `Name` + `Required` out, built eagerly by `Settings`; an unusable name is
@@ -270,7 +274,7 @@ map above for what each MEANS.
   before it are followed, and refused after what is not a directory. It drops
   the trailing separator, so `templates/` is the same root as `templates`; a
   missing path is not an error here.
-- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **332 tests**,
+- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **359 tests**,
   100% line coverage. One xunit COLLECTION, so the process-wide `Configuration`
   cannot leak between tests and the key generator runs once. Generated code is
   excluded from coverage by attribute (the regex generator's state machine is
