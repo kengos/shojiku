@@ -29,7 +29,7 @@ pub use rich::{RichPiece, RichSpan, WrappedLine, wrap_spans, wrap_spans_hung};
 pub(crate) use thai::{is_thai_combining, is_thai_leading_vowel};
 
 use crate::font::FontFace;
-use shojiku_core::{HangingPunctuation, LineBreak};
+use shojiku_core::{HangingPunctuation, LineBreak, TextSpacingTrim};
 
 /// Whether a char may break freely (CJK behavior: break before/after any
 /// ideograph or kana).
@@ -82,6 +82,7 @@ pub fn wrap_text_chain(
         letter_spacing,
         orient: None,
         combine: None,
+        trim: TextSpacingTrim::SpaceAll,
     };
     wrap_spans(std::slice::from_ref(&span), max_width, line_break)
         .into_iter()
@@ -92,6 +93,7 @@ pub fn wrap_text_chain(
 /// Like [`wrap_text_chain`] but hanging-punctuation aware: returns
 /// [`WrappedLine`]s so the caller sees which lines end in hung punctuation
 /// (excluded from alignment). Used by the plain text block.
+#[allow(clippy::too_many_arguments)] // measurement inputs, all primitive
 pub fn wrap_text_chain_hung(
     chain: &[&FontFace],
     text: &str,
@@ -100,6 +102,7 @@ pub fn wrap_text_chain_hung(
     line_break: LineBreak,
     letter_spacing: f64,
     hanging: HangingPunctuation,
+    trim: TextSpacingTrim,
 ) -> Vec<WrappedLine> {
     let span = RichSpan {
         text,
@@ -108,6 +111,7 @@ pub fn wrap_text_chain_hung(
         letter_spacing,
         orient: None,
         combine: None,
+        trim,
     };
     wrap_spans_hung(std::slice::from_ref(&span), max_width, line_break, hanging)
 }
@@ -130,6 +134,7 @@ pub fn wrap_vertical(
     orient: shojiku_core::TextOrientation,
     hanging: HangingPunctuation,
     combine: Option<shojiku_core::TextCombine>,
+    trim: TextSpacingTrim,
 ) -> Vec<WrappedLine> {
     let span = RichSpan {
         text,
@@ -138,6 +143,7 @@ pub fn wrap_vertical(
         letter_spacing,
         orient: Some(orient),
         combine,
+        trim,
     };
     wrap_spans_hung(std::slice::from_ref(&span), max_down, line_break, hanging)
 }

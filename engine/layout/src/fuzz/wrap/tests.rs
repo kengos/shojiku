@@ -5,6 +5,7 @@
 use super::super::input::test_chain;
 use super::*;
 use crate::wrap::RichPiece;
+use shojiku_core::TextSpacingTrim;
 
 fn line(span: usize, text: &str) -> WrappedLine {
     WrappedLine {
@@ -24,6 +25,7 @@ fn span<'a>(faces: &'a [&'a FontFace], text: &'a str) -> RichSpan<'a> {
         letter_spacing: 0.0,
         orient: None,
         combine: None,
+        trim: TextSpacingTrim::SpaceAll,
     }
 }
 

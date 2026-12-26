@@ -27,6 +27,7 @@ pub(super) fn wrap_plain(
         computed.line_break,
         letter_spacing,
         computed.hanging_punctuation,
+        computed.text_spacing_trim,
     )
 }
 

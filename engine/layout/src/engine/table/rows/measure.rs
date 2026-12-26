@@ -4,8 +4,8 @@
 //! warning raised while measuring names the same column.
 
 use crate::engine::text::column_extent;
-use crate::wrap::wrap_text_chain;
-use shojiku_core::WritingMode;
+use crate::wrap::wrap_text_chain_hung;
+use shojiku_core::{HangingPunctuation, WritingMode};
 
 use super::super::super::Ctx;
 use super::super::geom::{cell_inset, cell_outset};
@@ -63,13 +63,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     } else {
                         let inner_w = cell_inset(cell.width, padding);
                         let line_height = size * self.sane_line_height(cell.computed.line_height);
-                        let lines = wrap_text_chain(
+                        let lines = wrap_text_chain_hung(
                             &chain.faces,
                             text,
                             size,
                             inner_w,
                             cell.computed.line_break,
                             spacing,
+                            HangingPunctuation::None,
+                            cell.computed.text_spacing_trim,
                         );
                         cell_outset(lines.len() as f64 * line_height, padding)
                     };

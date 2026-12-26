@@ -60,6 +60,7 @@ impl VWrap<'_> {
             self.orient,
             self.hanging,
             self.combine,
+            self.trim,
         )
     }
 }
