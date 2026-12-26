@@ -84,9 +84,11 @@ Wire types stay in core; content measurement stays in layout.
   raised before any descent stays unlocated (document scope). It implements
   `DiagnosticSink`, which is how free functions, the flow paginator and
   `shojiku-layout-box` get located without a `Ctx`. `mute`/`unmute` discard
-  what a measure pass reports; `finish()` → `Diagnostics`, each distinct one
-  once.
-- `engine/assemble.rs` — `layout()` itself: cascade root, page basis
+  what a measure pass reports, uncounted; it keeps what a
+  `DiagnosticCollector` keeps, and `finish()` → its `Collected`.
+- `engine/assemble.rs` — `layout()` itself (and `MAX_LAYOUT_FINDINGS`, the
+  limit per severity `Reports` gets; `layout_findings_omitted` counts the
+  rest): cascade root, page basis
   (margin box; degenerate axes fall back), body walk, then per-page
   header+body+footer assembly in sheet coordinates. Re-exported so
   `engine::layout` is unchanged. Spec: `docs/engine/layout-model.md`.
@@ -677,6 +679,7 @@ vertical_combine/, vertical_ruby/, vertical_paginate/)/`style`/
 `decoration/`/`qr`/`list/` (+vertical, vertical_combine)/`page_margin/`/
 `page_orientation` — plus cross-cutting `format`/`defaults`/`limits`/
 `units/`/`box_model/`/`min_max/`/`boxes`/`clip/`/`marks/`/`text_metrics`/
+`omitted/` (the limit on the diagnostics)/
 `diagnostic_paths/` (contexts/emitters/columns/hostile — every diagnostic
 names its item; targets how every walk uses `engine/reports.rs`, not one src
 module),

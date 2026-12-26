@@ -23,7 +23,7 @@ fn listed(diagnostics: &Diagnostics) -> Vec<String> {
 
 #[test]
 fn a_diagnostic_is_located_at_the_deepest_node_entered_when_it_is_reported() {
-    let mut reports = Reports::new();
+    let mut reports = Reports::new(9);
     reports.push(missing("before"));
     assert_eq!(reports.path(), "");
     reports.enter("sections.body");
@@ -42,7 +42,7 @@ fn a_diagnostic_is_located_at_the_deepest_node_entered_when_it_is_reported() {
     assert_eq!(reports.path(), "");
     reports.push(missing("after"));
     assert_eq!(
-        listed(&reports.finish()),
+        listed(&reports.finish().diagnostics),
         [
             "params do not contain `before` at -",
             "params do not contain `deepest` at sections.body.items[3].cell",
@@ -56,11 +56,11 @@ fn a_diagnostic_is_located_at_the_deepest_node_entered_when_it_is_reported() {
 
 #[test]
 fn a_diagnostic_that_names_its_own_location_keeps_it() {
-    let mut reports = Reports::new();
+    let mut reports = Reports::new(9);
     reports.enter("sections.body");
     reports.push(missing("a").with_path("sections.header.items[0]"));
     assert_eq!(
-        listed(&reports.finish()),
+        listed(&reports.finish().diagnostics),
         ["params do not contain `a` at sections.header.items[0]"]
     );
 }
@@ -70,18 +70,18 @@ fn a_function_that_reports_to_a_sink_is_located_too() {
     fn report(sink: &mut impl DiagnosticSink) {
         sink.push(missing("a"));
     }
-    let mut reports = Reports::new();
+    let mut reports = Reports::new(9);
     reports.enter("sections.body");
     report(&mut reports);
     assert_eq!(
-        listed(&reports.finish()),
+        listed(&reports.finish().diagnostics),
         ["params do not contain `a` at sections.body"]
     );
 }
 
 #[test]
 fn what_is_reported_while_muted_is_discarded_until_the_outermost_unmute() {
-    let mut reports = Reports::new();
+    let mut reports = Reports::new(9);
     let outer = reports.mute();
     reports.push(missing("outer"));
     let inner = reports.mute();
@@ -91,24 +91,40 @@ fn what_is_reported_while_muted_is_discarded_until_the_outermost_unmute() {
     reports.unmute(outer);
     reports.push(missing("heard"));
     assert_eq!(
-        listed(&reports.finish()),
+        listed(&reports.finish().diagnostics),
         ["params do not contain `heard` at -"]
     );
 }
 
 #[test]
 fn the_same_diagnostic_at_the_same_place_is_reported_once() {
-    let mut reports = Reports::new();
+    let mut reports = Reports::new(9);
     for segment in ["items[0]", "items[0]", "items[1]"] {
         reports.enter(segment);
         reports.push(missing("a"));
         reports.leave();
     }
     assert_eq!(
-        listed(&reports.finish()),
+        listed(&reports.finish().diagnostics),
         [
             "params do not contain `a` at items[0]",
             "params do not contain `a` at items[1]",
         ]
     );
+}
+
+#[test]
+fn past_the_limit_what_is_reported_is_counted_but_not_what_is_muted() {
+    let mut reports = Reports::new(1);
+    reports.push(missing("kept"));
+    let muted = reports.mute();
+    reports.push(missing("muted"));
+    reports.unmute(muted);
+    reports.push(missing("left out"));
+    let collected = reports.finish();
+    assert_eq!(
+        listed(&collected.diagnostics),
+        ["params do not contain `kept` at -"]
+    );
+    assert_eq!(collected.omitted, 1);
 }

@@ -7,13 +7,20 @@ use crate::boxes::{BoxIndex, translate_boxes};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutDocument, LayoutPage};
 use shojiku_core::Body;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
+use shojiku_diagnostics::{Collected, Diagnostic, DiagnosticCode as Code};
 
 use super::absolute::Placement;
 use super::reports::Reports;
 use super::{Basis, Ctx, LayoutInput, LayoutOutput, PageBuild, translate};
 
+/// The most errors, and the most warnings, reported of one layout; one more
+/// diagnostic counts the rest.
+const MAX_LAYOUT_FINDINGS: usize = 1000;
+
 /// Lays out the template into pages.
+///
+/// At most the first 1,000 errors and 1,000 warnings are reported;
+/// `layout_findings_omitted` counts the rest.
 pub fn layout(input: &LayoutInput) -> LayoutOutput {
     // The template's `defaults.style` is the cascade ROOT — every
     // item inherits from it, and the rem root follows its computed font
@@ -30,7 +37,7 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
     }
     let mut ctx = Ctx {
         input,
-        diags: Reports::new(),
+        diags: Reports::new(MAX_LAYOUT_FINDINGS),
         inherited: root,
         scope: None,
         warned_families: std::collections::HashSet::new(),
@@ -130,6 +137,17 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
     if ctx.reflow_exhausted {
         ctx.diags.push(Diagnostic::new(Code::ReflowBudgetExhausted));
     }
+    let Collected {
+        mut diagnostics,
+        omitted,
+    } = ctx.diags.finish();
+    if omitted > 0 {
+        diagnostics.push(
+            Diagnostic::new(Code::LayoutFindingsOmitted)
+                .arg("max", MAX_LAYOUT_FINDINGS)
+                .arg("count", omitted),
+        );
+    }
     LayoutOutput {
         document: LayoutDocument {
             page_width,
@@ -139,6 +157,6 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
         },
         boxes: BoxIndex { pages: box_pages },
         margin,
-        diagnostics: ctx.diags.finish(),
+        diagnostics,
     }
 }

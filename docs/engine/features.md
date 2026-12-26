@@ -1265,7 +1265,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   collapse at the output boundary. `validate` reports at most the first
   1000 errors and 1000 warnings of the template, then
   `template_findings_omitted` counts the rest; findings in definitions and
-  params are not part of that limit. Capability keys: `diagnostics.args`,
+  params are not part of that limit. A layout has the same limit for what it
+  finds, counted by `layout_findings_omitted`. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;
