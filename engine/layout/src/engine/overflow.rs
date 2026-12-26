@@ -35,7 +35,7 @@
 //! Two invariants hold across all three. A FILLING item (`rb.w` unset)
 //! is sized from its basis and can never overflow it, so it is never
 //! checked — and an item with no box at all (a `line`) has no border box
-//! to measure. And each fires inside the item's own `enter_item` mark,
+//! to measure. And each fires inside the item's own path (`Reports::enter`),
 //! so the diagnostic names the item rather than its parent.
 //!
 //! The row-level check for a flex ROW lives in `flex::offsets::plan_row`

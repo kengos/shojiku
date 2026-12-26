@@ -20,6 +20,7 @@ mod code;
 mod collector;
 mod deprecation;
 mod render;
+mod sink;
 
 pub use arg::ArgValue;
 pub use category::Category;
@@ -27,6 +28,7 @@ pub use code::DiagnosticCode;
 pub use collector::{Collected, DiagnosticCollector};
 pub use deprecation::Deprecation;
 pub use docdefs::{Echo, MAX_ECHO, MAX_INLINE_ECHO, MAX_MESSAGE, sanitize, sanitize_marked};
+pub use sink::DiagnosticSink;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -177,7 +179,7 @@ impl Diagnostics {
     /// Fills in the location of diagnostics pushed since `from` that carry
     /// none, leaving any that already named their own location untouched.
     ///
-    /// This is how a walk gives its diagnostics an address without every
+    /// With this a walk can give its diagnostics an address without every
     /// emit site knowing where it is: the walk notes [`len`](Self::len)
     /// on entering a node and calls this on leaving it. Inner nodes leave
     /// first, so the DEEPEST enclosing node wins and outer ones skip what

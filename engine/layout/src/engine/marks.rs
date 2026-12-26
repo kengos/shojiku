@@ -218,7 +218,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         h: f64,
         items: Vec<LayoutItem>,
     ) -> Atom {
-        let boxes = vec![placed_box(&self.current_path(), id, &rb, w, h)];
+        let boxes = vec![placed_box(self.diags.path(), id, &rb, w, h)];
         Atom::boxed(rb, h, items, boxes)
     }
 }

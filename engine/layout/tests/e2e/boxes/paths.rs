@@ -241,3 +241,30 @@ sections:
     assert_eq!(bo[0].id, None);
     assert_eq!(bo[0].path, "sections.body.items[0]");
 }
+
+#[test]
+fn a_measured_grid_track_leaves_the_paths_after_it_alone() {
+    let out = run_full(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    items:
+      - type: container
+        box: { type: grid, columns: [auto, 1fr] }
+        items:
+          - { type: text, text: a }
+          - { type: text, text: b }
+"#,
+        json!({}),
+    );
+    assert_eq!(
+        paths(&out, 0),
+        [
+            "sections.body.items[0]",
+            "sections.body.items[0].items[0]",
+            "sections.body.items[0].items[1]",
+        ]
+    );
+}

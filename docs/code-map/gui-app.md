@@ -65,8 +65,8 @@ docs/designer-mount.md; hook registry: docs/designer-hooks.md.
   → `addAssetFile('assets/<name>', …)`) is session-RETAINED, unlike
   load-consumed font packs.
 - `engine/lazyFonts.ts` — `LazyFontLoader` (fetch→inject→reload,
-  single-flight; trigger = (`missing_glyph` OR `unknown_font_family`) ∩
-  non-empty absent set; re-injects the FULL pack set — `packIds` is a
+  single-flight; trigger = (`missing_glyph` OR `unknown_font_family` OR
+  `layout_findings_omitted`) ∩ non-empty absent set; re-injects the FULL pack set — `packIds` is a
   FUNCTION read per run because the set grows after boot) +
   `ensureLoaded()` (the FORCED load the PDF path takes — a failed load
   REFUSES the render, never a silently degraded PDF) +

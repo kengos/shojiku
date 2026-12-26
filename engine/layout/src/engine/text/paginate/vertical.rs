@@ -3,25 +3,24 @@
 //! whole columns, right-to-left reading order preserved) instead of
 //! extending left past the box. A `clip` block hides its text inside a
 //! `Clip` (no split shape, so the router never sends it here). A block the
-//! builder warned `vertical_text_overflow` for (the marker this module
-//! checks) is not split: the whole block is placed on one page. The builder
-//! warns it when not even one column fits (`visible`, `shrink` and
-//! `ellipsis`), and when a plain block's `shrink` still overflows at its
-//! floor. A plain block whose `shrink` or `ellipsis` made the columns fit has
-//! nothing to split. A `spans` block models neither policy, so it paginates
-//! like `visible`. The marker is the vertical case's OWN code, so an
-//! unrelated overflow landing in the same window cannot trip it.
+//! builder warned `vertical_text_overflow` for
+//! (`SplitChrome::overflow_warned`) is not split: the whole block is placed
+//! on one page. The builder warns it when not even one column fits
+//! (`visible`, `shrink` and `ellipsis`), and when a plain block's `shrink`
+//! still overflows at its floor. A plain block whose `shrink` or `ellipsis`
+//! made the columns fit has nothing to split. A `spans` block models neither
+//! policy, so it paginates like `visible`.
 
 use crate::boxes::PlacedBox;
 use crate::engine::overflow::{exceeds, fit_count};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
-use shojiku_diagnostics::DiagnosticCode as Code;
 use shojiku_layout_box::ResolvedBox;
 
 use super::super::super::decoration::DecorationPaint;
 use super::super::super::flex::h_auto_margin;
 use super::super::super::flow::FlowLayouter;
 use super::super::super::{Atom, Basis, Ctx};
+use super::super::SplitChrome;
 use super::super::metrics::vertical_metrics;
 use super::super::vcol::{column_left, stack_width};
 use super::RubyCarry;
@@ -29,7 +28,7 @@ use super::RubyCarry;
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Places a vertical flow atom: paginated at column boundaries when
     /// its columns overflow the content width and the builder warned no
-    /// `vertical_text_overflow` at or after `mark`, else whole. That warning
+    /// `vertical_text_overflow` for it, else whole. That warning
     /// means not even one column fits, or a plain block's `shrink` still
     /// overflows at its floor. `parts` are the atom's split
     /// clones (the router already destructured them); the content box is
@@ -38,27 +37,23 @@ impl<'a, 'b> Ctx<'a, 'b> {
     pub(super) fn place_flow_vertical(
         &mut self,
         atom: Atom,
-        parts: (ResolvedBox, Option<DecorationPaint>, TextBlock),
+        parts: (ResolvedBox, SplitChrome, TextBlock),
         ruby: RubyCarry,
-        mark: usize,
         region: &Basis,
         layouter: &mut FlowLayouter,
     ) {
-        let (rb, paint, block) = parts;
+        let (rb, chrome, block) = parts;
         let content_x = rb.content_x();
         let content_w = rb.content_w(rb.w_or_fill(region, 1.0));
         let needed = stack_width(block.lines.len(), block.line_height);
-        let handled = self.diags.items[mark..]
-            .iter()
-            .any(|d| d.code == Code::VerticalTextOverflow);
-        if !exceeds(needed, content_w) || handled {
+        if !exceeds(needed, content_w) || chrome.overflow_warned {
             layouter.place(h_auto_margin(atom, region), &mut self.diags);
             return;
         }
         let placement = atom.boxes.first().cloned();
         self.place_column_fragments(
             VerticalFragments {
-                paint,
+                paint: chrome.paint,
                 block,
                 placement,
                 height: atom.height,

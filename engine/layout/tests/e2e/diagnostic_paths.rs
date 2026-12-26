@@ -1,8 +1,8 @@
-//! Every layout diagnostic names the item that raised it: the walk
-//! stamps its structural path (the box-index grammar) on the way out of
-//! each node, so a consumer can jump to the offender. Deliberately
-//! cross-cutting — it targets the `Ctx::enter_item`/`leave_item` pair in
-//! `engine.rs` rather than one src module.
+//! Every layout diagnostic names the item that raised it: it gets the
+//! structural path (the box-index grammar) of the node being laid out when
+//! it is reported, so a consumer can jump to the offender. Deliberately
+//! cross-cutting — it targets how every walk uses `engine/reports.rs`
+//! rather than one src module.
 //!
 //! `contexts` covers where a warning can be raised from (flow, nesting,
 //! band, cell), `emitters` covers who raises it (free functions, the

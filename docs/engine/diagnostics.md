@@ -48,9 +48,8 @@ ICU catalog) can render its own message and the engine never translates:
   offending node. Engine-synthesized structure only: a data key rides in
   `args.key`, never here. Layout-stage diagnostics carry the innermost
   item being laid out — including `page_overflow`, which names the item
-  that ran the page count away. Only what is raised before the walk
-  descends into anything carries no path (`page_margin_too_large`,
-  `orientation_ignored`). A once-per-key warning (an unknown
+  that ran the page count away. What is about the whole document, not
+  one item, carries no path (`layout_findings_omitted`, for example). A once-per-key warning (an unknown
   `fontFamily`, a repeated formatter degradation) names the FIRST item
   that triggered it. Capability key: `diagnostics.layout.path`.
 - **`origin`** — the engine source location (`file:line`) that emitted
@@ -65,9 +64,14 @@ Validation reports at most the first 1000 errors and the first 1000 warnings
 it finds in the template. When it finds more, one `template_findings_omitted`
 follows them. Its `count` leaves out a finding equal to a reported one; equal
 findings that were not reported are each counted. What validation finds in
-definitions and in params does not count towards either limit. A render,
-preview or inspect lists what validation reported and then what the layout
-found, so a warning validation did not report can still appear there.
+definitions and in params does not count towards either limit.
+
+The layout has the same two limits for what it finds itself, and
+`layout_findings_omitted` counts the rest in the same way: a key that is
+missing in every row is reported once, and when it is past the limit it is
+counted once for each row. A render, preview or inspect lists what validation
+reported and then what the layout reported, each finding once, so a warning
+validation did not report can still appear there.
 
 ## Parse errors
 
@@ -169,6 +173,7 @@ inline:
 | `char_grid_markup_clamped` | warning | an aozora note asks for more cells than the grid holds (a large-writing scale > `min(columns, lines)`, an indent/raise past the line); clamped |
 | `invalid_cell_size` | warning | `char_grid` cell size not positive and finite; item skipped |
 | `vertical_text_unsupported` | warning | `writingMode: vertical_rl` reached a text `mark:` (the circled-text overlay), whose glyph-band overlay is horizontal-only; the mark is skipped. Rich `spans` / `list` / table cells / `page_number` now render vertically. See [vertical_text.md](vertical_text.md) |
+| `layout_findings_omitted` | warning | the layout found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found. No `path` |
 <!-- rf:table:end -->
 
 ## Layout — placement rules

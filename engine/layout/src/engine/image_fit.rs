@@ -3,7 +3,7 @@
 //! that size. Shared by image items and image table cells.
 
 use shojiku_core::ImageFit;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticSink};
 use shojiku_layout_box::{MAX_RESOLVED_PT, centered_start};
 
 use super::overflow::exceeds;
@@ -42,7 +42,7 @@ pub(super) fn fitted_size(
     intrinsic: (f64, f64),
     cw: f64,
     ch: f64,
-    diags: &mut Diagnostics,
+    diags: &mut impl DiagnosticSink,
 ) -> (f64, f64) {
     let (dw, dh) = fit_size(fit, intrinsic, cw, ch);
     let longer = dw.max(dh);

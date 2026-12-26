@@ -211,6 +211,8 @@ export const en: LanguageCatalog = {
       '`document.{key}` lists {count} entries (over the {max} cap); only the first {max} are written',
     template_findings_omitted:
       'validation reported at most the first {max} errors and {max} warnings in the template, and found {count} more',
+    layout_findings_omitted:
+      'layout reported at most the first {max} errors and {max} warnings, and found {count} more',
     document_metadata_control_chars:
       '`document.{key}` contains control characters; it is not written to the PDF',
     document_metadata_too_long:

@@ -1,6 +1,7 @@
 //! Unit tests for `ResolvedBox`.
 
 use super::*;
+use shojiku_diagnostics::Diagnostics;
 
 fn parse_box(yaml: &str) -> OptBox {
     shojiku_core::yaml::from_str(yaml).expect("opt box")

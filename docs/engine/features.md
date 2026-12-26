@@ -728,8 +728,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   fallback, which is fetched lazily only when the host sees a
   `missing_glyph` (a rare-kanji document) OR an `unknown_font_family` (a
   preset AUTHORING `fontFamily: ipamj-mincho`, whose glyphs the fallback
-  face already covers, so `missing_glyph` never fires) — both over the
-  absent-set gate. Only pack *absence* is lenient — a malformed manifest,
+  face already covers, so `missing_glyph` never fires), OR a
+  `layout_findings_omitted` (either can be among what is not listed) — all
+  over the absent-set gate. Only pack *absence* is lenient — a malformed manifest,
   missing declared bytes, or a `../` traversal in an injected pack still
   fails loudly (sha256/fsType integrity unchanged), and the DEFAULT-face
   (primary) pack stays required. The render/sign path is untouched: it
@@ -1265,7 +1266,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   collapse at the output boundary. `validate` reports at most the first
   1000 errors and 1000 warnings of the template, then
   `template_findings_omitted` counts the rest; findings in definitions and
-  params are not part of that limit. Capability keys: `diagnostics.args`,
+  params are not part of that limit. A layout has the same limit for what it
+  finds, counted by `layout_findings_omitted`. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;
@@ -2156,8 +2158,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   (biz-ud + noto-sans-mono ≈ 19 MB) paints immediately and the 45 MB
   fallback is fetched on demand: on `missing_glyph` when a rare kanji
   needs it, or on `unknown_font_family` when a preset authors
-  `fontFamily: ipamj-mincho` directly (the shell's trigger set, both over
-  the absent-pack gate).
+  `fontFamily: ipamj-mincho` directly, or on `layout_findings_omitted`,
+  which can hide either (the shell's trigger set, all over the absent-pack
+  gate).
   Leniency is *absence*-only: a malformed manifest, missing declared
   bytes, or a `../` traversal in an injected pack still fails loudly, and
   the primary (default-face) pack stays required. Render/sign determinism

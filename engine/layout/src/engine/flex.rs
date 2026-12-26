@@ -107,9 +107,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             if let Some(kind) = FlexKind::of(child)
                 && kind.box_().has_span_keys()
             {
-                let mark = self.enter_item(format!("items[{i}]"));
+                self.diags.enter(&format!("items[{i}]"));
                 self.diags.push(Diagnostic::new(Code::SpanOutsideGrid));
-                self.leave_item(mark);
+                self.diags.leave();
             }
         }
         // Both axes plan their MAIN size before layout, and each child
@@ -174,7 +174,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 continue;
             }
             let hide = self.hide_mark(visibility[i]);
-            let mark = self.enter_item(format!("items[{i}]"));
+            self.diags.enter(&format!("items[{i}]"));
             match FlexKind::of(child) {
                 Some(kind) => {
                     // `bases` was built with the same `FlexKind::of`
@@ -206,7 +206,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     }
                 }
             }
-            self.leave_item(mark);
+            self.diags.leave();
         }
 
         // Pass 2: main/cross offsets for the flex items that produced

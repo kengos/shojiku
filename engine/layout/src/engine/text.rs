@@ -200,8 +200,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         atom.rb = Some(rb);
         // The border box is the reserved block (it can exceed an authored
         // `h` when content overflows, like the drawn output).
-        let path = self.current_path();
-        let mut pb = placed_box(&path, text.id.as_deref(), &rb, w, atom.height);
+        let mut pb = placed_box(self.diags.path(), text.id.as_deref(), &rb, w, atom.height);
         // Per-line metrics for horizontal blocks, per-column metrics for
         // vertical ones (the builder routes on the block's own axis).
         pb.text = self.text_metrics(&atom.items, computed);

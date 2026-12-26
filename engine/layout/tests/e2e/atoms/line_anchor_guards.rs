@@ -195,3 +195,23 @@ fn a_hostile_coordinate_half_of_an_anchored_line_names_the_line() {
         .unwrap_or_else(|| panic!("must warn: {diags:?}"));
     assert_eq!(d.path.as_deref(), Some("sections.body.items[1]"));
 }
+
+#[test]
+fn each_anchored_line_is_named_by_its_own_path() {
+    let (_, diags) = run(
+        "page: { size: { w: 200, h: 200 }, margin: 0 }\n\
+         sections:\n  body:\n    type: absolute\n    items:\n      \
+         - { type: rect, id: target, box: { x: 100, y: 100, w: 40, h: 20 }, style: { borderWidth: 1 } }\n      \
+         - { type: line, from: { x: 1e300, y: 0 }, to: { item: target } }\n      \
+         - { type: line, from: { x: 1e300, y: 0 }, to: { item: target } }\n",
+        json!({}),
+    );
+    let paths: Vec<_> = diags.iter().map(|d| d.path.as_deref()).collect();
+    assert_eq!(
+        paths,
+        [
+            Some("sections.body.items[1]"),
+            Some("sections.body.items[2]")
+        ]
+    );
+}
