@@ -3,7 +3,7 @@
 //! a whole line is broken character by character.
 
 use super::super::thai;
-use super::token::{Token, tokenize};
+use super::token::{Token, is_space, tokenize};
 use super::width::{token_width, width_of};
 use super::{RichSpan, Styled};
 use crate::fit::exceeds;
@@ -99,6 +99,13 @@ pub(super) fn fill_paragraph(
 
     // Trailing content (including whitespace-only lines) becomes a line.
     push_line(&mut current, &mut current_width, lines);
+}
+
+/// `paragraph` as the fill places it in a line wide enough for all of it:
+/// without the spaces at its two ends.
+pub(super) fn placed<'a>(spans: &[RichSpan], paragraph: &'a [Styled]) -> &'a [Styled] {
+    let start = paragraph.iter().position(|&sc| !is_space(spans, sc));
+    trim_end(&paragraph[start.unwrap_or(0)..])
 }
 
 /// `line` without the spaces at its end, as every line is placed.

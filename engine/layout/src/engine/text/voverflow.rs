@@ -10,7 +10,7 @@
 use crate::fit::exceeds;
 use crate::font::vertical::char_down;
 use crate::font::{FontFace, RunOptions};
-use crate::wrap::{WrappedLine, hung_length, wrap_vertical};
+use crate::wrap::{RichSpan, WrappedLine, estimated_line_count, hung_length, wrap_vertical};
 use shojiku_core::{HangingPunctuation, LineBreak, TextOrientation, TextSpacingTrim};
 
 // `MIN_SHRINK_FONT_PT` is read only by the unit tests of `voverflow.rs`
@@ -63,6 +63,21 @@ impl VWrap<'_> {
             self.trim,
         )
     }
+
+    /// How many columns the per-character estimate breaks `content` into:
+    /// [`Self::wrap`] gives as many or fewer.
+    fn estimated_columns(&self, content: &str, size: f64, max_down: f64) -> usize {
+        let span = RichSpan {
+            text: content,
+            faces: self.chain,
+            size,
+            letter_spacing: self.letter_spacing,
+            orient: Some(self.orient),
+            combine: self.combine,
+            trim: self.trim,
+        };
+        estimated_line_count(&[span], max_down, self.line_break, self.hanging)
+    }
 }
 
 /// One measured column: the wrapped text plus its inked down-extent and
@@ -106,7 +121,7 @@ pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64
 /// column count fits `content_w` (the column width scales as
 /// `size * lh_mult`). Returns the floor even if it still overflows — the
 /// caller detects that by re-measuring and warns. Each probe is one
-/// wrap pass; [`largest_fitting_size`], the bisection the horizontal fit
+/// wrap pass by the per-character estimate; [`largest_fitting_size`], the bisection the horizontal fit
 /// (`fit_font_size`) also calls, bounds the number of probes.
 pub(super) fn fit_columns_size(
     v: &VWrap,
@@ -117,8 +132,8 @@ pub(super) fn fit_columns_size(
     max_down: f64,
 ) -> f64 {
     let fits = |size: f64| {
-        let columns = v.wrap(content, size, max_down);
-        !exceeds(columns.len() as f64 * size * lh_mult, content_w)
+        let columns = v.estimated_columns(content, size, max_down);
+        !exceeds(columns as f64 * size * lh_mult, content_w)
     };
     largest_fitting_size(base_size, &fits)
 }

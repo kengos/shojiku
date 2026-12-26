@@ -15,7 +15,7 @@
 
 use crate::fit::exceeds;
 use crate::font::{FontFace, RunOptions, run_width, safe_prefix_widths};
-use crate::wrap::wrap_text_chain;
+use crate::wrap::estimated_text_lines;
 use clamp::{MAX_SHAPINGS, kept_len};
 use shojiku_core::LineBreak;
 
@@ -64,7 +64,9 @@ pub(super) fn largest_fitting_size(base_size: f64, fits: &dyn Fn(f64) -> bool) -
 /// Finds the largest font size in `[MIN_SHRINK_FONT_PT, base_size]` whose
 /// wrapped text fits `avail_h` (line height scales as `size * lh_mult`).
 /// Returns the floor even if it still overflows — the caller detects that
-/// by re-measuring and warns.
+/// by re-measuring and warns. Lines are counted by the per-character
+/// estimate ([`estimated_text_lines`]), so the text wrapped at the returned
+/// size can take fewer lines, never more.
 #[allow(clippy::too_many_arguments)] // measurement inputs, all primitive — a params struct would just rename them
 pub(crate) fn fit_font_size(
     chain: &[&FontFace],
@@ -77,8 +79,9 @@ pub(crate) fn fit_font_size(
     letter_spacing: f64,
 ) -> f64 {
     let fits = |size: f64| {
-        let lines = wrap_text_chain(chain, content, size, content_w, line_break, letter_spacing);
-        !exceeds(lines.len() as f64 * size * lh_mult, avail_h)
+        let lines =
+            estimated_text_lines(chain, content, size, content_w, line_break, letter_spacing);
+        !exceeds(lines as f64 * size * lh_mult, avail_h)
     };
     largest_fitting_size(base_size, &fits)
 }

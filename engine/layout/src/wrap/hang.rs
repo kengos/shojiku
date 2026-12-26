@@ -54,6 +54,13 @@ pub(super) fn enabled(mode: HangingPunctuation) -> bool {
     mode != HangingPunctuation::None
 }
 
+/// Whether the comma or full stop that ends `line` hangs though nothing
+/// forced it to: `force_end` keeps it out of the line's length even when
+/// it fits.
+pub(super) fn line_end_hangs(line: &[Styled], mode: HangingPunctuation) -> bool {
+    mode == HangingPunctuation::ForceEnd && line.last().is_some_and(|&(c, _)| is_comma_full_stop(c))
+}
+
 /// Whether `line`'s head may hang up onto the previous line: it starts
 /// with a comma / full stop AND removing it would not expose a prohibited
 /// line start (`。」` stays whole for the kinsoku push-out — kinsoku uses
@@ -101,10 +108,7 @@ pub(super) fn apply_hang(
                 continue;
             }
         }
-        // force_end additionally hangs a punctuation that merely ended the
-        // line (excluded from alignment even though it fit).
-        let ends_punct = line.last().is_some_and(|&(c, _)| is_comma_full_stop(c));
-        hung.push(mode == HangingPunctuation::ForceEnd && ends_punct);
+        hung.push(line_end_hangs(&line, mode));
         kept.push(line);
         received = false; // this line becomes the next boundary's receiver
     }

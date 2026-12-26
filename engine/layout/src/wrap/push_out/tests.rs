@@ -82,9 +82,9 @@ fn a_line_that_starts_with_spaces_keeps_one_of_them() {
 
 #[test]
 fn an_opener_moves_down_to_an_empty_next_line() {
-    // The space alone on the second line is dropped by the wrap itself.
-    assert_eq!(wrap("あ「　", 20.0, Anywhere), vec!["あ「", ""]);
-    assert_eq!(wrap("あ「　", 20.0, Normal), vec!["あ", "「"]);
+    // The space alone on the last line is dropped by the wrap itself.
+    assert_eq!(wrap("いうあ「　", 20.0, Anywhere), vec!["いう", "あ「", ""]);
+    assert_eq!(wrap("いうあ「　", 20.0, Normal), vec!["いう", "あ", "「"]);
 }
 
 #[test]
