@@ -21,7 +21,7 @@ import { useI18n } from '../i18n/context';
 import { BTN_SM } from '../ui/chrome';
 import { IconLayoutColumn, IconLayoutGrid, IconLayoutRow, IconPlus } from '../ui/icons';
 import { Segmented } from '../ui/Segmented';
-import { AlignRow, BASELINE_CAPABILITY } from './AlignRow';
+import { AlignRow } from './AlignRow';
 import { BASIS_CAPABILITY, BasisCheck } from './BasisCheck';
 import { shapeDefault } from './engineDefaults';
 import { GridSection } from './GridSection';
@@ -33,6 +33,7 @@ import { addSlotOp, alignItemsOp, gapOp, gapStepOp, justifyContentOp, ratioOp } 
 import { applyPanelOp } from './model';
 import { RatioRow } from './RatioRow';
 import { StepperField } from './StepperField';
+import { baselineOffered } from './valueChoices';
 
 const GAP_STEP_PT = 1;
 
@@ -142,7 +143,7 @@ export function LayoutSection(props: LayoutSectionProps) {
       <AlignRow
         mode={layout.mode}
         alignItems={layout.alignItems}
-        baseline={hasCapability(capabilities, BASELINE_CAPABILITY)}
+        baseline={baselineOffered(capabilities)}
         onPick={(value) => dispatch(alignItemsOp(path, value))}
       />
       {!grid && splitSlots.length > 0 ? (

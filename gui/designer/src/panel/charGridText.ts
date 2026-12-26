@@ -2,16 +2,17 @@
 // resolve over, and whether its lines run vertically. Framework-free; the text
 // section renders over it.
 //
-// The engine reads a char_grid's size and alignment from the item's OWN style
-// layers only (`CHAR_GRID_OWN_KEYS`), so the panel resolves those two without
-// the ancestors and `defaults.style` the rest of the cascade falls to — showing
+// The engine reads some of a char_grid's keys (its size and alignment) from the
+// item's OWN style layers only (`notInherited`), so the panel resolves those
+// without the ancestors and `defaults.style` the rest of the cascade falls to — showing
 // an inherited value there would describe a page the engine does not draw.
 
-import type { ReadFn } from '@shojiku/designer-core';
+import { inertValues, notInherited, type ReadFn } from '@shojiku/designer-core';
 import type { CascadeContext } from '../toolbar/cascade';
 import type { EffectiveValue } from '../toolbar/effective';
 import { readCharGrid } from './charGrid';
-import { CHAR_GRID_OWN_KEYS } from './styleSurfaces';
+
+const CHAR_GRID = { kind: 'item', type: 'char_grid' } as const;
 
 /** `ctx` cut down to the char_grid's own layers, with no floor either: the
  * panel's hint names an engine default as coming from the document defaults,
@@ -24,14 +25,16 @@ export function ownLayersContext(ctx: CascadeContext): CascadeContext {
 /** The cascade context each of a char_grid's text rows resolves over. */
 export function charGridContextFor(ctx: CascadeContext): (key: string) => CascadeContext {
   const own = ownLayersContext(ctx);
-  return (key) => (CHAR_GRID_OWN_KEYS.has(key) ? own : ctx);
+  const ownKeys = notInherited(CHAR_GRID);
+  return (key) => (ownKeys.includes(key) ? own : ctx);
 }
 
 /** What a char_grid's tate-chu-yoko row says it inherits. The grid reads the
  * key through the cascade but combines digit runs only, so an inherited `all`
- * does nothing there and is shown as no hint rather than as a value. */
+ * does nothing there (`inertValues`) and is shown as no hint rather than as a value. */
 export function charGridCombineHint(effective: EffectiveValue): EffectiveValue {
-  return effective.own === '' && effective.value === 'all'
+  const inert = inertValues(CHAR_GRID, 'textCombineUpright');
+  return effective.own === '' && inert.includes(effective.value)
     ? { ...effective, value: '', cascade: '', origin: 'unset', styleName: '' }
     : effective;
 }

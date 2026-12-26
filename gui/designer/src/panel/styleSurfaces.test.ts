@@ -6,10 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
 import {
   charGridTextKeys,
-  OPACITY_DECORATION_ONLY,
+  opacityDecorationOnly,
   opacityOffered,
   overflowKeyOf,
-  PADDING_TYPES,
+  paddingOffered,
   textHelpKey,
 } from './styleSurfaces';
 
@@ -47,7 +47,7 @@ describe('styleSurfaces', () => {
   });
 
   it('says opacity fades only the fill and border of a QR code and a container', () => {
-    expect([...OPACITY_DECORATION_ONLY]).toEqual(['qr_code', 'container']);
+    expect(WIRE_ITEM_TYPES.filter(opacityDecorationOnly)).toEqual(['container', 'qr_code']);
   });
 
   it('gives a char_grid its glyph keys, and its alignment where the engine declares it', () => {
@@ -71,7 +71,7 @@ describe('styleSurfaces', () => {
 
   it('never offers padding where the engine has nothing to inset', () => {
     for (const ignores of ['rect', 'ellipse', 'checkbox']) {
-      expect(PADDING_TYPES.has(ignores)).toBe(false);
+      expect(paddingOffered(ignores, undefined)).toBe(false);
     }
   });
 

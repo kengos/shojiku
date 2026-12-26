@@ -208,7 +208,11 @@ files and `e2e/` excluded, with NO waiver list.
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
-    node, `undefined` for an unknown or prototype-only name).
+    node, `undefined` for an unknown or prototype-only name), `surfaceNodes(surface)`
+    (the nodes whose keywords narrow the style keys of a `StyleSurface` = an
+    item of a `type`, with `spans: true` for a text that holds at least one, or
+    a `span`; a text with spans has two, the item's and its `spans` key's) and
+    `ownEntry(map, key)` (an own key of a keyword's map, else `undefined`).
   - `enumValues.ts` — `enumValues(name)`: the values of one of the engine's
     choices (a `$defs` name such as `TextAlign`), in the catalog's order,
     however the shape is written (one `enum`, a `const` per value, or a mix);
@@ -221,10 +225,29 @@ files and `e2e/` excluded, with NO waiver list.
   - `initials.ts` — what an unset key means and the range of a number, for any
     shape: `keyInitial(shape, key)` and `keyBounds(shape, key)`, where `shape`
     is a `$defs` name (`RowSpec`) or `Item.<type>` / `Body.<type>`; plus
+    `itemStyleInitial(type, key)` (the value an item type starts a style key at:
+    its own override, `undefined` where that is `null`, else the `Style` value),
     `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item
     type or a text's circle starts at a value of its own) and
     `lineStyleInitial(key)` (a `line`'s own shape). An unknown shape or key
     answers `undefined` or an empty object, never a throw.
+  - `support.ts` — the capabilities an engine must declare for a style key or
+    a value to have its effect, as lists of names of which all are needed:
+    `surfaceNeeds(surface, key)` (`x-shojiku-style-capabilities`: what an item
+    type, a text with spans or a span needs beyond the key's own),
+    `styleKeyNeeds(surface, key)` (the key's own `x-shojiku-capability`, then
+    those) and `valueNeeds(choice, value)` (`x-shojiku-value-capabilities` of a
+    `$defs` choice). Empty for an unknown name. They do not say whether the
+    surface takes the key (`itemTakesStyle`), and do not look at an engine: the
+    designer's `panel/engineSupport.ts` compares them with its capability list.
+  - `effects.ts` — where a style key a surface takes does nothing or less, as
+    the catalog writes it: `styleKeyCondition(surface, key)` (`{ writingMode }`,
+    from `x-shojiku-style-effective-when` on the surface, else
+    `x-shojiku-effective-when` on the `Style` key; `undefined` = always acts;
+    whether it holds for one item is the caller's), `inertValues(surface, key)`,
+    `decorationOnly(surface)`, `notInherited(surface)` (lists, empty for an
+    unknown name) and `ignoresPadding(surface)`. `StyleSurface` as in
+    `support.ts`.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:
@@ -254,7 +277,11 @@ files and `e2e/` excluded, with NO waiver list.
     (`CatalogSurface` = `style` — every `Style` key / `defaultsStyle` — the
     `defaults.style` `x-shojiku-style-keys` / `item` of a `type` — its own
     keys less the structural set `type`/`id`/`box`/`style`/`styleNames`/
-    `visible`/`data`). The keys a hand-made control already owns are the
+    `visible`/`data` / `itemStyle` of a `type` — the `Style` keys it takes,
+    each `initial` what `itemStyleInitial` answers; no designer surface asks for
+    it yet).
+    `capability` is the key's own (`surfaceNeeds` has what the type needs on
+    top). The keys a hand-made control already owns are the
     caller's to take away; no capability filtering here (both live in the
     designer's `panel/schema/listedFields.ts`).
 - `scripts/normalize-examples.ts` — the `normalize:examples` one-shot:
