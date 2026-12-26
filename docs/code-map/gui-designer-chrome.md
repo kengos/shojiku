@@ -856,6 +856,8 @@ is Tailwind utilities over the `--sj-*` tokens.
 - `ui/chrome.ts` — the shared chrome className strings (anything a
   SECOND surface needs moves here; a bare `<select>`/`<input>` breaks
   the dark scheme — reach for these).
+- `ui/NoticePill.tsx` — `NoticePill`: a bar's one-line warning, an `<output>`
+  live region (the canvas topbar's copy/pdf/image notices).
 - `ui/Sep.tsx` — `Sep`: the thin rule between two toolbar groups, minted HERE
   and nowhere else (`chromeConvention` walks the source for it, the way
   `actionConvention` does for the filled accent). Four hand-rolled copies had

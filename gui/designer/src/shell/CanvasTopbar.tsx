@@ -13,6 +13,7 @@ import { useI18n } from '../i18n/context';
 import { Breadcrumb } from '../tree/Breadcrumb';
 import type { TreeView } from '../tree/model';
 import { BTN } from '../ui/chrome';
+import { NoticePill } from '../ui/NoticePill';
 
 /** The placement chip's catalog key for a classification (movable place,
  * reorderable place, or the fixed reason — one flat key namespace). */
@@ -21,10 +22,6 @@ function placeKey(ability: Manipulation): string {
     ? `canvas.place.${ability.reason}`
     : `canvas.place.${ability.place}`;
 }
-
-/** The notice pill shared by the copy, pdf and image `<output>`s. */
-const NOTICE =
-  'shrink-0 rounded-md border border-border bg-warn-bg px-2 py-px text-sm whitespace-nowrap text-warn-text';
 
 export interface CanvasTopbarProps {
   readonly editor: EditorController;
@@ -85,12 +82,12 @@ export function CanvasTopbar({
       {copyNotice !== null ? (
         // A refused copy changes nothing on the page, so this is the only
         // answer the key press gets — a catalog string, never document text.
-        <output className={NOTICE}>{t(copyNotice)}</output>
+        <NoticePill>{t(copyNotice)}</NoticePill>
       ) : null}
       {pdf.pdfNotice !== null ? (
         // The PDF action's transient state (rendering / failed) — a
         // localized catalog string, never engine text.
-        <output className={NOTICE}>{t(pdf.pdfNotice)}</output>
+        <NoticePill>{t(pdf.pdfNotice)}</NoticePill>
       ) : null}
       {imageNotice !== null ? (
         // The last image-import result (downscaled / refused / over-cap) —
@@ -98,7 +95,7 @@ export function CanvasTopbar({
         // An over-cap refusal offers the raise here (no image is present
         // yet, so the headroom indicator is not shown to carry it).
         <span className="inline-flex items-center gap-1">
-          <output className={NOTICE}>{t(imageNotice)}</output>
+          <NoticePill>{t(imageNotice)}</NoticePill>
           {imageNotice === 'image.notice.overCap' && nextCap !== null ? (
             <button type="button" className={BTN} onClick={() => image.applyRaisedCap(nextCap)}>
               {t('image.headroom.raise')}
