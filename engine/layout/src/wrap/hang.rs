@@ -2,7 +2,7 @@
 //! comma or full stop hangs past the end edge instead of wrapping to the
 //! next line, keeping the line count down.
 //!
-//! This runs AFTER [`super::kinsoku`], which is told (via its `hanging`
+//! This runs AFTER [`super::push_out`], which is told (via its `hanging`
 //! flag) to leave a *hangable* comma at a line start alone so this pass
 //! can pull it up. Hangable (the shared [`hangable`] predicate) means the
 //! pull leaves a legal line behind: a comma whose removal would expose a
