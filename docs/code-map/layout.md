@@ -399,7 +399,7 @@ Wire types stay in core; content measurement stays in layout.
   containers draw ONE sheet. Submodules: `geom.rs` (pure cell/block →
   page-coordinate math, writing-mode aware; `along`/`across` = n cells' extent), `clamp.rs` (`clamp_markup` —
   large-writing scale/placement clamps), `markup.rs` (`markup: aozora` parse →
-  segments + diagnostics), `cells.rs` (pure cell assignment: school
+  segments + `RubyWarning`s, and each warning's diagnostic), `cells.rs` (pure cell assignment: school
   kinsoku via `cells/place.rs`, tate-chu-yoko via `cells/combine.rs`
   (`CombinedDigits`), sheet breaks, `Indent`; `cells/span.rs` — large-writing n×n
   block placement; `cells/align.rs` — post-assignment end-shift),
@@ -492,7 +492,9 @@ Wire types stay in core; content measurement stays in layout.
 - `text/chrome.rs` — the ONE assembly tail all four block builders share
   (plain/rich × horizontal/vertical): decoration under the block, the
   `textOverflow: clip` wrapper around it, and `SplitChrome` (`BlockGeom`
-  is its box argument) filled for the paginator.
+  is its box argument) filled for the paginator, which also says whether a
+  vertical builder warned `vertical_text_overflow` (`overflow_warned`: the
+  paginator then places the block whole).
 - `text/rich.rs` — rich `spans` blocks: uniform line grid, same atom shape
   as block.rs so pagination needs no changes; `rich/resolve.rs` (per-span
   cascade, `MAX_SPANS` guard), `rich/lines.rs` (piece→`TextRun`
