@@ -1,8 +1,8 @@
 // The content tab over a REAL editing session: what the text/data switch and
 // the insert menus leave in the document.
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { type EditorController, useEditor } from '../editor/useEditor';
+import { describe, expect, it, vi } from 'vitest';
+import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { PropertyPanel } from './PropertyPanel';
 
@@ -32,7 +32,7 @@ const inRow = (body: string) =>
     `- type: repeat_flow\n  data: { key: rows }\n  item:\n    items:\n${item(body).replace(/^/gm, '      ')}`,
   );
 
-let session: EditorController;
+let session: ReturnType<typeof useEditor>;
 
 function Host({ source, path }: { readonly source: string; readonly path: string }) {
   session = useEditor(source);
@@ -123,16 +123,12 @@ describe('the switch between data and text', () => {
 
 describe('a switch the document refuses', () => {
   const REFUSED =
-    "This item can't be switched: its `bindings:` or `data:` is not written as a map, or it shares a value with another item through a YAML anchor or alias.";
+    "This item can't be switched: its `bindings:` or `data:` is not written as a map.";
   const OTHER = 'sections.body.items[1]';
-  // The second item needs a declaration of its own, in a map it only aliases.
-  const SHARED = page(
-    item("text: '{f1}'\nbindings: &b { f1: { key: 品名 } }"),
-    item('data: { key: 住所 }\nbindings: *b'),
-  );
+  const BROKEN = page(item('text: a'), item('data: { key: 住所 }\nbindings: 3'));
 
-  function refuse(source = SHARED, path = OTHER) {
-    const host = open(source, path);
+  function refuse() {
+    const host = open(BROKEN, OTHER);
     expect(screen.queryByText(REFUSED)).toBeNull();
     const before = session.text;
     switchTo('text');
@@ -142,9 +138,30 @@ describe('a switch the document refuses', () => {
     return host;
   }
 
-  it('says why, for a shared map and for one that is not a map', () => {
-    refuse().unmount();
-    refuse(page(item('data: { key: 品名 }\nbindings: 3')), FIRST);
+  it('says why, for a map that is not written as one', () => {
+    refuse();
+  });
+
+  // The strip above the page says why (`hooks/useEditNotice`).
+  it.each([
+    [
+      'the declarations it needs to add to',
+      page(
+        item("text: '{f1}'\nbindings: &b { f1: { key: 品名 } }"),
+        item('data: { key: 住所 }\nbindings: *b'),
+      ),
+      OTHER,
+    ],
+    ['the data it drops', page(item('data: &d { key: 住所 }'), item('data: *d')), FIRST],
+  ])('leaves the reason to the strip when an alias shares %s', (_what, source, path) => {
+    open(source, path);
+    const refused = vi.fn();
+    session.subscribeRefused(refused);
+    const before = session.text;
+    switchTo('text');
+    expect(refused.mock.calls.map(([error]) => error.code)).toEqual(['aliased']);
+    expect(session.text).toBe(before);
+    expect(screen.queryByText(REFUSED)).toBeNull();
   });
 
   it('takes the reason away when the document changes', () => {

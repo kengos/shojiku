@@ -76,8 +76,9 @@ export function useDefsRestructure({
       return plan.reason;
     }
     const step = { companion: plan.edits, effect: plan.effect };
-    if (!editor.applyAll(plan.templateOps, step).ok) {
-      return 'too_large';
+    const result = editor.applyAll(plan.templateOps, step);
+    if (!result.ok) {
+      return result.error.code === 'aliased' ? 'aliased' : 'too_large';
     }
     commitSamples(plan.sampleSet);
     return null;

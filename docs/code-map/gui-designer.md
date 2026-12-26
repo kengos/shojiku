@@ -37,6 +37,8 @@ session/tree/sidebar surfaces, the hook registry, and the test substrate.
 - `editor/useEditor.ts` — `useEditor`/`EditorController`: the `Editor` in a
   STABLE ref + a `revision` state per mutation; `apply`/`applyAll`/`read`/
   undo/redo/select; `subscribe` attached at CREATION (never in an effect);
+  `subscribeRefused` (on `DocumentEditor` only, the composer's controller)
+  reports every refused `apply`/`applyAll`, whichever surface sent it;
   `replaceDocument(text)` swaps the whole document (fresh Editor at the
   session cap; history does not cross the swap) — the tutorial's
   practice-document mechanism.
@@ -280,9 +282,8 @@ REQUIRED-only (no `?:`/defaults) so the split added no new branch legs.
   exception); memoizes `canvasManipulate` over destructured editor locals.
 - `shell/CanvasTopbar.tsx` — breadcrumb + the placement chip (`canvas.place.*`
   keys in an `<output>`; a refused drag's reason until the next selection)
-  + copy/pdf/image notices (the copy one is `hooks/useCopyNotice`'s refused
-  ⌘D / block insert) + the over-cap raise button. Renders CATALOG keys
-  only, never document content.
+  + edit/pdf/image notices (the edit one is `hooks/useEditNotice`) + the
+  over-cap raise button. Renders CATALOG keys only, never document content.
 - `shell/canvasManipulate.ts` — the overlay's manipulation wiring as a
   pure factory: every drop that changes an item's PATH (a same-parent
   reorder, a cross-parent move) and every move/resize/nudge is ONE
@@ -294,10 +295,12 @@ REQUIRED-only (no `?:`/defaults) so the split added no new branch legs.
   `placementGeometry` memo (last-good boxes, tagged `fresh` only when the
   shown render matches the live document).
 - `shell/FullscreenView.tsx` — the `DocumentSettingsPage`/`DataEditorView`
-  branch (either takes the whole editor area); wires `useDefsRestructure`
-  into the data-item editor (its `rename` / `remove`, and its `undo` as the
-  data-item editor's undo — enabled while the editor's `undoEffect` says the
-  newest step is a definitions one, described by `data/undoHint`).
+  branch (either takes the whole editor area), under the `editNotice` strip
+  while there is one (the view covers the canvas topbar); wires
+  `useDefsRestructure` into the data-item editor (its `rename` / `remove`, and
+  its `undo` as the data-item editor's undo — enabled while the editor's
+  `undoEffect` says the newest step is a definitions one, described by
+  `data/undoHint`).
 - `shell/DialogHost.tsx` — every modal/overlay/popup, open-flag driven
   (shortcuts/glossary, `PdfPreviewModal`, the `Offcanvas` column sheet).
   The preview's `pageLabel` comes from `usePdfAction`, snapshotted WITH the
@@ -377,7 +380,8 @@ lists name the destructured stable fields, never `editor` itself.
   `sampleReadOnly` host's samples are left alone); `undo` is the data-item
   editor's undo — the editor's own undo, taken only when the newest step is
   a definitions one (after a rename it returns the node's old keys path, so
-  the editor keeps it selected; `false` otherwise).
+  the editor keeps it selected; `false` otherwise). A template batch the
+  document refuses is `aliased` or `too_large`.
 - `hooks/useDefsStepSamples.ts` — the sample half of an undo / redo that
   crosses a definitions step, from ANY control (toolbar, ⌘Z, the data-item
   editor): subscribes to the editor and re-applies the step's effect to the
@@ -536,15 +540,18 @@ lists name the destructured stable fields, never `editor` itself.
   `ids/copyIds`' `duplicateOps` — the `duplicateItem` plus the copy's fresh
   ids — so a duplicate never leaves two nodes answering to one anchor; a copy
   it cannot rename whole (over `MAX_BATCH_OPS`, or a subtree it cannot read
-  whole) authors nothing and says why through `hooks/useCopyNotice.ts`
-  (`copyNotice` / `refuseCopy`, a catalog key the canvas topbar shows until
-  the next committed edit; `useBlocks` reports through the same
-  `refuseCopy`, which is why `wiring.ts` builds the selection ops first). A delete
-  selects the surviving neighbour. A table's header group is removed through
+  whole) authors nothing and says why through the `refuseCopy` it is given
+  (`hooks/useEditNotice.ts`). A delete selects the surviving neighbour. A table's header group is removed through
   `panel/tableSettingsOps`' `removeHeaderGroupOp`, so the last one takes the
   `headerGroups` key with it — the same file the group form's button leaves.
 - `hooks/useDiagnosticFix.ts` — a diagnostics quick-fix's op batch as one
   `applyAll`, so one undo step.
+- `hooks/useEditNotice.ts` — why the last edit did not happen, as a catalog key
+  (`editNotice`) the canvas topbar shows — or, while a fullscreen view covers
+  it, `FullscreenView` — until the next committed edit. `refuseCopy` sets it for
+  a duplicate (`useSelectionOps`) and a block insert (`useBlocks`); the hook
+  also hears EVERY refused edit from the editor's `subscribeRefused` and shows
+  one sentence for the code `aliased`, so no call site reports an alias itself.
 - `hooks/useSelectionShortcuts.ts` — the window keydown effect over pure
   `shortcuts.ts`, guarded by `isEditableTarget` (exported here, and
   re-exported from `Designer.tsx`). Escape's deselect also stands down for a

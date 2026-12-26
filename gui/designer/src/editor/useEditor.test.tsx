@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useEditor } from './useEditor';
 
 const SOURCE = [
@@ -169,5 +169,38 @@ describe('subscribe / replaceDocument', () => {
       before.replaceDocument('defaults:\n  currency: EUR\n');
     });
     expect(result.current.text).toContain('currency: EUR');
+  });
+
+  it('reports every refused edit, across a document swap, until unsubscribed', () => {
+    const { result } = renderHook(() => useEditor(SOURCE));
+    const refused = vi.fn();
+    const missing = { op: 'removeKey', path: 'defaults', keys: ['nope'] } as const;
+    let stop = () => {};
+    act(() => {
+      stop = result.current.subscribeRefused(refused);
+      result.current.apply({ op: 'setScalar', path: 'defaults', keys: ['currency'], value: 'USD' });
+      result.current.applyAll([]);
+    });
+    expect(refused).not.toHaveBeenCalled();
+    act(() => {
+      result.current.apply(missing);
+      result.current.replaceDocument('defaults:\n  currency: EUR\n');
+    });
+    act(() => {
+      result.current.applyAll([missing]);
+      result.current.applyAll([
+        { op: 'setScalar', path: 'defaults', keys: ['currency'], value: 'GBP' },
+      ]);
+    });
+    expect(result.current.text).toBe('defaults:\n  currency: GBP\n');
+    expect(refused.mock.calls.map(([error]) => error.code)).toEqual([
+      'key_not_found',
+      'key_not_found',
+    ]);
+    stop();
+    act(() => {
+      result.current.apply(missing);
+    });
+    expect(refused).toHaveBeenCalledTimes(2);
   });
 });

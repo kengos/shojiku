@@ -469,6 +469,8 @@ export const en: LanguageCatalog = {
     'copy.notice.too_many': 'Nothing was added: too many names would need renumbering at once.',
     'copy.notice.unreadable':
       'Nothing was added: this part is too large or complex to check for duplicate names.',
+    'edit.notice.aliased':
+      'Nothing was changed: this shares a value with another part through a YAML alias.',
     'panel.id.label': 'Name (ID)',
     'panel.id.placeholder': 'Not set',
     'panel.id.help':
@@ -1078,7 +1080,7 @@ export const en: LanguageCatalog = {
     'panel.contentMode.image': 'Fixed image',
     'panel.contentMode.data': 'Data binding',
     'panel.contentMode.refused':
-      "This item can't be switched: its `bindings:` or `data:` is not written as a map, or it shares a value with another item through a YAML anchor or alias.",
+      "This item can't be switched: its `bindings:` or `data:` is not written as a map.",
     'panel.field.text': 'Text',
     'panel.field.text.keys': 'Enter for a line break · {mod}Enter to finish',
     'panel.field.dataKey': 'Data key',

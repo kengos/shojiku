@@ -49,6 +49,8 @@ export interface EditorBodyProps {
   readonly pdf: PdfAction;
   readonly inserts: InsertActions;
   readonly selectionOps: SelectionOps;
+  /** Why the last edit did not happen — `useEditNotice`. */
+  readonly editNotice: string | null;
   readonly uiEvent: TutorialWiring['uiEvent'];
   /** The preview half of the editing session — pages, boxes, the last-good
    * render and its freshness, the zoom-derived scales. */
@@ -78,6 +80,7 @@ export function EditorBody({
   pdf,
   inserts,
   selectionOps,
+  editNotice,
   uiEvent,
   session,
   host,
@@ -125,6 +128,7 @@ export function EditorBody({
           host={host}
           maxBytes={maxBytes}
           onParamsChange={onParamsChange}
+          editNotice={editNotice}
         />
       ) : (
         <>
@@ -141,7 +145,7 @@ export function EditorBody({
             inserts={inserts}
             treeView={derived.treeView}
             session={session}
-            copyNotice={selectionOps.copyNotice}
+            editNotice={editNotice}
             onContextMenu={selectionOps.openContextMenu}
           />
           <PanelColumn

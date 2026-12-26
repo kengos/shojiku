@@ -32,11 +32,12 @@ export interface RenameFormProps {
   readonly onClose: () => void;
 }
 
-/** The message for a refusal (`same_name` has none: the button is simply off). */
+/** The message for a refusal. Two have none: for `same_name` the button is simply
+ * off, and `aliased` is said above the view (`hooks/useEditNotice`). */
 export function useRefusalText(): (reason: RestructureRefusal, name: string) => string | null {
   const { t } = useI18n();
   return (reason, name) =>
-    reason === 'same_name'
+    reason === 'same_name' || reason === 'aliased'
       ? null
       : t(`data.error.${reason}`, {
           undo: t('data.undo'),

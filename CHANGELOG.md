@@ -494,7 +494,7 @@ platform binaries.
   field as `total`, now prints `total` and not that other field. The menu also
   keeps a `bindings:` entry that names no field, and takes another name. A
   switch back to text no longer brings back a mixed text kept by an older
-  switch. When an item can't be switched, the panel now says why.
+  switch. When an item can't be switched, the Designer now says why.
 
 - **Deleting something in the Designer no longer breaks a YAML alias that
   uses it.** When an item, a key or a value held an anchor (`&d`) and an
@@ -503,7 +503,10 @@ platform binaries.
   of the same name, the alias silently took that value instead. Such an edit
   is now refused and changes nothing. When switching an item between data and
   text, or editing its text, leaves a `bindings:` entry unused, that entry is
-  now kept if another item shares it.
+  now kept if another item shares it. When the Designer refuses an edit because
+  of an alias (deleting, moving or grouping an item, changing or clearing a
+  value, renaming or deleting a format), it now says so in a bar above the page
+  or the settings.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or

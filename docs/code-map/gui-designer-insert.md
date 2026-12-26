@@ -693,10 +693,11 @@ and `edit.ts` both import `model.ts` and never each other.
   edits, template text + its `RefIndex`, session `maxBytes`, the
   `SampleSet`), `renameRefusal` (per keystroke: the add form's name rules,
   `same_name`, `key_exists`, and the template's `not_interpolatable` /
-  `binding_capture` / `too_many_refs` / `walk_truncated`; only `too_large`
-  and `edit_cap` wait for the full plan) and `planRename` (the template +
-  sample cascade measured — template vs `maxBytes`, each variant vs
-  `MAX_PARAMS_BYTES` — + the edit list, the parent's `required` entry renamed
+  `binding_capture` / `too_many_refs` / `walk_truncated`; `too_large`
+  and `edit_cap` wait for the full plan, `aliased` for the document) and
+  `planRename` (the template + sample cascade measured — template vs
+  `maxBytes`, each variant vs `MAX_PARAMS_BYTES` — + the edit list, the
+  parent's `required` entry renamed
   in place, the `MAX_DEFS_EDITS` cap, the definitions cap) → one
   `Restructure {templateOps, sampleSet, edits, effect, keysPath}`;
   `applyScratch`, `mapVariants`.
@@ -817,7 +818,8 @@ the panes never import each other.
 - `data/RenameForm.tsx` — the rename form: new name (refused as typed via
   `renameRefusal`, plan-only refusals on submit), the `old → new` line, what
   it rewrites (places + every sample; withheld while refused), the shared
-  warning; `useRefusalText` maps a `RestructureRefusal` to its message.
+  warning; `useRefusalText` maps a `RestructureRefusal` to its message (none
+  for `same_name` and for `aliased`, which the strip above the view reports).
 - `data/undoHint.ts` — the definitions undo control's description when its
   next step is a rename (old → new) or a delete (the name).
 - `data/DeleteConfirm.tsx` — the two-step delete: title (with what is
