@@ -4,14 +4,8 @@
 // over later, so nothing outside this class may assume a directory is how names
 // resolve — callers ask for "receipt_ja" and get sources back.
 //
-// THE REJECTION RULES ARE THE UNION ACROSS PLATFORMS, NOT THE HOST'S. Windows is
-// a first-class target (it is what this SDK's market runs on), so a backslash is
-// a separator, `C:name` is drive-relative, `\\host\share` is a UNC path and
-// CON/NUL are reserved devices — every one of them refused on EVERY platform. A
-// template name that is valid on one machine is valid on all of them, which is
-// the only way the same application deploys to both.
-
-using System.Text.RegularExpressions;
+// What a name may look like is NameRules, the same on every platform. Which file
+// holds the definitions, and whether it may be missing, is DefinitionsFile.
 
 namespace Shojiku;
 
@@ -38,20 +32,22 @@ internal sealed class RejectedException : Exception
 }
 
 /// <summary>One configured root, and the only thing that turns names into sources.</summary>
-internal sealed partial class TemplateRoot
+internal sealed class TemplateRoot
 {
     internal const string TemplateFile = "templates.yml";
-    internal const string DefinitionsFile = "definitions.yml";
 
-    /// <summary>
-    /// Reserved DOS device names.
-    /// </summary>
-    /// <remarks>Windows resolves these no matter what directory you are in and no matter what extension you append.</remarks>
-    private static readonly HashSet<string> Devices = BuildDevices();
+    // The bytes as they are: this decoder refuses what is not UTF-8, and takes no
+    // byte order mark as a reason to read another encoding.
+    private static readonly System.Text.UTF8Encoding StrictUtf8 = new(false, true);
 
     private readonly string path;
+    private readonly DefinitionsFile definitions;
 
-    internal TemplateRoot(string path) => this.path = path;
+    internal TemplateRoot(string path, DefinitionsFile definitions)
+    {
+        this.path = path;
+        this.definitions = definitions;
+    }
 
     /// <summary>The configured root directory.</summary>
     internal string Path => path;
@@ -63,64 +59,8 @@ internal sealed partial class TemplateRoot
         var real = Contained(System.IO.Path.Combine(path, name));
         return new Sources(
             Read(System.IO.Path.Combine(real, TemplateFile)),
-            Optional(System.IO.Path.Combine(real, DefinitionsFile)),
+            Definitions(System.IO.Path.Combine(real, definitions.Name)),
             real);
-    }
-
-    // A name is ONE segment. Refusing both separators outright subsumes
-    // traversal, absolute paths and nested lookups in a single rule — the
-    // simplest thing six other SDKs can mirror without drifting.
-    [GeneratedRegex(@"[/\\]")]
-    private static partial Regex Separators();
-
-    [GeneratedRegex(@"\A[A-Za-z]:")]
-    private static partial Regex DriveRelative();
-
-    [GeneratedRegex(@"[.\s]+\z")]
-    private static partial Regex TrailingDotsAndSpaces();
-
-    private static HashSet<string> BuildDevices()
-    {
-        var devices = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "CON", "PRN", "AUX", "NUL" };
-        for (var n = 1; n <= 9; n++)
-        {
-            devices.Add($"COM{n}");
-            devices.Add($"LPT{n}");
-        }
-
-        return devices;
-    }
-
-    private static bool IsSeparator(string name) => Separators().IsMatch(name);
-
-    private static bool IsControl(string name)
-    {
-        foreach (var character in name)
-        {
-            if (char.IsControl(character))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static bool IsDriveRelative(string name) => DriveRelative().IsMatch(name);
-
-    /// <summary>
-    /// Trailing dots and spaces are STRIPPED by Windows before it resolves a name.
-    /// </summary>
-    /// <remarks>
-    /// So <c>CON.</c> and <c>"CON "</c> are the CON device just as <c>CON</c> is.
-    /// Without that strip they slip past this rule and are refused later, by
-    /// containment — still refused, but with a message about a missing template
-    /// rather than about a reserved name.
-    /// </remarks>
-    private static bool IsDevice(string name)
-    {
-        var stem = TrailingDotsAndSpaces().Replace(name.Split('.')[0], string.Empty);
-        return Devices.Contains(stem);
     }
 
     private static void Reject(string name)
@@ -130,26 +70,11 @@ internal sealed partial class TemplateRoot
             throw new RejectedException("template_name", "a template name must not be empty");
         }
 
-        // Each rule, and what a caller is told when it fires.
-        (Func<string, bool> Fires, string Explanation)[] rules =
-        [
-            (IsSeparator,
-                "a name is one segment, so `/` and `\\` are never part of it "
-                + "(which is also what makes `..` traversal impossible)"),
-            (IsControl, "it contains a control character"),
-            (IsDriveRelative,
-                "it is drive-relative, which Windows resolves against that drive's current directory"),
-            (IsDevice, "it is a reserved device name on Windows"),
-        ];
-
-        foreach (var (fires, explanation) in rules)
+        if (NameRules.Refusal(name) is { } explanation)
         {
-            if (fires(name))
-            {
-                throw new RejectedException(
-                    "template_name",
-                    $"`{Text.Bounded(name)}` is not a template name: {explanation}");
-            }
+            throw new RejectedException(
+                "template_name",
+                $"`{Text.Bounded(name)}` is not a template name: {explanation}");
         }
     }
 
@@ -166,6 +91,48 @@ internal sealed partial class TemplateRoot
     }
 
     private static string? Optional(string file) => File.Exists(file) ? Read(file) : null;
+
+    private string? Definitions(string file) => definitions.Required ? Required(file) : Optional(file);
+
+    // A definitions file the application named. Read through the path the
+    // containment check answered for, so what was checked is what is opened.
+    private string Required(string file)
+    {
+        try
+        {
+            var root = RealPath.Of(path);
+            var real = RealPath.Of(file);
+            if (!System.IO.Path.Exists(real))
+            {
+                throw new FileNotFoundException($"no file at {file}, or no permission to reach it");
+            }
+
+            if (!IsInside(real, root))
+            {
+                throw new RejectedException(
+                    "definitions_escapes_root",
+                    "the definitions file resolves outside the template root");
+            }
+
+            var bytes = RegularFile.Read(real, OperatingSystem.IsWindows())
+                ?? throw UnreadableDefinitions("the file is not a regular file");
+            return StrictUtf8.GetString(bytes);
+        }
+        catch (System.Text.DecoderFallbackException)
+        {
+            throw UnreadableDefinitions("the file is not valid UTF-8");
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            throw UnreadableDefinitions(error.Message);
+        }
+    }
+
+    private RejectedException UnreadableDefinitions(string reason) =>
+        new(
+            "definitions_unreadable",
+            $"the definitions file `{Text.Bounded(definitions.Name)}` could not be read",
+            reason);
 
     /// <summary>
     /// The check a name-shape rule cannot make.
@@ -204,13 +171,17 @@ internal sealed partial class TemplateRoot
             throw new RejectedException("template_not_found", "no template by that name", error.Message);
         }
 
-        if (string.Equals(real, root, StringComparison.Ordinal) || IsUnder(real, root))
+        if (IsInside(real, root))
         {
             return real;
         }
 
         throw new RejectedException("template_escapes_root", "the template resolves outside the template root");
     }
+
+    /// <summary>Whether <paramref name="real"/> is the root or lies under it. Both are resolved paths.</summary>
+    private static bool IsInside(string real, string root) =>
+        string.Equals(real, root, StringComparison.Ordinal) || IsUnder(real, root);
 
     private static bool IsUnder(string real, string root)
     {

@@ -14,18 +14,26 @@ platform binaries.
 ## [Unreleased]
 ### Added
 
-- **The Ruby, Python and JS SDKs can read a template's definitions from a
-  file you name.** One name, such as `definitions.json`, holds for the whole
-  template root, in place of `definitions.yml`. Once you name a file, every
-  template must have it: a template without it is a failed result
-  (`definitions_unreadable`), and so is a file that is a link out of the
-  template root (`definitions_escapes_root`). A link inside the root works,
-  so templates can share one file. A name no template could use, such as
-  `../definitions.yml`, is a usage error when the client is built. Nothing
-  changes if you do not set it.
+- **The Ruby, Python, JS, .NET and Java SDKs can read a template's
+  definitions from a file you name.** One name, such as `definitions.json`,
+  holds for the whole template root, in place of `definitions.yml`. Once you
+  name a file, every template must have it: a template without it is a
+  failed result (`definitions_unreadable`), and so is a file that is a link
+  out of the template root (`definitions_escapes_root`). A link inside the
+  root works, so templates can share one file. A name no template could use,
+  such as `../definitions.yml`, is a usage error when the client is built.
+  Nothing changes if you do not set it.
   - Ruby: `definitions_file:` in `Client.new` and `Shojiku.configure`.
   - Python: `definitions_file=` in `Client` and `shojiku.configure`.
   - JS: `definitionsFile` in `new Client` and `configure`.
+  - .NET: `definitionsFile:` in `new ShojikuClient`,
+    `config.DefinitionsFile` in `Configuration.Configure`. Applications need
+    recompiling, because the constructor has a new last parameter.
+  - Java: `definitionsFile(…)` on the client builder,
+    `config.withDefinitionsFile(…)` in `Configuration.configure`. The public
+    record `Config` has a new last component, so code that calls `new
+    Config(…)` no longer compiles, and code already compiled against the old
+    constructor fails when it runs; use the `withXxx` methods.
 
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).

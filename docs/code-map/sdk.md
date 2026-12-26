@@ -245,10 +245,20 @@ map above for what each MEANS.
   `runtimes/<rid>/native/`, because a published app flattens the second into the
   first. `RequireAbi` is split out from the call that feeds it so the REFUSAL is
   testable against a library that only ever reports revision 1.
-- `TemplateRoot.cs` — same union-of-platforms rules, with `[GeneratedRegex]`
-  source generators; containment checks existence explicitly and compares
+- `TemplateRoot.cs` — containment checks existence explicitly and compares
   STRUCTURALLY (a sibling `root-evil` beats a prefix compare). It compares, and
-  opens the files through, what `RealPath.cs` answers.
+  opens the files through, what `RealPath.cs` answers. A named definitions
+  file is read as bytes and decoded by a throwing `UTF8Encoding`, never
+  `File.ReadAllText`.
+- `NameRules.cs` — pure: the union-of-platforms rules, with `[GeneratedRegex]`
+  source generators. `DefinitionsFile.cs` — pure: the configured value in,
+  `Name` + `Required` out, built eagerly by `Settings`; an unusable name is
+  `UsageException`.
+- `RegularFile.cs` — no ruby counterpart: the framework's file APIs report a
+  FIFO as an ordinary file and opening one blocks, so the kind is asked of
+  `System.Formats.Tar`'s writer (the public API that records a FIFO or device
+  without opening it) and only a regular file's content comes back. On Windows
+  only a directory is ruled out.
 - `RealPath.cs` — the `realpath` the framework lacks, with no ruby counterpart:
   it follows the links from the filesystem root down, one segment at a time (at
   most 40 links and 4,096 segments in all). `..` in the configured path is
@@ -256,7 +266,7 @@ map above for what each MEANS.
   before it are followed, and refused after what is not a directory. It drops
   the trailing separator, so `templates/` is the same root as `templates`; a
   missing path is not an error here.
-- `Shojiku.Tests/` — xunit against the REAL library, 21 suites / **257 tests**,
+- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **332 tests**,
   100% line coverage. One xunit COLLECTION, so the process-wide `Configuration`
   cannot leak between tests and the key generator runs once. Generated code is
   excluded from coverage by attribute (the regex generator's state machine is
@@ -289,7 +299,7 @@ bound lifecycle and module split as ruby.
   surface), and `ShojikuLogger` (a one-method interface, so no logging
   dependency).
 - **A BUILDER, not keywords.** `ShojikuClient.builder().templates(…).build()`
-  and `LocalPem.builder()` — the ecosystem's answer to nine optional settings in
+  and `LocalPem.builder()` — the ecosystem's answer to ten optional settings in
   a language with no keyword arguments. `Config` is a record with `with*`
   derivations, and it is both the defaults and the per-client overrides.
 - **Synchronous**, with the five: rendering is CPU work with no I/O to overlap,
@@ -307,10 +317,15 @@ bound lifecycle and module split as ruby.
   cannot work: inside a jar it is a `jar:` URL naming no filesystem path.
   `packagedFrom` takes the loader as a parameter so a test can hand it a real
   jar; it and `requireAbi` are split out so their refusals can be exercised.
-- `TemplateRoot.java` — same union-of-platforms rules; containment uses
-  `toRealPath()` (which DOES raise for a missing path) and a structural
-  parent walk.
-- `src/test/java/` — JUnit 5 against the REAL library, 21 suites / **244
+- `TemplateRoot.java` — containment uses `toRealPath()` (which DOES raise for a
+  missing path) and a structural parent walk. A named definitions file must be
+  `Files.isRegularFile` before it is opened, and is decoded with a
+  `CharsetDecoder` that REPORTs; the cause text is the exception's `toString`,
+  since a file-system exception's message may be only a path.
+- `NameRules.java` — pure: the union-of-platforms rules. `DefinitionsFile.java`
+  — pure: the configured value in, `name` + `required` out, built eagerly by
+  `Settings`; an unusable name is `UsageException`.
+- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **321
   tests**, 100% line coverage via jacoco. One surefire fork, tests serial, so
   process-wide `Configuration` cannot leak. Fixture templates are copies of
   ruby's; hostile control characters are written as Java ESCAPES

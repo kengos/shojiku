@@ -52,6 +52,12 @@ public sealed class Config
     public bool Env { get; set; } = true;
 
     /// <summary>
+    /// The file of a template that holds its definitions, in place of
+    /// <c>definitions.yml</c>. Once set, every template must have it.
+    /// </summary>
+    public string? DefinitionsFile { get; set; }
+
+    /// <summary>
     /// A copy with <paramref name="overrides"/> applied — one client's resolution step.
     /// </summary>
     /// <remarks>
@@ -76,6 +82,7 @@ public sealed class Config
         Logger = overrides.Logger ?? Logger,
         Providers = overrides.Providers ?? Providers,
         Env = overrides.Env ?? Env,
+        DefinitionsFile = overrides.DefinitionsFile ?? DefinitionsFile,
         Strict = Strict || (overrides.Strict ?? false),
     };
 }
@@ -90,7 +97,8 @@ internal sealed record ClientOptions(
     IShojikuLogger? Logger = null,
     bool? Strict = null,
     IReadOnlyDictionary<string, object>? Providers = null,
-    bool? Env = null);
+    bool? Env = null,
+    string? DefinitionsFile = null);
 
 /// <summary>The process-wide defaults, and the entry points that set them.</summary>
 public static class Configuration

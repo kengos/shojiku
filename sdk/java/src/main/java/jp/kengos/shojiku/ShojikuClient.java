@@ -50,7 +50,7 @@ public final class ShojikuClient {
   }
 
   /**
-   * A builder, which is how a language without keyword arguments spells nine optional settings.
+   * A builder, which is how a language without keyword arguments spells ten optional settings.
    *
    * @return a new builder
    */
@@ -403,9 +403,22 @@ public final class ShojikuClient {
     }
 
     /**
+     * The file each template's definitions are in, in place of {@code definitions.yml}, for the
+     * whole template root. Once it is given, every template must have that file.
+     *
+     * @param name the file's name, one segment
+     * @return this builder
+     */
+    public Builder definitionsFile(String name) {
+      config = config.withDefinitionsFile(name);
+      return this;
+    }
+
+    /**
      * Builds the client, opening the engine library.
      *
      * @return the client
+     * @throws UsageException when no template could use the definitions file's name
      */
     public ShojikuClient build() {
       return new ShojikuClient(config);
