@@ -20,6 +20,7 @@ mod code;
 mod collector;
 mod deprecation;
 mod render;
+mod sink;
 
 pub use arg::ArgValue;
 pub use category::Category;
@@ -27,6 +28,7 @@ pub use code::DiagnosticCode;
 pub use collector::{Collected, DiagnosticCollector};
 pub use deprecation::Deprecation;
 pub use docdefs::{Echo, MAX_ECHO, MAX_INLINE_ECHO, MAX_MESSAGE, sanitize, sanitize_marked};
+pub use sink::DiagnosticSink;
 
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

@@ -18,7 +18,7 @@
   `content_h`/`outer_h`/`vertical`). `ResolvedBox::content_*`/`v_padding`
   delegate to it, and the four text block builders take it as their
   `padding`, so none of those four builders indexes `padding[i]` for these quantities.
-- `resolve.rs` — guarded resolution (`resolve_x`/`resolve_y`/`resolve_edges`,
+- `resolve.rs` — guarded resolution, reporting to any `DiagnosticSink` (`resolve_x`/`resolve_y`/`resolve_edges`,
   `resolve_bounds_x`/`resolve_bounds_y` for a min/max pair, the
   `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
