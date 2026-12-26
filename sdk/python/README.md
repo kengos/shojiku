@@ -148,7 +148,8 @@ does a root that is itself a link. A `templates.yml` that leads out of the
 root is a failed result of kind `template_escapes_root`, and a
 `definitions.yml` that does is `definitions_escapes_root`. If your
 templates are links to files kept elsewhere, keep those files inside the
-root, or make the directory that holds them the root.
+root, or make the directory that holds them the root. On macOS, write an
+absolute link with the same upper and lower case as the root.
 
 A refused name is a failed result, not an exception — a hostile name is a
 fact about the request, not a bug in your program. A name that is not a

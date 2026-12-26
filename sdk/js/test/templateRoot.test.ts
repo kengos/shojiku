@@ -198,6 +198,25 @@ describe('containment', () => {
     expect(result.failure?.kind).toBe('template_unreadable');
   });
 
+  // The root is a path, so what a `..` in it means is up to the links before it.
+  it('applies `..` in the root where the link before it landed', async () => {
+    const base = await mkdtemp(join(tmpdir(), 'shojiku-parent-'));
+    const receipt = join(base, 'releases', 'shared', 'receipt');
+    await mkdir(receipt, { recursive: true });
+    await mkdir(join(base, 'releases', '5'));
+    await copyFile(
+      join(FIXTURE_TEMPLATES, 'receipt', 'templates.yml'),
+      join(receipt, 'templates.yml'),
+    );
+    await symlink('releases/5', join(base, 'current'));
+
+    // Not `join`, which would remove the `..`.
+    const client = makeClient({ templates: `${base}/current/../shared` });
+    const result = await client.generate('receipt', { customer: { name: 'x' } });
+
+    expect(result.failure).toBeNull();
+  });
+
   it('resolves the ordinary case against the configured root', async () => {
     expect(makeClient().templateRoot?.path).toBe(FIXTURE_TEMPLATES);
   });

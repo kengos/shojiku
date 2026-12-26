@@ -201,7 +201,7 @@ where python differs.
   cannot spell). A named definitions file is read by the same `read_text` as an
   unnamed one.
 - `tests/` — pytest against the REAL library, 22 modules mirroring ruby's
-  spec files (348 examples, 100% line coverage). `conftest.py` is the
+  spec files (349 examples, 100% line coverage). `conftest.py` is the
   `spec_helper` + `engine_fixtures` equivalent; `keys` is session-scoped so the
   shared generator runs ONCE. Fixture templates are copies of ruby's
   (`receipt` clean / `warns` a box one line-height short / `broken` an image
@@ -445,7 +445,7 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 20 suites / **319 tests**, 100% on
+- `test/` — vitest against the REAL addon, 20 suites / **320 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's spec
   files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates

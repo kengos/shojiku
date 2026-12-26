@@ -179,8 +179,10 @@ failed result, not an exception.
 `templates.yml` and the definitions file must be inside the root once their
 links are followed, too. A link to another place in the root works. A link
 that leads out of it is a failed result, of kind `template_escapes_root` for
-`templates.yml` and `definitions_escapes_root` for the definitions file. Keep
-shared files inside the root; the root itself may be a link.
+`templates.yml` and `definitions_escapes_root` for the definitions file. The
+root itself may be a link. If your template files are links to files kept
+elsewhere, keep those files inside the root, or make the directory that
+holds them the root.
 
 ### Naming the definitions file
 

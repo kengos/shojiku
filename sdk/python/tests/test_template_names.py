@@ -34,10 +34,13 @@ def root(tmp_path: Path) -> Path:
         pytest.param("loop", LOOP, id="a-link-that-never-ends"),
         # A lone surrogate is a str no file system path can be made of.
         pytest.param("receipt\ud800", "surrogates not allowed", id="a-lone-surrogate"),
+        # There is such a directory, but its name is not text the engine can be given.
+        pytest.param("receipt\udcff", "surrogates not allowed", id="a-directory-not-in-utf-8"),
     ],
 )
 def test_refuses(root: Path, make_client: Any, name: str, reason: str) -> None:
     (root / "loop").symlink_to("loop")
+    (root / "receipt\udcff").mkdir()
 
     result = make_client(templates=str(root)).generate(name, {"customer": {"name": "x"}})
 

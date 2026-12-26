@@ -308,6 +308,7 @@ final class TemplateRootTest extends TestCase
             foreach (['1', '2'] as $release) {
                 mkdir($dir.'/'.$release.'/receipt', 0o700, true);
                 file_put_contents($dir.'/'.$release.'/receipt/templates.yml', 'version: 0.1.0');
+                file_put_contents($dir.'/'.$release.'/receipt/definitions.yml', '{}');
             }
             symlink('1', $dir.'/current');
             file_put_contents($dir.'/lookups.php', <<<'PHP'

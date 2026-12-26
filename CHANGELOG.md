@@ -22,7 +22,8 @@ platform binaries.
   (`definitions_escapes_root`). A link inside the root works, so templates
   can share one file. A name no template could use, such as
   `../definitions.yml`, is a usage error when the client is built. If you do
-  not set it, `definitions.yml` is read as before, and may be missing.
+  not set it, the file is `definitions.yml`, and a template may leave it
+  out.
   - Ruby: `definitions_file:` in `Client.new` and `Shojiku.configure`.
   - Python: `definitions_file=` in `Client` and `shojiku.configure`.
   - JS: `definitionsFile` in `new Client` and `configure`.
@@ -417,12 +418,16 @@ platform binaries.
   an unpaired surrogate; in Java a name that no path can be made of. The kind
   is `template_not_found`, as in the other SDKs. In Ruby, a template
   directory that cannot be reached, for example for lack of permission, is
-  that failure too instead of an exception.
+  that failure too instead of an exception. Also in Ruby, a template whose
+  name or root is Japanese text tagged as binary now renders; it raised a
+  `UsageError` about the params.
 - **The Go and JS SDKs no longer refuse some templates that are inside the
   root.** In Go, a root of `.` refused every name, and any relative root
   refused a template that is an absolute link into it. In JS, a template
   linked to a directory of the root whose name starts with `..`, such as
-  `..shared`, was refused.
+  `..shared`, was refused. In both, a root with `..` after a link, such as
+  `current/../shared`, refused every template unless both readings of the
+  path led to the same place.
 
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
@@ -584,9 +589,9 @@ platform binaries.
   place in the root work as before, and so does a root that is itself a link.
   **If your template files are links to files kept elsewhere**, as in a
   layout made by Nix or Bazel, make the directory that holds those files the
-  template root, or keep the files inside the root. In .NET on Windows and
-  macOS, write an absolute link with the same upper and lower case as the
-  root.
+  template root, or keep the files inside the root. On
+  Windows and macOS, write an absolute link with the same upper and lower
+  case as the root.
 - **The .NET SDK refuses a template whose links lead out of the template
   root.** Some arrangements of links passed the check, and a template outside
   the root was used; it is now a failed result of kind

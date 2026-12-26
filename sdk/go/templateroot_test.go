@@ -558,6 +558,10 @@ func TestALookupStaysInTheRootItBeganIn(t *testing.T) {
 	base := linkBase(t)
 	for _, release := range []string{"1", "2"} {
 		plant(t, filepath.Join(base, release, "receipt"))
+		definitions := filepath.Join(base, release, "receipt", "definitions.yml")
+		if err := os.WriteFile(definitions, []byte("{}"), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	current := filepath.Join(base, "current")
 	link(t, "1", current)

@@ -102,10 +102,10 @@ module Shojiku
                          "`#{Echo.bounded(name)}` is not a template name: #{refusal}")
     end
 
-    # An encoding can also be fine by itself and still not go into one path with
-    # the root's, which `File.join` says with `Encoding::CompatibilityError`.
-    #
     # The real root, and the real directory of the template in it.
+    #
+    # An encoding can be fine by itself and still not go into one path with the
+    # root's, which `File.join` says with `Encoding::CompatibilityError`.
     def located!(name)
       root = File.realpath(@path)
       [root, inside!(root, File.join(root, name), TEMPLATE_ESCAPES)]
@@ -134,10 +134,12 @@ module Shojiku
 
     # A path takes the encoding of the name it was made from, and the request to
     # the engine is JSON, which can only say it in UTF-8. The directory was found
-    # by its bytes, so those are what is passed on, and not a conversion of them.
+    # by its bytes, so those are what is passed on wherever they are UTF-8.
     def utf8_path(path)
       utf8 = path.dup.force_encoding(Encoding::UTF_8)
-      utf8.valid_encoding? ? utf8 : path
+      utf8.valid_encoding? ? utf8 : path.encode(Encoding::UTF_8)
+    rescue EncodingError
+      not_found!("the path of the template cannot be written in UTF-8")
     end
 
     def definitions(root, dir)

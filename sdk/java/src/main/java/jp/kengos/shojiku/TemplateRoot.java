@@ -136,7 +136,7 @@ final class TemplateRoot {
   private static String template(Path root, Path directory) {
     try {
       return read(templateInside(root, directory.resolve(TEMPLATE_FILE)));
-    } catch (IOException error) {
+    } catch (IOException | SecurityException error) {
       throw unreadableTemplate(error);
     }
   }

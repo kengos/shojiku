@@ -100,7 +100,10 @@ class TemplateRoot:
         """The real root, and the real directory of the template in it."""
         try:
             root = Path(self.path).resolve(strict=True)
-            return root, self._inside(root, root / name, _TEMPLATE_ESCAPES)
+            directory = self._inside(root, root / name, _TEMPLATE_ESCAPES)
+            # The request to the engine is JSON in UTF-8, and names this directory.
+            str(directory).encode("utf-8")
+            return root, directory
         # RuntimeError is how Python before 3.13 reports a link that never ends,
         # and ValueError a name the file system cannot spell.
         except (OSError, RuntimeError, ValueError) as error:

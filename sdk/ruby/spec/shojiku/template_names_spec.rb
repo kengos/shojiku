@@ -85,6 +85,13 @@ RSpec.describe "template names", :aggregate_failures do
       expect(generate(japanese.encode("Shift_JIS"))).to be_success
     end
 
+    it "refuses a directory whose name cannot be written in UTF-8" do
+      template_at(root, "receipt\xFF")
+
+      expect_not_found(generate("receipt\xFF".b),
+                       "the path of the template cannot be written in UTF-8")
+    end
+
     it "finds the images of a template with a binary name" do
       template_at(root, japanese, <<~YAML)
         - id: logo
