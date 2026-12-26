@@ -239,13 +239,10 @@ describe('Designer', () => {
   });
 
   it('says that the edit list is full in the rail alone, and nothing for a label that changed', () => {
+    // All on one data item: the panel draws a row for each item.
     const initialDefinitionsEdits = Array.from(
       { length: MAX_DEFS_EDITS - 1 },
-      (_, i): Op => ({
-        op: 'setScalar',
-        keys: ['properties', `f${i}`, 'title'],
-        value: 'x',
-      }),
+      (_, i): Op => ({ op: 'setScalar', keys: ['properties', 'f', 'title'], value: `x${i}` }),
     );
     const onDefinitionsChange = vi.fn();
     draw(makeTransport(), {
