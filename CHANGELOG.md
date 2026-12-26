@@ -111,7 +111,8 @@ platform binaries.
   fixed height draws when its rows do not fit (`overflowText`) — drawn from
   the engine's key catalog. A key the connected engine does not support is
   left out, and a value the disclosure cannot show stays as written. Each key
-  takes one row, its name on the left and its control on the right. Closed,
+  takes one row, its name on the left and its control on the right, and a key
+  that is set has an × that removes it. Closed,
   the disclosure says how many of its keys are set. A list also gets "Merge fields", its
   `bindings:` declarations: each `{name}` in the entry text picks its data
   key, format, blank placeholder and which data it reads, says how often the

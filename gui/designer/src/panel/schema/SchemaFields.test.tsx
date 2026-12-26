@@ -379,7 +379,7 @@ describe('text', () => {
 describe('layout', () => {
   /** The labels in each row that places its control beside the label. */
   function rows(container: HTMLElement): (string | null)[][] {
-    return Array.from(container.querySelectorAll('[class*="grid-cols-"]'), (row) =>
+    return Array.from(container.querySelectorAll('[class*="grid-cols-[5.5rem"]'), (row) =>
       Array.from(row.querySelectorAll('label'), (label) => label.textContent),
     );
   }

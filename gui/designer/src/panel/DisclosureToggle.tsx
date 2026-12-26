@@ -3,6 +3,7 @@
 // open state belongs to the caller (component state, never written to the
 // template); this is only the button, so every disclosure looks the same.
 
+import type { Ref } from 'react';
 import { IconChevronDown } from '../ui/icons';
 
 export function DisclosureToggle({
@@ -10,15 +11,19 @@ export function DisclosureToggle({
   bodyId,
   title,
   onToggle,
+  buttonRef,
 }: {
   readonly open: boolean;
   /** The id of the body element the button opens. */
   readonly bodyId: string;
   readonly title: string;
   readonly onToggle: () => void;
+  /** For a caller that moves the focus to the button. */
+  readonly buttonRef?: Ref<HTMLButtonElement>;
 }) {
   return (
     <button
+      ref={buttonRef}
       type="button"
       // No preflight is imported, so a bare button keeps the browser's grey
       // face and outset border — which in dark chrome puts light text on a

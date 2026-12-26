@@ -207,7 +207,7 @@ describe('the place of the control', () => {
           context={{ unset: 'blank', refs }}
         />,
       );
-      const beside = container.querySelector('[class*="grid-cols-"]') !== null;
+      const beside = container.querySelector('[class*="grid-cols-[5.5rem"]') !== null;
       unmount();
       return beside ? 'beside' : 'below';
     };

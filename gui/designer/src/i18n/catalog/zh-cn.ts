@@ -1032,6 +1032,7 @@ export const zhCn: LanguageCatalog = {
     'panel.schema.readOnly.sides': '四条边分别设置了边框。无法在此处更改。',
     'panel.schema.readOnly.value': '此设置的值无法在此处显示或更改。',
     'panel.schema.readOnly.where': '可以在模板文件（YAML）中编辑。',
+    'panel.schema.clear': '清除“{field}”的设置',
     'panel.field.key': '数据键',
     'panel.field.scope': '读取范围',
     'panel.binding.scope.element': '每行',

@@ -1,6 +1,7 @@
 // The rows of a panel (`PanelRow`) at each width a panel gives them: a short
 // label, one that wraps, a key name without spaces, one input, a group, and a
-// control below its label. The labels come from the message catalog, so they
+// control below its label, some of them with the button that clears a setting.
+// The labels come from the message catalog, so they
 // wrap as they do in the panel. Nothing is written back.
 
 import type { ReactNode } from 'react';
@@ -13,6 +14,7 @@ import { TextInput } from '../panel/fields';
 import { ColorValue } from '../panel/PanelColorRow';
 import type { PickerOption } from '../panel/pickerModel';
 import { StepperInput } from '../panel/StepperInput';
+import { ClearButton } from '../panel/schema/ClearButton';
 import { CheckInput } from '../panel/schema/scalarControls';
 import { styleOptionLabel } from '../panel/styleLabels';
 import { PanelRow } from '../ui/PanelRow';
@@ -38,16 +40,25 @@ const DATA_KEYS: readonly PickerOption[] = [
 /** The examples keep their values. */
 const keep = () => undefined;
 
+function clearOf(label: string): ReactNode {
+  return <ClearButton field={label} onClear={keep} />;
+}
+
 function Rows() {
   const { t } = useI18n();
+  const size = t('panel.field.fontSize');
+  const line = t('panel.field.overflowText');
+  const lines = t('panel.field.textDecoration');
   const fill = t('panel.field.backgroundColor');
+  const key = t('panel.field.key');
+  const format = t('panel.field.format');
   return (
     <>
-      <PanelRow label={t('panel.field.fontSize')} kind="input">
+      <PanelRow label={size} kind="input" action={clearOf(size)}>
         {({ controlId }) => (
           <StepperInput
             id={controlId}
-            label={t('panel.field.fontSize')}
+            label={size}
             value="10"
             unit="pt"
             canStep
@@ -68,7 +79,7 @@ function Rows() {
           />
         )}
       </PanelRow>
-      <PanelRow label={t('panel.field.overflowText')} kind="input">
+      <PanelRow label={line} kind="input" action={clearOf(line)}>
         {({ controlId }) => <TextInput id={controlId} value="+{count}" onCommit={keep} />}
       </PanelRow>
       <PanelRow label="textCombineUprightDigits" kind="input">
@@ -77,13 +88,13 @@ function Rows() {
       <PanelRow label="autoPageBreak" kind="input">
         {({ controlId }) => <CheckInput id={controlId} checked onToggle={keep} />}
       </PanelRow>
-      <PanelRow label={t('panel.field.textDecoration')} kind="group">
+      <PanelRow label={lines} kind="group" action={clearOf(lines)}>
         {() => <DecorationBoxes current="underline" onToggle={keep} />}
       </PanelRow>
-      <PanelRow label={fill} kind="group">
+      <PanelRow label={fill} kind="group" action={clearOf(fill)}>
         {() => <ColorValue label={fill} value="#b91c1c" onCommit={keep} />}
       </PanelRow>
-      <PanelRow label={t('panel.field.key')} kind="input" wide>
+      <PanelRow label={key} kind="input" wide>
         {({ controlId }) => (
           <FieldPickerInput
             id={controlId}
@@ -93,9 +104,9 @@ function Rows() {
           />
         )}
       </PanelRow>
-      <PanelRow label={t('panel.field.format')} kind="input" wide>
+      <PanelRow label={format} kind="input" wide action={clearOf(format)}>
         {({ controlId }) => (
-          <FormatPickerInput id={controlId} value="" options={[]} onCommit={keep} />
+          <FormatPickerInput id={controlId} value="#,##0" options={[]} onCommit={keep} />
         )}
       </PanelRow>
     </>

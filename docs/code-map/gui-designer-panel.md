@@ -2482,8 +2482,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   false, or a kind with no control): the label, that it cannot be shown or
   changed here, and where to edit it (the template file), in a `wide`
   `PanelRow` group. The border sentence
-  is for a per-side map only (a plain record; an array gets the generic one). Writes nothing; the value survives edits around
-  it. A key with no control and no value draws nothing.
+  is for a per-side map only (a plain record; an array gets the generic one). Changes no value; the value survives edits around
+  it, and only the row's clear button removes it. A key with no control and no value draws nothing.
 - `schema/SchemaFields.tsx` — the renderer: places each field (control /
   read-only / nothing) and lays the blocks out, one row per field.
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
@@ -2495,6 +2495,14 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   the same display (`12` over the number 12) are not, the guard derived from
   `decode` like `shows`; emptying a `required` field (a declaration's `key`)
   is not either.
+- `schema/ClearButton.tsx` — the × that removes a set key, named after its
+  field (`panel.schema.clear`). `FieldRow` gives it to `PanelRow`'s `action`
+  when the key has a value and is not required, on the read-only row too.
+  `SchemaFields` reports the removal as an `onEdit` and moves the focus through
+  `schema/rowFocus.ts` `clearRow`: the removal is drawn at once (`flushSync`),
+  then the first control at or after the row's index takes the focus, else
+  the `fallbackFocus` prop (the disclosure's button, `DisclosureToggle`
+  `buttonRef`; on a `BindingCard`, its 削除).
 - `schema/listedFields.ts` — what a surface lists: `listedFields(surface,
   owned)` = `surfaceFields` less the owned keys (each surface's ONE
   owned-keys function, read off the table its rows render from), and
@@ -2529,7 +2537,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   over a live host: one changed line, empty removes, unchanged blur writes
   nothing, undo byte-identical; out-of-set enum; per-side map read-only;
   one value per `shows` leg on the read-only row),
-  `SchemaFieldKinds.test.tsx` (boolean / ref / map / opaque / unknown
+  `SchemaClear.test.tsx` (which rows have the ×, its one removed line and one
+  undo, the tab order, where the focus goes), `SchemaFieldKinds.test.tsx` (boolean / ref / map / opaque / unknown
   composite over fixture fields; what each control draws while unset and where
   its row puts it; a number stepped from its initial and `-0`; `overflowText` with its `+{count}`
   initial), `SchemaDisclosure.test.tsx` (the closed/count/open legs, opening

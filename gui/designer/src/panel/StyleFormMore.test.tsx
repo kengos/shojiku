@@ -131,6 +131,29 @@ describe('the named-style form’s More settings', () => {
     expect(doc()).toBe(src);
   });
 
+  it('clears a set key in the draft, and Cancel writes nothing', () => {
+    const src = source('letterSpacing: 2');
+    render(<Harness source={src} />);
+    const dialog = openForm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'More settings (1 set)' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clear Letter spacing' }));
+    const box = within(dialog).getByLabelText('Letter spacing') as HTMLInputElement;
+    expect(box.value).toBe('');
+    expect(document.activeElement).toBe(box);
+    expect(doc()).toBe(src);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(doc()).toBe(src);
+  });
+
+  it('removes exactly the line of a cleared key on Save', () => {
+    render(<Harness source={source('letterSpacing: 2')} />);
+    const dialog = openForm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'More settings (1 set)' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Clear Letter spacing' }));
+    save(dialog);
+    expect(doc()).toBe(source());
+  });
+
   it('shows a per-side border map read-only and keeps it through an edit of another key', () => {
     const src = source('borderColor:', '  top: "#ff0000"');
     render(<Harness source={src} />);

@@ -6,7 +6,7 @@
 // whole entry.
 
 import type { CatalogField, Op } from '@shojiku/designer-core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM } from '../ui/chrome';
 import type { Declaration } from './bindingsModel';
@@ -84,11 +84,12 @@ export function BindingCard({
   const { t } = useI18n();
   const [confirming, setConfirming] = useState(false);
   const { name, values } = declaration;
+  const remove = useRef<HTMLButtonElement>(null);
   return (
     <li className="mb-2 rounded-sj border border-border border-solid p-2">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-sm text-text">{`{${name}}`}</span>
-        <button type="button" className={BTN_SM} onClick={() => setConfirming(true)}>
+        <button ref={remove} type="button" className={BTN_SM} onClick={() => setConfirming(true)}>
           {t('panel.bindings.delete')}
         </button>
       </div>
@@ -107,6 +108,7 @@ export function BindingCard({
           fields={fields}
           values={values}
           context={context}
+          fallbackFocus={remove}
           onEdit={(edit) => onApply(fieldEditOp(path, ['bindings', name], edit))}
         />
       )}

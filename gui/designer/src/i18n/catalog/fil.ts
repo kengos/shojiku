@@ -913,6 +913,7 @@ export const fil: LanguageCatalog = {
     'panel.schema.readOnly.value':
       'May value ang setting na ito na hindi maipapakita o mababago rito.',
     'panel.schema.readOnly.where': 'Maaari itong i-edit sa template file (YAML).',
+    'panel.schema.clear': 'Alisin ang setting na “{field}”',
     'panel.field.key': 'Data key',
     'panel.field.scope': 'Saan magbabasa',
     'panel.binding.scope.element': 'Bawat row',

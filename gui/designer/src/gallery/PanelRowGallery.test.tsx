@@ -46,7 +46,7 @@ describe('PanelRowGallery', () => {
       wrapped: '+{count}',
       keyName: '2',
       dataKey: 'customer.name',
-      format: '',
+      format: '#,##0',
     });
     expect((panel.getByLabelText('autoPageBreak') as HTMLInputElement).checked).toBe(true);
     const lines = within(panel.getByRole('group', { name: 'Underline & strikethrough' }));
@@ -73,6 +73,19 @@ describe('PanelRowGallery', () => {
     const box = panel.getByLabelText('autoPageBreak') as HTMLInputElement;
     fireEvent.click(box);
     expect(box.checked).toBe(true);
+  });
+
+  it('draws the clear button on some of the rows', () => {
+    const panel = within(renderRows()[0]);
+    expect(
+      panel.getAllByRole('button', { name: /^Clear / }).map((b) => b.getAttribute('aria-label')),
+    ).toEqual([
+      'Clear Font size',
+      "Clear Last line when rows don't fit",
+      'Clear Underline & strikethrough',
+      'Clear Background',
+      'Clear Format',
+    ]);
   });
 
   it('names the step buttons after the row', () => {
