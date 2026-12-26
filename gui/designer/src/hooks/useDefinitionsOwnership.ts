@@ -10,11 +10,13 @@
 // and the data-item editor's undo walk ONE history, and a rename that rewrites
 // the template and the definitions together is one step, never two.
 
-import type { Op } from '@shojiku/designer-core';
+import { MAX_TEMPLATE_BYTES, type Op } from '@shojiku/designer-core';
 import { useEffect, useMemo, useRef } from 'react';
 import { applyDefinitionOps, coalesceDefsEdit } from '../data/definitionsEdit';
 import { MAX_DEFS_EDITS } from '../data/defsPlan';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
+import type { RestructureRefusal } from '../data/renamePlan';
+import { applyScratch } from '../data/scratch';
 import type { DocumentEditor } from '../editor/useEditor';
 import { type PaletteGroup, readDefinitionsView } from '../palette/model';
 
@@ -35,9 +37,9 @@ export interface DefinitionsOwnershipOptions {
 }
 
 export interface DefinitionsOwnership {
-  /** Apply one edit as one undo step; `false` (nothing changes) when the edit
-   * list would grow past `MAX_DEFS_EDITS`. */
-  readonly editDefinition: (op: Op) => boolean;
+  /** Apply one edit as one undo step; the refusal when nothing changed: the
+   * edit list would grow past `MAX_DEFS_EDITS`, or a YAML alias is in the way. */
+  readonly editDefinition: (op: Op) => Extract<RestructureRefusal, 'edit_cap' | 'aliased'> | null;
   /** The live edit list and the engineer base it applies over (`undefined` in
    * a workshop / blank start) — what a rename / delete plans against. */
   readonly edits: readonly Op[];
@@ -59,19 +61,28 @@ export function useDefinitionsOwnership({
   onDefinitionsChange,
 }: DefinitionsOwnershipOptions): DefinitionsOwnership {
   const defsEdits = editor.companion;
+  const defsBase = definitions ?? stub;
   // The live list is capped where a restore caps it, so a restore never drops
   // the newest edits: an edit past the cap is refused, nothing silently lost.
   // Read LIVE: two edits in one tick (a blur then a click) must each see the
   // other.
-  const editDefinition = (op: Op): boolean => {
-    const next = coalesceDefsEdit(editor.readCompanion(), op);
+  const editDefinition: DefinitionsOwnership['editDefinition'] = (op) => {
+    const current = editor.readCompanion();
+    const next = coalesceDefsEdit(current, op);
     if (next.length > MAX_DEFS_EDITS) {
-      return false;
+      return 'edit_cap';
+    }
+    // The re-apply skips a refused op without a word, so ask before `op` joins
+    // the list. Only an alias is a reason: an op that misses is legal there
+    // (`applyDefinitionOps`).
+    const text = applyDefinitionOps(defsBase ?? EMPTY_DEFINITIONS, current);
+    const trial = applyScratch(text, [op], MAX_TEMPLATE_BYTES);
+    if (!trial.ok && trial.reason === 'aliased') {
+      return 'aliased';
     }
     editor.applyAll([], { companion: next, effect: { kind: 'edit' } });
-    return true;
+    return null;
   };
-  const defsBase = definitions ?? stub;
   const effectiveDefinitions = useMemo(() => {
     const base = defsBase ?? (defsEdits.length > 0 ? EMPTY_DEFINITIONS : undefined);
     return base === undefined ? undefined : applyDefinitionOps(base, defsEdits);

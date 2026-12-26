@@ -4,6 +4,7 @@
 import type { Op, OpError } from '@shojiku/designer-core';
 import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { MAX_DEFS_EDITS } from '../data/defsPlan';
 import { useEditor } from '../editor/useEditor';
 import type { FormatOpPlan } from '../formats/plan';
 import { deleteFormatOps, renameFormatOps } from '../formats/refOps';
@@ -215,5 +216,55 @@ describe('Designer', () => {
     expect(onParamsChange).not.toHaveBeenCalled();
     expect(onDefinitionsChange).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue('1234')).toBeTruthy();
+  });
+
+  function editLabel(value: string) {
+    openItem('total');
+    const label = screen.getByLabelText('Display label');
+    fireEvent.change(label, { target: { value } });
+    fireEvent.blur(label);
+  }
+  const PLAIN = rows('{ type: text, text: a }', '{ type: rect }');
+  const FULL = /limit is reached/;
+
+  it('says it above the data items when a label is refused, and not that the edit list is full', async () => {
+    const onDefinitionsChange = vi.fn();
+    const definitions =
+      '$defs: &p { total: { type: number } }\ntype: object\nproperties: *p\nrequired: [total]\n';
+    draw(makeTransport(), { source: PLAIN, definitions, onDefinitionsChange });
+    editLabel('Grand total');
+    expect(await screen.findByText(SENTENCE)).toBeTruthy();
+    expect(screen.queryByText(FULL)).toBeNull();
+    expect(onDefinitionsChange).not.toHaveBeenCalled();
+  });
+
+  it('says that the edit list is full in the rail alone, and nothing for a label that changed', () => {
+    const initialDefinitionsEdits = Array.from(
+      { length: MAX_DEFS_EDITS - 1 },
+      (_, i): Op => ({
+        op: 'setScalar',
+        keys: ['properties', `f${i}`, 'title'],
+        value: 'x',
+      }),
+    );
+    const onDefinitionsChange = vi.fn();
+    draw(makeTransport(), {
+      source: PLAIN,
+      definitions: TOTAL,
+      initialDefinitionsEdits,
+      onDefinitionsChange,
+    });
+    editLabel('Grand total');
+    expect(onDefinitionsChange).toHaveBeenLastCalledWith(
+      expect.stringContaining('Grand total'),
+      expect.anything(),
+    );
+    expect(screen.queryByText(SENTENCE)).toBeNull();
+    expect(screen.queryByText(FULL)).toBeNull();
+    const about = screen.getByLabelText('Description');
+    fireEvent.change(about, { target: { value: 'one too many' } });
+    fireEvent.blur(about);
+    expect(screen.getByText(FULL)).toBeTruthy();
+    expect(screen.queryByText(SENTENCE)).toBeNull();
   });
 });
