@@ -102,7 +102,9 @@ resolved style.
 - `toolbar/effective.ts` — cascade-EFFECTIVE resolution over a prepared
   context — the ONE mirror the toolbar AND the panel's decoration tab consume:
   `effectiveValueIn(ctx, key)` / `effectiveStyles(…)` → per key
-  `{value, cascade, own, origin, styleName}`; the engine-default floor
+  `{value, cascade, own, origin, styleName, cascadeOrigin, cascadeStyleName}`
+  (`cascade` and its two are what removing the own value leaves); the
+  engine-default floor
   (`buildStyleFloor`) sits below `defaults.style` for inherited keys. A
   bounded GUI-side mirror of the engine cascade (docs/engine/style.md).
 - `toolbar/wire.ts` — the minimal-wire DECISIONS every cascade-aware control

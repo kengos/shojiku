@@ -20,7 +20,16 @@ const P = 'sections.body.items[0]';
 
 /** One effective value, defaulting to fully unset. */
 function ev(over: Partial<EffectiveValue> = {}): EffectiveValue {
-  return { value: '', cascade: '', own: '', origin: 'unset', styleName: '', ...over };
+  return {
+    value: '',
+    cascade: '',
+    own: '',
+    origin: 'unset',
+    styleName: '',
+    cascadeOrigin: 'unset',
+    cascadeStyleName: '',
+    ...over,
+  };
 }
 
 /** A full effective-styles record with per-key overrides. */

@@ -10,7 +10,16 @@ const BAND_ALIGN = ['row', 'style', 'textAlign'] as const;
 
 /** One effective value, defaulting to fully unset. */
 function ev(over: Partial<EffectiveValue> = {}): EffectiveValue {
-  return { value: '', cascade: '', own: '', origin: 'unset', styleName: '', ...over };
+  return {
+    value: '',
+    cascade: '',
+    own: '',
+    origin: 'unset',
+    styleName: '',
+    cascadeOrigin: 'unset',
+    cascadeStyleName: '',
+    ...over,
+  };
 }
 
 describe('alignedValue', () => {

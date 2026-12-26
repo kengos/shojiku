@@ -27,6 +27,8 @@ describe('effectiveStyles — layer resolution', () => {
       own: 'normal',
       origin: 'own',
       styleName: '',
+      cascadeOrigin: 'style',
+      cascadeStyleName: 'title',
     });
   });
 
@@ -124,6 +126,8 @@ describe('effectiveStyles — layer resolution', () => {
       own: 'digits4',
       origin: 'own',
       styleName: '',
+      cascadeOrigin: 'inherited',
+      cascadeStyleName: '',
     });
   });
 
@@ -155,6 +159,8 @@ describe('effectiveStyles — layer resolution', () => {
       own: '',
       origin: 'default',
       styleName: '',
+      cascadeOrigin: 'default',
+      cascadeStyleName: '',
     });
     expect(eff.fontFamily).toMatchObject({ value: 'biz-udp-gothic', origin: 'default' });
   });
@@ -193,6 +199,8 @@ describe('effectiveStyles — layer resolution', () => {
       own: '',
       origin: 'unset',
       styleName: '',
+      cascadeOrigin: 'unset',
+      cascadeStyleName: '',
     });
   });
 
@@ -280,6 +288,8 @@ describe('effectiveStyles — engine-default floor', () => {
       own: '',
       origin: 'engine',
       styleName: '',
+      cascadeOrigin: 'engine',
+      cascadeStyleName: '',
     });
     expect(eff.fontWeight).toMatchObject({ value: 'normal', origin: 'engine' });
     expect(eff.color).toMatchObject({ value: '#000000', origin: 'engine' });
@@ -437,6 +447,8 @@ describe('the layers inside a table column’s cell', () => {
       own: '',
       origin,
       styleName: '',
+      cascadeOrigin: origin,
+      cascadeStyleName: '',
     });
   });
 

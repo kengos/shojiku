@@ -31,12 +31,17 @@ export function charGridContextFor(ctx: CascadeContext): (key: string) => Cascad
 
 /** What a char_grid's tate-chu-yoko row says it inherits. The grid reads the
  * key through the cascade but combines digit runs only, so an inherited `all`
- * does nothing there (`inertValues`) and is shown as no hint rather than as a value. */
+ * does nothing there (`inertValues`) and is shown as no hint rather than as a value.
+ * The grid's own value stays; it then hides nothing. */
 export function charGridCombineHint(effective: EffectiveValue): EffectiveValue {
   const inert = inertValues(CHAR_GRID, 'textCombineUpright');
-  return effective.own === '' && inert.includes(effective.value)
-    ? { ...effective, value: '', cascade: '', origin: 'unset', styleName: '' }
-    : effective;
+  if (!inert.includes(effective.cascade)) {
+    return effective;
+  }
+  const below = { cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' } as const;
+  return effective.own === ''
+    ? { ...below, value: '', own: '', origin: 'unset', styleName: '' }
+    : { ...effective, ...below };
 }
 
 /** Whether the char_grid at `path` writes its lines vertically — its own
