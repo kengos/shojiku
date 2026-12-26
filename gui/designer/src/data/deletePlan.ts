@@ -8,7 +8,7 @@
 // reference to the deleted name stays, reading as an undefined key in 診断 —
 // which is why the confirmation names those places first.
 
-import type { Op } from '@shojiku/designer-core';
+import { MAX_TEMPLATE_BYTES, type Op } from '@shojiku/designer-core';
 import {
   type RemovedValue,
   removeSampleKey,
@@ -22,8 +22,11 @@ import { deleteInEdits } from './defsRestructure';
 import type { DefsEffect } from './defsStep';
 import type { DefsNode } from './defsTree';
 import { mapVariants, type RestructureInput, type RestructurePlan } from './renamePlan';
+import { applyScratch } from './scratch';
 
-/** Plan deleting `node` (and everything under it). */
+/** Plan deleting `node` (and everything under it). The removal is tried on a
+ * copy of the definitions first: applying the edit list skips an op the
+ * document refuses, so the item would stay while its sample values went. */
 export function planDelete(input: RestructureInput, node: DefsNode): RestructurePlan {
   let edits: Op[] = deleteInEdits(input.edits, input.base, node.keysPath);
   const required = requiredOp(node, false);
@@ -32,6 +35,11 @@ export function planDelete(input: RestructureInput, node: DefsNode): Restructure
   }
   if (edits.length > MAX_DEFS_EDITS) {
     return { ok: false, reason: 'edit_cap' };
+  }
+  const removal = { op: 'removeKey', keys: node.keysPath } as const;
+  const defs = applyScratch(input.definitions, [removal], MAX_TEMPLATE_BYTES);
+  if (!defs.ok) {
+    return defs;
   }
   const removed: { readonly id: string; readonly removed: readonly RemovedValue[] }[] = [];
   const sampleSet = mapVariants(input.sampleSet, (text, id) => {

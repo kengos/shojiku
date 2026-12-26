@@ -505,8 +505,8 @@ platform binaries.
   text, or editing its text, leaves a `bindings:` entry unused, that entry is
   now kept if another item shares it. When the Designer refuses an edit because
   of an alias (deleting, moving or grouping an item, changing or clearing a
-  value, renaming or deleting a format), it now says so in a bar above the page
-  or the settings.
+  value, renaming or deleting a data item, renaming or deleting a format), it
+  now says so in a bar above the page, the settings or the data items.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or

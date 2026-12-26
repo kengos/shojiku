@@ -152,6 +152,13 @@ describe('Designer', () => {
 
   const rows = (first: string, second: string) =>
     `sections:\n  body:\n    type: flow\n    items:\n      - ${first}\n      - ${second}\n`;
+  function openItem(name: string) {
+    pickMenu('File', 'Edit data fields…');
+    const row = within(screen.getByRole('navigation'))
+      .getAllByRole('button')
+      .find((button) => (button.textContent ?? '').startsWith(name));
+    fireEvent.click(row as HTMLElement);
+  }
   const TOTAL = 'type: object\nproperties:\n  total: { type: string }\n';
 
   it.each([
@@ -170,11 +177,7 @@ describe('Designer', () => {
     async (_w, source, defs) => {
       const onChange = vi.fn();
       draw(makeTransport(), { source, definitions: defs, onChange });
-      pickMenu('File', 'Edit data fields…');
-      const row = within(screen.getByRole('navigation'))
-        .getAllByRole('button')
-        .find((button) => (button.textContent ?? '').startsWith('total'));
-      fireEvent.click(row as HTMLElement);
+      openItem('total');
       fireEvent.click(screen.getByRole('button', { name: 'Change data name' }));
       const form = screen.getByRole('form', { name: 'Change data name' });
       // An unchanged name is no refusal to report: the button is simply off.
@@ -189,4 +192,28 @@ describe('Designer', () => {
       expect(onChange).not.toHaveBeenCalledWith(expect.stringContaining('grand'));
     },
   );
+
+  it.each([
+    [
+      'the map that holds it is an alias',
+      '$defs: &p { total: { type: number }, n: { type: string } }\ntype: object\nproperties: *p\n',
+    ],
+    [
+      'another item is its alias',
+      'type: object\nproperties: { total: &t { type: number }, other: *t, n: { type: string } }\n',
+    ],
+  ])('says it above the data items when a delete is refused: %s', async (_w, definitions) => {
+    const onParamsChange = vi.fn();
+    const onDefinitionsChange = vi.fn();
+    const source = rows('{ type: text, text: a }', '{ type: rect }');
+    const params = '{"total": 1234, "n": "a"}';
+    draw(makeTransport(), { source, definitions, params, onParamsChange, onDefinitionsChange });
+    openItem('total');
+    onParamsChange.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText(SENTENCE)).toBeTruthy();
+    expect(onParamsChange).not.toHaveBeenCalled();
+    expect(onDefinitionsChange).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue('1234')).toBeTruthy();
+  });
 });
