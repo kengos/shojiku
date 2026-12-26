@@ -73,7 +73,10 @@ succeeded.
   Unparseable text yields `[]`, never a throw.
 - `palette/bindingRefs.ts` — the binding-shape readers several walks share:
   `ARRAY_SOURCE_TYPES`, `bindingKey`, `bindingScope` (`scope: document`
-  files a ref at document scope even inside a cell).
+  files a ref at document scope even inside a cell), and the one rule for the
+  frame a key resolves in: `dataFrame` / `rowFrame` (a `list` joins the rows
+  around it, every other source reads from the root) and `declarationFrame`.
+  Asked by `data/refs/item` and `formats/usageWalk`.
 - `palette/usage.ts` — `buildUsage` (→ real `Map`s; binding keys are
   attacker-influenced, so `__proto__` stays inert) + `fieldUsage` /
   `groupUsage` (a `rowScope` group is bound row-relatively, so its usage

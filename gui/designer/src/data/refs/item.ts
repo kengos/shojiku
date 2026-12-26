@@ -4,7 +4,14 @@
 // `walk.ts` for the scope rules these frames implement.
 
 import { itemKeyFacts } from '@shojiku/designer-core';
-import { ARRAY_SOURCE_TYPES, bindingKey, bindingScope } from '../../palette/bindingRefs';
+import {
+  ARRAY_SOURCE_TYPES,
+  bindingKey,
+  bindingScope,
+  dataFrame,
+  declarationFrame,
+  rowFrame,
+} from '../../palette/bindingRefs';
 import { narrowDeclarations } from '../../text/declModel';
 import { record } from '../../wire/record';
 import { recordInline, recordWhole, type Sink, type Site } from './collect';
@@ -40,11 +47,7 @@ export function itemSurfaces(
   const at = (binding: unknown): Site => ({ ...site, frame: frameOf(binding, ambient) });
   const source = ARRAY_SOURCE_TYPES.has(type);
   const key = bindingKey(item.data);
-  // A `list` resolves in its enclosing rows; every other source is read from
-  // the ROOT wherever it sits (the engine checks a repeat nested in a cell
-  // against the top-level catalog, and layout reads it from root params).
-  const absolute = source && type !== 'list';
-  const dataSite = absolute ? { ...site, frame: [] } : at(item.data);
+  const dataSite: Site = { ...site, frame: dataFrame(type, item.data, ambient) };
   recordWhole(sink, dataSite, path, ['data', 'key'], key, dataCarrier(type, source), source);
   recordWhole(
     sink,
@@ -56,7 +59,7 @@ export function itemSurfaces(
   );
   const mark = record(item.mark);
   recordWhole(sink, at(mark?.data), path, ['mark', 'data', 'key'], bindingKey(mark?.data), 'mark');
-  const rows = source && key !== undefined ? [...dataSite.frame, ...key.split('.')] : null;
+  const rows = rowFrame(type, item.data, ambient);
   const entry = type === 'list' ? rows : null;
   if (TEXT_TYPES.has(type)) {
     recordInline(sink, site, path, ['text'], item.text, 'inline');
@@ -76,8 +79,9 @@ export function itemSurfaces(
       recordInline(sink, site, spanPath, ['link', 'url'], record(span?.link)?.url, 'link');
     });
   }
+  const declared = declarationFrame(type, item.data, ambient);
   for (const [name, decl] of decls) {
-    const declFrame = decl.scope === 'document' ? [] : (entry ?? ambient);
+    const declFrame = decl.scope === 'document' ? [] : declared;
     recordWhole(
       sink,
       { ...site, frame: declFrame },
