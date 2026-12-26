@@ -470,6 +470,9 @@ platform binaries.
   sets is no longer said to come from the document defaults. The ▲▼ buttons
   start from the value shown, so a letter spacing of 2 from a style steps to
   2.5.
+- **"More settings" in the Designer offers only the values the connected engine
+  supports.** With an older engine, "Strict" is no longer in the list of
+  line-break rules. A value the file already has stays in the list.
 
 ### Removed
 
@@ -531,6 +534,13 @@ platform binaries.
   where it used to write `bold`. A text in a vertical cell is offered the
   settings of vertical text.
 
+- **The ▲▼ buttons work on an empty number or length in a named style's "More
+  settings" in the Designer.** They did nothing on an empty corner radius, border
+  width or letter spacing. They now start from the engine's initial value, or
+  from 0, and an empty corner radius or letter spacing shows its unit, pt, and
+  an empty opacity shows %. The corner radius no longer steps below 0, where the
+  engine ignores it. A negative radius already in the file is kept and can be
+  removed with ×.
 - **The ▲▼ buttons for the font size and the border pen width in the Designer
   keep the decimals you typed.** A step up from 10.25 gave 11.3 and now gives
   11.25; a pen width of 2.25 stepped to 2.8 and now steps to 2.75.

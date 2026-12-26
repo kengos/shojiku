@@ -2375,8 +2375,8 @@ conditional rules the next section owns).
 - `panel/styleLabels.ts` — pure: `styleOptionLabel` (wire spelling →
   localized wording; degrades to the spelling) + `unsetLabel`; pinned
   against every `STYLE_FIELDS` enum option, and (by
-  `schema/catalogLabels.test.ts`) against every enum spelling the catalog's
-  named-style surface offers — `borderStyle` reads the border editor's own
+  `schema/catalogLabels.test.ts`) against every known enum spelling of the
+  named-style surface — `borderStyle` reads the border editor's own
   `border.style.*` words.
 - `panel/StylesManager.tsx` — the registry CRUD SECTION: the registry
   read, the one `run(plan)` gate every mutation passes through (a
@@ -2441,7 +2441,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `canvas/lengths.ts`), any other text `null` — `%` included: the
   catalog cannot say which keys take it, and `letterSpacing` fails the
   template at parse, so an authored `borderRadius: 50%` is read-only here),
-  `numberEntry` (both write `-0` as `0`), `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over empty text),
+  `numberEntry` (both write `-0` as `0`), `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over a text it cannot read),
   `textEntry` (empty removes). `null` = refused, write nothing.
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
   section: `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
@@ -2482,7 +2482,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its
   initial. `schema/scalarControls.tsx` holds the select
-  (`withAuthored`, `styleOptionLabel`; any string decodes), text and
+  (the values the engine takes: `offeredValues` of the spec's `choice`;
+  `withAuthored`, `styleOptionLabel`; any string decodes), text and
   the data-key and format pickers (`scalarText` / `textEntry`; `widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
   kind, else text), colour (`ColorValue`; decodes only what the chip's
@@ -2490,7 +2491,10 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   checkbox (`CheckInput`);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
   `pt` badge + `stepper.unitHint` and number, both encoded under the
-  catalog's bounds, an unset one stepping from its placeholder; the fraction shown as % through `opacityPercent` /
+  catalog's bounds, an unset one stepping from its placeholder, else the
+  catalog initial, else 0, and from the lower bound where that is higher
+  (`stepStart`: a bound of 0 keeps the start's unit); an empty length or
+  percentage keeps its badge, `unitWhenEmpty`; the fraction shown as % through `opacityPercent` /
   `fractionFromPercent`).
 - `schema/composites.tsx` — `COMPOSITES`, keyed by `$defs` name, VALUE-IN /
   VALUE-OUT (no controller: one section serves the named-style form's draft
@@ -2504,8 +2508,16 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 - `schema/fieldGroups.ts` — `FIELD_GROUPS`, the section's ONE key-name
   table (字間・下線 / 枠線 / 上下の位置とはみ出し / 縦書き・禁則, then opacity
   under a rule with no heading — 透明度 would read inverted), held by
-  `catalogLabels.test.ts`'s partition over every key a style disclosure can
-  list; `blocksOf` (ungrouped keys first, empty groups dropped).
+  `catalogLabels.test.ts`'s partition over the known keys a style disclosure
+  lists; `blocksOf` (ungrouped keys first, empty groups dropped).
+- `schema/fieldLabel.ts` (pure) — `fieldLabel(t, key)`: the label of a key
+  (`panel.field.<key>`), or the key itself where no catalog has one. `FieldRow`
+  names the row, its buttons and its × with it.
+- `schema/unworded.ts` (pure) — `unwordedKeys(fields, hasWord)` →
+  `{ key, value }[]`: the keys (`value` `null`) and choices that have no word yet,
+  a map's entries included, each once; `hasWordIn(chrome)` answers whether a
+  string table holds the label's or the choice's string. Only the gallery page
+  lists them; `catalogLabels.test.ts` asks `hasWordIn` too.
 - `schema/ReadOnlyRow.tsx` — a value the control cannot show (`shows` is
   false, or a kind with no control): the label, that it cannot be shown or
   changed here, and where to edit it (the template file), in a `wide`
@@ -2544,6 +2556,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   the package barrel, so hosts never see it) — what the
   dev-only page `designer-app/gallery.html` mounts: `GalleryPage.tsx` (the
   subpath exports it as `SchemaGallery`, the name the page imports) draws
+  `UnwordedKeys.tsx` (what `unwordedKeys` answers for the English words of the
+  surfaces drawn from the catalog),
   `PanelRowGallery.tsx` (`ui/PanelRow` with each label-less input, at 255 / 237 /
   410px: the property panel, a card in it, a dialog), `UnsetValueGallery.tsx`
   (an item's unset fields over a fixed cascade: one row per source) — both
@@ -2557,13 +2571,14 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   from the field's lower bound minus one; `galleryCases` builds one field's
   rows) and `SchemaGallery.tsx` (one heading per section, one row per state
   over the real `SchemaFields`, the last `FieldEdit` printed beside the row,
-  values never written back). Not named `schemaGallery.ts`: on a
+  values never written back; `sections` replaces the catalog's in its test). Not named `schemaGallery.ts`: on a
   case-insensitive filesystem an import of `./SchemaGallery` without an
   extension finds that `.ts` file before `SchemaGallery.tsx`.
 - Tests: `fieldEdit.test.ts`, `fieldChange.test.ts` and `unsetValue.test.ts` (pure),
+  `fieldLabel.test.ts` and `unworded.test.ts` (pure),
   `SchemaItemFields.test.tsx` (an item's fields: value and source per layer, a
-  style's underline taken off and put back, ▲▼ from the value shown), `catalogLabels.test.ts` (every key a
-  surface can list has an en label, every style enum spelling a word, the
+  style's underline taken off and put back, ▲▼ from the value shown), `catalogLabels.test.ts` (every known key has
+  an en label, every known choice a word, the
   new strings in all six catalogs, the group partition),
   `SchemaFields.test.tsx` (one case per kind on the real named-style fields
   over a live host: one changed line, empty removes, unchanged blur writes
@@ -2577,7 +2592,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   authors nothing, and the draft host: nothing written until save, then one
   undo step). The hosts are `testkit/schemaHost.tsx`.
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
-  listed = ∅, owned ∪ listed = the catalog's keys, sizes 16 / 7 / 2 pinned.
+  listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each
+  list are on it.
   The mounts: `panel/StyleFormMore.test.tsx` (through `StylesManager`:
   closed + count, draft until Save as one undo step with the rows' edits,
   per-side map read-only and kept, create, capabilities) and
