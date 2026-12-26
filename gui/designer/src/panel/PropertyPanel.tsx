@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { readSubject } from '../editor/subject';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { readDefinitionsView } from '../palette/model';
 import { TOUR_ANCHORS } from '../tutorial/anchors';
@@ -24,7 +25,6 @@ import { columnPathInfo } from './columnsModel';
 import { ItemPanel } from './ItemPanel';
 import { readItemView } from './itemView';
 import { NoSelectionCard } from './NoSelectionCard';
-import type { DefaultsSection } from './OriginBadge';
 import type { PlacementGeometry } from './placementGeometry';
 
 export interface PropertyPanelProps {

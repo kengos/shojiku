@@ -9,11 +9,12 @@
 
 import type { ReactNode } from 'react';
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { applyPanelOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
+import { OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import {
   opacityOp,

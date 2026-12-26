@@ -8,6 +8,7 @@
 import { enumValues, itemTakesStyle, type Op } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
@@ -16,7 +17,7 @@ import { DecorationChecks } from './DecorationChecks';
 import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
+import { OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import { styleOptionLabel } from './styleLabels';
 import { letterSpacingOp, letterSpacingStepOp } from './textLookOps';

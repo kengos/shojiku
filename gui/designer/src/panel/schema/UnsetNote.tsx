@@ -2,8 +2,8 @@
 // that shows it only as a placeholder, which not every screen reader reads, and
 // the source line. Each is a paragraph, so the two are read apart.
 
+import type { DefaultsSection } from '../../hooks/useDocViews';
 import { useI18n } from '../../i18n/context';
-import type { DefaultsSection } from '../OriginBadge';
 import { SourceLine } from '../SourceLine';
 import type { UnsetValue } from './unsetValue';
 

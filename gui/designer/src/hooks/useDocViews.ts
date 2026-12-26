@@ -7,7 +7,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FieldTarget } from '../palette/model';
 import type { DocSection } from '../panel/docSections';
-import type { DefaultsSection } from '../panel/OriginBadge';
+
+/** The part of the document settings that edits the place an unset field's value
+ * comes from: the named styles, or the document defaults. */
+export type DefaultsSection = 'defaults' | 'styles';
 
 export interface DocViewsOptions {
   readonly selection: string | null;

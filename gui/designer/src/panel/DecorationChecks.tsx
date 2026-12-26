@@ -13,13 +13,14 @@
 // and never reaches this control.
 
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { DecorationBoxes } from './DecorationBoxes';
 import { applyPanelOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
+import { OriginBadge } from './OriginBadge';
 import { decorationToggleOp } from './textLookOps';
 
 export interface DecorationChecksProps {

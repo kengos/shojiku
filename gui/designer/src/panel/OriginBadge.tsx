@@ -9,13 +9,9 @@
 // this component only DISPLAYS an `EffectiveValue` (value + styleName rendered
 // as React text, never markup — a hostile style name is inert here).
 
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { EffectiveValue } from '../toolbar/effective';
-
-/** Which document-settings section a jump from a given origin opens:
- * a named-style value jumps to the styles registry, an inherited/default value
- * to the document defaults. */
-export type DefaultsSection = 'defaults' | 'styles';
 
 export interface OriginBadgeProps {
   readonly effective: EffectiveValue;

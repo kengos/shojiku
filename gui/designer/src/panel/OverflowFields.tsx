@@ -7,13 +7,14 @@
 
 import { enumValues } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { SelectField } from './choiceFields';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
+import { OriginBadge } from './OriginBadge';
 import { styleOptionLabel } from './styleLabels';
 import { withAuthored } from './TextLookFields';
 import { textOverflowChoices } from './valueChoices';

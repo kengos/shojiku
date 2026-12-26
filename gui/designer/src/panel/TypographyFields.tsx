@@ -6,13 +6,14 @@
 import type { Op } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { ComboField, SelectField } from './choiceFields';
 import { TextField } from './fields';
 import { applyPanelOp, lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
+import { OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { styleOptionLabel, type Translate } from './styleLabels';

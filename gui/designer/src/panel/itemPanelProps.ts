@@ -7,9 +7,9 @@
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import type { PaletteGroup } from '../palette/model';
 import type { ItemView } from './itemView';
-import type { DefaultsSection } from './OriginBadge';
 import type { PlacementGeometry } from './placementGeometry';
 
 export interface ItemPanelProps {

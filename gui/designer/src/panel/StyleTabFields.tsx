@@ -7,10 +7,11 @@
 // it came from — so an unset control still says what the item renders at.
 
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import type { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { plainTextOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
+import { OriginBadge } from './OriginBadge';
 import { PanelColorRow } from './PanelColorRow';
 
 /** One panel color row (text glyph color or box fill): a labeled swatch picker

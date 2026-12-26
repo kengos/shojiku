@@ -4,10 +4,10 @@
 
 import type { CatalogField, SnippetValue } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
+import type { DefaultsSection } from '../../hooks/useDocViews';
 import type { EffectiveValue } from '../../toolbar/effective';
 import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
-import type { DefaultsSection } from '../OriginBadge';
 import type { PickerOption } from '../pickerModel';
 
 /** The pickers a reference field offers, by the `x-shojiku-ref` kind it
