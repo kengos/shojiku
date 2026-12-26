@@ -108,11 +108,11 @@ fn words_that_fill_the_width_stay_on_one_line() {
 
 #[test]
 fn a_word_as_wide_as_the_line_moves_down_whole() {
-    let body = text(&format!("a {}", "b".repeat(18)));
+    let body = text(&format!("a {} c", "b".repeat(18)));
     for w in FITS {
         assert_eq!(
             lines(&horizontal(&body, w, "")),
-            ["a".to_string(), "b".repeat(18)],
+            ["a".to_string(), "b".repeat(18), "c".to_string()],
             "{w}"
         );
     }
@@ -120,7 +120,7 @@ fn a_word_as_wide_as_the_line_moves_down_whole() {
     // the space after `a `.
     assert_eq!(
         lines(&horizontal(&body, SHORT, "")),
-        [format!("a {}", "b".repeat(15)), "b".repeat(3)]
+        [format!("a {}", "b".repeat(15)), "bbb c".to_string()]
     );
 }
 

@@ -1,6 +1,8 @@
-//! Unit tests for the widths a layout pass does not normally give the
-//! wrapper: zero, negative, infinite and NaN. The overflow slack is far
-//! below the advance of a readable character, so it changes none of them.
+//! Unit tests for the widths at the ends of the range: zero, negative,
+//! infinite and NaN. Layout itself passes zero (padding that fills the box)
+//! and infinity (vertical text with no height limit), never a negative
+//! width or NaN. Plain text at a readable size wraps as it did without the
+//! overflow slack.
 
 use super::*;
 use crate::font::test_support::ja_store;
