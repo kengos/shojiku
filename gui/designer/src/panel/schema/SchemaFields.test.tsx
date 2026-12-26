@@ -193,6 +193,80 @@ describe('a length key', () => {
   });
 });
 
+describe('a length at its upper bound', () => {
+  it('still steps down', () => {
+    const src = source('letterSpacing: 1000');
+    render(<LiveHost source={src} fields={fields('letterSpacing')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Letter spacing' }));
+    expect(changed(src)).toEqual(['    letterSpacing: 999', '    letterSpacing: 1000']);
+  });
+});
+
+describe('the ▲▼ of an empty field', () => {
+  const step = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('start a length without an initial value at 0 and show its unit', () => {
+    const src = source();
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    expect(screen.getByText('pt')).toBeTruthy();
+    expect(screen.getByText(/mm/)).toBeTruthy();
+    step('Decrease Corner radius');
+    expect(doc()).toBe(src);
+    step('Increase Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 1']);
+    step('Decrease Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 0']);
+  });
+
+  it('start at the initial value where the surface does not show it', () => {
+    const src = source();
+    render(<LiveHost source={src} fields={fields('borderWidth', 'letterSpacing', 'lineHeight')} />);
+    step('Increase Border width');
+    step('Decrease Letter spacing');
+    step('Increase Line height');
+    expect(changed(src)).toEqual([
+      '    borderWidth: 1',
+      '    letterSpacing: -1',
+      '    lineHeight: 2.4',
+    ]);
+  });
+
+  it.each([
+    ['minimum', { minimum: 5 }],
+    ['exclusiveMinimum', { exclusiveMinimum: 5 }],
+  ])('start at the lower bound where 0 is below it (%s)', (_, bounds) => {
+    const src = source();
+    const [radius] = fields('borderRadius');
+    render(<LiveHost source={src} fields={[{ ...radius, spec: { kind: 'length', bounds } }]} />);
+    step('Decrease Corner radius');
+    expect(doc()).toBe(src);
+    step('Increase Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 6']);
+  });
+
+  it.each([
+    ['below a bound that is not 0, from the bound as a bare number', '1mm', '6'],
+    ['at the bound, from itself in its unit', '5pt', '6pt'],
+  ])('start a length %s', (_, initial, written) => {
+    const [radius] = fields('borderRadius');
+    const spec = { kind: 'length', bounds: { minimum: 5 } } as const;
+    const src = source();
+    render(<LiveHost source={src} fields={[{ ...radius, initial, spec }]} />);
+    step('Increase Corner radius');
+    expect(changed(src)).toEqual([`    borderRadius: ${written}`]);
+  });
+
+  it('show % on an empty percentage', () => {
+    render(<LiveHost source={source()} fields={fields('opacity')} />);
+    expect(screen.getByText('%')).toBeTruthy();
+  });
+
+  it('show no unit on a plain number', () => {
+    render(<LiveHost source={source()} fields={fields('lineHeight')} />);
+    expect(screen.queryByText('pt')).toBeNull();
+  });
+});
+
 describe('a number and a percent key', () => {
   it('writes a number within its bounds', () => {
     const src = source();

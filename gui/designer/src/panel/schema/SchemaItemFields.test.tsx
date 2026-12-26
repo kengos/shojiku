@@ -161,6 +161,24 @@ describe('an unset field', () => {
     }
   });
 
+  it('steps from 0 over a radius the engine ignores, and keeps the unit of one at 0', () => {
+    const negative = { named: ['borderRadius: -3'] };
+    const { unmount } = render(
+      <ItemHost source={source(negative)} fields={fields('borderRadius')} />,
+    );
+    expect(input('Corner radius').placeholder).toBe('-3');
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Corner radius' }));
+    expect(doc()).toBe(source(negative));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Corner radius' }));
+    expect(doc()).toBe(source({ ...negative, own: ['borderRadius: 1'] }));
+    unmount();
+    const zero = { named: ['borderRadius: 0mm'] };
+    render(<ItemHost source={source(zero)} fields={fields('borderRadius')} />);
+    expect(screen.queryByText('pt')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Corner radius' }));
+    expect(doc()).toBe(source({ ...zero, own: ['borderRadius: 0.4mm'] }));
+  });
+
   it('steps a percentage off either end, and not from a text that is no percentage', () => {
     const enabled = (opacity: string) => {
       const { unmount } = render(
@@ -237,5 +255,17 @@ describe('the source of a value', () => {
     fireEvent.click(screen.getByText('From style "s"'));
     fireEvent.click(screen.getByText('From document defaults'));
     expect(onSource.mock.calls).toEqual([['styles'], ['defaults']]);
+  });
+});
+
+describe('the ▲▼ over an inherited length below a bound of 0', () => {
+  it('start from 0 in the same unit', () => {
+    const src = source({ named: ['borderRadius: -3mm'] });
+    render(<ItemHost source={src} fields={fields('borderRadius')} />);
+    expect(input('Corner radius').placeholder).toBe('-3mm');
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Corner radius' }));
+    expect(doc()).toBe(src);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Corner radius' }));
+    expect(doc()).toBe(source({ named: ['borderRadius: -3mm'], own: ['borderRadius: 0.4mm'] }));
   });
 });
