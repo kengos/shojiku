@@ -36,10 +36,11 @@ fn diagnostics_keep_everything_that_is_reported() {
 fn a_collector_keeps_what_is_reported_up_to_its_limit() {
     let mut collector = DiagnosticCollector::new(1);
     report(&mut collector);
-    let collected = collector.finish();
     assert_eq!(
-        messages(&collected.diagnostics),
-        ["params do not contain `a`"]
+        messages(&collector.finish(Code::LayoutFindingsOmitted)),
+        [
+            "params do not contain `a`",
+            "layout reported at most the first 1 errors and 1 warnings, and found 1 more",
+        ]
     );
-    assert_eq!(collected.omitted, 1);
 }

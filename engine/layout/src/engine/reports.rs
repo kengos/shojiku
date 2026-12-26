@@ -6,7 +6,9 @@
 //! or `shojiku-layout-box` included) gets its item's address without
 //! knowing it.
 
-use shojiku_diagnostics::{Collected, Diagnostic, DiagnosticCollector, DiagnosticSink};
+use shojiku_diagnostics::{
+    Diagnostic, DiagnosticCode, DiagnosticCollector, DiagnosticSink, Diagnostics,
+};
 
 /// The diagnostics of one layout pass and the structural path of the item
 /// currently being laid out (`sections.body.items[3]`), in the grammar of
@@ -81,12 +83,14 @@ impl Reports {
         self.muted = muted;
     }
 
-    /// What was kept, each distinct diagnostic once, and the number left out.
+    /// What was kept, each distinct diagnostic once, then one of the code
+    /// `omitted` when some were left out ([`DiagnosticCollector::finish`]).
     /// One item can report the same thing twice, when a table row is measured
     /// and drawn, or when a child's width is resolved by the row's plan and
     /// again by the child.
-    pub(in crate::engine) fn finish(self) -> Collected {
-        self.kept.finish()
+    #[track_caller]
+    pub(in crate::engine) fn finish(self, omitted: DiagnosticCode) -> Diagnostics {
+        self.kept.finish(omitted)
     }
 }
 
