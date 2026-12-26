@@ -67,7 +67,7 @@ describe('SchemaGallery', () => {
     renderGallery();
     expect(
       within(row('enum — fontStyle (style)', 'unset')).getByRole('option', {
-        name: 'Not set (Upright)',
+        name: 'Upright (not set)',
       }),
     ).toBeTruthy();
   });

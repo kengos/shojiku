@@ -1436,7 +1436,7 @@ export const ja: LanguageCatalog = {
     'docMeta.addEntry': '入力して追加',
     'docMeta.remove': '削除',
     'docMeta.unset': '未設定',
-    'defaults.unsetWith': '未設定（{value}）',
+    'defaults.unsetWith': '{value}（未設定）',
     'defaults.sizeHint': '本文はエンジンの値より少し大きめ、{size}pt あたりが読みやすい目安です。',
     'defaults.sizeApply': '{size}pt にする',
     'defaults.sizeOnly': '{size}pt',

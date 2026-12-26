@@ -2430,7 +2430,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
   section: `unset` `blank` | `initial` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
-  placeholders and 「未設定（…）」 — plus `capabilities` and the `refs`
+  placeholders and 「…（未設定）」 — plus `capabilities` and the `refs`
   picker options) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
@@ -2553,7 +2553,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   The mounts: `panel/StyleFormMore.test.tsx` (through `StylesManager`:
   closed + count, draft until Save as one undo step with the rows' edits,
   per-side map read-only and kept, create, capabilities) and
-  `panel/DefaultsStyleMore.test.tsx` (placement, 「未設定（…）」, one
+  `panel/DefaultsStyleMore.test.tsx` (placement, 「…（未設定）」, one
   key per edit, clear removes, undo, capabilities);
   `panel/DocumentSettingsPage.test.tsx` holds the capability wiring from
   the page down to both disclosures. `panel/ListMoreSettings.test.tsx`

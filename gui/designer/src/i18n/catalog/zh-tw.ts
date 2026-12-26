@@ -1327,7 +1327,7 @@ export const zhTw: LanguageCatalog = {
     'docMeta.addEntry': '輸入以新增',
     'docMeta.remove': '移除',
     'docMeta.unset': '未設定',
-    'defaults.unsetWith': '未設定（{value}）',
+    'defaults.unsetWith': '{value}（未設定）',
     'defaults.sizeHint': '內文比引擎預設值稍大一些較易讀，{size}pt 左右為宜。',
     'defaults.sizeApply': '設為 {size}pt',
     'defaults.sizeOnly': '{size}pt',

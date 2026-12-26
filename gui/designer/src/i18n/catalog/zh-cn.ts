@@ -1326,7 +1326,7 @@ export const zhCn: LanguageCatalog = {
     'docMeta.addEntry': '输入以添加',
     'docMeta.remove': '移除',
     'docMeta.unset': '未设置',
-    'defaults.unsetWith': '未设置（{value}）',
+    'defaults.unsetWith': '{value}（未设置）',
     'defaults.sizeHint': '正文比引擎默认值稍大一些更易读，{size}pt 左右为宜。',
     'defaults.sizeApply': '设为 {size}pt',
     'defaults.sizeOnly': '{size}pt',

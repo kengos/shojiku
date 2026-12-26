@@ -20,7 +20,7 @@ export interface SchemaContext {
   /** What an unset field shows. `blank`: nothing, and a select's unset row
    * reads 「（既定）」 — a named style is a fragment, so a value shown there
    * would read as "becomes this". `initial`: the catalog's initial value, as
-   * a placeholder and in the unset row's 「未設定（…）」. */
+   * a placeholder and in the unset row's 「…（未設定）」. */
   readonly unset: 'blank' | 'initial';
   /** The engine's capability keys; `undefined` = all (see `hasCapability`). */
   readonly capabilities?: readonly string[];

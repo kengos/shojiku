@@ -1226,7 +1226,7 @@ export const fil: LanguageCatalog = {
     'docMeta.addEntry': 'Mag-type para magdagdag',
     'docMeta.remove': 'Alisin',
     'docMeta.unset': 'Hindi nakatakda',
-    'defaults.unsetWith': 'Hindi nakatakda ({value})',
+    'defaults.unsetWith': '{value} (hindi nakatakda)',
     'defaults.sizeHint':
       'Mas madaling basahin ang katawang teksto kapag bahagyang mas malaki kaysa sa halaga ng engine — mga {size}pt.',
     'defaults.sizeApply': 'Gawing {size}pt',

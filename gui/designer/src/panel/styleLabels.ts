@@ -121,10 +121,10 @@ export function verticalOptionLabel(t: Translate, field: string, option: string)
     : styleOptionLabel(t, field, option);
 }
 
-/** The label for a defaults-surface select's UNSET option. The document has
- * authored nothing, so the option says so AND names the value the engine will
- * use — the state the old surface expressed by filling the box with that value
- * under a default-looking tag, which read as a setting the user had made. */
+/** The label for a select's UNSET option: the value in effect, then that it is
+ * not set. The value comes first because a narrow select cuts off the end of
+ * its text. A box filled with the value alone would read as a setting the user
+ * had made. */
 export function unsetLabel(t: Translate, field: string, engineDefault: string | undefined): string {
   return engineDefault === undefined
     ? t('defaults.unset')

@@ -1421,7 +1421,7 @@ export const en: LanguageCatalog = {
     'docMeta.addEntry': 'Type to add',
     'docMeta.remove': 'Remove',
     'docMeta.unset': 'Not set',
-    'defaults.unsetWith': 'Not set ({value})',
+    'defaults.unsetWith': '{value} (not set)',
     'defaults.sizeHint':
       'Body text usually reads best a little larger than the engine fallback — around {size}pt.',
     'defaults.sizeApply': 'Use {size}pt',

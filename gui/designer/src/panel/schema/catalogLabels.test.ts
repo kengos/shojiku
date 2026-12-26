@@ -122,6 +122,23 @@ describe('the list declaration cards', () => {
   });
 });
 
+describe('the words of an unset field', () => {
+  it('put the value first in the unset row of a select in all six languages', () => {
+    const rows = Object.entries(CATALOG).map(([language, catalog]) => [
+      language,
+      catalog.chrome['defaults.unsetWith'],
+    ]);
+    expect(Object.fromEntries(rows)).toEqual({
+      en: '{value} (not set)',
+      ja: '{value}（未設定）',
+      'zh-cn': '{value}（未设置）',
+      'zh-tw': '{value}（未設定）',
+      hi: '{value} (सेट नहीं)',
+      fil: '{value} (hindi nakatakda)',
+    });
+  });
+});
+
 describe('the group table', () => {
   const grouped = FIELD_GROUPS.flatMap((group) => group.keys);
   const ownedByNamedStyle = new Set(STYLE_FIELDS.map((spec) => spec.key));

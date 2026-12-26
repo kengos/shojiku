@@ -21,7 +21,7 @@ import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
  * routes to it, so the casts below name a fact, not a hope. */
 export type SpecOf<K extends FieldSpec['kind']> = Extract<FieldSpec, { kind: K }>;
 
-/** A select's unset row: 「未設定（…）」 naming the value `unset`, or
+/** A select's unset row: 「…（未設定）」 naming the value `unset`, or
  * 「（既定）」 where the surface shows no initials. */
 export function noneLabelOf(
   t: Translate,

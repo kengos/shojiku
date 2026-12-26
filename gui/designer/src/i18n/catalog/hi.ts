@@ -1173,7 +1173,7 @@ export const hi: LanguageCatalog = {
     'docMeta.addEntry': 'जोड़ने के लिए टाइप करें',
     'docMeta.remove': 'हटाएँ',
     'docMeta.unset': 'सेट नहीं',
-    'defaults.unsetWith': 'सेट नहीं ({value})',
+    'defaults.unsetWith': '{value} (सेट नहीं)',
     'defaults.sizeHint': 'मुख्य टेक्स्ट इंजन के मान से थोड़ा बड़ा पढ़ने में बेहतर लगता है — लगभग {size}pt।',
     'defaults.sizeApply': '{size}pt करें',
     'defaults.sizeOnly': '{size}pt',

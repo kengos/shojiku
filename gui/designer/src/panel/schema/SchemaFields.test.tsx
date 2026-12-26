@@ -81,7 +81,7 @@ describe('an enum key', () => {
     render(
       <LiveHost source={source()} fields={fields('lineBreak')} context={{ unset: 'initial' }} />,
     );
-    expect(screen.getByRole('option', { name: 'Not set (Standard)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Standard (not set)' })).toBeTruthy();
   });
 
   it('shows a value of the wrong shape on the read-only row and keeps it through another edit', () => {
