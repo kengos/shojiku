@@ -131,7 +131,8 @@ environment with no engine in it (`shojiku.LibraryNotFoundError`).
 A template name is an **identifier, never a path**. Names resolve against
 the configured template root, laid out as `<root>/<name>/templates.yml`
 plus an optional `definitions.yml` and `assets/` directory — the same
-shape as this repository's `examples/*/`.
+shape as this repository's `examples/*/`. The definitions file can have
+another name; see below.
 
 Rejection rules are the union across platforms, not the host's: absolute
 paths, `..` traversal, both separators, drive-relative names like
@@ -141,9 +142,46 @@ is valid on one machine is valid on all of them. The resolved directory
 must still be inside the root after canonicalization, which is what stops
 a symlink that a name-shape rule cannot see.
 
+`templates.yml` and `definitions.yml` must be inside the root too, after
+every link is followed. A link to another place in the root works, and so
+does a root that is itself a link. A `templates.yml` that leads out of the
+root is a failed result of kind `template_escapes_root`, and a
+`definitions.yml` that does is `definitions_escapes_root`. If your
+templates are links to files kept elsewhere, keep those files inside the
+root, or make the directory that holds them the root. On macOS, write an
+absolute link with the same upper and lower case as the root.
+
 A refused name is a failed result, not an exception — a hostile name is a
 fact about the request, not a bug in your program. A name that is not a
 string at all *is* a bug, and raises.
+
+### Naming the definitions file
+
+If your definitions file has another name, for example because another
+tool reads the same file, say so once for the whole template root:
+
+```python
+client = shojiku.Client(
+    templates="app/templates",
+    definitions_file="definitions.json",
+)
+```
+
+`shojiku.configure(definitions_file="definitions.json")` sets it for every
+client built afterwards, and a client's own argument beats it.
+
+- **Once you name a file, every template must have it.** A template
+  without it is a failed result of kind `definitions_unreadable`, as is a
+  file that cannot be read or is not UTF-8. To require
+  `definitions.yml`, name it here.
+- **Templates can share one file through a link inside the root**, such as
+  `app/templates/receipt/definitions.json` →
+  `../_shared/definitions.json`. A link that leads out of the root is a
+  failed result of kind `definitions_escapes_root`.
+- The name follows the rules for template names, and a name made only of
+  dots and spaces, such as `..`, is refused too. It is your application's
+  setting rather than part of a request, so a bad one raises
+  `shojiku.UsageError` from `Client(...)`.
 
 ## Configuration
 

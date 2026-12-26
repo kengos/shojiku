@@ -110,7 +110,8 @@ impl TableItem {
 
     /// Effective `cellPadding` in pt (default 4).
     pub fn cell_padding(&self) -> f64 {
-        self.cell_padding.unwrap_or(4.0)
+        self.cell_padding
+            .unwrap_or(crate::facts::TABLE_CELL_PADDING_PT)
     }
 
     /// Effective `mergeEmptyCells` (default false).

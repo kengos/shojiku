@@ -328,9 +328,7 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   Signals preamble VERBATIM (no signal expressed — that is a policy
   decision) plus the crawl grant and the `Sitemap:` line. Gates: `make site:verify` /
   `site:check` / `site:build` (CI job
-  `site`; `site-docs.yml` runs `site:verify` again on PRs touching
-  `docs/engine/**` / `CHANGELOG.md` / `README.md`, which `ci.yml`
-  ignores); `make site:wasm-release` is release-only and in no gate. Font tiers: immediate = noto-sans Regular+Bold (~1.2 MB),
+  `site`); `make site:wasm-release` is release-only and in no gate. Font tiers: immediate = noto-sans Regular+Bold (~1.2 MB),
   lazy-ja = BIZ UDP pair (~8.9 MB — ja-JP's default family);
   ipamj-anything stays static-PNG only (45 MB > the 25 MiB cap).
 - `.github/actions/java-m2-cache/action.yml` — composite action the java rows of
@@ -339,6 +337,11 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   saves the image's Maven repository (`sdk:java:m2-export`) when the key did
   not match exactly and the export succeeded, so Maven Central's 429 on shared
   runners only matters when the pom changes or the seed lacks something.
+- `.github/workflows/ci.yml` — the merge bar: every job on every PR and `main`
+  push, no path filter. Its last job `all-gates` (named `All gates`, the one
+  check for the branch rule of `main` to require) prints the jobs in its `needs`
+  whose result is not success and fails if there is one; a new job goes into
+  that list (`make ci:check`).
 - `.github/workflows/codeql.yml` — CodeQL over the workflows only
   (language `actions`, advanced setup; default setup must stay off). The
   one CI analysis that is not a `make` target; why, and what it can and
@@ -567,8 +570,8 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   rule's WORDING is present: a model that has loaded a skill quotes it back, so
   a grep-shaped grader passes for free.
 - `mk/` — Makefile includes, ONE FILE PER SCOPE: `engine.mk`, `gui.mk`,
-  `site.mk`, `sdk.mk`, `docker.mk`, `hooks.mk`, `secrets.mk`, `skills.mk`, `investigate.mk`, `proof.mk`
-  (ten — `ls mk/` is the check). Each holds both halves of
+  `site.mk`, `sdk.mk`, `docker.mk`, `hooks.mk`, `secrets.mk`, `skills.mk`, `investigate.mk`, `proof.mk`,
+  `release.mk`, `ci.mk` (twelve — `ls mk/` is the check). Each holds both halves of
   its GATES — the public `<scope>:<job>` wrapper and the private
   `_<scope>-<job>` target carrying the recipe; a NON-gate target (the two
   model-calling ones in `skills.mk`, the `docker:clean:*` housekeeping in
@@ -647,6 +650,24 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   count so a rule that silently stops matching fails instead of reading
   clean, and a self-test runs the real scanner over a known-bad fixture
   (one case per rule, both escape hatches) before the tree is touched.
+  `check-publish-workflow.py` — `make release:check`, CI job `versions`, host
+  python3 + PyYAML, not in `make verify`: what has to stay true of
+  `publish-packages.yml` (trigger, approval, per-job permissions and secrets in
+  the table `JOBS`, pinned actions, `cargo publish --no-verify`, no container
+  or services in a publishing job, no publish after a failed build), and that no other workflow uses its secrets or the
+  `release` environment. `problems(files)` maps file names and contents to the
+  list of problems and does no I/O; `main` reads the folder, prints and sets
+  the exit code. A job missing from `JOBS` gets no permission and no secret.
+  `check_publish_workflow_test.py` runs first in the same target.
+  `check-ci-summary.py` — `make ci:check`, CI job `versions`, host python3 +
+  PyYAML (jq for the shell suite), not in `make verify`: the job named
+  `All gates` in `ci.yml` waits for every other job with `if: always()`,
+  `pull_request` leaves no PR out, no job has `continue-on-error`.
+  `check(content)` returns the job count and the problems and does no I/O.
+  `check_ci_summary_test.py` runs before it, `ci_summary_shell_test.py` (the
+  real job's shell under `bash -e`) after it.
+  `workflow_yaml.py` — `parse(content)`, the ONE reading of a workflow file,
+  imported by those two checkers.
   `gate-diagnose.sh` — the failure READER beside `gate-culprits.sh`:
   culprits answer WHICH FILE, or for a failed quiet `docker-build.sh` build
   WHICH STEP (the `docker build failed at step #N` heading + that step's
@@ -937,7 +958,7 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   fix it. The site's tech page says the release cadence in as many words
   rather than claiming CI holds the two together.
   + codegen (`gen-engine-map.mjs` — `make engine:map` / `engine:map-check`
-  (in `engine:lint`; also a `site-docs.yml` job for a docs-only PR): the
+  (in `engine:lint`): the
   GENERATED `docs/code-map/engine-structure.md` — crate layers from the
   `Cargo.toml`s, the per-file dispatch/recursion index over the item-tree
   enums (their variants and nesting variants are PARSED, only the enum's file

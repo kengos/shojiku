@@ -18,8 +18,8 @@
 
 mod leaf;
 
-use shojiku_core::MAX_CONTAINER_DEPTH;
-use shojiku_layout_box::MAX_RESOLVED_PT;
+use shojiku_core::{Length, MAX_CONTAINER_DEPTH};
+use shojiku_layout_box::{MAX_RESOLVED_PT, clamp_size, resolve_edges};
 
 use super::flex::FlexKind;
 use super::{Basis, Ctx};
@@ -43,6 +43,39 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let width = self.measure_kind(kind, basis, depth);
         self.end_measure(parked);
         width.map(clamp_measured)
+    }
+
+    /// The width one child takes in a box sized by its content: its
+    /// authored `w` or its max-content width, within its `minWidth` and
+    /// `maxWidth`, plus its left and right margins. `None` when the kind
+    /// has no width-intrinsic size and authors no `w`.
+    ///
+    /// `w` and the content resolve against `basis`; the margins resolve
+    /// against `margin_basis`. A `%` bound is left out, as in CSS: the
+    /// width it is a share of is the one being measured. Runs under the
+    /// caller's measure park.
+    pub(super) fn outer_max_content(
+        &mut self,
+        kind: &FlexKind,
+        basis: &Basis,
+        margin_basis: &Basis,
+        depth: usize,
+    ) -> Option<f64> {
+        let child_box = kind.box_();
+        // An authored `w` IS the child's width; only an unsized child
+        // needs measuring.
+        let w = match self.resolve_x(child_box.w, basis) {
+            Some(w) => w,
+            None => self.measure_kind(kind, basis, depth)?,
+        };
+        let (min, max) = self.resolve_bounds_x(
+            without_percent(child_box.min_width),
+            without_percent(child_box.max_width),
+            basis,
+        );
+        let w = clamp_size(w, min, max);
+        let m = resolve_edges(child_box.margin.as_ref(), margin_basis, &mut self.diags);
+        Some(clamp_measured(w + m[1] + m[3]))
     }
 
     /// Kind dispatch, under the measure park. Split from the public entry
@@ -90,6 +123,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
             | FlexKind::Table(_) => None,
         }
     }
+}
+
+/// The bound as measurement reads it: a `%` is dropped before resolving,
+/// so it cannot take a share of an outer width.
+fn without_percent(len: Option<Length>) -> Option<Length> {
+    len.filter(|l| !matches!(l, Length::Percent(_)))
 }
 
 /// Bounds a measured width to the resolve cap.

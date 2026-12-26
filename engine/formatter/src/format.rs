@@ -9,13 +9,16 @@
 
 mod dated;
 mod datetime;
+mod fill;
 mod money;
 mod number;
 mod text;
 
 use crate::lang::LangPack;
+use crate::ymd::{YearSign, parse_ymd};
 pub use datetime::TOKENS as PATTERN_TOKENS;
-use datetime::{parse_datetime, parse_simple_date};
+use datetime::parse_datetime;
+use fill::fill;
 use number::format_number;
 use serde_json::Value;
 use shojiku_core::{FieldSpec, FieldType, FormatDefaults, FormatRef, NamedFormat};
@@ -193,7 +196,7 @@ pub fn format_value(
             let n = as_f64(value)?;
             let amount = format_number(n * 100.0, spec.and_then(|s| s.precision), pack);
             Ok(Formatted {
-                text: pack.percent_format.replace("{amount}", &amount),
+                text: fill(&pack.percent_format, &[("{amount}", &amount)]),
                 warning: no_variant_warning(pick),
             })
         }
@@ -217,7 +220,7 @@ fn infer_type(value: &Value) -> FieldType {
         Value::String(s) => {
             if OffsetDateTime::parse(s, &Rfc3339).is_ok() {
                 FieldType::Datetime
-            } else if parse_simple_date(s).is_some() {
+            } else if parse_ymd(s, YearSign::Unsigned).is_some() {
                 FieldType::Date
             } else {
                 FieldType::String

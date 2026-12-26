@@ -24,9 +24,10 @@ class Error(Exception):
 class UsageError(Error):
     """The caller passed something this API cannot accept.
 
-    A template name that is not a string, both forms of the same material at
-    once, an argument past a hard cap the C library documents, or an entrance
-    this client's lockdown disables. Programmer misuse, so it raises.
+    A template name that is not a string, a definitions file name no template
+    could use, both forms of the same material at once, an argument past a hard
+    cap the C library documents, or an entrance this client's lockdown disables.
+    Programmer misuse, so it raises.
 
     A BLANK template name is deliberately not in that list: an empty string can
     arrive straight from a form field, so it comes back as a refused request

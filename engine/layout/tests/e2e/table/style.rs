@@ -38,6 +38,24 @@ fn grid_border_width_and_color_are_authorable() {
     assert_eq!(outline.stroke, Some((1.0, 0.0, 0.0)));
 }
 
+/// The inner grid takes one colour only: that of the four sides when they are
+/// alike, in either case of the hex digits, and black otherwise.
+#[test]
+fn grid_border_takes_a_per_side_colour_only_when_the_sides_are_alike() {
+    let stroke = |colors: &str| {
+        let (doc, _) = styled_table(
+            &format!("        style: {{ borderWidth: 2, borderColor: {colors} }}\n"),
+            1,
+        );
+        rect_shapes(&doc.pages[0])[0].stroke
+    };
+    assert_eq!(
+        stroke(r##"{ top: "#ff0000", right: "#FF0000", bottom: "#ff0000", left: "#FF0000" }"##),
+        Some((1.0, 0.0, 0.0))
+    );
+    assert_eq!(stroke(r##"{ top: "#ff0000" }"##), Some((0.0, 0.0, 0.0)));
+}
+
 #[test]
 fn grid_border_zero_removes_the_grid() {
     let (doc, diags) = styled_table("        style: { borderWidth: 0 }\n", 2);

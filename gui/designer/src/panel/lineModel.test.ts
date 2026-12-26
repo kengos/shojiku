@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_STROKE_WIDTH } from './borderTypes';
 import { lineStyleOps, readLineStyle } from './lineModel';
 
 const KNOWN: readonly string[] = ['solid', 'double', 'dashed', 'dotted'];
@@ -91,15 +90,21 @@ describe('lineStyleOps', () => {
     expect(lineStyleOps(PATH, solid, { width: '-1' })).toEqual([]);
   });
 
+  it('authors a width of 0', () => {
+    expect(lineStyleOps(PATH, solid, { width: '0' })).toEqual([
+      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: 0 },
+    ]);
+  });
+
   it('clamps an over-cap width instead of authoring what the engine would warn on', () => {
     // The engine caps a line stroke at 0..=1000pt (`invalid_line_width`) and
     // falls back to 1pt; the pen writes the cap so the file never carries the
     // out-of-range value. Same rule the border pen applies.
     expect(lineStyleOps(PATH, solid, { width: '1e300' })).toEqual([
-      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: MAX_STROKE_WIDTH },
+      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: 1000 },
     ]);
     expect(lineStyleOps(PATH, solid, { width: '1000' })).toEqual([
-      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: MAX_STROKE_WIDTH },
+      { op: 'setScalar', path: PATH, keys: ['style', 'width'], value: 1000 },
     ]);
   });
 

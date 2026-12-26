@@ -26,7 +26,7 @@ pub use shojiku_core::TextOrientation;
 pub use tree::{
     ClipShape, Corners, DEFAULT_DOCUMENT_TITLE, Dash, DecorationSpec, DocumentMetadata, ImageShape,
     LayoutDocument, LayoutItem, LayoutPage, LineShape, MAX_CLIP_DEPTH, PathShape, RectShape,
-    RunView, TextBlock, TextLine, TextRun, italic_skew, rect_cmds, rotate_cw90_about,
-    rounded_rect_cmds, scale_about,
+    RunView, TextBlock, TextLine, TextRun, VisibleStroke, italic_skew, rect_cmds,
+    rotate_cw90_about, rounded_rect_cmds, scale_about, visible_stroke,
 };
 pub use wrap::wrap_text;

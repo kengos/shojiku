@@ -18,9 +18,11 @@ import { readLength, stepLength } from '../canvas/lengths';
 import { type GroupRow, groupCoverage } from './groupModel';
 import { lengthOp } from './model';
 import {
-  DEFAULT_CELL_PADDING,
-  DEFAULT_EMPTY_BEHAVIOR,
-  DEFAULT_ROW_MIN_HEIGHT,
+  defaultCellPadding,
+  defaultEmptyBehavior,
+  defaultFlag,
+  defaultRowMinHeight,
+  type TableFlag,
   type TableSettingsView,
 } from './tableSettingsModel';
 
@@ -83,7 +85,7 @@ export function rowLengthStepOp(
 function fixedSeed(minHeight: string): number | string {
   const length = readLength(minHeight);
   if (length === null || length.pt <= 0 || length.pt > MAX_ROW_HEIGHT_PT) {
-    return DEFAULT_ROW_MIN_HEIGHT;
+    return defaultRowMinHeight();
   }
   return length.unit === null ? length.pt : minHeight.trim();
 }
@@ -137,14 +139,14 @@ export function cellPaddingStepOp(path: string, current: string, dir: 1 | -1): O
   if (!canStepCellPadding(current)) {
     return null;
   }
-  const base = current === '' ? DEFAULT_CELL_PADDING : Number(current.trim());
+  const base = current === '' ? defaultCellPadding() : Number(current.trim());
   const next = Math.max(0, Math.round((base + dir) * 1000) / 1000);
   return next === base ? null : cellPaddingOp(path, current, String(next));
 }
 
-/** An `emptyBehavior` pick. `collapse` is the engine default, so picking it
- * removes the key; re-picking what is on screen, or anything
- * outside the engine's values, is no edit. */
+/** An `emptyBehavior` pick. Picking the engine's default removes the key;
+ * re-picking what is on screen, or anything outside the engine's values, is no
+ * edit. */
 export function emptyBehaviorOp(
   path: string,
   current: TableSettingsView['emptyBehavior'],
@@ -153,25 +155,16 @@ export function emptyBehaviorOp(
   if (next === current || !enumValues('EmptyBehavior').includes(next)) {
     return null;
   }
-  return next === DEFAULT_EMPTY_BEHAVIOR
+  return next === defaultEmptyBehavior()
     ? { op: 'removeKey', path, keys: ['emptyBehavior'] }
     : { op: 'setScalar', path, keys: ['emptyBehavior'], value: next };
 }
-
-/** The four table switches and the value each takes when unset. */
-export const TABLE_FLAG_DEFAULTS = {
-  autoPageBreak: true,
-  repeatHeader: true,
-  keepTogether: false,
-  mergeEmptyCells: false,
-} as const;
-export type TableFlag = keyof typeof TABLE_FLAG_DEFAULTS;
 
 /** Flip one switch from `current`. Moving AWAY from the engine default writes
  * the boolean; moving back to it removes the key. */
 export function flagToggleOp(path: string, flag: TableFlag, current: boolean): Op {
   const next = !current;
-  return next === TABLE_FLAG_DEFAULTS[flag]
+  return next === defaultFlag(flag)
     ? { op: 'removeKey', path, keys: [flag] }
     : { op: 'setScalar', path, keys: [flag], value: next };
 }

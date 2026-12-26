@@ -28,16 +28,8 @@ vi.mock('@shojiku/designer-core', async (original) => {
   const core = await original<typeof import('@shojiku/designer-core')>();
   return {
     ...core,
-    styleKeyFacts: (key: string) => {
-      const facts = core.styleKeyFacts(key);
-      return facts !== undefined && key in release.root
-        ? { ...facts, initial: release.root[key] }
-        : facts;
-    },
-    itemInitialOverrides: (type: string) => ({
-      ...core.itemInitialOverrides(type),
-      ...release.item,
-    }),
+    itemStyleInitial: (type: string, key: string) =>
+      release.item[key] ?? release.root[key] ?? core.itemStyleInitial(type, key),
     lineStyleInitial: (key: string) => release.line[key] ?? core.lineStyleInitial(key),
     textMarkInitialOverrides: () => ({ ...core.textMarkInitialOverrides(), ...release.mark }),
   };

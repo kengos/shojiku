@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_KINSOKU,
   kinsokuOp,
-  MAX_RULING_WIDTH_PT,
   readCharGridInk,
   rubySizeOp,
   rulingColorOp,
@@ -70,13 +68,13 @@ describe('readCharGridInk', () => {
   });
 
   it('reports the EFFECTIVE kinsoku, so the control never shows an empty choice', () => {
-    expect(readCharGridInk(reader({}), PATH).kinsoku).toBe(DEFAULT_KINSOKU);
+    expect(readCharGridInk(reader({}), PATH).kinsoku).toBe('school');
     expect(readCharGridInk(reader({ kinsoku: 'none' }), PATH).kinsoku).toBe('none');
   });
 
   it('does not echo an unknown kinsoku back as if it were selected', () => {
     // Showing a garbage value as chosen would misreport what the engine does.
-    expect(readCharGridInk(reader({ kinsoku: 'lenient' }), PATH).kinsoku).toBe(DEFAULT_KINSOKU);
+    expect(readCharGridInk(reader({ kinsoku: 'lenient' }), PATH).kinsoku).toBe('school');
   });
 
   it('degrades a hostile or absent node to unset rather than throwing', () => {
@@ -87,7 +85,7 @@ describe('readCharGridInk', () => {
       const view = readCharGridInk(read as never, PATH);
       expect(view.rulingWidth).toBe('');
       expect(view.rulingColor).toBe('');
-      expect(view.kinsoku).toBe(DEFAULT_KINSOKU);
+      expect(view.kinsoku).toBe('school');
     }
   });
 
@@ -133,15 +131,15 @@ describe('rulingWidthOp', () => {
   it('REFUSES a width the engine would not honour, rather than authoring one it ignores', () => {
     // Outside the `borderWidth` range (0..=1000) the engine emits `invalid_border_width`
     // and falls back, so accepting it would show a width the document does not use.
-    for (const bad of ['-1', String(MAX_RULING_WIDTH_PT + 1), 'wide', 'Infinity', 'NaN']) {
+    for (const bad of ['-1', '1001', 'wide', 'Infinity', 'NaN']) {
       expect(rulingWidthOp(PATH, bad), bad).toBeNull();
     }
   });
 
   it('accepts both ends of the engine’s range', () => {
     expect(rulingWidthAcceptable('0')).toBe(true);
-    expect(rulingWidthAcceptable(String(MAX_RULING_WIDTH_PT))).toBe(true);
-    expect(rulingWidthAcceptable(String(MAX_RULING_WIDTH_PT + 0.01))).toBe(false);
+    expect(rulingWidthAcceptable('1000')).toBe(true);
+    expect(rulingWidthAcceptable('1000.01')).toBe(false);
   });
 });
 

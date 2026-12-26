@@ -15,9 +15,17 @@ import { effectiveValueIn } from '../toolbar/effective';
 import { applyPanelOp } from './model';
 import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
-import { opacityOp, opacityPercent, opacityStepOp, steppedOpacity } from './textLookOps';
+import {
+  opacityOp,
+  opacityPercent,
+  opacityStepOp,
+  steppedOpacity,
+  unsetOpacity,
+} from './textLookOps';
 
 export interface OpacityFieldProps {
+  /** The item's type; left out for a repeat's cell or card, which has none. */
+  readonly type?: string;
   readonly path: string;
   readonly controller: EditorController;
   readonly ctx: CascadeContext;
@@ -26,21 +34,26 @@ export interface OpacityFieldProps {
   readonly onNavigate?: (section: DefaultsSection) => void;
 }
 
-export function OpacityField({ path, controller, ctx, help, onNavigate }: OpacityFieldProps) {
+export function OpacityField({ type, path, controller, ctx, help, onNavigate }: OpacityFieldProps) {
   const { t } = useI18n();
   const effective = effectiveValueIn(ctx, 'opacity');
   const shown = opacityPercent(effective.own);
+  const unset = unsetOpacity(type);
   return (
     <div>
       <StepperField
         label={t('panel.field.opacity')}
         value={shown}
-        placeholder="100"
+        placeholder={unset}
         unit="%"
         help={help}
-        canStep={steppedOpacity(shown, 1) !== null || steppedOpacity(shown, -1) !== null}
+        canStep={
+          steppedOpacity(shown, 1, unset) !== null || steppedOpacity(shown, -1, unset) !== null
+        }
         onCommit={(v) => applyPanelOp(controller, opacityOp(path, effective.own, v))}
-        onStep={(dir) => applyPanelOp(controller, opacityStepOp(path, effective.own, shown, dir))}
+        onStep={(dir) =>
+          applyPanelOp(controller, opacityStepOp(path, effective.own, shown, dir, unset))
+        }
       />
       <OriginBadge
         effective={{ ...effective, value: `${opacityPercent(effective.value)}%` }}

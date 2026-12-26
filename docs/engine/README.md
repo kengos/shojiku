@@ -148,7 +148,7 @@ below uses:
 | `page_break` | start a fresh page | F only | [page_break.md](page_break.md) |
 | `char_grid` | manuscript-paper / workbook character cells (+ruby) | F A B C cell | [char_grid.md](char_grid.md) |
 | `ellipse` | box-inscribed oval, or `anchor:` to circle another item's glyph band; circled-option mark or decoration | F A B C cell | [form_marks.md](form_marks.md) |
-| `checkbox` | always-drawn frame + params-driven check | F A B C cell | [form_marks.md](form_marks.md) |
+| `checkbox` | frame + params-driven check | F A B C cell | [form_marks.md](form_marks.md) |
 | `page_number` | `{page} / {pages}` | B only | [page_number.md](page_number.md) |
 
 Every type in this table also takes **`visible:`**, which binds whether the

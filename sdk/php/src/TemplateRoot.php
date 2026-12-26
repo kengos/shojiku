@@ -13,50 +13,34 @@ use Shojiku\Exception\UsageException;
  * lookup over later, so nothing outside this class may assume a directory is
  * how names resolve — callers ask for `"receipt_ja"` and get sources back.
  *
- * **The rejection rules are the union across platforms, not the host's.**
- * Windows is a first-class target (it is what the .NET SDK's market runs on),
- * so a backslash is a separator, `C:name` is drive-relative, `\\host\share`
- * is a UNC path and `CON`/`NUL` are reserved devices — every one of them
- * refused on EVERY platform. A template name that is valid on one machine is
- * valid on all of them, which is the only way the same application deploys to
- * both.
+ * What a name may look like is {@see NameRules}, the same on every platform.
+ * Which file holds the definitions, and whether it may be missing, is
+ * {@see DefinitionsFile}.
  *
  * **This transport resolves to PATHS, not bytes.** The CLI reads files, so
  * reading the template here only to hand the child a copy of it would add a
  * rewrite between the operator's file and the render for no gain. What does
  * NOT change is that the name never becomes a path outside this class, and
  * that containment is proved after canonicalization rather than by the shape
- * of the string alone.
+ * of the string alone: of the template's directory, and of each file read
+ * from it. The path answered is the one that was proved, so what was checked
+ * is what is read.
  */
 final class TemplateRoot
 {
-    /**
-     * Reserved DOS device names. Windows resolves these no matter what
-     * directory you are in and no matter what extension you append.
-     */
-    public const DEVICES = [
-        'CON', 'PRN', 'AUX', 'NUL',
-        'COM1', 'COM2', 'COM3', 'COM4', 'COM5', 'COM6', 'COM7', 'COM8', 'COM9',
-        'LPT1', 'LPT2', 'LPT3', 'LPT4', 'LPT5', 'LPT6', 'LPT7', 'LPT8', 'LPT9',
-    ];
-
     public const TEMPLATE_FILE = 'templates.yml';
-    public const DEFINITIONS_FILE = 'definitions.yml';
 
-    /**
-     * Each rule, and what a caller is told when it fires.
-     */
-    private const RULES = [
-        'separator' => 'a name is one segment, so `/` and `\\` are never part of it '
-            .'(which is also what makes `..` traversal impossible)',
-        'control' => 'it contains a control character',
-        'driveRelative' => 'it is drive-relative, which Windows resolves against '
-            .'that drive\'s current directory',
-        'device' => 'it is a reserved device name on Windows',
+    /** The refusal, kind and message, of what leads out of the root. */
+    private const TEMPLATE_ESCAPES = ['template_escapes_root', 'the template resolves outside the template root'];
+    private const DEFINITIONS_ESCAPES = [
+        'definitions_escapes_root',
+        'the definitions file resolves outside the template root',
     ];
 
-    public function __construct(private readonly string $path)
-    {
+    public function __construct(
+        private readonly string $path,
+        private readonly DefinitionsFile $definitionsFile = new DefinitionsFile(null),
+    ) {
     }
 
     public function path(): string
@@ -79,14 +63,14 @@ final class TemplateRoot
     {
         $this->identifier($name);
         $this->reject($name);
-        $real = $this->contained($this->path.DIRECTORY_SEPARATOR.$name);
-        $template = $real.DIRECTORY_SEPARATOR.self::TEMPLATE_FILE;
-        $this->readable($template);
-        $definitions = $real.DIRECTORY_SEPARATOR.self::DEFINITIONS_FILE;
+        $root = $this->root();
+        $real = $this->contained($root, $name);
+        $template = $this->template($root, $real.DIRECTORY_SEPARATOR.self::TEMPLATE_FILE);
+        $definitions = $this->definitions($root, $real.DIRECTORY_SEPARATOR.$this->definitionsFile->name());
 
         return Sources::atPaths(
             template: $template,
-            definitions: is_file($definitions) ? $definitions : null,
+            definitions: $definitions,
             assetsDir: $real,
         );
     }
@@ -121,68 +105,149 @@ final class TemplateRoot
             throw new TemplateRejected('template_name', 'a template name must not be empty');
         }
 
-        foreach (array_keys(self::RULES) as $rule) {
-            if (self::breaks($rule, $name)) {
-                throw new TemplateRejected('template_name', sprintf(
-                    '`%s` is not a template name: %s',
-                    Text::bounded($name),
-                    self::RULES[$rule],
-                ));
-            }
+        $refusal = NameRules::refusal($name);
+        if ($refusal !== null) {
+            throw new TemplateRejected('template_name', sprintf(
+                '`%s` is not a template name: %s',
+                Text::bounded($name),
+                $refusal,
+            ));
         }
     }
 
-    private static function breaks(string $rule, string $name): bool
+    /**
+     * The real path of the root. Asked for once per template, and everything
+     * else starts from the answer: were the root a link that changes meanwhile,
+     * two answers would make a template look outside its own root.
+     *
+     * PHP remembers resolved paths for minutes, and would answer for a link
+     * that another process has since changed. The whole memory is cleared
+     * rather than one path's, because a directory on the way may be the link
+     * that changed. `@` is there for the reason given at
+     * {@see self::followed()}.
+     *
+     * @throws TemplateRejected
+     */
+    private function root(): string
     {
-        return match ($rule) {
-            'separator' => preg_match('#[/\\\\]#', $name) === 1,
-            'control' => preg_match('/[\x00-\x1f\x7f]/', $name) === 1,
-            'driveRelative' => preg_match('/\A[A-Za-z]:/', $name) === 1,
-            default => self::device($name),
-        };
+        clearstatcache(true);
+        $root = @realpath($this->path);
+        if ($root === false) {
+            throw self::notFound();
+        }
+
+        return $root;
     }
 
     /**
-     * Trailing dots and spaces are STRIPPED by Windows before it resolves a
-     * name, so `CON.` and `"CON "` are the CON device just as `CON` is.
-     * Without that strip they slip past this rule and are refused later, by
-     * containment — still refused, but with a message about a missing
-     * template rather than about a reserved name.
+     * The real path of the template's directory.
+     *
+     * @throws TemplateRejected
      */
-    private static function device(string $name): bool
+    private function contained(string $root, string $name): string
     {
-        $stem = explode('.', $name)[0];
-        $stem = rtrim($stem, ". \t\n\r\0\x0b");
+        return self::followed($root, $root.DIRECTORY_SEPARATOR.$name, ...self::TEMPLATE_ESCAPES)
+            ?? throw self::notFound();
+    }
 
-        return in_array(strtoupper($stem), self::DEVICES, true);
+    private static function notFound(): TemplateRejected
+    {
+        return new TemplateRejected('template_not_found', 'no template by that name');
     }
 
     /**
      * The check a name-shape rule cannot make: after following whatever the
-     * filesystem has there, is the answer still inside the root? A symlink is
-     * what this exists for — it passes every rule above and still points out.
+     * filesystem has at `$path`, is the answer still inside the real root? A
+     * symlink is what this exists for — it passes every rule above and still
+     * points out. `$kind` and `$message` are the refusal of one that does; the
+     * real path is answered otherwise, or null when there is nothing to
+     * follow to, which each caller has its own answer for.
      *
      * `realpath()` returns FALSE for a path that does not exist rather than
      * raising, which is the php form of a trap every mirror has met: a
      * containment check that skipped that branch would compare a false
-     * against a string and refuse for the wrong reason.
+     * against a string and refuse for the wrong reason. It also warns about a
+     * path `open_basedir` forbids; `@` keeps that from reaching an
+     * application that turns warnings into exceptions.
      *
      * @throws TemplateRejected
      */
-    private function contained(string $dir): string
+    private static function followed(string $root, string $path, string $kind, string $message): ?string
     {
-        $root = realpath($this->path);
-        $real = realpath($dir);
-        if ($root === false || $real === false) {
-            throw new TemplateRejected('template_not_found', 'no template by that name');
+        $real = @realpath($path);
+        if ($real === false) {
+            return null;
         }
-        // STRUCTURAL, not a prefix compare: a sibling directory named
-        // `<root>-evil` starts with the root's own path.
-        if ($real !== $root && !str_starts_with($real, $root.DIRECTORY_SEPARATOR)) {
+        if (!self::inside($root, $real)) {
+            throw new TemplateRejected($kind, $message);
+        }
+
+        return $real;
+    }
+
+    /**
+     * Whether the real path `$real` is the real root or under it.
+     *
+     * STRUCTURAL, not a bare prefix compare: a sibling directory named
+     * `<root>-evil` starts with the root's own path.
+     */
+    private static function inside(string $root, string $real): bool
+    {
+        return $real === $root || str_starts_with($real, $root.DIRECTORY_SEPARATOR);
+    }
+
+    /**
+     * The template path the engine is given.
+     *
+     * @throws TemplateRejected
+     */
+    private function template(string $root, string $path): string
+    {
+        $real = self::followed($root, $path, ...self::TEMPLATE_ESCAPES);
+        if ($real === null || !is_file($real) || !is_readable($real)) {
             throw new TemplateRejected(
-                'template_escapes_root',
-                'the template resolves outside the template root',
+                'template_unreadable',
+                'the template could not be read',
+                sprintf('%s is not a readable file', Text::bounded($path)),
             );
+        }
+
+        return $real;
+    }
+
+    /**
+     * The definitions path the engine is given, or null for none.
+     *
+     * @throws TemplateRejected
+     */
+    private function definitions(string $root, string $path): ?string
+    {
+        $real = self::followed($root, $path, ...self::DEFINITIONS_ESCAPES);
+        if ($this->definitionsFile->required()) {
+            return $this->requiredDefinitions($real);
+        }
+
+        return $real !== null && is_file($real) ? $real : null;
+    }
+
+    /**
+     * A definitions file the application named, `$real` being where it leads.
+     *
+     * @throws TemplateRejected
+     */
+    private function requiredDefinitions(?string $real): string
+    {
+        if ($real === null) {
+            $this->unreadableDefinitions('no such file, a link that cannot be followed, or a path PHP may not open');
+        }
+        // Asked before opening: opening a FIFO blocks until something writes
+        // to it.
+        if (!@is_file($real)) {
+            $this->unreadableDefinitions('the file is not a regular file');
+        }
+        $problem = Utf8File::problem($real);
+        if ($problem !== null) {
+            $this->unreadableDefinitions($problem);
         }
 
         return $real;
@@ -191,14 +256,15 @@ final class TemplateRoot
     /**
      * @throws TemplateRejected
      */
-    private function readable(string $path): void
+    private function unreadableDefinitions(string $reason): never
     {
-        if (!is_file($path) || !is_readable($path)) {
-            throw new TemplateRejected(
-                'template_unreadable',
-                'the template could not be read',
-                sprintf('%s is not a readable file', Text::bounded($path)),
-            );
-        }
+        throw new TemplateRejected(
+            'definitions_unreadable',
+            sprintf(
+                'the definitions file `%s` could not be read',
+                Text::bounded($this->definitionsFile->name()),
+            ),
+            $reason,
+        );
     }
 }

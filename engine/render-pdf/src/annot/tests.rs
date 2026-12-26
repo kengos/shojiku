@@ -19,7 +19,7 @@ fn linked_image(x: f64, y: f64, w: f64, h: f64) -> LayoutItem {
 
 fn collect(items: &[LayoutItem]) -> usize {
     let mut out = Vec::new();
-    collect_annotations(items, 0, &mut out);
+    collect_annotations(items, 0, None, &mut out);
     out.len()
 }
 
@@ -32,6 +32,11 @@ fn degenerate_link_rects_emit_no_annotation() {
     assert_eq!(collect(&[linked_image(f64::INFINITY, 0.0, 10.0, 10.0)]), 0);
     // Finite in f64 but overflowing the f32 cast: the krilla rect layer.
     assert_eq!(collect(&[linked_image(1e39, 0.0, 10.0, 10.0)]), 0);
+    // Positive in f64, but 0 wide or high after the f32 cast.
+    assert_eq!(collect(&[linked_image(100.0, 0.0, 1e-9, 10.0)]), 0);
+    assert_eq!(collect(&[linked_image(0.0, 100.0, 10.0, 1e-9)]), 0);
+    // A negative size.
+    assert_eq!(collect(&[linked_image(0.0, 0.0, -10.0, 10.0)]), 0);
     // Sanity: the same shape with a real rect does annotate.
     assert_eq!(collect(&[linked_image(0.0, 0.0, 10.0, 10.0)]), 1);
 }
