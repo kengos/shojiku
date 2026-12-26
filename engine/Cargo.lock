@@ -461,9 +461,9 @@ dependencies = [
 
 [[package]]
 name = "docdefs"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7c52e8b4c1cf89ab6450dc5854fcea40436f01b6610f33e5b483bada60b1b6ea"
+checksum = "442325d324051dc8f9b99bcd17d86bc2f9eb3a964a5c7714f9c3a03728d77a55"
 dependencies = [
  "schemars",
  "serde",
