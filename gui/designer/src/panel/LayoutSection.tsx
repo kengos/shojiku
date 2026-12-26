@@ -21,8 +21,9 @@ import { useI18n } from '../i18n/context';
 import { BTN_SM } from '../ui/chrome';
 import { IconLayoutColumn, IconLayoutGrid, IconLayoutRow, IconPlus } from '../ui/icons';
 import { Segmented } from '../ui/Segmented';
-import { AlignRow, BASELINE_CAPABILITY } from './AlignRow';
+import { AlignRow } from './AlignRow';
 import { BASIS_CAPABILITY, BasisCheck } from './BasisCheck';
+import { shapeDefault } from './engineDefaults';
 import { GridSection } from './GridSection';
 import { hasCapability } from './itemPanelProps';
 import { JustifySelect, offersJustify } from './JustifySelect';
@@ -32,6 +33,7 @@ import { addSlotOp, alignItemsOp, gapOp, gapStepOp, justifyContentOp, ratioOp } 
 import { applyPanelOp } from './model';
 import { RatioRow } from './RatioRow';
 import { StepperField } from './StepperField';
+import { baselineOffered } from './valueChoices';
 
 const GAP_STEP_PT = 1;
 
@@ -101,7 +103,8 @@ export function LayoutSection(props: LayoutSectionProps) {
   const { controller, path, layout, capabilities } = props;
   const { t } = useI18n();
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  const gapBase = layout.gap.trim() === '' ? '0' : layout.gap;
+  const unsetGap = shapeDefault('OptBox', 'gap');
+  const gapBase = layout.gap.trim() === '' ? unsetGap : layout.gap;
   const grid = layout.mode === 'grid';
   // Only the children the engine lays out by flex share a split — a positioned
   // child or a `line` gets no ratio input (a flex key on a line does not parse).
@@ -123,7 +126,7 @@ export function LayoutSection(props: LayoutSectionProps) {
         <StepperField
           label={t('panel.layout.gap')}
           value={layout.gap}
-          placeholder="0"
+          placeholder={unsetGap}
           unit="pt"
           unitHint={t('stepper.unitHint')}
           canStep={readLength(gapBase) !== null}
@@ -140,7 +143,7 @@ export function LayoutSection(props: LayoutSectionProps) {
       <AlignRow
         mode={layout.mode}
         alignItems={layout.alignItems}
-        baseline={hasCapability(capabilities, BASELINE_CAPABILITY)}
+        baseline={baselineOffered(capabilities)}
         onPick={(value) => dispatch(alignItemsOp(path, value))}
       />
       {!grid && splitSlots.length > 0 ? (

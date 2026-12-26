@@ -1,21 +1,33 @@
 // Public surface of designer-core.
 
-export { itemTypes } from './catalog/defs';
+export { itemTypes, type StyleKeyCondition, type StyleSurface } from './catalog/defs';
+export {
+  decorationOnly,
+  ignoresPadding,
+  inertValues,
+  notInherited,
+  styleKeyCondition,
+} from './catalog/effects';
 export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';
+export {
+  itemStyleInitial,
+  keyBounds,
+  keyInitial,
+  lineStyleInitial,
+  textMarkInitialOverrides,
+} from './catalog/initials';
 export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
 export {
-  itemInitialOverrides,
   itemStyleKeys,
   itemTakesStyle,
-  lineStyleInitial,
   type StyleKeyFacts,
   spanStyleKeys,
   styleKeyFacts,
   styleKeys,
-  textMarkInitialOverrides,
 } from './catalog/style';
+export { styleKeyNeeds, surfaceNeeds, valueNeeds } from './catalog/support';
 export { type CatalogSurface, surfaceFields, surfaceKeys } from './catalog/surface';
 export {
   clampTemplateMaxBytes,

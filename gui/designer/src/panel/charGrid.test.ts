@@ -13,7 +13,6 @@ import {
   countOp,
   countStepOp,
   countSteppable,
-  DEFAULT_WRITING_MODE,
   gridLengthOp,
   MAX_GRID_COUNT,
   readCharGrid,
@@ -51,7 +50,7 @@ describe('readCharGrid', () => {
       cellSize: '',
       lineGap: '',
       charGap: '',
-      writingMode: DEFAULT_WRITING_MODE,
+      writingMode: 'horizontal_tb',
     });
   });
 
@@ -87,11 +86,9 @@ describe('readCharGrid', () => {
   it('does not echo an unknown writingMode back as the selected one', () => {
     // Showing a garbage value as selected would misreport what the engine does.
     expect(readCharGrid(reads({ grid: {}, writingMode: 'sideways' }), P).writingMode).toBe(
-      DEFAULT_WRITING_MODE,
+      'horizontal_tb',
     );
-    expect(readCharGrid(reads({ grid: {}, writingMode: 7 }), P).writingMode).toBe(
-      DEFAULT_WRITING_MODE,
-    );
+    expect(readCharGrid(reads({ grid: {}, writingMode: 7 }), P).writingMode).toBe('horizontal_tb');
   });
 });
 

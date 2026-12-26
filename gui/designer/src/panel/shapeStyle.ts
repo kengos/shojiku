@@ -19,8 +19,9 @@
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';
-import { MAX_STROKE_WIDTH } from './borderTypes';
+import { borderWidthBounds } from './engineBounds';
 import { plainTextOp } from './model';
+import { inBounds } from './schema/entries';
 import { resolveUniform } from './uniformBorder';
 
 /** A form mark's paint, as the panel edits it. Display strings, so `''` reads
@@ -75,7 +76,7 @@ export function readShapeStyle(read: ReadFn, path: string): ShapeStyleView {
  * show the author a width the document does not use. */
 export function strokeWidthAcceptable(raw: string): boolean {
   const value = Number(raw.trim());
-  return Number.isFinite(value) && value >= 0 && value <= MAX_STROKE_WIDTH;
+  return Number.isFinite(value) && inBounds(value, borderWidthBounds());
 }
 
 /** An outline-width edit.

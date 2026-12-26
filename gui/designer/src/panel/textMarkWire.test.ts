@@ -10,13 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_MARK_PADDING,
-  MAX_PADDING_PT,
-  markPaddingOp,
-  readTextMark,
-  TEXT_MARK_CAPABILITY,
-} from './textMarkModel';
+import { MAX_PADDING_PT, markPaddingOp, readTextMark, TEXT_MARK_CAPABILITY } from './textMarkModel';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 
@@ -61,7 +55,7 @@ describe('the text circle wire the panel mirrors', () => {
       read('core/src/facts/keys.rs'),
     );
     expect(match, 'TEXT_MARK_PADDING_EM moved').not.toBeNull();
-    expect(`${match?.[1]}em`).toBe(DEFAULT_MARK_PADDING);
+    expect(`${match?.[1]}em`).toBe('0.4em');
     expect(source).toContain('= shojiku_core::facts::TEXT_MARK_PADDING_EM;');
     // `%`, `em` and `rem` all resolve against the text's own size here, so a
     // percentage is safe to offer (unlike `rubySize`, which takes the parent width).

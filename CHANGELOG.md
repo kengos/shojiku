@@ -14,6 +14,31 @@ platform binaries.
 ## [Unreleased]
 ### Added
 
+- **Every SDK can read a template's definitions from a file you name.** One
+  name, such as `definitions.json`, holds for the whole template root, in
+  place of `definitions.yml`. Once you name a file, every template must have
+  it: a template without it is a failed result (`definitions_unreadable`),
+  and so is a file that is a link out of the template root
+  (`definitions_escapes_root`). A link inside the root works, so templates
+  can share one file. A name no template could use, such as
+  `../definitions.yml`, is a usage error when the client is built. If you do
+  not set it, the file is `definitions.yml`, and a template may leave it
+  out.
+  - Ruby: `definitions_file:` in `Client.new` and `Shojiku.configure`.
+  - Python: `definitions_file=` in `Client` and `shojiku.configure`.
+  - JS: `definitionsFile` in `new Client` and `configure`.
+  - .NET: `definitionsFile:` in `new ShojikuClient`,
+    `config.DefinitionsFile` in `Configuration.Configure`. Applications need
+    recompiling, because the constructor has a new last parameter.
+  - Java: `definitionsFile(…)` on the client builder,
+    `config.withDefinitionsFile(…)` in `Configuration.configure`. The public
+    record `Config` has a new last component, so code that calls `new
+    Config(…)` no longer compiles, and code already compiled against the old
+    constructor fails when it runs; use the `withXxx` methods.
+  - PHP: `definitionsFile:` in `new Client`, `['definitionsFile' => …]` in
+    `Configuration::configure`.
+  - Go: `WithDefinitionsFile(…)` in `NewClient` and `Configure`.
+
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
 
@@ -111,6 +136,32 @@ platform binaries.
   `{amount} 1,234`. The same holds for a currency name, a unit word or key
   and a number separator. No shipped locale pack is affected.
 
+- **A container sized by its content now applies `minWidth` and `maxWidth`
+  of its children.** This concerns a `container` without `w` in a row or in
+  an `auto` column of a grid. Before, its width came from each child's
+  content or `w` alone: a text with `maxWidth: 40` left the container, and
+  what follows it, about as wide as the unwrapped text, and a short text
+  with `minWidth: 100` was overlapped by the next item. Now each child
+  counts within its bounds, so the items after the container move. A `%`
+  bound is not used for this measurement. The container is also measured
+  with its own `style`: one with `fontSize: 20` in a 10pt row used to be
+  measured at 10pt, half as wide as its text. A container whose own `style`
+  sets `writingMode: vertical_rl` now counts as vertical text, which has no
+  width to measure: in a row it takes a share of the free width, and in an
+  `auto` column it adds no width, so the next column can overlap it. Give it
+  a `w`.
+
+- **An `auto` grid column now applies `minWidth`, `maxWidth` and the side
+  margins of its cells.** Before, the column was as wide as each cell's
+  content or `w` alone: a text with `minWidth: 100` was overlapped by the
+  next column, a long text with `maxWidth: 40` left a column about as wide
+  as the unwrapped text, and a short text with side margins could be squeezed
+  until it broke after every character. Now each single-column cell counts
+  within its bounds, plus its margins, so this column, the ones after it and
+  any `fr` column can move. When the `auto` columns no longer fit, they
+  shrink together. A `%` bound or `%` margin of a cell counts as nothing for
+  this measurement.
+
 - **`minHeight` and `maxHeight` now bound the auto height of a `list`, a
   `char_grid` and a vertical (`vertical_rl`) `text`, and a checkbox's default square is clamped by `minWidth` /
   `maxWidth` and `minHeight` / `maxHeight`.** They used to ignore the bounds, so a `list`
@@ -160,6 +211,31 @@ platform binaries.
   axes: a lone `flexGrow: 0.5` child with `flexBasis: 0` in a 100pt row is now 50pt wide
   (it was 100pt). The rest is left for auto margins and `justifyContent`.
   Weights adding up to 1 or more lay out as before.
+
+- **A stroke of width 0 draws nothing, in the PDF and in the PNG.** A `line`
+  with `style.width: 0` and an SVG image's `stroke-width="0"` used to draw
+  a thin line in both. An `ellipse`, a `checkbox` or a text's `mark` with
+  `borderWidth: 0` and no `backgroundColor` was filled black in the PDF,
+  while the PNG drew no frame; both now draw none. A shape's fill is drawn
+  as before. For Rust code that builds a layout tree by hand, a rect or path
+  stroke of width 0 is no longer a thin line in the PDF, and a dash pattern
+  whose painted length is 0 is a solid line in the PNG too;
+  `shojiku-layout` gains `visible_stroke` and `VisibleStroke`, the rule both
+  renderers follow.
+
+- **Vertical text in the PDF is no longer outlined in the stroke of a shape
+  drawn before it.** Vertical text after a line, a border or a grid, such as
+  text in a bordered cell or on manuscript paper, was drawn with that stroke
+  around its glyphs and looked bolder than in the PNG.
+
+- **A link in the PDF is cut where its content is.** A `link` on a text or
+  an image that `overflow: hidden` or `textOverflow: clip` cuts used to stay
+  clickable over its whole area, also where nothing was drawn, and so did a
+  `fit: cover` image over the part its box cuts away. The clickable
+  rectangle now ends at the edge of the clipping box, and a link whose
+  content is cut away completely is not written. With `borderRadius` on the
+  clipping box it ends at the rectangle around the rounded box. What is
+  drawn does not change.
 
 - **A `link:` URL must now be 7-bit ASCII.** A PDF `/URI` action holds
   7-bit ASCII, but a URL with a Japanese path, a non-ASCII domain name, or an
@@ -286,6 +362,17 @@ platform binaries.
   `shojiku_core::yaml::MAX_ALIAS_EVENTS` and `DEEP_DOCUMENT_STACK` (the
   4 MiB the tests use), and `YamlErrorKind::OutOfRange` is gone.
 
+- **Undocumented constants of the Ruby `Shojiku::TemplateRoot` moved.**
+  `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL` and `RULES` are now in
+  `Shojiku::NameRules`, and `DEFINITIONS_FILE` is
+  `Shojiku::DefinitionsFile::DEFAULT_NAME`.
+- **Undocumented constants of the Python `shojiku.template_root` moved.**
+  `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL`,
+  `TRAILING_DOTS_AND_SPACES` and `RULES` are now in `shojiku.name_rules`,
+  and `DEFINITIONS_FILE` is `shojiku.definitions_file.DEFAULT_NAME`.
+- **Undocumented constants of the PHP `Shojiku\TemplateRoot` moved.**
+  `DEVICES` is now `Shojiku\NameRules::DEVICES`, and `DEFINITIONS_FILE` is
+  `Shojiku\DefinitionsFile::DEFAULT_NAME`.
 - **Definitions and params are read by a crate of their own,
   [`docdefs`](https://crates.io/crates/docdefs)**, so that another tool can
   read the same two documents. `shojiku-core` exports its types under the
@@ -346,11 +433,32 @@ platform binaries.
 
 ### Fixed
 
+- **A template name the file system cannot look up is a failed result in the
+  Ruby, Python and Java SDKs.** Some raised an exception from `generate`: in
+  Ruby a very long name, a link that never ends, and text in a broken or
+  incompatible encoding; in Python a link that never ends (3.11 and 3.12) and
+  an unpaired surrogate; in Java a name that no path can be made of. The kind
+  is `template_not_found`, as in the other SDKs. In Ruby, a template
+  directory that cannot be reached, for example for lack of permission, is
+  that failure too instead of an exception. Also in Ruby, a template whose
+  name or root is Japanese text tagged as binary now renders; it raised a
+  `UsageError` about the params.
 - **The Go and JS SDKs no longer refuse some templates that are inside the
   root.** In Go, a root of `.` refused every name, and any relative root
   refused a template that is an absolute link into it. In JS, a template
   linked to a directory of the root whose name starts with `..`, such as
-  `..shared`, was refused.
+  `..shared`, was refused. In both, a root with `..` after a link, such as
+  `current/../shared`, refused every template unless both readings of the
+  path led to the same place.
+- **`borderRadius` no longer disappears when `borderColor` writes black on
+  only some sides.** A side that is left out is drawn black, but it counted as
+  another colour, so the border was drawn one side at a time with square
+  corners and the warning `border_radius_ignored`. An unset side now counts as
+  black, and `#FF0000` and `#ff0000` as one colour; a table whose sides differ
+  only that way now draws its inner lines in the colour instead of black. A
+  dashed or dotted border written that way now runs around the box as one
+  line, and a solid one with `opacity` no longer has corners darker than its
+  sides.
 
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
@@ -520,6 +628,16 @@ platform binaries.
 
 ### Security
 
+- **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
+  out of the template root.** Only the template's directory was checked, so
+  such a file was read. It is now a failed result, of kind
+  `template_escapes_root` or `definitions_escapes_root`. Links to another
+  place in the root work as before, and so does a root that is itself a link.
+  **If your template files are links to files kept elsewhere**, as in a
+  layout made by Nix or Bazel, make the directory that holds those files the
+  template root, or keep the files inside the root. On
+  Windows and macOS, write an absolute link with the same upper and lower
+  case as the root.
 - **The .NET SDK refuses a template whose links lead out of the template
   root.** Some arrangements of links passed the check, and a template outside
   the root was used; it is now a failed result of kind
@@ -627,7 +745,7 @@ platform binaries.
   code, cache or artifact poisoning, and jobs left on the default token
   permissions, including in the workflows that publish. It analyses only the
   workflows, not the Rust, TypeScript or SDK code.
-- The `ci.yml`, `site-docs.yml` and `release-artifacts.yml` workflows now
+- The `ci.yml` and `release-artifacts.yml` workflows now
   state their token permissions in the file
   (`permissions: contents: read`) instead of taking whatever the
   repository's default is. Their jobs only read the repository, so each
@@ -657,6 +775,22 @@ platform binaries.
   image that was pushed but does not run turns that publish run red. The
   tags are already public by then: the proof reports a broken image, it
   does not hold one back. `make proof:published` now includes it.
+- `make release:check` checks the workflow that publishes the packages, and
+  CI runs it on every pull request. It fails when a
+  publishing job stops waiting for the approval of the `release`
+  environment, when a job has a permission or a secret that is not on its
+  list, when a publish could start after a failed build, and when another
+  workflow uses the publishing secrets. It needs Python 3 with PyYAML and is
+  not part of `make verify`.
+- CI runs every job on every pull request, and a new last job, `All gates`,
+  fails unless all the others succeeded, so a branch rule can require that one
+  check. Until now a pull request that changed only documentation skipped
+  `ci.yml` and ran a smaller workflow, `site-docs.yml`, which is removed. A
+  pull request whose head commit says `[skip ci]` still runs nothing; once the
+  check is required, it cannot be merged until a commit without it is pushed.
+  `make ci:check` fails when `All gates` does not wait for every job or could
+  be missing from a pull request. It needs Python 3 with PyYAML, and jq, and is
+  not part of `make verify`.
 
 ## [0.3.0] - 2026-10-14
 

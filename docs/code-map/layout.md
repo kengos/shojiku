@@ -229,7 +229,9 @@ Wire types stay in core; content measurement stays in layout.
   `decoration/dash.rs` (`dash_pattern`, the pure
   keyword→interval table, floored); `decoration/radius.rs`
   (`corner_radius`/`resolve_corners` — `borderRadius` → `Corners`, per-axis
-  `%`, hostile values → square; `warn_radius_ignored` shared reporter).
+  `%`, hostile values → square; `warn_radius_ignored` shared reporter);
+  `decoration/side_colors.rs` (`one_color` — whether the four sides draw one
+  colour, also asked for a table's inner grid).
 - `engine/flex/child.rs` — placing and measuring ONE flex/grid child
   (`flex_child_atom` + the parked `measure_row_cross`), split from `flex.rs`
   for the line budget.
@@ -304,7 +306,10 @@ Wire types stay in core; content measurement stays in layout.
   share-based behavior. `engine/intrinsic/leaf.rs` — the measured kinds:
   horizontal plain text (widest authored line, shaped through
   `run_width`) and containers (Σ children + gaps in a `row`, the widest
-  in a `column`; collapsed children skipped).
+  in a `column`; collapsed children skipped). `outer_max_content` — the
+  width one child or cell takes (`w` or max-content, within its non-`%`
+  `minWidth`/`maxWidth`, plus side margins), shared by the container walk
+  and the grid's `auto` columns.
 - `engine/link.rs` — `link:`: `resolve_link` (scope-aware interpolation) +
   `check_link_url` (scheme allowlist + length/control/7-bit-ASCII gates, then
   `URI_EXCLUDED` bytes and an `@` in the `http`/`https` authority; each check
@@ -368,8 +373,8 @@ Wire types stay in core; content measurement stays in layout.
   `engine/grid/cells.rs` (`plan_cells` — the assignment pre-pass, run
   ONCE because `clamped_spans` warns; it carries each child's `FlexKind`
   so the later passes are handed the classification rather than
-  re-deriving it. `auto_column_widths` — per-column max-content,
-  single-column cells only; `measure_auto_rows` — the parked pass that
+  re-deriving it. `auto_column_widths` — per-column widest
+  `outer_max_content`, single-column cells only; `measure_auto_rows` — the parked pass that
   gives the `fr` ROW split the auto rows' heights, single-row cells only
   (a span's contribution is genuinely circular there, unlike on the
   column axis); `spec_columns`, which clamps SILENTLY since
@@ -620,8 +625,8 @@ Wire types stay in core; content measurement stays in layout.
   category as `visible:`, and a defensible future widening, but not one
   the field makes today). (Skip-serialized, so the wire is byte-unchanged
   for a document that triggers neither; a COLLAPSED item emits no
-  `PlacedBox` at all.) `PlacedBox.linked` = a PDF link annotation will land
-  on this placement, so a canvas can mark it — also an ENUMERATION (the
+  `PlacedBox` at all.) `PlacedBox.linked` = the placement's drawn items
+  carry a link (clipping does not change it), so a canvas can mark it — also an ENUMERATION (the
   item's own gated `link:`, or any one of a rich item's span links), also
   skip-serialized. Stamped by the atom builders through `engine/link.rs`'s
   `linked`, and CLEARED by `visibility::blank`/`blank_since` beside
@@ -640,10 +645,13 @@ Wire types stay in core; content measurement stays in layout.
   both backends draw decorations from and render-pdf's `annot.rs` takes
   link rectangles from);
   `tree/affine.rs` (`italic_skew`, `rotate_cw90_about`, `scale_about`,
-  f64 `Affine`s; both backends narrow them to f32 in `affine_transform`); corner/dash vocabulary in `tree/round.rs` (`Corners`,
-  `Dash`, `rounded_rect_cmds` — the ONE rounded-rect path both renderers
+  f64 `Affine`s; both backends narrow them to f32 in `affine_transform`); corner vocabulary in `tree/round.rs` (`Corners`,
+  `rounded_rect_cmds` — the ONE rounded-rect path both renderers
   replay; `rect_cmds`, the square-corner outline its square branch
-  returns and both backends' `rect_path` builds from). Shapes carry
+  returns and both backends' `rect_path` builds from); stroke vocabulary
+  in `tree/stroke.rs` (`Dash`; **`visible_stroke`** → `VisibleStroke`, the ONE
+  rule both renderers read for whether a stroke paints and whether its dash
+  is used). Shapes carry
   radius/dash/opacity/link; `LayoutItem::Path` (form marks),
   `LayoutItem::Clip` (the one nested node, renderer recursion capped);
   `TextBlock` carries spacing/trim/synthetics/`decorations` (a list: both

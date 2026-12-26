@@ -177,7 +177,7 @@ the configured template root:
 app/templates/
   receipt_ja/
     templates.yml     (required)
-    definitions.yml   (optional)
+    definitions.yml   (optional; you can give it another name, see below)
     assets/           (optional — bundled images resolve against it)
 ```
 
@@ -188,15 +188,49 @@ where they would resolve, so a name that works in development works in
 production. A name that resolves outside the root through a symlink is
 refused after canonicalization.
 
+`templates.yml` and `definitions.yml` must be inside the root too, after
+every link is followed. A link to another place in the root works, and so
+does a root that is itself a link. A `templates.yml` that leads out of the
+root is a failed result of kind `template_escapes_root`, and a
+`definitions.yml` that does is `definitions_escapes_root`. If your
+templates are links to files kept elsewhere, keep those files inside the
+root, or make the directory that holds them the root.
+
 Every one of those is a *failed result*: a hostile name is a fact about
 the request, not a bug in your program. A name that is not a String at
 all is the other thing, and raises.
+
+### Naming the definitions file
+
+If your definitions file has another name, for example because another
+tool reads the same file, say so once for the whole template root:
+
+```ruby
+client = Shojiku::Client.new(
+  templates: "app/templates",
+  definitions_file: "definitions.json"
+)
+```
+
+- **Once you name a file, every template must have it.** A template
+  without it is a failed result of kind `definitions_unreadable`, as is a
+  file that cannot be read or is not UTF-8. To require
+  `definitions.yml`, name it here.
+- **Templates can share one file through a link inside the root**, such as
+  `app/templates/receipt_ja/definitions.json` →
+  `../_shared/definitions.json`. A link that leads out of the root is a
+  failed result of kind `definitions_escapes_root`.
+- The name follows the rules for template names, and a name made only of
+  dots and spaces, such as `..`, is refused too. It is your application's
+  setting rather than part of a request, so a bad one raises
+  `Shojiku::UsageError` from `Client.new`.
 
 ## Configuration
 
 ```ruby
 Shojiku::Client.new(
   templates: "app/templates",   # the template root
+  definitions_file: "definitions.json", # only if yours is not definitions.yml
   font_dirs: ["vendor/fonts"],  # extra font-pack search directories
   locale_dirs: ["vendor/locales"],
   lang: "ja-JP",                # overrides the template's own default
@@ -224,6 +258,7 @@ initializer expects:
 ```ruby
 Shojiku.configure do |config|
   config.templates = "app/templates"
+  config.definitions_file = "definitions.json" # only if yours is not definitions.yml
   config.lang = "ja-JP"
   config.logger = Rails.logger
 end

@@ -50,8 +50,13 @@ object form reserves room for internal destinations later.
   `link` on a `spans` item reaches every span; a span's own `link`
   overrides it for that span's runs.
 - Links survive pagination (each fragment of a long flow text stays
-  clickable) and `textOverflow: clip` / `overflow: hidden` (the visible
-  part annotates; note the annotation rect itself is not pixel-clipped).
+  clickable).
+- **Clipped content**: where `textOverflow: clip`, `overflow: hidden` or an
+  image's `fit: cover` cuts a linked item, the activation area is cut to
+  the same box, and an item that is cut away completely has no link in the
+  PDF. An annotation is a rectangle, so a box with `borderRadius` cuts the
+  area to the rectangle around it: the small parts outside its rounded
+  corners stay clickable.
 - **URL gate** (resolved value, params are untrusted): only `http:` /
   `https:` / `mailto:` / `tel:` schemes, no control characters, at most
   2048 bytes. Anything else warns and drops the link — the document
@@ -69,7 +74,9 @@ object form reserves room for internal destinations later.
   which is what the Designer marks a linked item by. The flag addresses the
   ITEM, so a rich block whose second span carries the link is marked once, at
   the block — and a URL the gate below rejected is not marked at all, since
-  the PDF will carry no annotation for it either.
+  the PDF will carry no annotation for it either. The flag says that the
+  item has a URL and does not depend on clipping: an item that a container
+  cuts away completely is still marked, though the PDF has no link for it.
 - `http`, `https`, `mailto` and `tel` only (`unsupported_link_scheme`), 2048
   bytes maximum (`link_url_too_long`), and an empty URL drops the link
   (`empty_link_url`) while the item still renders.

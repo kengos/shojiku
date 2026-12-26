@@ -13,13 +13,17 @@ namespace Shojiku;
  * keeps the precedence rules in one readable place instead of spread across a
  * constructor.
  *
- * Everything is built lazily and memoized: a bytes-first application never
- * configures a template root, and demanding one at construction would refuse
- * a legitimate client.
+ * The collaborators are built lazily and memoized: a bytes-first application
+ * never configures a template root, and demanding one at construction would
+ * refuse a legitimate client. Two are built at once: the engine (see
+ * {@see self::engine()}), and {@see DefinitionsFile}, which needs nothing but
+ * the setting, so that a name no template could use is reported when the client
+ * is built, template root or not, and before the engine is looked for.
  */
 final class Settings
 {
     private readonly Configuration $config;
+    private readonly DefinitionsFile $definitionsFile;
     private readonly Engine $engine;
     private ?string $lang;
     private ?Env $env = null;
@@ -35,6 +39,7 @@ final class Settings
     {
         $this->config = Configuration::global()->merge($overrides);
         $this->lang = $this->config->lang;
+        $this->definitionsFile = new DefinitionsFile($this->config->definitionsFile);
         $this->engine = new Engine(
             new Binary($this->config->binary, $this->env()),
             $this->env(),
@@ -114,7 +119,7 @@ final class Settings
         }
         $this->rootResolved = true;
         $root = $this->config->templates ?? $this->env()->get('SHOJIKU_TEMPLATE_ROOT');
-        $this->templateRoot = $root === null ? null : new TemplateRoot($root);
+        $this->templateRoot = $root === null ? null : new TemplateRoot($root, $this->definitionsFile);
 
         return $this->templateRoot;
     }

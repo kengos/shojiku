@@ -13,7 +13,7 @@ use shojiku_core::{
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::super::Ctx;
-use super::super::decoration::SideBorders;
+use super::super::decoration::{SideBorders, one_color};
 use super::{GridBorder, TABLE_BORDER_WIDTH};
 
 /// Folds one optional property over an item's style layers (named styles
@@ -65,7 +65,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let color_sides = color.as_ref().map(shojiku_core::BorderColor::sides);
         let grid_color = color_sides
             .as_ref()
-            .and_then(|s| s.iter().all(|c| *c == s[0]).then(|| s[0].clone()))
+            .and_then(|s| one_color(s).then(|| s[0].clone()))
             .flatten();
         let (width, outer) = match authored_width {
             None => (TABLE_BORDER_WIDTH, None),

@@ -183,8 +183,14 @@ layout has no use for them as data: the values of unset keys outside `Style`
 (`effects.rs`). Layout does not read those two; tests that lay items out hold
 them to it. The catalog generator writes all of them onto
 the nodes as keywords (`reference/facts.rs`), so the catalog and the guard
-cannot disagree; the Designer still carries hand copies until it reads the
-catalog. These choices in that mapping are deliberate:
+cannot disagree. The Designer reads its key lists, initial values, the
+ranges of its stroke-width and letter-spacing fields, the capabilities of
+its typesetting keys, of `opacity` and of the values that came later than their
+choice, and where one of its style keys or `box.padding` has no effect or a
+smaller one from the catalog. Which capability gates a whole control is still
+written in the Designer by hand. The Designer still offers a text with spans the
+`textOverflow` values that `x-shojiku-inert-values` lists for it. These choices
+in that mapping are deliberate:
 
 - **No `default`.** JSON Schema's `default` is what a form generator writes
   into the document, and a written `fontSize: 10` stops the key inheriting

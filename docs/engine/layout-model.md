@@ -102,8 +102,9 @@ envelope (`{ engine, document, boxes, margin }`) for Designer overlays;
 Two flags ride each placement, both skipped when false and both
 ENUMERATIONS of their causes rather than predicates: `hidden` (the box is
 reserved and the document decided nothing paints there — see
-[visible.md](visible.md) and [table.md](table.md)) and `linked` (a PDF link
-annotation will land here — see [link.md](link.md); capability key
+[visible.md](visible.md) and [table.md](table.md)) and `linked` (the
+item carries a link, whether or not a container cuts it away — see
+[link.md](link.md); capability key
 `inspect.boxes.linked`).
 
 `path` is the box's stable structural address in the same grammar the

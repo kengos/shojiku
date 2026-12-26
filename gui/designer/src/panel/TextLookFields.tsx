@@ -13,12 +13,14 @@ import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { SelectField } from './choiceFields';
 import { DecorationChecks } from './DecorationChecks';
+import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
 import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import { styleOptionLabel } from './styleLabels';
 import { letterSpacingOp, letterSpacingStepOp } from './textLookOps';
+import { combinedDecorationOffered } from './valueChoices';
 
 /** A closed select's options plus the AUTHORED value when the list does not
  * carry it — a legal value from a newer engine or a hand edit must show as
@@ -68,6 +70,7 @@ export function TextLookFields({
   };
   const spacing = effectiveValueIn(ctx, 'letterSpacing');
   const spacingShown = spacing.own;
+  const spacingUnset = engineDefault('letterSpacing', type);
   const spacingOffered =
     itemTakesStyle(type, 'letterSpacing') && hasCapability(capabilities, 'style.letterSpacing');
   // A table takes the key too, but its text section already has the control, with
@@ -83,13 +86,15 @@ export function TextLookFields({
           <StepperField
             label={t('panel.field.letterSpacing')}
             value={spacingShown}
-            placeholder="0"
+            placeholder={spacingUnset}
             unit="pt"
             unitHint={t('panel.field.letterSpacing.units')}
             canStep={spacingShown === '' || readLength(spacingShown) !== null}
             stepHint={isRelativeLength(spacingShown) ? t('stepper.relativeUnit') : undefined}
             onCommit={(v) => dispatch(letterSpacingOp(path, spacing.own, v))}
-            onStep={(dir) => dispatch(letterSpacingStepOp(path, spacing.own, spacingShown, dir))}
+            onStep={(dir) =>
+              dispatch(letterSpacingStepOp(path, spacing.own, spacingShown, dir, spacingUnset))
+            }
           />
           <OriginBadge effective={spacing} onNavigate={onNavigate} />
         </div>
@@ -100,7 +105,7 @@ export function TextLookFields({
           path={path}
           controller={controller}
           ctx={ctx}
-          combined={hasCapability(capabilities, 'style.textDecoration.combined')}
+          combined={combinedDecorationOffered(capabilities)}
           onNavigate={onNavigate}
         />
       ) : null}

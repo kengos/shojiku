@@ -26,7 +26,7 @@ pub(super) const KEYS: &[&str] = &[
     // Explicit flow page break (fresh-page no-op, so breaks collapse).
     "page_break",
     // Form marks — box-inscribed ellipse (circled-text / decoration) and a
-    // checkbox (always-drawn frame + params-driven check); presence binds
+    // checkbox (frame + params-driven check); presence binds
     // via `data: { key, equals }`, geometry stays template-fixed.
     "ellipse",
     "checkbox",
@@ -47,8 +47,8 @@ pub(super) const KEYS: &[&str] = &[
     // `…cell.items[1]`, `…columns[2]`); `id` becomes an optional alias.
     // The GUI canvas hit-tests every item without GUI-side id injection.
     "inspect.boxes.all_items",
-    // A placed box says whether it will carry a PDF link annotation, so a
-    // canvas can show WHERE the links are without opening every item. The
+    // A placed box says whether what it draws carries a link, so a canvas
+    // can show WHERE the links are without opening every item. The
     // flag reports the RESOLVED, gate-passed link — a rejected URL and a
     // hidden item both report false, matching what the PDF will contain.
     "inspect.boxes.linked",

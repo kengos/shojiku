@@ -39,6 +39,7 @@ ATTRIBUTES = (
     "strict",
     "providers",
     "env",
+    "definitions_file",
 )
 
 
@@ -55,6 +56,7 @@ class Config:
         self.strict: bool = False
         self.providers: dict[str, Any] = {}
         self.env: bool = True
+        self.definitions_file: str | None = None
 
     def merge(self, overrides: dict[str, Any]) -> Config:
         """A copy with ``overrides`` applied — one client's resolution step.

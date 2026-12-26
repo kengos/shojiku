@@ -7,7 +7,6 @@ import {
   decorationToggleOp,
   letterSpacingOp,
   letterSpacingStepOp,
-  MAX_LETTER_SPACING_PT,
   opacityOp,
   opacityPercent,
   opacityStepOp,
@@ -53,17 +52,10 @@ describe('letterSpacingOp', () => {
   });
 
   it('refuses a percentage (a parse error), garbage, and past the engine bound', () => {
-    for (const bad of [
-      '10%',
-      'wide',
-      '1e2',
-      String(MAX_LETTER_SPACING_PT + 1),
-      '-1001',
-      '1'.repeat(17),
-    ]) {
+    for (const bad of ['10%', 'wide', '1e2', '1001', '-1001', '1'.repeat(17)]) {
       expect(letterSpacingOp(P, '', bad)).toBeNull();
     }
-    expect(letterSpacingOp(P, '', String(MAX_LETTER_SPACING_PT))).not.toBeNull();
+    expect(letterSpacingOp(P, '', '1000')).not.toBeNull();
   });
 });
 

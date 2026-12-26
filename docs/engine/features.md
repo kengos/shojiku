@@ -601,8 +601,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `ImageShape`.
 - **PDF backend** emits one borderless URI-action annotation per line
   rect (per run for rich), or the image draw box, after the page's
-  surface closes; clip groups recurse with the same depth cap and
-  fail-closed degenerate-rect guards as drawing. PNG ignores links (no
+  surface closes; each rect is cut to the area its clip groups leave
+  visible, and none is written when no area is left or the group itself
+  draws nothing. PNG ignores links (no
   annotation surface; links have no visual form) — the box index carries a
   per-placement `linked` flag instead, which is how a Designer marks a linked
   item over a PNG preview. Capability key `link.url`.
@@ -1123,9 +1124,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   Styled by the unified `Style` decoration subset (+ `styleNames`);
   when no layer authors `borderWidth` the outline defaults to 1 pt
   black — a mark's visible geometry is its function.
-- **`type: checkbox`**: an always-drawn stroked frame (chrome) plus a
-  check mark (an open round-stroked polyline) drawn when `checked: true`
-  or `data:` matches (`data` wins over `checked`).
+- **`type: checkbox`**: a stroked frame (chrome) drawn whether or not the
+  box is checked, plus a check mark (an open round-stroked polyline) drawn
+  when `checked: true` or `data:` matches (`data` wins over `checked`).
 - **Params-conditional item presence `visible: { key, equals?, scope?, collapse? }`**
   on EVERY item type: the form-mark predicate above, generalized to the whole
   item vocabulary (type-strict equality, array-contains multi-select, a bare
@@ -1205,19 +1206,20 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   lookup alias on top (geometry is identical with or without it). The
   renderer contract never sees the sidecar. Capability
   key `inspect.boxes.all_items`.
-- **A placement says whether a link will land on it** (`linked: true`), so a
-  canvas can show WHERE the hyperlinks are instead of asking the author to
-  select every item in turn. Like `hidden` it is an ENUMERATION of causes, not
-  a predicate over "the item authored a `link:`": the item's own `link:`
-  resolved and passed the URL gate, or at least one of a rich item's `spans:`
-  did — the ITEM is stamped either way, since the box addresses the item and
-  not the run. Three things involving a `link:` are deliberately unstamped: a
-  URL the gate REJECTED (a box promising a link the PDF will not carry is
-  worse than no mark at all), anything inside a hidden item (whose drawn
-  content was dropped, so there is nothing for an annotation to sit on), and a
-  collapsed item, which emits no box. It follows that the flag cannot be
-  derived from the document: two `repeat` elements share one structural path
-  and one may resolve a valid URL where the other does not. Skipped when
+- **A placement says whether it carries a link** (`linked: true`), so a canvas
+  can show WHERE the hyperlinks are instead of asking the author to select
+  every item in turn. Like `hidden` it is an ENUMERATION of causes, not a
+  predicate over "the item authored a `link:`": the item's own `link:` resolved
+  and passed the URL gate, or at least one of a rich item's `spans:` did — the
+  ITEM is stamped either way, since the box addresses the item and not the run.
+  Three things involving a `link:` are deliberately unstamped: a URL the gate
+  REJECTED (a box promising a link the PDF will not carry is worse than no mark
+  at all), anything inside a hidden item (whose drawn content was dropped, so
+  there is nothing for an annotation to sit on), and a collapsed item, which
+  emits no box. It follows that the flag cannot be derived from the document:
+  two `repeat` elements share one structural path and one may resolve a valid
+  URL where the other does not. Clipping does not change the flag: an item cut
+  away completely keeps it, though the PDF has no link there. Skipped when
   false, so a link-free document's wire is byte-identical. Capability key
   `inspect.boxes.linked`.
 - **An input-size bound on every authored-wire door** (16 MiB,
@@ -1773,7 +1775,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   ignored** — run
   with `--all-features` so a feature-gated optional dependency cannot
   ride in unchecked), trivy on the Docker job, Dependabot weekly,
-  **coverage blocking at 100% lines**; doc-only changes skip CI.
+  **coverage blocking at 100% lines**; every pull request runs the whole
+  CI, and its job `All gates` fails unless every other job succeeded.
 - **Key catalog + drift gate**: the per-key facts of the authorable wire
   are derived from the parser as a JSON Schema document, committed at
   `engine/authoring/reference/catalog.schema.json` and embedded as

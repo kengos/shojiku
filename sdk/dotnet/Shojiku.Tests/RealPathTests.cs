@@ -4,6 +4,7 @@
 // Driven through the client, because what matters is which template is used or
 // how the request is refused. Most of these cases run in the Go and JS suites too.
 
+using System.Diagnostics;
 using Xunit;
 
 namespace Shojiku.Tests;
@@ -154,11 +155,139 @@ public sealed class RealPathTests : ShojikuTest, IDisposable
     }
 
     [Fact]
+    public void ALinkToItselfIsNotFoundAndSaysWhy()
+    {
+        Link(At("receipt"), "receipt");
+
+        var failure = Engine.Client(templates: scratch).Generate("receipt").Failure!;
+
+        Assert.Equal(
+            (Step.Generate, "template_not_found", "no template by that name", "io"),
+            (failure.Step, failure.Kind, failure.Message, failure.Cause!.Kind));
+        Assert.StartsWith("more than 40 links ", failure.Cause.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void ALinkToNothingIsNotFound()
     {
         Link(At("receipt"), "absent");
 
         Assert.Equal("template_not_found", Outcome(scratch));
+    }
+
+    [Fact]
+    public void ALinkToAFileOutsideTheRootIsNotFound()
+    {
+        // No template is a file, so where it is does not come into it.
+        var root = MakeDirectory("root");
+        File.WriteAllText(At("file"), string.Empty);
+        Link(At("root", "receipt"), At("file"));
+
+        Assert.Equal("template_not_found", Outcome(root));
+    }
+
+    [Theory]
+    [InlineData("../../outside/templates.yml")]
+    [InlineData("../../root-evil/templates.yml")]
+    [InlineData("../hop/templates.yml")]
+    [InlineData("../../outside")]
+    [InlineData(null)]
+    public void ATemplateFileThatLinksOutOfTheRootIsRefused(string? target)
+    {
+        Plant("outside");
+        Plant("root-evil");
+        MakeDirectory("root", "receipt");
+        Link(At("root", "hop"), "../outside");
+        Link(At("root", "receipt", "templates.yml"), target ?? At("outside", "templates.yml"));
+        // Out of the root too, and not what is reported: templates.yml comes first.
+        Link(At("root", "receipt", "definitions.yml"), "../../outside/templates.yml");
+
+        var result = Engine.Client(templates: At("root")).Generate("receipt");
+
+        Assert.Empty(result.Diagnostics);
+        var failure = result.Failure!;
+        Assert.Equal(
+            (Step.Generate, "template_escapes_root", "the template resolves outside the template root"),
+            (failure.Step, failure.Kind, failure.Message));
+        Assert.Null(failure.Cause);
+    }
+
+    [Theory]
+    [InlineData("../_shared/templates.yml")]
+    [InlineData(null)]
+    public void ATemplateFileThatLinksInsideTheRootIsUsed(string? target)
+    {
+        Plant("root", "_shared");
+        MakeDirectory("root", "receipt");
+        Link(At("root", "receipt", "templates.yml"), target ?? At("root", "_shared", "templates.yml"));
+        Link(At("current"), "root");
+
+        Assert.Equal("used", Outcome(At("root")));
+        Assert.Equal("used", Outcome(At("current")));
+    }
+
+    [Theory]
+    [InlineData("../../outside/templates.yml")]
+    [InlineData("templates.yml")]
+    public void ATemplateFileWhoseLinkLeadsNowhereIsUnreadable(string target)
+    {
+        MakeDirectory("root", "receipt");
+        Link(At("root", "receipt", "templates.yml"), target);
+
+        var failure = Engine.Client(templates: At("root")).Generate("receipt").Failure!;
+
+        Assert.Equal(
+            (Step.Generate, "template_unreadable", "the template could not be read", "io"),
+            (failure.Step, failure.Kind, failure.Message, failure.Cause!.Kind));
+    }
+
+    // A release switch: a link moves to an empty directory while a template is
+    // being read, and the rest still comes from where the link led at first.
+    [Theory]
+    [InlineData("current", null)]
+    [InlineData("current", "definitions.yml")]
+    [InlineData("one/receipt", "definitions.yml")]
+    public async Task WhereALinkLedIsKeptToWhenItMovesMeanwhile(string moved, string? definitionsFile)
+    {
+        var receipt = MakeDirectory("one", "first");
+        MakeDirectory("empty");
+        MakeDirectory("one", "empty");
+        Link(At("one", "receipt"), "first");
+        var fixture = Path.Combine(EngineFixture.Templates, "receipt");
+        File.Copy(Path.Combine(fixture, "definitions.yml"), Path.Combine(receipt, "definitions.yml"));
+        Link(At("current"), "one");
+        using var client = new ShojikuClient(
+            templates: At("current"),
+            fontDirs: [Repo.FontDir],
+            localeDirs: [Repo.LocaleDir],
+            library: Engine.Library,
+            env: false,
+            definitionsFile: definitionsFile);
+
+        // Reading a FIFO waits for its writer, which moves the link first.
+        var fifo = Path.Combine(receipt, "templates.yml");
+        const string Script = "mkfifo \"$1\"; echo; exec 3>\"$1\"; ln -sfn empty \"$2\"; cat \"$3\" >&3";
+        var start = new ProcessStartInfo("sh") { RedirectStandardOutput = true };
+        foreach (var argument in new[] { "-c", Script, "sh", fifo, At(moved), Path.Combine(fixture, "templates.yml") })
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        using var writer = Process.Start(start)!;
+        try
+        {
+            await writer.StandardOutput.ReadLineAsync();
+            var result = await client
+                .GenerateAsync("receipt", new { customer = new { name = "x" } })
+                .WaitAsync(TimeSpan.FromSeconds(10));
+
+            Assert.True(result.Success, result.Failure?.Message);
+            Assert.Equal("empty", new DirectoryInfo(At(moved)).LinkTarget);
+        }
+        finally
+        {
+            writer.Kill();
+        }
     }
 
     [Fact]

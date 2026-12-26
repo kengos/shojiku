@@ -97,11 +97,6 @@ fn items() -> Vec<(&'static str, Value)> {
 
 /// A side a per-side map leaves out: no space and no border, and a side that
 /// has a width is solid black.
-///
-/// One thing tells an unset side colour from a written `#000000`: decoration
-/// compares the colours as written, so a uniform border with only some sides
-/// written black counts as mixed and drops its `borderRadius`,
-/// and each side is dashed on its own.
 fn sides() -> Vec<(&'static str, Value)> {
     vec![
         ("EdgeMapRepr.top", json!(0)),
