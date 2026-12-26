@@ -8,14 +8,13 @@
 // Designer-local dialog state — stays here, as do the cross-concern values the
 // shell children thread. The shell children stay presentational.
 
-import type { Op } from '@shojiku/designer-core';
-import { useCallback } from 'react';
 import { useAdvisories } from './hooks/useAdvisories';
 import { useBlocks } from './hooks/useBlocks';
 import { useCanvasWiring } from './hooks/useCanvasWiring';
 import { useChromeDialogs } from './hooks/useChromeDialogs';
 import { useContainerMarks } from './hooks/useContainerMarks';
 import { useCopilot } from './hooks/useCopilot';
+import { useDiagnosticFix } from './hooks/useDiagnosticFix';
 import { useDocumentCore } from './hooks/useDocumentCore';
 import { useDocViews } from './hooks/useDocViews';
 import { useEditorPrefs } from './hooks/useEditorPrefs';
@@ -100,11 +99,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     refuseCopy: selectionOps.refuseCopy,
   });
 
-  // A diagnostics quick-fix: the fix model already built the op batch; one
-  // transactional `applyAll` lands it as a single undo step. Diagnostics re-derive
-  // on the next render, so the fixed row drops on its own — no manual refresh.
-  const { applyAll } = editor;
-  const applyDiagnosticFix = useCallback((ops: readonly Op[]) => void applyAll(ops), [applyAll]);
+  const applyDiagnosticFix = useDiagnosticFix(editor.applyAll);
 
   const marks = useContainerMarks({
     selection: editor.selection,
