@@ -464,7 +464,8 @@ both subprocess SDKs script.
 - `src/` PSR-4 (`Shojiku\`), one class per file. Names match ruby's
   file-for-file, PascalCased: `Client/Settings/Configuration/Outcome/Request/
   Sources/Lockdown/Log/Engine/Binary/TemplateRoot/Env/Result/Failure/
-  Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version`, with
+  Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version/NameRules/
+  DefinitionsFile`, with
   `Binary` as the `Library` analogue (it finds a BINARY, not a cdylib).
   PSR-4's one-class-per-file rule splits what ruby keeps together:
   `Exception/*` (five exceptions + the marker interface they implement),
@@ -494,18 +495,28 @@ both subprocess SDKs script.
   `EngineFailureException` — the third failure shape a subprocess has, distinct
   from the contract's two levels because nobody determined anything about the
   document.
-- `TemplateRoot.php` — the same union-of-platforms rules, resolving to PATHS
+- `NameRules.php` — the union-of-platforms rules as a calculation (name in,
+  reason or null out), shared with the definitions file name.
+- `TemplateRoot.php` — those rules applied to a name, resolving to PATHS
   rather than bytes (the CLI reads files; a copy would only add a rewrite).
   `realpath()` returns FALSE rather than raising for a missing path, and
   containment is a structural parent test.
+- `DefinitionsFile.php` — the configured definitions file name as a value: the
+  name, and whether every template must have it (a name somebody set). A
+  calculation; refuses unusable names with `UsageException`. `Settings` builds
+  it before the engine is looked for and hands it to `TemplateRoot`.
+- `Utf8File.php` — why a file cannot be read as strict UTF-8, or null; in
+  blocks, through PCRE's `/u`, no extension. Only a REQUIRED definitions file
+  is checked, and the CLI is then handed the resolved path.
 - `LocalPem.php` — the material lives in a private static `\WeakMap` keyed by
   the provider, not in properties: PHP has four dump functions and
   `__debugInfo()` covers one. Plus `__toString()` and `#[\SensitiveParameter]`
   (which is what keeps a constructor argument out of a stack trace).
-- `tests/` — phpunit against the REAL binary, 20 suites / **213 tests**
-  mirroring ruby's 19 spec files (`Concurrency` has no meaning for a
+- `tests/` — phpunit against the REAL binary, 22 suites / **349 tests**
+  mirroring ruby's spec files (`Concurrency` has no meaning for a
   single-threaded subprocess SDK and is replaced by `Workspace`; `Subprocess`
-  is added for the transport's own failure modes), 100% line coverage. `EngineFixtures` is the
+  is added for the transport's own failure modes, `Utf8File` for the block
+  edges of the UTF-8 check), 100% line coverage. `EngineFixtures` is the
   `spec_helper` + `engine_fixtures` equivalent; `StubBinary` writes a shell
   script that stands in for the engine, for the "what if the thing on the
   other end is not what we think" cases only. Fixture templates are copies of
@@ -563,7 +574,8 @@ both subprocess SDKs script.
 - ONE flat package (`package shojiku`) at the module root, so `./...` is that
   package alone and the coverage profile has nothing else in it. File names
   match php's classes: `client / settings / config / options / outcome /
-  request / sources / lockdown / log / engine / binary / templateroot / env /
+  request / sources / lockdown / log / engine / binary / templateroot / namerules /
+  definitionsfile / env /
   result / failure / diagnostic / artifact / verification / localpem /
   report / workspace / errors / text / version`, plus `verify_options.go`
   (the anchor forms) and `doc.go` (the package's three-things-to-know
@@ -582,10 +594,18 @@ both subprocess SDKs script.
   environment composed by `env.go`. `requireReport` is the ABI check's
   counterpart — one `capabilities` call per binary, MUTEX-guarded because a
   Go client is documented as safe for concurrent use.
-- `templateroot.go` — the same union-of-platforms rules, resolving to PATHS.
+- `namerules.go` — the union-of-platforms rules as a calculation (name in,
+  reason or "" out), shared with the definitions file name.
+- `templateroot.go` — those rules applied to a name, resolving to PATHS.
   `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
   answers a relative path with a relative one, and leaves `..` to it: only the
   start of the path goes through `filepath.Abs`, which removes `..` as text.
+- `definitionsfile.go` — the configured definitions file name as a value: the
+  name, and whether every template must have it (a name somebody set, `""`
+  included, which is refused). A calculation; `newSettings` builds it before
+  the engine is looked for and hands it to `templateRoot`, which for a
+  required file proves it inside the root, regular and `utf8.Valid`, then
+  passes the RESOLVED path to the CLI.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the

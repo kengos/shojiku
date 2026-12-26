@@ -96,6 +96,50 @@ Keeping them apart is deliberate. A signature that does not verify is a
 never told a forgery is fine. `result.Err()` is there for scripts that
 want one branch instead of two.
 
+## Templates
+
+Template names are **identifiers, never paths**. A name resolves against
+the configured template root:
+
+```text
+app/templates/
+  receipt_ja/
+    templates.yml     (required)
+    definitions.yml   (optional; you can give it another name, see below)
+    assets/           (optional — bundled images resolve against it)
+```
+
+Names containing a path separator, a drive letter, a UNC prefix, a
+control character, or a reserved Windows device name (`CON`, `NUL`,
+`COM1`, …) are refused on **every** platform, and a name that resolves
+outside the root, through a symlink or `..`, is refused too. Each of those
+is a *failed result*.
+
+### Naming the definitions file
+
+If your definitions file has another name, for example because another
+tool reads the same file, say so once for the whole template root:
+
+```go
+client, err := shojiku.NewClient(
+    shojiku.WithTemplates("app/templates"),
+    shojiku.WithDefinitionsFile("definitions.json"),
+)
+```
+
+- **Once you name a file, every template must have it.** A template
+  without it is a failed result of kind `definitions_unreadable`, as is a
+  file that cannot be read or is not UTF-8. To require
+  `definitions.yml`, name it here.
+- **Templates can share one file through a link inside the root**, such as
+  `app/templates/receipt_ja/definitions.json` →
+  `../_shared/definitions.json`. A link that leads out of the root is a
+  failed result of kind `definitions_escapes_root`.
+- The name follows the rules for template names, and a name made only of
+  dots and spaces, such as `..`, is refused too. It is your application's
+  setting rather than part of a request, so a bad one, the empty string
+  included, is an `ErrUsage` error from `NewClient`.
+
 ## Templates the application already holds
 
 `Generate` resolves a template NAME against the configured root, with
@@ -119,6 +163,7 @@ apply here, because there is no root to be contained by.
 ```go
 shojiku.Configure(
     shojiku.WithTemplates("app/templates"),
+    shojiku.WithDefinitionsFile("definitions.json"), // only if yours is not definitions.yml
     shojiku.WithLang("ja-JP"),
     shojiku.WithStrict(true),
     shojiku.WithProviders(map[string]shojiku.Provider{"invoice": signer}),

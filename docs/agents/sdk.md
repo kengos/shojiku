@@ -261,7 +261,7 @@ exactly why the lookup must be hardened:
 A template's definitions are in `definitions.yml` unless the application
 names another file, such as `definitions.json`: the engine reads the text
 and does not care what the file is called. This is the decision for all
-seven SDKs; an SDK's README describes the option once that SDK has it.
+seven SDKs, and each SDK's README describes the option.
 
 - **One name for the whole root**, spelled `definitions_file` in the
   language's own casing, as a client argument and in the `configure` idiom.
