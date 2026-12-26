@@ -9,7 +9,7 @@ use crate::store::AssetKind;
 use crate::svg::parse_svg;
 use serde_json::Value;
 use shojiku_core::resolve_path;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
 use std::sync::Arc;
 
 use super::Origin;
@@ -20,7 +20,7 @@ pub(super) fn static_asset(
     policy: &AssetPolicy,
     root: AssetsRoot<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     match classify(src) {
         ImageSource::Remote(url) => {
@@ -45,7 +45,7 @@ pub(super) fn dynamic_asset(
     policy: &AssetPolicy,
     root: AssetsRoot<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     if policy.is_denied(item_id) {
         dynamic_denied(" for this item", path, diags);
@@ -83,7 +83,7 @@ pub(super) fn dynamic_value(
     policy: &AssetPolicy,
     root: AssetsRoot<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     match classify(raw) {
         ImageSource::Remote(url) => {
@@ -109,7 +109,7 @@ pub(super) fn dynamic_value(
     }
 }
 
-fn remote_rejected(url: &str, path: &str, diags: &mut Diagnostics) {
+fn remote_rejected(url: &str, path: &str, diags: &mut DiagnosticCollector) {
     diags.push(
         Diagnostic::new(Code::RemoteAssetUnsupported)
             .arg("url", url)
@@ -120,7 +120,7 @@ fn remote_rejected(url: &str, path: &str, diags: &mut Diagnostics) {
 /// Pushes `dynamic_image_denied` for a holder whose params-supplied image
 /// content the policy refuses. `scope` is the holder wording the message
 /// inserts (`" for this item"`, `" for this column"`, `" for this image"`).
-pub(super) fn dynamic_denied(scope: &str, path: &str, diags: &mut Diagnostics) {
+pub(super) fn dynamic_denied(scope: &str, path: &str, diags: &mut DiagnosticCollector) {
     diags.push(
         Diagnostic::new(Code::DynamicImageDenied)
             .arg("scope", scope)
@@ -154,7 +154,7 @@ fn report_inline(
     result: Result<AssetKind, ImageError>,
     origin: Origin,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     match result {
         Ok(kind) => Some(kind),
@@ -171,7 +171,7 @@ fn bundled_kind(
     root: AssetsRoot<'_>,
     origin: Origin,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     // No configured root is distinct from a load failure — an author with
     // no assets directory gets the actionable `assets_root_missing`.

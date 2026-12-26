@@ -69,9 +69,18 @@ definitions and in params does not count towards either limit.
 The layout has the same two limits for what it finds itself, and
 `layout_findings_omitted` counts the rest in the same way: a key that is
 missing in every row is reported once, and when it is past the limit it is
-counted once for each row. A render, preview or inspect lists what validation
-reported and then what the layout reported, each finding once, so a warning
-validation did not report can still appear there.
+counted once for each row.
+
+Preparing the images has the same two limits, and `asset_findings_omitted`
+counts the rest in the same way: a problem that several rows share is
+reported once, and when it is past the limit it is counted once for each row.
+A `cell_image_assets_capped` found after the first 1000 warnings is counted
+there and not listed.
+
+A render, preview or inspect lists what validation reported, then what
+preparing the images reported and then what the layout reported, each finding
+once, so a warning validation did not report can still appear there. An error
+in an image refuses the document before the layout runs.
 
 ## Parse errors
 
@@ -269,6 +278,7 @@ inline:
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset parser |
 | `cell_image_assets_capped` | per-element cell images (table columns + repeat/repeat_flow cells) over the shared 1000-load cap; the rest are skipped |
+| `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 <!-- rf:table:end -->
 
 ## Limitations

@@ -2222,3 +2222,8 @@
         "Code": "`cell_image_assets_capped`"
         "Meaning": "per-element cell images (table columns + repeat/repeat_flow cells) over the shared 1000-load cap; the rest are skipped"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
+    - keys: ["asset_findings_omitted"]
+      cells:
+        "Code": "`asset_findings_omitted`"
+        "Meaning": "preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path`"
+      reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"

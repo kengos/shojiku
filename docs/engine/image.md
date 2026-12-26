@@ -162,6 +162,7 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 | `svg_unsupported` | SVG constructs outside the subset, and coordinates, stroke widths or gradients past the coordinate range |
 | `length_out_of_range` | a `fit: none` or `cover` image would be drawn wider or taller than 1,000,000 pt; it is drawn at the `contain` size instead |
 | `cell_image_assets_capped` | per-element cell images (table columns + repeat cells) exceed the shared load cap; the rest are skipped |
+| `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 | `invalid_opacity` | out-of-range / non-finite `opacity`; draws opaque |
 
 Capability keys: `image`, `image.fit.cover_none` (the `cover` / `none` fit
