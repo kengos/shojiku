@@ -508,6 +508,12 @@ platform binaries.
   value, renaming or deleting a data item, renaming or deleting a format), it
   now says so in a bar above the page, the settings or the data items.
 
+- **Moving an item in the Designer no longer changes what a YAML alias
+  points at.** With two anchors of the same name in a template, moving an
+  item that held one of them, or an alias to one, could silently give an
+  alias the value of the other. Such a move is now refused and changes
+  nothing, as a move that left an alias without its anchor already was.
+
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
   `ellipsis`, such a block directly in the flow was split into a page per

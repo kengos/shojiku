@@ -99,23 +99,21 @@ files and `e2e/` excluded, with NO waiver list.
   source removal (same-seq the post-splice index; cross-seq the plain
   insertion index, admitting `length` to append, and clearing the flow
   flag of an empty destination exactly as `insertItem` does). Refuses
-  before any splice, so a failure is byte-exact: a bad path/kind/index,
+  before the move, so a failure is byte-exact: a bad path/kind/index,
   and `invalid_value` when `toPath` lies INSIDE the moved node (the
-  node would contain itself). ONE refusal is decided AFTER the splice and
-  rolled back: a move touching ANCHORS is verified by asking the library
-  to stringify — `eemeli/yaml` checks alias order there and throws, and
-  `serializeTemplate` is a bare `toString()`, so the result would be a
-  crashing SAVE rather than a diagnostic. That oracle is exact where a
-  boundary heuristic is not (a shared top-level `anchors:` block aliased
-  throughout is perfectly safe to move around), and it costs nothing for
-  a node carrying no anchors — which is every bundled template.
-  The containment walk needs no budget — a
-  parsed document is a TREE (an alias is a leaf node, not a back-edge),
-  and this check is what keeps it one.
-  Every splice runs inside `carried`, which hands the ENTRY'S part of
-  each touched block seq's head comment to its first entry for the move
-  and back after it (`headComment.ts`), so entry 0's comment travels like
-  any other's while a note about the list stays.
+  node would contain itself). The last refusal, `aliased`, is decided by a
+  TRIAL splice, taken back before anything else is touched: a move after which
+  some alias of the document points at another node, or at none
+  (`watchAliases`). The test is exact where a boundary heuristic is not (a
+  shared top-level `anchors:` block aliased throughout is safe to move
+  around), and it costs nothing for a node carrying no anchors — which is
+  every bundled template. The containment walk needs no budget — a parsed
+  document is a TREE (an alias is a leaf node, not a back-edge), and this
+  check is what keeps it one.
+  The move itself hands the ENTRY'S part of each touched block seq's head
+  comment to its first entry before the splice and back after it
+  (`headComment.ts`), so entry 0's comment travels like any other's while a
+  note about the list stays.
 - `anchors.ts` — what the document's YAML aliases point at, read-only.
   **`aliasTargets(doc)`** = every alias → its node (the last one before it
   with its name, as `eemeli/yaml` resolves; one walk).
@@ -125,8 +123,9 @@ files and `e2e/` excluded, with NO waiver list.
   `removeItem`, and a `setLeaf` that replaces a value (`setScalar` over a
   scalar keeps its anchor) — refuse on it before mutating, `aliased` +
   `ALIASED_REFUSAL`; an op whose `path` or `keys` go through an ALIAS is refused
-  with the same code by `opTarget.ts`. `touchesAnchors(node)` = whether a
-  subtree defines or uses an anchor (`moveItem`).
+  with the same code by `opTarget.ts`. **`watchAliases(doc, node)`**, called
+  before a move of `node`, returns the check to run after it: whether every
+  alias still points at the same node (`moveItem`).
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which
   `eemeli/yaml` parses onto the SEQ (`commentBefore`) where every later
   entry's sits on the entry. The author's blank line decides whose it is:
@@ -308,8 +307,8 @@ files and `e2e/` excluded, with NO waiver list.
   `serializeTemplate` fixed point.
 
 Tests are sibling-per-module (`keyOps.test.ts` = the five map-key ops,
-`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals and
-edits through an alias, through `Editor`, plus generated documents compared
+`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals, moves
+and edits through an alias, through `Editor`, plus generated documents compared
 with the `yaml` package's own resolution, `seqMove.test.ts` = what a
 SECOND sequence brings to `moveItem` plus whose the comment above a
 seq's first entry is (`headComment.ts`), `snippet.test.ts` =
