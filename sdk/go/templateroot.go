@@ -154,24 +154,6 @@ func (r *templateRoot) follow(
 	return resolved, nil, nil
 }
 
-// realPathInside follows every link in path and answers whether the result is
-// still inside the root, without deciding what a refusal is called. A root or
-// a path that cannot be followed at all is the error.
-func (r *templateRoot) realPathInside(path string) (resolved string, inside bool, err error) {
-	root, err := realPath(r.path)
-	if err != nil {
-		return "", false, err
-	}
-	resolved, err = realPath(path)
-	if err != nil {
-		return "", false, err
-	}
-	// STRUCTURAL, not a bare prefix compare: a sibling directory named
-	// `<root>-evil` starts with the root's own path.
-	inside = resolved == root || strings.HasPrefix(resolved, root+string(filepath.Separator))
-	return resolved, inside, nil
-}
-
 // realPath is path made absolute, with every link followed.
 //
 // filepath.EvalSymlinks answers a relative path with a relative one, unless

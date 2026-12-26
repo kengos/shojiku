@@ -453,6 +453,15 @@ platform binaries.
   `..shared`, was refused. In both, a root with `..` after a link, such as
   `current/../shared`, refused every template unless both readings of the
   path led to the same place.
+- **`borderRadius` no longer disappears when `borderColor` writes black on
+  only some sides.** A side that is left out is drawn black, but it counted as
+  another colour, so the border was drawn one side at a time with square
+  corners and the warning `border_radius_ignored`. An unset side now counts as
+  black, and `#FF0000` and `#ff0000` as one colour; a table whose sides differ
+  only that way now draws its inner lines in the colour instead of black. A
+  dashed or dotted border written that way now runs around the box as one
+  line, and a solid one with `opacity` no longer has corners darker than its
+  sides.
 
 - **Switching an item between data and text in the Designer keeps the whole
   binding.** Switching to text dropped `scope`, `placeholder` and a format the
