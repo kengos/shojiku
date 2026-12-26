@@ -36,7 +36,7 @@ import { StyleNamesPicker } from './StyleNamesPicker';
 import { readShapeStyle } from './shapeStyle';
 import {
   clearTextMarkOp,
-  DEFAULT_MARK_PADDING,
+  defaultMarkPadding,
   MARK_PADDING_PRESETS,
   markPaddingOp,
   readTextMark,
@@ -130,12 +130,12 @@ function TextMarkFields({ props, view }: { props: ItemPanelProps; view: TextMark
             <NumericComboField
               label={t('panel.textMark.padding')}
               value={view.paddingUnreadable ? t('panel.textMark.paddingUnreadable') : view.padding}
-              placeholder={DEFAULT_MARK_PADDING}
+              placeholder={defaultMarkPadding()}
               hint={paddingRefused ? t('panel.textMark.paddingRefused') : undefined}
               presets={[
                 {
                   value: '',
-                  label: DEFAULT_MARK_PADDING,
+                  label: defaultMarkPadding(),
                   note: t('panel.textMark.paddingDefault'),
                 },
                 ...MARK_PADDING_PRESETS.map((value) => ({ value })),

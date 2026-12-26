@@ -216,6 +216,82 @@ fn a_per_side_border_refuses_a_radius_and_says_so() {
     assert!(d.message.contains("per-side"), "{}", d.message);
 }
 
+/// The rects a border is drawn as, and whether its radius was reported as
+/// dropped.
+fn rounded(border_color: &str) -> (Vec<RectShape>, bool) {
+    let (doc, diags) = run_style(&format!(
+        "{{ borderWidth: 2, borderRadius: 6, borderColor: {border_color} }}"
+    ));
+    let dropped = diags
+        .items
+        .iter()
+        .any(|d| d.code == "border_radius_ignored");
+    (
+        rect_shapes(&doc.pages[0]).into_iter().cloned().collect(),
+        dropped,
+    )
+}
+
+#[test]
+fn sides_drawn_in_one_colour_keep_the_radius_however_they_are_written() {
+    let spellings = [
+        // An unset side is black.
+        (
+            r##"{ right: "#000000", bottom: "#000000", left: "#000000" }"##,
+            (0.0, 0.0, 0.0),
+        ),
+        (r##"{ top: "#000000" }"##, (0.0, 0.0, 0.0)),
+        (
+            r##"{ top: "#ff0000", right: "#FF0000", bottom: "#ff0000", left: "#FF0000" }"##,
+            (1.0, 0.0, 0.0),
+        ),
+    ];
+    for (border_color, colour) in spellings {
+        let (rects, dropped) = rounded(border_color);
+        assert_eq!(rects.len(), 1, "{border_color}");
+        let radius = rects[0].radius;
+        assert_eq!((radius.rx, radius.ry), (6.0, 6.0), "{border_color}");
+        assert_eq!(rects[0].stroke, Some(colour), "{border_color}");
+        assert!(!dropped, "{border_color}");
+    }
+}
+
+#[test]
+fn sides_drawn_in_two_colours_drop_the_radius() {
+    let (rects, dropped) = rounded(r##"{ top: "#ff0000" }"##);
+    assert_eq!(rects.len(), 4);
+    assert!(rects.iter().all(|r| r.radius.is_square()));
+    assert!(dropped);
+}
+
+#[test]
+fn a_dashed_border_with_one_side_unset_stays_one_rect() {
+    let (doc, _) =
+        run_style(r##"{ borderWidth: 2, borderStyle: dashed, borderColor: { left: "#000000" } }"##);
+    let rects = rect_shapes(&doc.pages[0]);
+    assert_eq!(rects.len(), 1);
+    assert_eq!(rects[0].dash.map(|d| (d.on, d.off)), Some((6.0, 6.0)));
+}
+
+/// A colour that cannot be read is drawn black, but it equals neither black
+/// nor another such colour, so every such colour is reported.
+#[test]
+fn every_unreadable_colour_is_reported() {
+    let reported = |border_color: &str| {
+        let (_, diags) = run_style(&format!(
+            "{{ borderWidth: 2, borderColor: {border_color} }}"
+        ));
+        diags
+            .items
+            .iter()
+            .filter(|d| d.code == "invalid_color")
+            .count()
+    };
+    assert_eq!(reported(r##"{ left: "blue-ish" }"##), 1);
+    let two = r##"{ top: "blue-ish", right: "red-ish", bottom: "red-ish", left: "red-ish" }"##;
+    assert_eq!(reported(two), 2);
+}
+
 #[test]
 fn a_double_border_refuses_a_radius() {
     // `double` needs two lines per side, so it uses the band path too.

@@ -143,3 +143,18 @@ fn an_era_date_echo_keeps_its_domain_cap_and_strips_controls() {
     assert!(!out.chars().any(char::is_control));
     assert_eq!(out.chars().count(), 33, "32 chars plus the marker");
 }
+
+#[test]
+fn a_pack_with_a_plus_sign_in_an_era_start_is_refused() {
+    for start in ["+2019-05-01", "2019-+5-01", "2019-05-+1"] {
+        let overlay = format!("eras:\n  - {{ name: 令和, start: \"{start}\" }}\n");
+        let err = crate::LangPack::builtin("ja-JP", Some(&overlay)).expect_err(start);
+        assert_eq!(
+            err.to_string(),
+            format!(
+                "failed to parse locale pack: invalid era start date `{start}` \
+                 (yyyy-mm-dd expected) at `eras[0].start`"
+            )
+        );
+    }
+}

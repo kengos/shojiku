@@ -1,16 +1,14 @@
 package jp.kengos.shojiku;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.function.Predicate;
-import java.util.regex.Pattern;
 
 /**
  * Resolving a template NAME to the sources behind it.
@@ -19,137 +17,111 @@ import java.util.regex.Pattern;
  * nothing outside this class may assume a directory is how names resolve — callers ask for {@code
  * "receipt_ja"} and get sources back.
  *
- * <p>THE REJECTION RULES ARE THE UNION ACROSS PLATFORMS, NOT THE HOST'S. Windows is a first-class
- * target, so a backslash is a separator, {@code C:name} is drive-relative, {@code \\host\share} is
- * a UNC path and CON/NUL are reserved devices — every one of them refused on EVERY platform. A
- * template name that is valid on one machine is valid on all of them, which is the only way the
- * same application deploys to both.
+ * <p>What a name may look like is {@link NameRules}, the same on every platform. Which file holds
+ * the definitions, and whether it may be missing, is {@link DefinitionsFile}.
  */
 final class TemplateRoot {
 
   static final String TEMPLATE_FILE = "templates.yml";
-  static final String DEFINITIONS_FILE = "definitions.yml";
-
-  /**
-   * Reserved DOS device names.
-   *
-   * <p>Windows resolves these no matter what directory you are in and no matter what extension you
-   * append.
-   */
-  private static final Set<String> DEVICES = buildDevices();
-
-  // A name is ONE segment. Refusing both separators outright subsumes traversal,
-  // absolute paths and nested lookups in a single rule — the simplest thing six
-  // other SDKs can mirror without drifting.
-  private static final Pattern SEPARATORS = Pattern.compile("[/\\\\]");
-  private static final Pattern DRIVE_RELATIVE = Pattern.compile("\\A[A-Za-z]:");
-  private static final Pattern TRAILING_DOTS_AND_SPACES = Pattern.compile("[.\\s]+\\z");
-
-  /** Each rule, and what a caller is told when it fires. */
-  private static final List<Rule> RULES =
-      List.of(
-          new Rule(
-              TemplateRoot::isSeparator,
-              "a name is one segment, so `/` and `\\` are never part of it "
-                  + "(which is also what makes `..` traversal impossible)"),
-          new Rule(TemplateRoot::isControl, "it contains a control character"),
-          new Rule(
-              TemplateRoot::isDriveRelative,
-              "it is drive-relative, which Windows resolves against that drive's current directory"),
-          new Rule(TemplateRoot::isDevice, "it is a reserved device name on Windows"));
 
   private final String path;
+  private final DefinitionsFile definitions;
 
-  TemplateRoot(String path) {
+  TemplateRoot(String path, DefinitionsFile definitions) {
     this.path = path;
+    this.definitions = definitions;
   }
 
   String path() {
     return path;
   }
 
-  /** Resolve {@code name}, or throw {@link RejectedException} naming why it will not. */
+  /**
+   * Resolve {@code name}, or throw {@link RejectedException} naming why it will not.
+   *
+   * <p>The root is followed ONCE, and everything below is looked up in and compared with that
+   * answer: a root that is a link may be moved to another release meanwhile, and nothing in the old
+   * one has left it.
+   */
   Sources resolve(String name) {
     reject(name);
-    Path real = contained(Paths.get(path, name));
-    return new Sources(
-        read(real.resolve(TEMPLATE_FILE)),
-        optional(real.resolve(DEFINITIONS_FILE)),
-        real.toString());
-  }
-
-  private static Set<String> buildDevices() {
-    Set<String> devices = new java.util.HashSet<>(Set.of("CON", "PRN", "AUX", "NUL"));
-    for (int n = 1; n <= 9; n++) {
-      devices.add("COM" + n);
-      devices.add("LPT" + n);
-    }
-    return Set.copyOf(devices);
-  }
-
-  private static boolean isSeparator(String name) {
-    return SEPARATORS.matcher(name).find();
-  }
-
-  private static boolean isControl(String name) {
-    return name.chars().anyMatch(Character::isISOControl);
-  }
-
-  private static boolean isDriveRelative(String name) {
-    return DRIVE_RELATIVE.matcher(name).find();
-  }
-
-  /**
-   * Trailing dots and spaces are STRIPPED by Windows before it resolves a name.
-   *
-   * <p>So {@code CON.} and {@code "CON "} are the CON device just as {@code CON} is. Without that
-   * strip they slip past this rule and are refused later, by containment — still refused, but with
-   * a message about a missing template rather than about a reserved name.
-   */
-  private static boolean isDevice(String name) {
-    String stem = TRAILING_DOTS_AND_SPACES.matcher(name.split("\\.", -1)[0]).replaceAll("");
-    return DEVICES.contains(stem.toUpperCase(Locale.ROOT));
+    Path root = realRoot();
+    Path real = contained(root, name);
+    return new Sources(template(root, real), definitions(root, real), real.toString());
   }
 
   private static void reject(String name) {
     if (name == null || name.isBlank()) {
       throw new RejectedException("template_name", "a template name must not be empty");
     }
-    for (Rule rule : RULES) {
-      if (rule.fires().test(name)) {
-        throw new RejectedException(
-            "template_name",
-            "`" + Texts.bounded(name) + "` is not a template name: " + rule.explanation());
-      }
+    String refusal = NameRules.refusal(name);
+    if (refusal != null) {
+      throw new RejectedException(
+          "template_name", "`" + Texts.bounded(name) + "` is not a template name: " + refusal);
     }
+  }
+
+  private Path realRoot() {
+    try {
+      return Paths.get(path).toRealPath();
+    } catch (IOException | RuntimeException error) {
+      throw notFound(error);
+    }
+  }
+
+  private static Path contained(Path root, String name) {
+    try {
+      // Made into a path in here: Java refuses to for a name no file can have.
+      return templateInside(root, root.resolve(name));
+    } catch (RejectedException refused) {
+      throw refused;
+    } catch (IOException | RuntimeException error) {
+      throw notFound(error);
+    }
+  }
+
+  private static RejectedException notFound(Exception error) {
+    return new RejectedException(
+        "template_not_found", "no template by that name", String.valueOf(error.getMessage()));
+  }
+
+  private static Path templateInside(Path root, Path file) throws IOException {
+    return inside(
+        root, file, "template_escapes_root", "the template resolves outside the template root");
+  }
+
+  private static Path definitionsInside(Path root, Path file) throws IOException {
+    return inside(
+        root,
+        file,
+        "definitions_escapes_root",
+        "the definitions file resolves outside the template root");
   }
 
   /**
    * The check a name-shape rule cannot make.
    *
    * <p>After following whatever the filesystem has there, is the answer still inside the root? A
-   * symlink is what this exists for — it passes every rule above and still points out.
+   * symlink is what this exists for — it passes every rule a name has and still points out.
    *
-   * <p>The existence check is explicit, so a missing template is named as one rather than falling
-   * through to a confusing read error. And the containment test is STRUCTURAL rather than a string
-   * prefix compare, which a sibling directory named {@code root-evil} would beat.
+   * <p>The answer is the resolved path, and the files are opened through it. The containment test
+   * is STRUCTURAL rather than a string prefix compare, which a sibling directory named {@code
+   * root-evil} would beat.
+   *
+   * @throws RejectedException when it is outside, as the caller words it
+   * @throws IOException when nothing is there, or it cannot be reached
    */
-  private Path contained(Path directory) {
-    Path root;
-    Path real;
-    try {
-      root = Paths.get(path).toRealPath();
-      real = directory.toRealPath();
-    } catch (IOException | RuntimeException error) {
-      throw new RejectedException(
-          "template_not_found", "no template by that name", String.valueOf(error.getMessage()));
+  private static Path inside(Path root, Path file, String kind, String message) throws IOException {
+    Path real = file.toRealPath();
+    if (!isInside(real, root)) {
+      throw new RejectedException(kind, message);
     }
+    return real;
+  }
 
-    if (real.equals(root) || isUnder(real, root)) {
-      return real;
-    }
-    throw new RejectedException(
-        "template_escapes_root", "the template resolves outside the template root");
+  /** Whether {@code real} is the root or lies under it. Both are resolved paths. */
+  private static boolean isInside(Path real, Path root) {
+    return real.equals(root) || isUnder(real, root);
   }
 
   private static boolean isUnder(Path real, Path root) {
@@ -161,22 +133,79 @@ final class TemplateRoot {
     return false;
   }
 
-  private static String read(Path file) {
+  private static String template(Path root, Path directory) {
     try {
-      return Files.readString(file, StandardCharsets.UTF_8);
-    } catch (IOException | RuntimeException error) {
-      throw new RejectedException(
-          "template_unreadable",
-          "the template could not be read",
-          String.valueOf(error.getMessage()));
+      return read(templateInside(root, directory.resolve(TEMPLATE_FILE)));
+    } catch (IOException | SecurityException error) {
+      throw unreadableTemplate(error);
     }
   }
 
-  private static String optional(Path file) {
-    return Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) || Files.isRegularFile(file)
-        ? read(file)
-        : null;
+  private static String read(Path real) {
+    try {
+      return Files.readString(real, StandardCharsets.UTF_8);
+    } catch (IOException | RuntimeException error) {
+      throw unreadableTemplate(error);
+    }
   }
 
-  private record Rule(Predicate<String> fires, String explanation) {}
+  private static RejectedException unreadableTemplate(Exception error) {
+    return new RejectedException(
+        "template_unreadable",
+        "the template could not be read",
+        String.valueOf(error.getMessage()));
+  }
+
+  // Outside the root is refused, a directory included. Inside it, anything but a regular file is no
+  // definitions, and so is a link that leads nowhere.
+  private static String optional(Path root, Path file) {
+    Path real;
+    try {
+      real = definitionsInside(root, file);
+    } catch (IOException error) {
+      return null;
+    }
+    return Files.isRegularFile(real) ? read(real) : null;
+  }
+
+  private String definitions(Path root, Path directory) {
+    return definitions.required()
+        ? required(root, directory)
+        : optional(root, directory.resolve(definitions.name()));
+  }
+
+  // A definitions file the application named. Read through the path the containment check answered
+  // for, so what was checked is what is opened.
+  private String required(Path root, Path directory) {
+    try {
+      Path real = definitionsInside(root, directory.resolve(definitions.name()));
+      // Asked before opening: opening a FIFO blocks until something writes to it.
+      if (!Files.isRegularFile(real)) {
+        throw unreadableDefinitions("the file is not a regular file");
+      }
+      return utf8(Files.readAllBytes(real));
+    } catch (CharacterCodingException error) {
+      throw unreadableDefinitions("the file is not valid UTF-8");
+    } catch (IOException | InvalidPathException | SecurityException error) {
+      // The class name too: the message of a file-system exception may be only a path.
+      throw unreadableDefinitions(error.toString());
+    }
+  }
+
+  // The bytes as they are, never guessed at or repaired: a file in another encoding is refused
+  // rather than read as damaged text.
+  private static String utf8(byte[] bytes) throws CharacterCodingException {
+    return StandardCharsets.UTF_8
+        .newDecoder()
+        .onMalformedInput(CodingErrorAction.REPORT)
+        .decode(ByteBuffer.wrap(bytes))
+        .toString();
+  }
+
+  private RejectedException unreadableDefinitions(String reason) {
+    return new RejectedException(
+        "definitions_unreadable",
+        "the definitions file `" + Texts.bounded(definitions.name()) + "` could not be read",
+        reason);
+  }
 }

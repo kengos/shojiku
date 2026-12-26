@@ -16,6 +16,7 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 import type { LineEnd } from './linePoints';
 
 export type OffsetAxis = 'x' | 'y';
@@ -67,6 +68,11 @@ function axisView(map: Record<string, unknown>, axis: OffsetAxis): OffsetAxisVie
   return { text, present: true, readable: false };
 }
 
+/** How far an unset axis shifts the point. */
+export function defaultOffset(axis: OffsetAxis): string {
+  return shapeDefault('AnchorOffset', axis);
+}
+
 /** Read one endpoint's offset. Never throws: a hostile document shape reads
  * as no offset rather than failing the panel render. */
 export function readLineOffset(read: ReadFn, path: string, end: LineEnd): LineOffsetView {
@@ -114,7 +120,7 @@ export function lineOffsetOps(
   }
   const offsetKeys = [end, 'offset'];
   const dropOffset: Op = { op: 'removeKey', path, keys: offsetKeys };
-  if (text === '' || (NUMERAL_RE.test(text) && Number(text) === 0)) {
+  if (text === '' || (NUMERAL_RE.test(text) && Number(text) === Number(defaultOffset(axis)))) {
     if (view.shape === 'other') {
       return [dropOffset];
     }
@@ -139,8 +145,8 @@ export function lineOffsetOps(
 
 /** The ops for one ▲▼ step of `step` pt, or `[]` when the value cannot be
  * stepped (not a plain numeral, not anchored) or the step cannot move it. An
- * empty axis steps from its 0 default. Routed through `lineOffsetOps`, so a
- * step landing on 0 removes the axis like a typed 0 does. */
+ * empty axis steps from its default. Routed through `lineOffsetOps`, so a
+ * step landing on the default removes the axis like typing it does. */
 export function stepLineOffsetOps(
   path: string,
   view: LineOffsetView,
@@ -150,7 +156,7 @@ export function stepLineOffsetOps(
   step: number,
   anchored: boolean,
 ): Op[] {
-  const base = view[axis].text === '' ? '0' : view[axis].text;
+  const base = view[axis].text === '' ? defaultOffset(axis) : view[axis].text;
   if (!anchored || !canStepOffset(view[axis]) || view.shape === 'other') {
     return [];
   }

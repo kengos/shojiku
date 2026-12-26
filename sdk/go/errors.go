@@ -42,8 +42,9 @@ var (
 )
 
 // UsageError is returned when the caller passed something this API cannot
-// accept: both forms of the same material at once, an entrance this client's
-// lockdown disables, or params that cannot be serialized.
+// accept: a definitions file name no template could use, both forms of the
+// same material at once, an entrance this client's lockdown disables, or
+// params that cannot be serialized.
 //
 // A BLANK template name is deliberately not in that list — an empty string
 // can arrive straight from a form field, so it comes back as a refused

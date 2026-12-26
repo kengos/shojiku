@@ -108,9 +108,8 @@ _engine-toolchain:
 # layers, the per-file dispatch/walk index over the item-tree enums, and the
 # module tree with each //! header's first sentence. Derived, so it can
 # only be current or wrong — the check rides `engine:lint`, which CI runs on
-# every .rs / Cargo.toml change, and site-docs.yml runs it on a docs-only PR
-# (a hand edit of the map itself). A merge conflict in the file is resolved by
-# `engine:map`, never by hand.
+# every pull request, so a hand edit of the map alone fails too. A merge
+# conflict in the file is resolved by `engine:map`, never by hand.
 #
 # Node in $(NODE_IMAGE) rather than a host pipeline: host grep/awk differ
 # between macOS and Linux (BSD grep has no `\b`), and the map must come out
@@ -651,7 +650,7 @@ _engine-cli-bin:
 #   make engine:fuzz                           every target, 60s each
 #   make engine:fuzz FUZZ_GROUP=wire           the authored-input doors only
 #   make engine:fuzz FUZZ_GROUP=sign           the PDF/CMS parsers only
-#   make engine:fuzz FUZZ_GROUP=scalar         the URL/path checks and date patterns
+#   make engine:fuzz FUZZ_GROUP=scalar         the URL/path checks, date patterns and number layouts
 #   make engine:fuzz FUZZ_GROUP=text           text wrapping, shaping and overflow
 #   make engine:fuzz FUZZ_GROUP=image          raster decoding, SVG parsing and asset sources
 #   make engine:fuzz FUZZ_GROUP=box            the flex distribution, length resolution and grid tracks
@@ -692,7 +691,8 @@ _engine-cli-bin:
 FUZZ_SIGN_TARGETS := pdf_document verify_document contents_window cms_container trust_anchors
 FUZZ_WIRE_TARGETS := core_template core_params core_definitions core_ruby \
                      formatter_langpack formatter_fontpack
-FUZZ_SCALAR_TARGETS := fetch_redirects link_url formatter_pattern formatter_pack_paths
+FUZZ_SCALAR_TARGETS := fetch_redirects link_url formatter_pattern formatter_amounts \
+                     formatter_pack_paths
 FUZZ_TEXT_TARGETS := layout_wrap layout_shape layout_overflow
 FUZZ_IMAGE_TARGETS := image_raster image_svg image_source
 FUZZ_BOX_TARGETS  := box_flex box_resolve
@@ -727,7 +727,8 @@ MUTANTS_BASE ?= origin/main
 # sign = the parsers that read a PDF nobody vetted; wire = the authored-input
 # doors (template/params/definitions/ruby + the two pack manifests); scalar =
 # the single-value checks (a fetch URL and its redirect hops, a link URL, a
-# date pattern, the font-pack file paths and the pack/locale ids); text =
+# date pattern, a number's currency, unit and percentage layouts, the
+# font-pack file paths and the pack/locale ids); text =
 # the measurement of params text (line wrapping, shaping, and the shrink and
 # ellipsis overflow policies) over a fixed font chain; image = raster
 # decoding, SVG parsing and asset sources; box = the box-model math (flex

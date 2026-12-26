@@ -35,6 +35,11 @@ export interface ClientOptions {
   strict?: boolean | null;
   providers?: Record<string, unknown> | null;
   env?: boolean | null;
+  /**
+   * The file each template's definitions are in, in place of `definitions.yml`,
+   * for the whole template root. Once it is given, every template must have it.
+   */
+  definitionsFile?: string | null;
 }
 
 /**
@@ -51,6 +56,7 @@ export const ATTRIBUTES: ReadonlySet<string> = new Set([
   'strict',
   'providers',
   'env',
+  'definitionsFile',
 ]);
 
 /** Process-wide defaults for every client built after it is set. */
@@ -64,6 +70,7 @@ export class Config {
   strict = false;
   providers: Record<string, unknown> = {};
   env = true;
+  definitionsFile: string | null = null;
 
   /**
    * A copy with `overrides` applied — one client's resolution step.

@@ -16,6 +16,8 @@ type config struct {
 	strict     bool
 	providers  map[string]Provider
 	env        *bool
+	// nil until a name is set; "" is a name, and a refused one.
+	definitionsFile *string
 }
 
 // Option configures a [Client], or the process-wide defaults via [Configure].
@@ -29,8 +31,9 @@ type Option func(*config)
 // WithTemplates sets the directory template names resolve against.
 //
 // The layout is <root>/<name>/templates.yml plus an optional definitions.yml
-// and assets/ — the same shape as the repository's own examples/*/, so an
-// example directory IS a template-root entry.
+// (see [WithDefinitionsFile]) and assets/ — the same shape as the
+// repository's own examples/*/, so an example directory IS a template-root
+// entry.
 func WithTemplates(root string) Option {
 	return func(c *config) { c.templates = &root }
 }
@@ -106,6 +109,14 @@ func WithProviders(providers map[string]Provider) Option {
 // away.
 func WithEnv(enabled bool) Option {
 	return func(c *config) { c.env = &enabled }
+}
+
+// WithDefinitionsFile names the file each template's definitions are in, in
+// place of definitions.yml, for the whole template root. Once it is given,
+// every template must have that file. A name no template could use, the empty
+// string included, is a [UsageError] from [NewClient].
+func WithDefinitionsFile(name string) Option {
+	return func(c *config) { c.definitionsFile = &name }
 }
 
 // merge applies opts on top of this configuration and returns the result.

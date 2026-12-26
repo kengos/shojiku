@@ -24,19 +24,12 @@
 
 import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';
+import { borderWidthBounds } from './engineBounds';
+import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { lengthOp, plainTextOp } from './model';
+import { inBounds } from './schema/entries';
 import { resolveUniform } from './uniformBorder';
-
-/** The engine's line-breaking rule set when `kinsoku` is unset. */
-export const DEFAULT_KINSOKU = 'school';
-
-/** The engine's stroke sanity range (`shojiku_core::facts::BORDER_WIDTH`; the
- * key catalog's `maximum` on `Style.borderWidth`). A width outside it is
- * refused here rather than authored, because the engine answers one with an
- * `invalid_border_width` diagnostic and falls back — an author would see the panel
- * accept a value the document then ignores. */
-export const MAX_RULING_WIDTH_PT = 1000;
 
 /** The ruling widths worth offering, in points. `0` is in the list because turning
  * the ruling OFF is a value rather than a separate control, and it is only
@@ -68,26 +61,20 @@ export interface CharGridInkView {
   readonly rubySize: string;
 }
 
-const EMPTY: CharGridInkView = {
-  rulingWidth: '',
-  rulingColor: '',
-  widthFromStyle: null,
-  kinsoku: DEFAULT_KINSOKU,
-  rubySize: '',
-};
-
 // How a uniform border resolves — a scalar or a per-side map's TOP side, own value
 // before named styles, by key presence — is the SAME rule the two form marks'
 // outlines follow (`Ctx::shape_paint`), so it lives in `uniformBorder.ts` rather
 // than here. This file keeps only what is specific to a GRID's ruling.
 
+/** The line-breaking rule set an unset `kinsoku` uses. */
+function defaultKinsoku(): string {
+  return shapeDefault('Item.char_grid', 'kinsoku');
+}
+
 /** Read the ink the item at `path` authors, own value first and named styles below
  * it — the two places, and the only two, the engine looks. */
 export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
   const item = readRecord(read, path) ?? {};
-  if (Object.keys(item).length === 0) {
-    return EMPTY;
-  }
   const registry = readRecord(read, 'styles') ?? {};
   const width = resolveUniform(item, registry, 'borderWidth');
   const colour = resolveUniform(item, registry, 'borderColor');
@@ -96,7 +83,7 @@ export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
     rulingWidth: width.value,
     rulingColor: colour.value,
     widthFromStyle: width.styleName,
-    kinsoku: enumValues('KinsokuMode').find((m) => m === mode) ?? DEFAULT_KINSOKU,
+    kinsoku: enumValues('KinsokuMode').find((m) => m === mode) ?? defaultKinsoku(),
     rubySize: display(item.rubySize),
   };
 }
@@ -104,7 +91,7 @@ export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
 /** Whether a typed ruling width is one the engine will honour. */
 export function rulingWidthAcceptable(raw: string): boolean {
   const value = Number(raw.trim());
-  return Number.isFinite(value) && value >= 0 && value <= MAX_RULING_WIDTH_PT;
+  return Number.isFinite(value) && inBounds(value, borderWidthBounds());
 }
 
 /** A ruling-width edit.
@@ -153,7 +140,7 @@ export function rulingColorOp(path: string, value: string): Op {
 /** A kinsoku pick. The engine's default is never authored — an unset key already
  * means it — so choosing `school` REMOVES the key. */
 export function kinsokuOp(path: string, mode: string): Op {
-  return plainTextOp(path, ['kinsoku'], mode === DEFAULT_KINSOKU ? '' : mode);
+  return plainTextOp(path, ['kinsoku'], mode === defaultKinsoku() ? '' : mode);
 }
 
 /** A ruby-size edit; an optional length, so empty clears back to 0.4 × the cell. */

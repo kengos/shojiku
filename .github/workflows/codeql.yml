@@ -1,14 +1,14 @@
 name: CodeQL (workflows)
 
-# THE ONE ANALYSIS OUTSIDE THE MAKE GRID. Every `ci.yml` job runs a `make`
-# target a contributor can run locally in the same pinned container. CodeQL
-# cannot be one: the analysis runs on GitHub's side, its query packs come
-# from the action's bundle rather than from this tree, and its result is an
-# upload to code scanning, not an exit code. So it is not a correctness
-# claim about the engine or the GUI. What it adds is the one thing no gate
-# here reads: the workflows themselves — an untrusted `${{ }}` expanded
-# into a `run:` script, a privileged trigger checking out a pull request's
-# code, cache or artifact poisoning, a job left on the default token
+# THE ONE ANALYSIS OUTSIDE THE MAKE GRID. Every `ci.yml` job but `All gates`
+# runs a `make` target a contributor can run locally in the same pinned
+# container. CodeQL cannot be one: the analysis runs on GitHub's side, its
+# query packs come from the action's bundle rather than from this tree, and its
+# result is an upload to code scanning, not an exit code. So it is not a
+# correctness claim about the engine or the GUI. What it adds is the one thing
+# no gate here reads: the workflows themselves — an untrusted `${{ }}`
+# expanded into a `run:` script, a privileged trigger checking out a pull
+# request's code, cache or artifact poisoning, a job left on the default token
 # permissions (no `permissions:` on it or on its workflow). The workflows
 # that publish (`publish-packages.yml`, `publish-image.yml`) and the one
 # that builds the release binaries (`release-artifacts.yml`) are why it is

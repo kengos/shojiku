@@ -19,7 +19,7 @@ use super::metrics::GlyphBand;
 /// the font size — the perceptual overshoot that makes the oval read as
 /// circling the text rather than cutting it. Tuned against rendered output
 /// (the visual-check pass), not geometry alone.
-const DEFAULT_PAD_EM: f64 = 0.4;
+const DEFAULT_PAD_EM: f64 = shojiku_core::facts::TEXT_MARK_PADDING_EM;
 /// Floor for the oval's width/height so a hostile negative `padding`
 /// cannot collapse or invert it.
 const MIN_OVAL_PT: f64 = 0.5;

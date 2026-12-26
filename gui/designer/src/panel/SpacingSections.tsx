@@ -14,7 +14,7 @@ import { PanelSection } from './PanelSection';
 import type { Placement } from './placementModel';
 import { StepperField } from './StepperField';
 import { readSizeLimits, sizeLimitKeys, sizeLimitOp, sizeLimitStepOp } from './sizeLimits';
-import { PADDING_TYPES } from './styleSurfaces';
+import { paddingOffered } from './styleSurfaces';
 import { joinParts, lengthText } from './tableContentSummaries';
 
 type Props = ItemPanelProps & { readonly placement: Placement; readonly step: number };
@@ -31,7 +31,7 @@ export function SpacingSections(props: Props) {
   const { controller, path, view, capabilities, placement, step } = props;
   const node = controller.read(path);
   const hOnly = horizontalOnly(view.type, placement);
-  const padding = PADDING_TYPES.has(view.type) && hasCapability(capabilities, 'box.padding');
+  const padding = paddingOffered(view.type, capabilities);
   const margin = hasCapability(capabilities, 'box.margin');
   const paddingView = readEdge(node, 'padding');
   const marginView = readEdge(node, 'margin');

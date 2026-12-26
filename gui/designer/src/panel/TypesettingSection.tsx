@@ -28,12 +28,12 @@ import { styleOptionLabel, type Translate } from './styleLabels';
 import { withAuthored } from './TextLookFields';
 import { joinParts, type SummaryI18n } from './tableContentSummaries';
 import {
+  keyActs,
   type TypesettingKey,
   typesettingKeys,
   typesettingOp,
   typesettingOptions,
   UNREADABLE_COMBINE,
-  VERTICAL_ONLY_KEYS,
   VERTICAL_RL,
 } from './typesettingModel';
 
@@ -75,9 +75,7 @@ export function typesettingParts(
   // value the item carries — it must stay visible to be cleared.
   const offered = new Set(typesettingKeys(subject, capabilities));
   const shown = typesettingKeys({ ...subject, vertical: true }, capabilities).filter(
-    (key) =>
-      effectiveValueIn(ctx, key).own !== '' ||
-      (offered.has(key) && (vertical || !VERTICAL_ONLY_KEYS.has(key))),
+    (key) => effectiveValueIn(ctx, key).own !== '' || (offered.has(key) && keyActs(subject, key)),
   );
   if (shown.length === 0) {
     return null;

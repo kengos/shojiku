@@ -28,6 +28,13 @@ type settings struct {
 func newSettings(opts []Option) (*settings, error) {
 	resolved := globalDefaults().merge(opts)
 
+	// Before the engine is looked for: a name no template could use is the
+	// application's mistake whether or not an engine is installed.
+	definitions, err := newDefinitionsSetting(resolved.definitionsFile)
+	if err != nil {
+		return nil, err
+	}
+
 	environment := &env{enabled: resolved.env == nil || *resolved.env}
 	log := &logSink{logger: resolved.logger}
 	bin, err := newBinary(deref(resolved.binary), environment)
@@ -43,7 +50,7 @@ func newSettings(opts []Option) (*settings, error) {
 		engine:   newEngine(bin, environment, log),
 	}
 	if root := firstNonEmpty(deref(resolved.templates), environment.get("SHOJIKU_TEMPLATE_ROOT")); root != "" {
-		s.root = &templateRoot{path: root}
+		s.root = &templateRoot{path: root, definitions: definitions}
 	}
 	return s, nil
 }

@@ -596,8 +596,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `ImageShape`.
 - **PDF backend** emits one borderless URI-action annotation per line
   rect (per run for rich), or the image draw box, after the page's
-  surface closes; clip groups recurse with the same depth cap and
-  fail-closed degenerate-rect guards as drawing. PNG ignores links (no
+  surface closes; each rect is cut to the area its clip groups leave
+  visible, and none is written when no area is left or the group itself
+  draws nothing. PNG ignores links (no
   annotation surface; links have no visual form) — the box index carries a
   per-placement `linked` flag instead, which is how a Designer marks a linked
   item over a PNG preview. Capability key `link.url`.
@@ -1115,9 +1116,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   Styled by the unified `Style` decoration subset (+ `styleNames`);
   when no layer authors `borderWidth` the outline defaults to 1 pt
   black — a mark's visible geometry is its function.
-- **`type: checkbox`**: an always-drawn stroked frame (chrome) plus a
-  check mark (an open round-stroked polyline) drawn when `checked: true`
-  or `data:` matches (`data` wins over `checked`).
+- **`type: checkbox`**: a stroked frame (chrome) drawn whether or not the
+  box is checked, plus a check mark (an open round-stroked polyline) drawn
+  when `checked: true` or `data:` matches (`data` wins over `checked`).
 - **Params-conditional item presence `visible: { key, equals?, scope?, collapse? }`**
   on EVERY item type: the form-mark predicate above, generalized to the whole
   item vocabulary (type-strict equality, array-contains multi-select, a bare
@@ -1197,19 +1198,20 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   lookup alias on top (geometry is identical with or without it). The
   renderer contract never sees the sidecar. Capability
   key `inspect.boxes.all_items`.
-- **A placement says whether a link will land on it** (`linked: true`), so a
-  canvas can show WHERE the hyperlinks are instead of asking the author to
-  select every item in turn. Like `hidden` it is an ENUMERATION of causes, not
-  a predicate over "the item authored a `link:`": the item's own `link:`
-  resolved and passed the URL gate, or at least one of a rich item's `spans:`
-  did — the ITEM is stamped either way, since the box addresses the item and
-  not the run. Three things involving a `link:` are deliberately unstamped: a
-  URL the gate REJECTED (a box promising a link the PDF will not carry is
-  worse than no mark at all), anything inside a hidden item (whose drawn
-  content was dropped, so there is nothing for an annotation to sit on), and a
-  collapsed item, which emits no box. It follows that the flag cannot be
-  derived from the document: two `repeat` elements share one structural path
-  and one may resolve a valid URL where the other does not. Skipped when
+- **A placement says whether it carries a link** (`linked: true`), so a canvas
+  can show WHERE the hyperlinks are instead of asking the author to select
+  every item in turn. Like `hidden` it is an ENUMERATION of causes, not a
+  predicate over "the item authored a `link:`": the item's own `link:` resolved
+  and passed the URL gate, or at least one of a rich item's `spans:` did — the
+  ITEM is stamped either way, since the box addresses the item and not the run.
+  Three things involving a `link:` are deliberately unstamped: a URL the gate
+  REJECTED (a box promising a link the PDF will not carry is worse than no mark
+  at all), anything inside a hidden item (whose drawn content was dropped, so
+  there is nothing for an annotation to sit on), and a collapsed item, which
+  emits no box. It follows that the flag cannot be derived from the document:
+  two `repeat` elements share one structural path and one may resolve a valid
+  URL where the other does not. Clipping does not change the flag: an item cut
+  away completely keeps it, though the PDF has no link there. Skipped when
   false, so a link-free document's wire is byte-identical. Capability key
   `inspect.boxes.linked`.
 - **An input-size bound on every authored-wire door** (16 MiB,
@@ -1765,7 +1767,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   ignored** — run
   with `--all-features` so a feature-gated optional dependency cannot
   ride in unchecked), trivy on the Docker job, Dependabot weekly,
-  **coverage blocking at 100% lines**; doc-only changes skip CI.
+  **coverage blocking at 100% lines**; every pull request runs the whole
+  CI, and its job `All gates` fails unless every other job succeeded.
 - **Key catalog + drift gate**: the per-key facts of the authorable wire
   are derived from the parser as a JSON Schema document, committed at
   `engine/authoring/reference/catalog.schema.json` and embedded as
@@ -1790,16 +1793,27 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   (`x-shojiku-style-keys`) and where it starts one elsewhere
   (`x-shojiku-initial-overrides`); a value naming an item id, a named
   style, a format or a data key says so (`x-shojiku-ref`); a node an older
-  engine lacks names its capability key (`x-shojiku-capability`); a
+  engine lacks names its capability key (`x-shojiku-capability`), as does a
+  value (`x-shojiku-value-capabilities`) or an item type's style key
+  (`x-shojiku-style-capabilities`) that came later than the key; a
   colour string or a 0–1 fraction says so (`x-shojiku-value-kind`:
-  `color`, `fraction`); a list's `overflowText` states its `+{count}`
-  initial; and the two forms of a line endpoint are tagged
+  `color`, `fraction`); every other key a template may leave out states the
+  value it then takes (`cellPadding` 4, `page.margin` 25), unless no one
+  value says it (a `box.direction` depends on `box.type`); a key that acts in
+  vertical text only (`x-shojiku-effective-when`, or
+  `x-shojiku-style-effective-when` on one surface), a value drawn like the
+  key's initial one (`x-shojiku-inert-values`), an `opacity` that does not fade the content
+  (`x-shojiku-decoration-only`), a style key a surface does not inherit
+  (`x-shojiku-not-inherited`) and an item `box.padding` does not move
+  (`x-shojiku-ignores-padding`) are marked; and the two forms of a line endpoint are tagged
   (`x-shojiku-form`). No `default` is written: a form generator copies a
   `default` into the document, which would stop a key inheriting. The
   style facts are `shojiku_core::facts`, the same tables the layout guards
   and validation's inert-key lists read, so a fact is written once; the
   reference, capability and value-kind facts are tables beside the
-  catalog, checked against every node and every declared capability. A
+  catalog, checked against every node and every declared capability. The
+  unset values outside `Style` and the effect keywords are tables there too,
+  which layout does not read: tests that lay items out hold them to it. A
   table's own style layers (column, row, header) carry no
   `x-shojiku-style-keys` yet.
 - **The reference's tables are assembled from a spec and audited against

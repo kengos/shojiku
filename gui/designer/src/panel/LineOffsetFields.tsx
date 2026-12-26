@@ -13,6 +13,7 @@ import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import {
   canStepOffset,
+  defaultOffset,
   lineOffsetOps,
   type OffsetAxis,
   readLineOffset,
@@ -57,7 +58,7 @@ export function LineOffsetFields({
         value={view[axis].text}
         unit="pt"
         inputMode="decimal"
-        placeholder="0"
+        placeholder={defaultOffset(axis)}
         canStep={!unreadable && canStepOffset(view[axis])}
         stepHint={unreadable ? t('panel.line.offsetNumbersOnly') : undefined}
         onCommit={(raw) => controller.applyAll(lineOffsetOps(path, view, end, axis, raw, true))}

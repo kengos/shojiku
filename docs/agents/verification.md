@@ -125,7 +125,17 @@ working offline, or changing a gate's own recipe and wanting the answer
 before it reaches CI. It is still correct, just no longer routine.
 
 Note the trigger: CI fires on `pull_request`, so opening the PR is what
-starts it — pushing a feature branch alone runs nothing.
+starts it — pushing a feature branch alone runs nothing. Every pull request
+runs every job, a documentation-only one included.
+
+`All gates` is the last job of `ci.yml` and the one check for the branch rule
+of `main` to require: it fails unless every other job succeeded, and a skipped
+or cancelled job did not. `make ci:check` (CI job `versions`) reads `ci.yml` and
+fails when that job does not wait for every other one, does not always run or
+loses its name, when `pull_request` has a filter, and when a job has
+`continue-on-error`. `make verify` does not run it, because it needs host
+python3 with PyYAML, and jq. Its PASS says nothing about the rule itself, which is in
+the settings on GitHub.
 
 ## A green workspace build is not a publishable crate
 
@@ -141,11 +151,12 @@ says why).
 `cargo publish --workspace --dry-run`, which packages every published
 member and builds each one from its extracted tarball, resolving the
 sibling crates to their own fresh tarballs rather than to whatever is on
-crates.io. It is the release workflow's dry run (`publish-packages.yml`),
-also run on every pull request, so the break shows up in the change that
-causes it. Two differences: it runs on the pinned toolchain rather than
-the runner's stable Rust, and it passes `--allow-dirty`, because a gate
-is normally run before committing.
+crates.io. The release workflow runs the same command before it publishes
+the crates (`publish-packages.yml`, job `crates-verify`); the gate runs on
+every pull request, so the break shows up in the change that causes it.
+Two differences: the gate runs on the pinned toolchain rather than the
+runner's stable Rust, and it passes `--allow-dirty`, because a gate is
+normally run before committing.
 
 A `cargo package -p` loop is NOT a substitute: one crate at a time, a
 sibling dependency resolves to the version already published, so the
@@ -188,6 +199,37 @@ pushed there (its secret is set). The tags are public by then, so a red
 proof reports a broken image rather than withholding it. The SDK
 packages have no such job yet, so they are run by hand once the
 registries hold the version.
+
+## The publish workflow is checked as a file, not by running it
+
+The publishing jobs of `publish-packages.yml` run only when someone starts
+them by hand, and what they upload cannot be taken back. `make release:check`
+(CI job `versions`) reads the workflow files on every change to them instead:
+
+- the workflow starts by hand only, and which jobs wait for the approval of
+  the `release` environment;
+- the permissions and the secrets of each job;
+- in the jobs with the approval: actions pinned by commit SHA, no checkout
+  that keeps its token, `--no-verify` on `cargo publish`, no `container`, no
+  `services`, and no status function (`always()`, `success()`, …) in the `if`
+  of a step;
+- `publish` and `crates` wait for the job that builds for them, with no status
+  function in their `if`, and no job or step has `continue-on-error`;
+- no other workflow uses the secrets or the environment.
+
+The rules and the table of jobs are in `scripts/check-publish-workflow.py`.
+`make verify` does not run it, because it needs host python3 with PyYAML.
+
+Its PASS says that the files keep those rules. It does not say that a publish
+works, and it cannot see:
+
+- **the settings on GitHub**: that `release` requires a reviewer, and that the
+  secrets are stored only there. GitHub creates a missing environment without
+  any protection, so look at the settings page before a release;
+- **which step of a job reads a secret**: it checks per job;
+- **what a script or an action of a publishing job does**, beyond the rules
+  above on pinning, on checkouts and on `cargo publish`;
+- **the tools of the image workflows** (`publish-image.yml` and the others).
 
 ## Code scanning is the one check outside the make grid
 

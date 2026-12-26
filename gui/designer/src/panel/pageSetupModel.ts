@@ -9,6 +9,7 @@
 // refused by nothing, while an op builder can decline (a null / empty batch).
 
 import { record } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 import {
   CUSTOM,
   type DimensionParts,
@@ -109,8 +110,18 @@ function customSeed(sizeMap: Record<string, unknown>): CustomDims {
   };
 }
 
+/** The orientation an unset `page.orientation` prints in. */
+export function defaultOrientation(): Orientation {
+  return shapeDefault('PageSpec', 'orientation') === 'landscape' ? 'landscape' : 'portrait';
+}
+
+/** The authored orientation, or the default for an absent or unknown one. */
+function orientationOf(raw: unknown): Orientation {
+  return raw === 'landscape' || raw === 'portrait' ? raw : defaultOrientation();
+}
+
 /** Read the page-setup view from a materialized `page:` node (or `undefined`
- * when the template has no `page:` key — treated as the default A4 portrait). */
+ * when the template has no `page:` key — treated as the engine's default page). */
 export function readPageView(raw: unknown): PageView {
   const page = record(raw);
   const sizeRaw = page?.size;
@@ -131,8 +142,8 @@ export function readPageView(raw: unknown): PageView {
       dims,
     };
   }
-  const orientation: Orientation = page?.orientation === 'landscape' ? 'landscape' : 'portrait';
-  const name = typeof sizeRaw === 'string' ? sizeRaw : 'A4';
+  const orientation = orientationOf(page?.orientation);
+  const name = typeof sizeRaw === 'string' ? sizeRaw : shapeDefault('PageSpec', 'size');
   const base = namedSize(name);
   const dims =
     base === undefined

@@ -29,6 +29,8 @@ import java.util.Map;
  * @param strict whether clients refuse the text entrance and unregistered providers
  * @param providers the signing providers a strict client may be asked for by name
  * @param env whether SHOJIKU_* lookups happen at all
+ * @param definitionsFile the file of a template that holds its definitions, in place of {@code
+ *     definitions.yml}; once set, every template must have it
  */
 public record Config(
     String templates,
@@ -39,7 +41,8 @@ public record Config(
     ShojikuLogger logger,
     Boolean strict,
     Map<String, SigningProvider> providers,
-    Boolean env) {
+    Boolean env,
+    String definitionsFile) {
 
   /**
    * The same configuration with a different template root.
@@ -48,7 +51,17 @@ public record Config(
    * @return the derived configuration
    */
   public Config withTemplates(String value) {
-    return new Config(value, fontDirs, localeDirs, lang, library, logger, strict, providers, env);
+    return new Config(
+        value,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        strict,
+        providers,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -58,7 +71,17 @@ public record Config(
    * @return the derived configuration
    */
   public Config withFontDirs(List<String> value) {
-    return new Config(templates, value, localeDirs, lang, library, logger, strict, providers, env);
+    return new Config(
+        templates,
+        value,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        strict,
+        providers,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -68,7 +91,8 @@ public record Config(
    * @return the derived configuration
    */
   public Config withLocaleDirs(List<String> value) {
-    return new Config(templates, fontDirs, value, lang, library, logger, strict, providers, env);
+    return new Config(
+        templates, fontDirs, value, lang, library, logger, strict, providers, env, definitionsFile);
   }
 
   /**
@@ -79,7 +103,16 @@ public record Config(
    */
   public Config withLang(String value) {
     return new Config(
-        templates, fontDirs, localeDirs, value, library, logger, strict, providers, env);
+        templates,
+        fontDirs,
+        localeDirs,
+        value,
+        library,
+        logger,
+        strict,
+        providers,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -89,7 +122,17 @@ public record Config(
    * @return the derived configuration
    */
   public Config withLibrary(String value) {
-    return new Config(templates, fontDirs, localeDirs, lang, value, logger, strict, providers, env);
+    return new Config(
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        value,
+        logger,
+        strict,
+        providers,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -100,7 +143,16 @@ public record Config(
    */
   public Config withLogger(ShojikuLogger value) {
     return new Config(
-        templates, fontDirs, localeDirs, lang, library, value, strict, providers, env);
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        value,
+        strict,
+        providers,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -111,7 +163,16 @@ public record Config(
    */
   public Config withStrict(boolean value) {
     return new Config(
-        templates, fontDirs, localeDirs, lang, library, logger, value, providers, env);
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        value,
+        providers,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -121,7 +182,17 @@ public record Config(
    * @return the derived configuration
    */
   public Config withProviders(Map<String, SigningProvider> value) {
-    return new Config(templates, fontDirs, localeDirs, lang, library, logger, strict, value, env);
+    return new Config(
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        strict,
+        value,
+        env,
+        definitionsFile);
   }
 
   /**
@@ -132,12 +203,32 @@ public record Config(
    */
   public Config withEnv(boolean value) {
     return new Config(
-        templates, fontDirs, localeDirs, lang, library, logger, strict, providers, value);
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        strict,
+        providers,
+        value,
+        definitionsFile);
+  }
+
+  /**
+   * The same configuration with a named definitions file.
+   *
+   * @param value the file's name, which every template must then have
+   * @return the derived configuration
+   */
+  public Config withDefinitionsFile(String value) {
+    return new Config(
+        templates, fontDirs, localeDirs, lang, library, logger, strict, providers, env, value);
   }
 
   /** The empty defaults every process starts with. */
   static Config empty() {
-    return new Config(null, null, null, null, null, null, null, null, null);
+    return new Config(null, null, null, null, null, null, null, null, null, null);
   }
 
   /** Whether SHOJIKU_* lookups happen, defaulting to yes. */
@@ -171,6 +262,7 @@ public record Config(
         overrides.logger == null ? logger : overrides.logger,
         isStrict() || overrides.isStrict(),
         overrides.providers == null ? providers : overrides.providers,
-        overrides.env == null ? env : overrides.env);
+        overrides.env == null ? env : overrides.env,
+        overrides.definitionsFile == null ? definitionsFile : overrides.definitionsFile);
   }
 }

@@ -90,6 +90,13 @@ fn nested_clips_render_and_the_depth_cap_holds() {
     let past_cap = vec![clip(at_cap)];
     let bytes_past_cap = render_items(past_cap);
     assert!(bytes_past_cap.starts_with(b"%PDF-"));
+    // The rect draws at the cap, and one level deeper it does not.
+    let mut empty = Vec::new();
+    for _ in 0..shojiku_layout::MAX_CLIP_DEPTH {
+        empty = vec![clip(empty)];
+    }
+    assert_ne!(bytes_at_cap, render_items(empty.clone()));
+    assert_eq!(bytes_past_cap, render_items(vec![clip(empty)]));
 }
 
 #[test]
@@ -98,8 +105,10 @@ fn degenerate_clip_rects_are_skipped_fail_closed() {
     // clip path (the rect_path fail-closed arm).
     for (x, w, h) in [
         (0.0, 0.0, 50.0),
+        (0.0, 50.0, 0.0),
         (0.0, 50.0, f64::NAN),
         (0.0, -10.0, 50.0),
+        (0.0, 50.0, -10.0),
         (f64::NAN, 50.0, 50.0),
     ] {
         let clip = LayoutItem::Clip(ClipShape {
@@ -110,8 +119,10 @@ fn degenerate_clip_rects_are_skipped_fail_closed() {
             items: vec![rect(0.0, 0.0, 50.0, 50.0)],
             ..Default::default()
         });
-        let bytes = render_items(vec![clip]);
-        assert!(bytes.starts_with(b"%PDF-"), "x={x} w={w} h={h}");
+        assert!(
+            render_items(vec![clip]) == render_items(Vec::new()),
+            "x={x} w={w} h={h}"
+        );
     }
 }
 

@@ -7,44 +7,29 @@ module Shojiku
   # lookup over later, so nothing outside this class may assume a directory is
   # how names resolve — callers ask for `"receipt_ja"` and get sources back.
   #
-  # **The rejection rules are the union across platforms, not the host's.**
-  # Windows is a first-class target (it is what the .NET SDK's market runs
-  # on), so a backslash is a separator, `C:name` is drive-relative,
-  # `\\host\share` is a UNC path and `CON`/`NUL` are reserved devices —
-  # every one of them refused on EVERY platform. A template name that is
-  # valid on one machine is valid on all of them, which is the only way the
-  # same application deploys to both.
+  # What a name may look like is {NameRules}, the same on every platform.
+  # Which file holds the definitions, and whether it may be missing, is
+  # {DefinitionsFile}.
   class TemplateRoot
-    # Reserved DOS device names. Windows resolves these no matter what
-    # directory you are in and no matter what extension you append.
-    DEVICES = (%w[CON PRN AUX NUL] +
-               (1..9).flat_map { |n| ["COM#{n}", "LPT#{n}"] }).freeze
-
-    # A name is ONE segment. Refusing both separators outright subsumes
-    # traversal, absolute paths and nested lookups in a single rule — the
-    # simplest thing six other SDKs can mirror without drifting.
-    SEPARATORS = %r{[/\\]}
-    DRIVE_RELATIVE = /\A[A-Za-z]:/
-    CONTROL = /[\x00-\x1f\x7f]/
-
     TEMPLATE_FILE = "templates.yml"
-    DEFINITIONS_FILE = "definitions.yml"
 
-    # Each rule, and what a caller is told when it fires. The keys are the
-    # predicate names below, so adding a rule is one entry plus one method.
-    RULES = {
-      "separator" => "a name is one segment, so `/` and `\\` are never part of it " \
-                     "(which is also what makes `..` traversal impossible)",
-      "control" => "it contains a control character",
-      "drive_relative" => "it is drive-relative, which Windows resolves against " \
-                          "that drive's current directory",
-      "device" => "it is a reserved device name on Windows"
-    }.freeze
+    # How much of a system error a refused name's cause keeps. The error quotes
+    # the path, and with it a name of any length.
+    REASON_LIMIT = 256
+
+    # What is said of a file that is not inside the root: the `kind` and the
+    # message, by which file it is.
+    TEMPLATE_ESCAPES = ["template_escapes_root",
+                        "the template resolves outside the template root"].freeze
+    DEFINITIONS_ESCAPES = ["definitions_escapes_root",
+                           "the definitions file resolves outside the template root"].freeze
+    private_constant :REASON_LIMIT, :TEMPLATE_ESCAPES, :DEFINITIONS_ESCAPES
 
     attr_reader :path
 
-    def initialize(path)
+    def initialize(path, definitions_file: DefinitionsFile.new(nil))
       @path = path
+      @definitions_file = definitions_file
     end
 
     # Resolves `name`, or raises {Rejected} naming why it will not.
@@ -52,19 +37,23 @@ module Shojiku
     # Rejection is an exception INSIDE this class and a failed Result outside
     # it (see {Client#generate}) — a hostile template name is a fact about the
     # request, not a bug in the calling program.
+    #
+    # The root is followed once, and everything after is about the directory it
+    # led to: a root that is a link can be switched to another directory while a
+    # template is being read, and a second look would call the first one outside.
     def resolve(name)
       identifier!(name)
+      readable!(name)
       reject!(name)
-      dir = File.join(@path, name)
-      real = contained!(dir)
+      root, dir = located!(name)
       Sources.new(
-        template: read!(File.join(real, TEMPLATE_FILE)),
-        definitions: optional(File.join(real, DEFINITIONS_FILE)),
-        assets_dir: real
+        template: read! { inside!(root, File.join(dir, TEMPLATE_FILE), TEMPLATE_ESCAPES) },
+        definitions: definitions(root, dir),
+        assets_dir: utf8_path(dir)
       )
     end
 
-    # A refused name or an unreadable template, with the machine-readable
+    # A refused name or an unreadable file, with the machine-readable
     # `kind` the failure trace carries.
     class Rejected < StandardError
       attr_reader :kind, :cause_message
@@ -94,69 +83,117 @@ module Shojiku
             "already hold go to `generate_source`."
     end
 
+    # Text in a broken encoding, or in one such as UTF-16 where ASCII is not
+    # ASCII, raises from the rules below and from `File.join`. Such a name is
+    # answered like one that is not there, and is not looked for.
+    def readable!(name)
+      return if name.encoding.ascii_compatible? && name.valid_encoding?
+
+      not_found!("the name is not valid text in an ASCII-compatible encoding")
+    end
+
     def reject!(name)
-      raise Rejected.new("template_name", "a template name must not be empty") if blank?(name)
+      raise Rejected.new("template_name", "a template name must not be empty") if name.strip.empty?
 
-      RULES.each_key do |rule|
-        next unless send(:"#{rule}?", name)
+      refusal = NameRules.refusal(name)
+      return unless refusal
 
-        raise Rejected.new(
-          "template_name",
-          "`#{Echo.bounded(name)}` is not a template name: #{RULES.fetch(rule)}"
-        )
-      end
+      raise Rejected.new("template_name",
+                         "`#{Echo.bounded(name)}` is not a template name: #{refusal}")
     end
 
-    def blank?(name)
-      name.strip.empty?
+    # The real root, and the real directory of the template in it.
+    #
+    # An encoding can be fine by itself and still not go into one path with the
+    # root's, which `File.join` says with `Encoding::CompatibilityError`.
+    def located!(name)
+      root = File.realpath(@path)
+      [root, inside!(root, File.join(root, name), TEMPLATE_ESCAPES)]
+    rescue SystemCallError, Encoding::CompatibilityError => e
+      not_found!(e.message[0, REASON_LIMIT])
     end
 
-    def separator?(name)
-      SEPARATORS.match?(name)
-    end
-
-    def control?(name)
-      CONTROL.match?(name)
-    end
-
-    def drive_relative?(name)
-      DRIVE_RELATIVE.match?(name)
-    end
-
-    # Trailing dots and spaces are STRIPPED by Windows before it resolves a
-    # name, so `CON.` and `"CON "` are the CON device just as `CON` is.
-    # Without that strip they slip past this rule and are refused later, by
-    # containment — still refused, but with a message about a missing
-    # template rather than about a reserved name.
-    def device?(name)
-      stem = name.split(".").first.to_s.sub(/[.\s]+\z/, "")
-      DEVICES.include?(stem.upcase)
+    def not_found!(reason)
+      raise Rejected.new("template_not_found", "no template by that name", cause_message: reason)
     end
 
     # The check a name-shape rule cannot make: after following whatever the
     # filesystem has there, is the answer still inside the root? A symlink is
-    # what this exists for — it passes every rule above and still points out.
-    def contained!(dir)
-      root = File.realpath(@path)
-      real = File.realpath(dir)
-      inside = real == root || real.start_with?("#{root}#{File::SEPARATOR}")
-      return real if inside
+    # what this exists for — it passes every name rule and still points out.
+    #
+    # The real path when it is inside, and the caller's refusal when it is not.
+    # Every file is opened through the path this answers, so what was checked is
+    # what is read. A path that cannot be followed at all raises its `Errno`,
+    # which each caller names.
+    def inside!(root, path, refusal)
+      real = File.realpath(path)
+      return real if real == root || real.start_with?("#{root}#{File::SEPARATOR}")
 
-      raise Rejected.new("template_escapes_root",
-                         "the template resolves outside the template root")
-    rescue Errno::ENOENT, Errno::ENOTDIR => e
-      raise Rejected.new("template_not_found", "no template by that name", cause_message: e.message)
+      raise Rejected.new(*refusal)
     end
 
-    def read!(path)
-      File.read(path, encoding: Encoding::UTF_8)
+    # A path takes the encoding of the name it was made from, and the request to
+    # the engine is JSON, which can only say it in UTF-8. The directory was found
+    # by its bytes, so those are what is passed on wherever they are UTF-8.
+    def utf8_path(path)
+      utf8 = path.dup.force_encoding(Encoding::UTF_8)
+      utf8.valid_encoding? ? utf8 : path.encode(Encoding::UTF_8)
+    rescue EncodingError
+      not_found!("the path of the template cannot be written in UTF-8")
+    end
+
+    def definitions(root, dir)
+      @definitions_file.required? ? required!(root, dir) : optional!(root, dir)
+    end
+
+    # A definitions file the application named.
+    def required!(root, dir)
+      real = definitions_path!(root, dir)
+      regular!(real)
+      utf8!(File.binread(real))
+    rescue SystemCallError, Encoding::CompatibilityError => e
+      unreadable_definitions!(e.message)
+    end
+
+    # The definitions.yml of a root nobody named a file for. What is not there,
+    # or leads to nothing, is a template without definitions.
+    def optional!(root, dir)
+      real = definitions_path!(root, dir)
+      File.file?(real) ? read! { real } : nil
+    rescue SystemCallError
+      nil
+    end
+
+    def definitions_path!(root, dir)
+      inside!(root, File.join(dir, @definitions_file.name), DEFINITIONS_ESCAPES)
+    end
+
+    # Asked before opening: opening a FIFO blocks until something writes to it.
+    def regular!(path)
+      unreadable_definitions!("the file is not a regular file") unless File.file?(path)
+    end
+
+    # The bytes as they are, never transcoded or guessed at: a file in another
+    # encoding is refused rather than read as damaged text.
+    def utf8!(bytes)
+      text = bytes.force_encoding(Encoding::UTF_8)
+      text.valid_encoding? ? text : unreadable_definitions!("the file is not valid UTF-8")
+    end
+
+    def unreadable_definitions!(reason)
+      raise Rejected.new("definitions_unreadable",
+                         "the definitions file `#{Echo.bounded(@definitions_file.name)}` " \
+                         "could not be read",
+                         cause_message: reason)
+    end
+
+    # The block answers the path to open. A path that cannot be followed raises
+    # in there, and is as unreadable as a file that will not open.
+    def read!
+      File.read(yield, encoding: Encoding::UTF_8)
     rescue SystemCallError => e
       raise Rejected.new("template_unreadable", "the template could not be read",
                          cause_message: e.message)
-    end
-
-    def optional(path)
-      File.file?(path) ? read!(path) : nil
     end
   end
 end
