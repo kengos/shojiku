@@ -216,10 +216,15 @@ files and `e2e/` excluded, with NO waiver list.
     designer control that offers an engine choice reads its list here.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
-    (the style keys a surface takes), `itemTakesStyle(type, key)`,
-    `itemInitialOverrides`, `textMarkInitialOverrides`, `lineStyleInitial(key)`
-    (a `line`'s own shape). An unknown
-    type or key falls to an empty answer, never a throw.
+    (the style keys a surface takes), `itemTakesStyle(type, key)`.
+    An unknown type or key falls to an empty answer, never a throw.
+  - `initials.ts` — what an unset key means and the range of a number, for any
+    shape: `keyInitial(shape, key)` and `keyBounds(shape, key)`, where `shape`
+    is a `$defs` name (`RowSpec`) or `Item.<type>` / `Body.<type>`; plus
+    `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item
+    type or a text's circle starts at a value of its own) and
+    `lineStyleInitial(key)` (a `line`'s own shape). An unknown shape or key
+    answers `undefined` or an empty object, never a throw.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:

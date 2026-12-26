@@ -23,6 +23,7 @@ import { IconLayoutColumn, IconLayoutGrid, IconLayoutRow, IconPlus } from '../ui
 import { Segmented } from '../ui/Segmented';
 import { AlignRow, BASELINE_CAPABILITY } from './AlignRow';
 import { BASIS_CAPABILITY, BasisCheck } from './BasisCheck';
+import { shapeDefault } from './engineDefaults';
 import { GridSection } from './GridSection';
 import { hasCapability } from './itemPanelProps';
 import { JustifySelect, offersJustify } from './JustifySelect';
@@ -101,7 +102,8 @@ export function LayoutSection(props: LayoutSectionProps) {
   const { controller, path, layout, capabilities } = props;
   const { t } = useI18n();
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  const gapBase = layout.gap.trim() === '' ? '0' : layout.gap;
+  const unsetGap = shapeDefault('OptBox', 'gap');
+  const gapBase = layout.gap.trim() === '' ? unsetGap : layout.gap;
   const grid = layout.mode === 'grid';
   // Only the children the engine lays out by flex share a split — a positioned
   // child or a `line` gets no ratio input (a flex key on a line does not parse).
@@ -123,7 +125,7 @@ export function LayoutSection(props: LayoutSectionProps) {
         <StepperField
           label={t('panel.layout.gap')}
           value={layout.gap}
-          placeholder="0"
+          placeholder={unsetGap}
           unit="pt"
           unitHint={t('stepper.unitHint')}
           canStep={readLength(gapBase) !== null}

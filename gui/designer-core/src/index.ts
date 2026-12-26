@@ -4,17 +4,21 @@ export { itemTypes } from './catalog/defs';
 export { enumValues } from './catalog/enumValues';
 export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds';
 export type { CompositeNames } from './catalog/fieldSpec';
-export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
 export {
   itemInitialOverrides,
+  keyBounds,
+  keyInitial,
+  lineStyleInitial,
+  textMarkInitialOverrides,
+} from './catalog/initials';
+export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
+export {
   itemStyleKeys,
   itemTakesStyle,
-  lineStyleInitial,
   type StyleKeyFacts,
   spanStyleKeys,
   styleKeyFacts,
   styleKeys,
-  textMarkInitialOverrides,
 } from './catalog/style';
 export { type CatalogSurface, surfaceFields, surfaceKeys } from './catalog/surface';
 export {

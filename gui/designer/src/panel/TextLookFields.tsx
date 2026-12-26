@@ -13,6 +13,7 @@ import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { SelectField } from './choiceFields';
 import { DecorationChecks } from './DecorationChecks';
+import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
 import { type DefaultsSection, OriginBadge } from './OriginBadge';
@@ -68,6 +69,7 @@ export function TextLookFields({
   };
   const spacing = effectiveValueIn(ctx, 'letterSpacing');
   const spacingShown = spacing.own;
+  const spacingUnset = engineDefault('letterSpacing', type);
   const spacingOffered =
     itemTakesStyle(type, 'letterSpacing') && hasCapability(capabilities, 'style.letterSpacing');
   // A table takes the key too, but its text section already has the control, with
@@ -83,13 +85,15 @@ export function TextLookFields({
           <StepperField
             label={t('panel.field.letterSpacing')}
             value={spacingShown}
-            placeholder="0"
+            placeholder={spacingUnset}
             unit="pt"
             unitHint={t('panel.field.letterSpacing.units')}
             canStep={spacingShown === '' || readLength(spacingShown) !== null}
             stepHint={isRelativeLength(spacingShown) ? t('stepper.relativeUnit') : undefined}
             onCommit={(v) => dispatch(letterSpacingOp(path, spacing.own, v))}
-            onStep={(dir) => dispatch(letterSpacingStepOp(path, spacing.own, spacingShown, dir))}
+            onStep={(dir) =>
+              dispatch(letterSpacingStepOp(path, spacing.own, spacingShown, dir, spacingUnset))
+            }
           />
           <OriginBadge effective={spacing} onNavigate={onNavigate} />
         </div>

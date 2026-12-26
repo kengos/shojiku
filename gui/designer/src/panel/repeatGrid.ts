@@ -4,7 +4,7 @@
 // exhaustively unit testable; `RepeatSection.tsx` stays thin over it.
 //
 // The wire (docs/engine/repeat.md): `grid.columns`/`grid.rows` are OPTIONAL
-// counts defaulting to 1, `grid.direction` is `row | column`, the gaps are
+// counts, `grid.direction` is `row | column`, the gaps are
 // lengths where an axis key wins over the `gap` shorthand, `breakBefore` is
 // `page | auto` and `cutMarks` a boolean. Every default is expressed by leaving
 // the key out, so each control that picks a default REMOVES its key (the
@@ -17,6 +17,7 @@
 import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
+import { shapeDefault, shapeFlag } from './engineDefaults';
 import { display } from './itemView';
 import { MAX_GAP_PT } from './layoutOps';
 import { lengthOp, plainTextOp } from './model';
@@ -52,23 +53,31 @@ export interface RepeatGridView {
   readonly cutMarks: boolean;
 }
 
-const DEFAULTS: RepeatGridView = {
-  columns: '',
-  rows: '',
-  columnGap: '',
-  rowGap: '',
-  gap: '',
-  direction: 'row',
-  startsOnNewPage: true,
-  cutMarks: false,
-};
+/** The cells an unset count puts on the sheet along its axis. */
+export function defaultCount(key: GridCountKey): string {
+  return shapeDefault('GridSpec', key);
+}
+
+/** What an axis gap takes while neither it nor the `gap` shorthand is set. */
+export function defaultGap(): string {
+  return shapeDefault('GridSpec', 'gap');
+}
+
+function defaultFillOrder(): string {
+  return shapeDefault('GridSpec', 'direction');
+}
+
+function defaultBreakBefore(): string {
+  return shapeDefault('Item.repeat', 'breakBefore');
+}
+
+function defaultCutMarks(): boolean {
+  return shapeFlag('Item.repeat', 'cutMarks');
+}
 
 /** Read the repeat at `path`. A hostile or absent node reads as the defaults. */
 export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
-  const item = readRecord(read, path);
-  if (item === undefined) {
-    return DEFAULTS;
-  }
+  const item = readRecord(read, path) ?? {};
   const grid = record(item.grid) ?? {};
   return {
     columns: display(grid.columns),
@@ -78,25 +87,29 @@ export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
     gap: display(grid.gap),
     // A value outside the vocabulary is not echoed as a selection: it would
     // misreport what the engine does with it (it refuses to parse it).
-    direction: enumValues('GridDirection').find((order) => order === grid.direction) ?? 'row',
-    startsOnNewPage: item.breakBefore !== 'auto',
-    cutMarks: item.cutMarks === true,
+    direction:
+      enumValues('GridDirection').find((order) => order === grid.direction) ?? defaultFillOrder(),
+    startsOnNewPage:
+      (enumValues('BreakBefore').find((value) => value === item.breakBefore) ??
+        defaultBreakBefore()) !== 'auto',
+    cutMarks: typeof item.cutMarks === 'boolean' ? item.cutMarks : defaultCutMarks(),
   };
 }
 
-/** A count's effective value: unset means the engine's 1; anything that is not
- * a whole number ≥ 1 is `null`. `Number('')` is 0, so emptiness is tested
- * first, never inferred from the number. */
-function effectiveCount(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (trimmed === '') {
-    return 1;
-  }
-  const value = Number(trimmed);
+/** A whole number of cells ≥ 1, or `null` for any other text (an empty one
+ * included). */
+function readCount(raw: string): number | null {
+  const value = Number(raw);
   return Number.isInteger(value) && value >= 1 ? value : null;
 }
 
-/** A columns/rows edit. Empty CLEARS the key (the engine's 1). A value that is
+/** A count's effective value: the engine's default when unset, `null` when the
+ * authored text is not a count. */
+function effectiveCount(key: GridCountKey, raw: string): number | null {
+  return readCount(raw.trim() === '' ? defaultCount(key) : raw);
+}
+
+/** A columns/rows edit. Empty CLEARS the key (the engine's default). A value that is
  * not a whole number ≥ 1, or that would make the sheet hold more than
  * `MAX_CELLS_PER_SHEET` cells alongside the OTHER axis as authored, authors
  * nothing — the field reseeds. */
@@ -110,21 +123,21 @@ export function gridCountOp(
   if (raw.trim() === '') {
     return { op: 'removeKey', path, keys };
   }
-  const value = effectiveCount(raw);
-  const across = effectiveCount(other) ?? 1;
+  const value = readCount(raw);
+  const across = effectiveCount(key === 'columns' ? 'rows' : 'columns', other) ?? 1;
   if (value === null || value * across > MAX_CELLS_PER_SHEET) {
     return null;
   }
   return { op: 'setScalar', path, keys, value };
 }
 
-/** Whether a count's ▲▼ can act: its effective value is readable. */
+/** Whether a count's ▲▼ can act: it is unset, or a readable count. */
 export function countSteppable(current: string): boolean {
-  return effectiveCount(current) !== null;
+  return current.trim() === '' || readCount(current) !== null;
 }
 
 /** Step a count by one whole cell from its EFFECTIVE value (unset steps from
- * 1), through the same guard as a typed value — so ▼ cannot reach 0 and ▲
+ * the default), through the same guard as a typed value — so ▼ cannot reach 0 and ▲
  * cannot pass the sheet's cap. */
 export function gridCountStepOp(
   path: string,
@@ -133,12 +146,12 @@ export function gridCountStepOp(
   dir: number,
   other: string,
 ): Op | null {
-  const value = effectiveCount(current);
+  const value = effectiveCount(key, current);
   return value === null ? null : gridCountOp(path, key, String(value + dir), other);
 }
 
 /** A column/row gap edit — unit-preserving; empty clears the axis key, which
- * hands the axis back to the `gap` shorthand (or to 0). The container gap's
+ * hands the axis back to the `gap` shorthand (or to the default). The container gap's
  * ingress rule (`layoutOps.gapOp`), widened by the one thing this wire adds: a
  * RELATIVE gap is legal here (`%` of the region). A negative authors 0 — the
  * engine reads it as 0, and an engine from before the shorthand let it overlap
@@ -184,20 +197,21 @@ export function gridGapStepOp(
   return next === null ? null : gridGapOp(path, key, String(next));
 }
 
-/** A fill-order pick; the default `row` removes the key. */
+/** A fill-order pick; the default removes the key. */
 export function fillOrderOp(path: string, order: string): Op {
-  return plainTextOp(path, ['grid', 'direction'], order === 'row' ? '' : order);
+  return plainTextOp(path, ['grid', 'direction'], order === defaultFillOrder() ? '' : order);
 }
 
-/** "Start on a new page": on is the engine default (`page`, key removed), off
- * authors `auto` — the grid starts under whatever precedes it. */
+/** "Start on a new page": `page` when on, `auto` when off (the grid starts
+ * under whatever precedes it); the default one removes the key. */
 export function newPageOp(path: string, on: boolean): Op {
-  return plainTextOp(path, ['breakBefore'], on ? '' : 'auto');
+  const value = on ? 'page' : 'auto';
+  return plainTextOp(path, ['breakBefore'], value === defaultBreakBefore() ? '' : value);
 }
 
-/** "Draw cut marks": on authors `true`; off removes the key (default false). */
+/** "Draw cut marks": the default removes the key, the other state is written. */
 export function cutMarksOp(path: string, on: boolean): Op {
-  return on
-    ? { op: 'setScalar', path, keys: ['cutMarks'], value: true }
-    : { op: 'removeKey', path, keys: ['cutMarks'] };
+  return on === defaultCutMarks()
+    ? { op: 'removeKey', path, keys: ['cutMarks'] }
+    : { op: 'setScalar', path, keys: ['cutMarks'], value: on };
 }

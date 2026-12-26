@@ -328,9 +328,12 @@ definitions
   section is a GUI-side set (`panel/styleSurfaces.ts`). Whether a style
   key inherits comes from the catalog too (`agents/engine.md` § The key
   catalog), and so do the default values that the document defaults editor, the
-  cascade floor, the alignment and border-style controls and the stroke-width
-  placeholders use. The placeholders of letter spacing, opacity and corner
-  radius are written by hand.
+  cascade floor, the alignment and border-style controls and the panel's
+  placeholders and ▲▼ steps use, for a style key and for a key of any other
+  shape (a page margin, a table's row height). The ranges of stroke widths and
+  letter spacing are read there as well. The placeholders of corner radius, of a
+  box's `x` and `y`, and of a stack's height shares are written by hand,
+  because the catalog states no value for them.
   The values of a choice (`textAlign`, `fit`) are read from the catalog
   itself (`enumValues`), so a value the engine adds is offered without a
   change to the control; its words and icon, and the capability an older

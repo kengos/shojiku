@@ -190,6 +190,37 @@ proof reports a broken image rather than withholding it. The SDK
 packages have no such job yet, so they are run by hand once the
 registries hold the version.
 
+## The publish workflow is checked as a file, not by running it
+
+The publishing jobs of `publish-packages.yml` run only when someone starts
+them by hand, and what they upload cannot be taken back. `make release:check`
+(CI job `versions`) reads the workflow files on every change to them instead:
+
+- the workflow starts by hand only, and which jobs wait for the approval of
+  the `release` environment;
+- the permissions and the secrets of each job;
+- in the jobs with the approval: actions pinned by commit SHA, no checkout
+  that keeps its token, `--no-verify` on `cargo publish`, no `container`, no
+  `services`, and no status function (`always()`, `success()`, …) in the `if`
+  of a step;
+- `publish` and `crates` wait for the job that builds for them, with no status
+  function in their `if`, and no job or step has `continue-on-error`;
+- no other workflow uses the secrets or the environment.
+
+The rules and the table of jobs are in `scripts/check-publish-workflow.py`.
+`make verify` does not run it, because it needs host python3 with PyYAML.
+
+Its PASS says that the files keep those rules. It does not say that a publish
+works, and it cannot see:
+
+- **the settings on GitHub**: that `release` requires a reviewer, and that the
+  secrets are stored only there. GitHub creates a missing environment without
+  any protection, so look at the settings page before a release;
+- **which step of a job reads a secret**: it checks per job;
+- **what a script or an action of a publishing job does**, beyond the rules
+  above on pinning, on checkouts and on `cargo publish`;
+- **the tools of the image workflows** (`publish-image.yml` and the others).
+
 ## Code scanning is the one check outside the make grid
 
 `.github/workflows/codeql.yml` runs CodeQL over the workflows, and only
