@@ -467,3 +467,5 @@ takes `version-check-exempt: <reason>`, the same shape as
   branch you have checked out, and git then runs it with your privileges and
   your Docker daemon on every commit and merge, so do not run the install on a
   branch you have not reviewed (an outside pull request, for example).
+
+Trial line, not for merging: `make engine:no-such-target`.
