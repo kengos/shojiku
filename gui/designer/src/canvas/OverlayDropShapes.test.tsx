@@ -50,6 +50,8 @@ describe('DropIndicators', () => {
     expect(container.querySelector('text')?.textContent).toBe('座標 (x/y) は外れます');
     // Sits ABOVE the ghost's top edge (20px chip + 2px gap).
     expect(chip?.getAttribute('y')).toBe('18');
+    expect(container.querySelector('text')?.getAttribute('x')).toBe('18');
+    expect(Number(container.querySelector('text')?.getAttribute('y'))).toBeCloseTo(31.96, 10);
   });
 
   it('says it for a receiver with NO outline of its own — the flow body', () => {

@@ -8,7 +8,7 @@
 // ARIA at all.
 
 import type { BoxRect } from '../engine/types';
-import { chipWidth } from './chipText';
+import { chipBaseline, chipWidth } from './chipText';
 import type { IndicatorLine } from './dropPlan';
 import { DropLine, InsertRects } from './OverlayGestureShapes';
 
@@ -79,7 +79,7 @@ function DropWarning({ text, rect }: { readonly text: string; readonly rect: Box
       />
       <text
         x={rect.x + WARN_PAD_PX}
-        y={y + WARN_HEIGHT_PX / 2 + WARN_FONT_PX * 0.36}
+        y={chipBaseline(y, WARN_HEIGHT_PX, WARN_FONT_PX)}
         fontSize={WARN_FONT_PX}
         fill="#8a6116"
         style={{ pointerEvents: 'none' }}

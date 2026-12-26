@@ -90,7 +90,13 @@ resolved style.
 - `toolbar/cascade.ts` — the cascade LAYERS below one item, read ONCE:
   `cascadeContext(read, path, floor?)` → `CascadeContext` (item,
   registry, defaults, ancestors, floor; every layer read try/caught and
-  narrowed). `styleValue(key, raw)` is the one per-layer value reader: a key
+  narrowed). The ancestors come from ONE walk outward from the selected node,
+  a path segment at a time: a `container` item, a frame (`frameOf` in
+  `panel/frameModel.ts`: a repeat's `cell`, a card's `item`, a column's
+  `cell`) and a table column are each a layer, and a column adds the table's
+  `row` and the table after itself; the selected node is not its own ancestor.
+  The engine's order is pinned with the same sizes in
+  `engine/layout/tests/e2e/table/container_cell/styles.rs`. `styleValue(key, raw)` is the one per-layer value reader: a key
   whose wire form can be a MAP (`textCombineUpright: { digits: N }`) reads
   through its codec, every other key through `display`.
 - `toolbar/effective.ts` — cascade-EFFECTIVE resolution over a prepared
@@ -128,7 +134,8 @@ resolved style.
   `ToggleButton`). The group rule it used to mint is now `ui/Sep`, shared with
   the slim toolbar and the align cluster.
 - `toolbar/TypographyGroup.tsx` — family + size field (change-guarded
-  commit-on-blur, ±1pt steppers, no datalist) + B/I (`aria-pressed`
+  commit-on-blur, ±1pt steppers that keep the typed decimals through
+  `panel/model.stepNumeral`, no datalist) + B/I (`aria-pressed`
   from EFFECTIVE state). The size box is hand-rolled rather than a
   `panel/StepperField`, so it carries the reseed wiring itself
   (`panel/useReseedKey`): `comboWire` authors nothing for a cleared box over an

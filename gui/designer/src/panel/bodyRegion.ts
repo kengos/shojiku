@@ -11,6 +11,7 @@
 // topmost item's `y` as its top, so that item stays where it was.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
+import { formatLength } from '../canvas/lengths';
 import { documentContentHeightPt } from '../insert/bandGeometry';
 import { isRecord, readRecord, record } from '../wire/record';
 
@@ -52,8 +53,8 @@ export function regionOps(read: ReadFn, path: string, op: Op | null): Op[] | nul
 /** The region that keeps the topmost child where it was (`ys`: where each
  * placed child sits, 0 for one with no `y`): the margin box from that `y`
  * down to the footer band (the engine does not keep a flow out of the bands
- * by itself). `null` when a child sits at the margin's top, or the document
- * does not state its page height exactly. */
+ * by itself). `null` when a child sits at the margin's top, the document does
+ * not state its page height exactly, or the height is not writable. */
 export function topRegion(
   read: ReadFn,
   ys: readonly number[],
@@ -62,8 +63,9 @@ export function topRegion(
   const footer = record(read('sections.footer'))?.height;
   const bottom = typeof footer === 'number' && footer > 0 ? footer : 0;
   const height = (documentContentHeightPt(read) ?? Number.NaN) - bottom - top;
-  if (!(top > 0 && height > 0)) {
+  const h = formatLength(height, null);
+  if (!(top > 0 && height > 0) || h === null) {
     return null;
   }
-  return { x: 0, y: top, w: '100%', h: Math.round(height * 100) / 100 };
+  return { x: 0, y: top, w: '100%', h };
 }

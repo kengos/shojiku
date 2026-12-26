@@ -158,6 +158,16 @@ describe('conversionCauses', () => {
       ).toEqual([]);
     });
 
+    it('does not name a text that a repeat cell makes vertical', () => {
+      const inCell = (cellStyle: string) =>
+        editorOf(
+          `{ type: repeat, data: { key: rows }, cell: { ${cellStyle}items: [{ type: container, box: { direction: row }, items: [{ type: text, text: x }] }] } }`,
+        );
+      const path = `${PATH}.cell.items[0].items[0]`;
+      expect(causes(inCell(''), path)).toEqual(['width']);
+      expect(causes(inCell('style: { writingMode: vertical_rl }, '), path)).toEqual([]);
+    });
+
     it('names a child of a grid with an `auto` column, and not of one without', () => {
       expect(
         causes(

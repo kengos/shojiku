@@ -12,6 +12,7 @@ import { borderStyleChoices } from './borderStyleChoices';
 import type { Pen } from './borderTypes';
 import { borderWidthBounds, capped } from './engineBounds';
 import { hasCapability } from './itemPanelProps';
+import { stepNumeral } from './model';
 import { StepperField } from './StepperField';
 
 export interface BorderPenProps {
@@ -29,10 +30,10 @@ export function BorderPen({ pen, setPen, capabilities }: BorderPenProps) {
 
   const penWidth = (width: number) => capped(Math.max(MIN_PEN_PT, width), borderWidthBounds());
   const stepWidth = (dir: 1 | -1) =>
-    setPen((p) => ({
-      ...p,
-      width: penWidth(Math.round((p.width + dir * 0.5) * 10) / 10),
-    }));
+    setPen((p) => {
+      const next = stepNumeral(String(p.width), dir * 0.5);
+      return next === null ? p : { ...p, width: penWidth(Number(next)) };
+    });
   const commitWidth = (raw: string) => {
     const n = Number(raw);
     if (Number.isFinite(n)) {

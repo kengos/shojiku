@@ -271,6 +271,23 @@ describe('the vertical-only pair', () => {
     expect(screen.getByText('Vertical', { selector: 'span.text-text' })).not.toBeNull();
     expect(field('Horizontal in vertical')).not.toBeNull();
   });
+
+  it('appears on a text in a repeat cell that is vertical', () => {
+    open(
+      doc(
+        '{ type: repeat, data: { key: rows }, cell: { style: { writingMode: vertical_rl }, items: [{ type: text, text: hi }] } }',
+      ),
+      { path: `${P}.cell.items[0]` },
+    );
+    expect(shownFields()).toEqual([
+      'Writing direction',
+      'Character orientation',
+      'Horizontal in vertical',
+      'Line-break rules',
+      'Punctuation spacing',
+      'Hanging punctuation',
+    ]);
+  });
 });
 
 describe('upright digits (the map form)', () => {

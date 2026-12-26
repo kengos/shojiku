@@ -2,10 +2,17 @@
 // not ours to shorten.
 
 import { describe, expect, it } from 'vitest';
-import { chipSafeText, chipWidth, fitChipText } from './chipText';
+import { chipBaseline, chipSafeText, chipWidth, fitChipText } from './chipText';
 
 const FONT = 11;
 const PAD = 8;
+
+describe('chipBaseline', () => {
+  it('drops the baseline 0.36em below the middle of the chip', () => {
+    expect(chipBaseline(0, 16, 10)).toBeCloseTo(11.6, 10);
+    expect(chipBaseline(30, 20, 11)).toBeCloseTo(43.96, 10);
+  });
+});
 
 describe('chipWidth', () => {
   it('measures a CJK glyph at a full em and everything else at 0.55', () => {

@@ -3,11 +3,12 @@
 // title bolded via its named style shows B pressed (with a "from style" hint)
 // instead of lying unpressed. A bounded GUI-side mirror of the engine cascade
 // (docs/engine/style.md, low → high): engine default ← inherited ancestor ←
-// named styles in listed order (later wins) ← inline style. The ancestor layer
-// covers `container` ancestors' own+named styles (the sub-template chrome the
-// engine also cascades through is outside this v1 walk); the inheritance-gated
-// layers apply to inherited properties only. If the inspect wire ever carries
-// resolved style, this walk is the code to delete.
+// named styles in listed order (later wins) ← inline style. The ancestors are the
+// own+named styles of what the item sits in, nearest first: `container` items, a
+// repeat's `cell`, a card's `item` and, inside a table column's `cell`, that cell,
+// the column, the table's `row` and the table. The ancestors and `defaults.style`
+// apply to inherited properties only. If the inspect wire ever carries resolved
+// style, this walk is the code to delete.
 //
 // The layers themselves are gathered by `toolbar/cascade`; this module is the
 // per-key RESOLUTION over them.
@@ -60,7 +61,7 @@ export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
  * (`effectiveStyles`, the fixed `TOOLBAR_STYLE_KEYS`) and the property panel
  * (its full `STYLE_FIELDS` set). Never a second cascade. The own layer wins;
  * below it, named styles (later wins), then — only for a key the engine inherits —
- * container ancestors innermost-out, then `defaults.style`. */
+ * the ancestor layers innermost-out, then `defaults.style`. */
 export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
   const own = styleValue(key, record(ctx.item.style)?.[key]);
   let cascade = '';

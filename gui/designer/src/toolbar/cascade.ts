@@ -9,8 +9,9 @@
 // the toolbar. Registry names are attacker strings, so the named-style lookup
 // is own-property-guarded — never a prototype walk.
 
-import { formatPath, parsePath, type ReadFn } from '@shojiku/designer-core';
+import { formatPath, type PathSegment, parsePath, type ReadFn } from '@shojiku/designer-core';
 import { columnPathInfo } from '../panel/columnsModel';
+import { frameOf } from '../panel/frameModel';
 import { display } from '../panel/itemView';
 import { combineToken } from '../panel/typesettingModel';
 import { readRecord, record } from '../wire/record';
@@ -63,8 +64,8 @@ export function levelValue(
   return namedValue(item, registry, key)?.value ?? '';
 }
 
-/** The layers a TABLE COLUMN sits on, innermost first. A column is not an item,
- * and the engine's cascade for one of its body cells is not the item cascade:
+/** The layers a TABLE COLUMN sits on, innermost first (none for any other
+ * path). A column is not an item, and the engine's cascade for one of its body cells is not the item cascade:
  * `prepare.rs` resolves each cell over `resolve_row_style(&table.row, …)`, which
  * is `row.style`/`row.styleNames` over the TABLE's own style — and the table's
  * inherited properties do cascade into cells
@@ -93,25 +94,55 @@ function columnLayers(read: ReadFn, path: string): Record<string, unknown>[] {
   return rowLayer === undefined ? [table] : [rowLayer, table];
 }
 
-/** The ancestor LAYERS of `path`, innermost first: a table column's row band and
- * its table (see `columnLayers`), then the `container`-typed ancestor items. A
- * path that does not parse contributes none (the item layers still resolve). */
+/** The keys a sub-template frame can sit under. */
+const FRAME_KEYS: ReadonlySet<string> = new Set(['cell', 'item']);
+
+/** The node at `segments` when what is inside it inherits its style, else `null`:
+ * a `container` item, a sub-template frame (a repeat's `cell`, a card's `item`, a
+ * column's `cell`) or a table column. A repeat, a section and a page band have no
+ * `style`, and a table reaches its cells through `columnLayers`. A step that can
+ * be none of them, such as the `items` list, is not read: it holds everything
+ * under it. */
+function inheritedNode(
+  read: ReadFn,
+  segments: readonly PathSegment[],
+): Record<string, unknown> | null {
+  const last = segments[segments.length - 1];
+  if (last.kind === 'key' && !FRAME_KEYS.has(last.key)) {
+    return null;
+  }
+  const path = formatPath(segments);
+  const node = readRecord(read, path);
+  if (node === undefined) {
+    return null;
+  }
+  const isContainer = last.kind === 'index' && node.type === 'container';
+  const inherited = isContainer || columnPathInfo(path) !== null || frameOf(read, path) !== null;
+  return inherited ? node : null;
+}
+
+/** The ancestor LAYERS of `path`, innermost first: one walk from the selected
+ * node outward, one path segment at a time. Each step adds the node it reaches
+ * (`inheritedNode`), then, at a table column, the row and the table under it
+ * (`columnLayers`). The selected node itself is the item layer, not an ancestor.
+ * A layer that cannot be read is skipped and the walk goes on; so is a frame
+ * whose owner cannot be read. A path that does not
+ * parse contributes none (the item layers still resolve). */
 function ancestorLayers(read: ReadFn, path: string): Record<string, unknown>[] {
-  let segments: ReturnType<typeof parsePath>;
+  let segments: PathSegment[];
   try {
     segments = parsePath(path);
   } catch {
     return [];
   }
-  const out: Record<string, unknown>[] = columnLayers(read, path);
-  for (let k = segments.length - 2; k > 0; k--) {
-    if (segments[k].kind !== 'index') {
-      continue;
+  const out: Record<string, unknown>[] = [];
+  for (let end = segments.length; end > 0; end--) {
+    const step = segments.slice(0, end);
+    const node = end === segments.length ? null : inheritedNode(read, step);
+    if (node !== null) {
+      out.push(node);
     }
-    const ancestor = readRecord(read, formatPath(segments.slice(0, k + 1)));
-    if (ancestor !== undefined && ancestor.type === 'container') {
-      out.push(ancestor);
-    }
+    out.push(...columnLayers(read, formatPath(step)));
   }
   return out;
 }
@@ -132,8 +163,8 @@ export interface CascadeContext {
 }
 
 /** Gather the cascade layers for the item at `path` (own item, styles registry,
- * `defaults.style`, the ancestor layers — a table column's row band and table,
- * then `container` ancestors — and the engine-default `floor`). A
+ * `defaults.style`, the ancestor layers of `ancestorLayers` and the
+ * engine-default `floor`). A
  * hostile/absent layer resolves to an empty map — the per-key resolver then
  * reads it as unset, never a crash. `floor` is an own-property map keyed by
  * style key (hostile registry/pack strings never reach it — the Designer builds

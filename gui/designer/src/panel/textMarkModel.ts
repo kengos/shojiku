@@ -25,6 +25,7 @@
 // value that cuts the text it is meant to circle.
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
+import { readLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
@@ -136,21 +137,12 @@ const MAX_PADDING_CHARS = 16;
  * swaps in the default, so the field would show a clearance the page does not use. */
 export const MAX_PADDING_PT = 1_000_000;
 
-/** Points per unit for the ABSOLUTE forms (`PhysicalUnit::pt_per_unit`). The
- * font-relative ones (`em`/`rem`/`%`) depend on the size and are not bounded here. */
-const PT_PER_UNIT: Readonly<Record<string, number>> = {
-  '': 1,
-  pt: 1,
-  mm: 72 / 25.4,
-  cm: 720 / 25.4,
-  in: 72,
-};
-
-/** Whether an accepted entry stays inside what the engine draws. */
+/** Whether an accepted entry stays inside what the engine draws. The
+ * font-relative forms (`em`/`rem`/`%`) depend on the size, `readLength` does not
+ * read them, and they are not bounded here. */
 function withinBound(text: string): boolean {
-  const [, number, unit] = /^([\d.]+)(.*)$/.exec(text) as RegExpExecArray;
-  const factor = PT_PER_UNIT[unit];
-  return factor === undefined || Number(number) * factor <= MAX_PADDING_PT;
+  const length = readLength(text);
+  return length === null || length.pt <= MAX_PADDING_PT;
 }
 
 /** A committed clearance. Empty removes an authored (or unreadable) one — the

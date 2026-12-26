@@ -5,7 +5,7 @@
 
 import type { PlacedBox } from '../engine/types';
 import { ownerPathOf } from '../tree/itemsPath';
-import { chipWidth } from './chipText';
+import { chipBaseline, chipWidth } from './chipText';
 import { scaleRect } from './geometry';
 
 /** Container-chip geometry in overlay px (decorative, like the handles). */
@@ -90,7 +90,7 @@ export function ContainerMarkVisual({
       />
       <text
         x={first.x + CHIP_PAD_PX}
-        y={chipY + CHIP_HEIGHT_PX - 4.5}
+        y={chipBaseline(chipY, CHIP_HEIGHT_PX, CHIP_FONT_PX)}
         fontSize={CHIP_FONT_PX}
         fill="#ffffff"
       >
