@@ -6,6 +6,8 @@
 //! styled characters (`wrap/rich.rs`) so plain text and rich spans
 //! wrap identically; the plain API here is a one-span convenience.
 
+#[cfg(test)]
+mod drawn_tests;
 mod hang;
 #[cfg(test)]
 mod hung_tests;
@@ -26,6 +28,7 @@ mod zh_tests;
 
 pub(crate) use hang::hung_length;
 pub(crate) use kinsoku::{is_comma_full_stop, no_line_end, no_line_start};
+pub(crate) use rich::estimated_line_count;
 pub use rich::{RichPiece, RichSpan, WrappedLine, wrap_spans, wrap_spans_hung};
 pub(crate) use thai::{is_thai_combining, is_thai_leading_vowel};
 
@@ -49,9 +52,12 @@ fn is_cjk(c: char) -> bool {
 }
 
 /// Wraps `text` to fit `max_width` pt at `size` pt, splitting paragraphs on
-/// `\n`. A line may be up to 0.01pt wider than `max_width`. `letter_spacing` (pt, may be negative) widens every measured
-/// advance, matching [`FontFace::text_width`]. A token wider than the whole
-/// line is hard-broken per char. When `line_break` is
+/// `\n`. A line may be up to 0.01pt wider than `max_width`. `letter_spacing`
+/// (pt, may be negative) widens every measured advance, matching
+/// [`FontFace::text_width`]. Lines are filled by the sum of those advances,
+/// and a paragraph whose drawn width fits `max_width` stays one line even
+/// when its sum does not. A token wider than the whole line is hard-broken
+/// per char. When `line_break` is
 /// [`LineBreak::Normal`], kinsoku is applied per paragraph after wrapping;
 /// [`LineBreak::Anywhere`] skips it (break anywhere).
 pub fn wrap_text(
@@ -89,6 +95,28 @@ pub fn wrap_text_chain(
         .into_iter()
         .map(|line| line.into_iter().map(|piece| piece.text).collect())
         .collect()
+}
+
+/// How many lines [`wrap_text_chain`] gives, or more: see
+/// [`estimated_line_count`].
+pub(crate) fn estimated_text_lines(
+    chain: &[&FontFace],
+    text: &str,
+    size: f64,
+    max_width: f64,
+    line_break: LineBreak,
+    letter_spacing: f64,
+) -> usize {
+    let span = RichSpan {
+        text,
+        faces: chain,
+        size,
+        letter_spacing,
+        orient: None,
+        combine: None,
+        trim: TextSpacingTrim::SpaceAll,
+    };
+    estimated_line_count(&[span], max_width, line_break, HangingPunctuation::None)
 }
 
 /// Like [`wrap_text_chain`] but hanging-punctuation aware: returns

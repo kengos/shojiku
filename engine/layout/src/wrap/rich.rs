@@ -6,8 +6,10 @@
 
 mod fill;
 mod token;
+mod unbroken;
 mod width;
 use fill::fill_paragraph;
+use unbroken::unbroken;
 
 use super::hang::apply_hang;
 use super::push_out::apply_kinsoku;
@@ -32,8 +34,8 @@ pub struct RichSpan<'a> {
     /// `None` (and every horizontal span) measures per char.
     pub combine: Option<TextCombine>,
     /// The block's `textSpacingTrim`, which the block builders shape each
-    /// run with.
-    #[expect(dead_code, reason = "the rule that measures a run comes next")]
+    /// run with. It counts in the drawn length only, not in the per-char
+    /// estimate.
     pub trim: TextSpacingTrim,
 }
 
@@ -83,7 +85,9 @@ impl WrappedLine {
 /// chars break anywhere, an over-wide token hard-breaks per char, and
 /// [`LineBreak::Normal`] applies kinsoku per paragraph. A line fits until
 /// its summed advances exceed `max_width` ([`crate::fit::exceeds`]), so it
-/// may be 0.01pt wider. No hanging punctuation (see [`wrap_spans_hung`]).
+/// may be 0.01pt wider. A paragraph that would break under that sum stays
+/// one line when its drawn length fits. No hanging punctuation (see
+/// [`wrap_spans_hung`]).
 pub fn wrap_spans(
     spans: &[RichSpan],
     max_width: f64,
@@ -107,6 +111,39 @@ pub fn wrap_spans_hung(
     line_break: LineBreak,
     hanging: HangingPunctuation,
 ) -> Vec<WrappedLine> {
+    wrap_paragraphs(spans, max_width, line_break, hanging, Measure::Drawn)
+}
+
+/// How many lines [`wrap_spans_hung`] gives, or more: a paragraph counts
+/// the lines its per-character estimate breaks it into, even when its drawn
+/// length fits. Nothing is shaped, so the `shrink` search can call it once
+/// for each size it tries.
+pub(crate) fn estimated_line_count(
+    spans: &[RichSpan],
+    max_width: f64,
+    line_break: LineBreak,
+    hanging: HangingPunctuation,
+) -> usize {
+    wrap_paragraphs(spans, max_width, line_break, hanging, Measure::Estimate).len()
+}
+
+/// The length that decides whether a paragraph breaks at all.
+#[derive(PartialEq)]
+enum Measure {
+    /// The sum of the per-character estimates, which the fill adds up.
+    Estimate,
+    /// The same, and then the drawn length of a paragraph that sum breaks
+    /// ([`unbroken`]).
+    Drawn,
+}
+
+fn wrap_paragraphs(
+    spans: &[RichSpan],
+    max_width: f64,
+    line_break: LineBreak,
+    hanging: HangingPunctuation,
+    measure: Measure,
+) -> Vec<WrappedLine> {
     let stream: Vec<Styled> = spans
         .iter()
         .enumerate()
@@ -118,6 +155,12 @@ pub fn wrap_spans_hung(
     for paragraph in stream.split(|&(c, _)| c == '\n') {
         let mut plines: Vec<Vec<Styled>> = Vec::new();
         fill_paragraph(spans, paragraph, max_width, &mut plines);
+        if measure == Measure::Drawn
+            && plines.len() > 1
+            && let Some(line) = unbroken(spans, paragraph, max_width, hanging)
+        {
+            plines = vec![line];
+        }
         // Per-paragraph fixups: a prohibited char must not be pulled across
         // a `\n` boundary. Every mode but `anywhere` applies kinsoku.
         if line_break != LineBreak::Anywhere {
@@ -132,6 +175,11 @@ pub fn wrap_spans_hung(
         }
     }
     out
+}
+
+/// The characters of `run`, without their span tags.
+fn text_of(run: &[Styled]) -> String {
+    run.iter().map(|&(c, _)| c).collect()
 }
 
 /// Merges a line's styled chars into per-span pieces, in reading order.

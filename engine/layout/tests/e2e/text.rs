@@ -4,6 +4,7 @@
 use crate::common::*;
 
 mod decoration;
+mod drawn_fit;
 mod exact_fit;
 mod glyphs;
 mod hanging;

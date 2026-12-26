@@ -7,31 +7,38 @@
 //! character is lost or duplicated, every paragraph gives at least one line
 //! and the line count is at most the character count plus the paragraph
 //! count, a line wider than the box by more than the engine's overflow
-//! slack overflows only in its last unit that cannot be split (the
-//! characters before that unit fit the box within the slack), a hung line
-//! ends in the punctuation that hangs, and kinsoku moves a character down by
-//! at most one line.
+//! slack fits the box at the length it is drawn at or overflows only in its
+//! last unit that cannot be split (the characters before that unit fit the
+//! box within the slack), a hung line ends in the punctuation that hangs
+//! and the rule above holds for the text before that punctuation, and
+//! kinsoku moves a character down by at most one line.
 
 use super::input::{Input, LENGTH};
-use crate::fit::OVERFLOW_EPS;
-use crate::font::{FontFace, char_width};
-use crate::wrap::{
-    RichSpan, WrappedLine, is_comma_full_stop, is_thai_combining, is_thai_leading_vowel,
-    wrap_spans_hung,
-};
+use crate::font::FontFace;
+use crate::wrap::{RichSpan, WrappedLine, is_comma_full_stop, wrap_spans_hung};
 use shojiku_core::facts::{FONT_SIZE, LETTER_SPACING};
 use shojiku_core::{HangingPunctuation, LineBreak};
 
 #[cfg(test)]
 mod tests;
+mod width;
+
+use width::assert_width;
 
 /// Which branches one input ran, for the replay test's positive controls.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct WrapPaths {
-    /// The width rule ran (horizontal, no tate-chu-yoko, `anywhere`, no
-    /// hanging, letter spacing not negative).
+    /// The width rule ran (no tate-chu-yoko, `anywhere`, letter spacing not
+    /// negative).
     pub width_checked: bool,
-    /// The width rule ran on a line wider than the box.
+    /// The width rule ran on a line wider than the box whose drawn length
+    /// fits it: a paragraph the wrapper kept whole.
+    pub kept_whole: bool,
+    /// [`Self::kept_whole`] on a hung line, whose punctuation is not part
+    /// of the length.
+    pub kept_whole_hung: bool,
+    /// The width rule ran on a line wider than the box that does not fit it
+    /// as drawn either.
     pub over_wide: bool,
     /// The width rule ran on a line wider than the box with at least one
     /// character before its last unit, so the check compared a non-empty
@@ -92,12 +99,11 @@ pub fn wrap(chain: &[FontFace], input: &str) -> WrapPaths {
         hung: lines.iter().any(|line| line.hung),
         ..WrapPaths::default()
     };
-    let plain = line_break == LineBreak::Anywhere && hanging == HangingPunctuation::None;
-    if plain && orient.is_none() && combine.is_none() && letter_spacing >= 0.0 {
+    if line_break == LineBreak::Anywhere && combine.is_none() && letter_spacing >= 0.0 {
         paths.width_checked = true;
-        (paths.over_wide, paths.over_wide_after_prefix) = assert_width(&spans, &lines, width);
+        assert_width(&spans, &lines, width, &mut paths);
     }
-    if !plain {
+    if line_break != LineBreak::Anywhere || hanging != HangingPunctuation::None {
         let free = wrap_spans_hung(&spans, width, LineBreak::Anywhere, HangingPunctuation::None);
         paths.rule_moved = !free
             .iter()
@@ -193,72 +199,4 @@ fn assert_moved_one_line(free: &[WrappedLine], lines: &[WrappedLine]) {
             "a line takes characters from more than two lines"
         );
     }
-}
-
-/// A line wider than `width` by more than [`slack`] overflows only in its
-/// last unit that cannot be split: the characters before that unit fit the
-/// box within the same slack. Returns whether some line is that wide, and
-/// whether some such line has at least one character before its last unit.
-///
-/// The width is the wrapper's own measure (one [`char_width`] per
-/// character over the character's span). A unit starts at every character
-/// boundary except three: before a space or tab, because the wrapper
-/// appends spaces to the current line with no width check and never starts
-/// a line with one; before a Thai vowel written above or below the
-/// character before it, or a Thai tone mark; and between a Thai
-/// leading vowel and a following character that is not itself a leading
-/// vowel. The wrapper's character-by-character break never breaks at any
-/// of the three. The wrapper's greedy fill, which places one token at a
-/// time (a Latin word, one CJK character or one Thai segment), breaks at
-/// the last two only between tokens, where the line before the token fits,
-/// so leaving them out never makes the check fail on a line the wrapper
-/// produces.
-fn assert_width(spans: &[RichSpan], lines: &[WrappedLine], width: f64) -> (bool, bool) {
-    let mut any_over = false;
-    let mut any_prefix = false;
-    for line in lines {
-        let advances: Vec<(char, f64)> = line
-            .pieces
-            .iter()
-            .flat_map(|piece| {
-                let span = &spans[piece.span];
-                piece
-                    .text
-                    .chars()
-                    .map(|c| (c, char_width(span.faces, c, span.size, span.letter_spacing)))
-            })
-            .collect();
-        let total: f64 = advances.iter().map(|&(_, w)| w).sum();
-        if total <= width + slack(width) {
-            continue;
-        }
-        any_over = true;
-        let last_unit = (1..advances.len())
-            .rev()
-            .find(|&i| unit_starts(advances[i - 1].0, advances[i].0))
-            .unwrap_or(0);
-        let before: f64 = advances[..last_unit].iter().map(|&(_, w)| w).sum();
-        assert!(
-            before <= width + slack(width),
-            "a line overflows before its last unbreakable unit"
-        );
-        any_prefix |= last_unit > 0;
-    }
-    (any_over, any_prefix)
-}
-
-/// Whether a line may break between `prev` and `c`.
-fn unit_starts(prev: char, c: char) -> bool {
-    c != ' '
-        && c != '\t'
-        && !is_thai_combining(c)
-        && !(is_thai_leading_vowel(prev) && !is_thai_leading_vowel(c))
-}
-
-/// How far past `width` a sum of advances still counts as fitting: the
-/// wrapper's own [`OVERFLOW_EPS`], and a rounding slack, because the wrapper
-/// adds token by token and the harness char by char, so the two sums can
-/// differ in the last bits.
-fn slack(width: f64) -> f64 {
-    OVERFLOW_EPS + 1e-9 * width.max(1.0)
 }
