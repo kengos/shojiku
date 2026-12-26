@@ -33,7 +33,7 @@ struct Column<'a> {
 /// Draws a vertical block column by column: each run of
 /// `TextBlock::column_runs` (the implicit run of a plain column, or each
 /// span run of a rich column) is one `Column` in its own font, size, and
-/// fill, followed by its decoration side bands.
+/// fill and no stroke, followed by its decoration side bands.
 pub(crate) fn draw_text_vertical(
     surface: &mut Surface,
     block: &TextBlock,
@@ -44,6 +44,8 @@ pub(crate) fn draw_text_vertical(
         for run in block.column_runs(line) {
             let chain = build_chain(run.font_id, run.fallback_ids, embedded)?;
             surface.set_fill(Some(solid_fill(run.color, block.opacity)));
+            // The surface keeps the stroke of what was drawn before.
+            surface.set_stroke(None);
             let col = Column {
                 chain,
                 size: run.font_size,

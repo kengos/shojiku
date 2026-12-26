@@ -12,6 +12,7 @@ mod rasters;
 mod raw;
 mod shapes;
 mod spans;
+mod strokes;
 mod unusable_geometry;
 mod vertical;
 mod vertical_decoration;
