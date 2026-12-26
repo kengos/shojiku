@@ -104,6 +104,7 @@ inline:
 | `params_length_out_of_range` | warning | a string violates `minLength`/`maxLength` (characters), or an array `minItems`/`maxItems` |
 | `params_enum_mismatch` | warning | a params value is not one of the schema's declared `enum` values |
 | `params_unknown_key` | warning | a params key is not declared in definitions (the unknown subtree is not entered); location rides the `key` arg, never `path` |
+| `params_findings_omitted` | warning | more than 1000 params problems were found; `count` is the number found after the first 1000 |
 | `image_source_conflict` / `image_source_missing` | error | both / neither of `src`+`data` on an image |
 | `column_content_conflict` / `column_content_missing` | error | both / neither of `data`+`cell` on a table column (`type`/`fit` beside `cell` conflict too); `cell` wins the render — see [table.md](table.md) |
 | `undefined_style_name` | warning | `styleNames` references a name not in `styles:` |

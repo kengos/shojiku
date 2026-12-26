@@ -283,7 +283,9 @@ Schema: >-
   One declared field, at any depth. The vocabulary is JSON Schema's, narrowed
   to what this engine consumes, plus the presentation keys an author needs —
   `displayFormat`, `displayFormats`, `placeholder` and `recommendedStyle`.
-  Schemas nest at most 16 levels and declare at most 4096 nodes.
+  Schemas nest at most 16 levels and declare at most 4096 nodes, and the path
+  of a key (the names from the root joined with `.`) holds at most 1000
+  characters.
 Schema.type: >-
   Required. The field's base type, from JSON Schema's vocabulary. Combined with `format`
   it selects the engine field type that decides how a bound value is formatted.

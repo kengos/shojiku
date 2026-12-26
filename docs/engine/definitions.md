@@ -173,6 +173,11 @@ blanks are the placeholder feature's domain):
 - Params keys not declared anywhere warn `params_unknown_key` (typo
   detection on the data side; the unknown subtree is not entered).
 
+`validate` reports the first 1000 of these. When it finds more, one
+`params_findings_omitted` follows them, and its `count` is the number found
+after the first 1000. Diagnostics with the same message are listed once, so
+the list can be shorter than 1000.
+
 A **blank** value (`null` or `""` — the same predicate the blank-form
 placeholder uses) skips every check, whatever the declared type: a
 blank-form params variant fills even number fields with `""`. An empty
@@ -219,7 +224,9 @@ version — semantic generation hints belong in `format`.
 Caps: schemas nest at most 16 levels (`MAX_SCHEMA_DEPTH`, checked before the
 file is read into the model), declare at
 most 4096 nodes (`MAX_SCHEMA_NODES`), and an `enum` lists at most 256
-members (`MAX_ENUM_VALUES`) — labeled or bare.
+members (`MAX_ENUM_VALUES`) — labeled or bare. The path of a key (the
+names from the root joined with `.`, as in `order.lines.name`) holds at most
+1000 characters (`MAX_KEY_PATH`). A file over a cap is a `parse_error`.
 
 If a definitions file has **zero properties**, it defines no keys, so
 every template binding reports `unknown_data_key`. Validation surfaces
@@ -259,9 +266,11 @@ schema, is a parse error.
 | `params_length_out_of_range` | a string violates `minLength`/`maxLength`, or an array `minItems`/`maxItems` (validate) |
 | `params_enum_mismatch` | a value is not in the declared `enum` (validate) |
 | `params_unknown_key` | a params key is not declared in definitions (validate) |
+| `params_findings_omitted` | more than 1000 params problems were found; `count` is the number found after the first 1000 (validate) |
 
 Params diagnostics carry their location in the `key` arg (`items[1].name`),
 never in `path` — the `path` field's grammar is template box paths.
+`params_findings_omitted` has no location.
 
 ## See also
 

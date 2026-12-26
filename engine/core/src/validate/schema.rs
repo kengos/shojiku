@@ -1,22 +1,31 @@
 //! Definitions-schema diagnostics: what [`docdefs`] finds in a
 //! definitions schema and in params against it, as diagnostics. All
 //! warnings — rendering proceeds (blanks are the placeholder feature's
-//! domain). They carry their location in the `key` arg, never in `path`
+//! domain). Those about one place carry it in the `key` arg, never in `path`
 //! (whose grammar is template box paths).
 
 use docdefs::Definitions;
-use docdefs::{Bound, Counted, Finding, check_definitions, check_params};
+use docdefs::{Bound, Counted, Finding, check_definitions, check_params_within};
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+
+/// The most params findings listed; one more diagnostic counts the rest.
+const MAX_PARAMS_FINDINGS: usize = 1000;
 
 /// Warns about each declaration of the schema that has no effect.
 pub(super) fn check_definitions_quality(defs: &Definitions, diags: &mut Diagnostics) {
     check_definitions(defs, &mut |finding| diags.push(diagnostic(finding)));
 }
 
-/// Warns about each place where the params do not fit the schema.
+/// Warns about each place where the params do not fit the schema, up to
+/// [`MAX_PARAMS_FINDINGS`] of them.
 pub(super) fn check_params_schema(defs: &Definitions, params: &Value, diags: &mut Diagnostics) {
-    check_params(defs, params, &mut |finding| diags.push(diagnostic(finding)));
+    let checked = check_params_within(defs, params, MAX_PARAMS_FINDINGS, &mut |finding| {
+        diags.push(diagnostic(finding));
+    });
+    if checked.unreported > 0 {
+        diags.push(Diagnostic::new(Code::ParamsFindingsOmitted).arg("count", checked.unreported));
+    }
 }
 
 /// The diagnostic of one finding. A finding's text is the document's own;

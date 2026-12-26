@@ -139,11 +139,11 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 6 files / 763 lines; tests 5 files / 550 lines
+### `diagnostics` (L0) — 6 files / 764 lines; tests 5 files / 550 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
-- `src/code.rs` 280 ▲ — The closed diagnostic-code registry.
+- `src/code.rs` 281 ▲ — The closed diagnostic-code registry.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
 - `src/lib.rs` 220 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
@@ -177,7 +177,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 87 files / 10379 lines; tests 98 files / 14654 lines
+### `core` (L1) — 87 files / 10388 lines; tests 99 files / 14769 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -261,7 +261,7 @@ first sentence of its `//!` header.
 - `src/validate/formats.rs` 56 — Presentation-defaults checks: the `formats:` registry (reserved names, size cap) and `defaults.formats` (inline patterns only make sense on date/datetime).
 - `src/validate/presence.rs` 223 — Presence-binding validation, for both surfaces that carry one: a form mark's `data:` and any item's `visible:`.
 - `src/validate/ruby.rs` 54 — Structural checks for text-item `ruby` readings: empty entries, the MAX_RUBY_ENTRIES cap, and the per-entry length cap.
-- `src/validate/schema.rs` 91 — Definitions-schema diagnostics: what [`docdefs`] finds in a definitions schema and in params against it, as diagnostics.
+- `src/validate/schema.rs` 100 — Definitions-schema diagnostics: what [`docdefs`] finds in a definitions schema and in params against it, as diagnostics.
 - `src/validate/shapes.rs` 45 — Shape-style checks: inert style keys on the inline style of `rect`/ `ellipse`/`checkbox`/text `mark` items (`shape_style_ignored`) — each shape paints with only part of the box-decoration subset of [`Style`] (`crate::facts::painted_by`).
 - `src/validate/spans.rs` 65 — Structural checks for rich-text `spans`: content exclusivity, the MAX_SPANS cap, and span-inapplicable style keys.
 - `src/validate/styles.rs` 156 — `styleNames` cross-checks against the named-style registry, with the MAX_STYLES / MAX_STYLE_NAMES sanity caps.

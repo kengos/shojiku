@@ -1578,6 +1578,11 @@
         "Code": "`params_unknown_key`"
         "Meaning": "a params key is not declared in definitions (the unknown subtree is not entered); location rides the `key` arg, never `path`"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
+    - keys: ["params_findings_omitted"]
+      cells:
+        "Code": "`params_findings_omitted`"
+        "Meaning": "more than 1000 params problems were found; `count` is the number found after the first 1000"
+      reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["image_source_conflict", "image_source_missing"]
       cells:
         "Code": "`image_source_conflict` / `image_source_missing`"

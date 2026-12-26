@@ -73,6 +73,7 @@ export const ja: LanguageCatalog = {
     params_length_out_of_range: '`{key}` の{kind} {count} は{relation} {limit} を超えています',
     params_enum_mismatch: '`{key}` の値は宣言された `enum` の値のいずれでもありません',
     params_unknown_key: 'params のキー `{key}` は definitions で宣言されていません',
+    params_findings_omitted: 'params の問題がほかに {count} 件あります（一覧には表示していません）',
     definitions_format_ignored:
       '`{key}`: format `{format}` は type `{type}` には適用されません。素の {type} として扱われます',
     definitions_enum_labels_ignored:

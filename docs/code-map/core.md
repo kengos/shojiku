@@ -298,7 +298,8 @@ injected at parse). The template model splits along CSS lines.
 - `validate/schema.rs` — the one mapping of a `docdefs::Finding` onto its
   diagnostic (`params_*`, `definitions_format_ignored`,
   `definitions_enum_labels_ignored`) and the words of its args; locations
-  in the `key` arg, never `path`.
+  in the `key` arg, never `path`. Params findings stop at
+  `MAX_PARAMS_FINDINGS`; `params_findings_omitted` counts the rest.
 - `validate/document.rs` — the `document:` block: the two list caps plus
   the same interpolation-key and suspect-key checks the drawn strings
   get, addressed `document.<key>` / `document.<key>[n]`. Catalog-free —

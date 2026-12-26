@@ -41,11 +41,13 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   schema (`params_missing_required`/`params_type_mismatch`/
   `params_out_of_range`/`params_length_out_of_range`/
   `params_enum_mismatch`/`params_unknown_key`, all warnings; blanks —
-  `null`/`""` — skip checks, matching the blank-form convention);
+  `null`/`""` — skip checks, matching the blank-form convention; the
+  first 1000 are reported, then `params_findings_omitted` counts the rest);
   `definitions_format_ignored` flags a known semantic format on a wrong
   base. `deny_unknown_fields` throughout (a mistyped key is a located
   parse error; the retired v1 `groups:` form errors with a migration
-  hint); caps: depth 16 / 4096 nodes / 256 enum values; a definitions
+  hint); caps: depth 16 / 4096 nodes / 256 enum values / key paths of
+  1000 characters; a definitions
   file with no properties warns `empty_definitions`. Capability key
   `definitions.schema`.
 - **Nested array sources**: an array declared inside another array's

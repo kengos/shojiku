@@ -129,6 +129,7 @@ diagnostic_codes! {
     ParamsLengthOutOfRange = "params_length_out_of_range", Warning, Data, "`{key}` {kind} {count} is {relation} {limit}";
     ParamsEnumMismatch = "params_enum_mismatch", Warning, Data, "`{key}` value is not one of the declared `enum` values";
     ParamsUnknownKey = "params_unknown_key", Warning, Data, "params key `{key}` is not declared in definitions";
+    ParamsFindingsOmitted = "params_findings_omitted", Warning, Data, "{count} more problems in params are not listed";
     DefinitionsFormatIgnored = "definitions_format_ignored", Warning, Data, "`{key}`: format `{format}` does not apply to type `{type}`; treated as plain {type}";
     DefinitionsEnumLabelsIgnored = "definitions_enum_labels_ignored", Warning, Data, "`{key}`: `enum` value labels apply to plain text fields only; `{type}` values render unlabeled";
 

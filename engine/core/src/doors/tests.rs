@@ -116,3 +116,25 @@ fn an_oversize_definitions_document_is_not_re_parsed_by_the_v1_hint() {
     let hint = parse_definitions(doc).expect_err("the v1 form is refused");
     assert!(matches!(hint, CoreError::Located { .. }), "got: {hint:?}");
 }
+
+#[test]
+fn a_key_path_at_the_cap_parses_and_flattens_and_a_longer_one_is_refused() {
+    let named =
+        |name: &str| format!("type: object\nproperties: {{ {name}: {{ type: string }} }}\n");
+    let key = "k".repeat(1000);
+    let defs = parse_definitions(&named(&key)).expect("parse at cap");
+    assert!(
+        crate::Catalog::from_definitions(&defs)
+            .scalar(&key)
+            .is_some()
+    );
+
+    let err = parse_definitions(&named(&"k".repeat(1001))).expect_err("one over the cap");
+    let at = "k".repeat(189);
+    assert_eq!(
+        err.to_string(),
+        format!(
+            "failed to parse definitions at `properties.{at}…`: a key path is longer than 1000 characters"
+        )
+    );
+}

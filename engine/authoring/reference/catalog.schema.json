@@ -3551,7 +3551,7 @@
     },
     "Schema": {
       "additionalProperties": false,
-      "description": "One declared field, at any depth. The vocabulary is JSON Schema's, narrowed to what this engine consumes, plus the presentation keys an author needs — `displayFormat`, `displayFormats`, `placeholder` and `recommendedStyle`. Schemas nest at most 16 levels and declare at most 4096 nodes.",
+      "description": "One declared field, at any depth. The vocabulary is JSON Schema's, narrowed to what this engine consumes, plus the presentation keys an author needs — `displayFormat`, `displayFormats`, `placeholder` and `recommendedStyle`. Schemas nest at most 16 levels and declare at most 4096 nodes, and the path of a key (the names from the root joined with `.`) holds at most 1000 characters.",
       "properties": {
         "currency": {
           "description": "The ISO currency code for a `format: currency` field, overriding the document's `defaults.currency` for this field alone.",

@@ -122,6 +122,14 @@ platform binaries.
 
 ### Changed
 
+- `validate` reports the first 1,000 places where params do not fit the
+  definitions, and so do the diagnostics that a render, preview or inspect
+  returns. When there are more, one `params_findings_omitted` warning follows
+  them; its `count` is the number found after the first 1,000. With 1,000 or
+  fewer, nothing changes.
+- A definitions file with a key path (the names joined with `.`, such as
+  `order.lines.name`) longer than 1,000 characters is now a `parse_error`, in
+  `validate` and in a render.
 - **A date with a `+` sign is no longer a date.** `+2024-01-01` or
   `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
   `datetime` field, or a binding that names the type (`{a:date}`), now prints
