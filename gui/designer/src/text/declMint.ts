@@ -1,17 +1,20 @@
-// Minting a binding-declaration NAME and planning what one picked field
-// inserts — the write-side counterpart of `text/declModel`'s reading.
+// Minting a binding-declaration NAME and planning the `{name}` that stands for
+// one binding — the write-side counterpart of `text/declModel`'s reading. The
+// insert menus and the switch from data to text plan through the same
+// `planReference`.
 //
-// Minimal wire: a declaration is planned ONLY where the bare `{key}` grammar
-// cannot say it (a key outside the interpolation charset, or the `scope:
-// document` escape out of a row scope), so templates the GUI already produces
-// stay byte-unchanged. One parser: whether a name is writable as `{name}` is
+// Minimal wire: a declaration is planned ONLY where neither the bare `{key}`
+// grammar nor a declaration the item already has says the same (a key outside
+// the interpolation charset, the `scope: document` escape out of a row scope, a
+// placeholder, a format the grammar cannot carry), so templates the GUI already
+// produces stay byte-unchanged. One parser: whether a name is writable as `{name}` is
 // decided by round-tripping it through `chipWire`, never by restating the
 // engine's charset.
 //
 // Every name here is an untrusted string (`__proto__` is a legal YAML key), so
 // the taken set is a real `Set` and declarations are walked as map entries.
 
-import { chipWire } from './chipModel';
+import { chipFormatOf, chipWire, chipWireWithFormat } from './chipModel';
 import type { Declaration, PendingDecl } from './declModel';
 import { interpolationKeys } from './interpolate';
 
@@ -73,11 +76,23 @@ export function mintDeclName(key: string, taken: ReadonlySet<string>): DeclName 
   return { name, wire: `{${name}}` };
 }
 
-/** The context a chip insertion is planned against. */
+/** What a reference has to say. A `format` or `placeholder` of `null` means
+ * "none", and an ABSENT one "any": an insert menu knows only the field, so it
+ * takes whatever a declaration it finds says of the other two. */
+export interface Reference {
+  readonly key: string;
+  readonly scope: 'document' | null;
+  readonly format?: string | null;
+  readonly placeholder?: string | null;
+}
+
+/** The context a reference is planned against. */
 export interface InsertContext {
   /** The enclosing array scope key, `null` at document scope. */
   readonly scope: string | null;
-  readonly declared: ReadonlyMap<string, Declaration>;
+  /** The names the item declares. `null` for one whose declaration names no
+   * key: it stands for nothing, but `{name}` still reads through it. */
+  readonly declared: ReadonlyMap<string, Declaration | null>;
   readonly pending: readonly PendingDecl[];
   /** The editor's current wire text — the names it already uses are taken. */
   readonly text: string;
@@ -91,70 +106,94 @@ export interface InsertContext {
   readonly otherNames: readonly string[];
 }
 
-/** What one picked row inserts. */
+/** The planned reference. */
 export interface ChipInsert {
-  /** The wire slice the chip stands for (`{key}` or `{name}`). */
+  /** The wire slice the chip stands for (`{key}`, `{name}` or
+   * `{name:format}`). */
   readonly wire: string;
   /** The interpolation name inside it — the chip's metadata lookup key. */
   readonly name: string;
-  /** The declaration to stage until commit, `null` when the bare grammar
-   * already says everything. */
+  /** The declaration to write with the text, `null` when the wire says
+   * everything without a new one. */
   readonly decl: PendingDecl | null;
 }
 
-function takenNames(ctx: InsertContext): ReadonlySet<string> {
-  const taken = new Set<string>(ctx.declared.keys());
-  for (const decl of ctx.pending) {
-    taken.add(decl.name);
-  }
-  for (const name of interpolationKeys(ctx.text)) {
-    taken.add(name);
-  }
-  for (const key of ctx.offeredKeys) {
-    taken.add(key);
-  }
-  for (const name of ctx.otherNames) {
-    taken.add(name);
-  }
-  return taken;
+/** What `{name}` means for `ref`, and the declaration that would make it so. */
+interface Need {
+  /** The format goes in the text (`{name:format}`), which beats the one a
+   * declaration has. */
+  readonly inline: string | null;
+  /** The scope as the engine reads it: outside a row the two are the same. */
+  readonly escapesRow: boolean;
+  /** Whether `{key}` with no declaration says it, given that it can be
+   * written. */
+  readonly bare: boolean;
+  /** Whether `{name}` says it through `decl`. */
+  readonly saidBy: (decl: Declaration) => boolean;
 }
 
-/** A declaration that already means exactly this — picking the same field
- * twice is one declaration, not two. */
-function reuseName(key: string, scope: 'document' | null, ctx: InsertContext): string | null {
-  for (const [name, decl] of ctx.declared) {
+function needOf(ref: Reference, inRow: boolean): Need {
+  const { key, format = null, placeholder } = ref;
+  const fits = chipFormatOf(chipWireWithFormat('{f}', format)) === format;
+  const inline = fits ? format : null;
+  const escapes = (scope: 'document' | null) => inRow && scope === 'document';
+  const escapesRow = escapes(ref.scope);
+  return {
+    inline,
+    escapesRow,
+    bare: !escapesRow && fits && (placeholder ?? null) === null,
+    saidBy: (decl) =>
+      decl.key === key &&
+      escapes(decl.scope) === escapesRow &&
+      (placeholder === undefined || (decl.placeholder ?? null) === placeholder) &&
+      (ref.format === undefined || inline !== null || (decl.format ?? null) === format),
+  };
+}
+
+/** A new declaration of `ref`. It takes the key as its name when that
+ * redirects nothing: `{key}` read the same field before. */
+function declare(ref: Reference, need: Need, ctx: InsertContext, known: InsertContext['declared']) {
+  const { key, scope, format, placeholder } = ref;
+  const taken = new Set([...ctx.offeredKeys, ...interpolationKeys(ctx.text)]);
+  if (!need.escapesRow) {
+    taken.delete(key);
+  }
+  for (const name of [...known.keys(), ...ctx.otherNames]) {
+    taken.add(name);
+  }
+  const { name, wire } = mintDeclName(key, taken);
+  const decl: PendingDecl = {
+    name,
+    key,
+    scope,
+    ...(typeof format === 'string' && need.inline === null ? { format } : {}),
+    ...(typeof placeholder === 'string' ? { placeholder } : {}),
+  };
+  return { wire: chipWireWithFormat(wire, need.inline), name, decl };
+}
+
+/** Plan the `{name}` that says exactly `ref`: the key's own name when it does,
+ * else the first declared name that does (one staged earlier counts), else a
+ * new declaration. "First" is in the order written, except that names that are
+ * whole numbers come first (JavaScript's key order). */
+export function planReference(ref: Reference, ctx: InsertContext): ChipInsert {
+  const need = needOf(ref, ctx.scope !== null);
+  // A staged declaration is written over one of the same name.
+  const known = new Map<string, Declaration | null>(ctx.declared);
+  for (const decl of ctx.pending) {
+    known.set(decl.name, decl);
+  }
+  const says = (name: string) => {
+    const decl = known.get(name);
+    return decl === undefined ? need.bare : decl !== null && need.saidBy(decl);
+  };
+  for (const name of [ref.key, ...known.keys()]) {
     // An externally authored name may be unreferenceable (the engine's
-    // `invalid_binding_name`); minting a fresh one is the repair.
-    if (decl.key === key && decl.scope === scope && chipWire(name) !== null) {
-      return name;
+    // `invalid_binding_name`); a fresh one is the repair.
+    const wire = chipWire(name);
+    if (wire !== null && says(name)) {
+      return { wire: chipWireWithFormat(wire, need.inline), name, decl: null };
     }
   }
-  for (const decl of ctx.pending) {
-    if (decl.key === key && decl.scope === scope) {
-      return decl.name;
-    }
-  }
-  return null;
-}
-
-/** Plan the insertion of one picked field. `documentScoped` marks a row from
- * the menu's document-data section; outside a row scope the two scopes are
- * identical and the engine treats `document` as inert, so nothing is declared
- * for it there. */
-export function planChipInsert(
-  key: string,
-  documentScoped: boolean,
-  ctx: InsertContext,
-): ChipInsert {
-  const scope = documentScoped && ctx.scope !== null ? 'document' : null;
-  const bare = chipWire(key);
-  if (scope === null && bare !== null) {
-    return { wire: bare, name: key, decl: null };
-  }
-  const reused = reuseName(key, scope, ctx);
-  if (reused !== null) {
-    return { wire: `{${reused}}`, name: reused, decl: null };
-  }
-  const minted = mintDeclName(key, takenNames(ctx));
-  return { wire: minted.wire, name: minted.name, decl: { name: minted.name, key, scope } };
+  return declare(ref, need, ctx, known);
 }

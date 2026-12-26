@@ -1,7 +1,7 @@
 import { Editor, type ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { commitOps } from './declCommit';
-import { type InsertContext, planChipInsert } from './declMint';
+import { type InsertContext, planReference } from './declMint';
 import {
   chipMetaFor,
   type Declaration,
@@ -52,6 +52,17 @@ describe('narrowDeclarations', () => {
     expect(map.get('b')).toEqual({ key: 'store', scope: 'document' });
     expect(map.get('c')).toEqual({ key: 'x', scope: null });
     expect(map.get('d')).toEqual({ key: 'y', scope: null });
+  });
+
+  it('reads a format and a placeholder that are text', () => {
+    const map = narrowDeclarations({
+      a: { key: 'x', format: 'currency', placeholder: '' },
+      b: { key: 'x', format: '', placeholder: 3 },
+      c: { key: 'x', format: 3 },
+    });
+    expect(map.get('a')).toEqual({ key: 'x', scope: null, format: 'currency', placeholder: '' });
+    expect(map.get('b')).toEqual({ key: 'x', scope: null });
+    expect(map.get('c')).toEqual({ key: 'x', scope: null });
   });
 
   it('degrades on anything that is not a map of keyed declarations', () => {
@@ -113,7 +124,10 @@ describe('prototype-shaped names and keys stay inert data', () => {
 
   it('plans and commits a declaration whose KEY is prototype-shaped', () => {
     for (const key of PROTO_NAMES) {
-      const plan = planChipInsert(key, true, insertContext({ scope: 'items', offeredKeys: [key] }));
+      const plan = planReference(
+        { key, scope: 'document' },
+        insertContext({ scope: 'items', offeredKeys: [key] }),
+      );
       expect(plan.decl).toEqual({ name: `${key}1`, key, scope: 'document' });
       const ops = commitOps({
         read: readOf({ [ITEM]: { type: 'text', text: '' } }),

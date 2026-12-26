@@ -876,6 +876,8 @@ export const fil: LanguageCatalog = {
     'panel.contentMode.text': 'Nakapirming teksto',
     'panel.contentMode.image': 'Nakapirming larawan',
     'panel.contentMode.data': 'Data binding',
+    'panel.contentMode.refused':
+      'Hindi mapalitan ang item na ito: hindi nakasulat bilang map ang `bindings:` o `data:` nito, o may kahati itong value sa ibang item sa pamamagitan ng YAML anchor o alias.',
     'panel.field.text': 'Teksto',
     'panel.field.text.keys': 'Enter para sa bagong linya · {mod}Enter para tapusin',
     'panel.field.dataKey': 'Data key',

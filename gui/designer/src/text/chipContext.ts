@@ -24,8 +24,9 @@ export interface ChipContext {
   readonly documentOptions: readonly PickerOption[];
   /** The enclosing array scope key, `null` at document scope. */
   readonly scope: string | null;
-  /** The declarations the item already carries (name → key + scope). */
-  readonly declared: ReadonlyMap<string, Declaration>;
+  /** The declarations the item already carries (name → key + scope). `null`
+   * is a name whose entry names no field: taken, not usable. */
+  readonly declared: ReadonlyMap<string, Declaration | null>;
   /** Whether the engine understands `bindings:` — an older one parse-rejects
    * the key, so authoring a declaration against it would break the file. */
   readonly canDeclare: boolean;

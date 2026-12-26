@@ -1094,6 +1094,8 @@ export const ja: LanguageCatalog = {
     'panel.contentMode.text': '固定テキスト',
     'panel.contentMode.image': '固定画像',
     'panel.contentMode.data': 'データ連携',
+    'panel.contentMode.refused':
+      'この項目は切り替えられません。`bindings:` か `data:` の書き方が正しくないか、YAML のアンカーかエイリアスで、ほかの項目と値を共有しています。',
     'panel.field.text': 'テキスト',
     'panel.field.text.keys': 'Enter で改行 · {mod}Enter で確定',
     'panel.field.dataKey': 'データキー',
