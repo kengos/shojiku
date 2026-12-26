@@ -73,6 +73,7 @@ impl Ctx<'_, '_> {
         let content_x = padding.content_x(x);
         let content_w = padding.content_w(w);
         let mut clip = false;
+        let mut overflow_warned = false;
         if exceeds(stack_width(cols.len(), col_width), content_w) {
             match computed.text_overflow {
                 // In a direct flow region the layouter paginates this
@@ -84,6 +85,7 @@ impl Ctx<'_, '_> {
                     // (a hostile-huge font) keeps the warning.
                     if !self.flow_text || exceeds(col_width, content_w) {
                         self.warn_columns_overflow(cols.len(), col_width, content_w);
+                        overflow_warned = true;
                     }
                 }
                 // Keep every column; the block reserves exactly the
@@ -95,6 +97,7 @@ impl Ctx<'_, '_> {
                     cols = measure_columns(&v, content, size, wrap_len);
                     if exceeds(stack_width(cols.len(), col_width), content_w) {
                         self.warn_columns_overflow(cols.len(), col_width, content_w);
+                        overflow_warned = true;
                     }
                 }
                 TextOverflow::Ellipsis => {
@@ -103,6 +106,7 @@ impl Ctx<'_, '_> {
                     let cap = fit_count(content_w, col_width);
                     if cap == 0 {
                         self.warn_columns_overflow(cols.len(), col_width, content_w);
+                        overflow_warned = true;
                     }
                     cols.truncate(cap);
                     if let Some(last) = cols.last_mut() {
@@ -185,6 +189,7 @@ impl Ctx<'_, '_> {
                 clip,
             },
             (0.0, 0.0),
+            overflow_warned,
         );
         Atom {
             height: block_h,
@@ -198,13 +203,11 @@ impl Ctx<'_, '_> {
     /// columns than its content width holds (the warning every vertical
     /// surface shares).
     ///
-    /// The flow paginator reads this code's PRESENCE as "place this block
-    /// whole instead of paginating its columns" — see `paginate::vertical`.
-    /// For a direct flow item it is pushed when not even one column fits,
-    /// or when a plain block's `shrink` still overflows at its floor. That
-    /// is why it is the vertical case's OWN code and not a shared one: the
-    /// marker then cannot be tripped by an unrelated overflow landing in
-    /// the same diagnostics window.
+    /// A caller also tells `assemble_block` that it warned: the flow
+    /// paginator then places the block whole instead of paginating its
+    /// columns — see `paginate::vertical`. For a direct flow item it is
+    /// pushed when not even one column fits, or when a plain block's
+    /// `shrink` still overflows at its floor.
     pub(super) fn warn_columns_overflow(&mut self, columns: usize, col_width: f64, content_w: f64) {
         self.diags.push(
             Diagnostic::new(Code::VerticalTextOverflow)
