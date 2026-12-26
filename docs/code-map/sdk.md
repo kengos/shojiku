@@ -72,10 +72,13 @@ contract behind it.
   the copy in a platform gem) + the ABI check at load. Deliberately the
   REVERSE precedence from the template root; both reasons are in the file.
 - `lib/shojiku/template_root.rb` — names are identifiers: `NameRules` plus a
-  realpath containment check no name-shape rule can make (`real_path_inside`,
-  shared by the template directory and a named definitions file; each names
-  its own refusal). Layout `<root>/<name>/templates.yml` (+ the definitions
-  file, `assets/`), behind this class so a bundle can take the lookup over.
+  realpath containment check no name-shape rule can make (`inside!`, which the
+  template directory, `templates.yml` and the definitions file each pass
+  through once, with their own refusal). The root is followed once per
+  `resolve`. A name that is broken text, or whose encoding does not go into a
+  path with the root's, is `template_not_found`. Layout
+  `<root>/<name>/templates.yml` (+ the definitions file, `assets/`), behind this
+  class so a bundle can take the lookup over.
 - `lib/shojiku/name_rules.rb` — pure: a name in, why it is refused or nil out.
   The UNION across platforms (separators, control chars, drive-relative, DOS
   devices). The blank check and the message stay with each caller.
@@ -192,12 +195,13 @@ where python differs.
   `resolve()` does NOT raise for a missing path, so a non-strict resolve would
   canonicalize a nonexistent template happily and fall through. The name rules
   are `name_rules.py` and the choice of definitions file `definitions_file.py`,
-  both pure; `settings.py` builds the latter at once, before the library. A
-  named file also catches `RuntimeError` (a link loop before 3.13) and
-  `ValueError` (a name the file system cannot spell), and is read by the same
-  `read_text` as an unnamed one.
-- `tests/` — pytest against the REAL library, 20 modules mirroring ruby's
-  spec files (321 examples, 100% line coverage). `conftest.py` is the
+  both pure; `settings.py` builds the latter at once, before the library.
+  Following a path also catches `RuntimeError` (a link loop before 3.13) and,
+  where a name from outside is in it, `ValueError` (a name the file system
+  cannot spell). A named definitions file is read by the same `read_text` as an
+  unnamed one.
+- `tests/` — pytest against the REAL library, 22 modules mirroring ruby's
+  spec files (349 examples, 100% line coverage). `conftest.py` is the
   `spec_helper` + `engine_fixtures` equivalent; `keys` is session-scoped so the
   shared generator runs ONCE. Fixture templates are copies of ruby's
   (`receipt` clean / `warns` a box one line-height short / `broken` an image
@@ -247,9 +251,13 @@ map above for what each MEANS.
   testable against a library that only ever reports revision 1.
 - `TemplateRoot.cs` — containment checks existence explicitly and compares
   STRUCTURALLY (a sibling `root-evil` beats a prefix compare). It compares, and
-  opens the files through, what `RealPath.cs` answers. A named definitions
-  file is read as bytes and decoded by a throwing `UTF8Encoding`, never
-  `File.ReadAllText`.
+  opens the files through, what `RealPath.cs` answers. The root is resolved once
+  per `Resolve`; the template directory, `templates.yml` and the definitions
+  file each go through `Inside`, which refuses with its caller's kind and
+  message. While no name is set, a directory in the root called
+  `definitions.yml` is no definitions and a link that leads nowhere is
+  `template_unreadable`. A named definitions file is read as bytes and decoded
+  by a throwing `UTF8Encoding`, never `File.ReadAllText`.
 - `NameRules.cs` — pure: the union-of-platforms rules, with `[GeneratedRegex]`
   source generators. `DefinitionsFile.cs` — pure: the configured value in,
   `Name` + `Required` out, built eagerly by `Settings`; an unusable name is
@@ -266,7 +274,7 @@ map above for what each MEANS.
   before it are followed, and refused after what is not a directory. It drops
   the trailing separator, so `templates/` is the same root as `templates`; a
   missing path is not an error here.
-- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **332 tests**,
+- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **359 tests**,
   100% line coverage. One xunit COLLECTION, so the process-wide `Configuration`
   cannot leak between tests and the key generator runs once. Generated code is
   excluded from coverage by attribute (the regex generator's state machine is
@@ -318,14 +326,19 @@ bound lifecycle and module split as ruby.
   `packagedFrom` takes the loader as a parameter so a test can hand it a real
   jar; it and `requireAbi` are split out so their refusals can be exercised.
 - `TemplateRoot.java` — containment uses `toRealPath()` (which DOES raise for a
-  missing path) and a structural parent walk. A named definitions file must be
+  missing path) and a structural parent walk. The root is resolved once per
+  `resolve`; the template directory, `templates.yml` and the definitions file
+  each go through `inside`, which refuses with its caller's kind and message.
+  While no name is set, a `definitions.yml` that is not a regular file or a link
+  that leads nowhere is no definitions. A name Java cannot make a path of is
+  `template_not_found`. A named definitions file must be
   `Files.isRegularFile` before it is opened, and is decoded with a
   `CharsetDecoder` that REPORTs; the cause text is the exception's `toString`,
   since a file-system exception's message may be only a path.
 - `NameRules.java` — pure: the union-of-platforms rules. `DefinitionsFile.java`
   — pure: the configured value in, `name` + `required` out, built eagerly by
   `Settings`; an unusable name is `UsageException`.
-- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **321
+- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **351
   tests**, 100% line coverage via jacoco. One surefire fork, tests serial, so
   process-wide `Configuration` cannot leak. Fixture templates are copies of
   ruby's; hostile control characters are written as Java ESCAPES
@@ -400,8 +413,13 @@ are only where node differs.
   `fs.realpath` (which DOES reject a missing path) plus a structural
   `path.relative` test, since a prefix compare is beaten by a sibling
   `root-evil` (only a first SEGMENT that is `..` means outside; `..shared` is
-  an ordinary name). Hostile control characters are written as ESCAPES in both the
-  regex and the fixtures — a raw byte makes the file binary-classified and
+  an ordinary name). The root is resolved once per `resolve`; the template
+  directory, `templates.yml` and the definitions file each go through `inside`,
+  which refuses with its caller's kind and message. While no name is set, only
+  a `definitions.yml` that is missing or a link that leads nowhere is no
+  definitions; anything else that cannot be read is `template_unreadable`.
+  Hostile control characters are written as ESCAPES in both the regex and the
+  fixtures — a raw byte makes the file binary-classified and
   silently absent from every `grep`. The regexes are in `nameRules.ts` and the
   choice of definitions file in `definitionsFile.ts`, both pure; `settings.ts`
   builds the latter at once, before the addon. A named file is read as bytes
@@ -427,7 +445,7 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 20 suites / **294 tests**, 100% on
+- `test/` — vitest against the REAL addon, 20 suites / **320 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's spec
   files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates
@@ -499,20 +517,24 @@ both subprocess SDKs script.
   reason or null out), shared with the definitions file name.
 - `TemplateRoot.php` — those rules applied to a name, resolving to PATHS
   rather than bytes (the CLI reads files; a copy would only add a rewrite).
-  `realpath()` returns FALSE rather than raising for a missing path, and
-  containment is a structural parent test.
+  `resolve` clears PHP's memory of resolved paths and follows the root ONCE;
+  the directory, `templates.yml` and the definitions file then each go
+  through `followed()`, which refuses what leads out of the root with the
+  kind and message its caller gives, and the CLI is handed the RESOLVED
+  paths. `realpath()` returns FALSE rather than raising for a missing path,
+  and containment is a structural parent test.
 - `DefinitionsFile.php` — the configured definitions file name as a value: the
   name, and whether every template must have it (a name somebody set). A
   calculation; refuses unusable names with `UsageException`. `Settings` builds
   it before the engine is looked for and hands it to `TemplateRoot`.
 - `Utf8File.php` — why a file cannot be read as strict UTF-8, or null; in
   blocks, through PCRE's `/u`, no extension. Only a REQUIRED definitions file
-  is checked, and the CLI is then handed the resolved path.
+  is checked.
 - `LocalPem.php` — the material lives in a private static `\WeakMap` keyed by
   the provider, not in properties: PHP has four dump functions and
   `__debugInfo()` covers one. Plus `__toString()` and `#[\SensitiveParameter]`
   (which is what keeps a constructor argument out of a stack trace).
-- `tests/` — phpunit against the REAL binary, 22 suites / **349 tests**
+- `tests/` — phpunit against the REAL binary, 22 suites / **380 tests**
   mirroring ruby's spec files (`Concurrency` has no meaning for a
   single-threaded subprocess SDK and is replaced by `Workspace`; `Subprocess`
   is added for the transport's own failure modes, `Utf8File` for the block
@@ -597,15 +619,18 @@ both subprocess SDKs script.
 - `namerules.go` — the union-of-platforms rules as a calculation (name in,
   reason or "" out), shared with the definitions file name.
 - `templateroot.go` — those rules applied to a name, resolving to PATHS.
+  `resolve` follows the root ONCE and looks the name up in that real path;
+  the directory, `templates.yml` and the definitions file then each go
+  through `follow`, which refuses what leads out of the root with the
+  refusal its caller gives, and the CLI is handed the RESOLVED paths.
   `realPath` makes a path absolute before `filepath.EvalSymlinks`, which
   answers a relative path with a relative one, and leaves `..` to it: only the
   start of the path goes through `filepath.Abs`, which removes `..` as text.
 - `definitionsfile.go` — the configured definitions file name as a value: the
   name, and whether every template must have it (a name somebody set, `""`
   included, which is refused). A calculation; `newSettings` builds it before
-  the engine is looked for and hands it to `templateRoot`, which for a
-  required file proves it inside the root, regular and `utf8.Valid`, then
-  passes the RESOLVED path to the CLI.
+  the engine is looked for and hands it to `templateRoot`, which also proves
+  a required file regular and `utf8.Valid`.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the

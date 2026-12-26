@@ -115,6 +115,15 @@ control character, or a reserved Windows device name (`CON`, `NUL`,
 outside the root, through a symlink or `..`, is refused too. Each of those
 is a *failed result*.
 
+`templates.yml` and the definitions file must be inside the root as well,
+once links are followed. A link to another place in the root is fine, and
+the root itself may be a link. A link that leads out of the root is a
+failed result, of kind `template_escapes_root` for `templates.yml` and
+`definitions_escapes_root` for the definitions file. If your files are
+links to another place, use that place as the root, or put the shared
+files in the root. On macOS, write an absolute link with the same upper
+and lower case as the root.
+
 ### Naming the definitions file
 
 If your definitions file has another name, for example because another
