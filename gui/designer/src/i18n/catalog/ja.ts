@@ -229,6 +229,8 @@ export const ja: LanguageCatalog = {
       '`document.{key}` に {count} 件の項目があります（上限 {max} 超過）。先頭 {max} 件のみ書き込まれます',
     template_findings_omitted:
       'テンプレートの検証で報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
+    layout_findings_omitted:
+      'レイアウトで報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
     document_metadata_control_chars:
       '`document.{key}` に制御文字が含まれています。PDF には書き込まれません',
     document_metadata_too_long:

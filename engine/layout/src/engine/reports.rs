@@ -6,13 +6,13 @@
 //! or `shojiku-layout-box` included) gets its item's address without
 //! knowing it.
 
-use shojiku_diagnostics::{Diagnostic, DiagnosticSink, Diagnostics};
+use shojiku_diagnostics::{Collected, Diagnostic, DiagnosticCollector, DiagnosticSink};
 
 /// The diagnostics of one layout pass and the structural path of the item
 /// currently being laid out (`sections.body.items[3]`), in the grammar of
 /// the validate diagnostics.
 pub(in crate::engine) struct Reports {
-    kept: Diagnostics,
+    kept: DiagnosticCollector,
     /// The segments entered so far, joined with `.`.
     path: String,
     /// The length of `path` before each entered segment; empty at document
@@ -23,9 +23,11 @@ pub(in crate::engine) struct Reports {
 }
 
 impl Reports {
-    pub(in crate::engine) fn new() -> Self {
+    /// No reports yet, at document scope. At most `limit` diagnostics of each
+    /// severity will be kept.
+    pub(in crate::engine) fn new(limit: usize) -> Self {
         Self {
-            kept: Diagnostics::new(),
+            kept: DiagnosticCollector::new(limit),
             path: String::new(),
             entered: Vec::new(),
             muted: false,
@@ -67,8 +69,9 @@ impl Reports {
         self.kept.push(diagnostic);
     }
 
-    /// Discards what is reported from here on, and returns whether it was
-    /// discarded already, for [`unmute`](Self::unmute).
+    /// Discards what is reported from here on, without counting it, and
+    /// returns whether it was discarded already, for
+    /// [`unmute`](Self::unmute).
     pub(in crate::engine) fn mute(&mut self) -> bool {
         std::mem::replace(&mut self.muted, true)
     }
@@ -78,14 +81,12 @@ impl Reports {
         self.muted = muted;
     }
 
-    /// Everything that was reported, each distinct diagnostic once: one item
-    /// can report the same thing twice, when a table row is measured and
-    /// drawn, or when a child's width is resolved by the row's plan and
+    /// What was kept, each distinct diagnostic once, and the number left out.
+    /// One item can report the same thing twice, when a table row is measured
+    /// and drawn, or when a child's width is resolved by the row's plan and
     /// again by the child.
-    pub(in crate::engine) fn finish(self) -> Diagnostics {
-        let mut kept = self.kept;
-        kept.dedup();
-        kept
+    pub(in crate::engine) fn finish(self) -> Collected {
+        self.kept.finish()
     }
 }
 

@@ -393,7 +393,9 @@ injected at parse). The template model splits along CSS lines.
   args, origin? }` (builder API; severity/category/message derive from
   the registry; `origin` = `#[track_caller]`, non-contract);
   `Diagnostics::dedup()` collapses `(code, path, message)` duplicates at
-  output boundaries (end of `validate()`/`layout()` + CLI post-extend);
+  output boundaries (`prepare`'s merged list, the data checks of
+  `validate()`); the template walk and `layout()` keep each distinct one
+  once as it is pushed (`DiagnosticCollector`);
   `Diagnostics::set_missing_paths(from, path)` back-fills the location of
   everything pushed since `from` that carries none (out-of-range `from` is
   a no-op, never a panic). The engine no longer calls it: layout locates a

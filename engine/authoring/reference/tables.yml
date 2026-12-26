@@ -1840,6 +1840,11 @@
         "Code": "`vertical_text_unsupported`"
         "Meaning": "`writingMode: vertical_rl` reached a text `mark:` (the circled-text overlay), whose glyph-band overlay is horizontal-only; the mark is skipped. Rich `spans` / `list` / table cells / `page_number` now render vertically. See [vertical_text.md](vertical_text.md)"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
+    - keys: ["layout_findings_omitted"]
+      cells:
+        "Code": "`layout_findings_omitted`"
+        "Meaning": "the layout found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found. No `path`"
+      reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
 
 "diagnostics#layout-placement-rules":
   page: diagnostics
