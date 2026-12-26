@@ -321,7 +321,8 @@ resolved style.
   ones get.
 - `formats/usageWalk.ts` — the recursive half: the per-node visit plus
   the two pieces of CONTEXT a reference needs, the enclosing row scope
-  (opened by an array source under `columns`/`cell`/`item`) and the
+  (opened by an array source under `columns`/`cell`/`item`, by the frames of
+  `palette/bindingRefs`, the ones the data-reference walk uses) and the
   item's `bindings:` declaration map (served to every string beneath it,
   spans included, as the engine does).
 - `formats/datedBinding.ts` — WHICH references are references at all.

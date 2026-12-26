@@ -513,6 +513,11 @@ platform binaries.
   first extend left of the box, and off the paper when the box is near the
   left edge: widen the box, or lower the font size or the `lineHeight`.
 
+- **Renaming or deleting a format in the Designer now finds every place that
+  uses it inside nested repeats.** A list inside a table cell or a card reads
+  the rows around it, but was taken to read top-level data, so a rename could
+  leave the old name in the list's text or its `bindings:`.
+
 - **The Designer no longer writes a format name that a text cannot carry.**
   `{key:format}` takes ASCII letters, digits, `_` and `-` only, while a
   `formats:` entry takes any name. Switching an item from data to text wrote

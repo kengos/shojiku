@@ -634,4 +634,74 @@ describe('buildFormatUsage — chip references in interpolated text', () => {
     );
     expect(usage?.refs.size).toBe(0);
   });
+
+  it('does not read a `format:` value itself as text', () => {
+    const item = '{ type: text, text: a, data: { key: a, format: "{order.when:closing}" } }';
+    const usage = buildFormatUsage(`sections: { body: { items: [${item}] } }`, DEFS);
+    expect([...(usage?.refs.keys() ?? [])]).toEqual(['{order.when:closing}']);
+  });
+
+  describe('inside nested repeats', () => {
+    // `when` is a date in the rows of an order's own `lines`, and an amount in
+    // the top-level `lines` and in `orders` itself.
+    const NESTED = readDefinitionsView(
+      doc(
+        'type: object',
+        'properties:',
+        '  lines:',
+        '    type: array',
+        '    items: { type: object, properties: { when: { type: number, format: currency } } }',
+        '  orders:',
+        '    type: array',
+        '    items:',
+        '      type: object',
+        '      properties:',
+        '        when: { type: number, format: currency }',
+        '        lines:',
+        '          type: array',
+        '          items: { type: object, properties: { when: { type: string, format: date } } }',
+      ),
+    );
+    const refsIn = (item: string) =>
+      buildFormatUsage(
+        doc(
+          'sections:',
+          '  body:',
+          '    type: flow',
+          '    items:',
+          '      - type: repeat',
+          '        data: { key: orders }',
+          '        cell:',
+          '          items:',
+          `            - ${item}`,
+        ),
+        NESTED,
+      )?.refs.get('closing')?.length;
+
+    it('finds the format of a list that reads the rows around it', () => {
+      expect(refsIn('{ type: list, data: { key: lines }, text: "{when:closing}" }')).toBe(1);
+    });
+
+    it('finds the format of a declaration, which a list reads per entry', () => {
+      const decl = 'bindings: { d: { key: when, format: closing } }';
+      expect(refsIn(`{ type: list, data: { key: lines }, text: "{d}", ${decl} }`)).toBe(1);
+    });
+
+    it('keeps the rest of a list, and the declarations of other items, where they sit', () => {
+      expect(refsIn('{ type: list, data: { key: when, format: closing } }')).toBeUndefined();
+      const text = '{ type: text, text: "{d}", bindings: { d: { key: when, format: closing } } }';
+      expect(refsIn(text)).toBeUndefined();
+      const amount = 'bindings: { d: { key: order.total, format: symbol } }';
+      const top = `sections: { body: { items: [{ type: text, text: "{d}", ${amount} }] } }`;
+      expect(buildFormatUsage(top, DEFS)?.refs.size).toBe(0);
+    });
+
+    it('reads from the root for `scope: document` and for every other source', () => {
+      const escaped = 'data: { key: lines, scope: document }';
+      expect(refsIn(`{ type: list, ${escaped}, text: "{when:closing}" }`)).toBeUndefined();
+      const cell = 'cell: { items: [{ type: text, data: { key: when, format: closing } }] }';
+      expect(refsIn(`{ type: repeat, data: { key: lines }, ${cell} }`)).toBeUndefined();
+      expect(refsIn(`{ type: repeat, data: { key: orders.lines }, ${cell} }`)).toBe(1);
+    });
+  });
 });
