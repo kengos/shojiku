@@ -504,15 +504,24 @@ platform binaries.
   is now refused and changes nothing. When switching an item between data and
   text, or editing its text, leaves a `bindings:` entry unused, that entry is
   now kept if another item shares it. When the Designer refuses an edit because
-  of an alias (deleting, moving or grouping an item, changing or clearing a
-  value, renaming or deleting a data item, renaming or deleting a format), it
-  now says so in a bar above the page, the settings or the data items.
+  of an alias (deleting, moving, duplicating or grouping an item, changing or
+  clearing a value, renaming or deleting a data item, renaming or deleting a
+  format), it now says so in a bar above the page, the settings or the data
+  items.
 
 - **Moving an item in the Designer no longer changes what a YAML alias
   points at.** With two anchors of the same name in a template, moving an
   item that held one of them, or an alias to one, could silently give an
   alias the value of the other. Such a move is now refused and changes
   nothing, as a move that left an alias without its anchor already was.
+
+- **Duplicating an item in the Designer no longer ties other items to the
+  copy.** The copy kept the original's anchors, so an alias further down used
+  the copy's value from then on, and editing the copy changed that item too.
+  The copy's anchors now get a new name (`&d` becomes `&d1`), and the aliases
+  inside the copy follow it. An item whose copy cannot keep an alias to a
+  value outside it, because the item uses the same anchor name again, is not
+  duplicated.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or

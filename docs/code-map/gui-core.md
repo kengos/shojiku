@@ -114,7 +114,8 @@ files and `e2e/` excluded, with NO waiver list.
   comment to its first entry before the splice and back after it
   (`headComment.ts`), so entry 0's comment travels like any other's while a
   note about the list stays.
-- `anchors.ts` — what the document's YAML aliases point at, read-only.
+- `anchors.ts` — what the document's YAML aliases point at; changes no
+  document.
   **`aliasTargets(doc)`** = every alias → its node (the last one before it
   with its name, as `eemeli/yaml` resolves; one walk).
   **`aliasedFromOutside(doc, part, holders?)`** = whether an alias outside
@@ -126,6 +127,11 @@ files and `e2e/` excluded, with NO waiver list.
   with the same code by `opTarget.ts`. **`watchAliases(doc, node)`**, called
   before a move of `node`, returns the check to run after it: whether every
   alias still points at the same node (`moveItem`).
+  **`copyWithOwnAnchors(doc, node)`** = the copy `duplicateItem` inserts: each
+  anchor renamed to the name less its last digits + the smallest number the
+  document does not use (`d` → `d1`), the copy's aliases to them with it;
+  `undefined` (→ `aliased`) when an alias uses an anchor outside the item whose
+  name the item defines again after it.
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which
   `eemeli/yaml` parses onto the SEQ (`commentBefore`) where every later
   entry's sits on the entry. The author's blank line decides whose it is:
@@ -307,9 +313,9 @@ files and `e2e/` excluded, with NO waiver list.
   `serializeTemplate` fixed point.
 
 Tests are sibling-per-module (`keyOps.test.ts` = the five map-key ops,
-`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals, moves
-and edits through an alias, through `Editor`, plus generated documents compared
-with the `yaml` package's own resolution, `seqMove.test.ts` = what a
+`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals, moves,
+copies and edits through an alias, through `Editor`, plus generated documents
+compared with the `yaml` package's own resolution, `seqMove.test.ts` = what a
 SECOND sequence brings to `moveItem` plus whose the comment above a
 seq's first entry is (`headComment.ts`), `snippet.test.ts` =
 `isSnippetValue`, `history.test.ts` = `trimHistory` + `historyEntry`,

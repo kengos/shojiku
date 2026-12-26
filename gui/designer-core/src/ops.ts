@@ -11,8 +11,9 @@
 //                 clipping/failure primitives every module below speaks;
 //   snippet.ts  — what a snippet VALUE is (refused without reading the doc);
 //   opTarget.ts — where an op lands, read-only (refused by the document);
-//   anchors.ts  — what the document's aliases point at, read-only (refuses a
-//                 removal in use);
+//   anchors.ts  — what the document's aliases point at (refuses a removal in
+//                 use and a move that changes it), and the copy a duplicate
+//                 inserts;
 //   opCreate.ts — the resolvers that CREATE the missing target (`setLeaf`,
 //                 the deferred sequence auto-create);
 //   keyOps.ts   — the five ops addressing a MAP KEY (`path` optional);
