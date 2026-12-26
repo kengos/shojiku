@@ -384,6 +384,8 @@ ranges, `enum`).
 - A `{…}` key outside `[A-Za-z0-9_.]` prints its own braces
   (`interpolation_key_charset`); a `bindings:` declaration is how such a key
   is reached.
+- A `key:` has at most 1,000 characters, counted as the whole dotted path; a
+  `{key}` inside a text has no such limit ([template.md](template.md#limitations)).
 - A `bindings:` name outside the reference charset can never be referenced
   (`invalid_binding_name`), and the per-item registry is capped at 256
   (`too_many_bindings`).

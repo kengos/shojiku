@@ -91,10 +91,10 @@ pub(super) fn render_datetime_pattern(
 /// into a fresh `String` at every position, which made pattern rendering
 /// **O(n^2) in pattern length** — and patterns are untrusted
 /// (`InlineFormat.pattern` and `NamedFormat.pattern` are plain required
-/// strings a template may author at any length, and this path runs at
-/// RENDER time, not just at authoring time). Rendering is linear now, so a
-/// long pattern costs what a long literal run of template text costs and
-/// needs no cap of its own; the caller-supplied patterns that are NOT
+/// strings a template may author up to `MAX_NAME_CHARS` long, and this path
+/// runs at RENDER time, not just at authoring time). Rendering is linear
+/// now, so a long pattern costs what a long literal run of template text
+/// costs and needs no cap of its own here; the caller-supplied patterns that are NOT
 /// bounded by the template size cap are bounded where they enter
 /// (`shojiku_authoring`'s format-catalog probes).
 ///

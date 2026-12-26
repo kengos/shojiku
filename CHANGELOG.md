@@ -141,6 +141,18 @@ platform binaries.
   `prepare_assets_injected` of `shojiku-image` return each distinct
   diagnostic once. With 1,000 or fewer of each and no image error, what a
   render, preview or inspect returns does not change.
+- **A name in a template has at most 1,000 characters.** This holds for data
+  keys, ids, format and style names, patterns, font families, colors and
+  currency codes; docs/engine/template.md lists every field. A data key is
+  counted as the whole dotted path a `key:` holds. A template with a longer
+  name is a `parse_error` that quotes the start of the name; shorten it, and
+  where it is a data key, rename the key in the params and definitions too. A
+  `{key}` written inside a text is part of the text and is not limited. The
+  change had no deprecation release (docs/architecture.md § Deprecation,
+  Security exception). The text a document draws, an `equals` value, a `url`
+  and a `src` have no such limit. `catalog.schema.json` states the limit as
+  `maxLength` and `propertyNames`, and `shojiku-core` has it as
+  `MAX_NAME_CHARS`.
 - The functions of `shojiku-layout-box` that report a diagnostic
   (`resolve_x`, `resolve_y`, `resolve_bounds_x`, `resolve_bounds_y`,
   `resolve_edges` and `ResolvedBox::resolve`) take `&mut impl DiagnosticSink`,
@@ -767,6 +779,9 @@ platform binaries.
 
 ### Security
 
+- **A name in a template (data keys, ids, style and format names, colors and
+  the like) has at most 1,000 characters.** A template with a longer one is
+  refused with a `parse_error` (see Changed).
 - **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
   out of the template root.** Only the template's directory was checked, so
   such a file was read. It is now a failed result, of kind

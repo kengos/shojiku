@@ -9,6 +9,7 @@
 use crate::geometry::OptBox;
 use crate::style::Style;
 use crate::template::binding::{Binding, Bindings};
+use crate::template::name;
 use crate::template::visibility::VisibleBinding;
 use serde::{Deserialize, Serialize};
 
@@ -24,7 +25,12 @@ use serde::{Deserialize, Serialize};
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct QrCodeItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -37,7 +43,12 @@ pub struct QrCodeItem {
     pub data: Option<Binding>,
     /// Declarations for this item's `{name}` interpolations — see
     /// [`Bindings`]. Bounded by [`crate::template::binding::MAX_BINDINGS`].
-    #[serde(default, skip_serializing_if = "Bindings::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "Bindings::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub bindings: Bindings,
     /// QR error-correction level (default `medium`). Higher levels
     /// tolerate more damage but can need more modules for the same content;
@@ -46,7 +57,13 @@ pub struct QrCodeItem {
     error_correction: Option<EcLevel>,
     /// Named styles, decoration only (`backgroundColor` under the code —
     /// the usual white backing — and `borderWidth`/`borderColor`).
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -72,7 +89,12 @@ pub enum EcLevel {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ListItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -91,7 +113,12 @@ pub struct ListItem {
     /// per-entry `text` — see [`Bindings`]. A declaration resolves against
     /// the ENTRY like the entry template itself does, unless it authors
     /// `scope: document`. Bounded by [`crate::template::binding::MAX_BINDINGS`].
-    #[serde(default, skip_serializing_if = "Bindings::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "Bindings::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub bindings: Bindings,
     /// Template for the trailing overflow line; `{count}` is replaced
     /// with the number of entries that did NOT fit (e.g. `他{count}件`).
@@ -99,7 +126,13 @@ pub struct ListItem {
     /// token convention as `page_number`'s `format`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub overflow_text: Option<String>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -113,7 +146,12 @@ pub struct ListItem {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct PageBreakItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -126,7 +164,12 @@ pub struct PageBreakItem {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct PageNumberItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -135,7 +178,13 @@ pub struct PageNumberItem {
     pub box_: Option<OptBox>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     format: Option<String>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,

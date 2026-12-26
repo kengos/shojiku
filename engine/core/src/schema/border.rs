@@ -5,7 +5,7 @@
 //! (`style/border.rs`'s `visit_sides`): every side optional, unknown side
 //! keys rejected by name. [`super::per_side_map`] is that shape.
 
-use super::{per_side_map, sub};
+use super::{name, per_side_map, sub};
 use crate::{
     BorderColor, BorderStyle, BorderStyleKind, BorderWidth, TextCombineUpright, TextDecoration,
 };
@@ -26,15 +26,16 @@ impl JsonSchema for BorderWidth {
 }
 
 /// `borderColor`: a `#rrggbb` string, or a per-side map of them. The
-/// visitor takes any string; colour syntax is validated later, so the
-/// schema does not claim a pattern it does not enforce.
+/// visitor takes any string within the length limit; colour syntax is
+/// validated later, so the schema does not claim a pattern it does not
+/// enforce.
 impl JsonSchema for BorderColor {
     fn schema_name() -> Cow<'static, str> {
         "BorderColor".into()
     }
 
     fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
-        let side = json_schema!({ "type": "string" });
+        let side = name();
         let map = per_side_map(&side).to_value();
         json_schema!({ "oneOf": [side, map] })
     }

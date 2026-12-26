@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use super::binding::Binding;
 use super::link::Link;
+use super::name;
 
 /// One styled fragment of a rich text item. Content comes from `text`
 /// (static, with `{key:format}` interpolation) or `data` (single bound
@@ -28,7 +29,12 @@ pub struct Span {
     /// wins), layered below the inline `style` — both on top of the
     /// block's own computed style. Bounded by
     /// [`crate::style::MAX_STYLE_NAMES`].
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,

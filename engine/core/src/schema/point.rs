@@ -6,7 +6,7 @@
 //! catalog wider than the parser teaches an agent to emit input the engine
 //! rejects (see the note atop [`super::length`]).
 
-use super::sub;
+use super::{name, sub};
 use crate::Length;
 use crate::geometry::{AnchorEdge, AnchorOffset, PointSpec};
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
@@ -22,6 +22,7 @@ impl JsonSchema for PointSpec {
         let length = sub::<Length>(generator).to_value();
         let edge = sub::<AnchorEdge>(generator).to_value();
         let offset = sub::<AnchorOffset>(generator).to_value();
+        let name = name();
         json_schema!({
             "oneOf": [
                 {
@@ -32,7 +33,7 @@ impl JsonSchema for PointSpec {
                 },
                 {
                     "type": "object",
-                    "properties": { "item": { "type": "string" }, "edge": edge, "offset": offset },
+                    "properties": { "item": name, "edge": edge, "offset": offset },
                     "required": ["item"],
                     "additionalProperties": false,
                 },

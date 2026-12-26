@@ -1256,6 +1256,14 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   reads 119 levels on wasm's 1 MiB stack, and a release native build needs
   about 450 KiB. The C ABI runs each call on a thread of its own with an
   8 MiB stack, so an FFI host's thread size does not limit the depth.
+- **A length limit on the names in a template** (1,000 characters,
+  `shojiku_core::MAX_NAME_CHARS`): the `key:` of a binding, ids, format and
+  style names, patterns, font families, colors and currency codes. A template
+  with a longer one is a `parse_error` located to the item, or to the key outside an item.
+  The key catalog states the limit as `maxLength`, and as `propertyNames` on
+  the maps keyed by a name. Text the document draws, an `equals` value, `url`
+  and `src` have no such limit. The fields:
+  [template.md](template.md#limitations).
 - **`shojiku capabilities`**: `{ version, capabilities }` JSON with no
   inputs; the key list is the GUI's feature gate. **Every
   wire-format/output-surface widening appends a key in the same PR.**

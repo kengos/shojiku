@@ -58,6 +58,9 @@ fn every_template_seed_parses_or_is_refused() {
         refused.len() < seeds.len(),
         "every template seed was refused: {refused:?}"
     );
+    // The pair on either side of the length limit of a name.
+    assert!(!refused.contains(&"names-1000.yml"), "{refused:?}");
+    assert!(refused.contains(&"names-1001.yml"), "{refused:?}");
 }
 
 #[test]

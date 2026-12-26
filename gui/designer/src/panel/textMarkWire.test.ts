@@ -46,7 +46,7 @@ describe('the text circle wire the panel mirrors', () => {
       ['style_names', 'Vec<String>'],
       ['style', 'Style'],
     ]);
-    expect(body).toContain('#[serde(rename = "styleNames"');
+    expect(body).toMatch(/#\[serde\(\s*rename = "styleNames"/);
   });
 
   it('names the same default clearance, resolved against the font size', () => {

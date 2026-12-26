@@ -94,6 +94,7 @@
       "properties": {
         "format": {
           "description": "The display variant to render this value with. It must be declared for the field, be an entry in the template's `formats:` registry, be one of the currency variants, be `value` on a field with enum display labels, or be a type override; anything else warns `unknown_format`.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -102,6 +103,7 @@
         },
         "key": {
           "description": "The params key, as a dot-separated path. Required.",
+          "maxLength": 1000,
           "type": "string",
           "x-shojiku-ref": "dataKey"
         },
@@ -221,6 +223,7 @@
       "description": "A border colour: one `#rrggbb` string for all four sides, or a map naming `top`, `right`, `bottom` and `left` individually. A map replaces the whole value a named style gives, so a side left out of it is black.",
       "oneOf": [
         {
+          "maxLength": 1000,
           "type": "string",
           "x-shojiku-value-kind": "color"
         },
@@ -229,24 +232,28 @@
           "properties": {
             "bottom": {
               "description": "The bottom side's border colour, as an `#rrggbb` string. Unset, that side is black.",
+              "maxLength": 1000,
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "left": {
               "description": "The left side's border colour, as an `#rrggbb` string. Unset, that side is black.",
+              "maxLength": 1000,
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "right": {
               "description": "The right side's border colour, as an `#rrggbb` string. Unset, that side is black.",
+              "maxLength": 1000,
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "top": {
               "description": "The top side's border colour, as an `#rrggbb` string. Unset, that side is black.",
+              "maxLength": 1000,
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
@@ -500,6 +507,7 @@
         },
         "id": {
           "description": "A stable name for this column, giving one box-index placement per cell — the header cell included — inset by the cell padding.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -519,6 +527,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under this column's inline style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -578,6 +587,7 @@
         },
         "id": {
           "description": "A stable name for this container, adding a lookup alias beside its path in the `inspect` box index.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -597,6 +607,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under this container's inline style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -981,6 +992,7 @@
     "FormatRef": {
       "anyOf": [
         {
+          "maxLength": 1000,
           "type": "string"
         },
         {
@@ -1158,6 +1170,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under this group's inline style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -1201,6 +1214,7 @@
       "properties": {
         "pattern": {
           "description": "Required. The pattern itself, in the engine's date pattern grammar.",
+          "maxLength": 1000,
           "type": "string"
         }
       },
@@ -1221,6 +1235,9 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for this item's `{name}` interpolations, carrying the options the bare `{key}` grammar cannot — a format, a placeholder, a document scope, or a key outside `[A-Za-z0-9_.]`.",
+              "propertyNames": {
+                "maxLength": 1000
+              },
               "type": "object",
               "x-shojiku-capability": "binding.declarations"
             },
@@ -1248,6 +1265,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1335,6 +1353,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this item's inline style, in listed order. At most 16 per item.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -1407,6 +1426,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1420,6 +1440,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this rectangle's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -1470,6 +1491,7 @@
             },
             "id": {
               "description": "A stable name for this line, adding a lookup alias beside its path in the `inspect` box index, and the name another item's anchor can target.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1586,6 +1608,7 @@
             },
             "id": {
               "description": "A stable name for this table, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1629,6 +1652,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this table's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -1725,6 +1749,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1737,6 +1762,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this item's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -1812,6 +1838,9 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for the `{name}` interpolations in this item's link URL.",
+              "propertyNames": {
+                "maxLength": 1000
+              },
               "type": "object",
               "x-shojiku-capability": "binding.declarations"
             },
@@ -1851,6 +1880,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1882,6 +1912,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this item's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -1945,6 +1976,7 @@
             },
             "id": {
               "description": "A stable name for this container, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -1964,6 +1996,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this container's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -2066,6 +2099,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2119,6 +2153,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2163,6 +2198,9 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for this item's `{name}` interpolations, carrying the options the bare `{key}` grammar cannot.",
+              "propertyNames": {
+                "maxLength": 1000
+              },
               "type": "object",
               "x-shojiku-capability": "binding.declarations"
             },
@@ -2202,6 +2240,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2214,6 +2253,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this item's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -2271,6 +2311,9 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for the `{name}` interpolations in `text`. They resolve per ENTRY like the template itself, unless one authors a document scope.",
+              "propertyNames": {
+                "maxLength": 1000
+              },
               "type": "object",
               "x-shojiku-capability": "binding.declarations"
             },
@@ -2291,6 +2334,7 @@
             },
             "id": {
               "description": "A stable name for this item, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2311,6 +2355,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this item's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -2387,6 +2432,7 @@
           "properties": {
             "id": {
               "description": "A stable name for this break, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2425,6 +2471,9 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for this item's `{name}` interpolations, carrying the options the bare `{key}` grammar cannot.",
+              "propertyNames": {
+                "maxLength": 1000
+              },
               "type": "object",
               "x-shojiku-capability": "binding.declarations"
             },
@@ -2456,6 +2505,7 @@
             },
             "id": {
               "description": "A stable name for this item, landing in the box index once per sheet page.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2503,6 +2553,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this item's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -2590,6 +2641,7 @@
           "properties": {
             "anchor": {
               "description": "The id of another item this mark circles, so the oval follows whatever that item's placement turns out to be — the way to circle something you cannot author a text `mark:` on.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2621,6 +2673,7 @@
             },
             "id": {
               "description": "A stable name for this mark, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2634,6 +2687,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this mark's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -2710,6 +2764,7 @@
             },
             "id": {
               "description": "A stable name for this checkbox, adding a lookup alias beside its path in the `inspect` box index.",
+              "maxLength": 1000,
               "type": [
                 "string",
                 "null"
@@ -2723,6 +2778,7 @@
             "styleNames": {
               "description": "Named `styles:` entries layered under this checkbox's inline style, in listed order.",
               "items": {
+                "maxLength": 1000,
                 "type": "string"
               },
               "type": "array",
@@ -2865,6 +2921,7 @@
       "properties": {
         "color": {
           "description": "The stroke colour as an `#rrggbb` string; defaults to black.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -2943,6 +3000,7 @@
         },
         "key": {
           "description": "The params field to read, as a dotted path. Required.",
+          "maxLength": 1000,
           "type": "string",
           "x-shojiku-ref": "dataKey"
         },
@@ -2980,6 +3038,7 @@
       "properties": {
         "pattern": {
           "description": "Required. The pattern itself, in the engine's date pattern grammar.",
+          "maxLength": 1000,
           "type": "string"
         },
         "type": {
@@ -3412,6 +3471,7 @@
             },
             "item": {
               "description": "The anchor form's required key: the `id` of the item this endpoint attaches to. It makes the whole line absolutely positioned, and an id no item carries warns `anchor_unknown_target` and draws nothing.",
+              "maxLength": 1000,
               "type": "string",
               "x-shojiku-ref": "item"
             },
@@ -3450,6 +3510,7 @@
         "styleNames": {
           "description": "Named `styles:` entries this layer applies, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -3477,6 +3538,7 @@
         "alternateStyleNames": {
           "description": "Named `styles:` entries layered under `alternateStyle`, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -3521,6 +3583,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under the base row style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -3795,6 +3858,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under this fragment's inline style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -3833,6 +3897,7 @@
       "properties": {
         "backgroundColor": {
           "description": "A filled rectangle covering the border box, painted under the item's content. An `#rrggbb` string; not inherited, and unset paints nothing. Honoured on text-drawing items, `container`, `repeat` cells, `image` and `qr_code`.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -3900,6 +3965,7 @@
         },
         "color": {
           "description": "Text colour as an `#rrggbb` string. Inherited; defaults to black. Any other spelling warns `invalid_color` and draws the default.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -3910,6 +3976,7 @@
         },
         "fontFamily": {
           "description": "The face id to draw with, resolved against the loaded font packs. Inherited; defaults to the pack's own default face. An id no pack ships warns `unknown_font_family`.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -4192,6 +4259,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under the header's inline style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -4229,11 +4297,15 @@
             "$ref": "#/$defs/NamedFormat"
           },
           "description": "The named format registry a binding's `format:` may reference — date and datetime patterns given a name once and reused. At most 256 entries.",
+          "propertyNames": {
+            "maxLength": 1000
+          },
           "type": "object",
           "x-shojiku-capability": "template.formats"
         },
         "name": {
           "description": "The template's own name. Informational — the engine never renders it.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -4252,6 +4324,9 @@
             "$ref": "#/$defs/Style"
           },
           "description": "The named-style registry items reference through `styleNames`, the CSS-class analogue. At most 256 entries (`too_many_styles`); styles are flat, so one cannot reference another.",
+          "propertyNames": {
+            "maxLength": 1000
+          },
           "type": "object",
           "x-shojiku-capability": "styles"
         },
@@ -4278,6 +4353,7 @@
       "properties": {
         "currency": {
           "description": "The document's currency CODE, as ISO 4217. The middle of the currency fallback chain — a field's own `currency:`, then this, then the pack's default, then `JPY` — which is what lets a currency binding stay a bare key with no per-field code.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -4297,6 +4373,7 @@
         },
         "locale": {
           "description": "The document's locale id, as a BCP 47 tag. It selects the locale pack, which drives dates, currency display, grouping separators and units. On the CLI it is the fallback when `--lang` is absent.",
+          "maxLength": 1000,
           "type": [
             "string",
             "null"
@@ -4421,6 +4498,7 @@
         "styleNames": {
           "description": "Named `styles:` entries layered under the mark's inline style, in listed order.",
           "items": {
+            "maxLength": 1000,
             "type": "string"
           },
           "type": "array",
@@ -4515,6 +4593,7 @@
           "type": "number"
         },
         {
+          "maxLength": 1000,
           "type": "string"
         }
       ],
@@ -4554,6 +4633,7 @@
         },
         "key": {
           "description": "The params field to read, as a dotted path. Required.",
+          "maxLength": 1000,
           "type": "string",
           "x-shojiku-ref": "dataKey"
         },

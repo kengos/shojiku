@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::super::Binding;
 use super::super::imposition::ContainerItem;
 use super::super::items::ImageFit;
+use crate::template::name;
 
 /// One table column. Width omitted means "an equal share of the region
 /// width left over after the sized columns" (the row-flex `flex: 1`
@@ -24,7 +25,12 @@ use super::super::items::ImageFit;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Column {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
@@ -49,7 +55,13 @@ pub struct Column {
     pub cell: Option<ContainerItem>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub width: Option<Length>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,

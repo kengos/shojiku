@@ -23,8 +23,7 @@ fn answers_whether_the_text_is_a_template() {
 #[test]
 fn validates_alone_and_against_the_definitions() {
     let text = "sections: { body: { type: flow, items: [{ type: text, text: '{k} {a}' }] } }\n";
-    let messages = reports(text)
-        .expect("template")
+    let messages = reports(&crate::parse_template(text).expect("template"))
         .map(|diags| diags.iter().map(|d| d.message.clone()).collect::<Vec<_>>());
     assert_eq!(
         messages,
@@ -36,6 +35,39 @@ fn validates_alone_and_against_the_definitions() {
             ],
         ]
     );
+}
+
+fn page_number(format: String) -> Value {
+    json!({ "type": "page_number", "format": format })
+}
+
+#[test]
+fn names_within_the_limit_and_long_text_pass() {
+    let name = "名".repeat(1000);
+    // Only the maps of names are held to the limit.
+    assert_names_short(&json!({ "other": { "n".repeat(1001): 1 } }));
+    assert_names_short(&json!({
+        "styles": { &name: {} },
+        "items": [{ "id": &name, "text": "t".repeat(1001) }, page_number("t".repeat(1001))],
+    }));
+}
+
+#[test]
+#[should_panic(expected = "a name is over the limit")]
+fn a_name_past_the_limit_fails() {
+    assert_names_short(&json!({ "items": [{ "data": { "key": "n".repeat(1001) } }] }));
+}
+
+#[test]
+#[should_panic(expected = "a name is over the limit")]
+fn a_format_past_the_limit_fails() {
+    assert_names_short(&json!({ "data": { "key": "a", "format": "n".repeat(1001) } }));
+}
+
+#[test]
+#[should_panic(expected = "a name is over the limit")]
+fn a_map_key_past_the_limit_fails() {
+    assert_names_short(&json!({ "bindings": { "n".repeat(1001): { "key": "a" } } }));
 }
 
 fn at(code: Code, count: usize) -> Diagnostics {

@@ -13,6 +13,8 @@ use serde::ser::SerializeMap;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt;
 
+use crate::template::name;
+
 /// CSS `border-style` keyword subset. `double` draws two parallel lines
 /// (each a third of the width, separated by a third); `dashed` and
 /// `dotted` stroke one line with a repeating on/off pattern derived from
@@ -203,10 +205,13 @@ impl<'de> Deserialize<'de> for BorderColor {
                 f.write_str("a #rrggbb color or a { top/right/bottom/left } map")
             }
             fn visit_str<E: DeError>(self, v: &str) -> Result<BorderColor, E> {
+                name::accept([v])?;
                 Ok(BorderColor::All(v.to_string()))
             }
             fn visit_map<A: MapAccess<'de>>(self, map: A) -> Result<BorderColor, A::Error> {
-                Ok(BorderColor::PerSide(visit_sides::<String, A>(map)?))
+                let sides = visit_sides::<String, A>(map)?;
+                name::accept(sides.iter().flatten().map(String::as_str))?;
+                Ok(BorderColor::PerSide(sides))
             }
         }
         deserializer.deserialize_any(V)

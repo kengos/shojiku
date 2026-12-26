@@ -16,12 +16,24 @@ injected at parse). The template model splits along CSS lines.
 ### Template model
 
 - `template.rs` — structural root: `Template`/`Sections`/`Band`/`Body`/
-  `Item` + `Version` (number|string round-trip) +
-  `defaults: TemplateDefaults` + the named-style registry
+  `Item` + `defaults: TemplateDefaults` + the named-style registry
   `Template.styles`; re-exports submodules so `shojiku_core::X` paths stay
   stable. `template/kind.rs` — `ItemKind` (the 15 `type:` values,
   `ALL`, `as_str`) + `Item::kind()`: the kind without the payload, which the
   fact tables key on and a walk that only needs to know the kind can match.
+  `template/version.rs` — `Version` (number|string round-trip).
+- `template/name.rs` — the length limit of a template's names
+  (`MAX_NAME_CHARS`): ONE judgement (`check`) and the readers the wire types
+  name in `deserialize_with` (`required`/`optional`/`list`/`keys`), so a long
+  name fails like any other typed read. Where serde's derive cannot carry it
+  — the hand-written `BorderColor`, and the untagged `FormatRef` and
+  `Version`, whose `Deserialize` reads a private untagged form first — the
+  type's own read calls `name::accept`. **A new string field takes a reader
+  here plus the `schemars` bound, or a row in the no-limit list**:
+  `template/tests/names/schema.rs` walks the JSON Schema of `Template` and
+  fails on a string that has neither (or a place that takes any value and is
+  not listed), and holds the bounded set equal to the table
+  `template/tests/names.rs` reads through `parse_template`.
 - `template/sections.rs` — `Sections::item_lists`: each present
   section's top-level items with its path prefix (header, body, footer),
   and `Body::items` (a flow or absolute body's top-level items).
@@ -299,7 +311,10 @@ injected at parse). The template model splits along CSS lines.
   collector.
 - `fuzz.rs` (+ `fuzz/tests.rs`, replayed by `tests/fuzz_corpus/`) — the
   doc-hidden harness of `core_template`: validates a template alone and
-  against fixed definitions with empty params, and asserts that limit.
+  against fixed definitions with empty params, and asserts that limit and
+  that the keys, ids, anchors, bindings' `format:` names, patterns, font
+  families and registry names of a template that parsed are within
+  `MAX_NAME_CHARS`.
 - `validate/deprecated.rs` — the `DEPRECATED_FORMS` table (forms recognised
   on the parsed model; empty today) and the walk that reports them.
 - `validate/schema.rs` — the one mapping of a `docdefs::Finding` onto its
