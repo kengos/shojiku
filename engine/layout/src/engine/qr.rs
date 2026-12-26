@@ -75,13 +75,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             &mut items,
         );
 
-        let boxes = vec![placed_box(
-            &self.current_path(),
-            qr.id.as_deref(),
-            &rb,
-            w,
-            h,
-        )];
+        let boxes = vec![placed_box(self.diags.path(), qr.id.as_deref(), &rb, w, h)];
         Some(Atom::boxed(rb, h, items, boxes))
     }
 }

@@ -157,7 +157,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         layouter.cursor = region_bottom;
         layouter.fresh_page = false;
         frags.emit(
-            &self.current_path(),
+            self.diags.path(),
             repeat.id.as_deref(),
             region.x,
             region.w,

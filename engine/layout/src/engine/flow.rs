@@ -44,7 +44,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // matching `repeat_flow`). `%` resolves against the region height.
         let gap = self.resolve_y(flow.gap(), &region).unwrap_or(0.0).max(0.0);
 
-        let body_mark = self.enter_item("sections.body".to_string());
+        self.diags.enter("sections.body");
         let visibility = self.child_visibility(&flow.items);
         // The gap belongs to the item that FOLLOWS one already placed, not
         // to document position: a collapsed item takes its gap with it (as
@@ -63,7 +63,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // auto-height container, a paginated table) is exactly right.
             let mark = (visibility[index] == Visibility::Hidden)
                 .then(|| visibility::draw_mark(&layouter.pages, self.pending_anchors.len()));
-            let item_mark = self.enter_item(format!("items[{index}]"));
+            self.diags.enter(&format!("items[{index}]"));
             match item {
                 Item::Text(text) => {
                     // Splits across pages when taller than the region;
@@ -135,12 +135,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     self.diags.push(Diagnostic::new(Code::PageNumberInBody));
                 }
             }
-            self.leave_item(item_mark);
+            self.diags.leave();
             if let Some(mark) = mark {
                 visibility::blank_since(&mut layouter.pages, &mark, &mut self.pending_anchors);
             }
         }
-        self.leave_item(body_mark);
+        self.diags.leave();
         layouter.pages.into_vec()
     }
 }

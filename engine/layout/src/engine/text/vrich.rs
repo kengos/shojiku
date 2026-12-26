@@ -49,8 +49,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             Insets(rb.padding),
             rb.h_bounds(),
         );
-        let path = self.current_path();
-        let mut pb = placed_box(&path, text.id.as_deref(), &rb, w, atom.height);
+        let mut pb = placed_box(self.diags.path(), text.id.as_deref(), &rb, w, atom.height);
         pb.text = self.text_metrics(&atom.items, computed);
         pb.linked = crate::engine::link::linked(&atom.items);
         atom.boxes.push(pb);

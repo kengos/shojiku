@@ -192,7 +192,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             lines,
         }));
         let boxes = vec![placed_box(
-            &self.current_path(),
+            self.diags.path(),
             list.id.as_deref(),
             &rb,
             w,

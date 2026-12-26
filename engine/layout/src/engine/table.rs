@@ -151,7 +151,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             frags.draw_frame(outer, region.x, total_w, layouter);
         }
         frags.emit(
-            &self.current_path(),
+            self.diags.path(),
             table.id.as_deref(),
             region.x,
             total_w,

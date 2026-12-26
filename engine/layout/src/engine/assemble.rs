@@ -7,9 +7,10 @@ use crate::boxes::{BoxIndex, translate_boxes};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutDocument, LayoutPage};
 use shojiku_core::Body;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::absolute::Placement;
+use super::reports::Reports;
 use super::{Basis, Ctx, LayoutInput, LayoutOutput, PageBuild, translate};
 
 /// Lays out the template into pages.
@@ -29,7 +30,7 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
     }
     let mut ctx = Ctx {
         input,
-        diags: Diagnostics::new(),
+        diags: Reports::new(),
         inherited: root,
         scope: None,
         warned_families: std::collections::HashSet::new(),
@@ -37,7 +38,6 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
         warned_row_conditions: std::collections::HashSet::new(),
         reflow_budget: crate::engine::flex::MAX_REFLOW_PLACEMENTS,
         reflow_exhausted: false,
-        path: Vec::new(),
         page_margin: [0.0; 4],
         flow_text: false,
         ruby_anchors: Vec::new(),
@@ -67,15 +67,15 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
     // document-scoped, and at this point `ctx.scope` is structurally None
     // rather than None-because-every-cell-walk-restored-it. Its diagnostics
     // are raised before any descent, which is what leaves them unlocated
-    // (document scope) — see `enter_item`/`leave_item`.
+    // (document scope) — see `Reports`.
     let metadata = ctx.document_metadata();
 
     let body_pages = match &input.template.sections.body {
         Body::Flow(flow) => ctx.layout_flow(flow, &page_basis),
         Body::Absolute(abs) => {
-            let body_mark = ctx.enter_item("sections.body".to_string());
+            ctx.diags.enter("sections.body");
             let page = ctx.place_absolute_items(&abs.items, &page_basis, Placement::Body);
-            ctx.leave_item(body_mark);
+            ctx.diags.leave();
             vec![page]
         }
     };
@@ -130,11 +130,6 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
     if ctx.reflow_exhausted {
         ctx.diags.push(Diagnostic::new(Code::ReflowBudgetExhausted));
     }
-    // Collapse `(code, path)` duplicates: a diagnostic re-emitted for one
-    // item across the measure and render passes (hostile font metrics in
-    // table cells) or a child width resolved twice by the row pre-pass and
-    // the atom pass.
-    ctx.diags.dedup();
     LayoutOutput {
         document: LayoutDocument {
             page_width,
@@ -144,6 +139,6 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
         },
         boxes: BoxIndex { pages: box_pages },
         margin,
-        diagnostics: ctx.diags,
+        diagnostics: ctx.diags.finish(),
     }
 }

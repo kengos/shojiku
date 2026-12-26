@@ -59,7 +59,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         self.push_decoration(&mut items, &computed, rb.x, w, h);
         // A rect has no content box (padding is ignored): report content
         // == border so the GUI never draws a phantom inset.
-        let mut b = placed_box(&self.current_path(), rect.id.as_deref(), &rb, w, h);
+        let mut b = placed_box(self.diags.path(), rect.id.as_deref(), &rb, w, h);
         b.content = b.border;
         let boxes = vec![b];
         Some(Atom::boxed(rb, h, items, boxes))
@@ -115,7 +115,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let clips_to_viewport = asset.clips_to_viewport();
         let (dw, dh) = fitted_size(image.fit(), (iw, ih), cw, ch, &mut self.diags);
         let mut boxes = vec![placed_box(
-            &self.current_path(),
+            self.diags.path(),
             image.id.as_deref(),
             &rb,
             w,
@@ -219,7 +219,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // Lines have no box model (from/to points); the placement is
             // the endpoint bounding box, zero-thickness when axis-aligned.
             boxes: vec![super::line_placed_box(
-                &self.current_path(),
+                self.diags.path(),
                 line.id.as_deref(),
                 (x1, y1),
                 (x2, y2),
