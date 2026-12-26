@@ -487,7 +487,12 @@ platform binaries.
   Switching a text such as `{f1}`, where `bindings:` says that `f1` stands for
   `品名`, wrote `f1` as the data key, so the value no longer printed. It now
   writes `品名`. An engine too old for `bindings:` gets what `{key:format}`
-  can say, as before.
+  can say, as before. The switch to text uses a declaration the item already
+  has instead of adding a second one, and no switch or text edit drops a
+  declaration that is used after the 64th field of a text or a link. Choosing
+  `total` from the insert menu, in an item whose `bindings:` reads another
+  field as `total`, now prints `total` and not that other field. When an item
+  can't be switched, the panel now says why.
 
 - **Deleting something in the Designer no longer breaks a YAML alias that
   uses it.** When an item, a key or a value held an anchor (`&d`) and an

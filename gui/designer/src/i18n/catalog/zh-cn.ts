@@ -996,6 +996,8 @@ export const zhCn: LanguageCatalog = {
     'panel.contentMode.text': '固定文本',
     'panel.contentMode.image': '固定图片',
     'panel.contentMode.data': '数据绑定',
+    'panel.contentMode.refused':
+      '无法切换此项目：它的 `bindings:` 或 `data:` 没有写成映射，或者它通过 YAML 锚点或别名与其他项目共用某个值。',
     'panel.field.text': '文本',
     'panel.field.text.keys': 'Enter 换行 · {mod}Enter 完成',
     'panel.field.dataKey': '数据键',

@@ -1,6 +1,6 @@
 // The content tab over a REAL editing session: what the text/data switch and
 // the insert menus leave in the document.
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
@@ -45,7 +45,10 @@ function Host({ source, path }: { readonly source: string; readonly path: string
 
 function open(source: string, path = FIRST) {
   const view = render(<Host source={source} path={path} />);
-  return { select: (next: string) => view.rerender(<Host source={source} path={next} />) };
+  return {
+    unmount: view.unmount,
+    select: (next: string) => view.rerender(<Host source={source} path={next} />),
+  };
 }
 
 function read(path = FIRST) {
@@ -95,6 +98,53 @@ describe('the switch between data and text', () => {
   });
 });
 
+describe('a switch the document refuses', () => {
+  const REFUSED =
+    "This item can't be switched: its `bindings:` or `data:` is not written as a map, or it shares a value with another item through a YAML anchor or alias.";
+  const OTHER = 'sections.body.items[1]';
+  // The second item needs a declaration of its own, in a map it only aliases.
+  const SHARED = page(
+    item("text: '{f1}'\nbindings: &b { f1: { key: 品名 } }"),
+    item('data: { key: 住所 }\nbindings: *b'),
+  );
+
+  function refuse(source = SHARED, path = OTHER) {
+    const host = open(source, path);
+    expect(screen.queryByText(REFUSED)).toBeNull();
+    const before = session.text;
+    switchTo('text');
+    expect(screen.getByText(REFUSED).tagName).toBe('OUTPUT');
+    expect(session.text).toBe(before);
+    expect((screen.getByLabelText('Content source') as HTMLSelectElement).value).toBe('data');
+    return host;
+  }
+
+  it('says why, for a shared map and for one that is not a map', () => {
+    refuse().unmount();
+    refuse(page(item('data: { key: 品名 }\nbindings: 3')), FIRST);
+  });
+
+  it('takes the reason away when the document changes', () => {
+    refuse();
+    act(() => {
+      session.apply({ op: 'setScalar', path: FIRST, keys: ['text'], value: 'a' });
+    });
+    expect(screen.queryByText(REFUSED)).toBeNull();
+    switchTo('text');
+    expect(screen.getByText(REFUSED)).toBeTruthy();
+    act(() => session.undo());
+    expect(screen.queryByText(REFUSED)).toBeNull();
+  });
+
+  it('takes it away for good when another item is selected', () => {
+    const { select } = refuse();
+    select(FIRST);
+    expect(screen.queryByText(REFUSED)).toBeNull();
+    select(OTHER);
+    expect(screen.queryByText(REFUSED)).toBeNull();
+  });
+});
+
 describe('the insert menus', () => {
   it('never prints the field another declaration of that name reads', () => {
     open(page(item('text: a\nbindings: { total: { key: other } }')));
@@ -105,17 +155,32 @@ describe('the insert menus', () => {
     });
   });
 
-  it('does so in a link too', () => {
-    open(page(item("text: a\nlink: { url: 'https://x.test/' }\nbindings: { total: { key: b } }")));
+  /** Add `field` at the end of the link. */
+  function pickForLink(field: RegExp) {
     const url = screen.getByLabelText('Link') as HTMLInputElement;
     url.setSelectionRange(url.value.length, url.value.length);
     fireEvent.click(screen.getByRole('button', { name: 'Insert a data field into the link' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /^Total/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: field }));
     fireEvent.blur(url);
+  }
+
+  it('does so in a link too', () => {
+    open(page(item("text: a\nlink: { url: 'https://x.test/' }\nbindings: { total: { key: b } }")));
+    pickForLink(/^Total/);
     expect(read()).toEqual({
       text: 'a',
       link: { url: 'https://x.test/{total1}' },
       bindings: { total: { key: 'b' }, total1: { key: 'total' } },
+    });
+  });
+
+  it('reads a field of the document from the link of a row', () => {
+    open(inRow("text: a\nlink: { url: 'https://x.test/' }"), ROW);
+    pickForLink(/^Second/);
+    expect(read(ROW)).toEqual({
+      text: 'a',
+      link: { url: 'https://x.test/{total21}' },
+      bindings: { total21: { key: 'total2', scope: 'document' } },
     });
   });
 

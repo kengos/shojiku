@@ -9,7 +9,7 @@
 // `QrErrorCorrectionField.tsx` (the item type).
 
 import type { Op } from '@shojiku/designer-core';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { readRecord } from '../wire/record';
@@ -46,6 +46,12 @@ export function ContentSection(props: ItemPanelProps) {
   // another type unmounts that component and this one stays.
   const droppedImage = useRef<ImageMemory | null>(null);
   const { controller, path, view, capabilities } = props;
+  // The switch the document refused. The reason holds for this item in this
+  // document, so another selection or any edit ends it.
+  const [refused, setRefused] = useState<{ path: string; revision: number } | null>(null);
+  if (refused !== null && (refused.path !== path || refused.revision !== controller.revision)) {
+    setRefused(null);
+  }
   // Both memories are keyed by PATH, so an edit that can move an item (or an
   // undo/redo, which may undo a move) ends them: otherwise a reorder would
   // offer one item's dropped content to whatever now sits at its old path.
@@ -136,15 +142,21 @@ export function ContentSection(props: ItemPanelProps) {
             }
             const back = dropped.current?.path === path ? dropped.current.text : '';
             const item = readRecord(controller.read, path);
-            controller.applyAll(
-              switchContentOps(path, view, target, { item, chips, restore: back }),
-            );
+            const ops = switchContentOps(path, view, target, { item, chips, restore: back });
+            if (!controller.applyAll(ops).ok) {
+              setRefused({ path, revision: controller.revision });
+            }
           }}
         >
           <option value="text">{t('panel.contentMode.text')}</option>
           <option value="data">{t('panel.contentMode.data')}</option>
         </select>
       </Field>
+      {refused !== null ? (
+        <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
+          {t('panel.contentMode.refused')}
+        </output>
+      ) : null}
       {view.contentMode === 'text' ? (
         <TextContentField props={props} chips={chips} />
       ) : (
