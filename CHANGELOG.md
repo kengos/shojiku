@@ -519,7 +519,8 @@ platform binaries.
 - **Renaming or deleting a format in the Designer now finds every place that
   uses it inside nested repeats.** A list inside a table cell or a card reads
   the rows around it, but was taken to read top-level data, so a rename could
-  leave the old name in the list's text or its `bindings:`.
+  leave the old name in the list's text or its `bindings:`. Cancelling a
+  refused rename now also removes the reason from the screen.
 
 - **The Designer no longer writes a format name that a text cannot carry.**
   `{key:format}` takes ASCII letters, digits, `_` and `-` only, while a

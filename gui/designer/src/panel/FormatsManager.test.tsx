@@ -176,6 +176,22 @@ describe('FormatsManager', () => {
     expect(doc()).toBe(before);
   });
 
+  it('says why a text cannot carry the new name, until the rename is cancelled', async () => {
+    const source = REGISTERED.replace('text: "{when}"', 'text: "{when:stamp}"');
+    render(<Harness source={source} />);
+    const before = doc();
+    await pickRowAction(rows()[0], 'Rename');
+    fireEvent.change(screen.getByLabelText('Format name'), { target: { value: '締め日' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    const reason =
+      'A text uses this format, so its name can only have ASCII letters, digits, _ and -.';
+    expect(await screen.findByText(reason)).toBeTruthy();
+    expect(doc()).toBe(before);
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(reason)).toBeNull();
+    expect(screen.queryByLabelText('Format name')).toBeNull();
+  });
+
   it('refuses a rename when the usage index is null — unsafe to rewrite', async () => {
     render(<Harness source={REGISTERED} usageNull />);
     const before = doc();

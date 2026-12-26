@@ -113,7 +113,11 @@ export function FormatsManager({
                   count > 0
                     ? setOpen({ name: entry.name, mode: 'confirmDelete' })
                     : submitDelete(entry.name),
-                closeRow: () => setOpen(null),
+                // Leaving a refused rename takes its reason with it.
+                closeRow: () => {
+                  setOpen(null);
+                  setNotice(null);
+                },
                 submitRename: (value) => submitRename(entry.name, value),
                 submitDelete: () => submitDelete(entry.name),
               }}
