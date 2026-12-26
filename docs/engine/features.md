@@ -85,9 +85,12 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   structural mistake carries the field PATH and the YAML line/column
   instead of a bare location-less serde message. Plain-struct inputs
   (definitions, top-level template keys) get the full path + accurate
-  location; internally-tagged enums (`Body`/`Item`) truncate the path to
-  the enum boundary but the message still names the bad key and the
-  expected fields. Echoed key/path text is clipped at the error boundary.
+  location. Inside an internally-tagged enum (`Body`/`Item`) the parser
+  cuts the path at the enum boundary. An error in an item is then located
+  to the item's own path, with no line/column, and an unknown key on the
+  item is also given as `key`. The message still names the bad key and the
+  expected fields. Echoed text is clipped at the error boundary, so a long
+  message is cut.
 - **Page sizes**: named presets — ISO A (`A3`/`A4`/`A5`), JIS B
   (`B4`/`B5` — the Japanese B series), North American
   (`Letter`/`Legal`/`Tabloid`) — plus custom `{ w, h }`
@@ -516,9 +519,11 @@ Full authorable spec: [box](box.md), [flex](flex.md),
 - **Column pagination**: a direct-flow vertical block whose columns
   overflow the box width continues on the next page (whole columns,
   reading order preserved, fragments re-anchored at each page's right
-  edge; decoration cloned per fragment). Policy-resolved and
-  cannot-fit-one-column overflows keep the `vertical_text_overflow` warn
-  and place whole; bounded contexts are unchanged. Table-cell rows keep
+  edge; decoration cloned per fragment). A block where
+  not even one column fits, or whose `shrink` still overflows at its floor,
+  warns `vertical_text_overflow` and is placed whole; one that `shrink` or
+  `ellipsis` made fit is placed whole without a warning; bounded contexts
+  are unchanged. Table-cell rows keep
   measuring the UNTRIMMED extent (the wrapper's break estimate) so the
   definite-height render pass never re-wraps.
 - **Per-column inspect metrics**: `text: { columns: [{ y, height,
@@ -780,7 +785,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   / `noto-sans-devanagari` + `noto-sans` for Latin fallback), so a zh
   or hi document renders glyphs instead of `missing_glyph` boxes.
 - **Overlay merge**: a found `packs/locale/<id>.yml` deep-merges over
-  the builtin per key — mappings recurse, scalars/sequences replace —
+  the builtin per key — mappings recurse, scalars/sequences replace, and
+  a null (`~`) removes the builtin's value (a mapping's key is taken out,
+  a list becomes empty; a text the pack needs, such as `unitFormat`,
+  cannot be null) —
   so user files carry only the keys they change; a non-builtin locale's
   file is the whole pack (the shipped packs above). An id matching
   neither errors listing the builtin ids + searched dirs; ids are

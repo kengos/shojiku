@@ -1,16 +1,19 @@
 //! Vertical column pagination: a flow vertical-writing block needing more columns
 //! than its box width holds continues on the NEXT page (fragments of
 //! whole columns, right-to-left reading order preserved) instead of
-//! extending left past the box. Only the visible-behaving overflow
-//! paginates — `clip` hides its block inside a `Clip` (no split shape, so
-//! the router never sends it here), `shrink`/`ellipsis` resolve the
-//! overflow in the builder, and a `shrink` still overflowing at its floor
-//! warned `vertical_text_overflow` (the marker this module checks) and
-//! places whole. The marker is the vertical case's OWN code, so an
+//! extending left past the box. A `clip` block hides its text inside a
+//! `Clip` (no split shape, so the router never sends it here). A block the
+//! builder warned `vertical_text_overflow` for (the marker this module
+//! checks) is not split: the whole block is placed on one page. The builder
+//! warns it when not even one column fits (`visible`, `shrink` and
+//! `ellipsis`), and when a plain block's `shrink` still overflows at its
+//! floor. A plain block whose `shrink` or `ellipsis` made the columns fit has
+//! nothing to split. A `spans` block models neither policy, so it paginates
+//! like `visible`. The marker is the vertical case's OWN code, so an
 //! unrelated overflow landing in the same window cannot trip it.
 
 use crate::boxes::PlacedBox;
-use crate::engine::overflow::exceeds;
+use crate::engine::overflow::{exceeds, fit_count};
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use shojiku_diagnostics::DiagnosticCode as Code;
 use shojiku_layout_box::ResolvedBox;
@@ -25,9 +28,10 @@ use super::RubyCarry;
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Places a vertical flow atom: paginated at column boundaries when
-    /// its columns overflow the content width and no policy handled the
-    /// overflow (a `vertical_text_overflow` warned at or after `mark` —
-    /// the shrink-at-floor case), else whole. `parts` are the atom's split
+    /// its columns overflow the content width and the builder warned no
+    /// `vertical_text_overflow` at or after `mark`, else whole. That warning
+    /// means not even one column fits, or a plain block's `shrink` still
+    /// overflows at its floor. `parts` are the atom's split
     /// clones (the router already destructured them); the content box is
     /// re-derived from the resolved box + region exactly as the builder
     /// derived it, so the two cannot disagree.
@@ -85,7 +89,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // `line_height` is sanity-clamped positive and `content_w` finite,
         // so the cap is well-defined; at least one column per page keeps
         // the loop advancing on any hostile ratio.
-        let cap = ((content_w / col_w).floor().max(1.0)) as usize;
+        let cap = fit_count(content_w, col_w).max(1);
         let chunks: Vec<&[TextLine]> = f.block.lines.chunks(cap).collect();
         for (k, chunk) in chunks.iter().enumerate() {
             if k > 0 && !layouter.break_page(&mut self.diags) {

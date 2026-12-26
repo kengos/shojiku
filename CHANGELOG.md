@@ -256,11 +256,6 @@ platform binaries.
   `link_url_userinfo`; remove the user. An `@` in the path, the query, the
   fragment or a `mailto:` address is unchanged. The Designer's link field
   shows both refusals when you leave the field.
-- **A `shojiku_core::yaml::Value` read as a Rust type fails with
-  `shojiku_core::yaml::TreeError`**, where it failed with
-  `serde::de::value::Error`. The message is word for word the same. Only
-  Rust code that names the error type of `&Value`'s `Deserializer` has to
-  change; `yaml::from_value` still returns a `YamlError`.
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
   0.01pt pass, as the overflow warnings already do.** A reading that ran
   past its base run by that little used to shrink to fit, and a box that
@@ -333,8 +328,12 @@ platform binaries.
     empty one is: write `[]` or `{}`, or leave the key out. `enum` and
     `items` in definitions with no value, `~` or `null` (a JSON `null` too)
     are refused as well; they used to read as keys that were left out. The
-    optional mappings of a template (`header:`, `footer:`, `box:`) still do.
-    In a locale overlay a null still empties the builtin's list or table.
+    optional mappings of a template (such as `header:`, `footer:` and `box:`)
+    still do. In a locale overlay a null still removes the builtin's table,
+    list or `fonts:` (a list is left empty). A null on one entry
+    (`currency: { JPY: ~ }`) now takes that entry out, and a null on a key
+    the builtin lacks is ignored, except an unknown key under `fonts:`; both
+    used to be errors in most tables.
     This form had no deprecation release (docs/architecture.md
     § Deprecation).
   - Parse errors are worded by the new parser. An unclosed `[` or `{` is
@@ -362,8 +361,6 @@ platform binaries.
   that thread more. The Rust crate gains
   `shojiku_core::yaml::MAX_ALIAS_EVENTS` and `DEEP_DOCUMENT_STACK` (the
   4 MiB the tests use), and `YamlErrorKind::OutOfRange` is gone.
-
-### Changed
 
 - **Undocumented constants of the Ruby `Shojiku::TemplateRoot` moved.**
   `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL` and `RULES` are now in
@@ -613,6 +610,21 @@ platform binaries.
   image as 3x16386), or refused by the pixel cap it fits. Its size is now
   read the way it is decoded. Encoders normally write a scaling code of
   zero, so ordinary WebP images are unaffected.
+
+- **Content that exactly fits is no longer moved to the next page or
+  dropped.** Rounding in the arithmetic could count one too few: three
+  19.2pt lines in a 57.6pt box held two, so a list drew one entry and `+2`,
+  long text split a line early, and the last row of a table that filled the
+  page went to the next one (with `autoPageBreak: false` it was dropped
+  with `row_overflow`). The same applies to any items stacked in a flow
+  body, to the cards of a `repeat_flow`, to the columns of a vertical list
+  or text and to the rows of a `repeat` with `breakBefore: auto`. A
+  `keepTogether` table that starts partway down a page and is exactly as
+  tall as the region now always moves to the next page as a whole instead
+  of splitting, and an item that exactly fits the region no longer warns
+  `section_overflow`. An excess of up to 0.01pt now passes, as the
+  overflow warnings already do. Templates that sit on such a boundary can
+  place later content differently and have a different number of pages.
 
 ### Security
 

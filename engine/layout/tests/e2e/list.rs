@@ -367,3 +367,33 @@ fn a_list_in_a_stretch_row_takes_the_row_height() {
     assert_eq!(rects, vec![(0.0, 0.0, 200.0, 60.0)]);
     assert_eq!((placed.border.y, placed.border.h), (0.0, 60.0));
 }
+
+#[test]
+fn entries_that_exactly_fill_the_box_are_all_kept() {
+    // Three 19.2pt lines (12pt at 1.6) in a 57.6pt box, then 0.005pt and
+    // 0.02pt short of them.
+    for (h, expected) in [
+        (57.6, vec!["あ", "い", "う"]),
+        (57.595, vec!["あ", "い", "う"]),
+        (57.58, vec!["あ", "+2"]),
+    ] {
+        let (doc, diags) = run(
+            &format!(
+                r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: absolute
+    items:
+      - type: list
+        box: {{ x: 0, y: 0, w: 200, h: {h} }}
+        data: {{ key: lines }}
+        style: {{ fontSize: 12, lineHeight: 1.6 }}
+"#
+            ),
+            json!({ "lines": ["あ", "い", "う"] }),
+        );
+        assert!(diags.items.is_empty(), "{h}: {diags:?}");
+        assert_eq!(lines_of(&doc.pages[0]), expected, "{h}");
+    }
+}

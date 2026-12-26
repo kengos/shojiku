@@ -4,6 +4,7 @@
 //! page in reading order, one fragment per page. Fixed-pitch
 //! `biz-ud-gothic` (10pt, lineHeight 1.0) keeps the geometry exact.
 
+mod exact_fit;
 mod guards;
 mod ruby;
 mod split;

@@ -4,7 +4,9 @@
 //! Also [`exceeds`] and its [`OVERFLOW_EPS`]: an overflow comparison
 //! that allows a slack calls it rather than writing its own, so the
 //! engine has one tolerance; [`fit_count`] is the same slack for a count
-//! of lines or columns.
+//! of whole steps. Besides the warnings, `exceeds` decides whether content
+//! still fits (the flow cursor, `keepTogether`), and `fit_count` how many
+//! lines, columns, list entries and grid rows do.
 //!
 //! Three bounds, one per placement context:
 //!

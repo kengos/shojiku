@@ -291,3 +291,22 @@ fn a_header_with_no_value_is_a_band_left_out_and_its_items_are_not() {
     assert_eq!(path, "sections.header.items");
     assert!(message.contains("an empty list is `[]`"), "{message}");
 }
+
+#[test]
+fn a_box_a_link_or_a_default_style_with_no_value_is_a_key_left_out() {
+    let document = |box_: &str, link: &str, defaults: &str| {
+        format!(
+            "{defaults}sections:\n  body:\n    type: flow\n{box_}    items:\n      \
+             - type: text\n        text: hi\n{link}"
+        )
+    };
+    let left_out = parse_template(&document("", "", "defaults: {}\n")).expect("reads");
+    let no_value = parse_template(&document(
+        "    box:\n",
+        "        link:\n",
+        "defaults:\n  style:\n",
+    ))
+    .expect("reads");
+    let written = |t: &Template| crate::yaml::to_string(t).expect("yaml");
+    assert_eq!(written(&no_value), written(&left_out));
+}

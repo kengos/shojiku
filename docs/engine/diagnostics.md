@@ -147,7 +147,7 @@ inline:
 | `section_overflow` | warning | an unsplittable item is taller than the flow region |
 | `flow_item_overflow` | warning | a definite-width flow item reaches `over` pt past the right edge of the `avail` pt flow region and renders off-sheet |
 | `flex_row_overflow` | warning | a row's fixed children + gaps need `needed` pt but the parent content box is only `avail` pt wide; unsized children shrink instead and never warn, and `overflow: hidden` suppresses it |
-| `vertical_text_overflow` | warning | a vertical text block needs `columns` columns (`needed` pt) but its box is `avail` pt wide. The flow paginator reads this code's PRESENCE as "a policy already resolved this block's overflow", so it places whole instead of paginating its columns |
+| `vertical_text_overflow` | warning | a vertical text block needs `columns` columns (`needed` pt) but its box is `avail` pt wide. The block is placed whole: its columns do not continue on another page. With `textOverflow: visible`, a block placed directly in a flow warns only when not even one column fits; otherwise its columns continue on the next page |
 | `sheet_overflow` | warning | a band / absolute-body item (a `line`'s endpoints included) reaches `over` pt past the right edge of the **sheet** and renders off-paper. The bound is the paper, not the margin box: reaching into the margins is a deliberate escape hatch, so only ink that leaves the sheet warns. Filling items never warn |
 | `child_overflow` | warning | a column or `x`/`y`-positioned box child overflows its parent's `avail` pt content box by `over` pt. States the magnitude, never a side — cross-axis alignment runs after the check, and `alignItems: center`/`end` push the excess LEFT. Suppressed under `overflow: hidden`; a ROW child is reported once, by the row-level `flex_row_overflow` |
 | `grid_column_overflow` | warning | a grid child (`child` pt) is wider than the `track` pt run of `span` column tracks it sits in, so it spills over its neighbour (an `auto` column sizes to its content; a fixed or `fr` one does not) |
@@ -276,8 +276,8 @@ inline:
   No form is marked today. Two forms became parse errors at once, with no
   warning release: in 0.3.0, a mapping key that is not a string, refused to
   close a hostile-input hole; in 0.4.0, a key with no value where a list or
-  a mapping is needed ([template.md](template.md) names the optional ones
-  that still read it as left out)
+  a mapping is needed (some optional template keys read it as left out:
+  [template.md](template.md))
   ([architecture.md](../architecture.md) § Deprecation).
 
 ## See also

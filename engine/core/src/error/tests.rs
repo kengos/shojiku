@@ -75,10 +75,11 @@ fn a_hostile_yaml_document_cannot_blow_up_the_parse_message() {
 }
 
 #[test]
-fn a_hostile_params_document_cannot_inject_control_characters() {
-    // The `params` path goes through `Json`. A JSON string may carry escapes
-    // that decode to real control characters, so the guard has to run on the
-    // DECODED text, which is what the serde message quotes.
+fn a_json_syntax_error_renders_no_control_characters() {
+    // The input holds raw ESC and BEL bytes inside a string. `serde_json`
+    // refuses them and names the position, so the `Json` message carries
+    // none of them. `parse_params` does not read this way: it goes through
+    // the YAML door.
     let hostile = r#"{"k": "[31mred"} trailing"#;
     let err = CoreError::from(serde_json::from_str::<serde_json::Value>(hostile).unwrap_err());
     let message = err.to_string();
