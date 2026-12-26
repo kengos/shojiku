@@ -15,7 +15,7 @@ import { styleOptionLabel, type Translate, unsetLabel } from '../styleLabels';
 import { withAuthored } from '../TextLookFields';
 import { textEntry } from './entries';
 import { scalarText } from './fieldEdit';
-import type { SchemaContext, Shown, Widget, WidgetProps } from './widgetTypes';
+import type { RefOptions, SchemaContext, Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** The spec of one kind. A control is only ever handed the kind the registry
  * routes to it, so the casts below name a fact, not a hope. */
@@ -107,25 +107,17 @@ function BooleanControl({ field, label, shown, onShown }: WidgetProps) {
   );
 }
 
-/** A name defined elsewhere: the data-key or format picker where the host
- * offers that kind's names, else typed as text. */
-function RefControl(props: WidgetProps) {
-  const { field, label, shown = '', context, onShown } = props;
-  const ref = (field.spec as SpecOf<'ref'>).ref;
-  const refs = context.refs ?? {};
-  const dataKeys = ref === 'dataKey' ? refs.dataKey : undefined;
-  const formats = ref === 'format' ? refs.format : undefined;
-  if (dataKeys !== undefined) {
-    return (
-      <FieldPicker label={label} value={shown as string} options={dataKeys} onCommit={onShown} />
-    );
-  }
-  if (formats !== undefined) {
-    return (
-      <FormatPicker label={label} value={shown as string} options={formats} onCommit={onShown} />
-    );
-  }
-  return <TextControl {...props} />;
+/** A data key from the host's list, or typed. The registry routes here only where
+ * the host offers data keys. */
+function DataKeyControl({ label, shown = '', context, onShown }: WidgetProps) {
+  const { dataKey } = context.refs as Required<RefOptions>;
+  return <FieldPicker label={label} value={shown as string} options={dataKey} onCommit={onShown} />;
+}
+
+/** A format from the host's list, or typed; as `DataKeyControl`. */
+function FormatControl({ label, shown = '', context, onShown }: WidgetProps) {
+  const { format } = context.refs as Required<RefOptions>;
+  return <FormatPicker label={label} value={shown as string} options={format} onCommit={onShown} />;
 }
 
 /** A string is its own option row; `''` is the unset row's display. */
@@ -142,13 +134,9 @@ export const TEXT: Widget = {
   encode: encodeText,
   Control: TextControl,
 };
-/** The same codec as text: every picker shows the value's text. */
-export const REF: Widget = {
-  short: false,
-  decode: scalarText,
-  encode: encodeText,
-  Control: RefControl,
-};
+/** The same codec as text: a picker shows the value's text. */
+export const DATA_KEY: Widget = { ...TEXT, Control: DataKeyControl };
+export const FORMAT: Widget = { ...TEXT, Control: FormatControl };
 /** Only the `#rrggbb` the chip and its label can draw (`isHexColor`). */
 export const COLOR: Widget = {
   short: true,

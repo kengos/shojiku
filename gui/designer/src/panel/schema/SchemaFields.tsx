@@ -26,11 +26,15 @@ export interface SchemaFieldsProps {
   readonly onEdit: (edit: FieldEdit) => void;
 }
 
-function place(catalogField: CatalogField, values: FieldValues): Placed | null {
+function place(
+  catalogField: CatalogField,
+  values: FieldValues,
+  context: SchemaContext,
+): Placed | null {
   const field = editedField(catalogField);
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
-  const widget = widgetFor(catalogField.spec);
+  const widget = widgetFor(catalogField.spec, context.refs);
   if (widget === undefined || (set && !shows(widget, field, value))) {
     return set ? { field: catalogField, widget: undefined, value } : null;
   }
@@ -39,7 +43,7 @@ function place(catalogField: CatalogField, values: FieldValues): Placed | null {
 
 export function SchemaFields({ fields, values, context, onEdit }: SchemaFieldsProps) {
   const { t } = useI18n();
-  const placed = fields.flatMap((field) => place(field, values) ?? []);
+  const placed = fields.flatMap((field) => place(field, values, context) ?? []);
   const short = (item: Placed) => item.widget?.short === true;
   return (
     <div className="flex flex-col gap-1">

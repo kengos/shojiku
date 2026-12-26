@@ -2447,8 +2447,9 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip). `schema/scalarControls.tsx` holds the select
   (`withAuthored`, `styleOptionLabel`; any string decodes), text and
-  reference (`scalarText` / `textEntry`; `FieldPicker` / `FormatPicker`
-  where `refs` carries that kind, else text), colour (`PanelColorRow`, shared
+  the data-key and format pickers (`scalarText` / `textEntry`; `widgetFor`
+  takes the host's `refs` and gives a `ref` its picker where they carry that
+  kind, else text), colour (`PanelColorRow`, shared
   with the decoration tab's `PanelColorField`; decodes only what the chip's
   `isHexColor` draws) and
   checkbox (`CheckInput`; unset shows the initial's state, which is the unset display);
