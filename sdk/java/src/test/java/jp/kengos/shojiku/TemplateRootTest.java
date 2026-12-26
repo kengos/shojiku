@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -104,6 +105,30 @@ class TemplateRootTest extends Fixtures {
     assertNotNull(result.failure().cause());
     assertEquals("io", result.failure().cause().kind());
     assertEquals(2, result.failure().causes().size());
+  }
+
+  static Stream<String> namesNoFileCanHave() {
+    // Longer than a file name may be, and an unpaired surrogate, which has no bytes in any file
+    // name: Java refuses to make a path of the second.
+    return Stream.of("x".repeat(300), "a\uD800", "\uDC00");
+  }
+
+  @ParameterizedTest
+  @MethodSource("namesNoFileCanHave")
+  void aNameNoFileCanHaveIsNotFound(String name) {
+    assertNotFound(client().build().generate(name, null));
+  }
+
+  @Test
+  void aLinkToItselfIsNotFound() throws IOException {
+    Path root = Files.createTempDirectory("shojiku-loop");
+    try {
+      Files.createSymbolicLink(root.resolve("loop"), Paths.get("loop"));
+
+      assertNotFound(client().templates(root.toString()).build().generate("loop", null));
+    } finally {
+      delete(root);
+    }
   }
 
   @Test
@@ -297,6 +322,14 @@ class TemplateRootTest extends Fixtures {
     } finally {
       delete(parent);
     }
+  }
+
+  private static void assertNotFound(Result<DocumentArtifact> result) {
+    assertTrue(result.failed());
+    assertEquals(Step.GENERATE, result.failure().step());
+    assertEquals("template_not_found", result.failure().kind());
+    assertEquals("no template by that name", result.failure().message());
+    assertEquals("io", result.failure().cause().kind());
   }
 
   private static void delete(Path directory) throws IOException {

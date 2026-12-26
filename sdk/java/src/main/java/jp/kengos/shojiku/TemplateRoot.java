@@ -40,7 +40,7 @@ final class TemplateRoot {
   /** Resolve {@code name}, or throw {@link RejectedException} naming why it will not. */
   Sources resolve(String name) {
     reject(name);
-    Path real = contained(Paths.get(path, name));
+    Path real = contained(name);
     return new Sources(read(real.resolve(TEMPLATE_FILE)), definitions(real), real.toString());
   }
 
@@ -55,10 +55,13 @@ final class TemplateRoot {
     }
   }
 
-  private Path contained(Path directory) {
+  private Path contained(String name) {
     try {
+      // Made into a path in here: Java refuses to for a name no file can have.
       return inside(
-          directory, "template_escapes_root", "the template resolves outside the template root");
+          Paths.get(path, name),
+          "template_escapes_root",
+          "the template resolves outside the template root");
     } catch (RejectedException refused) {
       throw refused;
     } catch (IOException | RuntimeException error) {
