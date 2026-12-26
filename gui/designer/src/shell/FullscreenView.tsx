@@ -6,6 +6,7 @@
 // Rendered only when one of them is open; `EditorBody` owns that decision and
 // the grid it swaps out.
 
+import type { Op } from '@shojiku/designer-core';
 import { DataEditorView } from '../data/DataEditorView';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
 import { undoHint } from '../data/undoHint';
@@ -80,6 +81,15 @@ function OpenView({
     sampleReadOnly: host.sampleDataReadOnly,
     refuseAliased: notice.refuseAliased,
   });
+  // To the data-item editor `false` means that the edit list is full, so an
+  // alias is said in the notice above the view instead.
+  const editDefinition = (op: Op): boolean => {
+    const refusal = defs.editDefinition(op);
+    if (refusal === 'aliased') {
+      notice.refuseAliased();
+    }
+    return refusal !== 'edit_cap';
+  };
 
   if (docViewOpen) {
     return (
@@ -105,7 +115,7 @@ function OpenView({
       definitions={effectiveDefinitions ?? ''}
       params={sample.params}
       templateText={editor.text}
-      onDefinitionEdit={defs.editDefinition}
+      onDefinitionEdit={editDefinition}
       onParamsChange={onParamsChange}
       sampleDataReadOnly={host.sampleDataReadOnly}
       definitionsProjectScoped={host.definitionsProjectScoped}

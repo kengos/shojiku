@@ -5,6 +5,7 @@
 // Redo re-applies all three; the data-item editor's undo walks the same stack
 // but only takes back a definitions step; the edit-list cap; a refused batch.
 
+import type { Op } from '@shojiku/designer-core';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_DEFS_EDITS } from '../data/defsPlan';
@@ -38,8 +39,9 @@ function useAll(
   maxBytes: number,
   onDefinitionsChange = vi.fn(),
   sampleDataReadOnly = false,
+  edits: DefsEdits = [],
 ) {
-  const editor = useEditor<DefsEdits, DefsEffect>(TEMPLATE, maxBytes, []);
+  const editor = useEditor<DefsEdits, DefsEffect>(TEMPLATE, maxBytes, edits);
   const sample = useSampleData({
     initialParams: '',
     initialSampleSet: SET,
@@ -206,26 +208,18 @@ describe('useDefsRestructure', () => {
   });
 
   it('refuses a plain edit past the edit-list cap, and a plan refusal changes nothing', () => {
-    const { result } = renderHook(() => useAll(DEFS, 1_048_576));
+    const edit = (name: string): Op => ({
+      op: 'setScalar',
+      keys: ['properties', name, 'title'],
+      value: 'x',
+    });
+    const seed = Array.from({ length: MAX_DEFS_EDITS - 1 }, (_, i) => edit(`f${i}`));
+    const { result } = renderHook(() => useAll(DEFS, 1_048_576, undefined, false, seed));
     act(() => {
-      for (let i = 0; i < MAX_DEFS_EDITS; i++) {
-        expect(
-          result.current.defs.editDefinition({
-            op: 'setScalar',
-            keys: ['properties', `f${i}`, 'title'],
-            value: 'x',
-          }),
-        ).toBe(true);
-      }
+      expect(result.current.defs.editDefinition(edit('last'))).toBeNull();
     });
     act(() => {
-      expect(
-        result.current.defs.editDefinition({
-          op: 'setScalar',
-          keys: ['properties', 'over', 'title'],
-          value: 'x',
-        }),
-      ).toBe(false);
+      expect(result.current.defs.editDefinition(edit('over'))).toBe('edit_cap');
     });
     expect(result.current.defs.edits).toHaveLength(MAX_DEFS_EDITS);
     act(() => {

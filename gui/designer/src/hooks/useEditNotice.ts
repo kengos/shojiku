@@ -5,9 +5,9 @@
 // - a copy (⌘D, a saved-block insert) whose ids cannot all be renamed
 //   (`ids/copyIds` › `CopyRefusal`), through `refuseCopy`;
 // - ANY edit the document refuses because of a YAML alias (`aliased`): heard
-//   from the editor, so no surface that edits has to report it. Only a plan that
-//   tries its ops on a copy of the document first, and so never sends them, has
-//   to: through `refuseAliased`.
+//   from the editor, so no surface that edits has to report it. Only an edit
+//   that is tried on a copy of the document first, and so never sent (every edit
+//   of the definitions is), has to: through `refuseAliased`.
 //
 // The notice is a catalog key, and it clears on the next committed edit (the
 // user has moved on).

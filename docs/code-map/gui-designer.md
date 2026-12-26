@@ -367,9 +367,10 @@ lists name the destructured stable fields, never `editor` itself.
   (engineer file | workshop stub | minimal doc) + the data-item editor's
   coalesced op list — the editor history's COMPANION, so it has no undo of
   its own — re-applied over it each render (the live list, read through
-  `readCompanion`, capped at `MAX_DEFS_EDITS` — `editDefinition` returns
-  `false` past it, and lands each edit as one companion-only step;
-  `edits` / `base` exposed for planning); `effectiveDefinitions`
+  `readCompanion`, capped at `MAX_DEFS_EDITS` — `editDefinition` lands each
+  edit as one companion-only step, or returns why not: `edit_cap`, or
+  `aliased` after a trial on a copy, `data/scratch`; `edits` / `base` exposed
+  for planning); `effectiveDefinitions`
   feeds palette/editor, `definitionsForEngine` feeds preview/validate (a
   pristine stub never reaches the engine); reports text + ops with a
   dedup ref seeded to the base. Also derives `paletteGroups`.
@@ -552,8 +553,8 @@ lists name the destructured stable fields, never `editor` itself.
   a duplicate (`useSelectionOps`) and a block insert (`useBlocks`); the hook
   also hears EVERY refused edit from the editor's `subscribeRefused` and shows
   one sentence for the code `aliased`, so no call site reports an alias itself,
-  except a plan that tried its ops on a copy first (`refuseAliased`, called by
-  `useDefsRestructure`).
+  except an edit tried on a copy first (`refuseAliased`, called by
+  `useDefsRestructure`, and by `FullscreenView` for `editDefinition`).
 - `hooks/useSelectionShortcuts.ts` — the window keydown effect over pure
   `shortcuts.ts`, guarded by `isEditableTarget` (exported here, and
   re-exported from `Designer.tsx`). Escape's deselect also stands down for a
