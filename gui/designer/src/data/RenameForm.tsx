@@ -9,7 +9,8 @@
 // Every refusal the template imposes (a `{key}` that could not spell the name, a
 // capturing `bindings:` name, too many places, a walk that could not finish)
 // shows as the name is typed; the two only the full plan sees (a document over
-// its size cap, the edit-list cap) arrive on submit, in the same place.
+// its size cap, the edit-list cap) arrive on submit, in the same place; a
+// refusal because of a YAML alias is said above the view.
 
 import { MAX_BATCH_OPS } from '@shojiku/designer-core';
 import { useId, useState } from 'react';

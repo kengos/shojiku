@@ -1,9 +1,9 @@
 // Where an op LANDS: resolving the map / sequence / pair a path addresses, and
 // the key-path shape guard every map-key op runs first. Everything here is
 // read-only over the document — it refuses (`path_not_found`/`not_a_map`/
-// `not_a_seq`, or `aliased` where a YAML alias is in the way) without mutating, which is what lets `applyOp` validate fully
-// before touching anything. The resolvers that CREATE a missing target live in
-// `opCreate.ts`.
+// `not_a_seq`, or `aliased` where a YAML alias is in the way) without mutating,
+// which is what lets `applyOp` validate fully before touching anything. The
+// resolvers that CREATE a missing target live in `opCreate.ts`.
 
 import {
   type Document,
