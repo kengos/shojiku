@@ -17,12 +17,14 @@
 mod arg;
 mod category;
 mod code;
+mod collector;
 mod deprecation;
 mod render;
 
 pub use arg::ArgValue;
 pub use category::Category;
 pub use code::DiagnosticCode;
+pub use collector::{Collected, DiagnosticCollector};
 pub use deprecation::Deprecation;
 pub use docdefs::{Echo, MAX_ECHO, MAX_INLINE_ECHO, MAX_MESSAGE, sanitize, sanitize_marked};
 
@@ -131,6 +133,15 @@ impl Diagnostic {
         self.path = Some(path.into());
         self
     }
+
+    /// What makes two diagnostics the same one: `(code, path, message)`.
+    /// The rendered message stands in for the args, so two warnings sharing
+    /// a code and a (possibly absent) path but differing in a typed arg —
+    /// e.g. one `unknown_font_family` per family name — stay distinct.
+    /// `origin` is never part of the identity.
+    fn identity(&self) -> (DiagnosticCode, Option<String>, String) {
+        (self.code, self.path.clone(), self.message.clone())
+    }
 }
 
 impl fmt::Display for Diagnostic {
@@ -187,15 +198,10 @@ impl Diagnostics {
     /// Collapses genuinely duplicate diagnostics — the same warning
     /// re-emitted for one item across a measure and a render pass, or a
     /// per-child width resolved twice — keeping the first occurrence and the
-    /// original order. Identity is `(code, path, message)`: the rendered
-    /// message stands in for the args, so two warnings sharing a code and a
-    /// (possibly absent) path but differing in a typed arg — e.g. one
-    /// `unknown_font_family` per family name — stay distinct.
-    /// `origin` is never part of the identity.
+    /// original order. Identity is `(code, path, message)`, never `origin`.
     pub fn dedup(&mut self) {
         let mut seen = std::collections::HashSet::new();
-        self.items
-            .retain(|d| seen.insert((d.code, d.path.clone(), d.message.clone())));
+        self.items.retain(|d| seen.insert(d.identity()));
     }
 
     pub fn has_errors(&self) -> bool {

@@ -61,6 +61,14 @@ Duplicate diagnostics sharing a `(code, path, message)` are collapsed at
 the output boundary (a warning re-emitted for one item across a measure
 and a render pass), keeping the first occurrence.
 
+Validation reports at most the first 1000 errors and the first 1000 warnings
+it finds in the template. When it finds more, one `template_findings_omitted`
+follows them. Its `count` leaves out a finding equal to a reported one; equal
+findings that were not reported are each counted. What validation finds in
+definitions and in params does not count towards either limit. A render,
+preview or inspect lists what validation reported and then what the layout
+found, so a warning validation did not report can still appear there.
+
 ## Parse errors
 
 Malformed YAML/JSON, what the YAML reader refuses in any document
@@ -131,6 +139,7 @@ inline:
 | `too_many_bindings` | warning | an item's `bindings:` over the 256-entry cap; advisory only — every declaration still resolves |
 | `too_many_document_entries` | warning | `document.keywords` / `document.authors` over the 64-entry cap; only the first 64 are written |
 | `container_depth_exceeded` | error | nesting > 32; a template whose `items:` lists nest past it is refused when parsed, with this code and path (also enforced independently at layout) |
+| `template_findings_omitted` | warning | more than 1000 errors or 1000 warnings were found in the template; only the first 1000 of each are reported, and `count` is how many more were found. No `path` |
 <!-- rf:table:end -->
 
 ## Layout — geometry & resolution

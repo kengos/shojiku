@@ -7,7 +7,7 @@
 use crate::catalog::Catalog;
 use crate::interpolate::{Segment, parse_segments};
 use crate::template::{Binding, BindingScope, Bindings, ChildHolder, Item, Link};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
 
 use super::decl::{DeclCtx, check_item_keys};
 use super::{BindingCtx, check_scalar_binding};
@@ -37,7 +37,7 @@ fn check_cell_text(
     decls: &Bindings,
     cell: &CellScope<'_>,
     path: &str,
-    d: &mut Diagnostics,
+    d: &mut DiagnosticCollector,
 ) {
     let Some(content) = content else { return };
     for segment in parse_segments(content) {
@@ -58,7 +58,7 @@ fn check_cell_binding(
     binding: &Binding,
     cell: &CellScope<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     match binding.scope() {
         BindingScope::Document => check_scalar_binding(
@@ -82,7 +82,7 @@ pub(in crate::validate) fn check_cell_bindings(
     items: &[Item],
     cell: &CellScope<'_>,
     prefix: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let decl_ctx = DeclCtx {
         bindings: cell.bindings,
@@ -178,7 +178,7 @@ pub(super) fn check_cell_field(
     field: &str,
     cell: &CellScope<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let (array_key, catalog) = (cell.array_key, cell.catalog);
     if catalog.array_field(array_key, field).is_none() && !catalog.row_array(array_key, field) {

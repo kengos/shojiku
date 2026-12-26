@@ -122,6 +122,13 @@ platform binaries.
 
 ### Changed
 
+- `validate` reports at most the first 1,000 errors and the first 1,000
+  warnings it finds in a template. When it finds more, one
+  `template_findings_omitted` warning follows them, and its `count` is how
+  many more it found. A render, preview or inspect returns that warning too,
+  and still lists what the layout finds itself. With 1,000 or fewer of each,
+  nothing changes. `shojiku-diagnostics` has two new types for this,
+  `DiagnosticCollector` and `Collected`.
 - **A date with a `+` sign is no longer a date.** `+2024-01-01` or
   `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
   `datetime` field, or a binding that names the type (`{a:date}`), now prints

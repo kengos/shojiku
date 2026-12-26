@@ -6,7 +6,7 @@
 use crate::facts::Surface;
 use crate::style::Style;
 use crate::template::{Item, Template};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 use super::walk_sections;
 
@@ -14,7 +14,7 @@ use super::walk_sections;
 /// style. Warnings only: layout ignores the keys deterministically, so
 /// rendering still proceeds. Like the span check, named styles are not
 /// flagged — a shared style bag may carry keys for its other users.
-pub(super) fn check_shape_styles(template: &Template, diags: &mut Diagnostics) {
+pub(super) fn check_shape_styles(template: &Template, diags: &mut DiagnosticCollector) {
     walk_sections(template, &mut |item, path| {
         let surface = Surface::Item(item.kind());
         match item {
@@ -32,7 +32,13 @@ pub(super) fn check_shape_styles(template: &Template, diags: &mut Diagnostics) {
     });
 }
 
-fn flag_inert(style: &Style, surface: Surface, item: &str, path: &str, diags: &mut Diagnostics) {
+fn flag_inert(
+    style: &Style,
+    surface: Surface,
+    item: &str,
+    path: &str,
+    diags: &mut DiagnosticCollector,
+) {
     let ignored = style.ignored_on(surface);
     if !ignored.is_empty() {
         diags.push(

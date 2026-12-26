@@ -3,9 +3,9 @@
 
 use crate::template::{FormatRef, MAX_FORMATS, Template};
 use docdefs::FieldType;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
 
-pub(super) fn check_formats(template: &Template, diags: &mut Diagnostics) {
+pub(super) fn check_formats(template: &Template, diags: &mut DiagnosticCollector) {
     if template.formats.len() > MAX_FORMATS {
         diags.push(
             Diagnostic::new(Code::TooManyFormats)

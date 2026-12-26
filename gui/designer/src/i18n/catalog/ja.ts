@@ -227,6 +227,8 @@ export const ja: LanguageCatalog = {
       '項目に {count} 件の bindings 宣言があります（上限 {max} 超過）。生成による肥大化を確認してください',
     too_many_document_entries:
       '`document.{key}` に {count} 件の項目があります（上限 {max} 超過）。先頭 {max} 件のみ書き込まれます',
+    template_findings_omitted:
+      'テンプレートの検証で報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
     document_metadata_control_chars:
       '`document.{key}` に制御文字が含まれています。PDF には書き込まれません',
     document_metadata_too_long:

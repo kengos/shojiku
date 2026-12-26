@@ -209,6 +209,8 @@ export const en: LanguageCatalog = {
       'item declares {count} bindings (over the {max} cap); check for generated bloat',
     too_many_document_entries:
       '`document.{key}` lists {count} entries (over the {max} cap); only the first {max} are written',
+    template_findings_omitted:
+      'validation reported at most the first {max} errors and {max} warnings in the template, and found {count} more',
     document_metadata_control_chars:
       '`document.{key}` contains control characters; it is not written to the PDF',
     document_metadata_too_long:

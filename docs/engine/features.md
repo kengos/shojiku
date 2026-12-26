@@ -1262,7 +1262,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   parse failures as `parse_error` / `non_finite_number` diagnostics
   (with the field path + line/column) instead of an opaque error, so a
   GUI renders them inline. Duplicate `(code, path, message)` diagnostics
-  collapse at the output boundary. Capability keys: `diagnostics.args`,
+  collapse at the output boundary. `validate` reports at most the first
+  1000 errors and 1000 warnings of the template, then
+  `template_findings_omitted` counts the rest; findings in definitions and
+  params are not part of that limit. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;
@@ -1479,7 +1482,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   bytes-injecting hosts build with `default-features = false`); command
   wiring stays per host. A `prepare` call returns the three-part bundle
   a Designer needs — preview-ready document + box sidecar + diagnostics
-  — or the full diagnostics list on any error.
+  — or the diagnostics alone on any error.
 
 ### CLI (`engine/cli`)
 - `render` / `validate` / `inspect` / `preview` / `formats` / `sign` /

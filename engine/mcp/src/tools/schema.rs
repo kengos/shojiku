@@ -12,7 +12,7 @@ pub(crate) fn descriptors() -> Value {
     json!([
         {
             "name": "validate",
-            "description": "Validate definitions/template/params and return the full diagnostics list as JSON (parse errors surface as diagnostics too).",
+            "description": "Validate definitions/template/params and return the diagnostics as JSON (parse errors surface as diagnostics too). Of the template, at most the first 1000 errors and 1000 warnings are listed; `template_findings_omitted` counts the rest.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
