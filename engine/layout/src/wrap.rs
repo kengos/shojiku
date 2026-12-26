@@ -20,6 +20,8 @@ mod thai_tests;
 #[cfg(test)]
 mod vertical_tests;
 #[cfg(test)]
+mod width_limit_tests;
+#[cfg(test)]
 mod zh_tests;
 
 pub(crate) use kinsoku::{is_comma_full_stop, no_line_end, no_line_start};

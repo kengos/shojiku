@@ -11,6 +11,11 @@ fn an_excess_within_the_slack_is_not_overflow() {
 }
 
 #[test]
+fn an_excess_of_exactly_the_slack_is_not_overflow() {
+    assert!(!exceeds(OVERFLOW_EPS, 0.0));
+}
+
+#[test]
 fn an_excess_past_the_slack_is_overflow() {
     assert!(exceeds(100.0 + OVERFLOW_EPS * 2.0, 100.0));
     assert!(exceeds(0.5, 0.0));

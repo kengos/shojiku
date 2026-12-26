@@ -118,6 +118,35 @@ fn spaces_and_a_thai_mark_push_a_line_past_the_box_after_a_fitting_prefix() {
 }
 
 #[test]
+fn a_line_past_the_box_by_less_than_the_overflow_slack_fits_it() {
+    // `国国` is 20pt wide at 10pt, 0.005pt past the box, and the mark or
+    // the zero-width space after it is a unit of its own. The four letters
+    // of the last input are about 0.002pt wide together.
+    for input in [
+        "w=19.995 size=10 lb=anywhere\n国国\u{0301}",
+        "w=19.995 size=10 lb=anywhere\n国国\u{200B}",
+        "w=0 size=0.001 lb=anywhere\naaaa",
+    ] {
+        let paths = wrap(test_chain(), input);
+        assert!(paths.width_checked && !paths.over_wide, "{input}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "overflows before its last unbreakable unit")]
+fn a_line_past_the_box_by_more_than_the_overflow_slack_panics() {
+    let faces: Vec<&FontFace> = test_chain().iter().collect();
+    let text = "国国\u{0301}";
+    assert_width(&[span(&faces, text)], &[line(0, text)], 19.98);
+}
+
+#[test]
+fn the_rounding_part_of_the_slack_grows_with_the_width() {
+    assert!((slack(0.0) - 0.010_000_001).abs() < 1e-12);
+    assert!((slack(1e6) - 0.011).abs() < 1e-12);
+}
+
+#[test]
 #[should_panic(expected = "lost, gained or reordered")]
 fn a_dropped_character_panics() {
     let faces: Vec<&FontFace> = test_chain().iter().collect();

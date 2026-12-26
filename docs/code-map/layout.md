@@ -605,7 +605,8 @@ Wire types stay in core; content measurement stays in layout.
   and column caps, the list's entries, the lines and columns of a split
   text, a `repeat`'s first-page rows). `FlowLayouter::fits` and a table's
   `keepTogether` are fit checks through `exceeds`. At the crate root and
-  importing nothing, so `engine` uses it and `wrap` can too.
+  importing nothing, so `engine` and `wrap` (the three line-fit checks of
+  `wrap/rich.rs`) both use it.
 - `style.rs` — `ComputedStyle` all-concrete (+ `rem_root`) + cascade
   primitives `base(inherited)`/`overlaid(&Style)`; `font_rel()` = the
   em/rem basis of a computed style.
@@ -668,7 +669,7 @@ Modules mirror the src module they target: `atoms`/`band`/`bindings/`
 (carriers/scopes/precedence)/`char_grid/`/`container`/`flex/`/`flow`
 (+`page_break`)/`grid/` (+auto/fr/spans/track_width/unresolved)/`link/`/`repeat/`/`repeat_flow/`/`table/`
 (geom/rows/style/boxes (+`boxes/groups` — the `headerGroups` box
-addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/glyphs/
+addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/exact_fit (wrapping at the exact width)/glyphs/
 decoration/rich/line_break/spacing_trim/hanging/ruby/ and the vertical
 family: vertical, vertical_degrade, vertical_rich, vertical_knobs/,
 vertical_combine/, vertical_ruby/, vertical_paginate/)/`style`/

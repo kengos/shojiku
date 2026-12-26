@@ -4,6 +4,7 @@
 use crate::common::*;
 
 mod decoration;
+mod exact_fit;
 mod glyphs;
 mod hanging;
 mod line_break;
