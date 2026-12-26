@@ -754,6 +754,13 @@ platform binaries.
   image that was pushed but does not run turns that publish run red. The
   tags are already public by then: the proof reports a broken image, it
   does not hold one back. `make proof:published` now includes it.
+- `make release:check` checks the workflow that publishes the packages, and
+  CI runs it on every pull request that changes a workflow. It fails when a
+  publishing job stops waiting for the approval of the `release`
+  environment, when a job has a permission or a secret that is not on its
+  list, when a publish could start after a failed build, and when another
+  workflow uses the publishing secrets. It needs Python 3 with PyYAML and is
+  not part of `make verify`.
 
 ## [0.3.0] - 2026-10-14
 

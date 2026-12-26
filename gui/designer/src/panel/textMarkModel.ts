@@ -26,6 +26,7 @@
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { readMark } from './markModel';
 import { bindMarkOps, unbindMarkOps } from './markOps';
@@ -33,9 +34,10 @@ import { bindMarkOps, unbindMarkOps } from './markOps';
 /** The engine capability an older build lacks — it rejects `mark` at PARSE. */
 export const TEXT_MARK_CAPABILITY = 'text.mark';
 
-/** `DEFAULT_PAD_EM` (engine/layout/src/engine/text/mark.rs), as the panel names
- * the unset clearance. */
-export const DEFAULT_MARK_PADDING = '0.4em';
+/** The clearance an unset `padding` draws. */
+export function defaultMarkPadding(): string {
+  return shapeDefault('TextMark', 'padding');
+}
 
 /** Clearances worth offering, beside the unset default. Font-relative, like the
  * default, so a preset keeps its look when the text's size changes. */

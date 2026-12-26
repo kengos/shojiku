@@ -183,8 +183,10 @@ layout has no use for them as data: the values of unset keys outside `Style`
 (`effects.rs`). Layout does not read those two; tests that lay items out hold
 them to it. The catalog generator writes all of them onto
 the nodes as keywords (`reference/facts.rs`), so the catalog and the guard
-cannot disagree; the Designer still carries hand copies until it reads the
-catalog. These choices in that mapping are deliberate:
+cannot disagree. The Designer reads its key lists, initial values and the
+ranges of its stroke-width and letter-spacing fields from the catalog; which
+capability gates a control and where a key has no effect are still written in
+the Designer by hand. These choices in that mapping are deliberate:
 
 - **No `default`.** JSON Schema's `default` is what a form generator writes
   into the document, and a written `fontSize: 10` stops the key inheriting

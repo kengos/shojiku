@@ -21,6 +21,7 @@ import type { ContainerKind } from '../insert/containerModel';
 import { itemsOf, ownerPathOf } from '../tree/itemsPath';
 import { readRecord, record } from '../wire/record';
 import { type FrameKindOf, holdsLayout, readContainerNode } from './containerNode';
+import { shapeDefault } from './engineDefaults';
 import { isFlexItem } from './flexParticipants';
 import { display } from './itemView';
 
@@ -54,14 +55,14 @@ export interface ContainerLayout {
   readonly box: Readonly<Record<string, unknown>>;
   /** The repeat cell / card frame this container is, or `null` for an item. */
   readonly frame: FrameKindOf | null;
-  /** Authored `box.gap` display (`''` when unset — the engine default 0). */
+  /** Authored `box.gap` display (`''` when unset). */
   readonly gap: string;
-  /** EFFECTIVE cross-axis alignment: the authored value, or `stretch` (the
-   * engine default) when unset. A garbage value passes through verbatim (no
+  /** EFFECTIVE cross-axis alignment: the authored value, or the engine's
+   * default when unset. A garbage value passes through verbatim (no
    * button reads active) — the engine is the validator. */
   readonly alignItems: string;
-  /** EFFECTIVE main-axis distribution: the authored value verbatim, or `start`
-   * (the engine default) when unset. */
+  /** EFFECTIVE main-axis distribution: the authored value verbatim, or
+   * the engine's default when unset. */
   readonly justifyContent: string;
   /** The container has a definite height of its own: an authored `box.h`, or
    * a repeat cell (sized by its slot) — a stack's distribution, equal rows and
@@ -139,8 +140,12 @@ export function containerLayoutFor(read: ReadFn, path: string): ContainerLayout 
     box,
     frame,
     gap: display(box.gap),
-    alignItems: box.alignItems === undefined ? 'stretch' : display(box.alignItems),
-    justifyContent: box.justifyContent === undefined ? 'start' : display(box.justifyContent),
+    alignItems:
+      box.alignItems === undefined ? shapeDefault('OptBox', 'alignItems') : display(box.alignItems),
+    justifyContent:
+      box.justifyContent === undefined
+        ? shapeDefault('OptBox', 'justifyContent')
+        : display(box.justifyContent),
     // A repeat cell is handed its slot's height (it fills the slot), so it has
     // a definite height without a `box.h` of its own; a card does not.
     hasHeight: box.h !== undefined || frame === 'cell',

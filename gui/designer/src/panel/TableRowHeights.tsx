@@ -15,7 +15,7 @@ import { useI18n } from '../i18n/context';
 import { Segmented } from '../ui/Segmented';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
-import { DEFAULT_ROW_MIN_HEIGHT, type TableSettingsView } from './tableSettingsModel';
+import { defaultRowMinHeight, type TableSettingsView } from './tableSettingsModel';
 import { type HeightFloor, rowLengthOp, rowLengthStepOp, rowModeOps } from './tableSettingsOps';
 
 interface HeightContext {
@@ -92,7 +92,8 @@ export function TableRowHeights({
   // The header row is never shorter than the body rows' floor, so an unset
   // header height steps from there.
   const floor = readLength(view.minHeight);
-  const rowFloor = floor !== null && floor.pt > 0 ? floor.pt : DEFAULT_ROW_MIN_HEIGHT;
+  const unsetFloor = defaultRowMinHeight();
+  const rowFloor = floor !== null && floor.pt > 0 ? floor.pt : unsetFloor;
   return (
     <>
       <p className="mb-1 text-sm text-muted">{t('panel.tableSettings.rowHeight')}</p>
@@ -111,7 +112,7 @@ export function TableRowHeights({
             label={t('panel.tableSettings.fixedHeight')}
             value={view.rowHeight}
             keys={['row', 'height']}
-            base={DEFAULT_ROW_MIN_HEIGHT}
+            base={unsetFloor}
             floor="positive"
             context={context}
           />
@@ -120,9 +121,9 @@ export function TableRowHeights({
             label={t('panel.tableSettings.minHeight')}
             value={view.minHeight}
             keys={['row', 'minHeight']}
-            base={DEFAULT_ROW_MIN_HEIGHT}
+            base={unsetFloor}
             floor="zero"
-            placeholder={String(DEFAULT_ROW_MIN_HEIGHT)}
+            placeholder={String(unsetFloor)}
             context={context}
           />
         )}

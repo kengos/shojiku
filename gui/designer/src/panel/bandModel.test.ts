@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   bandHeightOp,
   bandRepeatOp,
-  DEFAULT_REPEAT,
   effectiveRepeat,
   isKnownRepeat,
   readBandView,
@@ -12,12 +11,6 @@ const PATH = 'sections.footer';
 
 /** The engine's modes, spelled out. */
 const REPEATS = ['every_page', 'first_page', 'except_first_page', 'last_page'];
-
-describe('DEFAULT_REPEAT', () => {
-  it('is the engine default for an absent key', () => {
-    expect(DEFAULT_REPEAT).toBe('every_page');
-  });
-});
 
 describe('readBandView', () => {
   it('reads an authored band', () => {

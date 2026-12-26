@@ -19,7 +19,8 @@ import {
   uniform,
   withSide,
 } from './borderSides';
-import { type BorderProp, type BorderView, MAX_STROKE_WIDTH, type Pen } from './borderTypes';
+import type { BorderProp, BorderView, Pen } from './borderTypes';
+import { borderWidthBounds, capped } from './engineBounds';
 import { engineDefault } from './engineDefaults';
 
 /** The pen's `style` in wire form: the engine's default authors nothing, so an
@@ -28,14 +29,15 @@ function styleWire(style: string): string {
   return style === engineDefault('borderStyle') ? '' : style;
 }
 
-/** Clamp a desired width per-side to the engine's 0..=1000 range (a hostile pen
+/** Clamp a desired width per-side to the engine's largest (a hostile pen
  * can carry an out-of-range number; the read side already floors negatives). */
 function clampWidths(sides: SideMap<number>): SideMap<number> {
+  const bounds = borderWidthBounds();
   return {
-    top: Math.min(sides.top, MAX_STROKE_WIDTH),
-    right: Math.min(sides.right, MAX_STROKE_WIDTH),
-    bottom: Math.min(sides.bottom, MAX_STROKE_WIDTH),
-    left: Math.min(sides.left, MAX_STROKE_WIDTH),
+    top: capped(sides.top, bounds),
+    right: capped(sides.right, bounds),
+    bottom: capped(sides.bottom, bounds),
+    left: capped(sides.left, bounds),
   };
 }
 

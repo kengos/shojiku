@@ -7,7 +7,6 @@ import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   clearTextMarkOp,
-  DEFAULT_MARK_PADDING,
   MARK_PADDING_PRESETS,
   MAX_PADDING_PT,
   markPaddingOp,
@@ -221,8 +220,6 @@ describe('markPaddingOp', () => {
     for (const preset of MARK_PADDING_PRESETS) {
       expect(markPaddingOp(circled, preset), preset).not.toBeNull();
     }
-    // The default is named by what unset means, not written.
-    expect(DEFAULT_MARK_PADDING).toBe('0.4em');
   });
 
   it('refuses a sign, an unknown unit, a space, and garbage', () => {

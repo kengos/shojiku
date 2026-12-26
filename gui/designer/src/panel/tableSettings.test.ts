@@ -142,6 +142,12 @@ describe('rowModeOps', () => {
     );
   });
 
+  it('fixes the rows at a minimum as tall as a row can be', () => {
+    expect(rowModeOps(P, view({ minHeight: '10000' }), 'fixed')).toEqual([
+      { op: 'setScalar', path: P, keys: ROW_H, value: 10000 },
+    ]);
+  });
+
   it('seeds from the engine floor when the minimum is unusable, and still drops it', () => {
     for (const minHeight of ['50%', '0', 'abc', '99999']) {
       expect(rowModeOps(P, view({ minHeight, minHeightAuthored: true }), 'fixed')).toEqual([
@@ -264,6 +270,7 @@ describe('cellPadding', () => {
     expect(canStepCellPadding('4')).toBe(true);
     expect(canStepCellPadding('4mm')).toBe(false);
     expect(cellPaddingStepOp(P, '4mm', 1)).toBeNull();
+    expect(cellPaddingStepOp(P, '-1', 1)).toBeNull();
   });
 });
 

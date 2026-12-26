@@ -139,7 +139,7 @@ The child-layout surface is a shell + one module per control cluster.
   container has no `h` (the engine drops equal rows there with `percent_of_auto`),
   plus a note when shares or an authored equal count meet no `h`.
 - `panel/GridGapFields.tsx` — a grid's `columnGap`/`rowGap` (the shared `gap`
-  as placeholder and step base) and the fill-order `Segmented`
+  as placeholder and step base, else the engine's own gap from the key catalog) and the fill-order `Segmented`
   (`gridFillOrderOp`: `column` writes `box.direction`, `row` removes it).
 - `panel/GridSpanFields.tsx` — a grid child's `columnSpan`/`rowSpan` steppers
   (`spanOp`: clamped to the column count / 64 FIRST, then 1 removes the key and
@@ -309,9 +309,7 @@ read side, never the reverse.
 - `panel/borderTypes.ts` — what a border IS: `hasBorderBox(type)` (the type
   takes `borderStyle` in the key catalog; false for the THREE insertable types whose stroke is not a border box — `line` and the two form
   marks, each with its own editor), the editor-local `Pen`, the
-  resolved `BorderProp`/`BorderView`/`RadiusView`, `MAX_STROKE_WIDTH`
-  (the engine's shared 0..=1000 pt bound over BOTH stroke widths —
-  `borderWidth` and the `line` item's `style.width`).
+  resolved `BorderProp`/`BorderView`/`RadiusView`.
   The vocabulary the panel, the toolbar and the line editor share.
 - `panel/borderModel.ts` — what the DOCUMENT says: the non-inherited
   cascade (own > named styles; hostile registry names own-property
@@ -332,7 +330,7 @@ read side, never the reverse.
 - `panel/lineModel.ts` — pure model for the `line` item's own stroke
   (`readLineStyle`/`lineStyleOps`; removes rather than authors engine
   defaults; non-numeric width refused, over-cap width clamped to
-  `MAX_STROKE_WIDTH` like the border pen).
+  the key catalog's maximum like the border pen, `panel/engineBounds.ts`).
 - `panel/LineStyleEditor.tsx` — the line cluster for a `line` item
   (width/colour/keyword picker, capability-gated) — reached from both
   line inserts, the plain rule and the cut-here-line scaffold.
@@ -567,7 +565,7 @@ that answers it per FRAGMENT.
   bound arm (`MarkBindingFields` at `<item>.mark`), and — only while the mark is
   a map, because every op inside it addresses `<item>.mark` and the document
   refuses an op over an absent path — the clearance (`NumericComboField`,
-  default 0.4em named in the placeholder, refusal in its hint), the outline
+  the engine's default from the key catalog named in the placeholder, refusal in its hint), the outline
   (`ShapeStyleEditor` over `readShapeStyle(<item>.mark)` — the engine paints it
   with the same `shape_paint`) and `StyleNamesPicker` at `<item>.mark`. Never
   `keys: ['mark', …]` from the item: unticking the last named style that way
@@ -1191,7 +1189,17 @@ presence is not a text binding.
   char_grid's ruling), `engineStyleDefaults()` (every inherited field but the
   host-derived `fontFamily`) and `buildStyleFloor`. A control that writes
   nothing for the default asks it too (`toolbar/wire`'s alignments, the border
-  pen); a `line`'s own shape is read through `lineStyleInitial`.
+  pen); a `line`'s own shape is read through `lineStyleInitial`. The keys of
+  every other shape are asked by shape and key: `shapeDefault(shape, key)` (the
+  display text) and `shapeFlag(shape, key)` (a switch). Where
+  a field's placeholder and its ▲▼ both need the value, they ask the same
+  function (`tableSettingsModel`'s `defaultRowMinHeight()`).
+  `unsetValues.test.tsx` spells out what each empty field shows and where its
+  first ▲ goes; `engineShapes.test.tsx` replaces the catalog reads and checks
+  that the fields follow.
+- `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
+  widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
+  `letterSpacingBounds()`, and `capped(value, bounds)`.
 - `panel/charGridText.ts` (pure) — a char_grid's text-row reads:
   `ownLayersContext` (the cascade context without ancestors, `defaults.style`
   or the floor — an unset own-layer row shows no hint, since the hint would
@@ -1258,7 +1266,7 @@ presence is not a text binding.
   the cascade as INHERITED keys (`toolbar/effective` asks the key catalog which keys
   inherit; the defaults editor does not offer these).
 - `panel/textLookOps.ts` (pure) — `letterSpacingOp` (signed, units but no `%`,
-  ±`MAX_LETTER_SPACING_PT` — the engine's `letterSpacing` range, 1000),
+  inside `letterSpacingBounds()`, the key catalog's range),
   `opacityPercent`/`opacityOp` (the field shows a
   percentage of the 0..1 alpha; a commit that would author the value already
   carried is `null`, so a converted view is never written back untouched;
@@ -1721,8 +1729,9 @@ columns, over a pure read model and a pure op module:
   `cellPadding` as verbatim text, `emptyBehavior`, and the four switches read
   STRICTLY against the engine defaults (`autoPageBreak`/`repeatHeader` on unless
   a real `false`, `keepTogether`/`mergeEmptyCells` off unless a real `true`).
-  Own-key reads; a hostile table degrades to the defaults. Carries the engine
-  defaults it mirrors (`DEFAULT_ROW_MIN_HEIGHT` 24, `DEFAULT_CELL_PADDING` 4).
+  Own-key reads; a hostile table degrades to the defaults. The engine's
+  defaults come from the key catalog (`defaultRowMinHeight()`,
+  `defaultCellPadding()`, `defaultEmptyBehavior()`, `defaultFlag(flag)`).
 - `panel/tableSettingsOps.ts` (pure, WRITE) — every builder returns `null` for
   an entry the wire should not get. `rowLengthOp`/`rowLengthStepOp` (absolute
   lengths only, `MAX_ROW_HEIGHT_PT`, no negative, no 0 for a fixed height),

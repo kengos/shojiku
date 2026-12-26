@@ -7,12 +7,12 @@ Node toolchain — every gate that compiles anything runs in a pinned image with
 cached volumes, so a clean machine produces the same result as CI. `make help`
 lists every target.
 
-Three cheap gates are the exception and run on the host, because putting a
+A few cheap targets are the exception and run on the host, because putting a
 container around them would cost more than they take: `make hooks:verify` needs
-`jq`, and `make skills:verify` / `make skills:eval` need Python 3 with PyYAML
-(`python3 -m pip install --user pyyaml`). Each says so by name if the tool is
-missing. They are CI-only in the sense that `make verify` does not run them —
-run them yourself before pushing.
+`jq`, and `make release:check`, `make skills:verify` and `make skills:eval` need
+Python 3 with PyYAML (`python3 -m pip install --user pyyaml`). Each says so by
+name if the tool is missing. They are CI-only in the sense that `make verify`
+does not run them — run them yourself before pushing.
 
 ## Checking your work
 
@@ -83,6 +83,15 @@ slices.
   Add `ABLATION=1` to run every case a second time WITHOUT its skill and print
   the delta — a case that scores the same either way is measuring the model
   rather than the skill, and is worth rewriting.
+
+- **`make release:check`** gates `publish-packages.yml`, the workflow that
+  uploads the packages: it starts by hand only, its publishing jobs wait for
+  the approval of the `release` environment, and each job has only the
+  permissions and secrets listed for it in `scripts/check-publish-workflow.py`.
+  No other workflow may use those secrets or that environment. Each problem it
+  prints names the file and the broken rule. A new job in that workflow starts from
+  `permissions: {}`, and gets more by an edit of that list in the same pull
+  request.
 
 - **`make make:check`** is the gate over this surface itself: it refuses
   a target filed under the wrong `mk/<scope>.mk`, a public target with no

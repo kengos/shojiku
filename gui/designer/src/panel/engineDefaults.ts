@@ -1,16 +1,17 @@
-// The values the engine starts style keys at, read from its key catalog and in
-// the display form the fields render. The document defaults editor SEEDS every
-// field with the real value it would render at ("seed the display, author only
-// what changed"), and the cascade mirror floors an unset inherited key to the
-// same value (its default origin). A wasm integration test holds them to the
-// real engine: a document with these keys spelled explicitly renders
-// pixel-identical to one with no `defaults.style`.
+// The values the engine starts keys at, read from its key catalog and in the
+// display form the fields render: style keys (`engineDefault`) and the keys of
+// every other shape (`shapeDefault`, `shapeFlag`). The document defaults editor
+// SEEDS every field with the real value it would render at ("seed the display,
+// author only what changed"), and the cascade mirror floors an unset inherited
+// key to the same value (its default origin). A wasm integration test holds the
+// style defaults to the real engine: a document with these keys spelled
+// explicitly renders pixel-identical to one with no `defaults.style`.
 //
 // `fontFamily` has no value in the catalog: the engine's default face is the
 // locale pack's `fonts.default`, not a fixed id, so it is host-derived and
 // threaded in as `defaultFontFamily` (see `buildStyleFloor`).
 
-import { itemInitialOverrides, styleKeyFacts } from '@shojiku/designer-core';
+import { itemInitialOverrides, keyInitial, styleKeyFacts } from '@shojiku/designer-core';
 import { INHERITED_STYLE_FIELDS } from './defaultsModel';
 import { display } from './itemView';
 
@@ -22,6 +23,18 @@ import { display } from './itemView';
 export function engineDefault(key: string, type = ''): string {
   const own = itemInitialOverrides(type);
   return display(Object.hasOwn(own, key) ? own[key] : styleKeyFacts(key)?.initial);
+}
+
+/** What an unset `key` of a shape other than `Style` means, or `''` where the
+ * engine works the value out from something else. `shape` is named as in the key
+ * catalog: `RowSpec`, or `Item.<type>` / `Body.<type>`. */
+export function shapeDefault(shape: string, key: string): string {
+  return display(keyInitial(shape, key));
+}
+
+/** Whether an unset on/off `key` of `shape` is on. */
+export function shapeFlag(shape: string, key: string): boolean {
+  return keyInitial(shape, key) === true;
 }
 
 /** The engine's default for every inherited style field that has one, which is

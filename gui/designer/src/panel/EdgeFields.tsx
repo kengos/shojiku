@@ -24,6 +24,8 @@ import {
   type EdgeSide,
   edgeSteppable,
   readEdge,
+  unsetEdge,
+  unsetSide,
 } from './edgeModel';
 import { edgeSideOps, edgeSideStepOps, edgeUniformOps, edgeUniformStepOps } from './edgeOps';
 import { NumericComboField } from './NumericComboField';
@@ -58,7 +60,7 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
           key={s}
           label={sideLabel}
           value={value}
-          placeholder="0"
+          placeholder={unsetSide(edgeKey, view, s)}
           unit="pt"
           presets={[
             { value: 'auto', label: t('panel.edge.auto'), note: t('panel.edge.autoNote') },
@@ -73,7 +75,7 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
         key={s}
         label={sideLabel}
         value={value}
-        placeholder="0"
+        placeholder={unsetSide(edgeKey, view, s)}
         unit="pt"
         unitHint={t('stepper.unitHint')}
         canStep={edgeSteppable(value)}
@@ -94,7 +96,7 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
         <StepperField
           label={t('panel.edge.all', { edge: t(`panel.edge.${edgeKey}`) })}
           value={view.uniform}
-          placeholder={view.mode === 'perSide' ? '' : '0'}
+          placeholder={view.mode === 'perSide' ? '' : unsetEdge(edgeKey)}
           unit="pt"
           canStep={view.mode !== 'perSide' && view.mode !== 'other'}
           inputMode="decimal"
