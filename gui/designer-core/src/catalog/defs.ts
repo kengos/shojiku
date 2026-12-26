@@ -35,6 +35,20 @@ export interface CatalogNode {
   readonly 'x-shojiku-value-kind'?: string;
   readonly 'x-shojiku-style-keys'?: readonly string[];
   readonly 'x-shojiku-initial-overrides'?: Readonly<Record<string, unknown>>;
+  readonly 'x-shojiku-style-capabilities'?: Readonly<Record<string, readonly string[]>>;
+  readonly 'x-shojiku-value-capabilities'?: Readonly<Record<string, string>>;
+  readonly 'x-shojiku-effective-when'?: StyleKeyCondition;
+  readonly 'x-shojiku-style-effective-when'?: Readonly<Record<string, StyleKeyCondition>>;
+  readonly 'x-shojiku-inert-values'?: Readonly<Record<string, readonly string[]>>;
+  readonly 'x-shojiku-decoration-only'?: readonly string[];
+  readonly 'x-shojiku-not-inherited'?: readonly string[];
+  readonly 'x-shojiku-ignores-padding'?: boolean;
+}
+
+/** What must hold for a style key to do anything: the text it reaches is
+ * written in this mode. */
+export interface StyleKeyCondition {
+  readonly writingMode: string;
 }
 
 /** A node whose keys are listed by name. */
@@ -54,7 +68,7 @@ export interface ItemBranch extends ObjectNode {
 interface Defs {
   readonly Style: ObjectNode;
   readonly Item: { readonly oneOf: readonly ItemBranch[] };
-  readonly Span: { readonly 'x-shojiku-style-keys': readonly string[] };
+  readonly Span: CatalogNode & { readonly 'x-shojiku-style-keys': readonly string[] };
   readonly TextMark: { readonly 'x-shojiku-initial-overrides': Readonly<Record<string, unknown>> };
   readonly TemplateDefaults: {
     readonly properties: { readonly style: { readonly 'x-shojiku-style-keys': readonly string[] } };
@@ -77,6 +91,34 @@ export function itemTypes(): readonly string[] {
   return defs().Item.oneOf.map((branch) => branch.properties.type.const);
 }
 
+/** What a `style:` is written on: an item, where `spans` says that a text holds
+ * at least one span, or one span of a text. */
+export type StyleSurface =
+  | { readonly kind: 'item'; readonly type: string; readonly spans?: boolean }
+  | { readonly kind: 'span' };
+
+/** The nodes whose keywords narrow the style keys of `surface`. A text with
+ * spans has two: what the catalog says of the `spans` key is about the text's
+ * own `style:` once it holds one. Empty for an item type the catalog does not
+ * know. */
+export function surfaceNodes(surface: StyleSurface): readonly CatalogNode[] {
+  if (surface.kind === 'span') {
+    return [defs().Span];
+  }
+  const branch = itemBranch(surface.type);
+  const spans = surface.spans === true ? branch?.properties.spans : undefined;
+  return [branch, spans].filter((node) => node !== undefined);
+}
+
+/** `map[key]`, or `undefined` for a key the map does not have itself (an object
+ * prototype's, such as `constructor`). */
+export function ownEntry<T>(
+  map: Readonly<Record<string, T>> | undefined,
+  key: string,
+): T | undefined {
+  return map !== undefined && Object.hasOwn(map, key) ? map[key] : undefined;
+}
+
 const DEFS_PREFIX = '#/$defs/';
 
 /** The `$defs` name a `$ref` points at, or `undefined` for a reference that
@@ -90,5 +132,5 @@ export function refName(ref: string): string | undefined {
 export function defNode(ref: string): CatalogNode | undefined {
   const name = refName(ref);
   const all = defs() as unknown as Readonly<Record<string, CatalogNode>>;
-  return name !== undefined && Object.hasOwn(all, name) ? all[name] : undefined;
+  return name === undefined ? undefined : ownEntry(all, name);
 }

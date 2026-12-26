@@ -333,11 +333,20 @@ definitions
   shape (a page margin, a table's row height). The ranges of stroke widths and
   letter spacing are read there as well. The placeholders of corner radius, of a
   box's `x` and `y`, and of a stack's height shares are written by hand,
-  because the catalog states no value for them.
+  because the catalog states no value for them. How far one press of a step
+  button moves a number stays in the Designer: it is a matter of editing
+  comfort, and the engine takes any number in the range (whole numbers only
+  for a count, such as a grid's columns).
   The values of a choice (`textAlign`, `fit`) are read from the catalog
   itself (`enumValues`), so a value the engine adds is offered without a
-  change to the control; its words and icon, and the capability an older
-  engine lacks it under, stay GUI-side.
+  change to the control; its words and icon stay GUI-side. The capability
+  an older engine lacks a value under is read from the catalog too
+  (`valueNeeds`), and so are the ones a typesetting key or `opacity` needs on
+  an item type (`styleKeyNeeds`). The capability that gates a whole control
+  (`style.border`, `text.ruby`) is still named by the control. Where a key an
+  item type takes does nothing or less is read from the catalog as well: a key
+  that acts in vertical text only, a value a character grid ignores, padding
+  that moves nothing, and an `opacity` that fades only the fill and border.
   The keys a hand-made surface has no control for are drawn from the catalog
   itself, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's

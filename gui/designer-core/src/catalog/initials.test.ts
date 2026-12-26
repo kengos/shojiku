@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   itemInitialOverrides,
+  itemStyleInitial,
   keyBounds,
   keyInitial,
   lineStyleInitial,
@@ -14,6 +15,36 @@ describe('itemInitialOverrides', () => {
     expect(itemInitialOverrides('char_grid')).toEqual({ borderWidth: 0.5, fontSize: null });
     expect(itemInitialOverrides('text')).toEqual({});
     expect(itemInitialOverrides('nope')).toEqual({});
+  });
+});
+
+describe('itemStyleInitial', () => {
+  it.each([
+    ['table', 'borderWidth', 0.5],
+    ['table', 'verticalAlign', 'middle'],
+    ['char_grid', 'borderWidth', 0.5],
+    ['ellipse', 'borderWidth', 1],
+  ])('starts %s %s where the type does', (type, key, value) => {
+    expect(itemStyleInitial(type, key)).toBe(value);
+  });
+
+  it.each([
+    ['text', 'verticalAlign', 'top'],
+    ['table', 'fontSize', 10],
+    ['', 'verticalAlign', 'top'],
+    ['nope', 'verticalAlign', 'top'],
+  ])('gives %j %s the value in Style where the type states none', (type, key, value) => {
+    expect(itemStyleInitial(type, key)).toBe(value);
+  });
+
+  it('is undefined where the item works the value out itself', () => {
+    expect(itemStyleInitial('char_grid', 'fontSize')).toBeUndefined();
+  });
+
+  it('is undefined for a key Style does not have', () => {
+    expect(itemStyleInitial('table', 'constructor')).toBeUndefined();
+    expect(itemStyleInitial('', 'constructor')).toBeUndefined();
+    expect(itemStyleInitial('table', 'nope')).toBeUndefined();
   });
 });
 
