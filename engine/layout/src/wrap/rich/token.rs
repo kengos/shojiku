@@ -40,14 +40,17 @@ fn push_word(word: Vec<Styled>, tokens: &mut Vec<Token>) {
     // only — `1..word.len()`, over these same characters — so each split
     // lands inside what is left. The saturating form keeps that a property
     // of this function rather than a promise its callee has to keep.
-    let mut rest = word;
+    // Copied out, not `split_off`: that would leave each segment the
+    // capacity of the whole rest of the word.
+    let mut rest = word.as_slice();
     let mut consumed = 0usize;
     for at in breaks {
-        let tail = rest.split_off(at.saturating_sub(consumed).min(rest.len()));
-        tokens.push(Token::Word(std::mem::replace(&mut rest, tail)));
+        let (segment, tail) = rest.split_at(at.saturating_sub(consumed).min(rest.len()));
+        tokens.push(Token::Word(segment.to_vec()));
+        rest = tail;
         consumed = at;
     }
-    tokens.push(Token::Word(rest));
+    tokens.push(Token::Word(rest.to_vec()));
 }
 
 pub(super) fn tokenize(spans: &[RichSpan], paragraph: &[Styled]) -> Vec<Token> {
@@ -102,3 +105,6 @@ pub(super) fn tokenize(spans: &[RichSpan], paragraph: &[Styled]) -> Vec<Token> {
     flush_all(&mut all, &mut tokens);
     tokens
 }
+
+#[cfg(test)]
+mod tests;

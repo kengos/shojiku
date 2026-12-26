@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 145 files / 21716 lines; tests 296 files / 44494 lines
+### `layout` (L3) — 145 files / 21722 lines; tests 297 files / 44575 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -511,7 +511,7 @@ first sentence of its `//!` header.
 - `src/wrap/hang.rs` 89 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
 - `src/wrap/kinsoku.rs` 202 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the line wrapper (`wrap::rich`) and the ellipsis clamp (`engine::text::overflow`).
 - `src/wrap/rich.rs` 286 ▲ — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.
-- `src/wrap/rich/token.rs` 104 — Tokenizing for the styled-char wrapping engine: greedy-fill units over `(char, span)` pairs — Latin words, single CJK chars, space runs, and atomic `textCombineUpright: all` span runs.
+- `src/wrap/rich/token.rs` 110 — Tokenizing for the styled-char wrapping engine: greedy-fill units over `(char, span)` pairs — Latin words, single CJK chars, space runs, and atomic `textCombineUpright: all` span runs.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 

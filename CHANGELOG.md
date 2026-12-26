@@ -683,6 +683,10 @@ platform binaries.
   element that declares a namespace and inherits many others, the XML
   parser took time that grew with the square of their number.
 
+- **Splitting Thai text into words takes less memory.** Each word the line
+  breaker finds in a Thai text now reserves storage for its own characters
+  only. Lines break where they did before.
+
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the
   document, so a document inside the 16 MiB input cap could expand to some
