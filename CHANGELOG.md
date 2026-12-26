@@ -14,17 +14,18 @@ platform binaries.
 ## [Unreleased]
 ### Added
 
-- **The Ruby SDK can read a template's definitions from a file you name.**
-  `Shojiku::Client.new(definitions_file: "definitions.json")`, or
-  `config.definitions_file = "definitions.json"` in `Shojiku.configure`,
-  names the file for the whole template root, in place of
-  `definitions.yml`. Once you name a file, every template must have it: a
-  template without it is a failed result (`definitions_unreadable`), and so
-  is a file that is a link out of the template root
-  (`definitions_escapes_root`). A link inside the root works, so templates
-  can share one file. A name no template could use, such as
-  `../definitions.yml`, raises `Shojiku::UsageError` when the client is
-  built. Nothing changes if you do not set it.
+- **The Ruby, Python and JS SDKs can read a template's definitions from a
+  file you name.** One name, such as `definitions.json`, holds for the whole
+  template root, in place of `definitions.yml`. Once you name a file, every
+  template must have it: a template without it is a failed result
+  (`definitions_unreadable`), and so is a file that is a link out of the
+  template root (`definitions_escapes_root`). A link inside the root works,
+  so templates can share one file. A name no template could use, such as
+  `../definitions.yml`, is a usage error when the client is built. Nothing
+  changes if you do not set it.
+  - Ruby: `definitions_file:` in `Client.new` and `Shojiku.configure`.
+  - Python: `definitions_file=` in `Client` and `shojiku.configure`.
+  - JS: `definitionsFile` in `new Client` and `configure`.
 
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
@@ -356,6 +357,10 @@ platform binaries.
   `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL` and `RULES` are now in
   `Shojiku::NameRules`, and `DEFINITIONS_FILE` is
   `Shojiku::DefinitionsFile::DEFAULT_NAME`.
+- **Undocumented constants of the Python `shojiku.template_root` moved.**
+  `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL`,
+  `TRAILING_DOTS_AND_SPACES` and `RULES` are now in `shojiku.name_rules`,
+  and `DEFINITIONS_FILE` is `shojiku.definitions_file.DEFAULT_NAME`.
 - **Definitions and params are read by a crate of their own,
   [`docdefs`](https://crates.io/crates/docdefs)**, so that another tool can
   read the same two documents. `shojiku-core` exports its types under the

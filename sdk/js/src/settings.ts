@@ -7,13 +7,16 @@
  * precedence rules in one readable place instead of spread across a
  * constructor.
  *
- * Everything is built lazily and memoized: a bytes-first application never
- * configures a template root, and demanding one at construction would refuse a
- * legitimate client.
+ * The collaborators are built lazily and memoized: a bytes-first application
+ * never configures a template root, and demanding one at construction would
+ * refuse a legitimate client. `DefinitionsFile` is the exception, built at once:
+ * it needs nothing but the setting, and a name no template could use is reported
+ * when the client is built, template root or not.
  */
 
 import type { ClientOptions, Config } from './config.js';
 import { config } from './config.js';
+import { DefinitionsFile } from './definitionsFile.js';
 import { Env } from './env.js';
 import { Library } from './library.js';
 import { Lockdown } from './lockdown.js';
@@ -24,6 +27,7 @@ import { TemplateRoot } from './templateRoot.js';
 export class Settings {
   readonly lang: string | null;
   private readonly resolved: Config;
+  private readonly definitionsFile: DefinitionsFile;
   private cachedEnv: Env | null = null;
   private cachedLog: Log | null = null;
   private cachedLockdown: Lockdown | null = null;
@@ -33,6 +37,7 @@ export class Settings {
   constructor(overrides: ClientOptions) {
     this.resolved = config().merge(overrides);
     this.lang = this.resolved.lang;
+    this.definitionsFile = new DefinitionsFile(this.resolved.definitionsFile);
   }
 
   get env(): Env {
@@ -67,7 +72,7 @@ export class Settings {
   get templateRoot(): TemplateRoot | null {
     if (this.cachedRoot === null) {
       const root = this.resolved.templates || this.env.get('SHOJIKU_TEMPLATE_ROOT');
-      this.cachedRoot = root ? new TemplateRoot(root) : null;
+      this.cachedRoot = root ? new TemplateRoot(root, this.definitionsFile) : null;
     }
     return this.cachedRoot;
   }

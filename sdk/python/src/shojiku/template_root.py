@@ -4,44 +4,25 @@ A name is an identifier, never a path. A bundle format will take this lookup
 over later, so nothing outside this class may assume a directory is how names
 resolve — callers ask for ``"receipt_ja"`` and get sources back.
 
-**The rejection rules are the union across platforms, not the host's.** Windows
-is a first-class target (it is what the .NET SDK's market runs on), so a
-backslash is a separator, ``C:name`` is drive-relative, ``\\\\host\\share`` is a
-UNC path and ``CON``/``NUL`` are reserved devices — every one of them refused on
-EVERY platform. A template name that is valid on one machine is valid on all of
-them, which is the only way the same application deploys to both.
+What a name may look like is :mod:`shojiku.name_rules`, the same on every
+platform. Which file holds the definitions, and whether it may be missing, is
+:mod:`shojiku.definitions_file`.
 """
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
+from shojiku import name_rules
+from shojiku.definitions_file import DefinitionsFile
 from shojiku.errors import UsageError, bounded
 from shojiku.sources import Sources
 
-# Reserved DOS device names. Windows resolves these no matter what directory you
-# are in and no matter what extension you append.
-DEVICES = frozenset(
-    ["CON", "PRN", "AUX", "NUL"]
-    + [f"COM{n}" for n in range(1, 10)]
-    + [f"LPT{n}" for n in range(1, 10)]
-)
-
-# A name is ONE segment. Refusing both separators outright subsumes traversal,
-# absolute paths and nested lookups in a single rule — the simplest thing six
-# other SDKs can mirror without drifting.
-SEPARATORS = re.compile(r"[/\\]")
-DRIVE_RELATIVE = re.compile(r"\A[A-Za-z]:")
-CONTROL = re.compile(r"[\x00-\x1f\x7f]")
-TRAILING_DOTS_AND_SPACES = re.compile(r"[.\s]+\Z")
-
 TEMPLATE_FILE = "templates.yml"
-DEFINITIONS_FILE = "definitions.yml"
 
 
 class RejectedError(Exception):
-    """A refused name or an unreadable template.
+    """A refused name or an unreadable file.
 
     Rejection is an exception INSIDE this class and a failed result outside it —
     a hostile template name is a fact about the request, not a bug in the
@@ -54,58 +35,12 @@ class RejectedError(Exception):
         super().__init__(message)
 
 
-def _is_separator(name: str) -> bool:
-    return SEPARATORS.search(name) is not None
-
-
-def _is_control(name: str) -> bool:
-    return CONTROL.search(name) is not None
-
-
-def _is_drive_relative(name: str) -> bool:
-    return DRIVE_RELATIVE.match(name) is not None
-
-
-def _is_device(name: str) -> bool:
-    """Trailing dots and spaces are STRIPPED by Windows before it resolves a name.
-
-    So ``CON.`` and ``"CON "`` are the CON device just as ``CON`` is. Without
-    that strip they slip past this rule and are refused later, by containment —
-    still refused, but with a message about a missing template rather than about
-    a reserved name.
-    """
-    stem = TRAILING_DOTS_AND_SPACES.sub("", name.split(".")[0])
-    return stem.upper() in DEVICES
-
-
-# Each rule, and what a caller is told when it fires.
-RULES: tuple[tuple[str, str], ...] = (
-    (
-        "separator",
-        "a name is one segment, so `/` and `\\` are never part of it "
-        "(which is also what makes `..` traversal impossible)",
-    ),
-    ("control", "it contains a control character"),
-    (
-        "drive_relative",
-        "it is drive-relative, which Windows resolves against that drive's current directory",
-    ),
-    ("device", "it is a reserved device name on Windows"),
-)
-
-_PREDICATES = {
-    "separator": _is_separator,
-    "control": _is_control,
-    "drive_relative": _is_drive_relative,
-    "device": _is_device,
-}
-
-
 class TemplateRoot:
     """One configured root, and the only thing that turns names into sources."""
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, definitions_file: DefinitionsFile | None = None) -> None:
         self.path = path
+        self._definitions_file = definitions_file or DefinitionsFile()
 
     def resolve(self, name: str) -> Sources:
         """Resolve ``name``, or raise :class:`RejectedError` naming why it will not."""
@@ -114,7 +49,7 @@ class TemplateRoot:
         real = self._contained(Path(self.path) / name)
         return Sources(
             template=self._read(real / TEMPLATE_FILE),
-            definitions=self._optional(real / DEFINITIONS_FILE),
+            definitions=self._definitions(real / self._definitions_file.name),
             assets_dir=str(real),
         )
 
@@ -142,37 +77,79 @@ class TemplateRoot:
         if not name.strip():
             raise RejectedError("template_name", "a template name must not be empty")
 
-        for rule, explanation in RULES:
-            if _PREDICATES[rule](name):
-                raise RejectedError(
-                    "template_name", f"`{bounded(name)}` is not a template name: {explanation}"
-                )
+        explanation = name_rules.refusal(name)
+        if explanation:
+            raise RejectedError(
+                "template_name", f"`{bounded(name)}` is not a template name: {explanation}"
+            )
 
     def _contained(self, directory: Path) -> Path:
+        try:
+            real = self._real_path_inside(directory)
+        except OSError as error:
+            raise RejectedError(
+                "template_not_found", "no template by that name", cause_message=str(error)
+            ) from error
+
+        if real is not None:
+            return real
+
+        raise RejectedError(
+            "template_escapes_root", "the template resolves outside the template root"
+        )
+
+    def _real_path_inside(self, path: Path) -> Path | None:
         """The check a name-shape rule cannot make.
 
         After following whatever the filesystem has there, is the answer still
-        inside the root? A symlink is what this exists for — it passes every rule
-        above and still points out.
+        inside the root? A symlink is what this exists for — it passes every name
+        rule and still points out.
+
+        The real path when it is inside, None when it is not. A path that cannot
+        be followed at all raises, which each caller names.
 
         ``strict=True`` matters: unlike ruby's ``File.realpath``, a plain
         ``resolve()`` in Python does NOT raise for a path that is not there, so a
         missing template would canonicalize happily and fall through to a
         confusing read error.
         """
+        root = Path(self.path).resolve(strict=True)
+        real = path.resolve(strict=True)
+        return real if real == root or root in real.parents else None
+
+    def _definitions(self, path: Path) -> str | None:
+        return self._required(path) if self._definitions_file.required else self._optional(path)
+
+    def _required(self, path: Path) -> str:
+        """A definitions file the application named.
+
+        Read through the path the containment check answered for, so what was
+        checked is what is opened.
+        """
         try:
-            root = Path(self.path).resolve(strict=True)
-            real = directory.resolve(strict=True)
-        except OSError as error:
-            raise RejectedError(
-                "template_not_found", "no template by that name", cause_message=str(error)
-            ) from error
+            real = self._real_path_inside(path)
+            if real is None:
+                raise RejectedError(
+                    "definitions_escapes_root",
+                    "the definitions file resolves outside the template root",
+                )
+            # Asked before opening: opening a FIFO blocks until something writes to it.
+            if not real.is_file():
+                raise self._unreadable_definitions("the file is not a regular file")
+            # Decoded strictly, and the same way an unnamed file is read.
+            return real.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            raise self._unreadable_definitions("the file is not valid UTF-8") from error
+        # RuntimeError is how Python before 3.13 reports a link that never ends,
+        # and ValueError a name the file system cannot spell.
+        except (OSError, RuntimeError, ValueError) as error:
+            raise self._unreadable_definitions(str(error)) from error
 
-        if real == root or root in real.parents:
-            return real
-
-        raise RejectedError(
-            "template_escapes_root", "the template resolves outside the template root"
+    def _unreadable_definitions(self, reason: str) -> RejectedError:
+        return RejectedError(
+            "definitions_unreadable",
+            f"the definitions file `{bounded(self._definitions_file.name)}` could not be read",
+            cause_message=reason,
         )
 
     @staticmethod
