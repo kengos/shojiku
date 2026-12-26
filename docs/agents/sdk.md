@@ -233,6 +233,20 @@ exactly why the lookup must be hardened:
   traversal are rejected as a failed result, and the resolved file must
   still be inside the root after canonicalization — a name must not be
   able to escape the root via symlinks or encoding tricks;
+- **the files are held to that rule as well as the directory.** A
+  `templates.yml` that resolves outside the root is `template_escapes_root`,
+  and a definitions file that does is `definitions_escapes_root`, named or
+  not. Each file is opened, or handed to the CLI, through the path the check
+  resolved. A link that leads nowhere is not an escape, wherever it points:
+  it is `template_unreadable` for `templates.yml`, and while no name is set
+  a `definitions.yml` that cannot be followed keeps each SDK's own answer
+  (no definitions, or `template_unreadable`). The root is resolved once per
+  lookup, and the template is looked up in that answer, so moving a root
+  that is a link to another release does not look like an escape;
+- **a template name never raises.** One the file system cannot look up (too
+  long, a link that never ends, text it cannot spell) is
+  `template_not_found`, like a name that is not there. Only a name that is
+  not a string is misuse;
 - **the rejection rules are the union across platforms, not the host's
   own.** Windows is a first-class target (it is what the .NET SDK's
   market runs on), so a backslash is a separator, `C:name` is
@@ -275,8 +289,9 @@ seven SDKs, and each SDK's README describes the option.
   optional and no other name is looked for.
 - **A named file must be inside the root after its links are followed**,
   and is opened through the resolved path. A link to another place in the
-  root is how several templates share one file. While no name is set, a
-  `definitions.yml` that is a link out of the root is still used.
+  root is how several templates share one file. The same holds for
+  `templates.yml`, and for `definitions.yml` while no name is set (see the
+  template root above).
 - **The failures**, both with `step` `generate`:
 
   | `kind` | When | Message | Cause |

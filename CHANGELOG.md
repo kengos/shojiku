@@ -21,8 +21,8 @@ platform binaries.
   and so is a file that is a link out of the template root
   (`definitions_escapes_root`). A link inside the root works, so templates
   can share one file. A name no template could use, such as
-  `../definitions.yml`, is a usage error when the client is built. Nothing
-  changes if you do not set it.
+  `../definitions.yml`, is a usage error when the client is built. If you do
+  not set it, `definitions.yml` is read as before, and may be missing.
   - Ruby: `definitions_file:` in `Client.new` and `Shojiku.configure`.
   - Python: `definitions_file=` in `Client` and `shojiku.configure`.
   - JS: `definitionsFile` in `new Client` and `configure`.
@@ -410,6 +410,14 @@ platform binaries.
 
 ### Fixed
 
+- **A template name the file system cannot look up is a failed result in the
+  Ruby, Python and Java SDKs.** Some raised an exception from `generate`: in
+  Ruby a very long name, a link that never ends, and text in a broken or
+  incompatible encoding; in Python a link that never ends (3.11 and 3.12) and
+  an unpaired surrogate; in Java a name that no path can be made of. The kind
+  is `template_not_found`, as in the other SDKs. In Ruby, a template
+  directory that cannot be reached, for example for lack of permission, is
+  that failure too instead of an exception.
 - **The Go and JS SDKs no longer refuse some templates that are inside the
   root.** In Go, a root of `.` refused every name, and any relative root
   refused a template that is an absolute link into it. In JS, a template
@@ -569,6 +577,16 @@ platform binaries.
 
 ### Security
 
+- **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
+  out of the template root.** Only the template's directory was checked, so
+  such a file was read. It is now a failed result, of kind
+  `template_escapes_root` or `definitions_escapes_root`. Links to another
+  place in the root work as before, and so does a root that is itself a link.
+  **If your template files are links to files kept elsewhere**, as in a
+  layout made by Nix or Bazel, make the directory that holds those files the
+  template root, or keep the files inside the root. In .NET on Windows and
+  macOS, write an absolute link with the same upper and lower case as the
+  root.
 - **The .NET SDK refuses a template whose links lead out of the template
   root.** Some arrangements of links passed the check, and a template outside
   the root was used; it is now a failed result of kind
