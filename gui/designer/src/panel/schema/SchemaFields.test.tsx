@@ -168,6 +168,18 @@ describe('a length key', () => {
     expect(changed(src)).toEqual(['    borderRadius: 5', '    borderRadius: 4']);
   });
 
+  it('shows a negative radius read-only, and × removes exactly its line', () => {
+    const src = source('borderRadius: -3');
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    expect(controlsOn('Corner radius')).toEqual([]);
+    expect(
+      screen.getByText("This setting has a value that can't be shown or changed here."),
+    ).toBeTruthy();
+    expect(doc()).toBe(src);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Corner radius' }));
+    expect(doc()).toBe(src.replace('    borderRadius: -3\n', ''));
+  });
+
   it('writes an em length as typed, refuses a percentage and other text, and stops at the bound', () => {
     const src = source('letterSpacing: 1000');
     render(<LiveHost source={src} fields={fields('letterSpacing')} />);

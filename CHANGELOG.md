@@ -60,6 +60,9 @@ platform binaries.
   a validator ignores, plus `minimum`/`maximum` on the numeric keys; no
   `default` is written, since a form generator would copy it into the
   template and stop the key inheriting.
+- **The key catalog states that `borderRadius` is 0 or more.**
+  `catalog.schema.json` has `minimum: 0` on it. The engine still accepts a
+  negative radius, warns `invalid_border_radius` and draws square corners.
 - **The key catalog marks colours and fractions, and a list's overflow
   line.** A value whose JSON type does not say what it means now carries
   `x-shojiku-value-kind`: `color` on the `#rrggbb` strings (`color`,

@@ -78,6 +78,17 @@ fn style_keys_carry_inheritance_defaults_and_bounds() {
     assert_eq!(width["maximum"], json!(1000.0));
 }
 
+/// The engine shrinks a radius too large for its box rather than replacing it,
+/// so only the lower bound is stated.
+#[test]
+fn a_border_radius_has_a_lower_bound_and_no_upper_one() {
+    let (catalog, _) = merged();
+    let radius = &def(&catalog, "Style")["properties"]["borderRadius"];
+    assert_eq!(radius["minimum"], json!(0.0));
+    assert!(radius.get("exclusiveMinimum").is_none());
+    assert!(radius.get("maximum").is_none());
+}
+
 #[test]
 fn each_styled_surface_lists_the_keys_it_takes() {
     let (catalog, _) = merged();

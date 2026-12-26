@@ -51,19 +51,19 @@ describe('schemaGallery', () => {
       },
       {
         title: 'length',
-        source: { surface: 'style', key: 'fontSize' },
+        source: { surface: 'style', key: 'borderRadius' },
         field: {
-          key: 'fontSize',
-          spec: { kind: 'length', bounds: { exclusiveMinimum: 0, maximum: 1000 } },
-          capability: undefined,
+          key: 'borderRadius',
+          spec: { kind: 'length', bounds: { minimum: 0 } },
+          capability: 'style.borderRadius',
           required: false,
-          initial: 10,
+          initial: undefined,
         },
         cases: [
           { state: 'unset', values: {} },
-          { state: 'set', values: { fontSize: '10mm' } },
-          { state: 'unshowable', values: { fontSize: { pt: 10 } } },
-          { state: 'outOfRange', values: { fontSize: -1 } },
+          { state: 'set', values: { borderRadius: '10mm' } },
+          { state: 'unshowable', values: { borderRadius: { pt: 10 } } },
+          { state: 'outOfRange', values: { borderRadius: -1 } },
         ],
       },
       {

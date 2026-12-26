@@ -29,7 +29,7 @@ describe('SchemaGallery', () => {
     ).toEqual([
       'color — backgroundColor (style)',
       'sides — borderColor (style)',
-      'length — fontSize (style)',
+      'length — borderRadius (style)',
       'text — fontFamily (style)',
       'enum — fontStyle (style)',
       'number — lineHeight (style)',

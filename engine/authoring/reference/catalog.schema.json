@@ -3930,6 +3930,7 @@
             }
           ],
           "description": "Mirrors CSS `border-radius`, as a single value for all four corners — there is no per-corner form. `%` resolves against both axes independently, so `50%` is a circle on a square box. An absolute radius too large to fit shrinks by one uniform factor, the CSS overlapping-curves rule, which is what makes a large value a stadium rather than an ellipse. Not inherited; defaults to 0. Refused with `border_radius_ignored` on a per-side or `double` border, a `table` and the form marks; negative or non-finite warns `invalid_border_radius`.",
+          "minimum": 0.0,
           "x-shojiku-capability": "style.borderRadius",
           "x-shojiku-inherited": false
         },
