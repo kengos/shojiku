@@ -994,6 +994,7 @@ presence is not a text binding.
   contenteditable is not labelable, so the text field's label reached
   past the editor to the insert-a-field button beside it: clicking the
   text pressed that button instead of placing a caret),
+  and, in `panel/unitBadge.tsx`,
   `UnitBadge` + `unitIsImplicit`/`badgeText` (the implicit
   `pt` badge shows only while the text is a bare numeral) and
   `showsUnitHint` — whether the field invites ANOTHER unit, which is

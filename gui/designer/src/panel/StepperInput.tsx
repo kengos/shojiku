@@ -1,13 +1,13 @@
 // The ▲▼ stepper input alone: a commit-on-blur length/number input with
 // one-step-per-click buttons, without its label. The layout around it draws the
 // label and points it at `id`: `StepperField` puts it above. The badge helpers
-// come from `fields.tsx`.
+// come from `unitBadge.tsx`.
 
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { IconChevronDown, IconChevronUp } from '../ui/icons';
 import { TipBubble } from '../ui/TipBubble';
-import { badgeText, showsUnitHint, UnitBadge } from './fields';
+import { badgeText, showsUnitHint, UnitBadge } from './unitBadge';
 import { useReseedKey } from './useReseedKey';
 
 export interface StepperInputProps {
