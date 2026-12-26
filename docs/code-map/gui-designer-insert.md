@@ -704,7 +704,8 @@ and `edit.ts` both import `model.ts` and never each other.
 - `data/scratch.ts` — `applyScratch(text, ops, maxBytes)`: the text a batch
   leaves, tried on a copy, or why there is none (`aliased` / `too_large`).
 - `data/deletePlan.ts` — `planDelete` (no template ops — references stay;
-  every variant loses the value, the effect records what and where) and
+  the removal tried on the definitions first, `applyScratch`; every variant
+  loses the value, the effect records what and where) and
   `samplesAcross` (what an undo / redo that crosses a definitions step does to
   the samples: a rename re-keyed back or forward, a delete's values put back
   by variant id or removed again, a plain edit nothing).

@@ -316,6 +316,31 @@ describe('useDefsRestructure — the quiet arms', () => {
     expect(result.current.editor.canUndo).toBe(false);
   });
 
+  it.each([
+    [
+      'the item is inside an aliased map',
+      '$defs: &p { total: { type: number }, n: { type: string } }\ntype: object\nproperties: *p\n',
+    ],
+    [
+      'another item is its alias',
+      'type: object\nproperties: { total: &t { type: number }, other: *t, n: { type: string } }\n',
+    ],
+  ])('a refused delete changes no document: %s', (_what, defs) => {
+    const { result } = renderHook(() => useAll(defs, 1_048_576));
+    act(() => result.current.sample.applyParamsEdit('{"total": 1234, "n": "a"}'));
+    const before = result.current.sample.sampleSet;
+    act(() => {
+      expect(result.current.restructure.remove(nodeOf(defs, 'properties', 'total'))).toBe(
+        'aliased',
+      );
+    });
+    expect(refuseAliased.mock.calls).toEqual([[]]);
+    expect(result.current.defs.effectiveDefinitions).toBe(defs);
+    expect(result.current.sample.sampleSet).toBe(before);
+    expect(result.current.sample.params).toBe('{"total": 1234, "n": "a"}');
+    expect(result.current.editor.canUndo).toBe(false);
+  });
+
   it('has nothing to undo on a fresh document, and undoes a plain edit', () => {
     const { result } = renderHook(() => useAll(DEFS, 1_048_576));
     act(() => {
