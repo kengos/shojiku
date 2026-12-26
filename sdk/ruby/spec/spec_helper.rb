@@ -7,6 +7,7 @@ require "simplecov"
 SimpleCov.start
 
 require "shojiku"
+require "timeout"
 require "tmpdir"
 
 require "fileutils"

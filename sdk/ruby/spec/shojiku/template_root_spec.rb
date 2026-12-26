@@ -238,4 +238,90 @@ RSpec.describe Shojiku::TemplateRoot do
       end
     end
   end
+
+  # Links whose answer depends on HOW they are followed. A check that resolves
+  # only the last step, compares text, or compares a relative path with an
+  # absolute one gets one of these wrong.
+  describe "links and the shape of the root together" do
+    let(:dir) { Dir.mktmpdir("shojiku-ruby") }
+
+    after { FileUtils.remove_entry(dir) }
+
+    def template_at(path)
+      directory = File.join(dir, path)
+      FileUtils.mkdir_p(directory)
+      File.write(File.join(directory, "templates.yml"), "name: #{path}\n")
+      directory
+    end
+
+    def link(target, path)
+      File.symlink(target, File.join(dir, path))
+    end
+
+    it "refuses a link that leaves the root through another link" do
+      template_at("outside/sub")
+      template_at("root/other")
+      link("../outside", "root/hop")
+      link("hop/sub", "root/receipt")
+
+      expect { described_class.new(File.join(dir, "root")).resolve("receipt") }
+        .to raise_error(Shojiku::TemplateRoot::Rejected) { |error|
+          expect(error.kind).to eq("template_escapes_root")
+        }
+    end
+
+    # `hop/..` is the parent of what `hop` points AT, not the directory `hop`
+    # is in, so these two links name different places.
+    it "climbs from where a link leads, not from where the link is" do
+      template_at("root/deep/x")
+      template_at("root/deep/er")
+      template_at("root/x")
+      link("deep/er", "root/hop")
+      link("hop/../x", "root/receipt")
+
+      expect(described_class.new(File.join(dir, "root")).resolve("receipt").template)
+        .to eq("name: root/deep/x\n")
+    end
+
+    it "accepts an absolute link to the real path of a root reached by a link" do
+      real = template_at("real/root/shared")
+      link("real", "alias")
+      link(real, "real/root/receipt")
+
+      expect(described_class.new(File.join(dir, "alias/root")).resolve("receipt").template)
+        .to eq("name: real/root/shared\n")
+    end
+
+    it "accepts `.` as the root" do
+      template_at("root/receipt")
+
+      sources = Dir.chdir(File.join(dir, "root")) { described_class.new(".").resolve("receipt") }
+
+      expect(sources.template).to eq("name: root/receipt\n")
+    end
+
+    it "accepts an absolute link inside a relative root" do
+      link(template_at("root/shared"), "root/receipt")
+
+      sources = Dir.chdir(dir) { described_class.new("root").resolve("receipt") }
+
+      expect(sources.template).to eq("name: root/shared\n")
+    end
+
+    it "accepts a link to the root itself" do
+      template_at("root")
+      link(".", "root/receipt")
+
+      expect(described_class.new(File.join(dir, "root")).resolve("receipt").template)
+        .to eq("name: root\n")
+    end
+
+    it "accepts a link to a directory whose name starts with two dots" do
+      template_at("root/..shared")
+      link("..shared", "root/receipt")
+
+      expect(described_class.new(File.join(dir, "root")).resolve("receipt").template)
+        .to eq("name: root/..shared\n")
+    end
+  end
 end
