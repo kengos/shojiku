@@ -99,7 +99,7 @@ function moveWithin(doc: Document, seq: YAMLSeq, op: MoveOp): OpResult {
     if (touchesAnchors(node) && !writable(doc)) {
       items.splice(op.to, 1);
       items.splice(op.from, 0, node);
-      return fail('invalid_value', ANCHOR_REFUSAL);
+      return fail('aliased', ANCHOR_REFUSAL);
     }
     return OK;
   });
@@ -156,7 +156,7 @@ export function applyMoveItem(doc: Document, op: MoveOp): OpResult {
       target.items.splice(op.to, 1);
       target.flow = flow;
       items.splice(op.from, 0, node);
-      return fail('invalid_value', ANCHOR_REFUSAL);
+      return fail('aliased', ANCHOR_REFUSAL);
     }
     if (empty) {
       keepAsListNote(target);
