@@ -394,7 +394,13 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   follows CSS; documents that relied on the older `normal` (small kana
   held back) set `lineBreak: strict`. Break points use a per-char width
   estimate; each finished line is re-measured with shaping, so reserved
-  and drawn widths cannot disagree.
+  and drawn widths cannot disagree. A paragraph the estimate breaks is
+  shaped once as one line (without the punctuation `force_end` hangs) and
+  stays whole when that length fits (`wrap::rich::unbroken`): the engine
+  sizes `auto` tracks, row children and auto heights from the drawn length,
+  and such a box must hold the text it was sized for. A paragraph that
+  takes several lines still breaks by the estimate, and the `shrink`
+  search counts lines by it.
 - **Inline rich text — `spans:`**: styled fragments (`{ text|data,
   style, styleNames }`) inside one text item; only the text-run
   properties apply per span, layered on the block's computed style
@@ -435,8 +441,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   text items, table cells, and bands; rich (`spans`) blocks are trimmed
   but not hung; `list` and `char_grid` get neither. `ellipsis` clamping
   drops any hang, and a table's auto-height row is pre-measured without
-  trim/hang (a safe upper bound — they only reduce line count, never
-  clip). Capability keys `style.textSpacingTrim`,
+  hang (a safe upper bound — it only reduces the line count, never
+  clips). Capability keys `style.textSpacingTrim`,
   `style.hangingPunctuation`.
 - **Long-text pagination**: an auto-height flow text taller than the
   region splits at line boundaries like table rows, filling the current
@@ -524,8 +530,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   warns `vertical_text_overflow` and is placed whole; one that `shrink` or
   `ellipsis` made fit is placed whole without a warning; bounded contexts
   are unchanged. Table-cell rows keep
-  measuring the UNTRIMMED extent (the wrapper's break estimate) so the
-  definite-height render pass never re-wraps.
+  measuring the UNTRIMMED drawn extent. Trimming only shortens the
+  column, so it fits the row and each paragraph stays one column.
 - **Per-column inspect metrics**: `text: { columns: [{ y, height,
   baseline, emLeft, emRight }] }` on a vertical item's placed box (the
   axis-swapped `lines`), rebuilt per pagination fragment. Capability

@@ -14,15 +14,51 @@
 //! runs.
 
 use super::kinsoku::{is_comma_full_stop, no_line_start};
-use shojiku_core::{HangingPunctuation, LineBreak};
+use shojiku_core::{HangingPunctuation, LineBreak, TextCombine};
 
 /// A char tagged with its input span (mirrors `wrap::rich::Styled`).
 type Styled = (char, usize);
+
+/// The length of the comma or full stop that hangs at the end of a line.
+/// `run` is the line's last run and `combine` its `textCombineUpright`;
+/// `measure` gives the length a run is drawn at.
+///
+/// The punctuation is measured as a run of its own, as it is drawn. Its
+/// per-character estimate is longer than the vertical form of a
+/// proportional face. The run's length less that of the text before the
+/// punctuation is no measure either: a closing bracket there is trimmed
+/// only while the punctuation follows it.
+///
+/// Zero when the punctuation shares one `textCombineUpright: all` cell
+/// with other characters: the cell is drawn whole, so no part of it hangs.
+///
+/// `measure` is a `&dyn Fn` rather than a generic parameter so that this
+/// function compiles to a single instantiation.
+pub(crate) fn hung_length(
+    run: &str,
+    combine: Option<TextCombine>,
+    measure: &dyn Fn(&str) -> f64,
+) -> f64 {
+    let Some((at, _)) = run.char_indices().next_back() else {
+        return 0.0;
+    };
+    if combine == Some(TextCombine::All) && at > 0 {
+        return 0.0;
+    }
+    measure(&run[at..])
+}
 
 /// Whether hanging is active (either mode hangs; they differ only in
 /// alignment, decided by the returned `hung` flags).
 pub(super) fn enabled(mode: HangingPunctuation) -> bool {
     mode != HangingPunctuation::None
+}
+
+/// Whether the comma or full stop that ends `line` hangs though nothing
+/// forced it to: `force_end` keeps it out of the line's length even when
+/// it fits.
+pub(super) fn line_end_hangs(line: &[Styled], mode: HangingPunctuation) -> bool {
+    mode == HangingPunctuation::ForceEnd && line.last().is_some_and(|&(c, _)| is_comma_full_stop(c))
 }
 
 /// Whether `line`'s head may hang up onto the previous line: it starts
@@ -72,10 +108,7 @@ pub(super) fn apply_hang(
                 continue;
             }
         }
-        // force_end additionally hangs a punctuation that merely ended the
-        // line (excluded from alignment even though it fit).
-        let ends_punct = line.last().is_some_and(|&(c, _)| is_comma_full_stop(c));
-        hung.push(mode == HangingPunctuation::ForceEnd && ends_punct);
+        hung.push(line_end_hangs(&line, mode));
         kept.push(line);
         received = false; // this line becomes the next boundary's receiver
     }

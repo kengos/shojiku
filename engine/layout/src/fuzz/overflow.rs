@@ -7,14 +7,16 @@
 //! `list` entry clamps its single line the same way. The harness runs all
 //! three over the body and asserts what each documents: the shrunk size
 //! stays between the floor and the authored size and fits whenever it is
-//! above the floor, and a clamped line is a prefix of the original that
-//! fits with its `…` and does not end in an opening bracket or quote.
+//! above the floor (the search counts the lines of the per-character
+//! estimate, which are never fewer than the wrapped ones), and a
+//! clamped line is a prefix of the original that fits with its `…` and
+//! does not end in an opening bracket or quote.
 
 use super::input::{Input, LENGTH};
 use crate::engine::{MIN_SHRINK_FONT_PT, clamp_line, clamp_with_ellipsis_checked, fit_font_size};
 use crate::fit::exceeds;
 use crate::font::{FontFace, RunOptions, run_width};
-use crate::wrap::{no_line_end, wrap_text_chain};
+use crate::wrap::{estimated_text_lines, no_line_end, wrap_text_chain};
 use shojiku_core::LineBreak;
 use shojiku_core::facts::{FONT_SIZE, LETTER_SPACING, LINE_HEIGHT};
 
@@ -118,6 +120,18 @@ impl Fit<'_> {
         )
     }
 
+    /// The line count the shrink search tests a size with.
+    fn estimated_lines(&self, content: &str, size: f64) -> usize {
+        estimated_text_lines(
+            self.faces,
+            content,
+            size,
+            self.width,
+            self.line_break,
+            self.letter_spacing,
+        )
+    }
+
     fn width_of(&self, text: &str) -> f64 {
         run_width(
             self.faces,
@@ -148,7 +162,11 @@ impl Fit<'_> {
             "shrinking the same input twice gave different sizes"
         );
         let fits = |size: f64| {
-            let lines = self.wrap(content, size).len();
+            let lines = self.estimated_lines(content, size);
+            assert!(
+                self.wrap(content, size).len() <= lines,
+                "the text wraps into more lines than the estimate"
+            );
             !exceeds(lines as f64 * size * line_height, avail_h)
         };
         if fits(self.size) {

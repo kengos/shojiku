@@ -22,6 +22,7 @@ fn columns(text: &str, max_down: f64, lb: LineBreak) -> Vec<String> {
         Mixed,
         HangingPunctuation::None,
         None,
+        TextSpacingTrim::SpaceAll,
     )
     .iter()
     .map(WrappedLine::text)

@@ -4,16 +4,17 @@
 //! the *joined* text — a Latin word crossing a span boundary still wraps
 //! as one word, and kinsoku moves characters across span edges.
 
+mod fill;
 mod token;
+mod unbroken;
 mod width;
-use token::{Token, tokenize};
-use width::{token_width, width_of};
+use fill::fill_paragraph;
+use unbroken::unbroken;
 
 use super::hang::apply_hang;
 use super::push_out::apply_kinsoku;
-use crate::fit::exceeds;
 use crate::font::FontFace;
-use shojiku_core::{HangingPunctuation, LineBreak, TextCombine, TextOrientation};
+use shojiku_core::{HangingPunctuation, LineBreak, TextCombine, TextOrientation, TextSpacingTrim};
 
 /// One styled input fragment: resolved text plus its measurement inputs
 /// (the span's face chain, clamped size, and letter spacing).
@@ -32,6 +33,10 @@ pub struct RichSpan<'a> {
     /// `all` the span's WHOLE content, matching the combined arrangement.
     /// `None` (and every horizontal span) measures per char.
     pub combine: Option<TextCombine>,
+    /// The block's `textSpacingTrim`, which the block builders shape each
+    /// run with. It counts in the drawn length only, not in the per-char
+    /// estimate.
+    pub trim: TextSpacingTrim,
 }
 
 /// One fragment of a wrapped line: the input-span index it came from and
@@ -79,8 +84,10 @@ impl WrappedLine {
 /// Same policy as the plain wrapper it generalizes: greedy fill, CJK
 /// chars break anywhere, an over-wide token hard-breaks per char, and
 /// [`LineBreak::Normal`] applies kinsoku per paragraph. A line fits until
-/// its summed advances [`exceeds`] `max_width`, so it may be 0.01pt wider.
-/// No hanging punctuation (see [`wrap_spans_hung`]).
+/// its summed advances exceed `max_width` ([`crate::fit::exceeds`]), so it
+/// may be 0.01pt wider. A paragraph that would break under that sum stays
+/// one line when its drawn length fits. No hanging punctuation (see
+/// [`wrap_spans_hung`]).
 pub fn wrap_spans(
     spans: &[RichSpan],
     max_width: f64,
@@ -104,6 +111,39 @@ pub fn wrap_spans_hung(
     line_break: LineBreak,
     hanging: HangingPunctuation,
 ) -> Vec<WrappedLine> {
+    wrap_paragraphs(spans, max_width, line_break, hanging, Measure::Drawn)
+}
+
+/// How many lines [`wrap_spans_hung`] gives, or more: a paragraph counts
+/// the lines its per-character estimate breaks it into, even when its drawn
+/// length fits. Nothing is shaped, so the `shrink` search can call it once
+/// for each size it tries.
+pub(crate) fn estimated_line_count(
+    spans: &[RichSpan],
+    max_width: f64,
+    line_break: LineBreak,
+    hanging: HangingPunctuation,
+) -> usize {
+    wrap_paragraphs(spans, max_width, line_break, hanging, Measure::Estimate).len()
+}
+
+/// The length that decides whether a paragraph breaks at all.
+#[derive(PartialEq)]
+enum Measure {
+    /// The sum of the per-character estimates, which the fill adds up.
+    Estimate,
+    /// The same, and then the drawn length of a paragraph that sum breaks
+    /// ([`unbroken`]).
+    Drawn,
+}
+
+fn wrap_paragraphs(
+    spans: &[RichSpan],
+    max_width: f64,
+    line_break: LineBreak,
+    hanging: HangingPunctuation,
+    measure: Measure,
+) -> Vec<WrappedLine> {
     let stream: Vec<Styled> = spans
         .iter()
         .enumerate()
@@ -111,10 +151,16 @@ pub fn wrap_spans_hung(
         .collect();
     let mut out: Vec<WrappedLine> = Vec::new();
     // `split` yields at least one (possibly empty) paragraph, and
-    // wrap_paragraph pushes at least one line — never-empty result.
+    // fill_paragraph pushes at least one line — never-empty result.
     for paragraph in stream.split(|&(c, _)| c == '\n') {
         let mut plines: Vec<Vec<Styled>> = Vec::new();
-        wrap_paragraph(spans, paragraph, max_width, &mut plines);
+        fill_paragraph(spans, paragraph, max_width, &mut plines);
+        if measure == Measure::Drawn
+            && plines.len() > 1
+            && let Some(line) = unbroken(spans, paragraph, max_width, hanging)
+        {
+            plines = vec![line];
+        }
         // Per-paragraph fixups: a prohibited char must not be pulled across
         // a `\n` boundary. Every mode but `anywhere` applies kinsoku.
         if line_break != LineBreak::Anywhere {
@@ -131,97 +177,9 @@ pub fn wrap_spans_hung(
     out
 }
 
-fn wrap_paragraph(
-    spans: &[RichSpan],
-    paragraph: &[Styled],
-    max_width: f64,
-    lines: &mut Vec<Vec<Styled>>,
-) {
-    if paragraph.is_empty() {
-        lines.push(Vec::new());
-        return;
-    }
-
-    let mut current: Vec<Styled> = Vec::new();
-    let mut current_width = 0.0_f64;
-
-    let push_line =
-        |current: &mut Vec<Styled>, current_width: &mut f64, lines: &mut Vec<Vec<Styled>>| {
-            let mut line = std::mem::take(current);
-            while line.last().is_some_and(|&(c, _)| c.is_whitespace()) {
-                line.pop();
-            }
-            lines.push(line);
-            *current_width = 0.0;
-        };
-
-    for token in tokenize(spans, paragraph) {
-        let (piece, atomic): (Vec<Styled>, bool) = match token {
-            Token::Word(w) => (w, false),
-            Token::Cjk(c) => (vec![c], false),
-            Token::All(a) => (a, true),
-            Token::Space(s) => {
-                // Spaces never start a new line; they just accumulate.
-                if !current.is_empty() {
-                    current_width += s.iter().map(|&sc| width_of(spans, sc)).sum::<f64>();
-                    current.extend(s);
-                }
-                continue;
-            }
-        };
-        let piece_width: f64 = token_width(spans, &piece);
-
-        // Note: an empty `current` always has width 0, so the two clauses
-        // collapse to "the piece fits the remaining space".
-        if !exceeds(current_width + piece_width, max_width) {
-            current.extend(piece);
-            current_width += piece_width;
-            continue;
-        }
-
-        if !exceeds(piece_width, max_width) || atomic {
-            // An atomic (`all`) token wider than the whole line still
-            // places whole on its own line: it draws as ONE cell, so a
-            // hard-break could only desynchronize measure and draw. The
-            // caller's overflow policy sees the oversized extent. (An
-            // oversized atomic token with nothing pending must not open
-            // an empty line first.)
-            if !current.is_empty() {
-                push_line(&mut current, &mut current_width, lines);
-            }
-            current.extend(piece);
-            current_width += piece_width;
-            continue;
-        }
-
-        // The token alone exceeds the line: hard-break char by char.
-        for sc in piece {
-            let cw = width_of(spans, sc);
-            // Thai clusters must not be cut on either side. A vowel or tone
-            // mark attaches to the character BEFORE it, so it never opens a
-            // line; a leading vowel (เ แ โ ใ ไ) is written before the
-            // consonant it belongs to, so a line never ends with one. Either
-            // break would draw the pair detached.
-            // The leading-vowel half is bounded to the PAIR: a vowel
-            // followed by another leading vowel is degenerate input (a
-            // vowel is always pronounced after a consonant), and holding
-            // those together too would let params drive one unbreakable
-            // line of any length.
-            let after_leading_vowel = current
-                .last()
-                .is_some_and(|&(c, _)| super::thai::is_thai_leading_vowel(c))
-                && !super::thai::is_thai_leading_vowel(sc.0);
-            let breakable = !super::thai::is_thai_combining(sc.0) && !after_leading_vowel;
-            if breakable && !current.is_empty() && exceeds(current_width + cw, max_width) {
-                push_line(&mut current, &mut current_width, lines);
-            }
-            current.push(sc);
-            current_width += cw;
-        }
-    }
-
-    // Trailing content (including whitespace-only lines) becomes a line.
-    push_line(&mut current, &mut current_width, lines);
+/// The characters of `run`, without their span tags.
+fn text_of(run: &[Styled]) -> String {
+    run.iter().map(|&(c, _)| c).collect()
 }
 
 /// Merges a line's styled chars into per-span pieces, in reading order.

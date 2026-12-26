@@ -3,8 +3,10 @@
 //! property it checks.
 
 use super::super::input::test_chain;
+use super::width::{drawn_length, slack, unit_starts};
 use super::*;
 use crate::wrap::RichPiece;
+use shojiku_core::TextSpacingTrim;
 
 fn line(span: usize, text: &str) -> WrappedLine {
     WrappedLine {
@@ -24,6 +26,7 @@ fn span<'a>(faces: &'a [&'a FontFace], text: &'a str) -> RichSpan<'a> {
         letter_spacing: 0.0,
         orient: None,
         combine: None,
+        trim: TextSpacingTrim::SpaceAll,
     }
 }
 
@@ -61,22 +64,84 @@ fn a_line_ending_in_a_full_stop_is_hung_under_force_end_without_moving_a_charact
 }
 
 #[test]
-fn vertical_text_and_negative_letter_spacing_skip_the_width_rule_but_several_spans_do_not() {
+fn combined_cells_and_negative_letter_spacing_skip_the_width_rule_but_vertical_text_does_not() {
+    let checked = |input: &str| wrap(test_chain(), input).width_checked;
+    assert!(!checked(
+        "w=40 lb=anywhere orient=mixed combine=digits2\n令和12年\n一月"
+    ));
+    assert!(!checked(
+        "w=40 lb=anywhere size=10,20 ls=-1\nab cd\u{1e}ef gh"
+    ));
+    assert!(!checked("w=40 lb=normal\nab cd"));
+    assert!(checked("w=40 lb=anywhere orient=mixed\n令和12年\n一月"));
+    assert!(checked("w=40 lb=anywhere size=10,20\nab cd\u{1e}ef gh"));
+    assert!(checked("w=40 lb=anywhere hang=allow-end\n国国国国、国"));
+}
+
+#[test]
+fn a_paragraph_kept_whole_passes_by_its_drawn_length() {
     let paths = wrap(
         test_chain(),
-        "w=40 lb=anywhere orient=mixed combine=digits2\n令和12年\n一月",
+        "w=45 size=10 lb=anywhere trim=trim-start\n（見出し）",
     );
-    assert!(!paths.width_checked);
-    let paths = wrap(
-        test_chain(),
-        "w=40 lb=anywhere size=10,20 ls=-1\nab cd\u{1e}ef gh",
+    assert!(paths.kept_whole && !paths.kept_whole_hung && !paths.over_wide);
+    // The trimmed brackets and the three characters are 40pt long, and the
+    // full stop hangs past the box.
+    for orient in ["", "orient=mixed"] {
+        let paths = wrap(
+            test_chain(),
+            &format!(
+                "w=40 size=10 lb=anywhere trim=trim-start hang=force-end {orient}\n（見出し）。"
+            ),
+        );
+        assert!(paths.kept_whole_hung && !paths.over_wide, "{orient}");
+    }
+}
+
+#[test]
+fn the_drawn_length_of_a_line_leaves_out_its_hung_character_alone() {
+    let faces: Vec<&FontFace> = test_chain().iter().collect();
+    let first = RichSpan {
+        trim: TextSpacingTrim::TrimStart,
+        ..span(&faces, "（国")
+    };
+    let spans = [
+        first,
+        RichSpan {
+            trim: TextSpacingTrim::TrimStart,
+            ..span(&faces, "（国）。")
+        },
+    ];
+    let mut line = WrappedLine {
+        pieces: vec![
+            RichPiece {
+                span: 0,
+                text: "（国".to_string(),
+            },
+            RichPiece {
+                span: 1,
+                text: "（国）。".to_string(),
+            },
+        ],
+        hung: false,
+    };
+    assert_eq!(drawn_length(&spans, &line), 50.0);
+    line.hung = true;
+    assert_eq!(drawn_length(&spans, &line), 40.0);
+}
+
+#[test]
+#[should_panic(expected = "overflows before its last unbreakable unit")]
+fn a_hung_line_whose_text_is_longer_than_the_box_panics() {
+    let faces: Vec<&FontFace> = test_chain().iter().collect();
+    let mut hung = line(0, "国国国。");
+    hung.hung = true;
+    assert_width(
+        &[span(&faces, "国国国。")],
+        &[hung],
+        19.0,
+        &mut WrapPaths::default(),
     );
-    assert!(!paths.width_checked);
-    let paths = wrap(
-        test_chain(),
-        "w=40 lb=anywhere size=10,20\nab cd\u{1e}ef gh",
-    );
-    assert!(paths.width_checked);
 }
 
 #[test]
@@ -129,6 +194,7 @@ fn a_line_past_the_box_by_less_than_the_overflow_slack_fits_it() {
     ] {
         let paths = wrap(test_chain(), input);
         assert!(paths.width_checked && !paths.over_wide, "{input}");
+        assert!(!paths.kept_whole, "{input}: fits by the estimate");
     }
 }
 
@@ -137,7 +203,12 @@ fn a_line_past_the_box_by_less_than_the_overflow_slack_fits_it() {
 fn a_line_past_the_box_by_more_than_the_overflow_slack_panics() {
     let faces: Vec<&FontFace> = test_chain().iter().collect();
     let text = "国国\u{0301}";
-    assert_width(&[span(&faces, text)], &[line(0, text)], 19.98);
+    assert_width(
+        &[span(&faces, text)],
+        &[line(0, text)],
+        19.98,
+        &mut WrapPaths::default(),
+    );
 }
 
 #[test]
@@ -193,7 +264,12 @@ fn a_hung_line_without_its_punctuation_panics() {
 #[should_panic(expected = "overflows before its last unbreakable unit")]
 fn a_line_overflowing_before_its_last_unit_panics() {
     let faces: Vec<&FontFace> = test_chain().iter().collect();
-    assert_width(&[span(&faces, "aaaa")], &[line(0, "aaaa")], 5.0);
+    assert_width(
+        &[span(&faces, "aaaa")],
+        &[line(0, "aaaa")],
+        5.0,
+        &mut WrapPaths::default(),
+    );
 }
 
 #[test]

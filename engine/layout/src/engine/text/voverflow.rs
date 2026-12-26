@@ -10,7 +10,7 @@
 use crate::fit::exceeds;
 use crate::font::vertical::char_down;
 use crate::font::{FontFace, RunOptions};
-use crate::wrap::{WrappedLine, wrap_vertical};
+use crate::wrap::{RichSpan, WrappedLine, estimated_line_count, hung_length, wrap_vertical};
 use shojiku_core::{HangingPunctuation, LineBreak, TextOrientation, TextSpacingTrim};
 
 // `MIN_SHRINK_FONT_PT` is read only by the unit tests of `voverflow.rs`
@@ -60,7 +60,23 @@ impl VWrap<'_> {
             self.orient,
             self.hanging,
             self.combine,
+            self.trim,
         )
+    }
+
+    /// How many columns the per-character estimate breaks `content` into:
+    /// [`Self::wrap`] gives as many or fewer.
+    fn estimated_columns(&self, content: &str, size: f64, max_down: f64) -> usize {
+        let span = RichSpan {
+            text: content,
+            faces: self.chain,
+            size,
+            letter_spacing: self.letter_spacing,
+            orient: Some(self.orient),
+            combine: self.combine,
+            trim: self.trim,
+        };
+        estimated_line_count(&[span], max_down, self.line_break, self.hanging)
     }
 }
 
@@ -78,26 +94,24 @@ pub(super) struct VColumn {
 }
 
 /// Wraps `content` into columns at `size` and measures each: the shaped
-/// extent (measure == draw) plus the hung-exclusion alignment basis (the
-/// hung char's per-char estimate, the same subtraction the horizontal
-/// plain path applies).
+/// extent (measure == draw) plus the hung-exclusion alignment basis (less
+/// the [`hung_length`], as on the horizontal plain path).
 pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64) -> Vec<VColumn> {
     v.wrap(content, size, max_down)
         .into_iter()
         .map(|line| {
             let text = line.text();
-            let extent = column_extent(v.chain, &text, size, v.orient, v.opts());
-            let hung_adv = if line.hung {
-                text.chars().next_back().map_or(0.0, |c| {
-                    char_down(v.chain, c, size, v.orient, v.letter_spacing)
-                })
+            let measure = |run: &str| column_extent(v.chain, run, size, v.orient, v.opts());
+            let extent = measure(&text);
+            let hung = if line.hung {
+                hung_length(&text, v.combine, &measure)
             } else {
                 0.0
             };
             VColumn {
                 line,
                 extent,
-                align_extent: align_extent(extent, hung_adv),
+                align_extent: align_extent(extent, hung),
             }
         })
         .collect()
@@ -107,7 +121,8 @@ pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64
 /// column count fits `content_w` (the column width scales as
 /// `size * lh_mult`). Returns the floor even if it still overflows — the
 /// caller detects that by re-measuring and warns. Each probe is one
-/// wrap pass; [`largest_fitting_size`], the bisection the horizontal fit
+/// wrap pass by the per-character estimate;
+/// [`largest_fitting_size`], the bisection the horizontal fit
 /// (`fit_font_size`) also calls, bounds the number of probes.
 pub(super) fn fit_columns_size(
     v: &VWrap,
@@ -118,8 +133,8 @@ pub(super) fn fit_columns_size(
     max_down: f64,
 ) -> f64 {
     let fits = |size: f64| {
-        let columns = v.wrap(content, size, max_down);
-        !exceeds(columns.len() as f64 * size * lh_mult, content_w)
+        let columns = v.estimated_columns(content, size, max_down);
+        !exceeds(columns as f64 * size * lh_mult, content_w)
     };
     largest_fitting_size(base_size, &fits)
 }

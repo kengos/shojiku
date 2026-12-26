@@ -53,6 +53,12 @@ fn push_word(word: Vec<Styled>, tokens: &mut Vec<Token>) {
     tokens.push(Token::Word(rest.to_vec()));
 }
 
+/// Whether a char is a space the fill may drop at the edge of a line. One
+/// in an `all` cell is not: it belongs to the cell.
+pub(super) fn is_space(spans: &[RichSpan], (c, si): Styled) -> bool {
+    !is_all(spans, si) && matches!(c, ' ' | '\t')
+}
+
 pub(super) fn tokenize(spans: &[RichSpan], paragraph: &[Styled]) -> Vec<Token> {
     let mut tokens = Vec::new();
     let mut word: Vec<Styled> = Vec::new();
@@ -88,7 +94,7 @@ pub(super) fn tokenize(spans: &[RichSpan], paragraph: &[Styled]) -> Vec<Token> {
             continue;
         }
         flush_all(&mut all, &mut tokens);
-        if c == ' ' || c == '\t' {
+        if is_space(spans, (c, si)) {
             flush_word(&mut word, &mut tokens);
             space.push((c, si));
         } else if is_cjk(c) {

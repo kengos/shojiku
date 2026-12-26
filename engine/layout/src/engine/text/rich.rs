@@ -121,6 +121,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 letter_spacing: s.letter_spacing,
                 orient: None,
                 combine: None,
+                trim: computed.text_spacing_trim,
             })
             .collect();
         let wrapped = wrap_spans(&rich, content_w, computed.line_break);

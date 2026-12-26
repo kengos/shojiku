@@ -6,7 +6,7 @@
 use crate::font::{FontFace, RunOptions, run_width};
 use crate::style::ComputedStyle;
 use crate::tree::TextLine;
-use crate::wrap::{WrappedLine, wrap_text_chain_hung};
+use crate::wrap::{WrappedLine, hung_length, wrap_text_chain_hung};
 
 /// Wraps plain text with the block's line-break and hanging-punctuation
 /// settings, giving each line's hung flag. Shared by the initial wrap and
@@ -27,6 +27,7 @@ pub(super) fn wrap_plain(
         computed.line_break,
         letter_spacing,
         computed.hanging_punctuation,
+        computed.text_spacing_trim,
     )
 }
 
@@ -51,24 +52,21 @@ pub(super) struct LineLayout<'a> {
 /// [`WrappedLine`]s whole — text and `hung` travel together, so an overflow
 /// policy can never update one without the other.
 pub(super) fn positioned_lines(lines: Vec<WrappedLine>, g: &LineLayout) -> Vec<TextLine> {
+    let opts = RunOptions {
+        letter_spacing: g.letter_spacing,
+        trim: g.computed.text_spacing_trim,
+        line_start: true,
+        combine: None,
+    };
     lines
         .into_iter()
         .enumerate()
         .map(|(i, line)| {
             let text = line.text();
-            let line_w = run_width(
-                g.faces,
-                &text,
-                g.size,
-                RunOptions {
-                    letter_spacing: g.letter_spacing,
-                    trim: g.computed.text_spacing_trim,
-                    line_start: true,
-                    combine: None,
-                },
-            );
+            let measure = |run: &str| run_width(g.faces, run, g.size, opts);
+            let line_w = measure(&text);
             let align_w = if line.hung {
-                (line_w - trailing_advance(g.faces, &text, g.size, g.letter_spacing)).max(0.0)
+                (line_w - hung_length(&text, None, &measure)).max(0.0)
             } else {
                 line_w
             };
@@ -84,32 +82,3 @@ pub(super) fn positioned_lines(lines: Vec<WrappedLine>, g: &LineLayout) -> Vec<T
         })
         .collect()
 }
-
-/// Advance of a line's last character (the hung punctuation), to exclude it
-/// from the alignment width. Zero for an empty line.
-///
-/// Measured UNTRIMMED (`spacing_only`) and subtracted from a trimmed
-/// `line_w` — correct only because the trim pass never trims a line-END
-/// Close glyph: `font/shape/trim.rs` trims a Close only when the NEXT
-/// glyph is fullwidth punctuation, and a hung char is by definition last.
-/// If line-end trimming (JLREQ) ever lands there, this measure must learn
-/// the same trim or the alignment width drifts.
-pub(super) fn trailing_advance(
-    chain: &[&FontFace],
-    text: &str,
-    size: f64,
-    letter_spacing: f64,
-) -> f64 {
-    match text.chars().next_back() {
-        Some(c) => run_width(
-            chain,
-            &c.to_string(),
-            size,
-            RunOptions::spacing_only(letter_spacing),
-        ),
-        None => 0.0,
-    }
-}
-
-#[cfg(test)]
-mod tests;
