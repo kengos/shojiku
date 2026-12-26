@@ -2,7 +2,7 @@
 // one row. A closed picker's chip is the whole state of the field, so a reader
 // who cannot tell two swatches apart would otherwise have to open the palette
 // to learn what is set. Value in, value out: the decoration tab's cascade field
-// and the catalog section's colour widget both draw through it.
+// draws the row, and the catalog section's colour widget `ColorValue` alone.
 
 import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';

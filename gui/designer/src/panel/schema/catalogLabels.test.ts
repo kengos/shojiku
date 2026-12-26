@@ -14,7 +14,7 @@ import { INHERITED_STYLE_FIELDS } from '../defaultsModel';
 import { STYLE_FIELDS } from '../styleFieldSpecs';
 import { styleOptionLabel } from '../styleLabels';
 import { COMPOSITES } from './composites';
-import { blocksOf, FIELD_GROUPS, rowsOf } from './fieldGroups';
+import { blocksOf, FIELD_GROUPS } from './fieldGroups';
 import { editedField } from './widgets';
 
 const en = CATALOG.en.chrome;
@@ -137,7 +137,7 @@ describe('the group table', () => {
   });
 });
 
-describe('blocksOf / rowsOf', () => {
+describe('blocksOf', () => {
   const key = (item: string) => item;
 
   it('puts ungrouped keys first, groups in table order, and drops an empty group', () => {
@@ -158,16 +158,5 @@ describe('blocksOf / rowsOf', () => {
     expect(blocksOf(['opacity'], key)).toEqual([
       { titleKey: undefined, ruled: false, items: ['opacity'] },
     ]);
-  });
-
-  it('pairs two short items per row and gives anything else a row of its own', () => {
-    const short = (item: string) => item.startsWith('s');
-    expect(rowsOf(['s1', 's2', 's3', 'w1', 's4', 's5'], short)).toEqual([
-      ['s1', 's2'],
-      ['s3'],
-      ['w1'],
-      ['s4', 's5'],
-    ]);
-    expect(rowsOf(['w1', 's1'], short)).toEqual([['w1'], ['s1']]);
   });
 });

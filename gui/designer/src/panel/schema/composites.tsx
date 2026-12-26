@@ -10,8 +10,7 @@
 
 import { useI18n } from '../../i18n/context';
 import { type Decoration, decorationOf } from '../../text/spanRuns';
-import { FIELD_LABEL } from '../../ui/chrome';
-import { SelectField } from '../choiceFields';
+import { SelectInput } from '../choiceFields';
 import { DecorationBoxes } from '../DecorationBoxes';
 import { styleOptionLabel } from '../styleLabels';
 import { withAuthored } from '../TextLookFields';
@@ -25,29 +24,32 @@ import type { Shown, Widget, WidgetProps } from './widgetTypes';
  * wire value. Either order of the two-line value reads as both; clearing both
  * removes the key, and on an engine that takes one line at a time ticking one
  * box clears the other (`toggledDecoration`, as on the decoration tab). */
-function TextDecorationControl({ label, shown = 'none', context, onShown }: WidgetProps) {
+function TextDecorationControl({ shown = 'none', context, onShown }: WidgetProps) {
   const current = shown as Decoration;
   const combined = combinedDecorationOffered(context.capabilities);
   return (
-    <fieldset className="mb-2 block border-0 p-0" aria-label={label}>
-      <legend className={FIELD_LABEL}>{label}</legend>
-      <DecorationBoxes
-        current={current}
-        onToggle={(line) => onShown(toggledDecoration(current, line, combined))}
-      />
-    </fieldset>
+    <DecorationBoxes
+      current={current}
+      onToggle={(line) => onShown(toggledDecoration(current, line, combined))}
+    />
   );
 }
 
 /** `TextCombineUpright`: the tate-chu-yoko select over the token codec the
  * typesetting section uses (`{ digits: N }` is the `digitsN` row; a shape the
  * engine cannot parse is its own row, so the unset row can remove it). */
-function TextCombineUprightControl({ field, label, shown = '', context, onShown }: WidgetProps) {
+function TextCombineUprightControl({
+  field,
+  controlId,
+  shown = '',
+  context,
+  onShown,
+}: WidgetProps) {
   const { t } = useI18n();
   const token = shown as string;
   return (
-    <SelectField
-      label={label}
+    <SelectInput
+      id={controlId}
       value={token}
       options={withAuthored(typesettingOptions('textCombineUpright', context.capabilities), token)}
       noneLabel={noneLabelOf(t, field, context)}
@@ -61,7 +63,7 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
   [
     'TextDecoration',
     {
-      short: false,
+      row: 'group',
       // A spelling `decorationOf` cannot read (`overline`) draws as no line,
       // which is also how `none` and unset draw: none of them can be shown.
       decode: (value: unknown) => (typeof value === 'string' ? decorationOf(value) : null),
@@ -72,7 +74,7 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
   [
     'TextCombineUpright',
     {
-      short: true,
+      row: 'input',
       decode: combineToken,
       encode: (shown: Shown) => (shown === '' ? undefined : combineValue(shown as string)),
       Control: TextCombineUprightControl,

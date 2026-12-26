@@ -47,9 +47,7 @@ describe('SchemaGallery', () => {
     renderGallery();
     const region = screen.getByRole('region', { name: 'number — lineHeight (style)' });
     expect(
-      within(region)
-        .getAllByRole('group')
-        .map((g) => g.getAttribute('aria-label')),
+      Array.from(region.querySelectorAll('fieldset'), (row) => row.getAttribute('aria-label')),
     ).toEqual(['unset', 'set', 'unshowable', 'out of range']);
   });
 

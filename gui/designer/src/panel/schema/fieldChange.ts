@@ -1,0 +1,32 @@
+// What the display an author leaves a control in writes to the edited object:
+// one `FieldEdit`, or nothing. A display that does not move the value writes
+// nothing: a refused entry, a pick of the current option and a blur over the
+// same display (`12.0` over `12`, `12` over the number 12). Emptying a required
+// key (a declaration's `key`) writes nothing either: removing it would leave an
+// object that no longer parses.
+
+import type { CatalogField } from '@shojiku/designer-core';
+import { type FieldEdit, sameValue } from './fieldEdit';
+import type { Shown, Widget } from './widgetTypes';
+
+/** One field with a control, as the edited object holds it. */
+export interface FieldPlace {
+  /** The field as its control edits it (`editedField`). */
+  readonly field: CatalogField;
+  readonly widget: Pick<Widget, 'decode' | 'encode'>;
+  /** The object's own value; `undefined` when unset. */
+  readonly value: unknown;
+}
+
+/** The edit that leaves the field showing `next`; `null` for no edit. */
+export function fieldChange({ field, widget, value }: FieldPlace, next: Shown): FieldEdit | null {
+  const wire = widget.encode(next, field);
+  if (wire === null || sameValue(value, wire)) {
+    return null;
+  }
+  const moved =
+    wire === undefined
+      ? !field.required
+      : value === undefined || widget.decode(wire) !== widget.decode(value);
+  return moved ? { keys: [field.key], value: wire } : null;
+}

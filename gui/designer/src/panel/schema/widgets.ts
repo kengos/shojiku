@@ -1,17 +1,28 @@
 // The widget registry: each catalog kind (`FieldSpec`) to the panel control
 // that edits it. A `sides` key (one value, or a per-side map) takes its
 // one-value arm's control; a `composite` takes the editor `COMPOSITES` holds
-// for its type. A `map` or `opaque` key has no control here — a value it holds
+// for its type. A `ref` takes the picker of the kind it names, where the host
+// offers one. A `map` or `opaque` key has no control here — a value it holds
 // is shown on the read-only row.
 
 import type { CatalogField, FieldSpec } from '@shojiku/designer-core';
 import { COMPOSITES } from './composites';
 import { MEASURE, PERCENT } from './numericControls';
-import { BOOLEAN, COLOR, ENUM, REF, TEXT } from './scalarControls';
-import type { Widget } from './widgetTypes';
+import { BOOLEAN, COLOR, DATA_KEY, ENUM, FORMAT, TEXT } from './scalarControls';
+import type { RefOptions, Widget } from './widgetTypes';
 
-/** The control for a kind; `undefined` where the section has none. */
-export function widgetFor(spec: FieldSpec): Widget | undefined {
+/** The control for a name defined elsewhere: the picker of its kind where the
+ * host offers one, else plain text. */
+function refWidget(ref: string, refs: RefOptions): Widget {
+  if (ref === 'dataKey' && refs.dataKey !== undefined) {
+    return DATA_KEY;
+  }
+  return ref === 'format' && refs.format !== undefined ? FORMAT : TEXT;
+}
+
+/** The control for a kind; `undefined` where the section has none. `refs`: the
+ * pickers the host offers. */
+export function widgetFor(spec: FieldSpec, refs: RefOptions = {}): Widget | undefined {
   switch (spec.kind) {
     case 'enum':
       return ENUM;
@@ -25,11 +36,11 @@ export function widgetFor(spec: FieldSpec): Widget | undefined {
     case 'color':
       return COLOR;
     case 'ref':
-      return REF;
+      return refWidget(spec.ref, refs);
     case 'text':
       return TEXT;
     case 'sides':
-      return widgetFor(spec.scalar);
+      return widgetFor(spec.scalar, refs);
     case 'composite':
       return COMPOSITES.get(spec.name);
     case 'map':

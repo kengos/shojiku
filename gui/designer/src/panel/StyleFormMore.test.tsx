@@ -91,9 +91,10 @@ describe('the named-style form’s More settings', () => {
     render(<Harness source={source()} />);
     const dialog = openForm();
     fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));
-    for (const label of ['Letter spacing', 'Line-break rules', 'Opacity', 'Border color']) {
+    for (const label of ['Letter spacing', 'Line-break rules', 'Opacity']) {
       expect(within(dialog).getByLabelText(label)).toBeTruthy();
     }
+    expect(within(dialog).getByRole('button', { name: 'Border color' })).toBeTruthy();
     expect((within(dialog).getByLabelText('Letter spacing') as HTMLInputElement).value).toBe('');
     expect(within(dialog).getByText('Border')).toBeTruthy();
   });
@@ -138,7 +139,7 @@ describe('the named-style form’s More settings', () => {
     expect(
       within(dialog).getByText("Each side has its own border. This can't be changed here."),
     ).toBeTruthy();
-    expect(within(dialog).queryByLabelText('Border color')).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: 'Border color' })).toBeNull();
     fireEvent.change(within(dialog).getByLabelText('Line-break rules'), {
       target: { value: 'loose' },
     });

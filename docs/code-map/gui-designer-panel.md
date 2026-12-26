@@ -1044,11 +1044,12 @@ presence is not a text binding.
   passes when the matcher accepts everything.
 - **A field = a label layout + an input component that draws no label.** The
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
-  `FormatPickerInput` take a required `id`; `SelectInput` and `CheckInput` an
-  optional one (their old fields wrap them in the `<label>`); `ColorValue` names
+  `FormatPickerInput` and `CheckInput` take a required `id`; `SelectInput` an
+  optional one (`SelectField` wraps it in the `<label>`); `ColorValue` names
   its own button with `label`. `StepperField`, `TextField`, `SelectField`,
   `PanelColorRow`, `FieldPicker` and `FormatPicker` are those inputs with the
-  label above. `panel/labellessInputs.test.tsx`: what each input draws in each
+  label above; the catalog-driven section puts the inputs in `ui/PanelRow`.
+  `panel/labellessInputs.test.tsx`: what each input draws in each
   state.
 - `panel/StepperInput.tsx` (+ `panel/StepperField.tsx`, it under `LabelAbove`
   with the optional `?`) — length/number input + ▲▼, the numeric primitive
@@ -1175,7 +1176,7 @@ presence is not a text binding.
   container cell), then the ordinary path-generic fields pointed at the
   frame — `EdgeFields` (padding, `FRAME_PADDING_RULES`), the fill
   `PanelColorField` (`style.backgroundColor`; its label + swatch + words row
-  is `PanelColorRow.tsx` (`ColorValue` is the swatch and words alone), value in / value out, shared with the catalog
+  is `PanelColorRow.tsx`, value in / value out; its `ColorValue`, the swatch and words alone, is also the catalog
   section's colour widget), `BorderEditor`
   (`style.border`), `OverflowField` (`style.overflow`, which a repeat cell
   and a card honour) and `OpacityField` — and the jump back to the owner.
@@ -2414,7 +2415,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   node's comments / `putValue` for a map), a DRAFT host keeps it until its
   own save. Also the reads every field shares: `valueAt` (own keys only),
   `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
-  changed-guard the section applies to every report.
+  first changed-guard of `fieldChange`.
 - `schema/entries.ts` — what a typed or stepped numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
   numeral → number, an absolute length as typed, out of bounds → `null`, an
@@ -2428,12 +2429,16 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   section: `unset` `blank` | `initial` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
   placeholders and 「未設定（…）」 — plus `capabilities` and the `refs`
-  picker options) and `Widget` (`short`, `decode`, `encode`, `Control`): a
-  widget is a CODEC between the wire value and what its control draws
+  picker options) and `Widget` (`row`, `wide`, `decode`, `encode`,
+  `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
+  and the colour swatch, else `input`); `wide` puts the control below the
+  label at full width, for the data-key and format pickers only (their open
+  list is as wide as the input). A widget is a CODEC between the wire value and what its control draws
   (`Shown`, always a primitive). `decode` is the display a present value draws
   as (`null` = none); `encode` the wire value a display authors (`undefined` =
   the unset display, removes; `null` = refused). A control is handed a
-  display and reports one; it never sees the wire value.
+  display and reports one; it never sees the wire value, and draws no label
+  (an `input` row's control takes `controlId`).
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
   widget. `sides` takes its one-value arm's control (`editedField`), a
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /
@@ -2447,12 +2452,12 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip). `schema/scalarControls.tsx` holds the select
   (`withAuthored`, `styleOptionLabel`; any string decodes), text and
-  reference (`scalarText` / `textEntry`; `FieldPicker` / `FormatPicker`
-  where `refs` carries that kind, else text), colour (`PanelColorRow`, shared
-  with the decoration tab's `PanelColorField`; decodes only what the chip's
+  the data-key and format pickers (`scalarText` / `textEntry`; `widgetFor`
+  takes the host's `refs` and gives a `ref` its picker where they carry that
+  kind, else text), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
   checkbox (`CheckInput`; unset shows the initial's state, which is the unset display);
-  `schema/numericControls.tsx` the `StepperField` ones (length with the
+  `schema/numericControls.tsx` the `StepperInput` ones (length with the
   `pt` badge + `stepper.unitHint` and number, both encoded under the
   catalog's bounds, an unset one stepping from its initial placeholder; the fraction shown as % through `opacityPercent` /
   `fractionFromPercent`).
@@ -2470,19 +2475,22 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   table (字間・下線 / 枠線 / 上下の位置とはみ出し / 縦書き・禁則, then opacity
   under a rule with no heading — 透明度 would read inverted), held by
   `catalogLabels.test.ts`'s partition over every key a style disclosure can
-  list; `blocksOf` (ungrouped keys first, empty groups dropped) and `rowsOf`
-  (two short controls per row).
+  list; `blocksOf` (ungrouped keys first, empty groups dropped).
 - `schema/ReadOnlyRow.tsx` — a value the control cannot show (`shows` is
   false, or a kind with no control): the label, that it cannot be shown or
-  changed here, and where to edit it (the template file). The border sentence
+  changed here, and where to edit it (the template file), in a `wide`
+  `PanelRow` group. The border sentence
   is for a per-side map only (a plain record; an array gets the generic one). Writes nothing; the value survives edits around
   it. A key with no control and no value draws nothing.
 - `schema/SchemaFields.tsx` — the renderer: places each field (control /
-  read-only / nothing), lays the blocks out, encodes the display a control
-  reports, and reports a `FieldEdit` only when the value moves — a refused
-  entry, a re-pick and a blur over the same display (`12` over the number
-  12) report nothing, the guard derived from `decode` like `shows`; emptying
-  a `required` field (a declaration's `key`) reports nothing either.
+  read-only / nothing) and lays the blocks out, one row per field.
+  `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
+  label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
+  the display a control was left in → a `FieldEdit`, or `null` for no edit).
+  Only a moved value is an edit: a refused entry, a re-pick and a blur over
+  the same display (`12` over the number 12) are not, the guard derived from
+  `decode` like `shows`; emptying a `required` field (a declaration's `key`)
+  is not either.
 - `schema/listedFields.ts` — what a surface lists: `listedFields(surface,
   owned)` = `surfaceFields` less the owned keys (each surface's ONE
   owned-keys function, read off the table its rows render from), and
@@ -2510,7 +2518,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   values never written back). Not named `schemaGallery.ts`: on a
   case-insensitive filesystem an import of `./SchemaGallery` without an
   extension finds that `.ts` file before `SchemaGallery.tsx`.
-- Tests: `fieldEdit.test.ts` (pure), `catalogLabels.test.ts` (every key a
+- Tests: `fieldEdit.test.ts` and `fieldChange.test.ts` (pure), `catalogLabels.test.ts` (every key a
   surface can list has an en label, every style enum spelling a word, the
   new strings in all six catalogs, the group partition),
   `SchemaFields.test.tsx` (one case per kind on the real named-style fields
@@ -2518,7 +2526,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   nothing, undo byte-identical; out-of-set enum; per-side map read-only;
   one value per `shows` leg on the read-only row),
   `SchemaFieldKinds.test.tsx` (boolean / ref / map / opaque / unknown
-  composite over fixture fields; a number stepped from its initial and `-0`; `overflowText` with its `+{count}`
+  composite over fixture fields; what each control draws while unset and where
+  its row puts it; a number stepped from its initial and `-0`; `overflowText` with its `+{count}`
   initial), `SchemaDisclosure.test.tsx` (the closed/count/open legs, opening
   authors nothing, and the draft host: nothing written until save, then one
   undo step). The two hosts are `testkit/schemaHost.tsx`.
