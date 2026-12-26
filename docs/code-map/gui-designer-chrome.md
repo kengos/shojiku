@@ -637,8 +637,10 @@ is Tailwind utilities over the `--sj-*` tokens.
   indistinguishable at low acuity, and the name has to keep naming the
   ACTION when the visible text is a noun.
 - `ui/PanelRow.tsx` — one row of a panel: the label left, the control right
-  (columns 88px / up to 200px / 20px, the last kept empty for a button at the
-  end of the row), or with `wide` the control below at full width. The children are a
+  (columns 88px / up to 200px / 20px, the last for `action`, one button that acts
+  on the row; kept empty without one), or with `wide` the control below at full
+  width and `action` on the label's line, in the same column. In both the button
+  comes after the control in the DOM, so in the tab order. The children are a
   function of `{ controlId, labelId, describedBy }`; `kind: 'input'` ties the
   `<label>` to `controlId`, `kind: 'group'` names a `role="group"` with
   `labelId`. Knows no value and no key; the label-less inputs that go in it are

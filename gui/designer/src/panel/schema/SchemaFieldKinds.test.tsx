@@ -59,20 +59,28 @@ describe('a boolean key', () => {
     expect(doc()).toBe(src);
   });
 
-  it('shows a string, and a value equal to the initial, on the read-only row', () => {
+  it('edits a written value that equals the initial, and removes it on the second click', () => {
+    const src = source('color: true');
+    render(<LiveHost source={src} fields={[field('color', { kind: 'boolean' }, true)]} />);
+    const box = screen.getByRole('checkbox', { name: 'Color' }) as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    fireEvent.click(box);
+    expect(doc()).toContain('color: false');
+    fireEvent.click(box);
+    expect(doc()).toBe(source());
+  });
+
+  it('shows a string on the read-only row', () => {
     render(
       <LiveHost
-        source={source("lineHeight: 'true'", 'color: true')}
-        fields={[
-          field('lineHeight', { kind: 'boolean' }),
-          field('color', { kind: 'boolean' }, true),
-        ]}
+        source={source("lineHeight: 'true'")}
+        fields={[field('lineHeight', { kind: 'boolean' })]}
       />,
     );
     expect(screen.queryAllByRole('checkbox')).toEqual([]);
     expect(
-      screen.getAllByText("This setting has a value that can't be shown or changed here."),
-    ).toHaveLength(2);
+      screen.getByText("This setting has a value that can't be shown or changed here."),
+    ).toBeTruthy();
   });
 });
 
@@ -199,7 +207,7 @@ describe('the place of the control', () => {
           context={{ unset: 'blank', refs }}
         />,
       );
-      const beside = container.querySelector('[class*="grid-cols-"]') !== null;
+      const beside = container.querySelector('[class*="grid-cols-[5.5rem"]') !== null;
       unmount();
       return beside ? 'beside' : 'below';
     };

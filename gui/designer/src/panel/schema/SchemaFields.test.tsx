@@ -114,9 +114,8 @@ describe('an enum key', () => {
     ).toHaveLength(3);
   });
 
-  it('shows a value with no display, the unset display, or one that would not author it back on the read-only row', () => {
+  it('shows a value with no display, or one that would not author it back on the read-only row', () => {
     const cases: readonly [string, string][] = [
-      ['textDecoration', 'none'],
       ['textDecoration', 'overline'],
       ['textDecoration', '5'],
       ['opacity', '2'],
@@ -271,6 +270,15 @@ describe('a key that also takes a per-side map', () => {
 });
 
 describe('the composites', () => {
+  it('edits a written none as two empty boxes', () => {
+    const src = source('textDecoration: none');
+    render(<LiveHost source={src} fields={fields('textDecoration')} />);
+    const boxes = screen.getAllByRole('checkbox') as HTMLInputElement[];
+    expect(boxes.map((box) => box.checked)).toEqual([false, false]);
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Underline' }));
+    expect(changed(src)).toEqual(['    textDecoration: underline', '    textDecoration: none']);
+  });
+
   it('ticks the two decoration lines into one value, and clearing both removes the key', () => {
     const src = source();
     render(<LiveHost source={src} fields={fields('textDecoration')} />);
@@ -371,7 +379,7 @@ describe('text', () => {
 describe('layout', () => {
   /** The labels in each row that places its control beside the label. */
   function rows(container: HTMLElement): (string | null)[][] {
-    return Array.from(container.querySelectorAll('[class*="grid-cols-"]'), (row) =>
+    return Array.from(container.querySelectorAll('[class*="grid-cols-[5.5rem"]'), (row) =>
       Array.from(row.querySelectorAll('label'), (label) => label.textContent),
     );
   }

@@ -1113,6 +1113,7 @@ export const en: LanguageCatalog = {
     'panel.schema.readOnly.sides': "Each side has its own border. This can't be changed here.",
     'panel.schema.readOnly.value': "This setting has a value that can't be shown or changed here.",
     'panel.schema.readOnly.where': 'You can edit it in the template file (YAML).',
+    'panel.schema.clear': 'Clear {field}',
     'panel.field.key': 'Data key',
     'panel.field.scope': 'Reads from',
     'panel.binding.scope.element': 'Each row',

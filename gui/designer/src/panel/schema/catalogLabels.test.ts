@@ -54,7 +54,7 @@ describe('labels', () => {
           .concat(['overflowText', 'bindings'])
           .some((field) => key === `panel.field.${field}`),
     );
-    expect(added).toHaveLength(16);
+    expect(added).toHaveLength(17);
     for (const [language, catalog] of Object.entries(CATALOG)) {
       expect([language, added.filter((key) => !Object.hasOwn(catalog.chrome, key))]).toEqual([
         language,
@@ -99,6 +99,21 @@ describe('the list declaration cards', () => {
         [],
       ]);
     }
+  });
+
+  it('name the button that clears a setting after its field in all six languages', () => {
+    const names = Object.entries(CATALOG).map(([language, catalog]) => [
+      language,
+      catalog.chrome['panel.schema.clear'],
+    ]);
+    expect(Object.fromEntries(names)).toEqual({
+      en: 'Clear {field}',
+      ja: '「{field}」の設定を消す',
+      'zh-cn': '清除“{field}”的设置',
+      'zh-tw': '清除「{field}」的設定',
+      hi: '“{field}” की सेटिंग हटाएँ',
+      fil: 'Alisin ang setting na “{field}”',
+    });
   });
 
   it('show the literal braces their copy names', () => {

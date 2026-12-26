@@ -353,7 +353,10 @@ definitions
   content tab, where the `bindings:` declarations get a disclosure of their
   own), one row per key: the label left, the control right, and only the
   data-key and format pickers and a value that cannot be changed there below
-  their label; each surface states the keys it owns in one function read off the
+  their label. A row whose key is set has an × that removes the key, a value that
+  cannot be changed there included; a required key has none. The focus then goes
+  to the row's first control, to the next row's where the row went away with its
+  value, and to the disclosure's heading after the last row. Each surface states the keys it owns in one function read off the
   table its rows render from. The panel may edit a deliberate SUBSET,
   but every key and value it does carry must be one the parser accepts,
   and a spelling the engine has retired must fail a gate rather than

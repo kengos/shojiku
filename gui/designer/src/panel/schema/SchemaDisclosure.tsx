@@ -6,13 +6,13 @@
 // state is component state and never reaches the template; a surface with no
 // field to list draws nothing.
 
-import { type ReactNode, useId, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context';
 import { DisclosureToggle } from '../DisclosureToggle';
 import { setCount } from './fieldEdit';
 import { SchemaFields, type SchemaFieldsProps } from './SchemaFields';
 
-export interface SchemaDisclosureProps extends SchemaFieldsProps {
+export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'fallbackFocus'> {
   /** A note under the fields, shown while open (what a listed key does when
    * the label alone cannot say it). */
   readonly footer?: ReactNode;
@@ -22,6 +22,7 @@ export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosurePr
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
+  const heading = useRef<HTMLButtonElement>(null);
   const { fields, values } = props;
   if (fields.length === 0) {
     return null;
@@ -33,6 +34,7 @@ export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosurePr
   return (
     <div className="mt-2">
       <DisclosureToggle
+        buttonRef={heading}
         open={open}
         bodyId={bodyId}
         title={
@@ -42,7 +44,7 @@ export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosurePr
       />
       {open ? (
         <div id={bodyId} className="mt-1">
-          <SchemaFields {...props} />
+          <SchemaFields {...props} fallbackFocus={heading} />
           {footer}
         </div>
       ) : null}

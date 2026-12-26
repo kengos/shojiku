@@ -1,13 +1,16 @@
 // One field of the catalog-driven section as a row: its label and its control,
 // or the read-only row for a value no control here can show. A control draws a
 // display, never the wire value; the row reports what the display the author
-// leaves writes (`fieldChange`), and nothing where it writes nothing.
+// leaves writes (`fieldChange`), and nothing where it writes nothing. A row with
+// a value has the button that removes it, except on a required key: without it
+// the object no longer parses.
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { PanelRow } from '../../ui/PanelRow';
 import { record } from '../../wire/record';
-import { fieldChange } from './fieldChange';
+import { ClearButton } from './ClearButton';
+import { fieldChange, unsetDisplay } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
@@ -25,26 +28,33 @@ export interface FieldRowProps {
   readonly placed: Placed;
   readonly context: SchemaContext;
   readonly onEdit: (edit: FieldEdit) => void;
+  /** Remove the key. Not an `onEdit`: the button goes away with the value, so the
+   * section also moves the focus. */
+  readonly onClear: () => void;
 }
 
-export function FieldRow({ placed, context, onEdit }: FieldRowProps) {
+export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   const { t } = useI18n();
   const { field, widget, value } = placed;
   const label = t(`panel.field.${field.key}`);
+  const action =
+    value === undefined || field.required ? undefined : (
+      <ClearButton field={label} onClear={onClear} />
+    );
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.
     const sides = field.spec.kind === 'sides' && record(value) !== undefined;
-    return <ReadOnlyRow label={label} sides={sides} />;
+    return <ReadOnlyRow label={label} sides={sides} action={action} />;
   }
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
   const onShown = (next: Shown) => {
-    const edit = fieldChange({ field, widget, value }, next);
+    const edit = fieldChange({ field, widget, value }, next, unsetDisplay(field, widget));
     if (edit !== null) {
       onEdit(edit);
     }
   };
   return (
-    <PanelRow label={label} kind={widget.row} wide={widget.wide}>
+    <PanelRow label={label} kind={widget.row} wide={widget.wide} action={action}>
       {({ controlId }) => (
         <widget.Control
           field={field}
