@@ -2,9 +2,10 @@
 // a key at another value, as an engine release would, and expects the panel to
 // follow: what a field states while unset, and which pick is written as nothing.
 
+import { Editor } from '@shojiku/designer-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useEditor } from '../editor/useEditor';
+import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { AlignControl } from '../toolbar/AlignControl';
 import { alignedValue, alignWire } from '../toolbar/wire';
@@ -12,6 +13,7 @@ import { BorderDiagram } from './BorderDiagram';
 import { readBorder } from './borderModel';
 import { edgeOps } from './borderOps';
 import { DocumentDefaults } from './DocumentDefaults';
+import { sectionSummaries } from './docSections';
 import { lineStyleOps, readLineStyle } from './lineModel';
 import { PropertyPanel } from './PropertyPanel';
 import { borderSummary } from './tableDecorationSummaries';
@@ -222,5 +224,22 @@ describe('the document’s default text', () => {
     release.root = { color: '#1d4ed8' };
     const { container } = render(<Defaults />);
     expect(container.innerHTML).toContain('rgb(29, 78, 216)');
+  });
+
+  it('shows the engine’s size and alignment while none is set', () => {
+    release.root = { fontSize: 12, textAlign: 'center' };
+    render(<Defaults />);
+    const size = screen.getByLabelText('Font size') as HTMLInputElement;
+    expect([size.value, size.placeholder]).toEqual(['', '12']);
+    expect(screen.getByLabelText('Text alignment').textContent).toContain('Center');
+  });
+
+  it('is summed up in the section rail by the engine’s size', () => {
+    release.root = { fontSize: 12 };
+    const editor = Editor.create('sections: {}\n');
+    const t = (key: string, args?: object) => `${key} ${JSON.stringify(args)}`;
+    const controller = { read: (path: string) => editor.read(path) } as EditorController;
+    const { defaults } = sectionSummaries(controller, t);
+    expect(defaults).toBe('defaults.sizeOnly {"size":"12"}');
   });
 });
