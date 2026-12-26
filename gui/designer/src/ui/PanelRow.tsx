@@ -7,6 +7,8 @@
 // the button. The control stops growing at 200px: in a wide dialog a longer box
 // only moves the value away from its label. Where the control is below the label,
 // the button is on the label's line, in the same column as every other row's.
+// A note about the row, such as where its value comes from, goes under the
+// control, in the control's column; it is the control's description too.
 
 import { type ReactNode, useId } from 'react';
 import { FIELD_LABEL } from './chrome';
@@ -18,7 +20,7 @@ export interface PanelRowIds {
   /** The id of the label's text. */
   readonly labelId: string;
   /** The id of the row's note, for the control of an `input` row; a `group`
-   * row describes its own group. */
+   * row describes its own group. `undefined` without a note. */
   readonly describedBy: string | undefined;
 }
 
@@ -32,6 +34,8 @@ export interface PanelRowProps {
   /** One button at most 20px wide that acts on the whole row, at its end. It
    * comes after the control in the tab order. */
   readonly action?: ReactNode;
+  /** What to say about the row under its control. It comes last in the tab order. */
+  readonly note?: ReactNode;
   readonly children: (ids: PanelRowIds) => ReactNode;
 }
 
@@ -42,18 +46,26 @@ const BELOW = 'mb-2 grid grid-cols-[minmax(0,18.75rem)_1.25rem_minmax(0,1fr)] it
 
 /** In both places `break-words` also breaks a key name, which has no spaces to wrap at. */
 const LABEL = 'block min-w-0 break-words text-sm text-muted';
+/** Beside a note the label takes its line too, so a label that wraps does not
+ * push the note down. */
+const LABEL_BESIDE_NOTE = `${LABEL} row-span-2`;
 const LABEL_ABOVE = `${FIELD_LABEL} min-w-0 break-words pr-1.5`;
 
 const CONTROL = 'min-w-0';
 const CONTROL_BELOW = 'col-span-full row-start-2 min-w-0';
 
-export function PanelRow({ label, kind, wide = false, action, children }: PanelRowProps) {
+const NOTE = 'col-start-2 row-start-2 min-w-0';
+const NOTE_BELOW = 'col-span-full row-start-3 min-w-0';
+
+export function PanelRow({ label, kind, wide = false, action, note, children }: PanelRowProps) {
   const id = useId();
   const controlId = `${id}-control`;
   const labelId = `${id}-label`;
-  const labelClass = wide ? LABEL_ABOVE : LABEL;
+  const describedBy = note === undefined ? undefined : `${id}-note`;
+  const labelBeside = note === undefined ? LABEL : LABEL_BESIDE_NOTE;
+  const labelClass = wide ? LABEL_ABOVE : labelBeside;
   const controlClass = wide ? CONTROL_BELOW : CONTROL;
-  const control = children({ controlId, labelId, describedBy: undefined });
+  const control = children({ controlId, labelId, describedBy });
   return (
     <div className={wide ? BELOW : BESIDE}>
       {kind === 'input' ? (
@@ -69,13 +81,23 @@ export function PanelRow({ label, kind, wide = false, action, children }: PanelR
             {label}
           </span>
           {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> takes its name from a <legend> inside it, and the label here is in the other column. */}
-          <div role="group" aria-labelledby={labelId} className={controlClass}>
+          <div
+            role="group"
+            aria-labelledby={labelId}
+            aria-describedby={describedBy}
+            className={controlClass}
+          >
             {control}
           </div>
         </>
       )}
       {action === undefined ? null : (
         <div className={wide ? 'col-start-2 row-start-1' : undefined}>{action}</div>
+      )}
+      {note === undefined ? null : (
+        <div id={describedBy} className={wide ? NOTE_BELOW : NOTE}>
+          {note}
+        </div>
       )}
     </div>
   );

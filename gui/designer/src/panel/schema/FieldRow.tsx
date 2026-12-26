@@ -60,11 +60,12 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   };
   return (
     <PanelRow label={label} kind={widget.row} wide={widget.wide} action={action}>
-      {({ controlId }) => (
+      {({ controlId, describedBy }) => (
         <widget.Control
           field={field}
           label={label}
           controlId={controlId}
+          describedBy={describedBy}
           shown={shown}
           unset={unset}
           context={context}

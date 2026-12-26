@@ -49,12 +49,13 @@ function readDecoration(value: unknown): Decoration | null {
  * typesetting section uses (`{ digits: N }` is the `digitsN` row; a shape the
  * engine cannot parse is its own row, so the unset row can remove it). */
 function TextCombineUprightControl(props: WidgetProps) {
-  const { field, controlId, shown = '', context, onShown } = props;
+  const { field, controlId, describedBy, shown = '', context, onShown } = props;
   const { t } = useI18n();
   const token = shown as string;
   return (
     <SelectInput
       id={controlId}
+      describedBy={describedBy}
       value={token}
       options={withAuthored(typesettingOptions('textCombineUpright', context.capabilities), token)}
       noneLabel={noneLabelOf(t, props)}

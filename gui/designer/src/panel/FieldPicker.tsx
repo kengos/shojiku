@@ -35,6 +35,8 @@ const NO_OPTIONS: readonly PickerOption[] = [];
 export interface FieldPickerInputProps {
   /** The input's id, which the layout's `<label>` points at. */
   readonly id: string;
+  /** The id of the element that describes the input, such as a row's note. */
+  readonly describedBy?: string;
   /** The current `data.key` value. */
   readonly value: string;
   readonly options: readonly PickerOption[];
@@ -67,6 +69,7 @@ export interface FieldPickerInputProps {
 /** The picker alone, without its label. */
 export function FieldPickerInput({
   id,
+  describedBy,
   value,
   options,
   onCommit,
@@ -140,6 +143,7 @@ export function FieldPickerInput({
         <input
           key={inputKey}
           id={id}
+          aria-describedby={describedBy}
           type="text"
           className={`${INPUT} w-full min-w-0 rounded-r-none`}
           defaultValue={value}

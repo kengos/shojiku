@@ -129,6 +129,8 @@ export function FieldGroup({ label, children }: FieldProps) {
 export interface TextInputProps {
   /** The input's id, which the layout's `<label>` points at. */
   readonly id: string;
+  /** The id of the element that describes the input, such as a row's note. */
+  readonly describedBy?: string;
   readonly value: string;
   readonly onCommit: (value: string) => void;
   readonly placeholder?: string;
@@ -140,7 +142,15 @@ export interface TextInputProps {
 }
 
 /** A commit-on-blur text input with its unit badge, without its label. */
-export function TextInput({ id, value, onCommit, placeholder, unit, unitHint }: TextInputProps) {
+export function TextInput({
+  id,
+  describedBy,
+  value,
+  onCommit,
+  placeholder,
+  unit,
+  unitHint,
+}: TextInputProps) {
   const shown = value === '' ? (placeholder ?? '') : value;
   const badge = badgeText(unit, shown);
   const hint = showsUnitHint(unit, shown, unitHint) ? unitHint : undefined;
@@ -150,6 +160,7 @@ export function TextInput({ id, value, onCommit, placeholder, unit, unitHint }: 
       <input
         key={inputKey}
         id={id}
+        aria-describedby={describedBy}
         type="text"
         className={`${INPUT} w-full min-w-0 ${badge === undefined ? '' : 'pr-9'}`}
         defaultValue={value}

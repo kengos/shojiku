@@ -38,12 +38,13 @@ const encodeText = (shown: Shown) => textEntry(shown as string);
 /** A closed set: the wire spellings, localized, plus an authored value
  * outside them shown as its own spelling (`withAuthored`). */
 function EnumControl(props: WidgetProps) {
-  const { field, controlId, shown = '', onShown } = props;
+  const { field, controlId, describedBy, shown = '', onShown } = props;
   const { t } = useI18n();
   const value = shown as string;
   return (
     <SelectInput
       id={controlId}
+      describedBy={describedBy}
       value={value}
       options={withAuthored((field.spec as SpecOf<'enum'>).values, value)}
       noneLabel={noneLabelOf(t, props)}
@@ -54,10 +55,11 @@ function EnumControl(props: WidgetProps) {
 }
 
 /** Free text, committed on blur. */
-function TextControl({ controlId, shown = '', unset, onShown }: WidgetProps) {
+function TextControl({ controlId, describedBy, shown = '', unset, onShown }: WidgetProps) {
   return (
     <TextInput
       id={controlId}
+      describedBy={describedBy}
       value={shown as string}
       placeholder={unset as string | undefined}
       onCommit={onShown}
@@ -74,17 +76,21 @@ function ColorControl({ label, shown = '', onShown }: WidgetProps) {
 /** The checkbox alone, without its label. */
 export function CheckInput({
   id,
+  describedBy,
   checked,
   onToggle,
 }: {
   /** The checkbox's id, which the layout's `<label>` points at. */
   readonly id: string;
+  /** The id of the element that describes the checkbox, such as a row's note. */
+  readonly describedBy?: string;
   readonly checked: boolean;
   readonly onToggle: () => void;
 }) {
   return (
     <input
       id={id}
+      aria-describedby={describedBy}
       type="checkbox"
       className="accent-accent"
       checked={checked}
@@ -94,25 +100,44 @@ export function CheckInput({
 }
 
 /** On or off. */
-function BooleanControl({ controlId, unset, shown = unset, onShown }: WidgetProps) {
+function BooleanControl({ controlId, describedBy, unset, shown = unset, onShown }: WidgetProps) {
   const checked = shown === true;
-  return <CheckInput id={controlId} checked={checked} onToggle={() => onShown(!checked)} />;
+  return (
+    <CheckInput
+      id={controlId}
+      describedBy={describedBy}
+      checked={checked}
+      onToggle={() => onShown(!checked)}
+    />
+  );
 }
 
 /** A data key from the host's list, or typed. The registry routes here only where
  * the host offers data keys. */
-function DataKeyControl({ controlId, shown = '', context, onShown }: WidgetProps) {
+function DataKeyControl({ controlId, describedBy, shown = '', context, onShown }: WidgetProps) {
   const { dataKey } = context.refs as Required<Pick<RefOptions, 'dataKey'>>;
   return (
-    <FieldPickerInput id={controlId} value={shown as string} options={dataKey} onCommit={onShown} />
+    <FieldPickerInput
+      id={controlId}
+      describedBy={describedBy}
+      value={shown as string}
+      options={dataKey}
+      onCommit={onShown}
+    />
   );
 }
 
 /** A format from the host's list, or typed; as `DataKeyControl`. */
-function FormatControl({ controlId, shown = '', context, onShown }: WidgetProps) {
+function FormatControl({ controlId, describedBy, shown = '', context, onShown }: WidgetProps) {
   const { format } = context.refs as Required<Pick<RefOptions, 'format'>>;
   return (
-    <FormatPickerInput id={controlId} value={shown as string} options={format} onCommit={onShown} />
+    <FormatPickerInput
+      id={controlId}
+      describedBy={describedBy}
+      value={shown as string}
+      options={format}
+      onCommit={onShown}
+    />
   );
 }
 

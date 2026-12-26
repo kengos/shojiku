@@ -42,6 +42,8 @@ export interface WidgetProps {
   /** The id the control takes in an `input` row, which the row's label points
    * at. */
   readonly controlId: string;
+  /** The id of the row's note, for the control of an `input` row. */
+  readonly describedBy: string | undefined;
   readonly shown: Shown | undefined;
   /** What the field shows without the key, for the control to draw while
    * `shown` is `undefined`: a placeholder, a name in a select's unset row, a

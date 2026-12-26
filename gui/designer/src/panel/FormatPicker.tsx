@@ -21,6 +21,8 @@ import type { FormatOption } from './formatModel';
 export interface FormatPickerInputProps {
   /** The input's id, which the layout's `<label>` points at. */
   readonly id: string;
+  /** The id of the element that describes the input, such as a row's note. */
+  readonly describedBy?: string;
   /** The current `data.format` value. */
   readonly value: string;
   readonly options: readonly FormatOption[];
@@ -29,7 +31,13 @@ export interface FormatPickerInputProps {
 }
 
 /** The picker alone, without its label. */
-export function FormatPickerInput({ id, value, options, onCommit }: FormatPickerInputProps) {
+export function FormatPickerInput({
+  id,
+  describedBy,
+  value,
+  options,
+  onCommit,
+}: FormatPickerInputProps) {
   const { t } = useI18n();
   const { open, setOpen, rootRef } = usePopover(id);
   return (
@@ -51,6 +59,7 @@ export function FormatPickerInput({ id, value, options, onCommit }: FormatPicker
         <input
           key={value}
           id={id}
+          aria-describedby={describedBy}
           type="text"
           className={`${INPUT} w-full min-w-0 rounded-r-none`}
           defaultValue={value}

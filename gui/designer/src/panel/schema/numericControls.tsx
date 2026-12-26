@@ -14,7 +14,15 @@ import type { Widget, WidgetProps } from './widgetTypes';
 
 /** A length or a number, stepped by one and held to the catalog's bounds; an
  * unset field steps from the value it shows as its placeholder. */
-function MeasureControl({ field, label, controlId, shown = '', unset, onShown }: WidgetProps) {
+function MeasureControl({
+  field,
+  label,
+  controlId,
+  describedBy,
+  shown = '',
+  unset,
+  onShown,
+}: WidgetProps) {
   const { t } = useI18n();
   const length = field.spec.kind === 'length';
   const { bounds } = field.spec as SpecOf<'length' | 'number'>;
@@ -24,6 +32,7 @@ function MeasureControl({ field, label, controlId, shown = '', unset, onShown }:
   return (
     <StepperInput
       id={controlId}
+      describedBy={describedBy}
       label={label}
       value={text}
       placeholder={placeholder}
@@ -44,13 +53,21 @@ function MeasureControl({ field, label, controlId, shown = '', unset, onShown }:
 }
 
 /** A 0–1 fraction shown and typed as 0–100 %. */
-function PercentControl({ label, controlId, shown = '', unset, onShown }: WidgetProps) {
+function PercentControl({
+  label,
+  controlId,
+  describedBy,
+  shown = '',
+  unset,
+  onShown,
+}: WidgetProps) {
   const text = shown as string;
   const placeholder = unset as string | undefined;
   const stepped = (dir: 1 | -1) => steppedOpacity(text, dir, placeholder);
   return (
     <StepperInput
       id={controlId}
+      describedBy={describedBy}
       label={label}
       value={text}
       placeholder={placeholder}

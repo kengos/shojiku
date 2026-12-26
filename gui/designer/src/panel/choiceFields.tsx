@@ -52,6 +52,8 @@ export interface SelectInputProps {
   /** The select's id, for a layout that ties its label by id. Omitted inside a
    * `<label>` that wraps the select. */
   readonly id?: string;
+  /** The id of the element that describes the select, such as a row's note. */
+  readonly describedBy?: string;
   readonly value: string;
   readonly options: readonly string[];
   readonly noneLabel: string;
@@ -65,6 +67,7 @@ export interface SelectInputProps {
 /** The select alone, without its label. */
 export function SelectInput({
   id,
+  describedBy,
   value,
   options,
   noneLabel,
@@ -74,6 +77,7 @@ export function SelectInput({
   return (
     <select
       id={id}
+      aria-describedby={describedBy}
       className={INPUT}
       value={value}
       onChange={(event) => onCommit(event.currentTarget.value)}
