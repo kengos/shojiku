@@ -37,6 +37,10 @@ describe('carriedCellFrame', () => {
   it('falls back to the default for a padding that is no length', () => {
     expect(frameFor('        cellPadding: -1\n')).toEqual({ padding: 4, justifyContent: 'center' });
     expect(frameFor("        cellPadding: ''\n")).toEqual({ padding: 4, justifyContent: 'center' });
+    expect(frameFor("        cellPadding: ' '\n")).toEqual({
+      padding: 4,
+      justifyContent: 'center',
+    });
     expect(frameFor('        cellPadding: { x: 1 }\n')).toEqual({
       padding: 4,
       justifyContent: 'center',

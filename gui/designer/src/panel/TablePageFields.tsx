@@ -13,8 +13,8 @@ import { insertTargetOwner } from '../insert/flowPlacement';
 import { seqPosition } from '../tree/reorder';
 import { hasCapability } from './itemPanelProps';
 import type { TableSettingsContext } from './TableSettingsSection';
-import type { TableSettingsView } from './tableSettingsModel';
-import { flagToggleOp, type TableFlag } from './tableSettingsOps';
+import type { TableFlag, TableSettingsView } from './tableSettingsModel';
+import { flagToggleOp } from './tableSettingsOps';
 
 /** Where the table at `path` sits: directly in the flow body (`flow`, where it
  * paginates), somewhere the engine draws it as one block (`bounded`), or `null`

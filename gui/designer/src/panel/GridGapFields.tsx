@@ -13,6 +13,7 @@ import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
+import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { type GapKey, gapOp, gapStepOp } from './layoutOps';
 import { applyPanelOp } from './model';
@@ -39,19 +40,20 @@ export function GridGapFields({
 }) {
   const { t } = useI18n();
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  const shared = display(box.gap);
+  // What an axis without a key of its own takes: `gap`, else the engine's.
+  const shared = display(box.gap).trim() === '' ? shapeDefault('OptBox', 'gap') : display(box.gap);
   const field = (key: Exclude<GapKey, 'gap'>, label: string) => {
     const value = display(box[key]);
-    // A step starts from what the engine uses now: the axis value, else `gap`.
+    // A step starts from what the engine uses now: the axis value, else `shared`.
     const base = value.trim() === '' ? shared : value;
     return (
       <StepperField
         label={label}
         value={value}
-        placeholder={shared === '' ? '0' : shared}
+        placeholder={shared}
         unit="pt"
         unitHint={t('stepper.unitHint')}
-        canStep={readLength(base.trim() === '' ? '0' : base) !== null}
+        canStep={readLength(base) !== null}
         onCommit={(raw) => dispatch(gapOp(path, raw, key))}
         onStep={(dir) => dispatch(gapStepOp(path, base, dir, GAP_STEP_PT, key))}
       />

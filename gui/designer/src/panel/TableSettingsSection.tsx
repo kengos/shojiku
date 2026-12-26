@@ -16,7 +16,7 @@ import { hasCapability } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
 import { TableRowHeights } from './TableRowHeights';
-import { readTableSettings } from './tableSettingsModel';
+import { defaultCellPadding, readTableSettings } from './tableSettingsModel';
 import {
   canStepCellPadding,
   cellPaddingOp,
@@ -50,7 +50,7 @@ export function TableRowsBody({ context }: { readonly context: TableSettingsCont
         label={t('panel.tableSettings.cellPadding')}
         value={view.cellPadding}
         unit="pt"
-        placeholder="4"
+        placeholder={String(defaultCellPadding())}
         inputMode="decimal"
         canStep={canStepCellPadding(view.cellPadding)}
         onCommit={(raw) => applyPanelOp(controller, cellPaddingOp(path, view.cellPadding, raw))}

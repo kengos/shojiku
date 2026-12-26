@@ -21,6 +21,8 @@ import {
   CUT_MARKS_CAPABILITY,
   countSteppable,
   cutMarksOp,
+  defaultCount,
+  defaultGap,
   fillOrderOp,
   GRID_COUNT_KEYS,
   GRID_GAP_KEYS,
@@ -71,8 +73,8 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
             key={key}
             label={t(`panel.repeat.${key}`)}
             value={view[key]}
-            // Unset is the engine's single cell, and says so.
-            placeholder="1"
+            // Unset is the engine's own count, and says so.
+            placeholder={defaultCount(key)}
             canStep={countSteppable(view[key])}
             inputMode="decimal"
             onCommit={(raw) => dispatch(gridCountOp(path, key, raw, otherOf[key]))}
@@ -88,9 +90,9 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
             stepHint={isRelativeLength(view[key]) ? t('stepper.relativeUnit') : undefined}
             unit="pt"
             unitHint={t('stepper.unitHint')}
-            // An unset axis gap falls back to the `gap` shorthand, then to 0 —
-            // the placeholder shows whichever the engine will use.
-            placeholder={view.gap === '' ? '0' : view.gap}
+            // An unset axis gap falls back to the `gap` shorthand, then to the
+            // default — the placeholder shows whichever the engine will use.
+            placeholder={view.gap === '' ? defaultGap() : view.gap}
             onCommit={(raw) => dispatch(gridGapOp(path, key, raw))}
             onStep={(dir) => dispatch(gridGapStepOp(path, key, view[key], dir, step))}
           />

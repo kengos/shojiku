@@ -9,10 +9,8 @@
 
 import { enumValues, type Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 import { numberOp } from './model';
-
-/** The engine's default when `repeat:` is absent (`Repeat::EveryPage`). */
-export const DEFAULT_REPEAT = 'every_page';
 
 export interface BandView {
   /** The AUTHORED repeat value, verbatim — `''` when the key is absent or not
@@ -55,7 +53,7 @@ export function isKnownRepeat(value: string): boolean {
  * what a pick is compared against — otherwise picking the mode already on
  * screen would author a key and mint an undo step for no visible change. */
 export function effectiveRepeat(repeat: string): string {
-  return repeat === '' ? DEFAULT_REPEAT : repeat;
+  return repeat === '' ? shapeDefault('Band', 'repeat') : repeat;
 }
 
 /** A repeat-mode pick. Returns `null` — dispatch nothing, mint no undo step —

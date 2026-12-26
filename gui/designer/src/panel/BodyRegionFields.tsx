@@ -12,6 +12,7 @@ import { readRecord } from '../wire/record';
 import { regionOps } from './bodyRegion';
 import { BoxAxisField } from './boxFields';
 import { CARD_GAP_STEP_PT, cardGapStepOp } from './CardGapField';
+import { shapeDefault } from './engineDefaults';
 import { BOX_AXES, display } from './itemView';
 import { applyPanelOp } from './model';
 import { relativeGapOp } from './repeatGrid';
@@ -28,6 +29,7 @@ export function BodyRegionFields({
   // Rendered only for a body `bodyMode` read as flowing, so the map is there.
   const node = readRecord(controller.read, path) as Record<string, unknown>;
   const gap = display(node.gap);
+  const unsetGap = shapeDefault('Body.flow', 'gap');
   const box = (typeof node.box === 'object' && node.box !== null ? node.box : {}) as Record<
     string,
     unknown
@@ -38,12 +40,12 @@ export function BodyRegionFields({
       <StepperField
         label={t('panel.body.gap')}
         value={gap}
-        placeholder="0"
+        placeholder={unsetGap}
         unit="pt"
         unitHint={t('stepper.unitHint')}
-        canStep={readLength(gap.trim() === '' ? '0' : gap) !== null}
+        canStep={readLength(gap.trim() === '' ? unsetGap : gap) !== null}
         onCommit={(raw) => dispatch(relativeGapOp(path, ['gap'], raw))}
-        onStep={(dir) => dispatch(cardGapStepOp(path, gap, dir))}
+        onStep={(dir) => dispatch(cardGapStepOp(path, gap, dir, unsetGap))}
       />
       <h3 className={`${SECTION_TITLE} mt-3`}>{t('panel.body.region')}</h3>
       <div className="grid grid-cols-2 gap-2">

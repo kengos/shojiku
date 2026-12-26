@@ -18,6 +18,7 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { itemsOf } from '../tree/itemsPath';
 import { readRecord } from '../wire/record';
+import { shapeDefault } from './engineDefaults';
 import { lengthOp } from './model';
 
 /** Ingress caps: never author a value the engine would warn on or discard
@@ -64,7 +65,7 @@ export function gapOp(path: string, raw: string, key: GapKey = 'gap'): Op | null
   return lengthOp(path, keys, raw);
 }
 
-/** A gap ▲▼ step: steps the authored value (empty = 0) by `dir` pt in its
+/** A gap ▲▼ step: steps the authored value (empty = the engine's default) by `dir` pt in its
  * authored form, re-guarded through `gapOp` so a step below zero clamps to 0
  * instead of authoring a negative. */
 export function gapStepOp(
@@ -74,7 +75,11 @@ export function gapStepOp(
   step: number,
   key: GapKey = 'gap',
 ): Op | null {
-  const next = stepLength(current.trim() === '' ? '0' : current, dir, step);
+  const next = stepLength(
+    current.trim() === '' ? shapeDefault('OptBox', 'gap') : current,
+    dir,
+    step,
+  );
   if (next === null) {
     return null;
   }
