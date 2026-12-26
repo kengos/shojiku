@@ -7,7 +7,7 @@ use crate::boxes::{BoxIndex, translate_boxes};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutDocument, LayoutPage};
 use shojiku_core::Body;
-use shojiku_diagnostics::{Collected, Diagnostic, DiagnosticCode as Code};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::absolute::Placement;
 use super::reports::Reports;
@@ -137,17 +137,6 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
     if ctx.reflow_exhausted {
         ctx.diags.push(Diagnostic::new(Code::ReflowBudgetExhausted));
     }
-    let Collected {
-        mut diagnostics,
-        omitted,
-    } = ctx.diags.finish();
-    if omitted > 0 {
-        diagnostics.push(
-            Diagnostic::new(Code::LayoutFindingsOmitted)
-                .arg("max", MAX_LAYOUT_FINDINGS)
-                .arg("count", omitted),
-        );
-    }
     LayoutOutput {
         document: LayoutDocument {
             page_width,
@@ -157,6 +146,6 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
         },
         boxes: BoxIndex { pages: box_pages },
         margin,
-        diagnostics,
+        diagnostics: ctx.diags.finish(Code::LayoutFindingsOmitted),
     }
 }

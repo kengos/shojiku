@@ -20,17 +20,9 @@ pub struct DiagnosticCollector {
     errors: usize,
     warnings: usize,
     infos: usize,
-    omitted: usize,
-}
-
-/// What a [`DiagnosticCollector`] collected.
-#[derive(Debug)]
-pub struct Collected {
-    /// The diagnostics that were kept.
-    pub diagnostics: Diagnostics,
     /// How many were pushed past the limit. One equal to a kept diagnostic
     /// is not counted; two equal ones that were both left out count twice.
-    pub omitted: usize,
+    omitted: usize,
 }
 
 impl DiagnosticCollector {
@@ -69,13 +61,21 @@ impl DiagnosticCollector {
         self.kept.push(diagnostic);
     }
 
-    /// The kept diagnostics and the number left out.
+    /// The kept diagnostics. When some were left out, one more diagnostic of
+    /// the code `omitted` follows them, with the limit as `max` and the number
+    /// left out as `count`. One equal to a kept diagnostic is not counted; two
+    /// equal ones that were both left out count twice.
+    #[track_caller]
     #[must_use]
-    pub fn finish(self) -> Collected {
-        Collected {
-            diagnostics: self.kept,
-            omitted: self.omitted,
+    pub fn finish(mut self, omitted: DiagnosticCode) -> Diagnostics {
+        if self.omitted > 0 {
+            self.kept.push(
+                Diagnostic::new(omitted)
+                    .arg("max", self.limit)
+                    .arg("count", self.omitted),
+            );
         }
+        self.kept
     }
 }
 

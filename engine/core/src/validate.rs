@@ -6,9 +6,7 @@ use crate::template::Template;
 use docdefs::Definitions;
 use docdefs::resolve_path;
 use serde_json::Value;
-use shojiku_diagnostics::{
-    Collected, Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Diagnostics,
-};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Diagnostics};
 
 mod bindings;
 mod box_keys;
@@ -80,18 +78,7 @@ fn validate_with(
     // so the data never uses up what the template can report.
     let mut found = DiagnosticCollector::new(MAX_TEMPLATE_FINDINGS);
     check_template(forms, template, catalog.as_ref(), params, &mut found);
-    let Collected {
-        diagnostics,
-        omitted,
-    } = found.finish();
-    diags.extend(diagnostics);
-    if omitted > 0 {
-        diags.push(
-            Diagnostic::new(Code::TemplateFindingsOmitted)
-                .arg("max", MAX_TEMPLATE_FINDINGS)
-                .arg("count", omitted),
-        );
-    }
+    diags.extend(found.finish(Code::TemplateFindingsOmitted));
     diags
 }
 

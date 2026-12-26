@@ -411,8 +411,9 @@ injected at parse). The template model splits along CSS lines.
   list: `docs/engine/diagnostics.md`.
 - `collector.rs` — `DiagnosticCollector`: `push` keeps each distinct
   diagnostic once (`Diagnostic::identity`, the rule `dedup` uses) and at most
-  `limit` of each severity; `finish()` → `Collected { diagnostics, omitted }`.
-  What a kept list was OF is the caller's to say.
+  `limit` of each severity; `finish(omitted)` → what was kept, then, when some
+  were left out, one diagnostic of the code `omitted` with `max` and `count`.
+  What a kept list was OF is the caller's to say, by that code.
 - `sink.rs` — `DiagnosticSink`: the one-method trait (`push`) a function that
   only reports takes (`shojiku-layout-box`), implemented by `Diagnostics` and
   `DiagnosticCollector`.

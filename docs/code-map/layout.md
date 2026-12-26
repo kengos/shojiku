@@ -85,7 +85,7 @@ Wire types stay in core; content measurement stays in layout.
   `DiagnosticSink`, which is how free functions, the flow paginator and
   `shojiku-layout-box` get located without a `Ctx`. `mute`/`unmute` discard
   what a measure pass reports, uncounted; it keeps what a
-  `DiagnosticCollector` keeps, and `finish()` → its `Collected`.
+  `DiagnosticCollector` keeps, and `finish(omitted)` is that collector's.
 - `engine/assemble.rs` — `layout()` itself (and `MAX_LAYOUT_FINDINGS`, the
   limit per severity `Reports` gets; `layout_findings_omitted` counts the
   rest): cascade root, page basis
