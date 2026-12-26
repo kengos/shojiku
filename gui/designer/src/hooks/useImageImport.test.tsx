@@ -50,8 +50,8 @@ describe('Designer image import', () => {
     fireEvent.change(fileInput(container), { target: { files: [file] } });
   }
 
-  /** jsdom has no DragEvent, so `fireEvent.drop` drops `clientX`/`clientY` (like
-   * the PointerEvent gap). Dispatch a MouseEvent that carries the drop point and
+  /** jsdom has no DragEvent, so `fireEvent.drop` drops `clientX`/`clientY`.
+   * Dispatch a MouseEvent that carries the drop point and
    * a synthetic dataTransfer so the handler sees a real file + coordinates. */
   function dropFile(canvas: HTMLElement, files: File[], clientX: number, clientY: number) {
     const event = new MouseEvent('drop', { bubbles: true, cancelable: true, clientX, clientY });

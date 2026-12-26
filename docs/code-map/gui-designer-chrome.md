@@ -235,7 +235,7 @@ resolved style.
 - `hooks/usePointerReorder.ts` — the ONE pointer-drag machine under the
   three list reorders (`tree/useRowReorder`, `panel/useColumnHeaderDrag`,
   `panel/useRuleDrag`): primary + pointer-id guards (cancel included),
-  guarded capture, `DRAG_THRESHOLD_PX` along the list's axis only, window
+  pointer capture, `DRAG_THRESHOLD_PX` along the list's axis only, window
   capture-phase Escape (started drags only), pointercancel, and
   `consumeClick` (armed by a started drag's release or Escape, never by
   pointercancel — the browser sends no click after one; only the tree reads
@@ -794,7 +794,7 @@ is Tailwind utilities over the `--sj-*` tokens.
   `IconButton`, `Menu`, `Segmented` and `ColorSwatchPicker`, none of which
   takes a side or forwards one.
 - `ui/ResizeHandle.tsx` — the WAI-ARIA window splitter (semantics-free;
-  caller owns state; pointer capture guarded for a test DOM without it).
+  caller owns state).
 - `ui/icons.tsx` — the hand-drawn inline-SVG icon set (`currentColor`,
   aria-hidden; hand-drawn is a consequence, not a rule — the line is in
   `gui/STYLE.md` § Icons). Carries the chrome marks + the layer tree's

@@ -775,5 +775,5 @@ services/props; nothing in the component reads the singleton.
   asked of the real engine. The engine reads definitions with the crate
   `docdefs`, so there is no source in this repository to compare with.
 - `vitest.setup.ts` — jsdom RTL setup: auto-cleanup, `ImageData`/
-  `getContext` shims, the `PointerEvent` shim, no-op pointer capture and
+  `getContext` shims, no-op pointer capture and
   object URLs.
