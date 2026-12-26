@@ -3,7 +3,7 @@
 // fully before mutating — the key-path shape first, then the target, then the
 // value — so a refusal leaves the document untouched.
 
-import { type Document, isAlias, isMap, isScalar, type YAMLMap, type YAMLSeq } from 'yaml';
+import { type Document, isScalar, type YAMLSeq } from 'yaml';
 import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
 import { setLeaf } from './opCreate';
 import { checkKeys, findPairByKey, nodesAbove, resolveMap, walkIntermediates } from './opTarget';
@@ -142,19 +142,6 @@ function renameKeyPath(
   return OK;
 }
 
-/** Whether a key path that could not be walked meets an alias, so that what the
- * rest of the keys name belongs to the anchored map and not to this one. */
-function throughAlias(map: YAMLMap, keys: readonly string[]): boolean {
-  let node: unknown = map;
-  for (const key of keys.slice(0, -1)) {
-    node = isMap(node) ? node.get(key, true) : undefined;
-    if (isAlias(node)) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /** Remove the pair `keys` address, then the maps that leaves empty. Nothing an
  * alias elsewhere uses goes: the addressed pair is refused (or, with
  * `unlessAliased`, left alone), and an emptied map stays as `{}`, because
@@ -170,7 +157,7 @@ function removeKeyPath(doc: Document, op: Extract<KeyOp, { op: 'removeKey' }>): 
   // Any missing or non-map intermediate fails there with the doc untouched.
   const walked = walkIntermediates(resolved.map, path, keys);
   if (!walked.ok) {
-    return spare && throughAlias(resolved.map, keys) ? OK : walked;
+    return spare && walked.error.code === 'aliased' ? OK : walked;
   }
   const { chain } = walked;
   const map = chain[chain.length - 1];
@@ -181,7 +168,7 @@ function removeKeyPath(doc: Document, op: Extract<KeyOp, { op: 'removeKey' }>): 
     return fail('key_not_found', `${pathLabel(path)} has no key path ${clip(keys.join('.'))}`);
   }
   if (aliasedFromOutside(doc, pair, spare ? [...nodesAbove(doc, path), ...chain] : [])) {
-    return spare ? OK : fail('invalid_value', ALIASED_REFUSAL);
+    return spare ? OK : fail('aliased', ALIASED_REFUSAL);
   }
   map.delete(finalKey);
   // Prune from the deepest map upward: an intermediate emptied by the delete is
