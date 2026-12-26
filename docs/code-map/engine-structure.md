@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 146 files / 21784 lines; tests 298 files / 44861 lines
+### `layout` (L3) — 146 files / 21782 lines; tests 298 files / 44879 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -508,7 +508,7 @@ first sentence of its `//!` header.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
 - `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
 - `src/wrap.rs` 141 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
-- `src/wrap/hang.rs` 89 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
+- `src/wrap/hang.rs` 87 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
 - `src/wrap/kinsoku.rs` 203 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the two wrap post-passes (`wrap::push_out`, `wrap::hang`) and the ellipsis clamp (`engine::text::overflow`).
 - `src/wrap/push_out.rs` 83 — Kinsoku push-out as a wrap post-pass: a line break that a forbidden character makes wrong moves back to the last allowed place in the line.
 - `src/wrap/rich.rs` 241 — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.
