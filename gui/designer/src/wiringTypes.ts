@@ -17,6 +17,7 @@ import type { useContainerMarks } from './hooks/useContainerMarks';
 import type { useCopilot } from './hooks/useCopilot';
 import type { DocumentCore } from './hooks/useDocumentCore';
 import type { useDocViews } from './hooks/useDocViews';
+import type { EditNotice } from './hooks/useEditNotice';
 import type { useEditorPrefs } from './hooks/useEditorPrefs';
 import type { useInsertActions } from './hooks/useInsertActions';
 import type { useMultiSelect } from './hooks/useMultiSelect';
@@ -38,6 +39,7 @@ export interface DesignerWiring extends CanvasWiring {
   readonly inserts: ReturnType<typeof useInsertActions>;
   readonly blocks: ReturnType<typeof useBlocks>;
   readonly selectionOps: ReturnType<typeof useSelectionOps>;
+  readonly notice: EditNotice;
   readonly marks: ReturnType<typeof useContainerMarks>;
   readonly save: ReturnType<typeof useSaveFlow>;
   readonly tutorial: ReturnType<typeof useTutorialWiring>;

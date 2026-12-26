@@ -15,8 +15,8 @@ import {
   type YAMLSeq,
 } from 'yaml';
 import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
-import { checkKeys, findPairByKey, resolveMap } from './opTarget';
-import { clip, fail, OK, type OpError, type OpResult } from './opTypes';
+import { aliasedHop, checkKeys, findPairByKey, refusePath, resolveMap } from './opTarget';
+import { clip, fail, OK, type OpFailure, type OpResult } from './opTypes';
 import { parsePath, toYamlPath } from './path';
 
 /** Resolve the sequence an `insertItem` targets. Unlike `resolveSeq`, a MISSING
@@ -28,34 +28,28 @@ import { parsePath, toYamlPath } from './path';
 export type InsertResolve =
   | { readonly ok: true; readonly seq: YAMLSeq }
   | { readonly ok: true; readonly seq: null; readonly create: () => YAMLSeq }
-  | { readonly ok: false; readonly error: OpError };
+  | OpFailure;
 
 export function resolveSeqForInsert(doc: Document, path: string): InsertResolve {
   const segments = parsePath(path);
   const node = doc.getIn(toYamlPath(segments));
   if (node !== undefined) {
     if (!isSeq(node)) {
-      return {
-        ok: false,
-        error: { code: 'not_a_seq', message: `${clip(path)} is not a sequence` },
-      };
+      return refusePath(doc, path, 'not_a_seq', `${clip(path)} is not a sequence`);
     }
     return { ok: true, seq: node };
   }
   const last = segments[segments.length - 1];
   if (last.kind !== 'key') {
-    return { ok: false, error: { code: 'path_not_found', message: `no node at ${clip(path)}` } };
+    return refusePath(doc, path, 'path_not_found', `no node at ${clip(path)}`);
   }
   const parentPath = segments.slice(0, -1);
   const parent = parentPath.length === 0 ? doc.contents : doc.getIn(toYamlPath(parentPath));
   if (parent === undefined || parent === null) {
-    return { ok: false, error: { code: 'path_not_found', message: `no node at ${clip(path)}` } };
+    return refusePath(doc, path, 'path_not_found', `no node at ${clip(path)}`);
   }
   if (!isMap(parent)) {
-    return {
-      ok: false,
-      error: { code: 'not_a_map', message: `${clip(path)} parent is not a map` },
-    };
+    return refusePath(doc, path, 'not_a_map', `${clip(path)} parent is not a map`);
   }
   return {
     ok: true,
@@ -101,7 +95,8 @@ export function setLeaf(
       break;
     }
     if (!isMap(child)) {
-      return fail('not_a_map', `${clip(intermediates[cursor])} is not a map`);
+      const key = intermediates[cursor];
+      return aliasedHop(child, key) ?? fail('not_a_map', `${clip(key)} is not a map`);
     }
     map = child;
   }
@@ -109,7 +104,7 @@ export function setLeaf(
     cursor === intermediates.length ? findPairByKey(map, keys[keys.length - 1])?.value : undefined;
   const keepsAnchor = isScalar(previous) && !isNode(leaf);
   if (!keepsAnchor && aliasedFromOutside(doc, previous)) {
-    return fail('invalid_value', ALIASED_REFUSAL);
+    return fail('aliased', ALIASED_REFUSAL);
   }
   for (; cursor < intermediates.length; cursor++) {
     const fresh = doc.createNode({}) as unknown as YAMLMap;

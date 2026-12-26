@@ -34,7 +34,7 @@ export interface BlocksOptions {
   readonly editor: EditorController;
   readonly multiSel: ReadonlySet<string>;
   readonly previewRef: { readonly current: LastGoodPreview | null };
-  /** Say why a block was not inserted (`hooks/useCopyNotice`). */
+  /** Say why a block was not inserted (`hooks/useEditNotice`). */
   readonly refuseCopy: (reason: CopyRefusal) => void;
 }
 

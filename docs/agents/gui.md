@@ -961,7 +961,7 @@ reorder, plus `canvas/dropPlan.ts` — the drop-slot midpoint rule over
 the inspect geometry, the insertion-indicator line, the single
 `moveItem` a drop realizes) and a
 semantics-free pointer drag state machine (`canvas/useDrag.ts` —
-4px threshold shared with the layer tree, guarded pointer capture,
+4px threshold shared with the layer tree, pointer capture,
 capture-phase Escape cancel, trailing-click suppression). A flow-body
 item or a flex-container child (never an absolutely placed one — a
 child authoring `box.x`/`box.y` moves with the absolute track; grid

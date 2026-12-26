@@ -1,5 +1,6 @@
 // Tests for what the ops do in a document with YAML anchors: an op that
-// removes a value refuses when an alias outside it uses an anchor inside it.
+// removes a value refuses when an alias outside it uses an anchor inside it, and
+// an op never edits through an alias.
 // Driven through `Editor`, the entry point a host has. The last suite compares
 // the refusal with what the `yaml` package resolves, over generated documents.
 
@@ -20,7 +21,7 @@ const source = (...lines: string[]) =>
 const REFUSED = {
   ok: false,
   error: {
-    code: 'invalid_value',
+    code: 'aliased',
     message: 'a YAML alias elsewhere uses an anchor inside the value being removed',
   },
 };
@@ -345,8 +346,206 @@ describe('removeKey with unlessAliased', () => {
     const op: Op = { op: 'removeKey', path: SECOND, keys: ['bindings', 'f1'] };
     expect(Editor.create(text).apply(op)).toMatchObject({
       ok: false,
-      error: { code: 'not_a_map' },
+      error: { code: 'aliased' },
     });
+  });
+});
+
+describe('editing through an alias', () => {
+  const TEXT = source(
+    '- &i { style: &s { fontSize: 1, box: { x: 1 } }, items: &l [ { type: text } ] }',
+    '- { style: *s, items: *l }',
+    '- *i',
+  );
+  const THIRD = `${ITEMS}[2]`;
+  const at = { path: SECOND, keys: ['style', 'fontSize'] } as const;
+  const value = { type: 'text' };
+
+  it.each<[string, string, Op]>([
+    ['setScalar', 'style', { op: 'setScalar', ...at, value: 2 }],
+    ['setStrings', 'style', { op: 'setStrings', ...at, values: ['a'] }],
+    ['putValue', 'style', { op: 'putValue', ...at, value: { a: 1 } }],
+    ['removeKey', 'style', { op: 'removeKey', ...at }],
+    ['renameKey', 'style', { op: 'renameKey', ...at, to: 'size' }],
+    [
+      'keys that go on after the alias',
+      'style',
+      { op: 'removeKey', path: SECOND, keys: ['style', 'box', 'x'] },
+    ],
+    [
+      'keys of the document root',
+      'body',
+      { op: 'setScalar', keys: ['copy', 'body', 'type'], value: 'flow' },
+    ],
+    [
+      'a path that ends at the alias',
+      THIRD,
+      { op: 'setScalar', path: THIRD, keys: ['type'], value: 'text' },
+    ],
+    [
+      'a path that goes through the alias',
+      `${SECOND}.style`,
+      { op: 'removeKey', path: `${SECOND}.style.box`, keys: ['x'] },
+    ],
+    ['removeItem', `${SECOND}.items`, { op: 'removeItem', path: `${SECOND}.items`, index: 0 }],
+    [
+      'duplicateItem past the alias',
+      THIRD,
+      { op: 'duplicateItem', path: `${THIRD}.items`, index: 0 },
+    ],
+    [
+      'moveItem out of an aliased list',
+      `${SECOND}.items`,
+      { op: 'moveItem', path: `${SECOND}.items`, from: 0, to: 0, toPath: ITEMS },
+    ],
+    [
+      'moveItem into an aliased list',
+      `${SECOND}.items`,
+      { op: 'moveItem', path: ITEMS, from: 0, to: 0, toPath: `${SECOND}.items` },
+    ],
+    [
+      'insertItem into an aliased list',
+      `${SECOND}.items`,
+      { op: 'insertItem', path: `${SECOND}.items`, index: 0, value },
+    ],
+    [
+      'insertItem into a list the aliased map does not have',
+      THIRD,
+      { op: 'insertItem', path: `${THIRD}.cells`, index: 0, value },
+    ],
+    [
+      'insertItem past an aliased map that has no such key',
+      THIRD,
+      { op: 'insertItem', path: `${THIRD}.cell.items`, index: 0, value },
+    ],
+    [
+      'insertItem at an index past the alias',
+      THIRD,
+      { op: 'insertItem', path: `${THIRD}.items[0]`, index: 0, value },
+    ],
+  ])('names the alias when it refuses %s', (_what, alias, op) => {
+    const whole = `${TEXT.replace('body:', 'body: &b')}copy: { body: *b }\n`;
+    const editor = Editor.create(whole);
+    expect(editor.apply(op)).toEqual({
+      ok: false,
+      error: {
+        code: 'aliased',
+        message: `${alias} is a YAML alias; edit the value it points at`,
+      },
+    });
+    expect(editor.text()).toBe(whole);
+  });
+
+  it.each<[string, Op, string, string]>([
+    [
+      'a key that is missing',
+      { op: 'setScalar', path: `${SECOND}.box`, keys: ['x'], value: 1 },
+      'path_not_found',
+      `no node at ${SECOND}.box`,
+    ],
+    [
+      'a list that is missing',
+      { op: 'removeItem', path: `${SECOND}.cell.items`, index: 0 },
+      'path_not_found',
+      `no node at ${SECOND}.cell.items`,
+    ],
+    [
+      'an item that is missing',
+      { op: 'insertItem', path: `${ITEMS}[9].items`, index: 0, value },
+      'path_not_found',
+      `no node at ${ITEMS}[9].items`,
+    ],
+    [
+      'an index that is missing',
+      { op: 'insertItem', path: `${ITEMS}[9]`, index: 0, value },
+      'path_not_found',
+      `no node at ${ITEMS}[9]`,
+    ],
+    [
+      'a path to no map',
+      { op: 'setScalar', path: ITEMS, keys: ['x'], value: 1 },
+      'not_a_map',
+      `${ITEMS} is not a map`,
+    ],
+    [
+      'a path to no list',
+      { op: 'removeItem', path: FIRST, index: 0 },
+      'not_a_seq',
+      `${FIRST} is not a sequence`,
+    ],
+    [
+      'an insertion into no list',
+      { op: 'insertItem', path: FIRST, index: 0, value },
+      'not_a_seq',
+      `${FIRST} is not a sequence`,
+    ],
+    [
+      'keys to write through a scalar',
+      { op: 'setScalar', path: FIRST, keys: ['style', 'fontSize', 'x'], value: 1 },
+      'not_a_map',
+      'fontSize is not a map',
+    ],
+    [
+      'keys to remove through a scalar',
+      { op: 'removeKey', path: FIRST, keys: ['style', 'fontSize', 'x'] },
+      'not_a_map',
+      'fontSize is not a map',
+    ],
+    [
+      'a path through a scalar',
+      { op: 'insertItem', path: `${FIRST}.style.fontSize.items`, index: 0, value },
+      'not_a_map',
+      `${FIRST}.style.fontSize.items parent is not a map`,
+    ],
+  ])('still reports %s as it is', (_what, op, code, message) => {
+    const editor = Editor.create(TEXT);
+    expect(editor.apply(op)).toEqual({ ok: false, error: { code, message } });
+  });
+
+  it('reports an insertion below nothing as a missing path', () => {
+    const op: Op = { op: 'insertItem', path: 'items', index: 0, value };
+    const missing = (path: string) => ({
+      ok: false,
+      error: { code: 'path_not_found', message: `no node at ${path}` },
+    });
+    expect(Editor.create('').apply(op)).toEqual(missing('items'));
+    expect(Editor.create('cell:\n').apply({ ...op, path: 'cell.items' })).toEqual(
+      missing('cell.items'),
+    );
+  });
+
+  it('replaces and removes the alias itself', () => {
+    const text = source('- style: &s { a: 1 }', '- style: *s', '  t: 1');
+    turns(
+      text,
+      { op: 'setScalar', path: SECOND, keys: ['style'], value: 'x' },
+      source('- style: &s { a: 1 }', '- style: x', '  t: 1'),
+    );
+    turns(
+      text,
+      { op: 'removeKey', path: SECOND, keys: ['style'] },
+      source('- style: &s { a: 1 }', '- t: 1'),
+    );
+  });
+});
+
+describe('moving an item past an alias to it', () => {
+  it('names the alias when it refuses, within a list and across two', () => {
+    const text = `${source('- { a: &x 1 }', '- { b: *x }')}after: []\n`;
+    for (const op of [
+      { op: 'moveItem', path: ITEMS, from: 0, to: 1 },
+      { op: 'moveItem', path: ITEMS, from: 0, to: 0, toPath: 'after' },
+    ] satisfies Op[]) {
+      const editor = Editor.create(text);
+      expect(editor.apply(op)).toEqual({
+        ok: false,
+        error: {
+          code: 'aliased',
+          message: 'moving this item would place a YAML anchor after an alias to it',
+        },
+      });
+      expect(editor.text()).toBe(text);
+    }
   });
 });
 
@@ -436,7 +635,7 @@ describe('against the resolution of the yaml package', () => {
       const at = `${text}${JSON.stringify(op)}`;
       if (!result.ok) {
         expect(String(doc), at).toBe(text);
-        if (result.error.code === 'invalid_value') {
+        if (result.error.message === REFUSED.error.message) {
           expect(harmless(text, op, index), at).toBe(false);
           outcomes.refused += 1;
         } else {

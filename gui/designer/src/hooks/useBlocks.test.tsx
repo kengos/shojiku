@@ -45,7 +45,7 @@ const REPEAT_CELL = [
 ].join('\n');
 const CELL_CHILD = 'sections.body.items[0].cell.items[0]';
 
-/** The copy-notice reporter the hook is wired to (`hooks/useCopyNotice`). */
+/** The refused-copy reporter the hook is wired to (`hooks/useEditNotice`). */
 const refuseCopy = vi.fn();
 
 describe('Designer — reusable blocks', () => {

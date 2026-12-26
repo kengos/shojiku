@@ -73,7 +73,10 @@ succeeded.
   Unparseable text yields `[]`, never a throw.
 - `palette/bindingRefs.ts` — the binding-shape readers several walks share:
   `ARRAY_SOURCE_TYPES`, `bindingKey`, `bindingScope` (`scope: document`
-  files a ref at document scope even inside a cell).
+  files a ref at document scope even inside a cell), and the one rule for the
+  frame a key resolves in: `dataFrame` / `rowFrame` (a `list` joins the rows
+  around it, every other source reads from the root) and `declarationFrame`.
+  Asked by `data/refs/item` and `formats/usageWalk`.
 - `palette/usage.ts` — `buildUsage` (→ real `Map`s; binding keys are
   attacker-influenced, so `__proto__` stays inert) + `fieldUsage` /
   `groupUsage` (a `rowScope` group is bound row-relatively, so its usage
@@ -690,15 +693,19 @@ and `edit.ts` both import `model.ts` and never each other.
   edits, template text + its `RefIndex`, session `maxBytes`, the
   `SampleSet`), `renameRefusal` (per keystroke: the add form's name rules,
   `same_name`, `key_exists`, and the template's `not_interpolatable` /
-  `binding_capture` / `too_many_refs` / `walk_truncated`; only `too_large`
-  and `edit_cap` wait for the full plan) and `planRename` (the template +
-  sample cascade measured — template vs `maxBytes`, each variant vs
-  `MAX_PARAMS_BYTES` — + the edit list, the parent's `required` entry renamed
+  `binding_capture` / `too_many_refs` / `walk_truncated`; `too_large`,
+  `edit_cap` and `aliased` wait for the full plan) and
+  `planRename` (the template + sample cascade measured — template vs
+  `maxBytes`, each variant vs `MAX_PARAMS_BYTES` — + the edit list, the
+  parent's `required` entry renamed
   in place, the `MAX_DEFS_EDITS` cap, the definitions cap) → one
   `Restructure {templateOps, sampleSet, edits, effect, keysPath}`;
-  `applyScratch`, `mapVariants`.
+  `mapVariants`.
+- `data/scratch.ts` — `applyScratch(text, ops, maxBytes)`: the text a batch
+  leaves, tried on a copy, or why there is none (`aliased` / `too_large`).
 - `data/deletePlan.ts` — `planDelete` (no template ops — references stay;
-  every variant loses the value, the effect records what and where) and
+  the removal tried on the definitions first, `applyScratch`; every variant
+  loses the value, the effect records what and where) and
   `samplesAcross` (what an undo / redo that crosses a definitions step does to
   the samples: a rename re-keyed back or forward, a delete's values put back
   by variant id or removed again, a plain edit nothing).
@@ -814,7 +821,8 @@ the panes never import each other.
 - `data/RenameForm.tsx` — the rename form: new name (refused as typed via
   `renameRefusal`, plan-only refusals on submit), the `old → new` line, what
   it rewrites (places + every sample; withheld while refused), the shared
-  warning; `useRefusalText` maps a `RestructureRefusal` to its message.
+  warning; `useRefusalText` maps a `RestructureRefusal` to its message (none
+  for `same_name` and for `aliased`, which the strip above the view reports).
 - `data/undoHint.ts` — the definitions undo control's description when its
   next step is a rename (old → new) or a delete (the name).
 - `data/DeleteConfirm.tsx` — the two-step delete: title (with what is

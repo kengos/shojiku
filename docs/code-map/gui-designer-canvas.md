@@ -490,5 +490,5 @@ hostile geometry degrades to null before it can reach an op.
   `hooks/usePointerReorder.ts` instead, which starts on its own axis only and
   re-reads a drop on every move):
   `DRAG_THRESHOLD_PX` 4 (the ONE threshold), alt/shift modifiers,
-  primary-pointer + finite guards, guarded pointer capture,
+  primary-pointer + finite guards, pointer capture,
   capture-phase Escape cancel, `consumeClick` one-shot suppression.

@@ -489,6 +489,7 @@ export const ja: LanguageCatalog = {
       '追加しませんでした: 番号を振り直す名前が多すぎて、一度に処理できません。',
     'copy.notice.unreadable':
       '追加しませんでした: この部分は大きすぎるか複雑すぎるため、名前の重複を確認できません。',
+    'edit.notice.aliased': '変更できません。YAML のエイリアスで、ほかの場所と値を共有しています。',
     'panel.id.label': '名前（ID）',
     'panel.id.placeholder': '未設定',
     'panel.id.help':
@@ -1095,7 +1096,7 @@ export const ja: LanguageCatalog = {
     'panel.contentMode.image': '固定画像',
     'panel.contentMode.data': 'データ連携',
     'panel.contentMode.refused':
-      'この項目は切り替えられません。`bindings:` か `data:` の書き方が正しくないか、YAML のアンカーかエイリアスで、ほかの項目と値を共有しています。',
+      'この項目は切り替えられません。`bindings:` か `data:` の書き方が正しくありません。',
     'panel.field.text': 'テキスト',
     'panel.field.text.keys': 'Enter で改行 · {mod}Enter で確定',
     'panel.field.dataKey': 'データキー',

@@ -15,6 +15,7 @@ import type { ContainerMarks } from '../hooks/useContainerMarks';
 import type { DefinitionsOwnership } from '../hooks/useDefinitionsOwnership';
 import type { DocDerived } from '../hooks/useDocDerived';
 import type { DocViews } from '../hooks/useDocViews';
+import type { EditNotice } from '../hooks/useEditNotice';
 import type { EditorPrefs } from '../hooks/useEditorPrefs';
 import type { ImageImport } from '../hooks/useImageImport';
 import type { InlineEdit } from '../hooks/useInlineEdit';
@@ -49,6 +50,7 @@ export interface EditorBodyProps {
   readonly pdf: PdfAction;
   readonly inserts: InsertActions;
   readonly selectionOps: SelectionOps;
+  readonly notice: EditNotice;
   readonly uiEvent: TutorialWiring['uiEvent'];
   /** The preview half of the editing session — pages, boxes, the last-good
    * render and its freshness, the zoom-derived scales. */
@@ -78,6 +80,7 @@ export function EditorBody({
   pdf,
   inserts,
   selectionOps,
+  notice,
   uiEvent,
   session,
   host,
@@ -85,8 +88,7 @@ export function EditorBody({
   dialogs,
   onParamsChange,
 }: EditorBodyProps) {
-  const { docViewOpen, dataViewOpen } = views;
-  const fullscreen = docViewOpen || dataViewOpen;
+  const fullscreen = views.docViewOpen || views.dataViewOpen;
 
   return (
     <div
@@ -125,6 +127,7 @@ export function EditorBody({
           host={host}
           maxBytes={maxBytes}
           onParamsChange={onParamsChange}
+          notice={notice}
         />
       ) : (
         <>
@@ -141,7 +144,7 @@ export function EditorBody({
             inserts={inserts}
             treeView={derived.treeView}
             session={session}
-            copyNotice={selectionOps.copyNotice}
+            editNotice={notice.editNotice}
             onContextMenu={selectionOps.openContextMenu}
           />
           <PanelColumn

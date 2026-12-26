@@ -89,6 +89,8 @@ export type OpErrorCode =
   | 'not_a_seq'
   | 'key_not_found'
   | 'index_out_of_range'
+  /** Refused because of a YAML anchor or alias, whichever side was edited. */
+  | 'aliased'
   | 'invalid_value';
 
 export interface OpError {
@@ -96,7 +98,8 @@ export interface OpError {
   readonly message: string;
 }
 
-export type OpResult = { readonly ok: true } | { readonly ok: false; readonly error: OpError };
+export type OpFailure = { readonly ok: false; readonly error: OpError };
+export type OpResult = { readonly ok: true } | OpFailure;
 
 export const OK: OpResult = { ok: true };
 
@@ -130,6 +133,6 @@ export function pathLabel(path: string | undefined): string {
   return path === undefined ? 'document root' : clip(path);
 }
 
-export function fail(code: OpErrorCode, message: string): OpResult {
+export function fail(code: OpErrorCode, message: string): OpFailure {
   return { ok: false, error: { code, message } };
 }

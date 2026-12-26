@@ -415,6 +415,7 @@ export const zhCn: LanguageCatalog = {
     'panel.ellipse.anchoredHint': '位置跟随该元素；下方的大小仍由你决定。',
     'copy.notice.too_many': '未添加：需要重新编号的名称太多，无法一次完成。',
     'copy.notice.unreadable': '未添加：此部分过大或过于复杂，无法检查名称是否重复。',
+    'edit.notice.aliased': '未更改：此部分通过 YAML 别名与文档的其他部分共用某个值。',
     'panel.id.label': '名称（ID）',
     'panel.id.placeholder': '未设置',
     'panel.id.help':
@@ -996,8 +997,7 @@ export const zhCn: LanguageCatalog = {
     'panel.contentMode.text': '固定文本',
     'panel.contentMode.image': '固定图片',
     'panel.contentMode.data': '数据绑定',
-    'panel.contentMode.refused':
-      '无法切换此项目：它的 `bindings:` 或 `data:` 没有写成映射，或者它通过 YAML 锚点或别名与其他项目共用某个值。',
+    'panel.contentMode.refused': '无法切换此项目：它的 `bindings:` 或 `data:` 没有写成映射。',
     'panel.field.text': '文本',
     'panel.field.text.keys': 'Enter 换行 · {mod}Enter 完成',
     'panel.field.dataKey': '数据键',

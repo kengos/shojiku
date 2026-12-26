@@ -55,7 +55,9 @@ files and `e2e/` excluded, with NO waiver list.
   `keyOps.ts`, the four SEQUENCE ops to `seqOps.ts` — and validates
   fully BEFORE mutating, so a failure returns a typed `OpResult` with no
   partial edit (`OpError` codes: `path_not_found`/`not_a_map`/
-  `not_a_seq`/`key_not_found`/`index_out_of_range`/`invalid_value`).
+  `not_a_seq`/`key_not_found`/`index_out_of_range`/`aliased`/
+  `invalid_value`; `aliased` = every refusal because of a YAML anchor or alias,
+  whichever side the op addresses).
   Addressing: `path` is structural with `[n]` indices; `keys` is a pure
   map-key path under it. `path` is OPTIONAL on scalar/key ops — absent =
   the document ROOT map, the only way to reach top-level keys — and
@@ -121,9 +123,10 @@ files and `e2e/` excluded, with NO waiver list.
   `part` points inside it or at a holder; walks the document only when one of
   them has an anchor. The ops that take a value away — `removeKey`,
   `removeItem`, and a `setLeaf` that replaces a value (`setScalar` over a
-  scalar keeps its anchor) — refuse on it before mutating, `invalid_value` +
-  `ALIASED_REFUSAL`. `touchesAnchors(node)` = whether a subtree defines or
-  uses an anchor (`moveItem`).
+  scalar keeps its anchor) — refuse on it before mutating, `aliased` +
+  `ALIASED_REFUSAL`; an op whose `path` or `keys` go through an ALIAS is refused
+  with the same code by `opTarget.ts`. `touchesAnchors(node)` = whether a
+  subtree defines or uses an anchor (`moveItem`).
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which
   `eemeli/yaml` parses onto the SEQ (`commentBefore`) where every later
   entry's sits on the entry. The author's blank line decides whose it is:
@@ -150,7 +153,9 @@ files and `e2e/` excluded, with NO waiver list.
   node narrows hostile storage the way the op layer does.
 - `opTarget.ts` — where an op LANDS, read-only: `resolveMap`/
   `resolveSeq`/`checkKeys`/`walkIntermediates`/`findPairByKey` (matches
-  both parsed-Scalar and op-created raw-string keys), and the two index
+  both parsed-Scalar and op-created raw-string keys), `aliasedHop` (the one
+  place that decides a hop is an alias) with `refusePath` (the refusal of a
+  path: `aliased` when an alias is on it, else the given code), and the two index
   checks: `inRange` (an existing element, `< length`) and `inSlotRange`
   (an insertion slot, `<= length`).
 - `opCreate.ts` — the resolvers that CREATE a missing target:
@@ -303,8 +308,8 @@ files and `e2e/` excluded, with NO waiver list.
   `serializeTemplate` fixed point.
 
 Tests are sibling-per-module (`keyOps.test.ts` = the five map-key ops,
-`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals in a
-document with anchors, through `Editor`, plus generated documents compared
+`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals and
+edits through an alias, through `Editor`, plus generated documents compared
 with the `yaml` package's own resolution, `seqMove.test.ts` = what a
 SECOND sequence brings to `moveItem` plus whose the comment above a
 seq's first entry is (`headComment.ts`), `snippet.test.ts` =

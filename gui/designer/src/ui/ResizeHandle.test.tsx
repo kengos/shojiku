@@ -59,11 +59,12 @@ describe('ResizeHandle', () => {
     expect(onResize).toHaveBeenLastCalledWith(180);
   });
 
-  it('captures the pointer when the element supports it', () => {
+  it('captures the pointer, and prevents the default press (a text selection)', () => {
     const { handle } = setup();
     const capture = vi.fn();
     (handle as unknown as { setPointerCapture: (id: number) => void }).setPointerCapture = capture;
-    fireEvent.pointerDown(handle, { pointerId: 7, isPrimary: true, clientX: 50 });
+    const press = { pointerId: 7, isPrimary: true, clientX: 50 };
+    expect(fireEvent.pointerDown(handle, press)).toBe(false);
     expect(capture).toHaveBeenCalledWith(7);
   });
 

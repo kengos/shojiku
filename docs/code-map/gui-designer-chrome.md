@@ -235,7 +235,7 @@ resolved style.
 - `hooks/usePointerReorder.ts` — the ONE pointer-drag machine under the
   three list reorders (`tree/useRowReorder`, `panel/useColumnHeaderDrag`,
   `panel/useRuleDrag`): primary + pointer-id guards (cancel included),
-  guarded capture, `DRAG_THRESHOLD_PX` along the list's axis only, window
+  pointer capture, `DRAG_THRESHOLD_PX` along the list's axis only, window
   capture-phase Escape (started drags only), pointercancel, and
   `consumeClick` (armed by a started drag's release or Escape, never by
   pointercancel — the browser sends no click after one; only the tree reads
@@ -321,7 +321,8 @@ resolved style.
   ones get.
 - `formats/usageWalk.ts` — the recursive half: the per-node visit plus
   the two pieces of CONTEXT a reference needs, the enclosing row scope
-  (opened by an array source under `columns`/`cell`/`item`) and the
+  (opened by an array source under `columns`/`cell`/`item`, by the frames of
+  `palette/bindingRefs`, the ones the data-reference walk uses) and the
   item's `bindings:` declaration map (served to every string beneath it,
   spans included, as the engine does).
 - `formats/datedBinding.ts` — WHICH references are references at all.
@@ -793,7 +794,7 @@ is Tailwind utilities over the `--sj-*` tokens.
   `IconButton`, `Menu`, `Segmented` and `ColorSwatchPicker`, none of which
   takes a side or forwards one.
 - `ui/ResizeHandle.tsx` — the WAI-ARIA window splitter (semantics-free;
-  caller owns state; pointer capture guarded for a test DOM without it).
+  caller owns state).
 - `ui/icons.tsx` — the hand-drawn inline-SVG icon set (`currentColor`,
   aria-hidden; hand-drawn is a consequence, not a rule — the line is in
   `gui/STYLE.md` § Icons). Carries the chrome marks + the layer tree's
@@ -855,6 +856,9 @@ is Tailwind utilities over the `--sj-*` tokens.
 - `ui/chrome.ts` — the shared chrome className strings (anything a
   SECOND surface needs moves here; a bare `<select>`/`<input>` breaks
   the dark scheme — reach for these).
+- `ui/NoticePill.tsx` — `NoticePill`: a bar's one-line warning, an `<output>`
+  live region (the canvas topbar's edit/pdf/image notices, `FullscreenView`'s
+  strip).
 - `ui/Sep.tsx` — `Sep`: the thin rule between two toolbar groups, minted HERE
   and nowhere else (`chromeConvention` walks the source for it, the way
   `actionConvention` does for the filled accent). Four hand-rolled copies had

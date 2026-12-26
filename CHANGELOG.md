@@ -494,7 +494,7 @@ platform binaries.
   field as `total`, now prints `total` and not that other field. The menu also
   keeps a `bindings:` entry that names no field, and takes another name. A
   switch back to text no longer brings back a mixed text kept by an older
-  switch. When an item can't be switched, the panel now says why.
+  switch. When an item can't be switched, the Designer now says why.
 
 - **Deleting something in the Designer no longer breaks a YAML alias that
   uses it.** When an item, a key or a value held an anchor (`&d`) and an
@@ -503,7 +503,10 @@ platform binaries.
   of the same name, the alias silently took that value instead. Such an edit
   is now refused and changes nothing. When switching an item between data and
   text, or editing its text, leaves a `bindings:` entry unused, that entry is
-  now kept if another item shares it.
+  now kept if another item shares it. When the Designer refuses an edit because
+  of an alias (deleting, moving or grouping an item, changing or clearing a
+  value, renaming or deleting a data item, renaming or deleting a format), it
+  now says so in a bar above the page, the settings or the data items.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
@@ -513,13 +516,18 @@ platform binaries.
   first extend left of the box, and off the paper when the box is near the
   left edge: widen the box, or lower the font size or the `lineHeight`.
 
-- **The Designer no longer writes a format name that a text cannot carry.**
-  `{key:format}` takes ASCII letters, digits, `_` and `-` only, while a
-  `formats:` entry takes any name. Switching an item from data to text wrote
-  `{total:締め日}`, which prints with its braces, and a name holding `}` could
-  be read as another field. The format is now left out (`{total}`). Renaming
-  a format that a text uses to such a name is refused with the reason; a
-  format used only by `format:` keys still takes any name.
+- **Renaming or deleting a format in the Designer now finds every place that
+  uses it inside nested repeats.** A list inside a table cell or a card reads
+  the rows around it, but was taken to read top-level data, so a rename could
+  leave the old name in the list's text or its `bindings:`. Cancelling a
+  refused rename now also removes the reason from the screen.
+
+- **The Designer no longer renames a format to a name that a text using it
+  cannot carry.** `{key:format}` takes ASCII letters, digits, `_` and `-`
+  only, while a `formats:` entry takes any name. A rename to `締め日` turned
+  the text into `{total:締め日}`, which prints with its braces, and a name
+  holding `}` could be read as another field. Such a rename is now refused with
+  the reason; a format used only by `format:` keys still takes any name.
 
 - **The Designer's link field no longer refuses a URL that starts or ends
   with U+0085, and can replace a stored URL that ends in U+FEFF.** The field
