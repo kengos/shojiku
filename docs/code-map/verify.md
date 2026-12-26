@@ -186,7 +186,8 @@
   space, a tab, a Thai vowel written above or below the character before
   it, a Thai tone mark, and the character after a Thai leading vowel
   unless that character is also a leading vowel, and the documentation of
-  `assert_width` says why leaving these out is safe); every shaped glyph's
+  `assert_width` says why leaving these out is safe), and kinsoku moves a
+  character down by at most one line; every shaped glyph's
   source range is a slice of the text on character boundaries and together
   they cover it (the ToUnicode map), pen positions are the running
   advance sum, and trimming keeps every glyph and never widens one; the

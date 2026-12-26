@@ -380,8 +380,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `anywhere` (no kinsoku). Line-end kinsoku (opening brackets and opening
   quotes) applies in every
   mode but `anywhere`; prohibited characters are pushed off line edges by
-  push-out. The prohibition sets live in one place (`shojiku-layout`
-  `wrap::kinsoku`), shared with the ellipsis clamp. One set serves
+  push-out (`wrap::push_out`): the break moves back to the last allowed
+  place in the line, and a line with none is cut at the box width. The prohibition sets live in
+  one place (`shojiku-layout` `wrap::kinsoku`), shared with the ellipsis clamp. One set serves
   Japanese and Chinese: the bracket classes are keyed on
   `General_Category` (`Ps` opens, `Pe` closes), which takes in the white
   forms `〖〗〘〙〚〛` and the double-prime forms `〝〞〟` — named quotation
