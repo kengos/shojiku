@@ -1,5 +1,9 @@
-//! Kinsoku push-out as a wrap post-pass: a character that may not start or
-//! end a line moves off the line edge the greedy wrap put it at.
+//! Kinsoku push-out as a wrap post-pass: a line break that a forbidden
+//! character makes wrong moves back to the last allowed place in the line.
+//!
+//! The characters moved down hold no allowed break themselves, so no
+//! character moves twice: a line ends up with characters of its own and of
+//! the line before it, and of no other.
 
 use super::hang::{enabled, hangable};
 use super::{no_line_end, no_line_start};
@@ -8,51 +12,72 @@ use shojiku_core::{HangingPunctuation, LineBreak};
 /// A char tagged with its input span (mirrors `wrap::rich::Styled`).
 type Styled = (char, usize);
 
-/// Applies kinsoku to already-wrapped lines by *pushing out* (push-out):
-/// when a line would start with a prohibited character (per `mode`), or
-/// end with one, the trailing character of the earlier line is moved down
-/// to sit with it. Bounded and terminating — a line is never emptied (so
-/// text is never lost and a pathological line just keeps its violation)
-/// and each move strictly shrinks the earlier line. Moving a character can
-/// leave the next line slightly wider than the box; that is the standard
-/// kinsoku trade-off (hanging punctuation / oikomi squeeze are out of scope —
-/// see TODO).
+/// Repairs each prohibited break between two of `lines`, once, top to
+/// bottom. A line that receives characters can be wider than the box.
 pub(super) fn apply_kinsoku(
     lines: &mut [Vec<Styled>],
     mode: LineBreak,
     hanging: HangingPunctuation,
 ) {
-    let hang_commas = enabled(hanging);
-    for i in 0..lines.len().saturating_sub(1) {
-        // Keep pulling the earlier line's last char down while doing so
-        // fixes a violation and leaves at least one char behind.
-        while lines[i].len() > 1 {
-            let ends_bad = lines[i].last().is_some_and(|&(c, _)| no_line_end(c));
-            // When hanging is active, a *hangable* head (a comma whose
-            // removal leaves a legal line start) is left for the hang pass
-            // to pull up. Any other prohibited head — including a comma
-            // glued to a closing bracket (。」) — is pushed out here, so
-            // hanging never exposes a new violation.
-            let starts_bad = lines[i + 1]
-                .first()
-                .is_some_and(|&(c, _)| no_line_start(c, mode))
-                && !(hang_commas && hangable(&lines[i + 1], mode));
-            if !ends_bad && !starts_bad {
-                break;
-            }
-            // `len() > 1` guarantees the pop yields a char (the break
-            // arm is the fail-closed guard, not a reachable path).
-            let Some(moved) = lines[i].pop() else { break };
-            lines[i + 1].insert(0, moved);
-            // The pop can re-expose a trailing space that `push_line`
-            // already stripped (`He said “` → `He said `), and the line
-            // is measured over its whole text, so an unstripped space
-            // shifts a centred or end-aligned line. Drop it the same way
-            // the wrapper does — never emptying the line, which is the
-            // invariant the outer guard keeps.
-            while lines[i].len() > 1 && lines[i].last().is_some_and(|&(c, _)| c.is_whitespace()) {
-                lines[i].pop();
-            }
+    let mut previous: Option<&mut Vec<Styled>> = None;
+    for next in lines {
+        if let Some(line) = previous
+            && prohibited(line, next, mode, hanging)
+            && let Some(at) = last_allowed_break(line, mode)
+        {
+            push_out(line, at, next);
         }
+        previous = Some(next);
     }
 }
+
+/// Whether the break between `line` and `next` is prohibited. A `next` that
+/// starts with a comma the hang pass will pull up counts as a legal start;
+/// one glued to a closing bracket (`。」`) does not hang, so it is pushed
+/// out here.
+fn prohibited(
+    line: &[Styled],
+    next: &[Styled],
+    mode: LineBreak,
+    hanging: HangingPunctuation,
+) -> bool {
+    let ends_bad = line.last().is_some_and(|&(c, _)| no_line_end(c));
+    let starts_bad = next.first().is_some_and(|&(c, _)| no_line_start(c, mode))
+        && !(enabled(hanging) && hangable(next, mode));
+    ends_bad || starts_bad
+}
+
+/// The last index `line` may break before, leaving at least one character
+/// in front. Spaces are looked through for the character that would end the
+/// line, since they are trimmed from its end; a break never comes before a
+/// space. `None` when the line has no such place: its break stays as it is.
+fn last_allowed_break(line: &[Styled], mode: LineBreak) -> Option<usize> {
+    (1..line.len()).rev().find(|&at| {
+        let head = line[at].0;
+        // Keep this order: the scan back over the spaces before `at` comes
+        // after the checks that read `head` alone.
+        !head.is_whitespace()
+            && !no_line_start(head, mode)
+            && !line[..at]
+                .iter()
+                .rev()
+                .find(|(c, _)| !c.is_whitespace())
+                .is_some_and(|&(c, _)| no_line_end(c))
+    })
+}
+
+/// Moves `line[at..]` to the front of `next`, then drops the spaces this
+/// leaves at the end of `line`, as the wrapper does: the line is measured
+/// over its whole text, so a space there would shift a centred or
+/// end-aligned line. The last character stays even when it is a space, so
+/// the line is never emptied.
+fn push_out(line: &mut Vec<Styled>, at: usize, next: &mut Vec<Styled>) {
+    *next = [&line[at..], next.as_slice()].concat();
+    line.truncate(at);
+    while line.len() > 1 && line.last().is_some_and(|&(c, _)| c.is_whitespace()) {
+        line.pop();
+    }
+}
+
+#[cfg(test)]
+mod tests;

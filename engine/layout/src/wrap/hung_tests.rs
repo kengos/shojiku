@@ -1,9 +1,9 @@
 //! Integration tests for hanging-aware wrapping (`wrap_text_chain_hung`):
-//! the kinsoku×hang hand-off over real faces, and hostile comma runs.
+//! the kinsoku×hang hand-off over real faces, and runs of commas.
 
 use super::*;
 use crate::font::test_support::ja_store;
-use shojiku_core::HangingPunctuation::AllowEnd;
+use shojiku_core::HangingPunctuation::{AllowEnd, ForceEnd};
 
 /// The fixed-pitch face: every fullwidth glyph exactly 1em, so a 10pt font
 /// in a `chars × 10pt` box fits exactly `chars` per line.
@@ -73,19 +73,56 @@ fn a_lone_full_stop_still_hangs_when_the_rest_is_legal() {
 }
 
 #[test]
-fn a_hostile_comma_run_terminates_and_hangs_at_most_one_char() {
-    // 、×10000: wrapping + kinsoku + hang must terminate and lose no
-    // characters. A comma-run head is not hangable, so the run is
-    // kinsoku's (its push-out accumulates the tail — pre-existing comma-run
-    // pathology, tracked as a fuzz candidate); the hang pass itself takes
-    // exactly ONE comma onto the first line, never the run.
+fn an_opener_at_a_line_end_moves_down_even_when_the_next_head_could_hang() {
+    let f = fixed();
+    let lines = wrap_text_chain_hung(
+        &[f],
+        "ああああ「、う",
+        10.0,
+        50.0,
+        LineBreak::Normal,
+        0.0,
+        AllowEnd,
+    );
+    assert_eq!(texts(&lines), vec!["ああああ", "「、う"]);
+    assert!(lines.iter().all(|l| !l.hung));
+}
+
+#[test]
+fn every_hanging_mode_leaves_a_leader_run_to_kinsoku() {
+    let f = fixed();
+    for hanging in [HangingPunctuation::None, AllowEnd, ForceEnd] {
+        let lines = wrap_text_chain_hung(
+            &[f],
+            "目次・・・・・・・・・・・・１",
+            10.0,
+            50.0,
+            LineBreak::Normal,
+            0.0,
+            hanging,
+        );
+        assert_eq!(
+            texts(&lines),
+            vec!["目", "次・・・・・・・・", "・・・・１"],
+            "{hanging:?}"
+        );
+        assert!(lines.iter().all(|l| !l.hung), "{hanging:?}");
+    }
+}
+
+#[test]
+fn a_comma_run_keeps_its_lines_and_hangs_only_the_comma_left_over() {
+    // No break inside the run is allowed, so every line stays at the box
+    // width; the comma alone on the last line is the only one that hangs.
     let f = fixed();
     let text: String = std::iter::once('あ')
         .chain(std::iter::repeat_n('、', 10_000))
         .collect();
     let lines = wrap_text_chain_hung(&[f], &text, 10.0, 100.0, LineBreak::Normal, 0.0, AllowEnd);
-    let total: usize = lines.iter().map(|l| l.text().chars().count()).sum();
-    assert_eq!(total, 10_001, "no character may be lost");
-    assert_eq!(lines[0].text(), "あ、", "one hung comma, not the whole run");
-    assert!(lines[0].hung);
+    assert_eq!(texts(&lines).concat(), text, "no character may be lost");
+    assert_eq!(lines.len(), 1000);
+    assert_eq!(lines[0].text(), "あ、、、、、、、、、");
+    assert_eq!(lines[999].text(), "、".repeat(11));
+    let hung: Vec<usize> = (0..lines.len()).filter(|&i| lines[i].hung).collect();
+    assert_eq!(hung, vec![999]);
 }
