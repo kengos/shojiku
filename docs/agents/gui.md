@@ -1345,7 +1345,8 @@ map ([gui-designer](../code-map/gui-designer.md) /
   in the key catalog, so a new kind gets a section by itself; its `set` and
   `unshowable` rows need an example value in `SAMPLES`
   (`designer/src/gallery/gallerySections.ts`). The page is not in the built
-  app. It shows kinds and states, not every key.
+  app. It shows kinds and states, not every key. Above them it shows the panel
+  row (`ui/PanelRow`) with each kind of input, at the widths a panel gives it.
 - **No page for the other components**: the reusable chrome primitives
   live in `designer/src/ui/` on the Tailwind + Headless UI foundation,
   and that directory (plus this doc and the code map) IS the inventory.

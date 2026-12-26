@@ -10,6 +10,33 @@ import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL, PANEL_SWATCH_TRIGGER } from '../ui/chrome';
 import { SwatchValueLabel } from '../ui/SwatchValueLabel';
 
+/** The swatch and its words alone, without the visible label. */
+export function ColorValue({
+  label,
+  value,
+  onCommit,
+}: {
+  /** The swatch button's accessible name. */
+  readonly label: string;
+  readonly value: string;
+  readonly onCommit: (value: string) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="flex min-w-0 items-center gap-1.5">
+      <ColorSwatchPicker
+        label={label}
+        value={value}
+        onCommit={onCommit}
+        triggerClassName={PANEL_SWATCH_TRIGGER}
+        customLabel={t('toolbar.color.custom')}
+        clearLabel={t('toolbar.color.clear')}
+      />
+      <SwatchValueLabel value={value} />
+    </div>
+  );
+}
+
 export function PanelColorRow({
   label,
   value,
@@ -22,21 +49,10 @@ export function PanelColorRow({
   /** Drawn under the row (the decoration tab's origin badge). */
   readonly children?: ReactNode;
 }) {
-  const { t } = useI18n();
   return (
     <div className="mb-2">
       <span className={FIELD_LABEL}>{label}</span>
-      <div className="flex min-w-0 items-center gap-1.5">
-        <ColorSwatchPicker
-          label={label}
-          value={value}
-          onCommit={onCommit}
-          triggerClassName={PANEL_SWATCH_TRIGGER}
-          customLabel={t('toolbar.color.custom')}
-          clearLabel={t('toolbar.color.clear')}
-        />
-        <SwatchValueLabel value={value} />
-      </div>
+      <ColorValue label={label} value={value} onCommit={onCommit} />
       {children}
     </div>
   );

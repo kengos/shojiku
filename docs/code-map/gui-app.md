@@ -479,7 +479,7 @@ docs/designer-mount.md; hook registry: docs/designer-hooks.md.
   the shared pnpm store volume.
 - `gallery.html` + `gallery/main.tsx` — the dev-only schema gallery page
   (`make gui:dev`, then `/gallery.html`): the stylesheet, the theme tokens,
-  the i18n provider and a scheme / language switch around `SchemaGallery`
+  the i18n provider and a scheme / language switch around the gallery page body (exported as `SchemaGallery`)
   from `@shojiku/designer/gallery`. `vite build` takes `index.html` alone, so
   the page is not in the built app; outside `src/`, so outside the coverage
   gate (typecheck, Biome and the line budget do cover it).

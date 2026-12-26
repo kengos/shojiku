@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest';
 import { codeLines, DESIGNER_SRC, GUI_ROOT, sourceFiles } from '../testkit/sourceWalk';
 
-/** Every `label={…}` line belonging to a `<StepperField` element, as
+/** Every `label={…}` line belonging to a `<StepperField` or `<StepperInput` element, as
  * `path:line` → the expression. The element spans lines, so the scan runs
  * forward from each opening tag to its `/>`. */
 function stepperLabels(): { where: string; expression: string }[] {
@@ -22,7 +22,7 @@ function stepperLabels(): { where: string; expression: string }[] {
   for (const file of sourceFiles(DESIGNER_SRC)) {
     const lines = codeLines(file);
     lines.forEach((line, index) => {
-      if (!line.includes('<StepperField')) {
+      if (!/<Stepper(Field|Input)\b/.test(line)) {
         return;
       }
       for (let i = index; i < lines.length && !/^\s*\/>/.test(lines[i] ?? ''); i += 1) {

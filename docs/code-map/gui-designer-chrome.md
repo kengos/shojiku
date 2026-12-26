@@ -227,7 +227,8 @@ resolved style.
 ## Popover state
 
 - `hooks/usePopover.ts` — Escape / outside-pointerdown dismiss (Escape
-  stopPropagations so the window-level deselect never fires).
+  stopPropagations so the window-level deselect never fires). Given an
+  `inputId`, a press on that input's `<label>` does not count as outside.
 
 ## List reorder gesture
 
@@ -635,6 +636,14 @@ is Tailwind utilities over the `--sj-*` tokens.
   stays the accessible name — two icon controls side by side are
   indistinguishable at low acuity, and the name has to keep naming the
   ACTION when the visible text is a noun.
+- `ui/PanelRow.tsx` — one row of a panel: the label left, the control right
+  (columns 88px / up to 200px / 20px, the last kept empty for a button at the
+  end of the row), or with `wide` the control below at full width. The children are a
+  function of `{ controlId, labelId, describedBy }`; `kind: 'input'` ties the
+  `<label>` to `controlId`, `kind: 'group'` names a `role="group"` with
+  `labelId`. Knows no value and no key; the label-less inputs that go in it are
+  `panel/`'s (`StepperInput` and the others). The gallery page draws it at the
+  widths a panel gives it.
 - `ui/Switch.tsx` — over Headless UI Switch.
 - `ui/Segmented.tsx` — the mutually-exclusive pill as a NATIVE radio
   group (fieldset + sr-only inputs, `has-*` variants); optional

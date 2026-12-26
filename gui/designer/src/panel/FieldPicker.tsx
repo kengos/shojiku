@@ -24,7 +24,7 @@ import { useI18n } from '../i18n/context';
 import { INPUT, PICKER_TOGGLE_FLUSH } from '../ui/chrome';
 import { IconChevronDown } from '../ui/icons';
 import { BoundField } from './BoundFieldLine';
-import { SideButtonField } from './fields';
+import { LabelAbove, SideButtonInput } from './fields';
 import { DOCUMENT_SCOPE } from './model';
 import { PickerPopover } from './PickerPopover';
 import { filterOptions, type PickerOption } from './pickerModel';
@@ -32,8 +32,9 @@ import { useReseedKey } from './useReseedKey';
 
 const NO_OPTIONS: readonly PickerOption[] = [];
 
-export interface FieldPickerProps {
-  readonly label: string;
+export interface FieldPickerInputProps {
+  /** The input's id, which the layout's `<label>` points at. */
+  readonly id: string;
   /** The current `data.key` value. */
   readonly value: string;
   readonly options: readonly PickerOption[];
@@ -63,8 +64,9 @@ export interface FieldPickerProps {
   readonly onCreateField?: (bindKey: (key: string) => void) => void;
 }
 
-export function FieldPicker({
-  label,
+/** The picker alone, without its label. */
+export function FieldPickerInput({
+  id,
   value,
   options,
   onCommit,
@@ -72,11 +74,10 @@ export function FieldPicker({
   scope = '',
   onPick,
   onCreateField,
-}: FieldPickerProps) {
+}: FieldPickerInputProps) {
   const { t } = useI18n();
-  const { open, setOpen, rootRef } = usePopover();
+  const { open, setOpen, rootRef } = usePopover(id);
   const [query, setQuery] = useState('');
-  const id = useId();
   const [inputKey, reseed] = useReseedKey(value);
   // Offerability is settled BEFORE the search filter, so an empty offer reads
   // as "no fields" rather than as a query that matched nothing.
@@ -120,14 +121,7 @@ export function FieldPicker({
   };
   return (
     <div className="relative" ref={rootRef}>
-      <SideButtonField
-        label={label}
-        htmlFor={id}
-        after={
-          scope === DOCUMENT_SCOPE || bound !== undefined ? (
-            <BoundField option={bound} documentScoped={scope === DOCUMENT_SCOPE} />
-          ) : null
-        }
+      <SideButtonInput
         button={
           <button
             type="button"
@@ -158,7 +152,10 @@ export function FieldPicker({
             }
           }}
         />
-      </SideButtonField>
+      </SideButtonInput>
+      {scope === DOCUMENT_SCOPE || bound !== undefined ? (
+        <BoundField option={bound} documentScoped={scope === DOCUMENT_SCOPE} />
+      ) : null}
       {open ? (
         <PickerPopover
           query={query}
@@ -178,5 +175,19 @@ export function FieldPicker({
         />
       ) : null}
     </div>
+  );
+}
+
+export interface FieldPickerProps extends Omit<FieldPickerInputProps, 'id'> {
+  readonly label: string;
+}
+
+/** The picker with its label above it. */
+export function FieldPicker({ label, ...input }: FieldPickerProps) {
+  const id = useId();
+  return (
+    <LabelAbove label={label} htmlFor={id}>
+      <FieldPickerInput id={id} {...input} />
+    </LabelAbove>
   );
 }

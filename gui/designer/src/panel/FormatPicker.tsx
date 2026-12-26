@@ -15,11 +15,12 @@ import { useI18n } from '../i18n/context';
 import { INPUT, PICKER_POPOVER, PICKER_TOGGLE_FLUSH } from '../ui/chrome';
 import { IconChevronDown } from '../ui/icons';
 import { FormatOptionList } from './FormatOptionList';
-import { SideButtonField } from './fields';
+import { LabelAbove, SideButtonInput } from './fields';
 import type { FormatOption } from './formatModel';
 
-export interface FormatPickerProps {
-  readonly label: string;
+export interface FormatPickerInputProps {
+  /** The input's id, which the layout's `<label>` points at. */
+  readonly id: string;
   /** The current `data.format` value. */
   readonly value: string;
   readonly options: readonly FormatOption[];
@@ -27,15 +28,13 @@ export interface FormatPickerProps {
   readonly onCommit: (spelling: string) => void;
 }
 
-export function FormatPicker({ label, value, options, onCommit }: FormatPickerProps) {
+/** The picker alone, without its label. */
+export function FormatPickerInput({ id, value, options, onCommit }: FormatPickerInputProps) {
   const { t } = useI18n();
-  const { open, setOpen, rootRef } = usePopover();
-  const id = useId();
+  const { open, setOpen, rootRef } = usePopover(id);
   return (
     <div className="relative" ref={rootRef}>
-      <SideButtonField
-        label={label}
-        htmlFor={id}
+      <SideButtonInput
         button={
           <button
             type="button"
@@ -64,7 +63,7 @@ export function FormatPicker({ label, value, options, onCommit }: FormatPickerPr
             }
           }}
         />
-      </SideButtonField>
+      </SideButtonInput>
       {open ? (
         <div role="menu" className={PICKER_POPOVER}>
           <FormatOptionList
@@ -79,5 +78,19 @@ export function FormatPicker({ label, value, options, onCommit }: FormatPickerPr
         </div>
       ) : null}
     </div>
+  );
+}
+
+export interface FormatPickerProps extends Omit<FormatPickerInputProps, 'id'> {
+  readonly label: string;
+}
+
+/** The picker with its label above it. */
+export function FormatPicker({ label, ...input }: FormatPickerProps) {
+  const id = useId();
+  return (
+    <LabelAbove label={label} htmlFor={id}>
+      <FormatPickerInput id={id} {...input} />
+    </LabelAbove>
   );
 }

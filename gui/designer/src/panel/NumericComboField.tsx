@@ -1,7 +1,7 @@
 // A numeric field that can be driven entirely by the mouse: type any value, or open
 // the ▼ and pick a common one. The word-processor font-size box, and the same shape
-// `FormatPicker` already uses — a `SideButtonField` input beside a `PICKER_TOGGLE_FLUSH`,
-// with a popover of rows.
+// `FormatPicker` already uses — an input beside a flush `PICKER_TOGGLE_FLUSH` (see
+// `SideButtonInput`), with a popover of rows.
 //
 // It is NOT a `StepperField` with a menu bolted on. Stepping and jumping-to-a-preset
 // are different affordances: ▲▼ walk a value the author already has, while this is
