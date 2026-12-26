@@ -19,13 +19,6 @@
 //! separate: line-start prohibition and internal spacing are different
 //! concerns that only coincidentally share bracket characters (that file's
 //! header points back here — keep the cross-references paired).
-//!
-//! One consumer leans on a subtle property of `apply_trim`: a line-END
-//! Close glyph is never trimmed (the Close arm requires a fullwidth
-//! punctuation AFTER it). `engine/text/block/lines.rs::trailing_advance`
-//! measures a hung trailing char untrimmed and subtracts it from a trimmed
-//! line width — sound only while that property holds. If line-end trimming
-//! (JLREQ) lands here, update that measure in the same change.
 
 use super::PositionedGlyph;
 use shojiku_core::TextSpacingTrim;

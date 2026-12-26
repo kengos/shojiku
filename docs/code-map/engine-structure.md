@@ -367,7 +367,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 148 files / 21825 lines; tests 300 files / 45274 lines
+### `layout` (L3) — 148 files / 21810 lines; tests 300 files / 45460 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -450,7 +450,7 @@ first sentence of its `//!` header.
 - `src/engine/text.rs` 212 — Text content and atoms: binding/interpolation resolution and the text-item atom (margins + padding); block building lives in [`block`] (plain) and [`rich`] (spans).
 - `src/engine/text/block.rs` 251 — Wrapped + aligned text-block building: border-box padding, vertical alignment, the box decoration (via `super::super::decoration`), and (via [`glyphs`]) the missing-glyph diagnostic.
 - `src/engine/text/block/glyphs.rs` 70 — Missing-glyph (tofu) diagnostics: the capped distinct-offender scan shared by plain blocks and rich spans.
-- `src/engine/text/block/lines.rs` 116 — Plain-text line placement for [`super`]'s `text_block`: wrapping with the block's settings, then measuring and aligning each wrapped line (including the hanging-punctuation exclusion) into placed [`TextLine`]s.
+- `src/engine/text/block/lines.rs` 84 — Plain-text line placement for [`super`]'s `text_block`: wrapping with the block's settings, then measuring and aligning each wrapped line (including the hanging-punctuation exclusion) into placed [`TextLine`]s.
 - `src/engine/text/chrome.rs` 84 — The assembly tail every text-block builder shares — decoration under the block, the `textOverflow: clip` wrapper around it — and the split channel it fills.
 - `src/engine/text/height.rs` 165 — Definite-height overflow bookkeeping shared by the plain ([`super::block`]) and rich ([`super::rich`]) block builders: the final reserved height under an overflow policy, the vertical fit of the content inside it ([`fit_vertically`]), and the post-policy overflow warning.
 - `src/engine/text/mark.rs` 168 — Text-anchored circled-text overlay: an oval auto-centered on a text item's glyph band, computed from the finished block's line geometry and the primary face's cap/ascent/descent metrics.
@@ -469,9 +469,9 @@ first sentence of its `//!` header.
 - `src/engine/text/ruby/vertical.rs` 122 — The vertical ruby applier: readings as small upright vertical columns just right of their base run (JLREQ), shrunk to the run's shaped extent with the print floor, split proportionally when the base wraps across columns.
 - `src/engine/text/vblock.rs` 249 — Vertical plain-text block building.
 - `src/engine/text/vcol.rs` 274 ▲ — Shared vertical-writing column geometry: per-column down-extent measurement, along-column `textAlign`, the logical `verticalAlign` column-stack shift, column-left stepping, and the down-extent `…` clamp.
-- `src/engine/text/voverflow.rs` 153 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
+- `src/engine/text/voverflow.rs` 151 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
 - `src/engine/text/vrich.rs` 223 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.
-- `src/engine/text/vrich/place.rs` 88 — Vertical rich column positioning: one wrapped column's pieces into stacked [`TextRun`]s with the shaped extent / hung-exclusion bases.
+- `src/engine/text/vrich/place.rs` 85 — Vertical rich column positioning: one wrapped column's pieces into stacked [`TextRun`]s with the shaped extent / hung-exclusion bases.
 - `src/engine/translate.rs` 82 — Whole-item translation over the layout tree: shifting positioned items vertically (flow cursor, margins) and horizontally (flex placement), recursing into clip groups.
 - `src/engine/visibility.rs` 218 — Params-conditional item visibility: turns an item's `visible:` binding into one of three placement verdicts, and blanks the atom of a hidden one.
 - `src/fit.rs` 32 — The one tolerance of "does it still fit?": [`exceeds`] compares an extent with a limit, [`fit_count`] counts the whole steps that fit, and both let an excess of [`OVERFLOW_EPS`] pass.
@@ -485,14 +485,14 @@ first sentence of its `//!` header.
 - `src/font/shape/breaks.rs` 149 — Prefix widths at the cut points where a text can be cut without shaping the prefix again.
 - `src/font/shape/harf.rs` 174 — HarfBuzz (harfrust) adapter: shapes one already-itemized segment (all chars covered by a single face) into glyphs with pt-scaled advances and positioning offsets.
 - `src/font/shape/itemize.rs` 40 — Face itemization: split a run into maximal segments that one face covers, using the same per-char first-covering-face rule the pre-shaping code used.
-- `src/font/shape/trim.rs` 136 — Fullwidth-punctuation trimming (half-width punctuation) as a post-shaping advance adjustment — the `textSpacingTrim` mechanism.
+- `src/font/shape/trim.rs` 129 — Fullwidth-punctuation trimming (half-width punctuation) as a post-shaping advance adjustment — the `textSpacingTrim` mechanism.
 - `src/font/verify.rs` 68 — Font-pack integrity + embedding-rights checks at load: the manifest sha256 must match the file bytes (tamper/corruption), and the OS/2 `fsType` must permit embedding unless the pack attests a separately-held embedding license (fsType cannot express purchased embed rights).
 - `src/font/vertical.rs` 208 — Vertical glyph arrangement: the UAX#50 character-orientation classifier, real vertical shaping (GSUB `vert` / `vmtx` via harfrust, with rotated Latin shaped horizontally for kerning and ligatures), and [`arrange_vertical`] — the single home both renderers call so a vertical column is drawn exactly as layout measured it.
 - `src/font/vertical/cell.rs` 53 — Page positions of an arranged vertical glyph ([`VGlyph`]) inside its column: where its advance cell starts, where its pen origin sits, the point a rotated glyph turns about, and the matrix to apply before the glyph is drawn.
 - `src/font/vertical/forms.rs` 77 — Vertical presentation forms and cell offsets — the closed v1 substitution / nudge tables shared by `char_grid` and the vertical text block.
 - `src/font/vertical/shaped.rs` 287 ▲ — Shaped vertical arrangement: splits a column's text into orientation segments, shapes upright segments top-to-bottom (real GSUB `vert` + `vmtx` advances via harfrust) and rotated segments horizontally (full kerning/ligatures, drawn rotated 90° clockwise), and degrades to the per-char presentation-form table when a face has no shaper.
 - `src/font/vertical/shaped/combine.rs` 142 — tate-chu-yoko (tate-chū-yoko) combined cells: runs of up to N consecutive ASCII digits (`digits N`) — or a whole run (`all`) — shaped horizontally and drawn upright in ONE 1em cell of the column.
-- `src/font/vertical/shaped/trim.rs` 102 — Vertical half-width punctuation: fullwidth-punctuation trimming over an arranged column — the `textSpacingTrim` mechanism with the axes swapped.
+- `src/font/vertical/shaped/trim.rs` 101 — Vertical half-width punctuation: fullwidth-punctuation trimming over an arranged column — the `textSpacingTrim` mechanism with the axes swapped.
 - `src/font/vertical/uax50.rs` 116 — UAX#50 Vertical_Orientation upright ranges — GENERATED by `scripts/gen-uax50.py` from VerticalOrientation.txt (Unicode 16.0.0); do not edit by hand.
 - `src/fuzz.rs` 140 — The fuzz harnesses of the layout crate: the link-URL gate (here) and the text measurement the `text` fuzz group drives — line wrapping (`wrap`), shaping (`shape`) and the overflow policies (`overflow`), over the font chain `input` loads.
 - `src/fuzz/input.rs` 182 — The input shape the three text harnesses share, and the font chain they measure with.
@@ -508,8 +508,8 @@ first sentence of its `//!` header.
 - `src/tree/stroke.rs` 54 — Stroke vocabulary for the tree's stroked primitives, and the one rule both renderers read for what a stroke paints.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
 - `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
-- `src/wrap.rs` 149 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
-- `src/wrap/hang.rs` 87 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
+- `src/wrap.rs` 150 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
+- `src/wrap/hang.rs` 116 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
 - `src/wrap/kinsoku.rs` 203 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the two wrap post-passes (`wrap::push_out`, `wrap::hang`) and the ellipsis clamp (`engine::text::overflow`).
 - `src/wrap/push_out.rs` 83 — Kinsoku push-out as a wrap post-pass: a line break that a forbidden character makes wrong moves back to the last allowed place in the line.
 - `src/wrap/rich.rs` 153 — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.

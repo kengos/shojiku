@@ -37,10 +37,10 @@ pub(in crate::engine) fn stack_width(columns: usize, col_width: f64) -> f64 {
 }
 
 /// The column length (pt) `textAlign` aligns, given the column's inked
-/// `extent` and the advance `hung_adv` of its hung character: the extent
-/// without the hung character, clamped to at least 0.
-pub(in crate::engine) fn align_extent(extent: f64, hung_adv: f64) -> f64 {
-    (extent - hung_adv).max(0.0)
+/// `extent` and the length `hung` its punctuation hangs by: the extent
+/// without the hung punctuation, clamped to at least 0.
+pub(in crate::engine) fn align_extent(extent: f64, hung: f64) -> f64 {
+    (extent - hung).max(0.0)
 }
 
 /// The along-column offset (pt) for `textAlign` within `align_len`, the

@@ -44,8 +44,7 @@ fn close_before_punct_trims_its_trailing_space_and_restacks() {
 
 #[test]
 fn a_column_end_close_is_never_trimmed() {
-    // The Close arm requires a fullwidth punctuation AFTER it — the
-    // property the hanging-punctuation measure leans on.
+    // The Close arm requires a fullwidth punctuation AFTER it.
     let mut g = cells("あ、", 10.0);
     apply_vertical_trim(&mut g, "あ、", Normal, false, 10.0, 0.0);
     assert_eq!(g[1].advance, 10.0);

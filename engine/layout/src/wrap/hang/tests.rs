@@ -2,6 +2,8 @@
 //! the one-pull-per-line bound, the hangable lookahead (a comma glued to a
 //! closing bracket stays for kinsoku), and the per-mode hung flags.
 
+mod bundled_faces;
+
 use super::*;
 use shojiku_core::HangingPunctuation::{AllowEnd, ForceEnd, None as NoHang};
 use shojiku_core::LineBreak::Normal;
@@ -128,4 +130,32 @@ fn a_non_punctuation_line_start_is_not_pulled() {
     let hung = apply_hang(&mut lines, AllowEnd, Normal);
     assert_eq!(text(&lines[1]), "いう");
     assert_eq!(hung, vec![false, false]);
+}
+
+/// A measure that counts characters, so a length says what was measured.
+fn count(run: &str) -> f64 {
+    run.chars().count() as f64
+}
+
+#[test]
+fn a_hung_line_reaches_past_the_edge_by_its_last_character() {
+    let last = |run: &str| hung_length(run, None, &|r| if r == "。" { 6.3 } else { 99.0 });
+    assert_eq!(last("国国。"), 6.3);
+    assert_eq!(last("。"), 6.3);
+}
+
+#[test]
+fn an_empty_run_hangs_nothing() {
+    assert_eq!(hung_length("", None, &|_| 99.0), 0.0);
+}
+
+#[test]
+fn only_a_combined_cell_of_the_punctuation_alone_hangs() {
+    let all = Some(TextCombine::All);
+    assert_eq!(hung_length("12。", all, &count), 0.0);
+    assert_eq!(hung_length("。", all, &count), 1.0);
+    assert_eq!(
+        hung_length("12。", Some(TextCombine::Digits(2)), &count),
+        1.0
+    );
 }

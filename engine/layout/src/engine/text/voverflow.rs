@@ -10,7 +10,7 @@
 use crate::fit::exceeds;
 use crate::font::vertical::char_down;
 use crate::font::{FontFace, RunOptions};
-use crate::wrap::{WrappedLine, wrap_vertical};
+use crate::wrap::{WrappedLine, hung_length, wrap_vertical};
 use shojiku_core::{HangingPunctuation, LineBreak, TextOrientation, TextSpacingTrim};
 
 // `MIN_SHRINK_FONT_PT` is read only by the unit tests of `voverflow.rs`
@@ -79,26 +79,24 @@ pub(super) struct VColumn {
 }
 
 /// Wraps `content` into columns at `size` and measures each: the shaped
-/// extent (measure == draw) plus the hung-exclusion alignment basis (the
-/// hung char's per-char estimate, the same subtraction the horizontal
-/// plain path applies).
+/// extent (measure == draw) plus the hung-exclusion alignment basis (less
+/// the [`hung_length`], as on the horizontal plain path).
 pub(super) fn measure_columns(v: &VWrap, content: &str, size: f64, max_down: f64) -> Vec<VColumn> {
     v.wrap(content, size, max_down)
         .into_iter()
         .map(|line| {
             let text = line.text();
-            let extent = column_extent(v.chain, &text, size, v.orient, v.opts());
-            let hung_adv = if line.hung {
-                text.chars().next_back().map_or(0.0, |c| {
-                    char_down(v.chain, c, size, v.orient, v.letter_spacing)
-                })
+            let measure = |run: &str| column_extent(v.chain, run, size, v.orient, v.opts());
+            let extent = measure(&text);
+            let hung = if line.hung {
+                hung_length(&text, v.combine, &measure)
             } else {
                 0.0
             };
             VColumn {
                 line,
                 extent,
-                align_extent: align_extent(extent, hung_adv),
+                align_extent: align_extent(extent, hung),
             }
         })
         .collect()
