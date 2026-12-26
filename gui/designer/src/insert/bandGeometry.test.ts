@@ -39,6 +39,30 @@ describe('documentContentHeightPt', () => {
     expect(documentContentHeightPt(reader(inches))).toBe(648);
   });
 
+  const letterWith = (margin: string) =>
+    documentContentHeightPt(reader(page(`page:\n  size: Letter\n  margin: ${margin}\n\n`)));
+
+  it('reads each side as the document writes it', () => {
+    expect(letterWith('{ top: "1cm" }')).toBe(792 - 720 / 25.4);
+    expect(letterWith('{ top: " 1in " }')).toBe(720);
+    expect(letterWith('{ top: "12mm", bottom: ~ }')).toBe(792 - (12 * 72) / 25.4);
+    expect(letterWith('{ left: 10 }')).toBe(792);
+    expect(letterWith('36')).toBe(720);
+    expect(letterWith('0')).toBe(792);
+  });
+
+  it.each(['"1e2"', '"0x10"', '"+5"', '"36"', '"-1in"', '-5', '""', '[1]', 'true', '.inf'])(
+    'does not know the height under a side the engine refuses: %s',
+    (side) => {
+      expect(letterWith(`{ top: ${side}, bottom: 20 }`)).toBeNull();
+      expect(letterWith(`{ top: 20, bottom: ${side} }`)).toBeNull();
+    },
+  );
+
+  it('does not know the height under a negative margin for all sides', () => {
+    expect(letterWith('-5')).toBeNull();
+  });
+
   it('says it does not know rather than guessing', () => {
     // A percentage resolves against a dimension this module deliberately does
     // not re-derive; an unrecognized size has no point dimensions at all.

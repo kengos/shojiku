@@ -214,4 +214,11 @@ describe('the open and offer predicates', () => {
     const plain = editorOf('{ type: text, text: x }');
     expect(verticalBlock((p) => plain.read(p), PATH)).toBe(false);
   });
+
+  it('reads a text in a vertical repeat cell as vertical', () => {
+    const editor = editorOf(
+      '{ type: repeat, data: { key: rows }, cell: { style: { writingMode: vertical_rl }, items: [{ type: text, text: x }] } }',
+    );
+    expect(verticalBlock((p) => editor.read(p), `${PATH}.cell.items[0]`)).toBe(true);
+  });
 });

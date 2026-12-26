@@ -77,7 +77,8 @@ function toDataOps(path: string, view: ItemView, ctx: SwitchContext): Op[] {
     set('placeholder', declared.decl.placeholder);
   }
   if (declared !== undefined && !otherSurfaceNames(ctx.item).has(expr.name)) {
-    ops.push({ op: 'removeKey', path, keys: ['bindings', expr.name] });
+    // Another item may share the declaration through a YAML anchor.
+    ops.push({ op: 'removeKey', path, keys: ['bindings', expr.name], unlessAliased: true });
   }
   return ops;
 }

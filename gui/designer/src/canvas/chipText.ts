@@ -38,6 +38,11 @@ export function chipWidth(text: string, fontPx: number, pad: number): number {
   return Math.ceil(width) + pad * 2;
 }
 
+/** The baseline of a label's text in a chip spanning `height` from `top`. */
+export function chipBaseline(top: number, height: number, fontPx: number): number {
+  return top + height / 2 + fontPx * 0.36;
+}
+
 /** `text` shortened until its chip fits `maxWidth`, with a single-character
  * ellipsis standing for what was dropped. Returns `text` untouched when it
  * already fits.

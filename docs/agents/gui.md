@@ -858,13 +858,17 @@ named styles (later wins) → ancestors (inherited keys) → `defaults.style`
 per-key resolution — a bounded mirror of the engine cascade; swap the
 pair out if inspect ever carries resolved style), with a "from style
 『name』 / inherited / from defaults" origin hint on the control. The
-ancestor layer is the `container` chain for an item; for a table COLUMN it
-is the row band and then the table, a table's own header/body BANDS sit
+ancestor layers of an item are, nearest first: each `container` it sits in,
+a repeat's `cell`, a card's `item` and, inside a table column's `cell`, that
+cell, the column, the row band and the table. A table COLUMN sits on the row band and then the table, a table's own header/body BANDS sit
 directly on the table, and a row-CONDITION rule sits on the body band — the
 engine's arrangement, composed rather than looked up because `header`/`row`
 are map keys with no structural path. `alternateStyle` (the zebra) is
-deliberately in none of these stacks: it applies to every other row, and a
-control shows one value.
+deliberately in none of these stacks, and a row-condition rule is in no
+stack but its own card's: each applies to some rows only, and a control
+shows one value. On a striped row, or one a rule matches, the page can
+therefore differ from the value a field shows for the column or for an item
+in its cell.
 A control that shows a cascaded value must author over one, so the ops are
 shared rather than reimplemented per surface (`toolbar/wire.ts`, keyed by a
 full key path): toggling toward a state the below-own cascade already
@@ -1341,7 +1345,8 @@ map ([gui-designer](../code-map/gui-designer.md) /
   in the key catalog, so a new kind gets a section by itself; its `set` and
   `unshowable` rows need an example value in `SAMPLES`
   (`designer/src/gallery/gallerySections.ts`). The page is not in the built
-  app. It shows kinds and states, not every key.
+  app. It shows kinds and states, not every key. Above them it shows the panel
+  row (`ui/PanelRow`) with each kind of input, at the widths a panel gives it.
 - **No page for the other components**: the reusable chrome primitives
   live in `designer/src/ui/` on the Tailwind + Headless UI foundation,
   and that directory (plus this doc and the code map) IS the inventory.

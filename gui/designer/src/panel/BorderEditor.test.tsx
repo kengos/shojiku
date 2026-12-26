@@ -172,6 +172,21 @@ describe('BorderEditor — diagram', () => {
     expect(doc()).toContain('borderWidth: 1.5');
   });
 
+  it.each([
+    ['2.25', 'Increase Line width', '2.75'],
+    ['2', 'Increase Line width', '2.5'],
+    ['0.75', 'Decrease Line width', '0.5'],
+  ])('keeps the typed digits when stepping the pen from %s (%s → %s)', (typed, button, next) => {
+    render(<Harness source={RECT} />);
+    const width = screen.getByLabelText('Line width') as HTMLInputElement;
+    width.value = typed;
+    fireEvent.blur(width);
+    fireEvent.click(within(penWidthField()).getByRole('button', { name: button }));
+    expect((screen.getByLabelText('Line width') as HTMLInputElement).value).toBe(next);
+    fireEvent.click(screen.getByRole('button', { name: 'All sides' }));
+    expect(doc()).toContain(`borderWidth: ${next}`);
+  });
+
   it('applies a picked pen color to a preset', () => {
     render(<Harness source={RECT} />);
     fireEvent.click(screen.getByRole('button', { name: 'Line color' }));

@@ -12,13 +12,11 @@
 // read as lengths (a `%`, an em) cannot be rebased — the caller counts them.
 
 import type { Op } from '@shojiku/designer-core';
-import { readLength } from '../canvas/lengths';
+import { formatLength, readLength } from '../canvas/lengths';
 import type { PlacedBox } from '../engine/types';
 import { record } from '../wire/record';
 
 type Ends = { readonly fx: number; readonly fy: number; readonly tx: number; readonly ty: number };
-
-const round = (value: number) => Math.round(value * 100) / 100;
 
 /** Either endpoint is anchored to another item. */
 export function lineAnchored(line: Record<string, unknown>): boolean {
@@ -41,18 +39,27 @@ function lineEnds(line: Record<string, unknown>): Ends | null {
   return fx === null || fy === null || tx === null || ty === null ? null : { fx, fy, tx, ty };
 }
 
-function endOps(path: string, ends: Ends): Op[] {
-  return [
-    { op: 'setScalar', path, keys: ['from', 'x'], value: round(ends.fx) },
-    { op: 'setScalar', path, keys: ['from', 'y'], value: round(ends.fy) },
-    { op: 'setScalar', path, keys: ['to', 'x'], value: round(ends.tx) },
-    { op: 'setScalar', path, keys: ['to', 'y'], value: round(ends.ty) },
-  ];
+/** The four endpoint writes, or `null` when a value is not finite. */
+function endOps(path: string, ends: Ends): Op[] | null {
+  const ops: Op[] = [];
+  for (const [end, axis, pt] of [
+    ['from', 'x', ends.fx],
+    ['from', 'y', ends.fy],
+    ['to', 'x', ends.tx],
+    ['to', 'y', ends.ty],
+  ] as const) {
+    const value = formatLength(pt, null);
+    if (value === null) {
+      return null;
+    }
+    ops.push({ op: 'setScalar', path, keys: [end, axis], value });
+  }
+  return ops;
 }
 
 /** The fixed-position endpoints of a flowing line the preview drew at `box`
  * (page coordinates; `top`/`left` the margin origin), or `null` when its
- * endpoints cannot be read. */
+ * endpoints cannot be read or written. */
 export function linePinOps(
   line: Record<string, unknown>,
   path: string,
@@ -77,12 +84,13 @@ export function lineTop(line: Record<string, unknown>): number | null {
 }
 
 /** The flowing endpoints of a placed line: both moved up by its top, so the
- * stack places it where it was. Nothing to do when it already starts at 0. */
+ * stack places it where it was. Nothing to do when it already starts at 0, and
+ * nothing is written when an endpoint would not be finite. */
 export function lineFlowOps(line: Record<string, unknown>, path: string): Op[] {
   const top = lineTop(line);
   if (top === null || top === 0) {
     return [];
   }
   const ends = lineEnds(line) as Ends;
-  return endOps(path, { ...ends, fy: ends.fy - top, ty: ends.ty - top });
+  return endOps(path, { ...ends, fy: ends.fy - top, ty: ends.ty - top }) ?? [];
 }

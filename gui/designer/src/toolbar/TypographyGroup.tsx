@@ -10,6 +10,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
+import { stepNumeral } from '../panel/model';
 import { useReseedKey } from '../panel/useReseedKey';
 import { TOUR_ANCHORS } from '../tutorial/anchors';
 import { IconMinus, IconPlus } from '../ui/icons';
@@ -42,18 +43,19 @@ export function TypographyGroup({
   readonly flowEditing?: boolean;
 }) {
   const { t } = useI18n();
-  // ±1pt per click, floored at 1, rounded to one decimal so a fractional size
-  // (10.5) steps cleanly.
+  // ±1pt per click, floored at 1, keeping the decimals the size was typed with.
   const sizeEff = model.eff.fontSize;
   const [sizeKey, reseedSize] = useReseedKey(sizeEff.value);
-  const sizeNum = /^\d+(\.\d+)?$/.test(sizeEff.value) ? Number(sizeEff.value) : null;
+  const steppable = /^\d+(\.\d+)?$/.test(sizeEff.value);
   const stepSize = (dir: 1 | -1) =>
-    sizeNum === null
-      ? undefined
-      : () =>
-          dispatch(
-            fontSizeOp(path, sizeEff, String(Math.max(1, Math.round((sizeNum + dir) * 10) / 10))),
-          );
+    steppable
+      ? () => {
+          const next = stepNumeral(sizeEff.value, dir);
+          if (next !== null) {
+            dispatch(fontSizeOp(path, sizeEff, String(Math.max(1, Number(next)))));
+          }
+        }
+      : undefined;
 
   return (
     <>
@@ -68,7 +70,7 @@ export function TypographyGroup({
           type="button"
           className={FMT_BTN}
           aria-label={t('toolbar.sizeDown')}
-          disabled={sizeNum === null}
+          disabled={!steppable}
           onClick={stepSize(-1)}
         >
           <IconMinus size={14} />
@@ -104,7 +106,7 @@ export function TypographyGroup({
           type="button"
           className={FMT_BTN}
           aria-label={t('toolbar.sizeUp')}
-          disabled={sizeNum === null}
+          disabled={!steppable}
           onClick={stepSize(1)}
         >
           <IconPlus size={14} />

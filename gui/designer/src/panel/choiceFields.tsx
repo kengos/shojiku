@@ -48,8 +48,10 @@ export function ComboField({ label, value, options, listId, onCommit }: ComboFie
   );
 }
 
-export interface SelectFieldProps {
-  readonly label: string;
+export interface SelectInputProps {
+  /** The select's id, for a layout that ties its label by id. Omitted inside a
+   * `<label>` that wraps the select. */
+  readonly id?: string;
   readonly value: string;
   readonly options: readonly string[];
   readonly noneLabel: string;
@@ -60,28 +62,40 @@ export interface SelectFieldProps {
   readonly optionLabel?: (option: string) => string;
 }
 
-export function SelectField({
-  label,
+/** The select alone, without its label. */
+export function SelectInput({
+  id,
   value,
   options,
   noneLabel,
   onCommit,
   optionLabel,
-}: SelectFieldProps) {
+}: SelectInputProps) {
+  return (
+    <select
+      id={id}
+      className={INPUT}
+      value={value}
+      onChange={(event) => onCommit(event.currentTarget.value)}
+    >
+      <option value="">{noneLabel}</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {optionLabel === undefined ? option : optionLabel(option)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+export interface SelectFieldProps extends Omit<SelectInputProps, 'id'> {
+  readonly label: string;
+}
+
+export function SelectField({ label, ...input }: SelectFieldProps) {
   return (
     <Field label={label}>
-      <select
-        className={INPUT}
-        value={value}
-        onChange={(event) => onCommit(event.currentTarget.value)}
-      >
-        <option value="">{noneLabel}</option>
-        {options.map((option) => (
-          <option key={option} value={option}>
-            {optionLabel === undefined ? option : optionLabel(option)}
-          </option>
-        ))}
-      </select>
+      <SelectInput {...input} />
     </Field>
   );
 }

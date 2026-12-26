@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-export function usePopover() {
+export function usePopover(inputId?: string) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -14,6 +14,9 @@ export function usePopover() {
       return;
     }
     const onPointerDown = (event: PointerEvent) => {
+      // the label is part of the field, wherever the layout draws it
+      const label = event.target instanceof Element ? event.target.closest('label') : null;
+      if (inputId !== undefined && label?.htmlFor === inputId) return;
       const root = rootRef.current;
       if (root !== null && event.target instanceof Node && !root.contains(event.target)) {
         setOpen(false);
@@ -33,6 +36,6 @@ export function usePopover() {
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [open]);
+  }, [open, inputId]);
   return { open, setOpen, rootRef };
 }

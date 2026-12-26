@@ -155,6 +155,27 @@ describe('toAbsoluteOps', () => {
     expect(plan.loss.unplaced).toBe(1);
   });
 
+  it('writes a position just below zero as 0', () => {
+    const read = flow([{ type: 'text', text: 'a' }]);
+    const plan = <AbsolutePlan>toAbsoluteOps(read, geometry([[placed(item(0), 29.999, 19.999)]]));
+    expect(plan.ops.slice(1)).toEqual([
+      { op: 'setScalar', path: item(0), keys: ['box', 'x'], value: 0 },
+      { op: 'setScalar', path: item(0), keys: ['box', 'y'], value: 0 },
+    ]);
+  });
+
+  it.each([
+    ['a box pinned left of every number', { type: 'text', box: { margin: { left: 1e308 } } }],
+    ['a box pinned above every number', { type: 'text', box: { margin: { top: 1e308 } } }],
+    ['a line rebased past every number', { type: 'line', from: { x: -1e308 }, to: { x: 1e308 } }],
+  ])('counts %s as unplaced and writes no position', (_, child) => {
+    const plan = <AbsolutePlan>toAbsoluteOps(flow([child]), geometry([[placed(item(0), 30, 20)]]));
+    expect(plan.ops).toEqual([
+      { op: 'setScalar', path: BODY_PATH, keys: ['type'], value: 'absolute' },
+    ]);
+    expect(plan.loss).toEqual({ ...NONE, unplaced: 1 });
+  });
+
   it('refuses without geometry, with stale geometry, and for a body that is not flowing', () => {
     const read = flow([{ type: 'text', text: 'a' }]);
     expect(toAbsoluteOps(read, null)).toBeNull();
@@ -258,6 +279,18 @@ describe('toFlowOps', () => {
     ).toBeUndefined();
   });
 
+  it('makes no region for a child at the very foot of the margin box', () => {
+    const child = { type: 'text', box: { x: 0, y: 742 } };
+    const ops = toFlowOps(
+      reader({
+        [BODY_PATH]: { type: 'absolute', items: [child] },
+        [item(0)]: child,
+        page: { size: 'Letter', margin: 25 },
+      }),
+    );
+    expect((ops as Op[]).filter((op) => op.op === 'putValue')).toEqual([]);
+  });
+
   it('stacks a line at its top endpoint and moves both endpoints up by it', () => {
     const ops = toFlowOps(
       placedBody([
@@ -275,6 +308,28 @@ describe('toFlowOps', () => {
       { op: 'setScalar', path: item(3), keys: ['from', 'y'], value: 0 },
       { op: 'setScalar', path: item(3), keys: ['to', 'x'], value: 90 },
       { op: 'setScalar', path: item(3), keys: ['to', 'y'], value: 4 },
+    ]);
+  });
+
+  it('leaves a line whose rebased endpoints are not writable as it is', () => {
+    const ops = toFlowOps(
+      placedBody([{ type: 'line', from: { x: 1e307, y: 5 }, to: { x: 9, y: 9 } }]),
+    );
+    expect((ops as Op[]).filter((op) => op.path === item(0))).toEqual([]);
+  });
+
+  it('makes no region for a height that is not writable', () => {
+    const child = { type: 'text', box: { x: 0, y: 5 } };
+    const ops = toFlowOps(
+      reader({
+        [BODY_PATH]: { type: 'absolute', items: [child] },
+        [item(0)]: child,
+        page: { size: { w: 100, h: 1e307 } },
+      }),
+    );
+    expect(ops).toEqual([
+      { op: 'setScalar', path: BODY_PATH, keys: ['type'], value: 'flow' },
+      { op: 'removeKey', path: item(0), keys: ['box', 'y'] },
     ]);
   });
 

@@ -134,4 +134,11 @@ describe('FormatPicker — the ▼ is part of the control', () => {
     expect(toggle.className).toContain('border-l-0');
     expect(input.closest('span.items-stretch')?.className).not.toMatch(/\bgap-/);
   });
+
+  it('keeps the list open on a press on the label', () => {
+    draw('', OPTIONS);
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a format' }));
+    fireEvent.pointerDown(screen.getByText('Format'));
+    expect(screen.getByRole('menu')).toBeTruthy();
+  });
 });

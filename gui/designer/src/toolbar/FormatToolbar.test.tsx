@@ -217,6 +217,39 @@ sections:
     );
   });
 
+  it('presses bold for a text in a bold repeat cell, and unpressing writes normal', () => {
+    render(
+      <Harness
+        path="sections.body.items[0].cell.items[0]"
+        source={`sections:
+  body:
+    type: flow
+    items:
+      - type: repeat
+        data: { key: rows }
+        cell:
+          style: { fontWeight: bold }
+          items:
+            - { type: text, text: hi }
+`}
+      />,
+    );
+    const bold = screen.getByRole('button', { name: 'Bold' });
+    expect(bold.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(bold);
+    expect(doc()).toBe(`sections:
+  body:
+    type: flow
+    items:
+      - type: repeat
+        data: { key: rows }
+        cell:
+          style: { fontWeight: bold }
+          items:
+            - { type: text, text: hi, style: { fontWeight: normal } }
+`);
+  });
+
   it('hints a document-defaults value on the control', () => {
     render(
       <Harness
@@ -448,6 +481,50 @@ describe('FormatToolbar — font size', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
     expect(doc()).toContain('fontSize: 1');
+  });
+
+  const sized = (size: string) => `sections:
+  body:
+    type: flow
+    items:
+      - { type: text, text: hi, style: { fontSize: ${size} } }
+`;
+
+  it.each([
+    ['10.25', 'Increase font size', '11.25'],
+    ['10.25', 'Decrease font size', '9.25'],
+    ['1.25', 'Decrease font size', '1'],
+  ])('keeps the typed digits when stepping %s (%s → %s)', (size, button, next) => {
+    render(<Harness source={sized(size)} />);
+    fireEvent.click(screen.getByRole('button', { name: button }));
+    expect(doc()).toContain(`fontSize: ${next} }`);
+  });
+
+  it.each(['"12mm"', '-4'])('disables the steppers for the size %s', (size) => {
+    render(<Harness source={sized(size)} />);
+    for (const name of ['Increase font size', 'Decrease font size']) {
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+
+  it('writes nothing when the step cannot move the size', () => {
+    const applied = vi.fn();
+    function Spied() {
+      const editor = useEditor(sized('100000000000000000'));
+      return (
+        <I18nProvider locale="en">
+          <FormatToolbar
+            controller={{ ...editor, apply: applied }}
+            path={PATH}
+            usage={buildStyleUsage(editor.text)}
+          />
+        </I18nProvider>
+      );
+    }
+    render(<Spied />);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase font size' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
+    expect(applied).not.toHaveBeenCalled();
   });
 
   it('disables the steppers when no plain-number size resolves', () => {

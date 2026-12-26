@@ -37,7 +37,7 @@ export const SECTION_TITLE =
   'm-0 mb-2 text-sm font-semibold uppercase tracking-[0.08em] text-muted';
 
 /** The ▼ that opens a picker's popover. It STRETCHES to the row
- * (`SideButtonField` is `items-stretch`), so the glyph is centred rather than
+ * (`SideButtonInput` is `items-stretch`), so the glyph is centred rather than
  * the box being lined up on one edge of the input.
  *
  * It is a WHOLE button on its own, and `PICKER_TOGGLE_FLUSH` is what pairs it

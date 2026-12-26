@@ -307,7 +307,8 @@ hostile geometry degrades to null before it can reach an op.
 - `canvas/chipText.ts` — the ONE chip measure, shared by all three chips on this
   canvas (`ContainerMarkVisual`'s kind chip, `OverlayDropShapes`'s drop warning,
   the link hint): `chipWidth` approximates SVG text (CJK ~1em, else ~0.55em,
-  since SVG has no auto-sized background) and `fitChipText` cuts by CODE POINT
+  since SVG has no auto-sized background), `chipBaseline` places the label's
+  text vertically, and `fitChipText` cuts by CODE POINT
   for the one chip whose text is not ours to shorten.
 - `canvas/marginGuide.ts` — pure: the margin box as canvas geometry.
   `PageSize` (pt), `marginInsets` (left, top, and the two sums) and

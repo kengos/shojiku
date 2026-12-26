@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { PlacedBox, TextMetrics } from '../engine/types';
-import { HINT_HEIGHT_PX, hintTextOrigin, type LinkHint, linkHintChip } from './linkHint';
+import { hintTextOrigin, type LinkHint, linkHintChip } from './linkHint';
 
 const PAGE = { width: 600, height: 800 };
 const PATH = 'sections.body.items[0]';
@@ -118,7 +118,6 @@ describe('hintTextOrigin', () => {
   it('insets the text by the chip padding and drops it to the baseline', () => {
     const origin = hintTextOrigin({ x: 100, y: 30, width: 80, text: URL });
     expect(origin.x).toBe(108);
-    expect(origin.y).toBeGreaterThan(30);
-    expect(origin.y).toBeLessThan(30 + HINT_HEIGHT_PX);
+    expect(origin.y).toBeCloseTo(43.96, 10);
   });
 });
