@@ -164,18 +164,18 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// paths. `None` = render nothing (data missing/degraded already
     /// warned, or an empty array under `collapse`/`hide`). `Some(rows)`
     /// may still be empty (`reserve`/`show` → header + frame only).
-    pub(super) fn table_rows(&mut self, table: &TableItem) -> Option<Vec<Value>> {
+    pub(super) fn table_rows(&mut self, table: &TableItem) -> Option<&'a [Value]> {
         let key = &table.data.key;
-        let rows = match resolve_path(self.input.params, key) {
+        let rows: &'a [Value] = match resolve_path(self.input.params, key) {
             None => {
                 self.diags.push(
                     Diagnostic::new(Code::MissingData)
                         .arg("scope", "table data ")
                         .arg("key", key.as_str()),
                 );
-                Vec::new()
+                &[]
             }
-            Some(Value::Array(rows)) => rows.clone(),
+            Some(Value::Array(rows)) => rows,
             Some(_) => {
                 self.diags
                     .push(Diagnostic::new(Code::NotAnArray).arg("key", key.as_str()));

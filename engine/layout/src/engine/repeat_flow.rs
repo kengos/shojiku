@@ -2,7 +2,6 @@
 //! array element, stacked in flow with `gap` and paginating card-by-card.
 
 use shojiku_core::RepeatFlowItem;
-use std::rc::Rc;
 
 use super::flex::h_auto_margin;
 use super::flow::FlowLayouter;
@@ -39,7 +38,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // share a page merge into one span, absorbing the inter-card gap).
         let mut frags = Fragments::default();
         let saved_scope = self.scope.take();
-        for (i, element) in elements.into_iter().enumerate() {
+        for (i, element) in elements.iter().enumerate() {
             // Past the page cap the layouter drops everything anyway;
             // stop building card atoms instead of looping the whole array.
             if layouter.truncated {
@@ -50,7 +49,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             }
             self.scope = Some(Scope {
                 catalog_key: key.clone(),
-                element: Rc::new(element),
+                element,
                 array_key: key.clone(),
                 index: i,
             });

@@ -49,10 +49,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
             BindingScope::Element => self.scope.clone(),
         };
         let value = match &scope {
-            Some(s) => resolve_path(&s.element, key),
+            Some(s) => resolve_path(s.element, key),
             None => resolve_path(self.input.params, key),
         };
-        let entries: Vec<Value> = match value {
+        let entries: &'a [Value] = match value {
             None => {
                 self.diags.push(
                     Diagnostic::new(Code::MissingData)
@@ -61,7 +61,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 );
                 return None;
             }
-            Some(Value::Array(rows)) => rows.clone(),
+            Some(Value::Array(rows)) => rows,
             Some(_) => {
                 self.diags
                     .push(Diagnostic::new(Code::NotAnArray).arg("key", key.as_str()));
@@ -207,7 +207,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     fn entry_text(
         &mut self,
         list: &ListItem,
-        entry: &Value,
+        entry: &'a Value,
         keys: &EntryKeys<'_>,
         index: usize,
     ) -> String {
@@ -215,7 +215,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             Some(template) => {
                 let saved = self.scope.take();
                 self.scope = Some(super::Scope {
-                    element: std::rc::Rc::new(entry.clone()),
+                    element: entry,
                     array_key: keys.array_key.to_string(),
                     catalog_key: keys.catalog_key.to_string(),
                     index,

@@ -2,8 +2,6 @@
 //! value extends right over the empty cells after it, and an empty cell
 //! with no value to its left stays its own cell.
 
-use std::rc::Rc;
-
 use serde_json::{Value, json};
 use shojiku_core::{ContainerItem, ImageFit};
 
@@ -13,7 +11,7 @@ use crate::engine::table::rows::{Cell, CellContent, CellPath};
 use crate::style::ComputedStyle;
 
 /// A body cell for column `col`, `width` wide, drawing `content`.
-fn cell(col: usize, width: f64, content: CellContent<'static>) -> Cell<'static> {
+fn cell(col: usize, width: f64, content: CellContent<'static, 'static>) -> Cell<'static, 'static> {
     Cell {
         width,
         content,
@@ -23,13 +21,13 @@ fn cell(col: usize, width: f64, content: CellContent<'static>) -> Cell<'static> 
     }
 }
 
-fn text(col: usize, width: f64, s: &str) -> Cell<'static> {
+fn text(col: usize, width: f64, s: &str) -> Cell<'static, 'static> {
     cell(col, width, CellContent::Text(s.to_string()))
 }
 
 /// A row from its texts, column `n` being `10 * (n + 1)` wide so every
 /// merged width names exactly which columns it covers.
-fn row(texts: &[&str]) -> Vec<Cell<'static>> {
+fn row(texts: &[&str]) -> Vec<Cell<'static, 'static>> {
     texts
         .iter()
         .enumerate()
@@ -41,7 +39,7 @@ fn row(texts: &[&str]) -> Vec<Cell<'static>> {
 /// the `c<n>` id `cell` stamps, so a lost or swapped cell shows as a wrong
 /// number. Every cell must still be addressed as a column: a body cell
 /// never turns into a synthesized one.
-fn shape(cells: &[Cell<'_>]) -> Vec<(usize, f64)> {
+fn shape(cells: &[Cell<'_, '_>]) -> Vec<(usize, f64)> {
     assert!(cells.iter().all(|c| matches!(c.path, CellPath::Column(_))));
     cells
         .iter()
@@ -58,7 +56,7 @@ fn shape(cells: &[Cell<'_>]) -> Vec<(usize, f64)> {
 
 /// Merges `cells`, checking the two invariants every case shares: the row
 /// keeps its total width, and the cells stay in column order.
-fn merged(cells: Vec<Cell<'static>>) -> Vec<(usize, f64)> {
+fn merged(cells: Vec<Cell<'static, 'static>>) -> Vec<(usize, f64)> {
     let total: f64 = cells.iter().map(|c| c.width).sum();
     let out = shape(&merge_empty(cells));
     assert_eq!(out.iter().map(|(_, w)| w).sum::<f64>(), total, "{out:?}");
@@ -112,7 +110,7 @@ fn a_qr_image_or_container_cell_absorbs_the_empty_text_after_it_and_is_never_abs
         serde_json::from_value(json!({})).expect("an empty container"),
     ));
     let scope = Scope {
-        element: Rc::new(Value::Null),
+        element: &Value::Null,
         array_key: String::new(),
         catalog_key: String::new(),
         index: 0,

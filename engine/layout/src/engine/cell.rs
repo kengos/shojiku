@@ -97,7 +97,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         cell: &ContainerItem,
         slot: &CellSlot,
-        scope: Scope,
+        scope: Scope<'a>,
     ) -> CellFill {
         // The cell container is addressable as `<owner>.cell`; its
         // children are `<owner>.cell.items[j]` (the child walk appends

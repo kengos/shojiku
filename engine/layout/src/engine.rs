@@ -56,7 +56,6 @@ use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
 use shojiku_image::AssetStore;
 use shojiku_layout_box::ResolvedBox;
-use std::rc::Rc;
 
 const BLACK: (f32, f32, f32) = (0.0, 0.0, 0.0);
 
@@ -113,9 +112,9 @@ struct Ctx<'a, 'b> {
     /// `{{key}}` bindings resolve against the element (the table row-scoping
     /// mechanism, generalized). `None` at the document level. Pushed on
     /// entering a cell and restored on leaving, like `inherited`. The element
-    /// is `Rc`-shared so reading the scope during binding resolution is a
-    /// cheap pointer clone, not a deep `Value` copy.
-    scope: Option<Scope>,
+    /// is borrowed from the params: layout reads the bound values and never
+    /// owns a copy of one.
+    scope: Option<Scope<'a>>,
     /// `fontFamily` names already warned as unknown, so a family used by
     /// hundreds of items warns once, not per item.
     warned_families: std::collections::HashSet<String>,
@@ -178,8 +177,8 @@ struct Ctx<'a, 'b> {
 /// and the element's index (0-based). The index keys per-element cell
 /// assets so a `data:`-bound image loads its own `dyn:<array>[<i>].<key>`.
 #[derive(Clone)]
-struct Scope {
-    element: Rc<Value>,
+struct Scope<'a> {
+    element: &'a Value,
     /// The key exactly as the template AUTHORED it — row-relative inside
     /// an enclosing scope. It is the asset identity
     /// (`shojiku_image::cell_asset_key`), which must keep matching what

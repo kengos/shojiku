@@ -26,7 +26,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// one.
     pub(super) fn measure_cell(
         &mut self,
-        (item, scope): (&ContainerItem, Scope),
+        (item, scope): (&ContainerItem, Scope<'a>),
         computed: &ComputedStyle,
         (cx, width): (f64, f64),
     ) -> f64 {
@@ -52,8 +52,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// Content past a too-short row is the cell's own `overflow` story.
     pub(super) fn cell_container(
         &mut self,
-        cell: &Cell<'_>,
-        (item, scope): (&ContainerItem, Scope),
+        cell: &Cell<'_, 'a>,
+        (item, scope): (&ContainerItem, Scope<'a>),
         (cx, row_h): (f64, f64),
         (items, boxes): (&mut Vec<LayoutItem>, &mut Vec<PlacedBox>),
     ) {
@@ -86,7 +86,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         item: &ContainerItem,
         computed: &ComputedStyle,
         slot: &CellSlot,
-        scope: Scope,
+        scope: Scope<'a>,
     ) -> super::super::super::cell::CellFill {
         let saved = self.inherited.clone();
         self.inherited = computed.clone();
