@@ -75,10 +75,8 @@ export function useDrag<T>(onDrop: (payload: T, point: DragPoint) => void): UseD
     if (!event.isPrimary || !finiteEvent(event)) {
       return;
     }
-    // Guarded: a test DOM may have no pointer capture; in a real browser this
-    // keeps the move/up stream on the pressed element while the pointer
-    // travels.
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    // Keeps the move/up stream on the pressed element while the pointer travels.
+    event.currentTarget.setPointerCapture(event.pointerId);
     const point = { x: event.clientX, y: event.clientY, alt: event.altKey, shift: event.shiftKey };
     setSession({ payload, pointerId: event.pointerId, start: point, point, started: false });
   }, []);
