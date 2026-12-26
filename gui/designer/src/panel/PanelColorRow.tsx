@@ -13,11 +13,15 @@ import { SwatchValueLabel } from '../ui/SwatchValueLabel';
 /** The swatch and its words alone, without the visible label. */
 export function ColorValue({
   label,
+  describedBy,
   value,
   onCommit,
 }: {
   /** The swatch button's accessible name. */
   readonly label: string;
+  /** The id of the element that describes the button. A row that describes its
+   * whole group leaves it out. */
+  readonly describedBy?: string;
   readonly value: string;
   readonly onCommit: (value: string) => void;
 }) {
@@ -26,6 +30,7 @@ export function ColorValue({
     <div className="flex min-w-0 items-center gap-1.5">
       <ColorSwatchPicker
         label={label}
+        describedBy={describedBy}
         value={value}
         onCommit={onCommit}
         triggerClassName={PANEL_SWATCH_TRIGGER}

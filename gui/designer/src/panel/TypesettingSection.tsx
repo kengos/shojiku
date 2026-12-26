@@ -20,12 +20,11 @@ import { useI18n } from '../i18n/context';
 import { type CascadeContext, cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { charGridCombineHint, charGridVertical } from './charGridText';
-import { SelectField } from './choiceFields';
+import { SelectField, withAuthored } from './choiceFields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { OriginBadge } from './OriginBadge';
 import { styleOptionLabel, type Translate } from './styleLabels';
-import { withAuthored } from './TextLookFields';
 import { joinParts, type SummaryI18n } from './tableContentSummaries';
 import {
   keyActs,

@@ -1052,7 +1052,10 @@ presence is not a text binding.
   the document that made it (`style` with its name / `container` / `document`;
   `null` for a value of the engine). `panel/SourceLine.tsx` draws the source: a
   button to the document settings for a style and the defaults
-  (`DefaultsSection`), text for a container.
+  (`DefaultsSection`, `hooks/useDocViews.ts`), text for a container.
+  `panel/UnsetNote.tsx` — what is said under an unset field: the placeholder's
+  value as a hidden description (not every screen reader reads a placeholder)
+  and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say.
 - **A field = a label layout + an input component that draws no label.** The
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
   `FormatPickerInput` and `CheckInput` take a required `id`; `SelectInput` an
@@ -2465,9 +2468,6 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `valueInEffect`'s, through the widget's `decode` (an on/off key's `'true'` /
   `'false'` first becomes its boolean). `unread` = the text `decode` has no
   display for (a style's `color: blue`), which the source line writes out.
-- `schema/UnsetNote.tsx` — the row's `note` while the key is unset: the
-  placeholder's value as a hidden description (not every screen reader reads
-  a placeholder) and the `SourceLine`.
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
   widget. `sides` takes its one-value arm's control (`editedField`), a
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /

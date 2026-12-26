@@ -9,11 +9,11 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { PanelRow } from '../../ui/PanelRow';
 import { record } from '../../wire/record';
+import { hasUnsetNote, UnsetNote } from '../UnsetNote';
 import { ClearButton } from './ClearButton';
 import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { ReadOnlyRow } from './ReadOnlyRow';
-import { UnsetNote } from './UnsetNote';
 import { unsetValue } from './unsetValue';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
 
@@ -58,8 +58,8 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   };
   const onSource = typeof context.unset === 'string' ? undefined : context.unset.onSource;
   const note =
-    value === undefined && (unset.source !== null || unset.placeholder !== undefined) ? (
-      <UnsetNote unset={unset} onSource={onSource} />
+    value === undefined && hasUnsetNote(unset) ? (
+      <UnsetNote said={unset} onSource={onSource} />
     ) : undefined;
   return (
     <PanelRow label={label} kind={widget.row} wide={widget.wide} action={action} note={note}>

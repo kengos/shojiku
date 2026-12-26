@@ -11,12 +11,11 @@ import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { SelectField } from './choiceFields';
+import { SelectField, withAuthored } from './choiceFields';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp, plainTextOp } from './model';
 import { OriginBadge } from './OriginBadge';
 import { styleOptionLabel } from './styleLabels';
-import { withAuthored } from './TextLookFields';
 import { textOverflowChoices } from './valueChoices';
 
 export interface OverflowFieldProps {

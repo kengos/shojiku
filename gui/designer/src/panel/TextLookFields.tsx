@@ -12,7 +12,7 @@ import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { SelectField } from './choiceFields';
+import { SelectField, withAuthored } from './choiceFields';
 import { DecorationChecks } from './DecorationChecks';
 import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
@@ -22,13 +22,6 @@ import { StepperField } from './StepperField';
 import { styleOptionLabel } from './styleLabels';
 import { letterSpacingOp, letterSpacingStepOp } from './textLookOps';
 import { combinedDecorationOffered } from './valueChoices';
-
-/** A closed select's options plus the AUTHORED value when the list does not
- * carry it — a legal value from a newer engine or a hand edit must show as
- * itself, not as "not set" that the next pick silently overwrites. */
-export function withAuthored(options: readonly string[], value: string): readonly string[] {
-  return value === '' || options.includes(value) ? options : [...options, value];
-}
 
 export interface TextLookFieldsProps {
   readonly type: string;

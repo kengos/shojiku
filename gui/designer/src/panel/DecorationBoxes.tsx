@@ -9,9 +9,13 @@ import { type Decoration, hasLineThrough, hasUnderline } from '../text/spanRuns'
 export type DecorationLine = 'underline' | 'line_through';
 
 export function DecorationBoxes({
+  describedBy,
   current,
   onToggle,
 }: {
+  /** The id of the element that describes each box. A row that describes its
+   * whole group leaves it out. */
+  readonly describedBy?: string;
   readonly current: Decoration;
   readonly onToggle: (line: DecorationLine) => void;
 }) {
@@ -20,6 +24,7 @@ export function DecorationBoxes({
     <label className="flex items-center gap-1.5 text-sm text-text">
       <input
         type="checkbox"
+        aria-describedby={describedBy}
         className="accent-accent"
         checked={checked}
         onChange={() => onToggle(line)}

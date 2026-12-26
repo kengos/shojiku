@@ -10,10 +10,9 @@
 
 import { useI18n } from '../../i18n/context';
 import { type Decoration, decorationOf } from '../../text/spanRuns';
-import { SelectInput } from '../choiceFields';
+import { SelectInput, withAuthored } from '../choiceFields';
 import { DecorationBoxes } from '../DecorationBoxes';
 import { styleOptionLabel } from '../styleLabels';
-import { withAuthored } from '../TextLookFields';
 import { toggledDecoration } from '../textLookOps';
 import { combineToken, combineValue, typesettingOptions } from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';

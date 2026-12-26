@@ -19,7 +19,11 @@ import { Field } from './fields';
 
 export interface ComboFieldProps {
   readonly label: string;
+  /** The id of the element that describes the input, such as a field's note. */
+  readonly describedBy?: string;
   readonly value: string;
+  /** Shown while the input is empty. */
+  readonly placeholder?: string;
   readonly options: readonly string[];
   readonly listId: string;
   readonly onCommit: (value: string) => void;
@@ -28,14 +32,24 @@ export interface ComboFieldProps {
 /** A free-text input backed by a datalist of suggestions — a picker of known
  * names that still accepts a typed value (the format field: registry names as
  * suggestions, free entry allowed; a typo surfaces as a live diagnostic). */
-export function ComboField({ label, value, options, listId, onCommit }: ComboFieldProps) {
+export function ComboField({
+  label,
+  describedBy,
+  value,
+  placeholder,
+  options,
+  listId,
+  onCommit,
+}: ComboFieldProps) {
   return (
     <Field label={label}>
       <input
         key={value}
+        aria-describedby={describedBy}
         type="text"
         className={INPUT}
         defaultValue={value}
+        placeholder={placeholder}
         list={listId}
         onBlur={(event) => onCommit(event.currentTarget.value)}
       />
@@ -46,6 +60,13 @@ export function ComboField({ label, value, options, listId, onCommit }: ComboFie
       </datalist>
     </Field>
   );
+}
+
+/** A closed select's options plus the AUTHORED value when the list does not
+ * carry it — a legal value from a newer engine or a hand edit must show as
+ * itself, not as "not set" that the next pick silently overwrites. */
+export function withAuthored(options: readonly string[], value: string): readonly string[] {
+  return value === '' || options.includes(value) ? options : [...options, value];
 }
 
 export interface SelectInputProps {

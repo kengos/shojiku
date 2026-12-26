@@ -10,14 +10,13 @@ import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { ComboField, SelectField } from './choiceFields';
+import { ComboField, SelectField, withAuthored } from './choiceFields';
 import { TextField } from './fields';
 import { applyPanelOp, lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
 import { OriginBadge } from './OriginBadge';
 import { StepperField } from './StepperField';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { styleOptionLabel, type Translate } from './styleLabels';
-import { withAuthored } from './TextLookFields';
 
 /** The decoration tab's typography fields — the box-decoration fields
  * (`color` text glyph color, `backgroundColor` fill) are swatch pickers,
