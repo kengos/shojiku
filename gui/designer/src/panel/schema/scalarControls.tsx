@@ -7,6 +7,7 @@ import type { FieldSpec } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { isHexColor } from '../../ui/chipContrast';
 import { SelectInput, withAuthored } from '../choiceFields';
+import { offeredValues } from '../engineSupport';
 import { FieldPickerInput } from '../FieldPicker';
 import { FormatPickerInput } from '../FormatPicker';
 import { TextInput } from '../fields';
@@ -34,18 +35,20 @@ export function noneLabelOf(
 /** A typed or picked text: empty removes the key. */
 const encodeText = (shown: Shown) => textEntry(shown as string);
 
-/** A closed set: the wire spellings, localized, plus an authored value
- * outside them shown as its own spelling (`withAuthored`). */
+/** A closed set: the wire spellings the engine takes, localized, plus an
+ * authored value outside them shown as its own spelling (`withAuthored`). */
 function EnumControl(props: WidgetProps) {
-  const { field, controlId, describedBy, shown = '', onShown } = props;
+  const { field, controlId, describedBy, shown = '', context, onShown } = props;
   const { t } = useI18n();
   const value = shown as string;
+  const { choice, values } = field.spec as SpecOf<'enum'>;
+  const offered = choice === undefined ? values : offeredValues(context.capabilities, choice);
   return (
     <SelectInput
       id={controlId}
       describedBy={describedBy}
       value={value}
-      options={withAuthored((field.spec as SpecOf<'enum'>).values, value)}
+      options={withAuthored(offered, value)}
       noneLabel={noneLabelOf(t, props)}
       optionLabel={(option) => styleOptionLabel(t, field.key, option)}
       onCommit={onShown}

@@ -118,7 +118,11 @@ describe('surfaceFields', () => {
     expect(style).toHaveLength(14);
     expect(style.find((field) => field.key === 'lineBreak')).toEqual({
       key: 'lineBreak',
-      spec: { kind: 'enum', values: ['normal', 'strict', 'loose', 'anywhere'] },
+      spec: {
+        kind: 'enum',
+        choice: 'LineBreak',
+        values: ['normal', 'strict', 'loose', 'anywhere'],
+      },
       capability: 'style.lineBreak',
       required: false,
       initial: 'normal',

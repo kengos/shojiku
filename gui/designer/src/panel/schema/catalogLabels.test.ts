@@ -79,7 +79,11 @@ describe('the list declaration cards', () => {
     ]);
     expect(entry.filter((field) => !Object.hasOwn(en, `panel.field.${field.key}`))).toEqual([]);
     const scope = entry.find((field) => field.key === 'scope')?.spec;
-    expect(scope).toEqual({ kind: 'enum', values: ['element', 'document'] });
+    expect(scope).toEqual({
+      kind: 'enum',
+      choice: 'BindingScope',
+      values: ['element', 'document'],
+    });
     expect(['element', 'document'].map((value) => styleOptionLabel(t, 'scope', value))).toEqual([
       'Each row',
       'Document',

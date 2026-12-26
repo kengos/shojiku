@@ -77,6 +77,43 @@ describe('an enum key', () => {
     expect(changed(src)).toEqual(['    verticalAlign: middle']);
   });
 
+  it.each([
+    [
+      'lineBreak',
+      'Line-break rules',
+      ['normal', 'anywhere'],
+      ['normal', 'strict', 'loose', 'anywhere'],
+    ],
+    ['borderStyle', 'Border type', ['solid', 'double'], ['solid', 'double', 'dashed', 'dotted']],
+    [
+      'textOverflow',
+      'Text overflow',
+      ['visible', 'shrink', 'ellipsis'],
+      ['visible', 'shrink', 'ellipsis', 'clip'],
+    ],
+  ])('offers for %s only the values the engine supports', (key, label, supported, all) => {
+    const offered = (capabilities?: readonly string[], ...body: string[]) => {
+      const { unmount } = render(
+        <LiveHost
+          source={source(...body)}
+          fields={fields(key)}
+          context={{ unset: 'blank', capabilities }}
+        />,
+      );
+      const { options, value } = screen.getByLabelText(label) as HTMLSelectElement;
+      unmount();
+      return { options: Array.from(options, (option) => option.value), value };
+    };
+    expect(offered([`style.${key}`])).toEqual({ options: ['', ...supported], value: '' });
+    expect(offered()).toEqual({ options: ['', ...all], value: '' });
+    // A value the file already has stays on the list, so the field can show it.
+    const [late] = all.filter((value) => !supported.includes(value));
+    expect(offered([`style.${key}`], `${key}: ${late}`)).toEqual({
+      options: ['', ...supported, late],
+      value: late,
+    });
+  });
+
   it('names the initial value in the unset row where the surface shows initials', () => {
     render(
       <LiveHost source={source()} fields={fields('lineBreak')} context={{ unset: 'initial' }} />,

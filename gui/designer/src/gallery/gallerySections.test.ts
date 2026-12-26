@@ -87,7 +87,7 @@ describe('schemaGallery', () => {
         source: { surface: 'style', key: 'fontStyle' },
         field: {
           key: 'fontStyle',
-          spec: { kind: 'enum', values: ['normal', 'italic'] },
+          spec: { kind: 'enum', choice: 'FontStyle', values: ['normal', 'italic'] },
           capability: 'style.fontStyle',
           required: false,
           initial: 'normal',
@@ -193,7 +193,7 @@ describe('schemaGallery', () => {
               },
               {
                 key: 'scope',
-                spec: { kind: 'enum', values: ['element', 'document'] },
+                spec: { kind: 'enum', choice: 'BindingScope', values: ['element', 'document'] },
                 capability: 'binding.scope',
                 required: false,
                 initial: 'element',
