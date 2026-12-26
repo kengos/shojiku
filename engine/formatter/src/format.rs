@@ -9,6 +9,7 @@
 
 mod dated;
 mod datetime;
+mod fill;
 mod money;
 mod number;
 mod text;
@@ -17,6 +18,7 @@ use crate::lang::LangPack;
 use crate::ymd::{YearSign, parse_ymd};
 pub use datetime::TOKENS as PATTERN_TOKENS;
 use datetime::parse_datetime;
+use fill::fill;
 use number::format_number;
 use serde_json::Value;
 use shojiku_core::{FieldSpec, FieldType, FormatDefaults, FormatRef, NamedFormat};
@@ -194,7 +196,7 @@ pub fn format_value(
             let n = as_f64(value)?;
             let amount = format_number(n * 100.0, spec.and_then(|s| s.precision), pack);
             Ok(Formatted {
-                text: pack.percent_format.replace("{amount}", &amount),
+                text: fill(&pack.percent_format, &[("{amount}", &amount)]),
                 warning: no_variant_warning(pick),
             })
         }

@@ -137,9 +137,19 @@ box: { type: grid, columns: ["auto", "1fr"] }   # label column fits its
 - The measurement is the same one flex `flexBasis: content` uses, so the
   kinds with **no** max-content width are the same — see the list on
   [flex.md](flex.md#child-key-on-a-flex-items-own-box). A cell with an
-  authored `w` contributes that width directly. A `%` `w`, `minWidth` or
-  `maxWidth` is resolved against the grid's width when the column is
-  measured and against the cell's width when the cell is drawn.
+  authored `w` contributes that width directly. Either width counts
+  within the cell's `minWidth` and `maxWidth` (`minWidth` wins), plus
+  its left and right margins. A cell with no `w` and no max-content
+  width adds nothing to the column, not even its `minWidth` or margins.
+- A `%` `w` is resolved against the grid's width when the column is
+  measured and against the cell's width when the cell is drawn. A `%`
+  `minWidth`, `maxWidth` or margin of a cell is a share of the column
+  being sized, so it counts as nothing there and applies when the cell is
+  drawn. A `checkbox` without `w` is the exception for its bounds: they
+  are resolved against the grid's width. For the children inside a
+  `container` cell, a `%` `w` or margin is resolved against the grid's
+  width, and a `%` `minWidth` or `maxWidth` is left out, as in a row (see
+  [flex.md](flex.md#child-key-on-a-flex-items-own-box)).
 - `auto` in a **row** list is the implicit auto row (as tall as its
   tallest child), which is what omitting the entry already means. It
   adds no machinery; it is accepted so a mixed list reads plainly.

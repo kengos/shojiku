@@ -1,0 +1,5 @@
+1234
+item
+number: { groupSeparator: "{unit}" }
+units:
+  item: { one: "{amount}", other: "{unit}" }
