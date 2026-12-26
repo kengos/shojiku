@@ -17,12 +17,14 @@
 mod arg;
 mod category;
 mod code;
+mod collector;
 mod deprecation;
 mod render;
 
 pub use arg::ArgValue;
 pub use category::Category;
 pub use code::DiagnosticCode;
+pub use collector::{Collected, DiagnosticCollector};
 pub use deprecation::Deprecation;
 pub use docdefs::{Echo, MAX_ECHO, MAX_INLINE_ECHO, MAX_MESSAGE, sanitize, sanitize_marked};
 

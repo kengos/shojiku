@@ -1,0 +1,76 @@
+//! Collecting diagnostics under a limit: which of them are kept, and how
+//! many are left out.
+
+use std::collections::HashSet;
+
+use crate::{Diagnostic, DiagnosticCode, Diagnostics};
+
+/// Collects diagnostics: each distinct one once, and at most `limit` of each
+/// severity, in the order they were pushed.
+///
+/// Two diagnostics are the same one under the rule of
+/// [`Diagnostics::dedup`]. Severities are limited separately, so warnings
+/// never take the place of an error. Only what is kept is remembered.
+#[derive(Debug)]
+pub struct DiagnosticCollector {
+    limit: usize,
+    kept: Diagnostics,
+    /// The identities of `kept`.
+    seen: HashSet<(DiagnosticCode, Option<String>, String)>,
+    /// How many of `kept` each severity has, by its discriminant.
+    counts: [usize; 3],
+    omitted: usize,
+}
+
+/// What a [`DiagnosticCollector`] collected.
+#[derive(Debug)]
+pub struct Collected {
+    /// The diagnostics that were kept.
+    pub diagnostics: Diagnostics,
+    /// How many were pushed past the limit. One equal to a kept diagnostic
+    /// is not counted; two equal ones that were both left out count twice.
+    pub omitted: usize,
+}
+
+impl DiagnosticCollector {
+    /// A collector that keeps at most `limit` diagnostics of each severity.
+    #[must_use]
+    pub fn new(limit: usize) -> Self {
+        Self {
+            limit,
+            kept: Diagnostics::new(),
+            seen: HashSet::new(),
+            counts: [0; 3],
+            omitted: 0,
+        }
+    }
+
+    /// Keeps `diagnostic`, unless an equal one is kept already or its
+    /// severity is at the limit.
+    pub fn push(&mut self, diagnostic: Diagnostic) {
+        let identity = diagnostic.identity();
+        if self.seen.contains(&identity) {
+            return;
+        }
+        let count = &mut self.counts[diagnostic.severity as usize];
+        if *count >= self.limit {
+            self.omitted += 1;
+            return;
+        }
+        *count += 1;
+        self.seen.insert(identity);
+        self.kept.push(diagnostic);
+    }
+
+    /// The kept diagnostics and the number left out.
+    #[must_use]
+    pub fn finish(self) -> Collected {
+        Collected {
+            diagnostics: self.kept,
+            omitted: self.omitted,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;

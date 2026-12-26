@@ -139,13 +139,14 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 6 files / 767 lines; tests 5 files / 550 lines
+### `diagnostics` (L0) — 7 files / 845 lines; tests 6 files / 697 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
 - `src/code.rs` 280 ▲ — The closed diagnostic-code registry.
+- `src/collector.rs` 76 — Collecting diagnostics under a limit: which of them are kept, and how many are left out.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
-- `src/lib.rs` 224 — Structured diagnostics shared across the Shojiku engine.
+- `src/lib.rs` 226 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
 ### `signing` (L0) — 26 files / 2962 lines; tests 28 files / 4207 lines
