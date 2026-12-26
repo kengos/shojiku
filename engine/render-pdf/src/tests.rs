@@ -1,6 +1,7 @@
 //! PDF-backend tests: shared render harness.
 
 mod clip;
+mod clipped_links;
 mod decoration;
 mod docs;
 mod fonts;

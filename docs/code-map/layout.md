@@ -622,8 +622,8 @@ Wire types stay in core; content measurement stays in layout.
   category as `visible:`, and a defensible future widening, but not one
   the field makes today). (Skip-serialized, so the wire is byte-unchanged
   for a document that triggers neither; a COLLAPSED item emits no
-  `PlacedBox` at all.) `PlacedBox.linked` = a PDF link annotation will land
-  on this placement, so a canvas can mark it — also an ENUMERATION (the
+  `PlacedBox` at all.) `PlacedBox.linked` = the placement's drawn items
+  carry a link (clipping does not change it), so a canvas can mark it — also an ENUMERATION (the
   item's own gated `link:`, or any one of a rich item's span links), also
   skip-serialized. Stamped by the atom builders through `engine/link.rs`'s
   `linked`, and CLEARED by `visibility::blank`/`blank_since` beside

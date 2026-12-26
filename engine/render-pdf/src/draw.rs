@@ -13,8 +13,8 @@ use krilla::surface::Surface;
 use krilla::text::Font;
 use shojiku_image::{AssetKind, AssetStore, PathCmd, RasterFormat, SvgTree};
 use shojiku_layout::{
-    Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, VisibleStroke, rect_cmds,
-    rounded_rect_cmds, visible_stroke,
+    ClipShape, Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, VisibleStroke,
+    rect_cmds, rounded_rect_cmds, visible_stroke,
 };
 use std::collections::HashMap;
 
@@ -27,15 +27,7 @@ pub(crate) fn draw_item(
 ) -> Result<(), RenderError> {
     match item {
         LayoutItem::Clip(clip) => {
-            // Fail closed (per the tree contract): a degenerate,
-            // non-finite, or too-deeply-nested clip group draws NOTHING —
-            // drawing unclipped would leak content the author hid.
-            if clip_depth >= MAX_CLIP_DEPTH
-                || !(clip.w.is_finite() && clip.w > 0.0 && clip.h.is_finite() && clip.h > 0.0)
-            {
-                return Ok(());
-            }
-            let Some(path) = box_path(clip.x, clip.y, clip.w, clip.h, clip.radius) else {
+            let Some(path) = clip_path(clip, clip_depth) else {
                 return Ok(());
             };
             surface.push_clip_path(&path, &FillRule::NonZero);
@@ -73,6 +65,19 @@ pub(crate) fn draw_item(
         }
     }
     Ok(())
+}
+
+/// The outline that `clip` clips its items to, at `depth` enclosing clip
+/// groups; `None` when nothing in the group is drawn. Fail closed (per the
+/// tree contract): a degenerate, non-finite, or too-deeply-nested clip group
+/// draws NOTHING — drawing unclipped would leak content the author hid.
+pub(crate) fn clip_path(clip: &ClipShape, depth: usize) -> Option<Path> {
+    if depth >= MAX_CLIP_DEPTH
+        || !(clip.w.is_finite() && clip.w > 0.0 && clip.h.is_finite() && clip.h > 0.0)
+    {
+        return None;
+    }
+    box_path(clip.x, clip.y, clip.w, clip.h, clip.radius)
 }
 
 /// Paints `path` with `fill`, then `stroke`. With neither it draws nothing:

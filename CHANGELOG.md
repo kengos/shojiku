@@ -215,6 +215,15 @@ platform binaries.
   text in a bordered cell or on manuscript paper, was drawn with that stroke
   around its glyphs and looked bolder than in the PNG.
 
+- **A link in the PDF is cut where its content is.** A `link` on a text or
+  an image that `overflow: hidden` or `textOverflow: clip` cuts used to stay
+  clickable over its whole area, also where nothing was drawn, and so did a
+  `fit: cover` image over the part its box cuts away. The clickable
+  rectangle now ends at the edge of the clipping box, and a link whose
+  content is cut away completely is not written. With `borderRadius` on the
+  clipping box it ends at the rectangle around the rounded box. What is
+  drawn does not change.
+
 - **A `link:` URL must now be 7-bit ASCII.** A PDF `/URI` action holds
   7-bit ASCII, but a URL with a Japanese path, a non-ASCII domain name, or an
   invisible character (a bidi override, a zero-width character) was

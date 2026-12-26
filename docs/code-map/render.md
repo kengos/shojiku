@@ -31,8 +31,10 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   byte-identical.
 - `annot.rs` — per-run/image-box krilla link annotations (one loop over
   `line_runs` or, for a vertical block, `column_runs`; the rectangle is
-  `run_box`), added after the surface closes; clip recursion + fail-closed degenerate-rect
-  guards.
+  `run_box`), added after the surface closes; each rectangle is cut to the
+  area the enclosing clip groups share (**`visible_part`**, in f32), and one
+  with no area left is not written. A group is skipped when `draw.rs`'s
+  `clip_path` is `None`, as in drawing.
 - `draw.rs` — the krilla draw calls. **`box_path`** picks the plain rect
   or the layout-built rounded path so a box's fill, stroke and clip
   follow one curve; **`shape_stroke`** builds the krilla `Stroke` from
@@ -42,7 +44,9 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   stroke (krilla would fill it black). Raster images via
   krilla's `raster-images` feature (pure codecs — no ttf-parser); SVG +
   form-mark paths (`LayoutItem::Path`) played back via `svg_path`, marks
-  stroked through `rounded`; clip groups via `push_clip_path`/`pop`.
+  stroked through `rounded`; clip groups via `push_clip_path`/`pop`, their
+  outline and the draw-nothing guard (depth cap, degenerate rect) in
+  **`clip_path`**.
 - `paint.rs` — **`svg_fill`**: `SvgPaint` → krilla `Fill`, solid +
   linear/radial gradients; **`affine_transform`**: `Affine` → krilla
   `Transform` (gradients, synthetic italic, vertical glyph matrices,
