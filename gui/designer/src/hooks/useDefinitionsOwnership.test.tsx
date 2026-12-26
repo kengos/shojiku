@@ -2,9 +2,9 @@
 // nothing and says why. (Its cap and its place in a rename or a delete are
 // `useDefsRestructure.test.tsx`'s.)
 
-import type { Op } from '@shojiku/designer-core';
+import { Editor, type Op } from '@shojiku/designer-core';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
 import { useEditor } from '../editor/useEditor';
 import { useDefinitionsOwnership } from './useDefinitionsOwnership';
@@ -65,6 +65,21 @@ describe('editDefinition', () => {
     });
     expect(result.current.defs.edits).toEqual([noTitle('sum'), noTitle('total')]);
     expect(result.current.defs.effectiveDefinitions).not.toContain('title');
+  });
+
+  it('does not apply the edit list again to check one more edit', () => {
+    const { result } = mount(SHARED_ITEM);
+    act(() => {
+      result.current.defs.editDefinition(title('sum', 'Sum'));
+    });
+    const apply = vi.spyOn(Editor.prototype, 'apply');
+    act(() => {
+      result.current.defs.editDefinition(title('total', 'Total'));
+      // The list is applied when the hook renders, not here.
+      expect(apply).not.toHaveBeenCalled();
+    });
+    expect(apply).toHaveBeenCalled();
+    apply.mockRestore();
   });
 
   it('keeps an edit that only misses: a cleared label the document never had', () => {
