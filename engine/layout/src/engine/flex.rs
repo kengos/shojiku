@@ -218,7 +218,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         };
 
         // Pass 3: emit in document order with the computed shifts.
-        emit_slots(&slots, &offs)
+        emit_slots(slots, &offs)
     }
 
     /// Sanitizes an authored `flexGrow` weight: a negative or non-finite

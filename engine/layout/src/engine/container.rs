@@ -142,12 +142,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
             height,
         ));
         // Children carry y relative to the content-box top, like items.
-        boxes.extend(translate_boxes(&child_boxes, rb.padding[0]));
+        boxes.extend(translate_boxes(child_boxes, rb.padding[0]));
         // Decoration covers the border box (atom-relative y 0, no padding
         // shift) and paints before — under — the children.
         let mut all_items = Vec::with_capacity(items.len() + 1);
         let radius = self.push_decoration(&mut all_items, &computed, rb.x, w, height);
-        let children = translate(&items, rb.padding[0]);
+        let children = translate(items, rb.padding[0]);
         if computed.overflow == Overflow::Hidden {
             all_items.push(clip_children(children, rb.x, 0.0, w, height, radius));
         } else {

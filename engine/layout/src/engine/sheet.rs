@@ -15,7 +15,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// construction, checking the sheet edge on the way in.
     pub(super) fn emit_placed(&mut self, out: &mut PageBuild, atom: Atom, dy: f64, basis: &Basis) {
         self.check_sheet_edge(&atom, basis);
-        out.items.extend(translate(&atom.items, dy));
-        out.boxes.extend(translate_boxes(&atom.boxes, dy));
+        out.items.extend(translate(atom.items, dy));
+        out.boxes.extend(translate_boxes(atom.boxes, dy));
     }
 }

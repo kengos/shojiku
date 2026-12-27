@@ -23,7 +23,7 @@ fn serializes_flat_rects_and_shifts_both_boxes() {
         hidden: false,
         linked: false,
     };
-    let shifted = placed.shifted(5.0);
+    let shifted = placed.clone().shifted(5.0);
     assert_eq!((shifted.border.y, shifted.content.y), (25.0, 30.0));
     assert_eq!((shifted.border.x, shifted.content.x), (10.0, 15.0));
     // The path and id ride along every translate.
@@ -33,7 +33,7 @@ fn serializes_flat_rects_and_shifts_both_boxes() {
     // Cloned BEFORE the index takes ownership below.
     let mut lit = placed.clone();
     let index = BoxIndex {
-        pages: vec![translate_boxes(&[placed], 1.0)],
+        pages: vec![translate_boxes(vec![placed], 1.0)],
     };
     let json = serde_json::to_string(&index).expect("serialize");
     assert!(json.contains("\"path\":\"sections.body.items[0]\""));
@@ -49,10 +49,10 @@ fn serializes_flat_rects_and_shifts_both_boxes() {
     // Both translates carry the flag: a `repeat` element and a band item are
     // shifted copies, and each has to stay honest about its own link.
     lit.linked = true;
-    assert!(lit.shifted(5.0).linked);
-    assert!(lit.shifted_x(5.0).linked);
+    assert!(lit.clone().shifted(5.0).linked);
+    assert!(lit.clone().shifted_x(5.0).linked);
     let moved = BoxIndex {
-        pages: vec![translate_boxes_x(&[lit], 2.0)],
+        pages: vec![translate_boxes_x(vec![lit], 2.0)],
     };
     assert!(
         serde_json::to_string(&moved)
@@ -88,7 +88,7 @@ fn id_less_box_carries_path_and_omits_the_id_key() {
     // alias, not a required field).
     assert!(!json.contains("\"id\""));
     // The path survives a shift with the id still absent.
-    assert_eq!(placed.shifted_x(4.0).id, None);
+    assert_eq!(placed.clone().shifted_x(4.0).id, None);
 }
 
 #[test]
@@ -123,16 +123,21 @@ fn text_metrics_shift_with_the_box_and_serialize_camelcase() {
     };
     // The accessors are variant-exact: lines Some, columns None.
     assert!(placed.text.as_ref().expect("text").columns().is_none());
-    let down = placed.shifted(100.0);
+    let down = placed.clone().shifted(100.0);
     let line = down.text.as_ref().expect("text").lines().expect("lines")[0];
     assert_eq!(
         (line.baseline, line.cap_top, line.em_bottom),
         (112.0, 104.0, 114.0)
     );
     assert_eq!(line.x, 2.0); // vertical shift leaves x untouched
-    let right = placed.shifted_x(5.0);
+    let right = placed.clone().shifted_x(5.0);
     let rline = right.text.as_ref().expect("text").lines().expect("lines")[0];
     assert_eq!(rline.x, 7.0);
+    // Both rectangles move with the text, and only along the one axis.
+    assert_eq!((right.border.x, right.content.x), (5.0, 5.0));
+    assert_eq!((right.border.y, right.content.y), (0.0, 0.0));
+    assert_eq!((down.border.y, down.content.y), (100.0, 100.0));
+    assert_eq!((down.border.x, down.content.x), (0.0, 0.0));
     let json = serde_json::to_string(&placed).expect("serialize");
     assert!(json.contains("\"capTop\":4.0"));
     assert!(json.contains("\"emTop\":2.0"));
@@ -172,10 +177,10 @@ fn vertical_column_metrics_shift_and_serialize_camelcase() {
     // The accessors are variant-exact: columns Some, lines None.
     assert!(metrics.columns().is_some());
     assert!(metrics.lines().is_none());
-    let down = placed.shifted(10.0);
+    let down = placed.clone().shifted(10.0);
     let c = down.text.as_ref().expect("text").columns().expect("cols")[0];
     assert_eq!((c.y, c.baseline), (12.0, 35.0)); // dy moves y only
-    let right = placed.shifted_x(5.0);
+    let right = placed.clone().shifted_x(5.0);
     let c = right.text.as_ref().expect("text").columns().expect("cols")[0];
     assert_eq!((c.baseline, c.em_left, c.em_right), (40.0, 35.0, 45.0));
     assert_eq!(c.y, 2.0); // dx leaves the down axis untouched

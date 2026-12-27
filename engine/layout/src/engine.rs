@@ -250,8 +250,8 @@ fn with_vertical_margin(atom: Atom, top: f64, bottom: f64) -> Atom {
     }
     Atom {
         height: (atom.height + top + bottom).max(0.0),
-        items: translate(&atom.items, top),
-        boxes: translate_boxes(&atom.boxes, top),
+        items: translate(atom.items, top),
+        boxes: translate_boxes(atom.boxes, top),
         rb: atom.rb,
     }
 }

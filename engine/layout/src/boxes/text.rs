@@ -36,25 +36,38 @@ impl TextMetrics {
         }
     }
 
-    pub(crate) fn shifted(&self, dy: f64) -> TextMetrics {
+    pub(crate) fn move_down(&mut self, dy: f64) {
         match self {
-            TextMetrics::Lines { lines } => TextMetrics::Lines {
-                lines: lines.iter().map(|l| l.shifted(dy)).collect(),
-            },
-            TextMetrics::Columns { columns } => TextMetrics::Columns {
-                columns: columns.iter().map(|c| c.shifted(dy)).collect(),
-            },
+            TextMetrics::Lines { lines } => {
+                for line in lines {
+                    line.baseline += dy;
+                    line.cap_top += dy;
+                    line.em_top += dy;
+                    line.em_bottom += dy;
+                }
+            }
+            TextMetrics::Columns { columns } => {
+                for column in columns {
+                    column.y += dy;
+                }
+            }
         }
     }
 
-    pub(crate) fn shifted_x(&self, dx: f64) -> TextMetrics {
+    pub(crate) fn move_right(&mut self, dx: f64) {
         match self {
-            TextMetrics::Lines { lines } => TextMetrics::Lines {
-                lines: lines.iter().map(|l| l.shifted_x(dx)).collect(),
-            },
-            TextMetrics::Columns { columns } => TextMetrics::Columns {
-                columns: columns.iter().map(|c| c.shifted_x(dx)).collect(),
-            },
+            TextMetrics::Lines { lines } => {
+                for line in lines {
+                    line.x += dx;
+                }
+            }
+            TextMetrics::Columns { columns } => {
+                for column in columns {
+                    column.baseline += dx;
+                    column.em_left += dx;
+                    column.em_right += dx;
+                }
+            }
         }
     }
 }
@@ -77,25 +90,6 @@ pub struct LineMetric {
     pub em_bottom: f64,
 }
 
-impl LineMetric {
-    pub(crate) fn shifted(self, dy: f64) -> LineMetric {
-        LineMetric {
-            baseline: self.baseline + dy,
-            cap_top: self.cap_top + dy,
-            em_top: self.em_top + dy,
-            em_bottom: self.em_bottom + dy,
-            ..self
-        }
-    }
-
-    pub(crate) fn shifted_x(self, dx: f64) -> LineMetric {
-        LineMetric {
-            x: self.x + dx,
-            ..self
-        }
-    }
-}
-
 /// One vertical column's optical anchors, in page coordinates (pt,
 /// top-left origin): the column axis — the vertical baseline glyph cells
 /// center on — plus its em band's left/right edges. `y`/`height` mirror
@@ -114,22 +108,4 @@ pub struct ColumnMetric {
     pub em_left: f64,
     /// Right edge of the em cell (baseline + em/2).
     pub em_right: f64,
-}
-
-impl ColumnMetric {
-    pub(crate) fn shifted(self, dy: f64) -> ColumnMetric {
-        ColumnMetric {
-            y: self.y + dy,
-            ..self
-        }
-    }
-
-    pub(crate) fn shifted_x(self, dx: f64) -> ColumnMetric {
-        ColumnMetric {
-            baseline: self.baseline + dx,
-            em_left: self.em_left + dx,
-            em_right: self.em_right + dx,
-            ..self
-        }
-    }
 }

@@ -130,7 +130,8 @@ Wire types stay in core; content measurement stays in layout.
   otherwise leave a record behind and the item would be drawn twice. Hidden (`visible:`) deferred items are STAMPED by
   `visibility::blank_since` / `Ctx::blank_child` rather than dropped — a
   deferred item never rides the atom that blanking transforms.
-- `engine/translate.rs` — whole-item y/x shifts, recursing into clip groups.
+- `engine/translate.rs` — whole-item y/x shifts in place, on items taken by value,
+  recursing into clip groups.
 - `engine/resolve.rs` — thin `Ctx` bridges to layout-box; page-margin
   resolution; `resolved_chain` (the font-resolution funnel); the layered
   `resolve_style` (engine default ← inherited ← named styles in listed

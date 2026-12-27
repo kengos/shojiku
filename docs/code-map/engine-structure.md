@@ -122,8 +122,8 @@ variant shows.
 **Recursion through `LayoutItem::Clip`** (its `ClipShape` holds
 `Vec<LayoutItem>`) — every file that matches it, with occurrence count:
 
-- 4 `layout/src/engine/translate.rs`
 - 2 `layout/src/engine/text.rs`
+- 2 `layout/src/engine/translate.rs`
 - 1 `layout/src/engine/container.rs`
 - 1 `layout/src/engine/image_fit.rs`
 - 1 `layout/src/engine/link.rs`
@@ -373,10 +373,10 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 152 files / 22279 lines; tests 307 files / 47282 lines
+### `layout` (L3) — 152 files / 22230 lines; tests 307 files / 47287 lines
 
-- `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
-- `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
+- `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
+- `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
 - `src/engine.rs` 259 — Template + params -> positioned pages.
 - `src/engine/absolute.rs` 211 — The one absolute-placement dispatch: an item laid out at its authored `box.y` in a band, the absolute body, or a container — plus the one item walk the band and the absolute body share.
@@ -480,7 +480,7 @@ first sentence of its `//!` header.
 - `src/engine/text/voverflow.rs` 167 — Vertical `textOverflow` policy math: column measurement (wrap + shaped extents + the hung-char alignment basis), the `shrink` fit test (the bisection that probes the fit test is `largest_fitting_size` in [`super::overflow`]), and the `ellipsis` end-column clamp.
 - `src/engine/text/vrich.rs` 225 — Vertical rich-text blocks: the `spans` counterpart of [`super::rich`] when `writingMode: vertical_rl`.
 - `src/engine/text/vrich/place.rs` 85 — Vertical rich column positioning: one wrapped column's pieces into stacked [`TextRun`]s with the shaped extent / hung-exclusion bases.
-- `src/engine/translate.rs` 82 — Whole-item translation over the layout tree: shifting positioned items vertically (flow cursor, margins) and horizontally (flex placement), recursing into clip groups.
+- `src/engine/translate.rs` 65 — Whole-item translation over the layout tree: shifting positioned items vertically (flow cursor, margins) and horizontally (flex placement), recursing into clip groups.
 - `src/engine/visibility.rs` 218 — Params-conditional item visibility: turns an item's `visible:` binding into one of three placement verdicts, and blanks the atom of a hidden one.
 - `src/fit.rs` 32 — The one tolerance of "does it still fit?": [`exceeds`] compares an extent with a limit, [`fit_count`] counts the whole steps that fit, and both let an excess of [`OVERFLOW_EPS`] pass.
 - `src/font.rs` 251 — Font loading and text measurement.

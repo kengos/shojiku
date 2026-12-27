@@ -160,8 +160,8 @@ impl FlowLayouter {
             diags.push(Diagnostic::new(Code::SectionOverflow));
         }
         let page = self.pages.last_mut();
-        page.items.extend(translate(&atom.items, self.cursor));
-        page.boxes.extend(translate_boxes(&atom.boxes, self.cursor));
+        page.items.extend(translate(atom.items, self.cursor));
+        page.boxes.extend(translate_boxes(atom.boxes, self.cursor));
         self.cursor += atom.height;
         self.fresh_page = false;
     }

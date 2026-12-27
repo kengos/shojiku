@@ -36,8 +36,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
             },
         );
         (
-            translate(&fill.items, slot.y),
-            translate_boxes(&fill.boxes, slot.y),
+            translate(fill.items, slot.y),
+            translate_boxes(fill.boxes, slot.y),
         )
     }
 }
