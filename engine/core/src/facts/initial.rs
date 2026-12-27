@@ -101,3 +101,8 @@ pub const TABLE_CELL_VERTICAL_ALIGN: crate::VerticalAlign = crate::VerticalAlign
 /// A table's and a character grid's ruling width when the style authors
 /// none.
 pub const GRID_STROKE_PT: f64 = 0.5;
+
+/// The fill of a table's header row when the header's own style authors no
+/// `backgroundColor`, and of the band of its `headerGroups` row always: a
+/// group's own `backgroundColor` paints over that band.
+pub const TABLE_HEADER_FILL: &str = "#ededed";

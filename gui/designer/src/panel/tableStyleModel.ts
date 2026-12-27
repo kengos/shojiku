@@ -16,7 +16,7 @@
 import { record } from '../wire/record';
 
 /** The engine's header fill when no header style sets one
- * (`engine/layout/src/engine/table.rs` `TABLE_HEADER_FILL`). Mirrored here so an
+ * (`engine/core/src/facts/initial.rs` `TABLE_HEADER_FILL`). Mirrored here so an
  * unset header swatch shows the colour the page will actually carry; pinned
  * against the engine constant by a drift-guard test. */
 export const TABLE_HEADER_FILL = '#ededed';

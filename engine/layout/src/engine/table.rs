@@ -23,8 +23,9 @@ use super::flow::FlowLayouter;
 use super::fragments::Fragments;
 use super::{Atom, Basis, Ctx};
 
-/// The default header fill when no header style sets a `backgroundColor`.
-const TABLE_HEADER_FILL: &str = "#ededed";
+/// The default header fill when no header style sets a `backgroundColor` —
+/// the fact table's value, so the key catalog can state it too.
+const TABLE_HEADER_FILL: &str = shojiku_core::facts::TABLE_HEADER_FILL;
 
 /// The grid default when no table style sets a `borderWidth` — the fact
 /// table's value, so the key catalog states it too.

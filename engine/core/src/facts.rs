@@ -31,8 +31,8 @@ mod tests;
 
 pub use inherit::inherits;
 pub use initial::{
-    GRID_STROKE_PT, Initial, MARK_STROKE_PT, TABLE_CELL_VERTICAL_ALIGN, initial, line_initial,
-    surface_initial,
+    GRID_STROKE_PT, Initial, MARK_STROKE_PT, TABLE_CELL_VERTICAL_ALIGN, TABLE_HEADER_FILL, initial,
+    line_initial, surface_initial,
 };
 pub use keys::{
     LIST_OVERFLOW_TEXT, PAGE_MARGIN_PT, PAGE_NUMBER_FORMAT, ROW_MIN_HEIGHT_PT,
