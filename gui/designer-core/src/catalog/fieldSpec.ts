@@ -4,6 +4,7 @@
 // so a key the engine adds gets a control without a GUI table naming it.
 
 import { type CatalogNode, defNode, isRequired, type ObjectNode, refName } from './defs';
+import { choiceValues } from './enumValues';
 import {
   boundsOf,
   type CatalogField,
@@ -65,7 +66,7 @@ function specAt(node: CatalogNode, composites: CompositeNames, depth: number): F
     return unionSpec(node, node.oneOf, composites, depth);
   }
   if (node.enum !== undefined) {
-    return isEnum(node.enum) ? { kind: 'enum', values: node.enum } : OPAQUE;
+    return enumSpec(node) ?? OPAQUE;
   }
   return typedSpec(node, composites, depth);
 }
@@ -108,7 +109,13 @@ function nullableSpec(
   return specAt({ ...arms[0], ...own }, composites, depth + 1);
 }
 
-/** A `oneOf` of string consts is an enum; `oneOf [scalar, per-side map]` is
+/** The select for a node whose values are all strings. */
+function enumSpec(node: CatalogNode): FieldSpec | undefined {
+  const values = choiceValues(node);
+  return isEnum(values) ? { kind: 'enum', values } : undefined;
+}
+
+/** A `oneOf` of strings only is an enum; `oneOf [scalar, per-side map]` is
  * `sides`, with the union's own keywords (bounds) laid over the scalar arm. */
 function unionSpec(
   node: CatalogNode,
@@ -116,9 +123,9 @@ function unionSpec(
   composites: CompositeNames,
   depth: number,
 ): FieldSpec {
-  const values = oneOf.map((arm) => arm.const);
-  if (isEnum(values)) {
-    return { kind: 'enum', values };
+  const choices = enumSpec(node);
+  if (choices !== undefined) {
+    return choices;
   }
   const scalars = oneOf.filter(
     (arm) =>
