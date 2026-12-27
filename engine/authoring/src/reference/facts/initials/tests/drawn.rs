@@ -344,6 +344,27 @@ sections: { body: { type: flow,  items: [{ type: text, text: a }] } }"##,
     ),
 ];
 
+/// Keys whose unset value a grid box sets in its own code, apart from the
+/// flex box's. `alignItems` needs two heights in one row, `justifyContent`
+/// tracks that leave width over, and `gap` two rows and two columns.
+const GRID_CASES: [(&str, &str, &str); 3] = [
+    (
+        "OptBox.alignItems",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { KEY type: grid, columns: 2, w: 200 }, items: [{ type: text, text: a, style: { borderWidth: 1 } }, { type: rect, box: { w: 20, h: 40 } }] }] } }"##,
+        r##"center"##,
+    ),
+    (
+        "OptBox.justifyContent",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { KEY type: grid, columns: [50, 50], w: 200 }, items: [{ type: text, text: a }, { type: text, text: bbb }] }] } }"##,
+        r##"end"##,
+    ),
+    (
+        "OptBox.gap",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { KEY type: grid, columns: 2, w: 200 }, items: [{ type: text, text: a }, { type: text, text: bbb }, { type: text, text: a }] }] } }"##,
+        r##"5"##,
+    ),
+];
+
 /// The one key whose other value stops the drawing here: a table longer than
 /// the page that may not break is refused with `RowOverflow`.
 const REFUSED: &str = "Item.table.autoPageBreak";
@@ -412,6 +433,16 @@ fn leaving_a_key_out_draws_what_its_stated_value_draws() {
     assert_eq!(covered.len(), stated.len());
     let mut wrong = Vec::new();
     for case in CASES {
+        compare(&stated, case, &mut wrong);
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn leaving_a_key_out_of_a_grid_box_draws_what_its_stated_value_draws() {
+    let stated = stated();
+    let mut wrong = Vec::new();
+    for case in GRID_CASES {
         compare(&stated, case, &mut wrong);
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
