@@ -8,7 +8,7 @@ mod walks;
 
 use crate::interpolate::{Segment, is_valid_interpolation_name, parse_segments, scan_suspect_keys};
 use crate::template::{Binding, BindingScope, Bindings, Item, MAX_BINDINGS};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
 use std::collections::BTreeSet;
 
 use super::cell::{CellScope, check_cell_field};
@@ -43,7 +43,11 @@ struct ItemDecls<'a> {
 /// it would go silent inside a `repeat`/table cell for every template
 /// validated WITHOUT definitions — including the `{品名}` mistake this
 /// feature exists to surface. These run over every item instead.
-pub(in crate::validate) fn check_item_structure(item: &Item, path: &str, diags: &mut Diagnostics) {
+pub(in crate::validate) fn check_item_structure(
+    item: &Item,
+    path: &str,
+    diags: &mut DiagnosticCollector,
+) {
     let strings = interpolated_strings(item);
     // Runs on EVERY item: a `{品名}` mistake is precisely the case where
     // no declaration exists yet, so it cannot be gated on one.
@@ -100,7 +104,7 @@ pub(in crate::validate) fn check_item_keys(
     item: &Item,
     ctx: &DeclCtx<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let Some(decls) = declarations(item) else { return };
     if decls.is_empty() {
@@ -150,13 +154,13 @@ fn referenced_names<'d>(strings: &[&str], decls: &'d Bindings) -> BTreeSet<&'d s
 ///
 /// The override is checked at the DECLARATION's path so the key/params
 /// diagnostics it necessarily repeats collapse against the declaration's
-/// own check in `Diagnostics::dedup`, leaving only the format finding.
+/// own check in the collector, leaving only the format finding.
 fn check_format_overrides(
     strings: &[&str],
     decls: &Bindings,
     item: &ItemDecls<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     for text in strings {
         for segment in parse_segments(text) {
@@ -189,7 +193,7 @@ fn check_decl_key(
     format: Option<&str>,
     item: &ItemDecls<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let element = decl.scope() == BindingScope::Element;
     if item.entry_scoped && element {

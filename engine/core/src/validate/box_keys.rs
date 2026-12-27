@@ -8,14 +8,14 @@
 
 use crate::geometry::{BoxType, OptBox};
 use crate::template::{Body, ChildHolder, Item, Template};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 use super::walk_sections;
 
 /// Warns on layout keys authored on leaf item boxes and on grid keys
 /// without `type: grid` (everywhere: bands, body, containers, repeat
 /// cells).
-pub(super) fn check_box_keys(template: &Template, diags: &mut Diagnostics) {
+pub(super) fn check_box_keys(template: &Template, diags: &mut DiagnosticCollector) {
     walk_sections(template, &mut |item, path| {
         // Containers and repeat cells are the layout-key users; lines
         // and tables have no box at all.
@@ -55,8 +55,8 @@ pub(super) fn check_box_keys(template: &Template, diags: &mut Diagnostics) {
 /// only signal that the keys do nothing there). Cells of a `repeat`/
 /// `repeat_flow` are skipped: a table there is unsupported
 /// (`table_in_cell`) and already warns.
-pub(super) fn check_table_pagination_keys(template: &Template, diags: &mut Diagnostics) {
-    fn walk(items: &[Item], flow_ok: bool, prefix: &str, diags: &mut Diagnostics) {
+pub(super) fn check_table_pagination_keys(template: &Template, diags: &mut DiagnosticCollector) {
+    fn walk(items: &[Item], flow_ok: bool, prefix: &str, diags: &mut DiagnosticCollector) {
         for (i, item) in items.iter().enumerate() {
             let path = format!("{prefix}[{i}]");
             if let Item::Table(t) = item

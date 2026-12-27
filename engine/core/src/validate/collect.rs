@@ -4,7 +4,7 @@
 //! bands as well as the body.
 
 use crate::template::{ChildHolder, Item, MAX_CONTAINER_DEPTH, Template};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 /// A data-driven repeat construct found in any section — the n-up `repeat`
 /// or the flow `repeat_flow` — normalized so `validate` runs one shared
@@ -72,7 +72,7 @@ pub(super) fn check_container_depth(
     items: &[Item],
     depth: usize,
     prefix: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     for (i, item) in items.iter().enumerate() {
         let item_path = format!("{prefix}[{i}]");

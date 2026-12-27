@@ -16,7 +16,7 @@
 use crate::catalog::ArrayElement;
 use crate::interpolate::{Segment, parse_segments};
 use crate::template::{BindingScope, ListItem};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 use super::cell::{CellScope, check_cell_field};
 use super::decl::DeclCtx;
@@ -31,7 +31,7 @@ pub(in crate::validate) fn check_list_source(
     list: &ListItem,
     ctx: &DeclCtx<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let Some(catalog) = ctx.bindings.catalog else {
         return;
@@ -64,7 +64,7 @@ pub(in crate::validate) fn check_list_entries(
     list: &ListItem,
     ctx: &DeclCtx<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let Some(catalog) = ctx.bindings.catalog else {
         return;

@@ -291,8 +291,15 @@ injected at parse). The template model splits along CSS lines.
 
 ### Validation
 
-- `validate.rs` — orchestration root (definitions present → schema-quality
-  walk; + params → params-vs-schema checks).
+- `validate.rs` — orchestration root. `check_data` (definitions present →
+  schema-quality walk; + params → params-vs-schema checks) fills a plain
+  `Diagnostics`; `check_template` fills a `DiagnosticCollector` limited to
+  `MAX_TEMPLATE_FINDINGS` per severity, and `template_findings_omitted`
+  counts the rest. Every check file below but `schema.rs` pushes into the
+  collector.
+- `fuzz.rs` (+ `fuzz/tests.rs`, replayed by `tests/fuzz_corpus/`) — the
+  doc-hidden harness of `core_template`: validates a template alone and
+  against fixed definitions with empty params, and asserts that limit.
 - `validate/deprecated.rs` — the `DEPRECATED_FORMS` table (forms recognised
   on the parsed model; empty today) and the walk that reports them.
 - `validate/schema.rs` — the one mapping of a `docdefs::Finding` onto its
@@ -400,6 +407,10 @@ injected at parse). The template model splits along CSS lines.
   read back as `deprecation()`, and a registry test fails once
   `CARGO_PKG_VERSION` reaches a listed `removed_in`. The complete code
   list: `docs/engine/diagnostics.md`.
+- `collector.rs` — `DiagnosticCollector`: `push` keeps each distinct
+  diagnostic once (`Diagnostic::identity`, the rule `dedup` uses) and at most
+  `limit` of each severity; `finish()` → `Collected { diagnostics, omitted }`.
+  What a kept list was OF is the caller's to say.
 - `deprecation.rs` — `Deprecation { since, removed_in }` + `is_due_at`
   (major.minor.patch, pre-release ignored so an rc is already due) — shared
   by the code registry and core's `DEPRECATED_FORMS` table.

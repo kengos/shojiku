@@ -1713,6 +1713,11 @@
         "Code": "`container_depth_exceeded`"
         "Meaning": "nesting > 32; a template whose `items:` lists nest past it is refused when parsed, with this code and path (also enforced independently at layout)"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
+    - keys: ["template_findings_omitted"]
+      cells:
+        "Code": "`template_findings_omitted`"
+        "Meaning": "more than 1000 errors or 1000 warnings were found in the template; only the first 1000 of each are reported, and `count` is how many more were found. No `path`"
+      reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
 
 "diagnostics#layout-geometry-resolution":
   page: diagnostics

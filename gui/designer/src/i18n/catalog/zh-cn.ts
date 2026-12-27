@@ -173,6 +173,8 @@ export const zhCn: LanguageCatalog = {
       '项目声明了 {count} 个 bindings（超过上限 {max}）；请检查是否为生成器造成的膨胀',
     too_many_document_entries:
       '`document.{key}` 有 {count} 个项目（超过上限 {max}）；仅写入前 {max} 个',
+    template_findings_omitted:
+      '模板验证最多报告前 {max} 个错误和前 {max} 个警告；另外还发现 {count} 个问题',
     document_metadata_control_chars: '`document.{key}` 含有控制字符；不会写入 PDF',
     document_metadata_too_long: '`document.{key}` 超过 {max} 字节；不会写入 PDF',
     invalid_document_language:

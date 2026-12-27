@@ -9,7 +9,7 @@ use crate::template::{
     BindingScope, Column, ColumnType, MAX_ROW_CONDITIONAL_STYLES, RowSpec, Template,
 };
 use serde_json::Value;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
 
 use super::bindings::{BindingCtx, CellScope, check_cell_bindings, check_scalar_binding};
 use super::check_array_params;
@@ -20,7 +20,7 @@ pub(super) fn check_tables(
     template: &Template,
     catalog: Option<&Catalog>,
     params: Option<&Value>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let binding_ctx = BindingCtx {
         catalog,
@@ -66,7 +66,7 @@ fn check_column_bindings(
     catalog: &Catalog,
     bindings: &BindingCtx<'_>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     for (ci, column) in columns.iter().enumerate() {
         let col_path = format!("{path}.columns[{ci}]");
@@ -123,7 +123,7 @@ fn check_row_conditions(
     key: &str,
     catalog: &Catalog,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     for (index, entry) in row
         .conditional_styles
@@ -164,7 +164,7 @@ fn check_row_conditions(
 
 /// The `conditionalStyles` cap. Checked without a catalog too — it is a
 /// property of the template alone.
-fn check_row_condition_cap(row: &RowSpec, path: &str, diags: &mut Diagnostics) {
+fn check_row_condition_cap(row: &RowSpec, path: &str, diags: &mut DiagnosticCollector) {
     let count = row.conditional_styles.len();
     if count > MAX_ROW_CONDITIONAL_STYLES {
         diags.push(
@@ -181,7 +181,7 @@ fn check_row_condition_cap(row: &RowSpec, path: &str, diags: &mut Diagnostics) {
 /// (a document-level predicate would match every row or none). Warned
 /// without a catalog, like the cap; an explicit `scope: element` is what
 /// happens anyway and stays silent.
-fn check_row_condition_scopes(row: &RowSpec, path: &str, diags: &mut Diagnostics) {
+fn check_row_condition_scopes(row: &RowSpec, path: &str, diags: &mut DiagnosticCollector) {
     for (index, entry) in row
         .conditional_styles
         .iter()
@@ -203,7 +203,7 @@ fn check_row_condition_scopes(row: &RowSpec, path: &str, diags: &mut Diagnostics
 /// here rather than at parse time because a column's own path is worth
 /// more than a rejection at the `sections.body` enum boundary — and the
 /// preview still renders (`cell` wins).
-fn check_column_content(column: &Column, path: &str, diags: &mut Diagnostics) {
+fn check_column_content(column: &Column, path: &str, diags: &mut DiagnosticCollector) {
     if column.cell.is_some() {
         for (present, key) in [
             (column.data.is_some(), "data"),

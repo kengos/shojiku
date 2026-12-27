@@ -4,14 +4,14 @@
 use crate::length::snippet;
 use crate::style::{MAX_STYLE_NAMES, MAX_STYLES, Style};
 use crate::template::{ChildHolder, ChildList, Item, Template};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 use std::collections::BTreeMap;
 
 /// Cross-checks `styleNames` references against the `styles` registry and
 /// enforces the [`MAX_STYLES`] / [`MAX_STYLE_NAMES`] sanity caps. All
 /// findings are warnings: an undefined or over-cap name simply does not
 /// apply, so rendering still proceeds.
-pub(super) fn check_style_names(template: &Template, diags: &mut Diagnostics) {
+pub(super) fn check_style_names(template: &Template, diags: &mut DiagnosticCollector) {
     let known = &template.styles;
     if known.len() > MAX_STYLES {
         diags.push(
@@ -29,7 +29,7 @@ fn walk_style_names(
     items: &[Item],
     prefix: &str,
     known: &BTreeMap<String, Style>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     for (i, item) in items.iter().enumerate() {
         let path = format!("{prefix}[{i}]");
@@ -113,7 +113,7 @@ fn walk_box(
     list: &ChildList<'_>,
     item_path: &str,
     known: &BTreeMap<String, Style>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     check_names(
         &list.container.style_names,
@@ -133,7 +133,7 @@ fn check_names(
     names: &[String],
     path: &str,
     known: &BTreeMap<String, Style>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     if names.len() > MAX_STYLE_NAMES {
         diags.push(

@@ -12,12 +12,10 @@ use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {
     if let Ok(text) = std::str::from_utf8(data) {
-        if let Ok(template) = shojiku_core::parse_template(text) {
-            // Walk the parsed model, not just the parse. This is the widest
-            // door in the engine, so stopping at `Ok` would fuzz the least
-            // of it: `validate` is what descends every section, item and
-            // binding the parse only shaped.
-            let _ = shojiku_core::validate(None, &template, None);
-        }
+        // The harness walks the parsed model, not just the parse. This is
+        // the widest door in the engine, so stopping at `Ok` would fuzz the
+        // least of it: `validate` is what descends every section, item and
+        // binding the parse only shaped.
+        shojiku_core::fuzz::template(text);
     }
 });

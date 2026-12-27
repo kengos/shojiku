@@ -234,6 +234,7 @@ diagnostic_codes! {
     TooManyRowConditions = "too_many_row_conditions", Warning, Limits, "table lists {count} row conditionalStyles (over the {max} cap); only the first {max} apply";
     TooManyBindings = "too_many_bindings", Warning, Limits, "item declares {count} bindings (over the {max} cap); check for generated bloat";
     TooManyDocumentEntries = "too_many_document_entries", Warning, Limits, "`document.{key}` lists {count} entries (over the {max} cap); only the first {max} are written";
+    TemplateFindingsOmitted = "template_findings_omitted", Warning, Limits, "validation reported at most the first {max} errors and {max} warnings in the template, and found {count} more";
     LinkUrlTooLong = "link_url_too_long", Warning, Limits, "link URL exceeds {max} bytes; link dropped";
     QrContentTooLong = "qr_content_too_long", Warning, Limits, "qr_code content is {bytes} bytes (over the {max} cap); item skipped";
     CharGridClamped = "char_grid_clamped", Warning, Limits, "grid {columns}×{lines} is outside 1..={max} cells per sheet; clamped to {clamped_columns}×{clamped_lines}";
