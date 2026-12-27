@@ -49,6 +49,7 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
         flow_text: false,
         ruby_anchors: Vec::new(),
         split_chrome: crate::engine::text::SplitChrome::default(),
+        asset_keys: Default::default(),
         pending_anchors: Vec::new(),
     };
     let (page_width, page_height) = input.template.page.dimensions_pt();

@@ -233,6 +233,11 @@ Wire types stay in core; content measurement stays in layout.
 - `engine/flex/child.rs` — placing and measuring ONE flex/grid child
   (`flex_child_atom` + the parked `measure_row_cross`), split from `flex.rs`
   for the line budget.
+- `engine/asset_keys.rs` — **`AssetKeys`** (`Ctx::asset_keys`): the
+  `shojiku_image::asset_key` of each image item, worked out once per layout
+  and kept by the item's address (a cell lays one item out per element).
+  Layout must not copy or build an `ImageItem`, or an address could name
+  two.
 - `engine/atoms.rs` — rect/image/line atoms (rect routes through
   `push_decoration`; an anchored line returns an EMPTY atom and defers to
   `engine/anchor.rs`); margins are added to atoms via

@@ -175,7 +175,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     &binding.key,
                 ))
             }
-            _ => shojiku_image::asset_key(image),
+            _ => self.asset_keys.get(image),
         };
         self.image_atom_keyed(image, basis, key)
     }
