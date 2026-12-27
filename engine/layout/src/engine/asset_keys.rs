@@ -1,5 +1,6 @@
 //! The asset key of an image item, worked out once in one layout: a cell
-//! lays the same item out for every element.
+//! lays the same item out for every element, and the key of a long `src:`
+//! is a digest of the text.
 
 use shojiku_core::ImageItem;
 use std::collections::HashMap;

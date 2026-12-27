@@ -315,7 +315,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 29 files / 4343 lines; tests 33 files / 4859 lines
+### `image` (L2) — 29 files / 4366 lines; tests 34 files / 4910 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -327,7 +327,7 @@ first sentence of its `//!` header.
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
 - `src/lib.rs` 37 — `shojiku-image` — image assets for the render pipeline.
 - `src/policy.rs` 96 — Host-side policy for which image sources are acceptable.
-- `src/prepare.rs` 248 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`].
+- `src/prepare.rs` 270 ▲ — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`].
 - `src/prepare/bundled.rs` 115 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
 - `src/prepare/cells.rs` 226 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
@@ -336,7 +336,7 @@ first sentence of its `//!` header.
 - `src/raster.rs` 112 — Raster format sniffing and header-only dimension checks.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 108 — Classification and decoding of raw image source strings.
-- `src/store.rs` 110 — Loaded, validated image assets addressable by id.
+- `src/store.rs` 111 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 187 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
 - `src/svg/gradient.rs` 287 ▲ — `<linearGradient>` / `<radialGradient>` support: collect gradient definitions from the document, then resolve a `url(#id)` fill against a path's bounding box into a backend-neutral [`SvgPaint`].
@@ -373,7 +373,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 152 files / 22202 lines; tests 306 files / 46777 lines
+### `layout` (L3) — 152 files / 22203 lines; tests 307 files / 46876 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -386,7 +386,7 @@ first sentence of its `//!` header.
 - `src/engine/anchor/index.rs` 90 — The target index the drain resolves against: every anchorable placement, by page and id, built ONCE for the whole drain.
 - `src/engine/anchor/resolve.rs` 250 — The drain: every deferred item, resolved against the finished pages.
 - `src/engine/assemble.rs` 152 — The layout entry point: seeds the cascade root and the page basis, walks the body, then assembles each page as header + body + footer in sheet coordinates.
-- `src/engine/asset_keys.rs` 23 — The asset key of an image item, worked out once in one layout: a cell lays the same item out for every element.
+- `src/engine/asset_keys.rs` 24 — The asset key of an image item, worked out once in one layout: a cell lays the same item out for every element, and the key of a long `src:` is a digest of the text.
 - `src/engine/atoms.rs` 229 — Leaf item atoms: rect, image (contain/cover/stretch/none fit against the prepared asset store; cover/none clipped to the box, and every SVG clipped to it whatever the fit), and line.
 - `src/engine/band.rs` 87 — Header/footer bands: which pages a band repeats on, its items placed per page through the shared absolute walk, and `page_number` substitution ({page}/{pages}).
 - `src/engine/cell.rs` 193 — The slot-filling, data-scoped cell: the ONE home for the container a `repeat` places per array element and a table column's `cell:` places per row.

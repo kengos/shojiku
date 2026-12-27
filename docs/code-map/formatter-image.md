@@ -281,7 +281,10 @@ the manifest wire's key list) lives in `docs/engine/`
   `in_cell` flag, collecting images whose source is SHARED across
   elements — a static `src:`, or a `data:` binding at `scope: document`
   (one `dyn:<key>` asset, uncounted against the per-element cap).
-  The two store-id shapes shared with layout are **`cell_asset_key`**
+  A static `src:` is stored as `src:<src>`, and one over
+  `MAX_SRC_KEY_CHARS` (1,000) characters as `src-sha256:<digest>`
+  (`src_key`, through the pure `asset_key` layout calls too).
+  The two other store-id shapes shared with layout are **`cell_asset_key`**
   (`dyn:<array>[<i>].<key>`) and **`document_asset_key`** (`dyn:<key>`).
   **`is_element_scoped(image)`** is the ONE predicate the shared and
   per-element walks split on, so neither can both-claim or both-skip an

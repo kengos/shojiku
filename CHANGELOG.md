@@ -377,6 +377,12 @@ platform binaries.
   for in at most 1,000,000 array elements over the whole template. The rest
   are skipped with the `cell_image_assets_capped` warning, whose `max` is
   then 1,000,000. The limit of 1,000 loaded images is as before.
+- An image whose `src:` is over 1,000 characters, such as an inline SVG or a
+  `data:` URI, has the asset id `src-sha256:<digest>`, the SHA-256 of the
+  `src` in lowercase hexadecimal, where it was `src:` and the whole text. It
+  is the `asset_id` of the layout tree, what `shojiku_image::asset_key`
+  returns, the `key` in a `missing_asset` warning and its message, and the id
+  a render error names. A `src:` of 1,000 characters or fewer keeps its id.
 - A render, preview or inspect reads an image once, however many items and
   rows name it, and the assets that hold it share its content. Two paths to
   one file (`logo.png` and `./logo.png`) are one image. A PDF render also

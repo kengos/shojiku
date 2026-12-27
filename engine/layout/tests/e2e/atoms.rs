@@ -8,6 +8,7 @@ mod line_anchor_guards;
 mod line_anchor_targets;
 mod line_length;
 mod line_style;
+mod long_src;
 
 use crate::common::*;
 
