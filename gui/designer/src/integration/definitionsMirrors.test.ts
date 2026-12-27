@@ -124,7 +124,7 @@ describe('a member of another type', () => {
 
   it('has an example for every type that holds members', () => {
     const holding = TYPES.filter((type) => type !== 'object' && type !== 'array');
-    expect(Object.keys(EXAMPLES)).toEqual(holding);
+    expect(Object.keys(EXAMPLES).sort()).toEqual([...holding].sort());
   });
 
   it('is matched by no value of the field, which `memberMismatch` flags', async () => {

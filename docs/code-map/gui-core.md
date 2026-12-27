@@ -238,7 +238,7 @@ files and `e2e/` excluded, with NO waiver list.
     empty for a shape that names no values and for an unknown name. Every
     designer control that offers an engine choice reads its list here.
     `choiceValues(node)` is the one reading of those forms; `fieldSpec` uses
-    it too, and draws `enum` only when every arm is a string.
+    it too, and reads a node as `enum` only when every value is a string.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemTakesStyle(type, key)`.
