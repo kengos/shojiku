@@ -379,7 +379,8 @@ platform binaries.
   then 1,000,000. The limit of 1,000 loaded images is as before.
 - A render, preview or inspect reads an image once, however many items and
   rows name it, and the assets that hold it share its content. Two paths to
-  one file (`logo.png` and `./logo.png`) are one image. What is drawn and
+  one file (`logo.png` and `./logo.png`) are one image. A PDF render also
+  decodes a raster once, however often it is drawn. What is drawn and
   reported does not change: each item still has its own policy check and its
   own diagnostics.
 - **The engine reads and writes YAML with serde-saphyr instead of
