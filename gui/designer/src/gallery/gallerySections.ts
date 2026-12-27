@@ -53,13 +53,14 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
     unshowable: { top: '#000000', right: '#336699', bottom: '#000000', left: '#336699' },
   },
   length: { set: '10mm', unshowable: { pt: 10 } },
-  text: { set: 'Noto Sans JP', unshowable: ['Noto Sans JP'] },
+  text: { set: 'Sample', unshowable: ['Sample'] },
   enum: { set: 'italic', unshowable: 42 },
   number: { set: 1.5, unshowable: { value: 1.5 } },
   percent: { set: 0.5, unshowable: { value: 0.5 } },
   // The opposite of the first boolean's initial value, `true`.
   boolean: { set: false, unshowable: 'yes' },
-  ref: { set: 'title', unshowable: ['title'] },
+  // The first reference is a style's `fontFamily`, the name of a font.
+  ref: { set: 'Noto Sans JP', unshowable: ['Noto Sans JP'] },
   map: { set: { name: { key: 'customer_name' } } },
   opaque: { set: { href: 'https://example.com' } },
   'composite: TextCombineUpright': { set: 'all' },

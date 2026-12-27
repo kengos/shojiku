@@ -49,8 +49,8 @@
 //!   `x-shojiku-ignores-padding`, where `box.padding` moves nothing.
 //!   On `Item.text.spans` they are about the text item's `style:` when it has
 //!   spans;
-//! - `x-shojiku-ref` on a value that names something defined elsewhere in
-//!   the template or its data ([`refs`]); on a name-or-inline-map shape
+//! - `x-shojiku-ref` on a value that names something defined elsewhere: in
+//!   the template, its data or the font packs ([`refs`]); on a name-or-inline-map shape
 //!   (`FormatRef`) it is the string form that is the reference;
 //! - `x-shojiku-capability` on a node an older engine may not carry
 //!   ([`capabilities`]), and where it has the key but not all of it

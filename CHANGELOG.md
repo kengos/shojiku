@@ -53,7 +53,7 @@ platform binaries.
   accepts.** `catalog.schema.json` states each `Style` key's initial value,
   whether it inherits, and the bounds the engine holds a number to; which
   style keys change each item type's output; which values name an item id,
-  a named style, a format or a data key; and which capability key an older
+  a named style, a format, a data key or a font; and which capability key an older
   engine would lack. A tool building a property panel or checking a
   template reads them from the same document as the shapes, so it no longer
   has to copy them from the engine by hand. They are `x-shojiku-*` keywords

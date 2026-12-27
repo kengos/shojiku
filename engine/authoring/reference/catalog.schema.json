@@ -6363,7 +6363,8 @@
             "string",
             "null"
           ],
-          "x-shojiku-inherited": true
+          "x-shojiku-inherited": true,
+          "x-shojiku-ref": "font"
         },
         "fontSize": {
           "anyOf": [

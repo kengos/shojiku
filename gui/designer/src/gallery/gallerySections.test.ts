@@ -39,7 +39,10 @@ describe('schemaGallery', () => {
         ...style,
         cases: [unset, ['set', '10mm'], ['unshowable', { pt: 10 }]],
       },
-      text: { ...style, cases: [unset, ['set', 'Noto Sans JP'], ['unshowable', ['Noto Sans JP']]] },
+      text: {
+        ...onItem,
+        cases: [unset, ['set', 'Sample'], ['unshowable', ['Sample']]],
+      },
       enum: { ...style, cases: [unset, ['set', 'italic'], ['unshowable', 42]] },
       number: {
         ...style,
@@ -54,7 +57,10 @@ describe('schemaGallery', () => {
       map: { ...onItem, cases: [unset, ['set', { name: { key: 'customer_name' } }]] },
       opaque: { ...onItem, cases: [unset, ['set', { href: 'https://example.com' }]] },
       boolean: { ...onItem, cases: [unset, ['set', false], ['unshowable', 'yes']] },
-      ref: { ...onItem, cases: [unset, ['set', 'title'], ['unshowable', ['title']]] },
+      ref: {
+        ...style,
+        cases: [unset, ['set', 'Noto Sans JP'], ['unshowable', ['Noto Sans JP']]],
+      },
     });
   });
 

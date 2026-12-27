@@ -138,7 +138,6 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(styleNode('backgroundColor'))).toEqual({ kind: 'color' });
     expect(spec(def('LineStyle').properties.color)).toEqual({ kind: 'color' });
     // Positive control: the same `type: [string, null]` with no marker.
-    expect(spec(styleNode('fontFamily'))).toEqual({ kind: 'text' });
     expect(spec(itemBranch('list')?.properties.overflowText as CatalogNode)).toEqual({
       kind: 'text',
     });
@@ -147,6 +146,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
   it('reads a ref-marked string as ref, naming what it refers to', () => {
     expect(spec(def('Binding').properties.key)).toEqual({ kind: 'ref', ref: 'dataKey' });
     expect(spec(def('Binding').properties.format)).toEqual({ kind: 'ref', ref: 'format' });
+    expect(spec(styleNode('fontFamily'))).toEqual({ kind: 'ref', ref: 'font' });
   });
 
   it('reads a scalar-or-per-side union as sides, with the scalar arm kind and the key bounds', () => {
