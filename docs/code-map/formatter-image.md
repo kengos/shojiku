@@ -211,7 +211,9 @@ the manifest wire's key list) lives in `docs/engine/`
 - `decode.rs` — `decode_raster`: encoded bytes → straight-alpha RGBA8
   (png/zune-jpeg/gif/image-webp) for pixel backends; `codec_err` is the
   one bounded door for codec text (shared with `raster.rs`).
-- `store.rs` — `AssetStore` (FontStore-style). `Asset::intrinsic_size` =
+- `store.rs` — `AssetStore` (FontStore-style). Cloning an `AssetKind`
+  shares its content (the raster `bytes` and the `SvgTree` are `Arc`s).
+  `Asset::intrinsic_size` =
   raster pixel rect or SVG `viewBox`; **`Asset::clips_to_viewport`** =
   "can this asset paint outside the rect the fit math gave it" — true
   only for SVG, which is why layout clips every SVG image to its

@@ -315,7 +315,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 28 files / 4214 lines; tests 31 files / 4432 lines
+### `image` (L2) — 28 files / 4217 lines; tests 31 files / 4436 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -331,7 +331,7 @@ first sentence of its `//!` header.
 - `src/prepare/bundled.rs` 97 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
 - `src/prepare/cells.rs` 221 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
-- `src/prepare/load.rs` 235 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
+- `src/prepare/load.rs` 238 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
 - `src/raster.rs` 112 — Raster format sniffing and header-only dimension checks.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 85 — Classification and decoding of raw image source strings.
@@ -372,7 +372,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 151 files / 22176 lines; tests 305 files / 46740 lines
+### `layout` (L3) — 151 files / 22176 lines; tests 305 files / 46744 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -526,7 +526,7 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 105 — Lengths along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware: the per-char and per-token estimates the greedy fill adds up, and the length a line is drawn at.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 6 files / 902 lines; tests 22 files / 2887 lines
+### `render-pdf` (L4) — 6 files / 902 lines; tests 22 files / 2890 lines
 
 - `src/annot.rs` 124 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
 - `src/draw.rs` 275 ▲ — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
@@ -535,7 +535,7 @@ first sentence of its `//!` header.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3103 lines
+### `render-png` (L4) — 6 files / 1043 lines; tests 18 files / 3105 lines
 
 - `src/lib.rs` 275 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
 - `src/paint.rs` 251 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.

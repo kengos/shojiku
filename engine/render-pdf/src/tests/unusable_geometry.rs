@@ -120,7 +120,7 @@ fn an_svg_path_with_a_nan_command_is_not_written() {
         let mut store = AssetStore::empty();
         store.insert(Asset {
             id: "svg".to_string(),
-            kind: AssetKind::Svg(SvgTree {
+            kind: AssetKind::Svg(std::sync::Arc::new(SvgTree {
                 width: 10.0,
                 height: 10.0,
                 paths: vec![SvgPath {
@@ -130,7 +130,7 @@ fn an_svg_path_with_a_nan_command_is_not_written() {
                     stroke_width: 1.0,
                 }],
                 warnings: Vec::new(),
-            }),
+            })),
         });
         store
     };

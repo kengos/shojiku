@@ -221,7 +221,9 @@ pub fn test_assets() -> shojiku_image::AssetStore {
     store.insert(Asset {
         id: "dyn:qr".to_string(),
         kind: AssetKind::Svg(
-            parse_svg(r#"<svg viewBox="0 0 20 10"/>"#, &SvgLimits::default()).expect("svg"),
+            parse_svg(r#"<svg viewBox="0 0 20 10"/>"#, &SvgLimits::default())
+                .expect("svg")
+                .into(),
         ),
     });
     store

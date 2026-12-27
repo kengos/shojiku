@@ -10,7 +10,7 @@ fn svg_page(svg: &str) -> (AssetStore, LayoutDocument) {
     let mut store = AssetStore::empty();
     store.insert(Asset {
         id: "g".to_string(),
-        kind: AssetKind::Svg(tree),
+        kind: AssetKind::Svg(tree.into()),
     });
     let doc = LayoutDocument {
         metadata: Default::default(),

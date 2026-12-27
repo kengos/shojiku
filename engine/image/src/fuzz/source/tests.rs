@@ -117,7 +117,11 @@ fn a_repeated_diagnostic_fails() {
 #[test]
 #[should_panic(expected = "a remote URL became an asset")]
 fn a_remote_asset_fails() {
-    let svg = AssetKind::Svg(crate::parse_svg(SVG, &crate::SvgLimits::default()).expect("svg"));
+    let svg = AssetKind::Svg(
+        crate::parse_svg(SVG, &crate::SvgLimits::default())
+            .expect("svg")
+            .into(),
+    );
     check_rules("http://x", Some(&svg), &[], &AssetPolicy::default());
 }
 

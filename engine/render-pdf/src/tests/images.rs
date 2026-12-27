@@ -119,7 +119,10 @@ fn translucent_raster_and_svg_render_through_the_opacity_group() {
         &shojiku_image::SvgLimits::default(),
     )
     .expect("svg");
-    for kind in [raster_kind(png_bytes()), shojiku_image::AssetKind::Svg(svg)] {
+    for kind in [
+        raster_kind(png_bytes()),
+        shojiku_image::AssetKind::Svg(svg.into()),
+    ] {
         let assets = store_with("faded", kind);
         let mut s = shape("faded", 50.0, 50.0);
         s.opacity = 0.4;

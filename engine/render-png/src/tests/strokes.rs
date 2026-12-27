@@ -224,7 +224,7 @@ fn svg_square(stroke: Option<(f32, f32, f32)>, stroke_width: f64) -> Pixels {
     let mut store = AssetStore::empty();
     store.insert(Asset {
         id: "svg".to_string(),
-        kind: AssetKind::Svg(SvgTree {
+        kind: AssetKind::Svg(std::sync::Arc::new(SvgTree {
             width: 10.0,
             height: 10.0,
             paths: vec![SvgPath {
@@ -234,7 +234,7 @@ fn svg_square(stroke: Option<(f32, f32, f32)>, stroke_width: f64) -> Pixels {
                 stroke_width,
             }],
             warnings: Vec::new(),
-        }),
+        })),
     });
     let mut doc = base_doc();
     doc.pages[0].items.push(LayoutItem::Image(ImageShape {

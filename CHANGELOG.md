@@ -368,6 +368,11 @@ platform binaries.
   (an injected pack, or one added to the WASM session) is now refused with
   "the input is N bytes, over the 16777216-byte input cap" rather than
   "pack is N bytes, …"; one read from disk is still refused at the read.
+- **`shojiku_image::AssetKind::Svg` holds an `Arc<SvgTree>`** instead of a
+  `SvgTree`, so that cloning an asset shares the parsed SVG, as it already
+  shares the bytes of a raster. Rust code that builds the variant by hand
+  wraps the tree: `AssetKind::Svg(tree.into())`. Code that only reads the
+  tree is unchanged.
 - **The engine reads and writes YAML with serde-saphyr instead of
   serde_yaml**, whose parser is no longer maintained; `cargo deny` now
   ignores no advisory at all. What changes for a document:

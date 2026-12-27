@@ -231,5 +231,8 @@ pub(crate) fn kind_from_bytes(
 }
 
 fn svg_kind(text: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageError> {
-    Ok(AssetKind::Svg(parse_svg(text, &policy.svg_limits)?))
+    Ok(AssetKind::Svg(Arc::new(parse_svg(
+        text,
+        &policy.svg_limits,
+    )?)))
 }
