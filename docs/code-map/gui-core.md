@@ -227,7 +227,7 @@ files and `e2e/` excluded, with NO waiver list.
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
-    node, `undefined` for an unknown or prototype-only name), `surfaceNodes(surface)`
+    node, `undefined` for an unknown or prototype-only name), `isRequired(node, key)`, `surfaceNodes(surface)`
     (the nodes whose keywords narrow the style keys of a `StyleSurface` = an
     item of a `type`, with `spans: true` for a text that holds at least one, or
     a `span`; a text with spans has two, the item's and its `spans` key's) and

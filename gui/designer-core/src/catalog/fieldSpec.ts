@@ -3,7 +3,7 @@
 // shape and the `x-shojiku-*` keywords decide the kind — never a key's name —
 // so a key the engine adds gets a control without a GUI table naming it.
 
-import { type CatalogNode, defNode, type ObjectNode, refName } from './defs';
+import { type CatalogNode, defNode, isRequired, type ObjectNode, refName } from './defs';
 import {
   boundsOf,
   type CatalogField,
@@ -45,7 +45,7 @@ export function objectFields(
       key,
       spec: specAt(child, composites, depth),
       capability: child['x-shojiku-capability'],
-      required: node.required?.includes(key) === true,
+      required: isRequired(node, key),
       initial: child['x-shojiku-initial'],
     };
   });
