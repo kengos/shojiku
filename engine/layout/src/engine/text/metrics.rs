@@ -84,17 +84,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
 /// block's ones: the band offsets (baseline relative to a line's top,
 /// cap/em deltas relative to the baseline) are per-block constants
 /// ([`TextBlock::baseline_offset`] is uniform across lines), so they are
-/// read off the whole block's first line and re-anchored at each
-/// fragment line's own y. Pure so the flow paginator can rebuild
-/// fragment metrics without a font lookup — the horizontal counterpart
-/// of [`vertical_metrics`] on the column splitter.
+/// read off the first of `all_lines`, the whole block's lines, and
+/// re-anchored at each fragment line's own y. Pure so the flow paginator
+/// can rebuild fragment metrics without a font lookup — the horizontal
+/// counterpart of [`vertical_metrics`] on the column splitter.
 pub(in crate::engine) fn fragment_metrics(
     whole: Option<&TextMetrics>,
-    block: &TextBlock,
+    all_lines: &[TextLine],
     lines: &[TextLine],
 ) -> Option<TextMetrics> {
     let all = whole?.lines()?;
-    let (m, first) = (all.first()?, block.lines.first()?);
+    let (m, first) = (all.first()?, all_lines.first()?);
     let baseline_off = m.baseline - first.y;
     let band = GlyphBand {
         ascent: m.baseline - m.em_top,

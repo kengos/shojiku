@@ -95,6 +95,13 @@ fn split_block(items: &[LayoutItem]) -> Option<TextBlock> {
     })
 }
 
+/// Takes the lines out of `block`. The lines are divided over the
+/// fragments; the block that is left holds the format every fragment
+/// repeats, so a fragment copies that and its own lines only.
+fn take_lines(block: &mut TextBlock) -> Vec<TextLine> {
+    std::mem::take(&mut block.lines)
+}
+
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Places a flow text item, splitting it across pages when its
     /// auto-height block is taller than the whole flow region. Anything
@@ -157,8 +164,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         rb: ResolvedBox,
         chrome: SplitChrome,
-        block: TextBlock,
-        placement: Option<PlacedBox>,
+        mut block: TextBlock,
+        mut placement: Option<PlacedBox>,
         ruby: RubyCarry,
         region: &Basis,
         layouter: &mut FlowLayouter,
@@ -176,8 +183,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // below is then exactly the pre-slack one.
         let mut lead_i = lead + chrome.slack_top;
 
+        let all_lines = take_lines(&mut block);
+        // The metrics of every line stay out of the placement each
+        // fragment copies, like the lines of the block.
+        let all_metrics = placement.as_mut().and_then(|p| p.text.take());
         let mut i = 0;
-        while i < block.lines.len() {
+        while i < all_lines.len() {
             // Lines that fit from the current cursor; an exhausted page
             // breaks first so capacity is measured against usable space.
             let mut avail = layouter.remaining() - lead_i - tail;
@@ -191,19 +202,19 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // the page cannot fit anywhere — `place` warns and moves on,
             // so the loop always advances (no hostile-metrics spin).
             let capacity = fit_count(avail, per_line);
-            let take = capacity.max(1).min(block.lines.len() - i);
+            let take = capacity.max(1).min(all_lines.len() - i);
             // Capacity above was measured against the ordinary tail: which
             // fragment is last is only known once `take` is, and a last
             // fragment whose trailing slack no longer fits is placed by
             // `layouter.place` like any other oversized atom.
-            let tail_i = if i + take == block.lines.len() {
+            let tail_i = if i + take == all_lines.len() {
                 tail + chrome.slack_bottom
             } else {
                 tail
             };
             let height = lead_i + take as f64 * per_line + tail_i;
 
-            let lines: Vec<TextLine> = block.lines[i..i + take]
+            let lines: Vec<TextLine> = all_lines[i..i + take]
                 .iter()
                 .enumerate()
                 .map(|(k, line)| TextLine {
@@ -231,7 +242,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     let mut frag = p.clone();
                     frag.border.h = border_h;
                     frag.content.h = rb.content_h(frag.border.h);
-                    frag.text = super::metrics::fragment_metrics(p.text.as_ref(), &block, &lines);
+                    frag.text =
+                        super::metrics::fragment_metrics(all_metrics.as_ref(), &all_lines, &lines);
                     frag
                 })
                 .collect();
@@ -249,7 +261,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // This fragment's ruby readings, shifted with their lines
             // (only y moves on a horizontal split).
             items.extend(ruby.for_lines(i, i + take, |j| {
-                (0.0, lead_i + (j - i) as f64 * per_line - block.lines[j].y)
+                (0.0, lead_i + (j - i) as f64 * per_line - all_lines[j].y)
             }));
             let fragment = Atom {
                 height,
