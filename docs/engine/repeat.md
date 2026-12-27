@@ -121,7 +121,8 @@ once (no per-instance field renaming). Flow-body only.
   `page_number_in_container`).
 - `cutMarks` with no room outside the grid omit those ticks
   (`cut_marks_clipped`).
-- Per-element cell images share the 1000-load cap
+- Per-element cell images share the 1000-load cap and the limit of
+  1,000,000 elements looked at with table image columns
   (`cell_image_assets_capped`).
 
 ## Diagnostics
@@ -131,7 +132,7 @@ once (no per-instance field renaming). Flow-body only.
 | `repeat_in_absolute_body` / `repeat_in_band` / `repeat_in_container` | `repeat` outside a flow body; skipped |
 | `imposition_grid_clamped` | grid over the cells/page cap (or a zero axis); clamped |
 | `cut_marks_clipped` | a sheet side has no room outside the grid; those ticks are omitted |
-| `cell_image_assets_capped` | per-element cell images over the shared load cap; the rest are skipped |
+| `cell_image_assets_capped` | per-element cell images over the shared load cap, or more than 1,000,000 elements to look at for one; the rest are skipped |
 | `missing_data` / `not_an_array` | array source problems |
 
 Capability keys: `repeat`, `repeat.breakBefore` (the `breakBefore` key —

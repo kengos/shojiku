@@ -315,7 +315,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 29 files / 4328 lines; tests 33 files / 4806 lines
+### `image` (L2) — 29 files / 4343 lines; tests 33 files / 4859 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -329,7 +329,7 @@ first sentence of its `//!` header.
 - `src/policy.rs` 96 — Host-side policy for which image sources are acceptable.
 - `src/prepare.rs` 248 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`].
 - `src/prepare/bundled.rs` 115 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
-- `src/prepare/cells.rs` 211 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
+- `src/prepare/cells.rs` 226 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
 - `src/prepare/load.rs` 262 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
 - `src/prepare/loaded.rs` 67 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.

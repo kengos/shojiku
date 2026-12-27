@@ -290,12 +290,14 @@ the manifest wire's key list) lives in `docs/engine/`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =
   `dyn:<array>[<i>].<key>`, policy id = the column/image `id`, one
-  shared `MAX_CELL_IMAGE_ASSETS` `Cap` across both walks. Both walks
+  shared `Cap` across both walks: `MAX_CELL_IMAGE_ASSETS` loaded images
+  and `MAX_CHECKED_ELEMENTS` elements looked at. Both walks
   describe their binding as a `CellImage` and share
-  **`load_per_element`** (cap checked before each element, counted only
-  on a successful insert). A `scope: document` image COLUMN instead
-  loads ONCE off top-level params under `document_asset_key`
-  (`dyn:<key>`), uncounted, matching the id layout asks for.
+  **`load_per_element`** (cap checked before each element, which counts
+  it; a successful insert counts as a loaded image). A `scope: document`
+  image COLUMN instead loads ONCE off top-level params under
+  `document_asset_key` (`dyn:<key>`), uncounted, matching the id layout
+  asks for.
 - `prepare/cells/walk.rs` — the collection walks: **`tables`**
   finds tables in every section (`Sections::item_lists`: header band,
   body, footer band) AND nested in containers (a bounded or band

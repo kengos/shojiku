@@ -17,27 +17,41 @@ use super::load::{Loader, dynamic_denied};
 use super::{MAX_CELL_IMAGE_ASSETS, cell_asset_key, document_asset_key, insert_asset};
 use walk::{element_cell_images, tables};
 
+/// The most array elements looked at for an image, over all image columns
+/// and cell images of a template: an element that loads nothing does not
+/// count against [`MAX_CELL_IMAGE_ASSETS`].
+const MAX_CHECKED_ELEMENTS: usize = 1_000_000;
+
 /// The shared load-fanout cap: rows × image columns (and repeat elements ×
-/// image items) are params-controlled, so one counter bounds every
+/// image items) are params-controlled, so one pair of counters bounds every
 /// per-element asset load across tables AND repeat cells. Reaching the cap
 /// reports it and stops the whole walk, so it is reported at most once.
 #[derive(Default)]
 struct Cap {
+    /// Images loaded.
     loaded: usize,
+    /// Elements looked at, whether or not they loaded an image.
+    checked: usize,
 }
 
 impl Cap {
-    /// Whether the cap is reached; warns and stops the caller when it is.
-    /// Only successful loads count, so skips don't consume it.
-    fn full(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
-        if self.loaded >= MAX_CELL_IMAGE_ASSETS {
-            diags.push(
-                Diagnostic::new(Code::CellImageAssetsCapped)
-                    .arg("max", MAX_CELL_IMAGE_ASSETS)
-                    .with_path(path.to_string()),
-            );
+    /// Takes one more element to look at, counts it and returns `true`. When
+    /// a cap is reached, warns with that cap and returns `false`: the caller
+    /// stops.
+    fn take(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
+        let max = if self.loaded >= MAX_CELL_IMAGE_ASSETS {
+            MAX_CELL_IMAGE_ASSETS
+        } else if self.checked >= MAX_CHECKED_ELEMENTS {
+            MAX_CHECKED_ELEMENTS
+        } else {
+            self.checked += 1;
             return true;
-        }
+        };
+        diags.push(
+            Diagnostic::new(Code::CellImageAssetsCapped)
+                .arg("max", max)
+                .with_path(path.to_string()),
+        );
         false
     }
 
@@ -150,10 +164,11 @@ fn load_cell_image<'a>(
 }
 
 /// Loads one asset per element of the array at `cell.array_key`
-/// (`dyn:<array>[<i>].<key>`) under the shared cap: the cap is checked
-/// before each element and counts only a successful insert. Returns `true`
-/// once the cap is hit; `prepare_cell_assets` then loads no further cell
-/// asset. The caller must check the deny list before calling this function.
+/// (`dyn:<array>[<i>].<key>`) under the shared cap, which is checked
+/// before each element and counts it, and counts a successful insert.
+/// Returns `true` once the cap is hit; `prepare_cell_assets` then loads no
+/// further cell asset. The caller must check the deny list before calling
+/// this function.
 fn load_per_element<'a>(
     cell: &CellImage<'_>,
     params: &'a Value,
@@ -170,7 +185,7 @@ fn load_per_element<'a>(
         return false;
     };
     for (index, elem) in elems.iter().enumerate() {
-        if cap.full(path, diags) {
+        if !cap.take(path, diags) {
             return true;
         }
         let key = cell_asset_key(cell.array_key, index, cell.binding_key);

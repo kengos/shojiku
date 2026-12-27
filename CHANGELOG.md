@@ -373,6 +373,10 @@ platform binaries.
   shares the bytes of a raster. Rust code that builds the variant by hand
   wraps the tree: `AssetKind::Svg(tree.into())`. Code that only reads the
   tree is unchanged.
+- The images of table columns and of `repeat`/`repeat_flow` cells are looked
+  for in at most 1,000,000 array elements over the whole template. The rest
+  are skipped with the `cell_image_assets_capped` warning, whose `max` is
+  then 1,000,000. The limit of 1,000 loaded images is as before.
 - A render, preview or inspect reads an image once, however many items and
   rows name it, and the assets that hold it share its content. Two paths to
   one file (`logo.png` and `./logo.png`) are one image. What is drawn and
