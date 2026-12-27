@@ -9,8 +9,11 @@
 //! Among what is not stated here: a text's `mark:` is not drawn on vertical
 //! text; a table uses `borderStyle` only with a per-side `borderWidth`; a
 //! table's `verticalAlign` moves horizontal text cells only, not vertical
-//! text, a QR code, an image or what a `cell:` column holds; and a slant made
-//! from an upright face is not drawn on vertical text.
+//! text, a QR code, an image or what a `cell:` column holds, and the same holds
+//! for one on the body row or a column; the `opacity` of a body row, of a layer
+//! over it and of a QR code column fades fills and borders and leaves what the
+//! cells hold opaque; and a slant made from an upright face is not drawn on
+//! vertical text.
 
 use super::{Extension, ext};
 use serde_json::{Value, json};
@@ -37,6 +40,11 @@ const IGNORES_PADDING: [&str; 3] = ["Item.rect", "Item.ellipse", "Item.checkbox"
 /// `repeat_flow`'s item and a table column's `cell`.
 const DECORATION_ONLY_OPACITY: [&str; 3] = ["Item.qr_code", "Item.container", "ContainerItem"];
 
+/// The rows of a table that hold labels alone. A label of vertical text starts
+/// at the top of its row, whatever its `verticalAlign`. A body row and a column
+/// carry no such keyword, as each of their cells and labels may run its own way.
+const LABEL_ROWS: [&str; 2] = ["TableHeaderSpec.style", "HeaderGroup.style"];
+
 /// Every keyword these rows put into the catalog.
 pub fn extensions() -> Vec<Extension> {
     let vertical = json!({ StyleKey::WritingMode.as_str(): WritingMode::VerticalRl });
@@ -52,6 +60,14 @@ pub fn extensions() -> Vec<Extension> {
         "x-shojiku-style-effective-when",
         json!({ StyleKey::HangingPunctuation.as_str(): vertical }),
     ));
+    let horizontal = json!({ StyleKey::WritingMode.as_str(): WritingMode::HorizontalTb });
+    for node in LABEL_ROWS {
+        out.push(ext(
+            node,
+            "x-shojiku-style-effective-when",
+            json!({ StyleKey::VerticalAlign.as_str(): horizontal }),
+        ));
+    }
     for node in IGNORES_PADDING {
         out.push(ext(node, "x-shojiku-ignores-padding", json!(true)));
     }

@@ -135,10 +135,16 @@ false`), no clap.
   `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind`, `-effective-when`,
   `-style-effective-when`, `-inert-values`, `-decoration-only`,
   `-not-inherited`, `-ignores-padding`, `-value-capabilities`,
-  `-style-capabilities` — and `merge`, which writes them and returns
+  `-style-capabilities`, `-style-below`, `-style-when` — and `merge`, which writes them and returns
   the addresses that named no node.
   `facts/surfaces.rs` — the nodes a `style:` is written on, each with its
-  `Surface`, and the keywords about its style keys. `facts/drawing.rs`
+  `Surface`, and the keywords about its style keys; a table's own layers are
+  on their `style` key, and a column's on `Column.style` (text), `Column.type`
+  (`-style-when`: `qr_code`, `image`) and `Column.cell`.
+  `facts/below.rs` — `shojiku_core::facts::below` as `-style-below`, with the
+  capabilities a layer needs; `below/tests.rs` writes a value on one layer at a
+  time and compares what each part draws (`tests/table.rs` a table's layers,
+  `tests/items.rs` items, spans and marks). `facts/drawing.rs`
   (tests only) — one item per surface, laid out to compare what is drawn.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
@@ -163,8 +169,8 @@ false`), no clap.
   its node), and `UNGATED`, the keys no keyword
   states (a new spelling of an older key, a behaviour, a host feature);
   `capabilities/partial.rs` — `VALUES` (a `$defs` choice → value →
-  capability) and `STYLE_KEYS` (a surface → style key → the capabilities it
-  needs together). The
+  capability), `STYLE_KEYS` (a surface → style key → the capabilities it
+  needs together) and `layer_needs` (those of a layer a key is looked up on). The
   tests require the committed `CATALOG` to carry every keyword with its
   value, merge into a copy and require every address to land,
   every capability to be gated, in `partial` or `UNGATED`, every value kind

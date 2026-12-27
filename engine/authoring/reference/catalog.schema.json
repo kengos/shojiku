@@ -480,7 +480,215 @@
             }
           ],
           "description": "A per-row sub-template drawn instead of a bound value: any items a container may hold, laid out with the CELL's own top-left as the coordinate origin. Bindings inside it are row-scoped, exactly like the column's own. Exclusive with `data`, `type` and `fit`.",
-          "x-shojiku-capability": "table.column.cell"
+          "x-shojiku-capability": "table.column.cell",
+          "x-shojiku-holds-content": true,
+          "x-shojiku-initial-overrides": {
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              },
+              {
+                "layers": [
+                  "header",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "label"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "header",
+                  "table"
+                ],
+                "needs": {
+                  "header": [
+                    "table.header.style.verticalAlign"
+                  ],
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "label"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "content"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "verticalAlign": [
+              "table.header.style.verticalAlign"
+            ]
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "data": {
           "anyOf": [
@@ -522,7 +730,243 @@
         },
         "style": {
           "$ref": "#/$defs/Style",
-          "description": "This column's style layer, reaching its body cells and its own header label. `backgroundColor` and borders decorate the full cell; `textOverflow` becomes meaningful once the rows have a fixed height."
+          "description": "This column's style layer, reaching its body cells and its own header label. `backgroundColor` and borders decorate the full cell; `textOverflow` becomes meaningful once the rows have a fixed height.",
+          "x-shojiku-initial-overrides": {
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              },
+              {
+                "layers": [
+                  "header",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "label"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table"
+                ],
+                "needs": {
+                  "row": [
+                    "table.style.verticalAlign"
+                  ],
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "body"
+              },
+              {
+                "layers": [
+                  "header",
+                  "table"
+                ],
+                "needs": {
+                  "header": [
+                    "table.header.style.verticalAlign"
+                  ],
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "label"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "backgroundColor",
+            "borderWidth",
+            "borderColor",
+            "borderStyle",
+            "borderRadius",
+            "textOverflow",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "textDecoration",
+            "opacity",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "styleNames": {
           "description": "Named `styles:` entries layered under this column's inline style, in listed order.",
@@ -545,7 +989,109 @@
           ],
           "description": "How the bound value renders. Defaults to `text`. Meaningful only beside `data`; on a `cell:` column it is a `column_content_conflict`.",
           "x-shojiku-capability": "table.column.type",
-          "x-shojiku-initial": "text"
+          "x-shojiku-initial": "text",
+          "x-shojiku-style-when": {
+            "image": {
+              "x-shojiku-initial-overrides": {
+                "verticalAlign": "middle"
+              },
+              "x-shojiku-style-below": {
+                "textAlign": [
+                  {
+                    "layers": [
+                      "header",
+                      "table",
+                      "outer",
+                      "defaults"
+                    ],
+                    "part": "label"
+                  }
+                ],
+                "verticalAlign": [
+                  {
+                    "layers": [
+                      "header",
+                      "table"
+                    ],
+                    "needs": {
+                      "header": [
+                        "table.header.style.verticalAlign"
+                      ],
+                      "table": [
+                        "table.style.verticalAlign"
+                      ]
+                    },
+                    "part": "label"
+                  }
+                ]
+              },
+              "x-shojiku-style-capabilities": {
+                "verticalAlign": [
+                  "table.header.style.verticalAlign"
+                ]
+              },
+              "x-shojiku-style-keys": [
+                "textAlign",
+                "verticalAlign",
+                "backgroundColor",
+                "borderWidth",
+                "borderColor",
+                "borderStyle",
+                "borderRadius",
+                "opacity"
+              ]
+            },
+            "qr_code": {
+              "x-shojiku-initial-overrides": {
+                "verticalAlign": "middle"
+              },
+              "x-shojiku-style-below": {
+                "textAlign": [
+                  {
+                    "layers": [
+                      "header",
+                      "table",
+                      "outer",
+                      "defaults"
+                    ],
+                    "part": "label"
+                  }
+                ],
+                "verticalAlign": [
+                  {
+                    "layers": [
+                      "header",
+                      "table"
+                    ],
+                    "needs": {
+                      "header": [
+                        "table.header.style.verticalAlign"
+                      ],
+                      "table": [
+                        "table.style.verticalAlign"
+                      ]
+                    },
+                    "part": "label"
+                  }
+                ]
+              },
+              "x-shojiku-style-capabilities": {
+                "verticalAlign": [
+                  "table.header.style.verticalAlign"
+                ]
+              },
+              "x-shojiku-style-keys": [
+                "textAlign",
+                "verticalAlign",
+                "backgroundColor",
+                "borderWidth",
+                "borderColor",
+                "borderStyle",
+                "borderRadius",
+                "opacity"
+              ]
+            }
+          }
         },
         "width": {
           "anyOf": [
@@ -632,6 +1178,134 @@
         "opacity"
       ],
       "x-shojiku-holds-content": true,
+      "x-shojiku-style-below": {
+        "color": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "fontFamily": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "fontSize": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "fontStyle": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "fontWeight": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "hangingPunctuation": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "letterSpacing": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "lineBreak": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "lineHeight": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "textAlign": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "textCombineUpright": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "textOrientation": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "textSpacingTrim": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ],
+        "writingMode": [
+          {
+            "layers": [
+              "outer",
+              "defaults"
+            ],
+            "part": "own"
+          }
+        ]
+      },
       "x-shojiku-style-capabilities": {
         "backgroundColor": [
           "style.backgroundColor.box"
@@ -1165,7 +1839,225 @@
         },
         "style": {
           "$ref": "#/$defs/Style",
-          "description": "This group's own style layer. Its text properties and its own `backgroundColor` and border paint over the group row's band, so each group can be tinted independently; a group that authors neither keeps the band's default fill."
+          "description": "This group's own style layer. Its text properties and its own `backgroundColor` and border paint over the group row's band, so each group can be tinted independently; a group that authors neither keeps the band's default fill.",
+          "x-shojiku-initial-overrides": {
+            "backgroundColor": "#ededed",
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "table"
+                ],
+                "needs": {
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "backgroundColor": [
+              "table.headerGroups.style.fill"
+            ],
+            "borderColor": [
+              "table.headerGroups.style.fill"
+            ],
+            "borderRadius": [
+              "table.headerGroups.style.fill"
+            ],
+            "borderStyle": [
+              "table.headerGroups.style.fill"
+            ],
+            "borderWidth": [
+              "table.headerGroups.style.fill"
+            ],
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "verticalAlign": [
+              "table.header.style.verticalAlign"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
+          "x-shojiku-style-effective-when": {
+            "verticalAlign": {
+              "writingMode": "horizontal_tb"
+            }
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "backgroundColor",
+            "borderWidth",
+            "borderColor",
+            "borderStyle",
+            "borderRadius",
+            "textOverflow",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "textDecoration",
+            "opacity",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "styleNames": {
           "description": "Named `styles:` entries layered under this group's inline style, in listed order.",
@@ -1390,6 +2282,134 @@
           ],
           "type": "object",
           "x-shojiku-capability": "text",
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
           "x-shojiku-style-keys": [
             "fontSize",
             "fontFamily",
@@ -1689,6 +2709,134 @@
             "borderWidth": 0.5,
             "verticalAlign": "middle"
           },
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
           "x-shojiku-style-capabilities": {
             "textCombineUpright": [
               "style.writingMode.surfaces"
@@ -1792,6 +2940,134 @@
           ],
           "type": "object",
           "x-shojiku-capability": "page_number",
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
           "x-shojiku-style-capabilities": {
             "textCombineUpright": [
               "style.writingMode.surfaces"
@@ -2030,6 +3306,134 @@
             "opacity"
           ],
           "x-shojiku-holds-content": true,
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
           "x-shojiku-style-capabilities": {
             "backgroundColor": [
               "style.backgroundColor.box"
@@ -2393,6 +3797,107 @@
           ],
           "type": "object",
           "x-shojiku-capability": "list",
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
           "x-shojiku-style-capabilities": {
             "textCombineUpright": [
               "style.textCombineUpright.all",
@@ -2616,6 +4121,53 @@
             "fontSize",
             "textAlign"
           ],
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
           "x-shojiku-style-capabilities": {
             "textAlign": [
               "char_grid.textAlign"
@@ -3505,7 +5057,269 @@
       "properties": {
         "style": {
           "$ref": "#/$defs/Style",
-          "description": "The style this layer applies. Inherited properties cascade into the row's cells; non-inherited ones decorate the row band. A column's own style still wins for its own cell."
+          "description": "The style this layer applies. Inherited properties cascade into the row's cells; non-inherited ones decorate the row band. A column's own style still wins for its own cell.",
+          "x-shojiku-holds-content": true,
+          "x-shojiku-initial-overrides": {
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "backgroundColor": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderColor": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderRadius": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderStyle": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderWidth": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "color": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "opacity": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table"
+                ],
+                "needs": {
+                  "row": [
+                    "table.style.verticalAlign"
+                  ],
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "body"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "verticalAlign": [
+              "table.style.verticalAlign"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "backgroundColor",
+            "borderWidth",
+            "borderColor",
+            "borderStyle",
+            "borderRadius",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "opacity",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "styleNames": {
           "description": "Named `styles:` entries this layer applies, in listed order.",
@@ -3533,7 +5347,269 @@
       "properties": {
         "alternateStyle": {
           "$ref": "#/$defs/Style",
-          "description": "A style layer overlaid on EVEN rows — the second, fourth and so on — which is the `nth-child(even)` analogue for zebra striping."
+          "description": "A style layer overlaid on EVEN rows — the second, fourth and so on — which is the `nth-child(even)` analogue for zebra striping.",
+          "x-shojiku-holds-content": true,
+          "x-shojiku-initial-overrides": {
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "backgroundColor": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderColor": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderRadius": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderStyle": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "borderWidth": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "color": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "opacity": [
+              {
+                "layers": [
+                  "row"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "row",
+                  "table"
+                ],
+                "needs": {
+                  "row": [
+                    "table.style.verticalAlign"
+                  ],
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "body"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "row",
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "verticalAlign": [
+              "table.style.verticalAlign"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "backgroundColor",
+            "borderWidth",
+            "borderColor",
+            "borderStyle",
+            "borderRadius",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "opacity",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "alternateStyleNames": {
           "description": "Named `styles:` entries layered under `alternateStyle`, in listed order.",
@@ -3578,7 +5654,203 @@
         },
         "style": {
           "$ref": "#/$defs/Style",
-          "description": "The base style layer for body rows. Inherited properties cascade into the cells; non-inherited ones decorate the row band."
+          "description": "The base style layer for body rows. Inherited properties cascade into the cells; non-inherited ones decorate the row band.",
+          "x-shojiku-holds-content": true,
+          "x-shojiku-initial-overrides": {
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "table"
+                ],
+                "needs": {
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "body"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "body"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "verticalAlign": [
+              "table.style.verticalAlign"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "backgroundColor",
+            "borderWidth",
+            "borderColor",
+            "borderStyle",
+            "borderRadius",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "opacity",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "styleNames": {
           "description": "Named `styles:` entries layered under the base row style, in listed order.",
@@ -3874,6 +6146,86 @@
         }
       },
       "type": "object",
+      "x-shojiku-style-below": {
+        "color": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "fontFamily": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "fontSize": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "fontStyle": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "fontWeight": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "letterSpacing": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "textCombineUpright": [
+          {
+            "layers": [
+              "textItem",
+              "outer",
+              "defaults"
+            ],
+            "part": "run"
+          }
+        ],
+        "textDecoration": [
+          {
+            "layers": [
+              "textItem"
+            ],
+            "part": "run"
+          }
+        ]
+      },
       "x-shojiku-style-capabilities": {
         "textCombineUpright": [
           "style.textCombineUpright.all",
@@ -4255,7 +6607,210 @@
               "type": "null"
             }
           ],
-          "description": "The header row's style layer. Its `backgroundColor` replaces the default header fill."
+          "description": "The header row's style layer. Its `backgroundColor` replaces the default header fill.",
+          "x-shojiku-initial-overrides": {
+            "backgroundColor": "#ededed",
+            "verticalAlign": "middle"
+          },
+          "x-shojiku-style-below": {
+            "color": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontFamily": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontSize": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontStyle": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "fontWeight": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "hangingPunctuation": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "letterSpacing": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineBreak": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "lineHeight": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textAlign": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textCombineUpright": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textOrientation": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "textSpacingTrim": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ],
+            "verticalAlign": [
+              {
+                "layers": [
+                  "table"
+                ],
+                "needs": {
+                  "table": [
+                    "table.style.verticalAlign"
+                  ]
+                },
+                "part": "own"
+              }
+            ],
+            "writingMode": [
+              {
+                "layers": [
+                  "table",
+                  "outer",
+                  "defaults"
+                ],
+                "part": "own"
+              }
+            ]
+          },
+          "x-shojiku-style-capabilities": {
+            "textCombineUpright": [
+              "style.writingMode.surfaces"
+            ],
+            "textOrientation": [
+              "style.writingMode.surfaces"
+            ],
+            "verticalAlign": [
+              "table.header.style.verticalAlign"
+            ],
+            "writingMode": [
+              "style.writingMode.surfaces"
+            ]
+          },
+          "x-shojiku-style-effective-when": {
+            "verticalAlign": {
+              "writingMode": "horizontal_tb"
+            }
+          },
+          "x-shojiku-style-keys": [
+            "fontSize",
+            "fontFamily",
+            "lineHeight",
+            "color",
+            "textAlign",
+            "verticalAlign",
+            "lineBreak",
+            "textSpacingTrim",
+            "hangingPunctuation",
+            "backgroundColor",
+            "borderWidth",
+            "borderColor",
+            "borderStyle",
+            "borderRadius",
+            "textOverflow",
+            "fontWeight",
+            "fontStyle",
+            "letterSpacing",
+            "textDecoration",
+            "opacity",
+            "writingMode",
+            "textOrientation",
+            "textCombineUpright"
+          ]
         },
         "styleNames": {
           "description": "Named `styles:` entries layered under the header's inline style, in listed order.",

@@ -1824,10 +1824,13 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `Style` key states its initial value (`x-shojiku-initial`), whether it
   inherits (`x-shojiku-inherited`) and, for the numeric ones, the bounds
   the layout guards hold it to (`minimum`/`exclusiveMinimum`/`maximum`);
-  each item type, `Span`, `TextMark`, a repeat's `ContainerItem` and
-  `defaults.style` lists the style keys that change its output
-  (`x-shojiku-style-keys`) and where it starts one elsewhere
-  (`x-shojiku-initial-overrides`); a value naming an item id, a named
+  each item type, `Span`, `TextMark`, a repeat's `ContainerItem`,
+  `defaults.style` and each of a table's own style layers (its header row, a
+  header group, the body row, `alternateStyle`, a conditional style, a column
+  by what its cells hold: `x-shojiku-style-when`) lists the style keys that
+  change its output (`x-shojiku-style-keys`), where it starts one elsewhere
+  (`x-shojiku-initial-overrides`) and which layers a key is looked up on when
+  its own style leaves it out (`x-shojiku-style-below`); a value naming an item id, a named
   style, a format or a data key says so (`x-shojiku-ref`); a node an older
   engine lacks names its capability key (`x-shojiku-capability`), as does a
   value (`x-shojiku-value-capabilities`) or an item type's style key
@@ -1849,9 +1852,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   reference, capability and value-kind facts are tables beside the
   catalog, checked against every node and every declared capability. The
   unset values outside `Style` and the effect keywords are tables there too,
-  which layout does not read: tests that lay items out hold them to it. A
-  table's own style layers (column, row, header) carry no
-  `x-shojiku-style-keys` yet.
+  which layout does not read: tests that lay items out hold them to it.
 - **The reference's tables are assembled from a spec and audited against
   it.** 35 tables across 24 pages of `docs/engine/` — the 28 key tables and
   `diagnostics.md`'s 7 — are written between markers by

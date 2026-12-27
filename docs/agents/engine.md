@@ -218,11 +218,13 @@ in that mapping are deliberate:
       changes nothing;
     - a style that also reaches what an item holds: not decidable from that
       style alone, as a horizontal container passes these keys on to vertical
-      text inside it. These are the surfaces with `x-shojiku-holds-content`, a
-      named style, `defaults.style`, and a table's column and row styles
-      (`row.style`, `alternateStyle`, `conditionalStyles`), which carry no
-      keyword of their own and reach the items of a `cell:` column.
-  - `x-shojiku-style-effective-when` is the same per style key on one surface.
+      text inside it. These are the surfaces with `x-shojiku-holds-content`
+      (a container, a table, its body row and the layers over it, a column with
+      a `cell:`), a named style and `defaults.style`.
+  - `x-shojiku-style-effective-when` is the same per style key on one surface:
+    a header row's and a header group's `verticalAlign` acts on horizontal
+    labels only. The body row and the columns carry none for theirs, as each
+    cell and label may run its own way.
   - `x-shojiku-inert-values` lists values that a surface draws like the key's
     initial value. Such a value still replaces one that is inherited or
     comes from a named style, so removing it can change the output.
@@ -238,6 +240,29 @@ in that mapping are deliberate:
 
   On `Item.text.spans` the keywords are about the text item's own `style:`
   when it has at least one span, not about each span's `style:`.
+- **A table's own layers are surfaces too**: `header.style`, a `headerGroups`
+  entry's, `row.style`, `alternateStyle`, a `conditionalStyles` entry's and a
+  column's. Their keywords are on the `style` key itself, as a body row has two
+  of them. A column takes different keys depending on what its cells hold, so
+  the column's `style:` has three homes: `Column.style` for text,
+  `x-shojiku-style-when` on `Column.type` for `qr_code` and `image`, and
+  `Column.cell` for a column with a `cell:`, which wins over `type`. The keyword
+  on `Column.cell` is about the COLUMN's `style:`; the `cell`'s own is
+  `ContainerItem`'s.
+- **Where a key is looked up next is `x-shojiku-style-below`**
+  (`shojiku_core::facts::below`). It depends on what reads the value: a text
+  column's `textAlign` falls back to the body row for its cells and to the
+  header row for its label. So each style key of a surface has a row per `part`
+  that looks further, with its `layers` from the inside out, and none when the
+  initial value comes next. A layer means its `style` and its `styleNames`, with
+  one exception that the tests name: a label does not see a `textAlign` from
+  its column's `styleNames`. A row's `needs` gives the capabilities an engine
+  must have to look on a layer; an engine without them goes on to the next. A
+  layer that is on some rows only (`alternateStyle`, `conditionalStyles`) is
+  below nothing. A reader that meets a layer it does not know should stop there
+  rather than skip it. Layout does not read the table: tests write a value on
+  one layer at a time and hold every row, and every layer a row leaves out, to
+  what is drawn (`reference/facts/below/tests/`).
 - **A capability can cover part of a key**
   (`reference/facts/capabilities/partial.rs`).
   `x-shojiku-value-capabilities` on a choice gives the capability of each
@@ -248,9 +273,9 @@ in that mapping are deliberate:
   `x-shojiku-capability` of the key itself. They say what a value or a key
   needs, not where it is allowed: `EdgeValue` `auto` is a value of
   `box.margin` only. On `Item.text.spans` the style keys are the text item's
-  `style:` when it has at least one span; on `Span`, each span's own. A table's rows are about the
-  table's own `style:` and its text cells, not a column's or a header's style
-  and not a `text` item in a `cell:` column. A declared capability that
+  `style:` when it has at least one span; on `Span`, each span's own. The rows
+  of a table and its layers are about their own `style:` and its text cells and
+  labels, not a `text` item in a `cell:` column. A declared capability that
   no keyword states is listed in `UNGATED`, so a new one has to be placed.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the

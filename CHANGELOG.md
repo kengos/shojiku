@@ -97,6 +97,17 @@ platform binaries.
   `borderStyle: dashed` (`x-shojiku-value-capabilities`), and a style key it
   would ignore on one item type, such as `opacity` on an `image` or
   `writingMode` on a `list` (`x-shojiku-style-capabilities`).
+- **The key catalog covers the styles inside a table.** The `style` of a
+  table's `header`, of a `headerGroups` entry, of `row`, `alternateStyle` and a
+  `conditionalStyles` entry, and of a column now says which style keys it takes,
+  what an unset one draws, and what an older engine lacks. A column's keys
+  depend on what its cells hold, so a `qr_code` or `image` column has its own
+  list (`x-shojiku-style-when` on `type`), and so has a column with a `cell`.
+- **The key catalog says where an unset style key is looked up next.**
+  `x-shojiku-style-below` lists, for each style key of an item or a table's
+  layer, the layers the engine looks at in order. A text column's `textAlign`
+  has two lists: its cells look at the body row next, its label at the header
+  row.
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is

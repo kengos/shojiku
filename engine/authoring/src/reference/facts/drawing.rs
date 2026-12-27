@@ -124,3 +124,12 @@ pub fn shapes(node: &str, item: &str, outer: &str) -> Value {
     let prepared = run(&source, &params.to_string()).unwrap_or_else(|e| panic!("{item}: {e:?}"));
     json!(prepared.document.pages)
 }
+
+/// The shapes of a document of one page.
+pub fn items_of(source: &str, params: &Value) -> Vec<Value> {
+    let prepared = run(source, &params.to_string()).unwrap_or_else(|e| panic!("{source}: {e:?}"));
+    let pages = &prepared.document.pages;
+    assert_eq!(pages.len(), 1, "{source}");
+    let items = json!(pages[0].items);
+    items.as_array().expect("a list").clone()
+}

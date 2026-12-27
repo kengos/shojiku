@@ -182,6 +182,13 @@ fn the_rows_are_these() {
         "textOrientation": [surfaces],
         "textCombineUpright": ["style.textCombineUpright.all", surfaces],
     });
+    let fill = "table.headerGroups.style.fill";
+    let body_row = json!({
+        "verticalAlign": ["table.style.verticalAlign"],
+        "writingMode": [surfaces],
+        "textOrientation": [surfaces],
+        "textCombineUpright": [surfaces],
+    });
     let keys = of(
         "x-shojiku-style-capabilities",
         json!([
@@ -208,6 +215,32 @@ fn the_rows_are_these() {
             ["Span", {
                 "textCombineUpright": ["style.textCombineUpright.all", surfaces],
             }],
+            ["TableHeaderSpec.style", {
+                "verticalAlign": ["table.header.style.verticalAlign"],
+                "writingMode": [surfaces],
+                "textOrientation": [surfaces],
+                "textCombineUpright": [surfaces],
+            }],
+            ["HeaderGroup.style", {
+                "verticalAlign": ["table.header.style.verticalAlign"],
+                "writingMode": [surfaces],
+                "textOrientation": [surfaces],
+                "textCombineUpright": [surfaces],
+                "backgroundColor": [fill],
+                "borderWidth": [fill],
+                "borderColor": [fill],
+                "borderStyle": [fill],
+                "borderRadius": [fill],
+            }],
+            ["RowSpec.style", body_row],
+            ["RowSpec.alternateStyle", body_row],
+            ["RowConditionalStyle.style", body_row],
+            ["Column.style", {
+                "writingMode": [surfaces],
+                "textOrientation": [surfaces],
+                "textCombineUpright": [surfaces],
+            }],
+            ["Column.cell", { "verticalAlign": ["table.header.style.verticalAlign"] }],
         ]),
     );
     assert_eq!(rows, [values, keys].concat());

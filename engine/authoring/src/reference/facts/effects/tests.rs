@@ -8,7 +8,7 @@ use super::super::surfaces::styled_nodes;
 use super::*;
 use crate::reference::CATALOG;
 use crate::reference::address::locate;
-use shojiku_core::facts;
+use shojiku_core::facts::{self, Surface};
 
 mod conditions;
 mod reach;
@@ -37,6 +37,16 @@ fn the_rows_are_these() {
             "Item.text.spans",
             "x-shojiku-style-effective-when",
             r#"{"hangingPunctuation":{"writingMode":"vertical_rl"}}"#,
+        ),
+        (
+            "TableHeaderSpec.style",
+            "x-shojiku-style-effective-when",
+            r#"{"verticalAlign":{"writingMode":"horizontal_tb"}}"#,
+        ),
+        (
+            "HeaderGroup.style",
+            "x-shojiku-style-effective-when",
+            r#"{"verticalAlign":{"writingMode":"horizontal_tb"}}"#,
         ),
         ("Item.rect", "x-shojiku-ignores-padding", "true"),
         ("Item.ellipse", "x-shojiku-ignores-padding", "true"),
@@ -88,11 +98,14 @@ fn keyword(node: &str, keyword: &str) -> Value {
         .map_or(Value::Null, |e| e.value)
 }
 
-/// The surfaces that carry a `style:` and take `key`, `spans` beside `text`.
+/// The surfaces that carry a `style:` and take `key`, `spans` beside `text`. A
+/// table's own layers are not among them: they have no item of their own to lay
+/// out, and `below`'s tests cover the one row they have.
 fn surfaces_taking(key: StyleKey) -> Vec<String> {
     let mut nodes: Vec<String> = styled_nodes()
         .into_iter()
-        .filter(|(node, surface)| node != "TemplateDefaults.style" && facts::takes(*surface, key))
+        .filter(|(_, surface)| matches!(surface, Surface::Item(_) | Surface::Span | Surface::Mark))
+        .filter(|(_, surface)| facts::takes(*surface, key))
         .map(|(node, _)| node)
         .collect();
     if nodes.iter().any(|node| node == "Item.text") {

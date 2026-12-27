@@ -17,7 +17,20 @@
 //!   where the surface derives it, as a character grid sizes its glyphs from
 //!   the cell);
 //! - `x-shojiku-style-keys` on each surface that takes a `style:` — the keys
-//!   that change its output, painted or inherited into what it holds;
+//!   that change its output, painted or inherited into what it holds. In a
+//!   table the header row, a header group, the body row, each layer over it
+//!   and a column are surfaces ([`surfaces`]);
+//! - `x-shojiku-style-below` on a surface, for each style key that is looked up
+//!   further when the surface's own `style` and `styleNames` have no value: a
+//!   row for each `part` that reads it, with the `layers` it looks at from the
+//!   inside out ([`below`]). A row's `needs` names, for a layer that came
+//!   later, the capabilities an engine must have to look there; without them
+//!   the next layer is the one that counts. A key with no row goes straight to
+//!   its initial value;
+//! - `x-shojiku-style-when` on `Column.type` — these same keywords for the
+//!   column's `style:` when `type` has that value. The ones on `Column.style`
+//!   are about a column of text, and the ones on `Column.cell` about the
+//!   column's `style:` when it has a `cell:`, which wins over `type`;
 //! - `x-shojiku-holds-content` on the surfaces whose style cascades into
 //!   children or cells;
 //! - where a key has no effect or a smaller one ([`effects`]):
@@ -59,6 +72,7 @@
 use serde_json::{Map, Value, json};
 use shojiku_core::facts::{self, ScalarRange};
 
+mod below;
 pub mod capabilities;
 #[cfg(test)]
 mod drawing;
