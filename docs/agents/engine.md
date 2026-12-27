@@ -199,7 +199,7 @@ in that mapping are deliberate:
   `x-shojiku-initial-overrides` on the surfaces that start a key elsewhere.
   Keys outside `Style` carry it too (`reference/facts/initials.rs`): a key
   whose unset value depends on something else (`columnGap` takes `gap`)
-  carries none and is listed there with the reason, so a new optional key
+  carries none and is listed there with the reason. So a new optional key
   has to be placed, unless its name is one that means the same everywhere
   (`id`, `style`, `visible`) or its whole shape is listed. The value is for showing: writing it into a
   template can add a warning, or an error for a table column's `type` beside
