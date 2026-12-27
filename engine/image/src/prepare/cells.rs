@@ -49,10 +49,10 @@ impl Cap {
 /// Prepares every per-element cell image — `type: image` table columns and
 /// element-scoped `image` items inside `repeat`/`repeat_flow` cells and
 /// table column `cell:`s — under one shared cap.
-pub(super) fn prepare_cell_assets(
+pub(super) fn prepare_cell_assets<'a>(
     template: &Template,
-    params: &Value,
-    loader: &Loader<'_>,
+    params: &'a Value,
+    loader: &mut Loader<'a>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
 ) {
@@ -71,11 +71,11 @@ pub(super) fn prepare_cell_assets(
 
 /// Loads each row's per-element asset for every `type: image` column of one
 /// table. Returns `true` once the shared cap is hit (caller stops).
-fn table_column_assets(
+fn table_column_assets<'a>(
     table: &TableItem,
     path: &str,
-    params: &Value,
-    loader: &Loader<'_>,
+    params: &'a Value,
+    loader: &mut Loader<'a>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
@@ -134,10 +134,10 @@ pub(super) struct CellImage<'a> {
 /// id, its `data:` binding loads one asset per bound element
 /// (`dyn:<array>[<i>].<key>`) under the shared cap. Returns `true` once the
 /// cap is hit.
-fn load_cell_image(
+fn load_cell_image<'a>(
     cell: &CellImage<'_>,
-    params: &Value,
-    loader: &Loader<'_>,
+    params: &'a Value,
+    loader: &mut Loader<'a>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
@@ -154,10 +154,10 @@ fn load_cell_image(
 /// before each element and counts only a successful insert. Returns `true`
 /// once the cap is hit; `prepare_cell_assets` then loads no further cell
 /// asset. The caller must check the deny list before calling this function.
-fn load_per_element(
+fn load_per_element<'a>(
     cell: &CellImage<'_>,
-    params: &Value,
-    loader: &Loader<'_>,
+    params: &'a Value,
+    loader: &mut Loader<'a>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
@@ -188,11 +188,11 @@ fn load_per_element(
 /// insert (so the caller counts it against the cap); a duplicate key,
 /// missing/non-string value, or load failure loads nothing and returns
 /// `false` (uncounted, matching the pre-cap semantics).
-fn load_element(
+fn load_element<'a>(
     key: &str,
     ident: Option<&str>,
-    value: Option<&str>,
-    loader: &Loader<'_>,
+    value: Option<&'a str>,
+    loader: &mut Loader<'a>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     path: &str,

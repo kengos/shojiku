@@ -109,17 +109,18 @@ pub fn prepare_assets_injected(
 
 /// The shared walk over both roots: the FS and injected entry points differ
 /// only in the [`AssetsRoot`] they thread through.
-fn prepare_with(
-    template: &Template,
-    params: &Value,
-    policy: &AssetPolicy,
-    assets_root: AssetsRoot<'_>,
+fn prepare_with<'a>(
+    template: &'a Template,
+    params: &'a Value,
+    policy: &'a AssetPolicy,
+    assets_root: AssetsRoot<'a>,
 ) -> (AssetStore, Diagnostics) {
     let mut store = AssetStore::empty();
     let mut diags = DiagnosticCollector::new(MAX_ASSET_FINDINGS);
-    let loader = Loader {
+    let mut loader = Loader {
         policy,
         assets_root,
+        loaded: Loaded::default(),
     };
     for (path, item) in image_items(template) {
         // Sourceless items are a validate.rs error (image_source_missing).
@@ -137,7 +138,7 @@ fn prepare_with(
         let Some(kind) = kind else { continue };
         insert_asset(&mut store, &mut diags, key, kind, &path);
     }
-    cells::prepare_cell_assets(template, params, &loader, &mut store, &mut diags);
+    cells::prepare_cell_assets(template, params, &mut loader, &mut store, &mut diags);
     (store, diags.finish(Code::AssetFindingsOmitted))
 }
 
@@ -238,8 +239,10 @@ impl Origin {
 mod bundled;
 mod cells;
 mod load;
+mod loaded;
 #[cfg(test)]
 mod tests;
 
 use load::Loader;
 pub(crate) use load::kind_from_bytes;
+use loaded::Loaded;

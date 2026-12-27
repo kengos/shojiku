@@ -10,22 +10,26 @@ use crate::svg::parse_svg;
 use serde_json::Value;
 use shojiku_core::resolve_path;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use super::Origin;
-use super::bundled::{AssetsRoot, load_bytes};
+use super::bundled::{AssetsRoot, locate};
+use super::loaded::Loaded;
 
 /// Loads the images of one preparation from their source strings.
 pub(super) struct Loader<'a> {
     pub policy: &'a AssetPolicy,
     pub assets_root: AssetsRoot<'a>,
+    /// What the sources so far loaded to.
+    pub loaded: Loaded<'a>,
 }
 
-impl Loader<'_> {
+impl<'a> Loader<'a> {
     /// Loads a template's `src:`.
     pub(super) fn static_asset(
-        &self,
-        src: &str,
+        &mut self,
+        src: &'a str,
         path: &str,
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
@@ -35,10 +39,10 @@ impl Loader<'_> {
 
     /// Resolves a params-bound image value under the policy.
     pub(super) fn dynamic_asset(
-        &self,
+        &mut self,
         item_id: Option<&str>,
         key: &str,
-        params: &Value,
+        params: &'a Value,
         path: &str,
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
@@ -74,9 +78,9 @@ impl Loader<'_> {
     /// table-cell assets — the caller has already resolved the value and
     /// checked the deny list).
     pub(super) fn dynamic_value(
-        &self,
+        &mut self,
         item_id: Option<&str>,
-        raw: &str,
+        raw: &'a str,
         path: &str,
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
@@ -92,28 +96,57 @@ impl Loader<'_> {
         self.load(form, text, Origin::Dynamic, path, diags)
     }
 
-    /// Loads a source the policy accepts from this user, and reports a
-    /// failure at the user's `path`.
+    /// Loads a source the policy accepts from this user, or takes what the
+    /// same source loaded to before, and reports a failure at the user's
+    /// `path`.
     fn load(
-        &self,
+        &mut self,
         form: SourceForm,
-        text: &str,
+        text: &'a str,
         origin: Origin,
         path: &str,
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
         let policy = self.policy;
-        match form {
+        let load: fn(&str, &AssetPolicy) -> Result<AssetKind, ImageError> = match form {
             SourceForm::Remote => {
                 remote_rejected(text, path, diags);
-                None
+                return None;
             }
-            SourceForm::DataUri => report_inline(data_uri_kind(text, policy), origin, path, diags),
-            SourceForm::SvgText => report_inline(svg_text_kind(text, policy), origin, path, diags),
-            SourceForm::Bundled => {
-                bundled_kind(text, policy, self.assets_root, origin, path, diags)
-            }
+            SourceForm::Bundled => return self.bundled_asset(text, origin, path, diags),
+            SourceForm::DataUri => data_uri_kind,
+            SourceForm::SvgText => svg_text_kind,
+        };
+        let outcome = self.loaded.text(text, |_| Rc::new(load(text, policy)));
+        report_inline(&outcome, origin, path, diags)
+    }
+
+    fn bundled_asset(
+        &mut self,
+        rel: &'a str,
+        origin: Origin,
+        path: &str,
+        diags: &mut DiagnosticCollector,
+    ) -> Option<AssetKind> {
+        let (root, policy) = (self.assets_root, self.policy);
+        // No configured root is distinct from a load failure — an author with
+        // no assets directory gets the actionable `assets_root_missing`.
+        if matches!(root, AssetsRoot::None) {
+            diags.push(
+                Diagnostic::new(Code::AssetsRootMissing)
+                    .arg("path", rel)
+                    .with_path(path.to_string()),
+            );
+            return None;
         }
+        let outcome = self.loaded.text(rel, |loaded| match locate(root, rel) {
+            Ok(file) => loaded.file(file.name(), || {
+                file.read(policy)
+                    .and_then(|bytes| kind_from_bytes(bytes, policy))
+            }),
+            Err(err) => Rc::new(Err(err)),
+        });
+        report_bundled(&outcome, rel, origin, path, diags)
     }
 }
 
@@ -159,13 +192,13 @@ fn svg_text_kind(text: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageErr
 /// `invalid_image_asset` (template `src:`) or `invalid_image_data` (params
 /// value), chosen by `origin`, and returns `None`.
 fn report_inline(
-    result: Result<AssetKind, ImageError>,
+    result: &Result<AssetKind, ImageError>,
     origin: Origin,
     path: &str,
     diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     match result {
-        Ok(kind) => Some(kind),
+        Ok(kind) => Some(kind.clone()),
         Err(err) => {
             diags.push(origin.content_problem(format!("inline image: {err}"), path));
             None
@@ -173,43 +206,26 @@ fn report_inline(
     }
 }
 
-fn bundled_kind(
+/// Returns the asset in `result` when loading the bundled path `rel`
+/// succeeded, and reports the error in it otherwise.
+fn report_bundled(
+    result: &Result<AssetKind, ImageError>,
     rel: &str,
-    policy: &AssetPolicy,
-    root: AssetsRoot<'_>,
     origin: Origin,
     path: &str,
     diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
-    // No configured root is distinct from a load failure — an author with
-    // no assets directory gets the actionable `assets_root_missing`.
-    if matches!(root, AssetsRoot::None) {
-        diags.push(
-            Diagnostic::new(Code::AssetsRootMissing)
-                .arg("path", rel)
-                .with_path(path.to_string()),
-        );
-        return None;
-    }
-    match load_bytes(&root, rel, policy).and_then(|bytes| kind_from_bytes(bytes, policy)) {
-        Ok(kind) => Some(kind),
+    let diagnostic = match result {
+        Ok(kind) => return Some(kind.clone()),
         // Escaping the assets root is a security violation regardless of
         // who supplied the path.
-        Err(ImageError::Traversal(p)) => {
-            diags.push(
-                Diagnostic::new(Code::AssetTraversal)
-                    .arg("path", p)
-                    .with_path(path.to_string()),
-            );
-            None
-        }
-        Err(err) => {
-            diags.push(
-                origin.content_problem(format!("asset `{}`: {err}", Echo::inline(rel)), path),
-            );
-            None
-        }
-    }
+        Err(ImageError::Traversal(p)) => Diagnostic::new(Code::AssetTraversal)
+            .arg("path", p.as_str())
+            .with_path(path.to_string()),
+        Err(err) => origin.content_problem(format!("asset `{}`: {err}", Echo::inline(rel)), path),
+    };
+    diags.push(diagnostic);
+    None
 }
 
 /// Builds an asset from raw bytes: raster by magic bytes, else SVG if it

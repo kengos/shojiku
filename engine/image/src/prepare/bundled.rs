@@ -45,8 +45,8 @@ pub(super) enum BundledFile<'a> {
     /// The canonical path of an existing file under the filesystem root:
     /// symlinks are followed, so every spelling of one file gives one path.
     File(PathBuf),
-    /// The bytes of an entry of the injected map.
-    Injected(&'a [u8]),
+    /// An entry of the injected map: its key and its bytes.
+    Injected(&'a str, &'a [u8]),
 }
 
 /// Finds the bundled asset `rel` names, confining the path to the root. An
@@ -59,8 +59,9 @@ pub(super) fn locate<'a>(root: AssetsRoot<'a>, rel: &str) -> Result<BundledFile<
         AssetsRoot::None => Err(missing()),
         AssetsRoot::Dir(dir) => locate_confined(dir, rel).map(BundledFile::File),
         AssetsRoot::Injected(map) => {
-            let bytes = map.get(&confined_key(rel)?).ok_or_else(missing)?;
-            Ok(BundledFile::Injected(bytes))
+            let entry = map.get_key_value(&confined_key(rel)?);
+            let (key, bytes) = entry.ok_or_else(missing)?;
+            Ok(BundledFile::Injected(key, bytes))
         }
     }
 }
@@ -81,6 +82,14 @@ fn locate_confined(root: &Path, rel: &str) -> Result<PathBuf, ImageError> {
 }
 
 impl BundledFile<'_> {
+    /// What tells this file from every other under the same root.
+    pub(super) fn name(&self) -> &Path {
+        match self {
+            BundledFile::File(path) => path,
+            BundledFile::Injected(key, _) => Path::new(key),
+        }
+    }
+
     /// Reads the asset's bytes, enforcing the byte cap before reading.
     pub(super) fn read(&self, policy: &AssetPolicy) -> Result<Vec<u8>, ImageError> {
         match self {
@@ -89,7 +98,7 @@ impl BundledFile<'_> {
                 check_byte_cap(len, policy.max_asset_bytes)?;
                 std::fs::read(path).map_err(io_err(path))
             }
-            BundledFile::Injected(bytes) => {
+            BundledFile::Injected(_, bytes) => {
                 check_byte_cap(bytes.len() as u64, policy.max_asset_bytes)?;
                 Ok(bytes.to_vec())
             }
@@ -100,15 +109,6 @@ impl BundledFile<'_> {
 fn io_err(path: &Path) -> impl FnOnce(std::io::Error) -> ImageError {
     let path = path.display().to_string();
     move |source| ImageError::Io { path, source }
-}
-
-/// Reads the bundled asset `rel` names from the configured root.
-pub(super) fn load_bytes(
-    root: &AssetsRoot<'_>,
-    rel: &str,
-    policy: &AssetPolicy,
-) -> Result<Vec<u8>, ImageError> {
-    locate(*root, rel)?.read(policy)
 }
 
 #[cfg(test)]

@@ -373,6 +373,11 @@ platform binaries.
   shares the bytes of a raster. Rust code that builds the variant by hand
   wraps the tree: `AssetKind::Svg(tree.into())`. Code that only reads the
   tree is unchanged.
+- A render, preview or inspect reads an image once, however many items and
+  rows name it, and the assets that hold it share its content. Two paths to
+  one file (`logo.png` and `./logo.png`) are one image. What is drawn and
+  reported does not change: each item still has its own policy check and its
+  own diagnostics.
 - **The engine reads and writes YAML with serde-saphyr instead of
   serde_yaml**, whose parser is no longer maintained; `cargo deny` now
   ignores no advisory at all. What changes for a document:

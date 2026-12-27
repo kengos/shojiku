@@ -195,10 +195,11 @@ the manifest wire's key list) lives in `docs/engine/`
   renderers; `Serialize` so it rides `tree::PathShape`; crate-root
   re-export.
 - `source.rs` — classify a raw source string: bundled path / data URI /
-  inline SVG / remote URL.
+  inline SVG / remote URL. `form_of` tells the form without copying the
+  text (what `prepare` calls); the public `classify` wraps it.
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny +
   caps; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
-  (`len > cap` → `TooLarge`) that `load_confined`, `load_injected`,
+  (`len > cap` → `TooLarge`) that `BundledFile::read`,
   `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
   all call.
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
@@ -304,19 +305,33 @@ the manifest wire's key list) lives in `docs/engine/`
   document-scoped ones the shared walk owns, and skipping a band's
   `repeat`/`repeat_flow` (layout never draws one, so its images would
   only spend the shared cap).
-- `prepare/load.rs` — static (template `src:`) and dynamic
-  (params-bound) loading incl. the shared `dynamic_value` tail; inline
-  content is built by `data_uri_kind` / `svg_text_kind` and reported by
-  `report_inline`; `dynamic_denied` is the one function that pushes
-  `dynamic_image_denied` (also called by `cells.rs`);
+- `prepare/load.rs` — **`Loader`** (policy, root, `Loaded`; one for the
+  whole walk): `static_asset` (template `src:`), `dynamic_asset`
+  (params-bound) and `dynamic_value` (its tail, also the cell walk's) do
+  the checks of ONE user of an image (deny list, `allows_inline_dynamic`),
+  then `load` asks `Loaded` and reports a failure at that user's `path`
+  through `report_inline` / `report_bundled`. Inline content is built by
+  `data_uri_kind` / `svg_text_kind`; `dynamic_denied` is the one function
+  that pushes `dynamic_image_denied` (also called by `cells.rs`);
   `kind_from_bytes` (bytes → raster or SVG asset) is `pub(crate)`,
   re-exported by `prepare.rs` for the raster fuzz harness.
+- `prepare/loaded.rs` — **`Loaded`**: what each source loaded to, success
+  or failure, for one preparation, so the same image is read once and its
+  assets share one `Arc`. By source text (looked up first by the address of
+  the text, which the template and params keep in place) and by bundled
+  file. It knows no policy and no `path`. A path that leads to no file fails
+  per TEXT, because the error quotes the path; an error of a file that was
+  found is shared by every path to it, so it must not quote one.
 - `prepare/bundled.rs` — **`AssetsRoot`** None | Dir(FS) |
   Injected(host bytes map): the ONE bundled-byte loader both roots
-  share (`confined_key` traversal check + byte cap), so an injected
-  WASM host and the CLI reject the same `../`/absolute path and cap
-  identically. `prepare_assets` = FS entry, `prepare_assets_injected` =
-  bytes entry, both delegating to one walk.
+  share, so an injected WASM host and the CLI reject the same
+  `../`/absolute path and cap identically. **`locate`** confines the path
+  (`confined_key`) and finds the file; **`BundledFile::read`** checks the
+  byte cap and reads it. `BundledFile::name` identifies the file for
+  `Loaded`: the CANONICAL path under a directory (so a symlink shares with
+  its target, and `logo.png/` never takes the result of `logo.png`), the map
+  key under injected bytes. `prepare_assets` = FS entry,
+  `prepare_assets_injected` = bytes entry, both delegating to one walk.
 - `fuzz.rs` (+ `fuzz/raster.rs`, `fuzz/svg.rs`, `fuzz/source.rs` and the
   shared `fuzz/tree.rs`, each with a `tests.rs`; replayed by
   `tests/fuzz_corpus/`) — doc-hidden harnesses for the `image` fuzz

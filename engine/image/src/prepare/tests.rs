@@ -8,6 +8,7 @@ mod dynamic_assets;
 mod injected_assets;
 mod omitted;
 mod repeat_cells;
+mod shared_loads;
 mod static_assets;
 
 use super::*;
