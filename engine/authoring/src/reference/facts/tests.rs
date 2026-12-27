@@ -10,6 +10,8 @@ use crate::reference::annotations::nodes;
 use shojiku_core::{ItemKind, StyleKey};
 use std::collections::BTreeSet;
 
+pub(super) mod drawing;
+
 fn catalog() -> Value {
     serde_json::from_str(CATALOG).expect("the committed catalog parses")
 }

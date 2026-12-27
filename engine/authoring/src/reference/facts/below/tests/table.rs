@@ -3,7 +3,7 @@
 //! column and the second group are the ones under test. A rule matches the
 //! first body row; `alternateStyle` is on the second.
 
-use super::super::super::drawing::{IMAGE, TEXT, items_of};
+use super::super::super::tests::drawing::{IMAGE, TEXT, items_of};
 use super::*;
 use Layer::{Defaults, Header, Outer, Row, Table};
 use serde_json::json;

@@ -1,8 +1,8 @@
 //! An item, a span and a mark: each in a container, with the document's style
 //! outside it.
 
-use super::super::super::drawing::{TEXT, Written, item, shapes};
 use super::super::super::surfaces::styled_nodes;
+use super::super::super::tests::drawing::{TEXT, Written, item, shapes};
 use super::*;
 use Layer::{Defaults, Outer, TextItem};
 

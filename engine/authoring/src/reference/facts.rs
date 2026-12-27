@@ -77,8 +77,6 @@ use shojiku_core::facts::{self, ScalarRange};
 
 mod below;
 pub mod capabilities;
-#[cfg(test)]
-mod drawing;
 pub mod effects;
 pub mod initials;
 pub mod kinds;

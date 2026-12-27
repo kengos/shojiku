@@ -144,8 +144,8 @@ false`), no clap.
   `facts/below.rs` — `shojiku_core::facts::below` as `-style-below`, with the
   capabilities a layer needs; `below/tests.rs` writes a value on one layer at a
   time and compares what each part draws (`tests/table.rs` a table's layers,
-  `tests/items.rs` items, spans and marks). `facts/drawing.rs`
-  (tests only) — one item per surface, laid out to compare what is drawn.
+  `tests/items.rs` items, spans and marks). `facts/tests/drawing.rs`
+  — one item per surface, laid out to compare what is drawn.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
   `UNSTATED_ANYWHERE`: the optional keys with no one value, with why;

@@ -88,10 +88,6 @@ pub struct Below {
     pub layers: &'static [Layer],
 }
 
-const fn row(part: Part, layers: &'static [Layer]) -> Below {
-    Below { part, layers }
-}
-
 /// Where a value of `key` comes from when neither the `style` nor the
 /// `styleNames` of `surface` has one: a row for each part that looks further.
 /// Empty where the initial value comes next, and for a key the surface does
@@ -108,18 +104,26 @@ pub fn below(surface: Surface, key: StyleKey) -> &'static [Below] {
     }
     match surface {
         Item(ItemKind::CharGrid) if matches!(key, StyleKey::FontSize | StyleKey::TextAlign) => &[],
-        Item(_) => const { &[row(Part::Own, &[Layer::Outer, Layer::Defaults])] },
-        Span => {
-            const {
-                &[row(
-                    Part::Run,
-                    &[Layer::TextItem, Layer::Outer, Layer::Defaults],
-                )]
-            }
-        }
-        Header | HeaderGroup => const { &[row(Part::Own, IN_TABLE)] },
-        Row => const { &[row(Part::Body, IN_TABLE)] },
-        RowLayer => const { &[row(Part::Body, IN_ROW)] },
+        Item(_) => &[Below {
+            part: Part::Own,
+            layers: &[Layer::Outer, Layer::Defaults],
+        }],
+        Span => &[Below {
+            part: Part::Run,
+            layers: &[Layer::TextItem, Layer::Outer, Layer::Defaults],
+        }],
+        Header | HeaderGroup => &[Below {
+            part: Part::Own,
+            layers: IN_TABLE,
+        }],
+        Row => &[Below {
+            part: Part::Body,
+            layers: IN_TABLE,
+        }],
+        RowLayer => &[Below {
+            part: Part::Body,
+            layers: IN_ROW,
+        }],
         Column(content) => in_a_column(content, key),
         Surface::Mark | Surface::Document => &[],
     }
@@ -130,24 +134,33 @@ const IN_TABLE: &[Layer] = &[Layer::Table, Layer::Outer, Layer::Defaults];
 /// What a body cell inherits.
 const IN_ROW: &[Layer] = &[Layer::Row, Layer::Table, Layer::Outer, Layer::Defaults];
 /// What a label inherits.
-const LABEL: Below = row(
-    Part::Label,
-    &[Layer::Header, Layer::Table, Layer::Outer, Layer::Defaults],
-);
+const LABEL: Below = Below {
+    part: Part::Label,
+    layers: &[Layer::Header, Layer::Table, Layer::Outer, Layer::Defaults],
+};
 /// The layers of a label's `verticalAlign`.
-const LABEL_ALIGN: Below = row(Part::Label, &[Layer::Header, Layer::Table]);
+const LABEL_ALIGN: Below = Below {
+    part: Part::Label,
+    layers: &[Layer::Header, Layer::Table],
+};
 
 /// The rows of an inherited key on a column. Its label reads only the
 /// alignment from the column.
 fn in_a_column(content: ColumnContent, key: StyleKey) -> &'static [Below] {
-    const BODY: Below = row(Part::Body, IN_ROW);
-    const CONTENT: Below = row(Part::Content, IN_ROW);
+    const BODY: Below = Below {
+        part: Part::Body,
+        layers: IN_ROW,
+    };
+    const CONTENT: Below = Below {
+        part: Part::Content,
+        layers: IN_ROW,
+    };
     match (content, key == StyleKey::TextAlign) {
-        (ColumnContent::Text, true) => const { &[BODY, LABEL] },
-        (ColumnContent::Text, false) => const { &[BODY] },
-        (ColumnContent::Cell, true) => const { &[CONTENT, LABEL] },
-        (ColumnContent::Cell, false) => const { &[CONTENT] },
-        (ColumnContent::QrCode | ColumnContent::Image, _) => const { &[LABEL] },
+        (ColumnContent::Text, true) => &[BODY, LABEL],
+        (ColumnContent::Text, false) => &[BODY],
+        (ColumnContent::Cell, true) => &[CONTENT, LABEL],
+        (ColumnContent::Cell, false) => &[CONTENT],
+        (ColumnContent::QrCode | ColumnContent::Image, _) => &[LABEL],
     }
 }
 
@@ -155,13 +168,26 @@ fn in_a_column(content: ColumnContent, key: StyleKey) -> &'static [Below] {
 /// and labels through its own layers.
 fn aligned_in_a_table(surface: Surface) -> &'static [Below] {
     match surface {
-        Header | HeaderGroup => const { &[row(Part::Own, &[Layer::Table])] },
-        Row => const { &[row(Part::Body, &[Layer::Table])] },
-        RowLayer => const { &[row(Part::Body, &[Layer::Row, Layer::Table])] },
-        Column(ColumnContent::Text) => {
-            const { &[row(Part::Body, &[Layer::Row, Layer::Table]), LABEL_ALIGN] }
-        }
-        Column(_) => const { &[LABEL_ALIGN] },
+        Header | HeaderGroup => &[Below {
+            part: Part::Own,
+            layers: &[Layer::Table],
+        }],
+        Row => &[Below {
+            part: Part::Body,
+            layers: &[Layer::Table],
+        }],
+        RowLayer => &[Below {
+            part: Part::Body,
+            layers: &[Layer::Row, Layer::Table],
+        }],
+        Column(ColumnContent::Text) => &[
+            Below {
+                part: Part::Body,
+                layers: &[Layer::Row, Layer::Table],
+            },
+            LABEL_ALIGN,
+        ],
+        Column(_) => &[LABEL_ALIGN],
         Item(_) | Span | Surface::Mark | Surface::Document => &[],
     }
 }
@@ -170,8 +196,14 @@ fn aligned_in_a_table(surface: Surface) -> &'static [Below] {
 /// text item; nothing else hands on a key that does not inherit.
 fn not_inherited(surface: Surface) -> &'static [Below] {
     match surface {
-        RowLayer => const { &[row(Part::Own, &[Layer::Row])] },
-        Span => const { &[row(Part::Run, &[Layer::TextItem])] },
+        RowLayer => &[Below {
+            part: Part::Own,
+            layers: &[Layer::Row],
+        }],
+        Span => &[Below {
+            part: Part::Run,
+            layers: &[Layer::TextItem],
+        }],
         Item(_) | Header | HeaderGroup | Row | Column(_) | Surface::Mark | Surface::Document => &[],
     }
 }

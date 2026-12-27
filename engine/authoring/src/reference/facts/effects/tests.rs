@@ -3,8 +3,8 @@
 //! keys and values that act only in some text, `reach` the padding, the
 //! opacity and the inherited values.
 
-use super::super::drawing::{TEXT, Written, drawn, shapes};
 use super::super::surfaces::styled_nodes;
+use super::super::tests::drawing::{TEXT, Written, drawn, shapes};
 use super::*;
 use crate::reference::CATALOG;
 use crate::reference::address::locate;
