@@ -3587,10 +3587,7 @@
           "items": {
             "$ref": "#/$defs/EnumEntry"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "example": {
           "description": "A sample value for this field, used by authoring tools to generate params. Any JSON value; it is never validated against the field's own constraints and never reaches a render."
@@ -3603,14 +3600,7 @@
           ]
         },
         "items": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Schema"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Schema",
           "description": "The schema of ONE ENTRY in this array field. A row's own array child is a data source in its own right, bound row-relatively, and nesting is not limited to one level."
         },
         "maxItems": {

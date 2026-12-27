@@ -717,6 +717,12 @@ platform binaries.
   breaker finds in a Thai text now reserves storage for its own characters
   only. Lines break where they did before.
 
+- **What a definitions, params or template document holds in all is
+  bounded.** With its aliases expanded, a document may hold 4,000,000 keys,
+  values, lists and mappings and 16 MiB of text, and its anchors (`&name`)
+  200,000 values and 16 MiB of text. A document over one is a parse error
+  that names the limit.
+
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the
   document, so a document inside the 16 MiB input cap could expand to some

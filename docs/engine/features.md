@@ -1237,7 +1237,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   (`shojiku_core::yaml::MAX_ALIAS_EVENTS`, counted by the parser), at every
   YAML door. It is a number, not a multiple of the input, so a small
   document cannot expand into a tree far larger than itself, while one
-  style of a few keys shared 500 times reads well inside it. Nesting depth
+  style of a few keys shared 500 times reads well inside it. What a
+  document holds in all is bounded as well (docdefs 0.1.1), aliases
+  expanded: 4,000,000 keys, values, lists and mappings and 16 MiB of text,
+  and 200,000 values and 16 MiB of text under its anchors. Nesting depth
   is bounded too (the
   YAML door refuses past 120 levels, which is what keeps every walk over the
   read tree safe). A document at that depth needs about 3 MiB of stack in a

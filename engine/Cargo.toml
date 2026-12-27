@@ -74,7 +74,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Reads and checks definitions.yml and params.json, and holds the YAML door
 # (`docdefs::yaml`, re-exported as `shojiku_core::yaml`) and `Echo`.
-docdefs = "0.1"
+docdefs = "0.1.1"
 # Wraps a Deserializer so a structural parse error carries the field PATH
 # (`sections.body.items[3].columns[0]`) alongside the parser's line/column.
 # dtolnay, MIT/Apache-2.0, serde-only dependency: deny.toml stays clean, no
