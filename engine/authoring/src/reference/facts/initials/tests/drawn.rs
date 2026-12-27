@@ -369,6 +369,39 @@ fn drawn(template: &str, entry: &str) -> Result<String, String> {
     Ok(inspect_json(&prepared).expect("the layout serializes"))
 }
 
+/// Lays out one case with its key unset, at its stated value and at the
+/// other one, and pushes what disagrees into `wrong`.
+fn compare(
+    stated: &[(&str, Value)],
+    (node, template, other): (&str, &str, &str),
+    wrong: &mut Vec<String>,
+) {
+    let (_, value) = stated
+        .iter()
+        .find(|(name, _)| *name == node)
+        .unwrap_or_else(|| panic!("`{node}` is not stated"));
+    let key = node.rsplit('.').next().expect("a key");
+    let unset = drawn(template, "");
+    let initial = drawn(template, &format!("{key}: {value},"));
+    for refused in [&unset, &initial]
+        .into_iter()
+        .filter_map(|r| r.as_ref().err())
+    {
+        wrong.push(format!("`{node}` is refused: {refused}"));
+    }
+    if unset != initial {
+        wrong.push(format!("`{node}`: unset is not {value}"));
+    }
+    let changed = drawn(template, &format!("{key}: {other},"));
+    if let Err(refused) = &changed {
+        assert_eq!(node, REFUSED, "{refused}");
+        assert!(refused.contains("RowOverflow"), "{refused}");
+    }
+    if unset == changed {
+        wrong.push(format!("`{node}`: {other} changes nothing"));
+    }
+}
+
 #[test]
 fn leaving_a_key_out_draws_what_its_stated_value_draws() {
     let stated = stated();
@@ -378,31 +411,8 @@ fn leaving_a_key_out_draws_what_its_stated_value_draws() {
     }
     assert_eq!(covered.len(), stated.len());
     let mut wrong = Vec::new();
-    for (node, template, other) in CASES {
-        let (_, value) = stated
-            .iter()
-            .find(|(name, _)| *name == node)
-            .unwrap_or_else(|| panic!("`{node}` is not stated"));
-        let key = node.rsplit('.').next().expect("a key");
-        let unset = drawn(template, "");
-        let initial = drawn(template, &format!("{key}: {value},"));
-        for refused in [&unset, &initial]
-            .into_iter()
-            .filter_map(|r| r.as_ref().err())
-        {
-            wrong.push(format!("`{node}` is refused: {refused}"));
-        }
-        if unset != initial {
-            wrong.push(format!("`{node}`: unset is not {value}"));
-        }
-        let changed = drawn(template, &format!("{key}: {other},"));
-        if let Err(refused) = &changed {
-            assert_eq!(node, REFUSED, "{refused}");
-            assert!(refused.contains("RowOverflow"), "{refused}");
-        }
-        if unset == changed {
-            wrong.push(format!("`{node}`: {other} changes nothing"));
-        }
+    for case in CASES {
+        compare(&stated, case, &mut wrong);
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
