@@ -1,11 +1,12 @@
 //! Unit tests for char_grid's pure pieces: cell assignment (kinsoku,
-//! sheet breaks), 縦中横 digit grouping, the `textAlign` shift, and grid
-//! geometry math. (The vertical presentation tables are pinned in
+//! sheet breaks), 縦中横 digit grouping, the `textAlign` shift, base runs,
+//! and grid geometry math. (The vertical presentation tables are pinned in
 //! `font/vertical/tests/forms.rs`, their canonical home.)
 
 mod align;
 mod combine;
 mod placement;
+mod ruby;
 mod span;
 
 use super::GridGeom;

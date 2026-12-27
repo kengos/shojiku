@@ -401,17 +401,21 @@ Wire types stay in core; content measurement stays in layout.
 - `engine/repeat_flow.rs` — flow repeat: one element-scoped auto-height
   card per element, stacked and paginating card-by-card; emits `Fragments`.
 - `engine/char_grid.rs` — `type: char_grid` (genkoyoshi): `GridPrep`
-  resolution, sheet counting, flow places full sheets; bands/absolute/
-  containers draw ONE sheet. Submodules: `geom.rs` (pure cell/block →
-  page-coordinate math, writing-mode aware; `along`/`across` = n cells' extent), `clamp.rs` (`clamp_markup` —
+  resolution, sheet counting, `sheet_cells`/`sheet_ruby` (the slice of the
+  item's line-ordered cells and base runs on one sheet), flow places full
+  sheets; bands/absolute/containers draw ONE sheet. Submodules: `geom.rs`
+  (pure cell/block → page-coordinate math, writing-mode aware;
+  `along`/`across` = n cells' extent), `clamp.rs` (`clamp_markup` —
   large-writing scale/placement clamps), `markup.rs` (`markup: aozora` parse →
-  segments + `RubyWarning`s, and each warning's diagnostic), `cells.rs` (pure cell assignment: school
-  kinsoku via `cells/place.rs`, tate-chu-yoko via `cells/combine.rs`
-  (`CombinedDigits`), sheet breaks, `Indent`; `cells/span.rs` — large-writing n×n
-  block placement; `cells/align.rs` — post-assignment end-shift),
+  segments + `RubyWarning`s, and each warning's diagnostic), `cells.rs`
+  (pure cell assignment: school kinsoku via `cells/place.rs`, tate-chu-yoko
+  via `cells/combine.rs` (`CombinedDigits`), sheet breaks, `Indent`;
+  `cells/span.rs` — large-writing n×n block placement; `cells/align.rs` —
+  post-assignment end-shift),
   `glyph.rs` (`CellFrame` + per-cell placement incl. vertical one-cell
   columns), `sheet.rs` (per-sheet atom: stroked cell rects + shared
-  `TextBlock`s), `ruby.rs` (readings along base runs, scale-aware,
+  `TextBlock`s), `ruby.rs` (`base_runs` — each reading divided over its
+  base run's lines, once per item; readings along base runs, scale-aware,
   vertical readings ride the GSUB `vert` path).
 - `engine/table.rs` — table root: `place_table` flow pagination, repeating
   headers, table-level `keepTogether`, **`header_label`** (the ONE place
