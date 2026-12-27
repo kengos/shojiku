@@ -103,6 +103,71 @@ describe('PanelRow', () => {
     }
   });
 
+  it('describes the control of an input row with the note, and a group row as a group', () => {
+    for (const wide of [false, true]) {
+      const { unmount } = render(
+        <>
+          <PanelRow label="Font size" kind="input" wide={wide} note={<p>From the style</p>}>
+            {({ controlId, describedBy }) => (
+              <input id={controlId} aria-describedby={describedBy} type="text" />
+            )}
+          </PanelRow>
+          <PanelRow label="Lines" kind="group" wide={wide} note={<p>From the parent</p>}>
+            {() => <button type="button">Underline</button>}
+          </PanelRow>
+        </>,
+      );
+      expect(
+        screen.getByRole('textbox', { name: 'Font size', description: 'From the style' }),
+      ).toBeTruthy();
+      expect(
+        screen.getByRole('group', { name: 'Lines', description: 'From the parent' }),
+      ).toBeTruthy();
+      unmount();
+    }
+  });
+
+  it('puts the note under the control, last in the row', () => {
+    const row = (wide: boolean, action: boolean) => {
+      const { container, unmount } = render(
+        <PanelRow
+          label="Lines"
+          kind="group"
+          wide={wide}
+          action={action ? <button type="button">Clear</button> : undefined}
+          note={<button type="button">From the style</button>}
+        >
+          {() => <button type="button">Underline</button>}
+        </PanelRow>,
+      );
+      const element = container.firstElementChild as HTMLElement;
+      const drawn = Array.from(element.children, (child) => [
+        child.textContent,
+        ...placement(child),
+      ]);
+      unmount();
+      return drawn;
+    };
+    // The label takes both lines, so one that wraps does not push the note down.
+    expect(row(false, true)).toEqual([
+      ['Lines', 'row-span-2'],
+      ['Underline'],
+      ['Clear'],
+      ['From the style', 'col-start-2', 'row-start-2'],
+    ]);
+    expect(row(false, false)).toEqual([
+      ['Lines', 'row-span-2'],
+      ['Underline'],
+      ['From the style', 'col-start-2', 'row-start-2'],
+    ]);
+    expect(row(true, true)).toEqual([
+      ['Lines'],
+      ['Underline', 'col-span-full', 'row-start-2'],
+      ['Clear', 'col-start-2', 'row-start-1'],
+      ['From the style', 'col-span-full', 'row-start-3'],
+    ]);
+  });
+
   it('puts the control beside the label, and a wide one below it', () => {
     const row = (wide?: boolean) => {
       const { container, unmount } = render(

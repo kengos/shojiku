@@ -10,7 +10,7 @@
 //
 // Under the rows sits 「その他の設定」: the `defaults.style` keys the rows do
 // not edit and the engine can read, drawn from the catalog, each unset field
-// naming the engine's initial value 「未設定（…）」. It is live too: one op per
+// naming the engine's initial value 「…（未設定）」. It is live too: one op per
 // edit.
 //
 // One arrangement — `DefaultsStyleSection`, the document-settings section

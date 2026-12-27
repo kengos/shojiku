@@ -13,7 +13,7 @@
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { TipBubble } from '../ui/TipBubble';
-import { UnitBadge, unitIsImplicit } from './fields';
+import { UnitBadge, unitIsImplicit } from './unitBadge';
 import { useReseedKey } from './useReseedKey';
 
 export interface TextCellProps {

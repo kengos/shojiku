@@ -18,14 +18,7 @@ import { ClearButton } from '../panel/schema/ClearButton';
 import { CheckInput } from '../panel/schema/scalarControls';
 import { styleOptionLabel } from '../panel/styleLabels';
 import { PanelRow } from '../ui/PanelRow';
-
-/** The width the rows get in the 280px property panel, in a card inside it, and
- * in a 460px dialog. */
-const PANELS = [
-  { title: 'Property panel', width: 255 },
-  { title: 'Card in the property panel', width: 237 },
-  { title: 'Dialog', width: 410 },
-] as const;
+import { PANELS, Panel } from './Panel';
 
 const DATA_KEYS: readonly PickerOption[] = [
   {
@@ -110,28 +103,6 @@ function Rows() {
         )}
       </PanelRow>
     </>
-  );
-}
-
-function Panel({
-  title,
-  width,
-  children,
-}: {
-  readonly title: string;
-  readonly width: number;
-  readonly children: ReactNode;
-}) {
-  return (
-    <figure className="m-0">
-      <figcaption className="mb-2 text-sm text-muted">{`${title} (${width}px)`}</figcaption>
-      <div
-        className="box-content border border-solid border-border bg-chrome p-3"
-        style={{ width }}
-      >
-        {children}
-      </div>
-    </figure>
   );
 }
 

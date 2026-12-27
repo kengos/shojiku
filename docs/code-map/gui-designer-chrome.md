@@ -102,7 +102,9 @@ resolved style.
 - `toolbar/effective.ts` — cascade-EFFECTIVE resolution over a prepared
   context — the ONE mirror the toolbar AND the panel's decoration tab consume:
   `effectiveValueIn(ctx, key)` / `effectiveStyles(…)` → per key
-  `{value, cascade, own, origin, styleName}`; the engine-default floor
+  `{value, cascade, own, origin, styleName, cascadeOrigin, cascadeStyleName}`
+  (`cascade` and its two are what removing the own value leaves); the
+  engine-default floor
   (`buildStyleFloor`) sits below `defaults.style` for inherited keys. A
   bounded GUI-side mirror of the engine cascade (docs/engine/style.md).
 - `toolbar/wire.ts` — the minimal-wire DECISIONS every cascade-aware control
@@ -640,7 +642,10 @@ is Tailwind utilities over the `--sj-*` tokens.
   (columns 88px / up to 200px / 20px, the last for `action`, one button that acts
   on the row; kept empty without one), or with `wide` the control below at full
   width and `action` on the label's line, in the same column. In both the button
-  comes after the control in the DOM, so in the tab order. The children are a
+  comes after the control in the DOM, so in the tab order. `note` goes under the
+  control, in its column, last in the tab order, and describes the control: a
+  `group` row puts `aria-describedby` on its group, an `input` row hands
+  `describedBy` to its control. The children are a
   function of `{ controlId, labelId, describedBy }`; `kind: 'input'` ties the
   `<label>` to `controlId`, `kind: 'group'` names a `role="group"` with
   `labelId`. Knows no value and no key; the label-less inputs that go in it are

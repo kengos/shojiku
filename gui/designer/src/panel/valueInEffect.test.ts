@@ -1,0 +1,74 @@
+// What an item renders a key with once its own value is gone, over real cascade
+// contexts: the value, and the place in the document that made it.
+
+import { describe, expect, it } from 'vitest';
+import type { CascadeContext } from '../toolbar/cascade';
+import { effectiveValueIn } from '../toolbar/effective';
+import { type ValueInEffect, valueInEffect } from './valueInEffect';
+
+const EMPTY: CascadeContext = { item: {}, registry: {}, defaults: {}, ancestors: [], floor: {} };
+
+describe('valueInEffect', () => {
+  const cases: readonly [string, Partial<CascadeContext>, string, string, ValueInEffect][] = [
+    [
+      'a named style',
+      { item: { styleNames: ['見出し'] }, registry: { 見出し: { fontWeight: 'bold' } } },
+      'fontWeight',
+      'normal',
+      { value: 'bold', source: { kind: 'style', name: '見出し' } },
+    ],
+    [
+      'a container',
+      { ancestors: [{ style: { fontSize: 12 } }] },
+      'fontSize',
+      '10',
+      { value: '12', source: { kind: 'container' } },
+    ],
+    [
+      'the document defaults',
+      { defaults: { lineHeight: 1.6 } },
+      'lineHeight',
+      '1.4',
+      { value: '1.6', source: { kind: 'document' } },
+    ],
+    ['the engine', { floor: { fontSize: '10' } }, 'fontSize', '10', { value: '10', source: null }],
+    [
+      'the initial value of a key that does not inherit',
+      { ancestors: [{ style: { verticalAlign: 'bottom' } }] },
+      'verticalAlign',
+      'top',
+      { value: 'top', source: null },
+    ],
+    [
+      'the named style under a value of the item',
+      {
+        item: { style: { fontSize: 9 }, styleNames: ['見出し'] },
+        registry: { 見出し: { fontSize: 12 } },
+      },
+      'fontSize',
+      '10',
+      { value: '12', source: { kind: 'style', name: '見出し' } },
+    ],
+    [
+      'the font the engine starts at, which the schema does not state',
+      { floor: { fontFamily: 'biz-udp-gothic' } },
+      'fontFamily',
+      '',
+      { value: 'biz-udp-gothic', source: null },
+    ],
+    [
+      'a relative length, as it is written',
+      { ancestors: [{ style: { fontSize: '2em' } }] },
+      'fontSize',
+      '10',
+      { value: '2em', source: { kind: 'container' } },
+    ],
+    ['nothing', {}, 'borderRadius', '', { value: '', source: null }],
+  ];
+
+  it.each(cases)('is the value of %s', (_, layers, key, initial, expected) => {
+    expect(valueInEffect(effectiveValueIn({ ...EMPTY, ...layers }, key), initial)).toEqual(
+      expected,
+    );
+  });
+});

@@ -356,7 +356,14 @@ definitions
   their label. A row whose key is set has an × that removes the key, a value that
   cannot be changed there included; a required key has none. The focus then goes
   to the row's first control, to the next row's where the row went away with its
-  value, and to the disclosure's heading after the last row. Each surface states the keys it owns in one function read off the
+  value, and to the disclosure's heading after the last row. An unset row shows
+  what the surface can say: nothing on a named style, which is a fragment; the
+  engine's initial value on the document defaults and a list; and, for a surface
+  that edits an item's `style`, the value the item renders with, over a line
+  that names the style, the container or the document defaults it comes from.
+  A value of the engine has no such line, since nothing in the document made it.
+  A checkbox left as it would be without its key removes the key; so a line of a
+  named style comes off one item as `textDecoration: none`. Each surface states the keys it owns in one function read off the
   table its rows render from. The panel may edit a deliberate SUBSET,
   but every key and value it does carry must be one the parser accepts,
   and a spelling the engine has retired must fail a gate rather than
@@ -1351,7 +1358,8 @@ map ([gui-designer](../code-map/gui-designer.md) /
   `unshowable` rows need an example value in `SAMPLES`
   (`designer/src/gallery/gallerySections.ts`). The page is not in the built
   app. It shows kinds and states, not every key. Above them it shows the panel
-  row (`ui/PanelRow`) with each kind of input, at the widths a panel gives it.
+  row (`ui/PanelRow`) with each kind of input, at the widths a panel gives it, and
+  an item's unset fields with a value from each source.
 - **No page for the other components**: the reusable chrome primitives
   live in `designer/src/ui/` on the Tailwind + Headless UI foundation,
   and that directory (plus this doc and the code map) IS the inventory.

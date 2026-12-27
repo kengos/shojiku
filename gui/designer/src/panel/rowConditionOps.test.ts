@@ -209,7 +209,16 @@ describe('over a real document', () => {
     return comboWire(
       `${TABLE}.row.conditionalStyles[${index}]`,
       ['style', raw === '' ? 'textAlign' : 'fontWeight'],
-      { value: '', cascade: '', own: '', origin: 'unset', styleName: '', ...eff },
+      {
+        value: '',
+        cascade: '',
+        own: '',
+        origin: 'unset',
+        styleName: '',
+        cascadeOrigin: 'unset',
+        cascadeStyleName: '',
+        ...eff,
+      },
       raw,
       false,
     );

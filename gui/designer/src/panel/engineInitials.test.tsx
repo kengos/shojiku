@@ -43,7 +43,15 @@ afterEach(() => {
 });
 
 const P = 'sections.body.items[0]';
-const UNSET = { value: '', cascade: '', own: '', origin: 'unset', styleName: '' } as const;
+const UNSET = {
+  value: '',
+  cascade: '',
+  own: '',
+  origin: 'unset',
+  styleName: '',
+  cascadeOrigin: 'unset',
+  cascadeStyleName: '',
+} as const;
 const border = (style: object) =>
   readBorder((path) => (path === P ? { type: 'rect', style } : undefined), P);
 

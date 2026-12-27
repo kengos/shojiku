@@ -52,6 +52,11 @@ export interface EffectiveValue {
   readonly origin: StyleOrigin;
   /** The winning named style when `origin` is `'style'`, else `''`. */
   readonly styleName: string;
+  /** Where `cascade` comes from: `origin`, but for an item that hides it with a
+   * value of its own. */
+  readonly cascadeOrigin: Exclude<StyleOrigin, 'own'>;
+  /** The winning named style when `cascadeOrigin` is `'style'`, else `''`. */
+  readonly cascadeStyleName: string;
 }
 
 export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
@@ -65,19 +70,19 @@ export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
 export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
   const own = styleValue(key, record(ctx.item.style)?.[key]);
   let cascade = '';
-  let origin: StyleOrigin = 'unset';
-  let styleName = '';
+  let cascadeOrigin: EffectiveValue['cascadeOrigin'] = 'unset';
+  let cascadeStyleName = '';
   const named = namedValue(ctx.item, ctx.registry, key);
   if (named !== null) {
     cascade = named.value;
-    origin = 'style';
-    styleName = named.styleName;
+    cascadeOrigin = 'style';
+    cascadeStyleName = named.styleName;
   } else if (styleKeyFacts(key)?.inherited === true) {
     for (const ancestor of ctx.ancestors) {
       const inherited = levelValue(ancestor, ctx.registry, key);
       if (inherited !== '') {
         cascade = inherited;
-        origin = 'inherited';
+        cascadeOrigin = 'inherited';
         break;
       }
     }
@@ -85,19 +90,20 @@ export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveVal
       const fromDefaults = styleValue(key, ctx.defaults[key]);
       if (fromDefaults !== '') {
         cascade = fromDefaults;
-        origin = 'default';
+        cascadeOrigin = 'default';
       } else if (Object.hasOwn(ctx.floor, key)) {
         // The engine-default floor: own-property access only (the key is closed
         // vocab, but the floor map is guarded regardless). A present floor
         // entry is a real value, so an unset inherited key shows the default origin.
         cascade = display(ctx.floor[key]);
-        origin = 'engine';
+        cascadeOrigin = 'engine';
       }
     }
   }
+  const below = { cascade, cascadeOrigin, cascadeStyleName };
   return own !== ''
-    ? { value: own, cascade, own, origin: 'own', styleName: '' }
-    : { value: cascade, cascade, own: '', origin, styleName };
+    ? { value: own, own, origin: 'own', styleName: '', ...below }
+    : { value: cascade, own: '', origin: cascadeOrigin, styleName: cascadeStyleName, ...below };
 }
 
 /** Resolve the toolbar keys' effective values for the item at `path`, over the
