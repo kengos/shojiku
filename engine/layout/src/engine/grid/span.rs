@@ -13,16 +13,24 @@ pub(super) struct CellSpan {
     pub rows: usize,
 }
 
-/// Row-major occupancy over a fixed column count; rows grow on demand.
+/// Row-major occupancy over a fixed column count, filled in one
+/// direction; rows grow on demand.
 pub(super) struct Occupancy {
     cols: usize,
+    direction: FlexDirection,
+    wrap_rows: usize,
     taken: Vec<bool>,
 }
 
 impl Occupancy {
-    pub(super) fn new(cols: usize) -> Self {
+    /// `wrap_rows` bounds the row axis for `column` fill (the
+    /// precomputed row count); the row axis grows freely under `row`
+    /// fill.
+    pub(super) fn new(cols: usize, direction: FlexDirection, wrap_rows: usize) -> Self {
         Occupancy {
             cols: cols.max(1),
+            direction,
+            wrap_rows,
             taken: Vec::new(),
         }
     }
@@ -49,19 +57,11 @@ impl Occupancy {
     }
 
     /// Places a `cs × rs` child at the first free position in fill
-    /// order. `wrap_rows` bounds the row axis for `column` fill (the
-    /// precomputed row count); the row axis grows freely under `row`
-    /// fill. Spans arrive pre-clamped to the axis sizes, so a fit
+    /// order. Spans arrive pre-clamped to the axis sizes, so a fit
     /// always exists.
-    pub(super) fn place(
-        &mut self,
-        cs: usize,
-        rs: usize,
-        direction: FlexDirection,
-        wrap_rows: usize,
-    ) -> CellSpan {
+    pub(super) fn place(&mut self, cs: usize, rs: usize) -> CellSpan {
         let cols = self.cols;
-        match direction {
+        match self.direction {
             FlexDirection::Row => {
                 let mut index = 0;
                 loop {
@@ -82,7 +82,7 @@ impl Occupancy {
                 // Column fill wraps at the row bound; when the bounded
                 // grid is full, grow it by one implicit row and rescan
                 // (terminates: fresh rows are free and `cs ≤ cols`).
-                let mut wrap = wrap_rows.max(rs);
+                let mut wrap = self.wrap_rows.max(rs);
                 loop {
                     for index in 0..cols * wrap {
                         let (col, row) = (index / wrap, index % wrap);
