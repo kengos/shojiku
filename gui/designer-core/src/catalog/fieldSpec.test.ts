@@ -84,7 +84,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec({ oneOf: [{ const: 'a' }] })).toEqual({ kind: 'enum', values: ['a'] });
   });
 
-  it('reads a $ref to Length as length, with the referring node bounds', () => {
+  it('reads a shape that lists units as length, with the referring node bounds', () => {
     expect(spec(styleNode('fontSize'))).toEqual({
       kind: 'length',
       bounds: { minimum: undefined, exclusiveMinimum: 0, maximum: 1000 },
@@ -92,6 +92,23 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(styleNode('letterSpacing'))).toEqual({
       kind: 'length',
       bounds: { minimum: -1000, exclusiveMinimum: undefined, maximum: 1000 },
+    });
+    // The two are different shapes: a letter spacing takes no percentage.
+    expect(styleNode('letterSpacing').anyOf?.[0].$ref).toBe('#/$defs/SpacingLength');
+    expect(styleNode('fontSize').anyOf?.[0].$ref).toBe('#/$defs/Length');
+  });
+
+  it('knows a length by its units, not by a name or by its two forms', () => {
+    const oneOf = [{ type: 'number' }, { type: 'string', pattern: 'pt$' }];
+    expect(spec({ oneOf, minimum: 1, 'x-shojiku-units': ['pt'] })).toEqual({
+      kind: 'length',
+      bounds: { minimum: 1, exclusiveMinimum: undefined, maximum: undefined },
+    });
+    expect(spec({ oneOf })).toEqual({ kind: 'opaque' });
+    // A caller that edits lengths itself still gets the name.
+    expect(fieldSpec({ $ref: '#/$defs/Length' }, new Set(['Length']))).toEqual({
+      kind: 'composite',
+      name: 'Length',
     });
   });
 

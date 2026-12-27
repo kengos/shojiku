@@ -298,6 +298,9 @@ injected at parse). The template model splits along CSS lines.
   whitespace class, an escaped `-`), which `patterns_use_only_portable_classes`
   holds.
 - `schema/length.rs` — `Length` (number | unit-suffixed string),
+  `SpacingLength` (the same without `%`; schema only, named by
+  `Style.letterSpacing`), each with its `x-shojiku-units`, made from the list
+  its pattern is made from;
   `FlexBasis` (`content` | `0`), `GridTrack` (number | `auto` | `<n>fr` |
   length), `TrackSpec` (integer count | track sequence).
   `schema/edges.rs` — `EdgeValue`, `EdgeSpec` (number | `$ref`

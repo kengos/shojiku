@@ -62,6 +62,9 @@
 //!   text item's `style:` when it has spans, on `Span` about each span's;
 //! - `x-shojiku-value-kind` on a value whose meaning its JSON type does not
 //!   carry — a colour string, a 0–1 fraction ([`kinds`]);
+//! - `x-shojiku-units` on a length, the units its string form takes. This one
+//!   is written by the shape's own schema (`shojiku_core`'s
+//!   `schema/length.rs`), beside the pattern made from the same list;
 //! - `x-shojiku-form` on the two forms of a line endpoint, so a panel can
 //!   offer the choice between them.
 //!

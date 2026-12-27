@@ -1798,7 +1798,7 @@
           "type": "string"
         },
         {
-          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(%|pt|rem|em|mm|cm|in)[\\t\\n\\v\\f\\r ]*$",
+          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(pt|mm|cm|in|em|rem|%)[\\t\\n\\v\\f\\r ]*$",
           "type": "string"
         }
       ]
@@ -4437,9 +4437,18 @@
           "type": "number"
         },
         {
-          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(%|pt|rem|em|mm|cm|in)[\\t\\n\\v\\f\\r ]*$",
+          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(pt|mm|cm|in|em|rem|%)[\\t\\n\\v\\f\\r ]*$",
           "type": "string"
         }
+      ],
+      "x-shojiku-units": [
+        "pt",
+        "mm",
+        "cm",
+        "in",
+        "em",
+        "rem",
+        "%"
       ]
     },
     "LineBreak": {
@@ -6096,6 +6105,26 @@
       ],
       "type": "object"
     },
+    "SpacingLength": {
+      "description": "A length for the space between characters: everything `Length` takes except `%`, because the space between two characters has no parent size a percentage could be of. `em` is the usual unit, a share of the text's own font size.",
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(pt|mm|cm|in|em|rem)[\\t\\n\\v\\f\\r ]*$",
+          "type": "string"
+        }
+      ],
+      "x-shojiku-units": [
+        "pt",
+        "mm",
+        "cm",
+        "in",
+        "em",
+        "rem"
+      ]
+    },
     "Span": {
       "additionalProperties": false,
       "description": "One fragment of inline rich text. Content follows the same rule as the item — `text` or `data` — and its style layers on top of the block's computed style. Only the text-run properties apply: font size, family, weight and style, letter spacing, colour and decoration. Anything else warns `ignored_span_style` and does nothing, because alignment, overflow, box decoration and line height stay block-level.",
@@ -6396,7 +6425,7 @@
         "letterSpacing": {
           "anyOf": [
             {
-              "$ref": "#/$defs/Length"
+              "$ref": "#/$defs/SpacingLength"
             },
             {
               "type": "null"

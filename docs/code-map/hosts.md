@@ -217,7 +217,7 @@ false`), no clap.
   `src/bin/reference-gen.rs` — `[[bin]]` with `required-features =
   ["schema"]`, so a default build never compiles it. Wiring over
   `reference::run` (below); it takes no arguments and reads no environment.
-  Artifact: `reference/catalog.schema.json` — 84 named shapes, and **457
+  Artifact: `reference/catalog.schema.json` — 85 named shapes, and **458
   annotatable NODES**, which is not the same set: the wire's tagged unions
   are internally tagged, so schemars emits them as `oneOf` branches rather
   than named shapes and the 15 item types plus the 2 body kinds live only
@@ -587,7 +587,7 @@ host over authoring.
   rides `howToRead` and the `get_reference` descriptor. `reference/tests.rs`
   holds the two DRIFT GATES — the embedded set against the real
   `docs/engine/` directory both ways, and the declared shapes as an exact
-  PARTITION of the catalog's 84 `$defs` (asserted engine-side, not only in
+  PARTITION of the catalog's 85 `$defs` (asserted engine-side, not only in
   the site's suite) — plus `MAX_REFERENCE_BYTES`, the family's own
   build-time size bound, measured over what a read ANSWERS (body + schema
   half) rather than over the `.md` file: 96 KiB, against a largest

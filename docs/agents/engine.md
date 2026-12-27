@@ -282,6 +282,12 @@ in that mapping are deliberate:
   numbers, and a validator running format as an assertion may refuse a
   name it does not know. The kind says what the value IS (`color`,
   `fraction`), never which control draws it; a reader picks the control.
+- **A length lists its units (`x-shojiku-units`).** The pattern of the string
+  form and this list are made from one constant (`core/src/schema/length.rs`),
+  so a reader never has to take a pattern apart to learn which units it may
+  offer. Two keys that take different units are two shapes: `letterSpacing` is
+  a `SpacingLength`, which has no `%`. A reader knows a length by the keyword,
+  not by the name of the shape, so a new length shape needs no change in it.
 - **The bounds use the standard `minimum`/`maximum`, though the engine
   does not refuse past them.** A guard warns and falls back rather than
   failing the document, so here the catalog is NARROWER than the parser —

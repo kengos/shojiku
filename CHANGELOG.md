@@ -108,6 +108,10 @@ platform binaries.
   layer, the layers the engine looks at in order. A text column's `textAlign`
   has two lists: its cells look at the body row next, its label at the header
   row.
+- **The key catalog lists the units a length takes.** `x-shojiku-units` is on
+  `Length` and on the new `SpacingLength`, the shape of `letterSpacing`. The
+  schema now rules out a `letterSpacing` in `%`, which the engine has always
+  refused to read; no template that rendered before is affected.
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is

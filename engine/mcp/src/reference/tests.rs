@@ -199,7 +199,7 @@ fn every_page_carries_the_front_matter_the_surface_serves() {
 fn the_declared_shapes_partition_the_key_catalog() {
     let defs = catalog_defs();
     // Positive control: the catalog was read at all.
-    assert_eq!(defs.len(), 84, "the key catalog's shape count moved");
+    assert_eq!(defs.len(), 85, "the key catalog's shape count moved");
 
     let mut owner: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for page in catalog() {

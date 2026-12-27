@@ -3,7 +3,7 @@ reference:
   group: root
   order: 5
   keys: [styles]
-  shapes: [Style, BorderColor, BorderStyle, BorderStyleKind, BorderWidth, FontStyle, FontWeight, HangingPunctuation, LineBreak, Overflow, TextAlign, TextCombineUpright, TextDecoration, TextOrientation, TextOverflow, TextSpacingTrim, VerticalAlign]
+  shapes: [Style, BorderColor, BorderStyle, BorderStyleKind, BorderWidth, FontStyle, FontWeight, HangingPunctuation, LineBreak, Overflow, SpacingLength, TextAlign, TextCombineUpright, TextDecoration, TextOrientation, TextOverflow, TextSpacingTrim, VerticalAlign]
   summary: "Every appearance property and the three-surface cascade that resolves them per item."
 ---
 

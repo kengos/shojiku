@@ -9,9 +9,11 @@
 //! two-clause way as the rest: every declared form parses, and a form the
 //! schema excludes does not.
 
-use super::{pin, schema_narrower, schema_of, strings_agree};
+use super::{parses, pin, schema_admits_string, schema_narrower, schema_of, strings_agree};
 use crate::edges::EdgeMapRepr;
-use crate::{EdgeSpec, FlexBasis, GridTrack, Length, PageSize};
+use crate::schema::SpacingLength;
+use crate::{EdgeSpec, FlexBasis, GridTrack, Length, PageSize, Style};
+use serde_json::json;
 
 #[test]
 fn length_takes_a_number_or_a_unit_suffixed_string() {
@@ -66,6 +68,61 @@ fn length_pattern_agrees_with_the_parser() {
     schema_narrower::<Length>(&["\u{a0}10mm"]);
 }
 
+/// Each length type lists its units, and they are the ones its pattern and the
+/// parser take: a tool offers these and no other. A `SpacingLength` is read
+/// through `letterSpacing`, the one key of that type.
+#[test]
+fn a_length_type_lists_the_units_it_takes() {
+    const ALL: [&str; 7] = ["pt", "mm", "cm", "in", "em", "rem", "%"];
+    let lists = |schema: &serde_json::Value, listed: &[&str], parsed: fn(&str) -> bool| {
+        assert_eq!(schema["x-shojiku-units"], json!(listed));
+        for unit in ALL.into_iter().chain(["px", "fr", ""]) {
+            let text = format!("1{unit}");
+            let taken = listed.contains(&unit);
+            assert_eq!(schema_admits_string(schema, &text), taken, "`{text}`");
+            assert_eq!(parsed(&text), taken, "`{text}`");
+        }
+    };
+    lists(&schema_of::<Length>(), &ALL, |text| {
+        parses::<Length>(&format!("\"{text}\""))
+    });
+    lists(&schema_of::<SpacingLength>(), &ALL[..6], |text| {
+        parses::<Style>(&format!("{{ letterSpacing: \"{text}\" }}"))
+    });
+}
+
+/// `letterSpacing` takes every length but a percentage. `SpacingLength` is a
+/// type of the schema only, so it is held to the parser through the key.
+#[test]
+fn letter_spacing_takes_any_length_but_a_percentage() {
+    let schema = schema_of::<SpacingLength>();
+    for (text, taken) in [
+        ("1pt", true),
+        ("-3mm", true),
+        ("0.5cm", true),
+        ("1in", true),
+        ("2em", true),
+        (" 1.5 rem ", true),
+        ("5%", false),
+        ("-5 %", false),
+        ("5em%", false),
+        ("5", false),
+        ("5px", false),
+    ] {
+        assert_eq!(schema_admits_string(&schema, text), taken, "`{text}`");
+        let style = format!("{{ letterSpacing: \"{text}\" }}");
+        assert_eq!(parses::<Style>(&style), taken, "{style}");
+    }
+    assert_eq!(schema["oneOf"][0], json!({ "type": "number" }));
+    assert!(parses::<Style>("{ letterSpacing: -2 }"));
+    let mut generator = super::generator();
+    let style = <Style as schemars::JsonSchema>::json_schema(&mut generator).to_value();
+    assert_eq!(
+        style["properties"]["letterSpacing"]["anyOf"][0],
+        json!({ "$ref": "#/$defs/SpacingLength" })
+    );
+}
+
 /// The extreme case, and the one that falsified the forwarding premise:
 /// two accepted values behind a Repr that admits every number and string.
 #[test]
@@ -115,13 +172,17 @@ fn grid_track_takes_a_number_auto_an_fr_weight_or_a_length() {
 /// error under JavaScript's `v` flag).
 #[test]
 fn patterns_use_only_portable_classes() {
-    let schemas = [schema_of::<Length>(), schema_of::<GridTrack>()];
+    let schemas = [
+        schema_of::<Length>(),
+        schema_of::<SpacingLength>(),
+        schema_of::<GridTrack>(),
+    ];
     let patterns: Vec<String> = schemas
         .iter()
         .flat_map(|schema| schema["oneOf"].as_array().expect("a oneOf").clone())
         .filter_map(|arm| arm["pattern"].as_str().map(str::to_owned))
         .collect();
-    assert_eq!(patterns.len(), 3, "one length arm per type plus the fr arm");
+    assert_eq!(patterns.len(), 4, "one length arm per type plus the fr arm");
     for pattern in &patterns {
         for banned in [r"\d", r"\s", "[+-", "+-]"] {
             assert!(!pattern.contains(banned), "`{pattern}` spells `{banned}`");

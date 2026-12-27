@@ -33,6 +33,7 @@ export interface CatalogNode {
   readonly 'x-shojiku-capability'?: string;
   readonly 'x-shojiku-ref'?: string;
   readonly 'x-shojiku-value-kind'?: string;
+  readonly 'x-shojiku-units'?: readonly string[];
   readonly 'x-shojiku-style-keys'?: readonly string[];
   readonly 'x-shojiku-initial-overrides'?: Readonly<Record<string, unknown>>;
   readonly 'x-shojiku-style-capabilities'?: Readonly<Record<string, readonly string[]>>;

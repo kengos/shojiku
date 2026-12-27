@@ -1707,7 +1707,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   site renders. The page→shape map is the page's own `reference:` front
   matter, so nothing is maintained beside it, and a test asserts both that
   the embedded set equals `docs/engine/` in both directions and that the
-  declared shapes are an exact partition of the catalog's 84 `$defs`.
+  declared shapes are an exact partition of the catalog's 85 `$defs`.
   This is what lets an agent with no checkout answer "which construct do I
   pick" — an example shows one way to do one thing, and a `validate`
   rejection can correct a wrong key inside a construct the agent already
@@ -1836,7 +1836,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   value (`x-shojiku-value-capabilities`) or an item type's style key
   (`x-shojiku-style-capabilities`) that came later than the key; a
   colour string or a 0–1 fraction says so (`x-shojiku-value-kind`:
-  `color`, `fraction`); every other key a template may leave out states the
+  `color`, `fraction`); a length lists the units it takes
+  (`x-shojiku-units`; `letterSpacing` has no `%`); every other key a template may leave out states the
   value it then takes (`cellPadding` 4, `page.margin` 25), unless no one
   value says it (a `box.direction` depends on `box.type`); a key that acts in
   vertical text only (`x-shojiku-effective-when`, or

@@ -283,7 +283,8 @@ files and `e2e/` excluded, with NO waiver list.
     markers decide, never a key name: `color` / `percent` from
     `x-shojiku-value-kind` (`color` / `fraction`; BorderColor carries it on
     its scalar arm and each side, not the union), `ref` from
-    `x-shojiku-ref`, `length` from a `$ref` to `Length`, `sides` from a
+    `x-shojiku-ref`, `length` from `x-shojiku-units` (on `Length` and
+    `SpacingLength`, never their names), `sides` from a
     `oneOf [scalar, top/right/bottom/left object]` (its `scalar` = the
     scalar arm's kind, the union's bounds laid over it), `composite` from a
     `$ref` whose `$defs` name the CALLER passes in `composites`
