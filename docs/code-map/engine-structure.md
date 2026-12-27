@@ -315,7 +315,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 28 files / 4217 lines; tests 31 files / 4436 lines
+### `image` (L2) — 28 files / 4242 lines; tests 31 files / 4436 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 55 — Error type for asset classification, resolution, and decoding.
@@ -327,14 +327,14 @@ first sentence of its `//!` header.
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
 - `src/lib.rs` 37 — `shojiku-image` — image assets for the render pipeline.
 - `src/policy.rs` 96 — Host-side policy for which image sources are acceptable.
-- `src/prepare.rs` 259 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`].
-- `src/prepare/bundled.rs` 97 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
-- `src/prepare/cells.rs` 221 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
+- `src/prepare.rs` 245 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`].
+- `src/prepare/bundled.rs` 115 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
+- `src/prepare/cells.rs` 211 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
-- `src/prepare/load.rs` 238 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
+- `src/prepare/load.rs` 246 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
 - `src/raster.rs` 112 — Raster format sniffing and header-only dimension checks.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
-- `src/source.rs` 85 — Classification and decoding of raw image source strings.
+- `src/source.rs` 108 — Classification and decoding of raw image source strings.
 - `src/store.rs` 110 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 187 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.

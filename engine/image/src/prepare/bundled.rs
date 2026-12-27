@@ -7,7 +7,7 @@
 use crate::error::ImageError;
 use crate::policy::{AssetPolicy, check_byte_cap};
 use std::collections::BTreeMap;
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 
 /// Where bundled `src:` / `data:`-selected paths resolve from. FS hosts pass
 /// [`Dir`](AssetsRoot::Dir); a bytes-injecting host (WASM) passes
@@ -26,8 +26,8 @@ pub(super) enum AssetsRoot<'a> {
 
 /// The confined lookup key for `rel`: its `Normal` components joined by `/`
 /// (`.` dropped), or [`Traversal`](ImageError::Traversal) if any component is
-/// absolute, a prefix, root, or `..`. Shared with the filesystem loader's own
-/// component check so an injected host rejects the same paths.
+/// absolute, a prefix, root, or `..`. Both roots check a path with it, so an
+/// injected host rejects the same paths.
 fn confined_key(rel: &str) -> Result<String, ImageError> {
     let mut parts = Vec::new();
     for component in Path::new(rel).components() {
@@ -40,57 +40,75 @@ fn confined_key(rel: &str) -> Result<String, ImageError> {
     Ok(parts.join("/"))
 }
 
-/// Reads a bundled asset from the configured root, enforcing the byte cap.
+/// A bundled asset that the root holds, found by [`locate`].
+pub(super) enum BundledFile<'a> {
+    /// The canonical path of an existing file under the filesystem root:
+    /// symlinks are followed, so every spelling of one file gives one path.
+    File(PathBuf),
+    /// The bytes of an entry of the injected map.
+    Injected(&'a [u8]),
+}
+
+/// Finds the bundled asset `rel` names, confining the path to the root. An
+/// error here can quote `rel`; one from [`BundledFile::read`] never does.
 /// `AssetsRoot::None` is the caller's `assets_root_missing` case and never
 /// reaches here.
+pub(super) fn locate<'a>(root: AssetsRoot<'a>, rel: &str) -> Result<BundledFile<'a>, ImageError> {
+    let missing = || ImageError::Missing(rel.to_string());
+    match root {
+        AssetsRoot::None => Err(missing()),
+        AssetsRoot::Dir(dir) => locate_confined(dir, rel).map(BundledFile::File),
+        AssetsRoot::Injected(map) => {
+            let bytes = map.get(&confined_key(rel)?).ok_or_else(missing)?;
+            Ok(BundledFile::Injected(bytes))
+        }
+    }
+}
+
+/// Resolves `rel` under the filesystem root (rejects absolute paths, `..`,
+/// and symlinks escaping the root).
+fn locate_confined(root: &Path, rel: &str) -> Result<PathBuf, ImageError> {
+    // Reject a hostile path before touching the filesystem (parity with the
+    // injected root); canonicalize below still catches symlink escapes.
+    confined_key(rel)?;
+    let root_canonical = root.canonicalize().map_err(io_err(root))?;
+    let joined = root_canonical.join(rel);
+    let full = joined.canonicalize().map_err(io_err(&joined))?;
+    if !full.starts_with(&root_canonical) {
+        return Err(ImageError::Traversal(rel.to_string()));
+    }
+    Ok(full)
+}
+
+impl BundledFile<'_> {
+    /// Reads the asset's bytes, enforcing the byte cap before reading.
+    pub(super) fn read(&self, policy: &AssetPolicy) -> Result<Vec<u8>, ImageError> {
+        match self {
+            BundledFile::File(path) => {
+                let len = std::fs::metadata(path).map_err(io_err(path))?.len();
+                check_byte_cap(len, policy.max_asset_bytes)?;
+                std::fs::read(path).map_err(io_err(path))
+            }
+            BundledFile::Injected(bytes) => {
+                check_byte_cap(bytes.len() as u64, policy.max_asset_bytes)?;
+                Ok(bytes.to_vec())
+            }
+        }
+    }
+}
+
+fn io_err(path: &Path) -> impl FnOnce(std::io::Error) -> ImageError {
+    let path = path.display().to_string();
+    move |source| ImageError::Io { path, source }
+}
+
+/// Reads the bundled asset `rel` names from the configured root.
 pub(super) fn load_bytes(
     root: &AssetsRoot<'_>,
     rel: &str,
     policy: &AssetPolicy,
 ) -> Result<Vec<u8>, ImageError> {
-    match root {
-        AssetsRoot::None => Err(ImageError::Missing(rel.to_string())),
-        AssetsRoot::Dir(dir) => load_confined(dir, rel, policy),
-        AssetsRoot::Injected(map) => load_injected(map, rel, policy),
-    }
-}
-
-/// Reads a bundled asset from the filesystem, confining the path to the root
-/// (rejects absolute paths, `..`, and symlinks escaping the root) and
-/// enforcing the byte cap before reading.
-fn load_confined(root: &Path, rel: &str, policy: &AssetPolicy) -> Result<Vec<u8>, ImageError> {
-    // Reject a hostile path before touching the filesystem (parity with the
-    // injected loader); canonicalize below still catches symlink escapes.
-    confined_key(rel)?;
-    let candidate = Path::new(rel);
-    let io_err = |p: &Path| {
-        let path = p.display().to_string();
-        move |source: std::io::Error| ImageError::Io { path, source }
-    };
-    let root_canonical = root.canonicalize().map_err(io_err(root))?;
-    let joined = root_canonical.join(candidate);
-    let full = joined.canonicalize().map_err(io_err(&joined))?;
-    if !full.starts_with(&root_canonical) {
-        return Err(ImageError::Traversal(rel.to_string()));
-    }
-    let len = std::fs::metadata(&full).map_err(io_err(&full))?.len();
-    check_byte_cap(len, policy.max_asset_bytes)?;
-    std::fs::read(&full).map_err(io_err(&full))
-}
-
-/// Looks a bundled asset up in the host-injected byte map, confining the key
-/// and enforcing the byte cap — the no-filesystem mirror of [`load_confined`].
-fn load_injected(
-    map: &BTreeMap<String, Vec<u8>>,
-    rel: &str,
-    policy: &AssetPolicy,
-) -> Result<Vec<u8>, ImageError> {
-    let key = confined_key(rel)?;
-    let bytes = map
-        .get(&key)
-        .ok_or_else(|| ImageError::Missing(rel.to_string()))?;
-    check_byte_cap(bytes.len() as u64, policy.max_asset_bytes)?;
-    Ok(bytes.clone())
+    locate(*root, rel)?.read(policy)
 }
 
 #[cfg(test)]

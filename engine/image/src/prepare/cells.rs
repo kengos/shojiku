@@ -6,7 +6,6 @@
 //! `scope: document` binding load once, through the shared walk in
 //! `prepare.rs`.
 
-use crate::policy::AssetPolicy;
 use crate::store::AssetStore;
 use serde_json::Value;
 use shojiku_core::{BindingScope, ColumnType, TableItem, Template, resolve_path};
@@ -14,18 +13,9 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollecto
 
 mod walk;
 
-use super::bundled::AssetsRoot;
-use super::load::{dynamic_denied, dynamic_value};
+use super::load::{Loader, dynamic_denied};
 use super::{MAX_CELL_IMAGE_ASSETS, cell_asset_key, document_asset_key, insert_asset};
 use walk::{element_cell_images, tables};
-
-/// The bindings a per-element cell walk shares: the policy, the assets
-/// root, and the growing store/diagnostics — bundled so the two cell
-/// walks (table columns, repeat cells) keep signatures under the limit.
-pub(super) struct CellCtx<'a> {
-    pub policy: &'a AssetPolicy,
-    pub assets_root: AssetsRoot<'a>,
-}
 
 /// The shared load-fanout cap: rows × image columns (and repeat elements ×
 /// image items) are params-controlled, so one counter bounds every
@@ -62,18 +52,18 @@ impl Cap {
 pub(super) fn prepare_cell_assets(
     template: &Template,
     params: &Value,
-    ctx: &CellCtx<'_>,
+    loader: &Loader<'_>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
 ) {
     let mut cap = Cap::default();
     for (path, table) in tables(template) {
-        if table_column_assets(table, &path, params, ctx, store, diags, &mut cap) {
+        if table_column_assets(table, &path, params, loader, store, diags, &mut cap) {
             return;
         }
     }
     for cell in element_cell_images(template) {
-        if load_cell_image(&cell, params, ctx, store, diags, &mut cap) {
+        if load_cell_image(&cell, params, loader, store, diags, &mut cap) {
             return;
         }
     }
@@ -85,7 +75,7 @@ fn table_column_assets(
     table: &TableItem,
     path: &str,
     params: &Value,
-    ctx: &CellCtx<'_>,
+    loader: &Loader<'_>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
@@ -98,7 +88,7 @@ fn table_column_assets(
             continue;
         };
         let ident = column.id.as_deref();
-        if ctx.policy.is_denied(ident) {
+        if loader.policy.is_denied(ident) {
             dynamic_denied(" for this column", path, diags);
             continue;
         }
@@ -109,7 +99,7 @@ fn table_column_assets(
         if binding.scope() == BindingScope::Document {
             let key = document_asset_key(&binding.key);
             let value = resolve_path(params, &binding.key).and_then(Value::as_str);
-            load_element(&key, ident, value, ctx, store, diags, path);
+            load_element(&key, ident, value, loader, store, diags, path);
             continue;
         }
         let cell = CellImage {
@@ -118,7 +108,7 @@ fn table_column_assets(
             ident,
             path: path.to_string(),
         };
-        if load_per_element(&cell, params, ctx, store, diags, cap) {
+        if load_per_element(&cell, params, loader, store, diags, cap) {
             return true;
         }
     }
@@ -147,16 +137,16 @@ pub(super) struct CellImage<'a> {
 fn load_cell_image(
     cell: &CellImage<'_>,
     params: &Value,
-    ctx: &CellCtx<'_>,
+    loader: &Loader<'_>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
-    if ctx.policy.is_denied(cell.ident) {
+    if loader.policy.is_denied(cell.ident) {
         dynamic_denied(" for this image", &cell.path, diags);
         return false;
     }
-    load_per_element(cell, params, ctx, store, diags, cap)
+    load_per_element(cell, params, loader, store, diags, cap)
 }
 
 /// Loads one asset per element of the array at `cell.array_key`
@@ -167,7 +157,7 @@ fn load_cell_image(
 fn load_per_element(
     cell: &CellImage<'_>,
     params: &Value,
-    ctx: &CellCtx<'_>,
+    loader: &Loader<'_>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
@@ -187,7 +177,7 @@ fn load_per_element(
         // A missing/non-string element degrades like missing text
         // (the cell renders empty; layout warns missing_asset).
         let value = resolve_path(elem, cell.binding_key).and_then(Value::as_str);
-        if load_element(&key, cell.ident, value, ctx, store, diags, path) {
+        if load_element(&key, cell.ident, value, loader, store, diags, path) {
             cap.record();
         }
     }
@@ -202,7 +192,7 @@ fn load_element(
     key: &str,
     ident: Option<&str>,
     value: Option<&str>,
-    ctx: &CellCtx<'_>,
+    loader: &Loader<'_>,
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
     path: &str,
@@ -213,7 +203,7 @@ fn load_element(
     let Some(raw) = value else {
         return false;
     };
-    let Some(kind) = dynamic_value(ident, raw, ctx.policy, ctx.assets_root, path, diags) else {
+    let Some(kind) = loader.dynamic_value(ident, raw, path, diags) else {
         return false;
     };
     insert_asset(store, diags, key.to_string(), kind, path);

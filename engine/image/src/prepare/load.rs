@@ -4,7 +4,7 @@
 use crate::error::ImageError;
 use crate::policy::{AssetPolicy, check_byte_cap};
 use crate::raster::{RasterFormat, check_gif_first_frame, checked_dimensions, sniff};
-use crate::source::{DataUriPayload, ImageSource, classify, decode_data_uri};
+use crate::source::{DataUriPayload, SourceForm, decode_data_uri, form_of};
 use crate::store::AssetKind;
 use crate::svg::parse_svg;
 use serde_json::Value;
@@ -15,96 +15,104 @@ use std::sync::Arc;
 use super::Origin;
 use super::bundled::{AssetsRoot, load_bytes};
 
-pub(super) fn static_asset(
-    src: &str,
-    policy: &AssetPolicy,
-    root: AssetsRoot<'_>,
-    path: &str,
-    diags: &mut DiagnosticCollector,
-) -> Option<AssetKind> {
-    match classify(src) {
-        ImageSource::Remote(url) => {
-            remote_rejected(&url, path, diags);
-            None
-        }
-        ImageSource::DataUri(uri) => {
-            report_inline(data_uri_kind(&uri, policy), Origin::Static, path, diags)
-        }
-        ImageSource::SvgText(text) => {
-            report_inline(svg_text_kind(&text, policy), Origin::Static, path, diags)
-        }
-        ImageSource::Bundled(rel) => bundled_kind(&rel, policy, root, Origin::Static, path, diags),
-    }
+/// Loads the images of one preparation from their source strings.
+pub(super) struct Loader<'a> {
+    pub policy: &'a AssetPolicy,
+    pub assets_root: AssetsRoot<'a>,
 }
 
-/// Resolves a params-bound image value under the policy.
-pub(super) fn dynamic_asset(
-    item_id: Option<&str>,
-    key: &str,
-    params: &Value,
-    policy: &AssetPolicy,
-    root: AssetsRoot<'_>,
-    path: &str,
-    diags: &mut DiagnosticCollector,
-) -> Option<AssetKind> {
-    if policy.is_denied(item_id) {
-        dynamic_denied(" for this item", path, diags);
-        return None;
+impl Loader<'_> {
+    /// Loads a template's `src:`.
+    pub(super) fn static_asset(
+        &self,
+        src: &str,
+        path: &str,
+        diags: &mut DiagnosticCollector,
+    ) -> Option<AssetKind> {
+        let (form, text) = form_of(src);
+        self.load(form, text, Origin::Static, path, diags)
     }
-    let Some(value) = resolve_path(params, key) else {
-        diags.push(
-            Diagnostic::new(Code::MissingData)
-                .arg("scope", "")
-                .arg("key", key)
-                .with_path(path.to_string()),
-        );
-        return None;
-    };
-    let Some(raw) = value.as_str() else {
-        diags.push(
-            Diagnostic::new(Code::InvalidImageData)
-                .arg(
-                    "detail",
-                    format!("params value at `{}` is not a string", Echo::inline(key)),
-                )
-                .with_path(path.to_string()),
-        );
-        return None;
-    };
-    dynamic_value(item_id, raw, policy, root, path, diags)
-}
 
-/// Classifies and loads one params-supplied image string (the tail of
-/// [`dynamic_asset`], shared with per-element table-cell assets — the
-/// caller has already resolved the value and checked the deny list).
-pub(super) fn dynamic_value(
-    item_id: Option<&str>,
-    raw: &str,
-    policy: &AssetPolicy,
-    root: AssetsRoot<'_>,
-    path: &str,
-    diags: &mut DiagnosticCollector,
-) -> Option<AssetKind> {
-    match classify(raw) {
-        ImageSource::Remote(url) => {
-            remote_rejected(&url, path, diags);
-            None
+    /// Resolves a params-bound image value under the policy.
+    pub(super) fn dynamic_asset(
+        &self,
+        item_id: Option<&str>,
+        key: &str,
+        params: &Value,
+        path: &str,
+        diags: &mut DiagnosticCollector,
+    ) -> Option<AssetKind> {
+        if self.policy.is_denied(item_id) {
+            dynamic_denied(" for this item", path, diags);
+            return None;
         }
+        let Some(value) = resolve_path(params, key) else {
+            diags.push(
+                Diagnostic::new(Code::MissingData)
+                    .arg("scope", "")
+                    .arg("key", key)
+                    .with_path(path.to_string()),
+            );
+            return None;
+        };
+        let Some(raw) = value.as_str() else {
+            diags.push(
+                Diagnostic::new(Code::InvalidImageData)
+                    .arg(
+                        "detail",
+                        format!("params value at `{}` is not a string", Echo::inline(key)),
+                    )
+                    .with_path(path.to_string()),
+            );
+            return None;
+        };
+        self.dynamic_value(item_id, raw, path, diags)
+    }
+
+    /// Loads one params-supplied image string (the tail of
+    /// [`dynamic_asset`](Self::dynamic_asset), shared with per-element
+    /// table-cell assets — the caller has already resolved the value and
+    /// checked the deny list).
+    pub(super) fn dynamic_value(
+        &self,
+        item_id: Option<&str>,
+        raw: &str,
+        path: &str,
+        diags: &mut DiagnosticCollector,
+    ) -> Option<AssetKind> {
+        let (form, text) = form_of(raw);
         // Selecting a bundled asset stays within compile-time content, so
         // it is allowed even under BundledOnly (unless the item is denied,
-        // checked above).
-        ImageSource::Bundled(rel) => bundled_kind(&rel, policy, root, Origin::Dynamic, path, diags),
-        ImageSource::DataUri(_) | ImageSource::SvgText(_)
-            if !policy.allows_inline_dynamic(item_id) =>
-        {
+        // which the caller checked).
+        let inline = matches!(form, SourceForm::DataUri | SourceForm::SvgText);
+        if inline && !self.policy.allows_inline_dynamic(item_id) {
             dynamic_denied(" for this item", path, diags);
-            None
+            return None;
         }
-        ImageSource::DataUri(uri) => {
-            report_inline(data_uri_kind(&uri, policy), Origin::Dynamic, path, diags)
-        }
-        ImageSource::SvgText(text) => {
-            report_inline(svg_text_kind(&text, policy), Origin::Dynamic, path, diags)
+        self.load(form, text, Origin::Dynamic, path, diags)
+    }
+
+    /// Loads a source the policy accepts from this user, and reports a
+    /// failure at the user's `path`.
+    fn load(
+        &self,
+        form: SourceForm,
+        text: &str,
+        origin: Origin,
+        path: &str,
+        diags: &mut DiagnosticCollector,
+    ) -> Option<AssetKind> {
+        let policy = self.policy;
+        match form {
+            SourceForm::Remote => {
+                remote_rejected(text, path, diags);
+                None
+            }
+            SourceForm::DataUri => report_inline(data_uri_kind(text, policy), origin, path, diags),
+            SourceForm::SvgText => report_inline(svg_text_kind(text, policy), origin, path, diags),
+            SourceForm::Bundled => {
+                bundled_kind(text, policy, self.assets_root, origin, path, diags)
+            }
         }
     }
 }

@@ -16,7 +16,6 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use bundled::AssetsRoot;
-use cells::CellCtx;
 
 /// Cap on per-element cell images loaded for one template. Table rows ×
 /// image columns and repeat elements × image items are params-controlled;
@@ -118,6 +117,10 @@ fn prepare_with(
 ) -> (AssetStore, Diagnostics) {
     let mut store = AssetStore::empty();
     let mut diags = DiagnosticCollector::new(MAX_ASSET_FINDINGS);
+    let loader = Loader {
+        policy,
+        assets_root,
+    };
     for (path, item) in image_items(template) {
         // Sourceless items are a validate.rs error (image_source_missing).
         let Some(source) = source_of(item) else { continue };
@@ -126,32 +129,15 @@ fn prepare_with(
             continue;
         }
         let kind = match source {
-            ResolvedSource::Static(src) => {
-                static_asset(src, policy, assets_root, &path, &mut diags)
+            ResolvedSource::Static(src) => loader.static_asset(src, &path, &mut diags),
+            ResolvedSource::Dynamic(binding) => {
+                loader.dynamic_asset(item.id.as_deref(), &binding.key, params, &path, &mut diags)
             }
-            ResolvedSource::Dynamic(binding) => dynamic_asset(
-                item.id.as_deref(),
-                &binding.key,
-                params,
-                policy,
-                assets_root,
-                &path,
-                &mut diags,
-            ),
         };
         let Some(kind) = kind else { continue };
         insert_asset(&mut store, &mut diags, key, kind, &path);
     }
-    cells::prepare_cell_assets(
-        template,
-        params,
-        &CellCtx {
-            policy,
-            assets_root,
-        },
-        &mut store,
-        &mut diags,
-    );
+    cells::prepare_cell_assets(template, params, &loader, &mut store, &mut diags);
     (store, diags.finish(Code::AssetFindingsOmitted))
 }
 
@@ -255,5 +241,5 @@ mod load;
 #[cfg(test)]
 mod tests;
 
+use load::Loader;
 pub(crate) use load::kind_from_bytes;
-use load::{dynamic_asset, static_asset};
