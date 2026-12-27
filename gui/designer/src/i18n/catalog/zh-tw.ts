@@ -996,6 +996,8 @@ export const zhTw: LanguageCatalog = {
     'panel.contentMode.text': '固定文字',
     'panel.contentMode.image': '固定圖片',
     'panel.contentMode.data': '資料繫結',
+    'panel.contentMode.refused':
+      '無法切換此項目：它的 `bindings:` 或 `data:` 沒有寫成對映，或者它透過 YAML 錨點或別名與其他項目共用某個值。',
     'panel.field.text': '文字',
     'panel.field.text.keys': 'Enter 換行 · {mod}Enter 完成',
     'panel.field.dataKey': '資料鍵',

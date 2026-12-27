@@ -7,7 +7,9 @@
 // document text, no backtracking); the one deliberate deviation is
 // `MAX_TEXT_EXPRS`, a display-side bound the engine does not need — beyond it
 // further expressions read as literals, so a hostile text cannot mint
-// unbounded binding refs. ONE scan feeds two projections: `parseSegments`
+// unbounded binding refs. `interpolationKeys` reads without it, because a name
+// it missed would look free or unused while the engine still resolves it. ONE
+// scan feeds two projections: `parseSegments`
 // (the unescaped reading the usage walk consumes) and `parseRawSegments`
 // (segments carrying their exact wire slices, so the chip editor can put the
 // text back together byte-identically — concatenating `raw` reproduces the
@@ -55,8 +57,9 @@ function isFormatChar(c: string): boolean {
 /** Split `text` into literal and expression segments, each carrying its wire
  * slice (the engine's rules; see `parseSegments` for the unescaped view).
  * All specials are ASCII, so scanning by code unit is safe — non-ASCII text
- * flows into literals untouched. */
-export function parseRawSegments(text: string): readonly RawSegment[] {
+ * flows into literals untouched. Past `maxExprs` expressions the rest reads as
+ * literal. */
+export function parseRawSegments(text: string, maxExprs = MAX_TEXT_EXPRS): readonly RawSegment[] {
   const segments: RawSegment[] = [];
   let raw = '';
   let literal = '';
@@ -103,7 +106,7 @@ export function parseRawSegments(text: string): readonly RawSegment[] {
       }
       break;
     }
-    const valid = closed && key !== '' && (!inFormat || format !== '') && exprs < MAX_TEXT_EXPRS;
+    const valid = closed && key !== '' && (!inFormat || format !== '') && exprs < maxExprs;
     if (valid) {
       // `raw` and `literal` fill in lockstep (every append writes both), so
       // one emptiness check flushes them together.
@@ -143,10 +146,11 @@ export function parseSegments(text: string): readonly Segment[] {
   );
 }
 
-/** The distinct interpolation keys of `text`, in first-appearance order. */
+/** The distinct interpolation keys of the whole `text`, in first-appearance
+ * order. Not bounded by `MAX_TEXT_EXPRS`. */
 export function interpolationKeys(text: string): readonly string[] {
   const seen = new Set<string>();
-  for (const segment of parseSegments(text)) {
+  for (const segment of parseRawSegments(text, Number.POSITIVE_INFINITY)) {
     if (segment.kind === 'expr') {
       seen.add(segment.key);
     }

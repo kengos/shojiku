@@ -1077,6 +1077,8 @@ export const en: LanguageCatalog = {
     'panel.contentMode.text': 'Static text',
     'panel.contentMode.image': 'Fixed image',
     'panel.contentMode.data': 'Data binding',
+    'panel.contentMode.refused':
+      "This item can't be switched: its `bindings:` or `data:` is not written as a map, or it shares a value with another item through a YAML anchor or alias.",
     'panel.field.text': 'Text',
     'panel.field.text.keys': 'Enter for a line break · {mod}Enter to finish',
     'panel.field.dataKey': 'Data key',

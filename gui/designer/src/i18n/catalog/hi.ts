@@ -834,6 +834,8 @@ export const hi: LanguageCatalog = {
     'panel.contentMode.text': 'स्थिर पाठ',
     'panel.contentMode.image': 'स्थिर छवि',
     'panel.contentMode.data': 'डेटा बाइंडिंग',
+    'panel.contentMode.refused':
+      'यह आइटम बदला नहीं जा सकता: इसका `bindings:` या `data:` मैप के रूप में नहीं लिखा है, या यह YAML एंकर या एलियास के ज़रिए किसी दूसरे आइटम के साथ मान साझा करता है।',
     'panel.field.text': 'पाठ',
     'panel.field.text.keys': 'नई पंक्ति के लिए Enter · पूरा करने के लिए {mod}Enter',
     'panel.field.dataKey': 'डेटा कुंजी',

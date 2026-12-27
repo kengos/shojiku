@@ -10,7 +10,7 @@
 // charset filter and shows no second section, because the declaration it would
 // need is a parse error there. Picking a row only reports WHICH field was
 // picked and from which section; how that becomes wire is the pure
-// `planChipInsert`'s call.
+// `planReference`'s call.
 
 import { useI18n } from '../i18n/context';
 import type { PickerOption } from '../panel/pickerModel';

@@ -21,7 +21,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useI18n } from '../i18n/context';
 import type { ChipContext } from '../text/chipContext';
-import { planChipInsert } from '../text/declMint';
+import { planReference } from '../text/declMint';
 import type { PendingDecl } from '../text/declModel';
 import { InsertFieldMenu } from '../text/InsertFieldMenu';
 import { FIELD_LABEL, INPUT } from '../ui/chrome';
@@ -88,14 +88,17 @@ export function LinkUrlField(props: LinkUrlFieldProps) {
   // Read at pick time from the LIVE input, never from a value captured when
   // this component rendered — the text has moved on with every keystroke since.
   const insert = (el: HTMLInputElement, key: string, documentScoped: boolean) => {
-    const planned = planChipInsert(key, documentScoped, {
-      scope: chips.scope,
-      declared: chips.declared,
-      pending,
-      text: el.value,
-      offeredKeys: [...chips.options, ...chips.documentOptions].map((row) => row.key),
-      otherNames,
-    });
+    const planned = planReference(
+      { key, scope: documentScoped ? 'document' : null },
+      {
+        scope: chips.scope,
+        declared: chips.declared,
+        pending,
+        text: el.value,
+        offeredKeys: [...chips.options, ...chips.documentOptions].map((row) => row.key),
+        otherNames,
+      },
+    );
     const decl = planned.decl;
     if (decl !== null) {
       setPending((staged) => [...staged, decl]);
