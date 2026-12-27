@@ -201,9 +201,9 @@ in that mapping are deliberate:
   whose unset value depends on something else (`columnGap` takes `gap`)
   carries none and is listed there with the reason. So a new optional key
   has to be placed, unless its name is one that means the same everywhere
-  (`id`, `style`, `visible`) or its whole shape is listed. The value is for showing: writing it into a
-  template can add a warning, or an error for a table column's `type` beside
-  `cell`. A test lays out a template with each key unset, at its
+  (`id`, `style`, `visible`) or its whole shape is listed. The value is for showing:
+  writing it into a template can add a warning, or an error for a table
+  column's `type` beside `cell`. A test lays out a template with each key unset, at its
   stated value and at another one, which holds the table to the engine.
 - **`x-shojiku-style-keys` says that a key changes something; further
   keywords narrow that** (`reference/facts/effects.rs`, which also names
