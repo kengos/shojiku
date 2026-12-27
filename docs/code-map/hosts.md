@@ -137,6 +137,9 @@ false`), no clap.
   `-not-inherited`, `-ignores-padding`, `-value-capabilities`,
   `-style-capabilities` — and `merge`, which writes them and returns
   the addresses that named no node.
+  `facts/surfaces.rs` — the nodes a `style:` is written on, each with its
+  `Surface`, and the keywords about its style keys. `facts/drawing.rs`
+  (tests only) — one item per surface, laid out to compare what is drawn.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
   `UNSTATED_ANYWHERE`: the optional keys with no one value, with why;
@@ -147,8 +150,7 @@ false`), no clap.
   or a smaller one (vertical text only, inert values, decoration only, not
   inherited) and where padding is ignored; its header lists the exceptions
   it does not state; layout does not read it.
-  `effects/tests.rs` holds one item per surface and compares what is drawn
-  with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
+  `effects/tests.rs` compares what each surface draws with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
   inert values), `effects/tests/reach.rs` (padding, opacity, inheritance).
   `facts/refs.rs` — `RefKind` (item / style / format / dataKey), the named
   references, every `styleNames`/`alternateStyleNames` list by name, and

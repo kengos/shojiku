@@ -7,6 +7,7 @@ use super::*;
 use crate::CAPABILITIES;
 use crate::reference::CATALOG;
 use crate::reference::annotations::nodes;
+use shojiku_core::{ItemKind, StyleKey};
 use std::collections::BTreeSet;
 
 fn catalog() -> Value {
