@@ -44,6 +44,8 @@ export interface DefsRestructureOptions {
   /** The host manages the sample data itself (a mounted host): a rename /
    * delete leaves it as it is. */
   readonly sampleReadOnly: boolean;
+  /** Say that a YAML alias is the cause of a refusal (`hooks/useEditNotice`). */
+  readonly refuseAliased: () => void;
 }
 
 export function useDefsRestructure({
@@ -52,6 +54,7 @@ export function useDefsRestructure({
   defs,
   maxBytes,
   sampleReadOnly,
+  refuseAliased,
 }: DefsRestructureOptions): DefsRestructure {
   const commitSamples = (next: SampleSet) => {
     if (!sampleReadOnly && next !== sample.sampleSet) {
@@ -73,11 +76,15 @@ export function useDefsRestructure({
   // was.
   const apply = (plan: RestructurePlan): RestructureRefusal | null => {
     if (!plan.ok) {
+      if (plan.reason === 'aliased') {
+        refuseAliased();
+      }
       return plan.reason;
     }
     const step = { companion: plan.edits, effect: plan.effect };
-    if (!editor.applyAll(plan.templateOps, step).ok) {
-      return 'too_large';
+    const result = editor.applyAll(plan.templateOps, step);
+    if (!result.ok) {
+      return result.error.code === 'aliased' ? 'aliased' : 'too_large';
     }
     commitSamples(plan.sampleSet);
     return null;

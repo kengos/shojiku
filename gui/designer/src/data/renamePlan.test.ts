@@ -21,7 +21,7 @@ import { MAX_DEFS_EDITS } from './defsPlan';
 import { type DefsNode, readDefsTree } from './defsTree';
 import { SELECTION_SEP } from './editorModel';
 import { readDataRefs } from './refs/walk';
-import { applyScratch, planRename, type RestructureInput, renameRefusal } from './renamePlan';
+import { planRename, type RestructureInput, renameRefusal } from './renamePlan';
 import { findNode } from './treeModel';
 
 const DEFS = `type: object
@@ -324,14 +324,6 @@ describe('planRename — refusals (nothing is planned)', () => {
       ok: false,
       reason: 'too_large',
     });
-  });
-});
-
-describe('applyScratch', () => {
-  it('answers null for text that does not parse or a batch the editor refuses', () => {
-    expect(applyScratch(': [', [{ op: 'removeKey', keys: ['a'] }], 1_048_576)).toBeNull();
-    expect(applyScratch('a: 1\n', [{ op: 'removeKey', keys: ['missing'] }], 1_048_576)).toBeNull();
-    expect(applyScratch('a: 1\n', [], 1)).toBe('a: 1\n');
   });
 });
 

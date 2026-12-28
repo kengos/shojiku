@@ -64,7 +64,8 @@ import { boldOp, readRecommended, rowTitleOp, textAlignOp } from '../data/recomm
 import { refsUnder } from '../data/refs/match';
 import { type DataRef, DOCUMENT_OWNER } from '../data/refs/types';
 import { readDataRefs } from '../data/refs/walk';
-import { applyScratch, planRename, type RestructureInput } from '../data/renamePlan';
+import { planRename, type RestructureInput } from '../data/renamePlan';
+import { applyScratch } from '../data/scratch';
 import { findNode } from '../data/treeModel';
 import { exampleOp, placeholderOp, rangeOp } from '../data/valueRules';
 import type { EngineTransport } from '../engine/transport';
@@ -480,7 +481,8 @@ describe('a rename cascade, read by the real engine', () => {
       if (!plan.ok) {
         throw new Error(plan.reason);
       }
-      const template = applyScratch(CENSUS, plan.templateOps, 1_048_576) ?? '';
+      const scratch = applyScratch(CENSUS, plan.templateOps, 1_048_576);
+      const template = scratch.ok ? scratch.text : '';
       const defs = applyDefinitionOps(CENSUS_DEFS, plan.edits);
       const params = plan.sampleSet.variants[0]?.text ?? '';
       expect(template).not.toBe(CENSUS);

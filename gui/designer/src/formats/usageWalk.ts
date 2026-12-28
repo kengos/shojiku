@@ -6,7 +6,7 @@
 // Split out because the walk carries that context through every arm while the
 // entry point only needs the roots.
 
-import { ARRAY_SOURCE_TYPES, bindingKey, bindingScope } from '../palette/bindingRefs';
+import { bindingKey, bindingScope, declarationFrame, rowFrame } from '../palette/bindingRefs';
 import type { PaletteGroup } from '../palette/model';
 import { MAX_USAGE_DEPTH, MAX_USAGE_NODES } from '../styles/usage';
 import { type Declaration, narrowDeclarations } from '../text/declModel';
@@ -120,19 +120,41 @@ function scanText(walk: Walk, text: string, site: Site, keys: readonly string[])
   }
 }
 
-/** The scope and declarations this map's CHILDREN see: an array source opens a
- * row scope under its sub-template keys, and an ITEM (anything carrying a
- * `type:`) serves its own `bindings:` map to every string beneath it — spans
- * included, exactly as the engine's declaration resolution does. */
-function inner(map: Record<string, unknown>, site: Site): Pick<Site, 'scope' | 'decls'> {
+/** What a map's CHILDREN see. */
+interface Inner {
+  /** The rows its sub-template keys read (the scope around it if it opens none). */
+  readonly rows: string | null;
+  /** Where its `bindings:` entries resolve. */
+  readonly declared: string | null;
+  readonly decls: ReadonlyMap<string, Declaration>;
+}
+
+/** An array source opens a row scope, and an ITEM (anything carrying a `type:`)
+ * serves its own `bindings:` map to every string beneath it — spans included,
+ * exactly as the engine's declaration resolution does. */
+function inner(map: Record<string, unknown>, site: Site): Inner {
   if (typeof map.type !== 'string') {
-    return { scope: site.scope, decls: site.decls };
+    return { rows: site.scope, declared: site.scope, decls: site.decls };
   }
-  const key = bindingKey(map.data);
+  const ambient = site.scope === null ? [] : site.scope.split('.');
   return {
-    scope: ARRAY_SOURCE_TYPES.has(map.type) && key !== undefined ? key : site.scope,
+    rows: scopeOf(rowFrame(map.type, map.data, ambient) ?? ambient),
+    declared: scopeOf(declarationFrame(map.type, map.data, ambient)),
     decls: narrowDeclarations(map.bindings),
   };
+}
+
+/** A frame as the scope name the definitions view files an array group under. */
+function scopeOf(frame: readonly string[]): string | null {
+  return frame.length === 0 ? null : frame.join('.');
+}
+
+/** The scope the value under `key` resolves in. */
+function childScope(key: string, context: Inner, site: Site): string | null {
+  if (SCOPE_KEYS.has(key)) {
+    return context.rows;
+  }
+  return key === 'bindings' ? context.declared : site.scope;
 }
 
 /** Walk a materialized value, recording `format:` and chip references. A map
@@ -173,14 +195,14 @@ export function walkValue(walk: Walk, value: unknown, site: Site): void {
     if (key === FORMAT_KEY) {
       continue;
     }
-    const scope = SCOPE_KEYS.has(key) ? context.scope : site.scope;
+    const scope = childScope(key, context, site);
     const at: Site = {
-      ...context,
+      decls: context.decls,
       path: `${site.path}.${key}`,
       depth: site.depth + 1,
       addressable: site.addressable && SAFE_SEGMENT.test(key),
       scope,
-      scopes: scopesFor(scope, context.scope),
+      scopes: scopesFor(scope, context.rows),
     };
     if (typeof child === 'string') {
       scanText(walk, child, { ...at, path: site.path }, [key]);

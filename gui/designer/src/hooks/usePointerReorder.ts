@@ -105,9 +105,8 @@ export function usePointerReorder<K, D, R>({
       if (!event.isPrimary) {
         return;
       }
-      // Guarded: a test DOM may have no pointer capture; in a real browser this
-      // keeps the move/up stream on the pressed element while the pointer travels.
-      event.currentTarget.setPointerCapture?.(event.pointerId);
+      // Keeps the move/up stream on the pressed element while the pointer travels.
+      event.currentTarget.setPointerCapture(event.pointerId);
       const start = along(axis, pointOf(event));
       setSession({ key, pointerId: event.pointerId, start, moved: null });
     },

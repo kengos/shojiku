@@ -41,8 +41,8 @@ export interface CanvasAreaProps {
    * scales, the transport status and the canvas scroll ref. */
   readonly session: PreviewSession;
   readonly onContextMenu: (path: string, x: number, y: number) => void;
-  /** Why the last copy (⌘D / block insert) did not happen — a catalog key. */
-  readonly copyNotice: string | null;
+  /** Why the last edit did not happen (`useEditNotice`) — a catalog key. */
+  readonly editNotice: string | null;
 }
 
 export function CanvasArea({
@@ -59,7 +59,7 @@ export function CanvasArea({
   treeView,
   session,
   onContextMenu,
-  copyNotice,
+  editNotice,
 }: CanvasAreaProps) {
   const { t } = useI18n();
   // Locals, not property reads: memo dependencies must be the stable callback
@@ -97,7 +97,7 @@ export function CanvasArea({
         image={image}
         pdf={pdf}
         treeView={treeView}
-        copyNotice={copyNotice}
+        editNotice={editNotice}
       />
       <div className="flex min-h-0 flex-1">
         {pageCount >= 2 ? (

@@ -159,6 +159,30 @@ describe('renameFormatOps', () => {
       reason: 'duplicate_name',
     });
   });
+
+  it('names the first reason in one order: the name, the references, the text, the size', () => {
+    const full = { textBytes: 1_000, maxBytes: 1_000 };
+    const reasonOf = (
+      name: string,
+      names: readonly string[],
+      refs: readonly FormatRef[],
+      truncated = false,
+    ) => {
+      const plan = renameFormatOps('a', name, names, usage({ a: [...refs] }, truncated), full);
+      return plan.ok ? null : plan.reason;
+    };
+    const lost = { ...CHIP, addressable: false };
+    const many = Array.from({ length: MAX_BATCH_OPS }, () => lost);
+    expect(reasonOf('', ['a', ''], many, true)).toBe('empty_name');
+    expect(reasonOf('currency', ['a', 'currency'], many, true)).toBe('duplicate_name');
+    expect(reasonOf('currency', ['a'], many, true)).toBe('reserved_name');
+    expect(reasonOf('symbol', ['a'], many, true)).toBe('ambiguous_name');
+    expect(reasonOf('締め日', ['a'], many, true)).toBe('truncated_usage');
+    expect(reasonOf('締め日', ['a'], many)).toBe('batch_too_large');
+    expect(reasonOf('締め日', ['a'], [lost])).toBe('unaddressable_ref');
+    expect(reasonOf('締め日', ['a'], [CHIP])).toBe('unwritable_in_text');
+    expect(reasonOf('締め日', ['a'], [BINDING])).toBe('document_too_large');
+  });
 });
 
 describe('deleteFormatOps', () => {

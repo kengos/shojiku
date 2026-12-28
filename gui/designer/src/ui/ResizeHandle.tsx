@@ -72,9 +72,9 @@ export function ResizeHandle({
       return;
     }
     event.preventDefault();
-    // Guarded: a test DOM may have no pointer capture; a real browser keeps the
-    // move/up stream on this element while the pointer travels over the canvas.
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    // Keeps the move/up stream on this element while the pointer travels over
+    // the canvas.
+    event.currentTarget.setPointerCapture(event.pointerId);
     session.current = { startX: event.clientX, startWidth: width, width };
   };
 

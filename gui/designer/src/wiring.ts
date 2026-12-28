@@ -8,16 +8,16 @@
 // Designer-local dialog state — stays here, as do the cross-concern values the
 // shell children thread. The shell children stay presentational.
 
-import type { Op } from '@shojiku/designer-core';
-import { useCallback } from 'react';
 import { useAdvisories } from './hooks/useAdvisories';
 import { useBlocks } from './hooks/useBlocks';
 import { useCanvasWiring } from './hooks/useCanvasWiring';
 import { useChromeDialogs } from './hooks/useChromeDialogs';
 import { useContainerMarks } from './hooks/useContainerMarks';
 import { useCopilot } from './hooks/useCopilot';
+import { useDiagnosticFix } from './hooks/useDiagnosticFix';
 import { useDocumentCore } from './hooks/useDocumentCore';
 import { useDocViews } from './hooks/useDocViews';
+import { useEditNotice } from './hooks/useEditNotice';
 import { useEditorPrefs } from './hooks/useEditorPrefs';
 import { useInsertActions } from './hooks/useInsertActions';
 import { useMultiSelect } from './hooks/useMultiSelect';
@@ -81,6 +81,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     paletteGroups: defs.paletteGroups,
     workshop: sample.workshop,
   });
+  const notice = useEditNotice(editor);
   const selectionOps = useSelectionOps({
     editor,
     deselectClearing: multi.deselectClearing,
@@ -88,23 +89,18 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     dataViewOpenRef: views.dataViewOpenRef,
     closeDocView: views.closeDocView,
     closeDataView: views.closeDataView,
+    refuseCopy: notice.refuseCopy,
   });
-  // After the selection ops: a block insert reports a refused copy through
-  // the same notice ⌘D does.
   const blocks = useBlocks({
     blocks: hostBlocks,
     onBlocksChange,
     editor,
     multiSel: multi.multiSel,
     previewRef: inserts.previewRef,
-    refuseCopy: selectionOps.refuseCopy,
+    refuseCopy: notice.refuseCopy,
   });
 
-  // A diagnostics quick-fix: the fix model already built the op batch; one
-  // transactional `applyAll` lands it as a single undo step. Diagnostics re-derive
-  // on the next render, so the fixed row drops on its own — no manual refresh.
-  const { applyAll } = editor;
-  const applyDiagnosticFix = useCallback((ops: readonly Op[]) => void applyAll(ops), [applyAll]);
+  const applyDiagnosticFix = useDiagnosticFix(editor.applyAll);
 
   const marks = useContainerMarks({
     selection: editor.selection,
@@ -163,6 +159,7 @@ export function useDesignerWiring(props: DesignerProps): DesignerWiring {
     inserts,
     blocks,
     selectionOps,
+    notice,
     marks,
     save,
     tutorial,

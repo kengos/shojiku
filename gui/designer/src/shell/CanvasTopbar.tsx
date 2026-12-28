@@ -1,5 +1,5 @@
 // The canvas topbar: the breadcrumb, the placement chip, and the transient
-// copy/pdf/image notices. Every string it renders is a CATALOG key — never document
+// edit/pdf/image notices. Every string it renders is a CATALOG key — never document
 // content and never engine text (a failed render's reasons stay in the
 // diagnostics panel below the canvas).
 
@@ -13,6 +13,7 @@ import { useI18n } from '../i18n/context';
 import { Breadcrumb } from '../tree/Breadcrumb';
 import type { TreeView } from '../tree/model';
 import { BTN } from '../ui/chrome';
+import { NoticePill } from '../ui/NoticePill';
 
 /** The placement chip's catalog key for a classification (movable place,
  * reorderable place, or the fixed reason — one flat key namespace). */
@@ -22,18 +23,14 @@ function placeKey(ability: Manipulation): string {
     : `canvas.place.${ability.place}`;
 }
 
-/** The notice pill shared by the copy, pdf and image `<output>`s. */
-const NOTICE =
-  'shrink-0 rounded-md border border-border bg-warn-bg px-2 py-px text-sm whitespace-nowrap text-warn-text';
-
 export interface CanvasTopbarProps {
   readonly editor: EditorController;
   readonly multi: MultiSelect;
   readonly image: ImageImport;
   readonly pdf: PdfAction;
   readonly treeView: TreeView | null;
-  /** Why the last copy (⌘D / block insert) did not happen — `useCopyNotice`. */
-  readonly copyNotice: string | null;
+  /** Why the last edit did not happen — `useEditNotice`. */
+  readonly editNotice: string | null;
 }
 
 export function CanvasTopbar({
@@ -42,7 +39,7 @@ export function CanvasTopbar({
   image,
   pdf,
   treeView,
-  copyNotice,
+  editNotice,
 }: CanvasTopbarProps) {
   const { t } = useI18n();
   // Locals, not property reads: narrowing follows a local binding.
@@ -82,15 +79,15 @@ export function CanvasTopbar({
           {t(chipKey)}
         </output>
       ) : null}
-      {copyNotice !== null ? (
-        // A refused copy changes nothing on the page, so this is the only
-        // answer the key press gets — a catalog string, never document text.
-        <output className={NOTICE}>{t(copyNotice)}</output>
+      {editNotice !== null ? (
+        // A refused edit changes nothing on the page, so this is the only
+        // answer the action gets — a catalog string, never document text.
+        <NoticePill>{t(editNotice)}</NoticePill>
       ) : null}
       {pdf.pdfNotice !== null ? (
         // The PDF action's transient state (rendering / failed) — a
         // localized catalog string, never engine text.
-        <output className={NOTICE}>{t(pdf.pdfNotice)}</output>
+        <NoticePill>{t(pdf.pdfNotice)}</NoticePill>
       ) : null}
       {imageNotice !== null ? (
         // The last image-import result (downscaled / refused / over-cap) —
@@ -98,7 +95,7 @@ export function CanvasTopbar({
         // An over-cap refusal offers the raise here (no image is present
         // yet, so the headroom indicator is not shown to carry it).
         <span className="inline-flex items-center gap-1">
-          <output className={NOTICE}>{t(imageNotice)}</output>
+          <NoticePill>{t(imageNotice)}</NoticePill>
           {imageNotice === 'image.notice.overCap' && nextCap !== null ? (
             <button type="button" className={BTN} onClick={() => image.applyRaisedCap(nextCap)}>
               {t('image.headroom.raise')}

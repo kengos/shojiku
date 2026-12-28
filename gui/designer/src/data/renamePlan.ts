@@ -9,7 +9,7 @@
 // against `MAX_PARAMS_BYTES`, the definitions against the definitions cap. The
 // rename itself only ever names the node by its keys path from the tree walk.
 
-import { Editor, MAX_TEMPLATE_BYTES, type Op } from '@shojiku/designer-core';
+import { MAX_TEMPLATE_BYTES, type Op } from '@shojiku/designer-core';
 import { MAX_PARAMS_BYTES } from '../sample/model';
 import { renameSampleKey } from '../sample/rekey';
 import type { SampleSet } from '../sample/variants';
@@ -21,6 +21,7 @@ import type { DefsNode } from './defsTree';
 import { refsUnder, relativeKey } from './refs/match';
 import { type RewriteRefusal, rewritePlan } from './refs/rewrite';
 import type { RefIndex } from './refs/types';
+import { applyScratch } from './scratch';
 
 /** Everything a rename / delete reads, as it is NOW. */
 export interface RestructureInput {
@@ -38,7 +39,14 @@ export interface RestructureInput {
 }
 
 export type RestructureRefusal =
-  AddFieldRefusal | RewriteRefusal | 'same_name' | 'walk_truncated' | 'too_large' | 'edit_cap';
+  | AddFieldRefusal
+  | RewriteRefusal
+  | 'same_name'
+  | 'walk_truncated'
+  | 'too_large'
+  | 'edit_cap'
+  /** The template or the definitions refused it because of a YAML alias. */
+  | 'aliased';
 
 /** A planned rename / delete: what each document becomes. */
 export interface Restructure {
@@ -54,8 +62,6 @@ export interface Restructure {
 export type RestructurePlan =
   | ({ readonly ok: true } & Restructure)
   | { readonly ok: false; readonly reason: RestructureRefusal };
-
-const bytes = (text: string): number => new TextEncoder().encode(text).length;
 
 /** The refusals a typed name earns before anything is planned — cheap enough
  * to run on every keystroke (the name rules, an unchanged or taken name, and
@@ -93,20 +99,6 @@ function templateHalf(
   return plan.ok ? { ops: plan.ops, reason: null } : { ops: [], reason: plan.reason };
 }
 
-/** The text after `ops` on a scratch editor, or `null` when the text does not
- * parse or the batch is refused. */
-export function applyScratch(text: string, ops: readonly Op[], maxBytes: number): string | null {
-  if (ops.length === 0) {
-    return text;
-  }
-  try {
-    const scratch = Editor.create(text, { maxBytes });
-    return scratch.applyAll(ops).ok ? scratch.text() : null;
-  } catch {
-    return null;
-  }
-}
-
 /** `set` with `rewrite` applied to every variant's text; the same set (and the
  * same variant objects) where nothing changed. */
 export function mapVariants(
@@ -139,8 +131,8 @@ function cascadePlan(
     } {
   const template = templateHalf(input.refs, node, name);
   const result = applyScratch(input.templateText, template.ops, input.maxBytes);
-  if (result === null || bytes(result) > input.maxBytes) {
-    return { ok: false, reason: 'too_large' };
+  if (!result.ok) {
+    return result;
   }
   const sampleSet = mapVariants(input.sampleSet, (text) =>
     renameSampleKey(text, node.keysPath, name),
@@ -174,8 +166,8 @@ export function planRename(input: RestructureInput, node: DefsNode, name: string
   }
   const renamed = { op: 'renameKey', keys: node.keysPath, to: name } as const;
   const defs = applyScratch(input.definitions, [renamed], MAX_TEMPLATE_BYTES);
-  if (defs === null || bytes(defs) > MAX_TEMPLATE_BYTES) {
-    return { ok: false, reason: 'too_large' };
+  if (!defs.ok) {
+    return defs;
   }
   const parent = node.keysPath.slice(0, -1);
   const effect: DefsEffect = { kind: 'rename', parent, from: node.name, to: name };

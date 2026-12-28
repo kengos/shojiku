@@ -48,25 +48,6 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
   globalThis.ResizeObserver = ResizeObserverShim as unknown as typeof ResizeObserver;
 }
 
-// jsdom ships no PointerEvent: RTL's `fireEvent.pointerDown(el, { pointerId,
-// clientY })` would fall back to the bare Event constructor and silently DROP
-// those fields, so the drag tests would exercise nothing. A MouseEvent-based
-// shim keeps the coordinate init and carries the pointer fields through.
-if (typeof window !== 'undefined' && typeof window.PointerEvent === 'undefined') {
-  class PointerEventShim extends window.MouseEvent {
-    readonly pointerId: number;
-    readonly isPrimary: boolean;
-    readonly pointerType: string;
-    constructor(type: string, init: PointerEventInit = {}) {
-      super(type, init);
-      this.pointerId = init.pointerId ?? 0;
-      this.isPrimary = init.isPrimary ?? false;
-      this.pointerType = init.pointerType ?? 'mouse';
-    }
-  }
-  window.PointerEvent = PointerEventShim as unknown as typeof PointerEvent;
-}
-
 // jsdom's `setPointerCapture` accepts only the id of the one mouse it models and
 // throws for every other pointer, because a dispatched event presses nothing.
 // The drag tests press with ids of their own, so capture does nothing here. A
