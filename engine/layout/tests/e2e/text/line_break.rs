@@ -160,6 +160,44 @@ sections:
     );
 }
 
+/// A params text in a box that fits five full-width characters per line
+/// (per column when `style` makes it vertical).
+fn leader_run(style: &str) -> String {
+    format!(
+        r#"
+page: {{ margin: 0 }}
+sections:
+  body:
+    type: flow
+    box: {{ x: 0, y: 0, w: 500, h: 500 }}
+    items:
+      - type: text
+        data: {{ key: t }}
+        box: {{ w: 50, h: 50 }}
+        style: {{ fontSize: 10, lineHeight: 1.0, fontFamily: biz-ud-gothic{style} }}
+"#
+    )
+}
+
+#[test]
+fn a_line_with_no_allowed_break_is_cut_at_the_box() {
+    // The first break moves back to between 目 and 次. The leader dots
+    // after it hold no allowed break, so that line and the next stay cut
+    // where the box ends.
+    for style in ["", ", writingMode: vertical_rl"] {
+        let (doc, diags) = run(
+            &leader_run(style),
+            json!({ "t": "目次・・・・・・・・・・・・１" }),
+        );
+        assert!(!diags.has_errors());
+        assert_eq!(
+            line_texts(text_blocks(&doc.pages[0])[0]),
+            vec!["目", "次・・・・・・・・", "・・・・１"],
+            "{style}"
+        );
+    }
+}
+
 /// One flow text item at a fixed narrow width. The e2e font store carries
 /// only the ja pack, so Thai draws as `.notdef` — deliberately not relied
 /// on: the assertions below hold for any advance that pkg face gives it.
