@@ -451,6 +451,9 @@ platform binaries.
 
 ### Fixed
 
+- **The key descriptions of `borderColor` say that a side left out of the map
+  is black**, not that it has no colour. Those of `borderStyle`'s sides now
+  say that a side left out is `solid`. Rendering has not changed.
 - **A template name the file system cannot look up is a failed result in the
   Ruby, Python and Java SDKs.** Some raised an exception from `generate`: in
   Ruby a very long name, a link that never ends, and text in a broken or

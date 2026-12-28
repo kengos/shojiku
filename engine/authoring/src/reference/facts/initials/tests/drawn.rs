@@ -344,6 +344,27 @@ sections: { body: { type: flow,  items: [{ type: text, text: a }] } }"##,
     ),
 ];
 
+/// Keys whose unset value a grid box sets in its own code, apart from the
+/// flex box's. `alignItems` needs two heights in one row, `justifyContent`
+/// tracks that leave width over, and `gap` two rows and two columns.
+const GRID_CASES: [(&str, &str, &str); 3] = [
+    (
+        "OptBox.alignItems",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { KEY type: grid, columns: 2, w: 200 }, items: [{ type: text, text: a, style: { borderWidth: 1 } }, { type: rect, box: { w: 20, h: 40 } }] }] } }"##,
+        r##"center"##,
+    ),
+    (
+        "OptBox.justifyContent",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { KEY type: grid, columns: [50, 50], w: 200 }, items: [{ type: text, text: a }, { type: text, text: bbb }] }] } }"##,
+        r##"end"##,
+    ),
+    (
+        "OptBox.gap",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { KEY type: grid, columns: 2, w: 200 }, items: [{ type: text, text: a }, { type: text, text: bbb }, { type: text, text: a }] }] } }"##,
+        r##"5"##,
+    ),
+];
+
 /// The one key whose other value stops the drawing here: a table longer than
 /// the page that may not break is refused with `RowOverflow`.
 const REFUSED: &str = "Item.table.autoPageBreak";
@@ -369,6 +390,39 @@ fn drawn(template: &str, entry: &str) -> Result<String, String> {
     Ok(inspect_json(&prepared).expect("the layout serializes"))
 }
 
+/// Lays out one case with its key unset, at its stated value and at the
+/// other one, and pushes what disagrees into `wrong`.
+fn compare(
+    stated: &[(&str, Value)],
+    (node, template, other): (&str, &str, &str),
+    wrong: &mut Vec<String>,
+) {
+    let (_, value) = stated
+        .iter()
+        .find(|(name, _)| *name == node)
+        .unwrap_or_else(|| panic!("`{node}` is not stated"));
+    let key = node.rsplit('.').next().expect("a key");
+    let unset = drawn(template, "");
+    let initial = drawn(template, &format!("{key}: {value},"));
+    for refused in [&unset, &initial]
+        .into_iter()
+        .filter_map(|r| r.as_ref().err())
+    {
+        wrong.push(format!("`{node}` is refused: {refused}"));
+    }
+    if unset != initial {
+        wrong.push(format!("`{node}`: unset is not {value}"));
+    }
+    let changed = drawn(template, &format!("{key}: {other},"));
+    if let Err(refused) = &changed {
+        assert_eq!(node, REFUSED, "{refused}");
+        assert!(refused.contains("RowOverflow"), "{refused}");
+    }
+    if unset == changed {
+        wrong.push(format!("`{node}`: {other} changes nothing"));
+    }
+}
+
 #[test]
 fn leaving_a_key_out_draws_what_its_stated_value_draws() {
     let stated = stated();
@@ -378,31 +432,18 @@ fn leaving_a_key_out_draws_what_its_stated_value_draws() {
     }
     assert_eq!(covered.len(), stated.len());
     let mut wrong = Vec::new();
-    for (node, template, other) in CASES {
-        let (_, value) = stated
-            .iter()
-            .find(|(name, _)| *name == node)
-            .unwrap_or_else(|| panic!("`{node}` is not stated"));
-        let key = node.rsplit('.').next().expect("a key");
-        let unset = drawn(template, "");
-        let initial = drawn(template, &format!("{key}: {value},"));
-        for refused in [&unset, &initial]
-            .into_iter()
-            .filter_map(|r| r.as_ref().err())
-        {
-            wrong.push(format!("`{node}` is refused: {refused}"));
-        }
-        if unset != initial {
-            wrong.push(format!("`{node}`: unset is not {value}"));
-        }
-        let changed = drawn(template, &format!("{key}: {other},"));
-        if let Err(refused) = &changed {
-            assert_eq!(node, REFUSED, "{refused}");
-            assert!(refused.contains("RowOverflow"), "{refused}");
-        }
-        if unset == changed {
-            wrong.push(format!("`{node}`: {other} changes nothing"));
-        }
+    for case in CASES {
+        compare(&stated, case, &mut wrong);
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn leaving_a_key_out_of_a_grid_box_draws_what_its_stated_value_draws() {
+    let stated = stated();
+    let mut wrong = Vec::new();
+    for case in GRID_CASES {
+        compare(&stated, case, &mut wrong);
     }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }

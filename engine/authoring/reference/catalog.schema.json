@@ -218,7 +218,7 @@
       ]
     },
     "BorderColor": {
-      "description": "A border colour: one `#rrggbb` string for all four sides, or a map naming `top`, `right`, `bottom` and `left` individually. An unset side in the map inherits nothing — it simply has no colour of its own.",
+      "description": "A border colour: one `#rrggbb` string for all four sides, or a map naming `top`, `right`, `bottom` and `left` individually. A map replaces the whole value a named style gives, so a side left out of it is black.",
       "oneOf": [
         {
           "type": "string",
@@ -228,25 +228,25 @@
           "additionalProperties": false,
           "properties": {
             "bottom": {
-              "description": "The bottom side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
+              "description": "The bottom side's border colour, as an `#rrggbb` string. Unset, that side is black.",
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "left": {
-              "description": "The left side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
+              "description": "The left side's border colour, as an `#rrggbb` string. Unset, that side is black.",
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "right": {
-              "description": "The right side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
+              "description": "The right side's border colour, as an `#rrggbb` string. Unset, that side is black.",
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
             },
             "top": {
-              "description": "The top side's border colour, as an `#rrggbb` string. Unset, that side has no colour of its own.",
+              "description": "The top side's border colour, as an `#rrggbb` string. Unset, that side is black.",
               "type": "string",
               "x-shojiku-initial": "#000000",
               "x-shojiku-value-kind": "color"
@@ -267,22 +267,22 @@
           "properties": {
             "bottom": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The bottom side's stroke pattern: one `BorderStyleKind` keyword.",
+              "description": "The bottom side's stroke pattern: one `BorderStyleKind` keyword. Unset, that side is `solid`.",
               "x-shojiku-initial": "solid"
             },
             "left": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The left side's stroke pattern: one `BorderStyleKind` keyword.",
+              "description": "The left side's stroke pattern: one `BorderStyleKind` keyword. Unset, that side is `solid`.",
               "x-shojiku-initial": "solid"
             },
             "right": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The right side's stroke pattern: one `BorderStyleKind` keyword.",
+              "description": "The right side's stroke pattern: one `BorderStyleKind` keyword. Unset, that side is `solid`.",
               "x-shojiku-initial": "solid"
             },
             "top": {
               "$ref": "#/$defs/BorderStyleKind",
-              "description": "The top side's stroke pattern: one `BorderStyleKind` keyword.",
+              "description": "The top side's stroke pattern: one `BorderStyleKind` keyword. Unset, that side is `solid`.",
               "x-shojiku-initial": "solid"
             }
           },
