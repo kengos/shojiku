@@ -13,10 +13,11 @@
 // offers is `panel/FormatRow`.
 
 import { useState } from 'react';
+import { refusalKeyUnderBar } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog, PatternProbe, ProbeResult } from '../engine/types';
 import { type FormatEntry, readFormatsView } from '../formats/model';
-import { type FormatOpPlan, type FormatOpRefusal, REFUSAL_MESSAGE_KEY } from '../formats/plan';
+import { type FormatOpPlan, REFUSAL_MESSAGE_KEY } from '../formats/plan';
 import { deleteFormatOps, renameFormatOps } from '../formats/refOps';
 import type { FormatUsage } from '../formats/usage';
 import { useI18n } from '../i18n/context';
@@ -51,7 +52,7 @@ export function FormatsManager({
   maxBytes,
 }: FormatsManagerProps) {
   const { t } = useI18n();
-  const [notice, setNotice] = useState<FormatOpRefusal | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [open, setOpen] = useState<{ readonly name: string; readonly mode: FormatRowMode } | null>(
     null,
   );
@@ -65,10 +66,17 @@ export function FormatsManager({
 
   const run = (plan: FormatOpPlan, onDone: () => void) => {
     if (!plan.ok) {
-      setNotice(plan.reason);
+      setNotice(REFUSAL_MESSAGE_KEY[plan.reason]);
       return;
     }
-    controller.applyAll(plan.ops);
+    const result = controller.applyAll(plan.ops);
+    if (!result.ok) {
+      // A refused edit leaves the row open with what was typed. The bar above
+      // the view names an alias (`hooks/useEditNotice`); the line here says
+      // any other reason.
+      setNotice(refusalKeyUnderBar(result.error.code));
+      return;
+    }
     setNotice(null);
     onDone();
   };
@@ -90,7 +98,7 @@ export function FormatsManager({
     <section className="mb-4">
       {notice !== null ? (
         <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-          {t(REFUSAL_MESSAGE_KEY[notice])}
+          {t(notice)}
         </output>
       ) : null}
       <h4 className={SECTION_TITLE}>{t('formats.registryTitle')}</h4>

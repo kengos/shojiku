@@ -645,6 +645,18 @@ platform binaries.
   format), it now says so in a bar above the page, the settings or the data
   items.
 
+- **A form in the Designer stays open when its edit is refused.** The form
+  that adds a data item, the forms that add or edit a display format or a
+  named style, the one that registers a style from the selection, and the rows
+  that rename or delete a format or a style closed after an edit the document
+  refused, so what was typed was lost. The form that adds a data item also
+  left a selection on an item that was not added. Each now stays open with
+  what was typed. A dialog says the reason itself: that a YAML alias shares
+  the value, or that the document did not accept the edit. Outside a dialog, a
+  YAML alias is named in the bar above the settings or the data items, and a
+  full edit list in the status line of the data items, both as before. The
+  lists of formats and styles say any other reason in their own line.
+
 - **Moving an item in the Designer no longer changes what a YAML alias
   points at.** With two anchors of the same name in a template, moving an
   item that held one of them, or an alias to one, could silently give an

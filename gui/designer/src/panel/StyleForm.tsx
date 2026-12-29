@@ -6,7 +6,9 @@
 // writes to the document until Save, which dispatches ONE `applyAll` (one undo
 // step): create authors the whole entry, update writes only the CHANGED fields
 // (untouched keys — and non-`STYLE_FIELDS` props like per-side border maps —
-// stay byte-intact).
+// stay byte-intact). The form closes once that edit lands. When the plan or
+// the document refuses it, the form stays open with the draft and says why
+// (`notice`, a catalog key).
 //
 // Under the fields sits 「その他の設定」: every `Style` key the rows above do
 // not edit and the engine can read, drawn from the catalog. Its edits are wire
@@ -22,6 +24,7 @@
 
 import type { SnippetValue } from '@shojiku/designer-core';
 import { useState } from 'react';
+import { EDIT_REFUSAL_KEY } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { PREVIEW_CHIP, stylePreview } from '../styles/preview';
@@ -35,7 +38,7 @@ import { capableFields, listedFields } from './schema/listedFields';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { createStyleWithFieldsOps, updateStyleFieldsOps, type WireEdits } from './styleFieldOps';
 import { STYLE_FIELDS } from './styleFieldSpecs';
-import { REFUSAL_MESSAGE_KEY, type StyleOpPlan, type StyleOpRefusal } from './stylePlan';
+import { REFUSAL_MESSAGE_KEY, type StyleOpPlan } from './stylePlan';
 
 /** The `Style` keys no row of the form edits, before the capability filter. */
 const LISTED = listedFields({ kind: 'style' }, styleFormOwnedKeys());
@@ -74,7 +77,7 @@ export function StyleForm(props: StyleFormProps) {
       : { ...props.current },
   );
   const [edits, setEdits] = useState<WireEdits>({});
-  const [notice, setNotice] = useState<StyleOpRefusal | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const isCreate = props.mode === 'create';
   const saved = props.mode === 'update' ? props.values : {};
@@ -98,13 +101,17 @@ export function StyleForm(props: StyleFormProps) {
       ? createStyleWithFieldsOps(nameInput, draft, existingNames, edits)
       : updateStyleFieldsOps(props.name, draft, props.current, edits, saved);
     if (!plan.ok) {
-      setNotice(plan.reason);
+      setNotice(REFUSAL_MESSAGE_KEY[plan.reason]);
       return;
     }
     // An update with no touched field is an inert no-op — skip the empty batch
     // so it never lands a blank undo step.
     if (plan.ops.length > 0) {
-      controller.applyAll(plan.ops);
+      const result = controller.applyAll(plan.ops);
+      if (!result.ok) {
+        setNotice(EDIT_REFUSAL_KEY[result.error.code]);
+        return;
+      }
     }
     onClose();
   };
@@ -133,7 +140,7 @@ export function StyleForm(props: StyleFormProps) {
     >
       {notice !== null ? (
         <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-          {t(REFUSAL_MESSAGE_KEY[notice])}
+          {t(notice)}
         </output>
       ) : null}
 

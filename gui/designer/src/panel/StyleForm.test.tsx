@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { EditorController } from '../editor/useEditor';
+import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import type { StyleUsage } from '../styles/usage';
 import { StyleForm } from './StyleForm';
@@ -153,6 +153,66 @@ describe('StyleForm — create', () => {
     renderCreate();
     fireEvent.change(screen.getByLabelText('Style name'), { target: { value: 'headline' } });
     expect(screen.getByText('headline')).toBeTruthy();
+  });
+
+  it.each([
+    ['aliased', 'Nothing was changed: this shares a value with another part through a YAML alias.'],
+    ['not_a_map', 'Nothing was changed: the document did not accept this edit.'],
+  ] as const)(
+    'stays open with the draft and says why, when the document refuses: %s',
+    (code, sentence) => {
+      const applyAll = vi
+        .fn<EditorController['applyAll']>()
+        .mockReturnValueOnce({ ok: false, error: { code, message: 'refused' }, index: 0 })
+        .mockReturnValue({ ok: true });
+      const onClose = vi.fn();
+      render(
+        <I18nProvider locale="en">
+          <StyleForm
+            open
+            mode="create"
+            onClose={onClose}
+            controller={stubController({ applyAll })}
+            existingNames={[]}
+          />
+        </I18nProvider>,
+      );
+      const name = screen.getByLabelText('Style name') as HTMLInputElement;
+      fireEvent.change(name, { target: { value: 'note' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(screen.getByRole('status').textContent).toBe(sentence);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(name.value).toBe('note');
+      // The same draft goes again, and the form closes once it lands.
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      expect(applyAll).toHaveBeenCalledTimes(2);
+      expect(applyAll.mock.calls[1]).toEqual(applyAll.mock.calls[0]);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('stays open and says that the document refused, when `styles:` is no map', () => {
+    const source = 'styles: [ note ]\nsections:\n  body: { type: absolute }\n';
+    const onClose = vi.fn();
+    function OnDocument() {
+      const editor = useEditor(source);
+      return (
+        <I18nProvider locale="en">
+          <StyleForm open mode="create" onClose={onClose} controller={editor} existingNames={[]} />
+          <pre data-testid="doc">{editor.text}</pre>
+        </I18nProvider>
+      );
+    }
+    render(<OnDocument />);
+    const name = screen.getByLabelText('Style name') as HTMLInputElement;
+    fireEvent.change(name, { target: { value: 'title' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: the document did not accept this edit.',
+    );
+    expect(onClose).not.toHaveBeenCalled();
+    expect(name.value).toBe('title');
+    expect(screen.getByTestId('doc').textContent).toBe(source);
   });
 });
 

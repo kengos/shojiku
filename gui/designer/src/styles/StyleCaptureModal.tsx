@@ -4,7 +4,9 @@
 // over the pure `captureModel` plans — it reads the captured props (computed by
 // the toolbar) and dispatches ONE `applyAll` batch (one undo step). What the
 // capture SHOWS — the preview chip and the captured-property list both modes
-// render — is `CapturedStyleView`.
+// render — is `CapturedStyleView`. The modal closes once the batch lands. When
+// the plan or the document refuses it, the modal stays open with the name and
+// says why (`notice`, a catalog key).
 //
 // All document-derived values (captured prop values, the style name) render as
 // auto-escaped TEXT; the preview chip's look comes only from `stylePreview`
@@ -12,9 +14,10 @@
 // string-built CSS.
 
 import { useState } from 'react';
+import { EDIT_REFUSAL_KEY } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
-import { REFUSAL_MESSAGE_KEY, type StyleOpPlan, type StyleOpRefusal } from '../panel/stylePlan';
+import { REFUSAL_MESSAGE_KEY, type StyleOpPlan } from '../panel/stylePlan';
 import { Button } from '../ui/Button';
 import { INPUT } from '../ui/chrome';
 import { Modal } from '../ui/Modal';
@@ -46,14 +49,18 @@ export function StyleCaptureModal(props: StyleCaptureModalProps) {
   // never leaves the create form.
   const [showCreate, setShowCreate] = useState(props.mode === 'create');
   const [name, setName] = useState('');
-  const [notice, setNotice] = useState<StyleOpRefusal | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const run = (plan: StyleOpPlan): void => {
     if (!plan.ok) {
-      setNotice(plan.reason);
+      setNotice(REFUSAL_MESSAGE_KEY[plan.reason]);
       return;
     }
-    controller.applyAll(plan.ops);
+    const result = controller.applyAll(plan.ops);
+    if (!result.ok) {
+      setNotice(EDIT_REFUSAL_KEY[result.error.code]);
+      return;
+    }
     onClose();
   };
   const submitCreate = (): void => {
@@ -63,7 +70,7 @@ export function StyleCaptureModal(props: StyleCaptureModalProps) {
   const noticeEl =
     notice === null ? null : (
       <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-        {t(REFUSAL_MESSAGE_KEY[notice])}
+        {t(notice)}
       </output>
     );
 

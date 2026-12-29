@@ -1,3 +1,4 @@
+import type { OpErrorCode } from '@shojiku/designer-core';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
@@ -12,6 +13,7 @@ function Harness({
   definitions,
   usageNull = false,
   maxBytes = 2_000_000,
+  refuse,
 }: {
   readonly source: string;
   /** Definitions text: what tells the usage walk which bindings are DATED, and
@@ -19,13 +21,24 @@ function Harness({
   readonly definitions?: string;
   readonly usageNull?: boolean;
   readonly maxBytes?: number;
+  /** The document refuses every edit with this code: a refusal other than an
+   * alias, which no template of this suite can raise against a listed entry. */
+  readonly refuse?: OpErrorCode;
 }) {
   const editor = useEditor(source);
+  const controller =
+    refuse === undefined
+      ? editor
+      : {
+          ...editor,
+          applyAll: () =>
+            ({ ok: false, error: { code: refuse, message: 'refused' }, index: 0 }) as const,
+        };
   const groups = definitions === undefined ? null : readDefinitionsView(definitions);
   return (
     <I18nProvider locale="en">
       <FormatsManager
-        controller={editor}
+        controller={controller}
         usage={usageNull ? null : buildFormatUsage(editor.text, groups)}
         catalog={FORMAT_CATALOG}
         probe={fakeProbe()}
@@ -163,6 +176,8 @@ describe('FormatsManager', () => {
     fireEvent.click(screen.getByTestId('undo'));
     await waitFor(() => expect(doc()).toContain('stamp:'));
     expect(doc()).toContain('format: stamp');
+    // The rename closed its row: the entry is back without the form on it.
+    expect(screen.queryByLabelText('Format name')).toBeNull();
     expect(doc()).toContain('date: stamp');
   });
 
@@ -261,6 +276,71 @@ describe('FormatsManager', () => {
     await pickRowAction(rows()[0], 'Delete');
     await waitFor(() => expect(doc()).not.toContain('__proto__'));
     expect(({} as Record<string, unknown>).type).toBeUndefined();
+  });
+
+  it('keeps the confirm of a delete open when the document refuses it', async () => {
+    // The registry is a map `formats:` takes through an alias.
+    const source = REGISTERED.replace('formats:\n', 'x-formats: &all\n').replace(
+      'defaults:\n',
+      'formats: *all\ndefaults:\n',
+    );
+    render(<Harness source={source} />);
+    await pickRowAction(rows()[0], 'Delete');
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Delete' }));
+    expect(doc()).toBe(source);
+    expect(within(rows()[0]).getByText(/Delete this format\? Used in 2 places/)).toBeTruthy();
+    // No line of the list's own: the bar above the view names the alias.
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('drops the reason of an earlier rename when the document refuses the next one', async () => {
+    const source = REGISTERED.replace('formats:\n', 'x-formats: &all\n').replace(
+      'defaults:\n',
+      'formats: *all\ndefaults:\n',
+    );
+    render(<Harness source={source} />);
+    await pickRowAction(rows()[0], 'Rename');
+    const input = screen.getByLabelText('Format name') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'received' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    expect(screen.getByRole('status').textContent).toBe('That name is already in use.');
+    fireEvent.change(input, { target: { value: 'cutoff' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByLabelText('Format name')).toBe(input);
+    expect(input.value).toBe('cutoff');
+    expect(doc()).toBe(source);
+  });
+
+  it('says in its own line why a rename was refused, when no alias is the reason', async () => {
+    const { rerender } = render(<Harness source={REGISTERED} refuse="not_a_map" />);
+    await pickRowAction(rows()[0], 'Rename');
+    const input = screen.getByLabelText('Format name') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'cutoff' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: the document did not accept this edit.',
+    );
+    expect(screen.getByLabelText('Format name')).toBe(input);
+    expect(input.value).toBe('cutoff');
+    expect(doc()).toBe(REGISTERED);
+    // The same name goes again, and the line leaves with the row once it lands.
+    rerender(<Harness source={REGISTERED} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    await waitFor(() => expect(doc()).toContain('cutoff:'));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByLabelText('Format name')).toBeNull();
+  });
+
+  it('says in its own line why a delete was refused, when no alias is the reason', async () => {
+    render(<Harness source={REGISTERED} refuse="key_not_found" />);
+    await pickRowAction(rows()[0], 'Delete');
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Delete' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: the document did not accept this edit.',
+    );
+    expect(within(rows()[0]).getByText(/Delete this format\? Used in 2 places/)).toBeTruthy();
+    expect(doc()).toBe(REGISTERED);
   });
 });
 

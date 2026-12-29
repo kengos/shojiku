@@ -497,6 +497,7 @@ export const ja: LanguageCatalog = {
     'copy.notice.unreadable':
       '追加しませんでした: この部分は大きすぎるか複雑すぎるため、名前の重複を確認できません。',
     'edit.notice.aliased': '変更できません。YAML のエイリアスで、ほかの場所と値を共有しています。',
+    'edit.notice.refused': '変更できません。文書がこの編集を受け付けませんでした。',
     'panel.id.label': '名前（ID）',
     'panel.id.placeholder': '未設定',
     'panel.id.help':

@@ -2379,7 +2379,10 @@ conditional rules the next section owns).
 - `panel/StylesManager.tsx` — the registry CRUD SECTION: the registry
   read, the one `run(plan)` gate every mutation passes through (a
   refusal surfaces a localized `<output>` and changes nothing, an
-  accepted plan is one `applyAll`), and which `StyleForm` Modal is
+  accepted plan is one `applyAll`; when the document refuses that edit the
+  open row stays open with what was typed, and the same `<output>` says
+  the reason unless it is an alias, which the bar above the view names:
+  `editor/editRefusal` › `refusalKeyUnderBar`), and which `StyleForm` Modal is
   mounted (keyed by target so a switch reseeds the draft).
   `panel/StyleRow.tsx` is what ONE row offers: the face = the name in
   its OWN style (`styles/preview`) + usage count / edit invitation, the
@@ -2401,10 +2404,15 @@ conditional rules the next section owns).
   `ui/Modal`: local draft, then ONE `applyAll`. Create authors the whole
   entry as a single `putValue` (the wire's `type` and `pattern` are both
   required, so the registry never briefly holds an entry the engine
-  refuses to parse); an edit writes only the CHANGED keys.
+  refuses to parse); an edit writes only the CHANGED keys. It closes once
+  the edit lands; a refusal of the plan (`REFUSAL_MESSAGE_KEY`) or of the
+  document (`editor/editRefusal`) leaves it open with the draft and is said
+  in its own `<output>`.
 - `panel/StyleForm.tsx` — what the unified Create/Update style form
   COMMITS, over `ui/Modal`: local DRAFT, then ONE `applyAll`; live
-  `stylePreview` chip. Its two leaves: `panel/StyleNameField.tsx` (the
+  `stylePreview` chip. Closes once the edit lands; a refusal of the plan or
+  of the document (`editor/editRefusal`) leaves it open with the draft and
+  is said in its own `<output>`. Its two leaves: `panel/StyleNameField.tsx` (the
   name row — create authors it IME-guarded, an existing name is
   read-only with the rename hint badge) and
   `panel/StyleFormFields.tsx` (the `STYLE_FORM_ROWS` layout

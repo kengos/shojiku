@@ -423,6 +423,7 @@ export const zhCn: LanguageCatalog = {
     'copy.notice.too_many': '未添加：需要重新编号的名称太多，无法一次完成。',
     'copy.notice.unreadable': '未添加：此部分过大或过于复杂，无法检查名称是否重复。',
     'edit.notice.aliased': '未更改：此部分通过 YAML 别名与文档的其他部分共用某个值。',
+    'edit.notice.refused': '未更改：文档未接受这项编辑。',
     'panel.id.label': '名称（ID）',
     'panel.id.placeholder': '未设置',
     'panel.id.help':

@@ -1,3 +1,4 @@
+import type { OpErrorCode } from '@shojiku/designer-core';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
@@ -11,14 +12,29 @@ import { StylesManager } from './StylesManager';
 function Harness({
   source,
   usageNull = false,
+  refuse,
 }: {
   readonly source: string;
   readonly usageNull?: boolean;
+  /** The document refuses every edit with this code: a refusal other than an
+   * alias, which no template of this suite can raise against a listed style. */
+  readonly refuse?: OpErrorCode;
 }) {
   const editor = useEditor(source);
+  const controller =
+    refuse === undefined
+      ? editor
+      : {
+          ...editor,
+          applyAll: () =>
+            ({ ok: false, error: { code: refuse, message: 'refused' }, index: 0 }) as const,
+        };
   return (
     <I18nProvider locale="en">
-      <StylesManager controller={editor} usage={usageNull ? null : buildStyleUsage(editor.text)} />
+      <StylesManager
+        controller={controller}
+        usage={usageNull ? null : buildStyleUsage(editor.text)}
+      />
       <pre data-testid="doc">{editor.text}</pre>
       <button type="button" data-testid="undo" onClick={editor.undo}>
         undo
@@ -155,6 +171,8 @@ describe('StylesManager', () => {
     // A single undo reverts the whole rename — registry and reference together.
     fireEvent.click(screen.getByTestId('undo'));
     expect(doc()).toContain('heading:');
+    // The rename closed its row: the entry is back without the form on it.
+    expect(screen.queryByLabelText('Style name')).toBeNull();
     expect(doc()).toContain('styleNames: [ heading ]');
     expect(doc()).not.toContain('title');
   });
@@ -279,5 +297,72 @@ describe('StylesManager', () => {
     expect(preview.style.fontSize).toBe('');
     expect(preview.style.backgroundImage).toBe('');
     expect(preview.getAttribute('style') ?? '').not.toContain('url(');
+  });
+
+  it('keeps the confirm of a delete open when the document refuses it', async () => {
+    // The registry is a map `styles:` takes through an alias.
+    const source = STYLED.replace('styles:\n', 'x-styles: &all\n').replace(
+      'sections:\n',
+      'styles: *all\nsections:\n',
+    );
+    render(<Harness source={source} />);
+    await pickRowAction(rows()[0], 'heading', 'Delete');
+    const confirm = rows()[0].querySelector('.sj-style-confirm') as HTMLElement;
+    fireEvent.click(within(confirm).getByText('Delete'));
+    expect(doc()).toBe(source);
+    expect(rows()[0].querySelector('.sj-style-confirm')).toBe(confirm);
+    // No line of the list's own: the bar above the view names the alias.
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('drops the reason of an earlier rename when the document refuses the next one', async () => {
+    const source = STYLED.replace('styles:\n', 'x-styles: &all\n').replace(
+      'sections:\n',
+      'styles: *all\nsections:\n',
+    );
+    render(<Harness source={source} />);
+    await pickRowAction(rows()[0], 'heading', 'Rename');
+    const input = within(rows()[0]).getByLabelText('Style name') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'framed' } });
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Rename' }));
+    expect(screen.getByRole('status').textContent).toBe('That name is already in use.');
+    fireEvent.change(input, { target: { value: 'title' } });
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Rename' }));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(within(rows()[0]).getByLabelText('Style name')).toBe(input);
+    expect(input.value).toBe('title');
+    expect(doc()).toBe(source);
+  });
+
+  it('says in its own line why a rename was refused, when no alias is the reason', async () => {
+    const { rerender } = render(<Harness source={STYLED} refuse="not_a_map" />);
+    await pickRowAction(rows()[0], 'heading', 'Rename');
+    const input = within(rows()[0]).getByLabelText('Style name') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'title' } });
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Rename' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: the document did not accept this edit.',
+    );
+    expect(within(rows()[0]).getByLabelText('Style name')).toBe(input);
+    expect(input.value).toBe('title');
+    expect(doc()).toBe(STYLED);
+    // The same name goes again, and the line leaves with the row once it lands.
+    rerender(<Harness source={STYLED} />);
+    fireEvent.click(within(rows()[0]).getByRole('button', { name: 'Rename' }));
+    await waitFor(() => expect(doc()).toContain('title:'));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByLabelText('Style name')).toBeNull();
+  });
+
+  it('says in its own line why a delete was refused, when no alias is the reason', async () => {
+    render(<Harness source={STYLED} refuse="key_not_found" />);
+    await pickRowAction(rows()[0], 'heading', 'Delete');
+    const confirm = rows()[0].querySelector('.sj-style-confirm') as HTMLElement;
+    fireEvent.click(within(confirm).getByText('Delete'));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: the document did not accept this edit.',
+    );
+    expect(rows()[0].querySelector('.sj-style-confirm')).toBe(confirm);
+    expect(doc()).toBe(STYLED);
   });
 });

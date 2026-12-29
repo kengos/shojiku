@@ -16,6 +16,7 @@ import { useI18n } from '../i18n/context';
 import { clip } from '../palette/fieldDisplay';
 import { FIELD_LABEL, SECTION_TITLE } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
+import type { DefsEditRefusal } from './editorProps';
 import { RuleInput } from './RuleInput';
 import {
   BOLD,
@@ -30,7 +31,7 @@ export interface OtherToolsProps {
   readonly definitions: string;
   readonly keysPath: readonly string[];
   readonly editable: boolean;
-  readonly onDefEdit: (op: Op | null) => boolean;
+  readonly onDefEdit: (op: Op | null) => DefsEditRefusal | null;
 }
 
 function Shell({ children }: { readonly children: ReactNode }) {

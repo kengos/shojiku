@@ -1,4 +1,3 @@
-import type { Op } from '@shojiku/designer-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
@@ -80,7 +79,7 @@ const TEMPLATE = `sections:
 
 function draw(over: Partial<DataEditorViewProps> = {}) {
   const mocks = {
-    onDefinitionEdit: vi.fn<(op: Op) => boolean | undefined>(),
+    onDefinitionEdit: vi.fn<NonNullable<DataEditorViewProps['onDefinitionEdit']>>(() => null),
     onParamsChange: vi.fn<(params: string) => void>(),
     onClose: vi.fn<() => void>(),
   };

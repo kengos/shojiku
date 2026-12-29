@@ -22,6 +22,7 @@ import { EnumNotices } from './EnumNotices';
 import { EnumRows } from './EnumRows';
 import { EnumToggle } from './EnumToggle';
 import { TYPE_OPTION_KEY } from './editorModel';
+import type { DefsEditRefusal } from './editorProps';
 import {
   ENUM_MAX_BARE,
   ENUM_MAX_LABELED,
@@ -40,8 +41,9 @@ export interface EnumSectionProps {
   readonly type: string;
   readonly format: string;
   readonly editable: boolean;
-  /** `false` = the host refused the edit (its edit-list cap). */
-  readonly onDefEdit: (op: Op | null) => boolean;
+  /** The refusal when the host refused the edit (the rail says that the edit
+   * list is full, the bar above the view names an alias). */
+  readonly onDefEdit: (op: Op | null) => DefsEditRefusal | null;
   /** A list ELEMENT's choices (inside 「1 つ 1 つの値」) rather than a field's. */
   readonly nested?: boolean;
 }
@@ -76,9 +78,9 @@ export function EnumSection(props: EnumSectionProps) {
     if (!edit.ok) {
       return refusalText(edit.refusal);
     }
-    return onDefEdit(edit.op)
-      ? null
-      : t('data.error.edit_cap', { edits: MAX_DEFS_EDITS, undo: t('data.undo') });
+    return onDefEdit(edit.op) === 'edit_cap'
+      ? t('data.error.edit_cap', { edits: MAX_DEFS_EDITS, undo: t('data.undo') })
+      : null;
   };
   let count: number | null = rows.length;
   if (read.kind === 'readonly') {

@@ -423,6 +423,7 @@ export const zhTw: LanguageCatalog = {
     'copy.notice.too_many': '未新增：需要重新編號的名稱太多，無法一次完成。',
     'copy.notice.unreadable': '未新增：此部分過大或過於複雜，無法檢查名稱是否重複。',
     'edit.notice.aliased': '未變更：此部分透過 YAML 別名與文件的其他部分共用某個值。',
+    'edit.notice.refused': '未變更：文件未接受這項編輯。',
     'panel.id.label': '名稱（ID）',
     'panel.id.placeholder': '未設定',
     'panel.id.help':

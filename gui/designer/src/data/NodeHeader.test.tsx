@@ -6,7 +6,6 @@
 // selected after it and the rail's status line; and no controls at all on a
 // host that did not arm them.
 
-import type { Op } from '@shojiku/designer-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
@@ -49,7 +48,7 @@ function draw(over: Partial<DataEditorViewProps> = {}) {
     definitions: DEFS,
     params: '{}',
     templateText: TEMPLATE,
-    onDefinitionEdit: vi.fn<(op: Op) => boolean | undefined>(() => true),
+    onDefinitionEdit: vi.fn<NonNullable<DataEditorViewProps['onDefinitionEdit']>>(() => null),
     onParamsChange: vi.fn(),
     onClose: vi.fn(),
     restructure: { rename, remove },
@@ -266,7 +265,7 @@ describe('arming', () => {
   });
 
   it('says the edit-list cap in the rail when a plain edit is refused', () => {
-    draw({ onDefinitionEdit: vi.fn(() => false) });
+    draw({ onDefinitionEdit: vi.fn(() => 'edit_cap' as const) });
     select('合計');
     const label = screen.getByLabelText('表示ラベル');
     fireEvent.change(label, { target: { value: '総計' } });
@@ -340,7 +339,7 @@ describe('the remaining arms', () => {
   });
 
   it('refuses an add at the edit-list cap, saying so in the rail', () => {
-    draw({ onDefinitionEdit: vi.fn(() => false) });
+    draw({ onDefinitionEdit: vi.fn(() => 'edit_cap' as const) });
     fireEvent.click(screen.getByRole('button', { name: 'データ項目を追加' }));
     fireEvent.change(screen.getByLabelText('データ名'), { target: { value: 'fresh' } });
     fireEvent.click(screen.getByRole('button', { name: '追加' }));

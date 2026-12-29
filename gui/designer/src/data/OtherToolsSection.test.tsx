@@ -43,7 +43,7 @@ function Harness({ ops, editable }: { readonly ops: Op[]; readonly editable: boo
             ? (op) => {
                 ops.push(op);
                 setText((current) => applyDefinitionOps(current, [op]));
-                return true;
+                return null;
               }
             : undefined
         }

@@ -14,6 +14,7 @@ import { BTN_SM, INPUT } from '../ui/chrome';
 import { TipBubble } from '../ui/TipBubble';
 import { AddItemForm } from './AddItemForm';
 import type { DefsNode } from './defsTree';
+import type { DefsEditRefusal } from './editorProps';
 import { ItemTree } from './ItemTree';
 import type { DataRef } from './refs/types';
 import { filterTree } from './treeModel';
@@ -29,7 +30,7 @@ export interface ItemListPaneProps {
   readonly selected: DefsNode | null;
   readonly onSelect: (id: string) => void;
   readonly edit: {
-    readonly onDefinitionEdit?: (op: Op) => boolean;
+    readonly onDefinitionEdit?: (op: Op) => DefsEditRefusal | null;
     readonly canUndo: boolean;
     readonly onUndo?: () => void;
     /** What the undo would take back (a rename / delete), as its description. */

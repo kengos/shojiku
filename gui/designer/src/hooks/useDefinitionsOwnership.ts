@@ -15,7 +15,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { applyDefinitionOps, coalesceDefsEdit } from '../data/definitionsEdit';
 import { MAX_DEFS_EDITS } from '../data/defsPlan';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
-import type { RestructureRefusal } from '../data/renamePlan';
+import type { DefsEditRefusal } from '../data/editorProps';
 import { applyScratch } from '../data/scratch';
 import type { DocumentEditor } from '../editor/useEditor';
 import { type PaletteGroup, readDefinitionsView } from '../palette/model';
@@ -39,7 +39,7 @@ export interface DefinitionsOwnershipOptions {
 export interface DefinitionsOwnership {
   /** Apply one edit as one undo step; the refusal when nothing changed: the
    * edit list would grow past `MAX_DEFS_EDITS`, or a YAML alias is in the way. */
-  readonly editDefinition: (op: Op) => Extract<RestructureRefusal, 'edit_cap' | 'aliased'> | null;
+  readonly editDefinition: (op: Op) => DefsEditRefusal | null;
   /** The live edit list and the engineer base it applies over (`undefined` in
    * a workshop / blank start) — what a rename / delete plans against. */
   readonly edits: readonly Op[];

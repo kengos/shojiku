@@ -9,6 +9,7 @@
 import type { Op } from '@shojiku/designer-core';
 import { DataEditorView } from '../data/DataEditorView';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
+import type { DefsEditRefusal } from '../data/editorProps';
 import { undoHint } from '../data/undoHint';
 import type { DocumentEditor } from '../editor/useEditor';
 import type { DefinitionsOwnership } from '../hooks/useDefinitionsOwnership';
@@ -81,14 +82,14 @@ function OpenView({
     sampleReadOnly: host.sampleDataReadOnly,
     refuseAliased: notice.refuseAliased,
   });
-  // To the data-item editor `false` means that the edit list is full, so an
-  // alias is said in the notice above the view instead.
-  const editDefinition = (op: Op): boolean => {
+  // An alias is said in the notice above the view: an edit of the definitions
+  // is tried on a copy and never sent, so the editor does not report it.
+  const editDefinition = (op: Op): DefsEditRefusal | null => {
     const refusal = defs.editDefinition(op);
     if (refusal === 'aliased') {
       notice.refuseAliased();
     }
-    return refusal !== 'edit_cap';
+    return refusal;
   };
 
   if (docViewOpen) {

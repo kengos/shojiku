@@ -147,7 +147,7 @@ const CONTROLS: readonly (readonly [
         definitions={'type: object\nproperties:\n  a: { type: string }\n'}
         keysPath={['properties', 'a']}
         editable
-        onDefEdit={() => true}
+        onDefEdit={() => null}
       />
     ),
     segments('Suggested alignment when placed'),
@@ -502,7 +502,7 @@ describe('a value the engine does not take', () => {
           }
           keysPath={['properties', 'a']}
           editable
-          onDefEdit={() => true}
+          onDefEdit={() => null}
         />
       </I18nProvider>,
     );

@@ -137,6 +137,29 @@ describe('StyleCaptureModal — create', () => {
     expect(screen.getByText('<img src=x>')).toBeTruthy();
     expect(document.querySelector('img')).toBeNull();
   });
+
+  it.each([
+    ['aliased', 'Nothing was changed: this shares a value with another part through a YAML alias.'],
+    ['key_not_found', 'Nothing was changed: the document did not accept this edit.'],
+  ] as const)(
+    'stays open with the name and says why, when the document refuses: %s',
+    (code, sentence) => {
+      const applyAll = vi.fn<EditorController['applyAll']>(() => ({
+        ok: false,
+        error: { code, message: 'refused' },
+        index: 0,
+      }));
+      const { onClose } = renderCreate({ controller: { applyAll } });
+      const name = screen.getByLabelText('Style name') as HTMLInputElement;
+      expect(name.value).toBe('');
+      fireEvent.change(name, { target: { value: 'Title' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Register' }));
+      expect(applyAll).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole('status').textContent).toBe(sentence);
+      expect(onClose).not.toHaveBeenCalled();
+      expect(name.value).toBe('Title');
+    },
+  );
 });
 
 function renderUpdate(
@@ -226,6 +249,21 @@ describe('StyleCaptureModal — update', () => {
   it('treats a usage index without the target as zero impact', () => {
     renderUpdate({ usage: { refs: new Map(), truncated: false } });
     expect(screen.queryByText(/Affects/)).toBeNull();
+  });
+
+  it('stays open and says why, when the document refuses the update', () => {
+    const applyAll = vi.fn<EditorController['applyAll']>(() => ({
+      ok: false,
+      error: { code: 'aliased', message: 'refused' },
+      index: 0,
+    }));
+    const { onClose } = renderUpdate({ controller: { applyAll } });
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(applyAll).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: this shares a value with another part through a YAML alias.',
+    );
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

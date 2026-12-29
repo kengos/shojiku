@@ -6,7 +6,7 @@
 //
 // The form mounts on open, so its starting place is read from the selection at
 // that moment (`defaultAddTarget`), and it unmounts — dropping the draft — on
-// add or cancel.
+// add or cancel. A refused edit is neither: the form stays open with the draft.
 
 import type { Op } from '@shojiku/designer-core';
 import { useId, useState } from 'react';
@@ -19,15 +19,16 @@ import { AddTargetSelect } from './AddTargetSelect';
 import { ADD_KINDS, type AddKind, addFieldPlan } from './defsPlan';
 import type { DefsNode } from './defsTree';
 import { KIND_OPTION_KEY, SELECTION_SEP } from './editorModel';
+import type { DefsEditRefusal } from './editorProps';
 import { addTargets, defaultAddTarget } from './treeModel';
 
 export interface AddItemFormProps {
   readonly definitions: string;
   readonly tree: DefsNode;
   readonly selected: DefsNode | null;
-  /** `false` = the edit was refused (the edit list is at its cap; the rail
-   * says so). */
-  readonly onDefinitionEdit: (op: Op) => boolean;
+  /** The refusal when the edit changed nothing (the rail says that the edit
+   * list is full, the bar above the view names an alias). */
+  readonly onDefinitionEdit: (op: Op) => DefsEditRefusal | null;
   /** The new item's selection id, so the editor can select it. */
   readonly onAdded: (id: string) => void;
 }
@@ -63,9 +64,11 @@ function AddForm({
           setRefusal(`data.error.${plan.reason}`);
           return;
         }
-        // Refused at the edit-list cap: the rail's status line says why, and
-        // the form stays open with what was typed.
-        if (!onDefinitionEdit(plan.op)) {
+        // The name passed, so what was said about it no longer holds.
+        setRefusal(null);
+        // Refused: the form stays open with what was typed, and the reason is
+        // said outside it (the rail's status line, or the bar above the view).
+        if (onDefinitionEdit(plan.op) !== null) {
           return;
         }
         onAdded(plan.keysPath.join(SELECTION_SEP));

@@ -62,7 +62,7 @@ function Harness({ defs = DEFS, over, ops }: HarnessProps) {
         onDefinitionEdit={(op) => {
           ops.push(op);
           setText((current) => applyDefinitionOps(current, [op]));
-          return true;
+          return null;
         }}
         onParamsChange={vi.fn()}
         onClose={vi.fn()}
@@ -227,7 +227,7 @@ describe('choices', () => {
         over={{
           onDefinitionEdit: (op) => {
             ops.push(op);
-            return false;
+            return 'edit_cap';
           },
         }}
       />,
@@ -238,7 +238,12 @@ describe('choices', () => {
     fireEvent.click(screen.getByRole('button', { name: 'この選択肢を追加' }));
     expect(ops).toHaveLength(1);
     expect(box('データの値')).toHaveProperty('value', '5');
-    expect(screen.getAllByText(/定義の編集は .*256/).length).toBeGreaterThan(0);
+    // Said twice: in the rail's status line, and under the row that asked.
+    expect(
+      screen.getAllByText(
+        '定義の編集は 256 件までで、上限に達したため、この編集はできませんでした。「定義の編集を元に戻す」で編集を戻すと減ります。保存しても件数は減りません。',
+      ),
+    ).toHaveLength(2);
   });
 
   it('states an authored empty list without asking for a fix on a host that cannot edit', () => {
