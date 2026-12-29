@@ -132,7 +132,10 @@ platform binaries.
   `textAlign`, background and border, and the row's `justifyContent` and auto
   margins, can place things elsewhere. A container without `w` that holds
   such a text counts its width now. To keep the old share, write
-  `flexGrow: 1` with `flexBasis: 0` on the child.
+  `flexGrow: 1` with `flexBasis: 0` on the child. The Designer follows:
+  switching such a row to a grid gives the child an `auto` column, and the
+  note shown before the first words of a plain text are formatted no longer
+  says that the box's width may change.
 - `validate` reports at most the first 1,000 errors and the first 1,000
   warnings it finds in a template. When it finds more, one
   `template_findings_omitted` warning follows them, and its `count` is how

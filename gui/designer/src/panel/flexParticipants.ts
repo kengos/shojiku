@@ -57,14 +57,6 @@ export function isFlexItem(child: unknown): boolean {
   return box.x === undefined && box.y === undefined;
 }
 
-/** A flex item whose width the engine cannot measure from its content: an
- * unmeasured type, or rich `spans` text (vertical writing also cannot be, but
- * it may be inherited, so the document alone cannot tell). */
-function unmeasured(child: unknown): boolean {
-  const node = record(child);
-  return UNMEASURED_TYPES.has(String(node?.type)) || node?.spans !== undefined;
-}
-
 /** The grid column a flex item becomes when its row turns into a grid, so the
  * row keeps its look: its own width; its grow weight as an `fr` share; a share
  * of 1 for content the engine cannot measure (it grew by default in the row);
@@ -79,5 +71,6 @@ export function trackFor(child: unknown): string | number {
   if (typeof grow === 'number' && Number.isFinite(grow) && grow > 0) {
     return `${grow}fr`;
   }
-  return grow === undefined && unmeasured(child) ? '1fr' : 'auto';
+  const type = String(record(child)?.type);
+  return grow === undefined && UNMEASURED_TYPES.has(type) ? '1fr' : 'auto';
 }

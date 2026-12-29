@@ -60,137 +60,28 @@ describe('conversionCauses', () => {
     ).toEqual([]);
   });
 
-  describe('the measured width', () => {
-    function inContainer(box: string, child: string): Editor {
-      return editorOf(`{ type: container, box: ${box}, items: [${child}] }`);
+  it('names nothing for a text its container sizes from the content', () => {
+    // A text with spans has the same content width as the plain one it was.
+    for (const box of ['{ direction: row }', '{ type: grid, columns: [auto, 1fr] }']) {
+      const editor = editorOf(`{ type: container, box: ${box}, items: [{ type: text, text: x }] }`);
+      expect(causes(editor, `${PATH}.items[0]`), box).toEqual([]);
     }
-    const CHILD = `${PATH}.items[0]`;
+  });
 
-    it('names a widthless child of a ROW', () => {
-      expect(causes(inContainer('{ direction: row }', '{ type: text, text: x }'), CHILD)).toEqual([
-        'width',
-      ]);
-    });
-
-    it('does not name a row child with its own width, a zero basis, or a position', () => {
-      for (const child of [
-        '{ type: text, text: x, box: { w: 40 } }',
-        '{ type: text, text: x, box: { flexBasis: 0 } }',
-        '{ type: text, text: x, box: { x: 0, y: 0 } }',
-      ]) {
-        expect(causes(inContainer('{ direction: row }', child), CHILD), child).toEqual([]);
-      }
-    });
-
-    it('does not name a child of a COLUMN, which sizes across, not from its text', () => {
-      expect(causes(inContainer('{}', '{ type: text, text: x }'), CHILD)).toEqual([]);
-    });
-
-    it('names a text NESTED in widthless containers that a row or an auto column measures', () => {
-      const deep = `${PATH}.items[0].items[0]`;
-      expect(
-        causes(
-          inContainer(
-            '{ direction: row }',
-            '{ type: container, items: [{ type: text, text: x }] }',
-          ),
-          deep,
-        ),
-      ).toEqual(['width']);
-      expect(
-        causes(
-          inContainer(
-            '{ type: grid, columns: [auto] }',
-            '{ type: container, items: [{ type: text, text: x }] }',
-          ),
-          deep,
-        ),
-      ).toEqual(['width']);
-      // A row child with basis 0 is not measured by THAT row — but the climb
-      // continues, and a column all the way up measures nothing.
-      expect(
-        causes(
-          inContainer(
-            '{}',
-            '{ type: container, box: { direction: row }, items: [{ type: text, text: x, box: { flexBasis: 0 } }] }',
-          ),
-          deep,
-        ),
-      ).toEqual([]);
-      // A container with its own width stops the climb.
-      expect(
-        causes(
-          inContainer(
-            '{ direction: row }',
-            '{ type: container, box: { w: 80 }, items: [{ type: text, text: x }] }',
-          ),
-          deep,
-        ),
-      ).toEqual([]);
-      // A grid is not measured THROUGH: a text in a grid inside a row is the grid's question.
-      expect(
-        causes(
-          inContainer(
-            '{ direction: row }',
-            '{ type: container, box: { type: grid, columns: [1fr] }, items: [{ type: text, text: x }] }',
-          ),
-          deep,
-        ),
-      ).toEqual([]);
-    });
-
-    it('does not name a text outside any `items` list — a table column cell', () => {
-      const editor = editorOf(
-        '{ type: table, data: { key: rows }, columns: [{ label: A, cell: { type: text, text: x } }] }',
+  it('names hanging punctuation by the direction a repeat cell gives the text', () => {
+    const inCell = (cellStyle: string) =>
+      editorOf(
+        `{ type: repeat, data: { key: rows }, cell: { ${cellStyle}items: [{ type: text, text: x, style: { hangingPunctuation: allow_end } }] } }`,
       );
-      expect(causes(editor, `${PATH}.columns[0].cell`)).toEqual([]);
-    });
-
-    it('does not name a VERTICAL text — the engine measures no vertical block', () => {
-      expect(
-        causes(
-          inContainer(
-            '{ direction: row }',
-            '{ type: text, text: x, style: { writingMode: vertical_rl } }',
-          ),
-          CHILD,
-        ),
-      ).toEqual([]);
-    });
-
-    it('does not name a text that a repeat cell makes vertical', () => {
-      const inCell = (cellStyle: string) =>
-        editorOf(
-          `{ type: repeat, data: { key: rows }, cell: { ${cellStyle}items: [{ type: container, box: { direction: row }, items: [{ type: text, text: x }] }] } }`,
-        );
-      const path = `${PATH}.cell.items[0].items[0]`;
-      expect(causes(inCell(''), path)).toEqual(['width']);
-      expect(causes(inCell('style: { writingMode: vertical_rl }, '), path)).toEqual([]);
-    });
-
-    it('names a child of a grid with an `auto` column, and not of one without', () => {
-      expect(
-        causes(
-          inContainer('{ type: grid, columns: [auto, 1fr] }', '{ type: text, text: x }'),
-          CHILD,
-        ),
-      ).toEqual(['width']);
-      expect(
-        causes(
-          inContainer('{ type: grid, columns: [1fr, 1fr] }', '{ type: text, text: x }'),
-          CHILD,
-        ),
-      ).toEqual([]);
-      expect(
-        causes(inContainer('{ type: grid, columns: 2 }', '{ type: text, text: x }'), CHILD),
-      ).toEqual([]);
-    });
+    const path = `${PATH}.cell.items[0]`;
+    expect(causes(inCell(''), path)).toEqual(['hanging']);
+    expect(causes(inCell('style: { writingMode: vertical_rl }, '), path)).toEqual([]);
   });
 
   it('lists several causes in a fixed order', () => {
     const editor = editorOf(
       '{ type: container, box: { direction: row }, items: [{ type: text, text: x, style: { textOverflow: ellipsis, hangingPunctuation: allow_end } }] }',
     );
-    expect(causes(editor, `${PATH}.items[0]`)).toEqual(['ellipsis', 'width', 'hanging']);
+    expect(causes(editor, `${PATH}.items[0]`)).toEqual(['ellipsis', 'hanging']);
   });
 });

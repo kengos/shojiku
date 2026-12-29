@@ -581,8 +581,8 @@ resolved style.
     Over a plain item it shows `text/ConversionNote.tsx` BELOW the surface: one
     lead-in line, then one short line per setting the engine treats differently
     once the item holds spans
-    (`panel/conversionCauses.conversionCauses`: shrink/ellipsis, a measured flex/grid
-    width, horizontal hanging punctuation) — information, nothing blocks.
+    (`panel/conversionCauses.conversionCauses`: shrink/ellipsis, horizontal hanging
+    punctuation) — information, nothing blocks.
   - `text/flowCommit.ts` — the ONE batch a flow commit applies, by origin:
     `plainFlowCommitOps` over a plain item, the run plan (`runIdentity` +
     `panel/spanOps`) plus the declaration prune over a spans item.

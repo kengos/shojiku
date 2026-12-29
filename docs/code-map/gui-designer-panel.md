@@ -101,7 +101,7 @@ the read side, never the reverse.
   `page_number`, `page_break` or repeat, several of which have no `box` on the
   wire, so a flex key on one is a parse error) and the grid column each would
   ask for (`trackFor`: its `w`, its weight as `"<n>fr"`, `"1fr"` for a kind the
-  engine cannot measure (`UNMEASURED_TYPES`, or `spans` text), else `"auto"`).
+  engine cannot measure (`UNMEASURED_TYPES`), else `"auto"`).
   Both sets pinned to the engine source by `layoutWire.test.ts`.
 - `panel/layoutModeOps.ts` — the edits that change SEVERAL keys as one batch
   (one undo): `modeSwitchOps` (row / stack / grid, never deleting or
@@ -610,10 +610,7 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
 - `panel/conversionCauses.ts` — `conversionCauses` names what the engine
   treats differently once an item holds spans (`shrink` / `ellipsis` — the item's one `textOverflow` value, where the
   catalog's `inertValues` of a text with spans lists it →
-  `span_overflow_unsupported`; `width` a horizontal text the engine sizes
-  something from — `measuredChild` climbs widthless flex containers to the
-  first row (child basis ≠ 0) or grid with an `auto` column, mirroring
-  `intrinsic/leaf.rs`, since spans text is not measured; `hanging` where
+  `span_overflow_unsupported`; `hanging` where
   `keyActs` says the key does nothing on a text with spans in this direction).
 
 - `panel/spansModel.ts` — the READ side. `narrowSpans` degrades every hostile

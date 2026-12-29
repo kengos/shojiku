@@ -639,7 +639,6 @@ export const hi: LanguageCatalog = {
     'flow.convert.shrink':
       'फ़िट करने के लिए छोटा करना बंद हो जाएगा, और जो टेक्स्ट नहीं समाता वह बॉक्स से बाहर निकल जाएगा।',
     'flow.convert.ellipsis': 'न समाने वाला टेक्स्ट “…” पर ख़त्म नहीं होगा, बल्कि बॉक्स से बाहर निकल जाएगा।',
-    'flow.convert.width': 'इस बॉक्स की चौड़ाई बदल सकती है।',
     'flow.convert.hanging': 'पंक्ति के अंत के विराम-चिह्न किनारे से बाहर नहीं लटकेंगे।',
     'panel.spans.fragment': 'अंश {n, number}',
     'panel.spans.editHint': 'शब्द और उनका रूप पेज पर ही बदले जाते हैं।',
