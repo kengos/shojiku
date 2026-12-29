@@ -17,6 +17,7 @@ fn span<'a>(text: &'a str, faces: &'a [&'a crate::font::FontFace], size: f64) ->
         letter_spacing: 0.0,
         orient: None,
         combine: None,
+        trim: TextSpacingTrim::SpaceAll,
     }
 }
 

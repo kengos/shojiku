@@ -97,6 +97,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 letter_spacing: s.letter_spacing,
                 orient: Some(orient),
                 combine: s.combine,
+                trim,
             })
             .collect();
         let columns = wrap_spans_hung(

@@ -112,6 +112,13 @@ subset, inherited) selects the kinsoku strictness:
 | `loose` | only closing brackets, closing quotes, and commas/full stops; centered punctuation, inseparables, iteration marks, small kana, and `ー` may all start a line |
 | `anywhere` | no kinsoku — break between any two characters |
 
+A paragraph whose drawn length fits the box stays on one line (a comma or
+full stop that `hangingPunctuation: force_end` hangs does not count). One
+that does not fit is filled line by line with the sum of its characters' own
+widths. That sum can be longer than the drawn line, because ligatures,
+kerning, `textSpacingTrim` and the vertical forms of brackets and commas
+all shorten a line, so a full line can end a little before the edge.
+
 Line-end kinsoku (an opening bracket or opening quote never ends a line)
 applies the same way in `normal`/`strict`/`loose`; only `anywhere` drops
 it. Prohibited characters are pushed off line edges by push-out: the line

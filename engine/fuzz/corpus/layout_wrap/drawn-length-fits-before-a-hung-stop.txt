@@ -1,0 +1,2 @@
+w=40 size=10 lb=anywhere trim=trim-start hang=force-end orient=mixed
+（見出し）。

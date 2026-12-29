@@ -130,3 +130,137 @@ sections:
         block.lines[0].width
     );
 }
+
+/// The default face (BIZ UDPGothic) draws a vertical 。 6.3037109375 pt
+/// long at 10 pt; the per-character estimate of it is 10 pt.
+fn proportional(content: &str, box_: &str, style: &str) -> String {
+    format!(
+        "page: {{ margin: 0 }}\nsections:\n  body:\n    type: absolute\n    items:\n      - type: text\n        id: t\n        {content}\n        box: {{ x: 0, y: 0, {box_} }}\n        style: {{ fontSize: 10, writingMode: vertical_rl, {style} }}\n"
+    )
+}
+
+const PLAIN: &str = "text: 国国国。";
+const SPANS: &str = "spans: [ { text: 国国 }, { text: 国。, style: { color: \"#ff0000\" } } ]";
+
+#[test]
+fn an_auto_height_box_is_as_long_as_the_text_before_the_hung_full_stop() {
+    for content in [PLAIN, SPANS] {
+        let t = proportional(content, "w: 100", "hangingPunctuation: force_end");
+        let out = run_full(&t, json!({}));
+        let line = &text_blocks(&out.document.pages[0])[0].lines[0];
+        assert_eq!(line.width, 36.3037109375, "{content}");
+        assert_eq!(border_h(&out), 30.0, "{content}");
+    }
+}
+
+#[test]
+fn a_full_stop_allow_end_hangs_leaves_the_text_before_it_in_the_box() {
+    // The height limit holds the three characters and not the full stop.
+    for content in [PLAIN, SPANS] {
+        let t = proportional(
+            content,
+            "w: 100, maxHeight: 31",
+            "hangingPunctuation: allow_end",
+        );
+        let out = run_full(&t, json!({}));
+        let block = text_blocks(&out.document.pages[0])[0];
+        assert_eq!(line_texts(block), ["国国国。"], "{content}");
+        assert_eq!(border_h(&out), 30.0, "{content}");
+    }
+}
+
+#[test]
+fn text_align_places_the_text_before_the_hung_full_stop() {
+    for content in [PLAIN, SPANS] {
+        for (align, y) in [("right", 30.0), ("center", 15.0)] {
+            let style = format!("hangingPunctuation: force_end, textAlign: {align}");
+            let (doc, _) = run(&proportional(content, "w: 100, h: 60", &style), json!({}));
+            let line = &text_blocks(&doc.pages[0])[0].lines[0];
+            assert_eq!(line.y, y, "{content} {align}");
+        }
+    }
+}
+
+#[test]
+fn a_combined_cell_that_ends_in_a_full_stop_counts_whole() {
+    // One 10 pt cell holds `12。`, so no part of it hangs.
+    let content = "spans: [ { text: 国 }, { text: 12。, style: { textCombineUpright: all } } ]";
+    let t = proportional(content, "w: 100", "hangingPunctuation: force_end");
+    assert_eq!(border_h(&run_full(&t, json!({}))), 20.0);
+}
+
+#[test]
+fn the_text_before_a_hung_full_stop_ends_at_the_edge_after_a_trimmed_bracket() {
+    // The bracket is 5 pt long because the full stop follows it, so 25 pt
+    // of the 35 pt line lies before the full stop.
+    for writing in ["horizontal_tb", "vertical_rl"] {
+        let t = format!(
+            "page: {{ margin: 0 }}\nsections:\n  body:\n    type: absolute\n    items:\n      - type: text\n        text: 国国）。\n        box: {{ x: 0, y: 0, w: 60, h: 60 }}\n        style: {{ fontFamily: biz-ud-gothic, fontSize: 10, textAlign: right, textSpacingTrim: normal, hangingPunctuation: force_end, writingMode: {writing} }}\n"
+        );
+        let (doc, _) = run(&t, json!({}));
+        let line = &text_blocks(&doc.pages[0])[0].lines[0];
+        assert_eq!(line.width, 35.0, "{writing}");
+        let start = if writing == "horizontal_tb" {
+            line.x
+        } else {
+            line.y
+        };
+        assert_eq!(start, 35.0, "{writing}");
+    }
+}
+
+#[test]
+fn a_full_stop_allow_end_need_not_hang_counts_in_the_aligned_column() {
+    // The column is 36.3037109375 pt long with its full stop, which the
+    // 38 pt box holds.
+    for content in [PLAIN, SPANS] {
+        let style = "hangingPunctuation: allow_end, textAlign: right";
+        let (doc, _) = run(&proportional(content, "w: 100, h: 38", style), json!({}));
+        let block = text_blocks(&doc.pages[0])[0];
+        assert_eq!(line_texts(block), ["国国国。"], "{content}");
+        assert_eq!(block.lines[0].y, 1.6962890625, "{content}");
+    }
+}
+
+#[test]
+fn an_auto_height_box_grows_to_the_full_stop_allow_end_need_not_hang() {
+    for content in [PLAIN, SPANS] {
+        let t = proportional(
+            content,
+            "w: 100, maxHeight: 38",
+            "hangingPunctuation: allow_end",
+        );
+        let out = run_full(&t, json!({}));
+        let block = text_blocks(&out.document.pages[0])[0];
+        assert_eq!(line_texts(block), ["国国国。"], "{content}");
+        assert_eq!(border_h(&out), 36.3037109375, "{content}");
+    }
+}
+
+#[test]
+fn force_end_takes_one_column_once_the_text_before_the_full_stop_fits() {
+    for content in [PLAIN, SPANS] {
+        for (h, columns) in [(27, 2), (30, 1)] {
+            let t = proportional(
+                content,
+                &format!("w: 100, h: {h}"),
+                "hangingPunctuation: force_end",
+            );
+            let (doc, _) = run(&t, json!({}));
+            let block = text_blocks(&doc.pages[0])[0];
+            assert_eq!(block.lines.len(), columns, "{content} {h}");
+        }
+    }
+}
+
+/// The border-box height of the item `t` in the box index.
+fn border_h(out: &LayoutOutput) -> f64 {
+    let boxes = serde_json::to_value(&out.boxes).unwrap();
+    boxes["pages"][0]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["id"] == "t")
+        .map(|b| b["border"]["h"].as_f64().unwrap())
+        .unwrap()
+}

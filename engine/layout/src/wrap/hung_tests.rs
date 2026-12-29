@@ -30,6 +30,7 @@ fn hanging_a_full_stop_never_exposes_a_closing_bracket() {
         LineBreak::Normal,
         0.0,
         AllowEnd,
+        TextSpacingTrim::SpaceAll,
     );
     assert_eq!(texts(&lines), vec!["あああ", "あ。」い"]);
     assert!(lines.iter().all(|l| !l.hung));
@@ -49,6 +50,7 @@ fn hanging_a_full_stop_never_exposes_a_closing_quote() {
         LineBreak::Normal,
         0.0,
         AllowEnd,
+        TextSpacingTrim::SpaceAll,
     );
     assert_eq!(texts(&lines), vec!["あああ", "あ。”い"]);
     assert!(lines.iter().all(|l| !l.hung));
@@ -67,6 +69,7 @@ fn a_lone_full_stop_still_hangs_when_the_rest_is_legal() {
         LineBreak::Normal,
         0.0,
         AllowEnd,
+        TextSpacingTrim::SpaceAll,
     );
     assert_eq!(texts(&lines), vec!["ああああ。", "い"]);
     assert!(lines[0].hung);
@@ -83,6 +86,7 @@ fn an_opener_at_a_line_end_moves_down_even_when_the_next_head_could_hang() {
         LineBreak::Normal,
         0.0,
         AllowEnd,
+        TextSpacingTrim::SpaceAll,
     );
     assert_eq!(texts(&lines), vec!["ああああ", "「、う"]);
     assert!(lines.iter().all(|l| !l.hung));
@@ -100,6 +104,7 @@ fn every_hanging_mode_leaves_a_leader_run_to_kinsoku() {
             LineBreak::Normal,
             0.0,
             hanging,
+            TextSpacingTrim::SpaceAll,
         );
         assert_eq!(
             texts(&lines),
@@ -118,7 +123,16 @@ fn a_comma_run_keeps_its_lines_and_hangs_only_the_comma_left_over() {
     let text: String = std::iter::once('あ')
         .chain(std::iter::repeat_n('、', 10_000))
         .collect();
-    let lines = wrap_text_chain_hung(&[f], &text, 10.0, 100.0, LineBreak::Normal, 0.0, AllowEnd);
+    let lines = wrap_text_chain_hung(
+        &[f],
+        &text,
+        10.0,
+        100.0,
+        LineBreak::Normal,
+        0.0,
+        AllowEnd,
+        TextSpacingTrim::SpaceAll,
+    );
     assert_eq!(texts(&lines).concat(), text, "no character may be lost");
     assert_eq!(lines.len(), 1000);
     assert_eq!(lines[0].text(), "あ、、、、、、、、、");

@@ -10,8 +10,7 @@
 //! preceding glyph (or the column head under `trim_start`). Rotated cells
 //! (mixed-orientation Latin) are never fullwidth punctuation and are left
 //! alone. A column-END Close cell is never trimmed (the Close arm needs a
-//! fullwidth punctuation AFTER it), mirroring the horizontal property the
-//! hanging-punctuation measure leans on.
+//! fullwidth punctuation AFTER it), as on the horizontal axis.
 
 use shojiku_core::TextSpacingTrim;
 

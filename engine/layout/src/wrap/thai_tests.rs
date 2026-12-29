@@ -96,6 +96,7 @@ fn segmentation_survives_a_span_boundary() {
             letter_spacing: 0.0,
             orient: None,
             combine: None,
+            trim: TextSpacingTrim::SpaceAll,
         },
         RichSpan {
             text: "ษาไทย",
@@ -104,6 +105,7 @@ fn segmentation_survives_a_span_boundary() {
             letter_spacing: 0.0,
             orient: None,
             combine: None,
+            trim: TextSpacingTrim::SpaceAll,
         },
     ];
     let lines = wrap_spans(&spans, width(FIRST) + 0.5, LineBreak::Normal);
@@ -133,6 +135,7 @@ fn vertical_columns_break_at_the_same_word_boundary() {
         shojiku_core::TextOrientation::Mixed,
         HangingPunctuation::None,
         None,
+        TextSpacingTrim::SpaceAll,
     )
     .iter()
     .map(WrappedLine::text)
