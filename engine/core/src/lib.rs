@@ -20,6 +20,7 @@ pub mod fuzz;
 mod geometry;
 mod interpolate;
 mod length;
+pub mod limit;
 mod parse;
 mod ruby;
 #[cfg(feature = "schema")]
@@ -47,6 +48,7 @@ pub use geometry::{
 };
 pub use interpolate::{Segment, parse_segments};
 pub use length::{DEFAULT_FONT_SIZE_PT, FontRel, Length, PhysicalUnit};
+pub use limit::{LimitSpec, OutOfRange};
 pub use ruby::{
     LinePlacement, MAX_NOTE_LEN, MAX_RUBY_LEN, RubySegment, RubyWarning, parse_aozora_ruby,
 };
