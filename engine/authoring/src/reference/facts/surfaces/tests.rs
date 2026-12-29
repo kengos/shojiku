@@ -4,6 +4,7 @@
 use super::super::extensions;
 use crate::reference::CATALOG;
 use serde_json::{Map, Value, json};
+use shojiku_core::facts::ColumnContent;
 
 /// Every `x-shojiku-` keyword about style keys that the tables put on `node`.
 fn words(node: &str) -> Value {
@@ -233,6 +234,10 @@ fn every_column_type_is_text_or_has_its_own_words() {
         names.sort_by_key(Value::to_string);
     }
     assert_eq!(*types, named);
+
+    let mut held = super::COLUMN_TYPES.map(ColumnContent::from).to_vec();
+    held.push(ColumnContent::Cell);
+    assert_eq!(held, ColumnContent::ALL);
 }
 
 /// What a surface does not hand on, and what is not handed on to it: the

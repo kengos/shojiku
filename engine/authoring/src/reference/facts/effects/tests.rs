@@ -17,7 +17,9 @@ mod reach;
 /// The suites check that the rows are true and that none is missing for the
 /// keys and values they walk; a row about anything else would pass them, so
 /// the whole list is written out here. The two keywords written with the
-/// other words of a surface are written out in `surfaces`' tests.
+/// other words of a surface are written out in `surfaces`' tests; a table's
+/// layers are held to what is drawn in `below/tests/table.rs`, which lays the
+/// table out.
 #[test]
 fn the_rows_are_these() {
     let rows: Vec<(String, &str, String)> = extensions()

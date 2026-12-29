@@ -238,8 +238,8 @@ in that mapping are deliberate:
   - `x-shojiku-not-inherited` lists the keys that start at the surface's own
     default unless its `styleNames` or `style` writes them. It is not a table
     of its own: these are the inherited keys a surface takes that have no row
-    in `x-shojiku-style-below`. A
-    `fontSize` in `em` or `%` there, and any other `em` length of the item,
+    in `x-shojiku-style-below`, the document's style aside, which has nothing
+    outside it. A `fontSize` in `em` or `%` there, and any other `em` length of the item,
     still resolves against the inherited size.
   - `x-shojiku-ignores-padding` marks the items `box.padding` does not move. A
     table directly in a flow body ignores only the top and bottom padding;
