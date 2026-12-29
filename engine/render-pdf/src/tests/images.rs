@@ -119,7 +119,10 @@ fn translucent_raster_and_svg_render_through_the_opacity_group() {
         &shojiku_image::SvgLimits::default(),
     )
     .expect("svg");
-    for kind in [raster_kind(png_bytes()), shojiku_image::AssetKind::Svg(svg)] {
+    for kind in [
+        raster_kind(png_bytes()),
+        shojiku_image::AssetKind::Svg(svg.into()),
+    ] {
         let assets = store_with("faded", kind);
         let mut s = shape("faded", 50.0, 50.0);
         s.opacity = 0.4;
@@ -127,6 +130,29 @@ fn translucent_raster_and_svg_render_through_the_opacity_group() {
         let bytes = render_pdf(&doc, fonts, &assets).expect("render");
         assert!(bytes.starts_with(b"%PDF-"));
     }
+}
+
+#[test]
+fn assets_that_share_their_bytes_give_the_pdf_of_assets_that_do_not() {
+    let (_pack, fonts) = shared_fonts();
+    let shared = raster_kind(png_bytes());
+    let pdf = |first: shojiku_image::AssetKind, second: shojiku_image::AssetKind| {
+        let mut assets = store_with("a", first);
+        assets.insert(shojiku_image::Asset {
+            id: "b".to_string(),
+            kind: second,
+        });
+        let mut doc = image_doc(shape("a", 50.0, 50.0));
+        doc.pages[0]
+            .items
+            .push(LayoutItem::Image(shape("a", 20.0, 20.0)));
+        doc.pages.extend(image_doc(shape("b", 50.0, 50.0)).pages);
+        render_pdf(&doc, fonts, &assets).expect("render")
+    };
+    assert_eq!(
+        pdf(shared.clone(), shared),
+        pdf(raster_kind(png_bytes()), raster_kind(png_bytes()))
+    );
 }
 
 #[test]

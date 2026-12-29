@@ -368,6 +368,21 @@ platform binaries.
   (an injected pack, or one added to the WASM session) is now refused with
   "the input is N bytes, over the 16777216-byte input cap" rather than
   "pack is N bytes, …"; one read from disk is still refused at the read.
+- **`shojiku_image::AssetKind::Svg` holds an `Arc<SvgTree>`** instead of a
+  `SvgTree`, so that cloning an asset shares the parsed SVG, as it already
+  shares the bytes of a raster. Rust code that builds the variant by hand
+  wraps the tree: `AssetKind::Svg(tree.into())`. Code that only reads the
+  tree is unchanged.
+- The images of table columns and of `repeat`/`repeat_flow` cells are looked
+  for in at most 1,000,000 array elements over the whole template. The rest
+  are skipped with the `cell_image_assets_capped` warning, whose `max` is
+  then 1,000,000. The limit of 1,000 loaded images is as before.
+- A render, preview or inspect reads an image once, however many items and
+  rows name it, and the assets that hold it share its content. Two paths to
+  one file (`logo.png` and `./logo.png`) are one image. A PDF render also
+  decodes a raster once, however often it is drawn. What is drawn and
+  reported does not change: each item still has its own policy check and its
+  own diagnostics.
 - **The engine reads and writes YAML with serde-saphyr instead of
   serde_yaml**, whose parser is no longer maintained; `cargo deny` now
   ignores no advisory at all. What changes for a document:

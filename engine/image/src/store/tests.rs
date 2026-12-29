@@ -37,7 +37,7 @@ fn intrinsic_size_covers_both_kinds() {
     let tree = parse_svg(r#"<svg viewBox="0 0 64 32"/>"#, &SvgLimits::default()).expect("svg");
     let svg = Asset {
         id: "s".to_string(),
-        kind: AssetKind::Svg(tree),
+        kind: AssetKind::Svg(tree.into()),
     };
     assert_eq!(svg.intrinsic_size(), (64.0, 32.0));
 }
@@ -51,7 +51,7 @@ fn only_svg_clips_to_its_viewport() {
     let tree = parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &SvgLimits::default()).expect("svg");
     let svg = Asset {
         id: "s".to_string(),
-        kind: AssetKind::Svg(tree),
+        kind: AssetKind::Svg(tree.into()),
     };
     assert!(svg.clips_to_viewport());
 }

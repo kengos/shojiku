@@ -63,6 +63,7 @@ pub fn render_pdf(
         embedded.insert(face.id.clone(), (face, font));
     }
 
+    let mut images = Images::new(assets);
     for page_layout in &layout.pages {
         let (w, h) = (layout.page_width, layout.page_height);
         let settings =
@@ -74,7 +75,7 @@ pub fn render_pdf(
         let mut page = document.start_page_with(settings);
         let mut surface = page.surface();
         for item in &page_layout.items {
-            draw_item(&mut surface, item, &embedded, assets, 0)?;
+            draw_item(&mut surface, item, &embedded, &mut images, 0)?;
         }
         surface.finish();
         for annotation in annotations {
@@ -119,9 +120,11 @@ fn write_error<E: std::fmt::Debug>(error: E) -> RenderError {
 
 mod annot;
 mod draw;
+mod images;
 mod paint;
 #[cfg(test)]
 mod tests;
 mod text;
 
 use draw::draw_item;
+use images::Images;

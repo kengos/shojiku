@@ -41,12 +41,17 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   layout's `visible_stroke` (a stroke that paints nothing is `None`, an
   unusable dash is solid); **`paint_path`** is the one `draw_path` call for
   rects, lines, marks and SVG paths, and skips a path with neither fill nor
-  stroke (krilla would fill it black). Raster images via
-  krilla's `raster-images` feature (pure codecs — no ttf-parser); SVG +
-  form-mark paths (`LayoutItem::Path`) played back via `svg_path`, marks
+  stroke (krilla would fill it black). Raster images come
+  from `images.rs`, via krilla's `raster-images` feature (pure codecs — no
+  ttf-parser); SVG + form-mark paths (`LayoutItem::Path`) played back via `svg_path`, marks
   stroked through `rounded`; clip groups via `push_clip_path`/`pop`, their
   outline and the draw-nothing guard (depth cap, degenerate rect) in
   **`clip_path`**.
+- `images.rs` — **`Images`**: the `AssetStore` of one render plus the krilla
+  `Image` made from each raster, by the address of its bytes (assets of one
+  image share them) and its format, so a raster drawn many times is decoded
+  once. Passed down `draw_item`; krilla writes an image once per content
+  either way, so the PDF does not depend on it.
 - `paint.rs` — **`svg_fill`**: `SvgPaint` → krilla `Fill`, solid +
   linear/radial gradients; **`affine_transform`**: `Affine` → krilla
   `Transform` (gradients, synthetic italic, vertical glyph matrices,

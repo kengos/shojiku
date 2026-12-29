@@ -143,7 +143,9 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 - SVG is a SUBSET parser; constructs outside it leave the shape unpainted
   (`svg_unsupported`).
 - Per-element cell images share a 1000-load cap across table columns and
-  `repeat`/`repeat_flow` cells (`cell_image_assets_capped`), and a
+  `repeat`/`repeat_flow` cells, and at most 1,000,000 array elements are
+  looked at for one, whether or not they hold an image
+  (`cell_image_assets_capped`), and a
   params-bound image can be refused by the host's asset policy
   (`dynamic_image_denied`).
 
@@ -161,7 +163,7 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset, and coordinates, stroke widths or gradients past the coordinate range |
 | `length_out_of_range` | a `fit: none` or `cover` image would be drawn wider or taller than 1,000,000 pt; it is drawn at the `contain` size instead |
-| `cell_image_assets_capped` | per-element cell images (table columns + repeat cells) exceed the shared load cap; the rest are skipped |
+| `cell_image_assets_capped` | per-element cell images (table columns + repeat cells) exceed the shared load cap, or more than 1,000,000 elements would be looked at for one; `max` is the limit reached, and the rest are skipped |
 | `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 | `invalid_opacity` | out-of-range / non-finite `opacity`; draws opaque |
 

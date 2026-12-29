@@ -2225,7 +2225,7 @@
     - keys: ["cell_image_assets_capped"]
       cells:
         "Code": "`cell_image_assets_capped`"
-        "Meaning": "per-element cell images (table columns + repeat/repeat_flow cells) over the shared 1000-load cap; the rest are skipped"
+        "Meaning": "per-element cell images (table columns + repeat/repeat_flow cells) over the shared caps, 1000 loaded images and 1,000,000 elements looked at; `max` is the one reached, and the rest are skipped"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["asset_findings_omitted"]
       cells:

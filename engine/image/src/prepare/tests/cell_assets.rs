@@ -159,3 +159,56 @@ fn an_image_column_with_exactly_the_cap_of_rows_loads_every_row_without_a_capped
     assert_eq!(store.len(), 1000);
     assert!(store.contains("dyn:items[999].photo"));
 }
+
+/// The capped warnings, as `(path, message)`, of `columns` image columns over
+/// `rows` rows without an image: every column looks at every row.
+fn capped_by_checked_elements(columns: usize, rows: usize) -> Vec<(Option<String>, String)> {
+    let columns: String = (0..columns)
+        .map(|n| format!("          - {{ data: {{ key: photo_{n} }}, type: image }}\n"))
+        .collect();
+    let template = table_template(&columns);
+    let params = json!({ "items": vec![serde_json::Value::Null; rows] });
+    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    assert!(store.is_empty());
+    diags
+        .iter()
+        .map(|d| (d.path.clone(), d.message.clone()))
+        .collect()
+}
+
+#[test]
+fn rows_without_an_image_count_toward_the_checked_elements() {
+    assert_eq!(capped_by_checked_elements(1, 1_000_000), []);
+    assert_eq!(
+        capped_by_checked_elements(1, 1_000_001),
+        [(
+            Some("sections.body.items[0]".to_owned()),
+            "per-element cell images exceed the 1000000 cap; the rest are skipped".to_owned(),
+        )]
+    );
+}
+
+#[test]
+fn a_million_elements_are_looked_at_over_all_columns_and_one_more_is_capped() {
+    assert_eq!(capped_by_checked_elements(2, 500_000), []);
+    assert_eq!(
+        capped_by_checked_elements(2, 500_001),
+        [(
+            Some("sections.body.items[0]".to_owned()),
+            "per-element cell images exceed the 1000000 cap; the rest are skipped".to_owned(),
+        )]
+    );
+}
+
+#[test]
+fn the_warning_names_the_cap_on_loaded_images_when_that_one_is_reached() {
+    let template = table_template("          - { data: { key: photo }, type: image }\n");
+    let rows: Vec<serde_json::Value> = (0..1001).map(|_| json!({ "photo": SVG })).collect();
+    let params = json!({ "items": rows });
+    let (_, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let messages: Vec<_> = diags.iter().map(|d| d.message.as_str()).collect();
+    assert_eq!(
+        messages,
+        ["per-element cell images exceed the 1000 cap; the rest are skipped"]
+    );
+}

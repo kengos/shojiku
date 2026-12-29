@@ -25,8 +25,8 @@ pub enum AssetKind {
         /// Pixel height from the header (> 0).
         height_px: u64,
     },
-    /// A parsed SVG subset tree.
-    Svg(SvgTree),
+    /// A parsed SVG subset tree, shared by every clone of the asset.
+    Svg(Arc<SvgTree>),
 }
 
 /// A loaded asset.
