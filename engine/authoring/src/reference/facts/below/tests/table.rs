@@ -1,7 +1,8 @@
-//! A table's own layers. The page is one table in a container: a group row, a
-//! label row and two body rows of one height, two columns each. The second
-//! column and the second group are the ones under test. A rule matches the
-//! first body row; `alternateStyle` is on the second.
+//! A table's own layers. The page is one table, in a container or directly in
+//! the flow body, which lay it out by code of their own: a group row, a label
+//! row and two body rows of one height, two columns each. The second column and
+//! the second group are the ones under test. A rule matches the first body row;
+//! `alternateStyle` is on the second.
 
 use super::super::super::surfaces;
 use super::super::super::tests::drawing::{IMAGE, TEXT, items_of};
@@ -12,8 +13,26 @@ use shojiku_core::facts::ColumnContent;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-/// Where the table starts: the page margin and the container's padding.
-const LEFT: f64 = 45.0;
+/// Where the table is: in a container, which is the one slot of the layer
+/// `outer` here, or directly in the flow body, where nothing is outside it but
+/// the document's style.
+#[derive(Clone, Copy, PartialEq)]
+enum Placed {
+    InAContainer,
+    InTheFlow,
+}
+
+use Placed::{InAContainer, InTheFlow};
+
+impl Placed {
+    /// Where the table starts: the page margin, and the container's padding.
+    fn left(self) -> f64 {
+        match self {
+            InAContainer => 45.0,
+            InTheFlow => 25.0,
+        }
+    }
+}
 
 /// The widths of the two columns together.
 fn total((width, _): (f64, f64)) -> f64 {
@@ -117,12 +136,17 @@ fn second_column(surface: Surface, vertical: bool) -> String {
     }
 }
 
-/// The style each slot writes, and the slots that write theirs through a
-/// named style.
-#[derive(Default)]
+/// The surfaces this suite draws.
+pub(super) fn surfaces() -> impl Iterator<Item = Surface> {
+    STYLED.iter().map(|styled| styled.surface)
+}
+
+/// The style each slot writes, whether the slots write theirs through a named
+/// style, and where the table is.
 struct Writes {
     styles: BTreeMap<String, String>,
     named: bool,
+    placed: Placed,
 }
 
 impl Writes {
@@ -158,24 +182,14 @@ fn rows(surface: Surface, sample: &Sample, writes: &Writes) -> Vec<Vec<Value>> {
         ""
     };
     let root = writes.styles.get("defaults").cloned().unwrap_or_default();
-    let source = format!(
-        "defaults: {{ style: {{ {mode} {root} }} }}
-styles: {{ {registry} }}
-sections:
-  body:
-    type: flow
-    items:
-      - {{ type: container, box: {{ padding: 20 }}, {outer} items: [{{
-          type: table, data: {{ key: rows }}, {table}
+    let table = format!(
+        "{{ type: table, data: {{ key: rows }}, {table}
           header: {{ {header} height: {height} }},
           headerGroups: [{{ label: x, span: 1 }}, {{ {group} label: {TEXT}, span: 1 }}],
           row: {{ {row} {alternate} height: {height},
             conditionalStyles: [{{ {rule} when: {{ key: first }} }}] }},
           columns: [{{ label: x, data: {{ key: x }}, width: {width} }},
-            {{ {column} label: {TEXT}, {content}, width: {width} }}] }}] }}
-",
-        registry = writes.registry(),
-        outer = writes.at("outer"),
+            {{ {column} label: {TEXT}, {content}, width: {width} }}] }}",
         table = writes.at("table"),
         header = writes.at("header"),
         group = writes.at("group"),
@@ -185,22 +199,42 @@ sections:
         column = writes.at("column"),
         content = second_column(surface, sample.vertical),
     );
+    let item = match writes.placed {
+        InAContainer => format!(
+            "{{ type: container, box: {{ padding: 20 }}, {outer} items: [{table}] }}",
+            outer = writes.at("outer"),
+        ),
+        InTheFlow => table,
+    };
+    let source = format!(
+        "defaults: {{ style: {{ {mode} {root} }} }}
+styles: {{ {registry} }}
+sections:
+  body:
+    type: flow
+    items:
+      - {item}
+",
+        registry = writes.registry(),
+    );
     let row = |first: bool| json!({ "x": "x", "text": TEXT, "code": "a", "image": IMAGE, "first": first });
     let params = json!({ "rows": [row(true), row(false)] });
-    split(&items_of(&source, &params), (width, height))
+    let left = writes.placed.left();
+    split(&items_of(&source, &params), (width, height), left)
 }
 
 /// Cuts the page at each row's grid: its outline, then the line between the
-/// two columns. What stands left of the table is the container's own.
-fn split(items: &[Value], size: (f64, f64)) -> Vec<Vec<Value>> {
-    let line = LEFT + size.0;
+/// two columns. What stands left of the table, which starts at `from`, is the
+/// container's own.
+fn split(items: &[Value], size: (f64, f64), from: f64) -> Vec<Vec<Value>> {
+    let line = from + size.0;
     let outline = |item: &Value| {
         item["kind"] == "rect" && item["fill"].is_null() && item["w"] == json!(total(size))
     };
     let separator =
         |item: &Value| item["kind"] == "line" && item["x1"] == line && item["x2"] == line;
     let mut rows = vec![Vec::new()];
-    let mut rest = items.iter().filter(|item| left(item) > LEFT - 3.0);
+    let mut rest = items.iter().filter(|item| left(item) > from - 3.0);
     while let Some(item) = rest.next() {
         if outline(item) && rest.clone().next().is_some_and(separator) {
             rest.next();
@@ -225,10 +259,10 @@ fn left(item: &Value) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// One piece of a row. The first cell is a lone `x`, which stands between the
-/// band and the second cell.
-fn piece(row: &[Value], piece: Piece, size: (f64, f64)) -> Vec<Value> {
-    let second = |item: &&Value| left(item) > LEFT + size.0 - 3.0;
+/// One piece of a row of a table that starts at `from`. The first cell is a
+/// lone `x`, which stands between the band and the second cell.
+fn piece(row: &[Value], piece: Piece, size: (f64, f64), from: f64) -> Vec<Value> {
+    let second = |item: &&Value| left(item) > from + size.0 - 3.0;
     let first = row
         .iter()
         .position(|item| item["kind"] == "text" && !second(&item))
@@ -240,8 +274,9 @@ fn piece(row: &[Value], piece: Piece, size: (f64, f64)) -> Vec<Value> {
     }
 }
 
-/// The slots of the layers `styled` is not itself.
-fn slots(styled: &Styled) -> Vec<(Layer, &'static str)> {
+/// The slots of the layers `styled` is not itself. A table in the flow body has
+/// no slot for `outer`.
+fn slots(styled: &Styled, placed: Placed) -> Vec<(Layer, &'static str)> {
     [
         (Header, "header"),
         (Row, "row"),
@@ -251,10 +286,12 @@ fn slots(styled: &Styled) -> Vec<(Layer, &'static str)> {
     ]
     .into_iter()
     .filter(|(_, slot)| *slot != styled.slot)
+    .filter(|(layer, _)| placed == InAContainer || *layer != Outer)
     .collect()
 }
 
-/// A value on each slot, over what the surface itself needs.
+/// A value on each slot, over what the surface itself needs, for a table in a
+/// container.
 fn writes(styled: &Styled, sample: &Sample, at: &[At<'_>], named: bool) -> Writes {
     let slots = at.iter().map(|(slot, _)| *slot).chain([styled.slot]);
     let styles = slots
@@ -264,7 +301,11 @@ fn writes(styled: &Styled, sample: &Sample, at: &[At<'_>], named: bool) -> Write
         })
         .filter(|(_, style)| !style.is_empty())
         .collect();
-    Writes { styles, named }
+    Writes {
+        styles,
+        named,
+        placed: InAContainer,
+    }
 }
 
 /// The initial value of `verticalAlign` in a table is `middle`.
@@ -283,13 +324,18 @@ fn in_a_table(sample: Sample) -> Sample {
 struct Drawn<'a> {
     styled: &'a Styled,
     sample: &'a Sample,
+    placed: Placed,
     pages: RefCell<BTreeMap<String, Vec<Vec<Value>>>>,
 }
 
 impl Drawn<'_> {
     fn rows(&self, at: &[At<'_>], named: bool) -> Vec<Vec<Value>> {
         let draw = || {
-            let writes = writes(self.styled, self.sample, at, named);
+            let placed = self.placed;
+            let writes = Writes {
+                placed,
+                ..writes(self.styled, self.sample, at, named)
+            };
             rows(self.styled.surface, self.sample, &writes)
         };
         let mut pages = self.pages.borrow_mut();
@@ -306,18 +352,21 @@ impl Drawn<'_> {
             .iter()
             .find(|(p, ..)| *p == part)
             .expect("a part");
-        piece(&self.rows(at, named)[*row], *which, cell(self.sample))
+        let from = self.placed.left();
+        piece(&self.rows(at, named)[*row], *which, cell(self.sample), from)
     }
 }
 
-/// Runs `check` on every surface in `on` with every key's sample.
-fn each(on: &[&str], check: impl Fn(&Drawn<'_>, &mut Vec<String>)) {
+/// Runs `check` on every surface in `on` with every key's sample, in a table
+/// placed so.
+fn each(on: &[&str], placed: Placed, check: impl Fn(&Drawn<'_>, &mut Vec<String>)) {
     let mut wrong = Vec::new();
     for sample in SAMPLES.map(in_a_table) {
         for styled in STYLED.iter().filter(|styled| on.contains(&styled.slot)) {
             let drawn = Drawn {
                 styled,
                 sample: &sample,
+                placed,
                 pages: RefCell::default(),
             };
             check(&drawn, &mut wrong);
@@ -328,10 +377,22 @@ fn each(on: &[&str], check: impl Fn(&Drawn<'_>, &mut Vec<String>)) {
 
 /// A key the surface takes changes one of its parts, and each part reads the
 /// listed layers in order and no other; a key it does not take changes nothing
-/// on the page.
+/// on the page. The table in a container has a slot for every layer of a row,
+/// so every row is held there; the one in the flow body is held on the layers
+/// it has.
 fn reads_the_listed_layers(drawn: &Drawn<'_>, wrong: &mut Vec<String>) {
-    let Drawn { styled, sample, .. } = *drawn;
+    let Drawn {
+        styled,
+        sample,
+        placed,
+        ..
+    } = *drawn;
     let (surface, key) = (styled.surface, sample.key);
+    let slots = slots(styled, placed);
+    if placed == InAContainer {
+        let parts: Vec<Part> = styled.parts.iter().map(|(part, ..)| *part).collect();
+        rows_are_drawn((surface, key), &parts, &slots, wrong);
+    }
     if !facts::takes(surface, key) {
         if drawn.rows(&[], false) != drawn.rows(&[(styled.slot, sample.value)], false) {
             wrong.push(format!("{} takes {key:?}", styled.slot));
@@ -341,13 +402,7 @@ fn reads_the_listed_layers(drawn: &Drawn<'_>, wrong: &mut Vec<String>) {
     let mut read = false;
     for (part, ..) in styled.parts {
         let draw = |at: &[At<'_>]| drawn.part(at, false, *part);
-        read |= check_part(
-            (surface, sample, *part),
-            styled.slot,
-            &slots(styled),
-            &draw,
-            wrong,
-        );
+        read |= check_part((surface, sample, *part), styled.slot, &slots, &draw, wrong);
     }
     if !read {
         wrong.push(format!("{} ignores {key:?}", styled.slot));
@@ -356,17 +411,36 @@ fn reads_the_listed_layers(drawn: &Drawn<'_>, wrong: &mut Vec<String>) {
 
 #[test]
 fn the_header_rows_read_the_listed_layers_in_order_and_no_other() {
-    each(&["header", "group"], reads_the_listed_layers);
+    each(&["header", "group"], InAContainer, reads_the_listed_layers);
 }
 
 #[test]
 fn the_body_row_and_the_layers_over_it_read_the_listed_layers_in_order_and_no_other() {
-    each(&["row", "alternate", "rule"], reads_the_listed_layers);
+    const ROWS: [&str; 3] = ["row", "alternate", "rule"];
+    each(&ROWS, InAContainer, reads_the_listed_layers);
 }
 
 #[test]
 fn a_column_reads_the_listed_layers_in_order_and_no_other() {
-    each(&["column"], reads_the_listed_layers);
+    each(&["column"], InAContainer, reads_the_listed_layers);
+}
+
+/// A table directly in the flow body is laid out by other code than one in a
+/// container, and reads the same layers.
+#[test]
+fn the_header_rows_of_a_table_in_the_flow_body_read_the_same_layers() {
+    each(&["header", "group"], InTheFlow, reads_the_listed_layers);
+}
+
+#[test]
+fn the_body_row_and_the_layers_over_it_in_the_flow_body_read_the_same_layers() {
+    const ROWS: [&str; 3] = ["row", "alternate", "rule"];
+    each(&ROWS, InTheFlow, reads_the_listed_layers);
+}
+
+#[test]
+fn a_column_of_a_table_in_the_flow_body_reads_the_same_layers() {
+    each(&["column"], InTheFlow, reads_the_listed_layers);
 }
 
 /// A layer is its `style` and its `styleNames`: a value in either draws the
@@ -374,12 +448,13 @@ fn a_column_reads_the_listed_layers_in_order_and_no_other() {
 #[test]
 fn a_named_style_reads_like_an_inline_one() {
     const ALL: [&str; 6] = ["header", "group", "row", "alternate", "rule", "column"];
-    each(&ALL, |drawn, wrong| {
+    each(&ALL, InAContainer, |drawn, wrong| {
         let Drawn { styled, sample, .. } = *drawn;
         if !facts::takes(styled.surface, sample.key) {
             return;
         }
-        let layers = slots(styled).into_iter().map(|(_, slot)| slot);
+        let layers = slots(styled, InAContainer).into_iter();
+        let layers = layers.map(|(_, slot)| slot);
         // `defaults` has no `styleNames`.
         let named = layers
             .filter(|slot| *slot != "defaults")
@@ -401,11 +476,11 @@ fn a_named_style_reads_like_an_inline_one() {
 /// style alone, so the column's named styles move its cells and not its label.
 const NAME_MISSES: [(&str, StyleKey, Part); 1] = [("column", StyleKey::TextAlign, Part::Label)];
 
-/// Writing the value the table states for an unset key draws what leaving it
-/// out draws. A header group paints its own fill over the band of the same
-/// colour, so it has one shape more.
+/// Writing `middle` for a `verticalAlign`, and `#ededed` for the fill of a
+/// header row, draws what leaving the key out draws. A header group paints its
+/// own fill over the band of the same colour, so it has one shape more.
 #[test]
-fn the_stated_initial_value_draws_what_an_unset_key_draws() {
+fn middle_and_the_fill_of_a_header_draw_what_an_unset_key_draws() {
     let middle = SAMPLES
         .map(in_a_table)
         .into_iter()
@@ -446,7 +521,8 @@ fn vertical_text_in_a_table_ignores_the_vertical_alignment() {
         let sample = turned();
         let page =
             |at: &[At<'_>]| rows(styled.surface, &sample, &writes(styled, &sample, at, false));
-        for (_, slot) in slots(styled).into_iter().chain([(Table, styled.slot)]) {
+        let layers = slots(styled, InAContainer).into_iter();
+        for (_, slot) in layers.chain([(Table, styled.slot)]) {
             assert_eq!(page(&[]), page(&[(slot, "bottom")]), "{slot}");
         }
     }

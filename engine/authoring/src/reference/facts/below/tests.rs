@@ -191,6 +191,54 @@ fn check_part(
     true
 }
 
+/// Every row the table has for `key` on `surface` is one the suite draws: its
+/// part is one of `parts`, and each of its layers has a slot. `check_part`
+/// asks for the rows of the parts it is given, so a row of another part, or a
+/// layer no slot writes on, would pass it unseen.
+fn rows_are_drawn(
+    (surface, key): (Surface, StyleKey),
+    parts: &[Part],
+    slots: &[(Layer, &'static str)],
+    wrong: &mut Vec<String>,
+) {
+    for row in facts::below(surface, key) {
+        if !parts.contains(&row.part) {
+            wrong.push(format!("{surface:?} {key:?}: no {:?} is drawn", row.part));
+        }
+        for layer in row.layers {
+            if !slots.iter().any(|(slot, _)| slot == layer) {
+                wrong.push(format!("{surface:?} {key:?}: no slot is {layer:?}"));
+            }
+        }
+    }
+}
+
+/// The suites draw a table's layers, the items that take a `style:`, a span
+/// and a mark. No other surface has a row: the document's style has nothing
+/// outside it, and the other items take no style key.
+#[test]
+fn a_surface_no_suite_draws_has_no_row() {
+    let items = super::super::surfaces::styled_nodes().into_iter();
+    let items = items.map(|(_, surface)| surface);
+    let mut drawn: Vec<Surface> = items
+        .filter(|surface| matches!(surface, Surface::Item(_)))
+        .chain(table::surfaces())
+        .chain([Surface::Span, Surface::Mark])
+        .collect();
+    drawn.sort();
+    drawn.dedup();
+    let left: Vec<Surface> = facts::surfaces()
+        .filter(|surface| !drawn.contains(surface))
+        .collect();
+    assert_eq!(left.len(), 5, "the document and four items: {left:?}");
+    assert!(left.contains(&Surface::Document));
+    for surface in left {
+        for key in facts::keys() {
+            assert_eq!(facts::below(surface, key), &[], "{surface:?} {key:?}");
+        }
+    }
+}
+
 /// Every row names a part once and lists a layer once.
 #[test]
 fn no_row_repeats_a_part_or_a_layer() {
