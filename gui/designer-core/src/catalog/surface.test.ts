@@ -2,18 +2,52 @@ import { describe, expect, it } from 'vitest';
 import { styleKeys } from './style';
 import { surfaceFields, surfaceKeys } from './surface';
 
-// Over the REAL committed catalog: the sizes are asserted so a key the engine
-// adds or drops reds here before a panel lists it silently.
+// Over the REAL committed catalog. The lists below hold the keys the engine has
+// had so far: one it drops, renames or moves to another surface fails here, and
+// one it adds does not.
 const COMPOSITES: ReadonlySet<string> = new Set(['TextDecoration', 'TextCombineUpright']);
+
+/** The kind of each `Style` key. */
+const KINDS = {
+  backgroundColor: 'color',
+  borderColor: 'sides',
+  borderRadius: 'length',
+  borderStyle: 'sides',
+  borderWidth: 'sides',
+  color: 'color',
+  fontFamily: 'text',
+  fontSize: 'length',
+  fontStyle: 'enum',
+  fontWeight: 'enum',
+  hangingPunctuation: 'enum',
+  letterSpacing: 'length',
+  lineBreak: 'enum',
+  lineHeight: 'number',
+  opacity: 'percent',
+  overflow: 'enum',
+  textAlign: 'enum',
+  textCombineUpright: 'composite',
+  textDecoration: 'composite',
+  textOrientation: 'enum',
+  textOverflow: 'enum',
+  textSpacingTrim: 'enum',
+  verticalAlign: 'enum',
+  writingMode: 'enum',
+} as const;
+
+/** `keys` without the ones added after `KINDS` was written. */
+function known(keys: readonly string[]): readonly string[] {
+  return keys.filter((key) => Object.hasOwn(KINDS, key));
+}
 
 describe('surfaceKeys', () => {
   it('lists every Style key for a named style', () => {
     expect(surfaceKeys({ kind: 'style' })).toEqual(styleKeys());
-    expect(surfaceKeys({ kind: 'style' })).toHaveLength(24);
+    expect(known(surfaceKeys({ kind: 'style' }))).toEqual(Object.keys(KINDS));
   });
 
   it('lists the Style keys defaults.style takes', () => {
-    expect(surfaceKeys({ kind: 'defaultsStyle' })).toEqual([
+    expect(known(surfaceKeys({ kind: 'defaultsStyle' }))).toEqual([
       'fontSize',
       'fontFamily',
       'lineHeight',
@@ -32,11 +66,10 @@ describe('surfaceKeys', () => {
   });
 
   it('lists an item type own keys without the structural ones', () => {
-    expect(surfaceKeys({ kind: 'item', type: 'list' })).toEqual([
-      'bindings',
-      'overflowText',
-      'text',
-    ]);
+    const list = surfaceKeys({ kind: 'item', type: 'list' });
+    expect(list).toEqual(expect.arrayContaining(['bindings', 'overflowText', 'text']));
+    const structural = ['type', 'id', 'box', 'style', 'styleNames', 'visible', 'data'];
+    expect(list.filter((key) => structural.includes(key))).toEqual([]);
     expect(surfaceKeys({ kind: 'item', type: 'nope' })).toEqual([]);
   });
 });
@@ -47,8 +80,9 @@ describe('the style keys an item type takes', () => {
 
   it('lists them in the order the item type states them', () => {
     const ellipse = ['backgroundColor', 'borderWidth', 'borderColor', 'opacity'];
-    expect(surfaceKeys({ kind: 'itemStyle', type: 'ellipse' })).toEqual(ellipse);
-    expect(fields('ellipse').map(({ key }) => key)).toEqual(ellipse);
+    const keys = surfaceKeys({ kind: 'itemStyle', type: 'ellipse' });
+    expect(known(keys)).toEqual(ellipse);
+    expect(fields('ellipse').map(({ key }) => key)).toEqual(keys);
   });
 
   it.each(['line', 'page_break', 'nope', 'constructor'])('lists none for %s', (type) => {
@@ -85,51 +119,30 @@ describe('surfaceFields', () => {
     const kinds = Object.fromEntries(
       surfaceFields({ kind: 'style' }, COMPOSITES).map((field) => [field.key, field.spec.kind]),
     );
-    expect(kinds).toEqual({
-      backgroundColor: 'color',
-      borderColor: 'sides',
-      borderRadius: 'length',
-      borderStyle: 'sides',
-      borderWidth: 'sides',
-      color: 'color',
-      fontFamily: 'text',
-      fontSize: 'length',
-      fontStyle: 'enum',
-      fontWeight: 'enum',
-      hangingPunctuation: 'enum',
-      letterSpacing: 'length',
-      lineBreak: 'enum',
-      lineHeight: 'number',
-      opacity: 'percent',
-      overflow: 'enum',
-      textAlign: 'enum',
-      textCombineUpright: 'composite',
-      textDecoration: 'composite',
-      textOrientation: 'enum',
-      textOverflow: 'enum',
-      textSpacingTrim: 'enum',
-      verticalAlign: 'enum',
-      writingMode: 'enum',
-    });
+    expect(kinds).toEqual(expect.objectContaining(KINDS));
   });
 
   it('carries the capability, requiredness and initial value of each key', () => {
     const style = surfaceFields({ kind: 'defaultsStyle' }, COMPOSITES);
-    expect(style).toHaveLength(14);
+    expect(style.map(({ key }) => key)).toEqual(surfaceKeys({ kind: 'defaultsStyle' }));
     expect(style.find((field) => field.key === 'lineBreak')).toEqual({
       key: 'lineBreak',
-      spec: { kind: 'enum', values: ['normal', 'strict', 'loose', 'anywhere'] },
+      spec: {
+        kind: 'enum',
+        choice: 'LineBreak',
+        values: expect.arrayContaining(['normal', 'strict', 'loose', 'anywhere']),
+      },
       capability: 'style.lineBreak',
       required: false,
       initial: 'normal',
     });
     expect(style.find((field) => field.key === 'fontSize')?.capability).toBeUndefined();
 
-    const [bindings, overflowText] = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES);
-    expect(bindings.key).toBe('bindings');
-    expect(bindings.capability).toBe('binding.declarations');
-    expect(bindings.spec.kind).toBe('map');
-    expect(overflowText).toEqual({
+    const list = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES);
+    const bindings = list.find((field) => field.key === 'bindings');
+    expect(bindings?.capability).toBe('binding.declarations');
+    expect(bindings?.spec.kind).toBe('map');
+    expect(list.find((field) => field.key === 'overflowText')).toEqual({
       key: 'overflowText',
       spec: { kind: 'text' },
       capability: undefined,

@@ -34,6 +34,8 @@ export interface StepperInputProps {
    * `50%` value states its unit itself. Omit on a unitless number (a ratio
    * like lineHeight or flexGrow). */
   readonly unit?: string;
+  /** Whether the badge stays while the field is empty and has no placeholder. */
+  readonly unitWhenEmpty?: boolean;
   /** What ELSE this field's key accepts (`mm`, `cm`, `in`, `em`, `rem`), shown
    * as the badge's hover bubble while the implicit `pt` is on screen. Opt-in:
    * the WIRE decides, and not every field wearing a `pt` badge takes a length
@@ -72,13 +74,15 @@ export function StepperInput({
   canStep,
   tag,
   unit,
+  unitWhenEmpty,
   unitHint,
   placeholder,
   stepHint,
   inputMode,
 }: StepperInputProps) {
-  // An empty field shows its placeholder, so the unit belongs to THAT text.
-  const shown = value === '' ? (placeholder ?? '') : value;
+  // An empty field shows its placeholder, so the unit belongs to THAT text; with
+  // neither, it is the unit a number typed into the field would have.
+  const shown = value === '' ? (placeholder ?? (unitWhenEmpty ? '0' : '')) : value;
   const badge = badgeText(unit, shown, tag);
   const hint = showsUnitHint(unit, shown, unitHint) ? unitHint : undefined;
   const { t } = useI18n();

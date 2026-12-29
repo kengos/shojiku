@@ -46,8 +46,7 @@ export function ListMoreSettings(props: ItemPanelProps) {
         values={item}
         context={{ unset: 'initial', capabilities }}
         onEdit={(edit) => applyPanelOp(controller, fieldEditOp(path, [], edit))}
-        // The only other listed key is overflowText (pinned at two in
-        // `listedFields.test.ts`), so the note is its own.
+        // The note explains overflowText, the only key listed here so far.
         footer={<p className="m-0 mt-1 text-xs text-muted">{t('panel.overflowText.note')}</p>}
       />
     </>

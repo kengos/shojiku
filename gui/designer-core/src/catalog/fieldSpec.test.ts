@@ -29,20 +29,27 @@ function entryField(map: FieldSpec, key: string): CatalogField | undefined {
 
 describe('fieldSpec — one kind per catalog shape', () => {
   it('reads a closed set of strings as enum, from `enum` and from a oneOf of consts', () => {
-    expect(spec(styleNode('fontStyle'))).toEqual({ kind: 'enum', values: ['normal', 'italic'] });
+    expect(spec(styleNode('fontStyle'))).toEqual({
+      kind: 'enum',
+      choice: 'FontStyle',
+      values: expect.arrayContaining(['normal', 'italic']),
+    });
     expect(spec(styleNode('lineBreak'))).toEqual({
       kind: 'enum',
-      values: ['normal', 'strict', 'loose', 'anywhere'],
+      choice: 'LineBreak',
+      values: expect.arrayContaining(['normal', 'strict', 'loose', 'anywhere']),
     });
   });
 
   it('reads a choice written partly as `enum` and partly as consts as enum', () => {
     expect(spec({ $ref: '#/$defs/JustifyContent' })).toEqual({
       kind: 'enum',
+      choice: 'JustifyContent',
       values: ['start', 'center', 'end', 'space_between', 'space_around', 'space_evenly'],
     });
     expect(spec({ $ref: '#/$defs/AlignItems' })).toEqual({
       kind: 'enum',
+      choice: 'AlignItems',
       values: ['start', 'center', 'end', 'stretch', 'baseline'],
     });
   });
@@ -70,6 +77,11 @@ describe('fieldSpec — one kind per catalog shape', () => {
       'PageSize',
       'TextCombineUpright',
     ]);
+  });
+
+  it('names no choice for values written in place', () => {
+    expect(spec({ enum: ['a', 'b'] })).toEqual({ kind: 'enum', values: ['a', 'b'] });
+    expect(spec({ oneOf: [{ const: 'a' }] })).toEqual({ kind: 'enum', values: ['a'] });
   });
 
   it('reads a $ref to Length as length, with the referring node bounds', () => {
@@ -124,7 +136,11 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(styleNode('borderColor'))).toEqual({ kind: 'sides', scalar: { kind: 'color' } });
     expect(spec(styleNode('borderStyle'))).toEqual({
       kind: 'sides',
-      scalar: { kind: 'enum', values: ['solid', 'double', 'dashed', 'dotted'] },
+      scalar: {
+        kind: 'enum',
+        choice: 'BorderStyleKind',
+        values: expect.arrayContaining(['solid', 'double', 'dashed', 'dotted']),
+      },
     });
     expect(spec(styleNode('borderWidth'))).toEqual({
       kind: 'sides',
@@ -172,12 +188,15 @@ describe('fieldSpec — one kind per catalog shape', () => {
     });
     expect(entryField(bindings, 'scope')?.spec).toEqual({
       kind: 'enum',
-      values: ['element', 'document'],
+      choice: 'BindingScope',
+      values: expect.arrayContaining(['element', 'document']),
     });
     expect(entryField(bindings, 'format')?.spec).toEqual({ kind: 'ref', ref: 'format' });
     // The named-style registry is a map too, of every Style key.
     const styles = spec(def('Template').properties.styles);
-    expect(styles.kind === 'map' && styles.entry.length).toBe(24);
+    expect(styles.kind === 'map' && styles.entry.map(({ key }) => key)).toEqual(
+      Object.keys(defs().Style.properties),
+    );
   });
 
   it('reads a fixed-key object, an array and an untyped node as opaque', () => {

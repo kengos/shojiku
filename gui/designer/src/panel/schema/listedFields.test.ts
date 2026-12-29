@@ -1,8 +1,8 @@
 // What each hand-made surface's catalog section lists, against the committed
 // catalog: the partition gate (every key the catalog gives a surface has
 // exactly one control there — a row of its own, or the disclosure), with the
-// sizes pinned so a catalog change reds here visibly; and the capability
-// filter (a gated key goes with its capability, an ungated host keeps all).
+// keys each disclosure is known to list: one that leaves it fails here, and one
+// the engine adds does not; and the capability filter (a gated key goes with its capability, an ungated host keeps all).
 
 import { type CatalogSurface, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
@@ -15,25 +15,51 @@ const SURFACES: readonly {
   readonly name: string;
   readonly surface: CatalogSurface;
   readonly owned: readonly string[];
-  readonly listed: number;
+  /** The keys it is known to list, in catalog order. */
+  readonly listed: readonly string[];
 }[] = [
   {
     name: 'the named-style form',
     surface: { kind: 'style' },
     owned: styleFormOwnedKeys(),
-    listed: 16,
+    listed: [
+      'borderColor',
+      'borderRadius',
+      'borderStyle',
+      'borderWidth',
+      'hangingPunctuation',
+      'letterSpacing',
+      'lineBreak',
+      'opacity',
+      'overflow',
+      'textCombineUpright',
+      'textDecoration',
+      'textOrientation',
+      'textOverflow',
+      'textSpacingTrim',
+      'verticalAlign',
+      'writingMode',
+    ],
   },
   {
     name: 'the defaults.style section',
     surface: { kind: 'defaultsStyle' },
     owned: defaultsStyleOwnedKeys(),
-    listed: 7,
+    listed: [
+      'lineBreak',
+      'textSpacingTrim',
+      'hangingPunctuation',
+      'letterSpacing',
+      'writingMode',
+      'textOrientation',
+      'textCombineUpright',
+    ],
   },
   {
     name: 'the list content tab',
     surface: { kind: 'item', type: 'list' },
     owned: listSourceOwnedKeys(),
-    listed: 2,
+    listed: ['bindings', 'overflowText'],
   },
 ];
 
@@ -44,26 +70,7 @@ describe.each(SURFACES)('$name', ({ surface, owned, listed }) => {
     expect(keys.filter((key) => owned.includes(key))).toEqual([]);
     expect([...owned, ...keys].sort()).toEqual([...surfaceKeys(surface)].sort());
     expect(new Set(owned).size).toBe(owned.length);
-    expect(keys).toHaveLength(listed);
-  });
-});
-
-describe('the lists themselves', () => {
-  it('are the keys the mock lists', () => {
-    expect(
-      listedFields({ kind: 'defaultsStyle' }, defaultsStyleOwnedKeys()).map((f) => f.key),
-    ).toEqual([
-      'lineBreak',
-      'textSpacingTrim',
-      'hangingPunctuation',
-      'letterSpacing',
-      'writingMode',
-      'textOrientation',
-      'textCombineUpright',
-    ]);
-    expect(
-      listedFields({ kind: 'item', type: 'list' }, listSourceOwnedKeys()).map((f) => f.key),
-    ).toEqual(['bindings', 'overflowText']);
+    expect(keys.filter((key) => listed.includes(key))).toEqual(listed);
   });
 });
 

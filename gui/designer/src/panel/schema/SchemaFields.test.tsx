@@ -77,6 +77,45 @@ describe('an enum key', () => {
     expect(changed(src)).toEqual(['    verticalAlign: middle']);
   });
 
+  it.each([
+    [
+      'lineBreak',
+      'Line-break rules',
+      ['normal', 'anywhere'],
+      ['normal', 'strict', 'loose', 'anywhere'],
+    ],
+    ['borderStyle', 'Border type', ['solid', 'double'], ['solid', 'double', 'dashed', 'dotted']],
+    [
+      'textOverflow',
+      'Text overflow',
+      ['visible', 'shrink', 'ellipsis'],
+      ['visible', 'shrink', 'ellipsis', 'clip'],
+    ],
+  ])('offers for %s only the values the engine supports', (key, label, supported, all) => {
+    const offered = (capabilities?: readonly string[], ...body: string[]) => {
+      const { unmount } = render(
+        <LiveHost
+          source={source(...body)}
+          fields={fields(key)}
+          context={{ unset: 'blank', capabilities }}
+        />,
+      );
+      const { options, value } = screen.getByLabelText(label) as HTMLSelectElement;
+      unmount();
+      // The known choices in the order offered; one the engine adds is left aside.
+      const values = Array.from(options, (option) => option.value);
+      return { options: values.filter((one) => one === '' || all.includes(one)), value };
+    };
+    expect(offered([`style.${key}`])).toEqual({ options: ['', ...supported], value: '' });
+    expect(offered()).toEqual({ options: ['', ...all], value: '' });
+    // A value the file already has stays on the list, so the field can show it.
+    const [late] = all.filter((value) => !supported.includes(value));
+    expect(offered([`style.${key}`], `${key}: ${late}`)).toEqual({
+      options: ['', ...supported, late],
+      value: late,
+    });
+  });
+
   it('names the initial value in the unset row where the surface shows initials', () => {
     render(
       <LiveHost source={source()} fields={fields('lineBreak')} context={{ unset: 'initial' }} />,
@@ -168,6 +207,18 @@ describe('a length key', () => {
     expect(changed(src)).toEqual(['    borderRadius: 5', '    borderRadius: 4']);
   });
 
+  it('shows a negative radius read-only, and × removes exactly its line', () => {
+    const src = source('borderRadius: -3');
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    expect(controlsOn('Corner radius')).toEqual([]);
+    expect(
+      screen.getByText("This setting has a value that can't be shown or changed here."),
+    ).toBeTruthy();
+    expect(doc()).toBe(src);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Corner radius' }));
+    expect(doc()).toBe(src.replace('    borderRadius: -3\n', ''));
+  });
+
   it('writes an em length as typed, refuses a percentage and other text, and stops at the bound', () => {
     const src = source('letterSpacing: 1000');
     render(<LiveHost source={src} fields={fields('letterSpacing')} />);
@@ -178,6 +229,80 @@ describe('a length key', () => {
     expect(doc()).toBe(src);
     blur('Letter spacing', '2em');
     expect(changed(src)).toEqual(['    letterSpacing: 2em', '    letterSpacing: 1000']);
+  });
+});
+
+describe('a length at its upper bound', () => {
+  it('still steps down', () => {
+    const src = source('letterSpacing: 1000');
+    render(<LiveHost source={src} fields={fields('letterSpacing')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Letter spacing' }));
+    expect(changed(src)).toEqual(['    letterSpacing: 999', '    letterSpacing: 1000']);
+  });
+});
+
+describe('the ▲▼ of an empty field', () => {
+  const step = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+  it('start a length without an initial value at 0 and show its unit', () => {
+    const src = source();
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    expect(screen.getByText('pt')).toBeTruthy();
+    expect(screen.getByText(/mm/)).toBeTruthy();
+    step('Decrease Corner radius');
+    expect(doc()).toBe(src);
+    step('Increase Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 1']);
+    step('Decrease Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 0']);
+  });
+
+  it('start at the initial value where the surface does not show it', () => {
+    const src = source();
+    render(<LiveHost source={src} fields={fields('borderWidth', 'letterSpacing', 'lineHeight')} />);
+    step('Increase Border width');
+    step('Decrease Letter spacing');
+    step('Increase Line height');
+    expect(changed(src)).toEqual([
+      '    borderWidth: 1',
+      '    letterSpacing: -1',
+      '    lineHeight: 2.4',
+    ]);
+  });
+
+  it.each([
+    ['minimum', { minimum: 5 }],
+    ['exclusiveMinimum', { exclusiveMinimum: 5 }],
+  ])('start at the lower bound where 0 is below it (%s)', (_, bounds) => {
+    const src = source();
+    const [radius] = fields('borderRadius');
+    render(<LiveHost source={src} fields={[{ ...radius, spec: { kind: 'length', bounds } }]} />);
+    step('Decrease Corner radius');
+    expect(doc()).toBe(src);
+    step('Increase Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 6']);
+  });
+
+  it.each([
+    ['below a bound that is not 0, from the bound as a bare number', '1mm', '6'],
+    ['at the bound, from itself in its unit', '5pt', '6pt'],
+  ])('start a length %s', (_, initial, written) => {
+    const [radius] = fields('borderRadius');
+    const spec = { kind: 'length', bounds: { minimum: 5 } } as const;
+    const src = source();
+    render(<LiveHost source={src} fields={[{ ...radius, initial, spec }]} />);
+    step('Increase Corner radius');
+    expect(changed(src)).toEqual([`    borderRadius: ${written}`]);
+  });
+
+  it('show % on an empty percentage', () => {
+    render(<LiveHost source={source()} fields={fields('opacity')} />);
+    expect(screen.getByText('%')).toBeTruthy();
+  });
+
+  it('show no unit on a plain number', () => {
+    render(<LiveHost source={source()} fields={fields('lineHeight')} />);
+    expect(screen.queryByText('pt')).toBeNull();
   });
 });
 

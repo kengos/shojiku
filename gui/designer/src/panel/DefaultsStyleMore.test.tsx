@@ -64,7 +64,7 @@ describe('the defaults.style More settings', () => {
     expect(doc()).toBe(src);
   });
 
-  it('lists the seven keys no row edits, each unset one naming its initial value', () => {
+  it('lists the keys no row edits, each unset one naming its initial value', () => {
     render(<Harness source={source()} />);
     open('More settings');
     for (const label of [

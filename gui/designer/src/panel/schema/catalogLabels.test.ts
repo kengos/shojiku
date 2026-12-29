@@ -1,49 +1,64 @@
-// The words the catalog section shows, against the catalog it lists from: a
-// key the engine adds to a surface must arrive with a label (else the section
-// would show `panel.field.<key>`), every enum spelling a style surface offers
-// with its localized wording, and the group table must partition exactly the
-// keys a style disclosure can list; a list declaration's fields and reading
-// scopes are worded too. Every new string is in all six catalogs.
+// The words the catalog section shows, against the catalog it lists from: every
+// key and every choice written out here has its word, and the group table puts
+// each of the keys a style disclosure lists in one group; a list declaration's
+// fields and reading scopes are worded too. A key the engine adds fails nothing:
+// it shows as itself until it is worded, and the gallery page lists it
+// (`unworded.ts`). Every new string is in all six catalogs.
 
-import { styleKeys, surfaceFields, surfaceKeys } from '@shojiku/designer-core';
+import { surfaceFields, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG as CATALOG } from '../../i18n/catalog';
 import { translate } from '../../i18n/render';
+import { known, STYLE_KEY_NAMES } from '../../testkit/styleKeyNames';
 import { entryFields } from '../bindingsModel';
 import { INHERITED_STYLE_FIELDS } from '../defaultsModel';
 import { STYLE_FIELDS } from '../styleFieldSpecs';
 import { styleOptionLabel } from '../styleLabels';
 import { COMPOSITES } from './composites';
 import { blocksOf, FIELD_GROUPS } from './fieldGroups';
+import { hasWordIn } from './unworded';
 import { editedField } from './widgets';
 
 const en = CATALOG.en.chrome;
 const t = (key: string, args?: Record<string, string | number>) =>
   translate(CATALOG, ['en'], key, 'en', args);
 
-/** Every key a catalog section can be handed: each surface's whole list,
- * before the host takes away the keys it edits itself. */
-const LISTABLE = [
-  ...surfaceKeys({ kind: 'style' }),
-  ...surfaceKeys({ kind: 'defaultsStyle' }),
-  ...surfaceKeys({ kind: 'item', type: 'list' }),
-];
+/** The keys of a list item that a section draws, or a row beside it. */
+const LIST_KEYS = ['bindings', 'overflowText', 'text'];
+
+/** The choices a style surface offers. */
+const CHOICES: Readonly<Record<string, readonly string[]>> = {
+  borderStyle: ['solid', 'double', 'dashed', 'dotted'],
+  fontStyle: ['normal', 'italic'],
+  fontWeight: ['normal', 'bold'],
+  hangingPunctuation: ['none', 'allow_end', 'force_end'],
+  lineBreak: ['normal', 'strict', 'loose', 'anywhere'],
+  overflow: ['visible', 'hidden'],
+  textAlign: ['left', 'center', 'right'],
+  textOrientation: ['mixed', 'upright'],
+  textOverflow: ['visible', 'shrink', 'ellipsis', 'clip'],
+  textSpacingTrim: ['space_all', 'normal', 'trim_start'],
+  verticalAlign: ['top', 'middle', 'bottom'],
+  writingMode: ['horizontal_tb', 'vertical_rl'],
+};
 
 describe('labels', () => {
-  it('has an English label for every key a surface can list', () => {
-    expect(LISTABLE.length).toBeGreaterThan(24);
-    expect(LISTABLE.filter((key) => !Object.hasOwn(en, `panel.field.${key}`))).toEqual([]);
+  it('has an English label for every key a surface is known to list', () => {
+    expect(surfaceKeys({ kind: 'style' })).toEqual(expect.arrayContaining([...STYLE_KEY_NAMES]));
+    expect(surfaceKeys({ kind: 'item', type: 'list' })).toEqual(expect.arrayContaining(LIST_KEYS));
+    expect(
+      [...STYLE_KEY_NAMES, ...LIST_KEYS].filter((key) => !Object.hasOwn(en, `panel.field.${key}`)),
+    ).toEqual([]);
   });
 
-  it('words every enum spelling a style surface offers', () => {
-    const offered = surfaceFields({ kind: 'style' }, COMPOSITES).flatMap((field) => {
-      const spec = editedField(field).spec;
-      return spec.kind === 'enum' ? spec.values.map((value) => [field.key, value] as const) : [];
+  it.each(Object.entries(CHOICES))('words every known choice of %s', (key, values) => {
+    const field = surfaceFields({ kind: 'style' }, COMPOSITES).find((one) => one.key === key);
+    expect(field && editedField(field).spec).toMatchObject({
+      kind: 'enum',
+      values: expect.arrayContaining([...values]),
     });
-    // Positive control: the enum keys of the style surface, border style included.
-    expect(offered).toContainEqual(['borderStyle', 'dashed']);
-    expect(offered).toContainEqual(['lineBreak', 'anywhere']);
-    expect(offered.filter(([key, value]) => styleOptionLabel(t, key, value) === value)).toEqual([]);
+    const has = hasWordIn(en);
+    expect(values.filter((value) => !has(key, value))).toEqual([]);
   });
 
   it('carries every string the section added in all six languages', () => {
@@ -67,19 +82,20 @@ describe('labels', () => {
 });
 
 describe('the list declaration cards', () => {
-  const [bindings] = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES);
-  const entry = entryFields(bindings);
+  const entry = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES).flatMap((field) =>
+    field.key === 'bindings' ? entryFields(field) : [],
+  );
 
   it('label every field of a declaration, and word every reading scope', () => {
-    expect(entry.map((field) => field.key).sort()).toEqual([
-      'format',
-      'key',
-      'placeholder',
-      'scope',
-    ]);
-    expect(entry.filter((field) => !Object.hasOwn(en, `panel.field.${field.key}`))).toEqual([]);
+    const keys = ['format', 'key', 'placeholder', 'scope'];
+    expect(entry.map((field) => field.key)).toEqual(expect.arrayContaining(keys));
+    expect(keys.filter((key) => !Object.hasOwn(en, `panel.field.${key}`))).toEqual([]);
     const scope = entry.find((field) => field.key === 'scope')?.spec;
-    expect(scope).toEqual({ kind: 'enum', values: ['element', 'document'] });
+    expect(scope).toMatchObject({
+      kind: 'enum',
+      choice: 'BindingScope',
+      values: expect.arrayContaining(['element', 'document']),
+    });
     expect(['element', 'document'].map((value) => styleOptionLabel(t, 'scope', value))).toEqual([
       'Each row',
       'Document',
@@ -164,12 +180,12 @@ describe('the group table', () => {
   const ownedByNamedStyle = new Set(STYLE_FIELDS.map((spec) => spec.key));
   const ownedByDefaults = new Set(INHERITED_STYLE_FIELDS.map((spec) => spec.key));
 
-  it('places each key a style disclosure can list in exactly one group', () => {
-    const namedStyle = styleKeys().filter((key) => !ownedByNamedStyle.has(key));
+  it('places each known key a style disclosure lists in exactly one group', () => {
+    const namedStyle = STYLE_KEY_NAMES.filter((key) => !ownedByNamedStyle.has(key));
     expect(namedStyle).toHaveLength(16);
     expect([...grouped].sort()).toEqual([...namedStyle].sort());
     expect(new Set(grouped).size).toBe(grouped.length);
-    const defaults = surfaceKeys({ kind: 'defaultsStyle' }).filter(
+    const defaults = known(surfaceKeys({ kind: 'defaultsStyle' })).filter(
       (key) => !ownedByDefaults.has(key),
     );
     expect(defaults).toHaveLength(7);

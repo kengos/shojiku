@@ -127,7 +127,8 @@ false`), no clap.
   annotation merge and the fact keywords both resolve through it.
   `reference/facts.rs` + `facts/` (DEFAULT) — `extensions(catalog)`: the
   `shojiku_core::facts` tables as catalog keywords — the standard
-  `minimum` / `exclusiveMinimum` / `maximum`, NO `default` anywhere (a form
+  `minimum` / `exclusiveMinimum` / `maximum` (`Style.borderRadius` has only a
+  `minimum`, written here: `facts::range` has both ends), NO `default` anywhere (a form
   generator writes a `default` into the document, which would stop a
   `Style` key inheriting or put a key an older engine lacks into the
   file), and `x-shojiku-initial`, `-inherited`, `-style-keys`, `-holds-content`,

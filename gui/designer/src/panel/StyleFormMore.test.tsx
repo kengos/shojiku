@@ -87,7 +87,7 @@ describe('the named-style form’s More settings', () => {
     expect(doc()).toBe(src);
   });
 
-  it('lists the sixteen keys no row edits, in their groups, as blank fields', () => {
+  it('lists the keys no row edits, in their groups, as blank fields', () => {
     render(<Harness source={source()} />);
     const dialog = openForm();
     fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));

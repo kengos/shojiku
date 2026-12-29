@@ -738,7 +738,10 @@ services/props; nothing in the component reads the singleton.
   off disk (`itemVariants`/`structBody`/`templateSources`) for the drift guards
   that compare a designer copy with the wire (`ids/idWire`). `itemTypes.ts` is the 15 wire item
   types as a literal for jsdom suites, which cannot read the engine source;
-  `ids/idWire.test.ts` asserts it equals the `Item` enum. `schemaHost.tsx` is
+  `ids/idWire.test.ts` asserts it equals the `Item` enum. `styleKeyNames.ts` is
+  the 24 style keys known so far as a literal, and `known(keys)` drops the others,
+  so a test over a catalog list fails for a key that is gone and not for a new
+  one. `schemaHost.tsx` is
   the catalog section's hosts over a real editor (`LiveHost` — one op per
   `FieldEdit`; `DraftHost` — local draft, one batch on save; `ItemHost` — live on
   an item's `style`, its unset fields showing the cascade). `contrast.ts` is the ONE WCAG ratio the suites measure

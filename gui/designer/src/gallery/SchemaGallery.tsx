@@ -54,10 +54,16 @@ function Row({
   );
 }
 
-export function SchemaGallery({ context = DEFAULT_CONTEXT }: { readonly context?: SchemaContext }) {
+export function SchemaGallery({
+  context = DEFAULT_CONTEXT,
+  sections = schemaGallery(),
+}: {
+  readonly context?: SchemaContext;
+  readonly sections?: readonly GallerySection[];
+}) {
   return (
     <div className="flex flex-col gap-6 p-4">
-      {schemaGallery().map((section) => (
+      {sections.map((section) => (
         <section key={section.title} aria-label={heading(section)}>
           <h2 className="m-0 mb-2 text-base font-semibold text-text">{heading(section)}</h2>
           {section.cases.map((entry) => (

@@ -102,6 +102,9 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
             bounds(&mut out, &node, range);
         }
     }
+    // Not in `facts::range`, whose bounds have both ends: a radius too large
+    // for its box is shrunk to fit, not replaced.
+    out.push(ext("Style.borderRadius", "minimum", json!(0.0)));
     for (key, value) in facts::line_initial() {
         out.push(ext(
             format!("LineStyle.{key}"),

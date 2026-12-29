@@ -7,9 +7,7 @@
 //
 // The example fields are found, not listed: the surfaces are read in order (a
 // named style, then every item type in catalog order) and the first field of
-// each kind is kept, except that `length` and `number` keep the first field
-// with a lower bound (so an `outOfRange` row exists), else the first of the
-// kind. A key the engine adds or reorders changes which key is used as the
+// each kind is kept. A key the engine adds or reorders changes which key is used as the
 // example, and a new kind or composite gets a section (with an `unset` row
 // until `SAMPLES` holds values for it).
 
@@ -124,12 +122,7 @@ export function schemaGallery(): readonly GallerySection[] {
   for (const surface of surfaces) {
     for (const field of surfaceFields(surface.of, COMPOSITES)) {
       const title = titleOf(field);
-      const kept = sections.get(title);
-      // The first field of a kind, or a later bounded one over an unbounded one.
-      if (
-        kept === undefined ||
-        (lowerBound(kept.field) === undefined && lowerBound(field) !== undefined)
-      ) {
+      if (!sections.has(title)) {
         const source = { surface: surface.name, key: field.key };
         sections.set(title, { title, source, field, cases: galleryCases(field, SAMPLES[title]) });
       }

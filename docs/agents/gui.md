@@ -362,6 +362,13 @@ definitions
   that edits an item's `style`, the value the item renders with, over a line
   that names the style, the container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.
+  The ▲▼ of a length or a number start at the value the row shows, else at the
+  engine's initial value, else at 0. A choice the engine does not support is left
+  out, unless the file already has it. A key without a label shows its own name,
+  and a choice without a word its spelling, so a key the engine adds works before
+  it is worded; the gallery page lists what is still to be worded. No test fails
+  for a missing word, but one does for a key that spans take
+  (`spanWire.inert.test.ts`), because splitting a text would drop it.
   A checkbox left as it would be without its key removes the key; so a line of a
   named style comes off one item as `textDecoration: none`. Each surface states the keys it owns in one function read off the
   table its rows render from. The panel may edit a deliberate SUBSET,
@@ -1359,7 +1366,8 @@ map ([gui-designer](../code-map/gui-designer.md) /
   in the key catalog, so a new kind gets a section by itself; its `set` and
   `unshowable` rows need an example value in `SAMPLES`
   (`designer/src/gallery/gallerySections.ts`). The page is not in the built
-  app. It shows kinds and states, not every key. Above them it shows the panel
+  app. It shows kinds and states, not every key. At the top it lists the keys and
+  choices that have no English word yet. Below that it shows the panel
   row (`ui/PanelRow`) with each kind of input, at the widths a panel gives it, and
   an item's unset fields with a value from each source.
 - **No page for the other components**: the reusable chrome primitives

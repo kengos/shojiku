@@ -37,6 +37,24 @@ const FORMATS: readonly FormatOption[] = [
   { spelling: 'yen', labelKey: undefined, samples: [], origin: undefined, dropsTime: false },
 ];
 
+describe('a key the Designer has no words for yet', () => {
+  it('is drawn with its own name and spellings, and writes', () => {
+    const src = source();
+    const glow = field('textGlow', { kind: 'enum', values: ['soft', 'hard'] }, 'soft');
+    render(<LiveHost source={src} fields={[glow]} context={{ unset: 'initial' }} />);
+    const select = screen.getByLabelText('textGlow') as HTMLSelectElement;
+    expect(Array.from(select.options, (option) => option.textContent)).toEqual([
+      'soft (not set)',
+      'soft',
+      'hard',
+    ]);
+    fireEvent.change(select, { target: { value: 'hard' } });
+    expect(doc()).toBe(source('textGlow: hard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear textGlow' }));
+    expect(doc()).toBe(src);
+  });
+});
+
 describe('a boolean key', () => {
   it('authors the state its initial value does not stand for, and removes the other', () => {
     const src = source();

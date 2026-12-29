@@ -72,7 +72,8 @@ function specAt(node: CatalogNode, composites: CompositeNames, depth: number): F
 }
 
 /** A `$ref`: a composite or `Length` by name, else the target with the
- * referring node's own keywords (bounds, markers) laid over it. */
+ * referring node's own keywords (bounds, markers) laid over it; a closed set
+ * keeps the name it is defined under. */
 function refSpec(
   node: CatalogNode,
   ref: string,
@@ -91,7 +92,8 @@ function refSpec(
     return OPAQUE;
   }
   const { $ref: _, ...own } = node;
-  return specAt({ ...target, ...own }, composites, depth + 1);
+  const spec = specAt({ ...target, ...own }, composites, depth + 1);
+  return spec.kind === 'enum' ? { choice: name, ...spec } : spec;
 }
 
 /** `anyOf: [X, null]` is a nullable X; any other `anyOf` is opaque. */

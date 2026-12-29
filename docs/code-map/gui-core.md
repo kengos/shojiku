@@ -294,7 +294,8 @@ files and `e2e/` excluded, with NO waiver list.
     read as X / T; a `$ref`'s own keywords (bounds, markers) lay over its
     target. `MAX_SPEC_DEPTH` ends the catalog's
     recursive shapes (a data definition's `properties` map) as `opaque`; an
-    empty enum is `opaque` too, and an `integer` reads as `number`.
+    empty enum is `opaque` too, and an `integer` reads as `number`. An `enum`
+    behind a `$ref` keeps its `$defs` name as `choice`, for `valueNeeds`.
     `CatalogField` = `{key, spec, capability, required, initial}`.
     `fieldSpec` itself is internal to `catalog/` — callers get each spec
     from `surfaceFields`.

@@ -1,0 +1,12 @@
+// The name of a catalog-driven field: its label, or the key itself while the
+// Designer has no label for it. Its row, its clear button and its other buttons
+// say the same one.
+
+import type { Translate } from '../styleLabels';
+
+export function fieldLabel(t: Translate, key: string): string {
+  const id = `panel.field.${key}`;
+  const label = t(id);
+  // A string no catalog has reads as its own id.
+  return label === id ? key : label;
+}
