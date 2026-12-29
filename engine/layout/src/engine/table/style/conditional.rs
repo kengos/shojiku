@@ -70,7 +70,7 @@ impl Ctx<'_, '_> {
             PredicateEval::TypeMismatch => Code::RowConditionTypeMismatch,
             PredicateEval::NotBool => Code::RowConditionValueNotBool,
         };
-        let path = format!("{}.row.conditionalStyles[{index}]", self.current_path());
+        let path = format!("{}.row.conditionalStyles[{index}]", self.diags.path());
         // Once per (entry, code): the row array's length is params-driven,
         // and this runs for every row of it.
         if self

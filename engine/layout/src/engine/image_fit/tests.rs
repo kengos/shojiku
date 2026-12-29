@@ -2,6 +2,7 @@
 //! centered in a content box.
 
 use super::*;
+use shojiku_diagnostics::Diagnostics;
 
 #[test]
 fn each_fit_sizes_the_asset_against_the_content_box() {

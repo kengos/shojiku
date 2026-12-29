@@ -2,6 +2,7 @@
 
 use super::*;
 use shojiku_core::FontRel;
+use shojiku_diagnostics::Diagnostics;
 
 fn basis(w: f64, h: Option<f64>) -> Basis {
     Basis {

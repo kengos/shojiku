@@ -7,7 +7,7 @@ use crate::resolve::{
 };
 use crate::{Basis, Insets};
 use shojiku_core::OptBox;
-use shojiku_diagnostics::Diagnostics;
+use shojiku_diagnostics::DiagnosticSink;
 
 /// An item's box resolved to pt (border-box sizing). `y` is deliberately
 /// absent: vertical placement belongs to the walk (flow cursor, absolute
@@ -47,7 +47,7 @@ impl ResolvedBox {
     /// Resolves an item box against its parent. All lengths pass the
     /// crate's range caps; out-of-range parts fall back to unset/0 with
     /// a diagnostic.
-    pub fn resolve(b: &OptBox, basis: &Basis, diags: &mut Diagnostics) -> Self {
+    pub fn resolve(b: &OptBox, basis: &Basis, diags: &mut impl DiagnosticSink) -> Self {
         let margin = resolve_edges(b.margin.as_ref(), basis, diags);
         let margin_auto = b.margin.map(|m| m.auto_sides()).unwrap_or([false; 4]);
         let padding = resolve_edges(b.padding.as_ref(), basis, diags);

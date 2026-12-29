@@ -393,11 +393,13 @@ injected at parse). The template model splits along CSS lines.
   args, origin? }` (builder API; severity/category/message derive from
   the registry; `origin` = `#[track_caller]`, non-contract);
   `Diagnostics::dedup()` collapses `(code, path, message)` duplicates at
-  output boundaries (end of `validate()`/`layout()` + CLI post-extend);
+  output boundaries (`prepare`'s merged list, the data checks of
+  `validate()`); the template walk and `layout()` keep each distinct one
+  once as it is pushed (`DiagnosticCollector`);
   `Diagnostics::set_missing_paths(from, path)` back-fills the location of
-  everything pushed since `from` that carries none — the hook a walk uses
-  to locate diagnostics its emit sites could not (out-of-range `from` is a
-  no-op, never a panic).
+  everything pushed since `from` that carries none (out-of-range `from` is
+  a no-op, never a panic). The engine no longer calls it: layout locates a
+  diagnostic when it is reported (`engine/reports.rs`).
 - `code.rs` — `DiagnosticCode`: the closed code registry (never renamed/
   repurposed; removal only after a deprecation release — architecture
   § Deprecation) —
@@ -411,6 +413,9 @@ injected at parse). The template model splits along CSS lines.
   diagnostic once (`Diagnostic::identity`, the rule `dedup` uses) and at most
   `limit` of each severity; `finish()` → `Collected { diagnostics, omitted }`.
   What a kept list was OF is the caller's to say.
+- `sink.rs` — `DiagnosticSink`: the one-method trait (`push`) a function that
+  only reports takes (`shojiku-layout-box`), implemented by `Diagnostics` and
+  `DiagnosticCollector`.
 - `deprecation.rs` — `Deprecation { since, removed_in }` + `is_due_at`
   (major.minor.patch, pre-release ignored so an rc is already due) — shared
   by the code registry and core's `DEPRECATED_FORMS` table.

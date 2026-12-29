@@ -21,10 +21,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if !band.repeat().applies_to(page_no, total) {
             return PageBuild::default();
         }
-        let band_mark = self.enter_item(base.to_string());
+        self.diags.enter(base);
         let anchors = self.pending_anchors.len();
         let out = self.place_absolute_items(&band.items, basis, Placement::Band { page_no, total });
-        self.leave_item(band_mark);
+        self.diags.leave();
         // Every anchored item this band deferred is a copy for THIS page.
         self.pin_to_band_page(anchors, page_no - 1);
         out
@@ -76,7 +76,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             )
         };
         atom.boxes.push(placed_box(
-            &self.current_path(),
+            self.diags.path(),
             pn.id.as_deref(),
             &rb,
             w,

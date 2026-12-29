@@ -135,7 +135,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let height = h.unwrap_or_else(|| rb.auto_h(bottom));
         let mut boxes = Vec::with_capacity(child_boxes.len() + 1);
         boxes.push(placed_box(
-            &self.current_path(),
+            self.diags.path(),
             container.id.as_deref(),
             &rb,
             w,

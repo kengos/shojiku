@@ -109,12 +109,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
         layouter: &mut FlowLayouter,
     ) {
         let definite_h = text.box_.as_ref().is_some_and(|b| b.h.is_some());
-        // Mark the diagnostics high-water so the vertical arm can tell
-        // whether the builder warned `vertical_text_overflow` for this item
-        // (not even one column fits, or a plain block's `shrink` still
-        // overflows at its floor): it then places the block whole. Under
-        // `flow_text` other column overflows do not warn, and paginate.
-        let mark = self.diags.len();
+        // Under `flow_text` a vertical block warns `vertical_text_overflow`
+        // only when its columns cannot be paginated (not even one column
+        // fits, or a plain block's `shrink` still overflows at its floor),
+        // and says so in `split_chrome`: the vertical arm then places the
+        // block whole.
         self.flow_text = true;
         self.ruby_anchors.clear();
         self.split_chrome = SplitChrome::default();
@@ -139,14 +138,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // has no split shape and falls to the atom-unit arm.
             (_, Some(rb), Some(block)) if block.vertical.is_some() && carried => {
                 let ruby = RubyCarry { anchors, readings };
-                self.place_flow_vertical(
-                    atom,
-                    (rb, chrome.paint, block),
-                    ruby,
-                    mark,
-                    region,
-                    layouter,
-                );
+                self.place_flow_vertical(atom, (rb, chrome, block), ruby, region, layouter);
             }
             (true, Some(rb), Some(block)) if block.vertical.is_none() && carried => {
                 let placement = atom.boxes.first().cloned();

@@ -94,7 +94,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let out_items = translate(&items, rb.padding[0]);
         let mut out_boxes = translate_boxes(&boxes, rb.padding[0]);
         out_boxes.push(placed_box(
-            &self.current_path(),
+            self.diags.path(),
             table.id.as_deref(),
             &rb,
             w,

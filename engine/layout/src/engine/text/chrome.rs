@@ -30,6 +30,10 @@ pub(in crate::engine) struct SplitChrome {
     /// Reserved height sitting BELOW the content, which the LAST fragment
     /// carries as extra tail.
     pub(in crate::engine) slack_bottom: f64,
+    /// Whether the builder warned `vertical_text_overflow` for the block.
+    /// The flow paginator then places the block whole instead of splitting
+    /// its columns. Always `false` for a horizontal block.
+    pub(in crate::engine) overflow_warned: bool,
 }
 
 /// A block's border box and whether it clips, bundled so the assembly
@@ -50,12 +54,14 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `slack` is `(above, below)` the content — zero for every vertical
     /// block, whose overflow axis is the width, so its column fragments
     /// keep the whole box height and have no slack to place.
+    /// `overflow_warned` is [`SplitChrome::overflow_warned`].
     pub(in crate::engine) fn assemble_block(
         &mut self,
         block: LayoutItem,
         computed: &ComputedStyle,
         geom: BlockGeom,
         slack: (f64, f64),
+        overflow_warned: bool,
     ) -> Vec<LayoutItem> {
         let (paint, _) = self.decoration_paint(computed, geom.x, geom.w, geom.h);
         let mut items = Vec::with_capacity(2);
@@ -66,6 +72,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             paint,
             slack_top: slack.0,
             slack_bottom: slack.1,
+            overflow_warned,
         };
         if geom.clip {
             items.push(super::super::container::clip_children(

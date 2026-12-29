@@ -40,9 +40,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // hole where it would have been.
         for (i, kind) in flex_participants(items, visibility) {
             // The span clamp belongs to the CHILD that authored it.
-            let mark = self.enter_item(format!("items[{i}]"));
+            self.diags.enter(&format!("items[{i}]"));
             let (cs, rs) = self.clamped_spans(&kind.box_(), cols);
-            self.leave_item(mark);
+            self.diags.leave();
             out.push((i, kind, occupancy.place(cs, rs, direction, rows_count)));
         }
         out
@@ -83,11 +83,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
             if cell.cols != 1 || cell.col >= cols {
                 continue;
             }
-            let mark = self.enter_item(format!("items[{index}]"));
+            self.diags.enter(&format!("items[{index}]"));
             let parked = self.begin_measure();
             let measured = self.outer_max_content(kind, inner, &margin_basis, depth);
             self.end_measure(parked);
-            self.leave_item(mark);
+            self.diags.leave();
             if let Some(w) = measured {
                 widths[cell.col] = widths[cell.col].max(w);
             }

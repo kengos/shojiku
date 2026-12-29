@@ -158,9 +158,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             self.diags.push(Diagnostic::new(Code::EmptyCharGridItem));
             return None;
         };
-        let (mut segments, diags) = markup::segments(content, item.markup());
-        for diag in diags {
-            self.diags.push(diag);
+        let (mut segments, warnings) = markup::segments(content, item.markup());
+        for warning in warnings {
+            self.diags.push(markup::markup_diagnostic(warning));
         }
         for clamp in clamp::clamp_markup(&mut segments, cpl, lines) {
             self.diags.push(

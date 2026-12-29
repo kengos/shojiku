@@ -7,7 +7,6 @@
 use crate::boxes::{PlacedBox, translate_boxes};
 use crate::tree::LayoutItem;
 use shojiku_core::{ContainerItem, Overflow};
-use shojiku_diagnostics::Diagnostics;
 
 use super::{Basis, Ctx, Scope, container, placed_box, translate};
 
@@ -39,7 +38,8 @@ pub(super) struct CellFill {
 /// The engine state a measure pass must not disturb, parked while it
 /// runs.
 pub(super) struct Measured {
-    diags: Diagnostics,
+    /// Whether an enclosing measure pass had muted the reports already.
+    muted: bool,
     families: std::collections::HashSet<String>,
     formats: std::collections::HashSet<String>,
     row_conditions: std::collections::HashSet<String>,
@@ -49,7 +49,7 @@ pub(super) struct Measured {
 }
 
 impl<'a, 'b> Ctx<'a, 'b> {
-    /// Parks the diagnostic state so the walk that follows is a MEASURE
+    /// Mutes the reports so the walk that follows is a MEASURE
     /// pass whose output nobody hears: a table row lays its container
     /// cells out twice (once against an unknown height to find the row's,
     /// once against the row's real height to draw), and only the second
@@ -58,13 +58,13 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// pass alone — about a length the render pass resolves cleanly.
     ///
     /// The once-per-key warning ledgers are parked too: they are the
-    /// reason this cannot be a plain `diags` swap. A measure-pass
+    /// reason muting the reports alone is not enough. A measure-pass
     /// `unknown_font_family` would mark the family "already warned" and
     /// SILENCE the render pass's real one, turning a discarded warning
     /// into a lost one.
     pub(super) fn begin_measure(&mut self) -> Measured {
         Measured {
-            diags: std::mem::take(&mut self.diags),
+            muted: self.diags.mute(),
             families: std::mem::take(&mut self.warned_families),
             formats: std::mem::take(&mut self.warned_formats),
             row_conditions: std::mem::take(&mut self.warned_row_conditions),
@@ -76,9 +76,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
         }
     }
 
-    /// Ends a measure pass, discarding everything it said.
+    /// Ends a measure pass; everything it reported was discarded.
     pub(super) fn end_measure(&mut self, parked: Measured) {
-        self.diags = parked.diags;
+        self.diags.unmute(parked.muted);
         self.warned_families = parked.families;
         self.warned_formats = parked.formats;
         self.warned_row_conditions = parked.row_conditions;
@@ -102,7 +102,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // The cell container is addressable as `<owner>.cell`; its
         // children are `<owner>.cell.items[j]` (the child walk appends
         // `items[j]`).
-        let cell_mark = self.enter_item("cell".to_string());
+        self.diags.enter("cell");
         let slot_basis = Basis {
             x: slot.x,
             w: slot.w,
@@ -160,7 +160,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let mut boxes = Vec::with_capacity(child_boxes.len() + 1);
         // The cell's own placement (one per bound element, so the `…cell`
         // path appears once per instance).
-        let placed = placed_box(&self.current_path(), cell.id.as_deref(), &rb, w, h);
+        let placed = placed_box(self.diags.path(), cell.id.as_deref(), &rb, w, h);
         boxes.push(placed.shifted(dy));
         boxes.extend(translate_boxes(&child_boxes, dy + rb.padding[0]));
         // Decoration covers the cell's border box (no padding shift),
@@ -183,7 +183,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         } else {
             out.extend(children);
         }
-        self.leave_item(cell_mark);
+        self.diags.leave();
         CellFill {
             items: out,
             boxes,
