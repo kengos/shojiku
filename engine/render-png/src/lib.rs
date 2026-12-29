@@ -18,20 +18,21 @@ use std::collections::HashMap;
 use thiserror::Error;
 use tiny_skia::{Color, Pixmap, Transform};
 
-/// The most pixels a single rendered page may occupy, guarding against a
-/// huge page times a huge scale exhausting memory.
-const MAX_CANVAS_PIXELS: u64 = 64_000_000;
-
 /// Rendering options for the PNG backend.
 #[derive(Debug, Clone)]
 pub struct PngOptions {
     /// Output pixels per layout point. 2.0 ≈ 144 dpi.
     pub scale: f64,
+    /// The limits this render runs under.
+    pub limits: PngLimits,
 }
 
 impl Default for PngOptions {
     fn default() -> Self {
-        Self { scale: 2.0 }
+        Self {
+            scale: 2.0,
+            limits: PngLimits::default(),
+        }
     }
 }
 
@@ -47,14 +48,14 @@ pub enum RenderPngError {
     /// The page size in pt is not positive/finite.
     #[error("page size {0}x{1}pt is not positive")]
     BadPageSize(f64, f64),
-    /// The scaled canvas would exceed [`MAX_CANVAS_PIXELS`].
+    /// The scaled canvas would exceed [`PngLimits::max_pixels`].
     #[error("canvas {width}x{height}px exceeds the {cap} pixel cap")]
     TooManyPixels {
         /// Scaled canvas width in px.
         width: u64,
         /// Scaled canvas height in px.
         height: u64,
-        /// The pixel cap.
+        /// The pixel cap in effect.
         cap: u64,
     },
     /// A text block references a font id the store does not carry.
@@ -198,6 +199,8 @@ struct RenderRun<'a> {
     painter: Painter<'a>,
     width: u64,
     height: u64,
+    /// The pixel cap the canvas was checked against.
+    cap: u64,
 }
 
 impl<'a> RenderRun<'a> {
@@ -221,12 +224,9 @@ impl<'a> RenderRun<'a> {
         }
         let width = (pw * scale).ceil() as u64;
         let height = (ph * scale).ceil() as u64;
-        if width.saturating_mul(height) > MAX_CANVAS_PIXELS {
-            return Err(RenderPngError::TooManyPixels {
-                width,
-                height,
-                cap: MAX_CANVAS_PIXELS,
-            });
+        let cap = options.limits.max_pixels();
+        if width.saturating_mul(height) > cap {
+            return Err(RenderPngError::TooManyPixels { width, height, cap });
         }
         Ok(Self {
             painter: Painter {
@@ -237,12 +237,13 @@ impl<'a> RenderRun<'a> {
             },
             width,
             height,
+            cap,
         })
     }
 
     /// Rasterizes one page onto a fresh canvas.
     fn rasterize(&mut self, page: &LayoutPage) -> Result<Pixmap, RenderPngError> {
-        let mut pixmap = new_canvas(self.width, self.height)?;
+        let mut pixmap = new_canvas(self.width, self.height, self.cap)?;
         pixmap.fill(Color::WHITE);
         for item in &page.items {
             self.painter.draw_item(&mut pixmap, item, None, 0)?;
@@ -255,11 +256,11 @@ impl<'a> RenderRun<'a> {
 /// positive and within the cap, so a `None` here means the allocation
 /// itself failed; it is surfaced as the pixel-cap error rather than a
 /// panic (and is unit-tested via a 0-sized request).
-fn new_canvas(width: u64, height: u64) -> Result<Pixmap, RenderPngError> {
+fn new_canvas(width: u64, height: u64, cap: u64) -> Result<Pixmap, RenderPngError> {
     Pixmap::new(width as u32, height as u32).ok_or(RenderPngError::TooManyPixels {
         width,
         height,
-        cap: MAX_CANVAS_PIXELS,
+        cap,
     })
 }
 
@@ -268,8 +269,10 @@ fn encode_error<E: std::fmt::Debug>(error: E) -> RenderPngError {
     RenderPngError::Encode(format!("{error:?}"))
 }
 
+mod limits;
 mod paint;
 #[cfg(test)]
 mod tests;
 
+pub use limits::PngLimits;
 use paint::Painter;

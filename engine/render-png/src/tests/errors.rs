@@ -21,7 +21,15 @@ fn bad_scale_and_page_size_are_errors() {
     let doc = base_doc();
     for scale in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         assert!(matches!(
-            render_png(&doc, fonts(), &AssetStore::empty(), &PngOptions { scale }),
+            render_png(
+                &doc,
+                fonts(),
+                &AssetStore::empty(),
+                &PngOptions {
+                    scale,
+                    ..PngOptions::default()
+                }
+            ),
             Err(RenderPngError::BadScale(_))
         ));
     }
@@ -45,9 +53,13 @@ fn oversized_canvas_is_capped() {
         page_height: 10_000.0,
         pages: vec![LayoutPage { items: vec![] }],
     };
+    let options = PngOptions {
+        scale: 5.0,
+        ..PngOptions::default()
+    };
     assert!(matches!(
-        render_png(&doc, fonts(), &AssetStore::empty(), &PngOptions { scale: 5.0 }),
-        Err(RenderPngError::TooManyPixels { cap, .. }) if cap == MAX_CANVAS_PIXELS
+        render_png(&doc, fonts(), &AssetStore::empty(), &options),
+        Err(RenderPngError::TooManyPixels { cap, .. }) if cap == 64_000_000
     ));
 }
 
@@ -197,10 +209,10 @@ fn new_canvas_rejects_zero_size() {
     // tiny-skia rejects a zero dimension; the guard maps it to the
     // pixel-cap error instead of returning None to the caller.
     assert!(matches!(
-        new_canvas(0, 0),
+        new_canvas(0, 0, 64_000_000),
         Err(RenderPngError::TooManyPixels { .. })
     ));
-    assert!(new_canvas(4, 4).is_ok());
+    assert!(new_canvas(4, 4, 64_000_000).is_ok());
 }
 
 #[test]

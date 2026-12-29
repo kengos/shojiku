@@ -14,7 +14,10 @@ sections:
     items: []
 "#,
         json!({}),
-        PngOptions { scale: 3.0 },
+        PngOptions {
+            scale: 3.0,
+            ..PngOptions::default()
+        },
     );
     assert_eq!(pages.len(), 1);
     let (w, h, rgba) = decode(&pages[0]);
@@ -40,7 +43,10 @@ sections:
         style: { borderWidth: 0, backgroundColor: "#ff0000" }
 "##,
         json!({}),
-        PngOptions { scale: 2.0 },
+        PngOptions {
+            scale: 2.0,
+            ..PngOptions::default()
+        },
     );
     let (w, _h, rgba) = decode(&pages[0]);
     // Center of the rect (50, 30) pt -> (100, 60) px is red.

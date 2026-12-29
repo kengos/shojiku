@@ -27,7 +27,10 @@ fn raw_dims_and_length_match_the_scaled_canvas() {
         &doc,
         fonts(),
         &AssetStore::empty(),
-        &PngOptions { scale: 2.0 },
+        &PngOptions {
+            scale: 2.0,
+            ..PngOptions::default()
+        },
     )
     .expect("render");
     assert_eq!(pages.len(), 1);
@@ -47,7 +50,10 @@ fn raw_pixels_are_straight_rgba() {
         &red_doc(),
         fonts(),
         &AssetStore::empty(),
-        &PngOptions { scale: 1.0 },
+        &PngOptions {
+            scale: 1.0,
+            ..PngOptions::default()
+        },
     )
     .expect("render");
     let page = &pages[0];
@@ -65,14 +71,20 @@ fn raw_matches_the_png_path_pixels() {
         &doc,
         fonts(),
         &AssetStore::empty(),
-        &PngOptions { scale: 1.0 },
+        &PngOptions {
+            scale: 1.0,
+            ..PngOptions::default()
+        },
     )
     .expect("raw");
     let png = render_png(
         &doc,
         fonts(),
         &AssetStore::empty(),
-        &PngOptions { scale: 1.0 },
+        &PngOptions {
+            scale: 1.0,
+            ..PngOptions::default()
+        },
     )
     .expect("png");
     let (w, h, decoded) = decode(&png[0]);
@@ -89,7 +101,10 @@ fn raw_honors_the_input_guards() {
             &doc,
             fonts(),
             &AssetStore::empty(),
-            &PngOptions { scale: f64::NAN }
+            &PngOptions {
+                scale: f64::NAN,
+                ..PngOptions::default()
+            }
         ),
         Err(RenderPngError::BadScale(_))
     ));

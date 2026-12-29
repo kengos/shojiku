@@ -11,7 +11,10 @@ fn page_of(item: LayoutItem) -> (u32, Vec<u8>) {
         &doc,
         fonts(),
         &AssetStore::empty(),
-        &PngOptions { scale: 1.0 },
+        &PngOptions {
+            scale: 1.0,
+            ..PngOptions::default()
+        },
     )
     .expect("render");
     let (w, _, rgba) = decode(&pages[0]);

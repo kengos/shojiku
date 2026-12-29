@@ -32,7 +32,10 @@ fn render_items(items: Vec<LayoutItem>) -> (u32, Vec<u8>) {
         &doc,
         fonts(),
         &AssetStore::empty(),
-        &PngOptions { scale: 1.0 },
+        &PngOptions {
+            scale: 1.0,
+            ..PngOptions::default()
+        },
     )
     .expect("render");
     let (w, _h, rgba) = decode(&out[0]);

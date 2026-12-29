@@ -20,7 +20,10 @@ pub fn preview_pages(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions { scale },
+        &PngOptions {
+            scale,
+            ..PngOptions::default()
+        },
     )
 }
 
@@ -36,7 +39,10 @@ pub fn preview_raw(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions { scale },
+        &PngOptions {
+            scale,
+            ..PngOptions::default()
+        },
     )
 }
 
@@ -54,7 +60,10 @@ pub fn preview_page(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions { scale },
+        &PngOptions {
+            scale,
+            ..PngOptions::default()
+        },
         page,
     )
 }
@@ -72,7 +81,10 @@ pub fn preview_page_raw(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions { scale },
+        &PngOptions {
+            scale,
+            ..PngOptions::default()
+        },
         page,
     )
 }
