@@ -762,13 +762,17 @@ the panes never import each other.
   template), the sample commit path (`commitSample` → `onParamsChange`), and
   builds ONE `DetailContext` for the right pane; `sampleDataReadOnly` renders
   sample values as text. The definition actions live in `useNodeActions`.
-- `data/useNodeActions.ts` — the definition edit (`false` from the host =
-  refused at the edit-list cap), the definitions undo (`false` = the host
+- `data/useNodeActions.ts` — the definition edit (the host answers a
+  `DefsEditRefusal` or `null`; `edit_cap` lands in the rail's status line,
+  `aliased` is said above the view, and the refusal goes on to the caller as
+  it is), the definitions undo (`false` = the host
   took nothing back; a keys path = where an undone rename put the node back,
   which stays selected), and the `RestructureActions` (armed only with the host's
   `restructure` over editable definitions): rename selects the renamed node,
   delete selects its parent; each outcome lands in the rail's status line.
-- `data/editorProps.ts` — `DataEditorViewProps` (optionality carries
+- `data/editorProps.ts` — `DefsEditRefusal` (`edit_cap` | `aliased`: why
+  an edit of the definitions changed nothing, what `onDefinitionEdit` and
+  every `onDefEdit` below it answer); `DataEditorViewProps` (optionality carries
   meaning: an absent callback disarms its affordance; `definitionsInferred`
   = the base is the stub inferred from the sample data; `restructure` =
   the host's `RestructureHost` rename / remove, absent = no controls;
@@ -802,6 +806,8 @@ the panes never import each other.
   container, or the root) / 表示ラベル / データ名 (hint by `aria-describedby`) /
   型 (seven kinds), dispatches `addFieldPlan`'s op, reports the new id so the
   shell selects it, and drops its draft on add or cancel (IME-guarded Enter).
+  A refused edit (`DefsEditRefusal`) leaves it open with the draft; the reason
+  is said outside it (the rail, or the bar above the view).
 - `data/AddTargetSelect.tsx` — the 追加先 select; each target named as a
   breadcrumb from the top (`treeModel` `ancestry`, a table as 「… の各行」), so
   same-labelled groups in different places read apart.

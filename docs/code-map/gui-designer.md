@@ -42,6 +42,14 @@ session/tree/sidebar surfaces, the hook registry, and the test substrate.
   `replaceDocument(text)` swaps the whole document (fresh Editor at the
   session cap; history does not cross the swap) — the tutorial's
   practice-document mechanism.
+- `editor/editRefusal.ts` — `EDIT_REFUSAL_KEY`: the catalog key for each
+  `OpErrorCode` a refused `apply`/`applyAll` carries (`aliased` has its own
+  sentence, the other codes share `edit.notice.refused`). Read by
+  `useEditNotice` (an alias only) and by the dialogs that stay open after a
+  refused edit (`FormatForm`, `StyleForm`, `StyleCaptureModal`): a dialog
+  covers the bar, so it says the reason itself. `refusalKeyUnderBar` is the
+  same key for a surface under the bar (the lists of `FormatsManager` and
+  `StylesManager`): `null` for an alias, which the bar names.
 - `editor/subject.ts` — `readSubject(read, selection)`: the ONE reader of
   "what is current" — the selected node while it still reads (returned with its
   value, so a caller reads it once), else `null` = the document is the subject
@@ -300,7 +308,9 @@ REQUIRED-only (no `?:`/defaults) so the split added no new branch legs.
   `useDefsRestructure` into the data-item editor (its `rename` / `remove`, and
   its `undo` as the data-item editor's undo — enabled while the editor's
   `undoEffect` says the newest step is a definitions one, described by
-  `data/undoHint`).
+  `data/undoHint`). Its `editDefinition` hands the data-item editor the
+  refusal of `defs.editDefinition` as it is (`DefsEditRefusal | null`) and
+  names an alias in the strip.
 - `shell/DialogHost.tsx` — every modal/overlay/popup, open-flag driven
   (shortcuts/glossary, `PdfPreviewModal`, the `Offcanvas` column sheet).
   The preview's `pageLabel` comes from `usePdfAction`, snapshotted WITH the
@@ -554,7 +564,9 @@ lists name the destructured stable fields, never `editor` itself.
   also hears EVERY refused edit from the editor's `subscribeRefused` and shows
   one sentence for the code `aliased`, so no call site reports an alias itself,
   except an edit tried on a copy first (`refuseAliased`, called by
-  `useDefsRestructure`, and by `FullscreenView` for `editDefinition`).
+  `useDefsRestructure`, and by `FullscreenView` for `editDefinition`). The
+  sentence is `editor/editRefusal`'s. `shell/refusedForms.test.tsx` drives
+  the Designer through the forms that keep their draft after a refused edit.
 - `hooks/useSelectionShortcuts.ts` — the window keydown effect over pure
   `shortcuts.ts`, guarded by `isEditableTarget` (exported here, and
   re-exported from `Designer.tsx`). Escape's deselect also stands down for a

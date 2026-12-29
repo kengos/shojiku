@@ -267,7 +267,8 @@ resolved style.
 - `styles/StyleCaptureModal.tsx` — what the capture COMMITS: the
   create/update modal (IME-guarded name entry, impact count; ONE
   `applyAll` per commit; refusals via `panel/stylePlan`'s
-  `REFUSAL_MESSAGE_KEY`).
+  `REFUSAL_MESSAGE_KEY`, and via `editor/editRefusal` when the document
+  refuses the commit: the modal then stays open with the name).
 - `styles/CapturedStyleView.tsx` — what the capture SHOWS, rendered by
   BOTH modes: the `STYLE_FIELDS`-ordered captured-props list + the
   `stylePreview` chip.
