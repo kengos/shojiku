@@ -5,7 +5,7 @@
 use shojiku_core::{ContainerItem, FlexDirection, OptBox, TextItem, WritingMode};
 use shojiku_layout_box::{gaps_total, resolve_edges};
 
-use crate::font::{RunOptions, run_width};
+use crate::wrap::{RichSpan, max_content_length};
 
 use super::super::flex::FlexKind;
 use super::super::{Basis, Ctx};
@@ -36,16 +36,16 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let size = self.sane_font_size(computed.font_size);
         let spacing = self.sane_letter_spacing(computed.letter_spacing);
         let chain = self.resolved_chain(&computed);
-        let opts = RunOptions {
+        let span = RichSpan {
+            text: &content,
+            faces: &chain.faces,
+            size,
             letter_spacing: spacing,
-            trim: computed.text_spacing_trim,
-            line_start: true,
+            orient: None,
             combine: None,
+            trim: computed.text_spacing_trim,
         };
-        let widest = content
-            .split('\n')
-            .map(|line| run_width(&chain.faces, line, size, opts))
-            .fold(0.0_f64, |acc, w| acc.max(clamp_measured(w)));
+        let widest = clamp_measured(max_content_length(std::slice::from_ref(&span)));
         Some(widest + self.padding_x(text.box_.as_ref()))
     }
 

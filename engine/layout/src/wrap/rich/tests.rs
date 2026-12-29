@@ -253,3 +253,29 @@ fn an_oversized_all_span_first_never_opens_an_empty_line() {
     let lines = wrap_spans(&spans, 8.0, LineBreak::Normal);
     assert_eq!(line_texts(&lines), vec!["12"]);
 }
+
+#[test]
+fn max_content_length_is_the_longest_paragraph_spaces_included() {
+    // Full-width glyphs are 1em and a space 0.5em in the fixed-pitch face.
+    let faces = fixed();
+    let one = |text: &'static str| {
+        let spans = [span(text, &faces, 10.0)];
+        max_content_length(&spans)
+    };
+    assert_eq!(one("国国"), 20.0);
+    assert_eq!(one("国国 "), 25.0);
+    assert_eq!(one("国\n国国国\n国国"), 30.0);
+    assert_eq!(one(""), 0.0);
+    assert_eq!(max_content_length(&[]), 0.0);
+}
+
+#[test]
+fn max_content_length_joins_spans_and_splits_at_a_newline_on_a_boundary() {
+    let faces = fixed();
+    let two = [span("国国", &faces, 10.0), span("国", &faces, 10.0)];
+    assert_eq!(max_content_length(&two), 30.0);
+    let boundary = [span("国国\n", &faces, 10.0), span("国", &faces, 10.0)];
+    assert_eq!(max_content_length(&boundary), 20.0);
+    let sizes = [span("国国", &faces, 10.0), span("国", &faces, 20.0)];
+    assert_eq!(max_content_length(&sizes), 40.0);
+}

@@ -10,6 +10,7 @@ mod unbroken;
 mod width;
 use fill::fill_paragraph;
 use unbroken::unbroken;
+pub(crate) use width::max_content_length;
 
 use super::hang::apply_hang;
 use super::push_out::apply_kinsoku;
@@ -144,11 +145,7 @@ fn wrap_paragraphs(
     hanging: HangingPunctuation,
     measure: Measure,
 ) -> Vec<WrappedLine> {
-    let stream: Vec<Styled> = spans
-        .iter()
-        .enumerate()
-        .flat_map(|(si, s)| s.text.chars().map(move |c| (c, si)))
-        .collect();
+    let stream = styled(spans);
     let mut out: Vec<WrappedLine> = Vec::new();
     // `split` yields at least one (possibly empty) paragraph, and
     // fill_paragraph pushes at least one line — never-empty result.
@@ -175,6 +172,15 @@ fn wrap_paragraphs(
         }
     }
     out
+}
+
+/// Every character of `spans` in reading order, each with its span index.
+fn styled(spans: &[RichSpan]) -> Vec<Styled> {
+    spans
+        .iter()
+        .enumerate()
+        .flat_map(|(si, s)| s.text.chars().map(move |c| (c, si)))
+        .collect()
 }
 
 /// The characters of `run`, without their span tags.

@@ -9,7 +9,7 @@ use shojiku_core::TextCombine;
 use crate::font::vertical::{char_down, combined_advance};
 use crate::font::{RunOptions, char_width, run_width, vertical_extent};
 
-use super::{RichSpan, Styled, text_of};
+use super::{RichSpan, Styled, styled, text_of};
 
 /// Whether this span's WHOLE content combines into one cell
 /// (`textCombineUpright: all`). Such a span's chars travel as one atomic
@@ -102,4 +102,14 @@ pub(super) fn drawn_length(spans: &[RichSpan], line: &[Styled]) -> f64 {
         .enumerate()
         .map(|(i, run)| run_length(&spans[run[0].1], &text_of(run), i == 0))
         .sum()
+}
+
+/// The width at which `spans` need no wrapping: the longest paragraph
+/// (split on `\n`, which may sit inside any span), spaces included, at the
+/// length it is drawn at.
+pub(crate) fn max_content_length(spans: &[RichSpan]) -> f64 {
+    styled(spans)
+        .split(|&(c, _)| c == '\n')
+        .map(|paragraph| drawn_length(spans, paragraph))
+        .fold(0.0_f64, f64::max)
 }

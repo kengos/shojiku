@@ -28,8 +28,8 @@ mod zh_tests;
 
 pub(crate) use hang::hung_length;
 pub(crate) use kinsoku::{is_comma_full_stop, no_line_end, no_line_start};
-pub(crate) use rich::estimated_line_count;
 pub use rich::{RichPiece, RichSpan, WrappedLine, wrap_spans, wrap_spans_hung};
+pub(crate) use rich::{estimated_line_count, max_content_length};
 pub(crate) use thai::{is_thai_combining, is_thai_leading_vowel};
 
 use crate::font::FontFace;
