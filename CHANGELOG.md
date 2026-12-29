@@ -131,16 +131,20 @@ platform binaries.
   its longest paragraph and `flexGrow` is 0 by default, as for a `text:` one,
   so its `textAlign`, background and border, and the row's `justifyContent`
   and auto margins, can place things elsewhere. When it is wider than the
-  row, the row shrinks every child without `w` in proportion to its content
-  width: the children beside it get narrower and their text can wrap, where
-  they used to keep their content width and the `spans` text took what was
-  left. To keep the old width, write `flexBasis: 0` on the `spans` text, and
+  row, the row shrinks the children that start from a content width, each in
+  proportion to that width: a `text` beside it gets narrower and can wrap,
+  where it used to keep its content width and the `spans` text took what was
+  left. A child beside it that has no content width (a `table`, a `list`, a
+  `char_grid`, vertical text) or writes `flexBasis: 0` is left with no width
+  then, whatever its `flexGrow`, unless it has a `minWidth`; it used to share
+  the leftover with the `spans` text. To keep the old width, write `flexBasis: 0` on the `spans` text, and
   `flexGrow: 1` too when it writes no `flexGrow`. A container without `w`
   that holds such a text counts its width now, in a row and in an `auto` grid
   column; `flexGrow` and `flexBasis` on the text inside do not change what
-  the container measures, so give the container a `w`, or `flexBasis: 0` with
-  `flexGrow: 1` if it took a share of the row before. Vertical text has not
-  changed. The Designer follows: switching a row that has such a `spans` text
+  the container measures. Give the container a `w`; or, in a row, when
+  nothing else in it has a content width, write `flexBasis: 0` on the
+  container, and `flexGrow: 1` too when it writes no `flexGrow`. Vertical
+  text has not changed. The Designer follows: switching a row that has such a `spans` text
   to a grid gives the text an `auto` column, and a text whose own `style` is
   vertical a `1fr` column, whether it has `text` or `spans`. The note shown
   before the first words of a plain text are formatted no longer says that

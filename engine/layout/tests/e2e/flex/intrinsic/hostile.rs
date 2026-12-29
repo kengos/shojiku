@@ -95,11 +95,17 @@ fn a_pathological_params_span_clamps_its_measured_width() {
     let long = "あ".repeat(200_000);
     let yaml = "page: { margin: 0 }\ndefaults: { style: { fontFamily: biz-ud-gothic, fontSize: 10 } }\n\
          sections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200, h: 40, direction: row }\n        items:\n\
-         \x20         - type: text\n            box: { h: 20 }\n            style: { borderWidth: 1 }\n            spans: [{ data: { key: blob } }]\n";
+         \x20         - type: text\n            box: { h: 20 }\n            style: { borderWidth: 1 }\n            spans: [{ data: { key: blob } }]\n\
+         \x20         - type: text\n            box: { h: 20 }\n            style: { borderWidth: 1 }\n            text: 国国国国\n";
     let (doc, _) = run(yaml, json!({ "blob": long }));
     assert_eq!(doc.pages.len(), 1);
+    // The span measures 2,000,000pt and is clamped to 1,000,000pt, so beside
+    // a 40pt text it shrinks to about 200 x 1,000,000 / 1,000,040, and the
+    // text to the 1pt a shrunk child keeps. Unclamped, the span would take
+    // about 200 x 2,000,000 / 2,000,040 = 199.996, and an unmeasured span
+    // would leave the text its 40pt.
     let widths: Vec<f64> = rect_shapes(&doc.pages[0]).iter().map(|r| r.w).collect();
-    assert_eq!(widths, vec![200.0]);
+    assert_eq!(widths, vec![199.992000319995, 1.0]);
 }
 
 #[test]
