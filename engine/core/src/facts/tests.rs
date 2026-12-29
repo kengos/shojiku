@@ -246,3 +246,19 @@ fn the_table_cell_alignment_constant_is_the_keyword_the_table_states() {
         Some(keyword)
     );
 }
+
+/// A column's `type` is what its cells hold, each under the same name.
+#[test]
+fn a_column_type_is_the_content_of_the_same_name() {
+    use crate::ColumnType;
+    let contents =
+        [ColumnType::Text, ColumnType::QrCode, ColumnType::Image].map(ColumnContent::from);
+    assert_eq!(
+        contents,
+        [
+            ColumnContent::Text,
+            ColumnContent::QrCode,
+            ColumnContent::Image
+        ]
+    );
+}

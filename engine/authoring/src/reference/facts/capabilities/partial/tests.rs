@@ -245,3 +245,26 @@ fn the_rows_are_these() {
     );
     assert_eq!(rows, [values, keys].concat());
 }
+
+/// The rows of a column by what its cells hold. The ones of a column of text
+/// and of a `cell:` column are also in the list above, on their nodes.
+#[test]
+fn the_rows_of_a_column_are_these() {
+    use shojiku_core::facts::ColumnContent;
+    let surfaces = "style.writingMode.surfaces";
+    let label = json!({ "verticalAlign": ["table.header.style.verticalAlign"] });
+    let expected = [
+        json!({
+            "writingMode": [surfaces],
+            "textOrientation": [surfaces],
+            "textCombineUpright": [surfaces],
+        }),
+        label.clone(),
+        label.clone(),
+        label,
+    ];
+    assert_eq!(
+        ColumnContent::ALL.map(|content| by_key(column_needs(content))),
+        expected
+    );
+}

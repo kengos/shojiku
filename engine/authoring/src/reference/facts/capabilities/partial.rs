@@ -10,7 +10,7 @@
 use super::super::{Extension, ext};
 use serde_json::{Map, Value, json};
 use shojiku_core::StyleKey;
-use shojiku_core::facts::Layer;
+use shojiku_core::facts::{ColumnContent, Layer};
 
 #[cfg(test)]
 mod tests;
@@ -113,8 +113,17 @@ const ROW: [KeyNeeds; 4] = [
     TEXT_COMBINE,
 ];
 
-/// A column whose cells do not read its `verticalAlign`, only its label does.
-pub const LABEL_ONLY: &[KeyNeeds] = &[HEADER_ALIGN];
+/// The rows of a column's `style:` by what its cells hold. A body cell has
+/// read its column's own `verticalAlign` all along, so a column of text has no
+/// row for it, though its label came to read it with
+/// `table.header.style.verticalAlign`. In the other columns only the label
+/// reads it.
+pub const fn column_needs(content: ColumnContent) -> &'static [KeyNeeds] {
+    match content {
+        ColumnContent::Text => &[WRITING_MODE, TEXT_ORIENTATION, TEXT_COMBINE],
+        ColumnContent::QrCode | ColumnContent::Image | ColumnContent::Cell => &[HEADER_ALIGN],
+    }
+}
 
 /// The capabilities a layer needs before `key` is looked up on it, all of them;
 /// `None` where every engine looks there.
@@ -133,9 +142,9 @@ pub fn layer_needs(layer: Layer, key: StyleKey) -> Option<&'static [&'static str
 /// [`super::super::effects`], a row on `spans` is about the text item's
 /// `style:`. The rows of a table and its layers are about their own `style:` and
 /// what it does to text cells and labels: a plain `text` in a `cell:` column
-/// needs only the key's own capability. A body cell has read its column's own
-/// `verticalAlign` all along, so a column of text has no row for it, though its
-/// label came to read it with `table.header.style.verticalAlign`.
+/// needs only the key's own capability. The rows of a column are
+/// [`column_needs`]'s; the ones for a `type` other than `text` are written
+/// under `x-shojiku-style-when`.
 pub const STYLE_KEYS: [(&str, &[KeyNeeds]); 16] = [
     ("Item.text.spans", &VERTICAL_COMBINED_LATER),
     (
@@ -203,11 +212,8 @@ pub const STYLE_KEYS: [(&str, &[KeyNeeds]); 16] = [
     ("RowSpec.style", &ROW),
     ("RowSpec.alternateStyle", &ROW),
     ("RowConditionalStyle.style", &ROW),
-    (
-        "Column.style",
-        &[WRITING_MODE, TEXT_ORIENTATION, TEXT_COMBINE],
-    ),
-    ("Column.cell", LABEL_ONLY),
+    ("Column.style", column_needs(ColumnContent::Text)),
+    ("Column.cell", column_needs(ColumnContent::Cell)),
 ];
 
 /// The keyword of [`STYLE_KEYS`].

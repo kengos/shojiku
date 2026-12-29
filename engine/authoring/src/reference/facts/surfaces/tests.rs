@@ -208,6 +208,28 @@ fn a_column_says_this_for_each_thing_its_cells_hold() {
     );
 }
 
+/// `Column.style` is about a column of `text`, and every other `type` has its
+/// words under `x-shojiku-style-when`: a new `type` cannot be left to read as
+/// a column of text.
+#[test]
+fn every_column_type_is_text_or_has_its_own_words() {
+    let catalog: Value = serde_json::from_str(CATALOG).expect("the catalog parses");
+    let mut types = catalog["$defs"]["ColumnType"]["enum"].clone();
+    let types = types.as_array_mut().expect("a list of values");
+    let own = words("Column.type")["x-shojiku-style-when"].clone();
+    let mut named: Vec<Value> = vec![json!("text")];
+    named.extend(
+        own.as_object()
+            .expect("a map")
+            .keys()
+            .map(|name| json!(name)),
+    );
+    for names in [&mut *types, &mut named] {
+        names.sort_by_key(Value::to_string);
+    }
+    assert_eq!(*types, named);
+}
+
 /// The layers of the surfaces outside a table; a key with none is left out, and
 /// a surface with none at all has no such keyword.
 #[test]

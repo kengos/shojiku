@@ -159,7 +159,8 @@ injected at parse). The template model splits along CSS lines.
   stroke), and `facts/paint.rs` — `painted_by` → the `Surface`s
   (`Item(ItemKind)`, `Span`, `Mark`, `Document` = `defaults.style`, and a
   table's own layers `Header`, `HeaderGroup`, `Row`, `RowLayer` = the alternate
-  and conditional styles, `Column(ColumnContent)`) that
+  and conditional styles, `Column(ColumnContent)`, where
+  `ColumnContent: From<ColumnType>` names every `type`) that
   paint with a key on their own `style:`, read from the layout consumers;
   `takes` adds what inherits into held content (`holds_content`: container,
   table, document, a body row and its layers, a column with a `cell:`).

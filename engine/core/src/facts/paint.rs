@@ -11,8 +11,8 @@
 //! a header group, the body row, the layers over it, and a column by what its
 //! cells hold.
 
-use crate::ItemKind;
 use crate::style::StyleKey;
+use crate::{ColumnType, ItemKind};
 
 /// Somewhere a [`crate::Style`] is authored: an item's `style:`, a
 /// rich-text span's, a text mark's, the template's `defaults.style`, or one
@@ -57,6 +57,18 @@ impl ColumnContent {
         ColumnContent::Image,
         ColumnContent::Cell,
     ];
+}
+
+/// What a column of each `type` holds when it has no `cell:`. Every `type` is
+/// named, so a new one has to be placed here before it builds.
+impl From<ColumnType> for ColumnContent {
+    fn from(column_type: ColumnType) -> Self {
+        match column_type {
+            ColumnType::Text => ColumnContent::Text,
+            ColumnType::QrCode => ColumnContent::QrCode,
+            ColumnType::Image => ColumnContent::Image,
+        }
+    }
 }
 
 use ItemKind as K;

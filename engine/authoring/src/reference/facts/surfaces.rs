@@ -5,7 +5,7 @@ use super::capabilities::partial;
 use super::{Extension, below, ext};
 use serde_json::{Map, Value, json};
 use shojiku_core::facts::{self, ColumnContent, Surface};
-use shojiku_core::{ItemKind, StyleKey};
+use shojiku_core::{ColumnType, ItemKind, StyleKey};
 
 #[cfg(test)]
 mod tests;
@@ -48,24 +48,26 @@ fn words(surface: Surface) -> Vec<(&'static str, Value)> {
     out
 }
 
+/// Every `type` of a column. A test holds the list to the catalog's
+/// `ColumnType`.
+const COLUMN_TYPES: [ColumnType; 3] = [ColumnType::Text, ColumnType::QrCode, ColumnType::Image];
+
 /// The same keywords for a column whose `type` is not `text`, by that `type`.
 /// They are about the column's `style:`, whose own node is about a column of
 /// text.
 fn by_column_type() -> Value {
-    let types = [
-        ("qr_code", ColumnContent::QrCode),
-        ("image", ColumnContent::Image),
-    ];
-    let by_type: Map<String, Value> = types
+    let by_type: Map<String, Value> = COLUMN_TYPES
         .into_iter()
-        .map(|(column_type, content)| {
+        .map(|column_type| (json!(column_type), ColumnContent::from(column_type)))
+        .filter(|(_, content)| *content != ColumnContent::Text)
+        .filter_map(|(name, content)| {
             let mut about: Map<String, Value> = words(Surface::Column(content))
                 .into_iter()
                 .map(|(keyword, value)| (keyword.to_string(), value))
                 .collect();
-            let needs = partial::by_key(partial::LABEL_ONLY);
+            let needs = partial::by_key(partial::column_needs(content));
             about.insert(partial::KEY_CAPABILITIES.to_string(), needs);
-            (column_type.to_string(), Value::Object(about))
+            Some((name.as_str()?.to_string(), Value::Object(about)))
         })
         .collect();
     Value::Object(by_type)
