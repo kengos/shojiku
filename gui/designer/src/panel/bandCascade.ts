@@ -117,9 +117,7 @@ export function tableValignIn(ctx: CascadeContext): EffectiveValue {
  * `#ededed`. Resolving rather than reading `header.style.backgroundColor` is the
  * whole point: `table_header_atom` calls `resolve_style(names, inline)` and falls
  * back to the floor only when THAT produced nothing, so a header tinted through a
- * named style paints that colour while a wire-only read would report the floor —
- * and then the origin line, the one floor value this panel defends showing, would
- * be stating something false. */
+ * named style paints that colour while a wire-only read would show the floor. */
 export function headerFillOf(ctx: CascadeContext, floorFill: string): EffectiveValue {
   const resolved = effectiveValueIn(ctx, 'backgroundColor');
   if (resolved.cascade !== '') {
@@ -147,14 +145,4 @@ export function bandInk(ctx: CascadeContext): {
     // named-style tint as blank paper.
     fill: effectiveValueIn(ctx, 'backgroundColor').value,
   };
-}
-
-/** Whether an effective value's origin is something the DOCUMENT created — a
- * named style, an inherited ancestor, or `defaults.style`. The band editors
- * narrate exactly those with an origin LINE and stay silent about the engine
- * floor: `left`, `#000000` and `normal` always resolve, so a line for each would
- * be permanent chrome on every band saying nothing. (`own` and `unset` render
- * nothing either way — that is `OriginBadge`'s own rule.) */
-export function documentOrigin(eff: EffectiveValue): boolean {
-  return eff.origin === 'style' || eff.origin === 'inherited' || eff.origin === 'default';
 }

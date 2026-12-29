@@ -2,7 +2,7 @@
 // PropertyPanel over a REAL editor, so each assertion reads the file the pick
 // produced: which keys each type shows, the vertical-only pair appearing with
 // vertical writing (and staying while authored), the `{ digits: N }` map form
-// both ways, the cascade's origin line, the capability gates, the circle note,
+// both ways, where an unset value comes from, the capability gates, the circle note,
 // and the closed summary.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -241,10 +241,10 @@ describe('the two vertical-only keys, on every kind of item that takes one', () 
 });
 
 describe('the not-set row', () => {
-  it('reads "not set", not the panel’s "(default)", beside an explicit Off', () => {
+  it('says it is not set beside an explicit Off', () => {
     open(doc('{ type: text, text: hi, style: { writingMode: vertical_rl } }'));
     const options = Array.from((field('Horizontal in vertical') as HTMLSelectElement).options);
-    expect(options[0].textContent).toBe('(Not set)');
+    expect(options[0].textContent).toBe('Off (not set)');
     expect(options.map((o) => o.textContent)).toContain('Off');
   });
 });
@@ -268,7 +268,7 @@ describe('the vertical-only pair', () => {
     );
     expect(field('Writing direction')?.value).toBe('');
     expect(screen.getByText('Inherited from the level above')).not.toBeNull();
-    expect(screen.getByText('Vertical', { selector: 'span.text-text' })).not.toBeNull();
+    expect(field('Writing direction')?.options[0].textContent).toBe('Vertical (not set)');
     expect(field('Horizontal in vertical')).not.toBeNull();
   });
 
@@ -313,7 +313,9 @@ describe('upright digits (the map form)', () => {
     );
     expect(field('Horizontal in vertical')?.value).toBe('');
     expect(screen.getByText('From style "tcy"')).not.toBeNull();
-    expect(screen.getByText('Up to 3 digits', { selector: 'span.text-text' })).not.toBeNull();
+    expect(field('Horizontal in vertical')?.options[0].textContent).toBe(
+      'Up to 3 digits (not set)',
+    );
   });
 
   it('keeps an unreadable value visible on horizontal text, labelled, and clears it', () => {
@@ -321,7 +323,7 @@ describe('upright digits (the map form)', () => {
     const select = field('Horizontal in vertical') as HTMLSelectElement;
     expect(select.value).toBe('invalid');
     expect(select.selectedOptions[0].textContent).toBe(
-      'Invalid value (choose “Not set” to remove)',
+      'Invalid value (choose “Off (not set)” to remove)',
     );
     pick('Horizontal in vertical', '');
     expect(file()).not.toContain('textCombineUpright');
@@ -335,8 +337,8 @@ describe('upright digits (the map form)', () => {
         'styles:\n  bad: { textCombineUpright: [2] }\n',
       ),
     );
-    expect(screen.getByText('Invalid value', { selector: 'span.text-text' })).not.toBeNull();
     expect(field('Horizontal in vertical')?.value).toBe('');
+    expect(field('Horizontal in vertical')?.options[0].textContent).toBe('Invalid value (not set)');
   });
 
   it('shows an out-of-range digits value as itself rather than as not set', () => {

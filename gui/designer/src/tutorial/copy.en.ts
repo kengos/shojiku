@@ -114,7 +114,7 @@ export const COPY_EN: Record<string, string> = {
   'topic-placement.unpin':
     'Press "Auto" again to release the pin and return it to the flow — the position is computed again.',
   'topic-style.origin':
-    'Click "INVOICE" and open the Style tab on the right. Every control without a value of its own gains a line giving the effective value and where it came from: from style "Title", inherited from a container, or from document defaults.',
+    'Click "INVOICE" and open the Style tab on the right. A setting left unset shows the value the title renders with. When that value comes from a style or another place in the document, a line under it says so: from style "Title", inherited from the level above, or from document defaults.',
   'topic-style.update':
     'First update the "Title" style itself. Change the title’s size, then pick Styles → Update "Title" to match selection: the change moves out of the element and into the style, and every place that uses it follows at once.',
   'topic-style.override':
@@ -138,7 +138,7 @@ export const TOPIC_SUBTITLES_EN: Record<string, string> = {
   'topic-table': 'Pasting a table from Excel',
   'topic-footer': 'Header band, page numbers',
   'topic-placement': 'Toggling pinned/auto and reflowing',
-  'topic-style': 'Reading origin badges, updating a style',
+  'topic-style': 'Seeing where a value comes from, updating a style',
 };
 
 /** Launcher section headers + the trust-note intro. */

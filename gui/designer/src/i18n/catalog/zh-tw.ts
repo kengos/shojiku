@@ -318,7 +318,7 @@ export const zhTw: LanguageCatalog = {
       '選擇「文字」可輸入不變的文字，選擇「資料」則從參數取值，內容會隨資料自動更新。',
     'help.style.title': '值來自哪裡',
     'help.style.body':
-      '留空的裝飾控制項仍會顯示，因為它會繼承所套用的樣式或文件預設值。每個欄位下方的提示會顯示實際生效的值及其來源。',
+      '未設定的項目會顯示實際使用的值。下方的一行說明該值的來源：所套用的樣式、上一層或文件預設值。沒有註明來源時，就是標準值。',
     'help.placementChild.title': '座標的起點',
     'help.placementChild.body': 'X 與 Y 從此元素所在容器的左上角開始計算。',
     'help.placement.title': '座標的起點',
@@ -1077,7 +1077,6 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.typesetting.tableHelp':
       '這些設定套用到每個儲存格的文字（欄或列已個別設定者除外）。',
     'panel.itemSection.typesetting.markVertical': '文字為直排時，不會繪製此文字的圓圈。',
-    'panel.itemSection.typesetting.notSet': '（未設定）',
     'panel.itemSection.typesetting.invalidOwn': '無效的值（選「{notSet}」即可刪除）',
     'panel.field.writingMode': '書寫方向',
     'panel.field.textOrientation': '字元方向',
@@ -1288,7 +1287,6 @@ export const zhTw: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': '請改為以 pt 為單位的數字，例如 -2',
     'panel.line.pointsHint':
       '相對於父元素。純數字表示點；也可以寫 100% 以延伸至父元素邊緣。偏移只接受點數（不支援 mm）；Y 為正時向下移動。',
-    'panel.effective.label': '生效值',
     'panel.effective.jump': '前往文件設定',
     'panel.source.unread': '{source}（{value}）',
     'panel.source.open': '{source}，{place}',

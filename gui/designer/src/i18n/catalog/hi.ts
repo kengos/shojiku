@@ -130,7 +130,7 @@ export const hi: LanguageCatalog = {
       '"टेक्स्ट" चुनें ताकि लिखे शब्द वैसे ही रहें, या "डेटा" चुनें ताकि मान आपके डेटा से आए और अपने-आप बदले।',
     'help.style.title': 'मान कहाँ से आता है',
     'help.style.body':
-      'खाली छोड़ा गया सजावट नियंत्रण भी दिखता है — यह लागू शैली या दस्तावेज़ के डिफ़ॉल्ट से विरासत लेता है। हर फ़ील्ड के नीचे संकेत प्रभावी मान और उसका स्रोत दिखाता है।',
+      'सेट न की गई सेटिंग वही मान दिखाती है जो वास्तव में इस्तेमाल होता है। उसके नीचे की पंक्ति बताती है कि मान कहाँ से आया: लागू शैली, ऊपर का स्तर या दस्तावेज़ के डिफ़ॉल्ट। स्रोत न लिखा हो तो वह मानक मान है।',
     'help.placementChild.title': 'निर्देशांक कहाँ से शुरू होते हैं',
     'help.placementChild.body': 'X और Y उस कंटेनर के ऊपरी-बाएँ कोने से मापे जाते हैं जिसमें यह तत्व है।',
     'help.placement.title': 'निर्देशांक कहाँ से शुरू होते हैं',
@@ -914,7 +914,6 @@ export const hi: LanguageCatalog = {
       'ये सेटिंग हर सेल के टेक्स्ट पर लागू होती हैं, जब तक किसी कॉलम या पंक्ति की अपनी सेटिंग न हो।',
     'panel.itemSection.typesetting.markVertical':
       'टेक्स्ट ऊर्ध्वाधर होने पर इसके चारों ओर का घेरा नहीं बनता।',
-    'panel.itemSection.typesetting.notSet': '(सेट नहीं)',
     'panel.itemSection.typesetting.invalidOwn': 'अमान्य मान (हटाने के लिए “{notSet}” चुनें)',
     'panel.field.writingMode': 'लेखन दिशा',
     'panel.field.textOrientation': 'अक्षरों की दिशा',
@@ -1130,7 +1129,6 @@ export const hi: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'इसे pt की संख्या से बदलें, जैसे -2',
     'panel.line.pointsHint':
       'मूल तत्व के सापेक्ष। केवल संख्या का अर्थ पॉइंट है; मूल तत्व के किनारे तक पहुँचने के लिए 100% भी लिख सकते हैं। ऑफ़सेट केवल पॉइंट में दें (mm नहीं); धनात्मक Y नीचे ले जाता है।',
-    'panel.effective.label': 'प्रभावी',
     'panel.effective.jump': 'दस्तावेज़ सेटिंग्स',
     'panel.source.unread': '{source} ({value})',
     'panel.source.open': '{source}, {place}',

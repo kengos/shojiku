@@ -367,7 +367,7 @@ export const en: LanguageCatalog = {
       'Choose Text to type words that stay the same, or Data to pull a value from your data so it updates automatically.',
     'help.style.title': 'Where a value comes from',
     'help.style.body':
-      'A blank decoration control still renders — it inherits from an applied style or the document default. The hint under each field shows the effective value and its source.',
+      'A setting left unset shows the value the element renders with. The line under it says where that value comes from: an applied style, the level above or the document defaults. Where no source is given, it is the standard value.',
     'help.placementChild.title': 'Where coordinates start',
     'help.placementChild.body':
       'X and Y are measured from the top-left corner of the container this element sits in.',
@@ -1163,7 +1163,6 @@ export const en: LanguageCatalog = {
       'These settings apply to the text in every cell, unless a column or row sets its own.',
     'panel.itemSection.typesetting.markVertical':
       'The circle around this text is not drawn while the text is vertical.',
-    'panel.itemSection.typesetting.notSet': '(Not set)',
     'panel.itemSection.typesetting.invalidOwn': 'Invalid value (choose “{notSet}” to remove)',
     'panel.field.writingMode': 'Writing direction',
     'panel.field.textOrientation': 'Character orientation',
@@ -1383,7 +1382,6 @@ export const en: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'Replace with a number in pt, e.g. -2',
     'panel.line.pointsHint':
       'Relative to the parent. A plain number is points; you can also write 100% to reach the parent’s edge. Offsets move an attached end in points only (not mm); positive Y moves down.',
-    'panel.effective.label': 'Effective',
     'panel.effective.jump': 'Document settings',
     'panel.source.unread': '{source} ({value})',
     'panel.source.open': '{source}, {place}',

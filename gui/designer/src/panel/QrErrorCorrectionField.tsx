@@ -20,11 +20,11 @@ import { useId } from 'react';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL, INPUT } from '../ui/chrome';
+import { withAuthored } from './choiceFields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { FieldHelp } from './panelHelpers';
 import { errorCorrectionOf, errorCorrectionOp, UNREADABLE_LEVEL } from './qrErrorCorrection';
-import { withAuthored } from './TextLookFields';
 
 export function QrErrorCorrectionField({ controller, path, view }: ItemPanelProps) {
   const { t } = useI18n();

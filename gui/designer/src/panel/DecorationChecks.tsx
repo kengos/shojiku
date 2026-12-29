@@ -4,8 +4,9 @@
 // effective value and writes the whole value back (`decorationToggleOp`).
 // Against an engine without `style.textDecoration.combined` the two boxes are
 // exclusive — ticking one clears the other — because that engine refuses the
-// two-token value. The origin line under them says where an unticked-by-the-
-// item line comes from, as every typography row does.
+// two-token value. While the item sets no value, the line under the boxes says
+// where the ones they show come from, or, where nothing in the document made
+// them, that the key is not set: the boxes look the same with `none` written out.
 //
 // A value outside the wire's vocabulary is not shown verbatim (unlike the
 // closed selects' `withAuthored`): the engine refuses any other
@@ -13,14 +14,15 @@
 // and never reaches this control.
 
 import type { EditorController } from '../editor/useEditor';
-import { useI18n } from '../i18n/context';
-import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
+import type { DefaultsSection } from '../hooks/useDocViews';
+import { decorationOf } from '../text/spanRuns';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { DecorationBoxes } from './DecorationBoxes';
 import { applyPanelOp } from './model';
-import { type DefaultsSection, OriginBadge } from './OriginBadge';
 import { decorationToggleOp } from './textLookOps';
+import { UnsetField } from './UnsetField';
+import { sourceOf } from './valueInEffect';
 
 export interface DecorationChecksProps {
   readonly path: string;
@@ -38,31 +40,21 @@ export function DecorationChecks({
   combined,
   onNavigate,
 }: DecorationChecksProps) {
-  const { t } = useI18n();
   const effective = effectiveValueIn(ctx, 'textDecoration');
-  const current = decorationOf(effective.value);
+  const source = sourceOf(effective);
   return (
-    <div className="mb-2">
-      <DecorationBoxes
-        current={current}
-        onToggle={(line) =>
-          applyPanelOp(controller, decorationToggleOp(path, effective, line, combined))
-        }
-      />
-      <OriginBadge
-        // The badge names the lines in words, not the wire's two-token value.
-        effective={{
-          ...effective,
-          value:
-            [
-              hasUnderline(current) ? t('flow.underline') : '',
-              hasLineThrough(current) ? t('flow.lineThrough') : '',
-            ]
-              .filter((part) => part !== '')
-              .join(' + ') || t('panel.tableSection.none'),
-        }}
-        onNavigate={onNavigate}
-      />
-    </div>
+    <UnsetField own={effective.own} source={source} notSet={source === null} onSource={onNavigate}>
+      {(describedBy) => (
+        <div className="mb-2">
+          <DecorationBoxes
+            describedBy={describedBy}
+            current={decorationOf(effective.value)}
+            onToggle={(line) =>
+              applyPanelOp(controller, decorationToggleOp(path, effective, line, combined))
+            }
+          />
+        </div>
+      )}
+    </UnsetField>
   );
 }

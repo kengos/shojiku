@@ -142,7 +142,7 @@ export const fil: LanguageCatalog = {
       'Piliin ang "Teksto" para sa mga salitang hindi nagbabago, o "Datos" para kumuha ng halaga mula sa iyong datos na awtomatikong nag-uupdate.',
     'help.style.title': 'Saan nagmumula ang halaga',
     'help.style.body':
-      'Lumalabas pa rin ang blangkong kontrol ng dekorasyon — minana nito ang inilapat na estilo o ang default ng dokumento. Ipinapakita ng pahiwatig sa ilalim ng bawat field ang epektibong halaga at pinagmulan nito.',
+      'Ipinapakita ng setting na hindi itinakda ang halagang talagang ginagamit. Sinasabi ng linya sa ilalim nito kung saan galing ang halaga: sa inilapat na estilo, sa antas sa itaas o sa default ng dokumento. Kung walang nakasulat na pinagmulan, ito ang karaniwang halaga.',
     'help.placementChild.title': 'Saan nagsisimula ang mga coordinate',
     'help.placementChild.body':
       'Sinusukat ang X at Y mula sa itaas-kaliwang sulok ng lalagyan kung saan nakalagay ang elementong ito.',
@@ -958,7 +958,6 @@ export const fil: LanguageCatalog = {
       'Nalalapat ang mga setting na ito sa teksto ng bawat cell, maliban kung may sariling setting ang column o row.',
     'panel.itemSection.typesetting.markVertical':
       'Hindi iginuguhit ang bilog sa paligid ng tekstong ito habang patayo ito.',
-    'panel.itemSection.typesetting.notSet': '(Hindi nakatakda)',
     'panel.itemSection.typesetting.invalidOwn':
       'Invalid na value (piliin ang “{notSet}” para alisin)',
     'panel.field.writingMode': 'Direksyon ng pagsulat',
@@ -1182,7 +1181,6 @@ export const fil: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'Palitan ng numero (pt), hal. -2',
     'panel.line.pointsHint':
       'Nakabatay sa magulang. Ang purong numero ay points; maaari ring isulat ang 100% para maabot ang gilid ng magulang. Ang usog ay sa points lamang (hindi mm); pababa ang positibong Y.',
-    'panel.effective.label': 'Epektibo',
     'panel.effective.jump': 'Mga setting ng dokumento',
     'panel.source.unread': '{source} ({value})',
     'panel.source.open': '{source}, {place}',

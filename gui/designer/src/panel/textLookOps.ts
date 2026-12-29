@@ -88,12 +88,15 @@ export function opacityOp(path: string, own: string, entry: string): Op | null {
 /** ▲▼ step for the opacity field, in percentage points. */
 export const OPACITY_STEP = 10;
 
-/** The percentage an unset `opacity` draws at: on an item of `type` when one is
- * given (a `line` has a style shape of its own), else on any style. */
-export function unsetOpacity(type = ''): string {
-  return opacityPercent(
-    type === 'line' ? shapeDefault('LineStyle', 'opacity') : engineDefault('opacity', type),
-  );
+/** The value an item of `type` starts `opacity` at when a type is given (a
+ * `line` has a style shape of its own), else the one any style does. */
+export function initialOpacity(type = ''): string {
+  return type === 'line' ? shapeDefault('LineStyle', 'opacity') : engineDefault('opacity', type);
+}
+
+/** The percentage `opacity` draws at where nothing in the document sets it. */
+function unsetOpacity(): string {
+  return opacityPercent(initialOpacity());
 }
 
 /** The percentage one ▲▼ click produces, clamped to 0..100; `null` at the

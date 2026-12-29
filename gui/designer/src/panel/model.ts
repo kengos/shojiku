@@ -8,9 +8,10 @@
 // the format-picker vocabulary `formatModel.ts`, and the style-key table
 // `styleFieldSpecs.ts`.
 
-import type { Op } from '@shojiku/designer-core';
-import { stepLength } from '../canvas/lengths';
+import type { FieldBounds, Op } from '@shojiku/designer-core';
+import { readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
+import { inBounds } from './schema/entries';
 
 /** A number-or-unit-string value: a bare number is authored as a number (so the
  * round-trip form is preserved), anything else (`"50%"`, `"8mm"`) as a string. */
@@ -50,7 +51,9 @@ export function numberOp(
  * uses (`number` kind = lineHeight → `numberOp`, else `lengthOp`). Returns
  * `null` (dispatch nothing) when the value is not a steppable length/number —
  * the caller also disables the buttons in that case, but the guard keeps a
- * mid-render race from authoring a hostile delta. */
+ * mid-render race from authoring a hostile delta — and when the value to be
+ * written is outside `bounds`. The range is the key's, which only the caller
+ * knows; without one any value is written. */
 export function stepValueOp(
   path: string | undefined,
   keys: readonly string[],
@@ -58,9 +61,11 @@ export function stepValueOp(
   dir: number,
   step: number,
   kind: 'length' | 'number',
+  bounds: FieldBounds = {},
 ): Op | null {
   const next = stepLength(current, dir, step);
-  if (next === null) {
+  const stepped = readLength(next);
+  if (stepped === null || !inBounds(stepped.pt, bounds)) {
     return null;
   }
   return kind === 'number'

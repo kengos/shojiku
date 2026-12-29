@@ -318,7 +318,7 @@ export const zhCn: LanguageCatalog = {
       '选择“文本”可输入不变的文字，选择“数据”则从参数中取值，内容会随数据自动更新。',
     'help.style.title': '值来自哪里',
     'help.style.body':
-      '留空的装饰控件仍会显示，因为它会继承所应用的样式或文档默认值。每个字段下方的提示会显示实际生效的值及其来源。',
+      '未设置的项目会显示实际使用的值。下方的一行说明该值的来源：所应用的样式、上一级或文档默认值。没有注明来源时，就是标准值。',
     'help.placementChild.title': '坐标的起点',
     'help.placementChild.body': 'X 和 Y 从该元素所在容器的左上角开始计算。',
     'help.placement.title': '坐标的起点',
@@ -1077,7 +1077,6 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.typesetting.tableHelp':
       '这些设置应用于每个单元格的文字（列或行已单独设置的除外）。',
     'panel.itemSection.typesetting.markVertical': '文字为竖排时，不会绘制此文字的圆圈。',
-    'panel.itemSection.typesetting.notSet': '（未设置）',
     'panel.itemSection.typesetting.invalidOwn': '无效值（选“{notSet}”即可删除）',
     'panel.field.writingMode': '书写方向',
     'panel.field.textOrientation': '字符方向',
@@ -1287,7 +1286,6 @@ export const zhCn: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': '请改为以 pt 为单位的数字，如 -2',
     'panel.line.pointsHint':
       '相对于父元素。纯数字表示磅；也可以写 100% 以延伸到父元素边缘。偏移只接受磅值（不支持 mm）；Y 为正时向下移动。',
-    'panel.effective.label': '生效值',
     'panel.effective.jump': '前往文档设置',
     'panel.source.unread': '{source}（{value}）',
     'panel.source.open': '{source}，{place}',

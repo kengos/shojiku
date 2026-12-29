@@ -49,6 +49,7 @@ export function ItemDecorationSections(props: ItemPanelProps) {
       body: (
         <OverflowField
           styleKey={overflowKey}
+          type={type}
           path={path}
           controller={controller}
           ctx={ctx}

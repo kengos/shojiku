@@ -456,6 +456,17 @@ platform binaries.
   CLI they drive is installed that way. The prebuilt CLI binaries, the
   Docker image and the five SDKs that carry the engine library need no Rust
   toolchain.
+- **An unset setting in the Designer's panel shows the value the item renders
+  with, in the field itself.** A font size taken from a style reads 18 in gray,
+  a select reads "Regular (not set)" instead of "(default)", and a colour is a
+  swatch with its name. The line below no longer repeats the value: it says
+  only which style, level above or document default it comes from; on an item's
+  own settings, clicking a style or the document defaults opens them. In a
+  table's text, row, column, group and conditional formats, and on a repeat's
+  cell or a card, the source is text only. A value that nothing in the document
+  sets is no longer said to come from the document defaults. The ▲▼ buttons
+  start from the value shown, so a letter spacing of 2 from a style steps to
+  2.5.
 
 ### Removed
 

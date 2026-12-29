@@ -72,6 +72,26 @@ const commit = (label: string, value: string) => {
   fireEvent.blur(field);
 };
 
+describe('an unset opacity', () => {
+  const RECT = '{ type: rect, box: { w: 10, h: 10 }';
+  const opacity = () => screen.getByRole('textbox', { name: 'Opacity' }) as HTMLInputElement;
+
+  it('shows the value of a named style as its placeholder, and only where it comes from', () => {
+    open(doc(`${RECT}, styleNames: [s] }`, 'styles:\n  s: { opacity: 0.5 }\n'));
+    openSection('Opacity');
+    expect([opacity().value, opacity().placeholder]).toEqual(['', '50']);
+    expect(screen.getByText('From style "s"')).toBeTruthy();
+    expect(screen.queryByText(/Effective/)).toBeNull();
+  });
+
+  it('shows the value the engine starts at, and nothing under it', () => {
+    open(doc(`${RECT} }`));
+    openSection('Opacity');
+    expect([opacity().value, opacity().placeholder]).toEqual(['', '100']);
+    expect(screen.queryByText(/From|Inherited|Not set$/, { selector: 'p, p *' })).toBeNull();
+  });
+});
+
 describe('which sections a type gets', () => {
   it('gives text every section, the text one open first', () => {
     open(doc('{ type: text, text: hi }'));
@@ -264,8 +284,7 @@ describe('the text-look controls write the item’s own style', () => {
     );
     const underline = screen.getByRole('checkbox', { name: 'Underline' }) as HTMLInputElement;
     expect(underline.checked).toBe(true);
-    // The origin line names the line in words, not the wire value.
-    expect(screen.getByText('Underline', { selector: 'span.text-text' })).not.toBeNull();
+    expect(screen.getByText('From style "link"')).not.toBeNull();
     fireEvent.click(underline);
     expect(file()).toContain('textDecoration: none');
   });
@@ -301,9 +320,9 @@ describe('the text-look controls write the item’s own style', () => {
       />,
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
-    // The field shows the item's OWN value (none); the line under it says what
-    // the page uses and where it comes from — the typography rows' idiom.
+    // The item has no value of its own; what the page uses is the placeholder.
     expect((screen.getByLabelText('Letter spacing') as HTMLInputElement).value).toBe('');
+    expect((screen.getByLabelText('Letter spacing') as HTMLInputElement).placeholder).toBe('2');
     expect(screen.getAllByText('Inherited from the level above').length).toBeGreaterThan(0);
   });
 });
@@ -388,7 +407,7 @@ describe('opacity', () => {
       ),
     );
     openSection('Opacity');
-    expect(screen.getByText('50%')).not.toBeNull();
+    expect(screen.getByText('From style "faint"')).not.toBeNull();
   });
 });
 
@@ -517,11 +536,9 @@ describe('closed-section summaries', () => {
 describe('a char_grid’s own alignment', () => {
   const GRID = '{ type: char_grid, grid: { charsPerLine: 20, lines: 10 } }';
   const alignment = () => screen.getByRole('combobox', { name: 'Text alignment' });
-  /** Every effective-value hint the open sections show. */
-  const hints = () =>
-    [...document.querySelectorAll('p')]
-      .map((p) => p.textContent ?? '')
-      .filter((text) => text.startsWith('Effective'));
+  /** What the unset row of a select reads. */
+  const unsetRow = (name: string) =>
+    (screen.getByRole('combobox', { name }) as HTMLSelectElement).options[0].textContent;
   const optionLabels = () =>
     [...(alignment() as HTMLSelectElement).options].map((o) => o.textContent);
 
@@ -539,9 +556,9 @@ describe('a char_grid’s own alignment', () => {
     );
     expect(optionLabels()).toEqual(expect.arrayContaining(['Top', 'Middle', 'Bottom']));
     expect(optionLabels()).not.toContain('Left');
-    // Unset, no hint: its source line would name the document defaults, which
-    // a grid never reads.
-    expect(hints().some((h) => h.includes('Top') || h.includes('Left'))).toBe(false);
+    // Unset, no source: the engine starts a grid at the start of its line.
+    expect(unsetRow('Text alignment')).toBe('Top (not set)');
+    expect(alignment().getAttribute('aria-describedby')).toBeNull();
     fireEvent.change(alignment(), { target: { value: 'right' } });
     expect(file()).toContain('textAlign: right');
   });
@@ -558,14 +575,16 @@ describe('a char_grid’s own alignment', () => {
       engineStyleDefaults(),
     );
     // The alignment falls to the engine's start of the line, not the document's
-    // centre; the size has no hint at all, since the cell decides it.
-    expect(hints().some((h) => /Center|Left|14/.test(h))).toBe(false);
-    // The keys the grid does inherit still show where they come from.
-    expect(hints()).toContainEqual(expect.stringContaining('Regular'));
+    // centre; the size shows nothing at all, since the cell decides it.
+    expect(unsetRow('Text alignment')).toBe('Left (not set)');
+    expect((screen.getByLabelText('Font size') as HTMLInputElement).placeholder).toBe('');
+    expect(screen.queryByText('From document defaults')).toBeNull();
+    // The keys the grid does inherit still show the value they fall to.
+    expect(unsetRow('Weight')).toBe('Regular (not set)');
   });
 });
 
-describe('an enum hint names its value as the options do', () => {
+describe('an unset row names its value as the options do', () => {
   it('reads a named style’s vertical alignment in words, not the wire spelling', () => {
     open(
       doc(
@@ -573,9 +592,8 @@ describe('an enum hint names its value as the options do', () => {
         'styles:\n  box: { verticalAlign: middle, fontWeight: bold }\n',
       ),
     );
-    const hints = [...document.querySelectorAll('p')].map((p) => p.textContent ?? '');
-    expect(hints).toContainEqual(expect.stringContaining('Effective Middle'));
-    expect(hints).toContainEqual(expect.stringContaining('Effective Bold'));
-    expect(hints.some((h) => /Effective (middle|bold)/.test(h))).toBe(false);
+    expect(screen.getByRole('option', { name: 'Middle (not set)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bold (not set)' })).toBeTruthy();
+    expect(screen.queryByText(/^(middle|bold) /)).toBeNull();
   });
 });

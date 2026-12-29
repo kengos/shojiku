@@ -6,13 +6,12 @@
 import type { FieldSpec } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { isHexColor } from '../../ui/chipContrast';
-import { SelectInput } from '../choiceFields';
+import { SelectInput, withAuthored } from '../choiceFields';
 import { FieldPickerInput } from '../FieldPicker';
 import { FormatPickerInput } from '../FormatPicker';
 import { TextInput } from '../fields';
 import { ColorValue } from '../PanelColorRow';
 import { styleOptionLabel, type Translate, unsetLabel } from '../styleLabels';
-import { withAuthored } from '../TextLookFields';
 import { textEntry } from './entries';
 import { scalarText } from './fieldEdit';
 import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';

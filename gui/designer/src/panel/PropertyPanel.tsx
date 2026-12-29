@@ -13,6 +13,7 @@ import { useMemo } from 'react';
 import { readSubject } from '../editor/subject';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { readDefinitionsView } from '../palette/model';
 import { TOUR_ANCHORS } from '../tutorial/anchors';
@@ -24,7 +25,6 @@ import { columnPathInfo } from './columnsModel';
 import { ItemPanel } from './ItemPanel';
 import { readItemView } from './itemView';
 import { NoSelectionCard } from './NoSelectionCard';
-import type { DefaultsSection } from './OriginBadge';
 import type { PlacementGeometry } from './placementGeometry';
 
 export interface PropertyPanelProps {
@@ -40,7 +40,7 @@ export interface PropertyPanelProps {
    * that cannot answer: the picker then lists spellings with no samples. */
   readonly formatCatalog?: FormatCatalog | null;
   /** The engine-default floor for the cascade mirror (unset inherited style →
-   * its real engine default, shown with the default-origin badge). Threaded to the item panel. */
+   * its real engine default). Threaded to the item panel. */
   readonly floor?: Readonly<Record<string, unknown>>;
   /** The EFFECTIVE definitions YAML (engineer schema, or the workshop mode stub). */
   readonly definitions?: string;
@@ -61,7 +61,7 @@ export interface PropertyPanelProps {
   readonly onCreateField?: (bindKey: (key: string) => void) => void;
   /** Open the horizontal column-editor sheet for a selected table. */
   readonly onOpenColumnSheet?: () => void;
-  /** A style field's origin-hint jump: the Designer clears the selection and
+  /** The source under a style field was clicked: the Designer clears the selection and
    * opens the document-settings view at the section that owns the resolved
    * value. */
   readonly onNavigateDefaults?: (section: DefaultsSection) => void;

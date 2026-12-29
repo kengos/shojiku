@@ -7,9 +7,9 @@
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import type { PaletteGroup } from '../palette/model';
 import type { ItemView } from './itemView';
-import type { DefaultsSection } from './OriginBadge';
 import type { PlacementGeometry } from './placementGeometry';
 
 export interface ItemPanelProps {
@@ -49,7 +49,7 @@ export interface ItemPanelProps {
   readonly onCreateField?: (bindKey: (key: string) => void) => void;
   /** Open the horizontal column-editor sheet for a selected table. */
   readonly onOpenColumnSheet?: () => void;
-  /** Jump from a style field's origin hint to the document-settings surface. */
+  /** Open the document settings at the source named under a style field. */
   readonly onNavigateDefaults?: (section: DefaultsSection) => void;
   /** Open the glossary from a section's `?` help popover "learn more". */
   readonly onOpenGlossary?: () => void;

@@ -150,12 +150,9 @@ describe('RowConditionsSection', () => {
     expect(screen.queryByText('Bold')).toBeNull();
   });
 
-  it('describes a rule control with its origin — the fourth band-editor host', () => {
-    // `TableBandFields` renders in four places; a rule card is the one that is
-    // not a table band. The origin rides the DESCRIPTION here as it does in the
-    // bands, and only for a value the ENGINE floor supplied — a value the
-    // document made earns the badge LINE instead, which is why this fixture
-    // authors nothing above the rule.
+  it('names no source for the values the engine starts a rule at', () => {
+    // `TableBandFields` renders in several places; a rule card is the one that is
+    // not a table band. This fixture authors nothing above the rule.
     section([{ when: { key: 'kind', equals: 'heading' } }], makeController(), {
       textAlign: 'left',
       color: '#000000',
@@ -163,9 +160,8 @@ describe('RowConditionsSection', () => {
     });
     openRule('When 行種別 is heading');
     const box = screen.getByRole('checkbox', { name: 'Bold' });
-    const id = box.getAttribute('aria-describedby');
-    expect(id).not.toBeNull();
-    expect(document.getElementById(id as string)?.textContent).toBe('From document defaults');
+    expect(box.getAttribute('aria-describedby')).toBeNull();
+    expect(screen.queryByText(/^(From|Inherited)/)).toBeNull();
   });
 
   it('counts a NAMED STYLE as something the rule adds, so "adds nothing" stays true', () => {
@@ -902,12 +898,14 @@ describe('RowConditionsSection — a rule sits on the body band', () => {
   // and the weight the row BAND does.
   it('narrates where the inherited values came from', () => {
     withTable();
-    expect(
-      screen.queryAllByText('Effective').map((label) => label.closest('p')?.textContent ?? ''),
-    ).toEqual([
-      'Effective bold·Inherited from the level above',
-      'Effective center·Inherited from the level above',
-    ]);
+    expect(screen.getAllByText('Inherited from the level above')).toHaveLength(2);
+    for (const control of [
+      screen.getByRole('checkbox', { name: 'Bold' }),
+      screen.getByRole('group', { name: 'Text alignment' }),
+    ]) {
+      const id = control.getAttribute('aria-describedby') ?? '';
+      expect(document.getElementById(id)?.textContent).toBe('Inherited from the level above');
+    }
   });
 });
 

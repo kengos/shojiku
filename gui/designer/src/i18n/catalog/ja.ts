@@ -386,7 +386,7 @@ export const ja: LanguageCatalog = {
       '「テキスト」は入力した文字がそのまま表示され、「データ」はパラメータの値を差し込むので内容に合わせて自動で変わります。',
     'help.style.title': '値はどこから来るか',
     'help.style.body':
-      '装飾を空欄にしても表示されます。適用したスタイルや書類の既定値を継承するためです。各項目の下のヒントに、実際に使われる値とその出どころが表示されます。',
+      '未設定の項目には、実際に使われる値が表示されます。その下の行は、値の出どころ（適用したスタイル、親要素、文書の既定値）です。出どころがなければ、標準の値です。',
     'help.placementChild.title': '座標の起点',
     'help.placementChild.body':
       'X と Y は、この要素が入っているコンテナの左上を起点として測ります。',
@@ -1180,7 +1180,6 @@ export const ja: LanguageCatalog = {
       'すべてのセルの文字に適用されます（列や行で個別に設定したものを除く）。',
     'panel.itemSection.typesetting.markVertical':
       '縦書きのあいだ、この文字の丸囲みは描かれません。',
-    'panel.itemSection.typesetting.notSet': '（指定なし）',
     'panel.itemSection.typesetting.invalidOwn': '無効な値（「{notSet}」で削除）',
     'panel.field.writingMode': '書字方向',
     'panel.field.textOrientation': '文字の向き',
@@ -1397,7 +1396,6 @@ export const ja: LanguageCatalog = {
     'panel.line.offsetNumbersOnly': 'pt の数値で入れ直してください（例: -2）',
     'panel.line.pointsHint':
       '親からの相対位置です。数値だけならポイント、100% と書けば親の端まで届きます。ずらしは pt の数値のみで指定します（mm 不可）。Y はプラスで下へ動きます。',
-    'panel.effective.label': '実効値',
     'panel.effective.jump': '文書設定へ',
     'panel.source.unread': '{source}（{value}）',
     'panel.source.open': '{source}、{place}',

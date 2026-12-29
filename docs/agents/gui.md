@@ -870,7 +870,8 @@ named styles (later wins) → ancestors (inherited keys) → `defaults.style`
 `toolbar/cascade.ts` + `toolbar/effective.ts` (layer gathering and
 per-key resolution — a bounded mirror of the engine cascade; swap the
 pair out if inspect ever carries resolved style), with a "from style
-『name』 / inherited / from defaults" origin hint on the control. The
+『name』 / inherited / from defaults" note: a tooltip in the toolbar, a line
+under the control in the panel. The
 ancestor layers of an item are, nearest first: each `container` it sits in,
 a repeat's `cell`, a card's `item` and, inside a table column's `cell`, that
 cell, the column, the row band and the table. A table COLUMN sits on the row band and then the table, a table's own header/body BANDS sit
@@ -892,7 +893,7 @@ layer.** A table cell looks like it carries its row band's
 `backgroundColor` because the row band PAINTS beneath it; that is paint
 order, and reporting it as a cascade would offer a revert that reverts
 nothing. A named style is not an ancestor, so a `backgroundColor` arriving
-through `styleNames` IS document-made and does earn its origin line.
+through `styleNames` IS document-made and does earn its source line.
 **One real cascade of a non-inherited property is known and not yet
 shown**: `apply_row_conditions` overlays a matching row-condition rule onto
 the already-resolved row style instead of starting from the initial values,
@@ -1376,23 +1377,20 @@ map ([gui-designer](../code-map/gui-designer.md) /
   value source, not a public contract. Full rule set:
   [`../../gui/STYLE.md`](../../gui/STYLE.md).
 - **Panel IA**: per-item editing splits into content / decoration / placement tabs;
-  every default-showing control shows the RESOLVED effective value with an
-  origin badge (default / style "name" / inherited) and — when that origin is
-  AUTHORED in the document — a jump into the
-  document-settings view. Where a surface is DENSE — the table's band and
-  per-column style editors, eight controls in a ~255px column, most of them
-  always resolving to something — the badge LINE is reserved for a value the
-  DOCUMENT made and the engine floor carries its origin as the hover bubble
-  instead; a line apiece for `left` / `#000000` / `normal` would be permanent
-  chrome saying nothing. The one floor value that keeps its line is a table
-  heading row's fill, because a grey nobody authored is a surprise the others
-  are not. Effective-value resolution generalizes the
-  format toolbar's cascade mirror (`toolbar/effective.ts`) — one
+  an unset control shows the RESOLVED value itself — a placeholder, an unset
+  row such as "Regular (not set)", a swatch with its colour in words — and one
+  line under it names only the place in the document that made that value
+  (style "name" / the level above / document defaults), which for a style and
+  the defaults is a link into the document-settings view. A value the ENGINE
+  starts at has no such place, so no source is named, and it is never said to
+  come from the document defaults; an item's text colour and its underline
+  boxes, which look the same with that value written out, say "Not set"
+  instead. The table's band and per-column style editors name the source as
+  text, and say nothing for an engine value. Effective-value resolution
+  generalizes the format toolbar's cascade mirror (`toolbar/effective.ts`) — one
   bounded mirror of the engine cascade, never two — and now floors an
   unset inherited key to its real engine default so a control
-  reads its value rather than blank; that engine floor is the ONE origin
-  with no jump (nothing authored it, and the badge would otherwise stack
-  the same link down every unset field of the decoration tab). With nothing
+  reads its value rather than blank. With nothing
   selected the DOCUMENT is the subject, and the panel names it as its
   subject, as the layer tree marks its whole-document root row current — one shared
   predicate decides both, and a selection whose node is gone counts as the
@@ -1401,7 +1399,7 @@ map ([gui-designer](../code-map/gui-designer.md) /
   guessed when either cannot be read honestly — says what selecting an item does, and
   points at the **fullscreen document-settings view** (a
   fixed whole-document layer-tree root row / the File-menu document-settings entry /
-  an origin-badge jump open it; it takes over the whole editor area — the
+  the source named under an unset field open it; it takes over the whole editor area — the
   layer-tree pane included, since the view carries its own section rail —
   and shows ONE of the page / base-text / styles / locale / formats /
   metadata sections at a time beside a live preview of the real document, superseding the earlier

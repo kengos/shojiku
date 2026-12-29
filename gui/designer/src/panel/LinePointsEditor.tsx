@@ -14,6 +14,7 @@ import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { AnchorTargetSelect } from './AnchorTargetSelect';
 import { AutoNamedNote, useAutoNamed } from './AutoNamedNote';
+import { withAuthored } from './choiceFields';
 import { hasCapability } from './itemPanelProps';
 import { LineOffsetFields } from './LineOffsetFields';
 import {
@@ -26,7 +27,6 @@ import {
   lineArmOps,
 } from './linePoints';
 import { PointField } from './PointField';
-import { withAuthored } from './TextLookFields';
 import { useAnchorTargets } from './useAnchorTargets';
 
 export interface LinePointsEditorProps {

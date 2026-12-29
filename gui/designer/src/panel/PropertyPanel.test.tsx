@@ -1245,7 +1245,7 @@ describe('PropertyPanel — binding field picker', () => {
   });
 });
 
-describe('PropertyPanel — effective-value hints + document-settings jump', () => {
+describe('PropertyPanel — where an unset value comes from + document-settings jump', () => {
   it('shows a named-style origin hint on an unset field and jumps to the styles section', () => {
     const onNavigateDefaults = vi.fn();
     const controller = makeController({
@@ -1258,8 +1258,10 @@ describe('PropertyPanel — effective-value hints + document-settings jump', () 
     openTab('Style');
     // fontSize is unset on the item but resolves through the named style.
     expect((screen.getByLabelText('Font size') as HTMLInputElement).value).toBe('');
-    expect(screen.getByText('From style "heading"')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Document settings' }));
+    expect((screen.getByLabelText('Font size') as HTMLInputElement).placeholder).toBe('40');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'From style "heading", Document settings' }),
+    );
     expect(onNavigateDefaults).toHaveBeenCalledWith('styles');
   });
 
@@ -1274,8 +1276,9 @@ describe('PropertyPanel — effective-value hints + document-settings jump', () 
       <PropertyPanel controller={controller} path={PATH} onNavigateDefaults={onNavigateDefaults} />,
     );
     openTab('Style');
-    expect(screen.getByText('From document defaults')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Document settings' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'From document defaults, Document settings' }),
+    );
     expect(onNavigateDefaults).toHaveBeenCalledWith('defaults');
   });
 
@@ -1286,7 +1289,7 @@ describe('PropertyPanel — effective-value hints + document-settings jump', () 
     });
     draw(<PropertyPanel controller={controller} path={PATH} />);
     openTab('Style');
-    expect(screen.queryByRole('button', { name: 'Document settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Document settings/ })).toBeNull();
   });
 
   it('clamps the active tab to the first when the selection changes to a shape without it', () => {

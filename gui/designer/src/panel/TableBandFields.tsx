@@ -14,17 +14,10 @@
 // inherited value and then authors a raw set/clear either does nothing when
 // clicked or makes the value jump.
 //
-// Where that value came from is told twice over, by weight:
-//   - the DOCUMENT made it (a named style, an ancestor, `defaults.style`) → the
-//     shared `OriginBadge` line, the decoration tab's own idiom;
-//   - the ENGINE floor made it → a hover bubble over the whole FIELD, and the
-//     control's `aria-describedby`. `textAlign`, `color` and `fontWeight`
-//     always resolve to something, so a line apiece would be permanent chrome
-//     on every band saying nothing — and for the same reason the origin is a
-//     DESCRIPTION rather than part of the control's name, which a screen
-//     reader re-reads on every visit.
-// The header band's floor FILL is the deliberate exception and keeps its line:
-// `#ededed` is a grey nobody authored and nobody expects, unlike `left`.
+// Under a control, one line says which place in the document made a value the
+// band does not set itself, and describes the control (`BandField`). A value the
+// engine starts at has no such place, so nothing is said of it: the control shows
+// it, the header band's `#ededed` fill included.
 //
 // Vertical alignment is offered only where the HOST says it reaches the page —
 // that is, where the engine declares the layer honours it (`ValignHost`). Where
@@ -38,7 +31,6 @@
 // both.
 
 import type { Op } from '@shojiku/designer-core';
-import { useId } from 'react';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
@@ -47,17 +39,10 @@ import { alignedValue, alignWire, comboWire, toggleWire } from '../toolbar/wire'
 import { FIELD_LABEL } from '../ui/chrome';
 import { BandTypeFields } from './BandTypeFields';
 import { tableValignIn } from './bandCascade';
-import {
-  AlignSegment,
-  BandToggle,
-  floorHint,
-  HintLabel,
-  OriginLine,
-  VAlignSegment,
-} from './bandFieldParts';
+import { AlignSegment, BandField, BandToggle, VAlignSegment } from './bandFieldParts';
 import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
-import { OriginBadge } from './OriginBadge';
+import { unreadColor } from './PanelColorRow';
 import { SwatchRow } from './ruleInputs';
 
 /** The capability an engine declares when a table honours an authored
@@ -127,9 +112,8 @@ export interface TableBandFieldsProps {
   readonly keys: readonly string[];
   readonly host: BandFieldsHost;
   /** A fill that resolves to an engine floor rather than to nothing (the header
-   * band's `#ededed`, a header group's band fill). Passing it swaps the
-   * background row's own resolution for this one AND keeps its origin line even
-   * at the floor — the one place a floor value is worth a line. */
+   * band's `#ededed`, a header group's band fill): it replaces the background
+   * row's own resolution. */
   readonly headerFill?: EffectiveValue;
   readonly onOp: (op: Op | null) => void;
 }
@@ -142,8 +126,6 @@ export function TableBandFields({ ctx, path, keys, host, headerFill, onOp }: Tab
     host.verticalAlign === 'table' ? tableValignIn(ctx) : effectiveValueIn(ctx, 'verticalAlign');
   const background = headerFill ?? effectiveValueIn(ctx, 'backgroundColor');
   const color = effectiveValueIn(ctx, 'color');
-  const alignHint = floorHint(t, align);
-  const alignHintId = `${useId()}align`;
   const typography = host.typography !== false;
   return (
     <>
@@ -170,66 +152,67 @@ export function TableBandFields({ ctx, path, keys, host, headerFill, onOp }: Tab
             label={t('panel.field.italic')}
             onToggle={(eff, on) => onOp(toggleWire(path, at('fontStyle'), eff, ITALIC_VALUE, on))}
           />
-          <SwatchRow
-            label={t('panel.field.color')}
-            value={color.value}
-            hint={floorHint(t, color)}
-            onCommit={(value) => onOp(comboWire(path, at('color'), color, value, false))}
-          />
-          <OriginLine effective={color} />
+          <BandField effective={color} unread={unreadColor(color.value)}>
+            {(describedBy) => (
+              <SwatchRow
+                label={t('panel.field.color')}
+                describedBy={describedBy}
+                value={color.value}
+                onCommit={(value) => onOp(comboWire(path, at('color'), color, value, false))}
+              />
+            )}
+          </BandField>
         </>
       ) : null}
       {host.fill ? (
-        <>
-          <SwatchRow
-            label={t('panel.field.backgroundColor')}
-            value={background.value}
-            onCommit={(value) =>
-              onOp(comboWire(path, at('backgroundColor'), background, value, false))
-            }
-          />
-          {/* A floor fill keeps its line (see the header note); every other
-              background earns one only when the DOCUMENT made it — a band's own
-              `styleNames` do supply one, and a colour arriving from a named style
-              with nothing saying so is the silence this section removes. */}
-          {headerFill === undefined ? (
-            <OriginLine effective={background} />
-          ) : (
-            <OriginBadge effective={headerFill} />
+        <BandField effective={background} unread={unreadColor(background.value)}>
+          {(describedBy) => (
+            <SwatchRow
+              label={t('panel.field.backgroundColor')}
+              describedBy={describedBy}
+              value={background.value}
+              onCommit={(value) =>
+                onOp(comboWire(path, at('backgroundColor'), background, value, false))
+              }
+            />
           )}
-        </>
+        </BandField>
       ) : null}
-      {/* The hover group is the FIELD, so pointing at the control shows the
-          origin; the bubble still hangs off the label span, the only `relative`
-          box in the row. */}
-      <div className="group/tip mt-2 mb-2">
-        <HintLabel label={t('panel.field.textAlign')} hint={alignHint} hintId={alignHintId} />
-        <AlignSegment
-          value={alignedValue(align.value)}
-          describedBy={alignHint === undefined ? undefined : alignHintId}
-          onChange={(value) => onOp(alignWire(path, at('textAlign'), align, value))}
-        />
-        <OriginLine effective={align} />
-      </div>
+      <BandField effective={align}>
+        {(describedBy) => (
+          <div className="mt-2 mb-2">
+            <span className={FIELD_LABEL}>{t('panel.field.textAlign')}</span>
+            <AlignSegment
+              value={alignedValue(align.value)}
+              describedBy={describedBy}
+              onChange={(value) => onOp(alignWire(path, at('textAlign'), align, value))}
+            />
+          </div>
+        )}
+      </BandField>
       {host.verticalAlign !== false ? (
-        <div className="mb-2">
-          <span className={FIELD_LABEL}>{t('panel.field.verticalAlign')}</span>
-          <VAlignSegment
-            value={alignedValue(valign.value, engineDefault('verticalAlign', 'table'))}
-            onChange={(value) =>
-              onOp(
-                alignWire(
-                  path,
-                  at('verticalAlign'),
-                  valign,
-                  value,
-                  engineDefault('verticalAlign', 'table'),
-                ),
-              )
-            }
-          />
-          <OriginLine effective={valign} />
-        </div>
+        <BandField effective={valign}>
+          {(describedBy) => (
+            <div className="mb-2">
+              <span className={FIELD_LABEL}>{t('panel.field.verticalAlign')}</span>
+              <VAlignSegment
+                value={alignedValue(valign.value, engineDefault('verticalAlign', 'table'))}
+                describedBy={describedBy}
+                onChange={(value) =>
+                  onOp(
+                    alignWire(
+                      path,
+                      at('verticalAlign'),
+                      valign,
+                      value,
+                      engineDefault('verticalAlign', 'table'),
+                    ),
+                  )
+                }
+              />
+            </div>
+          )}
+        </BandField>
       ) : null}
     </>
   );

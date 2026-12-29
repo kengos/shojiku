@@ -92,3 +92,15 @@ describe('the course cites a label without its ellipsis', () => {
     expect(values.filter(([, value]) => value.includes('…')).map(([key]) => key)).toEqual([]);
   });
 });
+
+describe('every text the tutorial shows', () => {
+  it.each([
+    ['English', [COPY_EN, CHAPTER_TITLES_EN, TOPIC_TITLES_EN, TOPIC_SUBTITLES_EN]],
+    ['Japanese', [COPY_JA, CHAPTER_TITLES_JA, TOPIC_TITLES_JA, TOPIC_SUBTITLES_JA]],
+  ])('has words in %s', (_, tables) => {
+    const wordless = tables.flatMap((table) =>
+      Object.entries(table).flatMap(([id, words]) => (words.trim() === '' ? [id] : [])),
+    );
+    expect(wordless).toEqual([]);
+  });
+});

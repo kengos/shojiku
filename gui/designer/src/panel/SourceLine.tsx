@@ -5,8 +5,8 @@
 // in. The style's name renders as React text.
 
 import type { ReactNode } from 'react';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
-import type { DefaultsSection } from './OriginBadge';
 import type { Translate } from './styleLabels';
 import type { ValueSource } from './valueInEffect';
 

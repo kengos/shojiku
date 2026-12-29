@@ -11,8 +11,8 @@ import { readPageView, sizeLabel } from './pageSetupModel';
 import type { Translate } from './styleLabels';
 import { readStylesView } from './stylesModel';
 
-/** The view's sections. `defaults`/`styles` also name the jump targets a style
- * field's origin hint (OriginBadge) opens; `page` is the File-menu entry point.
+/** The view's sections. `defaults`/`styles` are also what the source
+ * under a style field (`SourceLine`) opens; `page` is the File-menu entry point.
  * `defaults` is the document's base text — the base-text section, the same words the
  * format toolbar's style picker already uses for "no named style applied", so
  * the two surfaces name one thing once. */

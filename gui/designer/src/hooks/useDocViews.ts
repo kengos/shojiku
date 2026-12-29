@@ -7,7 +7,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FieldTarget } from '../palette/model';
 import type { DocSection } from '../panel/docSections';
-import type { DefaultsSection } from '../panel/OriginBadge';
+
+/** The part of the document settings that edits the place an unset field's value
+ * comes from: the named styles, or the document defaults. */
+export type DefaultsSection = 'defaults' | 'styles';
 
 export interface DocViewsOptions {
   readonly selection: string | null;
@@ -37,15 +40,15 @@ export interface DocViews {
    * widening it would let a click EVENT arrive where a target is expected. */
   readonly openDataField: (target: FieldTarget) => void;
   readonly closeDataView: () => void;
-  /** A style field's origin hint jumps into the view at the owning section
+  /** The source under a style field opens the view at the owning section
    * (`defaults`/`styles` are both `DocSection`s). */
   readonly navigateDefaults: (section: DefaultsSection) => void;
 }
 
 export function useDocViews({ selection, clearSelection }: DocViewsOptions): DocViews {
   // The fullscreen document-settings view: opened by the 「whole-document」 tree
-  // root row, the File-menu 「document settings…」 entry, or a style field's origin-hint
-  // jump. `docFocus` scrolls the view to the section a jump targets.
+  // root row, the File-menu 「document settings…」 entry, or the source
+  // named under a style field. `docFocus` scrolls the view to the section a jump targets.
   const [docViewOpen, setDocViewOpen] = useState(false);
   const docViewOpenRef = useRef(docViewOpen);
   docViewOpenRef.current = docViewOpen;
