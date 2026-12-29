@@ -195,10 +195,11 @@ the manifest wire's key list) lives in `docs/engine/`
   renderers; `Serialize` so it rides `tree::PathShape`; crate-root
   re-export.
 - `source.rs` — classify a raw source string: bundled path / data URI /
-  inline SVG / remote URL.
+  inline SVG / remote URL. `form_of` tells the form without copying the
+  text (what `prepare` calls); the public `classify` wraps it.
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny +
   caps; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
-  (`len > cap` → `TooLarge`) that `load_confined`, `load_injected`,
+  (`len > cap` → `TooLarge`) that `BundledFile::read`,
   `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
   all call.
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
@@ -211,7 +212,9 @@ the manifest wire's key list) lives in `docs/engine/`
 - `decode.rs` — `decode_raster`: encoded bytes → straight-alpha RGBA8
   (png/zune-jpeg/gif/image-webp) for pixel backends; `codec_err` is the
   one bounded door for codec text (shared with `raster.rs`).
-- `store.rs` — `AssetStore` (FontStore-style). `Asset::intrinsic_size` =
+- `store.rs` — `AssetStore` (FontStore-style). Cloning an `AssetKind`
+  shares its content (the raster `bytes` and the `SvgTree` are `Arc`s).
+  `Asset::intrinsic_size` =
   raster pixel rect or SVG `viewBox`; **`Asset::clips_to_viewport`** =
   "can this asset paint outside the rect the fit math gave it" — true
   only for SVG, which is why layout clips every SVG image to its
@@ -278,7 +281,10 @@ the manifest wire's key list) lives in `docs/engine/`
   `in_cell` flag, collecting images whose source is SHARED across
   elements — a static `src:`, or a `data:` binding at `scope: document`
   (one `dyn:<key>` asset, uncounted against the per-element cap).
-  The two store-id shapes shared with layout are **`cell_asset_key`**
+  A static `src:` is stored as `src:<src>`, and one over
+  `MAX_SRC_KEY_CHARS` (1,000) characters as `src-sha256:<digest>`
+  (`src_key`, through the pure `asset_key` layout calls too).
+  The two other store-id shapes shared with layout are **`cell_asset_key`**
   (`dyn:<array>[<i>].<key>`) and **`document_asset_key`** (`dyn:<key>`).
   **`is_element_scoped(image)`** is the ONE predicate the shared and
   per-element walks split on, so neither can both-claim or both-skip an
@@ -287,12 +293,14 @@ the manifest wire's key list) lives in `docs/engine/`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =
   `dyn:<array>[<i>].<key>`, policy id = the column/image `id`, one
-  shared `MAX_CELL_IMAGE_ASSETS` `Cap` across both walks. Both walks
+  shared `Cap` across both walks: `MAX_CELL_IMAGE_ASSETS` loaded images
+  and `MAX_CHECKED_ELEMENTS` elements looked at. Both walks
   describe their binding as a `CellImage` and share
-  **`load_per_element`** (cap checked before each element, counted only
-  on a successful insert). A `scope: document` image COLUMN instead
-  loads ONCE off top-level params under `document_asset_key`
-  (`dyn:<key>`), uncounted, matching the id layout asks for.
+  **`load_per_element`** (cap checked before each element, which counts
+  it; a successful insert counts as a loaded image). A `scope: document`
+  image COLUMN instead loads ONCE off top-level params under
+  `document_asset_key` (`dyn:<key>`), uncounted, matching the id layout
+  asks for.
 - `prepare/cells/walk.rs` — the collection walks: **`tables`**
   finds tables in every section (`Sections::item_lists`: header band,
   body, footer band) AND nested in containers (a bounded or band
@@ -302,19 +310,33 @@ the manifest wire's key list) lives in `docs/engine/`
   document-scoped ones the shared walk owns, and skipping a band's
   `repeat`/`repeat_flow` (layout never draws one, so its images would
   only spend the shared cap).
-- `prepare/load.rs` — static (template `src:`) and dynamic
-  (params-bound) loading incl. the shared `dynamic_value` tail; inline
-  content is built by `data_uri_kind` / `svg_text_kind` and reported by
-  `report_inline`; `dynamic_denied` is the one function that pushes
-  `dynamic_image_denied` (also called by `cells.rs`);
+- `prepare/load.rs` — **`Loader`** (policy, root, `Loaded`; one for the
+  whole walk): `static_asset` (template `src:`), `dynamic_asset`
+  (params-bound) and `dynamic_value` (its tail, also the cell walk's) do
+  the checks of ONE user of an image (deny list, `allows_inline_dynamic`),
+  then `load` asks `Loaded` and reports a failure at that user's `path`
+  through `report_inline` / `report_bundled`. Inline content is built by
+  `data_uri_kind` / `svg_text_kind`; `dynamic_denied` is the one function
+  that pushes `dynamic_image_denied` (also called by `cells.rs`);
   `kind_from_bytes` (bytes → raster or SVG asset) is `pub(crate)`,
   re-exported by `prepare.rs` for the raster fuzz harness.
+- `prepare/loaded.rs` — **`Loaded`**: what each source loaded to, success
+  or failure, for one preparation, so the same image is read once and its
+  assets share one `Arc`. By source text (looked up first by the address of
+  the text, which the template and params keep in place) and by bundled
+  file. It knows no policy and no `path`. A path that leads to no file fails
+  per TEXT, because the error quotes the path; an error of a file that was
+  found is shared by every path to it, so it must not quote one.
 - `prepare/bundled.rs` — **`AssetsRoot`** None | Dir(FS) |
   Injected(host bytes map): the ONE bundled-byte loader both roots
-  share (`confined_key` traversal check + byte cap), so an injected
-  WASM host and the CLI reject the same `../`/absolute path and cap
-  identically. `prepare_assets` = FS entry, `prepare_assets_injected` =
-  bytes entry, both delegating to one walk.
+  share, so an injected WASM host and the CLI reject the same
+  `../`/absolute path and cap identically. **`locate`** confines the path
+  (`confined_key`) and finds the file; **`BundledFile::read`** checks the
+  byte cap and reads it. `BundledFile::name` identifies the file for
+  `Loaded`: the CANONICAL path under a directory (so a symlink shares with
+  its target, and `logo.png/` never takes the result of `logo.png`), the map
+  key under injected bytes. `prepare_assets` = FS entry,
+  `prepare_assets_injected` = bytes entry, both delegating to one walk.
 - `fuzz.rs` (+ `fuzz/raster.rs`, `fuzz/svg.rs`, `fuzz/source.rs` and the
   shared `fuzz/tree.rs`, each with a `tests.rs`; replayed by
   `tests/fuzz_corpus/`) — doc-hidden harnesses for the `image` fuzz

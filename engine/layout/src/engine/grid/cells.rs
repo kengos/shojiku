@@ -34,7 +34,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         direction: shojiku_core::FlexDirection,
         rows_count: usize,
     ) -> Vec<(usize, FlexKind<'i>, CellSpan)> {
-        let mut occupancy = Occupancy::new(cols);
+        let mut occupancy = Occupancy::new(cols, direction, rows_count);
         let mut out = Vec::new();
         // A collapsed child occupies no cell — otherwise the grid keeps a
         // hole where it would have been.
@@ -43,7 +43,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             self.diags.enter(&format!("items[{i}]"));
             let (cs, rs) = self.clamped_spans(&kind.box_(), cols);
             self.diags.leave();
-            out.push((i, kind, occupancy.place(cs, rs, direction, rows_count)));
+            out.push((i, kind, occupancy.place(cs, rs)));
         }
         out
     }

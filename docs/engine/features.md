@@ -975,7 +975,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   QR cells encode at layout (shared seam with the item, same caps);
   image cells draw per-element assets prepared by the scoped walk in
   `shojiku-image` (`dyn:<array>[<i>].<key>`, policy identity = the
-  column `id`, loads capped at 1000 with `cell_image_assets_capped`),
+  column `id`, capped at 1000 loads and 1,000,000 elements looked at,
+  with `cell_image_assets_capped`),
   `fit` per column (`ignored_column_key` elsewhere).
 - **Outer frame**: the per-side map form of the table's
   `borderWidth` draws a frame around each page fragment (double rules

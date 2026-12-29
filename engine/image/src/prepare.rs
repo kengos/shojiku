@@ -10,13 +10,14 @@
 use crate::policy::AssetPolicy;
 use crate::store::{Asset, AssetKind, AssetStore};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use shojiku_core::{Binding, BindingScope, ImageItem, Item, Template};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Diagnostics};
 use std::collections::BTreeMap;
+use std::fmt::Write;
 use std::path::Path;
 
 use bundled::AssetsRoot;
-use cells::CellCtx;
 
 /// Cap on per-element cell images loaded for one template. Table rows ×
 /// image columns and repeat elements × image items are params-controlled;
@@ -61,15 +62,35 @@ fn source_of(item: &ImageItem) -> Option<ResolvedSource<'_>> {
     }
 }
 
+/// The most characters of a `src:` its key holds as they are.
+const MAX_SRC_KEY_CHARS: usize = 1000;
+
+/// Store key for a static `src:`: `src:<src>`, or `src-sha256:` and the
+/// SHA-256 of the text in lowercase hexadecimal when it is longer than
+/// [`MAX_SRC_KEY_CHARS`].
+fn src_key(src: &str) -> String {
+    if src.chars().nth(MAX_SRC_KEY_CHARS).is_none() {
+        return format!("src:{src}");
+    }
+    let mut key = "src-sha256:".to_string();
+    for byte in Sha256::digest(src.as_bytes()) {
+        // Writing to a `String` does not fail.
+        let _ = write!(key, "{byte:02x}");
+    }
+    key
+}
+
 fn key_of(source: &ResolvedSource<'_>) -> String {
     match source {
-        ResolvedSource::Static(src) => format!("src:{src}"),
+        ResolvedSource::Static(src) => src_key(src),
         ResolvedSource::Dynamic(binding) => document_asset_key(&binding.key),
     }
 }
 
 /// Store key for an image item's asset, shared with layout so both sides
-/// compute the same id (`src:<src>` / `dyn:<params key>`).
+/// compute the same id (`src:<src>` / `dyn:<params key>`). It reads the whole
+/// of a `src:` over 1,000 characters each time, for a digest: a caller that
+/// asks for one item many times keeps the answer.
 pub fn asset_key(item: &ImageItem) -> Option<String> {
     source_of(item).map(|source| key_of(&source))
 }
@@ -110,14 +131,19 @@ pub fn prepare_assets_injected(
 
 /// The shared walk over both roots: the FS and injected entry points differ
 /// only in the [`AssetsRoot`] they thread through.
-fn prepare_with(
-    template: &Template,
-    params: &Value,
-    policy: &AssetPolicy,
-    assets_root: AssetsRoot<'_>,
+fn prepare_with<'a>(
+    template: &'a Template,
+    params: &'a Value,
+    policy: &'a AssetPolicy,
+    assets_root: AssetsRoot<'a>,
 ) -> (AssetStore, Diagnostics) {
     let mut store = AssetStore::empty();
     let mut diags = DiagnosticCollector::new(MAX_ASSET_FINDINGS);
+    let mut loader = Loader {
+        policy,
+        assets_root,
+        loaded: Loaded::default(),
+    };
     for (path, item) in image_items(template) {
         // Sourceless items are a validate.rs error (image_source_missing).
         let Some(source) = source_of(item) else { continue };
@@ -126,32 +152,15 @@ fn prepare_with(
             continue;
         }
         let kind = match source {
-            ResolvedSource::Static(src) => {
-                static_asset(src, policy, assets_root, &path, &mut diags)
+            ResolvedSource::Static(src) => loader.static_asset(src, &path, &mut diags),
+            ResolvedSource::Dynamic(binding) => {
+                loader.dynamic_asset(item.id.as_deref(), &binding.key, params, &path, &mut diags)
             }
-            ResolvedSource::Dynamic(binding) => dynamic_asset(
-                item.id.as_deref(),
-                &binding.key,
-                params,
-                policy,
-                assets_root,
-                &path,
-                &mut diags,
-            ),
         };
         let Some(kind) = kind else { continue };
         insert_asset(&mut store, &mut diags, key, kind, &path);
     }
-    cells::prepare_cell_assets(
-        template,
-        params,
-        &CellCtx {
-            policy,
-            assets_root,
-        },
-        &mut store,
-        &mut diags,
-    );
+    cells::prepare_cell_assets(template, params, &mut loader, &mut store, &mut diags);
     (store, diags.finish(Code::AssetFindingsOmitted))
 }
 
@@ -252,8 +261,10 @@ impl Origin {
 mod bundled;
 mod cells;
 mod load;
+mod loaded;
 #[cfg(test)]
 mod tests;
 
+use load::Loader;
 pub(crate) use load::kind_from_bytes;
-use load::{dynamic_asset, static_asset};
+use loaded::Loaded;

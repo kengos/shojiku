@@ -2,16 +2,16 @@
 //! glyph mapping, and geometry/paint conversions at the f32 boundary.
 
 use crate::RenderError;
+use crate::images::Images;
 use crate::paint::affine_transform;
 use crate::text::draw_text;
 use krilla::color::rgb;
 use krilla::geom::{Path, PathBuilder, Size, Transform};
-use krilla::image::Image;
 use krilla::num::NormalizedF32;
 use krilla::paint::{Fill, FillRule, LineCap, LineJoin, Stroke, StrokeDash};
 use krilla::surface::Surface;
 use krilla::text::Font;
-use shojiku_image::{AssetKind, AssetStore, PathCmd, RasterFormat, SvgTree};
+use shojiku_image::{AssetKind, PathCmd, SvgTree};
 use shojiku_layout::{
     ClipShape, Corners, Dash, FontFace, ImageShape, LayoutItem, MAX_CLIP_DEPTH, VisibleStroke,
     rect_cmds, rounded_rect_cmds, visible_stroke,
@@ -22,7 +22,7 @@ pub(crate) fn draw_item(
     surface: &mut Surface<'_>,
     item: &LayoutItem,
     embedded: &HashMap<String, (&FontFace, Font)>,
-    assets: &AssetStore,
+    images: &mut Images<'_>,
     clip_depth: usize,
 ) -> Result<(), RenderError> {
     match item {
@@ -36,7 +36,7 @@ pub(crate) fn draw_item(
             let result = clip
                 .items
                 .iter()
-                .try_for_each(|child| draw_item(surface, child, embedded, assets, clip_depth + 1));
+                .try_for_each(|child| draw_item(surface, child, embedded, images, clip_depth + 1));
             surface.pop();
             return result;
         }
@@ -54,7 +54,7 @@ pub(crate) fn draw_item(
             let path = line_path(shape.x1, shape.y1, shape.x2, shape.y2);
             paint_path(surface, path, None, stroke);
         }
-        LayoutItem::Image(shape) => draw_image_shape(surface, shape, assets)?,
+        LayoutItem::Image(shape) => draw_image_shape(surface, shape, images)?,
         LayoutItem::Path(shape) => {
             let fill = shape.fill.map(|color| solid_fill(color, shape.opacity));
             let stroke = shape
@@ -103,11 +103,9 @@ fn paint_path(
 pub(crate) fn draw_image_shape(
     surface: &mut Surface<'_>,
     shape: &ImageShape,
-    assets: &AssetStore,
+    images: &mut Images<'_>,
 ) -> Result<(), RenderError> {
-    let asset = assets
-        .get(&shape.asset_id)
-        .ok_or_else(|| RenderError::UnknownAsset(shape.asset_id.clone()))?;
+    let asset = images.asset(&shape.asset_id)?;
     // Layout only emits positive finite rects, but a hand-built tree
     // could carry a degenerate one; skip instead of corrupting the PDF.
     if !(shape.w.is_finite() && shape.w > 0.0 && shape.h.is_finite() && shape.h > 0.0) {
@@ -122,14 +120,7 @@ pub(crate) fn draw_image_shape(
     }
     match &asset.kind {
         AssetKind::Raster { format, bytes, .. } => {
-            let data: krilla::Data = bytes.clone().into();
-            let image = match format {
-                RasterFormat::Png => Image::from_png(data, true),
-                RasterFormat::Jpeg => Image::from_jpeg(data, true),
-                RasterFormat::Gif => Image::from_gif(data, true),
-                RasterFormat::Webp => Image::from_webp(data, true),
-            }
-            .map_err(|reason| bad_image_error(&shape.asset_id, &reason))?;
+            let image = images.raster(&shape.asset_id, *format, bytes)?;
             // Positive finite w/h always form a valid Size, but krilla
             // returns an Option; treat the impossible case as a skip.
             if let Some(size) = Size::from_wh(shape.w as f32, shape.h as f32) {
@@ -178,15 +169,6 @@ pub(crate) fn svg_path(cmds: &[PathCmd]) -> Option<Path> {
         }
     }
     pb.finish()
-}
-
-/// Maps a krilla image rejection. Named so the error path is directly
-/// unit-testable.
-pub(crate) fn bad_image_error(id: &str, reason: &str) -> RenderError {
-    RenderError::BadImage {
-        id: id.to_string(),
-        reason: reason.to_string(),
-    }
 }
 
 /// Builds a closed rectangle path; `None` for degenerate coordinates.

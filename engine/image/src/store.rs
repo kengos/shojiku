@@ -25,14 +25,15 @@ pub enum AssetKind {
         /// Pixel height from the header (> 0).
         height_px: u64,
     },
-    /// A parsed SVG subset tree.
-    Svg(SvgTree),
+    /// A parsed SVG subset tree, shared by every clone of the asset.
+    Svg(Arc<SvgTree>),
 }
 
 /// A loaded asset.
 #[derive(Debug, Clone)]
 pub struct Asset {
-    /// Store key (`src:<src>` or `dyn:<params key>`).
+    /// Store key: `src:<src>`, `src-sha256:<digest of the src>` for a `src`
+    /// over 1,000 characters, or `dyn:<params key>`.
     pub id: String,
     /// Decoded content.
     pub kind: AssetKind,

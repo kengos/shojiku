@@ -12,6 +12,7 @@
 mod absolute;
 mod anchor;
 mod assemble;
+mod asset_keys;
 mod atoms;
 mod band;
 mod cell;
@@ -166,6 +167,8 @@ struct Ctx<'a, 'b> {
     /// [`Self::ruby_anchors`]: reset before each direct-flow text build,
     /// stale (and unread) everywhere else.
     split_chrome: text::SplitChrome,
+    /// The asset key of each image item laid out so far.
+    asset_keys: asset_keys::AssetKeys,
     /// Lines whose endpoints name another item (`from: { item: … }`).
     /// Anchoring makes a line absolutely positioned, so the walk removes
     /// it from the flow entirely and page assembly draws it against the

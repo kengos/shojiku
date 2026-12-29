@@ -143,7 +143,9 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 - SVG is a SUBSET parser; constructs outside it leave the shape unpainted
   (`svg_unsupported`).
 - Per-element cell images share a 1000-load cap across table columns and
-  `repeat`/`repeat_flow` cells (`cell_image_assets_capped`), and a
+  `repeat`/`repeat_flow` cells, and at most 1,000,000 array elements are
+  looked at for one, whether or not they hold an image
+  (`cell_image_assets_capped`), and a
   params-bound image can be refused by the host's asset policy
   (`dynamic_image_denied`).
 
@@ -154,14 +156,14 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 | `image_missing_size` | `box.w`/`box.h` absent |
 | `image_source_conflict` / `image_source_missing` | both / neither of `src`+`data` set — a validation error, so the document does not render |
 | `empty_image_item` | neither set, reported by layout itself; only a caller that lays out without validating sees it, since the render pipelines refuse the document with `image_source_missing` first |
-| `missing_asset` / `assets_root_missing` / `asset_traversal` | bundled path problems (absent, no root, escapes the root); `missing_asset` also follows a `data` image whose value never loaded |
+| `missing_asset` / `assets_root_missing` / `asset_traversal` | bundled path problems (absent, no root, escapes the root); `missing_asset` also follows a `data` image whose value never loaded. Its `key` is `src:` and the `src`, `src-sha256:` and the SHA-256 of a `src` over 1,000 characters, or `dyn:` and the `data` key |
 | `missing_data` | a `data` image's key is empty or absent from params (warning, with `missing_asset`; nothing is drawn) |
 | `invalid_image_data` / `invalid_image_asset` | undecodable or unresolvable sources, including a params value that is not a string |
 | `remote_asset_unsupported` | remote URL source; rejected |
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset, and coordinates, stroke widths or gradients past the coordinate range |
 | `length_out_of_range` | a `fit: none` or `cover` image would be drawn wider or taller than 1,000,000 pt; it is drawn at the `contain` size instead |
-| `cell_image_assets_capped` | per-element cell images (table columns + repeat cells) exceed the shared load cap; the rest are skipped |
+| `cell_image_assets_capped` | per-element cell images (table columns + repeat cells) exceed the shared load cap, or more than 1,000,000 elements would be looked at for one; `max` is the limit reached, and the rest are skipped |
 | `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 | `invalid_opacity` | out-of-range / non-finite `opacity`; draws opaque |
 

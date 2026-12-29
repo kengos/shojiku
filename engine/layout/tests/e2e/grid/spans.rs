@@ -60,6 +60,52 @@ sections:
 }
 
 #[test]
+fn a_column_fill_with_row_spans_adds_rows_when_the_grid_is_full() {
+    // 2 columns, 3 rows (10, 20 and 30pt), filled down then right.
+    // Children 1 and 2 take rows 0-1 of each column, child 3 row 2 of
+    // column 0. Child 4 spans 2 rows and has no run left, so a row is
+    // added and it takes rows 2-3 of column 1. Child 5 takes row 3 of
+    // column 0. The grid is full again, so child 6 takes row 4.
+    let (doc, diags) = run(
+        r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: absolute
+    items:
+      - type: container
+        box: { x: 0, y: 0, w: 200, type: grid, direction: column, columns: 2, rows: [10, 20, 30] }
+        items:
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 100, h: 30, rowSpan: 2 } }
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 90, h: 30, rowSpan: 2 } }
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 80, h: 30 } }
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 70, h: 55, rowSpan: 2 } }
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 60, h: 20 } }
+          - { type: rect, style: { borderWidth: 1 }, box: { w: 50, h: 10 } }
+"#,
+        json!({}),
+    );
+    assert!(diags.is_empty(), "{diags:?}");
+    let rects: Vec<_> = rect_shapes(&doc.pages[0])
+        .iter()
+        .map(|r| (r.x, r.y, r.w, r.h))
+        .collect();
+    // Child 4 is 55pt tall and row 2 gives it 30pt, so row 3 is 25pt and
+    // row 4 starts at 10 + 20 + 30 + 25 = 85.
+    assert_eq!(
+        rects,
+        vec![
+            (0.0, 0.0, 100.0, 30.0),
+            (100.0, 0.0, 90.0, 30.0),
+            (0.0, 30.0, 80.0, 30.0),
+            (100.0, 30.0, 70.0, 55.0),
+            (0.0, 60.0, 60.0, 20.0),
+            (0.0, 85.0, 50.0, 10.0),
+        ]
+    );
+}
+
+#[test]
 fn hostile_spans_clamp_with_a_diagnostic() {
     let (doc, diags) = run(
         r#"

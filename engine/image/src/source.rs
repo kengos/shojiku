@@ -25,17 +25,40 @@ pub enum ImageSource {
     Remote(String),
 }
 
+/// The form of a source string: [`ImageSource`] without the text.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SourceForm {
+    Bundled,
+    DataUri,
+    SvgText,
+    Remote,
+}
+
+/// The form of a raw source string, and its text without the white space
+/// around it.
+pub(crate) fn form_of(raw: &str) -> (SourceForm, &str) {
+    let text = raw.trim();
+    let form = if text.starts_with("data:") {
+        SourceForm::DataUri
+    } else if text.starts_with('<') {
+        SourceForm::SvgText
+    } else if text.starts_with("http://") || text.starts_with("https://") {
+        SourceForm::Remote
+    } else {
+        SourceForm::Bundled
+    };
+    (form, text)
+}
+
 /// Classifies a raw source string by shape.
 pub fn classify(raw: &str) -> ImageSource {
-    let trimmed = raw.trim();
-    if trimmed.starts_with("data:") {
-        ImageSource::DataUri(trimmed.to_string())
-    } else if trimmed.starts_with('<') {
-        ImageSource::SvgText(trimmed.to_string())
-    } else if trimmed.starts_with("http://") || trimmed.starts_with("https://") {
-        ImageSource::Remote(trimmed.to_string())
-    } else {
-        ImageSource::Bundled(trimmed.to_string())
+    let (form, text) = form_of(raw);
+    let text = text.to_string();
+    match form {
+        SourceForm::Bundled => ImageSource::Bundled(text),
+        SourceForm::DataUri => ImageSource::DataUri(text),
+        SourceForm::SvgText => ImageSource::SvgText(text),
+        SourceForm::Remote => ImageSource::Remote(text),
     }
 }
 

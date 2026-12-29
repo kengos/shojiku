@@ -10,6 +10,14 @@ fn injected(entries: &[(&str, Vec<u8>)]) -> BTreeMap<String, Vec<u8>> {
         .collect()
 }
 
+fn load_bytes(
+    root: &AssetsRoot<'_>,
+    rel: &str,
+    policy: &AssetPolicy,
+) -> Result<Vec<u8>, ImageError> {
+    locate(*root, rel)?.read(policy)
+}
+
 #[test]
 fn confined_key_drops_curdir_and_joins_normals() {
     assert_eq!(confined_key("./a/b.png").unwrap(), "a/b.png");

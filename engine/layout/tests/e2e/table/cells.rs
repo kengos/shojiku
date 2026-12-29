@@ -174,7 +174,9 @@ fn svg_cell_image_is_clipped_even_when_it_fits() {
     store.insert(Asset {
         id: shojiku_image::cell_asset_key("items", 0, "photo"),
         kind: AssetKind::Svg(
-            parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &SvgLimits::default()).expect("svg"),
+            parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &SvgLimits::default())
+                .expect("svg")
+                .into(),
         ),
     });
     let (doc, _) = cell_table(

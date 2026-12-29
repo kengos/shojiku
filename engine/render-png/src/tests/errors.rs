@@ -146,7 +146,8 @@ fn degenerate_image_box_is_skipped() {
                 r#"<svg viewBox="0 0 4 4"/>"#,
                 &shojiku_image::SvgLimits::default(),
             )
-            .expect("svg"),
+            .expect("svg")
+            .into(),
         ),
     });
     let mut doc = base_doc();
@@ -224,7 +225,8 @@ fn degenerate_rect_and_empty_svg_paths_are_skipped() {
                 r##"<svg viewBox="0 0 4 4"><path d="M 1 1" fill="#000000"/></svg>"##,
                 &shojiku_image::SvgLimits::default(),
             )
-            .expect("svg"),
+            .expect("svg")
+            .into(),
         ),
     });
     let mut doc = base_doc();
