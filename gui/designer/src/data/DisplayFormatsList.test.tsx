@@ -57,7 +57,7 @@ function Harness({
             ? (op) => {
                 ops.push(op);
                 setText((current) => applyDefinitionOps(current, [op]));
-                return true;
+                return null;
               }
             : undefined
         }

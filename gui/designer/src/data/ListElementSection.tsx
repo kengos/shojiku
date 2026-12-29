@@ -16,6 +16,7 @@ import { SECTION_TITLE } from '../ui/chrome';
 import { PlaceholderField } from './DisplaySection';
 import { readDefinitionField } from './definitionsEdit';
 import { EnumSection } from './EnumSection';
+import type { DefsEditRefusal } from './editorProps';
 import { RangeFields } from './RangeFields';
 import { TypeFields } from './TypeFields';
 import { readValueRules } from './valueRules';
@@ -25,7 +26,7 @@ export interface ListElementSectionProps {
   readonly listPath: readonly string[];
   readonly definitions: string;
   readonly editable: boolean;
-  readonly onDefEdit: (op: Op | null) => boolean;
+  readonly onDefEdit: (op: Op | null) => DefsEditRefusal | null;
 }
 
 export function ListElementSection({

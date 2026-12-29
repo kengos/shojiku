@@ -11,7 +11,7 @@ import { MAX_DEFS_EDITS } from './defsPlan';
 import type { DefsNode } from './defsTree';
 import type { RestructureActions } from './detailContext';
 import { SELECTION_SEP } from './editorModel';
-import type { RestructureHost } from './editorProps';
+import type { DefsEditRefusal, RestructureHost } from './editorProps';
 import { useRefusalText } from './RenameForm';
 import type { RefIndex } from './refs/types';
 import { renameRefusal } from './renamePlan';
@@ -24,7 +24,7 @@ export interface NodeActionsOptions {
   readonly editable: boolean;
   readonly projectScoped: boolean;
   readonly sampleReadOnly: boolean;
-  readonly onDefinitionEdit?: (op: Op) => boolean | undefined;
+  readonly onDefinitionEdit?: (op: Op) => DefsEditRefusal | null;
   readonly onUndoDefinition?: () => boolean | readonly string[] | undefined;
   readonly restructure?: RestructureHost;
   readonly select: (id: string | null) => void;
@@ -32,7 +32,7 @@ export interface NodeActionsOptions {
 
 export interface NodeActions {
   readonly notice: string | null;
-  readonly dispatchDefEdit: (op: Op | null) => boolean;
+  readonly dispatchDefEdit: (op: Op | null) => DefsEditRefusal | null;
   readonly undo?: () => void;
   readonly actions?: RestructureActions;
 }
@@ -52,13 +52,14 @@ export function useNodeActions(options: NodeActionsOptions): NodeActions {
   const [notice, setNotice] = useState<string | null>(null);
   const capNotice = () => t('data.error.edit_cap', { edits: MAX_DEFS_EDITS, undo: t('data.undo') });
 
-  const dispatchDefEdit = (op: Op | null): boolean => {
+  // An alias is said in the bar above the view, so the rail has no line for it.
+  const dispatchDefEdit = (op: Op | null): DefsEditRefusal | null => {
     if (op === null || onDefinitionEdit === undefined) {
-      return true;
+      return null;
     }
-    const accepted = onDefinitionEdit(op) !== false;
-    setNotice(accepted ? null : capNotice());
-    return accepted;
+    const refusal = onDefinitionEdit(op);
+    setNotice(refusal === 'edit_cap' ? capNotice() : null);
+    return refusal;
   };
 
   const undo =

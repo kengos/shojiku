@@ -19,15 +19,16 @@ import { AddTargetSelect } from './AddTargetSelect';
 import { ADD_KINDS, type AddKind, addFieldPlan } from './defsPlan';
 import type { DefsNode } from './defsTree';
 import { KIND_OPTION_KEY, SELECTION_SEP } from './editorModel';
+import type { DefsEditRefusal } from './editorProps';
 import { addTargets, defaultAddTarget } from './treeModel';
 
 export interface AddItemFormProps {
   readonly definitions: string;
   readonly tree: DefsNode;
   readonly selected: DefsNode | null;
-  /** `false` = the edit was refused (the edit list is at its cap; the rail
-   * says so). */
-  readonly onDefinitionEdit: (op: Op) => boolean;
+  /** The refusal when the edit changed nothing (the rail says that the edit
+   * list is full, the bar above the view names an alias). */
+  readonly onDefinitionEdit: (op: Op) => DefsEditRefusal | null;
   /** The new item's selection id, so the editor can select it. */
   readonly onAdded: (id: string) => void;
 }
@@ -65,7 +66,7 @@ function AddForm({
         }
         // Refused at the edit-list cap: the rail's status line says why, and
         // the form stays open with what was typed.
-        if (!onDefinitionEdit(plan.op)) {
+        if (onDefinitionEdit(plan.op) === 'edit_cap') {
           return;
         }
         onAdded(plan.keysPath.join(SELECTION_SEP));

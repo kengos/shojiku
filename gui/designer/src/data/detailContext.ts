@@ -5,7 +5,7 @@
 import type { Op } from '@shojiku/designer-core';
 import type { SampleKind, SamplePath } from '../sample/model';
 import type { DefsNode } from './defsTree';
-import type { DataFormatCatalog } from './editorProps';
+import type { DataFormatCatalog, DefsEditRefusal } from './editorProps';
 import type { RefIndex } from './refs/types';
 import type { RestructureRefusal } from './renamePlan';
 
@@ -35,8 +35,9 @@ export interface DetailContext {
   /** Sample values editable (false on a mounted host's engineer-owned params). */
   readonly canEditSample: boolean;
   readonly engineLocale?: string;
-  /** `false` = the host refused the edit (its edit-list cap; the rail says so). */
-  readonly onDefEdit: (op: Op | null) => boolean;
+  /** The refusal when the host refused the edit (the rail says that the edit
+   * list is full, the bar above the view names an alias). */
+  readonly onDefEdit: (op: Op | null) => DefsEditRefusal | null;
   readonly onCommitSample: (path: SamplePath, kind: SampleKind, raw: string) => void;
   readonly onAddRow: (arrayPath: SamplePath) => void;
   readonly onRemoveRow: (arrayPath: SamplePath, index: number) => void;

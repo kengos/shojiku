@@ -66,11 +66,11 @@ function Harness({ defs = DEFS, over, ops, accept = true }: HarnessProps) {
         templateText="sections: { body: { type: flow, items: [] } }"
         onDefinitionEdit={(op) => {
           if (!accept) {
-            return false;
+            return 'edit_cap';
           }
           ops.push(op);
           setText((current) => applyDefinitionOps(current, [op]));
-          return true;
+          return null;
         }}
         onParamsChange={vi.fn()}
         onClose={vi.fn()}
@@ -254,7 +254,7 @@ describe('currency, places and unit', () => {
           onDefinitionEdit: (op) => {
             ops.push(op);
             latest = applyDefinitionOps(DEFS, [op]);
-            return true;
+            return null;
           },
         }}
       />,

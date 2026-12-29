@@ -15,6 +15,10 @@ import type { DefsNode } from './defsTree';
 import type { RestructureRefusal } from './renamePlan';
 import type { VariantControls } from './VariantBar';
 
+/** Why an edit of the definitions changed nothing: the edit list would grow
+ * past `MAX_DEFS_EDITS`, or a YAML alias is in the way. */
+export type DefsEditRefusal = Extract<RestructureRefusal, 'edit_cap' | 'aliased'>;
+
 export interface DataEditorViewProps {
   /** The EFFECTIVE definitions text (engineer file or workshop mode stub, with any
    * in-session edits already applied). Empty string = no definitions yet. */
@@ -24,9 +28,9 @@ export interface DataEditorViewProps {
   /** The current template YAML — the used/unused correlation reads its bindings. */
   readonly templateText: string;
   /** Report a CST-preserving definition edit (metadata set/clear, or an
-   * add-field putValue). Absent = definitions not editable here. Returning
-   * `false` says the edit was refused (the edit list is at its cap). */
-  readonly onDefinitionEdit?: (op: Op) => boolean | undefined;
+   * add-field putValue). Absent = definitions not editable here. The refusal
+   * comes back when nothing changed. */
+  readonly onDefinitionEdit?: (op: Op) => DefsEditRefusal | null;
   /** Report a params edit (a sample value / row change). */
   readonly onParamsChange: (params: string) => void;
   /** Sample data read-only (a mounted host's engineer-owned params). Definitions

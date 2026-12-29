@@ -24,6 +24,7 @@ import {
   moveFormat,
   readFormats,
 } from './displayFormatsModel';
+import type { DefsEditRefusal } from './editorProps';
 import { useRowDrag } from './useEnumDrag';
 import { useMoveFocus } from './useMoveFocus';
 
@@ -43,7 +44,7 @@ export interface DisplayFormatsListProps {
    * three on a currency field, the two that promote a plain number. */
   readonly money: 'currency' | 'number' | null;
   readonly editable: boolean;
-  readonly onDefEdit: (op: Op | null) => boolean;
+  readonly onDefEdit: (op: Op | null) => DefsEditRefusal | null;
 }
 
 export function DisplayFormatsList(props: DisplayFormatsListProps) {

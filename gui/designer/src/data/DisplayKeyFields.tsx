@@ -14,6 +14,7 @@ import { clip } from '../palette/fieldDisplay';
 import { CURRENCY_SUGGESTIONS } from '../panel/defaultsModel';
 import { FIELD_LABEL } from '../ui/chrome';
 import { currencyOp, unitOp } from './displayRules';
+import type { DefsEditRefusal } from './editorProps';
 import { RuleInput } from './RuleInput';
 
 /** The unit keys every shipped locale pack declares (drift-pinned). */
@@ -24,8 +25,9 @@ export interface DisplayKeyProps {
   /** The authored value, as shown. */
   readonly value: string;
   readonly editable: boolean;
-  /** `false` = the host refused the edit (its edit-list cap; the rail says so). */
-  readonly onDefEdit: (op: Op | null) => boolean;
+  /** The refusal when the host refused the edit (the rail says that the edit
+   * list is full, the bar above the view names an alias). */
+  readonly onDefEdit: (op: Op | null) => DefsEditRefusal | null;
 }
 
 function Suggested({

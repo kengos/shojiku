@@ -62,7 +62,7 @@ function Harness({ defs = DEFS, over, ops }: HarnessProps) {
         onDefinitionEdit={(op) => {
           ops.push(op);
           setText((current) => applyDefinitionOps(current, [op]));
-          return true;
+          return null;
         }}
         onParamsChange={vi.fn()}
         onClose={vi.fn()}
@@ -227,7 +227,7 @@ describe('choices', () => {
         over={{
           onDefinitionEdit: (op) => {
             ops.push(op);
-            return false;
+            return 'edit_cap';
           },
         }}
       />,
