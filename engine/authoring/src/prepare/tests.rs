@@ -2,6 +2,7 @@
 //! title resolution, and the three error gates (validation / assets / layout).
 
 use super::*;
+use crate::limits::Limits;
 use crate::sources::load_sources;
 use crate::test_support::{SIMPLE, ja_fonts, ja_pack, run};
 use shojiku_image::{AssetPolicy, AssetStore};
@@ -42,6 +43,7 @@ sections:
             pack: &pack,
             fonts: ja_fonts(),
             assets: AssetsInput::Prebuilt(AssetStore::empty()),
+            limits: &Limits::default(),
         },
     )
     .unwrap();
@@ -76,6 +78,7 @@ sections:
                 policy: &AssetPolicy::default(),
                 assets: &injected,
             },
+            limits: &Limits::default(),
         },
     )
     .unwrap();
@@ -109,6 +112,7 @@ sections:
                 policy: &AssetPolicy::default(),
                 assets: &BTreeMap::new(),
             },
+            limits: &Limits::default(),
         },
     )
     .unwrap_err();

@@ -264,3 +264,37 @@ fn an_argument_over_its_cap_is_refused_before_a_byte_is_read() {
     );
     free(out);
 }
+
+#[test]
+fn a_preview_page_past_64_000_000_pixels_is_a_raster_refusal_naming_the_default_cap() {
+    // 8,000 x 8,001 pt at scale 1 is 64,008,000 pixels: 8,000 over the
+    // default of `maxPreviewPixels`, which is what this host passes. The
+    // refusal comes before any canvas is made.
+    let request = envelope(serde_json::json!({
+        "template": concat!(
+            "page: { size: { w: 8000, h: 8001 }, margin: 0 }\n",
+            "sections:\n",
+            "  body:\n",
+            "    type: flow\n",
+            "    box: { x: 0, y: 0, w: 8000, h: 8001 }\n",
+            "    items: []\n",
+        ),
+        "params": "{}",
+        "scale": 1.0,
+        "fontDirs": [path(repo_path("packs/fonts"))],
+        "localeDirs": [path(repo_path("packs/locale"))],
+    }));
+    let (status, out) = call(shojiku_preview, &request);
+    assert_eq!(status, SHOJIKU_OK);
+    assert!(!succeeded(out));
+    let error: serde_json::Value = serde_json::from_str(&error_of(out)).expect("error JSON");
+    assert_eq!(
+        error,
+        serde_json::json!({
+            "step": "preview",
+            "kind": "raster",
+            "message": "canvas 8000x8001px exceeds the 64000000 pixel cap",
+        })
+    );
+    free(out);
+}

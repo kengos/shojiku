@@ -4,6 +4,7 @@
 //! caller can print (CLI) or serialize (WASM/MCP) it; on success the
 //! surviving warnings ride along in [`Prepared`].
 
+use crate::limits::Limits;
 use crate::sources::Sources;
 use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
@@ -38,10 +39,14 @@ pub enum AssetsInput<'a> {
 /// The resolved non-source inputs to [`prepare`]. `pack` and `fonts` are
 /// built by the caller (CLI from the filesystem, a host from injected bytes)
 /// and borrowed here; `fonts` is also needed by the caller for rendering.
+/// `limits` is what the host allows this document; a host that sets none
+/// passes `&Limits::default()`. There is no `Default` for the whole context,
+/// so a host cannot leave the limits out without saying so.
 pub struct PrepareCtx<'a> {
     pub pack: &'a LangPack,
     pub fonts: &'a FontStore,
     pub assets: AssetsInput<'a>,
+    pub limits: &'a Limits,
 }
 
 /// A laid-out document plus everything the render/preview/inspect stages
@@ -56,6 +61,9 @@ pub struct Prepared {
     pub margin: [f64; 4],
     pub diagnostics: Diagnostics,
     pub assets: AssetStore,
+    /// The limits the document was prepared under. The preview of this
+    /// document runs under the same ones.
+    pub limits: Limits,
 }
 
 /// Runs the pipeline. `sources` is consumed (its template/params move into
@@ -107,6 +115,7 @@ pub fn prepare(sources: Sources, ctx: PrepareCtx) -> Result<Prepared, Diagnostic
         margin: out.margin,
         diagnostics: all,
         assets,
+        limits: *ctx.limits,
     })
 }
 

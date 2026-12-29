@@ -20,10 +20,7 @@ pub fn preview_pages(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions {
-            scale,
-            ..PngOptions::default()
-        },
+        &options(prepared, scale),
     )
 }
 
@@ -39,10 +36,7 @@ pub fn preview_raw(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions {
-            scale,
-            ..PngOptions::default()
-        },
+        &options(prepared, scale),
     )
 }
 
@@ -60,10 +54,7 @@ pub fn preview_page(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions {
-            scale,
-            ..PngOptions::default()
-        },
+        &options(prepared, scale),
         page,
     )
 }
@@ -81,12 +72,18 @@ pub fn preview_page_raw(
         &prepared.document,
         fonts,
         &prepared.assets,
-        &PngOptions {
-            scale,
-            ..PngOptions::default()
-        },
+        &options(prepared, scale),
         page,
     )
+}
+
+/// The options of a preview of `prepared` at `scale`: the limits are the
+/// ones the document was prepared under.
+fn options(prepared: &Prepared, scale: f64) -> PngOptions {
+    PngOptions {
+        scale,
+        limits: prepared.limits.png,
+    }
 }
 
 #[cfg(test)]

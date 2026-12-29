@@ -13,7 +13,7 @@
 use crate::error::WasmError;
 use crate::session::Session;
 use shojiku_authoring::{
-    AssetsInput, PrepareCtx, Prepared, RawPage, load_sources, prepare, preview_page,
+    AssetsInput, Limits, PrepareCtx, Prepared, RawPage, load_sources, prepare, preview_page,
     preview_page_raw, preview_pages, preview_raw,
 };
 use shojiku_diagnostics::Diagnostics;
@@ -209,6 +209,7 @@ fn stage(
                 policy: &policy,
                 assets: &session.assets,
             },
+            limits: &Limits::default(),
         },
     )
 }

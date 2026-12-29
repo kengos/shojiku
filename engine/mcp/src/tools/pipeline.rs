@@ -11,7 +11,7 @@ use crate::rpc::INVALID_PARAMS;
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, PrepareCtx, Prepared, load_sources, prepare, resolve_locale_id,
+    AssetsInput, Limits, PrepareCtx, Prepared, load_sources, prepare, resolve_locale_id,
 };
 use shojiku_diagnostics::Diagnostics;
 use shojiku_layout::FontStore;
@@ -105,6 +105,7 @@ pub(crate) fn prepare_from(
                 policy: &policy,
                 root: root.as_deref(),
             },
+            limits: &Limits::default(),
         },
     )
     .map_err(ToolFailure::Diagnostics)?;

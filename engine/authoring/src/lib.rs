@@ -20,6 +20,7 @@ pub mod fs;
 #[doc(hidden)]
 pub mod fuzz;
 mod inspect;
+pub mod limits;
 mod locale;
 mod prepare;
 mod preview;
@@ -36,6 +37,7 @@ pub use formats::{
     format_catalog, locale_facts,
 };
 pub use inspect::{InspectEnvelope, inspect_envelope, inspect_json};
+pub use limits::{LimitError, LimitRow, Limits};
 pub use locale::{LocaleError, load_pack, resolve_locale_id, valid_locale_id};
 pub use prepare::{AssetsInput, PrepareCtx, Prepared, prepare};
 pub use preview::{preview_page, preview_page_raw, preview_pages, preview_raw};
@@ -43,6 +45,11 @@ pub use preview::{preview_page, preview_page_raw, preview_pages, preview_raw};
 // The raw-preview page type rides the `preview_raw` return, re-exported so a
 // host types against one surface.
 pub use shojiku_render_png::RawPage;
+// What a table of limits is written with (`limit`: the row type, `Table`,
+// `Set` and the one check), re-exported so a host that keeps limits of its
+// own writes its table without a new dependency and hands it, with `Limits`,
+// to the pair check of `limits`.
+pub use shojiku_core::limit::{self, LimitSpec, OutOfRange};
 pub use sources::{Sources, load_sources, validate_strings};
 
 // Hosts injecting fonts import the pack shape from one place; the verified

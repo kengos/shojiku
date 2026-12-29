@@ -2,6 +2,7 @@
 //! filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj
 //! fallback per test is far too slow), and a known-good single-page run.
 
+use crate::limits::Limits;
 use crate::prepare::{AssetsInput, PrepareCtx, Prepared, prepare};
 use crate::sources::load_sources;
 use shojiku_diagnostics::Diagnostics;
@@ -40,8 +41,18 @@ sections:
         text: hello
 "#;
 
-/// Runs the pipeline with template-walked assets and no bundled root.
+/// Runs the pipeline with template-walked assets and no bundled root, under
+/// the default limits.
 pub(crate) fn run(tmpl: &str, params: &str) -> Result<Prepared, Diagnostics> {
+    run_under(tmpl, params, &Limits::default())
+}
+
+/// [`run`] under the limits given.
+pub(crate) fn run_under(
+    tmpl: &str,
+    params: &str,
+    limits: &Limits,
+) -> Result<Prepared, Diagnostics> {
     let sources = load_sources(None, tmpl, params).expect("parse sources");
     let pack = ja_pack();
     prepare(
@@ -53,6 +64,7 @@ pub(crate) fn run(tmpl: &str, params: &str) -> Result<Prepared, Diagnostics> {
                 policy: &AssetPolicy::default(),
                 root: None,
             },
+            limits,
         },
     )
 }

@@ -7,7 +7,7 @@
 use crate::{CliError, PreviewArgs, RenderArgs, RenderishArgs, ValidateArgs};
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, PrepareCtx, Prepared, inspect_json, load_sources, prepare, preview_page,
+    AssetsInput, Limits, PrepareCtx, Prepared, inspect_json, load_sources, prepare, preview_page,
     preview_pages, resolve_locale_id, validate_strings,
 };
 use shojiku_diagnostics::{Diagnostics, MAX_MESSAGE, sanitize};
@@ -93,6 +93,7 @@ fn prepare_layout(common: &RenderishArgs) -> Result<CliPrepared, CliError> {
                 policy: &policy,
                 root: Some(&root),
             },
+            limits: &Limits::default(),
         },
     )
     .map_err(report_and_fail)?;

@@ -22,7 +22,7 @@ use crate::request::Request;
 use crate::status::Failure;
 use shojiku_authoring::fs::load_locale_pack;
 use shojiku_authoring::{
-    AssetsInput, PrepareCtx, Prepared, load_sources, prepare, resolve_locale_id,
+    AssetsInput, Limits, PrepareCtx, Prepared, load_sources, prepare, resolve_locale_id,
 };
 use shojiku_formatter::{LangPack, resolve_face_specs};
 use shojiku_layout::FontStore;
@@ -66,6 +66,7 @@ pub(crate) fn lay_out(request: &Request, step: &'static str) -> Result<Laid, Fai
                 policy: &policy,
                 root: request.assets_root(),
             },
+            limits: &Limits::default(),
         },
     )
     .map_err(|diagnostics| Failure::document(step, &diagnostics))?;
