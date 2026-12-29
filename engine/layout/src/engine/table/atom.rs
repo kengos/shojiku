@@ -78,8 +78,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let mut boxes = Vec::new();
         let mut gy = 0.0;
         for atom in [group, header].into_iter().flatten().chain(row_atoms) {
-            items.extend(translate(&atom.items, gy));
-            boxes.extend(translate_boxes(&atom.boxes, gy));
+            items.extend(translate(atom.items, gy));
+            boxes.extend(translate_boxes(atom.boxes, gy));
             gy += atom.height;
         }
         if let Some(outer) = &frame.grid.outer {
@@ -91,8 +91,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // padding, clamped to the box min/max.
         let height = rb.h.unwrap_or_else(|| rb.auto_h(gy));
         // Children carry y from the content-box top; lift by top padding.
-        let out_items = translate(&items, rb.padding[0]);
-        let mut out_boxes = translate_boxes(&boxes, rb.padding[0]);
+        let out_items = translate(items, rb.padding[0]);
+        let mut out_boxes = translate_boxes(boxes, rb.padding[0]);
         out_boxes.push(placed_box(
             self.diags.path(),
             table.id.as_deref(),

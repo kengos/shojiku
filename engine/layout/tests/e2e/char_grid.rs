@@ -1,6 +1,6 @@
 //! `type: char_grid` end to end (`src/engine/char_grid.rs`): cell
 //! placement (`cells`), end alignment (`align`), vertical writing
-//! (`vertical`), ruby (`ruby`), sheet pagination (`paginate`), aozora
+//! (`vertical`), ruby (`ruby`, `ruby_sheets`), sheet pagination (`paginate`), aozora
 //! sheet breaks (`sheet_break`), and hostile-input guards (`guards`).
 
 use crate::common::*;
@@ -14,6 +14,7 @@ mod large;
 mod paginate;
 mod placement;
 mod ruby;
+mod ruby_sheets;
 mod sheet_break;
 mod vertical;
 

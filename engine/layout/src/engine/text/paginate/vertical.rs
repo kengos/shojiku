@@ -23,17 +23,17 @@ use super::super::super::{Atom, Basis, Ctx};
 use super::super::SplitChrome;
 use super::super::metrics::vertical_metrics;
 use super::super::vcol::{column_left, stack_width};
-use super::RubyCarry;
+use super::{RubyCarry, take_lines};
 
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Places a vertical flow atom: paginated at column boundaries when
     /// its columns overflow the content width and the builder warned no
     /// `vertical_text_overflow` for it, else whole. That warning
     /// means not even one column fits, or a plain block's `shrink` still
-    /// overflows at its floor. `parts` are the atom's split
-    /// clones (the router already destructured them); the content box is
-    /// re-derived from the resolved box + region exactly as the builder
-    /// derived it, so the two cannot disagree.
+    /// overflows at its floor. `parts` are the atom's resolved box, its
+    /// split chrome and a copy of its text block, which the router already
+    /// took apart; the content box is re-derived from the resolved box +
+    /// region exactly as the builder derived it, so the two cannot disagree.
     pub(super) fn place_flow_vertical(
         &mut self,
         atom: Atom,
@@ -50,7 +50,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
             layouter.place(h_auto_margin(atom, region), &mut self.diags);
             return;
         }
-        let placement = atom.boxes.first().cloned();
+        // Each fragment gets the metrics of its own columns.
+        let placement = atom
+            .boxes
+            .into_iter()
+            .next()
+            .map(|p| PlacedBox { text: None, ..p });
         self.place_column_fragments(
             VerticalFragments {
                 paint: chrome.paint,
@@ -74,7 +79,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `page_overflow`).
     fn place_column_fragments(
         &mut self,
-        f: VerticalFragments,
+        mut f: VerticalFragments,
         rb: ResolvedBox,
         region: &Basis,
         layouter: &mut FlowLayouter,
@@ -85,8 +90,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // so the cap is well-defined; at least one column per page keeps
         // the loop advancing on any hostile ratio.
         let cap = fit_count(content_w, col_w).max(1);
-        let chunks: Vec<&[TextLine]> = f.block.lines.chunks(cap).collect();
-        for (k, chunk) in chunks.iter().enumerate() {
+        let all_lines = take_lines(&mut f.block);
+        for (k, chunk) in all_lines.chunks(cap).enumerate() {
             if k > 0 && !layouter.break_page(&mut self.diags) {
                 return; // page cap hit; `page_overflow` already emitted
             }
@@ -117,7 +122,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let lo = k * cap;
             let ruby_items = f.ruby.for_lines(lo, lo + chunk.len(), |j| {
                 let new_x = column_left(content_x, content_w, col_w, j - lo);
-                (new_x - f.block.lines[j].x, 0.0)
+                (new_x - all_lines[j].x, 0.0)
             });
             if let Some(paint) = &f.paint {
                 // Redrawn whole per fragment (box-decoration-break: clone).

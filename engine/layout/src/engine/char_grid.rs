@@ -16,7 +16,7 @@ mod sheet;
 #[cfg(test)]
 mod tests;
 
-use shojiku_core::{CharGridItem, MAX_CHAR_GRID_CELLS, RubySegment, Style, WritingMode};
+use shojiku_core::{CharGridItem, MAX_CHAR_GRID_CELLS, Style, WritingMode};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::flow::{FlowLayouter, MAX_PAGES};
@@ -24,6 +24,7 @@ use super::{Basis, Ctx};
 use crate::style::ComputedStyle;
 use cells::CellChar;
 use geom::GridGeom;
+use ruby::BaseRun;
 use shojiku_layout_box::ResolvedBox;
 
 /// Everything a sheet build needs, resolved once per item.
@@ -31,8 +32,10 @@ pub(super) struct GridPrep {
     pub rb: ResolvedBox,
     pub w: f64,
     pub geom: GridGeom,
+    /// The assigned cells, in line order.
     pub cells: Vec<CellChar>,
-    pub segments: Vec<RubySegment>,
+    /// The base runs that carry a reading, in line order.
+    pub ruby: Vec<BaseRun>,
     pub computed: ComputedStyle,
     pub font_size: f64,
     /// Authored grid line width (`borderWidth`); `None` = the 0.5pt
@@ -60,6 +63,24 @@ impl GridPrep {
             .unwrap_or(1);
         total_lines.div_ceil(self.geom.lines)
     }
+
+    /// The cells on sheet `sheet` (0-based).
+    pub(super) fn sheet_cells(&self, sheet: usize) -> &[CellChar] {
+        on_sheet(&self.cells, sheet, self.geom.lines, |cell| cell.line)
+    }
+
+    /// The base runs with a reading on sheet `sheet` (0-based).
+    pub(super) fn sheet_ruby(&self, sheet: usize) -> &[BaseRun] {
+        on_sheet(&self.ruby, sheet, self.geom.lines, |run| run.line)
+    }
+}
+
+/// The part of `entries` whose line is on sheet `sheet`. `entries` are in
+/// line order, so each sheet is one slice of them.
+fn on_sheet<T>(entries: &[T], sheet: usize, lines: usize, line: impl Fn(&T) -> usize) -> &[T] {
+    let start = entries.partition_point(|entry| line(entry) < sheet * lines);
+    let rest = &entries[start..];
+    &rest[..rest.partition_point(|entry| line(entry) < (sheet + 1) * lines)]
 }
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -185,6 +206,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // inherited body alignment must not silently shift them.
         let align = authored(self, item, |s| s.text_align).unwrap_or_default();
         cells::align_cells(&mut cells, cpl, align);
+        let ruby = ruby::base_runs(&cells, &segments);
         // `authored` only detects that a size was set; the *value* comes
         // from the computed cascade so `em`/`%`/`rem` resolve like
         // everywhere else. Unset keeps the cell-derived default.
@@ -213,7 +235,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 ruby_size,
             },
             cells,
-            segments,
+            ruby,
             computed,
             font_size,
             grid_border,

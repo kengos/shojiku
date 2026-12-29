@@ -116,32 +116,24 @@ pub struct PlacedBox {
 impl PlacedBox {
     /// The placement shifted down by `dy` — the box analog of the item
     /// `translate` walk helper.
-    pub(crate) fn shifted(&self, dy: f64) -> PlacedBox {
-        let shift = |r: BoxRect| BoxRect { y: r.y + dy, ..r };
-        PlacedBox {
-            path: self.path.clone(),
-            id: self.id.clone(),
-            border: shift(self.border),
-            content: shift(self.content),
-            text: self.text.as_ref().map(|t| t.shifted(dy)),
-            hidden: self.hidden,
-            linked: self.linked,
+    pub(crate) fn shifted(mut self, dy: f64) -> PlacedBox {
+        self.border.y += dy;
+        self.content.y += dy;
+        if let Some(text) = &mut self.text {
+            text.move_down(dy);
         }
+        self
     }
 
     /// The placement shifted right by `dx` — the box analog of the item
     /// `translate_x` helper (flex cross/main placement).
-    pub(crate) fn shifted_x(&self, dx: f64) -> PlacedBox {
-        let shift = |r: BoxRect| BoxRect { x: r.x + dx, ..r };
-        PlacedBox {
-            path: self.path.clone(),
-            id: self.id.clone(),
-            border: shift(self.border),
-            content: shift(self.content),
-            text: self.text.as_ref().map(|t| t.shifted_x(dx)),
-            hidden: self.hidden,
-            linked: self.linked,
+    pub(crate) fn shifted_x(mut self, dx: f64) -> PlacedBox {
+        self.border.x += dx;
+        self.content.x += dx;
+        if let Some(text) = &mut self.text {
+            text.move_right(dx);
         }
+        self
     }
 }
 
@@ -152,16 +144,16 @@ pub struct BoxIndex {
     pub pages: Vec<Vec<PlacedBox>>,
 }
 
-/// Shifts a slice of placements by `dy` (companion to the item
+/// Shifts placements by `dy` (companion to the item
 /// `translate`).
-pub(crate) fn translate_boxes(boxes: &[PlacedBox], dy: f64) -> Vec<PlacedBox> {
-    boxes.iter().map(|b| b.shifted(dy)).collect()
+pub(crate) fn translate_boxes(boxes: Vec<PlacedBox>, dy: f64) -> Vec<PlacedBox> {
+    boxes.into_iter().map(|b| b.shifted(dy)).collect()
 }
 
-/// Shifts a slice of placements right by `dx` (companion to
+/// Shifts placements right by `dx` (companion to
 /// `translate_x`).
-pub(crate) fn translate_boxes_x(boxes: &[PlacedBox], dx: f64) -> Vec<PlacedBox> {
-    boxes.iter().map(|b| b.shifted_x(dx)).collect()
+pub(crate) fn translate_boxes_x(boxes: Vec<PlacedBox>, dx: f64) -> Vec<PlacedBox> {
+    boxes.into_iter().map(|b| b.shifted_x(dx)).collect()
 }
 
 #[cfg(test)]

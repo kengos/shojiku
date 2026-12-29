@@ -114,8 +114,8 @@ pub fn layout(input: &LayoutInput) -> LayoutOutput {
             (items, boxes)
         } else {
             (
-                translate(&items, margin[0]),
-                translate_boxes(&boxes, margin[0]),
+                translate(items, margin[0]),
+                translate_boxes(boxes, margin[0]),
             )
         };
         built.push(PageBuild { items, boxes });

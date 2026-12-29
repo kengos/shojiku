@@ -82,12 +82,13 @@ struct Cursor {
 
 /// Assigns every content character to a cell, storing at most
 /// `max_cells` placements (the rest are counted in the returned
-/// overflow). `chars_per_line >= 1` (caller clamps); `\n` starts a new
-/// line, `\r` is skipped, a segment's `sheet_break` jumps to the next
-/// sheet, a segment's `scale` draws its chars as n×n blocks, and a
-/// segment's `placement` governs its source line. Scale/indent values are
-/// pre-clamped by the caller. Lines are unbounded here — sheet slicing is
-/// the caller's job.
+/// overflow), from the first line down: the cells are in line order and
+/// each segment's cells follow one another. `chars_per_line >= 1` (caller
+/// clamps); `\n` starts a new line, `\r` is skipped, a segment's
+/// `sheet_break` jumps to the next sheet, a segment's `scale` draws its
+/// chars as n×n blocks, and a segment's `placement` governs its source
+/// line. Scale/indent values are pre-clamped by the caller. Lines are
+/// unbounded here — sheet slicing is the caller's job.
 pub(super) fn assign_cells(
     segments: &[RubySegment],
     chars_per_line: usize,

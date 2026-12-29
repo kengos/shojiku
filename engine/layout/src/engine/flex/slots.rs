@@ -58,7 +58,7 @@ pub(in crate::engine) fn flex_participants<'i, 'v>(
 /// per `Slot::Flex`, in order). Returns the items, their placements,
 /// and the lowest bottom edge. Shared by the flex and grid walks.
 pub(in crate::engine) fn emit_slots(
-    slots: &[Slot],
+    slots: Vec<Slot>,
     offs: &[(f64, f64)],
 ) -> (Vec<LayoutItem>, Vec<PlacedBox>, f64) {
     let mut out = Vec::new();
@@ -67,7 +67,7 @@ pub(in crate::engine) fn emit_slots(
     let mut flex_i = 0;
     for slot in slots {
         let (atom, dy, dx) = match slot {
-            Slot::Abs(atom, dy) => (atom, *dy, 0.0),
+            Slot::Abs(atom, dy) => (atom, dy, 0.0),
             Slot::Flex(atom) => {
                 // `offs` was computed over these same Flex slots in
                 // order, so `flex_i` is always in range.
@@ -77,11 +77,11 @@ pub(in crate::engine) fn emit_slots(
             }
         };
         bottom = bottom.max(dy + atom.height);
-        let mut items = translate(&atom.items, dy);
-        let mut boxes = translate_boxes(&atom.boxes, dy);
+        let mut items = translate(atom.items, dy);
+        let mut boxes = translate_boxes(atom.boxes, dy);
         if dx != 0.0 {
-            items = translate_x(&items, dx);
-            boxes = translate_boxes_x(&boxes, dx);
+            items = translate_x(items, dx);
+            boxes = translate_boxes_x(boxes, dx);
         }
         out.extend(items);
         out_boxes.extend(boxes);
@@ -131,8 +131,8 @@ pub(in crate::engine) fn h_auto_margin(atom: Atom, region: &Basis) -> Atom {
     let dx = h_auto_shift(&rb, w, region, AlignItems::Start);
     Atom {
         height: atom.height,
-        items: translate_x(&atom.items, dx),
-        boxes: translate_boxes_x(&atom.boxes, dx),
+        items: translate_x(atom.items, dx),
+        boxes: translate_boxes_x(atom.boxes, dx),
         rb: atom.rb,
     }
 }

@@ -197,7 +197,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             })
             .collect();
 
-        emit_slots(&slots, &offs)
+        emit_slots(slots, &offs)
     }
 
     /// Effective spans clamped to the grid: columns to the track count,

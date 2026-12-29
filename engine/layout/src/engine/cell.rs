@@ -162,15 +162,15 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // path appears once per instance).
         let placed = placed_box(self.diags.path(), cell.id.as_deref(), &rb, w, h);
         boxes.push(placed.shifted(dy));
-        boxes.extend(translate_boxes(&child_boxes, dy + rb.padding[0]));
+        boxes.extend(translate_boxes(child_boxes, dy + rb.padding[0]));
         // Decoration covers the cell's border box (no padding shift),
         // painted before — under — the children. With `overflow: hidden`
         // the children clip to the cell's border box, decoration outside
         // the clip like a container's.
         let mut decorated = Vec::with_capacity(items.len() + 1);
         let clip_radius = self.push_decoration(&mut decorated, &computed, rb.x, w, h);
-        let mut out = translate(&decorated, dy);
-        let children = translate(&items, dy + rb.padding[0]);
+        let mut out = translate(decorated, dy);
+        let children = translate(items, dy + rb.padding[0]);
         if clipped {
             out.push(container::clip_children(
                 children,

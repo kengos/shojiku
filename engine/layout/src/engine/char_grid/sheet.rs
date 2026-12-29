@@ -67,18 +67,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
             opacity,
         };
 
-        let (lo, hi) = (sheet * geom.lines, (sheet + 1) * geom.lines);
         let frame = CellFrame {
             geom,
             base_size: prep.font_size,
-            lo,
+            lo: sheet * geom.lines,
             origin_x,
             top,
             faces: &faces,
             combine: prep.combine,
         };
         let mut lines: Vec<TextLine> = Vec::new();
-        for cell in prep.cells.iter().filter(|c| (lo..hi).contains(&c.line)) {
+        for cell in prep.sheet_cells(sheet) {
             let g = match geom.vertical {
                 true => glyph::cell_column(cell, &frame),
                 false => glyph::cell_glyph(cell, &frame),
