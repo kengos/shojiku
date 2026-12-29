@@ -1508,6 +1508,21 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   wiring stays per host. A `prepare` call returns the three-part bundle
   a Designer needs — preview-ready document + box sidecar + diagnostics
   — or the diagnostics alone on any error.
+- **Limits are an argument, checked in one place** (Rust only so far; no
+  host reads one from its own arguments yet). `Limits::from_pairs` /
+  `from_json_pairs` turn a host's `(key, value)` pairs into a `Limits` or
+  into every refusal in the order given (unknown key, value that is not a
+  whole number, key given twice, value outside 1 to the limit's largest
+  value); a JSON value is a whole number only when it is written as an
+  integer. `Limits::specs()` lists each key with its default and largest
+  value. The check is generic (`limits::from_pairs::<T>` over a
+  `shojiku_core::limit::Table`), so a host with limits of its own has it read
+  both tables. `prepare` takes the limits in `PrepareCtx` and the preview of that
+  document runs under the same ones. The first key is `maxPreviewPixels`
+  (default 64,000,000; largest value 536,870,911), the most pixels one
+  preview page may have. A page over it is `RenderPngError::TooManyPixels`;
+  a canvas within it whose buffer the allocator refuses is
+  `RenderPngError::CanvasAllocation`, not an abort (the canvas buffer only).
 
 ### CLI (`engine/cli`)
 - `render` / `validate` / `inspect` / `preview` / `formats` / `sign` /

@@ -272,6 +272,19 @@ injected at parse). The template model splits along CSS lines.
   `ruby/warning.rs` (append-only English fallbacks), `ruby/reading.rs`
   (the `《…》` machinery; base = max trailing kanji run).
 
+### Limits a host can set (the row type and its one check)
+
+- `limit.rs` (public module `shojiku_core::limit`) — `LimitSpec<T>` (key,
+  most, doc public; the getter and the setter private, given to
+  `LimitSpec::new` and reached through `value` and `limit::set`), the row of
+  a table of host-settable limits; `limit::set`, the one check of a value
+  (1 to `most`; `Set::NotMine` / `Done` / `OutOfRange(OutOfRange)`, and only
+  `Done` writes; a setter that answers `Err(most)` is `OutOfRange` with that
+  most); and the trait `Table` (`set`, `has`; `limit::has` answers it for a
+  slice of rows), which the pair check of `engine/authoring` is generic
+  over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (render-png
+  so far) and `engine/authoring` `limits.rs` bundles them.
+
 ### JSON Schema for the key catalog (`schema` feature, non-default)
 
 - `schema.rs` — module root, compiled only under `#[cfg(feature =
