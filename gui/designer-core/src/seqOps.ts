@@ -4,7 +4,7 @@
 // splice, so a refusal leaves the document untouched.
 
 import type { Document, Node } from 'yaml';
-import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
+import { ALIASED_REFUSAL, aliasedFromOutside, copyWithOwnAnchors } from './anchors';
 import { resolveSeqForInsert } from './opCreate';
 import { inRange, inSlotRange, resolveSeq } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult } from './opTypes';
@@ -13,6 +13,8 @@ import { checkSnippetValue } from './snippet';
 
 /** The ops addressing a sequence element. */
 export type SeqOp = Extract<Op, { op: 'moveItem' | 'duplicateItem' | 'insertItem' | 'removeItem' }>;
+
+const COPY_REFUSAL = 'an alias in the copy would point at another YAML anchor than in the original';
 
 /** Apply one sequence op in place. */
 export function applySeqOp(doc: Document, op: SeqOp): OpResult {
@@ -36,7 +38,10 @@ export function applySeqOp(doc: Document, op: SeqOp): OpResult {
       // nodes as aliases, so a hostile alias bomb in the subtree cannot
       // detonate the way an unbounded `toJSON()` would. Collections in a
       // parsed document hold only nodes, so the cast is total here.
-      const copy = (items[op.index] as Node).clone();
+      const copy = copyWithOwnAnchors(doc, items[op.index] as Node);
+      if (copy === undefined) {
+        return fail('aliased', COPY_REFUSAL);
+      }
       items.splice(op.index + 1, 0, copy);
       return OK;
     }

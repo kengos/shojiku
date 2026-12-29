@@ -614,8 +614,8 @@ spellings name one (an ellipse's `anchor`, a line endpoint's `item`).
 Uniqueness is a DESIGNER rule (the engine has none): every write the
 Designer UI makes that could leave two nodes sharing an id — the name field,
 ⌘D, a saved-block insert, picking an unnamed anchor target — goes through
-here. Copilot replies are raw ops
-(`duplicateItem` clones verbatim) that the user reviews before applying.
+here. Copilot replies are raw ops (`duplicateItem` keeps the copy's ids; only its
+YAML anchors are renamed) that the user reviews before applying.
 
 - `ids/walk.ts` — the bounded walk (own-property reads, the layer tree's
   descent and depth cap, `MAX_ID_WALK_NODES` budget → `truncated`) yielding
