@@ -49,11 +49,21 @@ function Update({ onClose = vi.fn() }: { readonly onClose?: () => void }) {
         current={{ kind: 'date', pattern: 'yyyy.MM.dd' }}
       />
       <pre data-testid="doc">{editor.text}</pre>
+      <span data-testid="revision">{editor.revision}</span>
     </I18nProvider>
   );
 }
 
 describe('FormatForm', () => {
+  it('sends nothing for an edit that changed nothing, and closes', () => {
+    const onClose = vi.fn();
+    render(<Update onClose={onClose} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    // An empty batch would still count as an edit of the session.
+    expect(screen.getByTestId('revision').textContent).toBe('0');
+  });
+
   it('submits a create on Enter in the name field', async () => {
     render(<Create />);
     fireEvent.change(screen.getByLabelText('Pattern'), { target: { value: 'y' } });
@@ -127,6 +137,35 @@ describe('FormatForm', () => {
     expect(await screen.findByText('[yyyy.MM.dd]')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Pattern'), { target: { value: 'yyyy' } });
     expect(await screen.findByText('[yyyy]')).toBeTruthy();
+  });
+
+  it('stays open and says that the document refused, when `formats:` is no map', () => {
+    const onClose = vi.fn();
+    const source = `formats: [ stamp ]\n${BARE}`;
+    render(<Create source={source} onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText('Pattern'), { target: { value: 'y' } });
+    const name = screen.getByLabelText('Format name') as HTMLInputElement;
+    fireEvent.change(name, { target: { value: 'closing' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('status').textContent).toBe(
+      'Nothing was changed: the document did not accept this edit.',
+    );
+    expect(onClose).not.toHaveBeenCalled();
+    expect(name.value).toBe('closing');
+    expect(doc()).toBe(source);
+  });
+
+  it("says the newest reason, the plan's after the document's", () => {
+    const onClose = vi.fn();
+    render(<Create source={`formats: [ stamp ]\n${BARE}`} onClose={onClose} />);
+    fireEvent.change(screen.getByLabelText('Pattern'), { target: { value: 'y' } });
+    const name = screen.getByLabelText('Format name');
+    fireEvent.change(name, { target: { value: 'closing' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    fireEvent.change(name, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole('status').textContent).toBe('Enter a format name.');
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

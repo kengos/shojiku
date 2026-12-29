@@ -13,6 +13,7 @@
 // user has moved on).
 
 import { useCallback, useEffect, useState } from 'react';
+import { EDIT_REFUSAL_KEY } from '../editor/editRefusal';
 import type { DocumentEditor } from '../editor/useEditor';
 import type { CopyRefusal } from '../ids/copyIds';
 
@@ -29,7 +30,7 @@ export function useEditNotice({
 }: Pick<DocumentEditor<unknown, unknown>, 'subscribe' | 'subscribeRefused'>): EditNotice {
   const [editNotice, setEditNotice] = useState<string | null>(null);
   useEffect(() => subscribe(() => setEditNotice(null)), [subscribe]);
-  const refuseAliased = useCallback(() => setEditNotice('edit.notice.aliased'), []);
+  const refuseAliased = useCallback(() => setEditNotice(EDIT_REFUSAL_KEY.aliased), []);
   useEffect(
     () =>
       subscribeRefused((error) => {

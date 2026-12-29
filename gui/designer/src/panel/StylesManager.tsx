@@ -14,6 +14,7 @@
 // flows — is `panel/StyleRow`.
 
 import { useState } from 'react';
+import { refusalKeyUnderBar } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import type { StyleUsage } from '../styles/usage';
@@ -21,7 +22,7 @@ import { BTN, SECTION_TITLE } from '../ui/chrome';
 import { IconPlus } from '../ui/icons';
 import { StyleForm } from './StyleForm';
 import { type RowMode, StyleRow } from './StyleRow';
-import { REFUSAL_MESSAGE_KEY, type StyleOpPlan, type StyleOpRefusal } from './stylePlan';
+import { REFUSAL_MESSAGE_KEY, type StyleOpPlan } from './stylePlan';
 import { deleteStyleOps, renameStyleOps } from './styleRefOps';
 import { readStylesView, type StyleEntry } from './stylesModel';
 
@@ -52,7 +53,7 @@ export function StylesManager({
   titled = true,
 }: StylesManagerProps) {
   const { t } = useI18n();
-  const [notice, setNotice] = useState<StyleOpRefusal | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [open, setOpen] = useState<{ readonly name: string; readonly mode: RowMode } | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
 
@@ -64,10 +65,17 @@ export function StylesManager({
 
   const run = (plan: StyleOpPlan, onDone: () => void) => {
     if (!plan.ok) {
-      setNotice(plan.reason);
+      setNotice(REFUSAL_MESSAGE_KEY[plan.reason]);
       return;
     }
-    controller.applyAll(plan.ops);
+    const result = controller.applyAll(plan.ops);
+    if (!result.ok) {
+      // A refused edit leaves the row open with what was typed. The bar above
+      // the view names an alias (`hooks/useEditNotice`); the line here says
+      // any other reason.
+      setNotice(refusalKeyUnderBar(result.error.code));
+      return;
+    }
     setNotice(null);
     onDone();
   };
@@ -91,7 +99,7 @@ export function StylesManager({
       {titled ? <h3 className={SECTION_TITLE}>{t('styles.title')}</h3> : null}
       {notice !== null ? (
         <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-          {t(REFUSAL_MESSAGE_KEY[notice])}
+          {t(notice)}
         </output>
       ) : null}
       <div>

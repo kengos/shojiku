@@ -255,6 +255,7 @@ export const fil: LanguageCatalog = {
       'Walang naidagdag: masyadong malaki o kumplikado ang bahaging ito para masuri kung may dobleng pangalan.',
     'edit.notice.aliased':
       'Walang nabago: may kahati itong value sa ibang bahagi sa pamamagitan ng YAML alias.',
+    'edit.notice.refused': 'Walang nabago: hindi tinanggap ng dokumento ang edit na ito.',
     'panel.id.label': 'Pangalan (ID)',
     'panel.id.placeholder': 'Hindi nakatakda',
     'panel.id.help':

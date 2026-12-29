@@ -237,6 +237,7 @@ export const hi: LanguageCatalog = {
     'copy.notice.unreadable': 'कुछ नहीं जोड़ा गया: यह हिस्सा डुप्लिकेट नाम जाँचने के लिए बहुत बड़ा या जटिल है।',
     'edit.notice.aliased':
       'कुछ नहीं बदला गया: यह YAML एलियास के ज़रिए किसी दूसरे हिस्से के साथ मान साझा करता है।',
+    'edit.notice.refused': 'कुछ नहीं बदला गया: दस्तावेज़ ने यह संपादन स्वीकार नहीं किया।',
     'panel.id.label': 'नाम (ID)',
     'panel.id.placeholder': 'सेट नहीं',
     'panel.id.help':

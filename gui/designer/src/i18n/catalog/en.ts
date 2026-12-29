@@ -478,6 +478,7 @@ export const en: LanguageCatalog = {
       'Nothing was added: this part is too large or complex to check for duplicate names.',
     'edit.notice.aliased':
       'Nothing was changed: this shares a value with another part through a YAML alias.',
+    'edit.notice.refused': 'Nothing was changed: the document did not accept this edit.',
     'panel.id.label': 'Name (ID)',
     'panel.id.placeholder': 'Not set',
     'panel.id.help':
