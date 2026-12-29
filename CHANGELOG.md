@@ -141,6 +141,11 @@ platform binaries.
   `prepare_assets_injected` of `shojiku-image` return each distinct
   diagnostic once. With 1,000 or fewer of each and no image error, what a
   render, preview or inspect returns does not change.
+- `validate` reports the first 1,000 places where params do not fit the
+  definitions, and so do the diagnostics that a render, preview or inspect
+  returns. When there are more, one `params_findings_omitted` warning follows
+  them; its `count` is the number found after the first 1,000. With 1,000 or
+  fewer, nothing changes.
 - **A name in a template has at most 1,000 characters.** This holds for data
   keys, ids, format and style names, patterns, font families, colors and
   currency codes; docs/engine/template.md lists every field. A data key is
@@ -158,11 +163,6 @@ platform binaries.
   `resolve_edges` and `ResolvedBox::resolve`) take `&mut impl DiagnosticSink`,
   a new trait of `shojiku-diagnostics`, where they took `&mut Diagnostics`.
   Passing `&mut Diagnostics` still works.
-- `validate` reports the first 1,000 places where params do not fit the
-  definitions, and so do the diagnostics that a render, preview or inspect
-  returns. When there are more, one `params_findings_omitted` warning follows
-  them; its `count` is the number found after the first 1,000. With 1,000 or
-  fewer, nothing changes.
 - A definitions file with a key path (the names joined with `.`, such as
   `order.lines.name`) longer than 1,000 characters is now a `parse_error`, in
   `validate` and in a render.

@@ -66,11 +66,6 @@ follows them. Its `count` leaves out a finding equal to a reported one; equal
 findings that were not reported are each counted. What validation finds in
 definitions and in params does not count towards either limit.
 
-Params have a limit of their own: the first 1000 problems are reported, and one
-`params_findings_omitted` follows them. Its `count` is the number found after
-the first 1000, taken before equal diagnostics are collapsed, so unlike the
-template's it can count a finding equal to a reported one.
-
 The layout has the same two limits for what it finds itself, and
 `layout_findings_omitted` counts the rest in the same way: a key that is
 missing in every row is reported once, and when it is past the limit it is
@@ -81,6 +76,11 @@ counts the rest in the same way: a problem that several rows share is
 reported once, and when it is past the limit it is counted once for each row.
 A `cell_image_assets_capped` found after the first 1000 warnings is counted
 there and not listed.
+
+Params have a limit of their own: the first 1000 problems are reported, and
+one `params_findings_omitted` follows them. Its `count` is the number found
+after the first 1000, taken before equal diagnostics are collapsed, so unlike
+the template's it can count a finding equal to a reported one.
 
 A render, preview or inspect lists what validation reported, then what
 preparing the images reported and then what the layout reported, each finding

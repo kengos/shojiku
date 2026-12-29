@@ -1287,7 +1287,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `template_findings_omitted` counts the rest; findings in definitions and
   params are not part of that limit. Preparing the images and the layout each
   have the same limit for what they find, counted by
-  `asset_findings_omitted` and `layout_findings_omitted`. Capability keys: `diagnostics.args`,
+  `asset_findings_omitted` and `layout_findings_omitted`. Params have their
+  own limit of 1000, counted by `params_findings_omitted`. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;
