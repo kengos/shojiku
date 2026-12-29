@@ -9,7 +9,7 @@
 //! convention), and `textSpacingTrim` in the arrangement itself. Kinsoku
 //! (`lineBreak`) shares the horizontal prohibition sets.
 
-use crate::engine::overflow::{exceeds, fit_count};
+use crate::fit::{exceeds, fit_count};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use shojiku_core::TextOverflow;

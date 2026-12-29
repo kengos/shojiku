@@ -11,7 +11,7 @@
 //! `clip` is honored, `shrink`/`ellipsis` warn `span_overflow_unsupported`
 //! and behave like `visible`.
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans_hung};

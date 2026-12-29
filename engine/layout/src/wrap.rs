@@ -20,6 +20,8 @@ mod thai_tests;
 #[cfg(test)]
 mod vertical_tests;
 #[cfg(test)]
+mod width_limit_tests;
+#[cfg(test)]
 mod zh_tests;
 
 pub(crate) use kinsoku::{is_comma_full_stop, no_line_end, no_line_start};
@@ -46,7 +48,7 @@ fn is_cjk(c: char) -> bool {
 }
 
 /// Wraps `text` to fit `max_width` pt at `size` pt, splitting paragraphs on
-/// `\n`. `letter_spacing` (pt, may be negative) widens every measured
+/// `\n`. A line may be up to 0.01pt wider than `max_width`. `letter_spacing` (pt, may be negative) widens every measured
 /// advance, matching [`FontFace::text_width`]. A token wider than the whole
 /// line is hard-broken per char. When `line_break` is
 /// [`LineBreak::Normal`], kinsoku is applied per paragraph after wrapping;
