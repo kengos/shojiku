@@ -101,7 +101,8 @@ the read side, never the reverse.
   `page_number`, `page_break` or repeat, several of which have no `box` on the
   wire, so a flex key on one is a parse error) and the grid column each would
   ask for (`trackFor`: its `w`, its weight as `"<n>fr"`, `"1fr"` for a kind the
-  engine cannot measure (`UNMEASURED_TYPES`), else `"auto"`).
+  engine cannot measure (`UNMEASURED_TYPES`, or a text whose own `style` is
+  `vertical_rl`), else `"auto"`).
   Both sets pinned to the engine source by `layoutWire.test.ts`.
 - `panel/layoutModeOps.ts` — the edits that change SEVERAL keys as one batch
   (one undo): `modeSwitchOps` (row / stack / grid, never deleting or

@@ -144,6 +144,25 @@ describe('modeSwitchOps — to a grid, as a column-track list', () => {
     });
   });
 
+  it('gives a text written vertically a share, and a horizontal one its content width', () => {
+    const vertical = { writingMode: 'vertical_rl' };
+    const ops = switchWith(
+      container({ direction: 'row' }, [
+        { type: 'text', style: vertical, spans: [{ text: 'a' }] },
+        { type: 'text', style: vertical, text: 't' },
+        { type: 'text', style: { writingMode: 'horizontal_tb' }, spans: [{ text: 'a' }] },
+        // As with the unmeasured kinds, an authored weight wins.
+        { type: 'text', style: vertical, text: 't', box: { flexGrow: 0 } },
+        // Only a text's width depends on its writing direction.
+        { type: 'checkbox', style: vertical },
+      ]),
+      PATH,
+      'grid',
+      LIST,
+    );
+    expect(columnsOf(ops)).toMatchObject({ value: ['1fr', '1fr', 'auto', 'auto', 'auto'] });
+  });
+
   it('lists only the children laid out by flex, and at most the engine track cap', () => {
     const ops = switchWith(
       container({ direction: 'row' }, [text({ x: 2 }), line, text({ w: 10 })]),
