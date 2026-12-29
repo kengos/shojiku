@@ -4,7 +4,8 @@
 // asked of the REAL wasm engine (never a mock): the longest `enum`, the
 // `(type, format)` → field-type table and the labels-ignored rule on it, what a
 // `precision` may be, the keys of a declared display format, and the field-type
-// names a template format may not take. The engine reads definitions with a crate
+// names a template format may not take. The types of a field are read from the
+// engine's key catalog. The engine reads definitions with a crate
 // from another repository, so there is no source here to compare a copy with;
 // what the engine answers is the reference.
 // A format the engine learns that `FORMATS` below does not list goes unseen:
@@ -13,6 +14,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { enumValues } from '@shojiku/designer-core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { MAX_ENUM_VALUES } from '../data/enumModel';
 import { engineFieldType, memberMismatch } from '../data/enumRules';
@@ -40,6 +42,8 @@ async function loadModule(): Promise<WasmModule> {
 }
 
 const TEMPLATE = 'sections: { body: { type: flow, items: [] } }';
+
+type Member = string | number | boolean;
 
 let transport: EngineTransport;
 
@@ -73,8 +77,9 @@ describe('the longest enum', () => {
   });
 });
 
+const TYPES = enumValues('SchemaType');
+
 describe('the field type of (type, format)', () => {
-  const TYPES = ['string', 'number', 'integer', 'boolean', 'object', 'array'];
   const FORMATS = [
     ...['', 'date', 'date-time', 'image', 'currency', 'percentage', 'quantity'],
     // Formats of OpenAPI and hints the engine has no field type for.
@@ -109,20 +114,27 @@ describe('the field type of (type, format)', () => {
 });
 
 describe('a member of another type', () => {
+  // A member of each type that holds one, and the same value in another type.
+  const EXAMPLES: Readonly<Record<string, readonly [Member, Member]>> = {
+    string: ['1', 1],
+    number: [1, '1'],
+    integer: [2, '2'],
+    boolean: [true, 'true'],
+  };
+
+  it('has an example for every type that holds members', () => {
+    const holding = TYPES.filter((type) => type !== 'object' && type !== 'array');
+    expect(Object.keys(EXAMPLES).sort()).toEqual([...holding].sort());
+  });
+
   it('is matched by no value of the field, which `memberMismatch` flags', async () => {
-    const said = async (type: string, member: string | number | boolean, value: unknown) => {
+    const said = async (type: string, member: Member, value: unknown) => {
       const schema = { type: 'object', properties: { f: { type, enum: [member] } } };
       const params = JSON.stringify({ f: value });
       const { items } = await transport.validate(TEMPLATE, params, JSON.stringify(schema));
       return items.some((d) => d.code === 'params_enum_mismatch');
     };
-    const cases = [
-      ['string', '1', 1],
-      ['number', 1, '1'],
-      ['integer', 2, '2'],
-      ['boolean', true, 'true'],
-    ] as const;
-    for (const [type, own, other] of cases) {
+    for (const [type, [own, other]] of Object.entries(EXAMPLES)) {
       expect([memberMismatch(type, own), await said(type, own, own)], type).toEqual([false, false]);
       expect([memberMismatch(type, other), await said(type, other, own)], type).toEqual([
         true,

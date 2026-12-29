@@ -776,7 +776,8 @@ services/props; nothing in the component reads the singleton.
 - `src/integration/definitionsMirrors.test.ts` — the facts about definitions
   the editor keeps a copy of (`MAX_ENUM_VALUES`, `engineFieldType`, the
   labels-ignored rule, a `u32` `precision`, a display format's keys), each
-  asked of the real engine. The engine reads definitions with the crate
+  asked of the real engine, for every field type the key catalog lists
+  (`SchemaType`). The engine reads definitions with the crate
   `docdefs`, so there is no source in this repository to compare with.
 - `vitest.setup.ts` — jsdom RTL setup: auto-cleanup, `ImageData`/
   `getContext` shims, no-op pointer capture and

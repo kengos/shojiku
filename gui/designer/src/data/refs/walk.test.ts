@@ -267,6 +267,15 @@ describe('readDataRefs — one case per carrier', () => {
     ]);
   });
 
+  it('no text is read from a list with no data, or from a type that takes no `text` key', () => {
+    expect(shape('      - type: list\n        text: "{a}"\n')).toEqual([]);
+    expect(shape('      - type: rect\n        text: "{a}"\n')).toEqual([]);
+    const repeat = shape(
+      '      - type: repeat\n        data: { key: notes }\n        text: "{a}"\n',
+    );
+    expect(repeat.map((ref) => [ref.spelled, ref.carrier])).toEqual([['notes', 'source']]);
+  });
+
   it('a list inside a table cell joins the row frame; a nested repeat or table is read from the root', () => {
     const refs = shape(
       [

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type CatalogNode, defNode, defs, itemBranch, type ObjectNode } from './defs';
+import { enumValues } from './enumValues';
 import type { CatalogField, FieldSpec } from './fieldKinds';
 import { fieldSpec, MAX_SPEC_DEPTH } from './fieldSpec';
 
@@ -33,6 +34,42 @@ describe('fieldSpec — one kind per catalog shape', () => {
       kind: 'enum',
       values: ['normal', 'strict', 'loose', 'anywhere'],
     });
+  });
+
+  it('reads a choice written partly as `enum` and partly as consts as enum', () => {
+    expect(spec({ $ref: '#/$defs/JustifyContent' })).toEqual({
+      kind: 'enum',
+      values: ['start', 'center', 'end', 'space_between', 'space_around', 'space_evenly'],
+    });
+    expect(spec({ $ref: '#/$defs/AlignItems' })).toEqual({
+      kind: 'enum',
+      values: ['start', 'center', 'end', 'stretch', 'baseline'],
+    });
+  });
+
+  it('reads a union with a number or a map among its arms as opaque', () => {
+    expect(spec({ $ref: '#/$defs/PageSize' })).toEqual({ kind: 'opaque' });
+    expect(spec({ $ref: '#/$defs/FlexBasis' })).toEqual({ kind: 'opaque' });
+  });
+
+  it('offers the same choices as `enumValues` for every shape in the catalog', () => {
+    const notEnum: string[] = [];
+    for (const name of Object.keys(defs())) {
+      const found = fieldSpec({ $ref: `#/$defs/${name}` }, NONE);
+      if (found.kind === 'enum') {
+        expect(found.values, name).toEqual(enumValues(name));
+      } else if (enumValues(name).length > 0) {
+        notEnum.push(name);
+      }
+    }
+    // Each of these also takes something a list of strings cannot hold.
+    expect(notEnum.sort()).toEqual([
+      'EdgeValue',
+      'FlexBasis',
+      'GridTrack',
+      'PageSize',
+      'TextCombineUpright',
+    ]);
   });
 
   it('reads a $ref to Length as length, with the referring node bounds', () => {

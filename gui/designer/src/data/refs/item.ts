@@ -17,8 +17,6 @@ import { record } from '../../wire/record';
 import { recordInline, recordWhole, type Sink, type Site } from './collect';
 import type { Carrier, RefOwner } from './types';
 
-const TEXT_TYPES = new Set(['text', 'qr_code', 'char_grid']);
-
 /** The frame a binding resolves under. */
 export function frameOf(binding: unknown, ambient: readonly string[]): readonly string[] {
   return bindingScope(binding, '') === null ? [] : ambient;
@@ -61,7 +59,8 @@ export function itemSurfaces(
   recordWhole(sink, at(mark?.data), path, ['mark', 'data', 'key'], bindingKey(mark?.data), 'mark');
   const rows = rowFrame(type, item.data, ambient);
   const entry = type === 'list' ? rows : null;
-  if (TEXT_TYPES.has(type)) {
+  // A list reads its `text` per entry, below.
+  if (type !== 'list' && itemKeyFacts(type, 'text') !== undefined) {
     recordInline(sink, site, path, ['text'], item.text, 'inline');
   }
   if (entry !== null) {

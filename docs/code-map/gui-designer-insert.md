@@ -715,8 +715,8 @@ and `edit.ts` both import `model.ts` and never each other.
   item's `shadow` declaration names — and `RefIndex {refs, truncated}`,
   `MAX_REF_ITEMS`, `DOCUMENT_OWNER`), `walk.ts` (`readDataRefs`: all three
   bands + `document:`, item recursion and frames, depth / item bounds),
-  `item.ts` (one item's own surfaces: data, visible, text mark, text / link
-  of the interpolating types, spans, `bindings:` declarations; a `list`
+  `item.ts` (one item's own surfaces: data, visible, text mark, `text` / `link`
+  of the types that take the key in the key catalog, spans, `bindings:` declarations; a `list`
   inside rows joins them while any other source is read from the root, as
   the engine checks it; a list's
   entry frame), `table.ts` (columns' data + label, row conditions,

@@ -11,12 +11,13 @@ import { isString } from './fieldKinds';
  * Empty for a shape that names no values and for a name the catalog lacks. */
 export function enumValues(name: string): readonly string[] {
   const node = defNode(`#/$defs/${name}`);
-  return node === undefined ? [] : valuesOf(node).filter(isString);
+  return node === undefined ? [] : choiceValues(node).filter(isString);
 }
 
-/** A choice is written as one `enum` list, as one `const` per value (which
+/** The values each arm of `node` names, `undefined` for an arm that names
+ * none. A choice is written as one `enum` list, as one `const` per value (which
  * lets each value carry a description), or as a mix of the two. An arm of any
  * other shape, such as the map a custom page size takes, names no value. */
-function valuesOf(node: CatalogNode): readonly unknown[] {
-  return node.enum ?? node.oneOf?.flatMap(valuesOf) ?? [node.const];
+export function choiceValues(node: CatalogNode): readonly unknown[] {
+  return node.enum ?? node.oneOf?.flatMap(choiceValues) ?? [node.const];
 }

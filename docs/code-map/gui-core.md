@@ -227,7 +227,7 @@ files and `e2e/` excluded, with NO waiver list.
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
-    node, `undefined` for an unknown or prototype-only name), `surfaceNodes(surface)`
+    node, `undefined` for an unknown or prototype-only name), `isRequired(node, key)`, `surfaceNodes(surface)`
     (the nodes whose keywords narrow the style keys of a `StyleSurface` = an
     item of a `type`, with `spans: true` for a text that holds at least one, or
     a `span`; a text with spans has two, the item's and its `spans` key's) and
@@ -237,6 +237,8 @@ files and `e2e/` excluded, with NO waiver list.
     however the shape is written (one `enum`, a `const` per value, or a mix);
     empty for a shape that names no values and for an unknown name. Every
     designer control that offers an engine choice reads its list here.
+    `choiceValues(node)` is the one reading of those forms; `fieldSpec` uses
+    it too, and reads a node as `enum` only when every value is a string.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemTakesStyle(type, key)`.
