@@ -214,7 +214,7 @@ sections:
     items: []
 "#;
     let err = parse_template(bad).expect_err("non-finite must be rejected");
-    assert!(err.to_string().contains("non-finite"), "got: {err}");
+    assert!(err.to_string().contains("is not finite"), "got: {err}");
 }
 
 #[test]
@@ -231,7 +231,7 @@ sections:
         style: { fontSize: .nan, lineHeight: .inf }
 "#;
     let err = parse_template(bad).expect_err("non-finite style must be rejected");
-    assert!(err.to_string().contains("non-finite"), "got: {err}");
+    assert!(err.to_string().contains("is not finite"), "got: {err}");
 }
 
 #[test]
@@ -252,8 +252,8 @@ sections:
 #[test]
 fn an_oversize_template_is_refused_before_either_parse() {
     // The fixture is BOTH oversize and syntactically broken. If the size
-    // check ran after the YAML parse we would get `Parse`; getting
-    // `TooLarge` is what proves the bound sits ahead of the reads — and
+    // check ran after the YAML parse we would get `Syntax`; getting
+    // `OverLimit` is what proves the bound sits ahead of the reads — and
     // the template parse reads the source TWICE, so a bound applied later
     // would already have paid the cost it exists to avoid.
     let oversize = format!("sections: [unterminated\n{}", "#".repeat(MAX_INPUT_BYTES));
@@ -261,8 +261,9 @@ fn an_oversize_template_is_refused_before_either_parse() {
     assert!(
         matches!(
             err,
-            CoreError::TooLarge {
+            CoreError::OverLimit {
                 what: "template",
+                limit: crate::Limit::InputBytes,
                 ..
             }
         ),

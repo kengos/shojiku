@@ -5,33 +5,55 @@
 //! (whose grammar is template box paths).
 
 use docdefs::Definitions;
-use docdefs::{Bound, Counted, Finding, check_definitions, check_params_within};
+use docdefs::{Bound, Counted, Finding, Findings, check_definitions, check_params};
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
 
-/// The most params findings listed; one more diagnostic counts the rest.
-const MAX_PARAMS_FINDINGS: usize = 1000;
+/// The most findings listed of definitions, and the most of params; one more
+/// diagnostic counts the rest of each.
+const MAX_FINDINGS: usize = 1000;
 
-/// Warns about each declaration of the schema that has no effect.
+/// Warns about each declaration of the schema that has no effect, up to
+/// [`MAX_FINDINGS`] of them.
 pub(super) fn check_definitions_quality(defs: &Definitions, diags: &mut Diagnostics) {
-    check_definitions(defs, &mut |finding| diags.push(diagnostic(finding)));
+    let findings = check_definitions(defs, MAX_FINDINGS);
+    report(findings, Code::DefinitionsFindingsOmitted, diags);
 }
 
 /// Warns about each place where the params do not fit the schema, up to
-/// [`MAX_PARAMS_FINDINGS`] of them.
+/// [`MAX_FINDINGS`] of them.
 pub(super) fn check_params_schema(defs: &Definitions, params: &Value, diags: &mut Diagnostics) {
-    let checked = check_params_within(defs, params, MAX_PARAMS_FINDINGS, &mut |finding| {
-        diags.push(diagnostic(finding));
-    });
-    if checked.unreported > 0 {
-        diags.push(Diagnostic::new(Code::ParamsFindingsOmitted).arg("count", checked.unreported));
+    let findings = check_params(defs, params, MAX_FINDINGS);
+    report(findings, Code::ParamsFindingsOmitted, diags);
+}
+
+/// Lists what one check found, then counts under `omitted` what it did not
+/// report.
+fn report(findings: Findings, omitted: Code, diags: &mut Diagnostics) {
+    let found = findings.reported.into_iter().map(diagnostic).collect();
+    list(found, findings.unreported, omitted, diags);
+}
+
+/// A finding without a diagnostic counts as one that is not listed.
+fn list(found: Vec<Option<Diagnostic>>, unreported: u64, omitted: Code, diags: &mut Diagnostics) {
+    let unknown = found.iter().filter(|diag| diag.is_none()).count() as u64;
+    found
+        .into_iter()
+        .flatten()
+        .for_each(|diag| diags.push(diag));
+    let count = unreported.saturating_add(unknown);
+    if count > 0 {
+        diags.push(Diagnostic::new(omitted).arg("count", count));
     }
 }
 
-/// The diagnostic of one finding. A finding's text is the document's own;
-/// `arg` bounds and sanitizes it.
-fn diagnostic(finding: Finding) -> Diagnostic {
-    match finding {
+/// The diagnostic of one finding, or `None` for a kind this crate has no code
+/// for. A finding's text is the document's own; `arg` bounds and sanitizes it.
+fn diagnostic(finding: Finding) -> Option<Diagnostic> {
+    Some(match finding {
+        Finding::RootNotObject { actual } => {
+            Diagnostic::new(Code::ParamsNotObject).arg("actual", actual)
+        }
         Finding::FormatIgnored {
             key,
             format,
@@ -45,10 +67,6 @@ fn diagnostic(finding: Finding) -> Diagnostic {
                 .arg("key", key)
                 .arg("type", field_type.as_str())
         }
-        Finding::MissingRequired { key } => {
-            Diagnostic::new(Code::ParamsMissingRequired).arg("key", key)
-        }
-        Finding::UnknownKey { key } => Diagnostic::new(Code::ParamsUnknownKey).arg("key", key),
         Finding::TypeMismatch {
             key,
             expected,
@@ -79,8 +97,21 @@ fn diagnostic(finding: Finding) -> Diagnostic {
             .arg("value", value)
             .arg("relation", relation_words(bound))
             .arg("limit", limit),
-        Finding::EnumMismatch { key } => Diagnostic::new(Code::ParamsEnumMismatch).arg("key", key),
-    }
+        other => return keyed(other.code(), other.key()),
+    })
+}
+
+/// The diagnostic of a finding that is a key and nothing else, by the name
+/// docdefs gives the finding. `None` for a name this crate has no code for: a
+/// version of docdefs may add one.
+fn keyed(name: &str, key: &str) -> Option<Diagnostic> {
+    let code = match name {
+        "missing_required" => Code::ParamsMissingRequired,
+        "unknown_key" => Code::ParamsUnknownKey,
+        "enum_mismatch" => Code::ParamsEnumMismatch,
+        _ => return None,
+    };
+    Some(Diagnostic::new(code).arg("key", key))
 }
 
 /// The `kind` arg: what the length counts.
@@ -98,3 +129,6 @@ fn relation_words(bound: Bound) -> &'static str {
         Bound::Maximum => "above maximum",
     }
 }
+
+#[cfg(test)]
+mod tests;

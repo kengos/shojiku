@@ -139,11 +139,11 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 8 files / 887 lines; tests 7 files / 790 lines
+### `diagnostics` (L0) — 8 files / 889 lines; tests 7 files / 790 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
-- `src/code.rs` 284 ▲ — The closed diagnostic-code registry.
+- `src/code.rs` 286 ▲ — The closed diagnostic-code registry.
 - `src/collector.rs` 83 — Collecting diagnostics under a limit: which of them are kept, and how many are left out.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
 - `src/lib.rs` 228 — Structured diagnostics shared across the Shojiku engine.
@@ -179,13 +179,13 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 92 files / 11527 lines; tests 107 files / 16323 lines
+### `core` (L1) — 92 files / 11650 lines; tests 110 files / 16817 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
-- `src/error.rs` 184 — The crate error type for parsing untrusted input artifacts.
+- `src/error.rs` 273 ▲ — The crate error type for parsing untrusted input artifacts.
 - `src/facts.rs` 75 — The engine's per-key facts about the style wire, as data.
 - `src/facts/cascade.rs` 209 — Where layout looks for a style key next, when the style it is reading has no value for it.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
@@ -205,7 +205,7 @@ first sentence of its `//!` header.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
 - `src/lib.rs` 74 — Shojiku data model.
 - `src/limit.rs` 119 — The row type of a table of limits that a host can set, and the one check every such table shares.
-- `src/parse.rs` 45 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
+- `src/parse.rs` 44 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
 - `src/parse/locate.rs` 139 — Re-locates a template parse failure that the tagged-enum buffering cut short.
 - `src/parse/locate/variant.rs` 94 — The typed read of a buffered node's VARIANT struct: the one read that says where inside a `Body` or an `Item` serde failed.
 - `src/parse/nesting.rs` 117 — The template nesting bound, checked on the pass-1 tree before the typed parse reads the document.
@@ -253,7 +253,7 @@ first sentence of its `//!` header.
 - `src/template/version.rs` 43 — The template's own `version:` marker: a number or a text, kept as written.
 - `src/template/visibility.rs` 78 — Params-conditional visibility: the `visible:` key every item carries.
 - `src/testing.rs` 15 — What this crate's unit tests share.
-- `src/validate.rs` 265 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
+- `src/validate.rs` 266 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
 - `src/validate/bindings.rs` 255 — Per-item scalar binding checks: `data:` keys, interpolation segments, and their format variants.
 - `src/validate/bindings/cell.rs` 195 — Array-scoped binding checks for `repeat` cell / `repeat_flow` card / table `cell:` column contents: every `data:` key and `{{key}}` segment must be a declared field of the bound array group (table-column style) — unless the binding authors `scope: document`, which is checked against the top-level scalars instead.
 - `src/validate/bindings/decl.rs` 243 — Named binding declarations (`bindings:`): does each declaration point at a real key, can its name be referenced, is it actually used, and does it quietly shadow an ambient key of the same name?
@@ -268,7 +268,7 @@ first sentence of its `//!` header.
 - `src/validate/formats.rs` 56 — Presentation-defaults checks: the `formats:` registry (reserved names, size cap) and `defaults.formats` (inline patterns only make sense on date/datetime).
 - `src/validate/presence.rs` 223 — Presence-binding validation, for both surfaces that carry one: a form mark's `data:` and any item's `visible:`.
 - `src/validate/ruby.rs` 54 — Structural checks for text-item `ruby` readings: empty entries, the MAX_RUBY_ENTRIES cap, and the per-entry length cap.
-- `src/validate/schema.rs` 100 — Definitions-schema diagnostics: what [`docdefs`] finds in a definitions schema and in params against it, as diagnostics.
+- `src/validate/schema.rs` 134 — Definitions-schema diagnostics: what [`docdefs`] finds in a definitions schema and in params against it, as diagnostics.
 - `src/validate/shapes.rs` 51 — Shape-style checks: inert style keys on the inline style of `rect`/ `ellipse`/`checkbox`/text `mark` items (`shape_style_ignored`) — each shape paints with only part of the box-decoration subset of [`Style`] (`crate::facts::painted_by`).
 - `src/validate/spans.rs` 65 — Structural checks for rich-text `spans`: content exclusivity, the MAX_SPANS cap, and span-inapplicable style keys.
 - `src/validate/styles.rs` 156 — `styleNames` cross-checks against the named-style registry, with the MAX_STYLES / MAX_STYLE_NAMES sanity caps.
@@ -291,7 +291,7 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 23 files / 2701 lines; tests 27 files / 4806 lines
+### `formatter` (L2) — 23 files / 2701 lines; tests 27 files / 4810 lines
 
 - `src/format.rs` 237 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
@@ -551,7 +551,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 54 files / 6763 lines; tests 62 files / 10201 lines
+### `authoring` (L5) — 54 files / 6763 lines; tests 63 files / 10395 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).

@@ -34,8 +34,7 @@ pub(crate) fn parse_template_checked<T: DeserializeOwned>(input: &str) -> Result
     doc.typed()
         .map_err(|err| match locate::item_fault(doc.tree(), &err) {
             Some(found) => CoreError::in_item("template", err, found),
-            // A typed read is never refused for size, so no byte count is read.
-            None => CoreError::from_yaml("template", 0, err),
+            None => CoreError::from_yaml("template", err),
         })
 }
 

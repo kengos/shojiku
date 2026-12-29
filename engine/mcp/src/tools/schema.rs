@@ -12,7 +12,7 @@ pub(crate) fn descriptors() -> Value {
     json!([
         {
             "name": "validate",
-            "description": "Validate definitions/template/params and return the diagnostics as JSON (parse errors surface as diagnostics too). Of the template, at most the first 1000 errors and 1000 warnings are listed; `template_findings_omitted` counts the rest. Of params, the first 1000 problems are listed; `params_findings_omitted` counts the rest.",
+            "description": "Validate definitions/template/params and return the diagnostics as JSON (parse errors surface as diagnostics too). Of the template, at most the first 1000 errors and 1000 warnings are listed; `template_findings_omitted` counts the rest. Of definitions and of params, the first 1000 problems each are listed; `definitions_findings_omitted` and `params_findings_omitted` count the rest.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -28,7 +28,7 @@ pub(crate) fn descriptors() -> Value {
         },
         {
             "name": "render_preview",
-            "description": "Lay out and rasterize the document; returns one PNG image per page followed by the diagnostics JSON. The layout tree/boxes for the same inputs are retrievable via inspect_layout. At most the first 1000 errors and 1000 warnings of the template, as many of the images and as many of the layout are listed; `template_findings_omitted`, `asset_findings_omitted` and `layout_findings_omitted` count the rest. Of params, the first 1000 problems are listed; `params_findings_omitted` counts the rest.",
+            "description": "Lay out and rasterize the document; returns one PNG image per page followed by the diagnostics JSON. The layout tree/boxes for the same inputs are retrievable via inspect_layout. At most the first 1000 errors and 1000 warnings of the template, as many of the images and as many of the layout are listed; `template_findings_omitted`, `asset_findings_omitted` and `layout_findings_omitted` count the rest. Of definitions and of params, the first 1000 problems each are listed; `definitions_findings_omitted` and `params_findings_omitted` count the rest.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -51,7 +51,7 @@ pub(crate) fn descriptors() -> Value {
         },
         {
             "name": "inspect_layout",
-            "description": "Lay out the document and return the inspect envelope (engine info, layout tree, path-addressed boxes for every item, page margins) followed by the diagnostics JSON. At most the first 1000 errors and 1000 warnings of the template, as many of the images and as many of the layout are listed; `template_findings_omitted`, `asset_findings_omitted` and `layout_findings_omitted` count the rest. Of params, the first 1000 problems are listed; `params_findings_omitted` counts the rest.",
+            "description": "Lay out the document and return the inspect envelope (engine info, layout tree, path-addressed boxes for every item, page margins) followed by the diagnostics JSON. At most the first 1000 errors and 1000 warnings of the template, as many of the images and as many of the layout are listed; `template_findings_omitted`, `asset_findings_omitted` and `layout_findings_omitted` count the rest. Of definitions and of params, the first 1000 problems each are listed; `definitions_findings_omitted` and `params_findings_omitted` count the rest.",
             "inputSchema": {
                 "type": "object",
                 "properties": {

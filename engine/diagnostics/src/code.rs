@@ -123,6 +123,7 @@ diagnostic_codes! {
     DocumentMetadataControlChars = "document_metadata_control_chars", Warning, Data, "`document.{key}` contains control characters; it is not written to the PDF";
     DocumentMetadataTooLong = "document_metadata_too_long", Warning, Data, "`document.{key}` is over {max} bytes; it is not written to the PDF";
     InvalidDocumentLanguage = "invalid_document_language", Warning, Data, "`document.{key}` is not a language tag (only A-Z a-z 0-9 and `-`); it is not written to the PDF";
+    ParamsNotObject = "params_not_object", Warning, Data, "params are not an object but {actual}; nothing in them was checked against the definitions";
     ParamsMissingRequired = "params_missing_required", Warning, Data, "params do not contain required key `{key}`";
     ParamsTypeMismatch = "params_type_mismatch", Warning, Data, "`{key}` expects {expected}, got {actual}";
     ParamsOutOfRange = "params_out_of_range", Warning, Data, "`{key}` value {value} is {relation} {limit}";
@@ -132,6 +133,7 @@ diagnostic_codes! {
     ParamsFindingsOmitted = "params_findings_omitted", Warning, Data, "{count} more problems in params are not listed";
     DefinitionsFormatIgnored = "definitions_format_ignored", Warning, Data, "`{key}`: format `{format}` does not apply to type `{type}`; treated as plain {type}";
     DefinitionsEnumLabelsIgnored = "definitions_enum_labels_ignored", Warning, Data, "`{key}`: `enum` value labels apply to plain text fields only; `{type}` values render unlabeled";
+    DefinitionsFindingsOmitted = "definitions_findings_omitted", Warning, Data, "{count} more problems in definitions are not listed";
 
     // Style — style registry, named styles, spans.
     SpanContentConflict = "span_content_conflict", Warning, Style, "conflicting content keys on this item; {winner} takes precedence";

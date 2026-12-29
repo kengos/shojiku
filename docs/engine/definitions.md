@@ -176,7 +176,14 @@ blanks are the placeholder feature's domain):
 `validate` reports the first 1000 of these. When it finds more, one
 `params_findings_omitted` follows them, and its `count` is the number found
 after the first 1000. Diagnostics with the same message are listed once, so
-the list can be shorter than 1000.
+the list can be shorter than 1000. The problems of the definitions themselves
+(`definitions_format_ignored`, `definitions_enum_labels_ignored`) have a limit
+of their own of 1000, and `definitions_findings_omitted` counts the rest in the
+same way.
+
+Params whose outermost value is a list, a string, a number or a boolean are not
+checked: one `params_not_object` says so. An empty file or `null` is checked as
+`{}`, so each `required` key at the top is missing.
 
 A **blank** value (`null` or `""` — the same predicate the blank-form
 placeholder uses) skips every check, whatever the declared type: a
@@ -261,6 +268,8 @@ schema, is a parse error.
 | `unknown_format` | display variant not declared for the field (validate) |
 | `definitions_format_ignored` | a known semantic `format` sits on a base type it does not apply to (validate) |
 | `definitions_enum_labels_ignored` | a labeled `enum` member on a field that is not plain text; its values render unlabeled (validate) |
+| `definitions_findings_omitted` | more than 1000 problems were found in definitions; `count` is the number found after the first 1000 (validate) |
+| `params_not_object` | the outermost value of params is a list, a string, a number or a boolean, so params were not checked (validate) |
 | `params_missing_required` | a `required` key is absent or `null` in params (validate) |
 | `params_type_mismatch` | a params value's JSON type differs from the declared type (validate) |
 | `params_out_of_range` | a number violates `minimum`/`maximum` (validate) |
@@ -271,7 +280,8 @@ schema, is a parse error.
 
 Params diagnostics carry their location in the `key` arg (`items[1].name`),
 never in `path` — the `path` field's grammar is template box paths.
-`params_findings_omitted` has no location.
+`params_not_object`, `params_findings_omitted` and
+`definitions_findings_omitted` have no location.
 
 ## See also
 

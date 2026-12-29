@@ -1,4 +1,7 @@
-//! Tests for the crate error type and its diagnostic mapping.
+//! Tests for the crate error type and its diagnostic mapping. What each kind
+//! of refusal says, from the parse entry points, is in `refusals`.
+
+mod refusals;
 
 use super::*;
 use shojiku_diagnostics::MAX_ECHO;
@@ -37,30 +40,14 @@ fn located_without_location_omits_line_and_column() {
 }
 
 #[test]
-fn non_finite_maps_to_its_own_code() {
-    let diag = CoreError::NonFinite("params").to_diagnostic();
-    assert_eq!(diag.code, "non_finite_number");
-    assert!(diag.message.contains("params"));
-}
-
-#[test]
-fn a_structural_yaml_error_degrades_to_parse_error() {
-    let input = "[unterminated";
-    let yaml = crate::yaml::parse(input).unwrap_err();
-    let diag = CoreError::from_yaml("template", input.len(), yaml).to_diagnostic();
-    assert_eq!(diag.code, "parse_error");
-    assert!(diag.args.contains_key("detail"));
-}
-
-#[test]
 fn a_hostile_yaml_document_cannot_blow_up_the_parse_message() {
     // The residual this cycle closes: a syntax/enum-variant failure on the
-    // direct `Parse` path used to render the raw serde message, which quotes
+    // direct syntax path used to render the raw serde message, which quotes
     // the offending token verbatim.
     let hostile = format!("[{}", "k".repeat(10_000));
     let refusal = crate::yaml::parse(&hostile).unwrap_err();
-    let err = CoreError::from_yaml("template", hostile.len(), refusal);
-    assert!(matches!(err, CoreError::Parse(_)), "{err:?}");
+    let err = CoreError::from_yaml("template", refusal);
+    assert!(matches!(err, CoreError::Syntax { .. }), "{err:?}");
     let message = err.to_string();
     assert!(
         message.chars().count() <= MAX_ECHO + 64,

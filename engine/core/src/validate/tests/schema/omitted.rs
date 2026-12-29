@@ -1,5 +1,5 @@
-//! The limit on the params diagnostics: what is listed, and the one
-//! diagnostic that counts the rest.
+//! The limit on the definitions diagnostics and the one on the params
+//! diagnostics: what is listed, and the one diagnostic that counts the rest.
 
 use super::*;
 
@@ -86,6 +86,81 @@ fn the_count_is_of_what_was_found_not_of_what_is_listed() {
                 { "count": 500.0 },
                 "500 more problems in params are not listed",
             ]),
+        ]
+    );
+}
+
+/// Definitions of a required text for each of `names`, whose `format` does not
+/// apply.
+fn formatted(names: &[String]) -> Definitions {
+    let fields: Vec<String> = names
+        .iter()
+        .map(|name| format!("  {name}: {{ type: string, format: currency }}\n"))
+        .collect();
+    let yaml = format!(
+        "type: object\nrequired: [{}]\nproperties:\n{}",
+        names.join(", "),
+        fields.concat()
+    );
+    parse_definitions(&yaml).expect("defs")
+}
+
+fn ignored(key: &str) -> serde_json::Value {
+    json!([
+        "definitions_format_ignored",
+        "warning",
+        { "key": key, "format": "currency", "type": "string" },
+        format!("`{key}`: format `currency` does not apply to type `string`; treated as plain string"),
+    ])
+}
+
+fn absent(key: &str) -> serde_json::Value {
+    json!([
+        "params_missing_required",
+        "warning",
+        { "key": key },
+        format!("params do not contain required key `{key}`"),
+    ])
+}
+
+fn omitted(code: &str, subject: &str, count: u32) -> serde_json::Value {
+    json!([
+        code,
+        "warning",
+        { "count": f64::from(count) },
+        format!("{count} more problems in {subject} are not listed"),
+    ])
+}
+
+#[test]
+fn each_document_has_its_thousand_and_its_own_count_after_it() {
+    let template = tpl("      - type: text\n        text: static\n");
+    for (count, rest) in [(1000, 0), (1001, 1), (1500, 500)] {
+        let names: Vec<String> = (0..count).map(|i| format!("f{i:04}")).collect();
+        let mut expected: Vec<_> = names[..1000].iter().map(|name| ignored(name)).collect();
+        if rest > 0 {
+            expected.push(omitted("definitions_findings_omitted", "definitions", rest));
+        }
+        expected.extend(names[..1000].iter().map(|name| absent(name)));
+        if rest > 0 {
+            expected.push(omitted("params_findings_omitted", "params", rest));
+        }
+        let found = validate(Some(&formatted(&names)), &template, Some(&json!({})));
+        assert_eq!(records(&found), expected);
+    }
+}
+
+#[test]
+fn the_count_of_definitions_is_of_what_was_found_not_of_what_is_listed() {
+    // Keys equal in their first 200 characters, which is what an arg holds.
+    let shown = "k".repeat(200);
+    let names: Vec<String> = (0..1500).map(|i| format!("{shown}{i:04}")).collect();
+    let template = tpl("      - type: text\n        text: static\n");
+    assert_eq!(
+        records(&validate(Some(&formatted(&names)), &template, None)),
+        vec![
+            ignored(&shown),
+            omitted("definitions_findings_omitted", "definitions", 500),
         ]
     );
 }

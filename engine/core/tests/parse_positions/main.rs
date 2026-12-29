@@ -5,10 +5,8 @@
 //! document (the file-name prefix picks the door), broken or at an edge a
 //! parser could read differently. `expected.txt` holds what its public entry
 //! point reports: `ok` for a document it accepts (with the JSON a params
-//! document was read as), and otherwise the error variant and, for a located
-//! failure, the path, the rejected key, the line and column — the fields the
-//! Designer's diagnostics and its "remove this key" quick-fix read — plus the
-//! message. The record is of what the doors DO, not of what they should do:
+//! document was read as), and otherwise the error variant and every
+//! field it carries. The record is of what the doors DO, not of what they should do:
 //! a case whose position is poor today is still recorded as it is.
 //!
 //! A deliberate change to a parse error rewrites `expected.txt`. On a
@@ -86,8 +84,36 @@ fn record(name: &str, result: &Result<Option<String>, CoreError>) -> String {
             },
             message = message.as_str(),
         ),
-        CoreError::Parse(message) => format!("parse\nmessage: {}", message.as_str()),
-        CoreError::NonFinite(what) => format!("non-finite {what}"),
+        CoreError::Syntax {
+            what,
+            line,
+            column,
+            message,
+        } => format!("syntax {what}\nline: {line}\ncolumn: {column}\nmessage: {message}"),
+        CoreError::OverLimit {
+            what,
+            limit,
+            most,
+            given,
+            path,
+            line,
+            column,
+            message,
+        } => format!(
+            "over-limit {what}\nlimit: {}\nmost: {most}\ngiven: {}\npath: {}\nline: {line}\ncolumn: {column}\nmessage: {message}",
+            limit.as_str(),
+            given.map_or("-".to_string(), |given| given.to_string()),
+            path.as_ref().map_or("-", |path| path.as_str()),
+        ),
+        CoreError::NonFinite {
+            what,
+            path,
+            line,
+            column,
+            message,
+        } => format!(
+            "non-finite {what}\npath: {path}\nline: {line}\ncolumn: {column}\nmessage: {message}"
+        ),
         other => format!("other\nmessage: {other}"),
     };
     format!("## {name}\n{body}\n")

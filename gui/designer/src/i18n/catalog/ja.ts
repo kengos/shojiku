@@ -67,6 +67,8 @@ export const ja: LanguageCatalog = {
     empty_link_url: 'リンク URL が空です。リンクは無視されました',
     unsupported_link_scheme:
       'リンク URL は制御文字を含まない http/https/mailto/tel である必要があります。リンクは無視されました',
+    params_not_object:
+      'params がオブジェクトではなく {actual} です。中身は definitions と照合していません',
     params_missing_required: 'params に必須キー `{key}` がありません',
     params_type_mismatch: '`{key}` は {expected} を期待しますが、{actual} が指定されています',
     params_out_of_range: '`{key}` の値 {value} は{relation} {limit} を超えています',
@@ -78,6 +80,8 @@ export const ja: LanguageCatalog = {
       '`{key}`: format `{format}` は type `{type}` には適用されません。素の {type} として扱われます',
     definitions_enum_labels_ignored:
       '`{key}`: `enum` の表示ラベルはテキスト項目にのみ適用されます。`{type}` の値はラベルなしで表示されます',
+    definitions_findings_omitted:
+      'definitions の問題がほかに {count} 件あります（一覧には表示していません）',
     span_content_conflict: 'この項目で内容キーが競合しています。{winner} が優先されます',
     empty_span: 'span に `text` も `data` もありません',
     empty_ruby_entry: 'ruby 項目には空でない `base` と `text` が必要です。項目をスキップしました',

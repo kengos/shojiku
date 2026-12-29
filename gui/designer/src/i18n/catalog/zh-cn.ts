@@ -54,6 +54,7 @@ export const zhCn: LanguageCatalog = {
     row_condition_scope_ignored: '`{key}`：`scope: document` 对行条件无效；键从每一行读取',
     empty_link_url: '链接 URL 为空；已丢弃链接',
     unsupported_link_scheme: '链接 URL 必须是不含控制字符的 http/https/mailto/tel；已丢弃链接',
+    params_not_object: 'params 不是对象，而是 {actual}；其中的内容均未按 definitions 检查',
     params_missing_required: 'params 缺少必需键 `{key}`',
     params_type_mismatch: '`{key}` 期望 {expected}，实际为 {actual}',
     params_out_of_range: '`{key}` 的值 {value} {relation} {limit}',
@@ -65,6 +66,7 @@ export const zhCn: LanguageCatalog = {
       '`{key}`：format `{format}` 不适用于 type `{type}`；按普通 {type} 处理',
     definitions_enum_labels_ignored:
       '`{key}`：`enum` 的显示标签仅适用于纯文本字段；`{type}` 的值不带标签显示',
+    definitions_findings_omitted: 'definitions 中还有 {count} 个问题未列出',
     span_content_conflict: '此项的内容键发生冲突；以 {winner} 为准',
     empty_span: 'span 既没有 `text` 也没有 `data`',
     empty_ruby_entry: 'ruby 项需要非空的 `base` 与 `text`；已跳过该项',

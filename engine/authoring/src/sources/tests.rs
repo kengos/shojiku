@@ -1,5 +1,9 @@
 //! Unit tests for source parsing/validation: the hard-error render path
 //! (`load_sources`) and the diagnostic-surfacing GUI path (`validate_strings`).
+//! What `validate_strings` reports of each kind of refusal, and of params that
+//! are no object, is in `reports`.
+
+mod reports;
 
 use super::*;
 use crate::test_support::SIMPLE;

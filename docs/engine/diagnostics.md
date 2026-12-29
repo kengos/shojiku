@@ -46,7 +46,9 @@ ICU catalog) can render its own message and the engine never translates:
   `….headerGroups[0]`), in the
   same grammar as the `inspect` box index, so a consumer can select the
   offending node. Engine-synthesized structure only: a data key rides in
-  `args.key`, never here. Layout-stage diagnostics carry the innermost
+  `args.key`, never here. The exceptions are `parse_error` and
+  `non_finite_number`: their `path` is the place in the file that `args.what`
+  names, which can be the definitions or the params. Layout-stage diagnostics carry the innermost
   item being laid out — including `page_overflow`, which names the item
   that ran the page count away. What is about the whole document, not
   one item, carries no path (`layout_findings_omitted`, for example). A once-per-key warning (an unknown
@@ -80,7 +82,9 @@ there and not listed.
 Params have a limit of their own: the first 1000 problems are reported, and
 one `params_findings_omitted` follows them. Its `count` is the number found
 after the first 1000, taken before equal diagnostics are collapsed, so unlike
-the template's it can count a finding equal to a reported one.
+the template's it can count a finding equal to a reported one. Definitions have
+the same limit, and one `definitions_findings_omitted` follows their problems,
+before those of params.
 
 A render, preview or inspect lists what validation reported, then what
 preparing the images reported and then what the layout reported, each finding
@@ -104,8 +108,8 @@ inline:
 <!-- rf:table:start diagnostics#parse-errors (generated — edit the catalog or reference/tables.yml, then `make reference:generate`) -->
 | Code | Severity | Meaning |
 | --- | --- | --- |
-| `parse_error` | error | a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`) + `detail` (the underlying message) + `line`/`column` when known. A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start. |
-| `non_finite_number` | error | a `.nan`/`.inf`/overflowing number anywhere in the artifact (`args` `what`) |
+| `parse_error` | error | a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`; empty for a syntax error and for a limit on the file as a whole) + `detail` (the underlying message) + `line`/`column` when known. A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start. |
+| `non_finite_number` | error | a `.nan`/`.inf`/overflowing number anywhere in the artifact, with `args` `what` + `path` (the field path) + `line`/`column` |
 <!-- rf:table:end -->
 
 ## Validation (static, `shojiku validate`)
@@ -124,6 +128,8 @@ inline:
 | `invalid_binding_name` | warning | a `bindings:` name outside the reference charset, so no `{name}` could reach it |
 | `definitions_format_ignored` | warning | a known semantic `format` (`currency`, `date-time`, …) sits on a base type it does not apply to; the base type is used |
 | `definitions_enum_labels_ignored` | warning | a labeled `enum` member (`{ value, label }`) on a field that is not plain text; its values render unlabeled |
+| `definitions_findings_omitted` | warning | more than 1000 problems were found in definitions; `count` is the number found after the first 1000 |
+| `params_not_object` | warning | definitions were given and the outermost value of params is a list, a string, a number or a boolean (`actual`), so params were not checked against them; an empty file and `null` are checked as `{}` |
 | `params_missing_required` | warning | a schema-`required` key is absent or `null` in params |
 | `params_type_mismatch` | warning | a params value's JSON type differs from the declared schema type (`integer` rejects fractional numbers) |
 | `params_out_of_range` | warning | a number violates the schema's `minimum`/`maximum` |

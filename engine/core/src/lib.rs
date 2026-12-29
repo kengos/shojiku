@@ -34,7 +34,7 @@ mod validate;
 pub use catalog::{ArrayElement, Catalog, FieldSpec};
 pub use docdefs::yaml;
 pub use docdefs::{
-    Definitions, EnumEntry, FieldType, FormatVariant, LabeledEnumValue, MAX_DISPLAY_FORMATS,
+    Definitions, EnumEntry, FieldType, FormatVariant, LabeledEnumValue, Limit, MAX_DISPLAY_FORMATS,
     MAX_ENUM_VALUES, MAX_KEY_PATH, MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType,
     is_blank, resolve_path,
 };
