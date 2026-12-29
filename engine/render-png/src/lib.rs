@@ -58,6 +58,16 @@ pub enum RenderPngError {
         /// The pixel cap in effect.
         cap: u64,
     },
+    /// The canvas of a page within the cap could not be allocated: the
+    /// allocator refused its buffer, or no pixmap can have this size. Raising
+    /// [`PngLimits::max_pixels`] does not help.
+    #[error("canvas {width}x{height}px could not be allocated")]
+    CanvasAllocation {
+        /// Scaled canvas width in px.
+        width: u64,
+        /// Scaled canvas height in px.
+        height: u64,
+    },
     /// A text block references a font id the store does not carry.
     #[error("layout references unknown font `{0}`")]
     UnknownFont(String),
@@ -199,8 +209,6 @@ struct RenderRun<'a> {
     painter: Painter<'a>,
     width: u64,
     height: u64,
-    /// The pixel cap the canvas was checked against.
-    cap: u64,
 }
 
 impl<'a> RenderRun<'a> {
@@ -237,13 +245,12 @@ impl<'a> RenderRun<'a> {
             },
             width,
             height,
-            cap,
         })
     }
 
     /// Rasterizes one page onto a fresh canvas.
     fn rasterize(&mut self, page: &LayoutPage) -> Result<Pixmap, RenderPngError> {
-        let mut pixmap = new_canvas(self.width, self.height, self.cap)?;
+        let mut pixmap = new_canvas(self.width, self.height)?;
         pixmap.fill(Color::WHITE);
         for item in &page.items {
             self.painter.draw_item(&mut pixmap, item, None, 0)?;
@@ -252,27 +259,17 @@ impl<'a> RenderRun<'a> {
     }
 }
 
-/// Allocates a blank canvas. The dimensions were already validated as
-/// positive and within the cap, so a `None` here means the allocation
-/// itself failed; it is surfaced as the pixel-cap error rather than a
-/// panic (and is unit-tested via a 0-sized request).
-fn new_canvas(width: u64, height: u64, cap: u64) -> Result<Pixmap, RenderPngError> {
-    Pixmap::new(width as u32, height as u32).ok_or(RenderPngError::TooManyPixels {
-        width,
-        height,
-        cap,
-    })
-}
-
 /// Maps a PNG-encoding failure. Named so the error path is unit-testable.
 fn encode_error<E: std::fmt::Debug>(error: E) -> RenderPngError {
     RenderPngError::Encode(format!("{error:?}"))
 }
 
+mod canvas;
 mod limits;
 mod paint;
 #[cfg(test)]
 mod tests;
 
+use canvas::new_canvas;
 pub use limits::PngLimits;
 use paint::Painter;

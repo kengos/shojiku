@@ -206,13 +206,54 @@ fn encode_error_wraps_message() {
 
 #[test]
 fn new_canvas_rejects_zero_size() {
-    // tiny-skia rejects a zero dimension; the guard maps it to the
-    // pixel-cap error instead of returning None to the caller.
-    assert!(matches!(
-        new_canvas(0, 0, 64_000_000),
-        Err(RenderPngError::TooManyPixels { .. })
-    ));
-    assert!(new_canvas(4, 4, 64_000_000).is_ok());
+    // No pixmap has a zero dimension; the guard maps it to an error of
+    // its own instead of returning None to the caller.
+    match new_canvas(0, 5) {
+        Err(RenderPngError::CanvasAllocation { width, height }) => {
+            assert_eq!((width, height), (0, 5));
+        }
+        other => panic!("{other:?}"),
+    }
+    assert!(new_canvas(4, 4).is_ok());
+}
+
+#[test]
+fn new_canvas_is_blank_and_of_the_size_asked_for() {
+    let canvas = new_canvas(3, 5).expect("canvas");
+    assert_eq!((canvas.width(), canvas.height()), (3, 5));
+    assert_eq!(canvas.data(), [0u8; 60]);
+}
+
+#[test]
+fn new_canvas_refuses_a_size_it_cannot_hold_instead_of_panicking() {
+    // (width, height): a width and a height past u32 (a cast would cut
+    // each to 4), a byte length past usize, a byte length past what a
+    // buffer may have, and a byte length no allocator can provide.
+    let unholdable: [(u64, u64); 5] = [
+        (4_294_967_300, 4),
+        (4, 4_294_967_300),
+        (4_294_967_295, 4_294_967_295),
+        (2_147_483_648, 1_073_741_824),
+        (536_870_911, 4_294_967_295),
+    ];
+    for (width, height) in unholdable {
+        match new_canvas(width, height) {
+            Err(RenderPngError::CanvasAllocation {
+                width: w,
+                height: h,
+            }) => assert_eq!((w, h), (width, height)),
+            other => panic!("{width}x{height}: {other:?}"),
+        }
+    }
+}
+
+#[test]
+fn a_canvas_that_cannot_be_allocated_is_not_called_over_the_cap() {
+    let err = new_canvas(536_870_911, 4_294_967_295).expect_err("no such buffer");
+    assert_eq!(
+        err.to_string(),
+        "canvas 536870911x4294967295px could not be allocated"
+    );
 }
 
 #[test]
