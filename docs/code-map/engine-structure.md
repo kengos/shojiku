@@ -179,13 +179,13 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 92 files / 11538 lines; tests 107 files / 16330 lines
+### `core` (L1) — 92 files / 11527 lines; tests 107 files / 16323 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
-- `src/error.rs` 192 — The crate error type for parsing untrusted input artifacts.
+- `src/error.rs` 184 — The crate error type for parsing untrusted input artifacts.
 - `src/facts.rs` 75 — The engine's per-key facts about the style wire, as data.
 - `src/facts/cascade.rs` 209 — Where layout looks for a style key next, when the style it is reading has no value for it.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
@@ -264,7 +264,7 @@ first sentence of its `//!` header.
 - `src/validate/collect.rs` 178 — Template walks that gather items for cross-checks (tables, images, repeats) and enforce the container depth cap.
 - `src/validate/deprecated.rs` 55 — Wire forms that still parse and render but are marked for removal, each reported as `deprecated_syntax` so an author sees it a release before the form stops parsing.
 - `src/validate/document.rs` 70 — `document:` metadata checks: the interpolation keys each metadata string references, the charset scan that catches a `{品名}` mistake, and the two list caps.
-- `src/validate/equals.rs` 108 — What a declarative `{ key, equals?
+- `src/validate/equals.rs` 105 — What a declarative `{ key, equals?
 - `src/validate/formats.rs` 56 — Presentation-defaults checks: the `formats:` registry (reserved names, size cap) and `defaults.formats` (inline patterns only make sense on date/datetime).
 - `src/validate/presence.rs` 223 — Presence-binding validation, for both surfaces that carry one: a form mark's `data:` and any item's `visible:`.
 - `src/validate/ruby.rs` 54 — Structural checks for text-item `ruby` readings: empty entries, the MAX_RUBY_ENTRIES cap, and the per-entry length cap.
@@ -291,9 +291,9 @@ first sentence of its `//!` header.
 - `src/testkit.rs` 204 — Test-only fixtures: minimal signable documents, and signed ones.
 - `src/testkit/keys.rs` 65 — Test key material, generated fresh for every test process.
 
-### `formatter` (L2) — 23 files / 2702 lines; tests 27 files / 4806 lines
+### `formatter` (L2) — 23 files / 2701 lines; tests 27 files / 4806 lines
 
-- `src/format.rs` 238 — `format(value, type, locale, options) -> string`
+- `src/format.rs` 237 — `format(value, type, locale, options) -> string`
 - `src/format/dated.rs` 131 — Resolving a date/datetime pick: which tables a dated field reads, and whether a name is one it can already resolve.
 - `src/format/datetime.rs` 198 — Date/datetime parsing and pattern rendering (CLDR-subset tokens incl.
 - `src/format/fill.rs` 26 — Filling the placeholders of a pack's layout (`"{symbol}{amount}"`) in one pass, so that a value which spells a placeholder is printed as written.

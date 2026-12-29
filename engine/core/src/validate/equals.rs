@@ -90,17 +90,14 @@ pub(super) fn equals_fault(target: &EqualsTarget<'_>, equals: &EqualsValue) -> O
 }
 
 /// Whether the literal's JSON kind is the one the declared field type
-/// carries. A field type the wire cannot express as a scalar literal
-/// (`image`) never matches, which is itself the mismatch.
+/// carries. Any other type, `image` included, carries a string.
 fn same_kind(value: &Value, field_type: FieldType) -> bool {
     match field_type {
         FieldType::Boolean => value.is_boolean(),
         FieldType::Number | FieldType::Currency | FieldType::Quantity | FieldType::Percentage => {
             value.is_number()
         }
-        FieldType::String | FieldType::Date | FieldType::Datetime | FieldType::Image => {
-            value.is_string()
-        }
+        _ => value.is_string(),
     }
 }
 

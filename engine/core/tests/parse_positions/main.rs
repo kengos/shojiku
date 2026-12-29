@@ -87,7 +87,6 @@ fn record(name: &str, result: &Result<Option<String>, CoreError>) -> String {
             message = message.as_str(),
         ),
         CoreError::Parse(message) => format!("parse\nmessage: {}", message.as_str()),
-        CoreError::Json(message) => format!("json\nmessage: {}", message.as_str()),
         CoreError::NonFinite(what) => format!("non-finite {what}"),
         other => format!("other\nmessage: {other}"),
     };

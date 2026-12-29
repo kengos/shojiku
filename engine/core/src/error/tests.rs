@@ -44,17 +44,12 @@ fn non_finite_maps_to_its_own_code() {
 }
 
 #[test]
-fn structural_yaml_and_json_errors_degrade_to_parse_error() {
+fn a_structural_yaml_error_degrades_to_parse_error() {
     let input = "[unterminated";
     let yaml = crate::yaml::parse(input).unwrap_err();
     let diag = CoreError::from_yaml("template", input.len(), yaml).to_diagnostic();
     assert_eq!(diag.code, "parse_error");
     assert!(diag.args.contains_key("detail"));
-
-    let json = serde_json::from_str::<i32>("{").unwrap_err();
-    let err = CoreError::from(json);
-    assert!(matches!(err, CoreError::Json(_)), "{err:?}");
-    assert_eq!(err.to_diagnostic().code, "parse_error");
 }
 
 #[test]
@@ -71,21 +66,6 @@ fn a_hostile_yaml_document_cannot_blow_up_the_parse_message() {
         message.chars().count() <= MAX_ECHO + 64,
         "unbounded parse echo: {} chars",
         message.chars().count()
-    );
-}
-
-#[test]
-fn a_json_syntax_error_renders_no_control_characters() {
-    // The input holds raw ESC and BEL bytes inside a string. `serde_json`
-    // refuses them and names the position, so the `Json` message carries
-    // none of them. `parse_params` does not read this way: it goes through
-    // the YAML door.
-    let hostile = r#"{"k": "[31mred"} trailing"#;
-    let err = CoreError::from(serde_json::from_str::<serde_json::Value>(hostile).unwrap_err());
-    let message = err.to_string();
-    assert!(
-        !message.chars().any(char::is_control),
-        "control character survived into a params error: {message:?}"
     );
 }
 

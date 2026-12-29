@@ -18,8 +18,6 @@ use thiserror::Error;
 pub enum CoreError {
     #[error("failed to parse YAML/JSON: {0}")]
     Parse(Echo),
-    #[error("failed to parse JSON: {0}")]
-    Json(Echo),
     #[error("{0} contains non-finite numbers (NaN/Infinity), which are not allowed")]
     NonFinite(&'static str),
     /// The input was refused unread for its SIZE. Both fields are numbers
@@ -67,18 +65,14 @@ pub enum CoreError {
     ContainerDepth { path: Echo, max: usize },
 }
 
-impl From<serde_json::Error> for CoreError {
-    fn from(err: serde_json::Error) -> Self {
-        docdefs::Error::from(err).into()
-    }
-}
-
 /// Every error of reading a document is the variant of the same name.
 impl From<docdefs::Error> for CoreError {
     fn from(err: docdefs::Error) -> Self {
         match err {
-            docdefs::Error::Parse(message) => CoreError::Parse(message),
-            docdefs::Error::Json(message) => CoreError::Json(message),
+            // No read of a document makes a `Json`.
+            docdefs::Error::Parse(message) | docdefs::Error::Json(message) => {
+                CoreError::Parse(message)
+            }
             docdefs::Error::NonFinite(what) => CoreError::NonFinite(what),
             docdefs::Error::TooLarge { what, bytes, limit } => {
                 CoreError::TooLarge { what, bytes, limit }
@@ -177,12 +171,10 @@ impl CoreError {
                         format!("{bytes} bytes, over the {limit}-byte cap"),
                     )
             }
-            CoreError::Parse(detail) | CoreError::Json(detail) => {
-                Diagnostic::new(DiagnosticCode::ParseError)
-                    .arg("what", "input")
-                    .arg("path", "")
-                    .arg("detail", detail.as_str())
-            }
+            CoreError::Parse(detail) => Diagnostic::new(DiagnosticCode::ParseError)
+                .arg("what", "input")
+                .arg("path", "")
+                .arg("detail", detail.as_str()),
         }
     }
 }

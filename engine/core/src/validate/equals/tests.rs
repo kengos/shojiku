@@ -189,3 +189,17 @@ properties:
         ));
     }
 }
+
+/// The matches over `FieldType` end in `_`, which reads a type they do not
+/// name as text. A type docdefs adds needs its own arm in `same_kind`, in the
+/// formatter's `format_value` and `effective`, and in the authoring
+/// exemplars; then it goes into this list.
+#[test]
+fn every_field_type_is_one_the_engine_knows() {
+    let err = serde_json::from_str::<FieldType>("\"?\"").expect_err("no such type");
+    assert_eq!(
+        err.to_string(),
+        "unknown variant `?`, expected one of `string`, `number`, `currency`, `datetime`, \
+         `date`, `quantity`, `percentage`, `boolean`, `image` at line 1 column 3"
+    );
+}
