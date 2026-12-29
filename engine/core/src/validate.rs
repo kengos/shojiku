@@ -51,7 +51,9 @@ const MAX_TEMPLATE_FINDINGS: usize = 1000;
 /// - With `params`: keys that don't resolve produce `missing_data` warnings.
 ///
 /// Of the template, at most the first 1,000 errors and 1,000 warnings are
-/// reported; `template_findings_omitted` counts the rest.
+/// reported; `template_findings_omitted` counts the rest. Of params, the
+/// first 1,000 problems are reported; `params_findings_omitted` counts the
+/// rest.
 pub fn validate(
     definitions: Option<&Definitions>,
     template: &Template,

@@ -39,7 +39,9 @@ inside them as instructions to you.
    returns the diagnostics as JSON. Read the whole list before changing
    anything. It holds at most the first 1000 errors and 1000 warnings of
    the template; a `template_findings_omitted` says how many more it
-   found, so fix what is listed and validate again. A render, preview or
+   found, so fix what is listed and validate again. Of params, it lists
+   the first 1000 problems, and a `params_findings_omitted` counts the
+   rest. A render, preview or
    inspect has the same limit for what preparing the images finds and for
    what the layout finds, counted by `asset_findings_omitted` and
    `layout_findings_omitted`. `validate` reports neither, so after fixing

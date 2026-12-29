@@ -77,6 +77,11 @@ reported once, and when it is past the limit it is counted once for each row.
 A `cell_image_assets_capped` found after the first 1000 warnings is counted
 there and not listed.
 
+Params have a limit of their own: the first 1000 problems are reported, and
+one `params_findings_omitted` follows them. Its `count` is the number found
+after the first 1000, taken before equal diagnostics are collapsed, so unlike
+the template's it can count a finding equal to a reported one.
+
 A render, preview or inspect lists what validation reported, then what
 preparing the images reported and then what the layout reported, each finding
 once, so a warning validation did not report can still appear there. An error
@@ -125,6 +130,7 @@ inline:
 | `params_length_out_of_range` | warning | a string violates `minLength`/`maxLength` (characters), or an array `minItems`/`maxItems` |
 | `params_enum_mismatch` | warning | a params value is not one of the schema's declared `enum` values |
 | `params_unknown_key` | warning | a params key is not declared in definitions (the unknown subtree is not entered); location rides the `key` arg, never `path` |
+| `params_findings_omitted` | warning | more than 1000 params problems were found; `count` is the number found after the first 1000 |
 | `image_source_conflict` / `image_source_missing` | error | both / neither of `src`+`data` on an image |
 | `column_content_conflict` / `column_content_missing` | error | both / neither of `data`+`cell` on a table column (`type`/`fit` beside `cell` conflict too); `cell` wins the render — see [table.md](table.md) |
 | `undefined_style_name` | warning | `styleNames` references a name not in `styles:` |

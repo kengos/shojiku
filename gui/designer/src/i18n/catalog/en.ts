@@ -71,6 +71,7 @@ export const en: LanguageCatalog = {
     params_length_out_of_range: '`{key}` {kind} {count} is {relation} {limit}',
     params_enum_mismatch: '`{key}` value is not one of the declared `enum` values',
     params_unknown_key: 'params key `{key}` is not declared in definitions',
+    params_findings_omitted: '{count} more problems in params are not listed',
     definitions_format_ignored:
       '`{key}`: format `{format}` does not apply to type `{type}`; treated as plain {type}',
     definitions_enum_labels_ignored:

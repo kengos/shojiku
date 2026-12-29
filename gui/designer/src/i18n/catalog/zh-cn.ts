@@ -60,6 +60,7 @@ export const zhCn: LanguageCatalog = {
     params_length_out_of_range: '`{key}` 的{kind} {count} {relation} {limit}',
     params_enum_mismatch: '`{key}` 的值不在声明的 `enum` 值之中',
     params_unknown_key: 'params 键 `{key}` 未在 definitions 中声明',
+    params_findings_omitted: 'params 中还有 {count} 个问题未列出',
     definitions_format_ignored:
       '`{key}`：format `{format}` 不适用于 type `{type}`；按普通 {type} 处理',
     definitions_enum_labels_ignored:

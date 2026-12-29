@@ -71,7 +71,7 @@ enum / unknown keys) are the proof this mapping is honest:
 2. `validate` with definitions + template + params (command table in
    shojiku-template-author § Engine access).
 3. Fix until clean — a `params_unknown_key` means the builder emits
-   something undeclared; a `params_required` means the query can return
+   something undeclared; a `params_missing_required` means the query can return
    less than the document needs (decide: `placeholder`, a default in
    the builder, or a real `required` failure).
 4. Render the preview and LOOK at it: a declared-but-wrong mapping
