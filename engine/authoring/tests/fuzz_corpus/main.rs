@@ -1,7 +1,8 @@
 //! The authoring fuzz corpora: `formatter_pack_paths`, replayed through
 //! the locale-id harness the fuzz target calls beside the formatter's
-//! pack-path harness, and `authoring_format_catalog`, replayed through the
-//! format-catalog harness.
+//! pack-path harness, `authoring_format_catalog`, replayed through the
+//! format-catalog harness, and `authoring_limits`, replayed through the
+//! limits harness.
 //!
 //! Nothing in CI builds `engine/fuzz`, so this replay runs every committed
 //! seed through the harness assertions, and a change that breaks one fails
@@ -9,9 +10,11 @@
 //! line is not a locale id is a pass; an accepted id that is not one path
 //! segment is a panic. The catalog harness returns the assertions a seed
 //! checked on a result a no-op engine would not give, and the replay
-//! asserts that some seed checked each one.
+//! asserts that some seed checked each one. The limits harness returns the
+//! results a seed reached (accepted pairs and each kind of refusal), and the
+//! replay asserts that some seed reached each one.
 
-use shojiku_authoring::fuzz::{catalog, locale_id};
+use shojiku_authoring::fuzz::{catalog, limits, locale_id};
 
 /// Every UTF-8 seed committed for one fuzz target.
 fn corpus(target: &str) -> Vec<String> {
@@ -70,5 +73,25 @@ fn every_catalog_seed_keeps_the_catalog_properties() {
         ),
     ] {
         assert!(ran, "no catalog seed runs {what}");
+    }
+}
+
+#[test]
+fn every_limits_seed_keeps_the_limits_properties() {
+    let seeds = corpus("authoring_limits");
+    assert!(seeds.len() >= 11, "the committed limits seeds are missing");
+    let paths: Vec<_> = seeds.iter().map(|text| limits(text)).collect();
+    // Positive controls: each result the harness tells apart is reached.
+    for (ran, what) in [
+        (paths.iter().any(|p| p.accepted), "accepted pairs"),
+        (paths.iter().any(|p| p.unknown), "an unknown key"),
+        (
+            paths.iter().any(|p| p.not_integer),
+            "a value that is not a whole number",
+        ),
+        (paths.iter().any(|p| p.duplicate), "a key given twice"),
+        (paths.iter().any(|p| p.out_of_range), "a value out of range"),
+    ] {
+        assert!(ran, "no limits seed reaches {what}");
     }
 }

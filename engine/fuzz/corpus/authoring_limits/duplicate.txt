@@ -1,0 +1,2 @@
+maxPreviewPixels=1
+maxPreviewPixels=2

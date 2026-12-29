@@ -696,7 +696,8 @@ FUZZ_SCALAR_TARGETS := fetch_redirects link_url formatter_pattern formatter_amou
 FUZZ_TEXT_TARGETS := layout_wrap layout_shape layout_overflow
 FUZZ_IMAGE_TARGETS := image_raster image_svg image_source
 FUZZ_BOX_TARGETS  := box_flex box_resolve
-FUZZ_HOST_TARGETS := mcp_frames mcp_uri authoring_format_catalog capi_request
+FUZZ_HOST_TARGETS := mcp_frames mcp_uri authoring_format_catalog authoring_limits \
+                     capi_request
 FUZZ_TARGETS      := $(FUZZ_SIGN_TARGETS) $(FUZZ_WIRE_TARGETS) $(FUZZ_SCALAR_TARGETS) \
                      $(FUZZ_TEXT_TARGETS) $(FUZZ_IMAGE_TARGETS) $(FUZZ_BOX_TARGETS) \
                      $(FUZZ_HOST_TARGETS)
