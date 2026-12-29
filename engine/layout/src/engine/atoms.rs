@@ -5,7 +5,6 @@
 use crate::tree::{LayoutItem, LineShape};
 use shojiku_core::{BorderStyleKind, ImageItem, Length, RectItem};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
-use shojiku_image::asset_key;
 
 use super::anchor::{PendingEnd, PendingKind, PendingLine};
 use super::image_fit::{fitted_image_item, fitted_size};
@@ -72,7 +71,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// as does every SVG regardless of fit.
     /// The final draw rect goes into the tree so renderers never re-measure.
     pub(super) fn image_atom(&mut self, image: &ImageItem, basis: &Basis) -> Option<Atom> {
-        let key = asset_key(image);
+        let key = self.asset_keys.get(image);
         self.image_atom_keyed(image, basis, key)
     }
 
