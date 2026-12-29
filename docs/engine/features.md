@@ -244,7 +244,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   off the edge; only a row that still cannot fit warns
   `flex_row_overflow`. Kinds with no defined max-content width (marks
   and images, which require an authored size; vertical text; tables;
-  `list`/`char_grid`/rich spans) keep a plain share.
+  `list`/`char_grid`) keep a plain share. A horizontal `text` is measured
+  whether it has `text`, `data` or `spans`.
 - **Static grid**: `box.type: grid` — `columns`/`rows` as a count or a
   track list of `Length`s, **`fr` weights** (`["1fr", "2fr", 90]`; the
   leftover after the fixed tracks and gaps distributes across the

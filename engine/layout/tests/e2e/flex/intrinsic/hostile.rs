@@ -89,15 +89,33 @@ fn a_pathological_params_text_clamps_its_measured_width() {
 }
 
 #[test]
-fn a_rich_spans_text_has_no_intrinsic_width() {
-    // A `spans` text carries a per-span style chain, so its width needs
-    // the styled-char engine rather than one shaped run — measuring it as
-    // a single run would report the first span's face for all of them.
-    // `None`, and it falls back to a share.
+fn a_pathological_params_span_clamps_its_measured_width() {
+    // The `spans` twin of the case above: a bound span's length is as
+    // attacker-chosen as a plain block's.
+    let long = "あ".repeat(200_000);
+    let yaml = "page: { margin: 0 }\ndefaults: { style: { fontFamily: biz-ud-gothic, fontSize: 10 } }\n\
+         sections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200, h: 40, direction: row }\n        items:\n\
+         \x20         - type: text\n            box: { h: 20 }\n            style: { borderWidth: 1 }\n            spans: [{ data: { key: blob } }]\n\
+         \x20         - type: text\n            box: { h: 20 }\n            style: { borderWidth: 1 }\n            text: 国国国国\n";
+    let (doc, _) = run(yaml, json!({ "blob": long }));
+    assert_eq!(doc.pages.len(), 1);
+    // The span measures 2,000,000pt and is clamped to 1,000,000pt, so beside
+    // a 40pt text it shrinks to about 200 x 1,000,000 / 1,000,040, and the
+    // text to the 1pt a shrunk child keeps. Unclamped, the span would take
+    // about 200 x 2,000,000 / 2,000,040 = 199.996, and an unmeasured span
+    // would leave the text its 40pt.
+    let widths: Vec<f64> = rect_shapes(&doc.pages[0]).iter().map(|r| r.w).collect();
+    assert_eq!(widths, vec![199.992000319995, 1.0]);
+}
+
+#[test]
+fn a_rich_spans_text_measures_its_spans() {
+    // Four full-width characters at 10pt over two spans of different
+    // weight: the text is as wide as they are drawn, and does not grow.
     let r = probe(
         "- type: text\n  box: { h: 20 }\n  style: { borderWidth: 1 }\n  spans:\n    - { text: あい }\n    - { text: うえ, style: { fontWeight: bold } }",
     );
-    assert_eq!(r[0].1, 95.0, "rich text took a share, not a measure");
+    assert_eq!(r[0].1, 40.0);
 }
 
 #[test]

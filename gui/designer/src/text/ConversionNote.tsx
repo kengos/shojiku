@@ -4,7 +4,7 @@
 // is blocked and nothing is asked — marking still converts, and the engine's
 // own warning follows where it has one.
 //
-// ONE lead-in line, then one short line per cause in a fixed order: up to three
+// ONE lead-in line, then one short line per cause in a fixed order: up to two
 // causes can apply at once, and repeating the condition on each line under a
 // small inline editor buried the part that differs.
 
@@ -18,7 +18,6 @@ const NOTE = 'mt-1 rounded-md border border-border bg-chrome px-2 py-1 text-xs t
 const CAUSE_KEYS: Readonly<Record<ConversionCause, string>> = {
   shrink: 'flow.convert.shrink',
   ellipsis: 'flow.convert.ellipsis',
-  width: 'flow.convert.width',
   hanging: 'flow.convert.hanging',
 };
 

@@ -58,11 +58,16 @@ export function isFlexItem(child: unknown): boolean {
 }
 
 /** A flex item whose width the engine cannot measure from its content: an
- * unmeasured type, or rich `spans` text (vertical writing also cannot be, but
- * it may be inherited, so the document alone cannot tell). */
+ * unmeasured type, or a text whose own `style` sets vertical writing (vertical
+ * writing that is inherited or comes from a named style cannot be told from the
+ * node alone). */
 function unmeasured(child: unknown): boolean {
   const node = record(child);
-  return UNMEASURED_TYPES.has(String(node?.type)) || node?.spans !== undefined;
+  const type = String(node?.type);
+  return (
+    UNMEASURED_TYPES.has(type) ||
+    (type === 'text' && record(node?.style)?.writingMode === 'vertical_rl')
+  );
 }
 
 /** The grid column a flex item becomes when its row turns into a grid, so the

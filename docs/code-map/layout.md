@@ -307,8 +307,9 @@ Wire types stay in core; content measurement stays in layout.
   already descended the subtree. Clamps to `MAX_RESOLVED_PT`. Returns `Option<f64>`;
   `None` = no defined intrinsic width, and the caller keeps its
   share-based behavior. `engine/intrinsic/leaf.rs` — the measured kinds:
-  horizontal plain text (widest authored line, shaped through
-  `run_width`) and containers (Σ children + gaps in a `row`, the widest
+  horizontal text (longest paragraph at its drawn length,
+  `wrap::max_content_length`; `spans` through
+  `text/rich.rs::rich_max_content`) and containers (Σ children + gaps in a `row`, the widest
   in a `column`; collapsed children skipped). `outer_max_content` — the
   width one child or cell takes (`w` or max-content, within its non-`%`
   `minWidth`/`maxWidth`, plus side margins), shared by the container walk
@@ -500,7 +501,8 @@ Wire types stay in core; content measurement stays in layout.
   vertical builder warned `vertical_text_overflow` (`overflow_warned`: the
   paginator then places the block whole).
 - `text/rich.rs` — rich `spans` blocks: uniform line grid, same atom shape
-  as block.rs so pagination needs no changes; `rich/resolve.rs` (per-span
+  as block.rs so pagination needs no changes; also `rich_max_content`, the
+  intrinsic walk's width of the same resolved spans; `rich/resolve.rs` (per-span
   cascade, `MAX_SPANS` guard), `rich/lines.rs` (piece→`TextRun`
   positioning).
 - `text/vblock.rs` — vertical-writing plain block (`writing_mode == VerticalRl`):
@@ -547,7 +549,8 @@ Wire types stay in core; content measurement stays in layout.
   greedy fill of one paragraph); `wrap/rich/unbroken.rs` (the rule after it:
   a paragraph the fill broke stays one line when its drawn length fits);
   `wrap/rich/width.rs` (measurement half, tate-chu-yoko-aware: the per-char
-  estimates and `drawn_length`, equal to what the block builders measure); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
+  estimates and `drawn_length`, equal to what the block builders measure;
+  `max_content_length`, its longest paragraph, for the intrinsic walk); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
   all` runs are atomic); `wrap/kinsoku.rs` (the per-mode kinsoku prohibition
   sets — the single home shared by the two post-passes and the ellipsis
   clamp); `wrap/push_out.rs` (the kinsoku post-pass `apply_kinsoku`: a

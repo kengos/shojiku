@@ -674,7 +674,6 @@ export const fil: LanguageCatalog = {
       'Hindi na liliit ang teksto para magkasya, at lalampas sa kahon ang hindi kasya.',
     'flow.convert.ellipsis':
       'Hindi na magtatapos sa “…” ang tekstong hindi kasya, at lalampas ito sa kahon.',
-    'flow.convert.width': 'Maaaring magbago ang lapad ng kahong ito.',
     'flow.convert.hanging': 'Hindi na lalampas sa gilid ang bantas sa dulo ng linya.',
     'panel.spans.fragment': 'Bahagi {n, number}',
     'panel.spans.editHint': 'Ang mga salita at ang anyo ng mga ito ay ini-edit sa pahina.',

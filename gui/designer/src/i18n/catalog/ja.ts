@@ -903,7 +903,6 @@ export const ja: LanguageCatalog = {
     'flow.convert.lead': '一部の文字に書式を付けると：',
     'flow.convert.shrink': '縮小して収める設定が効かず、入りきらない文字は枠からはみ出します。',
     'flow.convert.ellipsis': '「…」での省略が効かず、入りきらない文字は枠からはみ出します。',
-    'flow.convert.width': 'この枠の幅が変わることがあります。',
     'flow.convert.hanging': '句読点のぶら下げが効かなくなります。',
     'panel.spans.fragment': '断片 {n, number}',
     'panel.spans.editHint': '文字と見た目はページ上で編集します。',

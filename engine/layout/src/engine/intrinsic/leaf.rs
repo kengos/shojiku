@@ -5,16 +5,18 @@
 use shojiku_core::{ContainerItem, FlexDirection, OptBox, TextItem, WritingMode};
 use shojiku_layout_box::{gaps_total, resolve_edges};
 
-use crate::font::{RunOptions, run_width};
+use crate::style::ComputedStyle;
+use crate::wrap::{RichSpan, max_content_length};
 
 use super::super::flex::FlexKind;
 use super::super::{Basis, Ctx};
 use super::clamp_measured;
 
 impl<'a, 'b> Ctx<'a, 'b> {
-    /// A text block's max-content width: the widest AUTHORED line
-    /// (wrapping is what a narrower box would add, and max-content is by
-    /// definition the width at which none is needed).
+    /// A text block's max-content width: its longest paragraph as drawn on
+    /// one line, plus its side padding (wrapping is what a narrower box would
+    /// add, and max-content is by definition the width at which none is
+    /// needed).
     ///
     /// A vertical-writing block has no width-intrinsic size: its inline
     /// axis runs DOWN, so its horizontal extent is (column count ×
@@ -26,27 +28,32 @@ impl<'a, 'b> Ctx<'a, 'b> {
         if computed.writing_mode == WritingMode::VerticalRl {
             return None;
         }
-        // Rich `spans` carry a per-span style chain each, so their width
-        // needs the styled-char engine rather than one shaped run.
-        if !text.spans.is_empty() {
-            return None;
-        }
+        let widest = if text.spans.is_empty() {
+            self.plain_max_content(text, &computed)?
+        } else {
+            self.rich_max_content(text, &computed)
+        };
+        Some(clamp_measured(widest) + self.padding_x(text.box_.as_ref()))
+    }
+
+    /// The same length for a `text` / `data` block: one span in the block's
+    /// own style. `None` when the item has no content.
+    fn plain_max_content(&mut self, text: &TextItem, computed: &ComputedStyle) -> Option<f64> {
         let content =
             self.resolve_content(text.text.as_deref(), text.data.as_ref(), &text.bindings)?;
         let size = self.sane_font_size(computed.font_size);
         let spacing = self.sane_letter_spacing(computed.letter_spacing);
-        let chain = self.resolved_chain(&computed);
-        let opts = RunOptions {
+        let chain = self.resolved_chain(computed);
+        let span = RichSpan {
+            text: &content,
+            faces: &chain.faces,
+            size,
             letter_spacing: spacing,
-            trim: computed.text_spacing_trim,
-            line_start: true,
+            orient: None,
             combine: None,
+            trim: computed.text_spacing_trim,
         };
-        let widest = content
-            .split('\n')
-            .map(|line| run_width(&chain.faces, line, size, opts))
-            .fold(0.0_f64, |acc, w| acc.max(clamp_measured(w)));
-        Some(widest + self.padding_x(text.box_.as_ref()))
+        Some(max_content_length(std::slice::from_ref(&span)))
     }
 
     /// A container's max-content width follows its own layout mode:

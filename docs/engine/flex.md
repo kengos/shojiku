@@ -77,9 +77,11 @@ child keeps a plain share of the row, exactly as `flexBasis: 0` would:
   HEIGHT, not of the text.
 - **`table`** resolves its column widths as `%` of the region it is
   placed in, so it has no region-free intrinsic width.
-- **`list`, `char_grid`** and **rich `spans` text** are measurable in
-  principle but resolve their content through the data scope or a
-  per-span style chain; they are not measured today.
+- **`list`, `char_grid`** are measurable in principle but resolve their
+  content through the data scope; they are not measured today.
+- A horizontal **`text`**, with `text`, `data` or `spans`, is as wide as
+  its longest paragraph is drawn on one line, plus its left and right
+  padding. In a `spans` text each fragment counts in its own style.
 - A **`container`** measures its own children — side by side in a `row`,
   the widest in a `column`. One with no flex children at all (only
   absolutely placed ones, or only a `line`) measures 0, as CSS says of a

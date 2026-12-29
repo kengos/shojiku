@@ -121,10 +121,12 @@ describe('modeSwitchOps — to a grid, as a column-track list', () => {
         text(),
         { type: 'table', columns: [] },
         { type: 'list' },
+        // A text with spans has a content width, like a plain one.
         { type: 'text', spans: [{ text: 'a' }] },
         // An authored weight wins over the kind's default; a zero or hostile
         // weight is the content width, like an unset one on measurable text.
         { type: 'table', box: { flexGrow: 3 } },
+        { type: 'table', box: { flexGrow: 0 } },
         text({ flexGrow: 0 }),
         text({ flexGrow: 'x' }),
         // A width wins over a weight (the weight is inert on a sized child).
@@ -138,8 +140,27 @@ describe('modeSwitchOps — to a grid, as a column-track list', () => {
       op: 'putValue',
       path: PATH,
       keys: ['box', 'columns'],
-      value: [200, '30%', '2fr', 'auto', '1fr', '1fr', '1fr', '3fr', 'auto', 'auto', 40],
+      value: [200, '30%', '2fr', 'auto', '1fr', '1fr', 'auto', '3fr', 'auto', 'auto', 'auto', 40],
     });
+  });
+
+  it('gives a text written vertically a share, and a horizontal one its content width', () => {
+    const vertical = { writingMode: 'vertical_rl' };
+    const ops = switchWith(
+      container({ direction: 'row' }, [
+        { type: 'text', style: vertical, spans: [{ text: 'a' }] },
+        { type: 'text', style: vertical, text: 't' },
+        { type: 'text', style: { writingMode: 'horizontal_tb' }, spans: [{ text: 'a' }] },
+        // As with the unmeasured kinds, an authored weight wins.
+        { type: 'text', style: vertical, text: 't', box: { flexGrow: 0 } },
+        // Only a text's width depends on its writing direction.
+        { type: 'checkbox', style: vertical },
+      ]),
+      PATH,
+      'grid',
+      LIST,
+    );
+    expect(columnsOf(ops)).toMatchObject({ value: ['1fr', '1fr', 'auto', 'auto', 'auto'] });
   });
 
   it('lists only the children laid out by flex, and at most the engine track cap', () => {

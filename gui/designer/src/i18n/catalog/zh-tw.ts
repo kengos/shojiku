@@ -809,7 +809,6 @@ export const zhTw: LanguageCatalog = {
     'flow.convert.lead': '為部分文字設定格式後：',
     'flow.convert.shrink': '自動縮小將失效，放不下的文字會超出框外。',
     'flow.convert.ellipsis': '「…」省略將失效，放不下的文字會超出框外。',
-    'flow.convert.width': '此框的寬度可能會有所變化。',
     'flow.convert.hanging': '標點懸掛將失效。',
     'panel.spans.fragment': '片段 {n, number}',
     'panel.spans.editHint': '文字與外觀在頁面上編輯。',

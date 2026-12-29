@@ -11,11 +11,14 @@
 //! last unit that cannot be split (the characters before that unit fit the
 //! box within the slack), a hung line ends in the punctuation that hangs
 //! and the rule above holds for the text before that punctuation, and
-//! kinsoku moves a character down by at most one line.
+//! kinsoku moves a character down by at most one line. It also asserts that
+//! [`max_content_length`] is finite and not negative and, when letter
+//! spacing is not negative, that the body wrapped at that width gives one
+//! line for each paragraph.
 
 use super::input::{Input, LENGTH};
 use crate::font::FontFace;
-use crate::wrap::{RichSpan, WrappedLine, is_comma_full_stop, wrap_spans_hung};
+use crate::wrap::{RichSpan, WrappedLine, is_comma_full_stop, max_content_length, wrap_spans_hung};
 use shojiku_core::facts::{FONT_SIZE, LETTER_SPACING};
 use shojiku_core::{HangingPunctuation, LineBreak};
 
@@ -31,6 +34,9 @@ pub struct WrapPaths {
     /// The width rule ran (no tate-chu-yoko, `anywhere`, letter spacing not
     /// negative).
     pub width_checked: bool,
+    /// The body was wrapped again at its max-content length (letter spacing
+    /// not negative).
+    pub fit_checked: bool,
     /// The width rule ran on a line wider than the box whose drawn length
     /// fits it: a paragraph the wrapper kept whole.
     pub kept_whole: bool,
@@ -94,11 +100,21 @@ pub fn wrap(chain: &[FontFace], input: &str) -> WrapPaths {
     );
     assert_conserved(&spans, &lines);
     assert_hung(&lines, hanging);
+    let longest = max_content_length(&spans);
+    assert!(
+        longest.is_finite() && longest >= 0.0,
+        "the max-content length is not a length"
+    );
 
     let mut paths = WrapPaths {
         hung: lines.iter().any(|line| line.hung),
         ..WrapPaths::default()
     };
+    if letter_spacing >= 0.0 {
+        paths.fit_checked = true;
+        let fitted = wrap_spans_hung(&spans, longest, line_break, hanging);
+        assert_unbroken(&spans, &fitted);
+    }
     if line_break == LineBreak::Anywhere && combine.is_none() && letter_spacing >= 0.0 {
         paths.width_checked = true;
         assert_width(&spans, &lines, width, &mut paths);
@@ -112,6 +128,24 @@ pub fn wrap(chain: &[FontFace], input: &str) -> WrapPaths {
         assert_moved_one_line(&free, &lines);
     }
     paths
+}
+
+/// `lines`, the body wrapped at its max-content length, are its paragraphs:
+/// none of them is broken.
+fn assert_unbroken(spans: &[RichSpan], lines: &[WrappedLine]) {
+    assert_eq!(
+        lines.len(),
+        paragraphs(spans),
+        "a paragraph broke at the max-content length"
+    );
+}
+
+/// How many paragraphs the spans hold together.
+fn paragraphs(spans: &[RichSpan]) -> usize {
+    1 + spans
+        .iter()
+        .map(|s| s.text.matches('\n').count())
+        .sum::<usize>()
 }
 
 /// Every non-whitespace character of every span comes out once, in order,
@@ -154,7 +188,7 @@ fn assert_conserved(spans: &[RichSpan], lines: &[WrappedLine]) {
         );
     }
     let text: String = spans.iter().map(|s| s.text).collect();
-    let paragraphs = text.split('\n').count();
+    let paragraphs = paragraphs(spans);
     let chars = text.chars().filter(|&c| c != '\n').count();
     assert!(lines.len() >= paragraphs, "a paragraph produced no line");
     assert!(
