@@ -177,9 +177,9 @@ fn issue_grid(first: &str) -> (f64, usize) {
     )
 }
 
-/// Whether the first cell of an `[auto, 1fr]` grid in 200pt, `first`, and
-/// a full-width rect in the second give: the `auto` column's width (where
-/// the rect starts), the rect's width, and the line count of the text.
+/// The first cell of an `[auto, 1fr]` grid in 200pt is `first` and the second
+/// a full-width rect. Returns the `auto` column's width (where the rect
+/// starts), the rect's width, and the line count of the text.
 fn auto_spans(first: &str) -> (f64, f64, usize) {
     let yaml = container_body(
         "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
@@ -236,6 +236,8 @@ fn a_container_in_an_auto_column_counts_the_spans_inside_it() {
          - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }",
     );
     assert_eq!(rects(&yaml)[0].0, 39.19921875);
+    let (doc, _) = crate::common::run(&yaml, crate::common::json!({}));
+    assert_eq!(crate::common::text_blocks(&doc.pages[0])[0].lines.len(), 1);
 }
 
 #[test]
@@ -271,16 +273,82 @@ fn spans_wider_than_the_grid_shrink_to_it_and_wrap() {
 #[test]
 fn a_spans_cell_measured_to_fit_does_not_break_its_paragraph() {
     // Each input has one paragraph, so it has one line in the column
-    // measured for it.
-    for first in [
-        "spans: [{ text: \"  \" }, { text: \"MM\" }, { text: \"  \" }]",
-        "spans: [{ text: \"（見出し）\" }]\n  style: { textSpacingTrim: trim_start }",
-        "spans: [{ text: \"あ\" }, { text: \"（見出し）\" }]\n  style: { textSpacingTrim: trim_start }",
-        "spans: [{ text: \"MM\" }, { text: \"office\" }]\n  style: { letterSpacing: 3 }",
-        "spans: [{ text: \"office MM\" }]\n  box: { margin: 4, padding: 6 }",
+    // measured for it. Each width is that of the plain input named above it.
+    for (first, width) in [
+        // `text: "  MM  "`: the spaces at both ends count.
+        (
+            "spans: [{ text: \"  \" }, { text: \"MM\" }, { text: \"  \" }]",
+            32.939453125,
+        ),
+        // `text: "（見出し）"`, `textSpacingTrim: trim_start`.
+        (
+            "spans: [{ text: \"（見出し）\" }]\n  style: { textSpacingTrim: trim_start }",
+            38.5009765625,
+        ),
+        // `text: "あ（見出し）"`, `textSpacingTrim: trim_start`.
+        (
+            "spans: [{ text: \"あ\" }, { text: \"（見出し）\" }]\n  style: { textSpacingTrim: trim_start }",
+            48.30078125,
+        ),
+        // `text: "MMoffice"`, `letterSpacing: 3`.
+        (
+            "spans: [{ text: \"MM\" }, { text: \"office\" }]\n  style: { letterSpacing: 3 }",
+            76.900390625,
+        ),
+        // `text: "office MM"` with the same box: margin and padding count.
+        (
+            "spans: [{ text: \"office MM\" }]\n  box: { margin: 4, padding: 6 }",
+            75.3173828125,
+        ),
     ] {
-        assert_eq!(auto_spans(first).2, 1, "{first}");
+        assert_eq!(auto_spans(first), (width, 200.0 - width, 1), "{first}");
     }
+}
+
+#[test]
+fn a_spans_cell_counts_its_min_and_max_width_in_the_auto_column() {
+    // The same numbers as `text: "MMMM"` in the same boxes.
+    for (first, width, lines) in [
+        (
+            "spans: [{ text: \"MMMM\" }]\n  box: { minWidth: 60 }",
+            60.0,
+            1,
+        ),
+        (
+            "spans: [{ text: \"MMMM\" }]\n  box: { maxWidth: 20 }",
+            20.0,
+            2,
+        ),
+    ] {
+        assert_eq!(auto_spans(first), (width, 200.0 - width, lines), "{first}");
+    }
+}
+
+#[test]
+fn spans_past_the_cap_are_not_measured() {
+    // At 0.5pt the capped spans fit the grid, so the column is as wide as
+    // exactly `MAX_SPANS` of them: 256 times the 0.489990234375pt of one `M`.
+    let spans = vec!["{ text: \"M\" }"; crate::common::MAX_SPANS + 10].join(", ");
+    let first = format!("spans: [{spans}]\n  style: {{ fontSize: 0.5 }}");
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        &format!(
+            "- type: text\n  {first}\n\
+             - type: rect\n  style: {{ borderWidth: 1 }}\n  box: {{ w: \"100%\", h: 10 }}"
+        ),
+    );
+    let (doc, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    let codes: Vec<&str> = diags.iter().map(|d| d.code.as_str()).collect();
+    assert_eq!(codes, vec!["too_many_spans"]);
+    let rect = crate::common::rect_shapes(&doc.pages[0])[0];
+    let lines = crate::common::text_blocks(&doc.pages[0])[0].lines.len();
+    assert_eq!((rect.x, rect.w, lines), (125.4375, 74.5625, 1));
+}
+
+#[test]
+fn a_text_with_both_text_and_spans_is_measured_as_its_spans() {
+    let first = "text: \"MMMMMMMM\"\n  spans: [{ text: \"MM\" }]";
+    assert_eq!(auto_spans(first), (19.599609375, 180.400390625, 1));
 }
 
 #[test]
@@ -331,15 +399,17 @@ fn auto_spans_codes(spans: &str) -> Vec<String> {
 }
 
 #[test]
-fn measuring_spans_over_the_cap_reports_them_once() {
-    let spans = vec!["{ text: \"M\" }"; crate::common::MAX_SPANS + 1].join(", ");
-    assert_eq!(auto_spans_codes(&spans), vec!["too_many_spans"]);
-}
-
-#[test]
 fn measuring_a_bound_span_without_data_reports_it_once() {
     assert_eq!(
         auto_spans_codes("{ data: { key: nothing } }"),
         vec!["missing_data"]
+    );
+}
+
+#[test]
+fn measuring_a_span_with_an_invalid_link_reports_it_once() {
+    assert_eq!(
+        auto_spans_codes("{ text: \"M\", link: { url: \"ftp://example.com\" } }"),
+        vec!["unsupported_link_scheme"]
     );
 }

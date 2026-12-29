@@ -89,6 +89,20 @@ fn a_pathological_params_text_clamps_its_measured_width() {
 }
 
 #[test]
+fn a_pathological_params_span_clamps_its_measured_width() {
+    // The `spans` twin of the case above: a bound span's length is as
+    // attacker-chosen as a plain block's.
+    let long = "あ".repeat(200_000);
+    let yaml = "page: { margin: 0 }\ndefaults: { style: { fontFamily: biz-ud-gothic, fontSize: 10 } }\n\
+         sections:\n  body:\n    type: absolute\n    items:\n      - type: container\n        box: { x: 0, y: 0, w: 200, h: 40, direction: row }\n        items:\n\
+         \x20         - type: text\n            box: { h: 20 }\n            style: { borderWidth: 1 }\n            spans: [{ data: { key: blob } }]\n";
+    let (doc, _) = run(yaml, json!({ "blob": long }));
+    assert_eq!(doc.pages.len(), 1);
+    let widths: Vec<f64> = rect_shapes(&doc.pages[0]).iter().map(|r| r.w).collect();
+    assert_eq!(widths, vec![200.0]);
+}
+
+#[test]
 fn a_rich_spans_text_measures_its_spans() {
     // Four full-width characters at 10pt over two spans of different
     // weight: the text is as wide as they are drawn, and does not grow.

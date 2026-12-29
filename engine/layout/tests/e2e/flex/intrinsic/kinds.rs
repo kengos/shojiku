@@ -228,10 +228,10 @@ fn a_spans_child_of_a_row_is_as_wide_as_its_content() {
 
 #[test]
 fn a_spans_child_grows_from_nothing_only_when_it_asks_to() {
-    let (widths, _) = default_face_row(&format!(
+    let (widths, lines) = default_face_row(&format!(
         "{SPANS}\n  box: {{ flexGrow: 1, flexBasis: 0 }}\n{RECT}"
     ));
-    assert_eq!(widths, vec![190.0, 10.0]);
+    assert_eq!((widths, lines), (vec![190.0, 10.0], vec![1]));
 }
 
 #[test]
@@ -242,10 +242,10 @@ fn a_spans_child_that_does_not_grow_keeps_its_content_on_one_line() {
 
 #[test]
 fn a_column_container_in_a_row_counts_the_spans_inside_it() {
-    let (widths, _) = default_face_row(&format!(
+    let (widths, lines) = default_face_row(&format!(
         "- type: container\n  style: {{ borderWidth: 1 }}\n  items:\n    - type: text\n      spans: [{{ text: \"MMMM\" }}]\n{RECT}"
     ));
-    assert_eq!(widths, vec![39.19921875, 10.0]);
+    assert_eq!((widths, lines), (vec![39.19921875, 10.0], vec![1]));
 }
 
 #[test]
@@ -255,5 +255,29 @@ fn two_spans_children_of_a_row_each_take_their_own_width() {
     assert_eq!(
         (widths, lines),
         (vec![39.19921875, 9.7998046875], vec![1, 1])
+    );
+}
+
+#[test]
+fn a_spans_child_wider_than_its_row_shrinks_with_its_siblings_by_content_width() {
+    let long = "MMMM MMMM MMMM MMMM MMMM MMMM MMMM MMMM";
+    let spans = SPANS.replace("MMMM", long);
+    let text = "- type: text\n  style: { borderWidth: 1 }\n  text: \"MMMM MMMM\"";
+    // The same numbers as a `text:` child with the same long content.
+    let (widths, lines) = default_face_row(&format!("{text}\n{spans}"));
+    assert_eq!(
+        (widths, lines),
+        (vec![39.044131367792495, 160.9558686322075], vec![3, 3])
+    );
+}
+
+#[test]
+fn two_spans_children_wider_than_their_row_shrink_by_content_width() {
+    let long = "MMMM MMMM MMMM MMMM MMMM MMMM MMMM MMMM";
+    let short = SPANS.replace("MMMM", "MMMM MMMM MMMM");
+    let (widths, lines) = default_face_row(&format!("{short}\n{}", SPANS.replace("MMMM", long)));
+    assert_eq!(
+        (widths, lines),
+        (vec![53.88809485998624, 146.11190514001376], vec![3, 3])
     );
 }

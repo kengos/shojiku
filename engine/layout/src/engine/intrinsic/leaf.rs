@@ -13,9 +13,10 @@ use super::super::{Basis, Ctx};
 use super::clamp_measured;
 
 impl<'a, 'b> Ctx<'a, 'b> {
-    /// A text block's max-content width: the widest AUTHORED line
-    /// (wrapping is what a narrower box would add, and max-content is by
-    /// definition the width at which none is needed).
+    /// A text block's max-content width: its longest paragraph as drawn on
+    /// one line, plus its side padding (wrapping is what a narrower box would
+    /// add, and max-content is by definition the width at which none is
+    /// needed).
     ///
     /// A vertical-writing block has no width-intrinsic size: its inline
     /// axis runs DOWN, so its horizontal extent is (column count ×

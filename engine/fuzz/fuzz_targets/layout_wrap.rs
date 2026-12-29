@@ -6,7 +6,9 @@
 //! paragraph count, a line wider than the box overflows only in its last
 //! unit that cannot be split (the characters before that unit fit the
 //! box), a hung line ends in its hanging punctuation, and kinsoku moves a
-//! character down by at most one line.
+//! character down by at most one line. The max-content length is finite and
+//! not negative, and (letter spacing not negative) the body wrapped at it is
+//! one line per paragraph.
 //!
 //! The harness is in `shojiku_layout::fuzz`, where the corpus replay
 //! test runs the same code.

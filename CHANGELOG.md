@@ -125,17 +125,25 @@ platform binaries.
 
 ### Changed
 
-- **A `text` with `spans` and no `w` in a row is as wide as its content.**
-  **This changes existing layouts.** It used to take a share of the row's
-  leftover width, as `flexGrow: 1`. It now starts at the width of its longest
-  paragraph and `flexGrow` is 0 by default, as for a `text:` one, so its
-  `textAlign`, background and border, and the row's `justifyContent` and auto
-  margins, can place things elsewhere. A container without `w` that holds
-  such a text counts its width now. To keep the old share, write
-  `flexGrow: 1` with `flexBasis: 0` on the child. The Designer follows:
-  switching such a row to a grid gives the child an `auto` column, and the
-  note shown before the first words of a plain text are formatted no longer
-  says that the box's width may change.
+- **A horizontal `text` with `spans` and no `w` in a row is as wide as its
+  content.** **This changes existing layouts.** It used to take a share of
+  the row's leftover width, as `flexGrow: 1`. It now starts at the width of
+  its longest paragraph and `flexGrow` is 0 by default, as for a `text:` one,
+  so its `textAlign`, background and border, and the row's `justifyContent`
+  and auto margins, can place things elsewhere. When it is wider than the
+  row, the row shrinks every child without `w` in proportion to its content
+  width: the children beside it get narrower and their text can wrap, where
+  they used to keep their content width and the `spans` text took what was
+  left. To keep the old width, write `flexBasis: 0` on the `spans` text, and
+  `flexGrow: 1` too when it writes no `flexGrow`. A container without `w`
+  that holds such a text counts its width now, in a row and in an `auto` grid
+  column; `flexGrow` and `flexBasis` on the text inside do not change what
+  the container measures, so give the container a `w`, or `flexBasis: 0` with
+  `flexGrow: 1` if it took a share of the row before. Vertical text has not
+  changed. The Designer follows: switching a row that has such a `spans` text
+  to a grid gives the text an `auto` column, and the note shown before the
+  first words of a plain text are formatted no longer says that the box's
+  width may change.
 - `validate` reports at most the first 1,000 errors and the first 1,000
   warnings it finds in a template. When it finds more, one
   `template_findings_omitted` warning follows them, and its `count` is how

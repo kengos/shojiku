@@ -372,7 +372,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 151 files / 22204 lines; tests 305 files / 46905 lines
+### `layout` (L3) — 151 files / 22205 lines; tests 305 files / 47017 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -422,7 +422,7 @@ first sentence of its `//!` header.
 - `src/engine/grid/tracks.rs` 254 — `TrackSpec` resolution: the wire form (count or track list) to per-track pt sizes, with the hostile-input caps — track counts and list lengths clamp to `MAX_GRID_TRACKS` with a diagnostic, negative tracks clamp to 0, and `rows: N` needs a definite height to split.
 - `src/engine/image_fit.rs` 101 — Image `fit` math: the drawn size of an asset in its content box, held to the layout length cap, and the layout item that draws the asset at that size.
 - `src/engine/intrinsic.rs` 151 — Max-content (intrinsic) width measurement — the ONE machine two consumers read: the flex row planner's `flexBasis: content` sizing and the grid's `auto` COLUMN tracks.
-- `src/engine/intrinsic/leaf.rs` 148 — Per-kind max-content width: the text leaf and the container recursion.
+- `src/engine/intrinsic/leaf.rs` 149 — Per-kind max-content width: the text leaf and the container recursion.
 - `src/engine/link.rs` 220 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
 - `src/engine/list.rs` 236 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
 - `src/engine/list/vertical.rs` 158 — Vertical list building: each array entry is one COLUMN, laid right-to-left (the first entry rightmost).
@@ -680,7 +680,7 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 30 files / 670 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 30 files / 672 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
@@ -704,7 +704,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/image_svg.rs` 19 — SVG markup from a template `src:` or a params value, through the subset parser.
 - `fuzz_targets/layout_overflow.rs` 18 — A definite-height text block that overflows: the `shrink` font-size search, the `ellipsis` line clamp and the single-line clamp a `list` entry uses.
 - `fuzz_targets/layout_shape.rs` 20 — A run of params text, shaped over the Latin, Japanese, Thai and Devanagari fallback chain with letter spacing and punctuation trimming.
-- `fuzz_targets/layout_wrap.rs` 21 — A text block's params text, wrapped into lines: any string, split into up to four rich spans, at any width, size, spacing, line-break mode, hanging mode and writing direction the style guards admit.
+- `fuzz_targets/layout_wrap.rs` 23 — A text block's params text, wrapped into lines: any string, split into up to four rich spans, at any width, size, spacing, line-break mode, hanging mode and writing direction the style guards admit.
 - `fuzz_targets/link_url.rs` 18 — A `link:` URL after interpolation: params control it, and layout's gate decides whether it reaches a PDF `/URI` action.
 - `fuzz_targets/mcp_frames.rs` 18 — Bytes on the MCP server's stdin, through the frame reader (with a line cap of a few bytes, so a short input can exceed it) and the line handler.
 - `fuzz_targets/mcp_uri.rs` 19 — `shojiku://reference/…` and `shojiku://example/…` URIs, one per line, through `resources/read` and the read tool.
