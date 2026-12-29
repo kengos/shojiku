@@ -381,7 +381,8 @@ Wire types stay in core; content measurement stays in layout.
   together into the container by `clamp_autos`, `fr` leftover via
   `grow_shares`; `row_tracks` returns an `FrRows` so the `fr` split can
   be RE-run once the auto rows are measured);
-  `engine/grid/span.rs` (`Occupancy` + pure fill-order placement).
+  `engine/grid/span.rs` (`Occupancy` + pure fill-order placement; a
+  `Search` per span size goes on from the last place it looked at).
 - `engine/repeat.rs` — imposition/n-up: `place_repeat` tiles a data array
   into a rigid columns×rows grid, paginating; `breakBefore: auto` starts
   at the flow cursor with a shorter first page; emits per-page box-index
