@@ -373,7 +373,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 152 files / 22230 lines; tests 307 files / 47287 lines
+### `layout` (L3) — 152 files / 22230 lines; tests 308 files / 47394 lines
 
 - `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
