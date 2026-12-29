@@ -344,8 +344,12 @@ injected at parse). The template model splits along CSS lines.
 - `validate/schema.rs` — the one mapping of a `docdefs::Finding` onto its
   diagnostic (`params_*`, `definitions_format_ignored`,
   `definitions_enum_labels_ignored`) and the words of its args; locations
-  in the `key` arg, never `path`. Params findings stop at
-  `MAX_PARAMS_FINDINGS`; `params_findings_omitted` counts the rest.
+  in the `key` arg, never `path`. Both checks go through `report`: each lists
+  `MAX_FINDINGS` and counts the rest (`definitions_findings_omitted`,
+  `params_findings_omitted`). **A docdefs version that adds a `Finding` needs a
+  code for it here**, or it is only counted. One that adds a `FieldType` needs
+  an arm in `same_kind`, `format_value`, `effective` and `exemplar::values`,
+  whose `_` reads it as text; a test in `validate/equals/tests.rs` fails then.
 - `validate/document.rs` — the `document:` block: the two list caps plus
   the same interpolation-key and suspect-key checks the drawn strings
   get, addressed `document.<key>` / `document.<key>[n]`. Catalog-free —
@@ -406,13 +410,16 @@ injected at parse). The template model splits along CSS lines.
   format-name checks + pattern-on-non-dated. `validate/box_keys.rs` —
   context-inert authoring keys (flex/grid keys on leaves, grid keys
   without `type: grid`, table pagination keys off-flow).
-- `error.rs` — `CoreError` incl.
-  `Located` (echoed path/message clipped; fields map into typed
-  diagnostic args) and `TooLarge` (numbers only, never any of the input;
-  maps onto the existing `parse_error` code rather than minting one — a
-  refused input never became a document). Every
-  `docdefs::Error` becomes the variant of the same name; `from_yaml` is
-  `internal::error_from_yaml`, for the template parse, and `in_item` is the re-located one.
+- `error.rs` — `CoreError`: `Syntax`, `OverLimit` (which `Limit`, its value,
+  the path when a node goes over it) and `Located` are the `docdefs::Error`
+  variants of the same name, and a `Located` whose reason is `NonFinite` is
+  `NonFinite`, for its own code; `ContainerDepth` is this crate's. Echoed
+  path/message are clipped, and the fields map into typed diagnostic args
+  (`to_diagnostic`; a limit is a `parse_error`, no code of its own). The
+  `Display` text is docdefs' own wording: the CLI and the C ABI show it.
+  `from_yaml` is `internal::error_from_yaml`, for the template parse, and
+  `in_item` is the re-located one. `error/tests/refusals.rs` holds the
+  diagnostic and the text of each kind.
 - `shojiku_core::yaml` = **`docdefs::yaml`, the one YAML door**: core's
   template door, the formatter's pack doors, the authoring reference readers
   and the mcp gallery/front-matter readers all read through it, and every YAML

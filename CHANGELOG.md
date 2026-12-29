@@ -215,6 +215,68 @@ platform binaries.
   returns. When there are more, one `params_findings_omitted` warning follows
   them; its `count` is the number found after the first 1,000. With 1,000 or
   fewer, nothing changes.
+- The problems of the definitions themselves (`definitions_format_ignored`,
+  `definitions_enum_labels_ignored`) have the same limit. After the first
+  1,000, one new `definitions_findings_omitted` warning follows them, and its
+  `count` is the number found after the first 1,000. With 1,000 or fewer,
+  nothing changes.
+- **Params that are not an object are reported when definitions are given.**
+  Params whose outermost value is a list, a string, a number or a boolean were
+  not checked against the definitions, and nothing said so. One new
+  `params_not_object` warning now says it, and its `actual` is the type, such
+  as `array`. Params that are `null`, or an empty file, are now checked as
+  `{}`, so each required key at the top is a `params_missing_required`. A
+  document that rendered still renders.
+- **The diagnostic of a refused file says which file, and where, in more
+  cases.** The codes do not change:
+  - a `parse_error` of a file that is not YAML or JSON, or whose aliases
+    expand to too much, has `what` of the file it is about (`template`,
+    `definitions` or `params`), where it was always `input`, and has `line`
+    and `column`. So has one of a file with too many values or too much text
+    in all, which is a new limit.
+  - a `non_finite_number` has `path`, `line` and `column`, and the path is
+    also the path of the diagnostic.
+  - the `detail` of a file over the size limit is
+    `the input is 16777217 bytes, over the 16777216-byte input cap`, where it
+    was `16777217 bytes, over the 16777216-byte cap`.
+  - the `detail` of a labeled `enum` entry without its `label` or `value` has
+    the line and column of the entry, also when the entry is in a list used
+    through an alias.
+- **The one-line text of some refusals changes.** It is what the CLI prints
+  when it cannot read a file to render, and the failure message of the C
+  library and the SDKs. The kind of the failure does not change:
+
+  | Before | Now |
+  | --- | --- |
+  | `params is 16777217 bytes, over the 16777216-byte input cap` | `params is over a limit: the input is 16777217 bytes, over the 16777216-byte input cap` |
+  | ``failed to parse definitions at `properties.c`: definitions declare more than 4096 schema nodes`` | ``definitions is over a limit at `properties.c`: definitions declare more than 4096 schema nodes`` |
+  | `params contains non-finite numbers (NaN/Infinity), which are not allowed` | ``failed to parse params at `a`: the number `NaN` is not finite; NaN and infinity are not allowed`` |
+
+  A document over one of the limits this version adds (nesting, keys and
+  values, text, aliases) reads `params is over a limit: …`, with the path of
+  the node when it nests too deep.
+
+- **Rust: `shojiku_core::CoreError` says by variant what is wrong with an
+  input.** A `match` over it changes like this:
+
+  | Before | Now |
+  | --- | --- |
+  | `CoreError::Parse(message)`, not YAML or JSON | `CoreError::Syntax { what, line, column, message }` |
+  | `CoreError::Parse(message)`, nested too deep or with aliases that expand to too much | `CoreError::OverLimit { what, limit, most, line, column, message, .. }`, with a `path` for the nesting |
+  | `CoreError::Parse(message)`, a key twice in one mapping | `CoreError::Located { what, path, line, column, message, .. }` |
+  | `CoreError::TooLarge { what, bytes, limit }` | `CoreError::OverLimit { what, limit: Limit::InputBytes, most, given: Some(bytes), .. }`; the former `limit` is `most` |
+  | `CoreError::Located { .. }`, over a limit of definitions | `CoreError::OverLimit { what, limit, most, given, path: Some(path), line, column, message }` |
+  | `CoreError::NonFinite(what)` | `CoreError::NonFinite { what, path, line, column, message }` |
+  | `CoreError::Json(message)`, `CoreError::from(serde_json_error)` | removed: params that made it (a list or a mapping as a key) are now a `CoreError::Located`. Wrap a `serde_json::Error` of your own in an error of your own |
+
+  `CoreError::Located` for anything else, and `CoreError::ContainerDepth`, do
+  not change. `shojiku_core::Limit` is new and names the limit.
+  The types `shojiku_core` re-exports from docdefs, now 0.2.0, change with it:
+  `Definitions`, `Schema`, `FormatVariant` and `LabeledEnumValue` are built
+  with their `new` and not as a struct literal, a `match` over `FieldType`
+  needs a `_` arm. Reading a `Definitions` or `Schema` without
+  `parse_definitions`, for example with `serde_json`, refuses one nested
+  deeper than 64 levels.
 - **A name in a template has at most 1,000 characters.** This holds for data
   keys, ids, format and style names, patterns, font families, colors and
   currency codes; docs/engine/template.md lists every field. A data key is
