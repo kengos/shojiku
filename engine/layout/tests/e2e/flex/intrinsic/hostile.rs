@@ -89,15 +89,13 @@ fn a_pathological_params_text_clamps_its_measured_width() {
 }
 
 #[test]
-fn a_rich_spans_text_has_no_intrinsic_width() {
-    // A `spans` text carries a per-span style chain, so its width needs
-    // the styled-char engine rather than one shaped run — measuring it as
-    // a single run would report the first span's face for all of them.
-    // `None`, and it falls back to a share.
+fn a_rich_spans_text_measures_its_spans() {
+    // Four full-width characters at 10pt over two spans of different
+    // weight: the text is as wide as they are drawn, and does not grow.
     let r = probe(
         "- type: text\n  box: { h: 20 }\n  style: { borderWidth: 1 }\n  spans:\n    - { text: あい }\n    - { text: うえ, style: { fontWeight: bold } }",
     );
-    assert_eq!(r[0].1, 95.0, "rich text took a share, not a measure");
+    assert_eq!(r[0].1, 40.0);
 }
 
 #[test]

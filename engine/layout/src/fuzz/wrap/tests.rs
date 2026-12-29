@@ -287,3 +287,18 @@ fn a_line_made_of_three_lines_panics() {
     let free = [line(0, "あい"), line(0, "うえ"), line(0, "。お")];
     assert_moved_one_line(&free, &[line(0, "あ"), line(0, "いうえ。"), line(0, "お")]);
 }
+
+#[test]
+#[should_panic(expected = "broke at the max-content length")]
+fn a_paragraph_broken_at_its_max_content_length_panics() {
+    let faces: Vec<&FontFace> = test_chain().iter().collect();
+    assert_unbroken(&[span(&faces, "ab")], &[line(0, "a"), line(0, "b")]);
+}
+
+#[test]
+fn only_negative_letter_spacing_skips_the_max_content_check() {
+    let checked = |settings: &str| wrap(test_chain(), &format!("{settings}\nab cd ")).fit_checked;
+    assert!(checked("w=40"));
+    assert!(checked("w=40 ls=1"));
+    assert!(!checked("w=40 ls=-1"));
+}

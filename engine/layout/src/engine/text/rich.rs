@@ -4,7 +4,8 @@
 //! uniform-line capacity math. Produces the same atom shape as
 //! [`super::block`], so flow/absolute placement, decoration, and
 //! pagination need no changes. Span/style/font resolution lives in
-//! [`resolve`], line positioning in [`lines`].
+//! [`resolve`], line positioning in [`lines`]. The intrinsic walk reads
+//! the max-content width of the same resolved spans from here.
 
 mod lines;
 mod resolve;
@@ -12,7 +13,7 @@ mod resolve;
 use crate::fit::exceeds;
 use crate::style::ComputedStyle;
 use crate::tree::{DecorationSpec, LayoutItem, TextBlock, TextLine};
-use crate::wrap::{RichSpan, wrap_spans};
+use crate::wrap::{RichSpan, max_content_length, wrap_spans};
 use shojiku_core::{TextDecoration, TextItem, TextOverflow, TextSpacingTrim};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
@@ -74,6 +75,18 @@ fn wrap_input<'s>(spans: &'s [SpanRun<'_>], trim: TextSpacingTrim) -> Vec<RichSp
 }
 
 impl<'a, 'b> Ctx<'a, 'b> {
+    /// The width a horizontal `spans` text needs to draw each paragraph on
+    /// one line, without its padding. The spans are resolved as the block
+    /// resolves them; the block's link does not change a width.
+    pub(in crate::engine) fn rich_max_content(
+        &mut self,
+        text: &TextItem,
+        computed: &ComputedStyle,
+    ) -> f64 {
+        let spans = self.resolve_spans(text, computed, None);
+        max_content_length(&wrap_input(&spans, computed.text_spacing_trim))
+    }
+
     /// Builds a rich text item's atom — the spans counterpart of
     /// `text_atom`, same border-box/margin/id handling.
     pub(super) fn rich_text_atom(&mut self, text: &TextItem, basis: &Basis) -> Atom {

@@ -147,3 +147,199 @@ fn a_negative_max_width_on_a_checkbox_in_an_auto_column_warns_once() {
     let codes: Vec<&str> = diags.iter().map(|d| d.code.as_str()).collect();
     assert_eq!(codes, vec!["invalid_size_bound"]);
 }
+
+#[test]
+fn a_plain_office_cell_in_an_auto_column_is_one_line() {
+    assert_eq!(issue_grid("text: \"office\""), (32.3828125, 1));
+}
+
+#[test]
+fn a_spans_office_cell_in_an_auto_column_is_as_wide_as_the_plain_one() {
+    // The same literal as the plain cell above: the ligature makes it a
+    // number only shaping gives.
+    assert_eq!(issue_grid("spans: [{ text: \"office\" }]"), (32.3828125, 1));
+}
+
+/// The grid of issue #668: `[auto, 100]` in 300pt, a text in the first
+/// cell and `b` in the second. Returns where `b` starts, which is the `auto`
+/// column's width, and how many lines the first text has.
+fn issue_grid(first: &str) -> (f64, usize) {
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 300, type: grid, columns: [auto, 100] }",
+        &format!("- type: text\n  {first}\n- type: text\n  text: \"b\""),
+    );
+    let (doc, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    assert!(diags.is_empty(), "{diags:?}");
+    let page = &doc.pages[0];
+    (
+        crate::common::cell_pos(page, "b").0,
+        crate::common::text_blocks(page)[0].lines.len(),
+    )
+}
+
+/// Whether the first cell of an `[auto, 1fr]` grid in 200pt, `first`, and
+/// a full-width rect in the second give: the `auto` column's width (where
+/// the rect starts), the rect's width, and the line count of the text.
+fn auto_spans(first: &str) -> (f64, f64, usize) {
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        &format!(
+            "- type: text\n  {first}\n\
+             - type: rect\n  style: {{ borderWidth: 1 }}\n  box: {{ w: \"100%\", h: 10 }}"
+        ),
+    );
+    let (doc, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    assert!(diags.is_empty(), "{diags:?}");
+    let page = &doc.pages[0];
+    let rect = crate::common::rect_shapes(page)[0];
+    let lines = crate::common::text_blocks(page)
+        .first()
+        .map_or(0, |t| t.lines.len());
+    (rect.x, rect.w, lines)
+}
+
+#[test]
+fn an_auto_column_is_as_wide_as_the_longest_paragraph_of_its_spans() {
+    for (first, width, lines) in [
+        ("spans: [{ text: \"MMMM\" }]", 39.19921875, 1),
+        (
+            "spans: [{ text: \"MM\" }, { text: \"MM\" }]",
+            39.19921875,
+            1,
+        ),
+        (
+            "spans: [{ text: \"MM\" }, { text: \"MM\", style: { fontSize: 20 } }]",
+            58.798828125,
+            1,
+        ),
+        ("spans: [{ text: \"M\\nMMMM\" }]", 39.19921875, 2),
+        (
+            "spans: [{ text: \"MMMM\" }]\n  box: { padding: 5 }",
+            49.19921875,
+            1,
+        ),
+        (
+            "spans: [{ text: \"MMMM\\n\" }, { text: \"M\" }]",
+            39.19921875,
+            2,
+        ),
+    ] {
+        assert_eq!(auto_spans(first), (width, 200.0 - width, lines), "{first}");
+    }
+}
+
+#[test]
+fn a_container_in_an_auto_column_counts_the_spans_inside_it() {
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        "- type: container\n  items:\n    - type: text\n      spans: [{ text: \"MMMM\" }]\n\
+         - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }",
+    );
+    assert_eq!(rects(&yaml)[0].0, 39.19921875);
+}
+
+#[test]
+fn an_empty_span_gives_an_auto_column_no_width() {
+    let (width, rest, _) = auto_spans("spans: [{ text: \"\" }]");
+    assert_eq!((width, rest), (0.0, 200.0));
+}
+
+#[test]
+fn vertical_spans_give_an_auto_column_no_width() {
+    // A vertical text's width follows from its height, so the column takes
+    // nothing from it and the text overflows its column, with a warning.
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        "- type: text\n  spans: [{ text: \"MMMM\" }]\n  style: { writingMode: vertical_rl }\n\
+         - type: rect\n  style: { borderWidth: 1 }\n  box: { w: \"100%\", h: 10 }",
+    );
+    let (doc, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    let rect = crate::common::rect_shapes(&doc.pages[0])[0];
+    assert_eq!((rect.x, rect.w), (0.0, 200.0));
+    assert_eq!(crate::common::text_blocks(&doc.pages[0])[0].lines.len(), 1);
+    let codes: Vec<&str> = diags.iter().map(|d| d.code.as_str()).collect();
+    assert_eq!(codes, vec!["vertical_text_overflow"]);
+}
+
+#[test]
+fn spans_wider_than_the_grid_shrink_to_it_and_wrap() {
+    let long = "M".repeat(400);
+    let first = format!("spans: [{{ text: \"{long}\" }}]");
+    assert_eq!(auto_spans(&first), (200.0, 200.0 - 200.0, 20));
+}
+
+#[test]
+fn a_spans_cell_measured_to_fit_does_not_break_its_paragraph() {
+    // Each input has one paragraph, so it has one line in the column
+    // measured for it.
+    for first in [
+        "spans: [{ text: \"  \" }, { text: \"MM\" }, { text: \"  \" }]",
+        "spans: [{ text: \"（見出し）\" }]\n  style: { textSpacingTrim: trim_start }",
+        "spans: [{ text: \"あ\" }, { text: \"（見出し）\" }]\n  style: { textSpacingTrim: trim_start }",
+        "spans: [{ text: \"MM\" }, { text: \"office\" }]\n  style: { letterSpacing: 3 }",
+        "spans: [{ text: \"office MM\" }]\n  box: { margin: 4, padding: 6 }",
+    ] {
+        assert_eq!(auto_spans(first).2, 1, "{first}");
+    }
+}
+
+#[test]
+fn a_bound_span_in_a_repeated_cell_is_measured_with_its_own_row() {
+    let yaml = r#"
+page: { margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 0, w: 200, h: 100 }
+    items:
+      - type: repeat
+        data: { key: cards }
+        grid: { columns: 1, rows: 2 }
+        cell:
+          box: { type: grid, columns: ["auto", "1fr"] }
+          items:
+            - type: text
+              spans: [{ data: { key: name } }]
+            - type: rect
+              style: { borderWidth: 1 }
+              box: { w: "100%", h: 10 }
+"#;
+    let params = crate::common::json!({ "cards": [{ "name": "MMMM" }, { "name": "M" }] });
+    let (doc, diags) = crate::common::run(yaml, params);
+    assert!(diags.is_empty(), "{diags:?}");
+    let page = &doc.pages[0];
+    let starts: Vec<f64> = crate::common::rect_shapes(page)
+        .iter()
+        .map(|r| r.x)
+        .collect();
+    assert_eq!(starts, vec![39.19921875, 9.7998046875]);
+    let lines: Vec<usize> = crate::common::text_blocks(page)
+        .iter()
+        .map(|t| t.lines.len())
+        .collect();
+    assert_eq!(lines, vec![1, 1]);
+}
+
+/// The diagnostic codes of an `auto` column holding one `spans` text.
+fn auto_spans_codes(spans: &str) -> Vec<String> {
+    let yaml = container_body(
+        "{ x: 0, y: 0, w: 200, type: grid, columns: [\"auto\", \"1fr\"] }",
+        &format!("- type: text\n  spans: [{spans}]"),
+    );
+    let (_, diags) = crate::common::run(&yaml, crate::common::json!({}));
+    diags.iter().map(|d| d.code.as_str().to_string()).collect()
+}
+
+#[test]
+fn measuring_spans_over_the_cap_reports_them_once() {
+    let spans = vec!["{ text: \"M\" }"; crate::common::MAX_SPANS + 1].join(", ");
+    assert_eq!(auto_spans_codes(&spans), vec!["too_many_spans"]);
+}
+
+#[test]
+fn measuring_a_bound_span_without_data_reports_it_once() {
+    assert_eq!(
+        auto_spans_codes("{ data: { key: nothing } }"),
+        vec!["missing_data"]
+    );
+}

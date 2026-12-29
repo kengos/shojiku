@@ -125,6 +125,14 @@ platform binaries.
 
 ### Changed
 
+- **A `text` with `spans` and no `w` in a row is as wide as its content.**
+  **This changes existing layouts.** It used to take a share of the row's
+  leftover width, as `flexGrow: 1`. It now starts at the width of its longest
+  paragraph and `flexGrow` is 0 by default, as for a `text:` one, so its
+  `textAlign`, background and border, and the row's `justifyContent` and auto
+  margins, can place things elsewhere. A container without `w` that holds
+  such a text counts its width now. To keep the old share, write
+  `flexGrow: 1` with `flexBasis: 0` on the child.
 - `validate` reports at most the first 1,000 errors and the first 1,000
   warnings it finds in a template. When it finds more, one
   `template_findings_omitted` warning follows them, and its `count` is how
@@ -507,6 +515,10 @@ platform binaries.
 
 ### Fixed
 
+- **A `text` with `spans` in an `auto` grid column is no longer broken one
+  character per line.** The column counted nothing for it and was 0 wide, with
+  no warning. It is now as wide as the longest paragraph, as for a `text:`
+  one. The same holds in a row child with `flexGrow: 0`.
 - **The key descriptions of `borderColor` say that a side left out of the map
   is black**, not that it has no colour. Those of `borderStyle`'s sides now
   say that a side left out is `solid`. Rendering has not changed.
