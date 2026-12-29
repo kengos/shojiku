@@ -118,6 +118,35 @@ fn spaces_and_a_thai_mark_push_a_line_past_the_box_after_a_fitting_prefix() {
 }
 
 #[test]
+fn a_line_past_the_box_by_less_than_the_overflow_slack_fits_it() {
+    // `国国` is 20pt wide at 10pt, 0.005pt past the box, and the mark or
+    // the zero-width space after it is a unit of its own. The four letters
+    // of the last input are about 0.002pt wide together.
+    for input in [
+        "w=19.995 size=10 lb=anywhere\n国国\u{0301}",
+        "w=19.995 size=10 lb=anywhere\n国国\u{200B}",
+        "w=0 size=0.001 lb=anywhere\naaaa",
+    ] {
+        let paths = wrap(test_chain(), input);
+        assert!(paths.width_checked && !paths.over_wide, "{input}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "overflows before its last unbreakable unit")]
+fn a_line_past_the_box_by_more_than_the_overflow_slack_panics() {
+    let faces: Vec<&FontFace> = test_chain().iter().collect();
+    let text = "国国\u{0301}";
+    assert_width(&[span(&faces, text)], &[line(0, text)], 19.98);
+}
+
+#[test]
+fn the_rounding_part_of_the_slack_grows_with_the_width() {
+    assert!((slack(0.0) - 0.010_000_001).abs() < 1e-12);
+    assert!((slack(1e6) - 0.011).abs() < 1e-12);
+}
+
+#[test]
 #[should_panic(expected = "lost, gained or reordered")]
 fn a_dropped_character_panics() {
     let faces: Vec<&FontFace> = test_chain().iter().collect();
@@ -165,4 +194,20 @@ fn a_hung_line_without_its_punctuation_panics() {
 fn a_line_overflowing_before_its_last_unit_panics() {
     let faces: Vec<&FontFace> = test_chain().iter().collect();
     assert_width(&[span(&faces, "aaaa")], &[line(0, "aaaa")], 5.0);
+}
+
+#[test]
+fn a_line_made_of_two_adjacent_lines_passes_with_its_hung_character() {
+    let free = [line(0, "あい"), line(0, "うえ"), line(0, "。お")];
+    assert_moved_one_line(&free, &[line(0, "あ"), line(0, "いうえ"), line(0, "。お")]);
+    let mut hung = line(0, "いうえ。");
+    hung.hung = true;
+    assert_moved_one_line(&free, &[line(0, "あ"), hung, line(0, "お")]);
+}
+
+#[test]
+#[should_panic(expected = "from more than two lines")]
+fn a_line_made_of_three_lines_panics() {
+    let free = [line(0, "あい"), line(0, "うえ"), line(0, "。お")];
+    assert_moved_one_line(&free, &[line(0, "あ"), line(0, "いうえ。"), line(0, "お")]);
 }

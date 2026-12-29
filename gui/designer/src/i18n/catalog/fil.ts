@@ -253,6 +253,8 @@ export const fil: LanguageCatalog = {
       'Walang naidagdag: masyadong maraming pangalan ang kailangang i-renumber nang sabay.',
     'copy.notice.unreadable':
       'Walang naidagdag: masyadong malaki o kumplikado ang bahaging ito para masuri kung may dobleng pangalan.',
+    'edit.notice.aliased':
+      'Walang nabago: may kahati itong value sa ibang bahagi sa pamamagitan ng YAML alias.',
     'panel.id.label': 'Pangalan (ID)',
     'panel.id.placeholder': 'Hindi nakatakda',
     'panel.id.help':
@@ -876,6 +878,8 @@ export const fil: LanguageCatalog = {
     'panel.contentMode.text': 'Nakapirming teksto',
     'panel.contentMode.image': 'Nakapirming larawan',
     'panel.contentMode.data': 'Data binding',
+    'panel.contentMode.refused':
+      'Hindi mapalitan ang item na ito: hindi nakasulat bilang map ang `bindings:` o `data:` nito.',
     'panel.field.text': 'Teksto',
     'panel.field.text.keys': 'Enter para sa bagong linya · {mod}Enter para tapusin',
     'panel.field.dataKey': 'Data key',
@@ -914,6 +918,7 @@ export const fil: LanguageCatalog = {
       'May value ang setting na ito na hindi maipapakita o mababago rito.',
     'panel.schema.readOnly.where': 'Maaari itong i-edit sa template file (YAML).',
     'panel.schema.clear': 'Alisin ang setting na “{field}”',
+    'panel.schema.unsetValue': 'Halaga kapag hindi nakatakda: {value}',
     'panel.field.key': 'Data key',
     'panel.field.scope': 'Saan magbabasa',
     'panel.binding.scope.element': 'Bawat row',
@@ -1179,6 +1184,8 @@ export const fil: LanguageCatalog = {
       'Nakabatay sa magulang. Ang purong numero ay points; maaari ring isulat ang 100% para maabot ang gilid ng magulang. Ang usog ay sa points lamang (hindi mm); pababa ang positibong Y.',
     'panel.effective.label': 'Epektibo',
     'panel.effective.jump': 'Mga setting ng dokumento',
+    'panel.source.unread': '{source} ({value})',
+    'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'Lokal at pera',
     'pageSetup.title': 'Setup ng pahina',
     'pageSetup.size': 'Sukat',
@@ -1226,7 +1233,7 @@ export const fil: LanguageCatalog = {
     'docMeta.addEntry': 'Mag-type para magdagdag',
     'docMeta.remove': 'Alisin',
     'docMeta.unset': 'Hindi nakatakda',
-    'defaults.unsetWith': 'Hindi nakatakda ({value})',
+    'defaults.unsetWith': '{value} (hindi nakatakda)',
     'defaults.sizeHint':
       'Mas madaling basahin ang katawang teksto kapag bahagyang mas malaki kaysa sa halaga ng engine — mga {size}pt.',
     'defaults.sizeApply': 'Gawing {size}pt',

@@ -16,7 +16,7 @@ interface Init {
 }
 
 /** A React pointer event carrying only the fields the machine reads. */
-function ev({ pointerId = 1, x = 0, y = 0, isPrimary = true, capture }: Init = {}) {
+function ev({ pointerId = 1, x = 0, y = 0, isPrimary = true, capture = () => {} }: Init = {}) {
   return {
     pointerId,
     clientX: x,
@@ -178,13 +178,11 @@ describe('usePointerReorder', () => {
     expect(onDrop).not.toHaveBeenCalled();
   });
 
-  it('captures the pointer where the element supports it, and tolerates where it does not', () => {
+  it('captures the pointer on the pressed element', () => {
     const { view } = machine();
     const capture = vi.fn();
     act(() => view.result.current.onPointerDown('k')(ev({ pointerId: 3, capture })));
     expect(capture).toHaveBeenCalledWith(3);
-    // `drag` presses with no setPointerCapture at all — no throw.
-    expect(() => drag(view, { y: 20 })).not.toThrow();
   });
 });
 

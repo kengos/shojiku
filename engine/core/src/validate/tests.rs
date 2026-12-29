@@ -14,6 +14,7 @@ mod equals_predicates;
 mod format_picks;
 mod list_entries;
 mod marks;
+mod omitted;
 mod placeholder;
 mod repeat;
 mod repeat_flow;

@@ -2,7 +2,7 @@
 //! the MAX_SPANS cap, and span-inapplicable style keys.
 
 use crate::template::{Item, MAX_SPANS, Template, TextItem};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 use super::walk_sections;
 
@@ -10,7 +10,7 @@ use super::walk_sections;
 /// warnings: layout resolves each deterministically (spans win over
 /// `text`/`data`, `data` wins inside a span, extra spans are dropped,
 /// inert style keys are ignored), so rendering still proceeds.
-pub(super) fn check_spans(template: &Template, diags: &mut Diagnostics) {
+pub(super) fn check_spans(template: &Template, diags: &mut DiagnosticCollector) {
     walk_sections(template, &mut |item, path| {
         if let Item::Text(text) = item {
             check_text_spans(text, path, diags);
@@ -18,7 +18,7 @@ pub(super) fn check_spans(template: &Template, diags: &mut Diagnostics) {
     });
 }
 
-fn check_text_spans(text: &TextItem, path: &str, diags: &mut Diagnostics) {
+fn check_text_spans(text: &TextItem, path: &str, diags: &mut DiagnosticCollector) {
     if text.spans.is_empty() {
         return;
     }

@@ -224,7 +224,8 @@ version — semantic generation hints belong in `format`.
 Caps: schemas nest at most 16 levels (`MAX_SCHEMA_DEPTH`, checked before the
 file is read into the model), declare at
 most 4096 nodes (`MAX_SCHEMA_NODES`), and an `enum` lists at most 256
-members (`MAX_ENUM_VALUES`) — labeled or bare. The path of a key (the
+members (`MAX_ENUM_VALUES`) — labeled or bare, and a field's
+`displayFormats` at most 256 variants (`MAX_DISPLAY_FORMATS`). The path of a key (the
 names from the root joined with `.`, as in `order.lines.name`) holds at most
 1000 characters (`MAX_KEY_PATH`). A file over a cap is a `parse_error`.
 

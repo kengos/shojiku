@@ -122,6 +122,13 @@ platform binaries.
 
 ### Changed
 
+- `validate` reports at most the first 1,000 errors and the first 1,000
+  warnings it finds in a template. When it finds more, one
+  `template_findings_omitted` warning follows them, and its `count` is how
+  many more it found. A render, preview or inspect returns that warning too,
+  and still lists what the layout finds itself. With 1,000 or fewer of each,
+  nothing changes. `shojiku-diagnostics` has two new types for this,
+  `DiagnosticCollector` and `Collected`.
 - `validate` reports the first 1,000 places where params do not fit the
   definitions, and so do the diagnostics that a render, preview or inspect
   returns. When there are more, one `params_findings_omitted` warning follows
@@ -130,6 +137,8 @@ platform binaries.
 - A definitions file with a key path (the names joined with `.`, such as
   `order.lines.name`) longer than 1,000 characters is now a `parse_error`, in
   `validate` and in a render.
+- A definitions field that lists more than 256 `displayFormats` is now a
+  `parse_error`, in `validate` and in a render.
 - **A date with a `+` sign is no longer a date.** `+2024-01-01` or
   `2024-+1-+1` in params used to print as `2024/01/01(月)`; a `date` or
   `datetime` field, or a binding that names the type (`{a:date}`), now prints
@@ -266,6 +275,15 @@ platform binaries.
   `link_url_userinfo`; remove the user. An `@` in the path, the query, the
   fragment or a `mailto:` address is unchanged. The Designer's link field
   shows both refusals when you leave the field.
+
+- **A line break that a forbidden character makes wrong moves back to the
+  last allowed place in the line.** A line with no such place is cut at the
+  box width, so a forbidden character can start or end a line there. A line
+  that receives characters can be wider than the box, by up to about one
+  line. Spaces between characters that move down together are kept. Text
+  whose breaks all have an allowed place breaks as before, apart from those
+  spaces.
+
 - **Ruby readings and `textOverflow: ellipsis` now let an excess of up to
   0.01pt pass, as the overflow warnings already do.** A reading that ran
   past its base run by that little used to shrink to fit, and a box that
@@ -443,6 +461,9 @@ platform binaries.
 
 ### Fixed
 
+- **The key descriptions of `borderColor` say that a side left out of the map
+  is black**, not that it has no colour. Those of `borderStyle`'s sides now
+  say that a side left out is `solid`. Rendering has not changed.
 - **A template name the file system cannot look up is a failed result in the
   Ruby, Python and Java SDKs.** Some raised an exception from `generate`: in
   Ruby a very long name, a link that never ends, and text in a broken or
@@ -496,7 +517,14 @@ platform binaries.
   Switching a text such as `{f1}`, where `bindings:` says that `f1` stands for
   `品名`, wrote `f1` as the data key, so the value no longer printed. It now
   writes `品名`. An engine too old for `bindings:` gets what `{key:format}`
-  can say, as before.
+  can say, as before. The switch to text uses a declaration the item already
+  has instead of adding a second one, and no switch or text edit drops a
+  declaration that is used after the 64th field of a text or a link. Choosing
+  `total` from the insert menu, in an item whose `bindings:` reads another
+  field as `total`, now prints `total` and not that other field. The menu also
+  keeps a `bindings:` entry that names no field, and takes another name. A
+  switch back to text no longer brings back a mixed text kept by an older
+  switch. When an item can't be switched, the Designer now says why.
 
 - **Deleting something in the Designer no longer breaks a YAML alias that
   uses it.** When an item, a key or a value held an anchor (`&d`) and an
@@ -505,7 +533,10 @@ platform binaries.
   of the same name, the alias silently took that value instead. Such an edit
   is now refused and changes nothing. When switching an item between data and
   text, or editing its text, leaves a `bindings:` entry unused, that entry is
-  now kept if another item shares it.
+  now kept if another item shares it. When the Designer refuses an edit because
+  of an alias (deleting, moving or grouping an item, changing or clearing a
+  value, renaming or deleting a data item, renaming or deleting a format), it
+  now says so in a bar above the page, the settings or the data items.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
@@ -515,13 +546,18 @@ platform binaries.
   first extend left of the box, and off the paper when the box is near the
   left edge: widen the box, or lower the font size or the `lineHeight`.
 
-- **The Designer no longer writes a format name that a text cannot carry.**
-  `{key:format}` takes ASCII letters, digits, `_` and `-` only, while a
-  `formats:` entry takes any name. Switching an item from data to text wrote
-  `{total:締め日}`, which prints with its braces, and a name holding `}` could
-  be read as another field. The format is now left out (`{total}`). Renaming
-  a format that a text uses to such a name is refused with the reason; a
-  format used only by `format:` keys still takes any name.
+- **Renaming or deleting a format in the Designer now finds every place that
+  uses it inside nested repeats.** A list inside a table cell or a card reads
+  the rows around it, but was taken to read top-level data, so a rename could
+  leave the old name in the list's text or its `bindings:`. Cancelling a
+  refused rename now also removes the reason from the screen.
+
+- **The Designer no longer renames a format to a name that a text using it
+  cannot carry.** `{key:format}` takes ASCII letters, digits, `_` and `-`
+  only, while a `formats:` entry takes any name. A rename to `締め日` turned
+  the text into `{total:締め日}`, which prints with its braces, and a name
+  holding `}` could be read as another field. Such a rename is now refused with
+  the reason; a format used only by `format:` keys still takes any name.
 
 - **The Designer's link field no longer refuses a URL that starts or ends
   with U+0085, and can replace a stored URL that ends in U+FEFF.** The field
@@ -664,6 +700,21 @@ platform binaries.
   overflow warnings already do. Templates that sit on such a boundary can
   place later content differently and have a different number of pages.
 
+- **Text that exactly fills its line is no longer broken.** Rounding in
+  the arithmetic could make a line of text a little wider than its box, and
+  the last character or word dropped to a line of its own, without a
+  warning: nine 14.4pt characters in a 129.6pt box took two lines. The same
+  happened in vertical text, `spans` and table cells, and to padded text in
+  an `auto` grid column or a `row` that takes its width from that text. A
+  line may now be up to 0.01pt wider than its box, as the overflow warnings
+  already allow. Such text usually takes fewer lines than before.
+  It can take one more when a word is exactly as wide as the line: the word
+  now moves to the next line whole instead of being cut in two. Content
+  after the text can move up or down, a document can have a different number
+  of pages, a `text_overflow` or `vertical_text_overflow` warning can go
+  away or appear, and `ellipsis` can cut at a different place.
+  `textOverflow: shrink` can settle on a very slightly different size.
+
 ### Security
 
 - **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
@@ -730,6 +781,7 @@ platform binaries.
   values, lists and mappings and 16 MiB of text, and its anchors (`&name`)
   200,000 values and 16 MiB of text. A document over one is a parse error
   that names the limit.
+- **Wrapping some texts into lines takes less time and memory.**
 
 - **YAML aliases are bounded: the aliases of one document replay at most
   100,000 events, at every YAML door.** The old limit grew with the

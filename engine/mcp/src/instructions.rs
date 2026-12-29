@@ -25,8 +25,8 @@ file you spend your time on.
 - params.json — one document's actual data, matching definitions.yml.
 
 The authoring loop:
-1. validate — parse and check; every problem comes back as a diagnostic \
-with a stable code, not as prose. Start here and after every edit.
+1. validate — parse and check; problems come back as diagnostics with a \
+stable code, not as prose. Start here and after every edit.
 2. render_preview — rasterize to PNG per page, so you can see it.
 3. inspect_layout — the resolved geometry: the layout tree and a box per \
 item. Use it when something is in the wrong place; do not guess at \

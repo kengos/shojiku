@@ -13,7 +13,7 @@ export interface FieldBounds {
 /** What control edits a value. `null` (absent) is never a kind of its own: a
  * nullable node takes its non-null arm's kind, and clearing removes the key. */
 export type FieldSpec =
-  /** A closed set of strings (`enum`, or a `oneOf` of string `const`s). */
+  /** A closed set of strings: one `enum` list, one `const` per value, or a mix. */
   | { readonly kind: 'enum'; readonly values: readonly string[] }
   /** A `$ref` to `Length`: a pt number or a length string. */
   | { readonly kind: 'length'; readonly bounds: FieldBounds }

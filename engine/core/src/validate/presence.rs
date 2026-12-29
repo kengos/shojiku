@@ -16,7 +16,7 @@ use crate::template::{
 };
 use docdefs::resolve_path;
 use serde_json::Value;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics, Echo};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Echo};
 
 /// The three faults a presence binding can carry, in the reporting
 /// surface's own vocabulary. Two sets exist: a form mark's and an item's
@@ -45,7 +45,7 @@ pub(super) fn check_presence(
     template: &Template,
     catalog: Option<&Catalog>,
     params: Option<&Value>,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let mut cx = PresenceCtx {
         catalog,
@@ -60,7 +60,7 @@ pub(super) fn check_presence(
 struct PresenceCtx<'a> {
     catalog: Option<&'a Catalog>,
     params: Option<&'a Value>,
-    diags: &'a mut Diagnostics,
+    diags: &'a mut DiagnosticCollector,
 }
 
 impl<'a> PresenceCtx<'a> {

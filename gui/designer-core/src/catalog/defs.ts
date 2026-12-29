@@ -127,6 +127,11 @@ export function refName(ref: string): string | undefined {
   return ref.startsWith(DEFS_PREFIX) ? ref.slice(DEFS_PREFIX.length) : undefined;
 }
 
+/** Whether `node` is invalid without its key `key`. */
+export function isRequired(node: CatalogNode, key: string): boolean {
+  return node.required?.includes(key) === true;
+}
+
 /** The `$defs` node a `$ref` points at, or `undefined` for a name the catalog
  * lacks (including one only an object prototype has). */
 export function defNode(ref: string): CatalogNode | undefined {

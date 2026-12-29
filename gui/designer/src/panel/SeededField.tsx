@@ -6,7 +6,7 @@
 import { useId } from 'react';
 import { FIELD_LABEL, INPUT } from '../ui/chrome';
 import { TipBubble } from '../ui/TipBubble';
-import { badgeText, showsUnitHint, UnitBadge } from './fields';
+import { badgeText, showsUnitHint, UnitBadge } from './unitBadge';
 import { useReseedKey } from './useReseedKey';
 
 export interface SeededFieldProps {

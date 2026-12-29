@@ -210,6 +210,8 @@ export const en: LanguageCatalog = {
       'item declares {count} bindings (over the {max} cap); check for generated bloat',
     too_many_document_entries:
       '`document.{key}` lists {count} entries (over the {max} cap); only the first {max} are written',
+    template_findings_omitted:
+      'validation reported at most the first {max} errors and {max} warnings in the template, and found {count} more',
     document_metadata_control_chars:
       '`document.{key}` contains control characters; it is not written to the PDF',
     document_metadata_too_long:
@@ -470,6 +472,8 @@ export const en: LanguageCatalog = {
     'copy.notice.too_many': 'Nothing was added: too many names would need renumbering at once.',
     'copy.notice.unreadable':
       'Nothing was added: this part is too large or complex to check for duplicate names.',
+    'edit.notice.aliased':
+      'Nothing was changed: this shares a value with another part through a YAML alias.',
     'panel.id.label': 'Name (ID)',
     'panel.id.placeholder': 'Not set',
     'panel.id.help':
@@ -1078,6 +1082,8 @@ export const en: LanguageCatalog = {
     'panel.contentMode.text': 'Static text',
     'panel.contentMode.image': 'Fixed image',
     'panel.contentMode.data': 'Data binding',
+    'panel.contentMode.refused':
+      "This item can't be switched: its `bindings:` or `data:` is not written as a map.",
     'panel.field.text': 'Text',
     'panel.field.text.keys': 'Enter for a line break · {mod}Enter to finish',
     'panel.field.dataKey': 'Data key',
@@ -1115,6 +1121,7 @@ export const en: LanguageCatalog = {
     'panel.schema.readOnly.value': "This setting has a value that can't be shown or changed here.",
     'panel.schema.readOnly.where': 'You can edit it in the template file (YAML).',
     'panel.schema.clear': 'Clear {field}',
+    'panel.schema.unsetValue': 'Value when not set: {value}',
     'panel.field.key': 'Data key',
     'panel.field.scope': 'Reads from',
     'panel.binding.scope.element': 'Each row',
@@ -1375,6 +1382,8 @@ export const en: LanguageCatalog = {
       'Relative to the parent. A plain number is points; you can also write 100% to reach the parent’s edge. Offsets move an attached end in points only (not mm); positive Y moves down.',
     'panel.effective.label': 'Effective',
     'panel.effective.jump': 'Document settings',
+    'panel.source.unread': '{source} ({value})',
+    'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'Locale & currency',
     'pageSetup.title': 'Page setup',
     'pageSetup.size': 'Size',
@@ -1422,7 +1431,7 @@ export const en: LanguageCatalog = {
     'docMeta.addEntry': 'Type to add',
     'docMeta.remove': 'Remove',
     'docMeta.unset': 'Not set',
-    'defaults.unsetWith': 'Not set ({value})',
+    'defaults.unsetWith': '{value} (not set)',
     'defaults.sizeHint':
       'Body text usually reads best a little larger than the engine fallback — around {size}pt.',
     'defaults.sizeApply': 'Use {size}pt',

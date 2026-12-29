@@ -11,7 +11,7 @@ import { groupPathInfo } from '../panel/groupModel';
 import { removeHeaderGroupOp } from '../panel/tableSettingsOps';
 import { seqPosition } from '../tree/reorder';
 import { nextSelectionAfterRemove, seqLength } from '../tree/selection';
-import { type CopyNotice, useCopyNotice } from './useCopyNotice';
+import type { EditNotice } from './useEditNotice';
 import { useSelectionShortcuts } from './useSelectionShortcuts';
 
 export interface SelectionOpsOptions {
@@ -23,6 +23,8 @@ export interface SelectionOpsOptions {
   readonly dataViewOpenRef: { readonly current: boolean };
   readonly closeDocView: () => void;
   readonly closeDataView: () => void;
+  /** Say why a duplicate did not happen (`hooks/useEditNotice`). */
+  readonly refuseCopy: EditNotice['refuseCopy'];
 }
 
 export interface SelectionOps {
@@ -38,10 +40,6 @@ export interface SelectionOps {
   readonly contextMenu: { readonly x: number; readonly y: number; readonly path: string } | null;
   readonly openContextMenu: (path: string, x: number, y: number) => void;
   readonly closeContextMenu: () => void;
-  /** Why the last duplicate (or saved-block insert, which reports through
-   * `refuseCopy`) did not happen — `hooks/useCopyNotice`. */
-  readonly copyNotice: string | null;
-  readonly refuseCopy: CopyNotice['refuseCopy'];
 }
 
 export function useSelectionOps({
@@ -51,12 +49,11 @@ export function useSelectionOps({
   dataViewOpenRef,
   closeDocView,
   closeDataView,
+  refuseCopy,
 }: SelectionOpsOptions): SelectionOps {
   // Destructured ONCE: the controller object is rebuilt every render, so the
   // memo/effect deps below must be these stable fields, never `editor` itself.
-  const { selection, read, apply, applyAll, select, clearSelection, undo, redo, subscribe } =
-    editor;
-  const { copyNotice, refuseCopy } = useCopyNotice(subscribe);
+  const { selection, read, apply, applyAll, select, clearSelection, undo, redo } = editor;
   const [contextMenu, setContextMenu] = useState<{
     readonly x: number;
     readonly y: number;
@@ -166,7 +163,5 @@ export function useSelectionOps({
     contextMenu,
     openContextMenu,
     closeContextMenu,
-    copyNotice,
-    refuseCopy,
   };
 }

@@ -60,6 +60,7 @@ describe('deleting a header group', () => {
         dataViewOpenRef: { current: false },
         closeDocView: vi.fn(),
         closeDataView: vi.fn(),
+        refuseCopy: vi.fn(),
       });
       return { editor, ops };
     });
@@ -228,6 +229,7 @@ describe('useSelectionOps — wrapSelected', () => {
         dataViewOpenRef: { current: false },
         closeDocView: vi.fn(),
         closeDataView: vi.fn(),
+        refuseCopy: vi.fn(),
       });
       return { editor, ops };
     });
@@ -263,6 +265,8 @@ describe('duplicating a named item', () => {
           - { type: ellipse, anchor: yes }
 `;
 
+  const refuseCopy = vi.fn();
+
   function mount(source: string) {
     return renderHook(() => {
       const editor = useEditor(source);
@@ -273,6 +277,7 @@ describe('duplicating a named item', () => {
         dataViewOpenRef: { current: false },
         closeDocView: vi.fn(),
         closeDataView: vi.fn(),
+        refuseCopy,
       });
       return { editor, ops };
     });
@@ -297,7 +302,7 @@ describe('duplicating a named item', () => {
     expect(hook.result.current.editor.text).toBe(before);
   });
 
-  it('duplicates nothing when the copy would overrun the batch cap, and says why until the next edit', () => {
+  it('duplicates nothing when the copy would overrun the batch cap, and says why', () => {
     const many = Array.from({ length: 256 }, (_, n) => `          - { type: text, id: t${n} }`);
     const source = [
       'sections:',
@@ -312,16 +317,6 @@ describe('duplicating a named item', () => {
     act(() => hook.result.current.ops.duplicateAt('sections.body.items[0]'));
     expect(hook.result.current.editor.text).toBe(source);
     expect(hook.result.current.editor.canUndo).toBe(false);
-    expect(hook.result.current.ops.copyNotice).toBe('copy.notice.too_many');
-    // The next committed edit clears it: the user has moved on.
-    act(() => {
-      hook.result.current.editor.apply({
-        op: 'setScalar',
-        path: 'sections.body.items[0]',
-        keys: ['id'],
-        value: 'g',
-      });
-    });
-    expect(hook.result.current.ops.copyNotice).toBeNull();
+    expect(refuseCopy.mock.calls).toEqual([['too_many']]);
   });
 });

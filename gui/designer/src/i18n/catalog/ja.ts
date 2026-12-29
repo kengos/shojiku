@@ -228,6 +228,8 @@ export const ja: LanguageCatalog = {
       '項目に {count} 件の bindings 宣言があります（上限 {max} 超過）。生成による肥大化を確認してください',
     too_many_document_entries:
       '`document.{key}` に {count} 件の項目があります（上限 {max} 超過）。先頭 {max} 件のみ書き込まれます',
+    template_findings_omitted:
+      'テンプレートの検証で報告するのは、エラーの先頭 {max} 件と警告の先頭 {max} 件までです。ほかに {count} 件見つかりました',
     document_metadata_control_chars:
       '`document.{key}` に制御文字が含まれています。PDF には書き込まれません',
     document_metadata_too_long:
@@ -490,6 +492,7 @@ export const ja: LanguageCatalog = {
       '追加しませんでした: 番号を振り直す名前が多すぎて、一度に処理できません。',
     'copy.notice.unreadable':
       '追加しませんでした: この部分は大きすぎるか複雑すぎるため、名前の重複を確認できません。',
+    'edit.notice.aliased': '変更できません。YAML のエイリアスで、ほかの場所と値を共有しています。',
     'panel.id.label': '名前（ID）',
     'panel.id.placeholder': '未設定',
     'panel.id.help':
@@ -1095,6 +1098,8 @@ export const ja: LanguageCatalog = {
     'panel.contentMode.text': '固定テキスト',
     'panel.contentMode.image': '固定画像',
     'panel.contentMode.data': 'データ連携',
+    'panel.contentMode.refused':
+      'この項目は切り替えられません。`bindings:` か `data:` の書き方が正しくありません。',
     'panel.field.text': 'テキスト',
     'panel.field.text.keys': 'Enter で改行 · {mod}Enter で確定',
     'panel.field.dataKey': 'データキー',
@@ -1133,6 +1138,7 @@ export const ja: LanguageCatalog = {
     'panel.schema.readOnly.value': 'この画面では表示も変更もできない値が設定されています。',
     'panel.schema.readOnly.where': 'テンプレートのファイル（YAML）で編集できます。',
     'panel.schema.clear': '「{field}」の設定を消す',
+    'panel.schema.unsetValue': '未設定のときの値 {value}',
     'panel.field.key': 'データキー',
     'panel.field.scope': '読む範囲',
     'panel.binding.scope.element': '各行',
@@ -1390,6 +1396,8 @@ export const ja: LanguageCatalog = {
       '親からの相対位置です。数値だけならポイント、100% と書けば親の端まで届きます。ずらしは pt の数値のみで指定します（mm 不可）。Y はプラスで下へ動きます。',
     'panel.effective.label': '実効値',
     'panel.effective.jump': '文書設定へ',
+    'panel.source.unread': '{source}（{value}）',
+    'panel.source.open': '{source}、{place}',
     'panel.doc.localeCurrency': 'ロケール・通貨',
     'pageSetup.title': 'ページ設定',
     'pageSetup.size': 'サイズ',
@@ -1437,7 +1445,7 @@ export const ja: LanguageCatalog = {
     'docMeta.addEntry': '入力して追加',
     'docMeta.remove': '削除',
     'docMeta.unset': '未設定',
-    'defaults.unsetWith': '未設定（{value}）',
+    'defaults.unsetWith': '{value}（未設定）',
     'defaults.sizeHint': '本文はエンジンの値より少し大きめ、{size}pt あたりが読みやすい目安です。',
     'defaults.sizeApply': '{size}pt にする',
     'defaults.sizeOnly': '{size}pt',

@@ -127,7 +127,15 @@ describe('zebraToggleOp', () => {
     const session = Editor.create(source);
     const before = session.text();
     const keys = ['header', 'style', 'fontWeight'];
-    const unset = { value: '', cascade: '', own: '', origin: 'unset' as const, styleName: '' };
+    const unset = {
+      value: '',
+      cascade: '',
+      own: '',
+      origin: 'unset' as const,
+      styleName: '',
+      cascadeOrigin: 'unset' as const,
+      cascadeStyleName: '',
+    };
     const on = toggleWire(TABLE, keys, unset, 'bold', true);
     expect(on).not.toBeNull();
     expect(session.apply(on as Op).ok).toBe(true);

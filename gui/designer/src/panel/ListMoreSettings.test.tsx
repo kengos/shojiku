@@ -140,6 +140,12 @@ describe('overflowText', () => {
     fireEvent.click(toggle('More settings'));
     const input = screen.getByLabelText("Last line when rows don't fit") as HTMLInputElement;
     expect(input.placeholder).toBe('+{count}');
+    expect(
+      screen.getByRole('textbox', {
+        name: "Last line when rows don't fit",
+        description: 'Value when not set: +{count}',
+      }),
+    ).toBe(input);
     expect(screen.getByText(/becomes the number of rows not shown/)).toBeTruthy();
     blur("Last line when rows don't fit", '');
     expect(doc()).toBe(PRICED);

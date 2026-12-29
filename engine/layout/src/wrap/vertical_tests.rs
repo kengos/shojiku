@@ -92,11 +92,9 @@ fn closing_quote_pattern_keeps_bracket_and_stop_together() {
 
 #[test]
 fn comma_run_terminates_and_loses_no_text() {
-    // The 、×N degenerate desk trace: a pure comma run cannot legally start
-    // a column, so kinsoku accumulates them — it must still terminate and
-    // preserve every character.
+    // A comma cannot legally start a column, and this text has no allowed
+    // break after its first column, so the breaks there stay as they are.
     let max_down = 2.0 * cell() + 0.4;
     let cols = columns("あ、、、、、", max_down, LineBreak::Normal);
-    let joined: String = cols.concat();
-    assert_eq!(joined, "あ、、、、、");
+    assert_eq!(cols, ["あ、", "、、", "、、"]);
 }

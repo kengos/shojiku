@@ -15,24 +15,16 @@ import {
   otherSurfaceNames,
   type PendingDecl,
 } from './declModel';
-import { interpolationKeys, MAX_TEXT_EXPRS, parseRawSegments } from './interpolate';
+import { interpolationKeys } from './interpolate';
 
-/** Whether a text holds so many expressions that the display-side cap stopped
- * reading them. The ENGINE has no such cap, so past it a name the GUI reads as
- * unreferenced is still live — the prune has to stand down rather than drop a
- * declaration the page is using. */
-function saturated(text: string): boolean {
-  let exprs = 0;
-  for (const segment of parseRawSegments(text)) {
-    if (segment.kind === 'expr') {
-      exprs += 1;
-    }
-  }
-  return exprs >= MAX_TEXT_EXPRS;
-}
-
-function declValue(decl: Declaration): SnippetValue {
-  return decl.scope === 'document' ? { key: decl.key, scope: 'document' } : { key: decl.key };
+/** A declaration as the file holds it. */
+export function declValue({ key, scope, format, placeholder }: Declaration): SnippetValue {
+  return {
+    key,
+    ...(scope === null ? {} : { scope }),
+    ...(format === undefined ? {} : { format }),
+    ...(placeholder === undefined ? {} : { placeholder }),
+  };
 }
 
 /** What one chip-editor commit writes. */
@@ -66,8 +58,7 @@ export interface DeclarationBatchInput extends CommitInput {
  * anchor stays too (`unlessAliased`). It exists by construction (it was read from
  * the item's own map), so the `removeKey` can never fail the batch with
  * `key_not_found`; an unreadable item yields no declarations and therefore no
- * prune at all, and a text past the display-side expression cap stands the
- * prune down entirely (see [`saturated`]). */
+ * prune at all. */
 export function commitOps(input: CommitInput): readonly Op[] {
   const others = otherSurfaceNames(readRecord(input.read, input.path));
   return [
@@ -98,9 +89,6 @@ export function declarationBatch(input: DeclarationBatchInput): readonly Op[] {
       continue;
     }
     ops.push({ op: 'putValue', path, keys: ['bindings', decl.name], value: declValue(decl) });
-  }
-  if (saturated(oldText) || saturated(newText)) {
-    return ops;
   }
   const before = new Set(interpolationKeys(oldText));
   for (const name of declared.keys()) {

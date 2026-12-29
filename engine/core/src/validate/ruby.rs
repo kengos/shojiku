@@ -5,13 +5,13 @@
 
 use crate::ruby::MAX_RUBY_LEN;
 use crate::template::{Item, MAX_RUBY_ENTRIES, Template, TextItem};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 use super::walk_sections;
 
 /// Walks every text item and flags ruby-shape mistakes. All findings are
 /// warnings: layout skips the offending entries and rendering proceeds.
-pub(super) fn check_ruby(template: &Template, diags: &mut Diagnostics) {
+pub(super) fn check_ruby(template: &Template, diags: &mut DiagnosticCollector) {
     walk_sections(template, &mut |item, path| {
         if let Item::Text(text) = item {
             check_text_ruby(text, path, diags);
@@ -19,7 +19,7 @@ pub(super) fn check_ruby(template: &Template, diags: &mut Diagnostics) {
     });
 }
 
-fn check_text_ruby(text: &TextItem, path: &str, diags: &mut Diagnostics) {
+fn check_text_ruby(text: &TextItem, path: &str, diags: &mut DiagnosticCollector) {
     if text.ruby.is_empty() {
         return;
     }

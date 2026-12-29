@@ -171,3 +171,31 @@ sections:
     let params = format!("{{\"rows\": [{}]}}", rows.join(","));
     assert!(run(tmpl, &params).unwrap_err().has_errors());
 }
+
+#[test]
+fn a_warning_validation_did_not_report_is_still_listed_by_the_layout() {
+    let keys: String = (0..1001).map(|i| format!("{{k{i}}}")).collect();
+    let prepared = run(&SIMPLE.replace("hello", &format!("\"{keys}\"")), "{}").unwrap();
+    let missing = |i: usize| {
+        (
+            "missing_data",
+            Some("sections.body.items[0]"),
+            format!("params do not contain `k{i}`"),
+        )
+    };
+    let mut expected: Vec<_> = (0..1000).map(missing).collect();
+    expected.push((
+        "template_findings_omitted",
+        None,
+        "validation reported at most the first 1000 errors and 1000 warnings \
+         in the template, and found 1 more"
+            .to_owned(),
+    ));
+    expected.push(missing(1000));
+    let listed: Vec<_> = prepared
+        .diagnostics
+        .iter()
+        .map(|d| (d.code.as_str(), d.path.as_deref(), d.message.clone()))
+        .collect();
+    assert_eq!(listed, expected);
+}

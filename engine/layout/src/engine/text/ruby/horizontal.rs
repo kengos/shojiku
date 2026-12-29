@@ -15,7 +15,7 @@ use shojiku_layout_box::centered_start;
 
 use super::super::super::{Atom, Basis, Ctx};
 use super::{Cell, MIN_RUBY_PT, fit, match_entries, push_ruby_items, slice_extent};
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::font::{RunOptions, run_width};
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutItem, TextBlock, TextLine};

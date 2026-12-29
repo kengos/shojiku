@@ -235,6 +235,8 @@ export const hi: LanguageCatalog = {
     'panel.ellipse.anchoredHint': 'स्थिति उस आइटम का अनुसरण करती है; नीचे का आकार आपका ही है।',
     'copy.notice.too_many': 'कुछ नहीं जोड़ा गया: एक साथ बहुत अधिक नामों को फिर से क्रमांकित करना होगा।',
     'copy.notice.unreadable': 'कुछ नहीं जोड़ा गया: यह हिस्सा डुप्लिकेट नाम जाँचने के लिए बहुत बड़ा या जटिल है।',
+    'edit.notice.aliased':
+      'कुछ नहीं बदला गया: यह YAML एलियास के ज़रिए किसी दूसरे हिस्से के साथ मान साझा करता है।',
     'panel.id.label': 'नाम (ID)',
     'panel.id.placeholder': 'सेट नहीं',
     'panel.id.help':
@@ -834,6 +836,8 @@ export const hi: LanguageCatalog = {
     'panel.contentMode.text': 'स्थिर पाठ',
     'panel.contentMode.image': 'स्थिर छवि',
     'panel.contentMode.data': 'डेटा बाइंडिंग',
+    'panel.contentMode.refused':
+      'यह आइटम बदला नहीं जा सकता: इसका `bindings:` या `data:` मैप के रूप में नहीं लिखा है।',
     'panel.field.text': 'पाठ',
     'panel.field.text.keys': 'नई पंक्ति के लिए Enter · पूरा करने के लिए {mod}Enter',
     'panel.field.dataKey': 'डेटा कुंजी',
@@ -872,6 +876,7 @@ export const hi: LanguageCatalog = {
       'इस सेटिंग में ऐसा मान है जिसे यहाँ न दिखाया जा सकता है, न बदला जा सकता है।',
     'panel.schema.readOnly.where': 'आप इसे टेम्पलेट फ़ाइल (YAML) में संपादित कर सकते हैं।',
     'panel.schema.clear': '“{field}” की सेटिंग हटाएँ',
+    'panel.schema.unsetValue': 'सेट न होने पर मान: {value}',
     'panel.field.key': 'डेटा कुंजी',
     'panel.field.scope': 'कहाँ से पढ़ें',
     'panel.binding.scope.element': 'प्रत्येक पंक्ति',
@@ -1127,6 +1132,8 @@ export const hi: LanguageCatalog = {
       'मूल तत्व के सापेक्ष। केवल संख्या का अर्थ पॉइंट है; मूल तत्व के किनारे तक पहुँचने के लिए 100% भी लिख सकते हैं। ऑफ़सेट केवल पॉइंट में दें (mm नहीं); धनात्मक Y नीचे ले जाता है।',
     'panel.effective.label': 'प्रभावी',
     'panel.effective.jump': 'दस्तावेज़ सेटिंग्स',
+    'panel.source.unread': '{source} ({value})',
+    'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'लोकेल और मुद्रा',
     'pageSetup.title': 'पृष्ठ सेटअप',
     'pageSetup.size': 'आकार',
@@ -1173,7 +1180,7 @@ export const hi: LanguageCatalog = {
     'docMeta.addEntry': 'जोड़ने के लिए टाइप करें',
     'docMeta.remove': 'हटाएँ',
     'docMeta.unset': 'सेट नहीं',
-    'defaults.unsetWith': 'सेट नहीं ({value})',
+    'defaults.unsetWith': '{value} (सेट नहीं)',
     'defaults.sizeHint': 'मुख्य टेक्स्ट इंजन के मान से थोड़ा बड़ा पढ़ने में बेहतर लगता है — लगभग {size}pt।',
     'defaults.sizeApply': '{size}pt करें',
     'defaults.sizeOnly': '{size}pt',

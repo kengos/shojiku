@@ -4,8 +4,10 @@
 
 import type { CatalogField, SnippetValue } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
+import type { EffectiveValue } from '../../toolbar/effective';
 import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
+import type { DefaultsSection } from '../OriginBadge';
 import type { PickerOption } from '../pickerModel';
 
 /** The pickers a reference field offers, by the `x-shojiku-ref` kind it
@@ -15,13 +17,24 @@ export interface RefOptions {
   readonly format?: readonly FormatOption[];
 }
 
+/** The value each key renders with on the item the fields edit. The host asks
+ * the cascade, because an item can read a key its own way (a table cell's
+ * `verticalAlign`, a character grid's size). */
+export interface ItemValues {
+  readonly effective: (key: string) => EffectiveValue;
+  /** Opens the part of the document settings that edits a value's source.
+   * Without it a field only names the source. */
+  readonly onSource?: (section: DefaultsSection) => void;
+}
+
 /** What the host knows about the surface, for every field in it. */
 export interface SchemaContext {
   /** What an unset field shows. `blank`: nothing, and a select's unset row
    * reads 「（既定）」 — a named style is a fragment, so a value shown there
    * would read as "becomes this". `initial`: the catalog's initial value, as
-   * a placeholder and in the unset row's 「未設定（…）」. */
-  readonly unset: 'blank' | 'initial';
+   * a placeholder and in the unset row's 「…（未設定）」. `ItemValues`: the
+   * value the item renders with, drawn the same way, and where it comes from. */
+  readonly unset: 'blank' | 'initial' | ItemValues;
   /** The engine's capability keys; `undefined` = all (see `hasCapability`). */
   readonly capabilities?: readonly string[];
   readonly refs?: RefOptions;
@@ -42,7 +55,13 @@ export interface WidgetProps {
   /** The id the control takes in an `input` row, which the row's label points
    * at. */
   readonly controlId: string;
+  /** The id of the row's note, for the control of an `input` row. */
+  readonly describedBy: string | undefined;
   readonly shown: Shown | undefined;
+  /** What the field shows without the key, for the control to draw while
+   * `shown` is `undefined`: a placeholder, a name in a select's unset row, a
+   * box's state. `undefined` where there is nothing to show. */
+  readonly unset: Shown | undefined;
   readonly context: SchemaContext;
   readonly onShown: (next: Shown) => void;
 }
@@ -57,9 +76,11 @@ export interface Widget {
    * open list is as wide as its input. */
   readonly wide?: boolean;
   /** Set for a control that has no unset state of its own, a checkbox: the
-   * display it draws where the key has no value and no initial value. Leaving
+   * display it draws where the key has no value to show. Leaving
    * such a control as it would be without the key removes the key. */
   readonly drawsUnsetAs?: Shown;
+  /** Set for a control that shows the unset value as a placeholder. */
+  readonly placeholder?: boolean;
   /** The display a present wire value draws as; `null` where the control has
    * none. */
   readonly decode: (value: unknown) => Shown | null;

@@ -94,9 +94,9 @@ export function datedChip(
  * record-rather-than-miss fallback above). `key` is `undefined` for a malformed
  * binding that carries a format but no key, which is likewise unresolvable.
  *
- * A binding needs no candidate SET the way a chip does: the walk's scope
- * tracking mirrors the template walk's own (`palette/bindings.ts` `walkItems`)
- * arm for arm, so a `data:` binding's scope is the engine's. */
+ * A binding needs no candidate SET the way a chip does: the walk takes its
+ * scopes from the frames the data-reference walk uses (`palette/bindingRefs`),
+ * so a `data:` binding's scope is the engine's. */
 export function datedBinding(
   groups: readonly PaletteGroup[] | null,
   scope: string | null,

@@ -147,6 +147,21 @@ describe('rename', () => {
     expect(within(form).queryByText(/新しいデータ名に書き換えます/)).toBeNull();
   });
 
+  it('shows no line of its own for an alias, and keeps the form open', () => {
+    const { rename } = draw();
+    rename.mockReturnValue('aliased');
+    select('合計');
+    fireEvent.click(screen.getByRole('button', { name: 'データ名を変更' }));
+    const form = screen.getByRole('form', { name: 'データ名を変更' });
+    // Nor for the unchanged name the form opens with: the button is simply off.
+    expect(within(form).queryByRole('status')).toBeNull();
+    fireEvent.change(within(form).getByLabelText('新しいデータ名'), { target: { value: 'grand' } });
+    fireEvent.submit(form);
+    expect(rename).toHaveBeenCalledTimes(1);
+    expect(within(form).queryByRole('status')).toBeNull();
+    expect(screen.getByRole('form', { name: 'データ名を変更' })).toBeTruthy();
+  });
+
   it('shows a refusal only the plan sees, and keeps the form open', () => {
     const { rename } = draw();
     rename.mockReturnValue('too_large');

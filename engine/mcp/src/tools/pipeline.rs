@@ -17,7 +17,7 @@ use shojiku_diagnostics::Diagnostics;
 use shojiku_layout::FontStore;
 
 /// In-band tool failure, answered with `isError: true`: a plain message,
-/// or the full diagnostics list.
+/// or the diagnostics.
 pub(crate) enum ToolFailure {
     Message(String),
     Diagnostics(Diagnostics),

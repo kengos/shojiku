@@ -130,6 +130,8 @@ describe('decorationToggleOp', () => {
     own,
     origin: own === '' ? (cascade === '' ? 'unset' : 'style') : 'own',
     styleName: '',
+    cascadeOrigin: cascade === '' ? 'unset' : 'style',
+    cascadeStyleName: '',
   });
   const keys = ['style', 'textDecoration'];
   const set = (value: string) => ({ op: 'setScalar', path: P, keys, value });

@@ -12,7 +12,15 @@ function draw(effective: EffectiveValue, onNavigate?: (section: 'defaults' | 'st
   );
 }
 
-const base: EffectiveValue = { value: '', cascade: '', own: '', origin: 'unset', styleName: '' };
+const base: EffectiveValue = {
+  value: '',
+  cascade: '',
+  own: '',
+  origin: 'unset',
+  styleName: '',
+  cascadeOrigin: 'unset',
+  cascadeStyleName: '',
+};
 
 describe('OriginBadge', () => {
   it('renders nothing when the field carries its own value', () => {
@@ -28,7 +36,15 @@ describe('OriginBadge', () => {
   it('shows the resolved value and a named-style origin, jumping to styles', () => {
     const onNavigate = vi.fn();
     draw(
-      { value: '40', cascade: '40', own: '', origin: 'style', styleName: 'heading' },
+      {
+        value: '40',
+        cascade: '40',
+        own: '',
+        origin: 'style',
+        styleName: 'heading',
+        cascadeOrigin: 'style',
+        cascadeStyleName: 'heading',
+      },
       onNavigate,
     );
     expect(screen.getByText('40')).toBeTruthy();
@@ -40,7 +56,15 @@ describe('OriginBadge', () => {
   it('shows an inherited origin, jumping to defaults', () => {
     const onNavigate = vi.fn();
     draw(
-      { value: '12pt', cascade: '12pt', own: '', origin: 'inherited', styleName: '' },
+      {
+        value: '12pt',
+        cascade: '12pt',
+        own: '',
+        origin: 'inherited',
+        styleName: '',
+        cascadeOrigin: 'inherited',
+        cascadeStyleName: '',
+      },
       onNavigate,
     );
     expect(screen.getByText('Inherited from the level above')).toBeTruthy();
@@ -51,7 +75,15 @@ describe('OriginBadge', () => {
   it('shows a document-defaults origin, jumping to defaults', () => {
     const onNavigate = vi.fn();
     draw(
-      { value: 'serif', cascade: 'serif', own: '', origin: 'default', styleName: '' },
+      {
+        value: 'serif',
+        cascade: 'serif',
+        own: '',
+        origin: 'default',
+        styleName: '',
+        cascadeOrigin: 'default',
+        cascadeStyleName: '',
+      },
       onNavigate,
     );
     expect(screen.getByText('From document defaults')).toBeTruthy();
@@ -62,7 +94,18 @@ describe('OriginBadge', () => {
 
   it('labels the engine-default floor as 既定値 but offers no jump', () => {
     const onNavigate = vi.fn();
-    draw({ value: '10', cascade: '10', own: '', origin: 'engine', styleName: '' }, onNavigate);
+    draw(
+      {
+        value: '10',
+        cascade: '10',
+        own: '',
+        origin: 'engine',
+        styleName: '',
+        cascadeOrigin: 'engine',
+        cascadeStyleName: '',
+      },
+      onNavigate,
+    );
     expect(screen.getByText('10')).toBeTruthy();
     // The engine floor reads as the same "document default" the user knows —
     // but nothing authored it, so the jump is suppressed even with a handler.
@@ -72,7 +115,15 @@ describe('OriginBadge', () => {
   });
 
   it('omits the jump control when no navigate handler is given', () => {
-    draw({ value: '40', cascade: '40', own: '', origin: 'style', styleName: 'x' });
+    draw({
+      value: '40',
+      cascade: '40',
+      own: '',
+      origin: 'style',
+      styleName: 'x',
+      cascadeOrigin: 'style',
+      cascadeStyleName: 'x',
+    });
     expect(screen.queryByRole('button', { name: 'Document settings' })).toBeNull();
   });
 });

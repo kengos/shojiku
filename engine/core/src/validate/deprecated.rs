@@ -14,7 +14,7 @@
 //! a fact about the document's own spelling.
 
 use crate::template::Template;
-use shojiku_diagnostics::{Deprecation, Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Deprecation, Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 /// One deprecated wire form and how to recognise it.
 pub(super) struct DeprecatedForm {
@@ -39,7 +39,7 @@ pub(super) const DEPRECATED_FORMS: &[DeprecatedForm] = &[];
 pub(super) fn check_deprecated(
     forms: &[DeprecatedForm],
     template: &Template,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     for form in forms.iter().filter(|f| (f.used_by)(template)) {
         diags.push(

@@ -152,31 +152,35 @@ Style.textCombineUpright: >-
   are parse errors. Inert in horizontal text. Inherited; defaults to `none`.
 BorderColor: >-
   A border colour: one `#rrggbb` string for all four sides, or a map naming
-  `top`, `right`, `bottom` and `left` individually. An unset side in the map
-  inherits nothing — it simply has no colour of its own.
+  `top`, `right`, `bottom` and `left` individually. A map replaces the whole
+  value a named style gives, so a side left out of it is black.
 BorderColor.top: >-
-  The top side's border colour, as an `#rrggbb` string. Unset, that side has
-  no colour of its own.
+  The top side's border colour, as an `#rrggbb` string. Unset, that side is
+  black.
 BorderColor.right: >-
-  The right side's border colour, as an `#rrggbb` string. Unset, that side has
-  no colour of its own.
+  The right side's border colour, as an `#rrggbb` string. Unset, that side is
+  black.
 BorderColor.bottom: >-
-  The bottom side's border colour, as an `#rrggbb` string. Unset, that side
-  has no colour of its own.
+  The bottom side's border colour, as an `#rrggbb` string. Unset, that side is
+  black.
 BorderColor.left: >-
-  The left side's border colour, as an `#rrggbb` string. Unset, that side has
-  no colour of its own.
+  The left side's border colour, as an `#rrggbb` string. Unset, that side is
+  black.
 BorderStyle: >-
   A border stroke pattern: one keyword for all four sides, or a map naming
   `top`, `right`, `bottom` and `left` individually.
 BorderStyle.top: >-
-  The top side's stroke pattern: one `BorderStyleKind` keyword.
+  The top side's stroke pattern: one `BorderStyleKind` keyword. Unset,
+  that side is `solid`.
 BorderStyle.right: >-
-  The right side's stroke pattern: one `BorderStyleKind` keyword.
+  The right side's stroke pattern: one `BorderStyleKind` keyword. Unset,
+  that side is `solid`.
 BorderStyle.bottom: >-
-  The bottom side's stroke pattern: one `BorderStyleKind` keyword.
+  The bottom side's stroke pattern: one `BorderStyleKind` keyword. Unset,
+  that side is `solid`.
 BorderStyle.left: >-
-  The left side's stroke pattern: one `BorderStyleKind` keyword.
+  The left side's stroke pattern: one `BorderStyleKind` keyword. Unset,
+  that side is `solid`.
 BorderStyleKind: >-
   One border stroke pattern. `solid` is a continuous line; `double` splits the
   side's width into two lines of a third each; `dashed` paints three stroke
@@ -319,6 +323,7 @@ Schema.displayFormats: >-
   `format:` may pick from and the list an authoring tool offers. A pick outside
   it — and outside the template's `formats:` registry, the currency variants,
   the `value` label escape and the type overrides — warns `unknown_format`.
+  At most 256 variants.
 Schema.enum: >-
   The declared value set. A member is a bare value, or a `{ value, label }`
   pair whose label is what a text placement PRINTS while params keep carrying

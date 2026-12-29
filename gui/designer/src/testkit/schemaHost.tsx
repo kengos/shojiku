@@ -1,9 +1,11 @@
-// The two hosts a catalog-driven field section serves, as test mounts over a
+// The hosts a catalog-driven field section serves, as test mounts over a
 // real editor (test substrate only — excluded from coverage). The LIVE host
 // turns each `FieldEdit` into one op at once; the DRAFT host keeps edits in
 // local state and writes the changed keys as one batch on 保存, the way the
-// named-style form commits. Both edit the named style `styles.s`, and both
-// render the document text, so a suite asserts bytes, not a spy.
+// named-style form commits. The live and draft hosts edit the named style
+// `styles.s`. The ITEM host is a live host of one item's `style`, whose unset
+// fields show what the item renders with. Each renders the document text, so a
+// suite asserts bytes, not a spy.
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { type ReactNode, useState } from 'react';
@@ -16,10 +18,12 @@ import {
   sameValue,
 } from '../panel/schema/fieldEdit';
 import { SchemaFields } from '../panel/schema/SchemaFields';
-import type { SchemaContext } from '../panel/schema/widgetTypes';
+import type { ItemValues, SchemaContext } from '../panel/schema/widgetTypes';
+import { cascadeContext } from '../toolbar/cascade';
+import { effectiveValueIn } from '../toolbar/effective';
 import { record } from '../wire/record';
 
-/** Where both hosts edit. */
+/** Where the live and draft hosts edit. */
 export const STYLE_BASE = ['styles', 's'];
 
 export interface SchemaHostProps {
@@ -66,6 +70,39 @@ export function LiveHost({
       <button type="button" onClick={editor.undo}>
         undo
       </button>
+      <pre data-testid="doc">{editor.text}</pre>
+    </I18nProvider>
+  );
+}
+
+/** Where the item host edits: an item in the first item of the body. */
+export const ITEM_PATH = 'sections.body.items[0].items[0]';
+
+export function ItemHost({
+  source,
+  fields,
+  floor,
+  onSource,
+  edits = [],
+}: Pick<SchemaHostProps, 'source' | 'fields' | 'edits'> & {
+  /** The values the engine starts keys at, as the Designer hands them on. */
+  readonly floor?: Readonly<Record<string, unknown>>;
+  readonly onSource?: ItemValues['onSource'];
+}) {
+  const editor = useEditor(source);
+  const cascade = cascadeContext(editor.read, ITEM_PATH, floor);
+  const effective = (key: string) => effectiveValueIn(cascade, key);
+  return (
+    <I18nProvider locale="en">
+      <SchemaFields
+        fields={fields}
+        values={own(own(editor.read(ITEM_PATH)).style)}
+        context={{ unset: { effective, onSource } }}
+        onEdit={(edit) => {
+          edits.push(edit);
+          editor.apply(fieldEditOp(ITEM_PATH, ['style'], edit));
+        }}
+      />
       <pre data-testid="doc">{editor.text}</pre>
     </I18nProvider>
   );

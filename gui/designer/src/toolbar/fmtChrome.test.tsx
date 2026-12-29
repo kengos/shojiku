@@ -8,7 +8,15 @@ const t = ((key: string, args?: Record<string, unknown>) =>
   args === undefined ? key : `${key}:${String(args.name)}`) as never;
 
 function ev(origin: StyleOrigin, styleName = ''): EffectiveValue {
-  return { value: 'x', cascade: '', own: '', origin, styleName };
+  return {
+    value: 'x',
+    cascade: '',
+    own: '',
+    origin,
+    styleName,
+    cascadeOrigin: 'unset',
+    cascadeStyleName: '',
+  };
 }
 
 describe('originHint', () => {

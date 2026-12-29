@@ -55,7 +55,9 @@ files and `e2e/` excluded, with NO waiver list.
   `keyOps.ts`, the four SEQUENCE ops to `seqOps.ts` — and validates
   fully BEFORE mutating, so a failure returns a typed `OpResult` with no
   partial edit (`OpError` codes: `path_not_found`/`not_a_map`/
-  `not_a_seq`/`key_not_found`/`index_out_of_range`/`invalid_value`).
+  `not_a_seq`/`key_not_found`/`index_out_of_range`/`aliased`/
+  `invalid_value`; `aliased` = every refusal because of a YAML anchor or alias,
+  whichever side the op addresses).
   Addressing: `path` is structural with `[n]` indices; `keys` is a pure
   map-key path under it. `path` is OPTIONAL on scalar/key ops — absent =
   the document ROOT map, the only way to reach top-level keys — and
@@ -121,9 +123,10 @@ files and `e2e/` excluded, with NO waiver list.
   `part` points inside it or at a holder; walks the document only when one of
   them has an anchor. The ops that take a value away — `removeKey`,
   `removeItem`, and a `setLeaf` that replaces a value (`setScalar` over a
-  scalar keeps its anchor) — refuse on it before mutating, `invalid_value` +
-  `ALIASED_REFUSAL`. `touchesAnchors(node)` = whether a subtree defines or
-  uses an anchor (`moveItem`).
+  scalar keeps its anchor) — refuse on it before mutating, `aliased` +
+  `ALIASED_REFUSAL`; an op whose `path` or `keys` go through an ALIAS is refused
+  with the same code by `opTarget.ts`. `touchesAnchors(node)` = whether a
+  subtree defines or uses an anchor (`moveItem`).
 - `headComment.ts` — the comment above a BLOCK seq's FIRST entry, which
   `eemeli/yaml` parses onto the SEQ (`commentBefore`) where every later
   entry's sits on the entry. The author's blank line decides whose it is:
@@ -150,7 +153,9 @@ files and `e2e/` excluded, with NO waiver list.
   node narrows hostile storage the way the op layer does.
 - `opTarget.ts` — where an op LANDS, read-only: `resolveMap`/
   `resolveSeq`/`checkKeys`/`walkIntermediates`/`findPairByKey` (matches
-  both parsed-Scalar and op-created raw-string keys), and the two index
+  both parsed-Scalar and op-created raw-string keys), `aliasedHop` (the one
+  place that decides a hop is an alias) with `refusePath` (the refusal of a
+  path: `aliased` when an alias is on it, else the given code), and the two index
   checks: `inRange` (an existing element, `< length`) and `inSlotRange`
   (an insertion slot, `<= length`).
 - `opCreate.ts` — the resolvers that CREATE a missing target:
@@ -222,7 +227,7 @@ files and `e2e/` excluded, with NO waiver list.
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
-    node, `undefined` for an unknown or prototype-only name), `surfaceNodes(surface)`
+    node, `undefined` for an unknown or prototype-only name), `isRequired(node, key)`, `surfaceNodes(surface)`
     (the nodes whose keywords narrow the style keys of a `StyleSurface` = an
     item of a `type`, with `spans: true` for a text that holds at least one, or
     a `span`; a text with spans has two, the item's and its `spans` key's) and
@@ -232,6 +237,8 @@ files and `e2e/` excluded, with NO waiver list.
     however the shape is written (one `enum`, a `const` per value, or a mix);
     empty for a shape that names no values and for an unknown name. Every
     designer control that offers an engine choice reads its list here.
+    `choiceValues(node)` is the one reading of those forms; `fieldSpec` uses
+    it too, and reads a node as `enum` only when every value is a string.
   - `style.ts` — the style fact reads: `styleKeys`, `styleKeyFacts`
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemTakesStyle(type, key)`.
@@ -303,8 +310,8 @@ files and `e2e/` excluded, with NO waiver list.
   `serializeTemplate` fixed point.
 
 Tests are sibling-per-module (`keyOps.test.ts` = the five map-key ops,
-`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals in a
-document with anchors, through `Editor`, plus generated documents compared
+`seqOps.test.ts` = the four sequence ops, `anchors.test.ts` = removals and
+edits through an alias, through `Editor`, plus generated documents compared
 with the `yaml` package's own resolution, `seqMove.test.ts` = what a
 SECOND sequence brings to `moveItem` plus whose the comment above a
 seq's first entry is (`headComment.ts`), `snippet.test.ts` =

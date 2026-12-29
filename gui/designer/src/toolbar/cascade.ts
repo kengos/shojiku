@@ -167,8 +167,9 @@ export interface CascadeContext {
  * engine-default `floor`). A
  * hostile/absent layer resolves to an empty map — the per-key resolver then
  * reads it as unset, never a crash. `floor` is an own-property map keyed by
- * style key (hostile registry/pack strings never reach it — the Designer builds
- * it from a fixed literal + a length-clipped host family). */
+ * style key (hostile registry/pack strings never reach it — the Designer reads
+ * it from the engine's key catalog and adds a length-clipped host family:
+ * `panel/engineDefaults` › `buildStyleFloor`). */
 export function cascadeContext(
   read: ReadFn,
   path: string,

@@ -59,6 +59,7 @@ import { regionOps } from '../panel/bodyRegion';
 import { readBorder } from '../panel/borderModel';
 import { edgeOps, presetOps } from '../panel/borderOps';
 import { kindSwitchOps } from '../panel/columnKindOps';
+import { switchContentOps } from '../panel/contentSwitch';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
 import { identityOp, metaTextOp } from '../panel/documentMetaModel';
 import { readEdge } from '../panel/edgeModel';
@@ -73,7 +74,7 @@ import { gridColumnsPlan, gridRowsPlan } from '../panel/gridStructure';
 import { trackFormOp, trackKindOps, trackValueOps } from '../panel/gridTracks';
 import { readGroupsView } from '../panel/groupModel';
 import { imageToDataOps, imageToFixedOps } from '../panel/imageSourceOps';
-import { registryNames } from '../panel/itemView';
+import { type ContentMode, readItemView, registryNames } from '../panel/itemView';
 import { containerLayoutFor } from '../panel/layoutModel';
 import { basisOps, modeSwitchOps } from '../panel/layoutModeOps';
 import { directionOp, gapOp, justifyContentOp, ratioOp } from '../panel/layoutOps';
@@ -132,8 +133,9 @@ import {
 } from '../panel/typesettingModel';
 import { extendParams } from '../sample/generate';
 import { buildStyleUsage } from '../styles/usage';
+import { chipContextFor } from '../text/chipContext';
 import { commitOps } from '../text/declCommit';
-import { planChipInsert } from '../text/declMint';
+import { planReference } from '../text/declMint';
 import { planRuns } from '../text/runIdentity';
 import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunMarks } from '../text/spanRuns';
@@ -3551,14 +3553,17 @@ describe('binding declarations reach the engine (receipt-us)', () => {
     const path = `${BODY}[${index}]`;
     editor.apply({ op: 'insertItem', path: BODY, index, value: { type: 'text', text: 'seed' } });
     // The real pick → plan → commit path, not a hand-written snippet.
-    const plan = planChipInsert(key, false, {
-      scope: null,
-      declared: new Map(),
-      pending: [],
-      text: '',
-      offeredKeys: [key],
-      otherNames: [],
-    });
+    const plan = planReference(
+      { key, scope: null },
+      {
+        scope: null,
+        declared: new Map(),
+        pending: [],
+        text: '',
+        offeredKeys: [key],
+        otherNames: [],
+      },
+    );
     expect(plan.decl).not.toBeNull();
     const applied = editor.applyAll(
       commitOps({
@@ -3614,6 +3619,126 @@ describe('binding declarations reach the engine (receipt-us)', () => {
     const diags = await transport.validate(editor.text(), data, defs);
     // Not an error, not a warning — the page just prints the braces.
     expect(diags.items.filter((d) => d.severity !== 'info')).toHaveLength(0);
+  });
+});
+
+// The three ways a switch or a pick used to print another field, or a second
+// copy of a declaration (#630), read back by the REAL engine. The unit suites
+// say what is written; only this says that the page is the same.
+describe('a switch and a pick keep what the page prints', () => {
+  const P = 'sections.body.items[0]';
+  const KEYS = Array.from({ length: 64 }, (_, i) => `k${i}`);
+  const DEFS = [
+    'type: object',
+    'properties:',
+    ...['item-name', 'total', 'other', ...KEYS].map((key) => `  ${key}: { type: string }`),
+    '',
+  ].join('\n');
+  const PARAMS = JSON.stringify({
+    'item-name': 'Paper',
+    total: '1200',
+    other: 'WRONG',
+    ...Object.fromEntries(KEYS.map((key) => [key, 'x'])),
+  });
+
+  const open = (...body: string[]) =>
+    Editor.create(
+      [
+        'page: { margin: 20 }',
+        'sections:',
+        '  body:',
+        '    type: flow',
+        '    items:',
+        '      - type: text',
+        ...body.map((line) => `        ${line}`),
+        '',
+      ].join('\n'),
+    );
+
+  /** What the engine draws, and what it warns about. */
+  async function printed(editor: Editor) {
+    const outcome = await transport.renderRaw(editor.text(), PARAMS, DEFS, { scale: 1 });
+    expect(outcome.ok, JSON.stringify(outcome.diagnostics.items)).toBe(true);
+    return {
+      page: Buffer.from(outcome.pages[0].rgba).toString('base64'),
+      codes: outcome.diagnostics.items.filter((d) => d.severity !== 'info').map((d) => d.code),
+    };
+  }
+
+  function flip(editor: Editor, target: ContentMode) {
+    const item = editor.read(P) as Record<string, unknown>;
+    const view = readItemView(item);
+    if (view === null) throw new Error('not an item');
+    const chips = chipContextFor((p) => editor.read(p), P, null, PARAMS, undefined);
+    const ops = switchContentOps(P, view, target, { item, chips, restore: '' });
+    expect(editor.applyAll(ops).ok).toBe(true);
+  }
+
+  it('uses the declaration the link already has', async () => {
+    const editor = open(
+      'data: { key: item-name }',
+      "link: { url: 'https://x.test/{f1}' }",
+      'bindings: { f1: { key: item-name } }',
+    );
+    const before = await printed(editor);
+    expect(before.codes).toEqual([]);
+    flip(editor, 'text');
+    expect(editor.read(P)).toEqual({
+      type: 'text',
+      text: '{f1}',
+      link: { url: 'https://x.test/{f1}' },
+      bindings: { f1: { key: 'item-name' } },
+    });
+    expect(await printed(editor)).toEqual(before);
+  });
+
+  it('keeps the declaration the 65th expression of a link reads', async () => {
+    const url = `https://x.test/${KEYS.map((key) => `{${key}}`).join('')}{f1}`;
+    const source = [
+      "text: '{f1}'",
+      `link: { url: '${url}' }`,
+      'bindings: { f1: { key: item-name } }',
+    ];
+    const editor = open(...source);
+    const before = await printed(editor);
+    expect(before.codes).toEqual([]);
+    flip(editor, 'data');
+    expect(await printed(editor)).toEqual(before);
+
+    const edited = open(...source);
+    const ops = commitOps({
+      read: (p) => edited.read(p),
+      path: P,
+      oldText: '{f1}',
+      newText: 'Paper',
+      pending: [],
+    });
+    expect(edited.applyAll(ops).ok).toBe(true);
+    expect(await printed(edited)).toEqual(before);
+  });
+
+  it('prints the picked field, not the one its name is declared for', async () => {
+    const editor = open(
+      'text: a',
+      "link: { url: 'https://x.test/{total}' }",
+      'bindings:',
+      '  total: { key: other }',
+    );
+    const read = (p: string) => editor.read(p);
+    const { decl, wire } = planReference(
+      { key: 'total', scope: null },
+      {
+        ...chipContextFor(read, P, null, PARAMS, undefined),
+        pending: [],
+        text: '',
+        offeredKeys: ['total'],
+      },
+    );
+    const pending = decl === null ? [] : [decl];
+    editor.applyAll(commitOps({ read, path: P, oldText: 'a', newText: wire, pending }));
+    const { page } = await printed(open("text: '1200'"));
+    // The warning is about the declaration that was there before.
+    expect(await printed(editor)).toEqual({ page, codes: ['binding_shadows_key'] });
   });
 });
 

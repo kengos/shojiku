@@ -124,7 +124,7 @@ pub(crate) fn read_tool(arguments: &Value) -> ToolOutcome {
 }
 
 /// Maps an in-band failure to an `isError` tool result: a plain message,
-/// or the full diagnostics list as JSON so the client sees structure.
+/// or the diagnostics as JSON so the client sees structure.
 pub(crate) fn failure_result(failure: ToolFailure) -> Value {
     match failure {
         ToolFailure::Message(message) => tool_result(vec![text_part(message)], true),

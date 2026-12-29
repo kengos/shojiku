@@ -139,13 +139,14 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 6 files / 764 lines; tests 5 files / 550 lines
+### `diagnostics` (L0) — 7 files / 854 lines; tests 6 files / 697 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
-- `src/code.rs` 281 ▲ — The closed diagnostic-code registry.
+- `src/code.rs` 282 ▲ — The closed diagnostic-code registry.
+- `src/collector.rs` 83 — Collecting diagnostics under a limit: which of them are kept, and how many are left out.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
-- `src/lib.rs` 220 — Structured diagnostics shared across the Shojiku engine.
+- `src/lib.rs` 226 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 
 ### `signing` (L0) — 26 files / 2962 lines; tests 28 files / 4207 lines
@@ -177,7 +178,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 87 files / 10388 lines; tests 99 files / 14769 lines
+### `core` (L1) — 88 files / 10521 lines; tests 102 files / 15150 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -190,6 +191,7 @@ first sentence of its `//!` header.
 - `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
 - `src/facts/paint.rs` 138 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
+- `src/fuzz.rs` 78 — The fuzz harness of the template door, which the `core_template` fuzz target and its corpus replay test both call, so CI runs the assertions the fuzzer does.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
 - `src/geometry/box_model.rs` 214 — Box geometry: the rectangles items occupy.
 - `src/geometry/flex.rs` 142 — Flex layout keys on item boxes (box-model Phase 2): the layout-mode key and the content-alignment enums.
@@ -199,7 +201,7 @@ first sentence of its `//!` header.
 - `src/geometry/point_spec.rs` 185 — A `line` endpoint: authored coordinates, or an anchor to another item.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
-- `src/lib.rs` 69 — Shojiku data model.
+- `src/lib.rs` 72 — Shojiku data model.
 - `src/parse.rs` 45 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
 - `src/parse/locate.rs` 139 — Re-locates a template parse failure that the tagged-enum buffering cut short.
 - `src/parse/locate/variant.rs` 94 — The typed read of a buffered node's VARIANT struct: the one read that says where inside a `Body` or an `Item` serde failed.
@@ -246,23 +248,23 @@ first sentence of its `//!` header.
 - `src/template/table/row.rs` 91 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
 - `src/template/visibility.rs` 75 — Params-conditional visibility: the `visible:` key every item carries.
 - `src/testing.rs` 15 — What this crate's unit tests share.
-- `src/validate.rs` 238 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
+- `src/validate.rs` 276 ▲ — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
 - `src/validate/bindings.rs` 255 — Per-item scalar binding checks: `data:` keys, interpolation segments, and their format variants.
 - `src/validate/bindings/cell.rs` 195 — Array-scoped binding checks for `repeat` cell / `repeat_flow` card / table `cell:` column contents: every `data:` key and `{{key}}` segment must be a declared field of the bound array group (table-column style) — unless the binding authors `scope: document`, which is checked against the top-level scalars instead.
-- `src/validate/bindings/decl.rs` 239 — Named binding declarations (`bindings:`): does each declaration point at a real key, can its name be referenced, is it actually used, and does it quietly shadow an ambient key of the same name?
+- `src/validate/bindings/decl.rs` 243 — Named binding declarations (`bindings:`): does each declaration point at a real key, can its name be referenced, is it actually used, and does it quietly shadow an ambient key of the same name?
 - `src/validate/bindings/decl/surfaces.rs` 65 — Which strings an item interpolates and which declaration map serves them — the item-shape half of the declaration checks, kept pure so adding a carrier is one arm in one place.
 - `src/validate/bindings/decl/walks.rs` 63 — The two walks over a section's items that drive the declaration checks — kept beside them rather than inside, so the checks and the traversal that feeds them stay separately readable.
 - `src/validate/bindings/entry.rs` 115 — A `list`'s per-ENTRY scope: its `text:` template and its own `bindings:` declarations resolve against ONE ELEMENT of the array it binds, not against the ambient scope.
 - `src/validate/box_keys.rs` 88 — Context-inert authoring-key checks: keys that lay out nothing where they are written.
 - `src/validate/collect.rs` 178 — Template walks that gather items for cross-checks (tables, images, repeats) and enforce the container depth cap.
 - `src/validate/deprecated.rs` 55 — Wire forms that still parse and render but are marked for removal, each reported as `deprecated_syntax` so an author sees it a release before the form stops parsing.
-- `src/validate/document.rs` 66 — `document:` metadata checks: the interpolation keys each metadata string references, the charset scan that catches a `{品名}` mistake, and the two list caps.
+- `src/validate/document.rs` 70 — `document:` metadata checks: the interpolation keys each metadata string references, the charset scan that catches a `{品名}` mistake, and the two list caps.
 - `src/validate/equals.rs` 108 — What a declarative `{ key, equals?
 - `src/validate/formats.rs` 56 — Presentation-defaults checks: the `formats:` registry (reserved names, size cap) and `defaults.formats` (inline patterns only make sense on date/datetime).
 - `src/validate/presence.rs` 223 — Presence-binding validation, for both surfaces that carry one: a form mark's `data:` and any item's `visible:`.
 - `src/validate/ruby.rs` 54 — Structural checks for text-item `ruby` readings: empty entries, the MAX_RUBY_ENTRIES cap, and the per-entry length cap.
 - `src/validate/schema.rs` 100 — Definitions-schema diagnostics: what [`docdefs`] finds in a definitions schema and in params against it, as diagnostics.
-- `src/validate/shapes.rs` 45 — Shape-style checks: inert style keys on the inline style of `rect`/ `ellipse`/`checkbox`/text `mark` items (`shape_style_ignored`) — each shape paints with only part of the box-decoration subset of [`Style`] (`crate::facts::painted_by`).
+- `src/validate/shapes.rs` 51 — Shape-style checks: inert style keys on the inline style of `rect`/ `ellipse`/`checkbox`/text `mark` items (`shape_style_ignored`) — each shape paints with only part of the box-decoration subset of [`Style`] (`crate::facts::painted_by`).
 - `src/validate/spans.rs` 65 — Structural checks for rich-text `spans`: content exclusivity, the MAX_SPANS cap, and span-inapplicable style keys.
 - `src/validate/styles.rs` 156 — `styleNames` cross-checks against the named-style registry, with the MAX_STYLES / MAX_STYLE_NAMES sanity caps.
 - `src/validate/tables.rs` 232 — Table checks: the bound array group, per-column content shape (`data` vs `cell` exclusivity), row-relative column keys, the row `conditionalStyles` predicates (and the `scope` they ignore), and the array-scoped bindings inside a `cell:` column's sub-template.
@@ -367,12 +369,12 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 145 files / 21722 lines; tests 297 files / 44640 lines
+### `layout` (L3) — 147 files / 21793 lines; tests 300 files / 45251 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
-- `src/engine.rs` 295 ▲ — Template + params -> positioned pages.
+- `src/engine.rs` 293 ▲ — Template + params -> positioned pages.
 - `src/engine/absolute.rs` 211 — The one absolute-placement dispatch: an item laid out at its authored `box.y` in a band, the absolute body, or a container — plus the one item walk the band and the absolute body share.
 - `src/engine/anchor.rs` 143 — Anchored line endpoints: the deferred record and its page resolution.
 - `src/engine/anchor/band.rs` 59 — The rectangle an anchored `ellipse` circles.
@@ -424,7 +426,7 @@ first sentence of its `//!` header.
 - `src/engine/marks.rs` 252 — Form marks (`ellipse`, `checkbox`): box-inscribed vector shapes whose *presence* is params-driven but whose *geometry* is template-fixed — an unmatched mark still reserves its box, so the blank↔filled one-template workflow never shifts layout between params sets.
 - `src/engine/marks/presence.rs` 59 — Form-mark presence: turns a `MarkBinding` into "draw / don't draw" against the current data scope, warning on the two params shapes the predicate cannot use.
 - `src/engine/meta.rs` 197 — Document-metadata resolution: interpolates the `document:` block against params, then gates every resolved value before it enters the tree — layout is the trust boundary here exactly as it is for `link.url` (see `engine/link.rs`); renderers write what the tree carries without judgment.
-- `src/engine/overflow.rs` 162 — The horizontal-overflow policy: the one home for every "does this reach past the box that holds it?" check, so the rules can be read against each other instead of being inferred from three call sites.
+- `src/engine/overflow.rs` 136 — The horizontal-overflow policy: the one home for every "does this reach past the box that holds it?" check, so the rules can be read against each other instead of being inferred from three call sites.
 - `src/engine/path.rs` 93 — The structural path stack: addresses every laid-out item in the validate-diagnostic grammar (`sections.body.items[3].items[0]`, `…cell.items[1]`, `…columns[2]`) so `inspect` emits a stable `PlacedBox.path` for id-less items too, not only id-carrying ones.
 - `src/engine/predicate.rs` 81 — Pure presence predicate shared by the declarative `{ key, equals?
 - `src/engine/qr.rs` 176 — QR code items: content is encoded at *layout* time and emitted as run-length-merged module [`RectShape`]s — no tree/renderer/asset change, which is what lets a `qr_code` work inside `repeat` cells with element-scoped bindings on day one.
@@ -474,6 +476,7 @@ first sentence of its `//!` header.
 - `src/engine/text/vrich/place.rs` 88 — Vertical rich column positioning: one wrapped column's pieces into stacked [`TextRun`]s with the shaped extent / hung-exclusion bases.
 - `src/engine/translate.rs` 82 — Whole-item translation over the layout tree: shifting positioned items vertically (flow cursor, margins) and horizontally (flex placement), recursing into clip groups.
 - `src/engine/visibility.rs` 218 — Params-conditional item visibility: turns an item's `visible:` binding into one of three placement verdicts, and blanks the atom of a hidden one.
+- `src/fit.rs` 32 — The one tolerance of "does it still fit?": [`exceeds`] compares an extent with a limit, [`fit_count`] counts the whole steps that fit, and both let an excess of [`OVERFLOW_EPS`] pass.
 - `src/font.rs` 251 — Font loading and text measurement.
 - `src/font/face.rs` 269 — A loaded font face: glyph mapping, advance measurement, and outline extraction (y-down, cubics only) for pixel backends.
 - `src/font/face/decoration.rs` 52 — Decoration-line metrics (`textDecoration`): underline and strikeout positions scaled from the face's font tables, with conventional fallbacks and hostile-value clamps.
@@ -495,10 +498,10 @@ first sentence of its `//!` header.
 - `src/font/vertical/uax50.rs` 116 — UAX#50 Vertical_Orientation upright ranges — GENERATED by `scripts/gen-uax50.py` from VerticalOrientation.txt (Unicode 16.0.0); do not edit by hand.
 - `src/fuzz.rs` 140 — The fuzz harnesses of the layout crate: the link-URL gate (here) and the text measurement the `text` fuzz group drives — line wrapping (`wrap`), shaping (`shape`) and the overflow policies (`overflow`), over the font chain `input` loads.
 - `src/fuzz/input.rs` 182 — The input shape the three text harnesses share, and the font chain they measure with.
-- `src/fuzz/overflow.rs` 279 ▲ — The text-overflow harness the `layout_overflow` fuzz target and the corpus replay test both run.
+- `src/fuzz/overflow.rs` 278 ▲ — The text-overflow harness the `layout_overflow` fuzz target and the corpus replay test both run.
 - `src/fuzz/shape.rs` 190 — The shaping harness the `layout_shape` fuzz target and the corpus replay test both run.
-- `src/fuzz/wrap.rs` 237 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
-- `src/lib.rs` 32 — Shojiku layout engine.
+- `src/fuzz/wrap.rs` 262 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
+- `src/lib.rs` 33 — Shojiku layout engine.
 - `src/style.rs` 264 — The style cascade: resolving authored [`Style`]s against inherited context into a fully concrete [`ComputedStyle`].
 - `src/tree.rs` 220 — The layout tree: fully positioned, fully formatted primitives.
 - `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
@@ -507,10 +510,11 @@ first sentence of its `//!` header.
 - `src/tree/stroke.rs` 54 — Stroke vocabulary for the tree's stroked primitives, and the one rule both renderers read for what a stroke paints.
 - `src/tree/text.rs` 214 — Text-block tree types: wrapped lines, rich runs, decoration; the uniform run view both renderers draw through lives in [`view`].
 - `src/tree/text/view.rs` 208 — The uniform run view ([`RunView`]) both renderers draw through, its builders [`TextBlock::line_runs`] (horizontal lines) and [`TextBlock::column_runs`] (vertical columns), and the rectangles a run covers ([`TextBlock::run_box`], [`TextBlock::band`]) — split from the tree types ([`super`]) for the line budget.
-- `src/wrap.rs` 140 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
-- `src/wrap/hang.rs` 89 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
-- `src/wrap/kinsoku.rs` 202 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the line wrapper (`wrap::rich`) and the ellipsis clamp (`engine::text::overflow`).
-- `src/wrap/rich.rs` 286 ▲ — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.
+- `src/wrap.rs` 143 — Greedy text wrapping with CJK-aware break opportunities and optional kinsoku (CJK line-break prohibition — one set serves Japanese and Chinese; see `wrap/kinsoku.rs`).
+- `src/wrap/hang.rs` 87 — Hanging punctuation (hanging punctuation) as a wrap post-pass: a line-terminating comma or full stop hangs past the end edge instead of wrapping to the next line, keeping the line count down.
+- `src/wrap/kinsoku.rs` 203 — The kinsoku character-class tables and the per-mode line-start / line-end prohibition predicates — the single home shared by the two wrap post-passes (`wrap::push_out`, `wrap::hang`) and the ellipsis clamp (`engine::text::overflow`).
+- `src/wrap/push_out.rs` 83 — Kinsoku push-out as a wrap post-pass: a line break that a forbidden character makes wrong moves back to the last allowed place in the line.
+- `src/wrap/rich.rs` 243 — The styled-char wrapping engine: tokenizing, greedy line assembly, and kinsoku over `(char, span)` pairs, so rich spans and plain text (a one-span input) break identically.
 - `src/wrap/rich/token.rs` 110 — Tokenizing for the styled-char wrapping engine: greedy-fill units over `(char, span)` pairs — Latin words, single CJK chars, space runs, and atomic `textCombineUpright: all` span runs.
 - `src/wrap/rich/width.rs` 79 — Per-char and per-token advances along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
@@ -533,7 +537,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 49 files / 6052 lines; tests 53 files / 7675 lines
+### `authoring` (L5) — 49 files / 6052 lines; tests 53 files / 7744 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -657,7 +661,7 @@ first sentence of its `//!` header.
 - `src/tools/reference.rs` 67 — The two reference-reading tools.
 - `src/tools/schema.rs` 233 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
 - `src/tools/sources.rs` 105 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
-- `src/tools/validate.rs` 38 — The `validate` tool: parse + validate the sources and answer the full diagnostics list (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
+- `src/tools/validate.rs` 38 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
 ### `wasm` (L6) — 7 files / 1072 lines; tests 7 files / 1264 lines
 
@@ -669,7 +673,7 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 30 files / 671 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 30 files / 670 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
@@ -681,7 +685,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/core_definitions.rs` 15 — `definitions`: the OpenAPI-shaped data dictionary, which carries its own recursive schema walk (depth and node caps) on top of the YAML parse.
 - `fuzz_targets/core_params.rs` 18 — `params`: caller-supplied runtime data, parsed as YAML-or-JSON.
 - `fuzz_targets/core_ruby.rs` 21 — Aozora ruby (`｜base《reading》`): a hand-written scanner over authored text, so the one core door that is not serde.
-- `fuzz_targets/core_template.rs` 23 — The template wire: arbitrary text through the authored-document parser.
+- `fuzz_targets/core_template.rs` 21 — The template wire: arbitrary text through the authored-document parser.
 - `fuzz_targets/fetch_redirects.rs` 17 — A font face's `url:` and the `Location` of every redirect hop.
 - `fuzz_targets/formatter_amounts.rs` 16 — One number formatted as a currency, a quantity and a percentage, rendered against the ja-JP pack with a hostile overlay of its separators, symbols, names, unit words and layouts.
 - `fuzz_targets/formatter_fontpack.rs` 34 — A font pack's `manifest.yml`.
@@ -693,7 +697,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/image_svg.rs` 19 — SVG markup from a template `src:` or a params value, through the subset parser.
 - `fuzz_targets/layout_overflow.rs` 18 — A definite-height text block that overflows: the `shrink` font-size search, the `ellipsis` line clamp and the single-line clamp a `list` entry uses.
 - `fuzz_targets/layout_shape.rs` 20 — A run of params text, shaped over the Latin, Japanese, Thai and Devanagari fallback chain with letter spacing and punctuation trimming.
-- `fuzz_targets/layout_wrap.rs` 20 — A text block's params text, wrapped into lines: any string, split into up to four rich spans, at any width, size, spacing, line-break mode, hanging mode and writing direction the style guards admit.
+- `fuzz_targets/layout_wrap.rs` 21 — A text block's params text, wrapped into lines: any string, split into up to four rich spans, at any width, size, spacing, line-break mode, hanging mode and writing direction the style guards admit.
 - `fuzz_targets/link_url.rs` 18 — A `link:` URL after interpolation: params control it, and layout's gate decides whether it reaches a PDF `/URI` action.
 - `fuzz_targets/mcp_frames.rs` 18 — Bytes on the MCP server's stdin, through the frame reader (with a line cap of a few bytes, so a short input can exceed it) and the line handler.
 - `fuzz_targets/mcp_uri.rs` 19 — `shojiku://reference/…` and `shojiku://example/…` URIs, one per line, through `resources/read` and the read tool.

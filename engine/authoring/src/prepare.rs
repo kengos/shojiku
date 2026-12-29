@@ -1,6 +1,6 @@
 //! The layout pipeline shared by `inspect` / `preview` / `render`: gate
 //! validation errors, load (or accept injected) assets, lay out, dedupe
-//! diagnostics. On any errors the full diagnostics list is returned so the
+//! diagnostics. On any errors the diagnostics alone are returned so the
 //! caller can print (CLI) or serialize (WASM/MCP) it; on success the
 //! surviving warnings ride along in [`Prepared`].
 

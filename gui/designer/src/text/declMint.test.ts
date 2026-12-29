@@ -1,7 +1,7 @@
 // Tests for declMint.ts — minting a fresh binding name (the whole-namespace
 // taken set: declared + pending + other surfaces) and the chip-insert plan.
 import { describe, expect, it } from 'vitest';
-import { type InsertContext, mintDeclName, planChipInsert } from './declMint';
+import { type InsertContext, mintDeclName, planReference } from './declMint';
 import type { Declaration, PendingDecl } from './declModel';
 
 function declared(entries: Record<string, Declaration>): ReadonlyMap<string, Declaration> {
@@ -65,9 +65,9 @@ describe('mintDeclName', () => {
   });
 });
 
-describe('planChipInsert', () => {
+describe('planReference', () => {
   it('writes no declaration when the bare grammar already says it', () => {
-    expect(planChipInsert('total', false, insertContext())).toEqual({
+    expect(planReference({ key: 'total', scope: null }, insertContext())).toEqual({
       wire: '{total}',
       name: 'total',
       decl: null,
@@ -75,7 +75,10 @@ describe('planChipInsert', () => {
   });
 
   it('declares a key the interpolation charset cannot spell', () => {
-    const plan = planChipInsert('品名', false, insertContext({ offeredKeys: ['品名'] }));
+    const plan = planReference(
+      { key: '品名', scope: null },
+      insertContext({ offeredKeys: ['品名'] }),
+    );
     expect(plan).toEqual({
       wire: '{f1}',
       name: 'f1',
@@ -84,9 +87,8 @@ describe('planChipInsert', () => {
   });
 
   it('declares a document-scope pick made inside a row scope', () => {
-    const plan = planChipInsert(
-      'store_name',
-      true,
+    const plan = planReference(
+      { key: 'store_name', scope: 'document' },
       insertContext({ scope: 'items', offeredKeys: ['store_name'] }),
     );
     expect(plan.decl).toEqual({ name: 'store_name1', key: 'store_name', scope: 'document' });
@@ -95,7 +97,9 @@ describe('planChipInsert', () => {
 
   it('leaves a document-scope pick bare outside a row scope', () => {
     // `scope: document` is inert there, so the declaration would say nothing.
-    expect(planChipInsert('store_name', true, insertContext()).decl).toBeNull();
+    expect(
+      planReference({ key: 'store_name', scope: 'document' }, insertContext()).decl,
+    ).toBeNull();
   });
 
   it('reuses a declaration that already means exactly this', () => {
@@ -103,7 +107,7 @@ describe('planChipInsert', () => {
       scope: 'items',
       declared: declared({ shop: { key: 'store_name', scope: 'document' } }),
     });
-    expect(planChipInsert('store_name', true, ctx)).toEqual({
+    expect(planReference({ key: 'store_name', scope: 'document' }, ctx)).toEqual({
       wire: '{shop}',
       name: 'shop',
       decl: null,
@@ -114,7 +118,7 @@ describe('planChipInsert', () => {
     const ctx = insertContext({
       pending: [{ name: 'f1', key: '品名', scope: null }],
     });
-    expect(planChipInsert('品名', false, ctx)).toEqual({
+    expect(planReference({ key: '品名', scope: null }, ctx)).toEqual({
       wire: '{f1}',
       name: 'f1',
       decl: null,
@@ -125,7 +129,7 @@ describe('planChipInsert', () => {
     // The engine reports such a name as `invalid_binding_name`; writing
     // `{品 名}` would print literal braces, so a fresh name is the repair.
     const ctx = insertContext({ declared: declared({ '品 名': { key: '品名', scope: null } }) });
-    expect(planChipInsert('品名', false, ctx).decl).toEqual({
+    expect(planReference({ key: '品名', scope: null }, ctx).decl).toEqual({
       name: 'f1',
       key: '品名',
       scope: null,
@@ -138,7 +142,7 @@ describe('planChipInsert', () => {
       declared: declared({ shop: { key: 'store_name', scope: null } }),
       offeredKeys: ['store_name'],
     });
-    expect(planChipInsert('store_name', true, ctx).decl).toEqual({
+    expect(planReference({ key: 'store_name', scope: 'document' }, ctx).decl).toEqual({
       name: 'store_name1',
       key: 'store_name',
       scope: 'document',
@@ -150,7 +154,7 @@ describe('planChipInsert', () => {
     // spans, so minting `f1` here would silently redirect a `{f1}` in the URL
     // to this field.
     const ctx = insertContext({ otherNames: ['f1', 'f2'] });
-    expect(planChipInsert('品名', false, ctx).decl?.name).toBe('f3');
+    expect(planReference({ key: '品名', scope: null }, ctx).decl?.name).toBe('f3');
   });
 
   it('never shadows a name the text, the offered fields or a staged pick own', () => {
@@ -160,6 +164,38 @@ describe('planChipInsert', () => {
       text: '{f3}',
       offeredKeys: ['f4'],
     });
-    expect(planChipInsert('品名', false, ctx).decl?.name).toBe('f5');
+    expect(planReference({ key: '品名', scope: null }, ctx).decl?.name).toBe('f5');
+  });
+
+  it('reads a name through its declaration, staged or not', () => {
+    const other: Declaration = { key: 'other', scope: null };
+    const minted = { wire: '{total1}', decl: { name: 'total1', key: 'total', scope: null } };
+    for (const ctx of [
+      insertContext({ declared: declared({ total: other }) }),
+      insertContext({ pending: [{ name: 'total', ...other }] }),
+      insertContext({ declared: new Map([['total', null]]) }),
+    ]) {
+      expect(planReference({ key: 'total', scope: null }, ctx)).toMatchObject(minted);
+    }
+    const own = { key: 'total', scope: 'document', format: 'name', placeholder: '-' } as const;
+    const ctx = insertContext({ declared: declared({ total: own }) });
+    expect(planReference({ key: 'total', scope: null }, ctx)).toEqual({
+      wire: '{total}',
+      name: 'total',
+      decl: null,
+    });
+  });
+
+  it('compares a format and a placeholder only when they are given', () => {
+    const decl: Declaration = { key: '品名', scope: null, format: '締め日', placeholder: '-' };
+    const ctx = insertContext({ declared: declared({ f1: decl }) });
+    const wire = (over: { format?: string | null; placeholder?: string | null }) =>
+      planReference({ key: '品名', scope: null, ...over }, ctx).wire;
+    expect(wire({})).toBe('{f1}');
+    expect(wire({ format: '締め日', placeholder: '-' })).toBe('{f1}');
+    expect(wire({ format: 'symbol' })).toBe('{f1:symbol}');
+    expect(wire({ format: null })).toBe('{f2}');
+    expect(wire({ placeholder: null })).toBe('{f2}');
+    expect(wire({ placeholder: '' })).toBe('{f2}');
   });
 });

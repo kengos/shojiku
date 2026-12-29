@@ -5,8 +5,9 @@
 // Redo re-applies all three; the data-item editor's undo walks the same stack
 // but only takes back a definitions step; the edit-list cap; a refused batch.
 
+import type { Op } from '@shojiku/designer-core';
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MAX_DEFS_EDITS } from '../data/defsPlan';
 import type { DefsEdits, DefsEffect } from '../data/defsStep';
 import { type DefsNode, readDefsTree } from '../data/defsTree';
@@ -30,13 +31,17 @@ const SET: SampleSet = {
   ],
 };
 
+const refuseAliased = vi.fn();
+beforeEach(() => refuseAliased.mockClear());
+
 function useAll(
   definitions: string | undefined,
   maxBytes: number,
   onDefinitionsChange = vi.fn(),
   sampleDataReadOnly = false,
+  edits: DefsEdits = [],
 ) {
-  const editor = useEditor<DefsEdits, DefsEffect>(TEMPLATE, maxBytes, []);
+  const editor = useEditor<DefsEdits, DefsEffect>(TEMPLATE, maxBytes, edits);
   const sample = useSampleData({
     initialParams: '',
     initialSampleSet: SET,
@@ -58,6 +63,7 @@ function useAll(
     defs,
     maxBytes,
     sampleReadOnly: sampleDataReadOnly,
+    refuseAliased,
   });
   return { editor, sample, defs, restructure };
 }
@@ -202,26 +208,19 @@ describe('useDefsRestructure', () => {
   });
 
   it('refuses a plain edit past the edit-list cap, and a plan refusal changes nothing', () => {
-    const { result } = renderHook(() => useAll(DEFS, 1_048_576));
+    const edit = (name: string): Op => ({
+      op: 'setScalar',
+      keys: ['properties', name, 'title'],
+      value: 'x',
+    });
+    // All on one data item, so that the document stays small.
+    const seed = Array.from({ length: MAX_DEFS_EDITS - 1 }, () => edit('f'));
+    const { result } = renderHook(() => useAll(DEFS, 1_048_576, undefined, false, seed));
     act(() => {
-      for (let i = 0; i < MAX_DEFS_EDITS; i++) {
-        expect(
-          result.current.defs.editDefinition({
-            op: 'setScalar',
-            keys: ['properties', `f${i}`, 'title'],
-            value: 'x',
-          }),
-        ).toBe(true);
-      }
+      expect(result.current.defs.editDefinition(edit('last'))).toBeNull();
     });
     act(() => {
-      expect(
-        result.current.defs.editDefinition({
-          op: 'setScalar',
-          keys: ['properties', 'over', 'title'],
-          value: 'x',
-        }),
-      ).toBe(false);
+      expect(result.current.defs.editDefinition(edit('over'))).toBe('edit_cap');
     });
     expect(result.current.defs.edits).toHaveLength(MAX_DEFS_EDITS);
     act(() => {
@@ -229,19 +228,24 @@ describe('useDefsRestructure', () => {
         'edit_cap',
       );
     });
+    expect(refuseAliased).not.toHaveBeenCalled();
     expect(result.current.editor.text).toBe(TEMPLATE);
   });
 });
 
 describe('useDefsRestructure — a template batch the editor refuses', () => {
-  it('changes nothing else when the template half does not land', () => {
+  it.each([
+    ['invalid_value', 'too_large'],
+    // Not a size: the strip above the view says why (`hooks/useEditNotice`).
+    ['aliased', 'aliased'],
+  ] as const)('changes nothing else when the template half fails with %s', (code, refusal) => {
     const { result } = renderHook(() => {
       const all = useAll(DEFS, 1_048_576);
       const refusing = {
         ...all.editor,
         applyAll: () => ({
           ok: false as const,
-          error: { code: 'invalid_value' as const, message: 'x' },
+          error: { code, message: 'x' },
           index: 0,
         }),
       };
@@ -252,12 +256,13 @@ describe('useDefsRestructure — a template batch the editor refuses', () => {
           editor: refusing,
           maxBytes: 1_048_576,
           sampleReadOnly: false,
+          refuseAliased,
         }),
       };
     });
     act(() => {
       expect(result.current.refused.rename(nodeOf(DEFS, 'properties', 'total'), 'grand')).toBe(
-        'too_large',
+        refusal,
       );
     });
     expect(result.current.defs.edits).toEqual([]);
@@ -292,6 +297,43 @@ describe('useDefsRestructure — the quiet arms', () => {
         'empty_name',
       );
     });
+  });
+
+  it('hands a refusal because of an alias to the notice', () => {
+    const defs = '$defs: &p { total: { type: number } }\ntype: object\nproperties: *p\n';
+    const { result } = renderHook(() => useAll(defs, 1_048_576));
+    act(() => {
+      expect(result.current.restructure.rename(nodeOf(defs, 'properties', 'total'), 'grand')).toBe(
+        'aliased',
+      );
+    });
+    expect(refuseAliased.mock.calls).toEqual([[]]);
+    expect(result.current.editor.canUndo).toBe(false);
+  });
+
+  it.each([
+    [
+      'the item is inside an aliased map',
+      '$defs: &p { total: { type: number }, n: { type: string } }\ntype: object\nproperties: *p\n',
+    ],
+    [
+      'another item is its alias',
+      'type: object\nproperties: { total: &t { type: number }, other: *t, n: { type: string } }\n',
+    ],
+  ])('a refused delete changes no document: %s', (_what, defs) => {
+    const { result } = renderHook(() => useAll(defs, 1_048_576));
+    act(() => result.current.sample.applyParamsEdit('{"total": 1234, "n": "a"}'));
+    const before = result.current.sample.sampleSet;
+    act(() => {
+      expect(result.current.restructure.remove(nodeOf(defs, 'properties', 'total'))).toBe(
+        'aliased',
+      );
+    });
+    expect(refuseAliased.mock.calls).toEqual([[]]);
+    expect(result.current.defs.effectiveDefinitions).toBe(defs);
+    expect(result.current.sample.sampleSet).toBe(before);
+    expect(result.current.sample.params).toBe('{"total": 1234, "n": "a"}');
+    expect(result.current.editor.canUndo).toBe(false);
   });
 
   it('has nothing to undo on a fresh document, and undoes a plain edit', () => {

@@ -174,6 +174,8 @@ export const zhTw: LanguageCatalog = {
       '項目宣告了 {count} 個 bindings（超過上限 {max}）；請檢查是否為產生器造成的膨脹',
     too_many_document_entries:
       '`document.{key}` 有 {count} 個項目（超過上限 {max}）；僅寫入前 {max} 個',
+    template_findings_omitted:
+      '範本驗證最多回報前 {max} 個錯誤和前 {max} 個警告；另外還發現 {count} 個問題',
     document_metadata_control_chars: '`document.{key}` 含有控制字元；不會寫入 PDF',
     document_metadata_too_long: '`document.{key}` 超過 {max} 位元組；不會寫入 PDF',
     invalid_document_language:
@@ -416,6 +418,7 @@ export const zhTw: LanguageCatalog = {
     'panel.ellipse.anchoredHint': '位置跟隨該元素；下方的大小仍由你決定。',
     'copy.notice.too_many': '未新增：需要重新編號的名稱太多，無法一次完成。',
     'copy.notice.unreadable': '未新增：此部分過大或過於複雜，無法檢查名稱是否重複。',
+    'edit.notice.aliased': '未變更：此部分透過 YAML 別名與文件的其他部分共用某個值。',
     'panel.id.label': '名稱（ID）',
     'panel.id.placeholder': '未設定',
     'panel.id.help':
@@ -997,6 +1000,7 @@ export const zhTw: LanguageCatalog = {
     'panel.contentMode.text': '固定文字',
     'panel.contentMode.image': '固定圖片',
     'panel.contentMode.data': '資料繫結',
+    'panel.contentMode.refused': '無法切換此項目：它的 `bindings:` 或 `data:` 沒有寫成對映。',
     'panel.field.text': '文字',
     'panel.field.text.keys': 'Enter 換行 · {mod}Enter 完成',
     'panel.field.dataKey': '資料鍵',
@@ -1034,6 +1038,7 @@ export const zhTw: LanguageCatalog = {
     'panel.schema.readOnly.value': '此設定的值無法在此處顯示或變更。',
     'panel.schema.readOnly.where': '可以在範本檔案（YAML）中編輯。',
     'panel.schema.clear': '清除「{field}」的設定',
+    'panel.schema.unsetValue': '未設定時的值：{value}',
     'panel.field.key': '資料鍵',
     'panel.field.scope': '讀取範圍',
     'panel.binding.scope.element': '每行',
@@ -1282,6 +1287,8 @@ export const zhTw: LanguageCatalog = {
       '相對於父元素。純數字表示點；也可以寫 100% 以延伸至父元素邊緣。偏移只接受點數（不支援 mm）；Y 為正時向下移動。',
     'panel.effective.label': '生效值',
     'panel.effective.jump': '前往文件設定',
+    'panel.source.unread': '{source}（{value}）',
+    'panel.source.open': '{source}，{place}',
     'panel.doc.localeCurrency': '地區與貨幣',
     'pageSetup.title': '頁面設定',
     'pageSetup.size': '尺寸',
@@ -1328,7 +1335,7 @@ export const zhTw: LanguageCatalog = {
     'docMeta.addEntry': '輸入以新增',
     'docMeta.remove': '移除',
     'docMeta.unset': '未設定',
-    'defaults.unsetWith': '未設定（{value}）',
+    'defaults.unsetWith': '{value}（未設定）',
     'defaults.sizeHint': '內文比引擎預設值稍大一些較易讀，{size}pt 左右為宜。',
     'defaults.sizeApply': '設為 {size}pt',
     'defaults.sizeOnly': '{size}pt',

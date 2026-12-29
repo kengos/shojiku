@@ -1,17 +1,21 @@
 // The panel's inputs without a label: what each draws around its value in
 // each state (the room for a unit badge, the muted tag, the hover target of a
-// hint), the line under a data key, and the colour popover's words. jsdom reads
+// hint), the element that describes it, the line under a data key, and the colour
+// popover's words. jsdom reads
 // no CSS, so the states are read off the class names.
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
+import { SelectInput } from './choiceFields';
 import { FieldPickerInput } from './FieldPicker';
+import { FormatPickerInput } from './FormatPicker';
 import { TextInput } from './fields';
 import { ColorValue } from './PanelColorRow';
 import type { PickerOption } from './pickerModel';
 import { StepperInput, type StepperInputProps } from './StepperInput';
+import { CheckInput } from './schema/scalarControls';
 
 function draw(input: ReactNode) {
   return render(<I18nProvider locale="en">{input}</I18nProvider>);
@@ -21,6 +25,23 @@ const words = (element: Element | null) =>
   (element?.className ?? '').split(' ').filter((word) => word !== '');
 
 const BOX = 'w-full rounded-md border border-border bg-surface px-2 py-1 text-text';
+
+it('describes each input with the element it is handed', () => {
+  const at = { id: 'x', describedBy: 'note', onCommit: vi.fn() };
+  const inputs: readonly ReactNode[] = [
+    <StepperInput key="stepper" {...at} label="X" value="" canStep onStep={vi.fn()} />,
+    <TextInput key="text" {...at} value="" />,
+    <SelectInput key="select" {...at} value="" options={[]} noneLabel="None" />,
+    <FieldPickerInput key="field" {...at} value="" options={[]} />,
+    <FormatPickerInput key="format" {...at} value="" options={[]} />,
+    <CheckInput key="check" id="x" describedBy="note" checked onToggle={vi.fn()} />,
+  ];
+  for (const input of inputs) {
+    const { container, unmount } = draw(input);
+    expect(container.querySelector('#x')?.getAttribute('aria-describedby')).toBe('note');
+    unmount();
+  }
+});
 
 describe('StepperInput', () => {
   function classes(props: Partial<StepperInputProps>) {

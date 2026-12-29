@@ -82,7 +82,7 @@ export function applySeqOp(doc: Document, op: SeqOp): OpResult {
         return fail('index_out_of_range', `remove ${op.index} out of range for ${clip(op.path)}`);
       }
       if (aliasedFromOutside(doc, items[op.index])) {
-        return fail('invalid_value', ALIASED_REFUSAL);
+        return fail('aliased', ALIASED_REFUSAL);
       }
       // The emptied sequence is kept (`items: []`), never pruned — removal
       // stays reversible and a flow body with zero items is valid wire.

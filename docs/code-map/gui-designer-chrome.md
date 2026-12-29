@@ -102,7 +102,9 @@ resolved style.
 - `toolbar/effective.ts` — cascade-EFFECTIVE resolution over a prepared
   context — the ONE mirror the toolbar AND the panel's decoration tab consume:
   `effectiveValueIn(ctx, key)` / `effectiveStyles(…)` → per key
-  `{value, cascade, own, origin, styleName}`; the engine-default floor
+  `{value, cascade, own, origin, styleName, cascadeOrigin, cascadeStyleName}`
+  (`cascade` and its two are what removing the own value leaves); the
+  engine-default floor
   (`buildStyleFloor`) sits below `defaults.style` for inherited keys. A
   bounded GUI-side mirror of the engine cascade (docs/engine/style.md).
 - `toolbar/wire.ts` — the minimal-wire DECISIONS every cascade-aware control
@@ -235,7 +237,7 @@ resolved style.
 - `hooks/usePointerReorder.ts` — the ONE pointer-drag machine under the
   three list reorders (`tree/useRowReorder`, `panel/useColumnHeaderDrag`,
   `panel/useRuleDrag`): primary + pointer-id guards (cancel included),
-  guarded capture, `DRAG_THRESHOLD_PX` along the list's axis only, window
+  pointer capture, `DRAG_THRESHOLD_PX` along the list's axis only, window
   capture-phase Escape (started drags only), pointercancel, and
   `consumeClick` (armed by a started drag's release or Escape, never by
   pointercancel — the browser sends no click after one; only the tree reads
@@ -321,7 +323,8 @@ resolved style.
   ones get.
 - `formats/usageWalk.ts` — the recursive half: the per-node visit plus
   the two pieces of CONTEXT a reference needs, the enclosing row scope
-  (opened by an array source under `columns`/`cell`/`item`) and the
+  (opened by an array source under `columns`/`cell`/`item`, by the frames of
+  `palette/bindingRefs`, the ones the data-reference walk uses) and the
   item's `bindings:` declaration map (served to every string beneath it,
   spans included, as the engine does).
 - `formats/datedBinding.ts` — WHICH references are references at all.
@@ -357,7 +360,8 @@ resolved style.
 - `text/interpolate.ts` — pure `{key}`/`{key:format}` segment parser
   mirroring `engine/core/src/interpolate.rs` (same charsets, `{{`
   escape, malformed-stays-literal; the ONE deviation is the display-side
-  `MAX_TEXT_EXPRS` cap). One scan, two projections (`parseSegments` /
+  `MAX_TEXT_EXPRS` cap, which `interpolationKeys` does not apply: a name set
+  that missed one would let a live declaration go). One scan, two projections (`parseSegments` /
   `parseRawSegments` — concatenating `raw` reproduces the input).
 - `text/chipModel.ts` — pure chip model: `chipMetaMap` (real `Map`),
   `buildEditorNodes` (raw segments → text nodes + atomic labeled chip
@@ -381,27 +385,31 @@ resolved style.
   (writability decided by round-tripping through `chipWire`):
   - `text/declModel.ts` — the READ side: `readDeclarations`
     (hostile-safe, deliberately UNCAPPED so a minted name cannot collide
-    with a hidden real one), `chipMetaFor` (a declaration WINS over a
-    same-named ambient field), and the two per-SURFACE name sets that keep
-    a mint from redirecting a neighbour: `otherSurfaceNames`
-    (`link.url` + spans — for an edit of `text:`) and `linkSurfaceNames`
-    (`text:` + spans — for an edit of `link.url`, the property panel's
-    `LinkField`). Each omits the surface being edited, because the commit
-    compares that one directly; both mirror `validate/bindings/decl.rs`.
+    with a hidden real one), `declaredNames` (every name, `null` for one
+    whose entry names no key; `readDeclarations` answers the same),
+    `chipMetaFor` (a declaration WINS over a same-named ambient field),
+    and the two per-SURFACE name sets that keep a mint from redirecting a
+    neighbour: `otherSurfaceNames` (`link.url` + spans — for an edit of
+    `text:`) and `linkSurfaceNames` (`text:` + spans — for an edit of
+    `link.url`, the property panel's `LinkField`). Each omits the surface
+    being edited, because the commit compares that one directly; both
+    mirror `validate/bindings/decl.rs`.
   - `text/declMint.ts` — `mintDeclName` (TOTAL; bounded loop; never
-    opens with a digit/dot) + `planChipInsert` (bare `{key}` when it
-    suffices; reuses an equivalent existing/pending declaration; the
-    taken set spans declarations ∪ pending ∪ text names ∪ every offered
-    key ∪ the EDITING surface's other-surface names — a minted name can
-    neither shadow a real key nor redirect whichever of the item's
-    surfaces it is not editing).
+    opens with a digit/dot) + `planReference`, the ONE decision of which
+    `{name}` stands for a binding, called by the insert menus and by the
+    content switch: the key's own name when it already says the same, else
+    the first declared or staged name that does, else a new declaration. A
+    `format`/`placeholder` left out of the `Reference` means "any" (a menu
+    knows only the field); `null` means "none". The taken set spans
+    declarations ∪ pending ∪ text names ∪ every offered key ∪ the EDITING
+    surface's other-surface names — a minted name can neither shadow a real
+    key nor redirect whichever of the item's surfaces it is not editing.
   - `text/declCommit.ts` — `declarationBatch`: the staged declarations a
     new text references + the prune of one this edit orphaned, for ANY
     surface (it is TOLD the other-surfaces set). `commitOps` is that plus
     the `text:` write; the panel's link field pairs it with the `link:`
     write instead, so there is ONE prune rule rather than one per surface.
-    Either way ONE `applyAll`; past the `MAX_TEXT_EXPRS` cap the prune
-    stands DOWN entirely (the engine has no such cap).
+    Either way ONE `applyAll`.
 - `text/InsertFieldMenu.tsx` — the icon-only insert trigger over
   `FieldMenuButton`. Its `label` is a PROP: the content tab shows two of
   these at once for a text item (one for `text:`, one for the link URL),
@@ -640,7 +648,10 @@ is Tailwind utilities over the `--sj-*` tokens.
   (columns 88px / up to 200px / 20px, the last for `action`, one button that acts
   on the row; kept empty without one), or with `wide` the control below at full
   width and `action` on the label's line, in the same column. In both the button
-  comes after the control in the DOM, so in the tab order. The children are a
+  comes after the control in the DOM, so in the tab order. `note` goes under the
+  control, in its column, last in the tab order, and describes the control: a
+  `group` row puts `aria-describedby` on its group, an `input` row hands
+  `describedBy` to its control. The children are a
   function of `{ controlId, labelId, describedBy }`; `kind: 'input'` ties the
   `<label>` to `controlId`, `kind: 'group'` names a `role="group"` with
   `labelId`. Knows no value and no key; the label-less inputs that go in it are
@@ -790,7 +801,7 @@ is Tailwind utilities over the `--sj-*` tokens.
   `IconButton`, `Menu`, `Segmented` and `ColorSwatchPicker`, none of which
   takes a side or forwards one.
 - `ui/ResizeHandle.tsx` — the WAI-ARIA window splitter (semantics-free;
-  caller owns state; pointer capture guarded for a test DOM without it).
+  caller owns state).
 - `ui/icons.tsx` — the hand-drawn inline-SVG icon set (`currentColor`,
   aria-hidden; hand-drawn is a consequence, not a rule — the line is in
   `gui/STYLE.md` § Icons). Carries the chrome marks + the layer tree's
@@ -852,6 +863,9 @@ is Tailwind utilities over the `--sj-*` tokens.
 - `ui/chrome.ts` — the shared chrome className strings (anything a
   SECOND surface needs moves here; a bare `<select>`/`<input>` breaks
   the dark scheme — reach for these).
+- `ui/NoticePill.tsx` — `NoticePill`: a bar's one-line warning, an `<output>`
+  live region (the canvas topbar's edit/pdf/image notices, `FullscreenView`'s
+  strip).
 - `ui/Sep.tsx` — `Sep`: the thin rule between two toolbar groups, minted HERE
   and nowhere else (`chromeConvention` walks the source for it, the way
   `actionConvention` does for the filled accent). Four hand-rolled copies had

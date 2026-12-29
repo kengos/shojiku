@@ -174,6 +174,8 @@ export const zhCn: LanguageCatalog = {
       '项目声明了 {count} 个 bindings（超过上限 {max}）；请检查是否为生成器造成的膨胀',
     too_many_document_entries:
       '`document.{key}` 有 {count} 个项目（超过上限 {max}）；仅写入前 {max} 个',
+    template_findings_omitted:
+      '模板验证最多报告前 {max} 个错误和前 {max} 个警告；另外还发现 {count} 个问题',
     document_metadata_control_chars: '`document.{key}` 含有控制字符；不会写入 PDF',
     document_metadata_too_long: '`document.{key}` 超过 {max} 字节；不会写入 PDF',
     invalid_document_language:
@@ -416,6 +418,7 @@ export const zhCn: LanguageCatalog = {
     'panel.ellipse.anchoredHint': '位置跟随该元素；下方的大小仍由你决定。',
     'copy.notice.too_many': '未添加：需要重新编号的名称太多，无法一次完成。',
     'copy.notice.unreadable': '未添加：此部分过大或过于复杂，无法检查名称是否重复。',
+    'edit.notice.aliased': '未更改：此部分通过 YAML 别名与文档的其他部分共用某个值。',
     'panel.id.label': '名称（ID）',
     'panel.id.placeholder': '未设置',
     'panel.id.help':
@@ -997,6 +1000,7 @@ export const zhCn: LanguageCatalog = {
     'panel.contentMode.text': '固定文本',
     'panel.contentMode.image': '固定图片',
     'panel.contentMode.data': '数据绑定',
+    'panel.contentMode.refused': '无法切换此项目：它的 `bindings:` 或 `data:` 没有写成映射。',
     'panel.field.text': '文本',
     'panel.field.text.keys': 'Enter 换行 · {mod}Enter 完成',
     'panel.field.dataKey': '数据键',
@@ -1034,6 +1038,7 @@ export const zhCn: LanguageCatalog = {
     'panel.schema.readOnly.value': '此设置的值无法在此处显示或更改。',
     'panel.schema.readOnly.where': '可以在模板文件（YAML）中编辑。',
     'panel.schema.clear': '清除“{field}”的设置',
+    'panel.schema.unsetValue': '未设置时的值：{value}',
     'panel.field.key': '数据键',
     'panel.field.scope': '读取范围',
     'panel.binding.scope.element': '每行',
@@ -1281,6 +1286,8 @@ export const zhCn: LanguageCatalog = {
       '相对于父元素。纯数字表示磅；也可以写 100% 以延伸到父元素边缘。偏移只接受磅值（不支持 mm）；Y 为正时向下移动。',
     'panel.effective.label': '生效值',
     'panel.effective.jump': '前往文档设置',
+    'panel.source.unread': '{source}（{value}）',
+    'panel.source.open': '{source}，{place}',
     'panel.doc.localeCurrency': '地区与货币',
     'pageSetup.title': '页面设置',
     'pageSetup.size': '尺寸',
@@ -1327,7 +1334,7 @@ export const zhCn: LanguageCatalog = {
     'docMeta.addEntry': '输入以添加',
     'docMeta.remove': '移除',
     'docMeta.unset': '未设置',
-    'defaults.unsetWith': '未设置（{value}）',
+    'defaults.unsetWith': '{value}（未设置）',
     'defaults.sizeHint': '正文比引擎默认值稍大一些更易读，{size}pt 左右为宜。',
     'defaults.sizeApply': '设为 {size}pt',
     'defaults.sizeOnly': '{size}pt',

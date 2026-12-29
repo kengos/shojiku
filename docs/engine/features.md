@@ -46,8 +46,8 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   `definitions_format_ignored` flags a known semantic format on a wrong
   base. `deny_unknown_fields` throughout (a mistyped key is a located
   parse error; the retired v1 `groups:` form errors with a migration
-  hint); caps: depth 16 / 4096 nodes / 256 enum values / key paths of
-  1000 characters; a definitions
+  hint); caps: depth 16 / 4096 nodes / 256 enum values / 256
+  `displayFormats` per field / key paths of 1000 characters; a definitions
   file with no properties warns `empty_definitions`. Capability key
   `definitions.schema`.
 - **Nested array sources**: an array declared inside another array's
@@ -378,13 +378,13 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   may start a line), `strict` (also holds small kana, `ー`, and `〜゠`
   back), `loose` (only closing brackets, closing quotes and commas/full
   stops held; centered punctuation `・：；！？` and inseparables `‥…`
-  freed), and
-  `anywhere` (no kinsoku). Line-end kinsoku (opening brackets and opening
-  quotes) applies in every
-  mode but `anywhere`; prohibited characters are pushed off line edges by
-  push-out. The prohibition sets live in one place (`shojiku-layout`
-  `wrap::kinsoku`), shared with the ellipsis clamp. One set serves
-  Japanese and Chinese: the bracket classes are keyed on
+  freed), and `anywhere` (no kinsoku). Line-end kinsoku (opening brackets
+  and opening quotes) applies in every mode but `anywhere`; prohibited
+  characters are pushed off line edges by push-out (`wrap::push_out`): the
+  break moves back to the last allowed place in the line, and a line with
+  none is cut at the box width. The prohibition sets live in one place
+  (`shojiku-layout` `wrap::kinsoku`), shared with the ellipsis clamp. One
+  set serves Japanese and Chinese: the bracket classes are keyed on
   `General_Category` (`Ps` opens, `Pe` closes), which takes in the white
   forms `〖〗〘〙〚〛` and the double-prime forms `〝〞〟` — named quotation
   marks but categorized as structural open/close. Only `‘’“”` need the
@@ -1267,7 +1267,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   parse failures as `parse_error` / `non_finite_number` diagnostics
   (with the field path + line/column) instead of an opaque error, so a
   GUI renders them inline. Duplicate `(code, path, message)` diagnostics
-  collapse at the output boundary. Capability keys: `diagnostics.args`,
+  collapse at the output boundary. `validate` reports at most the first
+  1000 errors and 1000 warnings of the template, then
+  `template_findings_omitted` counts the rest; findings in definitions and
+  params are not part of that limit. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;
@@ -1484,7 +1487,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   bytes-injecting hosts build with `default-features = false`); command
   wiring stays per host. A `prepare` call returns the three-part bundle
   a Designer needs — preview-ready document + box sidecar + diagnostics
-  — or the full diagnostics list on any error.
+  — or the diagnostics alone on any error.
 
 ### CLI (`engine/cli`)
 - `render` / `validate` / `inspect` / `preview` / `formats` / `sign` /

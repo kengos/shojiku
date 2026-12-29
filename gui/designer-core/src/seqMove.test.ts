@@ -252,7 +252,7 @@ describe('moveItem across sequences — anchor ordering', () => {
     // Allowing it produced a document that THROWS at stringify — "Unresolved
     // alias (the anchor must be set before the alias)" — which would surface
     // as a crashing save, not a diagnostic.
-    expect(result.ok === false && result.error.code).toBe('invalid_value');
+    expect(result.ok === false && result.error.code).toBe('aliased');
     expect(String(doc)).toBe(ANCHORED);
     expect(() => String(doc)).not.toThrow();
   });
@@ -260,7 +260,7 @@ describe('moveItem across sequences — anchor ordering', () => {
   it('refuses the same-sequence reorder for the same reason', () => {
     const doc = parseTemplate(ANCHORED);
     const result = applyOp(doc, { op: 'moveItem', path: 'sections.body.items', from: 0, to: 1 });
-    expect(result.ok === false && result.error.code).toBe('invalid_value');
+    expect(result.ok === false && result.error.code).toBe('aliased');
     expect(String(doc)).toBe(ANCHORED);
   });
 
@@ -275,7 +275,7 @@ describe('moveItem across sequences — anchor ordering', () => {
       to: 0,
       toPath: 'sections.body.items',
     });
-    expect(result.ok === false && result.error.code).toBe('invalid_value');
+    expect(result.ok === false && result.error.code).toBe('aliased');
     expect(String(doc)).toBe(ANCHORED);
   });
 
@@ -570,7 +570,7 @@ describe('moveItem — whose comment the one above the first entry is', () => {
       '          - type: rect',
       '',
     ].join('\n');
-    expect(refuse(anchored, { op: 'moveItem', path: BODY, from: 0, to: 1 })).toBe('invalid_value');
+    expect(refuse(anchored, { op: 'moveItem', path: BODY, from: 0, to: 1 })).toBe('aliased');
     expect(
       refuse(anchored, {
         op: 'moveItem',
@@ -579,7 +579,7 @@ describe('moveItem — whose comment the one above the first entry is', () => {
         to: 0,
         toPath: 'sections.body.items[2].items',
       }),
-    ).toBe('invalid_value');
+    ).toBe('aliased');
   });
 
   it('reorders the reported rule list through an Editor with each comment on its rule', () => {

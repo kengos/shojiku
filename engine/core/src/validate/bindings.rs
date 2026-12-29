@@ -14,7 +14,7 @@ use crate::template::{Bindings, ChildHolder, Item, Link, NamedFormat};
 use docdefs::FieldType;
 use docdefs::resolve_path;
 use serde_json::Value;
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 use std::collections::BTreeMap;
 
 /// The per-template invariants every scalar binding check reads. Bundled
@@ -59,7 +59,7 @@ pub(super) fn check_scalar_binding(
     format: Option<&str>,
     placeholder: Option<&str>,
     path: &str,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let mut field_placeholder = None;
     if let Some(catalog) = ctx.catalog {

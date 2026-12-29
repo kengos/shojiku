@@ -4,9 +4,10 @@ import type { Mock } from 'vitest';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
 import { SelectField } from './choiceFields';
-import { showsUnitHint, TextField } from './fields';
+import { TextField } from './fields';
 import { SeededField } from './SeededField';
 import { StepperField } from './StepperField';
+import { showsUnitHint } from './unitBadge';
 
 function draw(props: {
   value: string;

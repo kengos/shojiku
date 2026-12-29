@@ -8,7 +8,7 @@
 
 use crate::interpolate::{Segment, parse_segments, scan_suspect_keys};
 use crate::template::{DocumentMeta, MAX_DOCUMENT_ENTRIES, Template};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 use super::bindings::{BindingCtx, check_scalar_binding};
 
@@ -36,7 +36,11 @@ fn strings(meta: &DocumentMeta) -> Vec<(String, &str)> {
 
 /// Checks the `document:` block: list caps, the suspect-key charset scan,
 /// and every interpolated key against the catalog/params.
-pub(super) fn check_document(template: &Template, ctx: &BindingCtx, diags: &mut Diagnostics) {
+pub(super) fn check_document(
+    template: &Template,
+    ctx: &BindingCtx,
+    diags: &mut DiagnosticCollector,
+) {
     let meta = &template.document;
     for (key, list) in [("keywords", &meta.keywords), ("authors", &meta.authors)] {
         if list.len() > MAX_DOCUMENT_ENTRIES {

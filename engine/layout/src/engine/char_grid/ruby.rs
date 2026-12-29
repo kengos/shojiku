@@ -3,7 +3,7 @@
 //! right (vertical, as a real vertical column the renderers shape with
 //! GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
 
-use crate::engine::overflow::exceeds;
+use crate::fit::exceeds;
 use crate::font::{FontFace, RunOptions, run_width, vertical_extent};
 use crate::tree::{LayoutItem, TextLine};
 use shojiku_core::TextOrientation;

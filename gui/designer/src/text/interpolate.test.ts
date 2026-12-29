@@ -122,6 +122,11 @@ describe('parseRawSegments (the wire-slice projection)', () => {
 });
 
 describe('interpolationKeys', () => {
+  it('reads every key, past the cap on displayed expressions', () => {
+    const names = Array.from({ length: 70 }, (_, i) => `k${i}`);
+    expect(interpolationKeys(names.map((name) => `{${name}}`).join(''))).toEqual(names);
+  });
+
   it('collects distinct keys in first-appearance order', () => {
     expect(interpolationKeys('{b} {a:currency} {b}')).toEqual(['b', 'a']);
   });
