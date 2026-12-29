@@ -529,7 +529,11 @@ platform binaries.
 - **A `text` with `spans` in an `auto` grid column is no longer broken one
   character per line.** The column counted nothing for it and was 0 wide, with
   no warning. It is now as wide as the longest paragraph, as for a `text:`
-  one. The same holds in a row child with `flexGrow: 0`.
+  one. The same holds in a row child with `flexGrow: 0`. A column that also
+  holds `text:` cells can get wider than before, and the `fr` columns beside
+  it narrower: a `spans` text longer than the grid takes all the width the
+  `auto` columns can have. The cell's `minWidth`, `maxWidth` and left and
+  right margins count in the column as well.
 - **The key descriptions of `borderColor` say that a side left out of the map
   is black**, not that it has no colour. Those of `borderStyle`'s sides now
   say that a side left out is `solid`. Rendering has not changed.
