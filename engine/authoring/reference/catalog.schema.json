@@ -1042,6 +1042,9 @@
               ]
             },
             "qr_code": {
+              "x-shojiku-decoration-only": [
+                "opacity"
+              ],
               "x-shojiku-initial-overrides": {
                 "verticalAlign": "middle"
               },
@@ -5067,6 +5070,9 @@
         "style": {
           "$ref": "#/$defs/Style",
           "description": "The style this layer applies. Inherited properties cascade into the row's cells; non-inherited ones decorate the row band. A column's own style still wins for its own cell.",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-holds-content": true,
           "x-shojiku-initial-overrides": {
             "verticalAlign": "middle"
@@ -5357,6 +5363,9 @@
         "alternateStyle": {
           "$ref": "#/$defs/Style",
           "description": "A style layer overlaid on EVEN rows — the second, fourth and so on — which is the `nth-child(even)` analogue for zebra striping.",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-holds-content": true,
           "x-shojiku-initial-overrides": {
             "verticalAlign": "middle"
@@ -5664,6 +5673,9 @@
         "style": {
           "$ref": "#/$defs/Style",
           "description": "The base style layer for body rows. Inherited properties cascade into the cells; non-inherited ones decorate the row band.",
+          "x-shojiku-decoration-only": [
+            "opacity"
+          ],
           "x-shojiku-holds-content": true,
           "x-shojiku-initial-overrides": {
             "verticalAlign": "middle"

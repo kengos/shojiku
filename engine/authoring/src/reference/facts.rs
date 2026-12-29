@@ -42,10 +42,11 @@
 //!   `x-shojiku-inert-values`, the values of a style key that a surface draws
 //!   like the key's initial value (they still replace one inherited or
 //!   taken from a named style);
-//!   `x-shojiku-decoration-only`, the style keys that reach an item's fill
+//!   `x-shojiku-decoration-only`, the style keys that reach a surface's fill
 //!   and border and not what it holds;
 //!   `x-shojiku-not-inherited`, the inherited style keys a surface starts at
-//!   its own default unless its `styleNames` or `style` writes them; and
+//!   its own default unless its `styleNames` or `style` writes them, which are
+//!   the ones it takes with no row in `x-shojiku-style-below`; and
 //!   `x-shojiku-ignores-padding`, where `box.padding` moves nothing.
 //!   On `Item.text.spans` they are about the text item's `style:` when it has
 //!   spans;

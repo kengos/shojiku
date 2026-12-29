@@ -1843,7 +1843,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   vertical text only (`x-shojiku-effective-when`, or
   `x-shojiku-style-effective-when` on one surface), a value drawn like the
   key's initial one (`x-shojiku-inert-values`), an `opacity` that does not fade the content
-  (`x-shojiku-decoration-only`), a style key a surface does not inherit
+  (`x-shojiku-decoration-only`: a container, a QR code, a table's body row, the
+  layers over it and a column of QR codes), a style key a surface does not inherit
   (`x-shojiku-not-inherited`) and an item `box.padding` does not move
   (`x-shojiku-ignores-padding`) are marked; and the two forms of a line endpoint are tagged
   (`x-shojiku-form`). No `default` is written: a form generator copies a

@@ -103,6 +103,9 @@ platform binaries.
   what an unset one draws, and what an older engine lacks. A column's keys
   depend on what its cells hold, so a `qr_code` or `image` column has its own
   list (`x-shojiku-style-when` on `type`), and so has a column with a `cell`.
+  The `opacity` of a body row, of `alternateStyle`, of a `conditionalStyles`
+  entry and of a `qr_code` column is marked as leaving the cells and the codes
+  opaque (`x-shojiku-decoration-only`).
 - **The key catalog says where an unset style key is looked up next.**
   `x-shojiku-style-below` lists, for each style key of an item or a table's
   layer, the layers the engine looks at in order. A text column's `textAlign`

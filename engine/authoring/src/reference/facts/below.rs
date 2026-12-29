@@ -41,3 +41,16 @@ fn row(key: StyleKey, below: Below) -> Value {
     }
     row
 }
+
+/// The value of `x-shojiku-not-inherited` for `surface`: the inherited keys it
+/// takes and reads from its own style alone, those with no row in
+/// [`facts::below`]. `None` where there is none, and for the document's style,
+/// which has nothing outside it.
+pub(super) fn not_inherited(surface: Surface) -> Option<Value> {
+    let alone: Vec<&str> = facts::keys()
+        .filter(|key| facts::inherits(*key) && facts::takes(surface, *key))
+        .filter(|key| facts::below(surface, *key).is_empty())
+        .map(StyleKey::as_str)
+        .collect();
+    (surface != Surface::Document && !alone.is_empty()).then(|| json!(alone))
+}

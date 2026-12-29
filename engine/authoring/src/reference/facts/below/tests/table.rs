@@ -3,6 +3,7 @@
 //! column and the second group are the ones under test. A rule matches the
 //! first body row; `alternateStyle` is on the second.
 
+use super::super::super::surfaces;
 use super::super::super::tests::drawing::{IMAGE, TEXT, items_of};
 use super::*;
 use Layer::{Defaults, Header, Outer, Row, Table};
@@ -451,17 +452,23 @@ fn vertical_text_in_a_table_ignores_the_vertical_alignment() {
     }
 }
 
-/// An `opacity` without a fill or a border fades nothing on a body row, on a
+/// An `opacity` without a fill or a border fades nothing exactly where the
+/// catalog says it reaches the fill and the border alone: on a body row, on a
 /// layer over it and on a column of QR codes, as the cells and the codes stay
-/// opaque; it fades the content of every other surface that takes it.
+/// opaque. It fades the content of every other surface that takes it.
 #[test]
-fn an_opacity_fades_the_band_of_a_body_row_and_not_its_cells() {
+fn an_opacity_leaves_the_cells_opaque_exactly_where_it_is_marked() {
     let faded = sample(StyleKey::Opacity, "0.5", Initial("1"));
     let mut opaque = Vec::new();
     for styled in &STYLED {
         let page = |at: &[At<'_>]| rows(styled.surface, &faded, &writes(styled, &faded, at, false));
         let taken = facts::takes(styled.surface, StyleKey::Opacity);
-        if taken && page(&[]) == page(&[(styled.slot, faded.value)]) {
+        let same = page(&[]) == page(&[(styled.slot, faded.value)]);
+        let marked = surfaces::words(styled.surface)
+            .into_iter()
+            .any(|word| word == ("x-shojiku-decoration-only", json!(["opacity"])));
+        assert_eq!(taken && same, marked, "{:?}", styled.surface);
+        if marked {
             opaque.push(styled.surface);
         }
     }

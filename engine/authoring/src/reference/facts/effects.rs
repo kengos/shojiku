@@ -10,14 +10,13 @@
 //! text; a table uses `borderStyle` only with a per-side `borderWidth`; a
 //! table's `verticalAlign` moves horizontal text cells only, not vertical
 //! text, a QR code, an image or what a `cell:` column holds, and the same holds
-//! for one on the body row or a column; the `opacity` of a body row, of a layer
-//! over it and of a QR code column fades fills and borders and leaves what the
-//! cells hold opaque; and a slant made from an upright face is not drawn on
-//! vertical text.
+//! for one on the body row or a column; and a slant made from an upright face
+//! is not drawn on vertical text.
 
 use super::{Extension, ext};
-use serde_json::{Value, json};
-use shojiku_core::{StyleKey, TextCombineUpright, TextOverflow, WritingMode};
+use serde_json::json;
+use shojiku_core::facts::{ColumnContent, Surface};
+use shojiku_core::{ItemKind, StyleKey, TextCombineUpright, TextOverflow, WritingMode};
 
 #[cfg(test)]
 mod tests;
@@ -35,17 +34,28 @@ const VERTICAL_ONLY: [StyleKey; 2] = [StyleKey::TextOrientation, StyleKey::TextC
 /// The items whose drawing fills the whole box, whatever its `padding`.
 const IGNORES_PADDING: [&str; 3] = ["Item.rect", "Item.ellipse", "Item.checkbox"];
 
-/// The surfaces whose `opacity` fades their own fill and border, and leaves
-/// what they hold opaque. `ContainerItem` is a `repeat`'s cell, a
-/// `repeat_flow`'s item and a table column's `cell`.
-const DECORATION_ONLY_OPACITY: [&str; 3] = ["Item.qr_code", "Item.container", "ContainerItem"];
+/// The style keys that reach the fill and the border of `surface` and not what
+/// it holds, for `x-shojiku-decoration-only`: an `opacity` leaves a QR code's
+/// modules opaque, on the item and in a column of them, and so the children of
+/// a container (also a `repeat`'s cell, a `repeat_flow`'s item and a table
+/// column's `cell`) and the cells of a body row and of a layer over it.
+pub(super) fn decoration_only(surface: Surface) -> &'static [StyleKey] {
+    match surface {
+        Surface::Item(ItemKind::QrCode | ItemKind::Container)
+        | Surface::Row
+        | Surface::RowLayer
+        | Surface::Column(ColumnContent::QrCode) => &[StyleKey::Opacity],
+        _ => &[],
+    }
+}
 
 /// The rows of a table that hold labels alone. A label of vertical text starts
 /// at the top of its row, whatever its `verticalAlign`. A body row and a column
 /// carry no such keyword, as each of their cells and labels may run its own way.
 const LABEL_ROWS: [&str; 2] = ["TableHeaderSpec.style", "HeaderGroup.style"];
 
-/// Every keyword these rows put into the catalog.
+/// Every keyword these rows put into the catalog by the name of a node. What
+/// [`decoration_only`] says is written with the other words of a surface.
 pub fn extensions() -> Vec<Extension> {
     let vertical = json!({ StyleKey::WritingMode.as_str(): WritingMode::VerticalRl });
     let mut out: Vec<Extension> = VERTICAL_ONLY
@@ -73,18 +83,6 @@ pub fn extensions() -> Vec<Extension> {
     }
     out.push(ext(
         "Item.char_grid",
-        "x-shojiku-not-inherited",
-        keys(&[StyleKey::FontSize, StyleKey::TextAlign]),
-    ));
-    for node in DECORATION_ONLY_OPACITY {
-        out.push(ext(
-            node,
-            "x-shojiku-decoration-only",
-            keys(&[StyleKey::Opacity]),
-        ));
-    }
-    out.push(ext(
-        "Item.char_grid",
         "x-shojiku-inert-values",
         json!({ StyleKey::TextCombineUpright.as_str(): [TextCombineUpright::All] }),
     ));
@@ -94,8 +92,4 @@ pub fn extensions() -> Vec<Extension> {
         json!({ StyleKey::TextOverflow.as_str(): [TextOverflow::Shrink, TextOverflow::Ellipsis] }),
     ));
     out
-}
-
-fn keys(keys: &[StyleKey]) -> Value {
-    json!(keys.iter().map(|key| key.as_str()).collect::<Vec<&str>>())
 }

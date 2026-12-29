@@ -8,6 +8,7 @@ use super::super::tests::drawing::{TEXT, Written, drawn, shapes};
 use super::*;
 use crate::reference::CATALOG;
 use crate::reference::address::locate;
+use serde_json::Value;
 use shojiku_core::facts::{self, Surface};
 
 mod conditions;
@@ -15,7 +16,8 @@ mod reach;
 
 /// The suites check that the rows are true and that none is missing for the
 /// keys and values they walk; a row about anything else would pass them, so
-/// the whole list is written out here.
+/// the whole list is written out here. The two keywords written with the
+/// other words of a surface are written out in `surfaces`' tests.
 #[test]
 fn the_rows_are_these() {
     let rows: Vec<(String, &str, String)> = extensions()
@@ -53,26 +55,6 @@ fn the_rows_are_these() {
         ("Item.checkbox", "x-shojiku-ignores-padding", "true"),
         (
             "Item.char_grid",
-            "x-shojiku-not-inherited",
-            r#"["fontSize","textAlign"]"#,
-        ),
-        (
-            "Item.qr_code",
-            "x-shojiku-decoration-only",
-            r#"["opacity"]"#,
-        ),
-        (
-            "Item.container",
-            "x-shojiku-decoration-only",
-            r#"["opacity"]"#,
-        ),
-        (
-            "ContainerItem",
-            "x-shojiku-decoration-only",
-            r#"["opacity"]"#,
-        ),
-        (
-            "Item.char_grid",
             "x-shojiku-inert-values",
             r#"{"textCombineUpright":["all"]}"#,
         ),
@@ -86,14 +68,15 @@ fn the_rows_are_these() {
     assert_eq!(rows, expected);
 }
 
-/// The keyword on `node` in the catalog these rows are merged into, `null`
-/// when it carries none.
+/// The keyword the fact tables put on `node` of the catalog, `null` when it
+/// carries none: one of these rows, or one written with the other words of a
+/// surface (`x-shojiku-decoration-only`, `x-shojiku-not-inherited`).
 fn keyword(node: &str, keyword: &str) -> Value {
     let mut catalog: Value = serde_json::from_str(CATALOG).expect("the catalog parses");
+    let all = super::super::extensions(&catalog);
     let defs = catalog["$defs"].as_object_mut().expect("$defs");
     assert!(locate(defs, node).is_some(), "no node `{node}`");
-    extensions()
-        .into_iter()
+    all.into_iter()
         .find(|e| e.node == node && e.keyword == keyword)
         .map_or(Value::Null, |e| e.value)
 }

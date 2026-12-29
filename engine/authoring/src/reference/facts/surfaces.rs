@@ -2,7 +2,7 @@
 //! about the style keys it takes.
 
 use super::capabilities::partial;
-use super::{Extension, below, ext};
+use super::{Extension, below, effects, ext};
 use serde_json::{Map, Value, json};
 use shojiku_core::facts::{self, ColumnContent, Surface};
 use shojiku_core::{ColumnType, ItemKind, StyleKey};
@@ -24,7 +24,7 @@ pub(super) fn extensions() -> Vec<Extension> {
 }
 
 /// What the tables say about the style keys of `surface`, by keyword.
-fn words(surface: Surface) -> Vec<(&'static str, Value)> {
+pub(super) fn words(surface: Surface) -> Vec<(&'static str, Value)> {
     let keys: Vec<&str> = facts::keys()
         .filter(|key| facts::takes(surface, *key))
         .map(StyleKey::as_str)
@@ -44,6 +44,16 @@ fn words(surface: Surface) -> Vec<(&'static str, Value)> {
     }
     if let Some(below) = below::word(surface) {
         out.push(("x-shojiku-style-below", below));
+    }
+    if let Some(alone) = below::not_inherited(surface) {
+        out.push(("x-shojiku-not-inherited", alone));
+    }
+    let decoration: Vec<&str> = effects::decoration_only(surface)
+        .iter()
+        .map(|key| key.as_str())
+        .collect();
+    if !decoration.is_empty() {
+        out.push(("x-shojiku-decoration-only", json!(decoration)));
     }
     out
 }

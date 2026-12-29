@@ -7,13 +7,15 @@ use serde_json::{Map, Value, json};
 
 /// Every `x-shojiku-` keyword about style keys that the tables put on `node`.
 fn words(node: &str) -> Value {
-    const ABOUT_STYLE: [&str; 6] = [
+    const ABOUT_STYLE: [&str; 8] = [
         "x-shojiku-style-keys",
         "x-shojiku-holds-content",
         "x-shojiku-initial-overrides",
         "x-shojiku-style-capabilities",
         "x-shojiku-style-effective-when",
         "x-shojiku-style-below",
+        "x-shojiku-decoration-only",
+        "x-shojiku-not-inherited",
     ];
     let catalog: Value = serde_json::from_str(CATALOG).expect("the catalog parses");
     let words: Map<String, Value> = extensions(&catalog)
@@ -119,6 +121,7 @@ fn a_body_row_and_the_layers_over_it_say_this() {
         "x-shojiku-style-keys": all_but(&["overflow", "textOverflow", "textDecoration"]),
         "x-shojiku-holds-content": true,
         "x-shojiku-initial-overrides": { "verticalAlign": "middle" },
+        "x-shojiku-decoration-only": ["opacity"],
         "x-shojiku-style-capabilities": {
             "verticalAlign": ["table.style.verticalAlign"],
             "writingMode": [SURFACES],
@@ -202,9 +205,11 @@ fn a_column_says_this_for_each_thing_its_cells_hold() {
         "x-shojiku-style-capabilities": label_only,
         "x-shojiku-style-below": { "textAlign": [label], "verticalAlign": [label_align] },
     });
+    let mut codes = no_text.clone();
+    codes["x-shojiku-decoration-only"] = json!(["opacity"]);
     assert_eq!(
         words("Column.type"),
-        json!({ "x-shojiku-style-when": { "qr_code": no_text, "image": no_text } })
+        json!({ "x-shojiku-style-when": { "qr_code": codes, "image": no_text } })
     );
 }
 
@@ -228,6 +233,34 @@ fn every_column_type_is_text_or_has_its_own_words() {
         names.sort_by_key(Value::to_string);
     }
     assert_eq!(*types, named);
+}
+
+/// What a surface does not hand on, and what is not handed on to it: the
+/// `opacity` of these fades their own fill and border alone, and a character
+/// grid reads its size and alignment from its own style alone.
+#[test]
+fn these_surfaces_keep_an_opacity_to_themselves_and_a_char_grid_two_keys() {
+    let catalog: Value = serde_json::from_str(CATALOG).expect("the catalog parses");
+    let on = |keyword: &str| -> Vec<(String, String)> {
+        let all = extensions(&catalog).into_iter();
+        let rows = all.filter(|e| e.keyword == keyword);
+        rows.map(|e| (e.node, e.value.to_string())).collect()
+    };
+    let opacity = [
+        "Item.container",
+        "Item.qr_code",
+        "ContainerItem",
+        "RowSpec.style",
+        "RowSpec.alternateStyle",
+        "RowConditionalStyle.style",
+    ]
+    .map(|node| (node.to_string(), r#"["opacity"]"#.to_string()));
+    assert_eq!(on("x-shojiku-decoration-only"), opacity);
+    let grid = (
+        "Item.char_grid".to_string(),
+        r#"["fontSize","textAlign"]"#.to_string(),
+    );
+    assert_eq!(on("x-shojiku-not-inherited"), [grid]);
 }
 
 /// The layers of the surfaces outside a table; a key with none is left out, and
