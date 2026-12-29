@@ -65,10 +65,11 @@ Validation reports at most the first 1000 errors and the first 1000 warnings
 it finds in the template. When it finds more, one `template_findings_omitted`
 follows them. Its `count` leaves out a finding equal to a reported one; equal
 findings that were not reported are each counted. What validation finds in
-definitions and in params does not count towards either limit: params have a
-limit of their own, the first 1000 problems, and the `count` of
-`params_findings_omitted` is taken before equal findings are collapsed, so
-it can count a finding equal to a reported one. A render,
+definitions and in params does not count towards either limit. Params have a
+limit of their own: the first 1000 problems are reported, and one
+`params_findings_omitted` follows them. Its `count` is the number found after
+the first 1000, taken before equal diagnostics are collapsed, so unlike the
+template's it can count a finding equal to a reported one. A render,
 preview or inspect lists what validation reported and then what the layout
 found, so a warning validation did not report can still appear there.
 
