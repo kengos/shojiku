@@ -13,7 +13,7 @@ use crate::fit::exceeds;
 use crate::style::ComputedStyle;
 use crate::tree::{DecorationSpec, LayoutItem, TextBlock, TextLine};
 use crate::wrap::{RichSpan, wrap_spans};
-use shojiku_core::{TextDecoration, TextItem, TextOverflow};
+use shojiku_core::{TextDecoration, TextItem, TextOverflow, TextSpacingTrim};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::Insets;
 
@@ -54,6 +54,23 @@ pub(in crate::engine::text) struct Grid<'a> {
     pub(in crate::engine::text) block_size: f64,
     pub(in crate::engine::text) line_height: f64,
     pub(in crate::engine::text) baseline: f64,
+}
+
+/// Resolved horizontal spans in the shape the wrapper takes, shaped with the
+/// block's `trim`.
+fn wrap_input<'s>(spans: &'s [SpanRun<'_>], trim: TextSpacingTrim) -> Vec<RichSpan<'s>> {
+    spans
+        .iter()
+        .map(|s| RichSpan {
+            text: &s.content,
+            faces: &s.chain.faces,
+            size: s.size,
+            letter_spacing: s.letter_spacing,
+            orient: None,
+            combine: None,
+            trim,
+        })
+        .collect()
 }
 
 impl<'a, 'b> Ctx<'a, 'b> {
@@ -106,18 +123,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
 
         let content_x = padding.content_x(x);
         let content_w = padding.content_w(w);
-        let rich: Vec<RichSpan> = spans
-            .iter()
-            .map(|s| RichSpan {
-                text: &s.content,
-                faces: &s.chain.faces,
-                size: s.size,
-                letter_spacing: s.letter_spacing,
-                orient: None,
-                combine: None,
-                trim: computed.text_spacing_trim,
-            })
-            .collect();
+        let rich = wrap_input(&spans, computed.text_spacing_trim);
         let wrapped = wrap_spans(&rich, content_w, computed.line_break);
         let content_h = wrapped.len() as f64 * grid.line_height;
 
