@@ -51,12 +51,12 @@ const GROUPS: &[&str] = &[
 /// page is a document a client reads once and works from, with no per-file
 /// spelling to fall back to.
 ///
-/// Today's largest response is `shojiku://reference/template` at ~48 KiB (compact JSON, as the tool path serves it) —
+/// Today's largest response is `shojiku://reference/template` at ~65 KiB (compact JSON, as the tool path serves it) —
 /// pinned by name below, because it is counter-intuitive and is why this
 /// gate weighed the wrong quantity until it was corrected. `template.md` is
-/// a 6 KiB file, but it declares eight shapes including `Item`, so its
-/// schema half alone is ~43 KiB; `diagnostics.md`, the largest FILE at
-/// ~23 KiB, declares none and answers ~23 KiB. File size says nothing about
+/// a 7 KiB file, but it declares eight shapes including `Item`, so its
+/// schema half alone is ~58 KiB; `diagnostics.md`, the largest FILE at
+/// ~27 KiB, declares none and answers ~28 KiB. File size says nothing about
 /// response size.
 const MAX_REFERENCE_BYTES: usize = 96 * 1024;
 

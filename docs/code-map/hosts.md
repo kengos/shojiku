@@ -138,13 +138,18 @@ false`), no clap.
   `-style-capabilities`, `-style-below`, `-style-when` — and `merge`, which writes them and returns
   the addresses that named no node.
   `facts/surfaces.rs` — the nodes a `style:` is written on, each with its
-  `Surface`, and the keywords about its style keys; a table's own layers are
+  `Surface`, and the keywords about its style keys (`words(surface)`, which
+  also writes `-not-inherited` and `-decoration-only`); a table's own layers are
   on their `style` key, and a column's on `Column.style` (text), `Column.type`
-  (`-style-when`: `qr_code`, `image`) and `Column.cell`.
+  (`-style-when`: every `ColumnType` whose `ColumnContent` is not text) and
+  `Column.cell`.
   `facts/below.rs` — `shojiku_core::facts::below` as `-style-below`, with the
-  capabilities a layer needs; `below/tests.rs` writes a value on one layer at a
-  time and compares what each part draws (`tests/table.rs` a table's layers,
-  `tests/items.rs` items, spans and marks). `facts/tests/drawing.rs`
+  capabilities a layer needs, and `not_inherited(surface)`, the inherited keys
+  a surface takes that have no row; `below/tests.rs` writes a value on one
+  layer at a time and compares what each part draws, and holds that every row
+  is one a suite draws (`tests/table.rs` a table's layers, for a table in a
+  container and one in the flow body; `tests/items.rs` items, spans and marks,
+  and the layer `outer` through a table cell and a `repeat` cell). `facts/tests/drawing.rs`
   — one item per surface, laid out to compare what is drawn.
   `facts/initials.rs` — `stated()`: every key outside `Style`/`LineStyle`
   with the value it takes when unset; `UNSTATED` / `UNSTATED_SHAPES` /
@@ -153,8 +158,9 @@ false`), no clap.
   `initials/tests/drawn.rs` lays out a template per stated key (unset =
   stated value ≠ another value).
   `facts/effects.rs` — `extensions()`: where a style key has no effect
-  or a smaller one (vertical text only, inert values, decoration only, not
-  inherited) and where padding is ignored; its header lists the exceptions
+  or a smaller one (vertical text only, inert values) and where padding is
+  ignored, and `decoration_only(surface)`, the keys that reach a surface's fill
+  and border alone, which `surfaces.rs` writes; its header lists the exceptions
   it does not state; layout does not read it.
   `effects/tests.rs` compares what each surface draws with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
   inert values), `effects/tests/reach.rs` (padding, opacity, inheritance).
@@ -170,7 +176,9 @@ false`), no clap.
   states (a new spelling of an older key, a behaviour, a host feature);
   `capabilities/partial.rs` — `VALUES` (a `$defs` choice → value →
   capability), `STYLE_KEYS` (a surface → style key → the capabilities it
-  needs together) and `layer_needs` (those of a layer a key is looked up on). The
+  needs together), `column_needs` (the rows of a column's `style:` by what its
+  cells hold, also the ones `-style-when` carries) and `layer_needs` (those of
+  a layer a key is looked up on). The
   tests require the committed `CATALOG` to carry every keyword with its
   value, merge into a copy and require every address to land,
   every capability to be gated, in `partial` or `UNGATED`, every value kind
@@ -591,7 +599,7 @@ host over authoring.
   the site's suite) — plus `MAX_REFERENCE_BYTES`, the family's own
   build-time size bound, measured over what a read ANSWERS (body + schema
   half) rather than over the `.md` file: 96 KiB, against a largest
-  response of ~68 KiB on `template`, whose 6 KiB of prose carry a 62 KiB
+  response of ~65 KiB on `template`, whose 7 KiB of prose carry a 58 KiB
   schema half.
 - `resources.rs` — `resources/list` (both families in one listing: 34
   example entries + 33 reference pages, complete, no cursor) +

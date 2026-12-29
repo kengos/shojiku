@@ -1738,8 +1738,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   instead, and over what a read actually ANSWERS (the markdown plus the
   serialized schema half), not over the `.md` file. The reference bound is
   96 KiB, above the examples' 64 KiB, and today's largest response is
-  `shojiku://reference/template` at ~68 KiB — a 6 KiB file that declares
-  eight shapes, `Item` among them, so the schema half is ten times the
+  `shojiku://reference/template` at ~65 KiB — a 7 KiB file that declares
+  eight shapes, `Item` among them, so the schema half is eight times the
   prose.
 - **`resources` is declared bare** (`{}`): `resources/list` and
   `resources/read` are implemented, `subscribe` and `listChanged` are

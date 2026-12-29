@@ -170,9 +170,12 @@ rule; a localized reference is the site's to render.
 initial value, whether it inherits, the bounds a layout guard holds it to,
 which surfaces paint with it, what a value refers to, which capability
 gates it — is not in the parser's types, so the derive cannot produce it.
-The style facts are tables in `shojiku_core::facts`, each an exhaustive
-`match` over `StyleKey`, and those tables are what the layout guards
-(`sane.rs`) and validation's inert-key lists read. The three facts about
+The style facts are tables in `shojiku_core::facts`. Four are an exhaustive
+`match` over `StyleKey`, and they are what the layout guards (`sane.rs`) and
+validation's inert-key lists read. The fifth, `below`, follows from two of
+them and only names the layers a surface looks at next. Layout and validation
+read neither `below` nor the rows of a table's own layers; tests in
+`shojiku-authoring` hold both to what is drawn. The three facts about
 catalog NODES rather than style keys — which values are references, which
 capability gates which node, which values mean more than their JSON type
 (a colour string, a 0–1 fraction) — are tables beside the catalog
@@ -228,10 +231,14 @@ in that mapping are deliberate:
   - `x-shojiku-inert-values` lists values that a surface draws like the key's
     initial value. Such a value still replaces one that is inherited or
     comes from a named style, so removing it can change the output.
-  - `x-shojiku-decoration-only` lists the keys that reach an item's fill and
-    border and not what it holds.
+  - `x-shojiku-decoration-only` lists the keys that reach a surface's fill and
+    border and not what it holds: the `opacity` of a container, of a QR code
+    (the item, and a column of them under `x-shojiku-style-when`), and of a
+    table's body row and the layers over it, whose cells stay opaque.
   - `x-shojiku-not-inherited` lists the keys that start at the surface's own
-    default unless its `styleNames` or `style` writes them. A
+    default unless its `styleNames` or `style` writes them. It is not a table
+    of its own: these are the inherited keys a surface takes that have no row
+    in `x-shojiku-style-below`. A
     `fontSize` in `em` or `%` there, and any other `em` length of the item,
     still resolves against the inherited size.
   - `x-shojiku-ignores-padding` marks the items `box.padding` does not move. A
@@ -254,15 +261,21 @@ in that mapping are deliberate:
   column's `textAlign` falls back to the body row for its cells and to the
   header row for its label. So each style key of a surface has a row per `part`
   that looks further, with its `layers` from the inside out, and none when the
-  initial value comes next. A layer means its `style` and its `styleNames`, with
-  one exception that the tests name: a label does not see a `textAlign` from
-  its column's `styleNames`. A row's `needs` gives the capabilities an engine
-  must have to look on a layer; an engine without them goes on to the next. A
+  initial value comes next. A layer means its `style` and its `styleNames`. So
+  does the surface itself, with one exception that the tests name: a label does
+  not see a `textAlign` from its own column's `styleNames`. A row's `needs`
+  gives the capabilities an engine must have to look on a layer; an engine
+  without them goes on to the next. A text column's label reads the column's
+  own `verticalAlign` only on an engine with
+  `table.header.style.verticalAlign`; no keyword states that, as its cells have
+  always read it. A
   layer that is on some rows only (`alternateStyle`, `conditionalStyles`) is
   below nothing. A reader that meets a layer it does not know should stop there
   rather than skip it. Layout does not read the table: tests write a value on
   one layer at a time and hold every row, and every layer a row leaves out, to
-  what is drawn (`reference/facts/below/tests/`).
+  what is drawn (`reference/facts/below/tests/`), for a table in a container
+  and for one directly in the flow body, which are laid out by code of their
+  own. They also hold that every row's part and layers are ones they draw.
 - **A capability can cover part of a key**
   (`reference/facts/capabilities/partial.rs`).
   `x-shojiku-value-capabilities` on a choice gives the capability of each
