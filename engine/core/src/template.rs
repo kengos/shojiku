@@ -25,6 +25,7 @@ mod items;
 mod kind;
 mod link;
 mod marks;
+pub(crate) mod name;
 mod parse;
 mod repeat_flow;
 mod ruby;
@@ -33,6 +34,7 @@ mod spans;
 mod table;
 #[cfg(test)]
 mod tests;
+mod version;
 mod visibility;
 
 pub use children::{ChildHolder, ChildList};
@@ -55,6 +57,7 @@ pub use items::{
 };
 pub use link::Link;
 pub use marks::{CheckboxItem, EllipseItem, EqualsValue, MarkBinding, TextMark};
+pub use name::MAX_NAME_CHARS;
 pub use parse::parse_template;
 pub use repeat_flow::RepeatFlowItem;
 pub use ruby::{MAX_RUBY_ENTRIES, RubyPair};
@@ -63,6 +66,7 @@ pub use table::{
     Column, ColumnType, EmptyBehavior, HeaderGroup, MAX_ROW_CONDITIONAL_STYLES,
     RowConditionalStyle, RowSpec, TableHeaderSpec, TableItem,
 };
+pub use version::Version;
 pub use visibility::VisibleBinding;
 
 /// Top-level template document. Unknown keys are parse errors and unset
@@ -73,7 +77,12 @@ pub use visibility::VisibleBinding;
 pub struct Template {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub version: Option<Version>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub name: Option<String>,
     /// What the document IS (PDF `/Info` + XMP): title, description,
     /// keywords, language, authors — each bindable from params. PDF-only;
@@ -87,7 +96,12 @@ pub struct Template {
     /// kept named here (not flattened) so the GUI/AI round-trip and style
     /// picker have the names. A `BTreeMap` keeps serialization order
     /// deterministic. Size-bounded by [`crate::style::MAX_STYLES`].
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub styles: BTreeMap<String, Style>,
     /// Document presentation defaults: the cascade root style +
     /// per-type format defaults.
@@ -96,22 +110,14 @@ pub struct Template {
     /// Named format registry (parallel to `styles`): reusable pattern
     /// definitions placements reference via `format:`. Bounded by
     /// [`MAX_FORMATS`].
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub formats: BTreeMap<String, NamedFormat>,
     pub sections: Sections,
-}
-
-/// Template version, informational only (no engine consumer yet).
-/// Accepts what authors naturally write — `version: 1`, `1.5`, or
-/// `"2.0"` — and serializes back in the authored form (the bare
-/// number was the universal miss in the external acceptance run).
-/// Numbers are finite by construction (the YAML door, [`crate::yaml`]).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
-#[serde(untagged)]
-pub enum Version {
-    Number(f64),
-    Text(String),
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

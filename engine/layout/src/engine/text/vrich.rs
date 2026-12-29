@@ -49,8 +49,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             Insets(rb.padding),
             rb.h_bounds(),
         );
-        let path = self.current_path();
-        let mut pb = placed_box(&path, text.id.as_deref(), &rb, w, atom.height);
+        let mut pb = placed_box(self.diags.path(), text.id.as_deref(), &rb, w, atom.height);
         pb.text = self.text_metrics(&atom.items, computed);
         pb.linked = crate::engine::link::linked(&atom.items);
         atom.boxes.push(pb);
@@ -97,6 +96,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 letter_spacing: s.letter_spacing,
                 orient: Some(orient),
                 combine: s.combine,
+                trim,
             })
             .collect();
         let columns = wrap_spans_hung(
@@ -117,6 +117,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let content_x = padding.content_x(x);
         let content_w = padding.content_w(w);
         let mut clip = false;
+        let mut overflow_warned = false;
         if exceeds(stack_width(columns.len(), col_width), content_w) {
             if computed.text_overflow == TextOverflow::Clip {
                 clip = true;
@@ -134,6 +135,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 // which places the block whole.
                 if !self.flow_text || exceeds(col_width, content_w) {
                     self.warn_columns_overflow(columns.len(), col_width, content_w);
+                    overflow_warned = true;
                 }
             }
         }
@@ -211,6 +213,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 clip,
             },
             (0.0, 0.0),
+            overflow_warned,
         );
         Atom {
             height: block_h,

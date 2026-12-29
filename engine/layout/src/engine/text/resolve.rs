@@ -28,10 +28,10 @@ impl<'a, 'b> Ctx<'a, 'b> {
         data: Option<&shojiku_core::Binding>,
         bindings: &Bindings,
     ) -> Option<String> {
-        // Cloning the `Rc`/key is cheap and releases the borrow on `self`.
+        // Cloning the scope releases the borrow on `self`.
         let scope = self.scope.clone();
         let (row, array_key) = match &scope {
-            Some(s) => (Some(s.element.as_ref()), Some(s.catalog_key.as_str())),
+            Some(s) => (Some(s.element), Some(s.catalog_key.as_str())),
             None => (None, None),
         };
         if let Some(binding) = data {

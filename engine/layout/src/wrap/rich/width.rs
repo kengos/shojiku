@@ -1,13 +1,15 @@
-//! Per-char and per-token advances along the wrapping axis — the
-//! measurement half of the styled-char engine, tate-chu-yoko-aware. Split from
-//! [`super`] (the tokenize/assemble half) for the line budget.
+//! Lengths along the wrapping axis — the measurement half of the
+//! styled-char engine, tate-chu-yoko-aware: the per-char and per-token
+//! estimates the greedy fill adds up, and the length a line is drawn
+//! at. Split from [`super`] (the tokenize/assemble half) for the line
+//! budget.
 
 use shojiku_core::TextCombine;
 
-use crate::font::char_width;
 use crate::font::vertical::{char_down, combined_advance};
+use crate::font::{RunOptions, char_width, run_width, vertical_extent};
 
-use super::{RichSpan, Styled};
+use super::{RichSpan, Styled, text_of};
 
 /// Whether this span's WHOLE content combines into one cell
 /// (`textCombineUpright: all`). Such a span's chars travel as one atomic
@@ -76,4 +78,28 @@ pub(super) fn token_width(spans: &[RichSpan], piece: &[Styled]) -> f64 {
         i += 1;
     }
     total
+}
+
+/// The length `text`, a run of the span `s`, is drawn at: shaped with the
+/// options the block builders shape it with.
+pub(super) fn run_length(s: &RichSpan, text: &str, line_start: bool) -> f64 {
+    let opts = RunOptions {
+        letter_spacing: s.letter_spacing,
+        trim: s.trim,
+        line_start,
+        combine: s.combine,
+    };
+    match s.orient {
+        None => run_width(s.faces, text, s.size, opts),
+        Some(o) => vertical_extent(s.faces, text, s.size, o, opts),
+    }
+}
+
+/// The length `line` is drawn at: one run for each span on it, the first a
+/// line start. Equal to the `TextLine::width` the builders give the line.
+pub(super) fn drawn_length(spans: &[RichSpan], line: &[Styled]) -> f64 {
+    line.chunk_by(|a, b| a.1 == b.1)
+        .enumerate()
+        .map(|(i, run)| run_length(&spans[run[0].1], &text_of(run), i == 0))
+        .sum()
 }

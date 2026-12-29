@@ -6,6 +6,8 @@
 //! styled characters (`wrap/rich.rs`) so plain text and rich spans
 //! wrap identically; the plain API here is a one-span convenience.
 
+#[cfg(test)]
+mod drawn_tests;
 mod hang;
 #[cfg(test)]
 mod hung_tests;
@@ -24,12 +26,14 @@ mod width_limit_tests;
 #[cfg(test)]
 mod zh_tests;
 
+pub(crate) use hang::hung_length;
 pub(crate) use kinsoku::{is_comma_full_stop, no_line_end, no_line_start};
+pub(crate) use rich::estimated_line_count;
 pub use rich::{RichPiece, RichSpan, WrappedLine, wrap_spans, wrap_spans_hung};
 pub(crate) use thai::{is_thai_combining, is_thai_leading_vowel};
 
 use crate::font::FontFace;
-use shojiku_core::{HangingPunctuation, LineBreak};
+use shojiku_core::{HangingPunctuation, LineBreak, TextSpacingTrim};
 
 /// Whether a char may break freely (CJK behavior: break before/after any
 /// ideograph or kana).
@@ -47,10 +51,31 @@ fn is_cjk(c: char) -> bool {
     )
 }
 
+/// The one horizontal, untrimmed span plain text is wrapped as.
+fn plain_span<'a>(
+    chain: &'a [&'a FontFace],
+    text: &'a str,
+    size: f64,
+    letter_spacing: f64,
+) -> RichSpan<'a> {
+    RichSpan {
+        text,
+        faces: chain,
+        size,
+        letter_spacing,
+        orient: None,
+        combine: None,
+        trim: TextSpacingTrim::SpaceAll,
+    }
+}
+
 /// Wraps `text` to fit `max_width` pt at `size` pt, splitting paragraphs on
-/// `\n`. A line may be up to 0.01pt wider than `max_width`. `letter_spacing` (pt, may be negative) widens every measured
-/// advance, matching [`FontFace::text_width`]. A token wider than the whole
-/// line is hard-broken per char. When `line_break` is
+/// `\n`. A line may be up to 0.01pt wider than `max_width`. `letter_spacing`
+/// (pt, may be negative) widens every measured advance, matching
+/// [`FontFace::text_width`]. Lines are filled by the sum of those advances,
+/// and a paragraph whose drawn width fits `max_width` stays one line even
+/// when its sum does not. A token wider than the whole line is hard-broken
+/// per char. When `line_break` is
 /// [`LineBreak::Normal`], kinsoku is applied per paragraph after wrapping;
 /// [`LineBreak::Anywhere`] skips it (break anywhere).
 pub fn wrap_text(
@@ -75,23 +100,31 @@ pub fn wrap_text_chain(
     line_break: LineBreak,
     letter_spacing: f64,
 ) -> Vec<String> {
-    let span = RichSpan {
-        text,
-        faces: chain,
-        size,
-        letter_spacing,
-        orient: None,
-        combine: None,
-    };
+    let span = plain_span(chain, text, size, letter_spacing);
     wrap_spans(std::slice::from_ref(&span), max_width, line_break)
         .into_iter()
         .map(|line| line.into_iter().map(|piece| piece.text).collect())
         .collect()
 }
 
+/// How many lines [`wrap_text_chain`] gives, or more: see
+/// [`estimated_line_count`].
+pub(crate) fn estimated_text_lines(
+    chain: &[&FontFace],
+    text: &str,
+    size: f64,
+    max_width: f64,
+    line_break: LineBreak,
+    letter_spacing: f64,
+) -> usize {
+    let span = plain_span(chain, text, size, letter_spacing);
+    estimated_line_count(&[span], max_width, line_break, HangingPunctuation::None)
+}
+
 /// Like [`wrap_text_chain`] but hanging-punctuation aware: returns
 /// [`WrappedLine`]s so the caller sees which lines end in hung punctuation
 /// (excluded from alignment). Used by the plain text block.
+#[allow(clippy::too_many_arguments)] // measurement inputs, all primitive
 pub fn wrap_text_chain_hung(
     chain: &[&FontFace],
     text: &str,
@@ -100,6 +133,7 @@ pub fn wrap_text_chain_hung(
     line_break: LineBreak,
     letter_spacing: f64,
     hanging: HangingPunctuation,
+    trim: TextSpacingTrim,
 ) -> Vec<WrappedLine> {
     let span = RichSpan {
         text,
@@ -108,6 +142,7 @@ pub fn wrap_text_chain_hung(
         letter_spacing,
         orient: None,
         combine: None,
+        trim,
     };
     wrap_spans_hung(std::slice::from_ref(&span), max_width, line_break, hanging)
 }
@@ -130,6 +165,7 @@ pub fn wrap_vertical(
     orient: shojiku_core::TextOrientation,
     hanging: HangingPunctuation,
     combine: Option<shojiku_core::TextCombine>,
+    trim: TextSpacingTrim,
 ) -> Vec<WrappedLine> {
     let span = RichSpan {
         text,
@@ -138,6 +174,7 @@ pub fn wrap_vertical(
         letter_spacing,
         orient: Some(orient),
         combine,
+        trim,
     };
     wrap_spans_hung(std::slice::from_ref(&span), max_down, line_break, hanging)
 }

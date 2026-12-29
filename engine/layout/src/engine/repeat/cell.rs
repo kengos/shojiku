@@ -5,7 +5,6 @@ use crate::boxes::{PlacedBox, translate_boxes};
 use crate::tree::LayoutItem;
 use serde_json::Value;
 use shojiku_core::ContainerItem;
-use std::rc::Rc;
 
 use super::super::cell::CellSlot;
 use super::super::{Ctx, Scope, translate};
@@ -19,7 +18,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         cell: &ContainerItem,
         slot: Slot,
-        element: Rc<Value>,
+        element: &'a Value,
         (array_key, index): (&str, usize),
     ) -> (Vec<LayoutItem>, Vec<PlacedBox>) {
         let fill = self.layout_cell_slot(

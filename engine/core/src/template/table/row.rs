@@ -13,6 +13,7 @@ use crate::style::Style;
 use serde::{Deserialize, Serialize};
 
 use super::super::MarkBinding;
+use crate::template::name;
 
 /// Cap on `row.conditionalStyles` entries; extras are ignored and validate
 /// warns. Every body row evaluates every entry, so this bounds the
@@ -34,15 +35,23 @@ pub struct RowSpec {
     pub min_height: Option<Length>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub height: Option<Length>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
     #[serde(
         rename = "alternateStyleNames",
         default,
+        deserialize_with = "name::list",
         skip_serializing_if = "Vec::is_empty"
     )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub alternate_style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub alternate_style: Style,
@@ -84,7 +93,13 @@ impl RowSpec {
 pub struct RowConditionalStyle {
     /// The predicate against this row's element.
     pub when: MarkBinding,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,

@@ -20,7 +20,7 @@ impl Ctx<'_, '_> {
     pub(in crate::engine) fn defer(&mut self, kind: PendingKind, id: Option<String>) -> Atom {
         self.pending_anchors.push(PendingAnchor {
             kind,
-            path: self.current_path(),
+            path: self.diags.path().to_string(),
             id,
             hidden: false,
             band_page: None,

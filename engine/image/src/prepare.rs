@@ -11,7 +11,7 @@ use crate::policy::AssetPolicy;
 use crate::store::{Asset, AssetKind, AssetStore};
 use serde_json::Value;
 use shojiku_core::{Binding, BindingScope, ImageItem, Item, Template};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector, Diagnostics};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -22,6 +22,10 @@ use cells::CellCtx;
 /// image columns and repeat elements × image items are params-controlled;
 /// this one cap bounds the whole load fan-out across both.
 pub const MAX_CELL_IMAGE_ASSETS: usize = 1000;
+
+/// The most errors, and the most warnings, reported of one preparation; one
+/// more diagnostic counts the rest.
+const MAX_ASSET_FINDINGS: usize = 1000;
 
 /// Store key for one per-element cell image (a `type: image` table column,
 /// or an element-scoped `image` item inside a `repeat`/`repeat_flow` cell or
@@ -75,6 +79,11 @@ pub fn asset_key(item: &ImageItem) -> Option<String> {
 ///
 /// `assets_root` is the directory bundled assets resolve against (typically
 /// the template's own directory); `None` disables bundled sources entirely.
+///
+/// Each distinct diagnostic is reported once, and at most the first 1,000
+/// errors and 1,000 warnings are; `asset_findings_omitted` counts the rest. A
+/// problem that several rows share is reported once, and when it is past the
+/// limit it is counted once for each row.
 pub fn prepare_assets(
     template: &Template,
     params: &Value,
@@ -88,7 +97,8 @@ pub fn prepare_assets(
 /// Loads every image the template references, resolving bundled paths against
 /// host-injected bytes (the WASM host — no filesystem). `injected` is keyed by
 /// the same relative path the template references (`.` segments dropped,
-/// `/`-joined); the confinement and caps match the filesystem path exactly.
+/// `/`-joined); the confinement, the caps and the limit on the diagnostics
+/// match the filesystem path exactly.
 pub fn prepare_assets_injected(
     template: &Template,
     params: &Value,
@@ -107,7 +117,7 @@ fn prepare_with(
     assets_root: AssetsRoot<'_>,
 ) -> (AssetStore, Diagnostics) {
     let mut store = AssetStore::empty();
-    let mut diags = Diagnostics::new();
+    let mut diags = DiagnosticCollector::new(MAX_ASSET_FINDINGS);
     for (path, item) in image_items(template) {
         // Sourceless items are a validate.rs error (image_source_missing).
         let Some(source) = source_of(item) else { continue };
@@ -142,13 +152,13 @@ fn prepare_with(
         &mut store,
         &mut diags,
     );
-    (store, diags)
+    (store, diags.finish(Code::AssetFindingsOmitted))
 }
 
 /// Records an asset, surfacing any SVG parse warnings under its path.
 pub(super) fn insert_asset(
     store: &mut AssetStore,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
     key: String,
     kind: AssetKind,
     path: &str,

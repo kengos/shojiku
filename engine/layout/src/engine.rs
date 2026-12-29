@@ -34,6 +34,7 @@ mod predicate;
 mod qr;
 mod repeat;
 mod repeat_flow;
+mod reports;
 mod resolve;
 mod sheet;
 mod table;
@@ -55,7 +56,6 @@ use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
 use shojiku_image::AssetStore;
 use shojiku_layout_box::ResolvedBox;
-use std::rc::Rc;
 
 const BLACK: (f32, f32, f32) = (0.0, 0.0, 0.0);
 
@@ -96,7 +96,9 @@ struct PageBuild {
 
 struct Ctx<'a, 'b> {
     input: &'b LayoutInput<'a>,
-    diags: Diagnostics,
+    /// The diagnostics reported so far, and the path of the item currently
+    /// being laid out, which locates them.
+    diags: reports::Reports,
     /// The computed style inherited by the item currently being laid out.
     /// Carried as engine state (like `diags`) rather than threaded through
     /// every walk signature: containers cascade their own `style` onto it
@@ -110,9 +112,9 @@ struct Ctx<'a, 'b> {
     /// `{{key}}` bindings resolve against the element (the table row-scoping
     /// mechanism, generalized). `None` at the document level. Pushed on
     /// entering a cell and restored on leaving, like `inherited`. The element
-    /// is `Rc`-shared so reading the scope during binding resolution is a
-    /// cheap pointer clone, not a deep `Value` copy.
-    scope: Option<Scope>,
+    /// is borrowed from the params: layout reads the bound values and never
+    /// owns a copy of one.
+    scope: Option<Scope<'a>>,
     /// `fontFamily` names already warned as unknown, so a family used by
     /// hundreds of items warns once, not per item.
     warned_families: std::collections::HashSet<String>,
@@ -120,9 +122,8 @@ struct Ctx<'a, 'b> {
     /// repeated binding warns once, not per row.
     warned_formats: std::collections::HashSet<String>,
     /// Row `conditionalStyles` entries already warned about, keyed by
-    /// code + entry path. Every body row evaluates every entry, so a long
-    /// bound array would otherwise build one duplicate per row before the
-    /// output dedup ever collapses them.
+    /// code + entry path. Every body row evaluates every entry, so without
+    /// this a long bound array would report one duplicate per row.
     warned_row_conditions: std::collections::HashSet<String>,
     /// Remaining budget for placements the flex walk makes a SECOND
     /// time — see `flex::MAX_REFLOW_PLACEMENTS` for what spends it and
@@ -139,14 +140,6 @@ struct Ctx<'a, 'b> {
     /// design. This flag survives the park; `layout()` reports it once,
     /// at document scope, which is also the only honest scope for it.
     reflow_exhausted: bool,
-    /// The structural path segments of the item currently being laid out,
-    /// in the validate-diagnostic grammar. Pushed/popped via
-    /// `enter_item`/`leave_item` as the walk descends into sections, items,
-    /// container children, and `repeat`/`repeat_flow`/table steps;
-    /// `current_path` joins them for each `PlacedBox` so id-less items are
-    /// addressable too, and `leave_item` stamps the same address onto the
-    /// diagnostics the item emitted.
-    path: Vec<String>,
     /// The resolved page margins `[top, right, bottom, left]` in pt — the
     /// only place in the walk that knows where the PHYSICAL sheet edges
     /// are (every other coordinate is margin-box relative). Written once
@@ -180,42 +173,12 @@ struct Ctx<'a, 'b> {
     pending_anchors: Vec<anchor::PendingAnchor>,
 }
 
-impl Ctx<'_, '_> {
-    /// The current item's structural address (`sections.body.items[3]`),
-    /// joined from the path stack.
-    fn current_path(&self) -> String {
-        self.path.join(".")
-    }
-
-    /// Descends into a node: pushes its path segment and returns the mark
-    /// [`leave_item`](Self::leave_item) needs. Every walk that appends a
-    /// path segment goes through this pair, so a diagnostic emitted
-    /// anywhere under the node gets the node's address without the emit
-    /// site knowing it — including the ones raised by free functions and by
-    /// `shojiku-layout-box`, which have no `Ctx` at all.
-    fn enter_item(&mut self, segment: String) -> usize {
-        self.path.push(segment);
-        self.diags.len()
-    }
-
-    /// Leaves a node entered by [`enter_item`](Self::enter_item): stamps
-    /// its address onto every diagnostic it emitted that has none, then
-    /// pops the segment. Nested nodes leave first, so the deepest one wins.
-    /// Diagnostics raised before any descent (a page-level margin warning)
-    /// stay pathless, which is what a document-scope statement should be.
-    fn leave_item(&mut self, mark: usize) {
-        let path = self.current_path();
-        self.diags.set_missing_paths(mark, &path);
-        self.path.pop();
-    }
-}
-
 /// A `repeat` cell's data scope: the bound array element, its group key,
 /// and the element's index (0-based). The index keys per-element cell
 /// assets so a `data:`-bound image loads its own `dyn:<array>[<i>].<key>`.
 #[derive(Clone)]
-struct Scope {
-    element: Rc<Value>,
+struct Scope<'a> {
+    element: &'a Value,
     /// The key exactly as the template AUTHORED it — row-relative inside
     /// an enclosing scope. It is the asset identity
     /// (`shojiku_image::cell_asset_key`), which must keep matching what

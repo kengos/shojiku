@@ -2,7 +2,6 @@
 //! array element, stacked in flow with `gap` and paginating card-by-card.
 
 use shojiku_core::RepeatFlowItem;
-use std::rc::Rc;
 
 use super::flex::h_auto_margin;
 use super::flow::FlowLayouter;
@@ -39,7 +38,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // share a page merge into one span, absorbing the inter-card gap).
         let mut frags = Fragments::default();
         let saved_scope = self.scope.take();
-        for (i, element) in elements.into_iter().enumerate() {
+        for (i, element) in elements.iter().enumerate() {
             // Past the page cap the layouter drops everything anyway;
             // stop building card atoms instead of looping the whole array.
             if layouter.truncated {
@@ -50,24 +49,24 @@ impl<'a, 'b> Ctx<'a, 'b> {
             }
             self.scope = Some(Scope {
                 catalog_key: key.clone(),
-                element: Rc::new(element),
+                element,
                 array_key: key.clone(),
                 index: i,
             });
             // The card container is addressable as `…items[i].item`; its
             // children become `…item.items[j]` via `container_atom`.
-            let card_mark = self.enter_item("item".to_string());
+            self.diags.enter("item");
             let atom = self.container_atom_within_depth(&rf.item, region, 1);
             let atom = h_auto_margin(atom, region);
             let height = atom.height;
             layouter.place(atom, &mut self.diags);
             frags.track(layouter, height);
-            self.leave_item(card_mark);
+            self.diags.leave();
         }
         self.scope = saved_scope;
         // Back at the item path (`…items[i]`) after the final pop.
         frags.emit(
-            &self.current_path(),
+            self.diags.path(),
             rf.id.as_deref(),
             region.x,
             region.w,

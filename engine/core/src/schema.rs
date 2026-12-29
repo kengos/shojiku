@@ -56,6 +56,17 @@ pub(crate) fn per_side_map(side: &Schema) -> Schema {
     })
 }
 
+/// A string that is a name: the schema of a hand-written read that checks
+/// `template/name.rs`'s limit.
+pub(crate) fn name() -> Schema {
+    json_schema!({ "type": "string", "maxLength": crate::MAX_NAME_CHARS })
+}
+
+/// `propertyNames` of a map whose keys are names.
+pub(crate) fn name_keys() -> serde_json::Value {
+    serde_json::json!({ "maxLength": crate::MAX_NAME_CHARS })
+}
+
 /// The schema of `T` as a `$ref` into `$defs` (or inline, if `T` asks for
 /// it) — how a type reaches another type's schema without copying it.
 pub(crate) fn sub<T: JsonSchema>(generator: &mut SchemaGenerator) -> Schema {

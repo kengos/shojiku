@@ -10,7 +10,7 @@ use crate::policy::AssetPolicy;
 use crate::store::AssetStore;
 use serde_json::Value;
 use shojiku_core::{BindingScope, ColumnType, TableItem, Template, resolve_path};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 mod walk;
 
@@ -30,7 +30,7 @@ pub(super) struct CellCtx<'a> {
 /// The shared load-fanout cap: rows × image columns (and repeat elements ×
 /// image items) are params-controlled, so one counter bounds every
 /// per-element asset load across tables AND repeat cells. Reaching the cap
-/// warns and stops the whole walk, so the warning fires exactly once.
+/// reports it and stops the whole walk, so it is reported at most once.
 #[derive(Default)]
 struct Cap {
     loaded: usize,
@@ -39,7 +39,7 @@ struct Cap {
 impl Cap {
     /// Whether the cap is reached; warns and stops the caller when it is.
     /// Only successful loads count, so skips don't consume it.
-    fn full(&mut self, path: &str, diags: &mut Diagnostics) -> bool {
+    fn full(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
         if self.loaded >= MAX_CELL_IMAGE_ASSETS {
             diags.push(
                 Diagnostic::new(Code::CellImageAssetsCapped)
@@ -64,7 +64,7 @@ pub(super) fn prepare_cell_assets(
     params: &Value,
     ctx: &CellCtx<'_>,
     store: &mut AssetStore,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
 ) {
     let mut cap = Cap::default();
     for (path, table) in tables(template) {
@@ -87,7 +87,7 @@ fn table_column_assets(
     params: &Value,
     ctx: &CellCtx<'_>,
     store: &mut AssetStore,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
     for column in &table.columns {
@@ -149,7 +149,7 @@ fn load_cell_image(
     params: &Value,
     ctx: &CellCtx<'_>,
     store: &mut AssetStore,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
     if ctx.policy.is_denied(cell.ident) {
@@ -169,7 +169,7 @@ fn load_per_element(
     params: &Value,
     ctx: &CellCtx<'_>,
     store: &mut AssetStore,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
     let path = cell.path.as_str();
@@ -204,7 +204,7 @@ fn load_element(
     value: Option<&str>,
     ctx: &CellCtx<'_>,
     store: &mut AssetStore,
-    diags: &mut Diagnostics,
+    diags: &mut DiagnosticCollector,
     path: &str,
 ) -> bool {
     if store.contains(key) {

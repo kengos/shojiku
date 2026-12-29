@@ -9,8 +9,9 @@
 //! references) — the guard against the Thinreports per-item format-key
 //! explosion.
 
+use super::name;
 use crate::style::Style;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 
 /// The `defaults:` block: document-wide presentation defaults.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -21,13 +22,23 @@ pub struct TemplateDefaults {
     /// Uses to pick the locale pack when `--lang` is absent. The
     /// authoring home for the document locale — replaces the old
     /// top-level `definitions.locale` key.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub locale: Option<String>,
     /// Document currency code (ISO 4217, e.g. `JPY`): the middle of the
     /// currency fallback chain (`Field.currency` → this → the pack's
     /// `currencyDefault`), threaded to the formatter via `FormatContext`
     ///. Replaces the old top-level `definitions.currency` key.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub currency: Option<String>,
     /// The cascade ROOT style. Inherited properties flow into every item
     /// that doesn't override them, and the `rem` root follows this
@@ -75,15 +86,43 @@ pub struct FormatDefaults {
 /// `formats:` registry name, or a currency variant) or an inline
 /// definition map. The string|map union follows the `Length`/`PageSize`
 /// wire precedent.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(untagged)]
 pub enum FormatRef {
     /// A variant name reference (locale-independent).
-    Name(String),
+    Name(#[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))] String),
     /// An inline definition (date/datetime only — other types warn at
     /// validate and fall back at render).
     Inline(InlineFormat),
+}
+
+/// What [`FormatRef`] is read as before its length is checked: an untagged
+/// read would drop the message of a check inside it. `expecting` keeps the
+/// name of the public type in the message of a value that is neither form.
+#[derive(Deserialize)]
+#[serde(
+    untagged,
+    expecting = "data did not match any variant of untagged enum FormatRef"
+)]
+enum FormatRefRepr {
+    Name(String),
+    Inline(InlineFormat),
+}
+
+impl<'de> Deserialize<'de> for FormatRef {
+    fn deserialize<D: Deserializer<'de>>(from: D) -> Result<Self, D::Error> {
+        match FormatRefRepr::deserialize(from)? {
+            FormatRefRepr::Name(name) => {
+                name::accept([name.as_str()])?;
+                Ok(FormatRef::Name(name))
+            }
+            FormatRefRepr::Inline(inline) => {
+                name::accept([inline.pattern.as_str()])?;
+                Ok(FormatRef::Inline(inline))
+            }
+        }
+    }
 }
 
 /// The inline definition body. Only `pattern` exists today; new keys
@@ -94,6 +133,7 @@ pub enum FormatRef {
 pub struct InlineFormat {
     /// A CLDR-subset date/datetime pattern (the pack `dateFormats`
     /// grammar).
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub pattern: String,
 }
 
@@ -108,6 +148,8 @@ pub struct NamedFormat {
     #[serde(rename = "type")]
     pub kind: NamedFormatKind,
     /// A CLDR-subset pattern (the same grammar as pack `dateFormats`).
+    #[serde(deserialize_with = "name::required")]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub pattern: String,
 }
 

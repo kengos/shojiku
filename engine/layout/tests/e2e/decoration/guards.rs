@@ -97,9 +97,9 @@ sections:
 
 #[test]
 fn hostile_color_strings_are_truncated_in_diagnostics() {
-    // Colors are attacker-controlled and unbounded; the echo in the
+    // Colors are attacker-controlled and may be long; the echo in the
     // diagnostic must stay bounded (32-char snippet + ellipsis).
-    let long = "x".repeat(10_000);
+    let long = "x".repeat(1_000);
     let (_, diags) = run(
         &format!(
             r#"

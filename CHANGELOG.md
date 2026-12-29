@@ -127,8 +127,37 @@ platform binaries.
   `template_findings_omitted` warning follows them, and its `count` is how
   many more it found. A render, preview or inspect returns that warning too,
   and still lists what the layout finds itself. With 1,000 or fewer of each,
-  nothing changes. `shojiku-diagnostics` has two new types for this,
-  `DiagnosticCollector` and `Collected`.
+  nothing changes. `shojiku-diagnostics` has a new type for this,
+  `DiagnosticCollector`.
+- A render, preview or inspect also reports at most the first 1,000 errors
+  and the first 1,000 warnings of the layout. When the layout finds more, one
+  `layout_findings_omitted` warning follows them, and its `count` is how many
+  more it found. With 1,000 or fewer of each, nothing changes.
+- Preparing the images of a render, preview or inspect has the same two
+  limits: at most the first 1,000 errors and the first 1,000 warnings are
+  reported, and one `asset_findings_omitted` warning counts the rest. A
+  problem that several rows share is now returned once also when an image
+  error refuses the document, and `prepare_assets` and
+  `prepare_assets_injected` of `shojiku-image` return each distinct
+  diagnostic once. With 1,000 or fewer of each and no image error, what a
+  render, preview or inspect returns does not change.
+- **A name in a template has at most 1,000 characters.** This holds for data
+  keys, ids, format and style names, patterns, font families, colors and
+  currency codes; docs/engine/template.md lists every field. A data key is
+  counted as the whole dotted path a `key:` holds. A template with a longer
+  name is a `parse_error` that quotes the start of the name; shorten it, and
+  where it is a data key, rename the key in the params and definitions too. A
+  `{key}` written inside a text is part of the text and is not limited. The
+  change had no deprecation release (docs/architecture.md § Deprecation,
+  Security exception). The text a document draws, an `equals` value, a `url`
+  and a `src` have no such limit. `catalog.schema.json` states the limit as
+  `maxLength` and `propertyNames`, and `shojiku-core` has it as
+  `MAX_NAME_CHARS`.
+- The functions of `shojiku-layout-box` that report a diagnostic
+  (`resolve_x`, `resolve_y`, `resolve_bounds_x`, `resolve_bounds_y`,
+  `resolve_edges` and `ResolvedBox::resolve`) take `&mut impl DiagnosticSink`,
+  a new trait of `shojiku-diagnostics`, where they took `&mut Diagnostics`.
+  Passing `&mut Diagnostics` still works.
 - `validate` reports the first 1,000 places where params do not fit the
   definitions, and so do the diagnostics that a render, preview or inspect
   returns. When there are more, one `params_findings_omitted` warning follows
@@ -534,9 +563,24 @@ platform binaries.
   is now refused and changes nothing. When switching an item between data and
   text, or editing its text, leaves a `bindings:` entry unused, that entry is
   now kept if another item shares it. When the Designer refuses an edit because
-  of an alias (deleting, moving or grouping an item, changing or clearing a
-  value, renaming or deleting a data item, renaming or deleting a format), it
-  now says so in a bar above the page, the settings or the data items.
+  of an alias (deleting, moving, duplicating or grouping an item, changing or
+  clearing a value, renaming or deleting a data item, renaming or deleting a
+  format), it now says so in a bar above the page, the settings or the data
+  items.
+
+- **Moving an item in the Designer no longer changes what a YAML alias
+  points at.** With two anchors of the same name in a template, moving an
+  item that held one of them, or an alias to one, could silently give an
+  alias the value of the other. Such a move is now refused and changes
+  nothing, as a move that left an alias without its anchor already was.
+
+- **Duplicating an item in the Designer no longer ties other items to the
+  copy.** The copy kept the original's anchors, so an alias further down used
+  the copy's value from then on, and editing the copy changed that item too.
+  The copy's anchors now get a new name (`&d` becomes `&d1`), and the aliases
+  inside the copy follow it. An item whose copy cannot keep an alias to a
+  value outside it, because the item uses the same anchor name again, is not
+  duplicated.
 
 - **A vertical `spans` text no longer puts one column on each page when its
   box is narrower than a column.** With `textOverflow: shrink` or
@@ -715,8 +759,39 @@ platform binaries.
   away or appear, and `ellipsis` can cut at a different place.
   `textOverflow: shrink` can settle on a very slightly different size.
 
+- **Text that fits its box as drawn is no longer broken.** Lines were
+  filled with the sum of the characters' own widths, which is longer
+  than the drawn text when a font joins letters (`office`), when
+  `textSpacingTrim` tightens brackets, and in vertical text with
+  brackets or commas. So an `auto` grid column, a child of a `row` and a
+  vertical text or table row with no height could be sized for their
+  text and still break it, without a warning. A paragraph that fits as
+  drawn now stays on one line (one column, in vertical text) in every
+  box, one with a written size too. Such a box can become shorter, or
+  taller when a `maxHeight` had split a vertical text in two; content
+  after it moves, and the number of pages can change. `text_overflow`
+  and `vertical_text_overflow` warnings, `ellipsis` and `shrink` go away
+  where the text now fits. Full-width spaces at the end of a text, or a
+  text of nothing else, no longer add empty lines when the rest fits.
+  With `hangingPunctuation: allow_end`, a comma or full stop that fits
+  as drawn no longer hangs, so a right-aligned or centred line moves
+  back by its length (half of it when centred), and a vertical box with
+  no height grows to include it. Text that needs several lines breaks
+  where it did before.
+
+- **A vertical column that ends in hung punctuation is placed by its real
+  length.** With `hangingPunctuation`, a comma or full stop past the end
+  of a column was taken for longer than it is drawn, so a box with no
+  height was shorter than its text (26.3pt for `国国国。` at 10pt, now
+  30pt), and a column with `textAlign: right` or `center` started too low.
+  A `textCombineUpright: all` cell that ends in such a character and holds
+  others now counts whole in the height of the box.
+
 ### Security
 
+- **A name in a template (data keys, ids, style and format names, colors and
+  the like) has at most 1,000 characters.** A template with a longer one is
+  refused with a `parse_error` (see Changed).
 - **Every SDK refuses a `templates.yml` or `definitions.yml` that is a link
   out of the template root.** Only the template's directory was checked, so
   such a file was read. It is now a failed result, of kind

@@ -17,7 +17,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// is degenerate (decoration only, nothing else to draw).
     fn cell_inner(
         &mut self,
-        cell: &Cell<'_>,
+        cell: &Cell<'_, '_>,
         cx: f64,
         row_h: f64,
         padding: f64,
@@ -33,7 +33,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// code square scales to the smaller inner dimension, centered.
     pub(super) fn cell_qr(
         &mut self,
-        cell: &Cell<'_>,
+        cell: &Cell<'_, '_>,
         content: &str,
         (cx, row_h, padding): (f64, f64, f64),
         items: &mut Vec<LayoutItem>,
@@ -56,7 +56,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// (its paths may leave the `viewBox` — `Asset::clips_to_viewport`).
     pub(super) fn cell_image(
         &mut self,
-        cell: &Cell<'_>,
+        cell: &Cell<'_, '_>,
         asset_id: &str,
         fit: ImageFit,
         (cx, row_h, padding): (f64, f64, f64),

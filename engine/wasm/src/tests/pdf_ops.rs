@@ -151,8 +151,9 @@ fn a_hostile_document_name_does_not_crash_the_title_path() {
     // author-controlled, so control characters and length must degrade, never
     // panic.
     // Authored with YAML's own escapes: a control character at each end and
-    // a long body, all through the double-quoted scalar the wire accepts.
-    let name = format!("\\x07{}\\x00", "ま".repeat(4096));
+    // the longest body a name may have (1,000 characters with the two), all
+    // through the double-quoted scalar the wire accepts.
+    let name = format!("\\x07{}\\x00", "ま".repeat(998));
     let template = format!(
         concat!(
             "name: \"{}\"\n",

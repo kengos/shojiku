@@ -165,13 +165,13 @@ impl Ctx<'_, '_> {
         blank_if(atom, hide.is_some())
     }
 
-    /// The verdict for one item. Enters the item's own path mark so a
+    /// The verdict for one item. Enters the item's own path so a
     /// fault diagnostic lands on the item that authored the binding.
     fn visibility_at(&mut self, item: &Item, index: usize) -> Visibility {
         let Some(binding) = item.visible() else {
             return Visibility::Draw;
         };
-        let mark = self.enter_item(format!("items[{index}]"));
+        self.diags.enter(&format!("items[{index}]"));
         let verdict = self.eval_presence(&binding.key, binding.equals.as_ref(), binding.scope());
         // A fault behaves as "not shown", exactly as a form mark's does —
         // consistency with the surface being generalized is the whole
@@ -185,7 +185,7 @@ impl Ctx<'_, '_> {
             self.diags
                 .push(Diagnostic::new(code).arg("key", &binding.key));
         }
-        self.leave_item(mark);
+        self.diags.leave();
         match verdict {
             PredicateEval::Apply => Visibility::Draw,
             // A `page_break` paints nothing and reserves no box, so

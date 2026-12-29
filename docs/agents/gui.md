@@ -618,7 +618,8 @@ renders), so image-bearing presets preview correctly. The engine is booted **per
 `engineLocale`, so switching the UI locale never strands the engine on the
 wrong font packs; the **fetch→inject→reload lazy font loop** rides the
 shipped subset seam (`loadFontsSubset` returns the absent heavy packs; a
-`missing_glyph` OR an `unknown_font_family` diagnostic triggers a
+`missing_glyph`, an `unknown_font_family` or a `layout_findings_omitted`
+diagnostic (either of the first two can be among what is not listed) triggers a
 single-flight background fetch that re-injects the FULL pack set — the
 engine consumes injected packs on each load — and swaps the transport
 identity so the preview upgrades without user action). The
@@ -1040,14 +1041,14 @@ so a drop the release would refuse is never offered. The move itself is ONE `mov
 destination sequence (`toPath`), which splices the NODE, so the moved
 subtree keeps its comments, its quoting and its anchors; the batch is
 those box-key edits then that move, applied as one `applyAll`. A move
-whose result could not be SERIALIZED is refused rather than committed:
-`eemeli/yaml` verifies alias order at stringify time, so an item that
-would end up with an anchor defined after something aliasing it would
-otherwise turn every later save into a throw. The op splices, asks the
-library whether the document still writes out, and rolls the splice back
-if it does not — an exact test, where a boundary heuristic would refuse
-the ordinary shape (a shared `anchors:` block at the top, aliased
-throughout).
+that would change what a YAML alias points at is refused rather than
+committed: an anchor that ends up after its alias turns every later save
+into a throw, or, when an earlier anchor has the same name, gives the
+alias another value silently. The op tries the splice, compares what
+every alias points at with what it pointed at before, takes the splice
+back, and moves the item only when nothing differs — an exact test, where a
+boundary heuristic would refuse the ordinary shape (a shared `anchors:`
+block at the top, aliased throughout).
 
 **Absolute drag/resize + grid snap** shipped, extending the same DnD
 substrate: an absolutely placed item — an absolute-body child, a

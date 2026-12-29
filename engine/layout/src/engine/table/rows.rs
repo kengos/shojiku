@@ -21,10 +21,12 @@ use super::super::{Atom, Ctx, Scope};
 use super::TableFrame;
 use super::geom::cell_inset;
 
-/// One prepared cell: resolved geometry, content, and style.
-pub(super) struct Cell<'i> {
+/// One prepared cell: resolved geometry, content, and style. It borrows
+/// its `cell:` sub-template from the template (`'i`) and the row it reads
+/// from the params (`'a`).
+pub(super) struct Cell<'i, 'a> {
     pub(super) width: f64,
-    pub(super) content: CellContent<'i>,
+    pub(super) content: CellContent<'i, 'a>,
     pub(super) computed: ComputedStyle,
     pub(super) id: Option<String>,
     /// How the cell is addressed structurally.
@@ -68,7 +70,7 @@ impl CellPath {
 
 /// What a cell draws: formatted text, a layout-time QR square, a
 /// per-element image asset, or a whole `cell:` sub-template.
-pub(super) enum CellContent<'i> {
+pub(super) enum CellContent<'i, 'a> {
     Text(String),
     Qr(String),
     Image {
@@ -80,7 +82,7 @@ pub(super) enum CellContent<'i> {
     /// as tall as its tallest cell.
     Cell {
         item: &'i ContainerItem,
-        scope: Scope,
+        scope: Scope<'a>,
     },
 }
 
@@ -92,7 +94,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         frame: &TableFrame,
         fixed: Option<f64>,
-        cells: &[Cell],
+        cells: &[Cell<'_, 'a>],
         decor: &ComputedStyle,
         // A visually-hidden header row: it occupies its height and its cell
         // TEXT is still emitted (that is the whole point — the labels stay
@@ -122,7 +124,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // An authored cell is addressable as `<table>.<its own address>`
         // (one box per cell per row — a repeated path, like a repeat cell
         // per element); a synthesized one emits none.
-        let table_path = self.current_path();
+        let table_path = self.diags.path().to_string();
         let mut cx = region_x;
         for cell in cells {
             // Descend into the cell's own address so anything it reports
@@ -130,7 +132,9 @@ impl<'a, 'b> Ctx<'a, 'b> {
             // sub-template's children) names that column or header group
             // rather than the whole table.
             let segment = cell.path.segment();
-            let mark = segment.clone().map(|seg| self.enter_item(seg));
+            if let Some(segment) = &segment {
+                self.diags.enter(segment);
+            }
             match &cell.content {
                 // Cells use row/column geometry, not box min/max.
                 CellContent::Text(text) => {
@@ -183,10 +187,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     self.cell_container(cell, pair, (cx, row_h), (&mut items, &mut boxes));
                 }
             }
-            if let Some(mark) = mark {
-                self.leave_item(mark);
-            }
             if let Some(segment) = &segment {
+                self.diags.leave();
                 boxes.push(cell_box(
                     &format!("{table_path}.{segment}"),
                     cell.id.as_deref(),

@@ -17,7 +17,7 @@ mod vertical;
 use std::ops::Range;
 
 use shojiku_core::{MAX_RUBY_ENTRIES, MAX_RUBY_LEN, RubyPair};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticSink};
 
 use crate::tree::LayoutItem;
 
@@ -35,7 +35,7 @@ fn fit(preferred: f64, fitted: f64) -> f64 {
 /// search needle over params-driven content, so its length is bounded to
 /// keep the scan linear).
 fn over_cap(s: &str) -> bool {
-    s.chars().count() > MAX_RUBY_LEN
+    s.chars().nth(MAX_RUBY_LEN).is_some()
 }
 
 /// One glyph cell of a drawn line along its writing axis, as the ruby
@@ -76,7 +76,7 @@ struct MatchedRun {
 fn match_entries(
     line_texts: &[String],
     ruby: &[RubyPair],
-    diags: &mut Diagnostics,
+    diags: &mut impl DiagnosticSink,
 ) -> Vec<MatchedRun> {
     let joined: String = line_texts.concat();
     let mut cursor = 0usize;

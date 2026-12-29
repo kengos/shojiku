@@ -75,11 +75,11 @@ impl<'a, 'b> Ctx<'a, 'b> {
             let mark = (visibility[i] == Visibility::Hidden).then(|| {
                 visibility::draw_mark(std::slice::from_ref(&out), self.pending_anchors.len())
             });
-            let item_mark = self.enter_item(format!("items[{i}]"));
+            self.diags.enter(&format!("items[{i}]"));
             if let Some((atom, dy)) = self.absolute_atom(item, basis, placement) {
                 self.emit_placed(&mut out, atom, dy, basis);
             }
-            self.leave_item(item_mark);
+            self.diags.leave();
             if let Some(mark) = mark {
                 visibility::blank_since(
                     std::slice::from_mut(&mut out),

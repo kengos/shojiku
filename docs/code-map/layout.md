@@ -18,7 +18,7 @@
   `content_h`/`outer_h`/`vertical`). `ResolvedBox::content_*`/`v_padding`
   delegate to it, and the four text block builders take it as their
   `padding`, so none of those four builders indexes `padding[i]` for these quantities.
-- `resolve.rs` — guarded resolution (`resolve_x`/`resolve_y`/`resolve_edges`,
+- `resolve.rs` — guarded resolution, reporting to any `DiagnosticSink` (`resolve_x`/`resolve_y`/`resolve_edges`,
   `resolve_bounds_x`/`resolve_bounds_y` for a min/max pair, the
   `MAX_RESOLVED_PT` cap) + `clamp_size` (min>max>size CSS-order clamp).
 - `resolved.rs` — `ResolvedBox`: one `OptBox` resolved (margins/padding/
@@ -71,19 +71,25 @@ Wire types stay in core; content measurement stays in layout.
 
 - `engine.rs` — module root: shared engine state; the
   `LayoutInput`/`LayoutOutput` `{ document, boxes, margin, diagnostics }`
-  wire; `Ctx` (the `inherited` style cascade, the `scope` data axis, the
-  `path` segment stack joined by `current_path()`, the once-per-key warning
-  ledgers — all parked by `begin_measure` — and `page_margin`, the resolved
+  wire; `Ctx` (the `inherited` style cascade, the `scope` data axis
+  (borrowed from the params: layout owns no `Value`),
+  `diags: Reports`, the once-per-key warning ledgers that `begin_measure`
+  parks, and `page_margin`, the resolved
   page margins the cut marks read). `Atom` lives here (`Atom::boxed` — a leaf atom
   that records its `ResolvedBox` and takes the vertical margins); `Basis` re-exported.
-  **`enter_item`/`leave_item` are the ONLY way the path stack moves**: the
-  pair pushes a segment and, on the way out, stamps that address onto every
-  diagnostic the node emitted without one (`Diagnostics::set_missing_paths`).
-  Inner nodes leave first, so the deepest wins and a diagnostic that named
-  its own location keeps it — which is how free functions, the flow
-  paginator and `shojiku-layout-box` get located without a `Ctx`. A
-  diagnostic raised before any descent stays unlocated (document scope).
-- `engine/assemble.rs` — `layout()` itself: cascade root, page basis
+- `engine/reports.rs` — `Reports` (`Ctx.diags`): the diagnostics reported so
+  far AND the path of the item being laid out. `enter`/`leave` are the ONLY
+  way that path moves, and `path()` is what `PlacedBox`es are addressed with.
+  `push` gives a diagnostic without a path the current one, so the deepest
+  node wins, a diagnostic that named its own location keeps it, and one
+  raised before any descent stays unlocated (document scope). It implements
+  `DiagnosticSink`, which is how free functions, the flow paginator and
+  `shojiku-layout-box` get located without a `Ctx`. `mute`/`unmute` discard
+  what a measure pass reports, uncounted; it keeps what a
+  `DiagnosticCollector` keeps, and `finish(omitted)` is that collector's.
+- `engine/assemble.rs` — `layout()` itself (and `MAX_LAYOUT_FINDINGS`, the
+  limit per severity `Reports` gets; `layout_findings_omitted` counts the
+  rest): cascade root, page basis
   (margin box; degenerate axes fall back), body walk, then per-page
   header+body+footer assembly in sheet coordinates. Re-exported so
   `engine::layout` is unchanged. Spec: `docs/engine/layout-model.md`.
@@ -108,8 +114,8 @@ Wire types stay in core; content measurement stays in layout.
   while a header/footer copy — `layout_band` runs once per page and pins
   what it deferred via `pin_to_band_page` — resolves on its OWN page, and
   draws nothing (silently) where the id is placed only on other pages.
-  The drain stamps each record's `path` onto whatever resolving it raised
-  (`set_missing_paths`), since it runs outside every item. `band.rs` reads the target's inked band
+  The drain enters each record's `path` while it resolves it
+  (`Reports::enter`), since it runs outside every item. `band.rs` reads the target's inked band
   from `PlacedBox.text` (`Lines`/`Columns`), falling back to the border
   box; an unsized oval takes that band plus `BAND_PAD_FRACTION` clearance,
   the deferred analogue of the text `mark:` overlay's `DEFAULT_PAD_EM`.
@@ -245,7 +251,7 @@ Wire types stay in core; content measurement stays in layout.
 - `engine/cell.rs` — the ONE slot-filling, data-scoped cell shared by
   `repeat` and table `cell:` columns: `layout_cell_slot(cell, CellSlot,
   Scope) → CellFill` (definite or auto-height slot); also
-  `begin_measure`/`end_measure` — parks diags AND the warning ledgers so a
+  `begin_measure`/`end_measure` — mutes the `Reports` AND parks the warning ledgers so a
   measure pass is silent without eating the render pass's warnings.
 - `engine/container.rs` — container box + cascade push/restore +
   `guarded_image_atom`; `clip_children` (`overflow: hidden` wraps children
@@ -391,7 +397,7 @@ Wire types stay in core; content measurement stays in layout.
   containers draw ONE sheet. Submodules: `geom.rs` (pure cell/block →
   page-coordinate math, writing-mode aware; `along`/`across` = n cells' extent), `clamp.rs` (`clamp_markup` —
   large-writing scale/placement clamps), `markup.rs` (`markup: aozora` parse →
-  segments + diagnostics), `cells.rs` (pure cell assignment: school
+  segments + `RubyWarning`s, and each warning's diagnostic), `cells.rs` (pure cell assignment: school
   kinsoku via `cells/place.rs`, tate-chu-yoko via `cells/combine.rs`
   (`CombinedDigits`), sheet breaks, `Indent`; `cells/span.rs` — large-writing n×n
   block placement; `cells/align.rs` — post-assignment end-shift),
@@ -418,9 +424,9 @@ Wire types stay in core; content measurement stays in layout.
   `segment()`; prepare's binding resolve descends into `columns[{col}]`
   itself — and `row_atom`; vertical text cells fill via
   `vertical_text_block`), `table/rows/measure.rs` (`measure_row`: auto-row
-  height, measuring via `column_extent` — the untrimmed upper bound so a
-  measured row never re-wraps), `table/rows/prepare.rs`
-  (one `Rc`-shared row element feeds every `cell:` column's `Scope`),
+  height, measuring via `column_extent` — the untrimmed upper bound of the
+  drawn column, which the wrapper therefore keeps whole), `table/rows/prepare.rs`
+  (the row element every `cell:` column's `Scope` borrows),
   `table/rows/cell.rs` (`cell:` columns:
   `measure_cell`/`cell_container` — the cell fills the column rectangle;
   `cellPadding` does not inset it),
@@ -484,7 +490,9 @@ Wire types stay in core; content measurement stays in layout.
 - `text/chrome.rs` — the ONE assembly tail all four block builders share
   (plain/rich × horizontal/vertical): decoration under the block, the
   `textOverflow: clip` wrapper around it, and `SplitChrome` (`BlockGeom`
-  is its box argument) filled for the paginator.
+  is its box argument) filled for the paginator, which also says whether a
+  vertical builder warned `vertical_text_overflow` (`overflow_warned`: the
+  paginator then places the block whole).
 - `text/rich.rs` — rich `spans` blocks: uniform line grid, same atom shape
   as block.rs so pagination needs no changes; `rich/resolve.rs` (per-span
   cascade, `MAX_SPANS` guard), `rich/lines.rs` (piece→`TextRun`
@@ -495,14 +503,15 @@ Wire types stay in core; content measurement stays in layout.
 - `text/vcol.rs` — shared vertical-writing column geometry (vblock/vrich/list/table
   cells): `column_extent` (shaped, `RunOptions`-aware so measure == draw),
   `along_offset`/`column_left`/`stack_shift`/`stack_width` (columns × column
-  width)/`align_extent` (extent minus the hung char), `wrap_length` (the wrap length from the
+  width)/`align_extent` (extent minus `wrap::hung_length`), `wrap_length` (the wrap length from the
   border-box `ResolvedBox::limit_h`, ∞ when unconstrained), `Cols` (its
   `align_len` is the block's own content height) + `Cols::origin` (a column's
   top-left, shared by vblock/vrich), `vertical_decoration_specs`,
   `clamp_column_down`/`trim_to` (line-end-kinsoku- and tate-chu-yoko-aware down-clamp).
 - `text/voverflow.rs` — vertical `textOverflow` policy math (`VWrap::wrap` is
   the one `wrap_vertical` call; `fit_columns_size` calls
-  `text/overflow.rs`'s `largest_fitting_size` for the bisection).
+  `text/overflow.rs`'s `largest_fitting_size` for the bisection and counts
+  columns with `wrap::estimated_line_count`, as the horizontal search does).
 - `text/vrich.rs` — vertical-writing rich spans (`vertical_rich_atom`): axes-swapped
   `TextRun`s, per-run side-band decoration.
 - `text/mark.rs` — text-anchored circled-text overlay (paint-only); reads
@@ -527,14 +536,20 @@ Wire types stay in core; content measurement stays in layout.
   engine measuring per-char *down*-advance; tate-chu-yoko groups measure as one
   cell). `wrap/rich.rs` — the styled-char engine `wrap_spans`/
   `wrap_spans_hung` (tokens cross span boundaries, per-char measurement
-  via each span's chain); `wrap/rich/width.rs` (measurement half,
-  tate-chu-yoko-aware); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
+  via each span's chain) and `estimated_line_count` (the same without the
+  drawn-length rule, for the `shrink` searches); `wrap/rich/fill.rs` (the
+  greedy fill of one paragraph); `wrap/rich/unbroken.rs` (the rule after it:
+  a paragraph the fill broke stays one line when its drawn length fits);
+  `wrap/rich/width.rs` (measurement half, tate-chu-yoko-aware: the per-char
+  estimates and `drawn_length`, equal to what the block builders measure); `wrap/rich/token.rs` (tokenizer; `textCombineUpright:
   all` runs are atomic); `wrap/kinsoku.rs` (the per-mode kinsoku prohibition
   sets — the single home shared by the two post-passes and the ellipsis
   clamp); `wrap/push_out.rs` (the kinsoku post-pass `apply_kinsoku`: a
   prohibited break moves back to the last allowed place in its line, a line
   with none keeps its break); `wrap/hang.rs` (the hanging-punctuation post-pass `apply_hang`, at most one
-  hung comma per line, shared `hangable` predicate); `wrap/thai.rs` (the
+  hung comma per line, shared `hangable` predicate; `line_end_hangs`, the
+  `force_end` test the drawn-length rule shares; `hung_length`, the one
+  measure of a hung character, given the caller's own run measure); `wrap/thai.rs` (the
   Thai word segmenter behind the tokenizer — `is_thai`, the
   combining-mark predicate the hard-break arm consults, and
   `break_indices`, which converts ICU4X's byte offsets to char indices
@@ -605,8 +620,8 @@ Wire types stay in core; content measurement stays in layout.
   and column caps, the list's entries, the lines and columns of a split
   text, a `repeat`'s first-page rows). `FlowLayouter::fits` and a table's
   `keepTogether` are fit checks through `exceeds`. At the crate root and
-  importing nothing, so `engine` and `wrap` (the three line-fit checks of
-  `wrap/rich.rs`) both use it.
+  importing nothing, so `engine` and `wrap` (the line-fit checks of
+  `wrap/rich/fill.rs` and `wrap/rich/unbroken.rs`) both use it.
 - `style.rs` — `ComputedStyle` all-concrete (+ `rem_root`) + cascade
   primitives `base(inherited)`/`overlaid(&Style)`; `font_rel()` = the
   em/rem basis of a computed style.
@@ -669,14 +684,15 @@ Modules mirror the src module they target: `atoms`/`band`/`bindings/`
 (carriers/scopes/precedence)/`char_grid/`/`container`/`flex/`/`flow`
 (+`page_break`)/`grid/` (+auto/fr/spans/track_width/unresolved)/`link/`/`repeat/`/`repeat_flow/`/`table/`
 (geom/rows/style/boxes (+`boxes/groups` — the `headerGroups` box
-addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/exact_fit (wrapping at the exact width)/glyphs/
+addressing, `boxes/merge` — the `mergeEmptyCells` widths)/vertical)/`text` (+ overflow/paginate/ (+decoration, exact_fit, slack)/exact_fit (wrapping at the exact width)/drawn_fit (a line whose drawn length fits)/glyphs/
 decoration/rich/line_break/spacing_trim/hanging/ruby/ and the vertical
 family: vertical, vertical_degrade, vertical_rich, vertical_knobs/,
 vertical_combine/, vertical_ruby/, vertical_paginate/)/`style`/
 `decoration/`/`qr`/`list/` (+vertical, vertical_combine)/`page_margin/`/
 `page_orientation` — plus cross-cutting `format`/`defaults`/`limits`/
 `units/`/`box_model/`/`min_max/`/`boxes`/`clip/`/`marks/`/`text_metrics`/
+`omitted/` (the limit on the diagnostics)/
 `diagnostic_paths/` (contexts/emitters/columns/hostile — every diagnostic
-names its item; targets the `enter_item`/`leave_item` pair, not one src
+names its item; targets how every walk uses `engine/reports.rs`, not one src
 module),
 with `common.rs` fixtures.

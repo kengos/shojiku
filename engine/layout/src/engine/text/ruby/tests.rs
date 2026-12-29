@@ -2,7 +2,7 @@
 //! proportional reading splits, the cell-range extent guard, and the
 //! entry-matching skeleton both axis appliers share.
 
-use shojiku_core::RubyPair;
+use shojiku_core::{MAX_RUBY_LEN, RubyPair};
 use shojiku_diagnostics::{DiagnosticCode as Code, Diagnostics};
 
 use super::{Cell, locate, match_entries, push_ruby_items, slice_extent, split_reading};
@@ -138,6 +138,26 @@ fn match_entries_warns_unmatched_and_skips_malformed() {
     assert!(ms.is_empty());
     assert_eq!(diags.items.len(), 1);
     assert_eq!(diags.items[0].code, Code::RubyBaseNotFound);
+}
+
+#[test]
+fn match_entries_skips_a_base_or_reading_over_the_limit() {
+    for (base, reading, drawn) in [
+        (MAX_RUBY_LEN, 1, 1),
+        (MAX_RUBY_LEN + 1, 1, 0),
+        (1, MAX_RUBY_LEN, 1),
+        (1, MAX_RUBY_LEN + 1, 0),
+    ] {
+        let ruby = [RubyPair {
+            base: "猫".repeat(base),
+            text: "ね".repeat(reading),
+        }];
+        let texts = vec!["猫".repeat(MAX_RUBY_LEN + 1)];
+        let mut diags = Diagnostics::default();
+        let ms = match_entries(&texts, &ruby, &mut diags);
+        assert_eq!(ms.len(), drawn, "base {base}, reading {reading}");
+        assert!(diags.items.is_empty());
+    }
 }
 
 #[test]

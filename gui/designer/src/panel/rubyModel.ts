@@ -33,7 +33,7 @@ export const RUBY_CAPABILITY = 'text.ruby';
 export const MAX_RUBY_ENTRIES = 256;
 
 /** `MAX_RUBY_LEN` (engine/core/src/ruby.rs), counted in CHARS — Rust's
- * `chars().count()`, so one code point each, a surrogate pair included. */
+ * `chars()`, so one code point each, a surrogate pair included. */
 export const MAX_RUBY_CHARS = 64;
 
 export type RubyField = 'base' | 'text';

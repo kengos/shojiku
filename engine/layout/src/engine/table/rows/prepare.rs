@@ -5,7 +5,6 @@
 
 use serde_json::Value;
 use shojiku_core::{BindingScope, ColumnType, Style, TableItem};
-use std::rc::Rc;
 
 use super::super::super::{Atom, Ctx, Scope};
 use super::super::{TABLE_HEADER_FILL, TableFrame};
@@ -89,7 +88,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         table: &'i TableItem,
         frame: &TableFrame,
-        row: &Value,
+        row: &'a Value,
         index: usize,
     ) -> Atom {
         let (row_style, row_valign) = self.resolve_row_style(&table.row, index % 2 == 1, row);
@@ -98,15 +97,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let cell_outer = [row_valign, frame.valign];
         let saved_style = self.inherited.clone();
         self.inherited = row_style.clone();
-        // Shared by every `cell:` column in this row: the scope is a cheap
-        // pointer clone per cell, not a deep copy of the row — and a table
-        // with no `cell:` columns skips the clone entirely.
-        let element = table
-            .columns
-            .iter()
-            .any(|c| c.cell.is_some())
-            .then(|| Rc::new(row.clone()));
-        let cells: Vec<Cell<'i>> = table
+        let cells: Vec<Cell<'i, 'a>> = table
             .columns
             .iter()
             .zip(frame.widths)
@@ -115,12 +106,12 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 // The column's binding resolves HERE, so its `missing_data`
                 // / formatter diagnostics are raised inside the column they
                 // belong to rather than on the whole table.
-                let mark = self.enter_item(format!("columns[{col}]"));
-                let content = self.cell_content(table, column, (row, index), element.as_ref());
+                self.diags.enter(&format!("columns[{col}]"));
+                let content = self.cell_content(table, column, (row, index));
                 let mut computed = self.resolve_style(&column.style_names, &column.style);
                 computed.vertical_align =
                     self.cell_valign((&column.style_names, &column.style), &cell_outer);
-                self.leave_item(mark);
+                self.diags.leave();
                 Cell {
                     width,
                     content,
@@ -148,20 +139,17 @@ impl<'a, 'b> Ctx<'a, 'b> {
         &mut self,
         table: &TableItem,
         column: &'i shojiku_core::Column,
-        (row, index): (&Value, usize),
-        element: Option<&Rc<Value>>,
-    ) -> CellContent<'i> {
+        (row, index): (&'a Value, usize),
+    ) -> CellContent<'i, 'a> {
         // `cell` wins over `data` when a column authors both (the
         // conflict is a validate error; best-effort render shows the
         // richer content), mirroring `src` winning over `data` on images.
-        // `element` is Some whenever any column has a `cell:`, so a cell
-        // column always finds it.
-        if let (Some(cell), Some(element)) = (&column.cell, element) {
+        if let Some(cell) = &column.cell {
             return CellContent::Cell {
                 item: cell,
                 scope: Scope {
                     catalog_key: table.data.key.clone(),
-                    element: Rc::clone(element),
+                    element: row,
                     array_key: table.data.key.clone(),
                     index,
                 },

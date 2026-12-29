@@ -1,6 +1,7 @@
 //! The data-binding wire: which params key an item reads, which format
 //! variant it displays, and which DATA SCOPE the key is resolved in.
 
+use super::name;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -29,8 +30,15 @@ pub const MAX_BINDINGS: usize = 256;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct Binding {
+    #[serde(deserialize_with = "name::required")]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub key: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub format: Option<String>,
     /// What to draw when the bound value is absent, `null`, or `""` — the
     /// "this field is intentionally blank" signal that lets one template

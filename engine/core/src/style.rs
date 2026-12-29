@@ -14,6 +14,7 @@
 //! `shojiku_core::TextAlign`-style paths stay stable.
 
 use crate::length::Length;
+use crate::template::name;
 use serde::{Deserialize, Serialize};
 
 mod border;
@@ -75,13 +76,23 @@ pub struct Style {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_size: Option<Length>,
     /// Font face id from the lang pack; unset uses the pack's default face.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub font_family: Option<String>,
     /// Line height as a multiplier of font size.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub line_height: Option<f64>,
     /// Text color as `#rrggbb`.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub color: Option<String>,
     /// Horizontal text alignment (CSS `text-align`). Inherited.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -111,7 +122,12 @@ pub struct Style {
     /// item as a filled rectangle covering its border box — text, page
     /// number, table cells, containers, repeat cells, and images alike (no
     /// renderer support needed). Not inherited.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub background_color: Option<String>,
     /// Border stroke width in pt (CSS `border-width`): a bare number is
     /// all four sides, a `{ top/right/bottom/left }` map is per side

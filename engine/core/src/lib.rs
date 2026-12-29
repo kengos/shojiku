@@ -62,11 +62,11 @@ pub use template::{
     EllipseItem, EmptyBehavior, EqualsValue, FlowBody, FormatDefaults, FormatRef, GridDirection,
     GridSpec, HeaderGroup, ImageFit, ImageItem, InlineFormat, Item, ItemKind, KinsokuMode,
     LineItem, Link, ListItem, MAX_BINDINGS, MAX_CHAR_GRID_CELLS, MAX_CONTAINER_DEPTH,
-    MAX_DOCUMENT_ENTRIES, MAX_FORMATS, MAX_IMPOSITION_PER_PAGE, MAX_ROW_CONDITIONAL_STYLES,
-    MAX_RUBY_ENTRIES, MAX_SPANS, MarkBinding, Markup, NamedFormat, NamedFormatKind, PageBreakItem,
-    PageNumberItem, QrCodeItem, RectItem, Repeat, RepeatFlowItem, RepeatItem, RowConditionalStyle,
-    RowSpec, RubyPair, Sections, Span, TableHeaderSpec, TableItem, Template, TemplateDefaults,
-    TextItem, TextMark, parse_template,
+    MAX_DOCUMENT_ENTRIES, MAX_FORMATS, MAX_IMPOSITION_PER_PAGE, MAX_NAME_CHARS,
+    MAX_ROW_CONDITIONAL_STYLES, MAX_RUBY_ENTRIES, MAX_SPANS, MarkBinding, Markup, NamedFormat,
+    NamedFormatKind, PageBreakItem, PageNumberItem, QrCodeItem, RectItem, Repeat, RepeatFlowItem,
+    RepeatItem, RowConditionalStyle, RowSpec, RubyPair, Sections, Span, TableHeaderSpec, TableItem,
+    Template, TemplateDefaults, TextItem, TextMark, parse_template,
 };
 pub use validate::validate;
 pub use yaml::MAX_INPUT_BYTES;

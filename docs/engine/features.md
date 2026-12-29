@@ -396,7 +396,13 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   follows CSS; documents that relied on the older `normal` (small kana
   held back) set `lineBreak: strict`. Break points use a per-char width
   estimate; each finished line is re-measured with shaping, so reserved
-  and drawn widths cannot disagree.
+  and drawn widths cannot disagree. A paragraph the estimate breaks is
+  shaped once as one line (without the punctuation `force_end` hangs) and
+  stays whole when that length fits (`wrap::rich::unbroken`): the engine
+  sizes `auto` tracks, row children and auto heights from the drawn length,
+  and such a box must hold the text it was sized for. A paragraph that
+  takes several lines still breaks by the estimate, and the `shrink`
+  search counts lines by it.
 - **Inline rich text — `spans:`**: styled fragments (`{ text|data,
   style, styleNames }`) inside one text item; only the text-run
   properties apply per span, layered on the block's computed style
@@ -437,8 +443,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   text items, table cells, and bands; rich (`spans`) blocks are trimmed
   but not hung; `list` and `char_grid` get neither. `ellipsis` clamping
   drops any hang, and a table's auto-height row is pre-measured without
-  trim/hang (a safe upper bound — they only reduce line count, never
-  clip). Capability keys `style.textSpacingTrim`,
+  hang (a safe upper bound — it only reduces the line count, never
+  clips). Capability keys `style.textSpacingTrim`,
   `style.hangingPunctuation`.
 - **Long-text pagination**: an auto-height flow text taller than the
   region splits at line boundaries like table rows, filling the current
@@ -526,8 +532,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   warns `vertical_text_overflow` and is placed whole; one that `shrink` or
   `ellipsis` made fit is placed whole without a warning; bounded contexts
   are unchanged. Table-cell rows keep
-  measuring the UNTRIMMED extent (the wrapper's break estimate) so the
-  definite-height render pass never re-wraps.
+  measuring the UNTRIMMED drawn extent. Trimming only shortens the
+  column, so it fits the row and each paragraph stays one column.
 - **Per-column inspect metrics**: `text: { columns: [{ y, height,
   baseline, emLeft, emRight }] }` on a vertical item's placed box (the
   axis-swapped `lines`), rebuilt per pagination fragment. Capability
@@ -730,8 +736,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   fallback, which is fetched lazily only when the host sees a
   `missing_glyph` (a rare-kanji document) OR an `unknown_font_family` (a
   preset AUTHORING `fontFamily: ipamj-mincho`, whose glyphs the fallback
-  face already covers, so `missing_glyph` never fires) — both over the
-  absent-set gate. Only pack *absence* is lenient — a malformed manifest,
+  face already covers, so `missing_glyph` never fires), OR a
+  `layout_findings_omitted` (either can be among what is not listed) — all
+  over the absent-set gate. Only pack *absence* is lenient — a malformed manifest,
   missing declared bytes, or a `../` traversal in an injected pack still
   fails loudly (sha256/fsType integrity unchanged), and the DEFAULT-face
   (primary) pack stays required. The render/sign path is untouched: it
@@ -1251,6 +1258,14 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   reads 119 levels on wasm's 1 MiB stack, and a release native build needs
   about 450 KiB. The C ABI runs each call on a thread of its own with an
   8 MiB stack, so an FFI host's thread size does not limit the depth.
+- **A length limit on the names in a template** (1,000 characters,
+  `shojiku_core::MAX_NAME_CHARS`): the `key:` of a binding, ids, format and
+  style names, patterns, font families, colors and currency codes. A template
+  with a longer one is a `parse_error` located to the item, or to the key outside an item.
+  The key catalog states the limit as `maxLength`, and as `propertyNames` on
+  the maps keyed by a name. Text the document draws, an `equals` value, `url`
+  and `src` have no such limit. The fields:
+  [template.md](template.md#limitations).
 - **`shojiku capabilities`**: `{ version, capabilities }` JSON with no
   inputs; the key list is the GUI's feature gate. **Every
   wire-format/output-surface widening appends a key in the same PR.**
@@ -1270,7 +1285,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   collapse at the output boundary. `validate` reports at most the first
   1000 errors and 1000 warnings of the template, then
   `template_findings_omitted` counts the rest; findings in definitions and
-  params are not part of that limit. Capability keys: `diagnostics.args`,
+  params are not part of that limit. Preparing the images and the layout each
+  have the same limit for what they find, counted by
+  `asset_findings_omitted` and `layout_findings_omitted`. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;
@@ -2161,8 +2178,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   (biz-ud + noto-sans-mono ≈ 19 MB) paints immediately and the 45 MB
   fallback is fetched on demand: on `missing_glyph` when a rare kanji
   needs it, or on `unknown_font_family` when a preset authors
-  `fontFamily: ipamj-mincho` directly (the shell's trigger set, both over
-  the absent-pack gate).
+  `fontFamily: ipamj-mincho` directly, or on `layout_findings_omitted`,
+  which can hide either (the shell's trigger set, all over the absent-pack
+  gate).
   Leniency is *absence*-only: a malformed manifest, missing declared
   bytes, or a `../` traversal in an injected pack still fails loudly, and
   the primary (default-face) pack stays required. Render/sign determinism

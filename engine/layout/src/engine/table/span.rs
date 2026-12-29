@@ -109,8 +109,8 @@ impl<'a, 'b> Ctx<'a, 'b> {
 /// its left stays its own cell, so a leading run and an all-empty row
 /// draw as authored. Absorbed cells lose their column `id` placement
 /// (there is no cell left to place).
-pub(super) fn merge_empty<'i>(cells: Vec<Cell<'i>>) -> Vec<Cell<'i>> {
-    let mut merged: Vec<Cell<'i>> = Vec::with_capacity(cells.len());
+pub(super) fn merge_empty<'i, 'a>(cells: Vec<Cell<'i, 'a>>) -> Vec<Cell<'i, 'a>> {
+    let mut merged: Vec<Cell<'i, 'a>> = Vec::with_capacity(cells.len());
     for cell in cells {
         match merged.last_mut() {
             Some(last) if is_empty_text(&cell) && !is_empty_text(last) => last.width += cell.width,
@@ -122,7 +122,7 @@ pub(super) fn merge_empty<'i>(cells: Vec<Cell<'i>>) -> Vec<Cell<'i>> {
 
 /// Only an empty TEXT cell is empty here: qr/image/`cell:` columns always
 /// count as content (their emptiness is a per-row data question).
-fn is_empty_text(cell: &Cell<'_>) -> bool {
+fn is_empty_text(cell: &Cell<'_, '_>) -> bool {
     matches!(&cell.content, CellContent::Text(s) if s.is_empty())
 }
 

@@ -304,3 +304,18 @@ fn middle_alignment_centers_the_rich_column_stack() {
     let xs: Vec<f64> = block.lines.iter().map(|l| l.x).collect();
     assert_eq!(xs, vec![100.0, 90.0]);
 }
+
+#[test]
+fn trim_start_narrows_the_bracket_at_the_column_head_and_not_at_a_later_run() {
+    let (doc, _d) = run(
+        &tmpl(
+            "          - text: \"（国\"\n          - text: \"（国\"",
+            "",
+            ", textSpacingTrim: trim_start",
+        ),
+        json!({}),
+    );
+    let runs = &text_blocks(&doc.pages[0])[0].lines[0].runs;
+    let widths: Vec<f64> = runs.iter().map(|r| r.width).collect();
+    assert_eq!(widths, [15.0, 20.0]);
+}

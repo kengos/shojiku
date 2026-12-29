@@ -3,7 +3,8 @@
 //! src module they target (`atoms`/`band`/`container`/`flex`/`flow`/
 //! `repeat`/`table`/`text` -> `src/engine/<same>.rs`, `style` -> `src/style.rs`).
 //! `format` (formatter integration), `limits` (cross-module
-//! hostile-input caps), `box_model` (padding/margin across item
+//! hostile-input caps), `omitted` (how many diagnostics are listed),
+//! `box_model` (padding/margin across item
 //! kinds), `diagnostic_paths` (every warning names its item), and
 //! `units` (em/rem + font-length strings) are
 //! deliberately cross-cutting; `common` holds shared fixtures.
@@ -32,6 +33,7 @@ mod link;
 mod list;
 mod marks;
 mod min_max;
+mod omitted;
 mod page_margin;
 mod page_orientation;
 mod qr;

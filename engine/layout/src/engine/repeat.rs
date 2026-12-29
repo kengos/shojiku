@@ -9,7 +9,6 @@ use serde_json::Value;
 use shojiku_core::{BreakBefore, MAX_IMPOSITION_PER_PAGE, RepeatItem, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use shojiku_layout_box::equal_track;
-use std::rc::Rc;
 
 use self::marks::Sheet;
 use self::pages::GridPages;
@@ -33,7 +32,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// `repeat_flow`): a missing key warns (`missing_data`), a non-array
     /// value errors (`not_an_array`); both return `None` so the item is
     /// skipped without failing the layout.
-    pub(super) fn array_elements(&mut self, key: &str, kind: &str) -> Option<Vec<Value>> {
+    pub(super) fn array_elements(&mut self, key: &str, kind: &str) -> Option<&'a [Value]> {
         match resolve_path(self.input.params, key) {
             None => {
                 self.diags.push(
@@ -43,7 +42,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 );
                 None
             }
-            Some(Value::Array(rows)) => Some(rows.clone()),
+            Some(Value::Array(rows)) => Some(rows),
             Some(_) => {
                 self.diags
                     .push(Diagnostic::new(Code::NotAnArray).arg("key", key));
@@ -121,7 +120,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         // box-index fragment the Designer can address.
         let mut frags = Fragments::default();
         let mut last_page = 0;
-        'elements: for (i, element) in elements.into_iter().enumerate() {
+        'elements: for (i, element) in elements.iter().enumerate() {
             let at = plan.locate(i);
             let target = base + at.page;
             let Some(page) = layouter.page_at(target, &mut self.diags) else {
@@ -137,8 +136,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 h: slot_h,
             };
             let slot_y = slot.y;
-            let (cell_items, cell_boxes) =
-                self.layout_cell(&repeat.cell, slot, Rc::new(element), (key, i));
+            let (cell_items, cell_boxes) = self.layout_cell(&repeat.cell, slot, element, (key, i));
             page.items.extend(cell_items);
             page.boxes.extend(cell_boxes);
             frags.cover(target, slot_y, slot_y + slot_h);
@@ -157,7 +155,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
         layouter.cursor = region_bottom;
         layouter.fresh_page = false;
         frags.emit(
-            &self.current_path(),
+            self.diags.path(),
             repeat.id.as_deref(),
             region.x,
             region.w,

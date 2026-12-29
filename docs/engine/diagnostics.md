@@ -48,9 +48,8 @@ ICU catalog) can render its own message and the engine never translates:
   offending node. Engine-synthesized structure only: a data key rides in
   `args.key`, never here. Layout-stage diagnostics carry the innermost
   item being laid out — including `page_overflow`, which names the item
-  that ran the page count away. Only what is raised before the walk
-  descends into anything carries no path (`page_margin_too_large`,
-  `orientation_ignored`). A once-per-key warning (an unknown
+  that ran the page count away. What is about the whole document, not
+  one item, carries no path (`layout_findings_omitted`, for example). A once-per-key warning (an unknown
   `fontFamily`, a repeated formatter degradation) names the FIRST item
   that triggered it. Capability key: `diagnostics.layout.path`.
 - **`origin`** — the engine source location (`file:line`) that emitted
@@ -65,13 +64,28 @@ Validation reports at most the first 1000 errors and the first 1000 warnings
 it finds in the template. When it finds more, one `template_findings_omitted`
 follows them. Its `count` leaves out a finding equal to a reported one; equal
 findings that were not reported are each counted. What validation finds in
-definitions and in params does not count towards either limit. Params have a
-limit of their own: the first 1000 problems are reported, and one
+definitions and in params does not count towards either limit.
+
+Params have a limit of their own: the first 1000 problems are reported, and one
 `params_findings_omitted` follows them. Its `count` is the number found after
 the first 1000, taken before equal diagnostics are collapsed, so unlike the
-template's it can count a finding equal to a reported one. A render,
-preview or inspect lists what validation reported and then what the layout
-found, so a warning validation did not report can still appear there.
+template's it can count a finding equal to a reported one.
+
+The layout has the same two limits for what it finds itself, and
+`layout_findings_omitted` counts the rest in the same way: a key that is
+missing in every row is reported once, and when it is past the limit it is
+counted once for each row.
+
+Preparing the images has the same two limits, and `asset_findings_omitted`
+counts the rest in the same way: a problem that several rows share is
+reported once, and when it is past the limit it is counted once for each row.
+A `cell_image_assets_capped` found after the first 1000 warnings is counted
+there and not listed.
+
+A render, preview or inspect lists what validation reported, then what
+preparing the images reported and then what the layout reported, each finding
+once, so a warning validation did not report can still appear there. An error
+in an image refuses the document before the layout runs.
 
 ## Parse errors
 
@@ -90,7 +104,7 @@ inline:
 <!-- rf:table:start diagnostics#parse-errors (generated — edit the catalog or reference/tables.yml, then `make reference:generate`) -->
 | Code | Severity | Meaning |
 | --- | --- | --- |
-| `parse_error` | error | a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`) + `detail` (the underlying message) + `line`/`column` when known. A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key |
+| `parse_error` | error | a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`) + `detail` (the underlying message) + `line`/`column` when known. A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start. |
 | `non_finite_number` | error | a `.nan`/`.inf`/overflowing number anywhere in the artifact (`args` `what`) |
 <!-- rf:table:end -->
 
@@ -174,6 +188,7 @@ inline:
 | `char_grid_markup_clamped` | warning | an aozora note asks for more cells than the grid holds (a large-writing scale > `min(columns, lines)`, an indent/raise past the line); clamped |
 | `invalid_cell_size` | warning | `char_grid` cell size not positive and finite; item skipped |
 | `vertical_text_unsupported` | warning | `writingMode: vertical_rl` reached a text `mark:` (the circled-text overlay), whose glyph-band overlay is horizontal-only; the mark is skipped. Rich `spans` / `list` / table cells / `page_number` now render vertically. See [vertical_text.md](vertical_text.md) |
+| `layout_findings_omitted` | warning | the layout found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found. No `path` |
 <!-- rf:table:end -->
 
 ## Layout — placement rules
@@ -269,6 +284,7 @@ inline:
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset parser |
 | `cell_image_assets_capped` | per-element cell images (table columns + repeat/repeat_flow cells) over the shared 1000-load cap; the rest are skipped |
+| `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 <!-- rf:table:end -->
 
 ## Limitations

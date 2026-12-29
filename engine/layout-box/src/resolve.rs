@@ -3,7 +3,7 @@
 
 use crate::Basis;
 use shojiku_core::{EdgeSpec, Length};
-use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, Diagnostics};
+use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticSink};
 
 /// Sanity bound on any resolved length. Untrusted templates drive `%`
 /// math through nested containers; a chain of >100% values amplifies
@@ -14,7 +14,7 @@ pub const MAX_RESOLVED_PT: f64 = 1_000_000.0;
 /// Range-checks a resolved length. Out-of-range values (hostile `%`
 /// amplification or absurd pt values) are dropped with a diagnostic so
 /// callers fall back to their defaults.
-fn cap_len(value: f64, diags: &mut Diagnostics) -> Option<f64> {
+fn cap_len(value: f64, diags: &mut impl DiagnosticSink) -> Option<f64> {
     if value.is_finite() && value.abs() <= MAX_RESOLVED_PT {
         Some(value)
     } else {
@@ -47,7 +47,11 @@ pub fn clamp_size(value: f64, min: Option<f64>, max: Option<f64>) -> f64 {
 
 /// Resolves a horizontal length (`x`/`w`); the width basis is always
 /// definite.
-pub fn resolve_x(len: Option<Length>, basis: &Basis, diags: &mut Diagnostics) -> Option<f64> {
+pub fn resolve_x(
+    len: Option<Length>,
+    basis: &Basis,
+    diags: &mut impl DiagnosticSink,
+) -> Option<f64> {
     let len = len?;
     cap_len(len.resolve(basis.pct_base(), basis.font), diags)
 }
@@ -56,7 +60,11 @@ pub fn resolve_x(len: Option<Length>, basis: &Basis, diags: &mut Diagnostics) ->
 /// physical units) and font-relative ones (`em`/`rem`) need no height
 /// basis; a `%` against an auto-height container has no basis and is
 /// dropped with a diagnostic.
-pub fn resolve_y(len: Option<Length>, basis: &Basis, diags: &mut Diagnostics) -> Option<f64> {
+pub fn resolve_y(
+    len: Option<Length>,
+    basis: &Basis,
+    diags: &mut impl DiagnosticSink,
+) -> Option<f64> {
     let len = len?;
     let value = match (len, basis.h) {
         (Length::Percent(_), Some(h)) => len.resolve(h, basis.font),
@@ -78,7 +86,7 @@ pub fn resolve_y(len: Option<Length>, basis: &Basis, diags: &mut Diagnostics) ->
 fn drop_negative_bound(
     bound: Option<f64>,
     key: &'static str,
-    diags: &mut Diagnostics,
+    diags: &mut impl DiagnosticSink,
 ) -> Option<f64> {
     let value = bound?;
     if value >= 0.0 {
@@ -99,7 +107,7 @@ pub fn resolve_bounds_x(
     min: Option<Length>,
     max: Option<Length>,
     basis: &Basis,
-    diags: &mut Diagnostics,
+    diags: &mut impl DiagnosticSink,
 ) -> (Option<f64>, Option<f64>) {
     let min = resolve_x(min, basis, diags);
     let max = resolve_x(max, basis, diags);
@@ -116,7 +124,7 @@ pub fn resolve_bounds_y(
     min: Option<Length>,
     max: Option<Length>,
     basis: &Basis,
-    diags: &mut Diagnostics,
+    diags: &mut impl DiagnosticSink,
 ) -> (Option<f64>, Option<f64>) {
     let min = resolve_y(min, basis, diags);
     let max = resolve_y(max, basis, diags);
@@ -132,7 +140,11 @@ pub fn resolve_bounds_y(
 /// auto-height containers. Out-of-range edges drop to 0 via the usual
 /// cap. Parse guarantees padding is non-negative; content sizes are
 /// still clamped at the use sites since padding can exceed the box.
-pub fn resolve_edges(edges: Option<&EdgeSpec>, basis: &Basis, diags: &mut Diagnostics) -> [f64; 4] {
+pub fn resolve_edges(
+    edges: Option<&EdgeSpec>,
+    basis: &Basis,
+    diags: &mut impl DiagnosticSink,
+) -> [f64; 4] {
     let Some(spec) = edges else { return [0.0; 4] };
     spec.edges()
         .map(|len| resolve_x(Some(len), basis, diags).unwrap_or(0.0))
