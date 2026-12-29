@@ -138,3 +138,24 @@ fn a_key_path_at_the_cap_parses_and_flattens_and_a_longer_one_is_refused() {
         )
     );
 }
+
+#[test]
+fn a_field_takes_256_display_formats_and_one_more_is_refused() {
+    let listing = |n: usize| {
+        let ids: Vec<String> = (0..n).map(|i| format!("{{ id: f{i} }}")).collect();
+        format!(
+            "type: object\nproperties:\n  total:\n    type: number\n    displayFormats: [{}]\n",
+            ids.join(", ")
+        )
+    };
+    let defs = parse_definitions(&listing(crate::MAX_DISPLAY_FORMATS)).expect("parse at cap");
+    let catalog = crate::Catalog::from_definitions(&defs);
+    let spec = catalog.scalar("total").expect("declared");
+    assert_eq!(spec.formats.len(), 256);
+
+    let err = parse_definitions(&listing(257)).expect_err("one over the cap");
+    assert_eq!(
+        err.to_string(),
+        "failed to parse definitions at `properties.total`: `displayFormats` lists more than 256 formats"
+    );
+}
