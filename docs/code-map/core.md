@@ -394,8 +394,8 @@ injected at parse). The template model splits along CSS lines.
   the registry; `origin` = `#[track_caller]`, non-contract);
   `Diagnostics::dedup()` collapses `(code, path, message)` duplicates at
   output boundaries (`prepare`'s merged list, the data checks of
-  `validate()`); the template walk and `layout()` keep each distinct one
-  once as it is pushed (`DiagnosticCollector`);
+  `validate()`); the template walk, `prepare_assets` and `layout()` keep
+  each distinct one once as it is pushed (`DiagnosticCollector`);
   `Diagnostics::set_missing_paths(from, path)` back-fills the location of
   everything pushed since `from` that carries none (out-of-range `from` is
   a no-op, never a panic). The engine no longer calls it: layout locates a
@@ -411,8 +411,9 @@ injected at parse). The template model splits along CSS lines.
   list: `docs/engine/diagnostics.md`.
 - `collector.rs` — `DiagnosticCollector`: `push` keeps each distinct
   diagnostic once (`Diagnostic::identity`, the rule `dedup` uses) and at most
-  `limit` of each severity; `finish()` → `Collected { diagnostics, omitted }`.
-  What a kept list was OF is the caller's to say.
+  `limit` of each severity; `finish(omitted)` → what was kept, then, when some
+  were left out, one diagnostic of the code `omitted` with `max` and `count`.
+  What a kept list was OF is the caller's to say, by that code.
 - `sink.rs` — `DiagnosticSink`: the one-method trait (`push`) a function that
   only reports takes (`shojiku-layout-box`), implemented by `Diagnostics` and
   `DiagnosticCollector`.

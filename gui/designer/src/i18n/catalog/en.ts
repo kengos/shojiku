@@ -213,6 +213,8 @@ export const en: LanguageCatalog = {
       'validation reported at most the first {max} errors and {max} warnings in the template, and found {count} more',
     layout_findings_omitted:
       'layout reported at most the first {max} errors and {max} warnings, and found {count} more',
+    asset_findings_omitted:
+      'image preparation reported at most the first {max} errors and {max} warnings, and found {count} more',
     document_metadata_control_chars:
       '`document.{key}` contains control characters; it is not written to the PDF',
     document_metadata_too_long:

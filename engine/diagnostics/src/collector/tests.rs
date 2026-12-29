@@ -5,6 +5,9 @@
 use super::*;
 use crate::Severity;
 
+/// The code the collectors here are finished with; no test pushes it.
+const OMITTED: DiagnosticCode = DiagnosticCode::LayoutFindingsOmitted;
+
 fn diagnostic(severity: Severity, path: &str) -> Diagnostic {
     Diagnostic {
         severity,
@@ -12,12 +15,27 @@ fn diagnostic(severity: Severity, path: &str) -> Diagnostic {
     }
 }
 
+/// What a collector ended with: what it kept, and the number it left out.
+struct Collected {
+    diagnostics: Diagnostics,
+    omitted: usize,
+}
+
 fn collect(limit: usize, pushed: impl IntoIterator<Item = Diagnostic>) -> Collected {
     let mut collector = DiagnosticCollector::new(limit);
     for diagnostic in pushed {
         collector.push(diagnostic);
     }
-    collector.finish()
+    let mut diagnostics = collector.finish(OMITTED);
+    let count = diagnostics.items.pop_if(|last| last.code == OMITTED);
+    let omitted = count.map_or(0, |last| {
+        let count = serde_json::to_value(&last.args["count"]).expect("json");
+        count.as_f64().expect("a number") as usize
+    });
+    Collected {
+        diagnostics,
+        omitted,
+    }
 }
 
 /// The paths of what was kept, and the number left out.
@@ -39,6 +57,35 @@ fn the_first_up_to_the_limit_are_kept_and_the_rest_counted() {
     assert_eq!(paths(&collect(1, three())), (vec!["a"], 2));
     assert_eq!(paths(&collect(2, three())), (vec!["a", "b"], 1));
     assert_eq!(paths(&collect(3, three())), (vec!["a", "b", "c"], 0));
+}
+
+#[test]
+fn what_was_left_out_is_counted_by_one_diagnostic_after_the_kept_ones() {
+    let mut collector = DiagnosticCollector::new(2);
+    for path in ["a", "b", "c", "d", "e"] {
+        collector.push(diagnostic(Severity::Error, path));
+    }
+    let line = line!() + 1;
+    let finished = collector.finish(DiagnosticCode::TemplateFindingsOmitted);
+    let count = Diagnostic {
+        origin: Some(format!("{}:{line}", file!())),
+        ..Diagnostic::new(DiagnosticCode::TemplateFindingsOmitted)
+            .arg("max", 2usize)
+            .arg("count", 3usize)
+    };
+    let kept = ["a", "b"].map(|path| diagnostic(Severity::Error, path));
+    assert_eq!(finished.items, [&kept[..], &[count]].concat());
+}
+
+#[test]
+fn when_nothing_was_left_out_only_the_kept_ones_are_returned() {
+    let mut collector = DiagnosticCollector::new(2);
+    let kept = ["a", "b"].map(|path| diagnostic(Severity::Error, path));
+    for diagnostic in kept.clone() {
+        collector.push(diagnostic);
+    }
+    let finished = collector.finish(DiagnosticCode::TemplateFindingsOmitted);
+    assert_eq!(finished.items, kept);
 }
 
 #[test]

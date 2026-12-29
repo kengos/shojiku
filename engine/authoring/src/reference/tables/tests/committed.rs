@@ -96,7 +96,7 @@ fn the_spec_covers_every_registry_code() {
         codes(),
         "diagnostics.md and the registry differ"
     );
-    assert_eq!(documented.len(), 164, "the registry is 164 codes");
+    assert_eq!(documented.len(), 165, "the registry is 165 codes");
 }
 
 #[test]
