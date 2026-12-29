@@ -6,6 +6,7 @@ use crate::length::Length;
 use crate::style::Style;
 use serde::{Deserialize, Serialize};
 
+use super::name;
 use super::visibility::VisibleBinding;
 use super::{Binding, Item};
 
@@ -23,7 +24,12 @@ pub const MAX_CONTAINER_DEPTH: usize = 32;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ContainerItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -35,7 +41,13 @@ pub struct ContainerItem {
     /// `lineHeight`, `textAlign`, `lineBreak`) propagate; children override
     /// with their own `style`. Positioning is never inherited — a container
     /// passes style down, never geometry.
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -64,7 +76,12 @@ pub const MAX_IMPOSITION_PER_PAGE: usize = 64;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct RepeatItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]

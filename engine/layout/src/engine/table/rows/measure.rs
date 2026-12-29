@@ -20,7 +20,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
     /// the row height instead of driving it, so they measure to nothing.
     pub(super) fn measure_row(
         &mut self,
-        cells: &[Cell],
+        cells: &[Cell<'_, 'a>],
         region_x: f64,
         (min_h, padding): (f64, f64),
     ) -> f64 {

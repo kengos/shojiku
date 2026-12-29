@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::length::Length;
 
+use super::name;
 use super::visibility::VisibleBinding;
 use super::{Binding, ContainerItem};
 
@@ -20,7 +21,12 @@ use super::{Binding, ContainerItem};
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct RepeatFlowItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]

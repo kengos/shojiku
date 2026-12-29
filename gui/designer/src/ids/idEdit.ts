@@ -3,9 +3,9 @@
 // that follows it, one transactional batch so one undo restores both), or the
 // reason it is refused. Pure; the field (`panel/ItemIdField.tsx`) renders it.
 //
-// The engine has no id grammar (any string parses), so the rule here is the
-// Designer's: trimmed, non-empty, no control characters, at most the data-item
-// name cap — and UNIQUE across the namespace, which is the user's decision: two
+// The engine has no id grammar (any string of up to 1,000 characters parses),
+// so the rule here is the Designer's: trimmed, non-empty, no control
+// characters, at most the data-item name cap — and UNIQUE across the namespace, which is the user's decision: two
 // different nodes sharing an id make every anchor to it resolve to whichever is
 // placed first on the page (`anchor_ambiguous_target`).
 

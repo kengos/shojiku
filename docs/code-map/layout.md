@@ -71,7 +71,8 @@ Wire types stay in core; content measurement stays in layout.
 
 - `engine.rs` — module root: shared engine state; the
   `LayoutInput`/`LayoutOutput` `{ document, boxes, margin, diagnostics }`
-  wire; `Ctx` (the `inherited` style cascade, the `scope` data axis,
+  wire; `Ctx` (the `inherited` style cascade, the `scope` data axis
+  (borrowed from the params: layout owns no `Value`),
   `diags: Reports`, the once-per-key warning ledgers that `begin_measure`
   parks, and `page_margin`, the resolved
   page margins the cut marks read). `Atom` lives here (`Atom::boxed` — a leaf atom
@@ -425,7 +426,7 @@ Wire types stay in core; content measurement stays in layout.
   `vertical_text_block`), `table/rows/measure.rs` (`measure_row`: auto-row
   height, measuring via `column_extent` — the untrimmed upper bound of the
   drawn column, which the wrapper therefore keeps whole), `table/rows/prepare.rs`
-  (one `Rc`-shared row element feeds every `cell:` column's `Scope`),
+  (the row element every `cell:` column's `Scope` borrows),
   `table/rows/cell.rs` (`cell:` columns:
   `measure_cell`/`cell_container` — the cell fills the column rectangle;
   `cellPadding` does not inset it),

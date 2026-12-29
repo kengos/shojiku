@@ -36,7 +36,7 @@ fn a_per_row_warning_stays_one_diagnostic_however_many_rows_arrive() {
 fn a_hostile_binding_key_never_reaches_the_path() {
     // `path` is built from structure alone; the key rides in `args`,
     // where values are clipped. A long key must not become the location.
-    let key = "k".repeat(10_000);
+    let key = "k".repeat(1_000);
     let (_, diags) = run(
         &flow_body(&format!(
             "      - type: text\n        box: {{ w: 100, h: 20 }}\n        data: {{ key: {key} }}\n"

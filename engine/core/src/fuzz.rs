@@ -10,8 +10,10 @@
 use std::sync::OnceLock;
 
 use docdefs::Definitions;
-use serde_json::json;
+use serde_json::{Value, json};
 use shojiku_diagnostics::{Diagnostics, Severity};
+
+use crate::Template;
 
 /// Definitions with a field of each kind a binding is checked against. They
 /// report nothing themselves, so with empty params every finding is the
@@ -30,6 +32,16 @@ properties:
 /// The most errors, and the most warnings, validation reports of a template.
 const LIMIT: usize = 1000;
 
+/// The most characters a name in a template that parses may have.
+const NAME_LIMIT: usize = 1000;
+
+/// The keys whose string is a name wherever a template has them, but for the
+/// `format:` of a `page_number`, which is text.
+const NAME_KEYS: [&str; 6] = ["key", "format", "id", "anchor", "pattern", "fontFamily"];
+
+/// The keys whose map is keyed by names.
+const NAMED_MAPS: [&str; 3] = ["styles", "formats", "bindings"];
+
 fn definitions() -> &'static Definitions {
     static PARSED: OnceLock<Definitions> = OnceLock::new();
     PARSED.get_or_init(|| crate::parse_definitions(DEFINITIONS).expect("the definitions parse"))
@@ -40,23 +52,57 @@ fn definitions() -> &'static Definitions {
 ///
 /// # Panics
 ///
-/// Panics when a validation reports more than the limit or repeats itself.
+/// Panics when a validation reports more than the limit or repeats itself,
+/// and when a `key:`, an `id:`, an `anchor:`, a binding's `format:`, a
+/// `pattern:`, a `fontFamily:` or a registry name of the template that parsed
+/// is over the length limit.
 pub fn template(text: &str) -> bool {
-    let Some(reports) = reports(text) else {
+    let Ok(template) = crate::parse_template(text) else {
         return false;
     };
-    reports.into_iter().for_each(assert_limited);
+    assert_names_short(&serde_json::to_value(&template).expect("a template serializes"));
+    reports(&template).into_iter().for_each(assert_limited);
     true
 }
 
-/// What validation reports of the template `text`: alone, and against the
-/// definitions above with empty params. `None` when it does not parse.
-fn reports(text: &str) -> Option<[Diagnostics; 2]> {
-    let template = crate::parse_template(text).ok()?;
-    Some([
-        crate::validate(None, &template, None),
-        crate::validate(Some(definitions()), &template, Some(&json!({}))),
-    ])
+/// What validation reports of `template`: alone, and against the definitions
+/// above with empty params.
+fn reports(template: &Template) -> [Diagnostics; 2] {
+    [
+        crate::validate(None, template, None),
+        crate::validate(Some(definitions()), template, Some(&json!({}))),
+    ]
+}
+
+/// Asserts that no string under [`NAME_KEYS`] and no key of [`NAMED_MAPS`] in
+/// `node`, a template or a part of one as the wire writes it, is over
+/// [`NAME_LIMIT`]. The other fields with the limit are not checked here.
+fn assert_names_short(node: &Value) {
+    let short = |name: &str| {
+        assert!(
+            name.chars().count() <= NAME_LIMIT,
+            "a name is over the limit"
+        )
+    };
+    match node {
+        Value::Array(items) => items.iter().for_each(assert_names_short),
+        Value::Object(entries) => {
+            let is_text = |key: &str| key == "format" && node["type"] == "page_number";
+            for (key, value) in entries {
+                match value {
+                    Value::String(name) if NAME_KEYS.contains(&key.as_str()) && !is_text(key) => {
+                        short(name);
+                    }
+                    Value::Object(map) if NAMED_MAPS.contains(&key.as_str()) => {
+                        map.keys().for_each(|name| short(name));
+                    }
+                    _ => {}
+                }
+                assert_names_short(value);
+            }
+        }
+        _ => {}
+    }
 }
 
 /// Asserts that no finding is repeated and that each severity stays within

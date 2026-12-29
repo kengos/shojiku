@@ -25,7 +25,7 @@ use super::super::text::{
 use super::super::{Atom, Basis, Ctx, placed_box};
 use super::{EntryKeys, MAX_LIST_ENTRIES};
 
-impl Ctx<'_, '_> {
+impl<'a> Ctx<'a, '_> {
     /// Builds a vertical list atom from the resolved box and entries (the
     /// shared array/scope resolution stays in `list_atom`). Entries become
     /// right-to-left columns; the box-width column cap and the definite-`h`
@@ -36,7 +36,7 @@ impl Ctx<'_, '_> {
         list: &ListItem,
         rb: ResolvedBox,
         basis: &Basis,
-        entries: Vec<Value>,
+        entries: &'a [Value],
         computed: &ComputedStyle,
         keys: &EntryKeys<'_>,
     ) -> Atom {

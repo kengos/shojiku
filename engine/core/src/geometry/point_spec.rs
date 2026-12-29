@@ -17,6 +17,7 @@ use serde::ser::SerializeStruct;
 use serde::{Deserialize, Deserializer, Serialize, Serializer, de};
 
 use crate::length::Length;
+use crate::template::name;
 
 /// Which point of the target's box an anchored endpoint lands on. The
 /// names are the `<anchor-side>` subset CSS Anchor Positioning Level 1
@@ -122,7 +123,7 @@ struct PointFields {
     x: Option<Length>,
     #[serde(default)]
     y: Option<Length>,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "name::optional")]
     item: Option<String>,
     #[serde(default)]
     edge: Option<AnchorEdge>,

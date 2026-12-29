@@ -120,6 +120,15 @@ cannot mean "unset".
 - Every mapping key is a string, as in JSON. A key YAML reads as a number,
   `true`, `null`, a list or a map is a parse error (`parse_error`) wherever it
   sits, so a style or format named `5` is written `"5":`.
+- A name has at most 1,000 characters; a template with a longer one is a parse
+  error (`parse_error`). It holds for every `key:` (the whole dotted path),
+  format names and patterns, `defaults.currency` and `defaults.locale`, the
+  names in `styles:`, `formats:` and `bindings:`, `styleNames` and
+  `alternateStyleNames`, `fontFamily`, every color, `id`, `anchor`, the `item`
+  of a line's endpoint, and the template's own `name` and `version`. It does
+  not hold for the text a document draws (a `{key}` inside it included), an
+  `equals` value, a `url` or a `src`. The values of `document:` and the texts
+  of `ruby:` have limits of their own.
 - One `body`, and `header`/`footer` are the only bands. There is no third
   section and no per-page section switch.
 - `version` is author-owned: the engine records it and interprets nothing.

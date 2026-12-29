@@ -5,6 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::binding::{Binding, Bindings};
+use super::name;
 use super::visibility::VisibleBinding;
 use crate::geometry::OptBox;
 use crate::length::Length;
@@ -24,7 +25,12 @@ pub const MAX_CHAR_GRID_CELLS: usize = 4096;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CharGridItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -37,7 +43,12 @@ pub struct CharGridItem {
     pub data: Option<Binding>,
     /// Declarations for this item's `{name}` interpolations — see
     /// [`Bindings`]. Bounded by [`super::binding::MAX_BINDINGS`].
-    #[serde(default, skip_serializing_if = "Bindings::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "Bindings::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub bindings: Bindings,
     pub grid: CharGridSpec,
     /// Line direction (shared vocabulary with the future `writingMode`
@@ -58,7 +69,13 @@ pub struct CharGridItem {
     /// further when a reading is longer than its base run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ruby_size: Option<Length>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,

@@ -19,6 +19,7 @@ use crate::style::Style;
 use serde::{Deserialize, Serialize};
 
 use super::Binding;
+use super::name;
 use super::visibility::VisibleBinding;
 
 /// A data-driven table. Rows come from an array params key; each column
@@ -29,7 +30,12 @@ use super::visibility::VisibleBinding;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct TableItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -81,7 +87,13 @@ pub struct TableItem {
     /// Padding inside each cell, in pt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cell_padding: Option<f64>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -130,7 +142,13 @@ pub struct HeaderGroup {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
     pub span: usize,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -155,7 +173,13 @@ pub enum EmptyBehavior {
 pub struct TableHeaderSpec {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub height: Option<Length>,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub style: Option<Style>,

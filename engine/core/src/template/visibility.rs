@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use super::binding::BindingScope;
 use super::marks::EqualsValue;
+use super::name;
 
 /// Whether an item is drawn, bound to params.
 ///
@@ -43,6 +44,8 @@ use super::marks::EqualsValue;
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct VisibleBinding {
+    #[serde(deserialize_with = "name::required")]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub key: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub equals: Option<EqualsValue>,

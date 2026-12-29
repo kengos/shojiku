@@ -154,10 +154,12 @@
   Each wire target also touches the step AFTER the parse — a parse that
   succeeds and a tree that is then walked are different code: `validate`
   for the template (through `shojiku_core::fuzz`, which asserts what it may
-  report), path resolution for params, the catalog flatten for
-  definitions, the segment walk for ruby, the pack accessors for the locale
-  pack, and `resolve_face_bytes` for the font pack (deliberately, not
-  `face_specs`: only the resolver runs the path-confinement check the
+  report, and that the keys, ids, anchors, bindings' `format:` names,
+  patterns, font families and registry names of a template that parsed are
+  within `MAX_NAME_CHARS`),
+  path resolution for params, the catalog flatten for definitions, the
+  segment walk for ruby, the pack accessors for the locale pack, and
+  `resolve_face_bytes` for the font pack (deliberately, not `face_specs`: only the resolver runs the path-confinement check the
   traversal seed is for).
   **scalar** — `fetch_redirects`, `link_url`, `formatter_pattern`,
   `formatter_amounts`, `formatter_pack_paths` — the single-value checks: a font's fetch URL and

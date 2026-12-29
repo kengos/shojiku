@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { itemVariants, structBody, templateSources } from '../testkit/engineWire';
 import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
 
-const CARRIES_ID = /#\[serde\([^\]]*\)\]\s*pub id: Option<String>,/;
+const CARRIES_ID = /#\[serde\([^\]]*\)\]\s*(?:#\[cfg_attr\([^\]]*\)\]\s*)?pub id: Option<String>,/;
 
 describe('the id holders stay pinned to the engine wire', () => {
   it('every Item variant, Column and ContainerItem carries an optional string id', () => {

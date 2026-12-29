@@ -28,14 +28,14 @@ impl Ctx<'_, '_> {
         scope: BindingScope,
     ) -> PredicateEval {
         let element = match (&self.scope, scope) {
-            (Some(scope), BindingScope::Element) => Some(&scope.element),
+            (Some(scope), BindingScope::Element) => Some(scope.element),
             _ => None,
         };
         let value = match element {
-            Some(element) => resolve_path(element, key).cloned(),
-            None => resolve_path(self.input.params, key).cloned(),
+            Some(element) => resolve_path(element, key),
+            None => resolve_path(self.input.params, key),
         };
-        eval_predicate(value.as_ref(), equals)
+        eval_predicate(value, equals)
     }
 
     /// Evaluates a mark binding against the current data scope, warning on

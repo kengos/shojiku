@@ -35,7 +35,7 @@ fn fit(preferred: f64, fitted: f64) -> f64 {
 /// search needle over params-driven content, so its length is bounded to
 /// keep the scan linear).
 fn over_cap(s: &str) -> bool {
-    s.chars().count() > MAX_RUBY_LEN
+    s.chars().nth(MAX_RUBY_LEN).is_some()
 }
 
 /// One glyph cell of a drawn line along its writing axis, as the ruby

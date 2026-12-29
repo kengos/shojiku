@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use super::binding::{Binding, Bindings};
 use super::link::Link;
 use super::marks::TextMark;
+use super::name;
 use super::ruby::RubyPair;
 use super::spans::Span;
 use super::visibility::VisibleBinding;
@@ -24,7 +25,12 @@ pub use generated::{EcLevel, ListItem, PageBreakItem, PageNumberItem, QrCodeItem
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct TextItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -37,7 +43,12 @@ pub struct TextItem {
     pub data: Option<Binding>,
     /// Declarations for this item's `{name}` interpolations, its spans'
     /// included — see [`Bindings`]. Bounded by [`super::binding::MAX_BINDINGS`].
-    #[serde(default, skip_serializing_if = "Bindings::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "Bindings::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub bindings: Bindings,
     /// Inline rich text: styled fragments drawn as one wrapped
     /// block. Takes precedence over `text`/`data` when non-empty
@@ -48,7 +59,13 @@ pub struct TextItem {
     /// Named styles from the template registry, in listed order (later
     /// wins), layered below the inline `style`. Bounded by
     /// [`crate::style::MAX_STYLE_NAMES`].
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -83,14 +100,25 @@ pub struct TextItem {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct RectItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub visible: Option<VisibleBinding>,
     #[serde(rename = "box")]
     pub box_: OptBox,
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,
@@ -100,7 +128,12 @@ pub struct RectItem {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct LineItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -119,7 +152,12 @@ pub struct LineItem {
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
 pub struct ImageItem {
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub id: Option<String>,
     /// Params-conditional presence; unset draws unconditionally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -132,14 +170,25 @@ pub struct ImageItem {
     pub data: Option<Binding>,
     /// Declarations for the `{name}` interpolations in this item's
     /// `link.url` — see [`Bindings`]. Bounded by [`super::binding::MAX_BINDINGS`].
-    #[serde(default, skip_serializing_if = "Bindings::is_empty")]
+    #[serde(
+        default,
+        deserialize_with = "name::keys",
+        skip_serializing_if = "Bindings::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(extend("propertyNames" = crate::schema::name_keys())))]
     pub bindings: Bindings,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     fit: Option<ImageFit>,
     /// Named styles from the registry, like text items. Only the box
     /// decoration properties (`backgroundColor`, `borderWidth`,
     /// `borderColor`) affect an image; text properties are unused.
-    #[serde(rename = "styleNames", default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(
+        rename = "styleNames",
+        default,
+        deserialize_with = "name::list",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    #[cfg_attr(feature = "schema", schemars(inner(length(max = crate::MAX_NAME_CHARS))))]
     pub style_names: Vec<String>,
     #[serde(default, skip_serializing_if = "Style::is_empty")]
     pub style: Style,

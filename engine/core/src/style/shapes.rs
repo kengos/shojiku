@@ -6,6 +6,7 @@
 //! injected defaults); effective defaults live in the accessors.
 
 use super::BorderStyleKind;
+use crate::template::name;
 use serde::{Deserialize, Serialize};
 
 /// Default stroke width for the line item (pt), applied via the accessor.
@@ -19,7 +20,12 @@ pub const DEFAULT_STROKE_PT: f64 = 1.0;
 pub struct LineStyle {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     width: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "name::optional",
+        skip_serializing_if = "Option::is_none"
+    )]
+    #[cfg_attr(feature = "schema", schemars(length(max = crate::MAX_NAME_CHARS)))]
     pub color: Option<String>,
     /// Paint alpha `0..=1`; unset draws opaque. Clamped (with a warning)
     /// at layout time.

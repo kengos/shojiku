@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 88 files / 10498 lines; tests 101 files / 15035 lines
+### `core` (L1) — 90 files / 10997 lines; tests 104 files / 15686 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -192,14 +192,14 @@ first sentence of its `//!` header.
 - `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
 - `src/facts/paint.rs` 138 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
-- `src/fuzz.rs` 78 — The fuzz harness of the template door, which the `core_template` fuzz target and its corpus replay test both call, so CI runs the assertions the fuzzer does.
+- `src/fuzz.rs` 124 — The fuzz harness of the template door, which the `core_template` fuzz target and its corpus replay test both call, so CI runs the assertions the fuzzer does.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
 - `src/geometry/box_model.rs` 214 — Box geometry: the rectangles items occupy.
 - `src/geometry/flex.rs` 142 — Flex layout keys on item boxes (box-model Phase 2): the layout-mode key and the content-alignment enums.
 - `src/geometry/grid.rs` 104 — Static-grid track spec (box-model Phase 3): how a `box.type: grid` container divides its axes into tracks.
 - `src/geometry/grid/track.rs` 102 — One entry in a grid `columns`/`rows` track list: a fixed [`Length`] or an `fr` weight.
 - `src/geometry/page_margin.rs` 138 — `page.margin` wire type: the printable-area insets that become the coordinate origin.
-- `src/geometry/point_spec.rs` 185 — A `line` endpoint: authored coordinates, or an anchor to another item.
+- `src/geometry/point_spec.rs` 186 — A `line` endpoint: authored coordinates, or an anchor to another item.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
 - `src/lib.rs` 71 — Shojiku data model.
@@ -213,41 +213,43 @@ first sentence of its `//!` header.
 - `src/ruby/placement.rs` 21 — Per-line placement asked for by an aozora `［＃…］` note: where the source line's characters sit along their line.
 - `src/ruby/reading.rs` 73 — The `《…》` machinery: capturing a reading, choosing the base run it annotates, and validating the pair.
 - `src/ruby/warning.rs` 84 — Recoverable aozora-markup mistakes: what the parser reports when notation is well-formed enough to recognize but not to act on.
-- `src/schema.rs` 63 — `schema` — hand-written `JsonSchema` impls for the wire types whose `Deserialize` is hand-written too.
-- `src/schema/border.rs` 102 — Schemas for the per-side border properties, `textCombineUpright` and `textDecoration`.
+- `src/schema.rs` 74 — `schema` — hand-written `JsonSchema` impls for the wire types whose `Deserialize` is hand-written too.
+- `src/schema/border.rs` 103 — Schemas for the per-side border properties, `textCombineUpright` and `textDecoration`.
 - `src/schema/edges.rs` 96 — Schemas for the edge/page geometry wire types.
 - `src/schema/length.rs` 121 — Schemas for the length- and track-shaped wire types.
-- `src/schema/point.rs` 42 — The schema for a `line` endpoint.
+- `src/schema/point.rs` 43 — The schema for a `line` endpoint.
 - `src/schema/value.rs` 21 — The schema of the wire type that parses through `serde_json::Value`.
-- `src/style.rs` 259 — Painting core — the appearance property bag.
-- `src/style/border.rs` 261 — Per-side border wire: the scalar-or-map forms of `borderWidth` / `borderColor` and the new `borderStyle` (solid | double).
+- `src/style.rs` 275 ▲ — Painting core — the appearance property bag.
+- `src/style/border.rs` 266 — Per-side border wire: the scalar-or-map forms of `borderWidth` / `borderColor` and the new `borderStyle` (solid | double).
 - `src/style/decoration.rs` 83 — `textDecoration`'s wire spelling: `none`, `underline`, `line_through`, or both lines as one whitespace-separated string (`underline line_through`, either order — CSS `text-decoration-line`).
 - `src/style/enums.rs` 207 — The keyword enums of the style system: line breaking, font variants, overflow policies, alignment, text decoration, and the JP micro-typography knobs (spacing trim, hanging punctuation).
 - `src/style/inert.rs` 47 — Context-inert style keys: which authored properties have no effect on the surface they are authored on, reported by wire name.
 - `src/style/key.rs` 133 — [`StyleKey`] — one property of a [`Style`], as a value.
-- `src/style/shapes.rs` 51 — Non-cascading paint style for the `line` item — a stroke primitive with no box, so the unified box-decoration [`super::Style`] does not apply (`rect` and the form marks converged onto `Style`; `line` keeps `width`/`color` deliberately).
+- `src/style/shapes.rs` 57 — Non-cascading paint style for the `line` item — a stroke primitive with no box, so the unified box-decoration [`super::Style`] does not apply (`rect` and the form marks converged onto `Style`; `line` keeps `width`/`color` deliberately).
 - `src/style/writing.rs` 179 — Writing-mode vocabulary: line direction (`writing-mode`), the character orientation within a vertical line (`text-orientation`), and tate-chu-yoko digit combining (`text-combine-upright`).
-- `src/template.rs` 280 ▲ — `templates` — page/section/item layout with data bindings.
-- `src/template/binding.rs` 83 — The data-binding wire: which params key an item reads, which format variant it displays, and which DATA SCOPE the key is resolved in.
-- `src/template/char_grid.rs` 133 — `type: char_grid` — fixed character cells: genkoyoshi / kanji workbooks / application-form box grids.
+- `src/template.rs` 286 ▲ — `templates` — page/section/item layout with data bindings.
+- `src/template/binding.rs` 91 — The data-binding wire: which params key an item reads, which format variant it displays, and which DATA SCOPE the key is resolved in.
+- `src/template/char_grid.rs` 150 — `type: char_grid` — fixed character cells: genkoyoshi / kanji workbooks / application-form box grids.
 - `src/template/children.rs` 113 — [`Item::child_lists`] — the boxes of items an item nests, named by what holds them.
 - `src/template/document.rs` 63 — Document metadata wire (`document:`): what the PDF says the document IS, rather than what it draws.
-- `src/template/formats.rs` 126 — Template presentation defaults: the `defaults:` block (root style + per-type format defaults) and the top-level `formats:` named registry — the CSS-`:root` analog that lets a document say "dates look like THIS everywhere" while placements stay `data: { key }`.
-- `src/template/imposition.rs` 207 — Container and imposition (n-up) items: nested boxes, the `repeat` grid spec, and their hostile-input caps.
-- `src/template/items.rs` 174 — Leaf items: text (static/interpolated/bound), rect, line, image, and page-number.
-- `src/template/items/generated.rs` 158 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
+- `src/template/formats.rs` 168 — Template presentation defaults: the `defaults:` block (root style + per-type format defaults) and the top-level `formats:` named registry — the CSS-`:root` analog that lets a document say "dates look like THIS everywhere" while placements stay `data: { key }`.
+- `src/template/imposition.rs` 224 — Container and imposition (n-up) items: nested boxes, the `repeat` grid spec, and their hostile-input caps.
+- `src/template/items.rs` 223 — Leaf items: text (static/interpolated/bound), rect, line, image, and page-number.
+- `src/template/items/generated.rs` 207 — The engine-supplied leaves: items whose content the ENGINE fills in rather than the author drawing it — a QR encoded at layout time, a list expanded from an array, the page number the paginator counts, and the explicit break that drives it.
 - `src/template/kind.rs` 97 — [`ItemKind`] — an item's `type:` as a value, without the item.
 - `src/template/link.rs` 25 — Hyperlink wire (`link:`): a URL attached to a text/image item or span.
-- `src/template/marks.rs` 169 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (a frame with a params-driven check).
+- `src/template/marks.rs` 205 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (a frame with a params-driven check).
+- `src/template/name.rs` 79 — The length limit of the names in a template: the keys, ids, style and format names, font families, colors and patterns an author gives once and the engine compares or copies at each use.
 - `src/template/parse.rs` 12 — The template's parse entry point.
-- `src/template/repeat_flow.rs` 40 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in normal flow and paginating card-by-card.
+- `src/template/repeat_flow.rs` 46 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in normal flow and paginating card-by-card.
 - `src/template/ruby.rs` 37 — Ruby (furigana) annotations on a text item: reading pairs matched against the item's resolved content at layout time.
 - `src/template/sections.rs` 44 — Where a template's items live: the header band, the body and the footer band, each with the template path its diagnostics are addressed under.
-- `src/template/spans.rs` 47 — Inline rich-text spans: styled fragments inside one text item.
-- `src/template/table.rs` 176 — Data-driven tables: columns, row spec, header spec, and empty-data behavior.
-- `src/template/table/column.rs` 84 — Table columns: what one column binds and renders per row — a bound value (text / QR / image) or a freely composed `cell:` sub-template.
-- `src/template/table/row.rs` 91 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
-- `src/template/visibility.rs` 75 — Params-conditional visibility: the `visible:` key every item carries.
+- `src/template/spans.rs` 53 — Inline rich-text spans: styled fragments inside one text item.
+- `src/template/table.rs` 200 — Data-driven tables: columns, row spec, header spec, and empty-data behavior.
+- `src/template/table/column.rs` 96 — Table columns: what one column binds and renders per row — a bound value (text / QR / image) or a freely composed `cell:` sub-template.
+- `src/template/table/row.rs` 106 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
+- `src/template/version.rs` 43 — The template's own `version:` marker: a number or a text, kept as written.
+- `src/template/visibility.rs` 78 — Params-conditional visibility: the `visible:` key every item carries.
 - `src/testing.rs` 15 — What this crate's unit tests share.
 - `src/validate.rs` 263 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
 - `src/validate/bindings.rs` 255 — Per-item scalar binding checks: `data:` keys, interpolation segments, and their format variants.
@@ -370,12 +372,12 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 151 files / 22144 lines; tests 305 files / 46599 lines
+### `layout` (L3) — 151 files / 22129 lines; tests 305 files / 46617 lines
 
 - `src/boxes.rs` 168 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 135 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
-- `src/engine.rs` 257 — Template + params -> positioned pages.
+- `src/engine.rs` 256 — Template + params -> positioned pages.
 - `src/engine/absolute.rs` 211 — The one absolute-placement dispatch: an item laid out at its authored `box.y` in a band, the absolute body, or a container — plus the one item walk the band and the absolute body share.
 - `src/engine/anchor.rs` 143 — Anchored line endpoints: the deferred record and its page resolution.
 - `src/engine/anchor/band.rs` 59 — The rectangle an anchored `ellipse` circles.
@@ -431,11 +433,11 @@ first sentence of its `//!` header.
 - `src/engine/path.rs` 93 — The structural path stack: addresses every laid-out item in the validate-diagnostic grammar (`sections.body.items[3].items[0]`, `…cell.items[1]`, `…columns[2]`) so `inspect` emits a stable `PlacedBox.path` for id-less items too, not only id-carrying ones.
 - `src/engine/predicate.rs` 81 — Pure presence predicate shared by the declarative `{ key, equals?
 - `src/engine/qr.rs` 170 — QR code items: content is encoded at *layout* time and emitted as run-length-merged module [`RectShape`]s — no tree/renderer/asset change, which is what lets a `qr_code` work inside `repeat` cells with element-scoped bindings on day one.
-- `src/engine/repeat.rs` 206 — Imposition / n-up (`type: repeat`): tiles data-scoped cells into a rigid columns x rows grid that fills the flow region and paginates.
-- `src/engine/repeat/cell.rs` 44 — One imposition cell: the `repeat` face of the shared slot-filling cell — a grid slot at an absolute page position, always definite.
+- `src/engine/repeat.rs` 204 — Imposition / n-up (`type: repeat`): tiles data-scoped cells into a rigid columns x rows grid that fills the flow region and paginates.
+- `src/engine/repeat/cell.rs` 43 — One imposition cell: the `repeat` face of the shared slot-filling cell — a grid slot at an absolute page position, always definite.
 - `src/engine/repeat/marks.rs` 251 — Cut marks for an imposition grid: short ticks just outside the grid's bounding box at every cut position, so the imposed sheet can be cut without measuring.
 - `src/engine/repeat/pages.rs` 123 — Pure imposition page math: how many grid rows fit on the first page, and which page/slot each bound element lands in.
-- `src/engine/repeat_flow.rs` 77 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in flow with `gap` and paginating card-by-card.
+- `src/engine/repeat_flow.rs` 76 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in flow with `gap` and paginating card-by-card.
 - `src/engine/reports.rs` 104 — What the walk reports, and where the walk is: every diagnostic is located at the item being laid out when it is reported.
 - `src/engine/resolve.rs` 155 — Resolve-pass primitives: thin `Ctx` bridges to the box-model math in `shojiku-layout-box` (length/edge resolution, `ResolvedBox`), the page margin resolution, and the layered style resolver (engine default <- inherited <- named styles <- inline).
 - `src/engine/resolve/sane.rs` 157 — Sanity guards over the style scalars a template can set to anything: color, font size, line height, letter spacing, and the two stroke widths.
@@ -444,10 +446,10 @@ first sentence of its `//!` header.
 - `src/engine/table/atom.rs` 105 — The bounded (non-paginating) table atom: a `table` rendered as ONE stacked block for every context that is not the flow body — a container child, an absolute body, a band, or a grid cell.
 - `src/engine/table/content.rs` 83 — Non-text cell rendering: `type: qr_code` / `type: image` columns draw into the cell box (decoration + centered media), scaling to the row height rather than driving it.
 - `src/engine/table/geom.rs` 113 — Table geometry resolution: `Length` column widths (with the unsized equal-share fallback) and the guarded row/header heights + cell padding, all resolved against the flow region.
-- `src/engine/table/rows.rs` 275 ▲ — Row and header atom building: measure/render-consistent cell text blocks (border-box cell padding, so cell decoration covers the full cell), the row-band decoration, the grid stroke, and the per-cell `PlacedBox`es.
+- `src/engine/table/rows.rs` 277 ▲ — Row and header atom building: measure/render-consistent cell text blocks (border-box cell padding, so cell decoration covers the full cell), the row-band decoration, the grid stroke, and the per-cell `PlacedBox`es.
 - `src/engine/table/rows/cell.rs` 97 — The `cell:` column arm: a table cell hosting freely placed items.
 - `src/engine/table/rows/measure.rs` 90 — Auto-row height measurement: what each cell needs before the row is drawn.
-- `src/engine/table/rows/prepare.rs` 206 — Preparing cells from columns: the header row's labels (interpolated against top-level params, like any other static text) and one body row's content, each resolved under the right style cascade before `row_atom` measures and draws them.
+- `src/engine/table/rows/prepare.rs` 194 — Preparing cells from columns: the header row's labels (interpolated against top-level params, like any other static text) and one body row's content, each resolved under the right style cascade before `row_atom` measures and draws them.
 - `src/engine/table/span.rs` 130 — Table spanning: the `headerGroups` group row (cells spanning several columns above the labels) and the `mergeEmptyCells` body transform (a value extends right over the empty cells after it).
 - `src/engine/table/style.rs` 155 — Table style resolution: the authored grid border (with the table's 0.5pt default), the zebra row cascade, and the authored-or-default folds for the non-inherited properties whose table defaults differ from the engine initial values.
 - `src/engine/table/style/conditional.rs` 88 — Per-row conditional style layers: which `row.conditionalStyles` entries a body row's own element selects, and the layers they add on top of the base/zebra row style.
@@ -668,7 +670,7 @@ first sentence of its `//!` header.
 - `src/tools/sources.rs` 105 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
 - `src/tools/validate.rs` 38 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
-### `wasm` (L6) — 7 files / 1072 lines; tests 7 files / 1264 lines
+### `wasm` (L6) — 7 files / 1072 lines; tests 7 files / 1265 lines
 
 - `src/error.rs` 112 — The wasm-surface host-misuse error type plus its stable `code`/`args` registry.
 - `src/formats.rs` 96 — The format-catalog op over an injected [`Session`]: which display variants the document can pick per field type, what each renders, and a preview of a pattern that is not authored yet.
