@@ -32,7 +32,7 @@ export const TEXT_INHERIT_TYPES: ReadonlySet<string> = new Set(['container']);
  * `textAlign` came later than the item), not the key's own capability. */
 export function charGridTextKeys(capabilities: readonly string[] | undefined): readonly string[] {
   return itemStyleKeys('char_grid').filter((key) =>
-    supports(capabilities, surfaceNeeds({ kind: 'item', type: 'char_grid' }, key)),
+    supports(capabilities, surfaceNeeds({ kind: 'itemStyle', type: 'char_grid' }, key)),
   );
 }
 
@@ -87,7 +87,7 @@ export function openingSection(
 export function opacityOffered(type: string, capabilities: readonly string[] | undefined): boolean {
   return (
     (type === 'line' || itemTakesStyle(type, 'opacity')) &&
-    supports(capabilities, styleKeyNeeds({ kind: 'item', type }, 'opacity'))
+    supports(capabilities, styleKeyNeeds({ kind: 'itemStyle', type }, 'opacity'))
   );
 }
 
@@ -95,7 +95,14 @@ export function opacityOffered(type: string, capabilities: readonly string[] | u
  * section's `?` to say so: a QR code's modules stay opaque, and a container's
  * children are untouched. */
 export function opacityDecorationOnly(type: string): boolean {
-  return decorationOnly({ kind: 'item', type }).includes('opacity');
+  return decorationOnly({ kind: 'itemStyle', type }).includes('opacity');
+}
+
+/** The sentence behind the opacity section's `?`. */
+export function opacityHelpKey(type: string): string {
+  return opacityDecorationOnly(type)
+    ? 'panel.itemSection.opacity.decorationHelp'
+    : 'panel.itemSection.opacity.help';
 }
 
 /** Whether the type's padding field is offered against this engine: the type
@@ -104,7 +111,7 @@ export function opacityDecorationOnly(type: string): boolean {
 export function paddingOffered(type: string, capabilities: readonly string[] | undefined): boolean {
   return (
     itemKeyFacts(type, 'box') !== undefined &&
-    !ignoresPadding({ kind: 'item', type }) &&
+    !ignoresPadding({ kind: 'itemStyle', type }) &&
     hasCapability(capabilities, 'box.padding')
   );
 }

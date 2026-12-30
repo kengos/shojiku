@@ -29,6 +29,9 @@ export interface PanelRowProps {
   /** `input`: one control a `<label>` can point at. `group`: anything else (two
    * checkboxes, a colour swatch), named as a group. */
   readonly kind: 'input' | 'group';
+  /** One small button after the label's words that explains the row (a `?`). It is
+   * no part of the label, so it does not name the control. */
+  readonly help?: ReactNode;
   /** Place the control below the label, at full width. */
   readonly wide?: boolean;
   /** One button at most 20px wide that acts on the whole row, at its end. It
@@ -57,39 +60,56 @@ const CONTROL_BELOW = 'col-span-full row-start-2 min-w-0';
 const NOTE = 'col-start-2 row-start-2 min-w-0';
 const NOTE_BELOW = 'col-span-full row-start-3 min-w-0';
 
-export function PanelRow({ label, kind, wide = false, action, note, children }: PanelRowProps) {
+export function PanelRow({
+  label,
+  kind,
+  help,
+  wide = false,
+  action,
+  note,
+  children,
+}: PanelRowProps) {
   const id = useId();
   const controlId = `${id}-control`;
   const labelId = `${id}-label`;
   const describedBy = note === undefined ? undefined : `${id}-note`;
   const labelBeside = note === undefined ? LABEL : LABEL_BESIDE_NOTE;
   const labelClass = wide ? LABEL_ABOVE : labelBeside;
+  // With help beside it, the label is one of two things in its cell.
+  const cell = help === undefined ? labelClass : undefined;
   const controlClass = wide ? CONTROL_BELOW : CONTROL;
   const control = children({ controlId, labelId, describedBy });
+  const name =
+    kind === 'input' ? (
+      <label id={labelId} htmlFor={controlId} className={cell}>
+        {label}
+      </label>
+    ) : (
+      <span id={labelId} className={cell}>
+        {label}
+      </span>
+    );
   return (
     <div className={wide ? BELOW : BESIDE}>
-      {kind === 'input' ? (
-        <>
-          <label id={labelId} htmlFor={controlId} className={labelClass}>
-            {label}
-          </label>
-          <div className={controlClass}>{control}</div>
-        </>
+      {help === undefined ? (
+        name
       ) : (
-        <>
-          <span id={labelId} className={labelClass}>
-            {label}
-          </span>
-          {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset> takes its name from a <legend> inside it, and the label here is in the other column. */}
-          <div
-            role="group"
-            aria-labelledby={labelId}
-            aria-describedby={describedBy}
-            className={controlClass}
-          >
-            {control}
-          </div>
-        </>
+        <div className={labelClass}>
+          {name} <span data-row-help>{help}</span>
+        </div>
+      )}
+      {kind === 'input' ? (
+        <div className={controlClass}>{control}</div>
+      ) : (
+        // biome-ignore lint/a11y/useSemanticElements: a <fieldset> takes its name from a <legend> inside it, and the label here is in the other column.
+        <div
+          role="group"
+          aria-labelledby={labelId}
+          aria-describedby={describedBy}
+          className={controlClass}
+        >
+          {control}
+        </div>
       )}
       {action === undefined ? null : (
         <div className={wide ? 'col-start-2 row-start-1' : undefined}>{action}</div>

@@ -222,7 +222,7 @@ describe('which sections a type gets', () => {
   });
 
   it('keeps the border editor when only the fill is withheld', () => {
-    open(doc('{ type: rect, box: { w: 10, h: 10 } }'), ['style.border']);
+    open(doc('{ type: container, items: [] }'), ['style.border']);
     expect(screen.queryByRole('button', { name: 'Background' })).toBeNull();
     expect(screen.getByText('Border')).not.toBeNull();
   });

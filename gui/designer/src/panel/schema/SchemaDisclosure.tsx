@@ -6,19 +6,32 @@
 // state is component state and never reaches the template; a surface with no
 // field to list draws nothing.
 
+import type { CatalogField } from '@shojiku/designer-core';
 import { type ReactNode, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context';
 import { DisclosureToggle } from '../DisclosureToggle';
 import { setCount } from './fieldEdit';
-import { SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { type FieldBlock, SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { sectionsOf } from './styleSections';
 
-export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'fallbackFocus'> {
+export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'layout'> {
   /** A note under the fields, shown while open (what a listed key does when
    * the label alone cannot say it). */
   readonly footer?: ReactNode;
 }
 
-export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosureProps) {
+/** The style sections under their headings, then the keys in none, set apart by a
+ * rule: they are not of the section above them. */
+function sectionBlocks(fields: readonly CatalogField[]): readonly FieldBlock[] {
+  const { sections, rest } = sectionsOf(fields);
+  return rest.length === 0 ? sections : [...sections, { ruled: sections.length > 0, fields: rest }];
+}
+
+export function SchemaDisclosure({
+  footer = null,
+  fallbackFocus,
+  ...props
+}: SchemaDisclosureProps) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
@@ -44,7 +57,11 @@ export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosurePr
       />
       {open ? (
         <div id={bodyId} className="mt-1">
-          <SchemaFields {...props} fallbackFocus={heading} />
+          <SchemaFields
+            {...props}
+            layout={sectionBlocks}
+            fallbackFocus={() => heading.current ?? fallbackFocus?.()}
+          />
           {footer}
         </div>
       ) : null}

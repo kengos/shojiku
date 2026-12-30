@@ -18,7 +18,7 @@ function fields(...keys: string[]) {
 }
 
 function field(key: string, spec: CatalogField['spec'], required = false): CatalogField {
-  return { key, spec, capability: undefined, required, initial: undefined };
+  return { key, spec, needs: [], condition: undefined, inert: [], required, initial: undefined };
 }
 
 /** A named style `s` holding `body`, around keys the section must keep. */
@@ -76,7 +76,7 @@ describe('the clear button', () => {
         fields={fields('letterSpacing', 'borderWidth', 'borderColor', 'lineBreak', 'opacity')}
       />,
     );
-    expect(clearButtons()).toEqual(['Clear Letter spacing', 'Clear Border width', 'Clear Opacity']);
+    expect(clearButtons()).toEqual(['Clear Border width', 'Clear Letter spacing', 'Clear Opacity']);
   });
 
   it('is not on a required key, with or without a control', () => {
@@ -232,5 +232,47 @@ describe('the focus after clearing', () => {
     fireEvent.click(heading);
     clear('Merge fields');
     expect(document.activeElement).toBe(heading);
+  });
+
+  it('is on what the host names when More settings goes away with its last field', () => {
+    render(
+      <LiveHost
+        source={source('text: a', 'bindings: { a: b }')}
+        fields={[field('text', { kind: 'text' }), MAP]}
+        section={(props) => (
+          <>
+            {'bindings' in props.values ? (
+              <SchemaDisclosure
+                {...props}
+                fallbackFocus={() => screen.getByRole('button', { name: 'after' })}
+              />
+            ) : null}
+            <button type="button">after</button>
+          </>
+        )}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More settings (2 set)' }));
+    clear('Merge fields');
+    expect(screen.queryByLabelText('Text')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'after' }));
+  });
+
+  it('is on the control of a row whose label has a help button', () => {
+    const help = (key: string) =>
+      key === 'opacity' ? { title: 'About opacity', body: 'How much shows through.' } : undefined;
+    render(
+      <LiveHost
+        source={source('letterSpacing: 2', 'opacity: 0.5')}
+        fields={fields('letterSpacing', 'opacity')}
+        context={{ unset: 'blank', help }}
+      />,
+    );
+    const hints = screen.getAllByRole('button', { name: /^About / });
+    expect(hints).toHaveLength(1);
+    clear('Opacity');
+    expect(document.activeElement).toBe(screen.getByLabelText('Opacity'));
+    fireEvent.click(hints[0]);
+    expect(screen.getByText('How much shows through.')).toBeTruthy();
   });
 });

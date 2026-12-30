@@ -98,7 +98,9 @@ describe('galleryCases', () => {
   const field = (spec: CatalogField['spec']): CatalogField => ({
     key: 'k',
     spec,
-    capability: undefined,
+    needs: [],
+    condition: undefined,
+    inert: [],
     required: false,
     initial: undefined,
   });

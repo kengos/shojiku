@@ -207,6 +207,6 @@ describe('stepLength', () => {
     expect(stepLength('1', 1, 1e308)).toBeNull();
     expect(stepLength('1000000000000000000000', 1, 1)).toBeNull();
     // `toFixed` gives 1e+30 here, and trimming its zeros would leave 1e+3.
-    expect(stepLength('1000000000000000000000000000000pt', 1, 1)).toBeNull();
+    expect(stepLength(`${'9'.repeat(30)}pt`, 1, 1)).toBeNull();
   });
 });

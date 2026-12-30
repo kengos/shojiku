@@ -5,7 +5,7 @@
 // edits stay in the draft until save, which writes the changed keys as one
 // undo step and leaves every other byte alone.
 
-import { surfaceFields } from '@shojiku/designer-core';
+import { type CatalogField, surfaceFields } from '@shojiku/designer-core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DraftHost, LiveHost } from '../../testkit/schemaHost';
@@ -60,6 +60,63 @@ describe('the disclosure', () => {
     expect(screen.queryByLabelText('Line-break rules')).toBeNull();
     // Opening and closing is view state: the template is byte-identical.
     expect(doc()).toBe(src);
+  });
+
+  const glow: CatalogField = { ...fields('opacity')[0], key: 'textGlow' };
+
+  /** Each heading and row label of the open disclosure, a rule as `---`. */
+  function outline(container: HTMLElement): string[] {
+    return Array.from(container.querySelectorAll('.border-t, .font-semibold, label'), (node) =>
+      node.classList.contains('border-t') ? '---' : (node.textContent ?? ''),
+    );
+  }
+
+  it('heads the settings by section, and sets one of no section apart, last', () => {
+    const { container } = render(
+      <LiveHost
+        source={source()}
+        fields={[glow, ...LISTED, ...fields('verticalAlign', 'borderRadius')]}
+        section={SchemaDisclosure}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More settings' }));
+    expect(outline(container)).toEqual([
+      'Text',
+      'Letter spacing',
+      'Vertical alignment',
+      'Vertical text & line breaks',
+      'Line-break rules',
+      'Fill and border',
+      'Corner radius',
+      'Opacity',
+      'Opacity',
+      '---',
+      'textGlow',
+    ]);
+  });
+
+  it('draws no heading and no rule when no setting has a section', () => {
+    const { container } = render(
+      <LiveHost source={source()} fields={[glow]} section={SchemaDisclosure} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More settings' }));
+    expect(outline(container)).toEqual(['textGlow']);
+  });
+
+  it('moves the focus from a last row to the next section', () => {
+    render(
+      <LiveHost
+        source={source('verticalAlign: { a: b }', 'opacity: 0.5')}
+        fields={[
+          { ...glow, key: 'verticalAlign', spec: { kind: 'map', entry: [] } },
+          ...fields('opacity'),
+        ]}
+        section={SchemaDisclosure}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More settings (2 set)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Vertical alignment' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('Opacity'));
   });
 
   it('draws nothing when the surface lists no field', () => {

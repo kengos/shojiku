@@ -1,7 +1,7 @@
 // The `FieldSpec` vocabulary (see `fieldSpec.ts`), and the kinds a node with
 // one scalar `type` reads as.
 
-import type { CatalogNode } from './defs';
+import type { CatalogNode, StyleKeyCondition } from './defs';
 
 /** The bounds a number is held to, on the resolved pt for a length. */
 export interface FieldBounds {
@@ -52,13 +52,18 @@ export type FieldSpec =
 export interface CatalogField {
   readonly key: string;
   readonly spec: FieldSpec;
-  /** The capability key a host must report for the key to exist;
-   * `undefined` = always on. */
-  readonly capability: string | undefined;
+  /** The capabilities a host must report for the key to have its effect, all of
+   * them; empty = always on. */
+  readonly needs: readonly string[];
   /** Whether the object is invalid without it. */
   readonly required: boolean;
   /** The value absence stands for, in wire form; `undefined` = none stated. */
   readonly initial: unknown;
+  /** What must hold for the key to do anything; `undefined` = nothing. Whether it
+   * holds is the caller's to decide, since that depends on the document. */
+  readonly condition: StyleKeyCondition | undefined;
+  /** The values that are drawn like the initial value. */
+  readonly inert: readonly string[];
 }
 
 export const OPAQUE: FieldSpec = { kind: 'opaque' };

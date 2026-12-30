@@ -217,7 +217,7 @@ describe('planResize', () => {
     ]);
   });
 
-  it('refuses a resize whose committed value would overflow', () => {
+  it('refuses a resize whose committed value is too large to write', () => {
     const hugeRead = docRead({
       'sections.body': { type: 'absolute' },
       'sections.body.items[0]': {

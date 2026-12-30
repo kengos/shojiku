@@ -12,7 +12,15 @@ const LINE_BREAK = surfaceFields({ kind: 'style' }, COMPOSITES).filter(
 );
 
 function made(key: string, spec: CatalogField['spec']): CatalogField {
-  return { key, spec, capability: undefined, required: false, initial: undefined };
+  return {
+    key,
+    spec,
+    needs: [],
+    condition: undefined,
+    inert: [],
+    required: false,
+    initial: undefined,
+  };
 }
 
 const region = () => within(screen.getByRole('region', { name: 'Keys without a word' }));

@@ -52,10 +52,10 @@ const release = vi.hoisted(() => ({
 vi.mock('@shojiku/designer-core', async (original) => {
   const core = await original<typeof import('@shojiku/designer-core')>();
   const place = (surface: StyleSurface, key: string) =>
-    surface.kind === 'span'
+    surface.kind !== 'itemStyle'
       ? `span.${key}`
       : `${surface.type}${surface.spans === true ? '+spans' : ''}.${key}`;
-  const typeOf = (surface: StyleSurface) => (surface.kind === 'item' ? surface.type : 'span');
+  const typeOf = (surface: StyleSurface) => (surface.kind === 'itemStyle' ? surface.type : 'span');
   return {
     ...core,
     valueNeeds: (choice: string, value: string) =>

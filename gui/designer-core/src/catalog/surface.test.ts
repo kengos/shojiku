@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { styleKeys } from './style';
+import type { StyleSurface } from './styleSurface';
 import { surfaceFields, surfaceKeys } from './surface';
 
 // Over the REAL committed catalog. The lists below hold the keys the engine has
@@ -94,10 +95,11 @@ describe('the style keys an item type takes', () => {
     expect(field('image', 'opacity')).toEqual({
       key: 'opacity',
       spec: { kind: 'percent' },
-      // The key's own: what the item type needs on top is `surfaceNeeds`'s.
-      capability: 'style.opacity',
+      needs: ['style.opacity', 'image.opacity'],
       required: false,
       initial: 1,
+      condition: undefined,
+      inert: [],
     });
   });
 
@@ -114,6 +116,132 @@ describe('the style keys an item type takes', () => {
   });
 });
 
+const TEXT = [
+  'fontSize',
+  'fontFamily',
+  'lineHeight',
+  'color',
+  'textAlign',
+  'verticalAlign',
+  'lineBreak',
+  'textSpacingTrim',
+  'hangingPunctuation',
+];
+const BOX = ['backgroundColor', 'borderWidth', 'borderColor', 'borderStyle', 'borderRadius'];
+const TURNED = ['writingMode', 'textOrientation', 'textCombineUpright'];
+const FACE = ['fontWeight', 'fontStyle', 'letterSpacing'];
+
+describe('the keys of a style that is on no item', () => {
+  const HEADER = [...TEXT, ...BOX, 'textOverflow', ...FACE, 'textDecoration', 'opacity', ...TURNED];
+  const ROW = [...TEXT, ...BOX, ...FACE, 'opacity', ...TURNED];
+  const MEDIA = ['textAlign', 'verticalAlign', ...BOX, 'opacity'];
+  const SURFACES: readonly (readonly [string, StyleSurface, readonly string[]])[] = [
+    [
+      'a frame',
+      { kind: 'frameStyle' },
+      [
+        ...TEXT.filter((key) => key !== 'verticalAlign'),
+        ...BOX,
+        ...FACE,
+        'overflow',
+        'opacity',
+        ...TURNED,
+      ],
+    ],
+    [
+      'the circle around a text',
+      { kind: 'markStyle' },
+      ['backgroundColor', 'borderWidth', 'borderColor', 'opacity'],
+    ],
+    [
+      'a span',
+      { kind: 'spanStyle' },
+      ['fontSize', 'fontFamily', 'color', ...FACE, 'textDecoration', 'textCombineUpright'],
+    ],
+    ['a table’s header', { kind: 'tableStyle', place: 'header' }, HEADER],
+    ['a header group', { kind: 'tableStyle', place: 'group' }, HEADER],
+    ['a table’s rows', { kind: 'tableStyle', place: 'row' }, ROW],
+    ['every other row', { kind: 'tableStyle', place: 'alternateRow' }, ROW],
+    ['a conditional style', { kind: 'tableStyle', place: 'rule' }, ROW],
+    ['a column of text', { kind: 'columnStyle', content: 'text' }, HEADER],
+    ['a column of QR codes', { kind: 'columnStyle', content: 'qr_code' }, MEDIA],
+    ['a column of images', { kind: 'columnStyle', content: 'image' }, MEDIA],
+    ['a column of cells', { kind: 'columnStyle', content: 'cell' }, [...TEXT, ...FACE, ...TURNED]],
+  ];
+
+  it.each(SURFACES)('of %s', (_, surface, keys) => {
+    expect(known(surfaceKeys(surface))).toEqual(keys);
+    expect(surfaceFields(surface, COMPOSITES).map(({ key }) => key)).toEqual(surfaceKeys(surface));
+  });
+
+  it('are a shape of their own on a line', () => {
+    const keys = surfaceKeys({ kind: 'lineStyle' });
+    expect(keys).toEqual(expect.arrayContaining(['color', 'opacity', 'style', 'width']));
+    expect(keys).not.toContain('backgroundColor');
+    const width = surfaceFields({ kind: 'lineStyle' }, COMPOSITES).find(
+      ({ key }) => key === 'width',
+    );
+    expect(width).toMatchObject({ spec: { kind: 'number', unit: 'pt' }, initial: 1 });
+  });
+
+  it.each([
+    ['a table’s header', { kind: 'tableStyle', place: 'header' }, 'backgroundColor', '#ededed'],
+    ['a header group', { kind: 'tableStyle', place: 'group' }, 'backgroundColor', '#ededed'],
+    ['a table’s rows', { kind: 'tableStyle', place: 'row' }, 'verticalAlign', 'middle'],
+    ['a column of images', { kind: 'columnStyle', content: 'image' }, 'verticalAlign', 'middle'],
+    ['the circle around a text', { kind: 'markStyle' }, 'borderWidth', 1],
+    ['a named style', { kind: 'style' }, 'borderWidth', 0],
+    ['document defaults', { kind: 'defaultsStyle' }, 'fontSize', 10],
+  ] as const)('start where the engine does on %s', (_, surface, key, initial) => {
+    const field = surfaceFields(surface, COMPOSITES).find((one) => one.key === key);
+    expect(field).toHaveProperty('initial', initial);
+  });
+});
+
+describe('what a field says of the place it is in', () => {
+  const field = (surface: StyleSurface, key: string) =>
+    surfaceFields(surface, COMPOSITES).find((one) => one.key === key);
+  const text = (spans: boolean): StyleSurface => ({ kind: 'itemStyle', type: 'text', spans });
+  const GRID: StyleSurface = { kind: 'itemStyle', type: 'char_grid' };
+  const HEADER: StyleSurface = { kind: 'tableStyle', place: 'header' };
+
+  it.each([
+    ['a text with spans', text(true), 'hangingPunctuation', { writingMode: 'vertical_rl' }],
+    ['a text without', text(false), 'hangingPunctuation', undefined],
+    ['a text without', text(false), 'textOrientation', { writingMode: 'vertical_rl' }],
+    ['a named style', { kind: 'style' }, 'textOrientation', { writingMode: 'vertical_rl' }],
+    ['a table’s header', HEADER, 'verticalAlign', { writingMode: 'horizontal_tb' }],
+  ] as const)('on %s, when %s acts', (_, surface, key, condition) => {
+    expect(field(surface, key)).toHaveProperty('condition', condition);
+  });
+
+  it.each([
+    ['a text with spans', text(true), 'textOverflow', ['shrink', 'ellipsis']],
+    ['a text without', text(false), 'textOverflow', []],
+    ['a char_grid', GRID, 'textCombineUpright', ['all']],
+  ] as const)('on %s, which values of %s do nothing', (_, surface, key, inert) => {
+    expect(field(surface, key)).toHaveProperty('inert', inert);
+  });
+
+  it.each([
+    [
+      'a column of images',
+      { kind: 'columnStyle', content: 'image' },
+      'verticalAlign',
+      ['style.verticalAlign', 'table.header.style.verticalAlign'],
+    ],
+    [
+      'a header group',
+      { kind: 'tableStyle', place: 'group' },
+      'borderRadius',
+      ['style.borderRadius', 'table.headerGroups.style.fill'],
+    ],
+    ['a line', { kind: 'lineStyle' }, 'style', ['line.style']],
+  ] as const)('on %s, every capability %s needs', (_, surface, key, needs) => {
+    expect(field(surface, key)).toHaveProperty('needs', needs);
+  });
+});
+
 describe('surfaceFields', () => {
   it('reads every Style key to a kind a control edits', () => {
     const kinds = Object.fromEntries(
@@ -122,7 +250,7 @@ describe('surfaceFields', () => {
     expect(kinds).toEqual(expect.objectContaining(KINDS));
   });
 
-  it('carries the capability, requiredness and initial value of each key', () => {
+  it('carries the needs, requiredness and initial value of each key', () => {
     const style = surfaceFields({ kind: 'defaultsStyle' }, COMPOSITES);
     expect(style.map(({ key }) => key)).toEqual(surfaceKeys({ kind: 'defaultsStyle' }));
     expect(style.find((field) => field.key === 'lineBreak')).toEqual({
@@ -132,22 +260,26 @@ describe('surfaceFields', () => {
         choice: 'LineBreak',
         values: expect.arrayContaining(['normal', 'strict', 'loose', 'anywhere']),
       },
-      capability: 'style.lineBreak',
+      needs: ['style.lineBreak'],
       required: false,
       initial: 'normal',
+      condition: undefined,
+      inert: [],
     });
-    expect(style.find((field) => field.key === 'fontSize')?.capability).toBeUndefined();
+    expect(style.find((field) => field.key === 'fontSize')?.needs).toEqual([]);
 
     const list = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES);
     const bindings = list.find((field) => field.key === 'bindings');
-    expect(bindings?.capability).toBe('binding.declarations');
+    expect(bindings?.needs).toEqual(['binding.declarations']);
     expect(bindings?.spec.kind).toBe('map');
     expect(list.find((field) => field.key === 'overflowText')).toEqual({
       key: 'overflowText',
       spec: { kind: 'text' },
-      capability: undefined,
+      needs: [],
       required: false,
       initial: '+{count}',
+      condition: undefined,
+      inert: [],
     });
     expect(surfaceFields({ kind: 'item', type: 'nope' }, COMPOSITES)).toEqual([]);
   });

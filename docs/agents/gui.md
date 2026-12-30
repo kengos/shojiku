@@ -347,20 +347,32 @@ definitions
   item type takes does nothing or less is read from the catalog as well: a key
   that acts in vertical text only, a value a character grid ignores, padding
   that moves nothing, and an `opacity` that fades only the fill and border.
+  The decoration tab of a rectangle, an image and a QR code is drawn from the
+  catalog itself: one row per style key the type takes, in the tab's sections, so
+  a key the engine adds gets a row there without a change to the Designer, in
+  「その他の設定」 / "More settings" when no section has it. Only the border keeps
+  a control of its own, the picture. A style key in the document that the border
+  picture does not edit always has a row, so it can be removed: one that does
+  nothing there, because the type does not take it or the engine lacks it, shows
+  its value, a line that says so, and the × (`panel/schema/styleFields.ts`). The
+  other types still have controls made by
+  hand, and what those have no control for they do not show.
   The keys a hand-made surface has no control for are drawn from the catalog
-  itself, in a closed 「その他の設定」 / "More settings" disclosure under the
+  too, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's
   content tab, where the `bindings:` declarations get a disclosure of their
-  own), one row per key: the label left, the control right, and only the
+  own), under the section names the decoration tab uses, a key in no section
+  last, one row per key: the label left, the control right, and only the
   data-key and format pickers and a value that cannot be changed there below
   their label. A row whose key is set has an × that removes the key, a value that
   cannot be changed there included; a required key has none. The focus then goes
   to the row's first control, to the next row's where the row went away with its
-  value, and to the disclosure's heading after the last row. An unset row shows
-  what the surface can say: nothing on a named style, which is a fragment; the
-  engine's initial value on the document defaults and a list; and, for a surface
-  that edits an item's `style`, the value the item renders with, over a line
-  that names the style, the container or the document defaults it comes from.
+  value, and to the disclosure's or the section's heading after the last row. An
+  unset row shows what the surface can say: nothing on a named style, which is a
+  fragment, but for the 0 of a corner radius; the engine's initial value on the
+  document defaults and a list; and, for a surface that edits an item's `style`,
+  the value the item renders with, over a line that names the style, the
+  container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.
   The ▲▼ of a length or a number start at the value the row shows, else at the
   engine's initial value, else at 0. A number the catalog marks as points shows

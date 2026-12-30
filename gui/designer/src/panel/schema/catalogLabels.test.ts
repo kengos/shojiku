@@ -1,7 +1,6 @@
 // The words the catalog section shows, against the catalog it lists from: every
-// key and every choice written out here has its word, and the group table puts
-// each of the keys a style disclosure lists in one group; a list declaration's
-// fields and reading scopes are worded too. A key the engine adds fails nothing:
+// key and every choice written out here has its word; a list declaration's fields
+// and reading scopes are worded too. A key the engine adds fails nothing:
 // it shows as itself until it is worded, and the gallery page lists it
 // (`unworded.ts`). Every new string is in all six catalogs.
 
@@ -9,13 +8,10 @@ import { surfaceFields, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG as CATALOG } from '../../i18n/catalog';
 import { translate } from '../../i18n/render';
-import { known, STYLE_KEY_NAMES } from '../../testkit/styleKeyNames';
+import { STYLE_KEY_NAMES } from '../../testkit/styleKeyNames';
 import { entryFields } from '../bindingsModel';
-import { INHERITED_STYLE_FIELDS } from '../defaultsModel';
-import { STYLE_FIELDS } from '../styleFieldSpecs';
 import { styleOptionLabel } from '../styleLabels';
 import { COMPOSITES } from './composites';
-import { blocksOf, FIELD_GROUPS } from './fieldGroups';
 import { hasWordIn } from './unworded';
 import { editedField } from './widgets';
 
@@ -70,7 +66,7 @@ describe('labels', () => {
           .concat(['overflowText', 'bindings'])
           .some((field) => key === `panel.field.${field}`),
     );
-    expect(added).toHaveLength(20);
+    expect(added).toHaveLength(17);
     for (const [language, catalog] of Object.entries(CATALOG)) {
       expect([language, added.filter((key) => !Object.hasOwn(catalog.chrome, key))]).toEqual([
         language,
@@ -172,59 +168,5 @@ describe('the words of an unset field', () => {
       hi: ['सेट न होने पर मान: {value}', '{source} ({value})', '{source}, {place}'],
       fil: ['Halaga kapag hindi nakatakda: {value}', '{source} ({value})', '{source}, {place}'],
     });
-  });
-});
-
-describe('the group table', () => {
-  const grouped = FIELD_GROUPS.flatMap((group) => group.keys);
-  const ownedByNamedStyle = new Set(STYLE_FIELDS.map((spec) => spec.key));
-  const ownedByDefaults = new Set(INHERITED_STYLE_FIELDS.map((spec) => spec.key));
-
-  it('places each known key a style disclosure lists in exactly one group', () => {
-    const namedStyle = STYLE_KEY_NAMES.filter((key) => !ownedByNamedStyle.has(key));
-    expect(namedStyle).toHaveLength(16);
-    expect([...grouped].sort()).toEqual([...namedStyle].sort());
-    expect(new Set(grouped).size).toBe(grouped.length);
-    const defaults = known(surfaceKeys({ kind: 'defaultsStyle' })).filter(
-      (key) => !ownedByDefaults.has(key),
-    );
-    expect(defaults).toHaveLength(7);
-    expect(defaults.filter((key) => !grouped.includes(key))).toEqual([]);
-  });
-
-  it('heads every group but the last', () => {
-    const titles = FIELD_GROUPS.flatMap((group) => group.titleKey ?? []);
-    expect(titles).toHaveLength(FIELD_GROUPS.length - 1);
-    expect(FIELD_GROUPS.at(-1)?.titleKey).toBeUndefined();
-    expect(titles.map((key) => t(key))).toEqual([
-      'Spacing & lines',
-      'Border',
-      'Vertical position & overflow',
-      'Vertical writing & line breaking',
-    ]);
-  });
-});
-
-describe('blocksOf', () => {
-  const key = (item: string) => item;
-
-  it('puts ungrouped keys first, groups in table order, and drops an empty group', () => {
-    const blocks = blocksOf(['opacity', 'overflowText', 'lineBreak', 'letterSpacing'], key);
-    expect(blocks).toEqual([
-      { titleKey: undefined, ruled: false, items: ['overflowText'] },
-      { titleKey: 'panel.schema.group.spacing', ruled: false, items: ['letterSpacing'] },
-      { titleKey: 'panel.schema.group.vertical', ruled: false, items: ['lineBreak'] },
-      { titleKey: undefined, ruled: true, items: ['opacity'] },
-    ]);
-  });
-
-  it('orders a group by the table, and rules the headless group only after another', () => {
-    expect(blocksOf(['textDecoration', 'letterSpacing'], key)[0].items).toEqual([
-      'letterSpacing',
-      'textDecoration',
-    ]);
-    expect(blocksOf(['opacity'], key)).toEqual([
-      { titleKey: undefined, ruled: false, items: ['opacity'] },
-    ]);
   });
 });

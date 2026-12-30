@@ -20,9 +20,21 @@ function unsetOr(i18n: SummaryI18n, text: string): string {
   return text === '' ? i18n.t('panel.tableSection.band.unset') : text;
 }
 
+/** The choices set among `keys`, in the reader's words. `own` answers the item's
+ * own value of a key, `''` for none. */
+export function choicesSummary(
+  i18n: SummaryI18n,
+  keys: readonly string[],
+  own: (key: string) => string,
+): string {
+  // An unset key has no word, and `joinParts` leaves it out.
+  const words = keys.map((key) => styleOptionLabel(i18n.t, key, own(key)));
+  return unsetOr(i18n, joinParts(i18n, words));
+}
+
 /** An enum key's own value, in the reader's words. */
 export function enumSummary(i18n: SummaryI18n, key: string, own: string): string {
-  return unsetOr(i18n, own === '' ? '' : styleOptionLabel(i18n.t, key, own));
+  return choicesSummary(i18n, [key], () => own);
 }
 
 /** The fill colour and whether any border side is drawn. */

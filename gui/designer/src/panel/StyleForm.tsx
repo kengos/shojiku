@@ -34,6 +34,7 @@ import { FIELD_LABEL } from '../ui/chrome';
 import { Modal } from '../ui/Modal';
 import { StyleFormFields, styleFormOwnedKeys } from './StyleFormFields';
 import { StyleNameField } from './StyleNameField';
+import { emptyWord } from './schema/keyWords';
 import { capableFields, listedFields } from './schema/listedFields';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { createStyleWithFieldsOps, updateStyleFieldsOps, type WireEdits } from './styleFieldOps';
@@ -157,7 +158,11 @@ export function StyleForm(props: StyleFormProps) {
       <SchemaDisclosure
         fields={capableFields(LISTED, capabilities)}
         values={{ ...saved, ...edits }}
-        context={{ unset: 'blank', capabilities }}
+        context={{
+          unset: 'blank',
+          capabilities,
+          emptyWord: (key) => emptyWord(t, 'Style', key),
+        }}
         onEdit={(edit) => setWire(edit.keys[0], edit.value)}
       />
 

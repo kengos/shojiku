@@ -5,7 +5,8 @@
 import { inertValues, type ReadFn } from '@shojiku/designer-core';
 import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { keyActs, VERTICAL_RL } from './typesettingModel';
+import { VERTICAL_RL } from './styleCondition';
+import { keyActs } from './typesettingModel';
 
 /** What changes in the engine's hands once this item holds spans:
  *  - `shrink` / `ellipsis` — the item's `textOverflow` (one value, so at most
@@ -20,7 +21,7 @@ export function conversionCauses(read: ReadFn, path: string): readonly Conversio
   const ctx = cascadeContext(read, path);
   const out: ConversionCause[] = [];
   const overflow = effectiveValueIn(ctx, 'textOverflow').value;
-  const inert = inertValues({ kind: 'item', type: 'text', spans: true }, 'textOverflow');
+  const inert = inertValues({ kind: 'itemStyle', type: 'text', spans: true }, 'textOverflow');
   if ((overflow === 'shrink' || overflow === 'ellipsis') && inert.includes(overflow)) {
     out.push(overflow);
   }

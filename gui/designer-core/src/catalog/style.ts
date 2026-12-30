@@ -1,7 +1,8 @@
 // The style reads over the key catalog (see `defs.ts`): which style keys a
 // surface takes, and what the engine says about each one.
 
-import { defs, itemBranch } from './defs';
+import { defs } from './defs';
+import { type StyleSurface, styleShape, surfaceNodes } from './styleSurface';
 
 /** What the engine says about one `Style` key. */
 export interface StyleKeyFacts {
@@ -38,12 +39,22 @@ export function styleKeyFacts(key: string): StyleKeyFacts | undefined {
   };
 }
 
+/** The keys a `style:` on `surface` takes: those that change what it draws, in the
+ * order the catalog lists them there. Empty for an item type that takes none or
+ * that the catalog does not know. */
+export function surfaceStyleKeys(surface: StyleSurface): readonly string[] {
+  if (surface.kind === 'style' || surface.kind === 'lineStyle') {
+    return Object.keys(styleShape(surface).properties);
+  }
+  return surfaceNodes(surface).flatMap((node) => node['x-shojiku-style-keys'] ?? []);
+}
+
 /** The style keys that change what an item of `type` draws — painted by it, or
  * inherited into what it holds — in `Style` field order. Empty for a type that
  * takes no `style:` (a `line` strokes with its own shape) or that the catalog
  * does not know. */
 export function itemStyleKeys(type: string): readonly string[] {
-  return itemBranch(type)?.['x-shojiku-style-keys'] ?? [];
+  return surfaceStyleKeys({ kind: 'itemStyle', type });
 }
 
 /** Whether `key` changes what an item of `type` draws (`itemStyleKeys`). */
@@ -53,5 +64,5 @@ export function itemTakesStyle(type: string, key: string): boolean {
 
 /** The style keys a rich-text span paints with, in `Style` field order. */
 export function spanStyleKeys(): readonly string[] {
-  return defs().Span['x-shojiku-style-keys'];
+  return surfaceStyleKeys({ kind: 'spanStyle' });
 }

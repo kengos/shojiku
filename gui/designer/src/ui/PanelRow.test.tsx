@@ -72,6 +72,31 @@ describe('PanelRow', () => {
     expect(new Set(seen.flatMap((ids) => [ids.controlId, ids.labelId])).size).toBe(4);
   });
 
+  it('puts the help after the words of the label, and names nothing with it', () => {
+    const help = <button type="button">About it</button>;
+    const { container } = render(
+      <>
+        <PanelRow label="Font size" kind="input" help={help}>
+          {({ controlId }) => <input id={controlId} type="text" />}
+        </PanelRow>
+        <PanelRow label="Lines" kind="group" help={help} note={<p>From the style</p>}>
+          {() => <button type="button">Underline</button>}
+        </PanelRow>
+      </>,
+    );
+    expect(screen.getByRole('textbox', { name: 'Font size' })).toBeTruthy();
+    const group = screen.getByRole('group', { name: 'Lines' });
+    expect(group.textContent).toBe('Underline');
+    const cells = Array.from(container.children, (row) => row.children[0]);
+    expect(cells.map((cell) => cell.textContent)).toEqual(['Font size About it', 'Lines About it']);
+    // The cell is laid out as a label alone is.
+    expect(cells.map((cell) => cell.className)).toEqual([
+      'block min-w-0 break-words text-sm text-muted',
+      'block min-w-0 break-words text-sm text-muted row-span-2',
+    ]);
+    expect(cells.map((cell) => cell.children[0].className)).toEqual(['', '']);
+  });
+
   it('puts a button for the row after its control, outside the group', () => {
     for (const wide of [false, true]) {
       const { container, unmount } = render(

@@ -22,6 +22,7 @@ function MeasureControl({
   describedBy,
   shown = '',
   unset,
+  context,
   onShown,
 }: WidgetProps) {
   const { t } = useI18n();
@@ -36,7 +37,7 @@ function MeasureControl({
       describedBy={describedBy}
       label={label}
       value={text}
-      placeholder={placeholder}
+      placeholder={placeholder ?? context.emptyWord?.(field.key)}
       unit={spec.kind === 'length' ? 'pt' : spec.unit}
       unitWhenEmpty
       unitHint={length ? t('stepper.unitHint') : undefined}

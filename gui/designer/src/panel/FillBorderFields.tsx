@@ -7,12 +7,9 @@
 import { enumValues } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
-import { FIELD_LABEL } from '../ui/chrome';
-import { BorderEditor } from './BorderEditor';
-import { readBorder } from './borderModel';
-import { readRadius } from './borderRadius';
 import { hasBorderBox } from './borderTypes';
 import { engineDefault } from './engineDefaults';
+import { ItemBorder } from './ItemBorder';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { MARK_TYPES } from './itemView';
 import { LineStyleEditor } from './LineStyleEditor';
@@ -79,18 +76,7 @@ export function FillBorderFields({
         />
       ) : null}
       {border ? (
-        <div className="mb-2">
-          <span className={FIELD_LABEL}>{t('panel.field.border')}</span>
-          <BorderEditor
-            key={path}
-            view={readBorder(controller.read, path)}
-            radius={readRadius(controller.read, path)}
-            path={path}
-            controller={controller}
-            capabilities={capabilities}
-            isTable={false}
-          />
-        </div>
+        <ItemBorder controller={controller} path={path} capabilities={capabilities} />
       ) : null}
     </>
   );

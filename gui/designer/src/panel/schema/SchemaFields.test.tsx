@@ -4,13 +4,14 @@
 // returns the text byte for byte. Values the controls cannot show stay on the
 // read-only row and survive edits around them.
 
-import { surfaceFields } from '@shojiku/designer-core';
+import { type CatalogField, surfaceFields } from '@shojiku/designer-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LiveHost } from '../../testkit/schemaHost';
 import { swatchLabel } from '../../testkit/swatchLabel';
 import { COMPOSITES } from './composites';
 import type { FieldEdit } from './fieldEdit';
+import { SchemaFields } from './SchemaFields';
 
 const STYLE = surfaceFields({ kind: 'style' }, COMPOSITES);
 
@@ -545,6 +546,31 @@ describe('text', () => {
   });
 });
 
+describe('a key without effect', () => {
+  const without = (key: string) => ({ ...fields(key)[0], editable: false });
+
+  it('has a row for its value only, and keeps it through an edit beside it', () => {
+    const src = source('lineBreak: strict');
+    render(
+      <LiveHost
+        source={src}
+        fields={[without('lineBreak'), without('opacity'), ...fields('letterSpacing')]}
+      />,
+    );
+    const row = screen.getByRole('group', {
+      name: 'Line-break rules',
+      description: 'This setting has no effect here.',
+    });
+    expect(row.textContent).toBe('strict');
+    expect(screen.queryByText('Opacity')).toBeNull();
+    blur('Letter spacing', '1');
+    expect(changed(src)).toEqual(['    letterSpacing: 1']);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Line-break rules' }));
+    expect(changed(src)).toEqual(['    letterSpacing: 1', '    lineBreak: strict']);
+    expect(document.activeElement).toBe(screen.getByLabelText('Letter spacing'));
+  });
+});
+
 describe('layout', () => {
   /** The labels in each row that places its control beside the label. */
   function rows(container: HTMLElement): (string | null)[][] {
@@ -553,37 +579,58 @@ describe('layout', () => {
     );
   }
 
-  it('given opacity, lineBreak, letterSpacing, they come in the order letter spacing, line break, opacity, one per row', () => {
+  it('puts one field per row, in the order given', () => {
+    const [letterSpacing, lineBreak, opacity] = fields('letterSpacing', 'lineBreak', 'opacity');
     const { container } = render(
-      <LiveHost source={source()} fields={fields('opacity', 'lineBreak', 'letterSpacing')} />,
+      <LiveHost source={source()} fields={[opacity, letterSpacing, lineBreak]} />,
     );
-    expect(rows(container)).toEqual([['Letter spacing'], ['Line-break rules'], ['Opacity']]);
+    expect(rows(container)).toEqual([['Opacity'], ['Letter spacing'], ['Line-break rules']]);
     expect(
       Array.from(container.querySelectorAll('input, select'), (control) => control.id),
     ).toEqual(
-      ['Letter spacing', 'Line-break rules', 'Opacity'].map(
+      ['Opacity', 'Letter spacing', 'Line-break rules'].map(
         (label) => screen.getByLabelText(label).id,
       ),
     );
+    expect(container.querySelector('.border-t')).toBeNull();
   });
 
-  it('heads each group and rules the last group', () => {
+  it('draws the blocks a layout makes of the fields that have a row', () => {
+    const bindings: CatalogField = {
+      ...fields('opacity')[0],
+      key: 'bindings',
+      spec: { kind: 'map', entry: [] },
+    };
+    const asked: string[][] = [];
     const { container } = render(
       <LiveHost
-        source={source()}
-        fields={fields(
-          'opacity',
-          'lineBreak',
-          'textSpacingTrim',
-          'letterSpacing',
-          'textDecoration',
+        source={source('opacity: 0.5', 'lineBreak: strict')}
+        fields={[...fields('lineBreak', 'opacity', 'letterSpacing'), bindings]}
+        section={(props) => (
+          <SchemaFields
+            {...props}
+            layout={(shown) => {
+              asked.push(shown.map((field) => field.key));
+              const [letterSpacing, lineBreak, opacity] = shown;
+              return [
+                { titleKey: 'panel.itemSection.text.title', fields: [opacity, letterSpacing] },
+                { ruled: true, fields: [lineBreak] },
+              ];
+            }}
+          />
         )}
       />,
     );
-    expect(screen.getByText('Spacing & lines')).toBeTruthy();
-    expect(screen.getByText('Vertical writing & line breaking')).toBeTruthy();
-    expect(screen.queryByText('Border')).toBeNull();
-    expect(container.querySelectorAll('.border-t')).toHaveLength(1);
+    expect(asked[0]).toEqual(['letterSpacing', 'lineBreak', 'opacity']);
+    expect(rows(container)).toEqual([['Opacity'], ['Letter spacing'], ['Line-break rules']]);
+    const [first, second] = Array.from(
+      container.querySelectorAll('[data-field-row]:first-of-type'),
+      (row) => row.parentElement as HTMLElement,
+    );
+    expect(first.firstElementChild?.textContent).toBe('Text');
+    expect(first.className).toBe('');
+    expect(second.className).toContain('border-t');
+    expect(second.firstElementChild?.hasAttribute('data-field-row')).toBe(true);
   });
 
   it('names the two decoration boxes and a colour swatch as groups', () => {

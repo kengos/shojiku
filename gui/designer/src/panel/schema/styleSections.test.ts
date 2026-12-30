@@ -1,0 +1,56 @@
+// The section table against the style keys the catalog is known to have, and how
+// a list of fields is laid out by it.
+
+import { surfaceKeys } from '@shojiku/designer-core';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_CATALOG as CATALOG } from '../../i18n/catalog';
+import { known, STYLE_KEY_NAMES } from '../../testkit/styleKeyNames';
+import { STYLE_SECTIONS, sectionsOf } from './styleSections';
+
+const field = (key: string) => ({ key });
+
+describe('the section table', () => {
+  const placed = STYLE_SECTIONS.flatMap((section) => section.keys);
+
+  it('has each known style key in exactly one section', () => {
+    expect([...placed].sort()).toEqual([...STYLE_KEY_NAMES].sort());
+    const listed = known(surfaceKeys({ kind: 'defaultsStyle' }));
+    expect(listed.length).toBeGreaterThan(0);
+    expect(listed.filter((key) => !placed.includes(key))).toEqual([]);
+  });
+
+  it('titles the sections in this order', () => {
+    const { chrome } = CATALOG.en;
+    expect(STYLE_SECTIONS.map(({ id, titleKey }) => [id, chrome[titleKey]])).toEqual([
+      ['text', 'Text'],
+      ['typesetting', 'Vertical text & line breaks'],
+      ['overflow', 'Overflow'],
+      ['fill', 'Fill and border'],
+      ['opacity', 'Opacity'],
+    ]);
+  });
+});
+
+describe('sectionsOf', () => {
+  it('puts each field in its section, a key in none in the rest, and drops an empty section', () => {
+    const [textGlow, overflow, color] = ['textGlow', 'overflow', 'color'].map(field);
+    expect(sectionsOf([textGlow, overflow, color])).toEqual({
+      sections: [
+        { id: 'text', titleKey: 'panel.itemSection.text.title', fields: [color] },
+        { id: 'overflow', titleKey: 'panel.itemSection.overflow.title', fields: [overflow] },
+      ],
+      rest: [textGlow],
+    });
+  });
+
+  it('orders a section by the table and the rest as they came', () => {
+    const { sections, rest } = sectionsOf(
+      ['zeta', 'verticalAlign', 'alpha', 'fontSize', 'letterSpacing'].map(field),
+    );
+    expect(sections.map(({ fields }) => fields.map(({ key }) => key))).toEqual([
+      ['fontSize', 'letterSpacing', 'verticalAlign'],
+    ]);
+    expect(rest.map(({ key }) => key)).toEqual(['zeta', 'alpha']);
+    expect(sectionsOf([])).toEqual({ sections: [], rest: [] });
+  });
+});

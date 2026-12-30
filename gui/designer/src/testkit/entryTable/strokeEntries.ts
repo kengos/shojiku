@@ -46,6 +46,14 @@ export const STROKE_ENTRIES: readonly Entry[] = [
   edgePen('bottom', 'Bottom border'),
   edgePen('left', 'Left border'),
   stroke('Style.borderRadius', 'item corners', RECT, ['Style'], 'Corner radius', ['borderRadius']),
+  stroke(
+    'Style.borderRadius',
+    'text corners',
+    '{ type: text, text: a }',
+    ['Style', 'Fill and border'],
+    'Corner radius',
+    ['borderRadius'],
+  ),
   stroke('Style.borderWidth', 'shape outline', '{ type: ellipse }', ['Style'], 'Line width', [
     'borderWidth',
   ]),

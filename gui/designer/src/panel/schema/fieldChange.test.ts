@@ -10,7 +10,7 @@ import { BOOLEAN, ENUM, TEXT } from './scalarControls';
 import type { Shown, Widget } from './widgetTypes';
 
 function field(key: string, spec: CatalogField['spec'], required = false): CatalogField {
-  return { key, spec, capability: undefined, required, initial: undefined };
+  return { key, spec, needs: [], condition: undefined, inert: [], required, initial: undefined };
 }
 
 const SPACING = field('letterSpacing', {

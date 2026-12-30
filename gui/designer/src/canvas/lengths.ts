@@ -35,10 +35,10 @@ const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|cm|in|pt)?$/;
 const UNIT_DECIMALS: Record<SizeUnit, number> = { mm: 1, cm: 2, in: 2, pt: 1 };
 const NUMBER_DECIMALS = 2;
 
-/** The plain digits of a number the Designer computed, as its fields read a
+/** The plain digits of a number the Designer computed, as `readLength` reads a
  * numeral back. `String` spells a magnitude under 1e-6 or from 1e21 with an
- * exponent, which no field reads: one too small for plain digits is `'0'`, one
- * too large, or not finite, is `null`. */
+ * exponent, which `readLength` refuses: one too small for plain digits is `'0'`,
+ * one too large, or not finite, is `null`. */
 export function plainNumeral(value: number): string | null {
   const text = String(value);
   if (/^-?\d+(?:\.\d+)?$/.test(text)) {

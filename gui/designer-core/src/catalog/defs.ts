@@ -68,15 +68,33 @@ export interface ItemBranch extends ObjectNode {
   };
 }
 
+/** A shape that writes a `style:`, or two. */
+interface StyledShape<K extends string = 'style'> {
+  readonly properties: Readonly<Record<K, CatalogNode>>;
+}
+
 /** The shapes the reads name directly. The engine's own tests hold that the
  * catalog carries each, with these keywords on them. */
 interface Defs {
   readonly Style: ObjectNode;
+  readonly LineStyle: ObjectNode;
   readonly Item: { readonly oneOf: readonly ItemBranch[] };
-  readonly Span: CatalogNode & { readonly 'x-shojiku-style-keys': readonly string[] };
-  readonly TextMark: { readonly 'x-shojiku-initial-overrides': Readonly<Record<string, unknown>> };
-  readonly TemplateDefaults: {
-    readonly properties: { readonly style: { readonly 'x-shojiku-style-keys': readonly string[] } };
+  readonly Span: CatalogNode;
+  readonly TextMark: CatalogNode & {
+    readonly 'x-shojiku-initial-overrides': Readonly<Record<string, unknown>>;
+  };
+  readonly ContainerItem: CatalogNode;
+  readonly TemplateDefaults: StyledShape;
+  readonly TableHeaderSpec: StyledShape;
+  readonly HeaderGroup: StyledShape;
+  readonly RowSpec: StyledShape<'style' | 'alternateStyle'>;
+  readonly RowConditionalStyle: StyledShape;
+  readonly Column: StyledShape<'style' | 'cell'> & {
+    readonly properties: {
+      readonly type: {
+        readonly 'x-shojiku-style-when': Readonly<Record<'qr_code' | 'image', CatalogNode>>;
+      };
+    };
   };
 }
 
@@ -94,25 +112,6 @@ export function itemBranch(type: string): ItemBranch | undefined {
 /** The item `type:` values the catalog lists, in its `Item.oneOf` order. */
 export function itemTypes(): readonly string[] {
   return defs().Item.oneOf.map((branch) => branch.properties.type.const);
-}
-
-/** What a `style:` is written on: an item, where `spans` says that a text holds
- * at least one span, or one span of a text. */
-export type StyleSurface =
-  | { readonly kind: 'item'; readonly type: string; readonly spans?: boolean }
-  | { readonly kind: 'span' };
-
-/** The nodes whose keywords narrow the style keys of `surface`. A text with
- * spans has two: what the catalog says of the `spans` key is about the text's
- * own `style:` once it holds one. Empty for an item type the catalog does not
- * know. */
-export function surfaceNodes(surface: StyleSurface): readonly CatalogNode[] {
-  if (surface.kind === 'span') {
-    return [defs().Span];
-  }
-  const branch = itemBranch(surface.type);
-  const spans = surface.spans === true ? branch?.properties.spans : undefined;
-  return [branch, spans].filter((node) => node !== undefined);
 }
 
 /** `map[key]`, or `undefined` for a key the map does not have itself (an object

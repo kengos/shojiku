@@ -3,7 +3,8 @@
 // condition holds for one item is the caller's to decide, since that depends on
 // the document.
 
-import { defs, ownEntry, type StyleKeyCondition, type StyleSurface, surfaceNodes } from './defs';
+import { ownEntry, type StyleKeyCondition } from './defs';
+import { type StyleSurface, styleShape, surfaceNodes } from './styleSurface';
 
 /** What must hold for `key` in the `style:` of `surface` to do anything;
  * `undefined` where it always does something. The writing mode named is the one
@@ -19,7 +20,7 @@ export function styleKeyCondition(
   const here = surfaceNodes(surface).flatMap(
     (node) => ownEntry(node['x-shojiku-style-effective-when'], key) ?? [],
   );
-  return here[0] ?? ownEntry(defs().Style.properties, key)?.['x-shojiku-effective-when'];
+  return here[0] ?? ownEntry(styleShape(surface).properties, key)?.['x-shojiku-effective-when'];
 }
 
 /** The values of `key` that `surface` draws like the key's initial value. One

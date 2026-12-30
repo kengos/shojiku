@@ -251,7 +251,7 @@ const CONTROLS: readonly (readonly [
       <BorderPen
         pen={{ width: 1, color: '', style: 'solid' }}
         setPen={none}
-        capabilities={['style.borderStyle']}
+        capabilities={['style.border', 'style.borderStyle']}
       />
     ),
     select('Line type'),

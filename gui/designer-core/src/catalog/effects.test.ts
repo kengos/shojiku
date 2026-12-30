@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itemTypes, type StyleSurface } from './defs';
+import { itemTypes } from './defs';
 import {
   decorationOnly,
   ignoresPadding,
@@ -7,12 +7,13 @@ import {
   notInherited,
   styleKeyCondition,
 } from './effects';
+import type { StyleSurface } from './styleSurface';
 
 // Over the REAL committed catalog: each answer below is one the engine states,
 // spelled out here.
-const item = (type: string): StyleSurface => ({ kind: 'item', type });
-const SPANS: StyleSurface = { kind: 'item', type: 'text', spans: true };
-const SPAN: StyleSurface = { kind: 'span' };
+const item = (type: string): StyleSurface => ({ kind: 'itemStyle', type });
+const SPANS: StyleSurface = { kind: 'itemStyle', type: 'text', spans: true };
+const SPAN: StyleSurface = { kind: 'spanStyle' };
 const VERTICAL = { writingMode: 'vertical_rl' };
 
 describe('styleKeyCondition', () => {

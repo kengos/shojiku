@@ -41,12 +41,15 @@ export function objectFields(
 ): readonly CatalogField[] {
   return keys.map((key) => {
     const child = node.properties[key];
+    const capability = child['x-shojiku-capability'];
     return {
       key,
       spec: specAt(child, composites, depth),
-      capability: child['x-shojiku-capability'],
+      needs: capability === undefined ? [] : [capability],
       required: isRequired(node, key),
       initial: child['x-shojiku-initial'],
+      condition: child['x-shojiku-effective-when'],
+      inert: [],
     };
   });
 }

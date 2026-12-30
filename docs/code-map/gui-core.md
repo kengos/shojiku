@@ -232,11 +232,15 @@ files and `e2e/` excluded, with NO waiver list.
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
-    node, `undefined` for an unknown or prototype-only name), `isRequired(node, key)`, `surfaceNodes(surface)`
-    (the nodes whose keywords narrow the style keys of a `StyleSurface` = an
-    item of a `type`, with `spans: true` for a text that holds at least one, or
-    a `span`; a text with spans has two, the item's and its `spans` key's) and
+    node, `undefined` for an unknown or prototype-only name), `isRequired(node, key)` and
     `ownEntry(map, key)` (an own key of a keyword's map, else `undefined`).
+  - `styleSurface.ts` — `StyleSurface`, every place a `style:` is written:
+    `style` / `defaultsStyle` / `itemStyle` of a `type`, with `spans` /
+    `frameStyle` / `markStyle` / `lineStyle` / `spanStyle` / `tableStyle` of a
+    `place` / `columnStyle` of a `content`; `styleShape(surface)`, the shape that
+    defines its keys (`LineStyle` for a line, else `Style`), and
+    `surfaceNodes(surface)`, the nodes whose keywords narrow them (a text with
+    spans has two, the item's and its `spans` key's).
   - `enumValues.ts` — `enumValues(name)`: the values of one of the engine's
     choices (a `$defs` name such as `TextAlign`), in the catalog's order,
     however the shape is written (one `enum`, a `const` per value, or a mix);
@@ -262,7 +266,8 @@ files and `e2e/` excluded, with NO waiver list.
     product is held, and its maximum). What is inside a list or a map is not
     read. An unknown shape or key has no limit, never a throw.
   - `initials.ts` — what an unset key means, for the same shapes:
-    `keyInitial(shape, key)`; plus
+    `keyInitial(shape, key)`; plus `surfaceInitial(surface, key)` (the value a style key starts at on any
+    `StyleSurface`; internal to `catalog/`),
     `itemStyleInitial(type, key)` (the value an item type starts a style key at:
     its own override, `undefined` where that is `null`, else the `Style` value),
     `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item
@@ -284,8 +289,7 @@ files and `e2e/` excluded, with NO waiver list.
     `x-shojiku-effective-when` on the `Style` key; `undefined` = always acts;
     whether it holds for one item is the caller's), `inertValues(surface, key)`,
     `decorationOnly(surface)`, `notInherited(surface)` (lists, empty for an
-    unknown name) and `ignoresPadding(surface)`. `StyleSurface` as in
-    `support.ts`.
+    unknown name) and `ignoresPadding(surface)`.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:
@@ -311,21 +315,20 @@ files and `e2e/` excluded, with NO waiver list.
     recursive shapes (a data definition's `properties` map) as `opaque`; an
     empty enum is `opaque` too, and an `integer` reads as `number`. An `enum`
     behind a `$ref` keeps its `$defs` name as `choice`, for `valueNeeds`.
-    `CatalogField` = `{key, spec, capability, required, initial}`.
+    `CatalogField` = `{key, spec, needs, required, initial, condition,
+    inert}`: `needs` every capability the key needs there, `condition` when it
+    acts, `inert` its values that are drawn like the initial one.
     `fieldSpec` itself is internal to `catalog/` — callers get each spec
     from `surfaceFields`.
   - `surface.ts` — **`surfaceKeys(surface)` / `surfaceFields(surface,
     composites)`**: the catalog half of a "more settings" section's list
-    (`CatalogSurface` = `style` — every `Style` key / `defaultsStyle` — the
-    `defaults.style` `x-shojiku-style-keys` / `item` of a `type` — its own
-    keys less the structural set `type`/`id`/`box`/`style`/`styleNames`/
-    `visible`/`data` / `itemStyle` of a `type` — the `Style` keys it takes,
-    each `initial` what `itemStyleInitial` answers; no designer surface asks for
-    it yet).
-    `capability` is the key's own (`surfaceNeeds` has what the type needs on
-    top). The keys a hand-made control already owns are the
-    caller's to take away; no capability filtering here (both live in the
-    designer's `panel/schema/listedFields.ts`).
+    (`CatalogSurface` = `StyleSurface`, or `item` of a `type` — its own keys
+    less the structural set `type`/`id`/`box`/`style`/`styleNames`/`visible`/
+    `data`). For a `StyleSurface`, `surfaceStyleKeys` (`style.ts`) has its keys
+    and `surfaceInitial` (`initials.ts`) where it starts one; each field carries
+    what `support.ts` and `effects.ts` answer for it. The keys a hand-made
+    control already owns are the caller's to take away; no capability filtering
+    here (both live in the designer's `panel/schema/listedFields.ts`).
 - `scripts/normalize-examples.ts` — the `normalize:examples` one-shot:
   rewrites every `examples/*/*/templates.yml` to the
   `serializeTemplate` fixed point.

@@ -12,7 +12,9 @@ import { BindingCard } from './BindingCard';
 const MAP: CatalogField = {
   key: 'bindings',
   spec: { kind: 'map', entry: [] },
-  capability: undefined,
+  needs: [],
+  condition: undefined,
+  inert: [],
   required: false,
   initial: undefined,
 };
