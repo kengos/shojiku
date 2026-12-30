@@ -1,6 +1,7 @@
 // What the panel says about one key of one shape, where the key catalog has no
 // word of its own for it.
 
+import type { CatalogField } from '@shojiku/designer-core';
 import { choiceLabel } from '../../i18n/choiceLabel';
 import { styleOptionLabel, type Translate } from '../styleLabels';
 import { scalarText } from './fieldEdit';
@@ -74,10 +75,18 @@ export function choiceWord(t: Translate, shape: string, key: string, value: stri
   return prefix === undefined ? styleOptionLabel(t, key, value) : choiceLabel(t, prefix, value);
 }
 
-/** What a summary says of a key that is set: a choice in its word, a number after
- * the key's label, and the label alone for a value that is no text. */
-export function settingWord(t: Translate, shape: string, key: string, value: unknown): string {
-  return typeof value === 'string'
-    ? choiceWord(t, shape, key, value)
-    : `${fieldLabel(t, shape, key)} ${scalarText(value) ?? ''}`.trim();
+/** What a summary says of a key that is set: a choice in its word; any other value
+ * after the key's label, a boolean as `true` or `false`; and the label alone for a
+ * value that is no scalar. */
+export function settingWord(
+  t: Translate,
+  shape: string,
+  { key, spec }: CatalogField,
+  value: unknown,
+): string {
+  if (spec.kind === 'enum' && typeof value === 'string') {
+    return choiceWord(t, shape, key, value);
+  }
+  const text = typeof value === 'boolean' ? String(value) : (scalarText(value) ?? '');
+  return `${fieldLabel(t, shape, key)} ${text}`.trim();
 }

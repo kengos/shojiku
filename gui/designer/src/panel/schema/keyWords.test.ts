@@ -1,7 +1,8 @@
 // Tests for keyWords.ts: the words of one key of one shape.
 
+import type { CatalogField } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { choiceWord, emptyWord, helpOf, noteOf } from './keyWords';
+import { choiceWord, emptyWord, helpOf, noteOf, settingWord } from './keyWords';
 
 const t = (key: string) => key;
 
@@ -39,6 +40,22 @@ describe('helpOf', () => {
 
   it('is nothing for the same key of another shape', () => {
     expect(helpOf(t, 'Binding', 'format')).toBeUndefined();
+  });
+});
+
+describe('settingWord', () => {
+  it('is the label alone for a value that is no scalar', () => {
+    const field: CatalogField = {
+      key: 'dashes',
+      spec: { kind: 'text' },
+      needs: [],
+      required: false,
+      initial: undefined,
+      condition: undefined,
+      inert: [],
+      below: [],
+    };
+    expect(settingWord(t, 'LineStyle', field, [2, 1])).toBe('dashes');
   });
 });
 

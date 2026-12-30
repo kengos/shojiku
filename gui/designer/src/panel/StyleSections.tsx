@@ -79,6 +79,7 @@ export function StyleSections(props: ItemPanelProps) {
           path,
           type,
           shape: context.shape,
+          fields,
           values,
           value: (key) => effectiveValueIn(cascade, key),
           unshown: hasUnshown(fields, values, context),

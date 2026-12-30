@@ -293,11 +293,14 @@ describe('a line', () => {
     ['style: dashed, color: "#112233", width: 2', '2pt · #112233 · Dashed'],
     ['cap: round', 'round'],
     ['taper: 2', 'taper 2'],
-    ['mirrored: true', 'mirrored'],
+    ['gap: 2mm', 'gap 2mm'],
+    ['mirrored: true', 'mirrored true'],
+    ['mirrored: false', 'mirrored false'],
   ])('says every key its rows show as set while closed: %s', (style, summary) => {
     addCatalogKey(['LineStyle'], 'cap', { enum: ['butt', 'round'] });
     addCatalogKey(['LineStyle'], 'taper', { type: 'number' });
     addCatalogKey(['LineStyle'], 'mirrored', { type: 'boolean' });
+    addCatalogKey(['LineStyle'], 'gap', { $ref: '#/$defs/Length' });
     expect(open(item(style)).closed[0]).toEqual(['Line', summary]);
   });
 

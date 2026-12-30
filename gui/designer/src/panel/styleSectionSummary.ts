@@ -2,7 +2,7 @@
 // and of its border or its one outline those of a named style too, in the words
 // the panel's other sections use.
 
-import type { ReadFn } from '@shojiku/designer-core';
+import type { CatalogField, ReadFn } from '@shojiku/designer-core';
 import type { EffectiveValue } from '../toolbar/effective';
 import { hasBorderBox } from './borderTypes';
 import {
@@ -27,6 +27,8 @@ export interface SummarisedItem {
   readonly type: string;
   /** The shape its style keys are of (`SchemaContext`). */
   readonly shape: string;
+  /** The fields of the section's rows, in display order. */
+  readonly fields: readonly CatalogField[];
   /** The keys of its own style. */
   readonly values: FieldValues;
   /** What a style key is in effect with. */
@@ -37,17 +39,13 @@ export interface SummarisedItem {
 
 /** The stroke of a line: every key of the section it sets, since a key the engine
  * adds to a line is one of them. */
-function lineOf(
-  { t }: SummaryI18n,
-  { shape, values, value }: SummarisedItem,
-  keys: readonly string[],
-): Stroke {
+function lineOf({ t }: SummaryI18n, { shape, fields, values, value }: SummarisedItem): Stroke {
   return {
     width: value('width').value,
     color: value('color').value,
-    others: keys
-      .filter((key) => key !== 'width' && key !== 'color' && isSet(values, key))
-      .map((key) => settingWord(t, shape, key, valueAt(values, key))),
+    others: fields
+      .filter(({ key }) => key !== 'width' && key !== 'color' && isSet(values, key))
+      .map((field) => settingWord(t, shape, field, valueAt(values, field.key))),
     fill: '',
   };
 }
@@ -94,7 +92,7 @@ export function styleSectionSummary(
     case 'fill':
       return hasBorderBox(type)
         ? fillSectionSummary(i18n, read, path, type, own('backgroundColor'))
-        : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item, keys) : outlineOf(i18n, item));
+        : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item) : outlineOf(i18n, item));
     case 'opacity':
       return opacitySummary(i18n, own('opacity'));
     case 'typesetting':
