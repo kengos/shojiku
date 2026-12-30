@@ -18,8 +18,8 @@ import { type FieldEdit, type FieldValues, fieldEditOp, valueAt } from './fieldE
 import { offeredFields } from './fieldOffer';
 import { ownEditorKeys, sectionKeys, wideRow } from './keyPlaces';
 import { helpOf, noteOf } from './keyWords';
-import { SchemaDisclosure } from './SchemaDisclosure';
-import { SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { SchemaDisclosure, type SchemaDisclosureProps } from './SchemaDisclosure';
+import { SchemaFields } from './SchemaFields';
 import type { SchemaContext } from './widgetTypes';
 
 /** The object the rows edit: `base` are the keys from the node at `path` down to
@@ -30,7 +30,7 @@ export interface KeyTarget {
   readonly base: readonly string[];
 }
 
-export interface KeyRowsProps extends Pick<SchemaFieldsProps, 'fallbackFocus'> {
+export interface KeyRowsProps extends Pick<SchemaDisclosureProps, 'fallbackFocus' | 'titleKeys'> {
   readonly target: KeyTarget;
   /** The rows of this section (`sectionKeys`); without it, those of the keys that
    * are in no section and have no editor, in 「その他の設定」. */
@@ -45,6 +45,7 @@ export function KeyRows({
   controller,
   capabilities,
   fallbackFocus,
+  titleKeys,
 }: KeyRowsProps) {
   const { t } = useI18n();
   const { surface, path, base } = target;
@@ -94,6 +95,7 @@ export function KeyRows({
       context={context}
       onEdit={onEdit}
       fallbackFocus={fallbackFocus}
+      titleKeys={titleKeys}
       footer={notes.map((note) => (
         <p key={note} className="m-0 mt-1 text-xs text-muted">
           {note}

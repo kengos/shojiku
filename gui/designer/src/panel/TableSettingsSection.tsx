@@ -38,10 +38,19 @@ export interface TableSettingsContext {
   readonly onSelectPath?: (path: string) => void;
 }
 
-/** The parts of a table whose further keys go under its row heights. */
+/** The parts of a table whose further keys go under its row heights, each with the
+ * title that tells its settings from the other's. */
 const PARTS = [
-  ['row', 'RowSpec'],
-  ['header', 'TableHeaderSpec'],
+  {
+    part: 'row',
+    shape: 'RowSpec',
+    titleKeys: { plain: 'panel.schema.more.row', set: 'panel.schema.moreSet.row' },
+  },
+  {
+    part: 'header',
+    shape: 'TableHeaderSpec',
+    titleKeys: { plain: 'panel.schema.more.header', set: 'panel.schema.moreSet.header' },
+  },
 ] as const;
 
 /** The 「Rows and cells」 section's body: the row heights (behind
@@ -67,12 +76,13 @@ export function TableRowsBody({ context }: { readonly context: TableSettingsCont
         onCommit={(raw) => applyPanelOp(controller, cellPaddingOp(path, view.cellPadding, raw))}
         onStep={(dir) => applyPanelOp(controller, cellPaddingStepOp(path, view.cellPadding, dir))}
       />
-      {PARTS.map(([part, shape]) => (
+      {PARTS.map(({ part, shape, titleKeys }) => (
         <KeyRows
           key={part}
           target={{ surface: { kind: 'shape', shape }, path, base: [part] }}
           controller={controller}
           capabilities={capabilities}
+          titleKeys={titleKeys}
           // Asked after a click on a row, so the section is mounted.
           fallbackFocus={() => firstControl(body.current as HTMLDivElement)}
         />

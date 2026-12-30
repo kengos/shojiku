@@ -128,14 +128,16 @@ describe('a key the engine adds to a part of a table', () => {
   const table = (rest: string) =>
     flowDocument(`{ type: table, data: { key: rows }, columns: [ { label: A } ]${rest} }`);
 
-  it.each([
-    ['row', 'RowSpec'],
-    ['header', 'TableHeaderSpec'],
-  ])('has one row for its %s, which writes it there', (part, shape) => {
+  const PARTS = [
+    ['row', 'RowSpec', 'More settings for body rows'],
+    ['header', 'TableHeaderSpec', 'More settings for the header row'],
+  ] as const;
+
+  it.each(PARTS)('has one row for its %s, which writes it there', (part, shape, title) => {
     addCatalogKey([shape], 'shade', SHADE);
     render(<Panel text={table('')} />);
     press(/^Rows and cells/);
-    press('More settings');
+    press(title);
     const [row, ...others] = screen.getAllByLabelText('shade');
     expect(others).toEqual([]);
     fireEvent.change(row, { target: { value: 'hard' } });
@@ -144,11 +146,30 @@ describe('a key the engine adds to a part of a table', () => {
     expect(doc()).toBe(table(''));
   });
 
+  it('tells the settings of the rows, of the header row and of the table apart by title', () => {
+    for (const place of [['RowSpec'], ['TableHeaderSpec'], itemShape('table')]) {
+      addCatalogKey(place, 'shade', SHADE);
+    }
+    render(<Panel text={table(', row: { shade: soft }, header: { shade: hard }')} />);
+    press(/^Rows and cells/);
+    const titles = screen
+      .getAllByRole('button', { name: /^More settings/ })
+      .map((button) => button.textContent);
+    expect(titles).toEqual([
+      'More settings for body rows (1 set)',
+      'More settings for the header row (1 set)',
+      'More settings',
+    ]);
+    press('More settings for the header row (1 set)');
+    press('Clear shade');
+    expect(doc()).toBe(table(', row: { shade: soft }'));
+  });
+
   it('keeps the other keys of the part, and gives the focus to the section', () => {
     addCatalogKey(['RowSpec'], 'shade', { ...SHADE, 'x-shojiku-capability': 'row.shade' });
     render(<Panel text={table(', row: { height: 20, shade: soft }')} capabilities={['table']} />);
     press(/^Rows and cells/);
-    press('More settings (1 set)');
+    press('More settings for body rows (1 set)');
     press('Clear shade');
     expect(doc()).toBe(table(', row: { height: 20 }'));
     const section = screen.getByLabelText('Cell padding').closest('section') as HTMLElement;

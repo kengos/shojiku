@@ -18,7 +18,12 @@ export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'layout'>
   /** A note under the fields, shown while open (what a listed key does when
    * the label alone cannot say it). */
   readonly footer?: ReactNode;
+  /** The strings of the title, where another disclosure stands beside this one:
+   * `plain`, and `set` with the number of values set (`n`). */
+  readonly titleKeys?: { readonly plain: string; readonly set: string };
 }
+
+const MORE = { plain: 'panel.schema.more', set: 'panel.schema.moreSet' };
 
 /** The style sections under their headings, then the keys in none, set apart by a
  * rule: they are not of the section above them. */
@@ -29,6 +34,7 @@ function sectionBlocks(fields: readonly CatalogField[]): readonly FieldBlock[] {
 
 export function SchemaDisclosure({
   footer = null,
+  titleKeys = MORE,
   fallbackFocus,
   ...props
 }: SchemaDisclosureProps) {
@@ -50,9 +56,7 @@ export function SchemaDisclosure({
         buttonRef={heading}
         open={open}
         bodyId={bodyId}
-        title={
-          open || count === 0 ? t('panel.schema.more') : t('panel.schema.moreSet', { n: count })
-        }
+        title={open || count === 0 ? t(titleKeys.plain) : t(titleKeys.set, { n: count })}
         onToggle={() => setOpen(!open)}
       />
       {open ? (

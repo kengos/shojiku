@@ -912,6 +912,10 @@ export const fil: LanguageCatalog = {
     'panel.field.bindings': 'Mga merge field',
     'panel.schema.more': 'Iba pang setting',
     'panel.schema.moreSet': 'Iba pang setting ({n, number} nakatakda)',
+    'panel.schema.more.row': 'Iba pang setting ng mga hanay ng katawan',
+    'panel.schema.moreSet.row': 'Iba pang setting ng mga hanay ng katawan ({n, number} nakatakda)',
+    'panel.schema.more.header': 'Iba pang setting ng header na hanay',
+    'panel.schema.moreSet.header': 'Iba pang setting ng header na hanay ({n, number} nakatakda)',
     'panel.schema.readOnly.sides': 'May sariling border ang bawat gilid. Hindi ito mababago rito.',
     'panel.schema.readOnly.value':
       'May value ang setting na ito na hindi maipapakita o mababago rito.',

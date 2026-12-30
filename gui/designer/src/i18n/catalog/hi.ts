@@ -870,6 +870,10 @@ export const hi: LanguageCatalog = {
     'panel.field.bindings': 'मर्ज फ़ील्ड',
     'panel.schema.more': 'अन्य सेटिंग्स',
     'panel.schema.moreSet': 'अन्य सेटिंग्स ({n, number} सेट)',
+    'panel.schema.more.row': 'मुख्य पंक्तियों की अन्य सेटिंग्स',
+    'panel.schema.moreSet.row': 'मुख्य पंक्तियों की अन्य सेटिंग्स ({n, number} सेट)',
+    'panel.schema.more.header': 'शीर्ष पंक्ति की अन्य सेटिंग्स',
+    'panel.schema.moreSet.header': 'शीर्ष पंक्ति की अन्य सेटिंग्स ({n, number} सेट)',
     'panel.schema.readOnly.sides': 'हर किनारे का अपना बॉर्डर है। इसे यहाँ बदला नहीं जा सकता।',
     'panel.schema.readOnly.value':
       'इस सेटिंग में ऐसा मान है जिसे यहाँ न दिखाया जा सकता है, न बदला जा सकता है।',

@@ -2568,7 +2568,7 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `{ surface, path, base }`, `base` the keys from the node down to the object
   (`['row']` under a table). With `section`, the rows of that section; without
   it, the keys in neither table of `keyPlaces`, in a `SchemaDisclosure`. One op
-  per edit (`fieldEditOp`). Mounted by `ItemPanel` for every item type, by
+  per edit (`fieldEditOp`). `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by
   the content tab of an image (`fit`), a QR code (`errorCorrection`) and a page
   number (`format`).
@@ -2636,7 +2636,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/SchemaDisclosure.tsx` — 「その他の設定」, closed by default; closed
   with values it says 「（{n}件設定済み）」 (n = listed keys the target sets),
   open it drops the count; the open state is never written; no field that has a
-  row → no disclosure; an optional `footer` sits under the fields. Open, it lays them
+  row → no disclosure; an optional `footer` sits under the fields; `titleKeys`
+  replaces the title's two strings where two stand side by side (a table's `row`
+  and `header`). Open, it lays them
   out by `sectionsOf`: each section headed, `rest` last under a rule.
 - `gallery/` (subpath `@shojiku/designer/gallery` via `gallery/index.ts`; NOT in
   the package barrel, so hosts never see it) — what the
