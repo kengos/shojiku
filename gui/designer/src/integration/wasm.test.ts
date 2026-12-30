@@ -133,13 +133,13 @@ import {
 } from '../panel/typesettingModel';
 import { extendParams } from '../sample/generate';
 import { buildStyleUsage } from '../styles/usage';
+import { cascadeAt } from '../testkit/cascade';
 import { chipContextFor } from '../text/chipContext';
 import { commitOps } from '../text/declCommit';
 import { planReference } from '../text/declMint';
 import { planRuns } from '../text/runIdentity';
 import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunMarks } from '../text/spanRuns';
-import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { buildTree, type TreeNode } from '../tree/model';
 import { rowDropOps } from '../tree/rowDrag';
@@ -4103,7 +4103,7 @@ describe('text and box style edits against the real engine', () => {
       decorationToggleOp(
         P,
         effectiveValueIn(
-          cascadeContext((p) => editor.read(p), P),
+          cascadeAt((p) => editor.read(p), P),
           'textDecoration',
         ),
         line,

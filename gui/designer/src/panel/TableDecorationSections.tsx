@@ -9,7 +9,7 @@
 // all — an empty section would be a heading that opens onto nothing.
 
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import { readRadius } from './borderRadius';
@@ -18,6 +18,7 @@ import { PanelSection } from './PanelSection';
 import { TableConditionsSection } from './RowConditions';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { PanelColorField } from './StyleTabFields';
+import { styleTarget } from './schema/styleTarget';
 import { TableBandBody } from './TableBandBody';
 import { bodyValignHost } from './TableBandFields';
 import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
@@ -81,7 +82,7 @@ export function TableDecorationSections(props: ItemPanelProps) {
               label={t('panel.field.backgroundColor')}
               styleKey="backgroundColor"
               type="table"
-              ctx={cascadeContext(controller.read, path, floor)}
+              ctx={cascadeFor(controller.read, styleTarget(controller.read, path), props)}
               path={path}
               controller={controller}
               onNavigate={props.onNavigateDefaults}

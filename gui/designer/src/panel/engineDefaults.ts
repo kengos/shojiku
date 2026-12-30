@@ -11,7 +11,12 @@
 // locale pack's `fonts.default`, not a fixed id, so it is host-derived and
 // threaded in as `defaultFontFamily` (see `buildStyleFloor`).
 
-import { itemStyleInitial, keyInitial } from '@shojiku/designer-core';
+import {
+  itemStyleInitial,
+  keyInitial,
+  type StyleSurface,
+  surfaceInitial,
+} from '@shojiku/designer-core';
 import { INHERITED_STYLE_FIELDS } from './defaultsModel';
 import { display } from './itemView';
 
@@ -22,6 +27,12 @@ import { display } from './itemView';
  * char_grid sizes its glyphs from the cell). */
 export function engineDefault(key: string, type = ''): string {
   return display(itemStyleInitial(type, key));
+}
+
+/** What an unset style key means on any place that writes a style: the header
+ * row's fill, a column's vertical alignment. `''` as for `engineDefault`. */
+export function surfaceDefault(surface: StyleSurface, key: string): string {
+  return display(surfaceInitial(surface, key));
 }
 
 /** What an unset `key` of a shape other than `Style` means, or `''` where the

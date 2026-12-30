@@ -2,15 +2,13 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
-import { headerFillOf, readBandCascades } from './bandCascade';
+import { cascadeAt } from '../testkit/cascade';
 import {
   bodyValignHost,
   headerValignHost,
   TableBandFields,
   type ValignHost,
 } from './TableBandFields';
-import { TABLE_HEADER_FILL } from './tableStyleModel';
 
 const TABLE = 'sections.body.items[0]';
 const FLOOR = { textAlign: 'left', color: '#000000', fontWeight: 'normal' };
@@ -40,17 +38,16 @@ function band(
   doc: Record<string, unknown>,
   owner: 'header' | 'row' | 'column',
   options: {
-    readonly headerFill?: boolean;
     readonly host?: Partial<{ fontFamilies: string[]; verticalAlign: ValignHost; fill: boolean }>;
   } = {},
 ) {
   const read = reader(doc);
   const onOp = vi.fn<(op: Op | null) => void>();
-  const ctx =
-    owner === 'column'
-      ? cascadeContext(read, `${TABLE}.columns[0]`, FLOOR)
-      : readBandCascades(read, TABLE, FLOOR)[owner];
   const path = owner === 'column' ? `${TABLE}.columns[0]` : TABLE;
+  // An engine whose cells look for their own value alone, or one that has it all.
+  const capabilities = options.host?.verticalAlign === 'own' ? [] : undefined;
+  const part = owner === 'column' ? undefined : owner;
+  const ctx = cascadeAt(read, path, { floor: FLOOR, capabilities }, part);
   const keys = owner === 'column' ? ['style'] : [owner, 'style'];
   render(
     <I18nProvider locale="en">
@@ -59,7 +56,6 @@ function band(
         path={path}
         keys={keys}
         host={{ fontFamilies: [], verticalAlign: false, fill: true, ...options.host }}
-        headerFill={options.headerFill === true ? headerFillOf(ctx, TABLE_HEADER_FILL) : undefined}
         onOp={onOp}
       />
     </I18nProvider>,
@@ -285,7 +281,7 @@ describe('TableBandFields — where the value came from', () => {
       band(
         docWith({ type: 'table', style: { ...TYPE, verticalAlign: 'top' }, columns: [{}] }),
         owner,
-        { host: { verticalAlign: 'table' }, headerFill: owner === 'header' },
+        { host: { verticalAlign: 'table' } },
       );
       const all = [...controls(), screen.getByRole('group', { name: 'Vertical alignment' })];
       expect(all.map(described)).toEqual(all.map(() => 'Inherited from the level above'));
@@ -313,7 +309,6 @@ describe('TableBandFields — where the value came from', () => {
           { styles: { tint: { backgroundColor: '#eef2ff' } } },
         ),
         'header',
-        { headerFill: true },
       );
       expect(described(screen.getByRole('button', { name: 'Background' }))).toBe(
         'From style "tint"',
@@ -343,7 +338,7 @@ describe('TableBandFields — where the value came from', () => {
   // `#ededed` is a grey nobody wrote, so the swatch shows it and names it, but no
   // place in the document made it.
   it('shows the fill the engine gives the header band, with no source', () => {
-    band(docWith({ type: 'table' }), 'header', { headerFill: true });
+    band(docWith({ type: 'table' }), 'header');
     expect(screen.getByText('#ededed')).not.toBeNull();
     expect(chipFill('Background')).toContain('rgb(237, 237, 237)');
     expect(originLines()).toEqual([]);

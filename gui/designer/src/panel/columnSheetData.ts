@@ -21,12 +21,13 @@ import type { ReadFn } from '@shojiku/designer-core';
 import type { FormatCatalog } from '../engine/types';
 import type { PaletteGroup } from '../palette/model';
 import { parseParams } from '../sample/model';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
 import type { ColumnRow } from './columnsModel';
 import { formatOptions } from './formatModel';
 import { registryNames } from './itemView';
 import { type PickerOption, pickerOptions, sampleValueFor, scopeAuthorable } from './pickerModel';
+import { styleTarget } from './schema/styleTarget';
 
 export interface ColumnSheetDataOptions {
   readonly read: ReadFn;
@@ -67,8 +68,10 @@ export function columnSheetData(options: ColumnSheetDataOptions): ColumnSheetDat
     rowScoped,
     rowOptions,
     documentOptions,
-    alignFor: (index: number) =>
-      effectiveValueIn(cascadeContext(read, `${tablePath}.columns[${index}]`), 'textAlign'),
+    alignFor: (index: number) => {
+      const target = styleTarget(read, `${tablePath}.columns[${index}]`);
+      return effectiveValueIn(cascadeFor(read, target, { capabilities }), 'textAlign');
+    },
     formatRowsFor: (key: string) => {
       const bound = rowOptions.find((option) => option.key === key);
       return formatOptions(

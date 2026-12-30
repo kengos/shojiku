@@ -1,6 +1,7 @@
 // The value an item renders a key with when it does not set the key itself, and
 // which place in the document made that value: what a panel field shows while
-// its key is unset. The order the places are searched in is `toolbar/effective`'s;
+// its key is unset. The order the places are searched in is the key catalog's
+// (`toolbar/cascade` walks it);
 // what this adds is what the panel says about the answer, such as that a value
 // the engine starts at has no source, since nothing in the document made it.
 
@@ -35,11 +36,21 @@ export function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): V
   }
 }
 
+/** `effective` with the value the engine starts the key at, where no layer has
+ * one. `initial` is `''` where the engine has none either. */
+export function withInitial(effective: EffectiveValue, initial: string): EffectiveValue {
+  if (effective.cascade !== '' || initial === '') {
+    return effective;
+  }
+  const below = { cascade: initial, cascadeOrigin: 'engine', cascadeStyleName: '' } as const;
+  return effective.own === ''
+    ? { ...below, value: initial, own: '', origin: 'engine', styleName: '' }
+    : { ...effective, ...below };
+}
+
 /** What removing the item's own value leaves. `initial`: the value the engine
- * starts the key at, for a key `effective` has no value for. */
+ * starts the key at. */
 export function valueInEffect(effective: EffectiveValue, initial: string): ValueInEffect {
-  return {
-    value: effective.cascade === '' ? initial : effective.cascade,
-    source: sourceOf(effective),
-  };
+  const shown = withInitial(effective, initial);
+  return { value: shown.cascade, source: sourceOf(shown) };
 }

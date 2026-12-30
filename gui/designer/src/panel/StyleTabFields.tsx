@@ -10,7 +10,7 @@
 
 import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
-import type { cascadeContext } from '../toolbar/cascade';
+import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { engineDefault } from './engineDefaults';
 import { plainTextOp } from './model';
@@ -33,7 +33,7 @@ export function PanelColorField({
   readonly styleKey: string;
   /** The item's type; left out for a repeat's cell or card, which has none. */
   readonly type?: string;
-  readonly ctx: ReturnType<typeof cascadeContext>;
+  readonly ctx: CascadeContext;
   readonly path: string;
   readonly controller: EditorController;
   readonly onNavigate?: (section: DefaultsSection) => void;

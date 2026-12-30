@@ -6,7 +6,7 @@
 
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { record } from '../wire/record';
 import { borderEditorKeys } from './borderTypes';
@@ -22,6 +22,7 @@ import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { hasUnshown, SchemaFields } from './schema/SchemaFields';
 import { type StyleField, styleFields } from './schema/styleFields';
 import { STYLE_SECTIONS, sectionsOf } from './schema/styleSections';
+import { styleTarget } from './schema/styleTarget';
 import type { SchemaContext } from './schema/widgetTypes';
 import { styleNamesSection } from './styleNamesSection';
 import { styleSectionSummary } from './styleSectionSummary';
@@ -34,8 +35,8 @@ export function StyleSections(props: ItemPanelProps) {
   const { type } = view;
   const root = useRef<HTMLDivElement>(null);
   const underPicture = useRef<HTMLDivElement>(null);
-  const cascade = cascadeContext(controller.read, path, props.floor);
-  const values = record(cascade.item.style) ?? {};
+  const cascade = cascadeFor(controller.read, styleTarget(controller.read, path), props);
+  const values = record(cascade.own.style) ?? {};
   const picture = borderEditorKeys(capabilities);
   const { sections, rest } = sectionsOf(
     styleFields({

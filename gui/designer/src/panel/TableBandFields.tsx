@@ -21,9 +21,8 @@
 //
 // Vertical alignment is offered only where the HOST says it reaches the page —
 // that is, where the engine declares the layer honours it (`ValignHost`). Where
-// the engine declares the body key, its effective value is the one key resolved
-// by `tableValignIn` rather than the plain cascade: a cell falls back through the
-// table's own layers for it, so a
+// the engine declares the body key, a cell falls back through the table's own
+// layers for it, so a
 // column over a `top` body band shows `top`, and re-picking `middle` there
 // authors `middle` instead of removing a key that was never set. A column's one
 // control shows what its BODY cells render; its label, while the column sets
@@ -33,14 +32,14 @@
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
-import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
+import { effectiveValueIn } from '../toolbar/effective';
 import { BOLD_VALUE, ITALIC_VALUE } from '../toolbar/model';
 import { alignedValue, alignWire, comboWire, toggleWire } from '../toolbar/wire';
 import { FIELD_LABEL } from '../ui/chrome';
 import { BandTypeFields } from './BandTypeFields';
-import { tableValignIn } from './bandCascade';
 import { AlignSegment, BandField, BandToggle, VAlignSegment } from './bandFieldParts';
-import { engineDefault } from './engineDefaults';
+import { bandFill } from './bandInk';
+import { surfaceDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { unreadColor } from './PanelColorRow';
 import { SwatchRow } from './ruleInputs';
@@ -64,7 +63,7 @@ export const TABLE_BODY_VALIGN_CAPABILITY = 'table.style.verticalAlign';
  * alone — an engine with the header key but not the body key, whose cells never
  * fall back through the table, so showing an inherited value there would state
  * one the page does not render and make re-picking it author nothing; or over
- * the table's layers (`tableValignIn`), where the engine declares the body
+ * the table's layers, where the engine declares the body
  * key. */
 export type ValignHost = false | 'own' | 'table';
 
@@ -99,9 +98,7 @@ export interface BandFieldsHost {
 }
 
 export interface TableBandFieldsProps {
-  /** The band's OWN cascade context: its `style`/`styleNames` as the item, the
-   * layers below it as ancestors (`panel/bandCascade` for the bands, a rule and
-   * a group; `toolbar/cascade` for a column, which has a real path). */
+  /** The context of the style the fields edit (`toolbar/cascade`). */
   readonly ctx: CascadeContext;
   /** The op target path — the TABLE's for a band, the COLUMN's, the RULE
    * entry's or the GROUP's for those. */
@@ -111,20 +108,16 @@ export interface TableBandFieldsProps {
    * table itself. */
   readonly keys: readonly string[];
   readonly host: BandFieldsHost;
-  /** A fill that resolves to an engine floor rather than to nothing (the header
-   * band's `#ededed`, a header group's band fill): it replaces the background
-   * row's own resolution. */
-  readonly headerFill?: EffectiveValue;
   readonly onOp: (op: Op | null) => void;
 }
 
-export function TableBandFields({ ctx, path, keys, host, headerFill, onOp }: TableBandFieldsProps) {
+export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFieldsProps) {
   const { t } = useI18n();
   const at = (property: string) => [...keys, property];
   const align = effectiveValueIn(ctx, 'textAlign');
-  const valign =
-    host.verticalAlign === 'table' ? tableValignIn(ctx) : effectiveValueIn(ctx, 'verticalAlign');
-  const background = headerFill ?? effectiveValueIn(ctx, 'backgroundColor');
+  const valign = effectiveValueIn(ctx, 'verticalAlign');
+  const middle = surfaceDefault(ctx.surface, 'verticalAlign');
+  const background = bandFill(ctx);
   const color = effectiveValueIn(ctx, 'color');
   const typography = host.typography !== false;
   return (
@@ -196,18 +189,10 @@ export function TableBandFields({ ctx, path, keys, host, headerFill, onOp }: Tab
             <div className="mb-2">
               <span className={FIELD_LABEL}>{t('panel.field.verticalAlign')}</span>
               <VAlignSegment
-                value={alignedValue(valign.value, engineDefault('verticalAlign', 'table'))}
+                value={alignedValue(valign.value, middle)}
                 describedBy={describedBy}
                 onChange={(value) =>
-                  onOp(
-                    alignWire(
-                      path,
-                      at('verticalAlign'),
-                      valign,
-                      value,
-                      engineDefault('verticalAlign', 'table'),
-                    ),
-                  )
+                  onOp(alignWire(path, at('verticalAlign'), valign, value, middle))
                 }
               />
             </div>

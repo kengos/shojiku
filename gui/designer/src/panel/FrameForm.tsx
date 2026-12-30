@@ -15,7 +15,7 @@
 import type { EditorController } from '../editor/useEditor';
 import { HelpHint } from '../help/HelpHint';
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { BTN_SM, FIELD_LABEL, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
@@ -29,6 +29,7 @@ import { hasCapability } from './itemPanelProps';
 import { OpacityField } from './OpacityField';
 import { OverflowField, overflowOffered } from './OverflowFields';
 import { PanelColorField } from './StyleTabFields';
+import { styleTarget } from './schema/styleTarget';
 
 export interface FrameFormProps {
   readonly controller: EditorController;
@@ -49,7 +50,10 @@ export function FrameForm({
 }: FrameFormProps) {
   const { t } = useI18n();
   const { kind } = frame;
-  const ctx = cascadeContext(controller.read, path, floor);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), {
+    floor,
+    capabilities,
+  });
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
       <h3 className={SECTION_TITLE}>{t(`panel.frame.title.${kind}`)}</h3>

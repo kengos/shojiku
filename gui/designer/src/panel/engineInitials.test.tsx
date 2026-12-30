@@ -2,7 +2,7 @@
 // a key at another value, as an engine release would, and expects the panel to
 // follow: what a field states while unset, and which pick is written as nothing.
 
-import { Editor } from '@shojiku/designer-core';
+import { Editor, type StyleSurface } from '@shojiku/designer-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
@@ -32,6 +32,8 @@ vi.mock('@shojiku/designer-core', async (original) => {
     ...core,
     itemStyleInitial: (type: string, key: string) =>
       release.item[key] ?? release.root[key] ?? core.itemStyleInitial(type, key),
+    surfaceInitial: (surface: StyleSurface, key: string) =>
+      release.item[key] ?? release.root[key] ?? core.surfaceInitial(surface, key),
     lineStyleInitial: (key: string) => release.line[key] ?? core.lineStyleInitial(key),
     textMarkInitialOverrides: () => ({ ...core.textMarkInitialOverrides(), ...release.mark }),
   };

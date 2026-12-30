@@ -12,10 +12,11 @@
 // and cannot be carried into one frame.
 
 import type { ReadFn, SnippetValue } from '@shojiku/designer-core';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
+import { effectiveValueIn } from '../toolbar/effective';
 import { isRecord } from '../wire/record';
-import { tableValignIn } from './bandCascade';
 import { columnPathInfo } from './columnsModel';
+import { styleTarget } from './schema/styleTarget';
 import { defaultCellPadding } from './tableSettingsModel';
 
 function own(value: unknown, key: string): unknown {
@@ -31,6 +32,16 @@ function paddingOf(table: unknown): string | number {
   return typeof raw === 'string' && raw.trim() !== '' ? raw : defaultCellPadding();
 }
 
+/** How the cells of the column align their content, in the words of a text cell
+ * whatever the column holds: the question is about the cell, and only a column of
+ * text says where a cell of the body looks for the answer. */
+function cellValign(read: ReadFn, columnPath: string): string {
+  const target = styleTarget(read, columnPath);
+  const text = { kind: 'columnStyle', content: 'text' } as const;
+  const ctx = cascadeFor(read, target === null ? null : { ...target, surface: text });
+  return effectiveValueIn(ctx, 'verticalAlign').value;
+}
+
 /** The `box` for the cell a switch into free layout creates at `columnPath`. */
 export function carriedCellFrame(
   read: ReadFn,
@@ -38,7 +49,7 @@ export function carriedCellFrame(
 ): Readonly<Record<string, SnippetValue>> {
   const info = columnPathInfo(columnPath);
   const padding = paddingOf(info === null ? undefined : read(info.tablePath));
-  const valign = tableValignIn(cascadeContext(read, columnPath)).value;
+  const valign = info === null ? '' : cellValign(read, columnPath);
   if (valign === 'top') {
     return { padding };
   }

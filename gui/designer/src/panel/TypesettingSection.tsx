@@ -15,7 +15,7 @@
 import type { Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
-import { type CascadeContext, cascadeContext } from '../toolbar/cascade';
+import { type CascadeContext, cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { charGridCombineHint, charGridVertical } from './charGridText';
 import { engineDefault } from './engineDefaults';
@@ -23,6 +23,7 @@ import type { ItemPanelProps } from './itemPanelProps';
 import { choicesSummary } from './itemSectionSummaries';
 import { applyPanelOp } from './model';
 import { StyleSelect } from './StyleSelect';
+import { styleTarget } from './schema/styleTarget';
 import { VERTICAL_RL } from './styleCondition';
 import { styleOptionLabel, type Translate } from './styleLabels';
 import type { SummaryI18n } from './tableContentSummaries';
@@ -59,7 +60,7 @@ export function typesettingParts(
 ): TypesettingParts | null {
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
-  const ctx = cascadeContext(controller.read, path, props.floor);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
   // A char_grid's direction is its own `writingMode` field, not a style key.
   const vertical =
     view.type === 'char_grid'

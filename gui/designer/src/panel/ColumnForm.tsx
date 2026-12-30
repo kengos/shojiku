@@ -7,18 +7,17 @@
 // per-cell layer a business form actually needs: a money column right-aligned,
 // a quantity column centred.
 //
-// A column HAS a structural path, so its cascade needs no composing: the shared
-// `cascadeContext` already puts the row band and the table under it
-// (`toolbar/cascade` § columnLayers), which is what makes a bold row band show
-// a checked Bold box here instead of an unchecked one. In a `cell:` column the
-// column's own style is in turn a layer of every item in the cell.
+// The row band and the table are layers under a column (`toolbar/cascade`), which
+// is what makes a bold row band show a checked Bold box here instead of an
+// unchecked one. In a `cell:` column the column's own style is in turn a layer of
+// every item in the cell.
 
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
 import { useI18n } from '../i18n/context';
 import type { PaletteGroup } from '../palette/model';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { BTN_SM, INPUT, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { ColumnContentFields } from './ColumnContentFields';
 import { type ColumnRow, columnWidthOp } from './columnsModel';
@@ -27,6 +26,7 @@ import { ItemIdField } from './ItemIdField';
 import { registryNames } from './itemView';
 import { applyPanelOp, plainTextOp } from './model';
 import { bindingScopeFor, pickerOptions, scopeAuthorable } from './pickerModel';
+import { styleTarget } from './schema/styleTarget';
 import { headerValignHost, TableBandFields } from './TableBandFields';
 
 /** A column's own cell style sits at `style.*` under the column itself. */
@@ -133,7 +133,10 @@ export function ColumnForm({
         <section className="mb-4">
           <h3 className={SECTION_TITLE}>{t('panel.column.style')}</h3>
           <TableBandFields
-            ctx={cascadeContext(controller.read, path, floor)}
+            ctx={cascadeFor(controller.read, styleTarget(controller.read, path), {
+              floor,
+              capabilities,
+            })}
             path={path}
             keys={COLUMN_STYLE_KEYS}
             host={{

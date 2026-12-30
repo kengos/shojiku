@@ -1,32 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import {
-  charGridCombineHint,
-  charGridContextFor,
-  charGridVertical,
-  ownLayersContext,
-} from './charGridText';
+import { charGridCombineHint, charGridVertical } from './charGridText';
 import { verticalOptionLabel } from './styleLabels';
 
-const ctx = {
-  item: { style: { fontWeight: 'bold' } },
-  registry: {},
-  defaults: { textAlign: 'center', fontSize: '14' },
-  ancestors: [{ style: { textAlign: 'right' } }],
-  floor: { textAlign: 'left', fontSize: '10', fontWeight: 'normal' },
-};
-
-describe('a char_grid’s own-layer reads', () => {
-  it('drops the ancestors, the document defaults and the floor', () => {
-    expect(ownLayersContext(ctx)).toEqual({ ...ctx, ancestors: [], defaults: {}, floor: {} });
-  });
-
-  it('routes only the size and the alignment through the own layers', () => {
-    const contextFor = charGridContextFor(ctx);
-    expect(contextFor('fontSize').ancestors).toEqual([]);
-    expect(contextFor('textAlign').defaults).toEqual({});
-    expect(contextFor('fontWeight')).toBe(ctx);
-  });
-
+describe('a char_grid’s direction', () => {
   it('reads the direction from the item’s own writingMode field', () => {
     expect(charGridVertical(() => ({ writingMode: 'vertical_rl' }), 'p')).toBe(true);
     expect(charGridVertical(() => ({ style: { writingMode: 'vertical_rl' } }), 'p')).toBe(false);

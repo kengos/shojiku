@@ -4,6 +4,7 @@
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
+import { EMPTY_CASCADE } from '../../testkit/cascade';
 import type { CascadeContext } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { COMPOSITES } from './composites';
@@ -74,11 +75,9 @@ describe('on an item', () => {
   /** An item in the named style `s`, which holds `style`. */
   function styled(style: Record<string, unknown>): ItemValues {
     const context: CascadeContext = {
-      item: { styleNames: ['s'] },
+      ...EMPTY_CASCADE,
+      own: { style: undefined, styleNames: ['s'] },
       registry: { s: style },
-      defaults: {},
-      ancestors: [],
-      floor: {},
     };
     return { effective: (key) => effectiveValueIn(context, key) };
   }

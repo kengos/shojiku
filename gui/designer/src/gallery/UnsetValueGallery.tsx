@@ -12,7 +12,8 @@ import { Panel, PROPERTY_PANEL_WIDTH } from './Panel';
 /** An item in a named style, inside something that sets a size, in a document
  * with a default line height. */
 const CASCADE: CascadeContext = {
-  item: { styleNames: ['Heading'] },
+  surface: { kind: 'itemStyle', type: 'text' },
+  own: { style: undefined, styleNames: ['Heading'] },
   registry: {
     Heading: {
       fontWeight: 'bold',
@@ -21,9 +22,12 @@ const CASCADE: CascadeContext = {
       borderColor: 'blue',
     },
   },
-  defaults: { lineHeight: 1.6 },
-  ancestors: [{ style: { fontSize: 12, textCombineUpright: 'all' } }],
+  layers: {
+    outer: [{ style: { fontSize: 12, textCombineUpright: 'all' }, styleNames: undefined }],
+    defaults: [{ style: { lineHeight: 1.6 }, styleNames: undefined }],
+  },
   floor: {},
+  capabilities: undefined,
 };
 
 const KEYS = [

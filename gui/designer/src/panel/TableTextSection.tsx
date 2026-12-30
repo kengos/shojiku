@@ -9,12 +9,13 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { itemTextSummary } from './itemSectionSummaries';
 import { applyPanelOp } from './model';
 import { PanelSection } from './PanelSection';
+import { styleTarget } from './schema/styleTarget';
 import { bodyValignHost, TableBandFields } from './TableBandFields';
 import { TextLookFields } from './TextLookFields';
 import { readBand } from './tableStyleModel';
@@ -24,12 +25,12 @@ const TABLE_STYLE_KEYS = ['style'] as const;
 
 export function TableTextSection(props: ItemPanelProps) {
   const i18n = useI18n();
-  const { controller, path, capabilities, floor, fontFamilies } = props;
+  const { controller, path, capabilities, fontFamilies } = props;
   if (!hasCapability(capabilities, 'table.style')) {
     return null;
   }
   const valign = bodyValignHost(capabilities);
-  const ctx = cascadeContext(controller.read, path, floor);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
   return (
     <PanelSection
       id="table.text"

@@ -1,6 +1,6 @@
 import { Editor, MAX_BATCH_OPS } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeAt } from '../testkit/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import {
   capturableStyleProps,
@@ -298,11 +298,11 @@ describe('captureModel — Editor integration', () => {
     const ed = Editor.create(SRC);
     const captured = capturableStyleProps(ed.read(PATH));
     const keys = Object.keys(captured);
-    const beforeEff = keys.map((k) => effectiveValueIn(cascadeContext(read(ed), PATH), k).value);
+    const beforeEff = keys.map((k) => effectiveValueIn(cascadeAt(read(ed), PATH), k).value);
     const plan = captureStyleOps(PATH, 'title', captured, ['base'], ['base']);
     if (!plan.ok) return;
     ed.applyAll(plan.ops);
-    const afterEff = keys.map((k) => effectiveValueIn(cascadeContext(read(ed), PATH), k).value);
+    const afterEff = keys.map((k) => effectiveValueIn(cascadeAt(read(ed), PATH), k).value);
     expect(afterEff).toEqual(beforeEff);
     // Captured in STYLE_FIELDS order (fontSize before fontWeight).
     expect(afterEff).toEqual(['20', 'bold']);
@@ -324,7 +324,7 @@ sections:
     if (!plan.ok) return;
     ed.applyAll(plan.ops);
     // The second item (unchanged inline) now renders the pushed color.
-    const eff = effectiveValueIn(cascadeContext(read(ed), 'sections.body.items[1]'), 'color');
+    const eff = effectiveValueIn(cascadeAt(read(ed), 'sections.body.items[1]'), 'color');
     expect(eff.value).toBe('#222222');
   });
 

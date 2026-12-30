@@ -8,7 +8,7 @@
 // a container opens on its fill (`openingSection`).
 
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { FillBorderFields, hasFillBorder } from './FillBorderFields';
 import { ItemSectionList } from './ItemSectionList';
@@ -17,6 +17,7 @@ import { enumSummary, fillSectionSummary, opacitySummary } from './itemSectionSu
 import { type ItemSection, textSections } from './itemTextSections';
 import { OpacityField } from './OpacityField';
 import { OverflowField, overflowOffered } from './OverflowFields';
+import { styleTarget } from './schema/styleTarget';
 import { styleNamesSection } from './styleNamesSection';
 import { fillTitleKey, opacityHelpKey, opacityOffered, overflowKeyOf } from './styleSurfaces';
 
@@ -25,7 +26,7 @@ export function ItemDecorationSections(props: ItemPanelProps) {
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
   const { type } = view;
-  const ctx = cascadeContext(controller.read, path, props.floor);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
   const own = (key: string) => effectiveValueIn(ctx, key).own;
   const sections: ItemSection[] = [];
 

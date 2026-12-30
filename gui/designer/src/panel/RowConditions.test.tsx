@@ -6,6 +6,7 @@ import { I18nProvider } from '../i18n/context';
 import { swatchLabel } from '../testkit/swatchLabel';
 import type { PickerOption } from './pickerModel';
 import { RowConditionsSection } from './RowConditions';
+import { rulePath } from './rowConditionOps';
 import type { ValignHost } from './TableBandFields';
 
 const TABLE = 'sections.body.items[0]';
@@ -56,10 +57,13 @@ function section(
   floor?: Readonly<Record<string, unknown>>,
   verticalAlign: ValignHost = false,
 ) {
+  // The document holds the rules the list was read from.
+  const rules = new Map(entries.map((rule, at) => [rulePath(TABLE, at), rule]));
+  const read = (path: string) => rules.get(path) ?? controller.read(path);
   draw(
     <RowConditionsSection
       path={TABLE}
-      controller={controller}
+      controller={{ ...controller, read }}
       entries={entries}
       options={OPTIONS}
       floor={floor}

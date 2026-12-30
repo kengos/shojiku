@@ -39,7 +39,7 @@ export interface RuleControlsProps {
   /** The option the rule's field resolves to (undefined = an unknown key). */
   readonly picked: PickerOption | undefined;
   /** The rule's cascade context — its own style over the body band over the
-   * table (`panel/bandCascade` § ruleContext). */
+   * table (`toolbar/cascade`). */
   readonly ctx: CascadeContext;
   /** The rule entry's structural path (`…row.conditionalStyles[n]`). */
   readonly path: string;

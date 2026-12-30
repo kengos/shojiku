@@ -1,8 +1,5 @@
-/// <reference types="node" />
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readBand, readTableStyle, TABLE_HEADER_FILL } from './tableStyleModel';
+import { readBand, readTableStyle } from './tableStyleModel';
 
 const EMPTY = {
   textAlign: '',
@@ -118,19 +115,5 @@ describe('readTableStyle', () => {
       expect(view.zebra).toBe('');
       expect(view.ineffectiveFill).toBe('');
     }
-  });
-});
-
-describe('the mirrored engine constant', () => {
-  it('matches the engine’s TABLE_HEADER_FILL', () => {
-    // The panel shows this colour as the header's resolved default, so a change
-    // on the engine side must fail HERE rather than quietly making the swatch
-    // lie about what the page will carry. Layout reads the same constant.
-    const source = readFileSync(
-      resolve(process.cwd(), '../../engine/core/src/facts/initial.rs'),
-      'utf8',
-    );
-    const declared = /const TABLE_HEADER_FILL: &str = "(#[0-9a-f]{6})";/.exec(source);
-    expect(declared?.[1]).toBe(TABLE_HEADER_FILL);
   });
 });

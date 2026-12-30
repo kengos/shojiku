@@ -4,14 +4,15 @@
 // something else, as an engine release would, and expects the panel to follow.
 // What the panel offers with the catalog as it is, is `engineSupport.test.ts`'s.
 
-import type { StyleKeyCondition, StyleSurface } from '@shojiku/designer-core';
+import type { Below, StyleKeyCondition, StyleSurface } from '@shojiku/designer-core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-
+import { cascadeAt } from '../testkit/cascade';
+import { effectiveValueIn } from '../toolbar/effective';
 import { borderStyleChoices } from './borderStyleChoices';
-import { charGridCombineHint, charGridContextFor } from './charGridText';
+import { charGridCombineHint } from './charGridText';
 import { conversionCauses } from './conversionCauses';
 import { PropertyPanel } from './PropertyPanel';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
@@ -36,7 +37,7 @@ import {
 
 /** What an engine release changes, by place: `LineBreak.strict` for a value,
  * `image.opacity` for a style key on an item type, `text+spans.writingMode` on a
- * text with spans and `span.textCombineUpright` on a span; `decoration`, `own`
+ * text with spans and `span.textCombineUpright` on a span; `decoration`
  * and `padding` go by the item type alone. Empty = the catalog as it is. */
 const release = vi.hoisted(() => ({
   value: {} as Record<string, string[]>,
@@ -45,7 +46,7 @@ const release = vi.hoisted(() => ({
   condition: {} as Record<string, StyleKeyCondition | undefined>,
   inert: {} as Record<string, string[]>,
   decoration: {} as Record<string, string[]>,
-  own: {} as Record<string, string[]>,
+  below: {} as Record<string, readonly Below[]>,
   padding: {} as Record<string, boolean>,
 }));
 
@@ -72,8 +73,8 @@ vi.mock('@shojiku/designer-core', async (original) => {
       release.inert[place(surface, key)] ?? core.inertValues(surface, key),
     decorationOnly: (surface: StyleSurface) =>
       release.decoration[typeOf(surface)] ?? core.decorationOnly(surface),
-    notInherited: (surface: StyleSurface) =>
-      release.own[typeOf(surface)] ?? core.notInherited(surface),
+    styleKeyBelow: (surface: StyleSurface, key: string) =>
+      release.below[place(surface, key)] ?? core.styleKeyBelow(surface, key),
     ignoresPadding: (surface: StyleSurface) =>
       release.padding[typeOf(surface)] ?? core.ignoresPadding(surface),
   };
@@ -86,7 +87,7 @@ afterEach(() => {
   release.condition = {};
   release.inert = {};
   release.decoration = {};
-  release.own = {};
+  release.below = {};
   release.padding = {};
 });
 
@@ -253,12 +254,16 @@ describe('a style key that does less on one item type', () => {
     expect(charGridCombineHint(from('all')).origin).toBe('inherited');
   });
 
-  it('reads a char_grid row from the grid’s own style where the key is not inherited', () => {
-    release.own = { char_grid: ['fontWeight'] };
-    const ctx = { item: {}, registry: {}, defaults: {}, ancestors: [{}], floor: {} };
-    const contextFor = charGridContextFor(ctx);
-    expect(contextFor('fontWeight').ancestors).toEqual([]);
-    expect(contextFor('fontSize')).toBe(ctx);
+  it('looks for a char_grid’s value where the engine does', () => {
+    const outer = [{ part: 'own', layers: ['outer', 'defaults'] }];
+    release.below = { 'char_grid.fontWeight': [], 'char_grid.fontSize': outer };
+    const nodes: Record<string, unknown> = {
+      'body.items[0]': { type: 'container', style: { fontWeight: 'bold', fontSize: 12 } },
+      'body.items[0].items[0]': { type: 'char_grid' },
+    };
+    const ctx = cascadeAt((path) => nodes[path], 'body.items[0].items[0]');
+    expect(effectiveValueIn(ctx, 'fontWeight').value).toBe('');
+    expect(effectiveValueIn(ctx, 'fontSize').value).toBe('12');
   });
 
   it('says where opacity fades only the fill and border', () => {
