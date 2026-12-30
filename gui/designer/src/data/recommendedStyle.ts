@@ -5,8 +5,8 @@
 // The editor writes two keys of the bag only, `textAlign` and `fontWeight: bold`,
 // and MERGES them: every other key an engineer wrote there stays exactly as it
 // is. Clearing the bag's last own key removes the bag, so no `{}` is left behind.
-// A bag that is not a map (`recommendedStyle: right`) cannot be merged into —
-// the op would be refused — so it is reported and never written. Values outside
+// A bag that is neither a map nor null (`recommendedStyle: right`) cannot be
+// merged into — the op would be refused — so it is reported and never written. Values outside
 // what the controls offer (`textAlign: justify`, `fontWeight: 600`) are shown as
 // they are and survive every edit that does not replace them.
 
@@ -29,7 +29,7 @@ export type RecommendedRead =
       readonly fontWeight: string;
       /** The bag's other own keys, in authored order. */
       readonly others: readonly string[];
-      /** Every own key (absent bag = none). */
+      /** Every own key (an absent or a null bag has none). */
       readonly keys: readonly string[];
     };
 
@@ -39,7 +39,7 @@ function shown(value: unknown): string {
 
 export function readRecommended(defsText: string, keysPath: readonly string[]): RecommendedRead {
   const raw = own(readSchemaNode(defsText, keysPath), BAG);
-  if (raw === undefined) {
+  if (raw == null) {
     return { kind: 'map', textAlign: '', fontWeight: '', others: [], keys: [] };
   }
   const bag = record(raw);

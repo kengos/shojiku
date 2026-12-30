@@ -925,7 +925,7 @@ the panes never import each other.
   spellings as id suggestions; a read-only host gets no controls and no
   empty list.
 - `data/recommendedStyle.ts` — the hints for other tools: `readRecommended`
-  (a map, or `unreadable` for a scalar / list / null bag), `textAlignOp` /
+  (a map, or `unreadable` for a scalar / list bag; a null one reads as unset), `textAlignOp` /
   `boldOp` MERGE into the bag (other keys kept; clearing the bag's last own
   key removes the bag; an unreadable bag is never written), `BOLD`
   drift-pinned to the style enum; `readRowTitle` / `rowTitleOp`

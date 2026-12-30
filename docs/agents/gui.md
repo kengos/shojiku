@@ -92,7 +92,7 @@ daily users. Consequences:
   and labels, and drops the picks the list makes the engine refuse.
   `recommendedStyle` is written two keys at a time (`textAlign`, `fontWeight:
   bold`), MERGED into the bag so a hand-written key survives; a bag that is
-  not a map is reported and never written.
+  neither a map nor null is reported and never written.
   **Renaming a data name** rewrites, as ONE action, every reference this
   template makes to it (one template undo step; the census is the engine's
   own validate walks plus the column / header-group labels layout
