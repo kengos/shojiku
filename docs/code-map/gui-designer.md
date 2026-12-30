@@ -766,7 +766,11 @@ services/props; nothing in the component reads the singleton.
   document does not show its field; `results.ts` runs a row over the entries and
   `table.ts` spells the table. Rows are listed by hand, one for each place a key
   is written from, and nothing fails while a second place has none: a change of
-  a number field that changes no cell has no row yet.
+  a number field that changes no cell has no row yet. `entries.ts` gathers the
+  rows and gives the reason for each key with no field (`NO_FIELD`);
+  `src/entryTable/keys.test.ts` holds that each key the catalog has today has
+  one or the other, `schemaKeys.ts` walking the catalog for the keys that take
+  a number, typed so or not typed at all.
   `schemaHost.tsx` is
   the catalog section's hosts over a real editor (`LiveHost` — one op per
   `FieldEdit`; `DraftHost` — local draft, one batch on save; `ItemHost` — live on
