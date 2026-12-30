@@ -96,14 +96,23 @@ pub(crate) fn codec_err<E: std::fmt::Display>(error: E) -> ImageError {
     ))
 }
 
-fn decode_png(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
+/// Reads a PNG up to its pixels.
+fn open_png(
+    bytes: &[u8],
+    transformations: png::Transformations,
+) -> Result<png::Reader<Cursor<&[u8]>>, ImageError> {
     // png's reader needs Read + Seek; a slice is only Read.
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
+    decoder.set_transformations(transformations);
+    decoder.read_info().map_err(codec_err)
+}
+
+fn decode_png(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     // EXPAND turns palettes and sub-8-bit depths into full samples;
     // STRIP_16 collapses 16-bit channels to 8-bit. After both, the frame
     // is 8-bit Gray/GrayA/Rgb/Rgba — never indexed or 16-bit.
-    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
-    let mut reader = decoder.read_info().map_err(codec_err)?;
+    let to_8_bits = png::Transformations::normalize_to_color8();
+    let mut reader = open_png(bytes, to_8_bits)?;
     // Eager `ok_or`: the error value is built on every call so the line
     // stays covered; the overflow itself needs a >4 GiB image to trigger.
     let size = reader
@@ -169,16 +178,29 @@ fn decode_gif(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     })
 }
 
-fn decode_webp(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
-    let mut decoder = image_webp::WebPDecoder::new(Cursor::new(bytes)).map_err(codec_err)?;
-    let (width, height) = decoder.dimensions();
+type WebpDecoder<'a> = image_webp::WebPDecoder<Cursor<&'a [u8]>>;
+
+/// Reads the chunk headers of a WebP.
+fn open_webp(bytes: &[u8]) -> Result<WebpDecoder<'_>, ImageError> {
+    image_webp::WebPDecoder::new(Cursor::new(bytes)).map_err(codec_err)
+}
+
+/// The pixels of a WebP, or of its first frame: RGB or RGBA.
+fn webp_samples(decoder: &mut WebpDecoder<'_>) -> Result<Vec<u8>, ImageError> {
     let size = decoder
         .output_buffer_size()
         .ok_or(ImageError::Bad("webp dimensions overflow".to_string()))?;
     let mut buf = zeroed(size)?;
     decoder.read_image(&mut buf).map_err(codec_err)?;
+    Ok(buf)
+}
+
+fn decode_webp(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
+    let mut decoder = open_webp(bytes)?;
+    let samples = webp_samples(&mut decoder)?;
     let channels = if decoder.has_alpha() { 4 } else { 3 };
-    let rgba = expand_to_rgba(buf, channels)?;
+    let rgba = expand_to_rgba(samples, channels)?;
+    let (width, height) = decoder.dimensions();
     Ok(RgbaImage {
         width,
         height,

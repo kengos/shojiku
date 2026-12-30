@@ -319,9 +319,9 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 35 files / 4934 lines; tests 42 files / 6629 lines
+### `image` (L2) — 35 files / 4956 lines; tests 42 files / 6629 lines
 
-- `src/decode.rs` 190 — Raster pixel decoding to straight-alpha RGBA8.
+- `src/decode.rs` 212 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 69 — Error type for asset classification, resolution, and decoding.
 - `src/fuzz.rs` 21 — The fuzz harnesses of the image crate, which the fuzz targets of the `image` group (`make engine:fuzz FUZZ_GROUP=image`) call: raster bytes through the asset classifier and the pixel decoders (`raster`), SVG markup through the subset parser (`svg`), and one params string through the whole asset load with a host policy (`source`).
 - `src/fuzz/raster.rs` 245 — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
