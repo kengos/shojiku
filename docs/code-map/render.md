@@ -105,7 +105,10 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   and handed to `Pixmap::from_vec` / `Mask::from_vec`, so a size that cannot
   be held or allocated is `CanvasAllocation` and not tiny-skia's abort
   (`TooManyPixels` is the cap check of `RenderRun::start` alone).
-- `encode.rs` — `encode_page`: the PNG file of one rasterized page.
+- `encode.rs` — `encode_page`: the PNG file of one rasterized page, with the
+  bytes tiny-skia's `encode_png` gives (`tests/pages.rs` compares them),
+  un-premultiplied in the canvas's own buffer and written through `png` into
+  a buffer whose refusal is `RenderPngError::Encode`.
 - `paint.rs` — the tiny-skia `Painter`. `box_path`/`shape_stroke` mirror the
   PDF backend's (same rounded path, same `visible_stroke` rule);
   `draw_path` plays back `LayoutItem::Path` via the shared `build_path`
@@ -135,5 +138,5 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   stroke limit), less its offset on the page, can reach it, which is where
   PNG may differ from PDF.
 - `tests/allocation/` — a binary of its own, because its global allocator
-  refuses the n-th large request: each page-sized buffer refused is an
-  error, not an abort.
+  refuses the n-th large request: each page-sized buffer refused, and the
+  growth of the PNG file, is an error, not an abort.

@@ -8,8 +8,10 @@
 
 use shojiku_formatter::LangPack;
 use shojiku_image::{Asset, AssetKind, AssetStore, ImageLimits, parse_svg};
-use shojiku_layout::{ClipShape, FontStore, ImageShape, LayoutDocument, LayoutItem, LayoutPage};
-use shojiku_render_png::{PngOptions, RenderPngError, render_raw_page};
+use shojiku_layout::{
+    ClipShape, FontStore, ImageShape, LayoutDocument, LayoutItem, LayoutPage, RectShape,
+};
+use shojiku_render_png::{PngOptions, RenderPngError, render_png_page, render_raw_page};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -158,4 +160,59 @@ fn a_refused_canvas_mask_or_layer_is_an_error() {
             "request {refused}: {err}"
         );
     }
+}
+
+#[test]
+fn encoding_a_page_makes_no_other_buffer_of_its_size() {
+    let (document, assets) = clipped_translucent_svg();
+    let render = |refused| {
+        refusing(PAGE, refused, || {
+            render_png_page(&document, fonts(), &assets, &options(), 0)
+        })
+    };
+    fonts();
+    let (drawn, requests) = render(0);
+    assert!(drawn.expect("nothing is refused").starts_with(b"\x89PNG"));
+    assert_eq!(requests, 4);
+    for refused in 1..=requests {
+        let (result, _) = render(refused);
+        let err = result.expect_err("one buffer is refused");
+        assert!(
+            matches!(err, RenderPngError::CanvasAllocation { .. }),
+            "request {refused}: {err}"
+        );
+    }
+}
+
+#[test]
+fn a_refused_buffer_of_the_png_file_is_an_error() {
+    // Squares in different colors, so that the file is larger than the
+    // buffers the encoder keeps; it is the last thing that grows.
+    let squares = (0..100 * 100).map(|i| {
+        let shade = |step: usize| (i * step % 251) as f32 / 251.0;
+        LayoutItem::Rect(RectShape {
+            x: (i % 100 * 4) as f64,
+            y: (i / 100 * 4) as f64,
+            w: 4.0,
+            h: 4.0,
+            fill: Some((shade(37), shade(101), shade(173))),
+            opacity: 1.0,
+            ..Default::default()
+        })
+    });
+    let document = page(400.0, squares.collect());
+    let assets = AssetStore::empty();
+    let render = |refused| {
+        refusing(1_000, refused, || {
+            render_png_page(&document, fonts(), &assets, &options(), 0)
+        })
+    };
+    fonts();
+    let (drawn, requests) = render(0);
+    assert!(drawn.expect("nothing is refused").len() > 1_000);
+    let (result, _) = render(requests);
+    assert_eq!(
+        result.expect_err("the file is refused").to_string(),
+        "failed to encode PNG: the encoded page could not be allocated"
+    );
 }

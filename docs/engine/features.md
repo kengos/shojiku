@@ -1567,7 +1567,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `maxPreviewPixels` is `RenderPngError::TooManyPixels`; a canvas within it
   whose buffer the allocator refuses is `RenderPngError::CanvasAllocation`,
   not an abort, and so is the mask of a clip or the layer of a translucent
-  SVG.
+  SVG; a PNG file whose buffer is refused is `RenderPngError::Encode`.
+  What the png crate allocates while it compresses the page can still end the
+  process.
 
 ### CLI (`engine/cli`)
 - `render` / `validate` / `inspect` / `preview` / `formats` / `sign` /

@@ -9,6 +9,9 @@ repository.workspace = true
 homepage.workspace = true
 
 [dependencies]
+# The page is written with png itself, which tiny-skia's encoder uses too, so
+# that its buffers can be refused by the allocator without an abort.
+png = { workspace = true }
 tiny-skia = { workspace = true }
 thiserror = { workspace = true }
 shojiku-core = { workspace = true }
@@ -19,7 +22,6 @@ shojiku-layout = { workspace = true }
 base64 = { workspace = true }
 gif = { workspace = true }
 image-webp = { workspace = true }
-png = { workspace = true }
 serde_json = { workspace = true }
 shojiku-formatter = { workspace = true }
 

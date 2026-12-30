@@ -85,7 +85,7 @@ pub enum RenderPngError {
         /// The decoder's message.
         reason: String,
     },
-    /// PNG encoding failed.
+    /// PNG encoding failed, or the allocator refused the buffer of the file.
     #[error("failed to encode PNG: {0}")]
     Encode(String),
     /// The requested 0-based page index is past the document's last page.

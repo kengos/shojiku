@@ -195,9 +195,7 @@ fn pen_flips_y_and_elevates_quadratics() {
 
 #[test]
 fn encode_error_wraps_message() {
-    // Uses the same error type production maps (tiny-skia re-exports
-    // the `png` crate's EncodingError), so this covers the exact
-    // `.map_err(encode_error)` instantiation the encode path uses.
+    // Any failure but a refused allocation keeps the encoder's own text.
     let source = png::EncodingError::from(std::io::Error::other("disk full"));
     let err = encode_error(source);
     assert!(matches!(err, RenderPngError::Encode(_)));
@@ -307,4 +305,13 @@ fn degenerate_rect_and_empty_svg_paths_are_skipped() {
     // Nothing was drawn: the page is still pure white.
     let (w, _h, rgba) = decode(&pages[0]);
     assert_eq!(pixel(&rgba, w, 5, 5), [255, 255, 255, 255]);
+}
+
+#[test]
+fn a_file_the_allocator_refuses_is_named_as_such() {
+    let refused = std::io::Error::from(std::io::ErrorKind::OutOfMemory);
+    assert_eq!(
+        encode_error(png::EncodingError::IoError(refused)).to_string(),
+        "failed to encode PNG: the encoded page could not be allocated"
+    );
 }
