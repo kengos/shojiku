@@ -30,7 +30,9 @@ mod sources;
 #[cfg(test)]
 mod test_support;
 
-pub use capabilities::{CAPABILITIES, EngineInfo, engine_info, run_capabilities};
+pub use capabilities::{
+    CAPABILITIES, Capabilities, EngineInfo, LimitEntry, capabilities, engine_info, run_capabilities,
+};
 pub use formats::{
     FormatCatalog, FormatOrigin, FormatTypeEntry, FormatVariant, LocaleFacts, MAX_PROBE_PATTERN,
     MAX_PROBES, PatternProbe, ProbeError, ProbeRefusal, ProbeResult, ProbeType, check_probe_count,

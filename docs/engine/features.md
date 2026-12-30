@@ -1278,8 +1278,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   the maps keyed by a name. Text the document draws, an `equals` value, `url`
   and `src` have no such limit. The fields:
   [template.md](template.md#limitations).
-- **`shojiku capabilities`**: `{ version, capabilities }` JSON with no
-  inputs; the key list is the GUI's feature gate. **Every
+- **`shojiku capabilities`**: `{ version, capabilities, builtinLocales,
+  limits }` JSON with no inputs; the key list is the GUI's feature gate, and
+  `limits` lists the limits a host can set. **Every
   wire-format/output-surface widening appends a key in the same PR.**
 - **`inspect` envelope**: `{ engine, document, boxes, margin }` — one
   stable handshake per render.
@@ -1530,7 +1531,11 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   whole number, key given twice, value outside 1 to the limit's largest
   value); a JSON value is a whole number only when it is written as an
   integer. `Limits::specs()` lists each key with its default and largest
-  value. The check is generic (`limits::from_pairs::<T>` over a
+  value, and `capabilities` answers that list as `limits` on every host
+  (`hosts` of a row, the hosts that accept the key, is empty until one does).
+  A diagnostic or an error about a limit names the key that raises it
+  (`args.setting`, or the end of the error's text), unless the limit is fixed
+  or at its largest value. The check is generic (`limits::from_pairs::<T>` over a
   `shojiku_core::limit::Table`), so a host with limits of its own has it read
   both tables. `prepare` takes the limits in `PrepareCtx` and the preview of
   that document runs under the same ones. The input limits

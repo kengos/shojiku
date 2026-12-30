@@ -148,7 +148,11 @@ false`), no clap.
   WASM `pageIndex` rasterize ONE page). All four build `PngOptions` from
   `prepared.limits.png`, so a preview runs under the limits its document
   was prepared under.
-- `capabilities.rs` — `EngineInfo`/`engine_info`/`run_capabilities`;
+- `capabilities.rs` — `EngineInfo`/`engine_info` (the `engine` block, which
+  `inspect` repeats) and `Capabilities`/`capabilities`/`run_capabilities`
+  (what the `capabilities` op answers on every host: that block + `limits`,
+  one `LimitEntry` for each row of `Limits::specs()`; its `hosts` is empty
+  until a host accepts the key);
   the `CAPABILITIES` key array lives under `capabilities/list.rs`
   composing per-concern slices `list/{items,boxes,style,hosts}.rs`
   (const-concat, wire order preserved) — **append a key to the matching

@@ -565,13 +565,13 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 57 files / 7290 lines; tests 79 files / 14679 lines
+### `authoring` (L5) — 57 files / 7345 lines; tests 79 files / 14736 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
-- `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
+- `src/capabilities.rs` 95 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
 - `src/capabilities/list.rs` 54 — The capability key list: the stable-key registry the CLI, MCP, and WASM surfaces all advertise.
 - `src/capabilities/list/boxes.rs` 81 — Capability keys — the box model, page geometry, and length units.
-- `src/capabilities/list/hosts.rs` 203 — Capability keys — output surfaces and host bindings.
+- `src/capabilities/list/hosts.rs` 207 — Capability keys — output surfaces and host bindings.
 - `src/capabilities/list/items.rs` 169 — Capability keys — item types and item-level features.
 - `src/capabilities/list/style.rs` 282 ▲ — Capability keys — style properties and the styled wire surface.
 - `src/formats.rs` 189 — The format catalog: which display variants a document can pick per field type, what each one actually renders, and a preview of a pattern that is not in the document yet.
@@ -587,7 +587,7 @@ first sentence of its `//!` header.
 - `src/fuzz/limits.rs` 207 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
 - `src/fuzz/locale.rs` 31 — The locale-id harness the `formatter_pack_paths` fuzz target runs beside the formatter's pack-path harness, and the authoring corpus replay test runs over the same seeds.
 - `src/inspect.rs` 38 — The `inspect` envelope: engine info (version + capabilities) for GUI gating, the layout tree, the path-addressed box sidecar (one box per item, id-carrying or not), and the resolved page margins — the bundle a Designer canvas hit-tests against.
-- `src/lib.rs` 59 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
+- `src/lib.rs` 61 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
 - `src/limits.rs` 135 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
 - `src/limits/pairs.rs` 132 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
@@ -600,7 +600,7 @@ first sentence of its `//!` header.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
 - `src/reference/facts.rs` 173 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/below.rs` 56 — `shojiku_core::facts::below` as a keyword: for each style key, what reads a value the surface's own style does not have, and where it looks next.
-- `src/reference/facts/capabilities.rs` 221 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities.rs` 222 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
 - `src/reference/facts/capabilities/partial.rs` 262 — Capabilities that cover part of a key: one of its values, its effect on one kind of item or layer of a table, or one of the layers it is looked up on.
 - `src/reference/facts/effects.rs` 95 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 239 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
@@ -625,9 +625,9 @@ first sentence of its `//!` header.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
-### `capi` (L6) — 18 files / 2265 lines; tests 22 files / 3361 lines
+### `capi` (L6) — 18 files / 2266 lines; tests 22 files / 3361 lines
 
-- `src/api.rs` 274 ▲ — The C entry points.
+- `src/api.rs` 275 ▲ — The C entry points.
 - `src/api/work.rs` 249 — What an entry point asks [`deliver`](super::deliver) to run.
 - `src/fuzz.rs` 254 — The fuzz harness of the C ABI, which the `capi_request` fuzz target of the `host` group (`make engine:fuzz FUZZ_GROUP=host`) and the corpus replay test both call.
 - `src/input.rs` 95 — Turning the caller's raw pointers into Rust slices.

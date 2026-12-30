@@ -378,7 +378,7 @@ migrator/debugger skills reference this section, they never restate it.
   | `validate` | `templatePath` | `definitionsPath`, `paramsPath` | diagnostics JSON `{items:[…]}` |
   | `render_preview` | `templatePath`, `paramsPath` | `definitionsPath`, `lang`, `scale` (default 2.0), `page` (1-based), the asset knobs | one PNG per page, then diagnostics JSON |
   | `inspect_layout` | `templatePath`, `paramsPath` | `definitionsPath`, `lang`, the asset knobs | inspect envelope (engine info + layout tree + path-addressed boxes + margins), then diagnostics JSON |
-  | `capabilities` | — | — | engine version + capability-key list |
+  | `capabilities` | — | — | engine version + capability-key list + the limits a host can set |
   | `format_catalog` | — | `templatePath` (or inline `template`), `lang`, `probes` (`[{fieldType, pattern}]`, ≤16) | the pickable spellings per field type with a rendered sample of each, then diagnostics JSON |
   | `list_examples` | — | — | the bundled catalog: each entry's `shojiku://example/...` URI, title, what it exercises, file names, size |
   | `get_example` | `uri` | — | that entry's source files together, one embedded `resource` part per file (append `/<file>` to the URI for one file) |

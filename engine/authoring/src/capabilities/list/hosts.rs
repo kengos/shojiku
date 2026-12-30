@@ -164,6 +164,10 @@ pub(super) const KEYS: &[&str] = &[
     // key, no `setting` says only that the engine is older, not that the limit
     // is fixed.
     "diagnostics.args.setting",
+    // `capabilities` lists every limit a host can set as `limits`: `key`,
+    // `default`, `most`, `description` and the `hosts` that accept it. A tool
+    // makes its form for them from the list.
+    "capabilities.limits",
     // Structural parse failures are surfaced by `validate` as a
     // `parse_error` / `non_finite_number` diagnostic (with `path` +
     // line/column args) rather than an opaque error string.

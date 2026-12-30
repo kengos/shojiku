@@ -42,7 +42,8 @@ always riding along; `assets?` = the `assetsDir` / `assetMode` /
 - `inspect_layout(definitions?, template, params, lang?, assets?)
   -> inspect envelope (engine info / layout tree / boxes / margins)
   + diagnostics`
-- `capabilities() -> engine version + capability keys + builtin locales`
+- `capabilities() -> engine version + capability keys + builtin locales +
+  the limits a host can set`
 - `format_catalog(template?, lang?, probes?) -> the pickable display
   variants per field type with an engine-rendered sample of each, plus one
   result per probed pattern + diagnostics`. Every argument is optional —

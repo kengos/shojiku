@@ -64,7 +64,7 @@ pub(crate) fn call(args: &ServerArgs, params: &Value) -> ToolOutcome {
 }
 
 /// The `capabilities` tool: this build's engine info (version, capability
-/// keys, builtin locales) — needs no inputs.
+/// keys, builtin locales) and the limits a host can set — needs no inputs.
 fn capabilities_result() -> Value {
     let info = shojiku_authoring::run_capabilities().unwrap_or_default();
     tool_result(vec![text_part(info)], false)

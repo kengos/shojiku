@@ -156,9 +156,9 @@ typedef struct ShojikuResult ShojikuResult;
 /* The ABI revision this library implements. Call it first. */
 uint32_t shojiku_abi_version(void);
 
-/* Engine version, capability keys and builtin locales, as JSON. Read it with
- * shojiku_result_json. Takes no request: you can gate features before you
- * have a template. */
+/* Engine version, capability keys, builtin locales and the limits a host can
+ * set, as JSON. Read it with shojiku_result_json. Takes no request: you can
+ * gate features before you have a template. */
 int32_t shojiku_engine_info(ShojikuResult **out);
 
 /* Validates the sources. Diagnostics ride on the result either way. */

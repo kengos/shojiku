@@ -33,7 +33,7 @@ pub use render::{PageFormat, Pages, PdfOutcome, RenderOutcome};
 pub use session::{FaceFile, Session};
 
 /// The engine's capability + version JSON (`{ version, capabilities,
-/// builtinLocales }`) — needs no inputs, so a GUI can gate features before any
+/// builtinLocales, limits }`) — needs no inputs, so a GUI can gate features before any
 /// template exists. Mirrors the CLI/MCP `capabilities` op exactly (the Result
 /// is returned verbatim; serializing the static info never actually fails).
 pub fn capabilities() -> Result<String, serde_json::Error> {
