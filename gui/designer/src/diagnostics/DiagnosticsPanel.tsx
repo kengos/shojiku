@@ -3,7 +3,7 @@
 // severity labels. A row whose `path` is a place in the template is a button
 // that selects that node on the canvas — reusing the ONE selection state, so a diagnostic and a
 // canvas box highlight the same thing (no separate highlight model). Any other
-// row is inert (`selectablePath`). `origin` is never shown (a GUI hides the engine source
+// row is inert (`templatePath`). `origin` is never shown (a GUI hides the engine source
 // location). The diagnostics must come from the SAME render outcome the canvas
 // is showing, so a click resolves against current geometry.
 //
@@ -14,7 +14,7 @@
 // `src` vs keep `data`) renders both, because only the author knows which.
 // The buttons are siblings of the select target, never nested inside it.
 
-import { type Op, parsePath } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
 import type { Diagnostic, Severity } from '../engine/types';
 import { useI18n } from '../i18n/context';
 import { BTN_SM } from '../ui/chrome';
@@ -22,6 +22,7 @@ import { TipBubble } from '../ui/TipBubble';
 import { AdvisoryRow } from './AdvisoryRow';
 import type { TextCollision } from './collisions';
 import { fixFor, type ReadNode } from './fixModel';
+import { templatePath } from './templatePath';
 
 export interface DiagnosticsPanelProps {
   readonly diagnostics: readonly Diagnostic[];
@@ -52,21 +53,6 @@ const SEVERITY_BADGE: Record<Severity, string> = {
 
 const DIAG_ROW = 'flex min-w-0 flex-1 items-baseline gap-2 text-left';
 
-/** The path a click can select. A `path` into the params or the definitions
- * (`args.what`) is a data key and no node of the template, and one the path
- * grammar refuses (`.`, or one the engine cut) would make `select` throw. */
-function selectablePath({ path, args }: Diagnostic): string | undefined {
-  if (path === undefined || args.what === 'params' || args.what === 'definitions') {
-    return undefined;
-  }
-  try {
-    parsePath(path);
-    return path;
-  } catch {
-    return undefined;
-  }
-}
-
 function DiagnosticRow({
   diag,
   onSelect,
@@ -87,7 +73,7 @@ function DiagnosticRow({
       <span className="text-text">{describe(diag)}</span>
     </>
   );
-  const path = selectablePath(diag);
+  const path = templatePath(diag);
   const fix = fixFor(diag, read);
   return (
     <li className="flex items-baseline gap-2">

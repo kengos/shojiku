@@ -2617,13 +2617,16 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 ## Diagnostics
 
 - `diagnostics/DiagnosticsPanel.tsx` — localized rows; a row
-  whose `path` is a place in the template (`selectablePath`: not one into
-  params or definitions, and one `parsePath` reads) is a button reusing
+  whose `path` is a place in the template (`templatePath`) is a button reusing
   selection to highlight on canvas; a
   mechanically-fixable row renders a sibling fix button →
   `onApplyFix(ops)` (one `applyAll`). It shows TWO kinds: the engine's
   `diagnostics`, and the GUI's own `advisories` below them. The empty
   state requires BOTH to be empty.
+- `diagnostics/templatePath.ts` — pure: a diagnostic's `path` when it is a
+  node path of the template (not one into params or definitions, and one
+  `parsePath` reads), else `undefined`; the row's click and the
+  unknown-item-key fix both ask it.
 - `diagnostics/collisions.ts` — pure: which items' DRAWN TEXT lands on
   another item's, from the box index alone. `findTextCollisions(boxes)`
   compares each drawn line's own rectangle (`x‥x+width` ×

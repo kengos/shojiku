@@ -12,6 +12,7 @@ import type { Op } from '@shojiku/designer-core';
 import type { Diagnostic } from '../engine/types';
 import { record } from '../wire/record';
 import { fixMissingSize, fixOverflowWidth, fixSourceConflict } from './fixWrites';
+import { templatePath } from './templatePath';
 
 /** Reads a materialized node by structural path (`Editor.read`); display-only. */
 export type ReadNode = (path: string) => unknown;
@@ -155,8 +156,11 @@ function fixUnusedBinding(path: string, diag: Diagnostic, read: ReadNode): reado
 function fixUnknownItemKey(path: string, diag: Diagnostic, read: ReadNode): readonly Op[] | null {
   // `read` is the TEMPLATE editor, so a key named for any other artifact
   // (definitions, params) must not be applied to it.
+  // The path of a deeply nested item arrives cut, and reading it would throw.
   const key = diag.args.key;
-  return diag.args.what === 'template' && typeof key === 'string'
+  return diag.args.what === 'template' &&
+    typeof key === 'string' &&
+    templatePath(diag) !== undefined
     ? removePresent(read, path, [], [key])
     : null;
 }

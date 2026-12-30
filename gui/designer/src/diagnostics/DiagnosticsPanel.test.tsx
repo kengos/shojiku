@@ -130,8 +130,8 @@ describe('DiagnosticsPanel', () => {
       code: 'non_finite_number',
       category: 'parse',
       message: 'x',
-      args: { what: 'template', path: 'sections.body' },
-      path: 'sections.body',
+      args: { what: 'template', path: 'sections.body.items[0].x' },
+      path: 'sections.body.items[0].x',
     };
     draw(
       <DiagnosticsPanel
@@ -142,7 +142,7 @@ describe('DiagnosticsPanel', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button'));
-    expect(onSelect).toHaveBeenCalledWith('sections.body');
+    expect(onSelect).toHaveBeenCalledWith('sections.body.items[0].x');
   });
 
   it('renders an HTML-looking arg value as inert text, never as markup', () => {

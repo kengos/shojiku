@@ -251,6 +251,10 @@ describe('fixFor — parse_error (an unknown key on an item)', () => {
       expect(fixFor(parse({ key }), editorRead(Editor.create(T)))).toBeNull();
     }
   });
+  it('is null, and does not throw, for a path the engine cut', () => {
+    const cut = { ...parse({ key: 'styleNames' }), path: `${PATH}.it…` };
+    expect(fixFor(cut, editorRead(Editor.create(T)))).toBeNull();
+  });
   it('is null for a pathless parse error', () => {
     const pathless = { ...parse({ key: 'styleNames' }), path: undefined };
     expect(fixFor(pathless, editorRead(Editor.create(T)))).toBeNull();

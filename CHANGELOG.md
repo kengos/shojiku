@@ -267,7 +267,7 @@ platform binaries.
   | `CoreError::TooLarge { what, bytes, limit }` | `CoreError::OverLimit { what, limit: Limit::InputBytes, most, given: Some(bytes), .. }`; the former `limit` is `most` |
   | `CoreError::Located { .. }`, over a limit of definitions | `CoreError::OverLimit { what, limit, most, given, path: Some(path), line, column, message }` |
   | `CoreError::NonFinite(what)` | `CoreError::NonFinite { what, path, line, column, message }` |
-  | `CoreError::Json(message)`, `CoreError::from(serde_json_error)` | removed: params that made it (a list or a mapping as a key) are now a `CoreError::Located`. Wrap a `serde_json::Error` of your own in an error of your own |
+  | `CoreError::Json(message)`, `CoreError::from(serde_json_error)` | removed: params that made it (a key that is a list, a mapping or `null`) are now a `CoreError::Located`. Wrap a `serde_json::Error` of your own in an error of your own |
 
   `CoreError::Located` for anything else, and `CoreError::ContainerDepth`, do
   not change. `shojiku_core::Limit` is new and names the limit.
@@ -673,11 +673,15 @@ platform binaries.
 
 ### Fixed
 
-- **In the Designer, a problem in the params or the definitions is no longer
-  a button.** Its path is a place in that file and not in the template: a
-  click selected an item that does not exist, or raised an error in the page
-  when the key was not ASCII, such as `合計`. The row now only shows the
-  message. The same holds for a place in the template that cannot be selected.
+- **In the Designer, an error in reading the definitions is no longer a
+  button.** Its path is a place in that file and not in the template: a click
+  selected an item that does not exist, or raised an error in the page when a
+  key was not ASCII, such as `合計`. The row now only shows the message. So
+  does an error in reading the params, which has a path from this version on,
+  and one whose place in the template cannot be selected.
+- **The Designer no longer fails to draw the diagnostics when an item nested
+  very deep in the template has an unknown key.** The row shows the message,
+  without a button that removes the key.
 - **A `text` with `spans` in an `auto` grid column is no longer broken one
   character per line.** The column counted nothing for it and was 0 wide, with
   no warning. It is now as wide as the longest paragraph, as for a `text:`
