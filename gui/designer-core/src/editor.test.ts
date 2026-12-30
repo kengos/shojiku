@@ -58,6 +58,22 @@ describe('apply / undo / redo', () => {
     expect(ed.text()).toContain('currency: USD');
   });
 
+  it('undoes a write under a null key byte-exactly, in one step', () => {
+    const source = 't:\n  header: ~ # keep me\n  z: 1\n';
+    const ed = Editor.create(source);
+    const written = ed.apply({
+      op: 'setScalar',
+      path: 't',
+      keys: ['header', 'height'],
+      value: 30,
+    });
+    expect(written.ok).toBe(true);
+    expect(ed.text()).toBe('t:\n  header:\n    # keep me\n    height: 30\n  z: 1\n');
+    expect(ed.undo()).toBe(true);
+    expect(ed.text()).toBe(source);
+    expect(ed.canUndo()).toBe(false);
+  });
+
   it('undoes an insertItem and a removeItem byte-exactly', () => {
     const ed = Editor.create(ITEMS);
     const inserted = ed.apply({

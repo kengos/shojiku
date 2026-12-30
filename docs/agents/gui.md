@@ -1306,6 +1306,13 @@ Decisions made and recorded here:
   would rewrite large templates (the layout-showcase preset by ~950 lines) on
   the first write. The form it emits is a fixed point:
   `serializeTemplate(parseTemplate(s)) === s` once `s` is canonical.
+- **A null counts as a missing key where an op creates.** Where an op creates
+  what its address lacks (the maps on the way to its last key, or the list
+  `insertItem` adds to), a key written `~`, `null` or with nothing after it
+  counts as a key that is not there: the op puts the map or list in its place,
+  the key keeps its position and its comments, and the op is refused (`aliased`)
+  only when an alias elsewhere uses the null's anchor. Any other value that is no
+  map or list is refused as before.
 - **Bundled presets are stored at that fixed point**, so a template-engineer's
   first-edit diff shows only the keys they touched (the adoption gate). This
   is enforced permanently, not once: `pnpm --filter @shojiku/designer-core

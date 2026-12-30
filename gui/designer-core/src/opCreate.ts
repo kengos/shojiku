@@ -3,6 +3,12 @@
 // map chain is walked read-only before anything is created, and the sequence
 // auto-create is DEFERRED behind a thunk so index validation can still refuse
 // with the document untouched. The read-only counterparts live in `opTarget.ts`.
+//
+// A key written `~`, `null` or with nothing after it counts as a key that is not
+// there: the map or list goes in its place, and the key keeps its position and
+// its comments. The op is refused (`aliased`) only when an alias elsewhere uses
+// the null's anchor. Any other value that is no map or list is refused: it is
+// something the author wrote.
 
 import {
   type Document,
@@ -19,10 +25,32 @@ import { aliasedHop, checkKeys, findPairByKey, refusePath, resolveMap } from './
 import { clip, fail, OK, type OpFailure, type OpResult } from './opTypes';
 import { parsePath, toYamlPath } from './path';
 
+/** Whether a value is a key's `~`, `null` or nothing at all. */
+function isNull(node: unknown): node is Scalar {
+  return isScalar(node) && node.value === null;
+}
+
+/** Puts the map or list an op creates at `key`. Over a null it takes the null's
+ * comments, before its first entry: where the parser puts them once the author
+ * writes an entry under them. The null's anchor and its tag go. An alias of that
+ * anchor would then point at nothing, so check for one first. */
+function putCreated(map: YAMLMap, key: string, fresh: YAMLMap | YAMLSeq): void {
+  const old = findPairByKey(map, key)?.value;
+  if (isNull(old)) {
+    const comments = [old.commentBefore, old.comment].filter((text) => text != null);
+    if (comments.length > 0) {
+      fresh.commentBefore = comments.join('\n');
+    }
+    fresh.spaceBefore = old.spaceBefore;
+  }
+  map.set(key, fresh);
+}
+
 /** Resolve the sequence an `insertItem` targets. Unlike `resolveSeq`, a MISSING
- * final key on an existing map resolves to "create an empty sequence there" —
+ * or null final key on an existing map resolves to "create an empty sequence there" —
  * the auto-create counterpart of `setLeaf`'s missing-intermediate-map rule, so
- * inserting into a `body:` that omitted `items:` just works. The creation is
+ * inserting into a `body:` that omitted `items:` just works. A null element of a
+ * list is no key, so it is refused like any other value. The creation is
  * DEFERRED (returned as a thunk) so index validation can still fail with the
  * document untouched. */
 export type InsertResolve =
@@ -33,13 +61,14 @@ export type InsertResolve =
 export function resolveSeqForInsert(doc: Document, path: string): InsertResolve {
   const segments = parsePath(path);
   const node = doc.getIn(toYamlPath(segments));
-  if (node !== undefined) {
+  const last = segments[segments.length - 1];
+  const nullKey = node === null && last.kind === 'key';
+  if (node !== undefined && !nullKey) {
     if (!isSeq(node)) {
       return refusePath(doc, path, 'not_a_seq', `${clip(path)} is not a sequence`);
     }
     return { ok: true, seq: node };
   }
-  const last = segments[segments.length - 1];
   if (last.kind !== 'key') {
     return refusePath(doc, path, 'path_not_found', `no node at ${clip(path)}`);
   }
@@ -51,12 +80,15 @@ export function resolveSeqForInsert(doc: Document, path: string): InsertResolve 
   if (!isMap(parent)) {
     return refusePath(doc, path, 'not_a_map', `${clip(path)} parent is not a map`);
   }
+  if (aliasedFromOutside(doc, findPairByKey(parent, last.key)?.value)) {
+    return fail('aliased', ALIASED_REFUSAL);
+  }
   return {
     ok: true,
     seq: null,
     create: () => {
       const fresh = doc.createNode([]) as unknown as YAMLSeq;
-      parent.set(last.key, fresh);
+      putCreated(parent, last.key, fresh);
       return fresh;
     },
   };
@@ -64,14 +96,17 @@ export function resolveSeqForInsert(doc: Document, path: string): InsertResolve 
 
 /** Resolve the map that should hold the final key, creating missing
  * intermediate maps under `path`. Two passes over the intermediate keys keep it
- * mutation-safe: pass one walks the EXISTING chain and fails on a non-map
- * intermediate (the only place that can happen — once a key is missing every
- * key below it is missing too) without mutating; pass two creates the remaining
- * (all-missing) maps. So a failure returns with the document untouched.
+ * mutation-safe: pass one walks the EXISTING chain to the first key that is
+ * missing or null and fails on any other non-map intermediate (the only place
+ * that can happen — below such a key every key is missing) without mutating;
+ * pass two creates the remaining maps. So a failure returns with the document
+ * untouched.
  *
  * Between the passes the value about to be replaced is checked for anchors an
- * alias elsewhere uses. `setScalar` over a scalar is not a replacement:
- * `writeLeaf` keeps the anchor. */
+ * alias elsewhere uses. `setScalar` over a scalar at the last key is not a
+ * replacement: `writeLeaf` keeps the anchor. A null on the way there is one,
+ * because a map takes its place: keeping the anchor would give every alias of it
+ * that map. */
 export function setLeaf(
   doc: Document,
   path: string | undefined,
@@ -91,7 +126,7 @@ export function setLeaf(
   let cursor = 0;
   for (; cursor < intermediates.length; cursor++) {
     const child = map.get(intermediates[cursor], true);
-    if (child === undefined) {
+    if (child === undefined || isNull(child)) {
       break;
     }
     if (!isMap(child)) {
@@ -101,13 +136,13 @@ export function setLeaf(
     map = child;
   }
   const previous = findPairByKey(map, keys[cursor])?.value;
-  const keepsAnchor = isScalar(previous) && !isNode(leaf);
+  const keepsAnchor = cursor === intermediates.length && isScalar(previous) && !isNode(leaf);
   if (!keepsAnchor && aliasedFromOutside(doc, previous)) {
     return fail('aliased', ALIASED_REFUSAL);
   }
   for (; cursor < intermediates.length; cursor++) {
     const fresh = doc.createNode({}) as unknown as YAMLMap;
-    map.set(intermediates[cursor], fresh);
+    putCreated(map, intermediates[cursor], fresh);
     map = fresh;
   }
   writeLeaf(map, keys[keys.length - 1], leaf);

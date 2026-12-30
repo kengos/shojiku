@@ -66,8 +66,9 @@ files and `e2e/` excluded, with NO waiver list.
   `putValue` rewrite (the rewrite re-serializes sibling entries and
   DESTROYS their comments). The `keys` surface is AI-parity-public so it
   is capped (`MAX_KEY_DEPTH`, `setStrings` `MAX_STRING_VALUES`).
-- `keyOps.ts` — the five map-key ops. `setScalar`/`setStrings`
-  auto-create missing intermediate maps; `removeKey` prunes maps left
+- `keyOps.ts` — the five map-key ops. `setScalar`/`setStrings`/`putValue`
+  auto-create missing intermediate maps (a key whose value is null
+  counts as missing: `opCreate.ts`); `removeKey` prunes maps left
   empty, except one an alias elsewhere uses, which stays as `{}`.
   `removeKey` with `unlessAliased: true` succeeds without removing when an
   alias elsewhere uses the value, a part of it or what contains it, or when
@@ -84,8 +85,8 @@ files and `e2e/` excluded, with NO waiver list.
   **`insertItem`** `{path, index, value}`: `value` is
   a plain JSON-shaped `SnippetValue` — never YAML text (no second
   grammar, no alias/anchor surface); a MISSING final `items`-like key on
-  an existing map auto-creates an empty seq, deferred until index
-  validation passes. The FIRST item inserted into an empty seq clears
+  an existing map, or one whose value is null, auto-creates an empty seq,
+  deferred until index validation passes. The FIRST item inserted into an empty seq clears
   the flow flag → BLOCK style, so an authored `items: []` stops reading
   as `items: [ … ]`; a non-empty flow seq keeps its form.
   **`removeItem`** splices one element; an emptied seq is KEPT
@@ -164,7 +165,12 @@ files and `e2e/` excluded, with NO waiver list.
   checks: `inRange` (an existing element, `< length`) and `inSlotRange`
   (an insertion slot, `<= length`).
 - `opCreate.ts` — the resolvers that CREATE a missing target:
-  `setLeaf`'s intermediate maps, the deferred sequence auto-create. Its
+  `setLeaf`'s intermediate maps, the deferred sequence auto-create. For both a
+  key written `~`, `null` or with nothing after it counts as missing: `putCreated`
+  puts the map or list there with the null's comments, and an alias elsewhere of
+  the null's anchor refuses the op (`aliased`). The last key of a map-key op is
+  replaced, not created, so a comment beside a null there still goes when a map or
+  a list is written over it. Its
   `writeLeaf` also decides the FORM of a written scalar: a string carrying a
   `\n` is authored as a BLOCK LITERAL rather than left to the serializer's
   per-value choice, which otherwise gives an ordinary multi-line address a

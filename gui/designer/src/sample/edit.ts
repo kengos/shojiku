@@ -46,7 +46,7 @@ function getAtPath(node: unknown, path: SamplePath): unknown {
  * string segment — mirroring designer-core `setScalar`'s auto-create, so a
  * definitions-declared field whose params parent does not exist yet is still
  * writable from the data editor); a path that CONTRADICTS the existing shape
- * (a segment into a scalar, an out-of-range/missing array index) stays a
+ * (a segment into a scalar or a `null`, which is data here, an out-of-range/missing array index) stays a
  * no-op — creation never clobbers data and never invents array rows. */
 function setAtPath(node: unknown, path: SamplePath, value: unknown): unknown {
   if (path.length === 0) {
