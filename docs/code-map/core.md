@@ -188,15 +188,16 @@ injected at parse). The template model splits along CSS lines.
   use under the old paths (`Definitions`, `Schema`, `EnumEntry`, `FieldType`,
   `resolve_path`, `is_blank`, the caps, `yaml`); `shojiku-diagnostics`
   re-exports `Echo`. `docdefs::internal` is what only this crate uses (no
-  semver promise): `document`, `error_from_yaml`, `Trail`, `trace`, `Failure`.
+  semver promise): `document_with`, `error_from_yaml`, `Trail`, `trace`, `Failure`.
   A change to the definitions wire is a release of that crate first.
-- `template/parse.rs` — `parse_template`.
+- `template/parse.rs` — `parse_template`, `parse_template_with(_, &InputLimits)`.
 - `doors.rs` — the public parse entry points of definitions and params:
-  `parse_definitions` / `parse_params` = docdefs' readers with its `Error`
+  `parse_definitions` / `parse_params`, each also `_with(_, &InputLimits)` =
+  docdefs' readers with its `Error`
   turned into `CoreError`, plus the migration-hint error for the retired v1
   `groups:` form. New diagnostics or hints about these documents go here.
 - `parse.rs` — the template's typed parse, `parse_template_checked`:
-  `internal::document`, the nesting bound over the door's tree, the typed
+  `internal::document_with`, the nesting bound over the door's tree, the typed
   read, and the re-locating of a failure inside an item.
   **The door's depth bound (`MAX_DEPTH` = 120) keeps the walks over the pass-1 tree
   stack-safe. It does NOT bound the TYPED parse — the tagged-enum
@@ -253,7 +254,8 @@ injected at parse). The template model splits along CSS lines.
   `ArrayElement` = `Object` | `Scalar(FieldSpec)` | `Undeclared` — the
   distinction a check needs before claiming anything about an element.
   `catalog/flatten.rs` holds the walk, which carries no depth argument:
-  `MAX_SCHEMA_DEPTH` is enforced at parse and bounds it (pinned by
+  the most `maxSchemaDepth` can be (`limits.rs`: `MAX_SCHEMA_DEPTH`) is
+  enforced at parse and bounds it (pinned by
   `nesting_at_the_parse_cap_flattens`). `FieldSpec.enum_labels` = the
   declared `(value, label)` pairs in authored order, populated for
   plain-text fields only (other types warn
@@ -283,8 +285,16 @@ injected at parse). The template model splits along CSS lines.
   most); `Set::or_else`, which offers the pair to the next table when this one
   has no such key; and the trait `Table` (`set`, `has`; `limit::has` answers it for a
   slice of rows), which the pair check of `engine/authoring` is generic
-  over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (layout,
-  image, render-png) and `engine/authoring` `limits.rs` bundles them.
+  over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (core,
+  layout, image, render-png) and `engine/authoring` `limits.rs` bundles them.
+- `limits.rs` — `InputLimits`: what the three documents are read under, 11
+  rows (a size for each document; the depth, nodes and alias events all three
+  share; the five of a definitions schema). It WRAPS docdefs'
+  `yaml::Limits` and `SchemaLimits` rather than copying their fields.
+  `maxInputDepth` and `maxSchemaDepth` can only be lowered: a deeper document
+  can overflow the reader's stack, a deeper schema is past what
+  `catalog/flatten.rs` is held to. `Input` (Template | Definitions | Params)
+  picks the size, which `bytes(input)` gives.
 
 ### JSON Schema for the key catalog (`schema` feature, non-default)
 

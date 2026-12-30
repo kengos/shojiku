@@ -179,11 +179,11 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 93 files / 11749 lines; tests 110 files / 16956 lines
+### `core` (L1) — 94 files / 12028 lines; tests 111 files / 17186 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
-- `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
+- `src/doors.rs` 63 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
 - `src/error.rs` 273 ▲ — The crate error type for parsing untrusted input artifacts.
 - `src/facts.rs` 75 — The engine's per-key facts about the style wire, as data.
@@ -203,9 +203,10 @@ first sentence of its `//!` header.
 - `src/geometry/point_spec.rs` 188 — A `line` endpoint: authored coordinates, or an anchor to another item.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
-- `src/lib.rs` 74 — Shojiku data model.
+- `src/lib.rs` 76 — Shojiku data model.
 - `src/limit.rs` 131 — The row type of a table of limits that a host can set, and the one check every such table shares.
-- `src/parse.rs` 44 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
+- `src/limits.rs` 249 — The limits of reading a template, definitions and params that a host can set: the fields, their defaults and their table rows, in one file.
+- `src/parse.rs` 49 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
 - `src/parse/locate.rs` 139 — Re-locates a template parse failure that the tagged-enum buffering cut short.
 - `src/parse/locate/variant.rs` 94 — The typed read of a buffered node's VARIANT struct: the one read that says where inside a `Body` or an `Item` serde failed.
 - `src/parse/nesting.rs` 117 — The template nesting bound, checked on the pass-1 tree before the typed parse reads the document.
@@ -243,7 +244,7 @@ first sentence of its `//!` header.
 - `src/template/link.rs` 25 — Hyperlink wire (`link:`): a URL attached to a text/image item or span.
 - `src/template/marks.rs` 205 — Form marks: box-inscribed `ellipse` (circled-text / decoration) and `checkbox` (a frame with a params-driven check).
 - `src/template/name.rs` 79 — The length limit of the names in a template: the keys, ids, style and format names, font families, colors and patterns an author gives once and the engine compares or copies at each use.
-- `src/template/parse.rs` 12 — The template's parse entry point.
+- `src/template/parse.rs` 19 — The template's parse entry points.
 - `src/template/repeat_flow.rs` 46 — Flow repeat (`type: repeat_flow`): one auto-height card per array element, stacked in normal flow and paginating card-by-card.
 - `src/template/ruby.rs` 37 — Ruby (furigana) annotations on a text item: reading pairs matched against the item's resolved content at layout time.
 - `src/template/sections.rs` 44 — Where a template's items live: the header band, the body and the footer band, each with the template path its diagnostics are addressed under.

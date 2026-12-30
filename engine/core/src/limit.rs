@@ -1,6 +1,6 @@
 //! The row type of a table of limits that a host can set, and the one check
 //! every such table shares. It names no limit: each crate that owns limits
-//! keeps its rows in its own `limits.rs`.
+//! keeps its rows in its own `limits.rs`, this crate too.
 
 /// One limit of the limits struct `T`: its key, the range it accepts and how
 /// to read and write its field. A row is built with [`LimitSpec::new`] and

@@ -21,15 +21,20 @@
 //! top-level template keys) keep full path + accurate location.
 
 use crate::error::CoreError;
-use docdefs::internal::document;
+use crate::limits::{Input, InputLimits};
+use docdefs::internal::document_with;
 use serde::de::DeserializeOwned;
 
 /// Reads `input` as a template, whose items are the tagged enum the module
 /// doc warns about: their nesting is bounded first (see [`nesting`]), and an
 /// in-item failure is re-located to the item that raised it (see
-/// [`locate`]).
-pub(crate) fn parse_template_checked<T: DeserializeOwned>(input: &str) -> Result<T, CoreError> {
-    let doc = document(input, "template")?;
+/// [`locate`]). It is read under `limits`.
+pub(crate) fn parse_template_checked<T: DeserializeOwned>(
+    input: &str,
+    limits: &InputLimits,
+) -> Result<T, CoreError> {
+    let kind = Input::Template;
+    let doc = document_with(input, kind.what(), &limits.document(kind))?;
     nesting::template(doc.tree())?;
     doc.typed()
         .map_err(|err| match locate::item_fault(doc.tree(), &err) {

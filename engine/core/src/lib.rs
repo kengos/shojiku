@@ -21,6 +21,7 @@ mod geometry;
 mod interpolate;
 mod length;
 pub mod limit;
+mod limits;
 mod parse;
 mod ruby;
 #[cfg(feature = "schema")]
@@ -38,7 +39,7 @@ pub use docdefs::{
     MAX_ENUM_VALUES, MAX_KEY_PATH, MAX_SCHEMA_DEPTH, MAX_SCHEMA_NODES, Schema, SchemaType,
     is_blank, resolve_path,
 };
-pub use doors::{parse_definitions, parse_params};
+pub use doors::{parse_definitions, parse_definitions_with, parse_params, parse_params_with};
 pub use edges::{EdgeSpec, EdgeValue};
 pub use error::CoreError;
 pub use geometry::{
@@ -49,6 +50,7 @@ pub use geometry::{
 pub use interpolate::{Segment, parse_segments};
 pub use length::{DEFAULT_FONT_SIZE_PT, FontRel, Length, PhysicalUnit};
 pub use limit::{LimitSpec, OutOfRange};
+pub use limits::{Input, InputLimits};
 pub use ruby::{
     LinePlacement, MAX_NOTE_LEN, MAX_RUBY_LEN, RubySegment, RubyWarning, parse_aozora_ruby,
 };
@@ -68,7 +70,7 @@ pub use template::{
     MAX_ROW_CONDITIONAL_STYLES, MAX_RUBY_ENTRIES, MAX_SPANS, MarkBinding, Markup, NamedFormat,
     NamedFormatKind, PageBreakItem, PageNumberItem, QrCodeItem, RectItem, Repeat, RepeatFlowItem,
     RepeatItem, RowConditionalStyle, RowSpec, RubyPair, Sections, Span, TableHeaderSpec, TableItem,
-    Template, TemplateDefaults, TextItem, TextMark, parse_template,
+    Template, TemplateDefaults, TextItem, TextMark, parse_template, parse_template_with,
 };
 pub use validate::validate;
 pub use yaml::MAX_INPUT_BYTES;
