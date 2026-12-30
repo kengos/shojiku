@@ -16,11 +16,12 @@ import type { ItemPanelProps } from './itemPanelProps';
 import type { ItemSection } from './itemTextSections';
 import { applyPanelOp } from './model';
 import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
+import type { OfferedField } from './schema/fieldOffer';
 import { emptyWord } from './schema/keyWords';
 import { firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { hasUnshown, SchemaFields } from './schema/SchemaFields';
-import { type StyleField, styleFields } from './schema/styleFields';
+import { styleFields } from './schema/styleFields';
 import { STYLE_SECTIONS, sectionsOf } from './schema/styleSections';
 import { styleTarget } from './schema/styleTarget';
 import type { SchemaContext } from './schema/widgetTypes';
@@ -68,7 +69,7 @@ export function StyleSections(props: ItemPanelProps) {
     const tab = root.current as HTMLDivElement;
     return tab.querySelectorAll<HTMLElement>('h3 > button')[index];
   };
-  const rows = (fields: readonly StyleField[], fallbackFocus: () => HTMLElement | undefined) => (
+  const rows = (fields: readonly OfferedField[], fallbackFocus: () => HTMLElement | undefined) => (
     <SchemaFields
       fields={fields}
       values={values}

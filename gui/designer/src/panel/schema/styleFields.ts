@@ -1,14 +1,11 @@
-// Which style keys get a row at one place a style is written. A key in the
-// document that no other part of the panel edits always has one, so the panel
-// never hides a setting it could then not remove: where the place takes the key
-// and the engine has it, a field; anywhere else, its value and the button that
-// removes it.
+// Which style keys get a row at one place a style is written: those the place
+// takes, and any other the document holds there (`offeredFields`).
 
 import { type CatalogField, type StyleSurface, surfaceFields } from '@shojiku/designer-core';
-import { supports } from '../engineSupport';
 import { conditionHolds } from '../styleCondition';
 import { COMPOSITES } from './composites';
 import { type FieldValues, isSet } from './fieldEdit';
+import { type OfferedField, offeredFields } from './fieldOffer';
 
 export interface StyleFieldsInput {
   readonly surface: StyleSurface;
@@ -22,24 +19,22 @@ export interface StyleFieldsInput {
   readonly special: readonly string[];
 }
 
-/** A key of the row list. `editable: false`: it does nothing there, and is
- * listed only for its value to be seen and removed. */
-export type StyleField = CatalogField & { readonly editable: boolean };
-
 /** The keys the place takes in its own order, then the ones it does not. */
-export function styleFields(input: StyleFieldsInput): readonly StyleField[] {
+export function styleFields(input: StyleFieldsInput): readonly OfferedField[] {
   const { surface, own, capabilities, vertical, special } = input;
-  const taken = surfaceFields(surface, COMPOSITES).map((field) => ({
-    ...field,
-    editable: supports(capabilities, field.needs),
-  }));
+  const taken = surfaceFields(surface, COMPOSITES);
   const keys = taken.map((field) => field.key);
-  const others = surfaceFields({ kind: 'style' }, COMPOSITES)
-    .filter((field) => !keys.includes(field.key))
-    .map((field) => ({ ...field, editable: false }));
-  return [...taken, ...others].filter(
-    (field) =>
-      !special.includes(field.key) &&
-      (isSet(own, field.key) || (field.editable && conditionHolds(field.condition, vertical))),
+  const others = surfaceFields({ kind: 'style' }, COMPOSITES).filter(
+    (field) => !keys.includes(field.key),
   );
+  // A key that waits for the other direction is still a field where it is set.
+  const applies = (field: CatalogField) =>
+    isSet(own, field.key) || conditionHolds(field.condition, vertical);
+  return offeredFields({
+    fields: [...taken, ...others].filter(applies),
+    own,
+    capabilities,
+    special,
+    notOffered: others.map((field) => field.key),
+  });
 }
