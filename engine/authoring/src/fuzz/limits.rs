@@ -14,7 +14,7 @@
 
 use crate::limits::{LimitError, Limits};
 use serde_json::Value;
-use shojiku_core::{LimitSpec, OutOfRange};
+use shojiku_core::{InputLimits, LimitSpec, OutOfRange};
 use shojiku_diagnostics::{Echo, MAX_INLINE_ECHO};
 use shojiku_image::ImageLimits;
 use shojiku_layout::LayoutLimits;
@@ -127,8 +127,14 @@ fn expected_values(pairs: &[(String, Value)]) -> Vec<(&'static str, u64)> {
 /// Taken apart without `..`: a crate bundled into [`Limits`] does not
 /// compile here until its values are read.
 fn in_effect(limits: &Limits) -> Vec<(&'static str, u64)> {
-    let Limits { layout, image, png } = limits;
-    let mut all = values(LayoutLimits::SPECS, layout);
+    let Limits {
+        input,
+        layout,
+        image,
+        png,
+    } = limits;
+    let mut all = values(InputLimits::SPECS, input);
+    all.extend(values(LayoutLimits::SPECS, layout));
     all.extend(values(ImageLimits::SPECS, image));
     all.extend(values(PngLimits::SPECS, png));
     all

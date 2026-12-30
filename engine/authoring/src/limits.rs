@@ -5,8 +5,8 @@
 //! Pure: reading an argument or a JSON document is the host's part.
 
 use serde_json::Value;
-use shojiku_core::LimitSpec;
 use shojiku_core::limit::{Set, Table};
+use shojiku_core::{InputLimits, LimitSpec};
 use shojiku_image::ImageLimits;
 use shojiku_layout::LayoutLimits;
 use shojiku_render_png::PngLimits;
@@ -17,10 +17,14 @@ pub use pairs::{LimitError, from_json_pairs, from_pairs};
 
 /// Every limit a host can set, at its default unless the host gave a value.
 /// A host makes one with [`Limits::from_pairs`] or
-/// [`Limits::from_json_pairs`] and hands it to
-/// [`prepare`](crate::prepare) in [`PrepareCtx`](crate::PrepareCtx).
+/// [`Limits::from_json_pairs`], reads the documents under its `input`
+/// ([`load_sources`](crate::load_sources) and the functions beside it) and
+/// hands the whole to [`prepare`](crate::prepare) in
+/// [`PrepareCtx`](crate::PrepareCtx).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Limits {
+    /// The limits the template, the definitions and the params are read under.
+    pub input: InputLimits,
     /// The limits of the layout.
     pub layout: LayoutLimits,
     /// The limits on the images of a document.
@@ -71,8 +75,14 @@ impl Limits {
     /// Every limit a host can set: key, default, most and description. A
     /// list of limits for a reader is made from this, not written by hand.
     pub fn specs() -> impl Iterator<Item = LimitRow> {
-        let Self { layout, image, png } = Self::default();
-        rows(LayoutLimits::SPECS, layout)
+        let Self {
+            input,
+            layout,
+            image,
+            png,
+        } = Self::default();
+        rows(InputLimits::SPECS, input)
+            .chain(rows(LayoutLimits::SPECS, layout))
             .chain(rows(ImageLimits::SPECS, image))
             .chain(rows(PngLimits::SPECS, png))
     }
@@ -82,15 +92,24 @@ impl Limits {
 /// turn, and the first that has the key answers.
 impl Table for Limits {
     fn set(&mut self, key: &str, value: u64) -> Set {
-        let Self { layout, image, png } = self;
-        layout
+        let Self {
+            input,
+            layout,
+            image,
+            png,
+        } = self;
+        input
             .set(key, value)
+            .or_else(|| layout.set(key, value))
             .or_else(|| image.set(key, value))
             .or_else(|| png.set(key, value))
     }
 
     fn has(key: &str) -> bool {
-        LayoutLimits::has(key) || ImageLimits::has(key) || PngLimits::has(key)
+        InputLimits::has(key)
+            || LayoutLimits::has(key)
+            || ImageLimits::has(key)
+            || PngLimits::has(key)
     }
 }
 
@@ -106,6 +125,8 @@ fn rows<T: 'static>(specs: &'static [LimitSpec<T>], defaults: T) -> impl Iterato
 
 #[cfg(test)]
 mod image_tests;
+#[cfg(test)]
+mod input_tests;
 #[cfg(test)]
 mod layout_tests;
 #[cfg(test)]

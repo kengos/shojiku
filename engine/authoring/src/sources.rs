@@ -3,10 +3,15 @@
 //! diagnostic by [`validate_strings`] (so a GUI renders it inline like any
 //! other), while the render-path [`load_sources`] hard-errors on unparsable
 //! input (there is no document to lay out).
+//!
+//! Every function here that reads a document takes the limits it reads
+//! under, and there is none that supplies them, so a host names the limits at
+//! each read.
 
 use serde_json::Value;
 use shojiku_core::{
-    Catalog, CoreError, Template, parse_definitions, parse_params, parse_template, validate,
+    Catalog, CoreError, InputLimits, Template, parse_definitions_with, parse_params_with,
+    parse_template_with, validate,
 };
 use shojiku_diagnostics::Diagnostics;
 
@@ -20,16 +25,20 @@ pub struct Sources {
     pub validation: Diagnostics,
 }
 
-/// Parses the source strings and runs validation. A parse failure in any
-/// input is a hard error — there is no document to render without a template.
+/// Parses the source strings under `limits` and runs validation. A parse
+/// failure in any input is a hard error — there is no document to render
+/// without a template.
 pub fn load_sources(
     definitions: Option<&str>,
     template: &str,
     params: &str,
+    limits: &InputLimits,
 ) -> Result<Sources, CoreError> {
-    let defs = definitions.map(parse_definitions).transpose()?;
-    let template = parse_template(template)?;
-    let params = parse_params(params)?;
+    let defs = definitions
+        .map(|text| parse_definitions_with(text, limits))
+        .transpose()?;
+    let template = load_template(template, limits)?;
+    let params = parse_params_with(params, limits)?;
     let validation = validate(defs.as_ref(), &template, Some(&params));
     Ok(Sources {
         catalog: defs.as_ref().map(Catalog::from_definitions),
@@ -39,6 +48,12 @@ pub fn load_sources(
     })
 }
 
+/// Parses a template alone under `limits`, for an operation that lays
+/// nothing out ([`format_catalog`](crate::format_catalog)).
+pub fn load_template(template: &str, limits: &InputLimits) -> Result<Template, CoreError> {
+    parse_template_with(template, limits)
+}
+
 /// The `validate` operation: parse errors surface as a single diagnostic
 /// instead of an error, and `definitions`/`params` are optional. This is the
 /// GUI-facing path where a malformed key must render inline, not abort.
@@ -46,16 +61,23 @@ pub fn validate_strings(
     definitions: Option<&str>,
     template: &str,
     params: Option<&str>,
+    limits: &InputLimits,
 ) -> Diagnostics {
-    let defs = match definitions.map(parse_definitions).transpose() {
+    let defs = match definitions
+        .map(|text| parse_definitions_with(text, limits))
+        .transpose()
+    {
         Ok(defs) => defs,
         Err(err) => return one_parse_diag(&err),
     };
-    let template = match parse_template(template) {
+    let template = match load_template(template, limits) {
         Ok(template) => template,
         Err(err) => return one_parse_diag(&err),
     };
-    let params = match params.map(parse_params).transpose() {
+    let params = match params
+        .map(|text| parse_params_with(text, limits))
+        .transpose()
+    {
         Ok(p) => p,
         Err(err) => return one_parse_diag(&err),
     };

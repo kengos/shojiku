@@ -26,8 +26,10 @@ use crate::ServerArgs;
 use crate::rpc::INVALID_PARAMS;
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_locale_dir};
-use shojiku_authoring::{PatternProbe, check_probe_count, format_catalog, resolve_locale_id};
-use shojiku_core::{Template, parse_template};
+use shojiku_authoring::{
+    InputLimits, PatternProbe, check_probe_count, format_catalog, load_template, resolve_locale_id,
+};
+use shojiku_core::Template;
 use shojiku_diagnostics::Diagnostics;
 
 /// Runs `format_catalog`. Every argument is optional: with no template at all
@@ -84,7 +86,7 @@ fn run_inner(
 /// well-formed, never that the document is valid; `validate` is that tool.
 fn parse(src: Option<&str>) -> (Option<Template>, Diagnostics) {
     let mut diagnostics = Diagnostics::new();
-    let template = src.and_then(|src| match parse_template(src) {
+    let template = src.and_then(|src| match load_template(src, &InputLimits::default()) {
         Ok(template) => Some(template),
         Err(err) => {
             diagnostics.push(err.to_diagnostic());

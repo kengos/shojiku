@@ -13,8 +13,8 @@
 use crate::error::WasmError;
 use crate::session::Session;
 use shojiku_authoring::{
-    AssetsInput, Limits, PrepareCtx, Prepared, RawPage, load_sources, prepare, preview_page,
-    preview_page_raw, preview_pages, preview_raw,
+    AssetsInput, InputLimits, Limits, PrepareCtx, Prepared, RawPage, load_sources, prepare,
+    preview_page, preview_page_raw, preview_pages, preview_raw,
 };
 use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
@@ -97,7 +97,7 @@ impl Session {
         params: Option<&str>,
         definitions: Option<&str>,
     ) -> Diagnostics {
-        shojiku_authoring::validate_strings(definitions, template, params)
+        shojiku_authoring::validate_strings(definitions, template, params, &InputLimits::default())
     }
 
     /// Parses → validates → lays out → rasterizes, returning the three-part
@@ -194,7 +194,8 @@ fn stage(
     params: &str,
     definitions: Option<&str>,
 ) -> Result<Prepared, Diagnostics> {
-    let sources = load_sources(definitions, template, params).map_err(|err| {
+    let limits = Limits::default();
+    let sources = load_sources(definitions, template, params, &limits.input).map_err(|err| {
         let mut diags = Diagnostics::default();
         diags.push(err.to_diagnostic());
         diags
@@ -209,7 +210,7 @@ fn stage(
                 policy: &policy,
                 assets: &session.assets,
             },
-            limits: &Limits::default(),
+            limits: &limits,
         },
     )
 }
