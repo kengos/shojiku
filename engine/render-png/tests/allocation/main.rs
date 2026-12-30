@@ -101,8 +101,8 @@ fn clip(at: f64, items: Vec<LayoutItem>) -> LayoutItem {
     })
 }
 
-/// A page of 1,000 x 1,000 px: a translucent SVG in a clip in a clip.
-fn clipped_translucent_svg() -> (LayoutDocument, AssetStore) {
+/// A page of 1,000 x 1,000 px: an SVG in a clip in a clip.
+fn clipped_svg(opacity: f32) -> (LayoutDocument, AssetStore) {
     let markup = r##"<svg viewBox="0 0 4 4"><rect width="4" height="4" fill="#ff0000"/></svg>"##;
     let tree = parse_svg(markup, &ImageLimits::default()).expect("svg");
     let mut assets = AssetStore::empty();
@@ -112,7 +112,7 @@ fn clipped_translucent_svg() -> (LayoutDocument, AssetStore) {
     });
     let image = LayoutItem::Image(ImageShape {
         asset_id: "logo".to_string(),
-        opacity: 0.5,
+        opacity,
         link: None,
         x: 0.0,
         y: 0.0,
@@ -125,13 +125,13 @@ fn clipped_translucent_svg() -> (LayoutDocument, AssetStore) {
     )
 }
 
-/// One byte a pixel of [`clipped_translucent_svg`]: the smallest buffer the
+/// One byte a pixel of [`clipped_svg`]: the smallest buffer the
 /// size of the page.
 const PAGE: usize = 1_000_000;
 
 #[test]
 fn a_refused_canvas_mask_or_layer_is_an_error() {
-    let (document, assets) = clipped_translucent_svg();
+    let (document, assets) = clipped_svg(0.5);
     let render = |refused| {
         refusing(PAGE, refused, || {
             render_raw_page(&document, fonts(), &assets, &options(), 0)
@@ -163,8 +163,21 @@ fn a_refused_canvas_mask_or_layer_is_an_error() {
 }
 
 #[test]
+fn an_opaque_svg_is_drawn_without_a_layer() {
+    let (document, assets) = clipped_svg(1.0);
+    fonts();
+    let (drawn, requests) = refusing(PAGE, 0, || {
+        render_raw_page(&document, fonts(), &assets, &options(), 0)
+    });
+    let inside = (450 * 1_000 + 450) * 4;
+    let page = drawn.expect("nothing is refused");
+    assert_eq!(page.rgba[inside..inside + 4], [255, 0, 0, 255]);
+    assert_eq!(requests, 3, "the canvas and a mask for each clip");
+}
+
+#[test]
 fn encoding_a_page_makes_no_other_buffer_of_its_size() {
-    let (document, assets) = clipped_translucent_svg();
+    let (document, assets) = clipped_svg(0.5);
     let render = |refused| {
         refusing(PAGE, refused, || {
             render_png_page(&document, fonts(), &assets, &options(), 0)
