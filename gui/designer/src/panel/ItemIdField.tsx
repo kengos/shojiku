@@ -88,7 +88,7 @@ export function ItemIdField({ controller, path }: ItemIdFieldProps) {
   // An authored id that is not a string (`id: 3`) is a value the engine
   // rejects; a text box would show it as unset and the next entry would
   // overwrite it silently, so it is shown as written and left alone.
-  const foreign = raw !== undefined && current === undefined;
+  const foreign = raw != null && current === undefined;
   const note = foreign
     ? t('panel.id.foreign')
     : (refusal ?? (following > 0 ? t('panel.id.followers', { n: following }) : null));

@@ -158,6 +158,16 @@ describe('ItemIdField — what it will not touch', () => {
     expect(screen.getByTestId('can-undo').textContent).toBe('false');
   });
 
+  it('names an item whose id is null, and keeps the comment there', () => {
+    const source = (id: string) =>
+      `sections:\n  body:\n    items:\n      - type: text\n        id: ${id} # c\n        text: a\n`;
+    render(<Harness path={TOTAL} source={source('~')} />);
+    expect(field().readOnly).toBe(false);
+    expect(screen.queryByText(/in a form that can't be edited here/)).toBeNull();
+    commit('note');
+    expect(doc()).toBe(source('note'));
+  });
+
   it('shows a non-scalar id as empty, read-only', () => {
     render(
       <Harness

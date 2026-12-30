@@ -920,18 +920,22 @@ platform binaries.
   line, and a solid one with `opacity` no longer has corners darker than its
   sides.
 - **In the Designer, a setting made under a key that the template writes as `~`
-  or leaves empty, such as `header: ~`, `style:` or `columns:`, is now written.**
-  It was refused, in the panel without a word. The comments there stay, except
-  where a control writes the whole value at once, such as a list of names, a
-  line-break rule, a circle that is always drawn or a column's cell. A merge
-  field, the page's margins and custom size, one side of a padding, a margin or a
-  border, the area of the body, a display condition, a table's first row
-  condition, the field of a mark, the shift of a line's end and the pattern of a
-  default format took them away and now keep them. The fix for a shape without a
-  size is now offered for such a `box:` too, and the alignment and weight of a
-  data item for such a `recommendedStyle:`. A header or footer written that way
-  can now be added. The patch operations of `designer-core`, which an AI provider
-  sends as well, follow the same rule.
+  or leaves empty, such as `header: ~`, `style:` or `columns:`, is now written,
+  and the comments there stay.** It was refused, in the panel without a word.
+  Where a control puts a whole map or list at such a key (a merge field, one
+  side of a padding, a margin or a border, the area of the body, a display
+  condition, a table's first row condition, the field of a mark, the pattern of
+  a default format, a header or footer), the comments went with the null; they
+  now stay, as they do at a null `offset:` of a line's end and a null `margin:`
+  or `size:` of the page. They still go where what is written has no entry to
+  stand before: a list of names, a single keyword, or an empty map such as a
+  circle that is always drawn. The fix for a shape without a size is now
+  offered for such a `box:` too, the alignment and weight of a data item for
+  such a `recommendedStyle:`, and the name of an item for such an `id:`. A
+  header or footer written that way can now be added. The patch operations of
+  `designer-core`, which an AI provider sends as well, follow the same rules:
+  `putValue` of a map or a list that has an entry keeps the comments of the
+  null it replaces.
 - **The Designer shows the text settings an item takes from a repeat's cell, a
   card or a table column.** A text in a cell set to 14pt is drawn at 14pt, but
   the toolbar and the panel showed 10. They now read the cell or the card, and
