@@ -7,6 +7,7 @@ import { countEntry, inBounds, lengthEntry, numberEntry, textEntry } from './ent
 import {
   fieldEditOp,
   isSet,
+  lineText,
   partValues,
   sameValue,
   scalarText,
@@ -31,6 +32,14 @@ describe('the edited object', () => {
     expect(scalarText(Number.NaN)).toBeNull();
     expect(scalarText(true)).toBeNull();
     expect(scalarText({ top: 1 })).toBeNull();
+  });
+
+  it('shows a text with a line break in no one-line input', () => {
+    expect(lineText('a b')).toBe('a b');
+    expect(lineText(0.5)).toBe('0.5');
+    expect(lineText(true)).toBeNull();
+    expect(lineText('a\nb')).toBeNull();
+    expect(lineText('a\rb')).toBeNull();
   });
 });
 

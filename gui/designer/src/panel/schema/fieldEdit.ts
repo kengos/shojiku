@@ -46,6 +46,13 @@ export function scalarText(value: unknown): string | null {
   return typeof value === 'number' && Number.isFinite(value) ? String(value) : null;
 }
 
+/** `scalarText` for a one-line input: `null` also for a text with a line break,
+ * which the input drops, so that leaving it would write another text. */
+export function lineText(value: unknown): string | null {
+  const text = scalarText(value);
+  return text !== null && /[\r\n]/.test(text) ? null : text;
+}
+
 /** Whether authoring `next` over `current` changes nothing: unset (absent or
  * `~`) equals unset, scalars compare by value, and maps and lists by their
  * serialized form. */

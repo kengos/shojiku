@@ -2454,7 +2454,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   own save. `partValues(node, base)` → `FieldValues | undefined`: the keys of a
   part of a node (a table's `row`); a `~` reads as empty, any other value that is
   no map has no part. Also the reads every field shares: `valueAt` (own keys only),
-  `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
+  `isSet` (a `~` is unset), `setCount`, `scalarText`, `lineText` (`null` also for a
+  text with a line break, which a one-line input drops), and `sameValue` — the
   first changed-guard of `fieldChange`.
 - `schema/entries.ts` — what a typed numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
@@ -2523,7 +2524,7 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   initial. `schema/scalarControls.tsx` holds the select
   (the values the engine takes: `offeredValues` of the spec's `choice`;
   `withAuthored`, `choiceWord`; any string decodes), text and
-  the data-key and format pickers (`scalarText` / `textEntry`; `widgetFor`
+  the data-key and format pickers (`lineText` / `textEntry`; `widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
   kind, else text), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and

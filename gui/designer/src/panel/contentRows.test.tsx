@@ -256,6 +256,19 @@ describe('the pattern of a page number', () => {
     expect(field().placeholder).toBe('p. {page}');
   });
 
+  it.each([
+    ['a line feed', '"a\\nb"'],
+    ['a carriage return', '"a\\rb"'],
+  ])('keeps a pattern with %s, which one line cannot show', (_, pattern) => {
+    const source = one(`type: page_number, format: ${pattern}`);
+    render(<Harness path={ABSENT} source={source} />);
+    expect(screen.queryByRole('textbox', { name: 'Pattern' })).toBeNull();
+    expect(screen.getByText(/can't be shown or changed here/)).toBeTruthy();
+    expect(doc()).toBe(source);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Pattern' }));
+    expect(doc()).toBe(one('type: page_number'));
+  });
+
   it('explains its tokens behind its ?', () => {
     render(<Harness path={ABSENT} source={one('type: page_number')} />);
     expect(screen.queryByText(/\{page\} for this page/)).toBeNull();

@@ -14,7 +14,7 @@ import { TextInput } from '../fields';
 import { ColorValue } from '../PanelColorRow';
 import { type Translate, unsetLabel } from '../styleLabels';
 import { textEntry } from './entries';
-import { scalarText } from './fieldEdit';
+import { lineText } from './fieldEdit';
 import { choiceWord } from './keyWords';
 import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
 
@@ -153,11 +153,11 @@ export const ENUM: Widget = {
   encode: encodeText,
   Control: EnumControl,
 };
-/** A string or a finite number, as the input shows it. */
+/** A string of one line or a finite number, as the input shows it. */
 export const TEXT: Widget = {
   row: 'input',
   placeholder: true,
-  decode: scalarText,
+  decode: lineText,
   encode: encodeText,
   Control: TextControl,
 };
