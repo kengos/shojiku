@@ -3,8 +3,8 @@
 //! panel, an agent — learns them from the same document as the shapes.
 //!
 //! Standard keywords where JSON Schema has one and means the same thing
-//! (`minimum`, `exclusiveMinimum`, `maximum`); `x-shojiku-*` extensions for
-//! the rest, which a validator ignores:
+//! (`minimum`, `exclusiveMinimum`, `maximum`; [`limits`]); `x-shojiku-*`
+//! extensions for the rest, which a validator ignores:
 //!
 //! - `x-shojiku-initial` on each `Style.<key>` and `LineStyle.<key>`, and on
 //!   every other key with one value for being unset ([`initials`]). NOT
@@ -80,13 +80,14 @@
 //! parser there — the direction that never teaches a rejected input.
 
 use serde_json::{Map, Value, json};
-use shojiku_core::facts::{self, ScalarRange};
+use shojiku_core::facts;
 
 mod below;
 pub mod capabilities;
 pub mod effects;
 pub mod initials;
 pub mod kinds;
+pub mod limits;
 pub mod refs;
 mod surfaces;
 #[cfg(test)]
@@ -122,13 +123,8 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
         if let Some(value) = facts::initial(key) {
             out.push(ext(&node, "x-shojiku-initial", value.to_json()));
         }
-        if let Some(range) = facts::range(key) {
-            bounds(&mut out, &node, range);
-        }
     }
-    // Not in `facts::range`, whose bounds have both ends: a radius too large
-    // for its box is shrunk to fit, not replaced.
-    out.push(ext("Style.borderRadius", "minimum", json!(0.0)));
+    out.extend(limits::extensions());
     for (key, value) in facts::line_initial() {
         out.push(ext(
             format!("LineStyle.{key}"),
@@ -136,8 +132,6 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
             value.to_json(),
         ));
     }
-    bounds(&mut out, "LineStyle.width", facts::LINE_WIDTH);
-    bounds(&mut out, "LineStyle.opacity", facts::OPACITY);
     for (node, value) in initials::stated() {
         out.push(ext(node, "x-shojiku-initial", value));
     }
@@ -171,14 +165,4 @@ pub fn merge(defs: &mut Map<String, Value>, extensions: &[Extension]) -> Vec<Str
         }
     }
     missing
-}
-
-fn bounds(out: &mut Vec<Extension>, node: &str, range: ScalarRange) {
-    let min = if range.min_exclusive {
-        "exclusiveMinimum"
-    } else {
-        "minimum"
-    };
-    out.push(ext(node, min, json!(range.min)));
-    out.push(ext(node, "maximum", json!(range.max)));
 }
