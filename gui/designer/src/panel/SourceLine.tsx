@@ -7,7 +7,7 @@
 import type { ReactNode } from 'react';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
-import { sourceName } from './sourceName';
+import { sourceText } from './sourceName';
 import type { ValueSource } from './valueInEffect';
 
 export interface SourceLineProps {
@@ -27,10 +27,8 @@ const SECTIONS: Readonly<Partial<Record<ValueSource['kind'], DefaultsSection>>> 
 
 export function SourceLine({ source, unread, onOpen }: SourceLineProps) {
   const { t } = useI18n();
-  const name = sourceName(t, source);
   const section = SECTIONS[source.kind];
-  const text =
-    unread === undefined ? name : t('panel.source.unread', { source: name, value: unread });
+  const text = sourceText(t, source, unread);
   let line: ReactNode = text;
   if (section !== undefined && onOpen !== undefined) {
     line = (

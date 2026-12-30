@@ -8,8 +8,8 @@
 import type { CatalogField } from '@shojiku/designer-core';
 import { HelpHint } from '../../help/HelpHint';
 import { useI18n } from '../../i18n/context';
+import { isBySide } from '../../toolbar/styledNode';
 import { PanelRow } from '../../ui/PanelRow';
-import { record } from '../../wire/record';
 import { hasUnsetNote, UnsetNote } from '../UnsetNote';
 import { ClearButton } from './ClearButton';
 import { fieldChange } from './fieldChange';
@@ -59,8 +59,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   }
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.
-    const sides = field.spec.kind === 'sides' && record(value) !== undefined;
-    return <ReadOnlyRow label={label} sides={sides} action={action} />;
+    return <ReadOnlyRow label={label} sides={isBySide(field.spec, value)} action={action} />;
   }
   const help = context.help?.(field.key);
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
