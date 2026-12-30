@@ -56,7 +56,7 @@ export const STROKE_ENTRIES: readonly Entry[] = [
     'Corner radius',
     ['borderRadius'],
   ),
-  stroke('Style.borderWidth', 'shape outline', '{ type: ellipse }', ['Style'], 'Line width', [
+  stroke('Style.borderWidth', 'shape outline', '{ type: ellipse }', ['Style'], 'Border width', [
     'borderWidth',
   ]),
   stroke(
@@ -64,7 +64,7 @@ export const STROKE_ENTRIES: readonly Entry[] = [
     'outline of a circled text',
     '{ type: text, text: a, mark: {} }',
     [],
-    'Line width',
+    'Border width',
     ['borderWidth'],
     ['mark', 'style'],
   ),

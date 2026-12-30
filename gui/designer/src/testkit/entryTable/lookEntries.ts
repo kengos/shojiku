@@ -32,6 +32,16 @@ export const LOOK_ENTRIES: readonly Entry[] = [
   opacity('Style.opacity', 'text opacity, in %', TEXT),
   opacity('Style.opacity', 'rectangle opacity, in %', itemDocument('{ type: rect }')),
   opacity('Style.opacity', 'shape opacity, in %', itemDocument('{ type: ellipse }')),
+  itemField(
+    {
+      key: 'Style.opacity',
+      field: 'circle opacity, in %',
+      document: itemDocument('{ type: text, text: a, mark: {} }'),
+      input: 'Opacity',
+      held: '0.7',
+    },
+    ['mark', 'style', 'opacity'],
+  ),
   opacity('LineStyle.opacity', 'line opacity, in %', LINE),
   itemField(
     {

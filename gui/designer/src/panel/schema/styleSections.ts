@@ -4,15 +4,24 @@
 // a key is shown, never whether: a key in no section (one the engine has added
 // since) is in `rest`, in the order it came.
 
+import { type StyleSurface, surfaceKeys } from '@shojiku/designer-core';
+
 export type StyleSectionId = 'text' | 'typesetting' | 'overflow' | 'fill' | 'opacity';
 
-interface StyleSectionSpec {
+export interface StyleSectionSpec {
   readonly id: StyleSectionId;
   readonly titleKey: string;
   /** In display order. */
   readonly keys: readonly string[];
 }
 
+const OPACITY: StyleSectionSpec = {
+  id: 'opacity',
+  titleKey: 'panel.field.opacity',
+  keys: ['opacity'],
+};
+
+/** The sections of the keys of a `Style`. */
 export const STYLE_SECTIONS: readonly StyleSectionSpec[] = [
   {
     id: 'text',
@@ -52,8 +61,18 @@ export const STYLE_SECTIONS: readonly StyleSectionSpec[] = [
     titleKey: 'panel.itemSection.fill.title',
     keys: ['backgroundColor', 'borderWidth', 'borderStyle', 'borderColor', 'borderRadius'],
   },
-  { id: 'opacity', titleKey: 'panel.field.opacity', keys: ['opacity'] },
+  OPACITY,
 ];
+
+/** The sections of `surface`. The style of a line is a shape of its own: all its
+ * keys but the opacity are of its stroke, in the catalog's order. */
+export function sectionsFor(surface: StyleSurface): readonly StyleSectionSpec[] {
+  if (surface.kind !== 'lineStyle') {
+    return STYLE_SECTIONS;
+  }
+  const keys = surfaceKeys(surface).filter((key) => !OPACITY.keys.includes(key));
+  return [{ id: 'fill', titleKey: 'panel.field.line', keys }, OPACITY];
+}
 
 /** One section with the fields it shows. */
 export interface StyleSection<F> {
@@ -62,18 +81,21 @@ export interface StyleSection<F> {
   readonly fields: readonly F[];
 }
 
-/** `fields` in their sections, and the ones in none. A section with no field is
- * left out. */
+/** `fields` in their sections of `specs`, and the ones in none. A section with no
+ * field is left out. */
 export function sectionsOf<F extends { readonly key: string }>(
   fields: readonly F[],
+  specs: readonly StyleSectionSpec[] = STYLE_SECTIONS,
 ): { readonly sections: readonly StyleSection<F>[]; readonly rest: readonly F[] } {
-  const placed = new Set(STYLE_SECTIONS.flatMap((section) => section.keys));
+  const placed = new Set(specs.flatMap((section) => section.keys));
   return {
-    sections: STYLE_SECTIONS.map(({ id, titleKey, keys }) => ({
-      id,
-      titleKey,
-      fields: keys.flatMap((key) => fields.filter((field) => field.key === key)),
-    })).filter((section) => section.fields.length > 0),
+    sections: specs
+      .map(({ id, titleKey, keys }) => ({
+        id,
+        titleKey,
+        fields: keys.flatMap((key) => fields.filter((field) => field.key === key)),
+      }))
+      .filter((section) => section.fields.length > 0),
     rest: fields.filter((field) => !placed.has(field.key)),
   };
 }

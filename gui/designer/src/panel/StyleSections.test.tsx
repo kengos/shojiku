@@ -39,6 +39,8 @@ const TYPES = {
   rect: ['type: rect'],
   image: ['type: image', 'src: a.png'],
   qr_code: ['type: qr_code', 'text: hi'],
+  ellipse: ['type: ellipse'],
+  checkbox: ['type: checkbox'],
 } as const;
 type RowType = keyof typeof TYPES;
 
@@ -261,6 +263,12 @@ describe('a closed section', () => {
       ['Opacity', '40%'],
       ['Styles', 'None'],
     ]);
+  });
+
+  it('says that a box has a border, and not its width as of an outline', () => {
+    open(source('rect', ['borderWidth: 2', 'backgroundColor: "#eeeeee"']));
+    press('Fill and border');
+    expect(sections()[0]).toEqual(['Fill and border', 'Fill #eeeeee · Border on']);
   });
 });
 

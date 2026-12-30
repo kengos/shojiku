@@ -1007,6 +1007,8 @@ export const fil: LanguageCatalog = {
     'panel.itemSection.fill.border': 'May border',
     'panel.itemSection.fill.charGridHelp':
       'Tinatakpan ng fill ang grid ng mga cell. Itinatakda ang mga linya ng grid sa {section} sa tab na {tab}.',
+    'panel.itemSection.fill.checkboxHelp':
+      'Ang kulay ng border ay kulay din ng tsek, kahit 0 ang lapad ng border.',
     'panel.itemSection.opacity.help':
       '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa iginuguhit mismo ng item na ito.',
     'panel.itemSection.opacity.decorationHelp':

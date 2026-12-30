@@ -201,10 +201,11 @@ describe('which sections a type gets', () => {
     expect(sectionTitles()).toEqual(['Line']);
   });
 
-  it('keeps a form mark on its shape editor', () => {
+  it('gives a form mark its one outline, not a box’s border', () => {
     open(doc('{ type: checkbox, box: { w: 10, h: 10 } }'));
     expect(sectionTitles()).toEqual(['Fill and border', 'Opacity', 'Styles']);
-    expect(screen.getByText('Outline')).not.toBeNull();
+    expect(screen.getByLabelText('Border width')).not.toBeNull();
+    expect(screen.queryByText('Border')).toBeNull();
   });
 
   it('says a QR code’s opacity reaches its fill and border only', () => {
@@ -492,12 +493,17 @@ describe('a line’s opacity', () => {
     expect(screen.queryByText('20%')).toBeNull();
   });
 
-  it.each([
-    ['a list for its style', 'style: [a]'],
-    ['a map for its alpha', 'style: { opacity: { a: 1 } }'],
-  ])('reads a hostile line with %s as unset', (_name, style) => {
-    open(doc(`{ ${LINE}, ${style} }`));
+  it('reads a hostile line with a list for its style as unset', () => {
+    open(doc(`{ ${LINE}, style: [a] }`));
     openSection('Opacity');
+    expect(field().value).toBe('');
+  });
+
+  it('says of a map for the alpha that it cannot be shown', () => {
+    open(doc(`{ ${LINE}, style: { opacity: { a: 1 } } }`));
+    openSection('Opacity');
+    expect(screen.queryByRole('textbox', { name: 'Opacity' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Opacity' }));
     expect(field().value).toBe('');
   });
 });

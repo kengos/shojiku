@@ -11,6 +11,7 @@ import {
   opacityOffered,
   overflowKeyOf,
   paddingOffered,
+  sectionHelpKey,
   textHelpKey,
 } from './styleSurfaces';
 
@@ -24,11 +25,10 @@ describe('styleSurfaces', () => {
     }
   });
 
-  it('offers opacity on every type that paints but a table, whose grid is always opaque', () => {
+  it('offers opacity on every type with a `Style` that paints but a table, whose grid is always opaque', () => {
     expect(WIRE_ITEM_TYPES.filter((type) => opacityOffered(type, undefined))).toEqual([
       'text',
       'rect',
-      'line',
       'page_number',
       'image',
       'container',
@@ -41,8 +41,8 @@ describe('styleSurfaces', () => {
   });
 
   it('offers opacity only on an engine that declares it, for an image on its own key too', () => {
-    expect(opacityOffered('line', ['style.opacity'])).toBe(true);
-    expect(opacityOffered('line', [])).toBe(false);
+    expect(opacityOffered('rect', ['style.opacity'])).toBe(true);
+    expect(opacityOffered('rect', [])).toBe(false);
     expect(opacityOffered('image', ['style.opacity'])).toBe(false);
     expect(opacityOffered('image', ['style.opacity', 'image.opacity'])).toBe(true);
   });
@@ -80,5 +80,12 @@ describe('styleSurfaces', () => {
     expect(textHelpKey('container')).toBe('panel.itemSection.text.inheritHelp');
     expect(textHelpKey('char_grid')).toBe('panel.itemSection.text.charGridHelp');
     expect(textHelpKey('text')).toBeUndefined();
+  });
+
+  it('explains the opacity of every type, and the border color of a check mark', () => {
+    expect(sectionHelpKey('opacity', 'line')).toBe('panel.itemSection.opacity.help');
+    expect(sectionHelpKey('fill', 'checkbox')).toBe('panel.itemSection.fill.checkboxHelp');
+    expect(sectionHelpKey('fill', 'ellipse')).toBeUndefined();
+    expect(sectionHelpKey('text', 'checkbox')).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 // The two form marks as the panel renders them, driven through PropertyPanel:
-// the tab set, the presence control, the uniform paint cluster, and the
-// ellipse's anchor. The pure models are pinned beside this file; what these
+// the tab set, the presence control, the rows of the outline and the fill, and
+// the ellipse's anchor. The pure models are pinned beside this file; what these
 // tests add is the prop THREADING — a dropped `capabilities` prop fails open
 // silently, and a section that is never mounted is invisible to a model test.
 
@@ -182,7 +182,7 @@ describe('the presence control', () => {
   });
 });
 
-describe('the paint cluster', () => {
+describe('the rows of the outline and the fill', () => {
   function openStyle() {
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
   }
@@ -194,7 +194,7 @@ describe('the paint cluster', () => {
     // (validation reports it as `shape_style_ignored`, pinned in engine/core).
     panel({ type: 'ellipse', box: { w: 60, h: 40 } });
     openStyle();
-    expect(screen.getByText('Outline')).toBeTruthy();
+    expect(screen.getByLabelText('Border width')).toBeTruthy();
     expect(screen.queryByText('Border')).toBeNull();
     expect(screen.queryByLabelText('Corner radius')).toBeNull();
   });
@@ -202,7 +202,7 @@ describe('the paint cluster', () => {
   it('commits a typed width as a parsed number', () => {
     const controller = panel({ type: 'checkbox' });
     openStyle();
-    const width = screen.getByRole('textbox', { name: 'Line width' });
+    const width = screen.getByRole('textbox', { name: 'Border width' });
     fireEvent.blur(width, { target: { value: '2.5' } });
     // ONE op = one undo step, dispatched through the panel's shared guard.
     expect(controller.apply).toHaveBeenCalledWith({
@@ -218,7 +218,7 @@ describe('the paint cluster', () => {
     // typed number on screen over a document that never took it.
     const controller = panel({ type: 'checkbox' });
     openStyle();
-    fireEvent.blur(screen.getByRole('textbox', { name: 'Line width' }), {
+    fireEvent.blur(screen.getByRole('textbox', { name: 'Border width' }), {
       target: { value: 'wide' },
     });
     expect(controller.apply).not.toHaveBeenCalled();
@@ -231,7 +231,7 @@ describe('the paint cluster', () => {
     });
     panel({ type: 'ellipse' }, { controller });
     openStyle();
-    expect(screen.getByText('Width comes from the style “stamp”.')).toBeTruthy();
+    expect(screen.getByText('From style "stamp"')).toBeTruthy();
   });
 });
 

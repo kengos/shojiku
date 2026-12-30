@@ -1231,6 +1231,8 @@ export const ja: LanguageCatalog = {
     'panel.itemSection.fill.border': '枠線あり',
     'panel.itemSection.fill.charGridHelp':
       '塗りはマス目の範囲にかかります。罫線は「{tab}」タブの「{section}」で変えます。',
+    'panel.itemSection.fill.checkboxHelp':
+      '枠線の色は、チェックの印の色にもなります。枠線の太さが 0 のときも同じです。',
     'panel.itemSection.opacity.help':
       '100% で不透明、0% で見えなくなります。この項目自身が描くものに効きます。',
     'panel.itemSection.opacity.decorationHelp':

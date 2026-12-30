@@ -961,6 +961,7 @@ export const hi: LanguageCatalog = {
     'panel.itemSection.fill.border': 'बॉर्डर चालू',
     'panel.itemSection.fill.charGridHelp':
       'भराई खानों के ग्रिड पर लगती है। ग्रिड रेखाएँ {tab} टैब के {section} में सेट होती हैं।',
+    'panel.itemSection.fill.checkboxHelp': 'बॉर्डर रंग ही निशान का रंग भी है, बॉर्डर चौड़ाई 0 होने पर भी।',
     'panel.itemSection.opacity.help':
       '100% पूरी तरह अपारदर्शी, 0% अदृश्य। यह आइटम स्वयं जो बनाता है उस पर लागू होता है।',
     'panel.itemSection.opacity.decorationHelp':

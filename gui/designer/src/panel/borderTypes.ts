@@ -15,9 +15,9 @@ import { hasCapability } from './itemPanelProps';
  *
  * `borderStyle` is the key that tells a border box apart. The two form marks
  * (`MARK_TYPES`) and a `char_grid` take `borderWidth` as well, but stroke one
- * closed path or the grid's ruling with it, and take no `borderStyle`; each has
- * its own editor. A `line` strokes with its own shape (`LineStyleEditor`), and a
- * `repeat` or `repeat_flow` takes no `style:` (its look is its frame's). */
+ * closed path or the grid's ruling with it, and take no `borderStyle`. A `line`
+ * strokes with a style shape of its own (`LineStyle`), and a `repeat` or
+ * `repeat_flow` takes no `style:` (its look is its frame's). */
 export function hasBorderBox(type: string): boolean {
   return itemTakesStyle(type, 'borderStyle');
 }

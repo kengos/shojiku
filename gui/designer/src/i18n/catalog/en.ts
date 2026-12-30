@@ -1214,6 +1214,8 @@ export const en: LanguageCatalog = {
     'panel.itemSection.fill.border': 'Border on',
     'panel.itemSection.fill.charGridHelp':
       'The fill covers the grid of cells. The grid lines are set in {section} on the {tab} tab.',
+    'panel.itemSection.fill.checkboxHelp':
+      'The border color is also the color of the check mark, even with a border width of 0.',
     'panel.itemSection.opacity.help':
       '100% is fully opaque, 0% invisible. Applies to what this item draws itself.',
     'panel.itemSection.opacity.decorationHelp':

@@ -1,13 +1,13 @@
 // The decoration tab of a type whose style keys are drawn from the key catalog:
 // one collapsible section per style section that has a row (`styleRows`,
 // `sectionsOf`), the named styles, and 「その他の設定」 for a key in no section.
-// The border keeps its picture, inside the fill section; the keys it edits have
-// no row of their own.
+// The border of a box keeps its picture, inside the fill section; the keys it
+// edits have no row of their own.
 
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { effectiveValueIn } from '../toolbar/effective';
-import { borderEditorKeys } from './borderTypes';
+import { borderEditorKeys, hasBorderBox } from './borderTypes';
 import { ItemBorder } from './ItemBorder';
 import { ItemSectionList } from './ItemSectionList';
 import type { ItemPanelProps } from './itemPanelProps';
@@ -19,10 +19,10 @@ import { firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { hasUnshown, SchemaFields } from './schema/SchemaFields';
 import { styleRows } from './schema/styleRows';
-import { STYLE_SECTIONS, sectionsOf } from './schema/styleSections';
+import { sectionsFor, sectionsOf } from './schema/styleSections';
 import { styleNamesSection } from './styleNamesSection';
 import { styleSectionSummary } from './styleSectionSummary';
-import { opacityHelpKey } from './styleSurfaces';
+import { sectionHelpKey } from './styleSurfaces';
 
 export function StyleSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -31,16 +31,26 @@ export function StyleSections(props: ItemPanelProps) {
   const { type } = view;
   const root = useRef<HTMLDivElement>(null);
   const underPicture = useRef<HTMLDivElement>(null);
-  const picture = borderEditorKeys(capabilities);
-  const { cascade, fields: listed, values, context } = styleRows(t, props, picture);
-  const { sections, rest } = sectionsOf(listed);
+  const picture = hasBorderBox(type) ? borderEditorKeys(capabilities) : [];
+  const {
+    surface,
+    cascade,
+    fields: listed,
+    values,
+    context,
+  } = styleRows(t, props, {
+    special: picture,
+  });
+  const specs = sectionsFor(surface);
+  const { sections, rest } = sectionsOf(listed, specs);
   const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit));
-  /** The heading of the section at `index`, or of the one that took its place: one
-   * always follows, the named styles'. */
+  /** The heading of the section at `index`, or of the one that took its place; of
+   * the last one where none follows. */
   const heading = (index: number) => () => {
     // Asked after a click on a row, so the tab is mounted.
     const tab = root.current as HTMLDivElement;
-    return tab.querySelectorAll<HTMLElement>('h3 > button')[index];
+    const headings = Array.from(tab.querySelectorAll<HTMLElement>('h3 > button'));
+    return headings[index] ?? headings.at(-1);
   };
   const rows = (fields: readonly OfferedField[], fallbackFocus: () => HTMLElement | undefined) => (
     <SchemaFields
@@ -51,13 +61,14 @@ export function StyleSections(props: ItemPanelProps) {
       fallbackFocus={fallbackFocus}
     />
   );
-  const drawn = STYLE_SECTIONS.flatMap((spec) => {
+  const drawn = specs.flatMap((spec) => {
     const fields = sections.find((section) => section.id === spec.id)?.fields ?? [];
     const pictured = spec.id === 'fill' && picture.length > 0;
     return fields.length > 0 || pictured ? [{ ...spec, fields, pictured }] : [];
   });
   const items = drawn.map(({ id, titleKey, keys, fields, pictured }, index): ItemSection => {
     const above = fields.filter((field) => field.key === 'backgroundColor');
+    const helpKey = sectionHelpKey(id, type);
     return {
       id: `item.${id}`,
       title: t(titleKey),
@@ -67,13 +78,15 @@ export function StyleSections(props: ItemPanelProps) {
           read: controller.read,
           path,
           type,
-          own: (key) => effectiveValueIn(cascade, key).own,
+          shape: context.shape,
+          values,
+          value: (key) => effectiveValueIn(cascade, key),
           unshown: hasUnshown(fields, values, context),
         },
         id,
         keys,
       ),
-      help: id === 'opacity' ? t(opacityHelpKey(type)) : undefined,
+      help: helpKey === undefined ? undefined : t(helpKey),
       body: pictured ? (
         <>
           {/* The rows go on under the picture. */}

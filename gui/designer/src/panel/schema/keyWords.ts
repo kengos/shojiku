@@ -3,6 +3,7 @@
 
 import { choiceLabel } from '../../i18n/choiceLabel';
 import { styleOptionLabel, type Translate } from '../styleLabels';
+import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import type { RowHelp } from './widgetTypes';
 
@@ -71,4 +72,12 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
 export function choiceWord(t: Translate, shape: string, key: string, value: string): string {
   const prefix = CHOICES.get(`${shape}.${key}`);
   return prefix === undefined ? styleOptionLabel(t, key, value) : choiceLabel(t, prefix, value);
+}
+
+/** What a summary says of a key that is set: a choice in its word, a number after
+ * the key's label, and the label alone for a value that is no text. */
+export function settingWord(t: Translate, shape: string, key: string, value: unknown): string {
+  return typeof value === 'string'
+    ? choiceWord(t, shape, key, value)
+    : `${fieldLabel(t, shape, key)} ${scalarText(value) ?? ''}`.trim();
 }

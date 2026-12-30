@@ -1125,6 +1125,7 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.fill.border': '有边框',
     'panel.itemSection.fill.charGridHelp':
       '填充覆盖格子区域。格线在“{tab}”选项卡的“{section}”中设置。',
+    'panel.itemSection.fill.checkboxHelp': '边框颜色也是勾选标记的颜色，边框宽度为 0 时也一样。',
     'panel.itemSection.opacity.help':
       '100% 为完全不透明，0% 为不可见。作用于该项目自身绘制的内容。',
     'panel.itemSection.opacity.decorationHelp':

@@ -1125,6 +1125,7 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.fill.border': '有框線',
     'panel.itemSection.fill.charGridHelp':
       '填色覆蓋格子區域。格線在「{tab}」分頁的「{section}」中設定。',
+    'panel.itemSection.fill.checkboxHelp': '框線顏色也是勾選標記的顏色，框線寬度為 0 時也一樣。',
     'panel.itemSection.opacity.help':
       '100% 為完全不透明，0% 為不可見。作用於該項目自身繪製的內容。',
     'panel.itemSection.opacity.decorationHelp':

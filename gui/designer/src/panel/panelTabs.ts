@@ -39,7 +39,7 @@ const CONTENT_TAB_TYPES = new Set([
 ]);
 
 /** The types with a decoration tab and no border box: `line` and the two form
- * marks, whose stroke is their own shape (see `MARK_TYPES`), and `char_grid`,
+ * marks, which stroke one path (see `MARK_TYPES`), and `char_grid`,
  * whose look is its glyphs, its fill and its opacity (its ruling stays with the
  * grid on the placement tab). */
 const STYLED_WITHOUT_BORDER_BOX: ReadonlySet<string> = new Set([

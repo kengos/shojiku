@@ -12,7 +12,7 @@ import type { FieldValues } from './fieldEdit';
 import type { OfferedField } from './fieldOffer';
 import { emptyWord, helpOf } from './keyWords';
 import { styleFields } from './styleFields';
-import { styleTarget } from './styleTarget';
+import { type StylePart, styleTarget } from './styleTarget';
 import type { SchemaContext } from './widgetTypes';
 
 export interface StyleRows {
@@ -23,18 +23,25 @@ export interface StyleRows {
   readonly context: SchemaContext;
 }
 
-/** The rows of the style of the item at `path`. `special` are the keys a part of
- * the panel made for them edits. */
+export interface StyleRowsPlace {
+  /** The style an item holds beside its own that the rows are of; its own without
+   * it. */
+  readonly part?: StylePart;
+  /** The keys a part of the panel made for them edits. */
+  readonly special?: readonly string[];
+}
+
+/** The rows of a style of the item at `path`. */
 export function styleRows(
   t: Translate,
   props: Pick<
     ItemPanelProps,
     'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults'
   >,
-  special: readonly string[],
+  { part, special = [] }: StyleRowsPlace,
 ): StyleRows {
   const { controller, path, capabilities } = props;
-  const cascade = cascadeFor(controller.read, styleTarget(controller.read, path), props);
+  const cascade = cascadeFor(controller.read, styleTarget(controller.read, path, part), props);
   const { surface } = cascade;
   const shape = surfaceShape(surface);
   const values = record(cascade.own.style) ?? {};

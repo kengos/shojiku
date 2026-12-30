@@ -124,7 +124,7 @@ describe('turning the circle on, binding it, and off', () => {
     expect(state().value).toBe('none');
     expect(padding()).toBeNull();
     expect(screen.queryByLabelText('Data field')).toBeNull();
-    expect(screen.queryByLabelText('Line width')).toBeNull();
+    expect(screen.queryByLabelText('Border width')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Circle styles' })).toBeNull();
   });
 
@@ -177,9 +177,9 @@ describe('the clearance, the outline and the styles', () => {
     expect(padding()?.placeholder).toBe('0.4em');
   });
 
-  it('writes the outline width and fill under the circle, not the text', () => {
+  it('writes the outline width under the circle, not the text', () => {
     open(doc('{ type: text, text: 猫, mark: {} }'));
-    fireEvent.blur(screen.getByLabelText('Line width'), { target: { value: '2' } });
+    fireEvent.blur(screen.getByLabelText('Border width'), { target: { value: '2' } });
     expect(file()).toContain('mark: { style: { borderWidth: 2 } }');
   });
 
@@ -225,7 +225,7 @@ describe('what the section refuses', () => {
     expect(screen.getByText('The circle settings for this text cannot be read.')).not.toBeNull();
     expect(screen.queryByLabelText('Draw a circle')).toBeNull();
     expect(padding()).toBeNull();
-    expect(screen.queryByLabelText('Line width')).toBeNull();
+    expect(screen.queryByLabelText('Border width')).toBeNull();
     expect(screen.queryByRole('group', { name: 'Circle styles' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Remove the circle' }));
     expect(file()).not.toContain('mark');

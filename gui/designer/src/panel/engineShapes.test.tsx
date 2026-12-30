@@ -18,13 +18,11 @@ import { readCharGrid, writingModeOp } from './charGrid';
 import { kinsokuOp, readCharGridInk, rulingWidthOp } from './charGridInk';
 import { capped } from './engineBounds';
 import { containerLayoutFor } from './layoutModel';
-import { lineStyleOps, readLineStyle } from './lineModel';
 import { readMarginView } from './marginModel';
 import { PropertyPanel } from './PropertyPanel';
 import { readPageView } from './pageSetupModel';
 import { orientationOp } from './pageSetupOps';
 import { cutMarksOp, fillOrderOp, gridCountOp, newPageOp, readRepeatGrid } from './repeatGrid';
-import { strokeWidthOp } from './shapeStyle';
 import { rowsSummary } from './tableContentSummaries';
 import { readTableSettings } from './tableSettingsModel';
 import { emptyBehaviorOp, flagToggleOp, rowModeOps } from './tableSettingsOps';
@@ -204,14 +202,6 @@ describe('a field left empty, at another engine value', () => {
     up('Opacity');
     expect(text()).toContain('opacity: 0.6');
   });
-
-  it('states a line’s opacity from the line’s own shape', () => {
-    release.initial = { 'LineStyle.opacity': 0.3 };
-    release.style = { opacity: 0.5 };
-    expect(field(LINE, 'Style', 'Opacity').placeholder).toBe('30');
-    up('Opacity');
-    expect(text()).toContain('opacity: 0.4');
-  });
 });
 
 describe('a table, at other engine values', () => {
@@ -364,18 +354,10 @@ describe('a number past the engine’s range, at another range', () => {
     expect(setPen.mock.calls.map(([next]) => next(PEN).width)).toEqual([50, 50]);
   });
 
-  it('refuses a mark’s outline and a ruling past it', () => {
+  it('refuses a ruling past it', () => {
     release.bounds = { 'Style.borderWidth': { minimum: 0, maximum: 50 } };
-    expect(strokeWidthOp(P, '51')).toBeNull();
-    expect(strokeWidthOp(P, '50')).toEqual(set(50, 'style', 'borderWidth'));
     expect(rulingWidthOp(P, '51')).toBeNull();
     expect(rulingWidthOp(P, '50')).toEqual(set(50, 'style', 'borderWidth'));
-  });
-
-  it('cuts a line to the largest width of the line’s own shape', () => {
-    release.bounds = { 'LineStyle.width': { minimum: 0, maximum: 20 } };
-    const view = readLineStyle(at({}), P, ['solid']);
-    expect(lineStyleOps(P, view, { width: '30' })).toEqual([set(20, 'style', 'width')]);
   });
 
   it('refuses a letter spacing outside either end', () => {
