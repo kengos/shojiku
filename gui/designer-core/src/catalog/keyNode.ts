@@ -13,16 +13,24 @@ export function shapeNode(shape: string): CatalogNode | undefined {
     : node?.oneOf?.find((branch) => branch.properties?.type?.const === type.join('.'));
 }
 
+/** The shape `node` refers to, through every reference; `node` itself where it
+ * is no reference. */
+function referred(node: CatalogNode | undefined): CatalogNode | undefined {
+  return node?.$ref === undefined ? node : referred(defNode(node.$ref));
+}
+
 /** The node of `key` in `shape`: one of its own keys, else a key of the one
- * form of the shape that has it and no `type:` (a side of a per-side map). */
+ * form of the shape that has it and no `type:` (a side of a per-side map). A
+ * shape or a form that only refers to another has the keys of that one. */
 export function keyNode(shape: string, key: string): CatalogNode | undefined {
-  const node = shapeNode(shape);
+  const node = referred(shapeNode(shape));
   return ownEntry(node?.properties, key) ?? formKeyNode(node?.oneOf ?? [], key);
 }
 
 function formKeyNode(forms: readonly CatalogNode[], key: string): CatalogNode | undefined {
   return forms
-    .filter((form) => form.properties?.type?.const === undefined)
-    .map((form) => ownEntry(form.properties, key))
+    .map(referred)
+    .filter((form) => form?.properties?.type?.const === undefined)
+    .map((form) => ownEntry(form?.properties, key))
     .find((node) => node !== undefined);
 }

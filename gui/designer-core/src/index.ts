@@ -18,7 +18,7 @@ export {
   textMarkInitialOverrides,
 } from './catalog/initials';
 export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
-export { keyBounds } from './catalog/limits';
+export { keyBounds, keyLimit, maxCells } from './catalog/limits';
 export {
   itemStyleKeys,
   itemTakesStyle,

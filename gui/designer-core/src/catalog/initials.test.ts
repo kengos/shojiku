@@ -81,6 +81,7 @@ describe('keyInitial', () => {
     ['InsetSpec', 'right', 0],
     ['InsetSpec', 'bottom', 0],
     ['InsetSpec', 'left', 0],
+    ['PageMargin', 'top', 0],
     ['BorderWidth', 'top', 0],
     ['BorderColor', 'left', '#000000'],
     ['GridSpec', 'columns', 1],

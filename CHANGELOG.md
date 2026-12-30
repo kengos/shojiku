@@ -206,6 +206,11 @@ platform binaries.
 
 ### Changed
 
+- **A named style's other settings refuse a corner radius over 1,000,000 pt**,
+  the most the key catalog now states for a length. A style that already has
+  one shows it as a value that can't be changed here, with a × that removes
+  it. The engine still reads such a radius and shrinks it to its box, so the
+  document renders as before.
 - **A horizontal `text` with `spans` and no `w` in a row is as wide as its
   content.** **This changes existing layouts.** It used to take a share of
   the row's leftover width, as `flexGrow: 1`. It now starts at the width of
