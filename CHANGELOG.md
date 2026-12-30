@@ -928,8 +928,8 @@ platform binaries.
   a default format, a header or footer), the comments went with the null; they
   now stay, as they do at a null `offset:` of a line's end and a null `margin:`
   or `size:` of the page. They still go where what is written has no entry to
-  stand before: a list of names, a single keyword, or an empty map such as a
-  circle that is always drawn. The fix for a shape without a size is now
+  stand before: a list of names, a keyword of the typesetting settings, or an
+  empty map such as a circle that is always drawn. The fix for a shape without a size is now
   offered for such a `box:` too, the alignment and weight of a data item for
   such a `recommendedStyle:`, and the name of an item for such an `id:`. A
   header or footer written that way can now be added. The patch operations of

@@ -85,10 +85,12 @@ export function fixMissingSize(
   // section, a container's `items` list, anything — and authoring `box.w`/`box.h`
   // there produces wire the engine rejects, from a button the author trusted.
   if (node === undefined || typeof node.type !== 'string') return null;
-  // A box that is absent or null is fine — the op creates it. Any other value that
-  // is not a map is not: the op layer refuses it (`not_a_map`) and the document is safe,
-  // but the button would still have been offered and would do nothing when
-  // pressed, which is the one thing this registry promises never to ship.
+  // A box that is absent or null is fine — the op creates it, or refuses it
+  // (`aliased`, which the bar above the page says) where a YAML alias shares that
+  // null, which `read` does not show. Any other value that is not a map is not:
+  // the op layer refuses it (`not_a_map`) and the document is safe, but the
+  // button would still have been offered and would do nothing when pressed,
+  // which is the one thing this registry promises never to ship.
   if (node.box != null && record(node.box) === undefined) return null;
   const box = record(node.box) ?? {};
   const missing = (['w', 'h'] as const).filter(

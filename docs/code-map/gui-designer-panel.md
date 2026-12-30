@@ -2109,7 +2109,8 @@ conditional rules the next section owns).
   waits on `panel/IdClearConfirm.tsx` (a modal — the destructive-confirm
   placement rule), which removes the id only. Uncontrolled input reseeded by a
   value+nonce key on every committing blur; Enter blurs, IME-guarded. A
-  non-string authored id is shown as written, read-only, never overwritten.
+  null id reads as unset. Any other non-string id is shown as written, read-only,
+  never overwritten.
 - `panel/VisibilitySection.tsx` — an item's `visible:` presence binding,
   rendered OUTSIDE the content/decoration/placement tabs because it applies to
   every item type and is none of those concerns — and BELOW them, because it is
