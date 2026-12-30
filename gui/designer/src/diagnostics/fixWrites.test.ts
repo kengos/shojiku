@@ -99,6 +99,15 @@ describe('the missing-size family — writes only what is absent', () => {
     }
   });
 
+  it('writes both dimensions where the value of `box` is null, and keeps its comment', () => {
+    const src = template('type: rect\n        box: ~ # keep me');
+    const { text, undone } = apply(src, diag('rect_missing_size', { path: PATH }));
+    expect(text).toBe(
+      template('type: rect\n        box:\n          # keep me\n          w: 100\n          h: 100'),
+    );
+    expect(undone).toBe(src);
+  });
+
   it('writes ONLY the missing dimension when the other is authored', () => {
     // A rect the author already sized in one axis keeps that size — the fix
     // fills a gap, it does not impose a shape.
@@ -124,6 +133,10 @@ describe('the missing-size family — writes only what is absent', () => {
     // worse than no fix: the author believes the warning has been handled.
     const scalarBox = template('type: rect\n        box: 5');
     expect(fixesFor(scalarBox, diag('rect_missing_size', { path: PATH }))).toBeNull();
+    for (const falsy of ['""', '0', 'false']) {
+      const box = template(`type: rect\n        box: ${falsy}`);
+      expect(fixesFor(box, diag('rect_missing_size', { path: PATH })), falsy).toBeNull();
+    }
     const listBox = template('type: rect\n        box: [1, 2]');
     expect(fixesFor(listBox, diag('rect_missing_size', { path: PATH }))).toBeNull();
   });

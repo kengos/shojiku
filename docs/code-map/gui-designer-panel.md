@@ -1731,8 +1731,9 @@ presence is not a text binding.
 - `panel/bindingsModel.ts` — `entryFields` (the catalog's declaration fields,
   the required `key` first), `readDeclarations`, `usesOf` (the `{name}` count
   through `parseSegments`), `suggestedName` / `nameProblem` (the charset is a
-  `chipWire` round trip, never a regex), `addDeclarationOp` (an entry in
-  the map, or the whole map where `bindings:` holds none — `~` included) and
+  `chipWire` round trip, never a regex), `addDeclarationOp` (an entry
+  under `bindings:`, also where it is absent or null; the whole map only over
+  another value that is no map) and
   `deleteDeclarationOp` (the whole entry, the map with the last one — never
   `key` alone).
 - `panel/ColumnForm.tsx` — the single-column form a canvas click on a
@@ -1874,7 +1875,8 @@ columns, over a pure read model and a pure op module:
   verbatim with the ▲▼ disabled and the field's own hint
   (`panel.tableSettings.relativeHeight` — not the shared `stepper.relativeUnit`,
   whose "type it instead" this field would refuse); `applyRowMode` is the mode
-  pick, exported so its re-pick guard is pinned below the UI.
+  pick, exported so its re-pick guard is pinned below the UI. `TableRowHeights.test.tsx`
+  = the fields over a `header:` or `row:` whose value is null.
 - `panel/TablePageFields.tsx` — `pageMode`: `flow` when the table sits DIRECTLY
   in the flow body (`insertTargetOwner` on its parent list), `bounded`
   elsewhere, `null` when the panel cannot tell (no list entry, or a parent read

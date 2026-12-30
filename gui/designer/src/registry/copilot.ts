@@ -85,7 +85,8 @@ Addressing: "path" is a structural path into the template ("sections.body.items[
 "sections.body.items[0].items[1]"); "keys" is a map-key path under it (["box","x"],
 ["data","key"]). Omitting "path" on setScalar/setStrings/removeKey/renameKey/putValue
 addresses the document root ({"op":"setScalar","keys":["page","size"],"value":"A4"}).
-Setting auto-creates missing intermediate maps.
+Setting auto-creates missing intermediate maps, and insertItem a missing list;
+there, a key whose value is null counts as missing.
 
 Operations:
 - {"op":"setScalar","path"?,"keys":[…],"value":string|number|boolean} — set one leaf.

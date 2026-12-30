@@ -919,6 +919,12 @@ platform binaries.
   dashed or dotted border written that way now runs around the box as one
   line, and a solid one with `opacity` no longer has corners darker than its
   sides.
+- **In the Designer, a setting made under a key that the template writes as `~`
+  or leaves empty, such as `header: ~`, `style:` or `columns:`, is now written,
+  and the comments there stay.** It was refused, in the panel without a word; a
+  merge field added to such a `bindings:` took its comments away. The fix for a
+  shape without a size is now offered for such a `box:` too. The patch operations
+  of `designer-core`, which an AI provider sends as well, follow the same rule.
 - **The Designer shows the text settings an item takes from a repeat's cell, a
   card or a table column.** A text in a cell set to 14pt is drawn at 14pt, but
   the toolbar and the panel showed 10. They now read the cell or the card, and

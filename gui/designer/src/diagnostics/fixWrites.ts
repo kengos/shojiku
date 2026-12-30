@@ -85,11 +85,11 @@ export function fixMissingSize(
   // section, a container's `items` list, anything — and authoring `box.w`/`box.h`
   // there produces wire the engine rejects, from a button the author trusted.
   if (node === undefined || typeof node.type !== 'string') return null;
-  // An ABSENT box is fine — the op creates it. A box that is present but not a
-  // map is not: the op layer refuses it (`not_a_map`) and the document is safe,
+  // A box that is absent or null is fine — the op creates it. Any other value that
+  // is not a map is not: the op layer refuses it (`not_a_map`) and the document is safe,
   // but the button would still have been offered and would do nothing when
   // pressed, which is the one thing this registry promises never to ship.
-  if (node.box !== undefined && record(node.box) === undefined) return null;
+  if (node.box != null && record(node.box) === undefined) return null;
   const box = record(node.box) ?? {};
   const missing = (['w', 'h'] as const).filter(
     (key) => !(typeof box[key] === 'number' && Number.isFinite(box[key])),

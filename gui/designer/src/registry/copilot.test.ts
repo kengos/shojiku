@@ -64,6 +64,18 @@ describe('COPILOT_INSTRUCTIONS', () => {
     expect(COPILOT_INSTRUCTIONS).toContain('256');
   });
 
+  it('says that a key whose value is null counts as missing, as the ops do', () => {
+    expect(COPILOT_INSTRUCTIONS).toContain(
+      'insertItem a missing list;\nthere, a key whose value is null counts as missing.',
+    );
+    const editor = Editor.create('sections:\n  header:\n    style: ~\n');
+    const ops = sanitizeCopilotOps([
+      { op: 'setScalar', path: 'sections.header', keys: ['style', 'fontSize'], value: 12 },
+    ]);
+    expect(editor.applyAll(ops ?? []).ok).toBe(true);
+    expect(editor.text()).toBe('sections:\n  header:\n    style:\n      fontSize: 12\n');
+  });
+
   it('every admitted op kind actually dispatches in designer-core applyOp', () => {
     // The allowlist is load-bearing (applyOp has no runtime default case), and
     // this pins the other direction: each admitted name IS a designer-core op.
