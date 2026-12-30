@@ -1,63 +1,76 @@
 //! large-writing block placement: a span segment's characters each fill an n×n
 //! block of cells. Blocks fill along a block row and wrap at block
 //! granularity; a block never straddles a sheet boundary. Pure over the
-//! shared [`Sink`]/[`Cursor`] so hostile scales are unit-testable.
+//! shared [`Cursor`] so hostile scales are unit-testable.
 
-use shojiku_core::RubySegment;
+use shojiku_core::LinePlacement;
 
-use super::{CellChar, Cursor, Sink, next_sheet_start};
+use super::{CellChar, Cursor, Fill, next_sheet_start};
 
-/// Places one span segment (`scale >= 2`, caller-clamped) as a run of
-/// n×n blocks. Each block's `CellChar` records the block's top-left cell;
-/// drawing reads `scale` to size the block. After the run the cursor
-/// resumes on a fresh line below the last block row.
-pub(super) fn place_span(
-    sink: &mut Sink,
-    cur: &mut Cursor,
-    segment: &RubySegment,
-    seg: usize,
+/// Where the next n×n block of a span segment goes: `row` and `col` are its
+/// top-left cell, before it wraps.
+#[derive(Clone)]
+pub(super) struct Block {
+    /// `>= 2`, clamped by the caller.
     scale: usize,
-    cpl: usize,
-    lines_per_sheet: usize,
-) {
-    // A span always starts a fresh block row. At the head of a line we
-    // stay there (an `Indent` may have offset `pos`); mid-line the block
-    // opens the next line.
-    let (mut row, mut col) = if cur.pos == 0 {
-        (cur.line, 0)
-    } else if cur.fresh_line {
-        (cur.line, cur.pos)
-    } else {
-        (cur.line + 1, 0)
-    };
-    row = sheet_safe_row(row, scale, lines_per_sheet);
-    for ch in segment.text.chars() {
-        if ch == '\n' || ch == '\r' {
-            continue;
-        }
-        if col + scale > cpl {
-            row = sheet_safe_row(row + scale, scale, lines_per_sheet);
-            col = 0;
+    row: usize,
+    col: usize,
+}
+
+impl Block {
+    /// The first block of a segment that starts at the cursor. A span
+    /// always starts a fresh block row. At the head of a line it stays
+    /// there (an `Indent` may have offset `pos`); mid-line the block opens
+    /// the next line.
+    pub(super) fn open(scale: usize, fill: &Fill, cur: &Cursor) -> Self {
+        let (row, col) = if cur.pos == 0 {
+            (cur.line, 0)
+        } else if cur.fresh_line {
+            (cur.line, cur.pos)
         } else {
-            row = sheet_safe_row(row, scale, lines_per_sheet);
+            (cur.line + 1, 0)
+        };
+        Self {
+            scale,
+            row: sheet_safe_row(row, scale, fill.lines),
+            col,
         }
-        sink.push(CellChar {
-            line: row,
-            pos: col,
+    }
+
+    /// Places one char as a block. The `CellChar` records the block's
+    /// top-left cell; drawing reads `scale` to size the block.
+    pub(super) fn place(
+        &mut self,
+        ch: char,
+        seg: usize,
+        fill: &Fill,
+        placement: Option<LinePlacement>,
+    ) -> CellChar {
+        if self.col + self.scale > fill.cpl {
+            self.row = sheet_safe_row(self.row + self.scale, self.scale, fill.lines);
+            self.col = 0;
+        }
+        let cell = CellChar {
+            line: self.row,
+            pos: self.col,
             ch,
             // large-writing chars never combine — each fills its own n×n block.
             combined: None,
             hang: false,
             seg,
-            scale,
-            placement: segment.placement,
-        });
-        col += scale;
+            scale: self.scale,
+            placement,
+        };
+        self.col += self.scale;
+        cell
     }
-    // Resume below the last block row.
-    cur.line = row + scale;
-    cur.pos = 0;
-    cur.fresh_line = true;
+
+    /// Moves the cursor to a fresh line below the last block row.
+    pub(super) fn close(&self, cur: &mut Cursor) {
+        cur.line = self.row + self.scale;
+        cur.pos = 0;
+        cur.fresh_line = true;
+    }
 }
 
 /// Bumps a block row's top line to the next sheet when the block

@@ -58,14 +58,16 @@ its END: see [Alignment](#alignment-textalign). `borderWidth` is the **grid line
 
 ## Placement and pagination
 
-Flow body: content beyond one sheet continues on **full sheets** on
-following pages (every sheet draws its complete grid, filled or not).
-Everywhere else — bands, absolute bodies, containers, `repeat` /
-`repeat_flow` cells — the item draws exactly one sheet; overflowing
-characters are dropped with `char_grid_overflow`. Inside a repeat cell
-the content binds element-scoped, so a card list can carry one grid
-per array element (a data-driven kanji drill: `repeat_flow` +
-`text: "{kanji}"`).
+Flow body: content beyond one sheet continues on **full sheets** (every
+sheet draws its complete grid, filled or not). Sheets stack while they fit
+on the page and go on to the following pages, to the end of the content or
+to the page limit (`page_overflow`). Everywhere else — bands, absolute
+bodies, containers, `repeat` / `repeat_flow` cells — the item draws exactly
+one sheet; overflowing characters are dropped with `char_grid_overflow`. A
+mark that hangs in the last cell of a line ([Kinsoku](#kinsoku-school))
+needs no cell of its own. Inside a repeat cell the content binds
+element-scoped, so a card list can carry one grid per array element (a
+data-driven kanji drill: `repeat_flow` + `text: "{kanji}"`).
 
 **Side-by-side entry boxes** (postal-code boxes next to a `〒` label,
 a phone number split `3-4-4`) are a flex row:
@@ -280,8 +282,8 @@ carry readings — only when the template opted in with `markup: aozora`.
 
 `char_grid_clamped`, `invalid_cell_size`, `empty_char_grid_item`,
 `char_grid_overflow`, `ruby_markup_invalid`, `aozora_note_ignored`,
-`ruby_overflow`, plus the shared content codes (`missing_data`,
-`missing_glyph`). Full list: [diagnostics.md](diagnostics.md).
+`ruby_overflow`, plus the shared codes (`missing_data`, `missing_glyph`,
+`page_overflow`). Full list: [diagnostics.md](diagnostics.md).
 
 ## Example
 

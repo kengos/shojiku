@@ -768,6 +768,18 @@ platform binaries.
 
 ### Fixed
 
+- **A `char_grid` no longer loses the end of its text without a word.** In a
+  flow body, a long text could stop well before the page limit with no
+  diagnostic, when several sheets fit on one page or when marks such as `。`
+  hang in the last cell of their lines. The text now goes on to its end, or
+  to the page limit, which is reported (`page_overflow`).
+- **A mark that hangs in the last cell is no longer counted against the one
+  sheet of a `char_grid` outside a flow body** (a band, an absolute body, a
+  container, a `repeat` cell). A grid of four cells dropped the `。` of
+  `あいうえ。`, or the `え` of `あい。うえ` though its cell was empty, with
+  `char_grid_overflow`; both are now drawn whole. When the end of a base run
+  with a reading is dropped, the part that is drawn now carries only its own
+  share of the reading. A dropped character no longer warns `missing_glyph`.
 - **In the Designer, an error in reading the definitions is no longer a
   button.** Its path is a place in that file and not in the template: a click
   selected an item that does not exist, or raised an error in the page when a

@@ -1,7 +1,8 @@
 //! `type: char_grid` end to end (`src/engine/char_grid.rs`): cell
 //! placement (`cells`), end alignment (`align`), vertical writing
 //! (`vertical`), ruby (`ruby`, `ruby_sheets`), sheet pagination (`paginate`), aozora
-//! sheet breaks (`sheet_break`), and hostile-input guards (`guards`).
+//! sheet breaks (`sheet_break`), hostile-input guards (`guards`), and text
+//! that is drawn to its end or reported (`whole_text`).
 
 use crate::common::*;
 
@@ -17,6 +18,7 @@ mod ruby;
 mod ruby_sheets;
 mod sheet_break;
 mod vertical;
+mod whole_text;
 
 /// The stroked cell rects (the マス目), distinct from fills.
 pub(super) fn grid_rects(page: &LayoutPage) -> Vec<&RectShape> {

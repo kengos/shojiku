@@ -2,20 +2,20 @@
 //! first physical line, the end-align placements override the item's
 //! `textAlign`, and every note's cell count is clamped to the grid.
 
-use super::super::cells::{align_cells, assign_cells};
+use super::super::cells::align_cells;
 use super::super::clamp::clamp_markup;
-use super::{placed, run, span};
+use super::{all_cells, placed, run, span};
 use shojiku_core::{KinsokuMode, LinePlacement, RubySegment, TextAlign};
 
 /// Assigns one placed run and returns the cell positions.
 fn positions(seg: RubySegment, cpl: usize) -> Vec<(usize, usize)> {
-    let (cells, _) = assign_cells(&[seg], cpl, 99, KinsokuMode::None, 400, None);
+    let cells = all_cells(&[seg], cpl, 99, KinsokuMode::None, None);
     cells.iter().map(|c| (c.line, c.pos)).collect()
 }
 
 /// Assigns then aligns with the item `align`, returning cell positions.
 fn aligned(seg: RubySegment, cpl: usize, align: TextAlign) -> Vec<(usize, usize)> {
-    let (mut cells, _) = assign_cells(&[seg], cpl, 99, KinsokuMode::None, 400, None);
+    let mut cells = all_cells(&[seg], cpl, 99, KinsokuMode::None, None);
     align_cells(&mut cells, cpl, align);
     cells.iter().map(|c| (c.line, c.pos)).collect()
 }

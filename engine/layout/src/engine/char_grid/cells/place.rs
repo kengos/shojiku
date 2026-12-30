@@ -5,7 +5,7 @@
 
 use shojiku_core::{KinsokuMode, LinePlacement};
 
-use super::{CellChar, Cursor, Sink};
+use super::{CellChar, Cursor, Fill};
 
 /// Characters that hang back into the previous line's last cell instead
 /// of starting a line (school kinsoku: trailing punctuation and closing
@@ -30,54 +30,51 @@ fn school_no_line_end(c: char) -> bool {
 /// Places one char, wrapping a full line first. School kinsoku: trailing
 /// punctuation shares the last cell instead of opening the next line.
 pub(super) fn place_wrapped(
-    sink: &mut Sink,
     cur: &mut Cursor,
     ch: char,
     seg: usize,
-    cpl: usize,
-    kinsoku: KinsokuMode,
+    fill: &Fill,
     placement: Option<LinePlacement>,
-) {
-    if cur.pos >= cpl {
-        if kinsoku == KinsokuMode::School && hangs_back(ch) {
-            sink.push(CellChar {
+) -> CellChar {
+    if cur.pos >= fill.cpl {
+        if fill.kinsoku == KinsokuMode::School && hangs_back(ch) {
+            let cell = CellChar {
                 line: cur.line,
-                pos: cpl - 1,
+                pos: fill.cpl - 1,
                 ch,
                 combined: None,
                 hang: true,
                 seg,
                 scale: 1,
                 placement,
-            });
-            cur.line += 1;
-            cur.pos = 0;
+            };
+            cur.wrap();
             cur.fresh_line = false;
-            return;
+            return cell;
         }
-        cur.line += 1;
-        cur.pos = 0;
+        cur.wrap();
     }
-    place(sink, cur, ch, seg, cpl, kinsoku, placement);
+    place(cur, ch, seg, fill, placement)
 }
 
 /// Places one char at the cursor, applying the opening-bracket rule
 /// (school: an opener never ends a line — its cell stays empty and it
 /// starts the next line).
 fn place(
-    sink: &mut Sink,
     cur: &mut Cursor,
     ch: char,
     seg: usize,
-    cpl: usize,
-    kinsoku: KinsokuMode,
+    fill: &Fill,
     placement: Option<LinePlacement>,
-) {
-    if kinsoku == KinsokuMode::School && school_no_line_end(ch) && cur.pos == cpl - 1 && cpl > 1 {
-        cur.line += 1;
-        cur.pos = 0;
+) -> CellChar {
+    if fill.kinsoku == KinsokuMode::School
+        && school_no_line_end(ch)
+        && cur.pos == fill.cpl - 1
+        && fill.cpl > 1
+    {
+        cur.wrap();
     }
-    sink.push(CellChar {
+    let cell = CellChar {
         line: cur.line,
         pos: cur.pos,
         ch,
@@ -86,7 +83,8 @@ fn place(
         seg,
         scale: 1,
         placement,
-    });
+    };
     cur.pos += 1;
     cur.fresh_line = false;
+    cell
 }

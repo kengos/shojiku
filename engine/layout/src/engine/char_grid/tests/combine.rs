@@ -1,13 +1,12 @@
 //! 縦中横 cell grouping: digit runs share one cell, longer runs stay
 //! wholly uncombined, and groups wrap like ordinary cells.
 
-use super::super::cells::assign_cells;
-use super::plain;
+use super::{all_cells, plain};
 use shojiku_core::KinsokuMode;
 
 /// `(line, pos, text)` of every stored cell.
 fn cells_of(text: &str, cpl: usize, combine: Option<u8>) -> Vec<(usize, usize, String)> {
-    let (cells, _) = assign_cells(&plain(text), cpl, 99, KinsokuMode::School, 100, combine);
+    let cells = all_cells(&plain(text), cpl, 99, KinsokuMode::School, combine);
     cells.iter().map(|c| (c.line, c.pos, c.text())).collect()
 }
 
@@ -34,6 +33,21 @@ fn a_run_longer_than_the_knob_stays_wholly_uncombined() {
     assert_eq!(
         cells,
         vec![(0, 0, "1".into()), (0, 1, "2".into()), (0, 2, "3".into()),]
+    );
+}
+
+#[test]
+fn a_short_run_after_a_longer_one_still_combines() {
+    let cells = cells_of("123あ45", 8, Some(2));
+    assert_eq!(
+        cells,
+        vec![
+            (0, 0, "1".into()),
+            (0, 1, "2".into()),
+            (0, 2, "3".into()),
+            (0, 3, "あ".into()),
+            (0, 4, "45".into()),
+        ]
     );
 }
 

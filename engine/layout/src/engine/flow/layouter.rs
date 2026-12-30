@@ -10,9 +10,8 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use super::super::reports::Reports;
 use super::super::{Atom, Basis, PageBuild, translate};
 
-/// Hard cap to keep a runaway template from looping forever. Shared with
-/// `char_grid`, whose cell-assignment cap derives from it.
-pub(in crate::engine) const MAX_PAGES: usize = 500;
+/// Hard cap to keep a runaway template from looping forever.
+const MAX_PAGES: usize = 500;
 
 /// The pages a flow has built: never empty, because the only constructor
 /// takes the first page, and only growable, because there is no method

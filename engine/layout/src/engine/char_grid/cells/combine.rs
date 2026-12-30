@@ -4,7 +4,7 @@
 
 use shojiku_core::LinePlacement;
 
-use super::{CellChar, Cursor, Sink};
+use super::{CellChar, Cursor, Fill};
 
 /// Up to four ASCII digits sharing one cell (tate-chu-yoko) — fixed-size so
 /// [`CellChar`] stays `Copy` and untrusted content length cannot grow it.
@@ -43,18 +43,16 @@ impl CombinedDigits {
 /// Places one tate-chu-yoko digit group in a single cell, wrapping a full line
 /// first (digits carry no kinsoku prohibitions).
 pub(super) fn place_combined(
-    sink: &mut Sink,
     cur: &mut Cursor,
     d: CombinedDigits,
     seg: usize,
-    cpl: usize,
+    fill: &Fill,
     placement: Option<LinePlacement>,
-) {
-    if cur.pos >= cpl {
-        cur.line += 1;
-        cur.pos = 0;
+) -> CellChar {
+    if cur.pos >= fill.cpl {
+        cur.wrap();
     }
-    sink.push(CellChar {
+    let cell = CellChar {
         line: cur.line,
         pos: cur.pos,
         ch: d.digits[0] as char,
@@ -63,7 +61,8 @@ pub(super) fn place_combined(
         seg,
         scale: 1,
         placement,
-    });
+    };
     cur.pos += 1;
     cur.fresh_line = false;
+    cell
 }

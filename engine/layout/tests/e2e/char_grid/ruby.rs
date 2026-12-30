@@ -232,3 +232,21 @@ fn a_vertical_ruby_in_the_second_cell_starts_at_the_padding_top_plus_the_cell_of
     assert_eq!(line_texts(ruby), vec!["ふね"]);
     assert_eq!(ruby.lines[0].y, 32.0);
 }
+
+#[test]
+fn a_ruby_size_that_is_not_positive_is_the_default() {
+    for bad in ["0", "-3"] {
+        let yaml = grid_template(
+            100.0,
+            100.0,
+            &format!(
+                "        text: 春《は》\n        markup: aozora\n        rubySize: {bad}\n        grid: {{ charsPerLine: 2, lines: 1, cellSize: 20 }}\n"
+            ),
+        );
+        let (doc, _) = run(&yaml, json!({}));
+        let blocks = text_blocks(&doc.pages[0]);
+        let reading = blocks.iter().find(|b| b.lines[0].text == "は");
+        // 0.4 of the cell.
+        assert_eq!(reading.expect("reading").font_size, 8.0, "rubySize {bad}");
+    }
+}

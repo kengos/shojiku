@@ -98,8 +98,9 @@ impl CharGridItem {
     }
 }
 
-/// The cell grid: `charsPerLine` cells along each line, `lines` lines
-/// per sheet (a full sheet repeats onto following pages in a flow body).
+/// The cell grid: `charsPerLine` cells along each line, `lines` lines per
+/// sheet (in a flow body, content past one sheet goes on to further full
+/// sheets).
 /// Dimensions are writing-mode-relative — a vertical 200-cell genkoyoshi
 /// is `charsPerLine: 20, lines: 10` regardless of direction.
 #[derive(Debug, Clone, Serialize, Deserialize)]
