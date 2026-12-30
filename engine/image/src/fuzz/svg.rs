@@ -38,6 +38,9 @@ pub enum SvgRefusal {
     Nodes,
     /// Groups nested deeper than the parser enters.
     Depth,
+    /// More namespace declarations, more attributes on one element or a
+    /// longer namespace name than the parser takes.
+    Markup,
     /// Any other refusal (malformed XML, a missing or unparsable size).
     Other,
 }
@@ -122,6 +125,15 @@ fn refusal_of(err: &ImageError) -> SvgRefusal {
         SvgRefusal::ViewBox
     } else if message.contains("nesting exceeds") {
         SvgRefusal::Depth
+    } else if [
+        "namespace declarations",
+        "attributes on one element",
+        "a namespace name is over",
+    ]
+    .iter()
+    .any(|reason| message.contains(reason))
+    {
+        SvgRefusal::Markup
     } else {
         SvgRefusal::Other
     }

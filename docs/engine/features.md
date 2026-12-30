@@ -1346,7 +1346,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   scan converter was measured to panic; and a
   GIF loads only when its first frame is
   its logical screen — the size both backends draw at — so the PDF never
-  embeds pixels that disagree with the image's declared size.
+  embeds pixels that disagree with the image's declared size. An SVG with
+  more than 1,024 namespace declarations, more than 256 other attributes on
+  one element or a namespace name over 256 bytes is refused before it is
+  parsed.
 - **`fit`** (CSS `object-fit`): `contain`/`stretch`/`cover`/`none`;
   the overflowing modes clip to the content box via the clip node.
   Capability key `image.fit.cover_none`.

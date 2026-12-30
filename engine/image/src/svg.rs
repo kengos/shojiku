@@ -20,6 +20,7 @@ use svgtypes::{Length, ViewBox};
 mod bound;
 mod gradient;
 mod length;
+mod markup;
 mod paint;
 mod path;
 mod style;
@@ -94,13 +95,16 @@ impl SvgTree {
 
 /// Parses SVG markup into an [`SvgTree`]. More elements than
 /// [`ImageLimits::max_svg_nodes`] are refused, and so are groups nested
-/// more than 32 levels deep.
+/// more than 32 levels deep, more than 1,024 namespace declarations, more
+/// than 256 other attributes on one element and a namespace name over 256
+/// bytes.
 pub fn parse_svg(text: &str, limits: &ImageLimits) -> Result<SvgTree, ImageError> {
     parse_within(text, limits.max_svg_nodes(), MAX_GROUP_DEPTH)
 }
 
 /// [`parse_svg`] under the node and depth caps given.
 fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTree, ImageError> {
+    markup::check(text)?;
     let doc = roxmltree::Document::parse(text).map_err(|e| ImageError::Svg(format!("xml: {e}")))?;
     let root = doc.root_element();
     if root.tag_name().name() != "svg" {

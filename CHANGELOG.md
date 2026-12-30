@@ -582,6 +582,13 @@ platform binaries.
   decodes a raster once, however often it is drawn. What is drawn and
   reported does not change: each item still has its own policy check and its
   own diagnostics.
+- An SVG with more than 1,024 namespace declarations (`xmlns`), more than 256
+  other attributes on one element, or a namespace name over 256 bytes is
+  refused: `invalid_image_asset` for a template `src:`, `invalid_image_data`
+  for a params value, and `ImageError::Svg` from `shojiku_image::parse_svg`.
+  Remove the declarations and attributes the drawing does not use, or export
+  the file again. A file that repeats `xmlns` on each of its elements counts
+  each one.
 - **The engine reads and writes YAML with serde-saphyr instead of
   serde_yaml**, whose parser is no longer maintained; `cargo deny` now
   ignores no advisory at all. What changes for a document:

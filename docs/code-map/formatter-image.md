@@ -257,6 +257,10 @@ the manifest wire's key list) lives in `docs/engine/`
   **`user_units`** (the number of a finite user-unit length); the unit
   check `parse_dimension`, `parse_stroke_width`, `attr_num` and the
   gradient `coord` share. Each caller keeps its own sign rule and wording.
+- `svg/markup.rs` — `check`: what `parse_within` refuses on the text, before
+  the XML reader sees it (namespace declarations, attributes on one element,
+  the length of a namespace name). Not in `ImageLimits`: a host cannot set
+  them.
 - `svg/style.rs` — affine transforms + inheritable presentation attrs;
   `PaintRef` = solid | `url(#id)` gradient ref; `parse_color`.
 - `svg/walk.rs` — the element walk: group/shape traversal with node and

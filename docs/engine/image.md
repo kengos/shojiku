@@ -83,6 +83,13 @@ not double-blend at their seams). Out-of-range or non-finite values warn
     1,000,000 units on each side, with its origin within ±1,000,000,000;
     otherwise the SVG is refused (`invalid_image_asset` for a template
     `src:`, `invalid_image_data` for a params value).
+  - **The markup**: an SVG with more than 1,024 namespace declarations
+    (each `xmlns` in the text counts), more than 256 other attributes on
+    one element, or a namespace name over 256 bytes is refused, with the
+    same two codes. Markup inside a comment or CDATA counts too. Most
+    drawing tools declare about ten namespaces in a file; one that writes
+    its labels as HTML, as draw.io and Mermaid do, declares one for each
+    label.
   - **The coordinate range**: after the transforms apply, a coordinate
     may lie at most 1000 viewBox widths (x) or heights (y) from the
     viewBox origin. A shape with a coordinate farther out, or with an

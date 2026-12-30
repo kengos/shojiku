@@ -104,7 +104,7 @@ fn every_raster_seed_keeps_the_raster_properties() {
 #[test]
 fn every_svg_seed_keeps_the_tree_limits() {
     let seeds = text_corpus("image_svg");
-    assert!(seeds.len() >= 16, "the committed SVG seeds are missing");
+    assert!(seeds.len() >= 19, "the committed SVG seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|(_, text)| svg(text)).collect();
     // Positive controls: a drawn path, a gradient fill, a warning, each
     // geometry the parser drops, and each refusal.
@@ -119,12 +119,36 @@ fn every_svg_seed_keeps_the_tree_limits() {
         SvgRefusal::ViewBox,
         SvgRefusal::Nodes,
         SvgRefusal::Depth,
+        SvgRefusal::Markup,
         SvgRefusal::Other,
     ] {
         assert!(
             paths.iter().any(|p| p.refused == Some(refusal)),
             "no SVG seed is refused as {refusal:?}"
         );
+    }
+}
+
+#[test]
+fn each_markup_seed_is_refused_for_its_own_reason() {
+    for (name, reason) in [
+        (
+            "namespaces-over-the-limit.svg",
+            "invalid svg: more than 1024 namespace declarations",
+        ),
+        (
+            "attributes-over-the-limit.svg",
+            "invalid svg: more than 256 attributes on one element",
+        ),
+        (
+            "namespace-name-over-the-limit.svg",
+            "invalid svg: a namespace name is over 256 bytes",
+        ),
+    ] {
+        let markup = seed("image_svg", name);
+        let refused = parse_svg(&markup, &ImageLimits::default()).expect_err(name);
+        assert_eq!(refused.to_string(), reason, "{name}");
+        assert_eq!(svg(&markup).refused, Some(SvgRefusal::Markup), "{name}");
     }
 }
 

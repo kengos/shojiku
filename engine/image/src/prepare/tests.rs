@@ -12,6 +12,7 @@ mod repeat_cells;
 mod set_limits;
 mod shared_loads;
 mod static_assets;
+mod svg_markup;
 
 use super::*;
 use crate::policy::AssetMode;
