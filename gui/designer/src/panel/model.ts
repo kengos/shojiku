@@ -9,7 +9,7 @@
 // `styleFieldSpecs.ts`.
 
 import type { FieldBounds, Op } from '@shojiku/designer-core';
-import { readLength, stepLength } from '../canvas/lengths';
+import { plainNumeral, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { inBounds } from './schema/entries';
 
@@ -87,8 +87,8 @@ export function stepValueOp(
  * so the builder would author the value it was given — `applyAll` reports ok,
  * the revision bumps, and the undo stack gains an entry for a change that did
  * not happen. An overflow to a non-finite value lands here too, for the same
- * reason. A rest too small for plain digits, such as the noise of a computed
- * `1.0000000000000002`, is 0. */
+ * reason. A rest too small for plain digits is 0, and a result too large for them
+ * is refused (`plainNumeral`). */
 export function stepNumeral(current: string, by: number): string | null {
   const trimmed = current.trim();
   const value = Number(trimmed);
@@ -98,12 +98,7 @@ export function stepNumeral(current: string, by: number): string | null {
   const places = (numeral: string) => (numeral.split('.')[1] ?? '').length;
   const decimals = Math.min(Math.max(places(trimmed), places(String(by))), 20);
   const next = Number((value + by).toFixed(decimals));
-  if (next === value) {
-    return null;
-  }
-  // `String` spells a number under 1e-6 with an exponent, which the fields of
-  // the Designer do not read back.
-  return Math.abs(next) < 1e-6 ? '0' : String(next);
+  return next === value ? null : plainNumeral(next);
 }
 
 /** Apply a built op through the controller; `null` (a non-edit: an invalid

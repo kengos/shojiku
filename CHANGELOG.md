@@ -688,6 +688,9 @@ platform binaries.
   be edited there. A negative radius in `em` or `rem`, which the engine
   draws as square corners, is no longer accepted: one already in the file is
   kept and can be removed with ×.
+- **`formatLength` of the Designer package returns `null` where the numeral it
+  would write is 1e21 or more,** which is spelled with an exponent. It returned
+  a number or a text no field reads back.
 
 ### Removed
 

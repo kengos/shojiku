@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { unitToPt } from '../panel/pageSizes';
 import {
   formatLength,
   isRelativeLength,
+  plainNumeral,
   ptLength,
   readLength,
   readRelativeLength,
@@ -27,6 +29,28 @@ describe('relative lengths', () => {
     expect(isRelativeLength('auto')).toBe(false);
     expect(isRelativeLength(`${'9'.repeat(40)}%`)).toBe(false);
   });
+});
+
+describe('plainNumeral', () => {
+  it.each([
+    [12.5, '12.5'],
+    [-3, '-3'],
+    [0.000001, '0.000001'],
+    [999999999999999900000, '999999999999999900000'],
+  ])('spells %d in plain digits', (value, digits) => {
+    expect(plainNumeral(value)).toBe(digits);
+  });
+
+  it.each([[1e-7], [-2e-16], [-0]])('is 0 for %d, too small for plain digits', (value) => {
+    expect(plainNumeral(value)).toBe('0');
+  });
+
+  it.each([[1e21], [-1e21], [Number.NaN], [Number.POSITIVE_INFINITY], [Number.NEGATIVE_INFINITY]])(
+    'refuses %d',
+    (value) => {
+      expect(plainNumeral(value)).toBeNull();
+    },
+  );
 });
 
 describe('readLength', () => {
@@ -120,6 +144,11 @@ describe('formatLength', () => {
     expect(formatLength(1e21, 'pt')).toBeNull();
     expect(formatLength(1e20, null)).toBe(1e20);
     expect(formatLength(1e20, 'pt')).toBe('100000000000000000000pt');
+  });
+
+  it('holds the numeral it writes to plain digits, not the points it stands for', () => {
+    expect(formatLength(unitToPt(1e21, 'mm'), 'mm')).toBeNull();
+    expect(formatLength(1e21, 'mm')).toBe('352777777777777770496mm');
   });
 });
 

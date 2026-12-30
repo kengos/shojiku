@@ -380,8 +380,8 @@ read side, never the reverse.
   `offset: 5`) apart from absent so it can be shown and replaced; a bare
   `offset:` is NOT one of them — the engine reads it as no shift — but, like
   any non-map offset, it is replaced whole in one batch on the first write.
-  A numeral at or past 1e21 is refused (it would print in exponent form). ▲▼ step by the canvas grid
-  (1pt when off) through the same builder, so a step onto 0 removes too.
+  A numeral `canvas/lengths.plainNumeral` cannot spell is refused. ▲▼ step by
+  the canvas grid (1pt when off) through the same builder, so a step onto 0 removes too.
 - `panel/BorderEditor.tsx` — the Excel-style border editor shared by the
   decoration tab + toolbar popover; keyed by path at each host so the pen
   resets on selection change. The SHELL only: pen state, the
@@ -938,8 +938,8 @@ presence is not a text binding.
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
   `stepValueOp`, and `stepNumeral` (a bare numeral moved by a signed step,
-  rounded at the larger decimal count of the two and never spelled with an
-  exponent; `null` when it cannot move).
+  rounded at the larger decimal count of the two and spelled by
+  `canvas/lengths.plainNumeral`; `null` when it cannot move or be spelled).
 - `panel/contentSwitch.ts` — `switchContentOps`, the text ⇄ data switch as one
   batch. It CARRIES the binding across: a text of one expression becomes that
   `data:`, a `data:` becomes `{key:format}` text, and what the text cannot say

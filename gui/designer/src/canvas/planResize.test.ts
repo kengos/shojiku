@@ -222,12 +222,12 @@ describe('planResize', () => {
       'sections.body': { type: 'absolute' },
       'sections.body.items[0]': {
         type: 'rect',
-        box: { x: 0, y: 0, w: Number.MAX_VALUE, h: 10 },
+        box: { x: 0, y: 0, w: 9e20, h: 10 },
       },
     });
     const boxes = [placed('sections.body.items[0]', 0, 0, 10, 10)];
     expect(
-      planResize(hugeRead, boxes, 'sections.body.items[0]', 'e', { x: 5, y: 0 }, NO_SNAP),
+      planResize(hugeRead, boxes, 'sections.body.items[0]', 'e', { x: 2e20, y: 0 }, NO_SNAP),
     ).toBeNull();
   });
 

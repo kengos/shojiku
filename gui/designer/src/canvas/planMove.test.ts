@@ -186,10 +186,24 @@ describe('planMove', () => {
   it('refuses a drag whose committed value would overflow', () => {
     const hugeRead = docRead({
       'sections.body': { type: 'absolute' },
-      'sections.body.items[0]': { type: 'rect', box: { x: Number.MAX_VALUE, y: 0, w: 10, h: 10 } },
+      'sections.body.items[0]': { type: 'rect', box: { x: 9e20, y: 0, w: 10, h: 10 } },
     });
     const boxes = [placed('sections.body.items[0]', 0, 0, 10, 10)];
-    expect(planMove(hugeRead, boxes, 'sections.body.items[0]', { x: 5, y: 0 }, NO_SNAP)).toBeNull();
+    expect(
+      planMove(hugeRead, boxes, 'sections.body.items[0]', { x: 2e20, y: 0 }, NO_SNAP),
+    ).toBeNull();
+  });
+
+  it('drags along one axis over a value on the other that cannot be written', () => {
+    const hugeRead = docRead({
+      'sections.body': { type: 'absolute' },
+      'sections.body.items[0]': { type: 'rect', box: { x: 10, y: 1e22, w: 10, h: 10 } },
+    });
+    const boxes = [placed('sections.body.items[0]', 10, 0, 10, 10)];
+    const plan = planMove(hugeRead, boxes, 'sections.body.items[0]', { x: 5, y: 0 }, NO_SNAP);
+    expect(plan?.ops).toEqual([
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'x'], value: 15 },
+    ]);
   });
 
   it('survives a document swapped mid-drag (read throws)', () => {
@@ -304,9 +318,19 @@ describe('nudgeOps', () => {
   it('refuses a nudge whose committed value would overflow', () => {
     const hugeRead = docRead({
       'sections.body': { type: 'absolute' },
-      'sections.body.items[0]': { type: 'rect', box: { x: Number.MAX_VALUE, y: 0, w: 10, h: 10 } },
+      'sections.body.items[0]': { type: 'rect', box: { x: 9e20, y: 0, w: 10, h: 10 } },
     });
-    expect(nudgeOps(hugeRead, 'sections.body.items[0]', 5, 0)).toBeNull();
+    expect(nudgeOps(hugeRead, 'sections.body.items[0]', 2e20, 0)).toBeNull();
+  });
+
+  it('nudges along one axis over a value on the other that cannot be written', () => {
+    const hugeRead = docRead({
+      'sections.body': { type: 'absolute' },
+      'sections.body.items[0]': { type: 'rect', box: { x: 10, y: 1e22, w: 10, h: 10 } },
+    });
+    expect(nudgeOps(hugeRead, 'sections.body.items[0]', 5, 0)).toEqual([
+      { op: 'setScalar', path: 'sections.body.items[0]', keys: ['box', 'x'], value: 15 },
+    ]);
   });
 
   it('refuses non-movable targets and hostile deltas', () => {

@@ -104,8 +104,9 @@ export function guideTargets(
   return siblings.filter((sibling) => `${parent}[${sibling.index}]` !== path).map((s) => s.rect);
 }
 
-/** The op for one axis, or nothing when the committed form equals the base's
- * committed form (an untouched axis never dirties the diff). `undefined`
+/** The op for one axis, or nothing when the target is the base's own value or
+ * is committed in the same form (an untouched axis never dirties the diff, nor
+ * refuses the plan). `undefined`
  * signals a target `formatLength` refuses (refuse the whole plan). Exported so the
  * align/distribute model authors the SAME minimal changed-key wire. */
 export function axisOp(
@@ -114,6 +115,9 @@ export function axisOp(
   base: AuthoredLength,
   targetPt: number,
 ): Op | null | undefined {
+  if (targetPt === base.pt) {
+    return null;
+  }
   const committed = formatLength(targetPt, base.unit);
   if (committed === null) {
     return undefined;

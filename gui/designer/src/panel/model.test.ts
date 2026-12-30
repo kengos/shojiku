@@ -341,6 +341,10 @@ describe('stepNumeral', () => {
     expect(stepNumeral('1000000000000000000000', -1)).toBeNull();
   });
 
+  it('answers null when the result is too large for plain digits', () => {
+    expect(stepNumeral('999999999999999868928', 200000)).toBeNull();
+  });
+
   it('never spells the result with an exponent', () => {
     expect(stepNumeral('1.0000000000000002', -1)).toBe('0');
     expect(stepNumeral('1.0000001', -1)).toBe('0');

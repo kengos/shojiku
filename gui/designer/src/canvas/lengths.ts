@@ -35,8 +35,17 @@ const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|cm|in|pt)?$/;
 const UNIT_DECIMALS: Record<SizeUnit, number> = { mm: 1, cm: 2, in: 2, pt: 1 };
 const NUMBER_DECIMALS = 2;
 
-/** From here on `String` and `toFixed` spell a number with an exponent. */
-const PLAIN_DIGITS_LIMIT = 1e21;
+/** The plain digits of a number the Designer computed, as its fields read a
+ * numeral back. `String` spells a magnitude under 1e-6 or from 1e21 with an
+ * exponent, which no field reads: one too small for plain digits is `'0'`, one
+ * too large, or not finite, is `null`. */
+export function plainNumeral(value: number): string | null {
+  const text = String(value);
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) {
+    return text;
+  }
+  return Math.abs(value) < 1 ? '0' : null;
+}
 
 /** A length relative to something the layout knows (`50%`, `2em`, `1.5rem`). */
 export interface RelativeLength {
@@ -91,12 +100,12 @@ export function readLength(value: unknown): AuthoredLength | null {
 
 /** Format a pt value in the authored form: a rounded plain number when
  * `unit` is null, else a `"<numeral><unit>"` string at the unit's fixed
- * precision (trailing zeros trimmed, `-0` normalized). `null` when the value
- * is not finite or too large for plain digits — a hostile delta must not reach
- * an op. */
+ * precision (trailing zeros trimmed, `-0` normalized). `null` when the numeral,
+ * in that unit, is not finite or too large for plain digits (`plainNumeral`) — a
+ * hostile delta must not reach an op. */
 export function formatLength(pt: number, unit: SizeUnit | null): number | string | null {
-  // Written so that NaN is refused too.
-  if (!(Math.abs(pt) < PLAIN_DIGITS_LIMIT)) {
+  const numeral = unit === null ? pt : pt / unitToPt(1, unit);
+  if (plainNumeral(numeral) === null) {
     return null;
   }
   if (unit === null) {
@@ -105,7 +114,7 @@ export function formatLength(pt: number, unit: SizeUnit | null): number | string
     return Object.is(rounded, -0) ? 0 : rounded;
   }
   // Every unit keeps ≥1 decimal, so toFixed always emits a dot to trim from.
-  const fixed = (pt / unitToPt(1, unit)).toFixed(UNIT_DECIMALS[unit]);
+  const fixed = numeral.toFixed(UNIT_DECIMALS[unit]);
   let cleaned = fixed.replace(/\.?0+$/, '');
   if (cleaned === '-0' || cleaned === '') {
     cleaned = '0';
