@@ -556,7 +556,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 56 files / 7049 lines; tests 74 files / 12631 lines
+### `authoring` (L5) — 56 files / 7111 lines; tests 76 files / 13131 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -574,14 +574,14 @@ first sentence of its `//!` header.
 - `src/fs.rs` 122 — Filesystem pack discovery — the shared half of locale/font loading for the FS hosts (CLI, MCP server).
 - `src/fuzz.rs` 20 — The fuzz harnesses of the authoring crate: the locale-id check the `formatter_pack_paths` fuzz target runs (`locale`), the format catalog the `authoring_format_catalog` fuzz target of the `host` group runs (`catalog`), and the check of a host's limits the `authoring_limits` fuzz target of the same group runs (`limits`).
 - `src/fuzz/catalog.rs` 263 — The format-catalog harness the `authoring_format_catalog` fuzz target and the corpus replay test both run.
-- `src/fuzz/limits.rs` 193 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
+- `src/fuzz/limits.rs` 201 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
 - `src/fuzz/locale.rs` 31 — The locale-id harness the `formatter_pack_paths` fuzz target runs beside the formatter's pack-path harness, and the authoring corpus replay test runs over the same seeds.
 - `src/inspect.rs` 38 — The `inspect` envelope: engine info (version + capabilities) for GUI gating, the layout tree, the path-addressed box sidecar (one box per item, id-carrying or not), and the resolved page margins — the bundle a Designer canvas hit-tests against.
 - `src/lib.rs` 57 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
-- `src/limits.rs` 98 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
+- `src/limits.rs` 117 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
 - `src/limits/pairs.rs` 132 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
-- `src/prepare.rs` 135 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
+- `src/prepare.rs` 133 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
 - `src/preview.rs` 90 — Preview rasterization: every page to PNG bytes (the export/download form) or raw RGBA pixels (the canvas form, skipping the PNG encode).
 - `src/reference.rs` 87 — `reference` — the key catalog: the machine-readable facts of the authorable wire, held ONCE so every surface that describes a key renders the same source.
 - `src/reference/address.rs` 92 — Node addresses: the dotted names (`Style.fontSize`, `Item.text.data`, `PointSpec.item`) the annotation layer and the engine's fact tables use to name a node of the catalog, resolved onto the subschema they name.
@@ -613,7 +613,7 @@ first sentence of its `//!` header.
 - `src/reference/tables/spec.rs` 165 — The table spec: the editorial half of a generated table.
 - `src/reference/tables/splice.rs` 103 — Putting a generated table back into its page, between markers.
 - `src/sources.rs` 73 — Parsing + validation of the three source strings.
-- `src/test_support.rs` 75 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
+- `src/test_support.rs` 112 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
 ### `capi` (L6) — 18 files / 2258 lines; tests 22 files / 3310 lines
 

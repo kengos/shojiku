@@ -282,8 +282,8 @@ injected at parse). The template model splits along CSS lines.
   `Done` writes; a setter that answers `Err(most)` is `OutOfRange` with that
   most); and the trait `Table` (`set`, `has`; `limit::has` answers it for a
   slice of rows), which the pair check of `engine/authoring` is generic
-  over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (render-png
-  so far) and `engine/authoring` `limits.rs` bundles them.
+  over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (layout,
+  image, render-png) and `engine/authoring` `limits.rs` bundles them.
 
 ### JSON Schema for the key catalog (`schema` feature, non-default)
 

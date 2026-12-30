@@ -1522,12 +1522,25 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   integer. `Limits::specs()` lists each key with its default and largest
   value. The check is generic (`limits::from_pairs::<T>` over a
   `shojiku_core::limit::Table`), so a host with limits of its own has it read
-  both tables. `prepare` takes the limits in `PrepareCtx` and the preview of that
-  document runs under the same ones. The first key is `maxPreviewPixels`
-  (default 64,000,000; largest value 536,870,911), the most pixels one
-  preview page may have. A page over it is `RenderPngError::TooManyPixels`;
-  a canvas within it whose buffer the allocator refuses is
-  `RenderPngError::CanvasAllocation`, not an abort (the canvas buffer only).
+  both tables. `prepare` takes the limits in `PrepareCtx` and the preview of
+  that document runs under the same ones. The keys (default; largest value):
+  `maxPages` (500; 4,294,967,294), over which `page_overflow` refuses the
+  document; `maxListEntries` (1,000; 4,294,967,295), past which a list's
+  overflow line counts the entries; `maxImageBytes` (8,388,608;
+  2,147,483,647), `maxImagePixels` (40,000,000; 178,956,970) and
+  `maxSvgNodes` (10,000; 4,294,967,295), over which one image is refused
+  (`invalid_image_asset`, or `invalid_image_data` for one the params name);
+  `maxCellImages` (1,000; 1,000,000), past which the images of a document's
+  cells are skipped (`cell_image_assets_capped`); and `maxPreviewPixels`
+  (64,000,000; 536,870,911), the most pixels one preview page may have. A
+  diagnostic's `max` is the value in effect, except that
+  `cell_image_assets_capped` gives 1,000,000 when that many array elements
+  were looked at for an image. The values are ranges: the host that raises
+  one answers for the memory, and the decoder of an image format can have a
+  lower limit of its own than `maxImagePixels`. A preview page over
+  `maxPreviewPixels` is `RenderPngError::TooManyPixels`; a canvas within it
+  whose buffer the allocator refuses is `RenderPngError::CanvasAllocation`,
+  not an abort (the canvas buffer only).
 
 ### CLI (`engine/cli`)
 - `render` / `validate` / `inspect` / `preview` / `formats` / `sign` /

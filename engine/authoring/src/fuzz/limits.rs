@@ -14,8 +14,10 @@
 
 use crate::limits::{LimitError, Limits};
 use serde_json::Value;
-use shojiku_core::OutOfRange;
+use shojiku_core::{LimitSpec, OutOfRange};
 use shojiku_diagnostics::{Echo, MAX_INLINE_ECHO};
+use shojiku_image::ImageLimits;
+use shojiku_layout::LayoutLimits;
 use shojiku_render_png::PngLimits;
 use std::collections::BTreeSet;
 
@@ -125,11 +127,17 @@ fn expected_values(pairs: &[(String, Value)]) -> Vec<(&'static str, u64)> {
 /// Taken apart without `..`: a crate bundled into [`Limits`] does not
 /// compile here until its values are read.
 fn in_effect(limits: &Limits) -> Vec<(&'static str, u64)> {
-    let Limits { png } = limits;
-    PngLimits::SPECS
-        .iter()
-        .map(|spec| (spec.key, spec.value(png)))
-        .collect()
+    let Limits { layout, image, png } = limits;
+    let mut all = values(LayoutLimits::SPECS, layout);
+    all.extend(values(ImageLimits::SPECS, image));
+    all.extend(values(PngLimits::SPECS, png));
+    all
+}
+
+/// The value of each row of one owner's table in `limits`.
+fn values<T>(specs: &[LimitSpec<T>], limits: &T) -> Vec<(&'static str, u64)> {
+    let specs = specs.iter();
+    specs.map(|spec| (spec.key, spec.value(limits))).collect()
 }
 
 /// [`Limits::from_pairs`] gives the same `answer` as the JSON pairs when

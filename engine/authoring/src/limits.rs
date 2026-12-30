@@ -7,6 +7,8 @@
 use serde_json::Value;
 use shojiku_core::LimitSpec;
 use shojiku_core::limit::{Set, Table};
+use shojiku_image::ImageLimits;
+use shojiku_layout::LayoutLimits;
 use shojiku_render_png::PngLimits;
 
 mod pairs;
@@ -19,6 +21,10 @@ pub use pairs::{LimitError, from_json_pairs, from_pairs};
 /// [`prepare`](crate::prepare) in [`PrepareCtx`](crate::PrepareCtx).
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Limits {
+    /// The limits of the layout.
+    pub layout: LayoutLimits,
+    /// The limits on the images of a document.
+    pub image: ImageLimits,
     /// The limits of the PNG preview.
     pub png: PngLimits,
 }
@@ -65,8 +71,10 @@ impl Limits {
     /// Every limit a host can set: key, default, most and description. A
     /// list of limits for a reader is made from this, not written by hand.
     pub fn specs() -> impl Iterator<Item = LimitRow> {
-        let Self { png } = Self::default();
-        rows(PngLimits::SPECS, png)
+        let Self { layout, image, png } = Self::default();
+        rows(LayoutLimits::SPECS, layout)
+            .chain(rows(ImageLimits::SPECS, image))
+            .chain(rows(PngLimits::SPECS, png))
     }
 }
 
@@ -74,11 +82,18 @@ impl Limits {
 /// turn, and the first that has the key answers.
 impl Table for Limits {
     fn set(&mut self, key: &str, value: u64) -> Set {
-        self.png.set(key, value)
+        match self.layout.set(key, value) {
+            Set::NotMine => {}
+            answer => return answer,
+        }
+        match self.image.set(key, value) {
+            Set::NotMine => self.png.set(key, value),
+            answer => answer,
+        }
     }
 
     fn has(key: &str) -> bool {
-        PngLimits::has(key)
+        LayoutLimits::has(key) || ImageLimits::has(key) || PngLimits::has(key)
     }
 }
 
@@ -92,6 +107,10 @@ fn rows<T: 'static>(specs: &'static [LimitSpec<T>], defaults: T) -> impl Iterato
     })
 }
 
+#[cfg(test)]
+mod image_tests;
+#[cfg(test)]
+mod layout_tests;
 #[cfg(test)]
 mod pipeline_tests;
 #[cfg(test)]

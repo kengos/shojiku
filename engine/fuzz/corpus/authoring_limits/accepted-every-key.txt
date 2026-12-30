@@ -1,0 +1,7 @@
+maxPages=2
+maxListEntries=3
+maxImageBytes=4
+maxImagePixels=5
+maxSvgNodes=6
+maxCellImages=7
+maxPreviewPixels=8

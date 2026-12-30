@@ -1,0 +1,6 @@
+maxPages=4294967295
+maxListEntries=4294967296
+maxImageBytes=2147483648
+maxImagePixels=178956971
+maxSvgNodes=4294967296
+maxCellImages=1000001

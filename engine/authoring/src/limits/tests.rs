@@ -28,7 +28,18 @@ fn the_list_of_limits_is_this_table() {
     let rows: Vec<(&str, u64, u64)> = Limits::specs()
         .map(|row| (row.key, row.default, row.most))
         .collect();
-    assert_eq!(rows, [("maxPreviewPixels", 64_000_000, 536_870_911)]);
+    assert_eq!(
+        rows,
+        [
+            ("maxPages", 500, 4_294_967_294),
+            ("maxListEntries", 1_000, 4_294_967_295),
+            ("maxImageBytes", 8_388_608, 2_147_483_647),
+            ("maxImagePixels", 40_000_000, 178_956_970),
+            ("maxSvgNodes", 10_000, 4_294_967_295),
+            ("maxCellImages", 1_000, 1_000_000),
+            ("maxPreviewPixels", 64_000_000, 536_870_911),
+        ]
+    );
     assert!(Limits::specs().all(|row| row.doc.ends_with('.')));
 }
 
@@ -53,8 +64,12 @@ fn no_key_is_listed_twice() {
 fn every_owner_is_listed_and_every_listed_limit_can_be_set() {
     // Taken apart without `..`: a crate bundled into `Limits` does not
     // compile here until its table is counted.
-    let Limits { png: _ } = Limits::default();
-    let owned = PngLimits::SPECS.len();
+    let Limits {
+        layout: _,
+        image: _,
+        png: _,
+    } = Limits::default();
+    let owned = LayoutLimits::SPECS.len() + ImageLimits::SPECS.len() + PngLimits::SPECS.len();
     assert_eq!(Limits::specs().count(), owned);
 
     for row in Limits::specs() {
@@ -91,6 +106,25 @@ fn a_value_in_range_is_in_effect() {
     assert_eq!(limits.png.max_pixels(), 123);
     let most = Limits::from_pairs([("maxPreviewPixels", 536_870_911)]).expect("limits");
     assert_eq!(most.png.max_pixels(), 536_870_911);
+}
+
+#[test]
+fn each_key_reaches_its_owner_and_leaves_the_others() {
+    let limits = Limits::from_pairs([
+        ("maxPages", 1),
+        ("maxListEntries", 2),
+        ("maxImageBytes", 3),
+        ("maxImagePixels", 4),
+        ("maxSvgNodes", 5),
+        ("maxCellImages", 6),
+        ("maxPreviewPixels", 7),
+    ])
+    .expect("limits");
+    let Limits { layout, image, png } = limits;
+    assert_eq!((layout.max_pages(), layout.max_list_entries()), (1, 2));
+    assert_eq!((image.max_bytes(), image.max_pixels()), (3, 4));
+    assert_eq!((image.max_svg_nodes(), image.max_cell_images()), (5, 6));
+    assert_eq!(png.max_pixels(), 7);
 }
 
 #[test]

@@ -42,20 +42,41 @@ platform binaries.
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
 
-- **Rust: the pixel cap of a PNG preview can be set.**
-  `shojiku_authoring::Limits::from_pairs([("maxPreviewPixels", n)])` makes
-  the limits `prepare` takes in `PrepareCtx.limits`; `n` is from 1 to
-  536,870,911 and the default is 64,000,000. A page of more pixels than `n`
-  is `RenderPngError::TooManyPixels`. `Limits::from_json_pairs` reads the
-  same pairs as JSON values, `Limits::specs()` lists every key with its
-  default and largest value, and a refused pair is a `LimitError` (unknown
-  key, not a whole number, given twice, out of range); all of them come back
-  together, in the order given. A JSON value must be written as an integer:
-  `1000.0`, `1e3` and a number past `u64::MAX` are not whole numbers here.
-  `shojiku_render_png::PngLimits` is the same limit for a caller of
-  `render_png`. The limit is a range, not a promise that a canvas of that
-  size fits in memory: the host that raises it answers for the memory. No CLI
-  flag, request key or SDK option sets it yet.
+- **Rust: the limits on pages, list entries, images and the PNG preview can be
+  set.** `shojiku_authoring::Limits::from_pairs([("maxPages", n)])` makes the
+  limits `prepare` takes in `PrepareCtx.limits`. A value is from 1 to the
+  largest value of its key, and a key left out keeps its default, which is the
+  number used before:
+
+  | Key | Default | Largest value |
+  | --- | --- | --- |
+  | `maxPages` | 500 | 4,294,967,294 |
+  | `maxListEntries` | 1,000 | 4,294,967,295 |
+  | `maxImageBytes` | 8,388,608 | 2,147,483,647 |
+  | `maxImagePixels` | 40,000,000 | 178,956,970 |
+  | `maxSvgNodes` | 10,000 | 4,294,967,295 |
+  | `maxCellImages` | 1,000 | 1,000,000 |
+  | `maxPreviewPixels` | 64,000,000 | 536,870,911 |
+
+  What happens past a limit is as before. A diagnostic's `max` is the value in
+  effect, except that `cell_image_assets_capped` gives 1,000,000 when that
+  many array elements were looked at for an image. The decoder of an image
+  format can have a lower limit of its own than `maxImagePixels`, which a
+  higher value does not raise. A preview page of more pixels than
+  `maxPreviewPixels` is `RenderPngError::TooManyPixels`. An asset store the
+  host built itself (`AssetsInput::Prebuilt`) is not held to the image limits.
+
+  `Limits::from_json_pairs` reads the same pairs as JSON values,
+  `Limits::specs()` lists every key with its default and largest value, and a
+  refused pair is a `LimitError` (unknown key, not a whole number, given
+  twice, out of range); all of them come back together, in the order given. A
+  JSON value must be written as an integer: `1000.0`, `1e3` and a number past
+  `u64::MAX` are not whole numbers here. `shojiku_layout::LayoutLimits`,
+  `shojiku_image::ImageLimits` and `shojiku_render_png::PngLimits` hold the
+  same limits for a caller of `layout`, `prepare_assets` and `render_png`. A
+  largest value is a range, not a promise that a document of that size fits in
+  memory: the host that raises a limit answers for the memory. No CLI flag,
+  request key or SDK option sets it yet.
 - **Rust: a table of limits is a type a host can write.**
   `shojiku_core::limit` has the row type `LimitSpec` (built with
   `LimitSpec::new`, read with `value`), the trait `Table` (`set`, `has`) and
@@ -656,10 +677,11 @@ platform binaries.
   stroke, so a dashed, dotted or double pattern there never did anything;
   validation now says so, as it already did for text keys on them. A
   template that sets one renders exactly as before, with one more warning.
-- **Rust: `PngOptions`, `PrepareCtx` and `Prepared` each have a new field,
-  `limits`.** Code that builds one with a struct literal no longer compiles.
+- **Rust: `PngOptions`, `LayoutInput`, `PrepareCtx` and `Prepared` each have a
+  new field, `limits`.** Code that builds one with a struct literal no longer compiles.
   `shojiku_render_png::PngOptions { scale }` becomes
   `PngOptions { scale, ..PngOptions::default() }`;
+  `shojiku_layout::LayoutInput` takes `limits: LayoutLimits::default()`;
   `shojiku_authoring::PrepareCtx` takes `limits: &Limits::default()`, which
   keeps today's behavior; `Prepared.limits` is the limits the document was
   prepared under, and `preview_pages`, `preview_raw`, `preview_page` and
@@ -673,7 +695,8 @@ platform binaries.
   `prepare_assets` and `prepare_assets_injected` take `&ImageLimits` after
   the policy, `parse_svg` takes `&ImageLimits` where it took `&SvgLimits`,
   and `checked_dimensions` takes `&ImageLimits` where it took a number;
-  `&ImageLimits::default()` is the same caps as before. The nesting of SVG
+  `&ImageLimits::default()` is the same caps as before, and
+  `ImageLimits::set` changes one. The nesting of SVG
   groups stays at 32 levels and can no longer be set. An SVG with too many
   elements is the new `ImageError::TooManySvgNodes { cap }`, with the same
   text, where it was `ImageError::Svg`, so an exhaustive `match` on
