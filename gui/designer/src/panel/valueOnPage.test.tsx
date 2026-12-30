@@ -87,6 +87,42 @@ describe('a column’s alignment', () => {
   });
 });
 
+describe('the `?` of a column’s alignment', () => {
+  const doc = table({ textAlign: 'center', verticalAlign: 'top' }, { textAlign: 'right' });
+  const said = (title: string) => {
+    const button = screen.queryByRole('button', { name: `About ${title}` });
+    if (button !== null) {
+      fireEvent.click(button);
+    }
+    return screen.queryByText(/^The column label becomes/)?.textContent;
+  };
+
+  it('says what the heading gets instead, across and down', () => {
+    const { unmount } = show(doc, { path: TEXT });
+    expect(said('Text alignment')).toBe('The column label becomes "Center".');
+    unmount();
+    show(doc, { path: TEXT });
+    expect(said('Vertical alignment')).toBe('The column label becomes "Top".');
+  });
+
+  it('is there for a column of cells, and not for one whose heading alone aligns', () => {
+    const { unmount } = show(doc, { path: CELL });
+    expect(said('Text alignment')).toBe('The column label becomes "Center".');
+    unmount();
+    show(doc, { path: QR });
+    expect(said('Text alignment')).toBeUndefined();
+  });
+
+  it('is gone where the column sets it, or both follow the table', () => {
+    const own = { ...doc, columns: [{ style: { textAlign: 'right' } }] };
+    const { unmount } = show(own, { path: TEXT });
+    expect(said('Text alignment')).toBeUndefined();
+    unmount();
+    show(table({}, {}, { textAlign: 'right' }), { path: TEXT });
+    expect(said('Text alignment')).toBeUndefined();
+  });
+});
+
 it('gives a header group the table’s size, not the header row’s', () => {
   show(
     { ...table({ fontSize: 14 }, {}, { fontSize: 12 }), headerGroups: [{ label: 'A' }] },

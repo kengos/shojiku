@@ -22,25 +22,27 @@
 // Vertical alignment is offered only where the HOST says it reaches the page. A
 // cell falls back through the table's own layers for it where the engine does,
 // so a column over a `top` body band shows `top`, and re-picking `middle` there
-// authors `middle` instead of removing a key that was never set. A column's one
-// control shows what its BODY cells render; its label, while the column sets
-// nothing, follows the header row instead — an authored column value reaches
-// both.
+// authors `middle` instead of removing a key that was never set.
+//
+// A column's one control shows what the first part the catalog lists reads. In a
+// column of text that is its body cells; its label, while the column sets
+// nothing, follows the header row, and the `?` beside the control says so where
+// that is another value. An authored column value reaches both.
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
-import { effectiveValueIn } from '../toolbar/effective';
+import { type EffectiveValue, effectiveValueIn, partsBelow } from '../toolbar/effective';
 import { BOLD_VALUE, ITALIC_VALUE } from '../toolbar/model';
 import { alignWire, comboWire, shownAlign, toggleWire } from '../toolbar/wire';
-import { FIELD_LABEL } from '../ui/chrome';
 import { BandTypeFields } from './BandTypeFields';
-import { AlignSegment, BandField, BandToggle, VAlignSegment } from './bandFieldParts';
+import { AlignSegment, BandField, BandLabel, BandToggle, VAlignSegment } from './bandFieldParts';
 import { bandFill } from './bandInk';
 import { surfaceDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { unreadColor } from './PanelColorRow';
 import { SwatchRow } from './ruleInputs';
+import { helpFor } from './schema/styleWords';
 
 /** The capability an engine declares when a table honours an authored
  * `verticalAlign` on `header.style`, on a header group, and on a column for its
@@ -106,6 +108,8 @@ export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFields
   const middle = surfaceDefault(ctx.surface, 'verticalAlign');
   const background = bandFill(ctx);
   const color = effectiveValueIn(ctx, 'color');
+  const help = (key: string, { own }: EffectiveValue) =>
+    helpFor(t, key, own, partsBelow(ctx, key), surfaceDefault(ctx.surface, key));
   const typography = host.typography !== false;
   return (
     <>
@@ -161,7 +165,7 @@ export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFields
       <BandField effective={align}>
         {(describedBy) => (
           <div className="mt-2 mb-2">
-            <span className={FIELD_LABEL}>{t('panel.field.textAlign')}</span>
+            <BandLabel label={t('panel.field.textAlign')} help={help('textAlign', align)} />
             <AlignSegment
               value={shownAlign(align)}
               describedBy={describedBy}
@@ -174,7 +178,10 @@ export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFields
         <BandField effective={valign}>
           {(describedBy) => (
             <div className="mb-2">
-              <span className={FIELD_LABEL}>{t('panel.field.verticalAlign')}</span>
+              <BandLabel
+                label={t('panel.field.verticalAlign')}
+                help={help('verticalAlign', valign)}
+              />
               <VAlignSegment
                 value={shownAlign(valign, middle)}
                 describedBy={describedBy}

@@ -86,30 +86,42 @@ const ORIGINS: Readonly<Record<string, EffectiveValue['cascadeOrigin']>> = {
 };
 
 /** The value of a key without the place's own `style`, and where it comes from. */
-type Cascade = Pick<EffectiveValue, 'cascade' | 'cascadeOrigin' | 'cascadeStyleName'>;
+export type Cascade = Pick<EffectiveValue, 'cascade' | 'cascadeOrigin' | 'cascadeStyleName'>;
+
+/** What one part of a place reads, by the key catalog's name for the part. */
+export interface PartCascade extends Cascade {
+  readonly part: string;
+}
 
 const NONE: Cascade = { cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' };
 
-/** What a key has below the place's own `style`, as the first of its parts reads
- * it: a column of text shows what its body cells have. A key the place does not
- * take has nothing there. */
-function cascadeOf(ctx: CascadeContext, key: string): Cascade {
+/** What each part of the place has for a key below the place's own `style`; at
+ * least one. A key the place does not take has nothing there. */
+export function partsBelow(ctx: CascadeContext, key: string): readonly PartCascade[] {
   if (!surfaceKeys(ctx.surface).includes(key)) {
-    return NONE;
+    return [{ part: 'own', ...NONE }];
   }
   const below = styleKeyBelow(ctx.surface, key);
-  const [{ raw, from, styleName }] = belowOwn(ctx, { key, below });
-  const cascade = styleValue(key, raw);
-  // A value that is drawn like the initial one replaces what is under it, and is
-  // not one to show.
-  if (from !== null && !inertValues(ctx.surface, key).includes(cascade)) {
-    return { cascade, cascadeOrigin: ORIGINS[from] ?? 'unknown', cascadeStyleName: styleName };
-  }
+  const inert = inertValues(ctx.surface, key);
   // The floor is under the document's defaults, so a key that is looked up
   // nowhere has none.
-  return below.length > 0 && Object.hasOwn(ctx.floor, key)
-    ? { ...NONE, cascade: display(ctx.floor[key]), cascadeOrigin: 'engine' }
-    : NONE;
+  const start: Cascade =
+    below.length > 0 && Object.hasOwn(ctx.floor, key)
+      ? { ...NONE, cascade: display(ctx.floor[key]), cascadeOrigin: 'engine' }
+      : NONE;
+  return belowOwn(ctx, { key, below }).map(({ part, raw, from, styleName }) => {
+    const cascade = styleValue(key, raw);
+    // A value that is drawn like the initial one replaces what is under it, and
+    // is not one to show.
+    return from === null || inert.includes(cascade)
+      ? { part, ...start }
+      : {
+          part,
+          cascade,
+          cascadeOrigin: ORIGINS[from] ?? 'unknown',
+          cascadeStyleName: styleName,
+        };
+  });
 }
 
 /** One style key's cascade-effective value over a prepared context, shared by the
@@ -117,7 +129,9 @@ function cascadeOf(ctx: CascadeContext, key: string): Cascade {
  * property panel. The own style wins; what is below it is `belowOwn`'s. */
 export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
   const own = styleValue(key, ownValue(ctx.own, key));
-  const below = cascadeOf(ctx, key);
+  // A field shows what the first part reads: a column of text, its body cells.
+  const [{ cascade, cascadeOrigin, cascadeStyleName }] = partsBelow(ctx, key);
+  const below = { cascade, cascadeOrigin, cascadeStyleName };
   return own !== ''
     ? { value: own, own, origin: 'own', styleName: '', ...below }
     : {

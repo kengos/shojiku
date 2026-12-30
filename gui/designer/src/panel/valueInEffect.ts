@@ -5,7 +5,7 @@
 // what this adds is what the panel says about the answer, such as that a value
 // the engine starts at has no source, since nothing in the document made it.
 
-import type { EffectiveValue, StyleOrigin } from '../toolbar/effective';
+import type { Cascade, EffectiveValue, StyleOrigin } from '../toolbar/effective';
 
 /** The place in the document that made a value: a named style, a part of the
  * table the place is in, something further out, or the document defaults. */
@@ -46,21 +46,24 @@ export function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): V
   return sourceFrom(cascadeOrigin, cascadeStyleName);
 }
 
-/** `effective` with the value the engine starts the key at, where no layer has
- * one; a value the panel cannot show as text is one. `initial` is `''` where the engine has none either. */
+/** `below` with the value the engine starts the key at, where no layer has one; a
+ * value the panel cannot show as text is one. `initial` is `''` where the engine
+ * has none either. */
+export function cascadeOr<T extends Cascade>(below: T, initial: string): T {
+  return below.cascadeOrigin !== 'unset' || initial === ''
+    ? below
+    : { ...below, cascade: initial, cascadeOrigin: 'engine' };
+}
+
+/** `effective` with `cascadeOr` under the place's own value. */
 export function withInitial(effective: EffectiveValue, initial: string): EffectiveValue {
-  if (effective.cascadeOrigin !== 'unset' || initial === '') {
-    return effective;
-  }
-  const below = { cascade: initial, cascadeOrigin: 'engine', cascadeStyleName: '' } as const;
-  return effective.own === ''
-    ? { ...below, value: initial, own: '', origin: 'engine', styleName: '' }
-    : { ...effective, ...below };
+  const shown = cascadeOr(effective, initial);
+  return shown.own === '' ? { ...shown, value: shown.cascade, origin: shown.cascadeOrigin } : shown;
 }
 
 /** What removing the item's own value leaves. `initial`: the value the engine
  * starts the key at. */
 export function valueInEffect(effective: EffectiveValue, initial: string): ValueInEffect {
-  const shown = withInitial(effective, initial);
+  const shown = cascadeOr(effective, initial);
   return { value: shown.cascade, source: sourceOf(shown) };
 }
