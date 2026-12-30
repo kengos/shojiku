@@ -76,6 +76,25 @@ describe('a column’s alignment', () => {
     expect(checked('Vertical alignment')).toEqual([word]);
   });
 
+  it.each([
+    ['QR codes', QR],
+    ['images', IMAGE],
+  ])('is said to be the label’s in a column of %s', (_, path) => {
+    const drawn =
+      'QR codes and images are drawn centred in the cell. Background applies to the cells;';
+    const { unmount } = show(doc, { path });
+    expect(
+      screen.getByText(
+        `${drawn} Text alignment and Vertical alignment apply to this column’s header label.`,
+      ),
+    ).not.toBeNull();
+    unmount();
+    show(doc, { path, capabilities: [] });
+    expect(
+      screen.getByText(`${drawn} Text alignment applies to this column’s header label.`),
+    ).not.toBeNull();
+  });
+
   it('passes the table by on an engine that does not look there', () => {
     const capabilities = ['table.header.style.verticalAlign'];
     const doc = table({ verticalAlign: 'top' }, {}, { verticalAlign: 'bottom' });
@@ -145,9 +164,16 @@ it('shows no fill of a named style on a column of cells, which draws none', () =
 });
 
 describe('a row condition', () => {
-  function Rule({ row }: { readonly row: object }) {
+  interface RuleProps {
+    readonly row: object;
+    readonly style?: object;
+    readonly capabilities?: readonly string[];
+  }
+  function Rule({ row, style, capabilities }: RuleProps) {
     const editor = useEditor(
-      JSON.stringify({ sections: { body: { type: 'flow', items: [{ type: 'table', row }] } } }),
+      JSON.stringify({
+        sections: { body: { type: 'flow', items: [{ type: 'table', style, row }] } },
+      }),
     );
     return (
       <I18nProvider locale="en">
@@ -156,14 +182,21 @@ describe('a row condition', () => {
           controller={editor}
           entries={readRawEntries(editor.read, T)}
           options={[]}
-          host={{ fontFamilies: [], params: '', dataKey: 'rows', verticalAlign: true }}
+          floor={{ fontSize: '10.5' }}
+          host={{
+            fontFamilies: [],
+            params: '',
+            dataKey: 'rows',
+            verticalAlign: true,
+            capabilities,
+          }}
         />
         <pre data-testid="doc">{editor.text}</pre>
       </I18nProvider>
     );
   }
-  const open = (row: object) => {
-    render(<Rule row={row} />);
+  const open = (row: object, props: Omit<RuleProps, 'row'> = {}) => {
+    render(<Rule row={row} {...props} />);
     fireEvent.click(screen.getByRole('button', { name: /^When late/ }));
   };
   const when = { key: 'late' };
@@ -173,10 +206,24 @@ describe('a row condition', () => {
     expect(screen.getByText('#fee2e2')).not.toBeNull();
   });
 
+  it('shows what the engine starts at, over the layers the engine at hand looks at', () => {
+    const style = { verticalAlign: 'bottom' };
+    open({ conditionalStyles: [{ when }] }, { style, capabilities: [] });
+    expect(screen.getByLabelText<HTMLInputElement>('Font size').value).toBe('10.5');
+    expect(checked('Vertical alignment')).toEqual(['Middle']);
+  });
+
   it('shows no background of the table or of every other row', () => {
     open({ alternateStyle: { backgroundColor: '#fee2e2' }, conditionalStyles: [{ when }] });
     expect(screen.queryByText('#fee2e2')).toBeNull();
   });
+});
+
+it('names a text’s alignment across the page, whatever a key it does not have says', () => {
+  show({ type: 'text', text: 'a', writingMode: 'vertical_rl' });
+  fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+  const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Text alignment' });
+  expect(select.options[0].textContent).toBe('Left (not set)');
 });
 
 describe('a char_grid', () => {

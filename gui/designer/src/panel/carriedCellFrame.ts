@@ -49,7 +49,7 @@ export function carriedCellFrame(
 ): Readonly<Record<string, SnippetValue>> {
   const info = columnPathInfo(columnPath);
   const padding = paddingOf(info === null ? undefined : read(info.tablePath));
-  const valign = info === null ? '' : cellValign(read, columnPath);
+  const valign = cellValign(read, columnPath);
   if (valign === 'top') {
     return { padding };
   }

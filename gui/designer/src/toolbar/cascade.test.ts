@@ -83,6 +83,15 @@ describe('cascadeFor', () => {
     });
   });
 
+  it('has no part of a table around a place that is in none', () => {
+    const { layers } = cascadeAt(readOf({}), 'sections.body');
+    const item = cascadeAt(() => ({ type: 'text' }), T).layers;
+    expect([layers, item].map((names) => Object.keys(names).sort())).toEqual([
+      ['defaults', 'outer'],
+      ['defaults', 'outer'],
+    ]);
+  });
+
   it('gives a line no named styles, even one that writes some', () => {
     const read: ReadFn = (path) =>
       path === T ? { type: 'line', style: { width: 2 }, styleNames: ['a'] } : undefined;
@@ -139,7 +148,12 @@ describe('belowOwn', () => {
   it('stops at a layer it does not know, and tells no value from under it', () => {
     const layers = { row: [node()], table: [node(2)] };
     const from = (...names: string[]) => at(ctx({ layers }), { part: 'p', layers: names })[0];
-    expect(from('row', 'zone', 'table')).toMatchObject({ raw: undefined, from: 'unknown' });
+    expect(from('row', 'zone', 'table')).toEqual({
+      part: 'p',
+      raw: undefined,
+      styleName: '',
+      from: 'unknown',
+    });
     expect(from('constructor', 'table')).toMatchObject({ raw: undefined, from: 'unknown' });
     expect(from('table', 'zone')).toMatchObject({ raw: 2, from: 'table' });
   });

@@ -34,6 +34,9 @@ describe('namedValue', () => {
     expect(namedValue(NODE, { a: 1, b: 'x' }, 'color')).toBeNull();
     expect(namedValue({ style: {}, styleNames: 'a' }, { a: { color: 'red' } }, 'color')).toBeNull();
     expect(namedValue({ style: {}, styleNames: ['toString'] }, {}, 'length')).toBeNull();
+    expect(namedValue({ style: {}, styleNames: ['__proto__'] }, {}, 'toString')).toBeNull();
+    const odd = { 7: { color: 'red' }, undefined: { color: 'red' } };
+    expect(namedValue(NODE, odd, 'color')).toBeNull();
   });
 });
 

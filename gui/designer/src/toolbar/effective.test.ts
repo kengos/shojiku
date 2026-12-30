@@ -5,7 +5,7 @@
 import { Editor, type ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { cascadeAt, EMPTY_CASCADE } from '../testkit/cascade';
-import { effectiveStyles, effectiveValueIn } from './effective';
+import { effectiveStyles, effectiveValueIn, partsBelow } from './effective';
 
 /** A read function over a flat path → materialized-value table. */
 function readOf(doc: Record<string, unknown>): ReadFn {
@@ -632,5 +632,17 @@ describe('the ancestor layers of nodes the rule names no layer for', () => {
     expect(
       sizes(read, 'sections.body.items[0].item.items[0].cell.items[0].columns[0].cell.items[0]'),
     ).toEqual([9, 12, 13, 14, 7, 6]);
+  });
+});
+
+describe('partsBelow', () => {
+  it('has one part, with nothing in it, for a key the place does not take', () => {
+    const ctx = cascadeAt(
+      () => ({ type: 'image', styleNames: ['a'], a: { fontSize: 9 } }),
+      'sections.body.items[0]',
+    );
+    expect(partsBelow(ctx, 'fontSize')).toEqual([
+      { part: 'own', cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' },
+    ]);
   });
 });
