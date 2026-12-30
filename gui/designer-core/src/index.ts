@@ -1,6 +1,7 @@
 // Public surface of designer-core.
 
-export { itemTypes, type StyleKeyCondition } from './catalog/defs';
+export { styleKeyBelow } from './catalog/below';
+export { type Below, itemTypes, type StyleKeyCondition } from './catalog/defs';
 export {
   decorationOnly,
   ignoresPadding,

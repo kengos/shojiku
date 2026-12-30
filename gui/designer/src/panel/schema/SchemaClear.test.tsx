@@ -18,7 +18,16 @@ function fields(...keys: string[]) {
 }
 
 function field(key: string, spec: CatalogField['spec'], required = false): CatalogField {
-  return { key, spec, needs: [], condition: undefined, inert: [], required, initial: undefined };
+  return {
+    key,
+    spec,
+    needs: [],
+    condition: undefined,
+    inert: [],
+    below: [],
+    required,
+    initial: undefined,
+  };
 }
 
 /** A named style `s` holding `body`, around keys the section must keep. */

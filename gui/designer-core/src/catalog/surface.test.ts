@@ -100,6 +100,7 @@ describe('the style keys an item type takes', () => {
       initial: 1,
       condition: undefined,
       inert: [],
+      below: [],
     });
   });
 
@@ -265,6 +266,7 @@ describe('surfaceFields', () => {
       initial: 'normal',
       condition: undefined,
       inert: [],
+      below: [],
     });
     expect(style.find((field) => field.key === 'fontSize')?.needs).toEqual([]);
 
@@ -280,6 +282,7 @@ describe('surfaceFields', () => {
       initial: '+{count}',
       condition: undefined,
       inert: [],
+      below: [],
     });
     expect(surfaceFields({ kind: 'item', type: 'nope' }, COMPOSITES)).toEqual([]);
   });

@@ -246,6 +246,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
       initial: undefined,
       condition: undefined,
       inert: [],
+      below: [],
     });
     expect(entryField(bindings, 'placeholder')).toEqual({
       key: 'placeholder',
@@ -255,6 +256,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
       initial: undefined,
       condition: undefined,
       inert: [],
+      below: [],
     });
     expect(entryField(bindings, 'scope')?.spec).toEqual({
       kind: 'enum',
@@ -355,6 +357,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
           initial: undefined,
           condition: undefined,
           inert: [],
+          below: [],
         },
       ],
     });

@@ -50,6 +50,7 @@ export function objectFields(
       initial: child['x-shojiku-initial'],
       condition: child['x-shojiku-effective-when'],
       inert: [],
+      below: [],
     };
   });
 }

@@ -15,6 +15,7 @@ const MAP: CatalogField = {
   needs: [],
   condition: undefined,
   inert: [],
+  below: [],
   required: false,
   initial: undefined,
 };

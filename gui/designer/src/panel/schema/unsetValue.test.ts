@@ -13,7 +13,16 @@ import { type UnsetValue, unsetValue } from './unsetValue';
 import type { ItemValues, Widget } from './widgetTypes';
 
 function field(key: string, spec: CatalogField['spec'], initial?: unknown): CatalogField {
-  return { key, spec, needs: [], condition: undefined, inert: [], required: false, initial };
+  return {
+    key,
+    spec,
+    needs: [],
+    condition: undefined,
+    inert: [],
+    below: [],
+    required: false,
+    initial,
+  };
 }
 
 const OPACITY = field('opacity', { kind: 'percent' }, 1);

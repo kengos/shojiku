@@ -46,6 +46,7 @@ export interface CatalogNode {
   readonly 'x-shojiku-inert-values'?: Readonly<Record<string, readonly string[]>>;
   readonly 'x-shojiku-decoration-only'?: readonly string[];
   readonly 'x-shojiku-not-inherited'?: readonly string[];
+  readonly 'x-shojiku-style-below'?: Readonly<Record<string, readonly Below[]>>;
   readonly 'x-shojiku-ignores-padding'?: boolean;
   readonly 'x-shojiku-max-cells'?: { readonly keys: readonly string[]; readonly max: number };
 }
@@ -54,6 +55,18 @@ export interface CatalogNode {
  * written in this mode. */
 export interface StyleKeyCondition {
   readonly writingMode: string;
+}
+
+/** Where the engine looks a style key up next, once the place itself has no value
+ * for it in its `style` or its `styleNames`, for one part of what it draws. */
+export interface Below {
+  /** What reads the value: a cell of the body, a heading. */
+  readonly part: string;
+  /** The names of the places it looks at, nearest first. */
+  readonly layers: readonly string[];
+  /** The capabilities an engine must have to look at a layer, by its name. An
+   * engine without one of them goes on to the next layer. */
+  readonly needs?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** A node whose keys are listed by name. */
