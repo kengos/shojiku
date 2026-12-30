@@ -261,6 +261,11 @@ describe('grid count steppers and spans', () => {
 });
 
 describe('grid row heights — hostile', () => {
+  it('counts the rows by the cells, leaving out a child placed by coordinates', () => {
+    drawGrid(grid({ columns: 1 }, [TEXT, { ...TEXT, box: { x: 0, y: 0 } }]));
+    expect((screen.getByLabelText('Rows') as HTMLInputElement).value).toBe('1');
+  });
+
   it('gives an unreadable rows value no editor, keeping the rest of the grid', () => {
     drawGrid(grid({ columns: 2, rows: 'garbage' }));
     // (Each label shows twice: the visible caption and the group's legend.)

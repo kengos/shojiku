@@ -113,6 +113,18 @@ describe('BandForm', () => {
     });
   });
 
+  it('cannot step a height that is not set', () => {
+    form({ repeat: 'every_page', items: [] });
+    expect(screen.getByRole('button', { name: 'Increase Height' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+    expect(screen.getByRole('button', { name: 'Decrease Height' })).toHaveProperty(
+      'disabled',
+      true,
+    );
+  });
+
   it('renders a hostile node as empty fields rather than crashing', () => {
     form(3);
     expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('every_page');

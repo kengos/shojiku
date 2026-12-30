@@ -4,7 +4,14 @@
 // anything the wire rejects.
 
 import { describe, expect, it } from 'vitest';
-import { EDGE_SIDES, type EdgeRules, edgeSteppable, readEdge, steppedEdge } from './edgeModel';
+import {
+  EDGE_SIDES,
+  type EdgeRules,
+  edgeSteppable,
+  readEdge,
+  steppedEdge,
+  uniformSteppable,
+} from './edgeModel';
 import { edgeSideOps, edgeSideStepOps, edgeUniformOps, edgeUniformStepOps } from './edgeOps';
 
 const P = 'sections.body.items[0]';
@@ -211,5 +218,14 @@ describe('stepping', () => {
     expect(steppedEdge('0', -1, PADDING)).toBeNull();
     expect(steppedEdge('0.5', -1, PADDING)).toBe('0');
     expect(steppedEdge('0', -1, MARGIN)).toBe('-1');
+  });
+});
+
+describe('uniformSteppable', () => {
+  it('steps an unset edge and one number, not four sides or a value it cannot read', () => {
+    expect(uniformSteppable(readEdge(node(undefined), 'padding'))).toBe(true);
+    expect(uniformSteppable(readEdge(node(6), 'padding'))).toBe(true);
+    expect(uniformSteppable(readEdge(node({ top: 6 }), 'padding'))).toBe(false);
+    expect(uniformSteppable(readEdge(node('6mm'), 'padding'))).toBe(false);
   });
 });
