@@ -21,7 +21,7 @@ import { mostCells } from './engineBounds';
 import { shapeDefault, shapeFlag } from './engineDefaults';
 import { display } from './itemView';
 import { MAX_GAP_PT } from './layoutOps';
-import { lengthOp, plainTextOp } from './model';
+import { keyLengthOp, lengthOp, plainTextOp } from './model';
 import { countEntry } from './schema/entries';
 
 /** The engine capability keys the two newer controls are gated on: an engine
@@ -149,36 +149,32 @@ export function gridCountStepOp(
 }
 
 /** A column/row gap edit — unit-preserving; empty clears the axis key, which
- * hands the axis back to the `gap` shorthand (or to the default). The container gap's
- * ingress rule (`layoutOps.gapOp`), widened by the one thing this wire adds: a
- * RELATIVE gap is legal here (`%` of the region). A negative authors 0 — the
- * engine reads it as 0, and an engine from before the shorthand let it overlap
- * the cells instead — while garbage or an over-cap magnitude authors nothing. */
+ * hands the axis back to the `gap` shorthand (or to the default). A RELATIVE gap
+ * is legal here (`%` of the region). A negative authors 0 — the engine reads it
+ * as 0, and an engine from before the shorthand let it overlap the cells instead
+ * — while garbage or a gap past the key's range authors nothing. */
 export function gridGapOp(path: string, key: GridGapKey, raw: string): Op | null {
-  return relativeGapOp(path, ['grid', key], raw);
+  return isNegativeGap(raw)
+    ? { op: 'setScalar', path, keys: ['grid', key], value: 0 }
+    : keyLengthOp(path, ['grid'], { shape: 'GridSpec', key }, raw);
 }
 
-/** The gap ingress rule for a gap that may be RELATIVE (`%` of the region):
- * empty clears the key, a negative authors 0, garbage or an over-cap magnitude
- * authors nothing. Shared by the n-up sheet's gaps and the cards' `gap`. */
+/** Whether a typed gap is a length below 0, relative ones included. */
+function isNegativeGap(raw: string): boolean {
+  const length = readLength(raw);
+  return length === null ? isRelativeLength(raw) && raw.trim().startsWith('-') : length.pt < 0;
+}
+
+/** The gap rule of the cards and the flowing region: `gridGapOp`'s, with the
+ * container gap's ceiling (`layoutOps.gapOp`) for an absolute length. */
 export function relativeGapOp(path: string, keys: readonly string[], raw: string): Op | null {
-  const trimmed = raw.trim();
-  if (trimmed === '') {
-    return { op: 'removeKey', path, keys };
+  if (isNegativeGap(raw)) {
+    return { op: 'setScalar', path, keys, value: 0 };
   }
-  const length = readLength(trimmed);
-  if (length === null) {
-    if (!isRelativeLength(trimmed)) {
-      return null;
-    }
-    return trimmed.startsWith('-')
-      ? { op: 'setScalar', path, keys, value: 0 }
-      : lengthOp(path, keys, raw);
-  }
-  if (length.pt > MAX_GAP_PT) {
-    return null;
-  }
-  return length.pt < 0 ? { op: 'setScalar', path, keys, value: 0 } : lengthOp(path, keys, raw);
+  const length = readLength(raw);
+  const taken =
+    length === null ? raw.trim() === '' || isRelativeLength(raw) : length.pt <= MAX_GAP_PT;
+  return taken ? lengthOp(path, keys, raw) : null;
 }
 
 /** A gap ▲▼ step in the authored unit, through the same ingress rule — so ▼

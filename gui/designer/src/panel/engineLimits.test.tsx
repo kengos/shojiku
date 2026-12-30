@@ -34,7 +34,8 @@ function open(item: string, tabs: readonly string[] = [], within = '') {
   }
 }
 
-const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
+const field = (name: string) =>
+  screen.getByLabelText<HTMLInputElement>(name, { selector: 'input' });
 const doc = () => screen.getByTestId('doc').textContent;
 
 /** Types `raw` in the field: `true` when the document changed. A field that
@@ -128,6 +129,7 @@ describe('the counts of a list or a grid', () => {
 });
 
 const MANUSCRIPT = '{ type: char_grid, text: a, grid: { charsPerLine: 9, lines: 9 } }';
+const SHEET = '{ type: repeat, data: { key: rows }, grid: { rows: 3 }, cell: { items: [] } }';
 const TABLE = '{ type: table, data: { key: rows }, columns: [{ label: a, width: 9 }] }';
 
 /** A length field: its name, the item and the tab it is on, its key's node. */
@@ -154,6 +156,13 @@ const LENGTHS: readonly LengthField[] = [
     item: '{ type: text, spans: [{ text: a }] }',
     key: shapeKey('Style', 'fontSize'),
   },
+  {
+    name: 'Column gap',
+    item: SHEET,
+    key: shapeKey('GridSpec', 'columnGap'),
+    tabs: ['Layout'],
+  },
+  { name: 'Row gap', item: SHEET, key: shapeKey('GridSpec', 'rowGap'), tabs: ['Layout'] },
 ];
 
 describe('the lengths', () => {
@@ -169,5 +178,37 @@ describe('the lengths', () => {
     expect(takes(name, '5%')).toBe(false);
     expect(takes(name, '2em')).toBe(true);
     expect(takes(name, '4mm')).toBe(true);
+  });
+
+  // These take no relative length, whatever the engine does.
+  it.each([
+    ['Minimum height', 'minHeight', shapeKey('RowSpec', 'minHeight')],
+    ['Row height', 'height', shapeKey('RowSpec', 'height')],
+    ['Header row height', 'height', shapeKey('TableHeaderSpec', 'height')],
+  ] as const)('holds %s to the range of its key', (name, authored, key) => {
+    releaseCatalog(key, 'maximum', 50);
+    open(`{ type: table, data: { key: rows }, columns: [{ label: a }], row: { ${authored}: 9 } }`, [
+      'Rows and cells',
+    ]);
+    expect(takes(name, '51')).toBe(false);
+    expect(takes(name, '50')).toBe(true);
+    expect(takes(name, '2em')).toBe(false);
+    expect(takes(name, '4mm')).toBe(true);
+  });
+
+  it('holds the ruby size of a text to its key, and takes no percentage', () => {
+    releaseCatalog(itemKey('text', 'rubySize'), 'maximum', 50);
+    open('{ type: text, text: a, ruby: [{ base: a, text: b }] }');
+    expect(takes('Ruby size', '51')).toBe(false);
+    expect(takes('Ruby size', '50')).toBe(true);
+    expect(takes('Ruby size', '50%')).toBe(false);
+  });
+
+  it('holds the space inside a circle to its key, and takes no sign', () => {
+    releaseCatalog(shapeKey('TextMark', 'padding'), 'maximum', 50);
+    open('{ type: text, text: a, mark: { shape: circle } }');
+    expect(takes('Space between text and circle', '51')).toBe(false);
+    expect(takes('Space between text and circle', '50')).toBe(true);
+    expect(takes('Space between text and circle', '-1')).toBe(false);
   });
 });

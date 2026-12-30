@@ -1,7 +1,7 @@
 // The space between a repeat_flow's cards (its own `gap`, not the card's): one
 // stepper on the repeat_flow's content tab, under the data binding — the insert
 // scaffold writes 8, and this is where that number becomes editable. The ingress
-// is the n-up sheet's gap rule (`relativeGapOp`), since this gap may also be a
+// is `relativeGapOp`, since this gap may also be a
 // `%` of the flowing region's height. Empty is the engine's default.
 
 import type { Op } from '@shojiku/designer-core';

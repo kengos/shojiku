@@ -22,6 +22,7 @@ import {
 } from './tableSettingsModel';
 import {
   type HeightFloor,
+  type HeightKeys,
   rowLengthOp,
   rowLengthStepOp,
   rowLengthSteppable,
@@ -43,7 +44,7 @@ function HeightField({
   /** Catalog text — it names the ▲▼ buttons too (`stepper.increment`). */
   readonly label: string;
   readonly value: string;
-  readonly keys: readonly string[];
+  readonly keys: HeightKeys;
   /** What an empty field steps from. */
   readonly base: number;
   readonly floor: HeightFloor;

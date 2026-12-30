@@ -182,10 +182,10 @@ describe('the other grid ops', () => {
     expect(gridGapOp(P, 'rowGap', '-4')).toEqual(zero);
     expect(gridGapOp(P, 'rowGap', '-2mm')).toEqual(zero);
     expect(gridGapOp(P, 'rowGap', '-5%')).toEqual(zero);
-    for (const raw of ['abc', '-abc', '12px', '1e309', '10001']) {
+    for (const raw of ['abc', '-abc', '12px', '1e309', '1000001']) {
       expect(gridGapOp(P, 'rowGap', raw), raw).toBeNull();
     }
-    expect(gridGapOp(P, 'rowGap', '10000')).not.toBeNull();
+    expect(gridGapOp(P, 'rowGap', '1000000')).not.toBeNull();
   });
 
   it('steps a gap in its unit and never below zero', () => {
