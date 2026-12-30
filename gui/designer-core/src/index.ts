@@ -13,12 +13,12 @@ export type { CatalogField, FieldBounds, FieldSpec } from './catalog/fieldKinds'
 export type { CompositeNames } from './catalog/fieldSpec';
 export {
   itemStyleInitial,
-  keyBounds,
   keyInitial,
   lineStyleInitial,
   textMarkInitialOverrides,
 } from './catalog/initials';
 export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
+export { keyBounds } from './catalog/limits';
 export {
   itemStyleKeys,
   itemTakesStyle,

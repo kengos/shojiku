@@ -1,49 +1,16 @@
-// What the key catalog says a key means when nothing authors it, and the range
-// it holds a number to, for any shape of the catalog. Beside the shapes, the
-// places that start a style key somewhere other than its value in `Style`: an
-// item type and a text's circled `mark:`.
+// What the key catalog says a key means when nothing authors it, for any shape
+// of the catalog. Beside the shapes, the places that start a style key somewhere
+// other than its value in `Style`: an item type and a text's circled `mark:`.
 
-import { type CatalogNode, defNode, defs, itemBranch, ownEntry } from './defs';
-import { boundsOf, type FieldBounds } from './fieldKinds';
+import { defs, itemBranch } from './defs';
+import { keyNode } from './keyNode';
 import { styleKeyFacts } from './style';
-
-/** A shape by its name in the catalog: a `$defs` name (`RowSpec`), or
- * `Item.<type>` / `Body.<type>` for one type of a union told apart by `type:`.
- * `undefined` for a name the catalog does not have. */
-function shapeNode(shape: string): CatalogNode | undefined {
-  const [name, ...type] = shape.split('.');
-  const node = defNode(`#/$defs/${name}`);
-  return type.length === 0
-    ? node
-    : node?.oneOf?.find((branch) => branch.properties?.type?.const === type.join('.'));
-}
-
-/** The node of `key` in `shape`: one of its own keys, else a key of the one
- * form of the shape that has it and no `type:` (a side of a per-side map). */
-function keyNode(shape: string, key: string): CatalogNode | undefined {
-  const node = shapeNode(shape);
-  return ownEntry(node?.properties, key) ?? formKeyNode(node?.oneOf ?? [], key);
-}
-
-function formKeyNode(forms: readonly CatalogNode[], key: string): CatalogNode | undefined {
-  return forms
-    .filter((form) => form.properties?.type?.const === undefined)
-    .map((form) => ownEntry(form.properties, key))
-    .find((node) => node !== undefined);
-}
 
 /** The value `key` of `shape` takes when nothing authors it, in its wire form;
  * `undefined` where the engine works it out from something else, and for a
  * shape or a key the catalog does not have. */
 export function keyInitial(shape: string, key: string): unknown {
   return keyNode(shape, key)?.['x-shojiku-initial'];
-}
-
-/** The range a number at `key` of `shape` is held to (on the resolved pt for a
- * length): the engine replaces a value outside it, with a warning. An end the
- * catalog does not state is `undefined`. */
-export function keyBounds(shape: string, key: string): FieldBounds {
-  return boundsOf(keyNode(shape, key) ?? {});
 }
 
 /** Where an item of `type` starts a style key somewhere other than its root

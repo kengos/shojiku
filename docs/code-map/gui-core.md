@@ -248,11 +248,14 @@ files and `e2e/` excluded, with NO waiver list.
     (initial value, inheritance, bounds), `itemStyleKeys` / `spanStyleKeys`
     (the style keys a surface takes), `itemTakesStyle(type, key)`.
     An unknown type or key falls to an empty answer, never a throw.
-  - `initials.ts` — what an unset key means and the range of a number, for any
-    shape: `keyInitial(shape, key)` and `keyBounds(shape, key)`, where `shape`
-    is a `$defs` name (`RowSpec`) or `Item.<type>` / `Body.<type>`, and `key`
-    one of its own keys or a key of its form with no `type:` (a side of
-    `InsetSpec` or `BorderWidth`); plus
+  - `keyNode.ts` — `shapeNode(shape)` and `keyNode(shape, key)`, internal to
+    `catalog/`: `shape` is a `$defs` name (`RowSpec`) or `Item.<type>` /
+    `Body.<type>`, and `key` one of its own keys or a key of its form with no
+    `type:` (a side of `InsetSpec` or `BorderWidth`).
+  - `limits.ts` — `keyBounds(shape, key)`, the range of a number, for any shape
+    `keyNode.ts` finds.
+  - `initials.ts` — what an unset key means, for the same shapes:
+    `keyInitial(shape, key)`; plus
     `itemStyleInitial(type, key)` (the value an item type starts a style key at:
     its own override, `undefined` where that is `null`, else the `Style` value),
     `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item

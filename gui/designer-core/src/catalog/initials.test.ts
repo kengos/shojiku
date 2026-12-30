@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   itemInitialOverrides,
   itemStyleInitial,
-  keyBounds,
   keyInitial,
   lineStyleInitial,
   textMarkInitialOverrides,
@@ -138,46 +137,5 @@ describe('keyInitial', () => {
     ['a shape only an object prototype has', 'constructor', 'name'],
   ])('is undefined for %s the catalog does not have', (_, shape, key) => {
     expect(keyInitial(shape, key)).toBeUndefined();
-  });
-});
-
-describe('keyBounds', () => {
-  it('gives the range a number is held to', () => {
-    expect(keyBounds('LineStyle', 'width')).toEqual({
-      minimum: 0,
-      exclusiveMinimum: undefined,
-      maximum: 1000,
-    });
-    expect(keyBounds('Style', 'borderWidth')).toEqual({
-      minimum: 0,
-      exclusiveMinimum: undefined,
-      maximum: 1000,
-    });
-    expect(keyBounds('Style', 'letterSpacing')).toEqual({
-      minimum: -1000,
-      exclusiveMinimum: undefined,
-      maximum: 1000,
-    });
-    expect(keyBounds('Style', 'lineHeight')).toEqual({
-      minimum: undefined,
-      exclusiveMinimum: 0,
-      maximum: 1000,
-    });
-  });
-
-  it('reads the range of a side of a per-side map', () => {
-    expect(keyBounds('BorderWidth', 'top')).toEqual({
-      minimum: 0,
-      exclusiveMinimum: undefined,
-      maximum: undefined,
-    });
-  });
-
-  it('has no end for a key without a range, and for one the catalog lacks', () => {
-    const open = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
-    expect(keyBounds('Item.table', 'autoPageBreak')).toEqual(open);
-    expect(keyBounds('LineStyle', 'nope')).toEqual(open);
-    expect(keyBounds('LineStyle', 'constructor')).toEqual(open);
-    expect(keyBounds('Nope', 'width')).toEqual(open);
   });
 });
