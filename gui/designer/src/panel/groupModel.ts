@@ -74,7 +74,8 @@ function spanBounds(): FieldBounds {
  * any value up to at least one column, so an unset/garbage/hole read means
  * one. */
 function spanFloor(row: GroupRow | undefined): number {
-  return countEntry(row?.span ?? '', spanBounds()) ?? 1;
+  const count = row === undefined ? null : countEntry(row.span, spanBounds());
+  return count ?? 1;
 }
 
 /** Which columns a group covers: the engine's own left-to-right accumulation

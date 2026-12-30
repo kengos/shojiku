@@ -239,6 +239,13 @@ describe('markPaddingOp', () => {
     }
   });
 
+  it('takes 16 characters and no more', () => {
+    expect(markPaddingOp(circled, '6.000000000000pt')).toMatchObject({
+      value: '6.000000000000pt',
+    });
+    expect(markPaddingOp(circled, '6.0000000000000pt')).toBeNull();
+  });
+
   it('refuses an absolute length the engine would swap for the default', () => {
     expect(markPaddingOp(circled, '1000000')).not.toBeNull();
     for (const entry of ['1000001', '1000001pt', '40000in', '400000cm', '9999999mm']) {
@@ -276,6 +283,7 @@ describe('markPaddingOp', () => {
 
   it('authors nothing for an unchanged value', () => {
     expect(markPaddingOp(padded, '4')).toBeNull();
+    expect(markPaddingOp(padded, ' 4 ')).toBeNull();
   });
 
   it('lands on a real editor, and clearing keeps the circle', () => {

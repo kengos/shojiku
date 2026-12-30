@@ -53,12 +53,13 @@ export function offeredKinds(
   current: ColumnKind,
   capabilities: readonly string[] | undefined,
 ): readonly ColumnKind[] {
-  const types = hasCapability(capabilities, COLUMN_TYPE_CAPABILITY)
-    ? offeredValues(capabilities, COLUMN_TYPE)
-    : [];
+  const typed = hasCapability(capabilities, COLUMN_TYPE_CAPABILITY);
+  const types = offeredValues(capabilities, COLUMN_TYPE);
   const cell = hasCapability(capabilities, COLUMN_CELL_CAPABILITY);
   return [...enumValues(COLUMN_TYPE), 'cell'].filter(
     (kind) =>
-      kind === current || kind === 'text' || (kind === 'cell' ? cell : types.includes(kind)),
+      kind === current ||
+      kind === 'text' ||
+      (kind === 'cell' ? cell : typed && types.includes(kind)),
   );
 }

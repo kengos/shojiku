@@ -13,6 +13,7 @@ import {
   gridGapStepOp,
   newPageOp,
   readRepeatGrid,
+  relativeGapOp,
 } from './repeatGrid';
 
 const P = 'sections.body.items[0]';
@@ -182,10 +183,19 @@ describe('the other grid ops', () => {
     expect(gridGapOp(P, 'rowGap', '-4')).toEqual(zero);
     expect(gridGapOp(P, 'rowGap', '-2mm')).toEqual(zero);
     expect(gridGapOp(P, 'rowGap', '-5%')).toEqual(zero);
+    expect(gridGapOp(P, 'rowGap', ' -5% ')).toEqual(zero);
+    // A 0 is no negative: it keeps the unit it was typed in.
+    expect(gridGapOp(P, 'rowGap', '0mm')).toEqual({ ...zero, value: '0mm' });
     for (const raw of ['abc', '-abc', '12px', '1e309', '1000001']) {
       expect(gridGapOp(P, 'rowGap', raw), raw).toBeNull();
     }
     expect(gridGapOp(P, 'rowGap', '1000000')).not.toBeNull();
+  });
+
+  it('holds the gap of the cards and of the flowing region to a ceiling of its own', () => {
+    expect(relativeGapOp(P, ['gap'], '10000')).toMatchObject({ value: 10000 });
+    expect(relativeGapOp(P, ['gap'], '10001')).toBeNull();
+    expect(relativeGapOp(P, ['gap'], ' ')).toEqual({ op: 'removeKey', path: P, keys: ['gap'] });
   });
 
   it('steps a gap in its unit and never below zero', () => {

@@ -86,14 +86,22 @@ describe('the counts of a list or a grid', () => {
     expect(screen.getByText('This text can have up to 1 readings.')).toBeTruthy();
   });
 
-  it('refuses a ruby string past the most characters of either side', () => {
-    releaseCatalog(shapeKey('RubyPair', 'text'), 'maxLength', 3);
+  it('says nothing of the most ruby while there is room', () => {
     open('{ type: text, text: a, ruby: [{ base: a, text: b }] }');
-    expect(takes('Reading 1', 'bbbb')).toBe(false);
-    expect(screen.getByRole('status').textContent).toContain('3');
-    expect(takes('Reading 1', 'bbb')).toBe(true);
-    expect(takes('Base text 1', 'aaaa')).toBe(false);
+    expect(screen.queryByText(/^This text can have up to/)).toBeNull();
   });
+
+  it.each(['base', 'text'])(
+    'holds both sides of a ruby entry to the most characters of the %s',
+    (side) => {
+      releaseCatalog(shapeKey('RubyPair', side), 'maxLength', 3);
+      open('{ type: text, text: a, ruby: [{ base: a, text: b }] }');
+      expect(takes('Reading 1', 'bbbb')).toBe(false);
+      expect(screen.getByRole('status').textContent).toContain('3');
+      expect(takes('Reading 1', 'bbb')).toBe(true);
+      expect(takes('Base text 1', 'aaaa')).toBe(false);
+    },
+  );
 
   it('lists as many fragments as the engine draws', () => {
     releaseCatalog(itemKey('text', 'spans'), 'maxItems', 2);

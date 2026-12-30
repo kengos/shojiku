@@ -235,6 +235,13 @@ describe('rubySizeOp', () => {
     }
   });
 
+  it('takes 16 characters and no more', () => {
+    expect(rubySizeOp(PATH, unset, '6.000000000000pt')).toMatchObject({
+      value: '6.000000000000pt',
+    });
+    expect(rubySizeOp(PATH, unset, '6.0000000000000pt')).toBeNull();
+  });
+
   it('removes an authored or unreadable size on empty, and authors nothing when unset', () => {
     const remove = { op: 'removeKey', path: PATH, keys: ['rubySize'] };
     expect(rubySizeOp(PATH, six, '')).toEqual(remove);
@@ -244,6 +251,7 @@ describe('rubySizeOp', () => {
 
   it('authors nothing for the unchanged value', () => {
     expect(rubySizeOp(PATH, six, '6')).toBeNull();
+    expect(rubySizeOp(PATH, six, ' 6 ')).toBeNull();
     expect(rubySizeOp(PATH, view({ type: 'text', rubySize: '50%' }), '50%')).toBeNull();
   });
 });
