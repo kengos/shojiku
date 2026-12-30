@@ -37,7 +37,8 @@ tooltip replaces it — gated by `ui/chromeConvention.test.ts`).
   once rather than as a ternary per call site.
 - `i18n/choiceLabel.ts` — `choiceLabel(t, prefix, value)`: the words for one
   value of an engine choice, or the value's own spelling when no language
-  words it. Its test holds that every value of the choices it lists is worded
+  words it; `wordingAt(t, key, args)`: the words at a key, `undefined` when no
+  language has them. Its test holds that every value of the choices it lists is worded
   in every language, so a value the engine adds to one fails there until
   translated.
 - `i18n/catalog/` — one module per language (`en`/`ja`/`zh-tw`/`zh-cn`

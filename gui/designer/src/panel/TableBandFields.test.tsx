@@ -618,14 +618,27 @@ describe('TableBandFields — labels and typed values', () => {
 
   it('steps a size down to the smallest one the engine takes', () => {
     const onOp = band(docWith({ type: 'table', style: { fontSize: 1 } }), 'row');
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease Font size' }));
-    expect(onOp.mock.calls).toEqual([[null]]);
+    const down = screen.getByRole<HTMLButtonElement>('button', { name: 'Decrease Font size' });
+    expect(down.disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Increase Font size' }));
     expect(onOp).toHaveBeenLastCalledWith({
       op: 'setScalar',
       path: TABLE,
       keys: ['row', 'style', 'fontSize'],
       value: 2,
+    });
+  });
+
+  it('steps a size over the largest one down from the largest', () => {
+    const onOp = band(docWith({ type: 'table', style: { fontSize: 20000 } }), 'row');
+    const up = screen.getByRole<HTMLButtonElement>('button', { name: 'Increase Font size' });
+    expect(up.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Font size' }));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: 'setScalar',
+      path: TABLE,
+      keys: ['row', 'style', 'fontSize'],
+      value: 999,
     });
   });
 

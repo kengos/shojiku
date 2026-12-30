@@ -19,22 +19,28 @@
 // WRITE refuses — returns `null`, dispatches nothing — rather than author a value
 // the engine skips with a warning: an empty base or reading
 // (`empty_ruby_entry`), one over the per-entry cap (`ruby_entry_too_long`), an
-// entry past the list cap (`too_many_ruby_entries`). `rubyWire.test.ts` reads
-// both caps from the engine source.
+// entry past the list cap (`too_many_ruby_entries`). Both caps are the key
+// catalog's.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
+import { mostCharacters, mostItems } from './engineBounds';
 import { display } from './itemView';
+import { keyLengthOp } from './model';
 
 /** The engine capability an older build lacks — it rejects `ruby` at PARSE. */
 export const RUBY_CAPABILITY = 'text.ruby';
 
-/** `MAX_RUBY_ENTRIES` (engine/core/src/template/ruby.rs). */
-export const MAX_RUBY_ENTRIES = 256;
+/** The most entries a text takes. */
+export function maxRubyEntries(): number {
+  return mostItems('Item.text', 'ruby');
+}
 
-/** `MAX_RUBY_LEN` (engine/core/src/ruby.rs), counted in CHARS — Rust's
- * `chars()`, so one code point each, a surrogate pair included. */
-export const MAX_RUBY_CHARS = 64;
+/** The most characters a base or a reading can have: one number for both, since
+ * the section states it once. */
+export function maxRubyChars(): number {
+  return Math.min(mostCharacters('RubyPair', 'base'), mostCharacters('RubyPair', 'text'));
+}
 
 export type RubyField = 'base' | 'text';
 
@@ -104,12 +110,12 @@ export function readRuby(read: ReadFn, path: string): RubyView {
 /** A base or reading the engine applies: non-empty (verbatim — the engine
  * rejects only the empty string) and within the per-entry char cap. */
 export function rubyStringAccepted(value: string): boolean {
-  return value !== '' && [...value].length <= MAX_RUBY_CHARS;
+  return value !== '' && [...value].length <= maxRubyChars();
 }
 
 /** Whether another entry can be added (the list is readable and under the cap). */
 export function rubyAddable(view: RubyView): boolean {
-  return view.state !== 'unreadable' && view.rows.length < MAX_RUBY_ENTRIES;
+  return view.state !== 'unreadable' && view.rows.length < maxRubyEntries();
 }
 
 /** A new entry, appended (listed order is the match order). An absent list is
@@ -147,32 +153,22 @@ export function clearRubyOp(path: string): Op {
   return { op: 'removeKey', path, keys: ['ruby'] };
 }
 
-/** A positive bare number (pt). */
-const NUMERAL = /^\d+(?:\.\d+)?$/;
-/** A positive unit length. `%` is deliberately absent: the engine resolves a
- * percentage `rubySize` against the PARENT WIDTH (`resolve_x`), never the font
- * size, so `50%` draws an enormous reading. `em` is the INHERITED font size. */
-const SIZE_LENGTH = /^(\d+(?:\.\d+)?)(?:pt|mm|cm|in|em|rem)$/;
 /** A value longer than this is refused rather than written (a hostile paste). */
 const MAX_SIZE_CHARS = 16;
 
 /** A committed `rubySize` entry. Empty removes an authored (or unreadable) value
  * — the engine default is half the font size; a positive length is written
- * (a bare number as pt); anything else is refused: `%` (see above), zero or a
- * sign (they parse, and layout silently swaps in the default), and garbage
- * (a whole-document parse error). Unchanged is no edit. */
+ * (a bare number as pt); anything else is refused: zero, a sign or a size past
+ * the key's range (they parse, and layout silently swaps in the default), and
+ * garbage (a whole-document parse error). So is a `%`, which the engine takes:
+ * it resolves one against the PARENT WIDTH (`resolve_x`), never the font size,
+ * so `50%` draws an enormous reading. Unchanged is no edit. */
 export function rubySizeOp(path: string, view: RubyView, entry: string): Op | null {
   const text = entry.trim();
-  const keys = ['rubySize'];
-  if (text === '') {
-    return view.size === '' && !view.sizeUnreadable ? null : { op: 'removeKey', path, keys };
-  }
-  if (text === view.size || text.length > MAX_SIZE_CHARS) {
+  // An unreadable size shows nothing, and an empty entry is what removes it.
+  const unchanged = text === view.size && !view.sizeUnreadable;
+  if (unchanged || text.length > MAX_SIZE_CHARS || text.endsWith('%')) {
     return null;
   }
-  if (NUMERAL.test(text)) {
-    return Number(text) > 0 ? { op: 'setScalar', path, keys, value: Number(text) } : null;
-  }
-  const unit = SIZE_LENGTH.exec(text);
-  return unit !== null && Number(unit[1]) > 0 ? { op: 'setScalar', path, keys, value: text } : null;
+  return keyLengthOp(path, [], { shape: 'Item.text', key: 'rubySize' }, text);
 }

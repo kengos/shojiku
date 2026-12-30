@@ -12,7 +12,7 @@ import { Select } from '../ui/Select';
 import {
   COLUMN_CELL_CAPABILITY,
   COLUMN_TYPE_CAPABILITY,
-  type ColumnKind,
+  columnKindLabel,
   offeredKinds,
 } from './columnKinds';
 import type { ColumnRow } from './columnsModel';
@@ -44,16 +44,15 @@ export function ColumnKindCell({ controller, path, column, capabilities }: Colum
   const { t } = useI18n();
   const kindSwitch = useColumnKindSwitch(controller, path, column.label);
   const kinds = offeredKinds(column.kind, capabilities);
-  const name = (kind: ColumnKind) => t(`panel.column.kind.${kind}`);
   if (kinds.length === 1) {
-    return <span className="self-center px-2 text-sm">{name(column.kind)}</span>;
+    return <span className="self-center px-2 text-sm">{columnKindLabel(t, column.kind)}</span>;
   }
   return (
     <>
       <Select
         value={column.kind}
-        options={kinds.map((kind) => ({ value: kind, label: name(kind) }))}
-        onChange={(to) => kindSwitch.request(to as ColumnKind)}
+        options={kinds.map((kind) => ({ value: kind, label: columnKindLabel(t, kind) }))}
+        onChange={kindSwitch.request}
         // Every column's picker sits in one row: each is named for its column.
         label={
           column.label === ''

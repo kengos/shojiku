@@ -12,11 +12,13 @@
 // container where a scalar belongs, or a read that throws all degrade to
 // UNSET — never a throw, never a partial object with holes.
 
-import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
+import { enumValues, keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
-import { lengthOp, plainTextOp, stepValueOp } from './model';
+import { keyLengthOp, plainTextOp, stepValueOp } from './model';
+import { steppedCount } from './schema/boundedStep';
+import { countEntry } from './schema/entries';
 
 /** The item type this section edits. */
 export const CHAR_GRID_TYPE = 'char_grid';
@@ -68,57 +70,44 @@ export function readCharGrid(read: ReadFn, path: string): CharGridView {
   };
 }
 
-/** The largest count worth authoring. `charsPerLine × lines` is clamped to
- * 4096 cells at layout (`char_grid_clamped`), so a single dimension past that
- * can never take effect — and a `usize` field must not be handed a value that
- * cannot round-trip. */
-export const MAX_GRID_COUNT = 4096;
+/** The edit that writes a count; none for a refused one. */
+function setCount(path: string, key: GridCountKey, value: number | null): Op | null {
+  return value === null ? null : { op: 'setScalar', path, keys: ['grid', key], value };
+}
 
 /** A cell/line COUNT edit. NOT the shared `numberOp`: `charsPerLine` and
  * `lines` are REQUIRED, non-optional `usize` fields on the wire
  * (`CharGridSpec`), so the usual "empty clears the key" rule would author a
- * template the engine cannot parse. Empty, non-integer, below 1 or past the
- * layout cap therefore author NOTHING — the field simply reseeds. */
+ * template the engine cannot parse. Empty, non-integer or outside the
+ * key's own range therefore author NOTHING — the field simply reseeds. The two
+ * counts are checked one by one: a pair whose product the engine clamps
+ * (`char_grid_clamped`) is written. */
 export function countOp(path: string, key: GridCountKey, raw: string): Op | null {
-  const value = Number(raw.trim());
-  if (raw.trim() === '' || !Number.isInteger(value) || value < 1 || value > MAX_GRID_COUNT) {
-    return null;
-  }
-  return { op: 'setScalar', path, keys: ['grid', key], value };
+  return setCount(path, key, countEntry(raw, keyBounds('CharGridSpec', key)));
 }
 
-/** Step a count by one whole cell, through the same guard — so `▼` cannot walk
- * a required dimension down to zero. */
+/** Step a count by one whole cell inside the key's range — so `▼` cannot walk a
+ * required dimension down to zero, and a count outside the range comes back from
+ * its end. An EMPTY field does not step: a click must not author a count the
+ * author never typed. */
 export function countStepOp(
   path: string,
   key: GridCountKey,
   current: string,
-  dir: number,
+  dir: 1 | -1,
 ): Op | null {
-  // `Number('')` is 0, not NaN — without the steppable check an EMPTY field
-  // would step to 1 and author a count the author never typed. The ▲▼ are
-  // disabled in that state, so this only fires on a mid-render race, which is
-  // exactly when it must not author.
-  if (!countSteppable(current)) {
-    return null;
-  }
-  return countOp(path, key, String(Number(current.trim()) + dir));
-}
-
-/** Whether a count is in a state the ▲▼ can act on. */
-export function countSteppable(current: string): boolean {
-  const value = Number(current.trim());
-  return current.trim() !== '' && Number.isInteger(value) && value >= 1;
+  return setCount(path, key, steppedCount(current, dir, keyBounds('CharGridSpec', key)));
 }
 
 /** A grid LENGTH edit (cell side, line gap, char gap) — unit-preserving, and
  * an empty value CLEARS the key, which is what returns `cellSize` to the
  * engine's derive-from-the-content-width behaviour. */
-export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op {
-  return lengthOp(path, ['grid', key], raw);
+export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op | null {
+  return keyLengthOp(path, ['grid'], { shape: 'CharGridSpec', key }, raw);
 }
 
-/** One ▲▼ click on a grid length, from its authored value. */
+/** One ▲▼ click on a grid length, from its authored value or from the end of the
+ * range that value is past. */
 export function gridLengthStepOp(
   path: string,
   key: GridLengthKey,
@@ -126,7 +115,8 @@ export function gridLengthStepOp(
   dir: number,
   step: number,
 ): Op | null {
-  return stepValueOp(path, ['grid', key], current, dir, step, 'length');
+  const bounds = keyBounds('CharGridSpec', key);
+  return stepValueOp(path, ['grid', key], current, dir, step, 'length', bounds);
 }
 
 /** A writing-mode pick. The engine's default is never authored — an unset key

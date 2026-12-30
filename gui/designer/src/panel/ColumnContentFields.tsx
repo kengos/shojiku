@@ -13,11 +13,12 @@
 import { Description, Field } from '@headlessui/react';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import { wordingAt } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Select } from '../ui/Select';
 import { ColumnBindingFields } from './ColumnBindingFields';
-import { type ColumnKind, offeredKinds } from './columnKinds';
+import { columnKindLabel, offeredKinds } from './columnKinds';
 import type { ColumnRow } from './columnsModel';
 import { FitField } from './FitField';
 import { TextField } from './fields';
@@ -59,6 +60,11 @@ export function ColumnContentFields({
     (column.kind === 'text' || column.kind === 'qr_code') &&
     column.key !== '' &&
     hasCapability(capabilities, 'binding.placeholder');
+  // Text needs no hint, and a kind newer than this panel has none yet.
+  const hint = wordingAt(t, `panel.column.kindHint.${column.kind}`, {
+    section: t('panel.tableSection.rows.title'),
+    fit: t('panel.field.fit'),
+  });
   return (
     <>
       {kinds.length > 1 ? (
@@ -69,15 +75,12 @@ export function ColumnContentFields({
           <Select
             label={t('panel.column.kind')}
             value={column.kind}
-            options={kinds.map((kind) => ({ value: kind, label: t(`panel.column.kind.${kind}`) }))}
-            onChange={(to) => kindSwitch.request(to as ColumnKind)}
+            options={kinds.map((kind) => ({ value: kind, label: columnKindLabel(t, kind) }))}
+            onChange={kindSwitch.request}
           />
-          {column.kind === 'text' ? null : (
+          {hint === undefined ? null : (
             <Description as="p" className="m-0 text-muted text-sm">
-              {t(`panel.column.kindHint.${column.kind}`, {
-                section: t('panel.tableSection.rows.title'),
-                fit: t('panel.field.fit'),
-              })}
+              {hint}
             </Description>
           )}
           {kindSwitch.dialog}

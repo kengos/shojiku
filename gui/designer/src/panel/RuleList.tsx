@@ -15,7 +15,7 @@ import type { PickerOption } from './pickerModel';
 import { RuleCard } from './RuleCard';
 import { removeRuleOp } from './rowConditionOps';
 import type { RowConditionRow } from './rowConditionsModel';
-import { MAX_ROW_CONDITIONS, moveRuleOp, wireIndex } from './ruleOrder';
+import { maxRowConditions, moveRuleOp, wireIndex } from './ruleOrder';
 import { useRuleDrag } from './useRuleDrag';
 
 export interface RuleListProps {
@@ -63,7 +63,8 @@ export function RuleList({ path, list, pickedFor, dispatch, onOpen, onAdd }: Rul
     dispatch(moveRuleOp(path, entries, from, from - step));
     setFocus({ display: display + step, button: step === -1 ? 'up' : 'down' });
   };
-  const atCap = count >= MAX_ROW_CONDITIONS;
+  const max = maxRowConditions();
+  const atCap = count >= max;
 
   return (
     <>
@@ -86,7 +87,7 @@ export function RuleList({ path, list, pickedFor, dispatch, onOpen, onAdd }: Rul
                 place={{
                   display,
                   count,
-                  applied: wire < MAX_ROW_CONDITIONS,
+                  applied: wire < max,
                   line: display === count - 1 && drag.lineAt === count ? 'after' : line,
                 }}
                 actions={{
@@ -112,9 +113,7 @@ export function RuleList({ path, list, pickedFor, dispatch, onOpen, onAdd }: Rul
         {t('panel.rowConditions.add')}
       </button>
       {atCap ? (
-        <p className="mt-1 mb-0 text-muted text-sm">
-          {t('panel.rowConditions.atCap', { max: MAX_ROW_CONDITIONS })}
-        </p>
+        <p className="mt-1 mb-0 text-muted text-sm">{t('panel.rowConditions.atCap', { max })}</p>
       ) : null}
     </>
   );

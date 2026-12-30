@@ -14,6 +14,7 @@ import type { PaletteGroup } from '../palette/model';
 import { BTN_SM, BTN_SM_ICON, INPUT } from '../ui/chrome';
 import { IconChevronDown, IconChevronUp, IconClose } from '../ui/icons';
 import { ColumnBindingFields } from './ColumnBindingFields';
+import { columnKindLabel } from './columnKinds';
 import { addColumnOp, moveColumnOp, readColumnsView, removeColumnOp } from './columnsModel';
 import { FieldPicker } from './FieldPicker';
 import { registryNames } from './itemView';
@@ -133,7 +134,7 @@ export function TableColumnsSection({
                 the column form's job, so nothing here looks pressable. */}
             {column.kind === 'text' ? null : (
               <span className="text-muted text-xs">
-                {t('panel.column.kindTag', { kind: t(`panel.column.kind.${column.kind}`) })}
+                {t('panel.column.kindTag', { kind: columnKindLabel(t, column.kind) })}
               </span>
             )}
             <ColumnBindingFields

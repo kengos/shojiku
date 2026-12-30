@@ -9,9 +9,10 @@
 // trip through image and back loses nothing.
 //
 // Into a `cell:` column, the column's current display moves inside the cell as
-// ONE item carrying the same binding, and the cell's frame carries the table's
-// cell padding and the column's vertical alignment (`carriedCellFrame`), so the
-// page looks the same right after the switch. A QR code or an image item needs a
+// ONE item carrying the same binding (a text item where the column's type is no
+// type of an item), and the cell's frame carries the table's cell padding and the
+// column's vertical alignment (`carriedCellFrame`), so the page looks the same
+// right after the switch. A QR code or an image item needs a
 // size of its own (without one the engine warns `qr_missing_size` /
 // `image_missing_size` and draws nothing), so it fills the frame's content box:
 // a `%` height resolves against the row's final height and does not drive it.
@@ -26,7 +27,7 @@
 // nodes. `removeKey` fails on an absent key, so removals are emitted only for
 // keys the column actually has.
 
-import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
+import { itemTypes, type Op, type ReadFn, type SnippetValue } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { carriedCellFrame } from './carriedCellFrame';
 import { type ColumnKind, columnKindOf } from './columnKinds';
@@ -136,7 +137,7 @@ function intoCell(read: ReadFn, column: Entry | undefined, path: string, from: C
   let item: Record<string, SnippetValue> | null = null;
   if (binding !== null) {
     item =
-      from === 'text'
+      from === 'text' || !itemTypes().includes(from)
         ? { type: 'text', data: binding }
         : { type: from, data: binding, box: FILL_BOX };
     if (from === 'image' && typeof fit === 'string') {

@@ -1,8 +1,11 @@
 // What a table column renders (its kind) and which kinds the panel offers for
 // it under each engine capability set.
 
-import { describe, expect, it } from 'vitest';
-import { COLUMN_KINDS, columnKindOf, offeredKinds } from './columnKinds';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
+import { columnKindOf, offeredKinds } from './columnKinds';
+
+afterEach(restoreCatalog);
 
 describe('columnKindOf', () => {
   it('reads text, qr_code, image and cell, with cell winning over type', () => {
@@ -31,7 +34,7 @@ describe('columnKindOf', () => {
 
 describe('offeredKinds', () => {
   it('offers every kind, in order, against the bundled engine', () => {
-    expect(offeredKinds('text', undefined)).toEqual(COLUMN_KINDS);
+    expect(offeredKinds('text', undefined)).toEqual(['text', 'qr_code', 'image', 'cell']);
     expect(offeredKinds('text', ['table.column.type', 'table.column.cell'])).toEqual([
       'text',
       'qr_code',
@@ -50,5 +53,21 @@ describe('offeredKinds', () => {
     expect(offeredKinds('qr_code', ['table.column.cell'])).toEqual(['text', 'qr_code', 'cell']);
     expect(offeredKinds('cell', [])).toEqual(['text', 'cell']);
     expect(offeredKinds('image', [])).toEqual(['text', 'image']);
+  });
+});
+
+describe('a type an engine release adds', () => {
+  it('is a kind of its own, offered with the other types before cell', () => {
+    releaseCatalog(['ColumnType'], 'enum', ['text', 'qr_code', 'image', 'barcode']);
+    expect(columnKindOf({ type: 'barcode' })).toBe('barcode');
+    expect(offeredKinds('text', undefined)).toEqual([
+      'text',
+      'qr_code',
+      'image',
+      'barcode',
+      'cell',
+    ]);
+    expect(offeredKinds('text', ['table.column.cell'])).toEqual(['text', 'cell']);
+    expect(offeredKinds('barcode', [])).toEqual(['text', 'barcode']);
   });
 });

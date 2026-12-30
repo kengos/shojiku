@@ -4,18 +4,24 @@
 // freely placed items instead of a binding. `cell` wins over `type`, the way the
 // engine's layout draws the `cell` when a column authors both.
 //
-// The offered set follows the engine's capability keys, plus the kind the column
-// ALREADY has: a column an older engine cannot author still shows what it is, so
-// the control never claims a document the user can see is something else.
+// The kinds are the engine's values of `type` (its key catalog lists them) and
+// `cell`. The offered set follows the engine's capability keys, plus the kind the
+// column ALREADY has: a column an older engine cannot author still shows what it
+// is, so the control never claims a document the user can see is something else.
 // `type` is a closed engine enum, so no other spelling reaches here as a valid
 // document; a non-string or unknown one reads as the default text.
 
+import { enumValues } from '@shojiku/designer-core';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { record } from '../wire/record';
+import { offeredValues } from './engineSupport';
+import { hasCapability } from './itemPanelProps';
 
-export type ColumnKind = 'text' | 'qr_code' | 'image' | 'cell';
+/** A value of the engine's `ColumnType`, or `cell`. */
+export type ColumnKind = string;
 
-/** The order the control lists the kinds in. */
-export const COLUMN_KINDS: readonly ColumnKind[] = ['text', 'qr_code', 'image', 'cell'];
+/** The engine's name for the values a column's `type` takes. */
+const COLUMN_TYPE = 'ColumnType';
 
 /** The capability that admits `type: qr_code | image` on a column. */
 export const COLUMN_TYPE_CAPABILITY = 'table.column.type';
@@ -32,20 +38,28 @@ export function columnKindOf(column: unknown): ColumnKind {
     return 'cell';
   }
   const type = Object.hasOwn(entry, 'type') ? entry.type : undefined;
-  return type === 'qr_code' || type === 'image' ? type : 'text';
+  return typeof type === 'string' && enumValues(COLUMN_TYPE).includes(type) ? type : 'text';
 }
 
-/** The kinds the control offers for a column of kind `current`, in display
- * order. `undefined` capabilities = the bundled engine, which has them all. */
+/** What the control calls a kind. */
+export function columnKindLabel(t: (key: string) => string, kind: ColumnKind): string {
+  return choiceLabel(t, 'panel.column.kind', kind);
+}
+
+/** The kinds the control offers for a column of kind `current`: the engine's
+ * types in the catalog's order, then `cell`. `undefined` capabilities = the
+ * bundled engine, which has them all. */
 export function offeredKinds(
   current: ColumnKind,
   capabilities: readonly string[] | undefined,
 ): readonly ColumnKind[] {
-  const has = (key: string) => capabilities === undefined || capabilities.includes(key);
-  return COLUMN_KINDS.filter((kind) => {
-    if (kind === current || kind === 'text') {
-      return true;
-    }
-    return kind === 'cell' ? has(COLUMN_CELL_CAPABILITY) : has(COLUMN_TYPE_CAPABILITY);
-  });
+  const typed = hasCapability(capabilities, COLUMN_TYPE_CAPABILITY);
+  const types = offeredValues(capabilities, COLUMN_TYPE);
+  const cell = hasCapability(capabilities, COLUMN_CELL_CAPABILITY);
+  return [...enumValues(COLUMN_TYPE), 'cell'].filter(
+    (kind) =>
+      kind === current ||
+      kind === 'text' ||
+      (kind === 'cell' ? cell : typed && types.includes(kind)),
+  );
 }

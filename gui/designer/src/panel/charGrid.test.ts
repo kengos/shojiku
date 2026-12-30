@@ -12,9 +12,8 @@ import { describe, expect, it } from 'vitest';
 import {
   countOp,
   countStepOp,
-  countSteppable,
   gridLengthOp,
-  MAX_GRID_COUNT,
+  gridLengthStepOp,
   readCharGrid,
   writingModeOp,
 } from './charGrid';
@@ -112,12 +111,12 @@ describe('countOp — a REQUIRED usize key', () => {
     expect(countOp(P, 'lines', 'abc')).toBeNull();
     expect(countOp(P, 'lines', '0')).toBeNull();
     expect(countOp(P, 'lines', '-3')).toBeNull();
-    expect(countOp(P, 'lines', String(MAX_GRID_COUNT + 1))).toBeNull();
-    expect(countOp(P, 'lines', String(MAX_GRID_COUNT))).not.toBeNull();
+    expect(countOp(P, 'lines', '4097')).toBeNull();
+    expect(countOp(P, 'lines', '4096')).not.toBeNull();
   });
 });
 
-describe('countStepOp / countSteppable', () => {
+describe('countStepOp', () => {
   it('steps through the same guard, so ▼ cannot reach zero', () => {
     expect(countStepOp(P, 'lines', '10', 1)).toEqual({
       op: 'setScalar',
@@ -131,10 +130,14 @@ describe('countStepOp / countSteppable', () => {
   it('dispatches nothing from an unsteppable current value', () => {
     expect(countStepOp(P, 'lines', '', 1)).toBeNull();
     expect(countStepOp(P, 'lines', '3.5', 1)).toBeNull();
-    expect(countSteppable('')).toBe(false);
-    expect(countSteppable('0')).toBe(false);
-    expect(countSteppable('2.5')).toBe(false);
-    expect(countSteppable('12')).toBe(true);
+  });
+
+  it('brings a count outside its range back from the end it is past', () => {
+    expect(countStepOp(P, 'lines', '5000', -1)).toMatchObject({ value: 4095 });
+    expect(countStepOp(P, 'lines', '5000', 1)).toBeNull();
+    expect(countStepOp(P, 'lines', '-3', 1)).toMatchObject({ value: 2 });
+    expect(countStepOp(P, 'lines', '-3', -1)).toBeNull();
+    expect(countStepOp(P, 'lines', '4096', 1)).toBeNull();
   });
 });
 
@@ -153,6 +156,32 @@ describe('gridLengthOp / writingModeOp', () => {
       path: P,
       keys: ['grid', 'cellSize'],
     });
+  });
+
+  it('refuses a length outside the range, or in a spelling no length field takes', () => {
+    for (const raw of ['abc', '-1', '-2em', 'auto', '4 mm', '1000001', '2000000pt']) {
+      expect(gridLengthOp(P, 'charGap', raw), raw).toBeNull();
+    }
+    // A cell has a side; a gap can be none.
+    expect(gridLengthOp(P, 'cellSize', '0')).toBeNull();
+    expect(gridLengthOp(P, 'lineGap', '0')).toMatchObject({ value: 0 });
+    // A percentage is the engine's to resolve.
+    expect(gridLengthOp(P, 'cellSize', '5%')).toMatchObject({ value: '5%' });
+  });
+
+  it('steps a length in its own unit, and not out of its range', () => {
+    expect(gridLengthStepOp(P, 'cellSize', '2', -1, 1)).toEqual({
+      op: 'setScalar',
+      path: P,
+      keys: ['grid', 'cellSize'],
+      value: 1,
+    });
+    expect(gridLengthStepOp(P, 'cellSize', '1', -1, 1)).toBeNull();
+    expect(gridLengthStepOp(P, 'charGap', '1', -1, 1)).toMatchObject({ value: 0 });
+    expect(gridLengthStepOp(P, 'charGap', '0.5', -1, 1)).toBeNull();
+    // From outside it, the step starts at the end the length is past.
+    expect(gridLengthStepOp(P, 'charGap', '-5', 1, 1)).toMatchObject({ value: 1 });
+    expect(gridLengthStepOp(P, 'charGap', '2000000', -1, 1)).toMatchObject({ value: 999999 });
   });
 
   it('never authors the engine default writing mode', () => {

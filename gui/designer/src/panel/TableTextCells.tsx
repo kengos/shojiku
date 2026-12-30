@@ -4,8 +4,8 @@
 // widgets cannot see them) and both carry their own reseed nonce.
 //
 // The nonce is what the CALLER's `key={`w<i>:<value>`}` cannot provide. A
-// commit that NORMALISES leaves that value where it was — `lengthOp` runs
-// `40.0` through `Number` and authors 40 — so without the nonce the typed
+// commit that NORMALISES leaves that value where it was — `columnWidthOp`
+// runs `40.0` through `Number` and authors 40 — so without the nonce the typed
 // entry would stay on screen over a document that never moved. The column
 // FORM writes the same wire key through `TextField`, which reseeds; these
 // cells have to agree with it.
@@ -54,14 +54,14 @@ export function ColumnWidthCell({ label, value, onCommit }: TextCellProps) {
     // without leaving the grid.
     //
     // The SHEET writes the same wire key through the same builder as the
-    // column FORM (`lengthOp(path, ['width'])`), so it takes a unit string
+    // column FORM (`columnWidthOp`), so it takes a unit string
     // just as readily and carries the same invitation. It renders its own
     // input instead of going through `StepperField`/`TextField`, which is
     // exactly why a sweep for the `unit=` PROP cannot see this site.
     //
     // That shared builder is also why this cell needs its own reseed nonce.
     // The CALLER keys it by `column.width`, which cannot move when the commit
-    // NORMALISES — `lengthOp` runs the entry through `Number`, so `40.0` over
+    // NORMALISES — `columnWidthOp` runs the entry through `Number`, so `40.0` over
     // a 40pt column authors 40 and leaves `40.0` on screen. The column form
     // writes the same key through `TextField` and takes it back; without this
     // the two surfaces would disagree about one wire key.

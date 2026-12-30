@@ -445,7 +445,7 @@ describe('hostile documents', () => {
   });
 
   it('keeps a declaration held only past the DISPLAY cap', () => {
-    // The list renders MAX_SPANS rows; the taken/other-surface set is uncapped,
+    // The list renders the first 256 rows; the taken/other-surface set is uncapped,
     // so a name a fragment past the cap still uses must survive a link edit.
     const rows = Array.from({ length: 300 }, (_, i) =>
       i === 299 ? '          - text: tail {f1}' : `          - text: f${i}`,

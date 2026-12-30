@@ -13,16 +13,17 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
+import { mostItems } from './engineBounds';
 import { display } from './itemView';
 
-/** Mirrors `MAX_SPANS` in `engine/core/src/template/spans.rs`. The engine
- * applies the first `MAX_SPANS` and warns (`too_many_spans`) about the rest, so
- * capping the LIST here shows exactly the fragments that render and owes the
- * reader no extra sentence. It is a DISPLAY bound only — the declaration name
- * sets in `text/declModel` stay uncapped, or a minted name could collide with
- * one a span past the cap is still using. Pinned against the Rust by
- * `spansModel.test.ts`. */
-export const MAX_SPANS = 256;
+/** The most fragments the engine draws. It applies the first ones and warns
+ * (`too_many_spans`) about the rest, so capping the LIST here shows exactly the
+ * fragments that render and owes the reader no extra sentence. It is a DISPLAY
+ * bound only — the declaration name sets in `text/declModel` stay uncapped, or a
+ * minted name could collide with one a span past the cap is still using. */
+export function maxSpans(): number {
+  return mostItems('Item.text', 'spans');
+}
 
 /** One fragment as the panel shows it. `text` and `dataKey` are mutually
  * exclusive on a well-formed span (the engine warns when both are set and
@@ -88,7 +89,7 @@ export function narrowSpans(value: unknown): readonly SpanView[] {
     return [];
   }
   const out: SpanView[] = [];
-  for (const [index, entry] of value.slice(0, MAX_SPANS).entries()) {
+  for (const [index, entry] of value.slice(0, maxSpans()).entries()) {
     const span = record(entry);
     if (span === undefined) {
       continue;

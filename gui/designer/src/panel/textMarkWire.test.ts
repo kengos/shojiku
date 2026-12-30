@@ -4,13 +4,12 @@
 // fields `TextMark` carries (no op may write a fifth — the struct is
 // `deny_unknown_fields`), the item that carries it and the capability that gates
 // it, the default clearance the panel names, the font-size basis the clearance
-// resolves against, the bound past which it draws the default instead, and the
-// unit list `parse_length_text` reports in its error message. Same shape as
-// `rubyWire.test.ts`.
+// resolves against, and the unit list `parse_length_text` reports in its error
+// message. Same shape as `rubyWire.test.ts`.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MAX_PADDING_PT, markPaddingOp, readTextMark, TEXT_MARK_CAPABILITY } from './textMarkModel';
+import { markPaddingOp, readTextMark, TEXT_MARK_CAPABILITY } from './textMarkModel';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 
@@ -60,15 +59,6 @@ describe('the text circle wire the panel mirrors', () => {
     // `%`, `em` and `rem` all resolve against the text's own size here, so a
     // percentage is safe to offer (unlike `rubySize`, which takes the parent width).
     expect(source).toMatch(/len\.resolve\(\s*size,\s*FontRel \{\s*em: size,\s*rem: size,/);
-  });
-
-  it('bounds an absolute clearance where the engine stops drawing it', () => {
-    const match = /pub const MAX_RESOLVED_PT: f64 = ([\d_]+)\.0;/.exec(
-      read('layout-box/src/resolve.rs'),
-    );
-    expect(match, 'MAX_RESOLVED_PT moved').not.toBeNull();
-    expect(Number(match?.[1].replaceAll('_', ''))).toBe(MAX_PADDING_PT);
-    expect(read('layout/src/engine/text/mark.rs')).toContain('pt.abs() <= MAX_RESOLVED_PT');
   });
 
   it('accepts every unit the engine reports in its length grammar', () => {

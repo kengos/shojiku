@@ -8,8 +8,6 @@ import {
   addRubyOp,
   clearRubyOp,
   editRubyOp,
-  MAX_RUBY_CHARS,
-  MAX_RUBY_ENTRIES,
   type RubyView,
   readRuby,
   removeRubyOp,
@@ -130,17 +128,17 @@ describe('addRubyOp', () => {
   });
 
   it('counts the cap in code points, so a surrogate pair is one character', () => {
-    const wide = '𠮷'.repeat(MAX_RUBY_CHARS);
-    expect(wide.length).toBe(MAX_RUBY_CHARS * 2);
+    const wide = '𠮷'.repeat(64);
+    expect(wide.length).toBe(128);
     expect(addRubyOp(PATH, view(TWO), wide, 'よし')).not.toBeNull();
     expect(addRubyOp(PATH, view(TWO), `${wide}𠮷`, 'よし')).toBeNull();
-    expect(addRubyOp(PATH, view(TWO), 'a', 'b'.repeat(MAX_RUBY_CHARS + 1))).toBeNull();
+    expect(addRubyOp(PATH, view(TWO), 'a', 'b'.repeat(65))).toBeNull();
   });
 
   it('refuses at the list cap and over an unreadable list', () => {
     const full = {
       type: 'text',
-      ruby: Array.from({ length: MAX_RUBY_ENTRIES }, () => ({ base: 'a', text: 'b' })),
+      ruby: Array.from({ length: 256 }, () => ({ base: 'a', text: 'b' })),
     };
     expect(rubyAddable(view(full))).toBe(false);
     expect(addRubyOp(PATH, view(full), '猫', 'ねこ')).toBeNull();
@@ -175,7 +173,7 @@ describe('editRubyOp', () => {
   it('authors nothing for an unchanged, empty or over-long value, or an unreadable entry', () => {
     expect(editRubyOp(PATH, first, 'base', '吾輩')).toBeNull();
     expect(editRubyOp(PATH, first, 'text', '')).toBeNull();
-    expect(editRubyOp(PATH, first, 'text', 'あ'.repeat(MAX_RUBY_CHARS + 1))).toBeNull();
+    expect(editRubyOp(PATH, first, 'text', 'あ'.repeat(65))).toBeNull();
     const [bad] = view({ type: 'text', ruby: ['x'] }).rows;
     expect(editRubyOp(PATH, bad, 'base', '猫')).toBeNull();
   });
@@ -237,6 +235,13 @@ describe('rubySizeOp', () => {
     }
   });
 
+  it('takes 16 characters and no more', () => {
+    expect(rubySizeOp(PATH, unset, '6.000000000000pt')).toMatchObject({
+      value: '6.000000000000pt',
+    });
+    expect(rubySizeOp(PATH, unset, '6.0000000000000pt')).toBeNull();
+  });
+
   it('removes an authored or unreadable size on empty, and authors nothing when unset', () => {
     const remove = { op: 'removeKey', path: PATH, keys: ['rubySize'] };
     expect(rubySizeOp(PATH, six, '')).toEqual(remove);
@@ -246,6 +251,7 @@ describe('rubySizeOp', () => {
 
   it('authors nothing for the unchanged value', () => {
     expect(rubySizeOp(PATH, six, '6')).toBeNull();
+    expect(rubySizeOp(PATH, six, ' 6 ')).toBeNull();
     expect(rubySizeOp(PATH, view({ type: 'text', rubySize: '50%' }), '50%')).toBeNull();
   });
 });

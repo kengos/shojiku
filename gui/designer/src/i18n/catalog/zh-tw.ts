@@ -1137,7 +1137,7 @@ export const zhTw: LanguageCatalog = {
     'panel.repeat.newPage': '從新頁面開始',
     'panel.repeat.cutMarks': '加上裁切標記',
     'panel.repeat.hint':
-      '每列資料一個儲存格，每頁最多欄數 × 列數個（上限 64）。儲存格顯示的內容，是結構中列在此網格下的項目。',
+      '每列資料一個儲存格，每頁最多欄數 × 列數個（上限 {max}）。儲存格顯示的內容，是結構中列在此網格下的項目。',
     'panel.charGrid.charsPerLine': '每行字數',
     'panel.charGrid.lines': '行數',
     'panel.charGrid.cellSize': '格子大小',

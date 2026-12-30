@@ -14,7 +14,6 @@ import {
   emptyBehaviorOp,
   flagToggleOp,
   MAX_CELL_PADDING_PT,
-  MAX_ROW_HEIGHT_PT,
   removeHeaderGroupOp,
   rowLengthOp,
   rowLengthStepOp,
@@ -23,8 +22,8 @@ import {
 } from './tableSettingsOps';
 
 const P = 'sections.body.items[0]';
-const ROW_H = ['row', 'height'];
-const MIN_H = ['row', 'minHeight'];
+const ROW_H = ['row', 'height'] as const;
+const MIN_H = ['row', 'minHeight'] as const;
 
 function view(over: Partial<TableSettingsView> = {}): TableSettingsView {
   return { ...readTableSettings({}), ...over };
@@ -143,13 +142,13 @@ describe('rowModeOps', () => {
   });
 
   it('fixes the rows at a minimum as tall as a row can be', () => {
-    expect(rowModeOps(P, view({ minHeight: '10000' }), 'fixed')).toEqual([
-      { op: 'setScalar', path: P, keys: ROW_H, value: 10000 },
+    expect(rowModeOps(P, view({ minHeight: '1000000' }), 'fixed')).toEqual([
+      { op: 'setScalar', path: P, keys: ROW_H, value: 1000000 },
     ]);
   });
 
   it('seeds from the engine floor when the minimum is unusable, and still drops it', () => {
-    for (const minHeight of ['50%', '0', 'abc', '99999']) {
+    for (const minHeight of ['50%', '0', 'abc', '1000001']) {
       expect(rowModeOps(P, view({ minHeight, minHeightAuthored: true }), 'fixed')).toEqual([
         { op: 'setScalar', path: P, keys: ROW_H, value: 24 },
         { op: 'removeKey', path: P, keys: MIN_H },
@@ -196,10 +195,10 @@ describe('rowLengthOp', () => {
   });
 
   it('refuses negatives, relative units, garbage and absurd magnitudes', () => {
-    for (const raw of ['-1', '50%', '2em', 'abc', '12 mm', String(MAX_ROW_HEIGHT_PT + 1)]) {
+    for (const raw of ['-1', '50%', '2em', 'abc', '12 mm', '1000001', '400000cm']) {
       expect(rowLengthOp(P, MIN_H, raw, 'zero')).toBeNull();
     }
-    expect(rowLengthOp(P, MIN_H, String(MAX_ROW_HEIGHT_PT), 'zero')).not.toBeNull();
+    expect(rowLengthOp(P, MIN_H, '1000000', 'zero')).not.toBeNull();
   });
 
   it('takes 0 as a minimum but never as a fixed height', () => {
@@ -216,6 +215,7 @@ describe('rowLengthOp', () => {
 describe('rowLengthStepOp', () => {
   it('steps an empty field from its base', () => {
     expect(rowLengthStepOp(P, MIN_H, '', 24, 1, 'zero')).toMatchObject({ value: 25 });
+    expect(rowLengthStepOp(P, MIN_H, ' ', 24, 1, 'zero')).toMatchObject({ value: 25 });
     expect(rowLengthStepOp(P, ['header', 'height'], '', 31, -1, 'positive')).toMatchObject({
       value: 30,
     });
@@ -229,6 +229,13 @@ describe('rowLengthStepOp', () => {
     expect(rowLengthStepOp(P, ROW_H, '1', 24, -1, 'positive')).toBeNull();
     expect(rowLengthStepOp(P, MIN_H, '0', 24, -1, 'zero')).toBeNull();
     expect(rowLengthStepOp(P, MIN_H, '50%', 24, 1, 'zero')).toBeNull();
+  });
+
+  it('brings a height outside its range back from the end it is past', () => {
+    expect(rowLengthStepOp(P, ROW_H, '-5', 24, 1, 'positive')).toMatchObject({ value: 1 });
+    expect(rowLengthStepOp(P, ROW_H, '-5', 24, -1, 'positive')).toBeNull();
+    expect(rowLengthStepOp(P, MIN_H, '2000000', 24, -1, 'zero')).toMatchObject({ value: 999999 });
+    expect(rowLengthStepOp(P, MIN_H, '2000000', 24, 1, 'zero')).toBeNull();
   });
 });
 

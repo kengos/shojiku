@@ -1,13 +1,13 @@
 // @vitest-environment node
 //
-// The drift guard for the ruby model's copies of the engine: the two caps it
-// refuses past (an entry the engine would skip with a warning), the item struct
-// that carries `ruby`/`rubySize`, and the length units the size field accepts.
+// The drift guard for the ruby model's copies of the engine: how it counts an
+// entry's characters, the item struct that carries `ruby`/`rubySize`, and the
+// length units the size field accepts.
 // Same shape as `linkWire.test.ts`.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MAX_RUBY_CHARS, MAX_RUBY_ENTRIES, RUBY_CAPABILITY, rubySizeOp } from './rubyModel';
+import { RUBY_CAPABILITY, rubySizeOp } from './rubyModel';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 
@@ -16,19 +16,7 @@ function read(relative: string): string {
 }
 
 describe('the ruby wire the panel mirrors', () => {
-  it('reads the same entry cap', () => {
-    const match = /pub const MAX_RUBY_ENTRIES: usize = (\d+);/.exec(
-      read('core/src/template/ruby.rs'),
-    );
-    expect(match, 'MAX_RUBY_ENTRIES moved').not.toBeNull();
-    expect(Number(match?.[1])).toBe(MAX_RUBY_ENTRIES);
-  });
-
-  it('reads the same per-entry cap, counted in chars', () => {
-    const source = read('core/src/ruby.rs');
-    const match = /pub const MAX_RUBY_LEN: usize = (\d+);/.exec(source);
-    expect(match, 'MAX_RUBY_LEN moved').not.toBeNull();
-    expect(Number(match?.[1])).toBe(MAX_RUBY_CHARS);
+  it('counts the characters of an entry the way the engine does', () => {
     expect(read('core/src/validate/ruby.rs')).toContain('s.chars().nth(MAX_RUBY_LEN).is_some()');
   });
 

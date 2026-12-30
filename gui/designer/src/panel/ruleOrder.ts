@@ -15,11 +15,13 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { moveOpFor } from '../tree/reorder';
+import { mostItems } from './engineBounds';
 
-/** The engine applies only the first this-many entries
- * (`MAX_ROW_CONDITIONAL_STYLES`); the list stops offering "add" there, and a
- * hand-authored entry past it is marked as not applied. */
-export const MAX_ROW_CONDITIONS = 16;
+/** The engine applies only the first this-many entries; the list stops offering
+ * "add" there, and a hand-authored entry past it is marked as not applied. */
+export function maxRowConditions(): number {
+  return mostItems('RowSpec', 'conditionalStyles');
+}
 
 /** The wire index of the card at display position `display` among `count`
  * rules — and, since the reversal is its own inverse, the display position of

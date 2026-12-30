@@ -125,7 +125,7 @@ export function ColumnForm({
             unitHint={t('stepper.unitHint')}
             onCommit={(value) => {
               if (value !== column.width) {
-                dispatch(columnWidthOp(path, value));
+                applyPanelOp(controller, columnWidthOp(path, value));
               }
             }}
           />

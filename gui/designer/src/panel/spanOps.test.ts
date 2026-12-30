@@ -248,7 +248,7 @@ describe('spanCommitOps', () => {
   });
 
   it('can exceed the batch cap on a large document — which is why the caller checks', () => {
-    // `MAX_BATCH_OPS` and `MAX_SPANS` are both 256, and a changed fragment can
+    // `MAX_BATCH_OPS` and `maxSpans` are both 256, and a changed fragment can
     // carry five writes. So a reformat of a large document really does produce
     // a batch the editor will refuse, and a caller that ignored the result
     // would swallow the whole edit. `useInlineEdit` keeps the surface open

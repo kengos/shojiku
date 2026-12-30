@@ -28,7 +28,7 @@ import { applyPanelOp } from './model';
 import { NumericComboField } from './NumericComboField';
 import { HelpfulHeading } from './panelHelpers';
 import { RubyRows } from './RubyRows';
-import { clearRubyOp, MAX_RUBY_CHARS, RUBY_CAPABILITY, readRuby, rubySizeOp } from './rubyModel';
+import { clearRubyOp, maxRubyChars, RUBY_CAPABILITY, readRuby, rubySizeOp } from './rubyModel';
 
 /** Sizes worth offering, in points: around half of the common body sizes
  * (10–16pt), which is what an unset size draws at. */
@@ -73,7 +73,7 @@ export function RubySection(props: ItemPanelProps) {
       )}
       {tooLong ? (
         <output className="mt-1 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-          {t('panel.ruby.tooLong', { max: MAX_RUBY_CHARS })}
+          {t('panel.ruby.tooLong', { max: maxRubyChars() })}
         </output>
       ) : null}
       <div className="mt-3">

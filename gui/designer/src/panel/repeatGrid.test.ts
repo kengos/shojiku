@@ -1,22 +1,18 @@
-// @vitest-environment node
-//
 // The n-up grid model: what the panel reads off a `repeat` (hostile shapes
 // included) and every op its controls can author — and every value they must
-// refuse. The sheet cap is pinned to the engine's own constant.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// refuse.
+
 import { describe, expect, it } from 'vitest';
 import {
-  countSteppable,
   cutMarksOp,
   fillOrderOp,
   gridCountOp,
   gridCountStepOp,
   gridGapOp,
   gridGapStepOp,
-  MAX_CELLS_PER_SHEET,
   newPageOp,
   readRepeatGrid,
+  relativeGapOp,
 } from './repeatGrid';
 
 const P = 'sections.body.items[0]';
@@ -136,11 +132,23 @@ describe('gridCountStepOp', () => {
     expect(gridCountStepOp(P, 'columns', 'abc', 1, '')).toBeNull();
   });
 
-  it('reports which counts the ▲▼ can act on', () => {
-    expect(countSteppable('')).toBe(true);
-    expect(countSteppable('3')).toBe(true);
-    expect(countSteppable('0')).toBe(false);
-    expect(countSteppable('2.5')).toBe(false);
+  it('brings a count outside its range back from the end it is past', () => {
+    expect(gridCountStepOp(P, 'columns', '100', -1, '')).toMatchObject({ value: 63 });
+    expect(gridCountStepOp(P, 'columns', '100', 1, '')).toBeNull();
+    expect(gridCountStepOp(P, 'rows', '0', 1, '')).toMatchObject({ value: 2 });
+    expect(gridCountStepOp(P, 'rows', '0', -1, '')).toBeNull();
+    expect(gridCountStepOp(P, 'rows', '2.5', 1, '')).toBeNull();
+  });
+
+  it('counts the other axis in the range: ten rows leave six columns', () => {
+    expect(gridCountStepOp(P, 'columns', '10', -1, '10')).toMatchObject({ value: 5 });
+    expect(gridCountStepOp(P, 'columns', '10', 1, '10')).toBeNull();
+    expect(gridCountStepOp(P, 'columns', '5', 1, '10')).toMatchObject({ value: 6 });
+    // A number of rows the engine cannot use takes no room.
+    expect(gridCountStepOp(P, 'columns', '5', 1, '-2')).toMatchObject({ value: 6 });
+    // One past the cap itself leaves no room at all.
+    expect(gridCountStepOp(P, 'columns', '100', -1, '100')).toBeNull();
+    expect(gridCountOp(P, 'rows', '1', '65')).toBeNull();
   });
 });
 
@@ -179,10 +187,19 @@ describe('the other grid ops', () => {
     expect(gridGapOp(P, 'rowGap', '-4')).toEqual(zero);
     expect(gridGapOp(P, 'rowGap', '-2mm')).toEqual(zero);
     expect(gridGapOp(P, 'rowGap', '-5%')).toEqual(zero);
-    for (const raw of ['abc', '-abc', '12px', '1e309', '10001']) {
+    expect(gridGapOp(P, 'rowGap', ' -5% ')).toEqual(zero);
+    // A 0 is no negative: it keeps the unit it was typed in.
+    expect(gridGapOp(P, 'rowGap', '0mm')).toEqual({ ...zero, value: '0mm' });
+    for (const raw of ['abc', '-abc', '12px', '1e309', '1000001']) {
       expect(gridGapOp(P, 'rowGap', raw), raw).toBeNull();
     }
-    expect(gridGapOp(P, 'rowGap', '10000')).not.toBeNull();
+    expect(gridGapOp(P, 'rowGap', '1000000')).not.toBeNull();
+  });
+
+  it('holds the gap of the cards and of the flowing region to a ceiling of its own', () => {
+    expect(relativeGapOp(P, ['gap'], '10000')).toMatchObject({ value: 10000 });
+    expect(relativeGapOp(P, ['gap'], '10001')).toBeNull();
+    expect(relativeGapOp(P, ['gap'], ' ')).toEqual({ op: 'removeKey', path: P, keys: ['gap'] });
   });
 
   it('steps a gap in its unit and never below zero', () => {
@@ -200,6 +217,17 @@ describe('the other grid ops', () => {
     });
     expect(gridGapStepOp(P, 'columnGap', '', 1, 1)).toBeNull();
     expect(gridGapStepOp(P, 'columnGap', '5%', 1, 1)).toBeNull();
+    // At 0 there is nothing left to take away.
+    expect(gridGapStepOp(P, 'columnGap', '0', -1, 1)).toBeNull();
+    expect(gridGapStepOp(P, 'columnGap', '0mm', -1, 1)).toBeNull();
+    expect(gridGapStepOp(P, 'columnGap', '0', 1, 1)).toMatchObject({ value: 1 });
+  });
+
+  it('brings a gap outside its range back from the end it is past', () => {
+    expect(gridGapStepOp(P, 'columnGap', '-5', 1, 1)).toMatchObject({ value: 1 });
+    expect(gridGapStepOp(P, 'columnGap', '-5', -1, 1)).toMatchObject({ value: 0 });
+    expect(gridGapStepOp(P, 'columnGap', '2000000', -1, 1)).toMatchObject({ value: 999999 });
+    expect(gridGapStepOp(P, 'columnGap', '2000000', 1, 1)).toBeNull();
   });
 
   it('never authors a default: row order, a new page, no cut marks', () => {
@@ -228,18 +256,5 @@ describe('the other grid ops', () => {
       value: true,
     });
     expect(cutMarksOp(P, false)).toEqual({ op: 'removeKey', path: P, keys: ['cutMarks'] });
-  });
-});
-
-describe('the sheet cap stays pinned to the engine', () => {
-  it('equals MAX_IMPOSITION_PER_PAGE in imposition.rs', () => {
-    const src = readFileSync(
-      fileURLToPath(new URL('../../../../engine/core/src/template/imposition.rs', import.meta.url)),
-      'utf8',
-    );
-    const found = /pub const MAX_IMPOSITION_PER_PAGE: usize = (\d+);/.exec(src);
-    // The control: a regex that stopped matching must fail, not compare to nothing.
-    expect(found).not.toBeNull();
-    expect(Number(found?.[1])).toBe(MAX_CELLS_PER_SHEET);
   });
 });

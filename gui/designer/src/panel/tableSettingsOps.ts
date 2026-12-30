@@ -5,7 +5,7 @@
 //
 // The ingress rules are borrowed from the siblings that already guard each
 // value kind rather than invented: a row height is a length like a container
-// gap (`layoutOps.gapOp` — absolute units only, a magnitude cap), minus the
+// gap (`layoutOps.gapOp` — absolute units only, a ceiling), minus the
 // negative clamp, because a negative height is not "0" to the engine but "auto
 // with a warning"; the cell padding is a padding (the all-sides rule of
 // `edgeModel` — a bare non-negative numeral, since the wire takes a plain number in pt). Turning a
@@ -13,10 +13,11 @@
 // default out, the `hiddenHeaderToggleOp` precedent: an unset key already means
 // it, and the file returns to what it was before the setting was touched.
 
-import { enumValues, type Op } from '@shojiku/designer-core';
+import { enumValues, keyBounds, type Op } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { type GroupRow, groupCoverage } from './groupModel';
-import { lengthOp } from './model';
+import { keyLengthOp } from './model';
+import { boundedStart } from './schema/boundedStep';
 import {
   defaultCellPadding,
   defaultEmptyBehavior,
@@ -26,73 +27,70 @@ import {
   type TableSettingsView,
 } from './tableSettingsModel';
 
-/** A magnitude no real row reaches — a hostile paste stops here. */
-export const MAX_ROW_HEIGHT_PT = 10000;
-
 /** What a height may go down to: a floor of `0` for the auto-row minimum, and
  * `positive` for a fixed height, where 0 would draw rows with no room at all. */
 export type HeightFloor = 'zero' | 'positive';
 
+/** The engine's shape behind each map of the table that carries heights. */
+const HEIGHT_SHAPE = { row: 'RowSpec', header: 'TableHeaderSpec' } as const;
+
+/** Where a height sits under the table: `['row', 'minHeight']`. */
+export type HeightKeys = readonly [map: keyof typeof HEIGHT_SHAPE, key: 'height' | 'minHeight'];
+
 const ROW_HEIGHT = ['row', 'height'] as const;
 const ROW_MIN_HEIGHT = ['row', 'minHeight'] as const;
 
-/** The padding no real cell reaches — the heights' bound, for the same reason. */
+/** A padding no real cell reaches — a hostile paste stops here. */
 export const MAX_CELL_PADDING_PT = 10000;
 
 /** A bare non-negative decimal — the only `cellPadding` spelling the wire takes. */
 const BARE_NUMERAL = /^\d+(?:\.\d+)?$/;
 
-/** A committed height entry. Empty clears the key; an absolute length in range
- * is authored in its typed form (`12` stays a number, `10mm` stays mm); a
- * relative unit, garbage, a value under the floor or over the cap is refused. */
+/** A committed height entry. Empty clears the key; an absolute length in the
+ * key's range is authored in its typed form (`12` stays a number, `10mm` stays
+ * mm); a relative unit, garbage, a value under the floor or past the range is
+ * refused. */
 export function rowLengthOp(
   path: string,
-  keys: readonly string[],
+  [map, key]: HeightKeys,
   raw: string,
   floor: HeightFloor,
 ): Op | null {
-  if (raw.trim() === '') {
-    return { op: 'removeKey', path, keys };
+  if (raw.trim() !== '') {
+    const length = readLength(raw);
+    if (length === null || (floor === 'positive' && length.pt === 0)) {
+      return null;
+    }
   }
-  const length = readLength(raw);
-  if (length === null || length.pt > MAX_ROW_HEIGHT_PT) {
-    return null;
-  }
-  if (length.pt < 0 || (floor === 'positive' && length.pt === 0)) {
-    return null;
-  }
-  return lengthOp(path, keys, raw);
-}
-
-/** Whether ▲▼ can move a height: an empty field, or an absolute length. */
-export function rowLengthSteppable(current: string): boolean {
-  return current === '' || readLength(current) !== null;
+  return keyLengthOp(path, [map], { shape: HEIGHT_SHAPE[map], key }, raw);
 }
 
 /** One ▲▼ click on a height: steps the shown value (or `base` when the field is
- * empty) by a point, in its authored unit. Stopping at the floor dispatches
- * nothing rather than authoring a value the entry path would refuse. */
+ * empty) by a point, in its authored unit, from the end of the range where the
+ * value is outside it. Stopping at the floor dispatches nothing rather than
+ * authoring a value the entry path would refuse. */
 export function rowLengthStepOp(
   path: string,
-  keys: readonly string[],
+  keys: HeightKeys,
   current: string,
   base: number,
   dir: 1 | -1,
   floor: HeightFloor,
 ): Op | null {
-  const next = stepLength(current.trim() === '' ? String(base) : current, dir, 1);
+  const [map, key] = keys;
+  const shown = current.trim() === '' ? String(base) : current;
+  const next = stepLength(boundedStart(shown, keyBounds(HEIGHT_SHAPE[map], key)), dir, 1);
   return next === null ? null : rowLengthOp(path, keys, String(next), floor);
 }
 
-/** The value a newly-fixed row height starts from: the auto rows' own floor
- * when the document gives a usable one (so switching modes changes nothing on
- * the page for a table whose rows sit at their minimum), else the engine's. */
-function fixedSeed(minHeight: string): number | string {
-  const length = readLength(minHeight);
-  if (length === null || length.pt <= 0 || length.pt > MAX_ROW_HEIGHT_PT) {
-    return defaultRowMinHeight();
-  }
-  return length.unit === null ? length.pt : minHeight.trim();
+/** Fixes the row height at the auto rows' own floor when the height field would
+ * take it (so switching modes changes nothing on the page for a table whose rows
+ * sit at their minimum), else at the engine's. */
+function fixHeightOp(path: string, minHeight: string): Op {
+  const own = rowLengthOp(path, ROW_HEIGHT, minHeight, 'positive');
+  return own?.op === 'setScalar'
+    ? own
+    : { op: 'setScalar', path, keys: ROW_HEIGHT, value: defaultRowMinHeight() };
 }
 
 /** The auto⇄fixed pick. Fixed authors `row.height` and, in the SAME batch,
@@ -111,7 +109,7 @@ export function rowModeOps(
   if (mode === 'auto') {
     return [{ op: 'removeKey', path, keys: ROW_HEIGHT }];
   }
-  const ops: Op[] = [{ op: 'setScalar', path, keys: ROW_HEIGHT, value: fixedSeed(view.minHeight) }];
+  const ops: Op[] = [fixHeightOp(path, view.minHeight)];
   if (view.minHeightAuthored) {
     ops.push({ op: 'removeKey', path, keys: ROW_MIN_HEIGHT });
   }

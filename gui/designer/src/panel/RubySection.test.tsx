@@ -9,7 +9,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { PropertyPanel } from './PropertyPanel';
-import { MAX_RUBY_CHARS, MAX_RUBY_ENTRIES } from './rubyModel';
 
 const P = 'sections.body.items[0]';
 
@@ -157,9 +156,9 @@ describe('the entries', () => {
   it('refuses a side over the cap and says why, then clears the message on an accepted edit', () => {
     open(RUBY);
     const before = file();
-    fireEvent.blur(input('Reading 2'), { target: { value: 'ね'.repeat(MAX_RUBY_CHARS + 1) } });
+    fireEvent.blur(input('Reading 2'), { target: { value: 'ね'.repeat(65) } });
     expect(file()).toBe(before);
-    expect(screen.getByRole('status').textContent).toContain(String(MAX_RUBY_CHARS));
+    expect(screen.getByRole('status').textContent).toContain('64');
     fireEvent.blur(input('Reading 2'), { target: { value: 'にゃん' } });
     expect(screen.queryByRole('status')).toBeNull();
     expect(file()).toContain('text: にゃん');
@@ -244,21 +243,19 @@ describe('adding an entry', () => {
     open(doc('{ type: text, text: 猫 }'));
     const before = file();
     fireEvent.change(input('New base text'), { target: { value: '猫' } });
-    fireEvent.change(input('New reading'), { target: { value: 'ね'.repeat(MAX_RUBY_CHARS + 1) } });
+    fireEvent.change(input('New reading'), { target: { value: 'ね'.repeat(65) } });
     fireEvent.click(addButton());
     expect(file()).toBe(before);
-    expect(screen.getByRole('status').textContent).toContain(String(MAX_RUBY_CHARS));
+    expect(screen.getByRole('status').textContent).toContain('64');
     expect(input('New base text').value).toBe('猫');
   });
 
   it('is disabled at the entry cap, and says why', () => {
-    const ruby = Array.from({ length: MAX_RUBY_ENTRIES }, () => ({ base: 'a', text: 'b' }));
+    const ruby = Array.from({ length: 256 }, () => ({ base: 'a', text: 'b' }));
     mock({ type: 'text', text: 'a', ruby });
     expect(input('New base text').disabled).toBe(true);
     expect(addButton().disabled).toBe(true);
-    expect(
-      screen.getByText(`This text can have up to ${MAX_RUBY_ENTRIES} readings.`),
-    ).not.toBeNull();
+    expect(screen.getByText('This text can have up to 256 readings.')).not.toBeNull();
   });
 
   it('drops the draft when a different item is selected', () => {

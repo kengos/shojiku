@@ -1,12 +1,8 @@
-/// <reference types="node" />
-// Where a row-condition rule sits: the reversed display ↔ wire mapping, the
-// one `moveItem` a reorder emits (button and drag), and the engine cap the list
-// mirrors.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+// Where a row-condition rule sits: the reversed display ↔ wire mapping, and
+// the one `moveItem` a reorder emits (button and drag).
 import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { dragMoveOp, MAX_ROW_CONDITIONS, moveRuleOp, rulesPath, wireIndex } from './ruleOrder';
+import { dragMoveOp, moveRuleOp, rulesPath, wireIndex } from './ruleOrder';
 
 const TABLE = 'sections.body.items[0]';
 const LIST = `${TABLE}.row.conditionalStyles`;
@@ -81,16 +77,5 @@ describe('a reorder through the real editor', () => {
     expect(text).toMatch(/- when: \{ key: b \} # second\n\s+- when: \{ key: a \} # first\n/);
     ed.undo();
     expect(ed.text()).toBe(SOURCE);
-  });
-});
-
-describe('MAX_ROW_CONDITIONS', () => {
-  it('matches the engine cap it stands in for', () => {
-    const source = readFileSync(
-      resolve(process.cwd(), '../../engine/core/src/template/table/row.rs'),
-      'utf8',
-    );
-    const declared = /pub const MAX_ROW_CONDITIONAL_STYLES: usize = (\d+);/.exec(source);
-    expect(Number(declared?.[1])).toBe(MAX_ROW_CONDITIONS);
   });
 });

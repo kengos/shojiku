@@ -8,8 +8,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldOtherTools } from '../data/OtherToolsSection';
-import type { EditorController } from '../editor/useEditor';
+import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { itemDocument } from '../testkit/entryTable/entry';
 import { fakeProbe } from '../testkit/formatCatalog';
 import { AlignControl } from '../toolbar/AlignControl';
 import type { CascadeContext } from '../toolbar/cascade';
@@ -31,6 +32,7 @@ import { LineStyleEditor } from './LineStyleEditor';
 import type { ContainerLayout } from './layoutModel';
 import { readLinePoints } from './linePoints';
 import { OverflowField } from './OverflowFields';
+import { PropertyPanel } from './PropertyPanel';
 import { QrErrorCorrectionField } from './QrErrorCorrectionField';
 import { RepeatSection } from './RepeatSection';
 import { STYLE_FIELDS } from './styleFieldSpecs';
@@ -398,6 +400,38 @@ describe('the controls that offer an engine choice', () => {
     release.adds = ['added_value'];
     render(<I18nProvider locale="en">{control()}</I18nProvider>);
     expect(offered()).toEqual([...words, 'added_value']);
+  });
+});
+
+describe('the kind of a column', () => {
+  const COLUMN = `${P}.columns[0]`;
+
+  it('shows a type a release adds by its spelling, and says nothing more of it', () => {
+    release.adds = ['added_value'];
+    const text = itemDocument(
+      '{ type: table, data: { key: rows }, columns: [{ label: a, type: added_value }, { label: b, type: image }] }',
+    );
+    function Panel({ path }: { readonly path: string }) {
+      const editor = useEditor(text);
+      return (
+        <I18nProvider locale="en">
+          <PropertyPanel controller={editor} path={path} />
+        </I18nProvider>
+      );
+    }
+    const { rerender } = render(<Panel path={COLUMN} />);
+    const kind = screen.getByRole('button', { name: 'Column type' });
+    expect(kind.textContent).toBe('added_value');
+    expect(kind.getAttribute('aria-describedby')).toBeNull();
+    expect(listbox('Column type')()).toEqual([
+      'Text',
+      'QR code',
+      'Image',
+      'added_value',
+      'Free layout',
+    ]);
+    rerender(<Panel path={P} />);
+    expect(screen.getByText('Type: added_value')).toBeTruthy();
   });
 });
 

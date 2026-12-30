@@ -1137,7 +1137,7 @@ export const zhCn: LanguageCatalog = {
     'panel.repeat.newPage': '从新页面开始',
     'panel.repeat.cutMarks': '添加裁切标记',
     'panel.repeat.hint':
-      '每行数据一个单元格，每页最多列数 × 行数个（上限 64）。单元格显示的内容，是结构中列在此网格下的项目。',
+      '每行数据一个单元格，每页最多列数 × 行数个（上限 {max}）。单元格显示的内容，是结构中列在此网格下的项目。',
     'panel.charGrid.charsPerLine': '每行字数',
     'panel.charGrid.lines': '行数',
     'panel.charGrid.cellSize': '格子大小',

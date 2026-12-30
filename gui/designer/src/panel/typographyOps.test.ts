@@ -13,6 +13,12 @@ describe('typographyOps: what a text fragment field writes', () => {
     });
   });
 
+  it('refuses a size the engine cannot read or would not draw', () => {
+    for (const raw of ['abc', '0', '-1', '0em', '1001']) {
+      expect(spanMetricOp(SPAN, { key: 'fontSize', kind: 'length' }, '12', raw), raw).toBeNull();
+    }
+  });
+
   it('writes a family as the text typed, a numeral included', () => {
     expect(spanMetricOp(SPAN, { key: 'fontFamily', kind: 'text' }, '', '12')).toEqual({
       op: 'setScalar',

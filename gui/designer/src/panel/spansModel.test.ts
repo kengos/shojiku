@@ -1,14 +1,10 @@
-// @vitest-environment node
-//
 // The `spans:` read side. Every case here is about a shape the ENGINE would
 // refuse but the panel can still be handed — a mid-edit document, or a hostile
 // one — plus the one structural promise the write path depends on: a skipped
 // entry must not renumber its neighbours.
 
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { MAX_SPANS, narrowSpans, readSpans } from './spansModel';
+import { narrowSpans, readSpans } from './spansModel';
 
 const ITEM = {
   type: 'text',
@@ -135,11 +131,11 @@ describe('narrowSpans', () => {
     ]);
   });
 
-  it('renders at most MAX_SPANS rows, which is what the engine draws', () => {
-    const many = Array.from({ length: MAX_SPANS + 40 }, (_, i) => ({ text: `f${i}` }));
+  it('renders at most 256 rows, which is what the engine draws', () => {
+    const many = Array.from({ length: 296 }, (_, i) => ({ text: `f${i}` }));
     const views = narrowSpans(many);
-    expect(views).toHaveLength(MAX_SPANS);
-    expect(views[views.length - 1].index).toBe(MAX_SPANS - 1);
+    expect(views).toHaveLength(256);
+    expect(views[views.length - 1].index).toBe(255);
   });
 
   it('carries the named styles and the METRIC style values', () => {
@@ -268,19 +264,5 @@ describe('readSpans', () => {
         throw new Error('mid-edit');
       }, 'p'),
     ).toEqual([]);
-  });
-});
-
-describe('MAX_SPANS', () => {
-  it('is the engine cap, read from the Rust rather than restated', () => {
-    // A drift guard is only one if it reads the OTHER side. The count control
-    // is what stops a regex that silently matches nothing from passing.
-    const rust = readFileSync(
-      fileURLToPath(new URL('../../../../engine/core/src/template/spans.rs', import.meta.url)),
-      'utf8',
-    );
-    const matches = [...rust.matchAll(/pub const MAX_SPANS: usize = (\d+);/g)];
-    expect(matches).toHaveLength(1);
-    expect(MAX_SPANS).toBe(Number(matches[0][1]));
   });
 });

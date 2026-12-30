@@ -1243,7 +1243,7 @@ export const ja: LanguageCatalog = {
     'panel.repeat.newPage': '新しいページから始める',
     'panel.repeat.cutMarks': 'トンボ（裁断の目印）を付ける',
     'panel.repeat.hint':
-      'データ1行につき1マス、1ページに列数 × 行数まで（最大64）並びます。マスに表示されるのは、構成でこのグリッドの下に並ぶ項目です。',
+      'データ1行につき1マス、1ページに列数 × 行数まで（最大{max}）並びます。マスに表示されるのは、構成でこのグリッドの下に並ぶ項目です。',
     'panel.charGrid.charsPerLine': '1行の字数',
     'panel.charGrid.lines': '行数',
     'panel.charGrid.cellSize': 'マスの大きさ',

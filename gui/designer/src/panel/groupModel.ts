@@ -6,9 +6,10 @@
 // (non-map, missing keys) still yields a row and indices stay true, and every
 // edit is ONE designer-core op at the group's own structural path.
 
-import type { Op } from '@shojiku/designer-core';
-import { formatPath, parsePath } from '@shojiku/designer-core';
+import type { FieldBounds, Op } from '@shojiku/designer-core';
+import { formatPath, keyBounds, parsePath } from '@shojiku/designer-core';
 import { record } from '../wire/record';
+import { countEntry } from './schema/entries';
 
 export interface GroupRow {
   /** The group's heading label ('' when unset/not a string). */
@@ -64,12 +65,17 @@ export function groupPathInfo(
   return { tablePath: formatPath(segments.slice(0, segments.length - 2)), index: last.index };
 }
 
-/** The engine's floor on a `span`: the wire type is `usize` and layout raises
+/** The columns a `span` can count. */
+function spanBounds(): FieldBounds {
+  return keyBounds('HeaderGroup', 'span');
+}
+
+/** What the engine makes of a `span`: the wire type is `usize` and layout raises
  * any value up to at least one column, so an unset/garbage/hole read means
  * one. */
 function spanFloor(row: GroupRow | undefined): number {
-  const value = Number(row?.span);
-  return Number.isInteger(value) && value >= 1 ? value : 1;
+  const count = row === undefined ? null : countEntry(row.span, spanBounds());
+  return count ?? 1;
 }
 
 /** Which columns a group covers: the engine's own left-to-right accumulation
@@ -97,20 +103,14 @@ export function groupCoverage(
 }
 
 /** A `span` edit. The key is REQUIRED by the wire and typed `usize`, so an
- * empty field, a non-integer, or anything outside 1…`columnCount` authors
- * nothing (`null`) rather than removing the key or writing a value the engine
- * would parse-reject. The upper bound is the column count because layout
- * clamps there anyway — offering more would author a value the render drops. */
+ * empty field, a non-integer, or anything outside the catalog's floor and
+ * `columnCount` authors nothing (`null`) rather than removing the key or writing
+ * a value the engine would parse-reject. The upper bound is the column count
+ * because layout clamps there anyway — offering more would author a value the
+ * render drops. */
 export function spanOp(path: string, columnCount: number, raw: string): Op | null {
-  const text = raw.trim();
-  if (text === '') {
-    return null;
-  }
-  const value = Number(text);
-  if (!Number.isInteger(value) || value < 1 || value > columnCount) {
-    return null;
-  }
-  return { op: 'setScalar', path, keys: ['span'], value };
+  const value = countEntry(raw, { ...spanBounds(), maximum: columnCount });
+  return value === null ? null : { op: 'setScalar', path, keys: ['span'], value };
 }
 
 /** One ▲▼ click on the span. It steps from the RESOLVED coverage (what the render

@@ -429,7 +429,7 @@ describe('the inline editor over a spans item', () => {
     const surface = screen.getByLabelText('Edit text');
     // Text AND a mark on every fragment: two writes each, which is what takes a
     // 200-fragment document past the 256-op cap. Text alone tops out at one op
-    // per fragment and `MAX_SPANS` caps that below the limit — so the reachable
+    // per fragment and `maxSpans` caps that below the limit — so the reachable
     // case is a REFORMAT, not a retype, and the fixture has to be one.
     for (const run of [...surface.children]) {
       (run.firstChild as Text).data = `${(run.firstChild as Text).data}!`;

@@ -14,24 +14,34 @@
 // container where a scalar belongs, or a read that throws all degrade to the
 // engine's defaults — never a throw.
 
-import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
+import {
+  enumValues,
+  type FieldBounds,
+  keyBounds,
+  type Op,
+  type ReadFn,
+} from '@shojiku/designer-core';
 import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
+import { capped, mostCells } from './engineBounds';
 import { shapeDefault, shapeFlag } from './engineDefaults';
 import { display } from './itemView';
 import { MAX_GAP_PT } from './layoutOps';
-import { lengthOp, plainTextOp } from './model';
+import { keyLengthOp, lengthOp, plainTextOp } from './model';
+import { boundedStart, steppedCount } from './schema/boundedStep';
+import { countEntry } from './schema/entries';
 
 /** The engine capability keys the two newer controls are gated on: an engine
  * without them parse-rejects the key. */
 export const BREAK_BEFORE_CAPABILITY = 'repeat.breakBefore';
 export const CUT_MARKS_CAPABILITY = 'repeat.cutMarks';
 
-/** Cells one sheet may hold — the engine's `MAX_IMPOSITION_PER_PAGE`, which
- * clamps a larger grid with `imposition_grid_clamped`. Mirrored rather than
- * approached: a count the engine would clamp is a count the panel refuses. The
- * drift guard is this module's suite. */
-export const MAX_CELLS_PER_SHEET = 64;
+/** Cells one sheet may hold. The engine clamps a larger grid
+ * (`imposition_grid_clamped`), so a count it would clamp is a count the panel
+ * refuses. */
+export function maxCellsPerSheet(): number {
+  return mostCells('GridSpec');
+}
 
 export const GRID_COUNT_KEYS = ['columns', 'rows'] as const;
 export const GRID_GAP_KEYS = ['columnGap', 'rowGap'] as const;
@@ -96,105 +106,100 @@ export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
   };
 }
 
-/** A whole number of cells ≥ 1, or `null` for any other text (an empty one
- * included). */
-function readCount(raw: string): number | null {
-  const value = Number(raw);
-  return Number.isInteger(value) && value >= 1 ? value : null;
+/** The count an axis has: the engine's default when unset. */
+function countText(key: GridCountKey, raw: string): string {
+  return raw.trim() === '' ? defaultCount(key) : raw;
 }
 
-/** A count's effective value: the engine's default when unset, `null` when the
- * authored text is not a count. */
-function effectiveCount(key: GridCountKey, raw: string): number | null {
-  return readCount(raw.trim() === '' ? defaultCount(key) : raw);
+/** The counts an axis can take: the key's own range, and no more than leave the
+ * sheet at `maxCellsPerSheet` cells alongside the OTHER axis as authored. An
+ * `other` that is no count leaves the whole range; one past its largest value is a
+ * count still, and can leave no count at all. */
+function countRange(key: GridCountKey, other: string): FieldBounds {
+  const bounds = keyBounds('GridSpec', key);
+  const otherKey = key === 'columns' ? 'rows' : 'columns';
+  const { minimum } = keyBounds('GridSpec', otherKey);
+  const across = countEntry(countText(otherKey, other), { minimum }) ?? 1;
+  return { ...bounds, maximum: capped(Math.floor(maxCellsPerSheet() / across), bounds) };
+}
+
+/** The edit that writes a count; none for a refused one. */
+function setCount(path: string, key: GridCountKey, value: number | null): Op | null {
+  return value === null ? null : { op: 'setScalar', path, keys: ['grid', key], value };
 }
 
 /** A columns/rows edit. Empty CLEARS the key (the engine's default). A value that is
- * not a whole number ≥ 1, or that would make the sheet hold more than
- * `MAX_CELLS_PER_SHEET` cells alongside the OTHER axis as authored, authors
- * nothing — the field reseeds. */
+ * not a whole number in `countRange` authors nothing — the field reseeds. */
 export function gridCountOp(
   path: string,
   key: GridCountKey,
   raw: string,
   other: string,
 ): Op | null {
-  const keys = ['grid', key];
-  if (raw.trim() === '') {
-    return { op: 'removeKey', path, keys };
-  }
-  const value = readCount(raw);
-  const across = effectiveCount(key === 'columns' ? 'rows' : 'columns', other) ?? 1;
-  if (value === null || value * across > MAX_CELLS_PER_SHEET) {
-    return null;
-  }
-  return { op: 'setScalar', path, keys, value };
+  return raw.trim() === ''
+    ? { op: 'removeKey', path, keys: ['grid', key] }
+    : setCount(path, key, countEntry(raw, countRange(key, other)));
 }
 
-/** Whether a count's ▲▼ can act: it is unset, or a readable count. */
-export function countSteppable(current: string): boolean {
-  return current.trim() === '' || readCount(current) !== null;
-}
-
-/** Step a count by one whole cell from its EFFECTIVE value (unset steps from
- * the default), through the same guard as a typed value — so ▼ cannot reach 0 and ▲
- * cannot pass the sheet's cap. */
+/** Step a count by one whole cell inside `countRange`, from the value the axis has
+ * (unset steps from the default) — so ▼ cannot reach 0, ▲ cannot pass the
+ * sheet's cap, and a count outside the range comes back from its end. */
 export function gridCountStepOp(
   path: string,
   key: GridCountKey,
   current: string,
-  dir: number,
+  dir: 1 | -1,
   other: string,
 ): Op | null {
-  const value = effectiveCount(key, current);
-  return value === null ? null : gridCountOp(path, key, String(value + dir), other);
+  return setCount(path, key, steppedCount(countText(key, current), dir, countRange(key, other)));
 }
 
 /** A column/row gap edit — unit-preserving; empty clears the axis key, which
- * hands the axis back to the `gap` shorthand (or to the default). The container gap's
- * ingress rule (`layoutOps.gapOp`), widened by the one thing this wire adds: a
- * RELATIVE gap is legal here (`%` of the region). A negative authors 0 — the
- * engine reads it as 0, and an engine from before the shorthand let it overlap
- * the cells instead — while garbage or an over-cap magnitude authors nothing. */
+ * hands the axis back to the `gap` shorthand (or to the default). A RELATIVE gap
+ * is legal here (`%` of the region). A negative authors 0 — the engine reads it
+ * as 0, and an engine from before the shorthand let it overlap the cells instead
+ * — while garbage or a gap past the key's range authors nothing. */
 export function gridGapOp(path: string, key: GridGapKey, raw: string): Op | null {
-  return relativeGapOp(path, ['grid', key], raw);
+  return isNegativeGap(raw)
+    ? { op: 'setScalar', path, keys: ['grid', key], value: 0 }
+    : keyLengthOp(path, ['grid'], { shape: 'GridSpec', key }, raw);
 }
 
-/** The gap ingress rule for a gap that may be RELATIVE (`%` of the region):
- * empty clears the key, a negative authors 0, garbage or an over-cap magnitude
- * authors nothing. Shared by the n-up sheet's gaps and the cards' `gap`. */
+/** Whether a typed gap is a length below 0, relative ones included. */
+function isNegativeGap(raw: string): boolean {
+  const length = readLength(raw);
+  return length === null ? isRelativeLength(raw) && raw.trim().startsWith('-') : length.pt < 0;
+}
+
+/** The gap rule of the cards and the flowing region: `gridGapOp`'s, with the
+ * container gap's ceiling (`layoutOps.gapOp`) for an absolute length. */
 export function relativeGapOp(path: string, keys: readonly string[], raw: string): Op | null {
-  const trimmed = raw.trim();
-  if (trimmed === '') {
-    return { op: 'removeKey', path, keys };
+  if (isNegativeGap(raw)) {
+    return { op: 'setScalar', path, keys, value: 0 };
   }
-  const length = readLength(trimmed);
-  if (length === null) {
-    if (!isRelativeLength(trimmed)) {
-      return null;
-    }
-    return trimmed.startsWith('-')
-      ? { op: 'setScalar', path, keys, value: 0 }
-      : lengthOp(path, keys, raw);
-  }
-  if (length.pt > MAX_GAP_PT) {
-    return null;
-  }
-  return length.pt < 0 ? { op: 'setScalar', path, keys, value: 0 } : lengthOp(path, keys, raw);
+  const length = readLength(raw);
+  const taken =
+    length === null ? raw.trim() === '' || isRelativeLength(raw) : length.pt <= MAX_GAP_PT;
+  return taken ? lengthOp(path, keys, raw) : null;
 }
 
 /** A gap ▲▼ step in the authored unit, through the same ingress rule — so ▼
- * from a small gap lands on 0 rather than below it. An unset or relative gap
- * cannot be stepped (its ▲▼ are disabled). */
+ * from a small gap lands on 0 rather than below it, and from 0 does nothing. A
+ * gap outside the range steps from its end. An unset or relative gap cannot be
+ * stepped. */
 export function gridGapStepOp(
   path: string,
   key: GridGapKey,
   current: string,
-  dir: number,
+  dir: 1 | -1,
   step: number,
 ): Op | null {
-  const next = stepLength(current, dir, step);
-  return next === null ? null : gridGapOp(path, key, String(next));
+  const length = readLength(current);
+  if (length === null || (dir === -1 && length.pt === 0)) {
+    return null;
+  }
+  const start = boundedStart(current, keyBounds('GridSpec', key));
+  return gridGapOp(path, key, String(stepLength(start, dir, step)));
 }
 
 /** A fill-order pick; the default removes the key. */

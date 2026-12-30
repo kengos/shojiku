@@ -771,6 +771,9 @@ services/props; nothing in the component reads the singleton.
   `src/entryTable/keys.test.ts` holds that each key the catalog has today has
   one or the other, `schemaKeys.ts` walking the catalog for the keys that take
   a number, typed so or not typed at all.
+  `catalogRelease.ts` changes what one keyword of the key catalog says, the way
+  an engine release would (`releaseCatalog`), and puts it back
+  (`restoreCatalog`), so a suite sees which controls follow it.
   `schemaHost.tsx` is
   the catalog section's hosts over a real editor (`LiveHost` — one op per
   `FieldEdit`; `DraftHost` — local draft, one batch on save; `ItemHost` — live on
