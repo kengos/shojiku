@@ -847,6 +847,9 @@ platform binaries.
 
   A `char_grid` inside something that sets `textCombineUpright: all` says "Off
   (not set)" for "Horizontal in vertical", where it said "Not set".
+- **In the Designer, a border key with nothing after it (`borderWidth:`) no
+  longer hides the border of a named style.** The page draws that border; the
+  controls showed none. On a table it no longer turns the look into "Custom".
 - **In the Designer, an error in reading the definitions is no longer a
   button.** Its path is a place in that file and not in the template: a click
   selected an item that does not exist, or raised an error in the page when a

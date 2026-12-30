@@ -51,7 +51,7 @@ describe('levelValue', () => {
 
   it('goes by an own key that sets nothing', () => {
     const node = { style: { color: null }, styleNames: ['a'] };
-    expect(ownValue(node, 'color')).toBeNull();
+    expect(ownValue(node, 'color')).toBeUndefined();
     expect(levelValue(node, registry, 'color')).toEqual({ raw: 'red', styleName: 'a' });
   });
 });

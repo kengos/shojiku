@@ -48,9 +48,10 @@ function isSet(raw: unknown): boolean {
   return raw !== undefined && raw !== null && raw !== '';
 }
 
-/** The value `node` writes for `key` in its own `style`. */
+/** The value `node` writes for `key` in its own `style`; `undefined` too for a
+ * key with nothing after it, which the engine reads as one that is not there. */
 export function ownValue(node: StyledNode, key: string): unknown {
-  return record(node.style)?.[key];
+  return record(node.style)?.[key] ?? undefined;
 }
 
 /** The value the named styles of `node` give `key`: in listed order, the LATER

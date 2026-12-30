@@ -167,6 +167,8 @@ describe('decoration-tab summaries', () => {
     expect(style({})).toBe('Plain');
     expect(style({ row: { alternateStyle: { backgroundColor: '#f6f8fa' } } })).toBe('Banded');
     expect(style({ header: { style: { backgroundColor: '#123456' } } })).toBe('Custom');
+    expect(style({ style: { borderWidth: { top: 1 } } })).toBe('Custom');
+    expect(style({ style: { borderWidth: null } })).toBe('Plain');
   });
 
   it('style: says the header row is hidden', () => {

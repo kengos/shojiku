@@ -58,6 +58,16 @@ describe('resolveUniform', () => {
     ).toEqual({ value: '', styleName: null });
   });
 
+  it('goes on to the named styles from an own key with nothing after it', () => {
+    expect(
+      resolveUniform(
+        { styleNames: ['s'], style: { borderWidth: null } },
+        { s: { borderWidth: 2 } },
+        'borderWidth',
+      ),
+    ).toEqual({ value: '2', styleName: 's' });
+  });
+
   it('reports unset when nothing authors the key', () => {
     expect(resolveUniform({}, {}, 'borderColor')).toEqual({ value: '', styleName: null });
   });

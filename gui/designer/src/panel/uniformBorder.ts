@@ -30,7 +30,8 @@
 //     display as something: an item authoring `borderWidth: { bottom: 1 }` over
 //     a style's `borderWidth: 2` strokes at ZERO (the top side is unset), while
 //     a display-based fallthrough would show `2` and name the style — the panel
-//     contradicting the canvas beside it.
+//     contradicting the canvas beside it. A key with nothing after it is not
+//     present.
 //
 // The DEFAULT an absent key means differs per surface (0.5pt for a grid ruling,
 // 1pt for a form mark), so it is not decided here — each caller states its own.

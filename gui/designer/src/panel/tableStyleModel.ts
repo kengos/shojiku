@@ -101,13 +101,14 @@ export function readTableStyle(tableNode: unknown): TableStyleView {
  * the border editor authors when the four sides differ) is not "no width":
  * reporting it as unset would let the gallery mark `plain` active on a table
  * that carries an outer frame. It reports a sentinel no preset declares, so such
- * a table reads as hand-tuned. */
+ * a table reads as hand-tuned. A key with nothing after it is one that is not
+ * there, as the engine reads it. */
 export function gridWidthOf(tableNode: unknown): string {
   const width = record(record(tableNode)?.style)?.borderWidth;
   if (typeof width === 'number') {
     return Number.isFinite(width) ? String(width) : '';
   }
-  return width === undefined ? '' : 'custom';
+  return width === undefined || width === null ? '' : 'custom';
 }
 
 /** The named styles a band applies (`header.styleNames` / `row.styleNames`),
