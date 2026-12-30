@@ -96,3 +96,15 @@ pub fn jpeg_bytes() -> Vec<u8> {
     use base64::engine::general_purpose::STANDARD;
     STANDARD.decode(TINY_JPEG_B64).expect("jpeg fixture")
 }
+
+/// [`jpeg_bytes`] with its header saying this size.
+pub fn jpeg_of(width: u16, height: u16) -> Vec<u8> {
+    let mut out = jpeg_bytes();
+    let frame = out
+        .windows(4)
+        .position(|w| w == [0xFF, 0xC0, 0x00, 0x11])
+        .expect("a baseline frame header");
+    out[frame + 5..frame + 7].copy_from_slice(&height.to_be_bytes());
+    out[frame + 7..frame + 9].copy_from_slice(&width.to_be_bytes());
+    out
+}

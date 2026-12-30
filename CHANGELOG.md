@@ -780,11 +780,16 @@ platform binaries.
   crate allocates while it compresses the page can still end the process.
   `TooManyPixels` still means the page is over the pixel cap, and only that. An
   exhaustive `match` on `RenderPngError` needs an arm for it.
+- **Rust: when the allocator refuses the buffer of a decoded image,
+  `shojiku_image::decode_raster` returns the new `ImageError::Allocation {
+  bytes }`**, and a preview is `RenderPngError::Decode` with its text, where
+  the process used to stop. The buffers a decoder allocates for itself, and
+  those of the PDF, are allocated as before.
 - **Rust: `shojiku_image::ImageError` and
   `shojiku_render_png::RenderPngError` are `#[non_exhaustive]`.** A `match`
   on one outside its crate needs a `_` arm, which also covers the new
-  `TooManySvgNodes` and `CanvasAllocation`; a later version can then add an
-  error without breaking it.
+  `TooManySvgNodes`, `Allocation` and `CanvasAllocation`; a later version can
+  then add an error without breaking it.
 - **The Rust crates are built as edition 2024 and use let chains, so
   depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the

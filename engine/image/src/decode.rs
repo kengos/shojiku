@@ -11,7 +11,9 @@
 //! the store, so a decode here allocates at most `max_pixels * 4` bytes —
 //! for a GIF because loading admits only a first frame that is exactly the
 //! capped logical screen (`check_gif_first_frame`), and decoding refuses a
-//! frame reaching outside it.
+//! frame reaching outside it. Each buffer of pixels made here is reserved
+//! first, so a refusal by the allocator is an error; what a codec allocates
+//! inside is not under this module's control.
 
 use crate::error::ImageError;
 use crate::raster::RasterFormat;
@@ -38,27 +40,40 @@ pub fn decode_raster(format: RasterFormat, bytes: &[u8]) -> Result<RgbaImage, Im
     }
 }
 
+/// A buffer of `len` zero bytes, or [`ImageError::Allocation`] when the
+/// allocator refuses it.
+fn zeroed(len: usize) -> Result<Vec<u8>, ImageError> {
+    let mut buf = Vec::new();
+    buf.try_reserve_exact(len)
+        .map_err(|_| ImageError::Allocation { bytes: len })?;
+    // Fills what was reserved, without allocating again.
+    buf.resize(len, 0);
+    Ok(buf)
+}
+
 /// Expands `channels`-per-pixel sample data into straight RGBA8.
 ///
-/// `channels` is 1 (gray), 2 (gray+alpha), 3 (rgb) or 4 (rgba); any other
-/// value means the caller mis-measured and yields an error rather than a
-/// silently corrupt image.
-fn expand_to_rgba(samples: &[u8], channels: usize) -> Result<Vec<u8>, ImageError> {
+/// `channels` is 1 (gray), 2 (gray+alpha), 3 (rgb) or 4 (rgba, returned as
+/// it is); any other value means the caller mis-measured and yields an error
+/// rather than a silently corrupt image.
+fn expand_to_rgba(samples: Vec<u8>, channels: usize) -> Result<Vec<u8>, ImageError> {
     if channels == 0 || channels > 4 {
         return Err(ImageError::Bad(format!(
             "unsupported channel count {channels}"
         )));
     }
-    let mut rgba = Vec::with_capacity(samples.len() / channels * 4);
-    for px in samples.chunks_exact(channels) {
-        let (r, g, b, a) = match channels {
-            1 => (px[0], px[0], px[0], 255),
-            2 => (px[0], px[0], px[0], px[1]),
-            3 => (px[0], px[1], px[2], 255),
-            // channels is 1..=4 (checked above); 4 is the only remainder.
-            _ => (px[0], px[1], px[2], px[3]),
+    if channels == 4 {
+        return Ok(samples);
+    }
+    let mut rgba = zeroed(samples.len() / channels * 4)?;
+    let pixels = rgba.as_chunks_mut::<4>().0.iter_mut();
+    for (out, px) in pixels.zip(samples.chunks_exact(channels)) {
+        *out = match channels {
+            1 => [px[0], px[0], px[0], 255],
+            2 => [px[0], px[0], px[0], px[1]],
+            // channels is 1..=3 (checked above); 3 is the only remainder.
+            _ => [px[0], px[1], px[2], 255],
         };
-        rgba.extend_from_slice(&[r, g, b, a]);
     }
     Ok(rgba)
 }
@@ -94,10 +109,10 @@ fn decode_png(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     let size = reader
         .output_buffer_size()
         .ok_or(ImageError::Bad("png buffer size overflow".to_string()))?;
-    let mut buf = vec![0; size];
+    let mut buf = zeroed(size)?;
     let info = reader.next_frame(&mut buf).map_err(codec_err)?;
-    let channels = info.color_type.samples();
-    let rgba = expand_to_rgba(&buf[..info.buffer_size()], channels)?;
+    buf.truncate(info.buffer_size());
+    let rgba = expand_to_rgba(buf, info.color_type.samples())?;
     Ok(RgbaImage {
         width: info.width,
         height: info.height,
@@ -111,12 +126,20 @@ fn decode_jpeg(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     use zune_jpeg::zune_core::options::DecoderOptions;
     let options = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGB);
     let mut decoder = zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(bytes), options);
-    let pixels = decoder.decode().map_err(codec_err)?;
+    decoder.decode_headers().map_err(codec_err)?;
+    let size = decoder
+        .output_buffer_size()
+        .ok_or(ImageError::Bad("jpeg buffer size overflow".to_string()))?;
+    let mut pixels = zeroed(size)?;
+    decoder.decode_into(&mut pixels).map_err(codec_err)?;
     // Forced RGB output above, so info + 3 channels are consistent.
     let info = decoder
         .info()
         .ok_or(ImageError::Bad("jpeg has no image info".to_string()))?;
-    let rgba = expand_to_rgba(&pixels, 3)?;
+    // A header may leave the height to a marker after the pixels. The buffer
+    // is then as high as the decoder allows, and `info` has the height read.
+    pixels.truncate(usize::from(info.width) * usize::from(info.height) * 3);
+    let rgba = expand_to_rgba(pixels, 3)?;
     Ok(RgbaImage {
         width: u32::from(info.width),
         height: u32::from(info.height),
@@ -131,16 +154,18 @@ fn decode_gif(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     // logical screen is a decode error, so the decoded buffer is never
     // larger than the screen size that `checked_dimensions` limited.
     options.check_frame_consistency(true);
-    let mut decoder = options.read_info(bytes).map_err(codec_err)?;
+    let decoder = options.read_info(bytes).map_err(codec_err)?;
+    // The iterator hands over the frame, so its pixels are not copied.
     let frame = decoder
-        .read_next_frame()
-        .map_err(codec_err)?
-        .ok_or(ImageError::Bad("gif has no frames".to_string()))?;
+        .into_iter()
+        .next()
+        .ok_or(ImageError::Bad("gif has no frames".to_string()))?
+        .map_err(codec_err)?;
     Ok(RgbaImage {
         width: u32::from(frame.width),
         height: u32::from(frame.height),
         // ColorOutput::RGBA above guarantees a 4-byte-per-pixel buffer.
-        rgba: frame.buffer.to_vec(),
+        rgba: frame.buffer.into_owned(),
     })
 }
 
@@ -150,10 +175,10 @@ fn decode_webp(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     let size = decoder
         .output_buffer_size()
         .ok_or(ImageError::Bad("webp dimensions overflow".to_string()))?;
-    let mut buf = vec![0u8; size];
+    let mut buf = zeroed(size)?;
     decoder.read_image(&mut buf).map_err(codec_err)?;
     let channels = if decoder.has_alpha() { 4 } else { 3 };
-    let rgba = expand_to_rgba(&buf, channels)?;
+    let rgba = expand_to_rgba(buf, channels)?;
     Ok(RgbaImage {
         width,
         height,

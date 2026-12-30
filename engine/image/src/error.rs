@@ -47,6 +47,13 @@ pub enum ImageError {
     /// The data is not a supported image format.
     #[error("unsupported or malformed image data: {0}")]
     Bad(String),
+    /// The decoded pixels could not be allocated. No limit is exceeded, so
+    /// raising one does not help.
+    #[error("the decoded image ({bytes} bytes) could not be allocated")]
+    Allocation {
+        /// The size of the buffer the allocator refused.
+        bytes: usize,
+    },
     /// SVG markup has more elements than the limit.
     #[error("invalid svg: more than {cap} elements")]
     TooManySvgNodes {

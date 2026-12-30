@@ -1,7 +1,7 @@
 //! Unit tests for raster decoding across all four codecs.
 
 use super::*;
-use crate::raster::test_support::jpeg_bytes;
+use crate::raster::test_support::{jpeg_bytes, jpeg_of};
 
 /// Encodes an RGBA8 buffer as PNG with the given color type so tests
 /// exercise every channel-count path through `expand_to_rgba`.
@@ -159,11 +159,11 @@ fn codec_err_wraps_any_display() {
 #[test]
 fn expand_rejects_bad_channel_counts() {
     assert!(matches!(
-        expand_to_rgba(&[1, 2, 3, 4, 5], 0),
+        expand_to_rgba(vec![1, 2, 3, 4, 5], 0),
         Err(ImageError::Bad(_))
     ));
     assert!(matches!(
-        expand_to_rgba(&[1, 2, 3, 4, 5], 5),
+        expand_to_rgba(vec![1, 2, 3, 4, 5], 5),
         Err(ImageError::Bad(_))
     ));
 }
@@ -199,4 +199,29 @@ fn a_gif_frame_extending_beyond_the_logical_screen_is_not_decoded() {
         decode_raster(RasterFormat::Gif, &bytes),
         Err(ImageError::Bad(_))
     ));
+}
+
+#[test]
+fn a_jpeg_that_gives_its_height_after_the_pixels_is_decoded_at_that_height() {
+    let whole = decode_raster(RasterFormat::Jpeg, &jpeg_bytes()).expect("jpeg");
+    // The height in the header is 0, and a DNL marker before the end says 3.
+    let mut bytes = jpeg_of(4, 0);
+    let end = bytes.len() - 2;
+    bytes.splice(end..end, [0xFF, 0xDC, 0, 4, 0, 3]);
+    let image = decode_raster(RasterFormat::Jpeg, &bytes).expect("jpeg");
+    assert_eq!(image, whole);
+}
+
+#[test]
+fn a_buffer_of_pixels_the_allocator_refuses_is_an_error() {
+    assert_eq!(zeroed(3).expect("three bytes"), [0, 0, 0]);
+    let err = zeroed(usize::MAX).expect_err("no such buffer");
+    assert!(matches!(err, ImageError::Allocation { bytes: usize::MAX }));
+    assert_eq!(
+        err.to_string(),
+        format!(
+            "the decoded image ({} bytes) could not be allocated",
+            usize::MAX
+        )
+    );
 }

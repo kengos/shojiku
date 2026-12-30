@@ -217,7 +217,10 @@ the manifest wire's key list) lives in `docs/engine/`
   screen but takes the first frame's pixels, so any other frame embeds a
   mismatched image; reads descriptors only, no LZW).
 - `decode.rs` — `decode_raster`: encoded bytes → straight-alpha RGBA8
-  (png/zune-jpeg/gif/image-webp) for pixel backends; `codec_err` is the
+  (png/zune-jpeg/gif/image-webp) for pixel backends; `zeroed` makes each
+  buffer of pixels, `ImageError::Allocation` when the allocator refuses it
+  (what a codec allocates inside is not covered; `tests/allocation/`, a
+  binary of its own for its global allocator, refuses each); `codec_err` is the
   one bounded door for codec text (shared with `raster.rs`).
 - `store.rs` — `AssetStore` (FontStore-style). Cloning an `AssetKind`
   shares its content (the raster `bytes` and the `SvgTree` are `Arc`s).
