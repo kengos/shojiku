@@ -11,11 +11,18 @@
 // `cascade` value (effective EXCLUDING the own layer) so toggling authors an
 // own key only when the cascade does not already yield the target.
 
-import { inertValues, type ReadFn, styleKeyBelow, surfaceKeys } from '@shojiku/designer-core';
+import {
+  inertValues,
+  type ReadFn,
+  type StyleSurface,
+  styleKeyBelow,
+  surfaceFields,
+  surfaceKeys,
+} from '@shojiku/designer-core';
 import { display } from '../panel/itemView';
 import { styleTarget } from '../panel/schema/styleTarget';
 import { belowOwn, type CascadeContext, type CascadeOptions, cascadeFor } from './cascade';
-import { ownValue, styleValue } from './styledNode';
+import { isBySide, ownValue, styleValue } from './styledNode';
 
 /** The style keys the toolbar renders/edits. */
 export const TOOLBAR_STYLE_KEYS = [
@@ -60,11 +67,16 @@ export interface EffectiveValue {
   readonly origin: StyleOrigin;
   /** The winning named style when `origin` is `'style'`, else `''`. */
   readonly styleName: string;
+  /** `value` is one for each side of a box, which is no text: `''` here does not
+   * mean "unset". Absent for every other value. */
+  readonly bySide?: true;
   /** Where `cascade` comes from: `origin`, but for an item that hides it with a
    * value of its own. */
   readonly cascadeOrigin: Exclude<StyleOrigin, 'own'>;
   /** The winning named style when `cascadeOrigin` is `'style'`, else `''`. */
   readonly cascadeStyleName: string;
+  /** `bySide`, of `cascade`. */
+  readonly cascadeBySide?: true;
 }
 
 export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
@@ -80,7 +92,10 @@ const ORIGINS: Readonly<Record<string, EffectiveValue['cascadeOrigin']>> = {
 };
 
 /** The value of a key without the place's own `style`, and where it comes from. */
-export type Cascade = Pick<EffectiveValue, 'cascade' | 'cascadeOrigin' | 'cascadeStyleName'>;
+export type Cascade = Pick<
+  EffectiveValue,
+  'cascade' | 'cascadeOrigin' | 'cascadeStyleName' | 'cascadeBySide'
+>;
 
 /** What one part of a place reads, by the key catalog's name for the part. */
 export interface PartCascade extends Cascade {
@@ -88,6 +103,13 @@ export interface PartCascade extends Cascade {
 }
 
 const NONE: Cascade = { cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' };
+
+/** `true` where `raw`, a value of `key` on `surface`, is one for each side. */
+function bySideOf(surface: StyleSurface, key: string, raw: unknown): true | undefined {
+  // No composite is named: none of them is a value by side.
+  const spec = () => surfaceFields(surface, new Set()).find((field) => field.key === key)?.spec;
+  return isBySide(raw, spec) || undefined;
+}
 
 /** What each part of the place has for a key below the place's own `style`; at
  * least one. A key the place does not take has nothing there. */
@@ -114,6 +136,7 @@ export function partsBelow(ctx: CascadeContext, key: string): readonly PartCasca
           cascade,
           cascadeOrigin: ORIGINS[from] ?? 'unknown',
           cascadeStyleName: styleName,
+          cascadeBySide: bySideOf(ctx.surface, key, raw),
         };
   });
 }
@@ -122,17 +145,19 @@ export function partsBelow(ctx: CascadeContext, key: string): readonly PartCasca
  * format toolbar (`effectiveStyles`, the fixed `TOOLBAR_STYLE_KEYS`) and the
  * property panel. The own style wins; what is below it is `belowOwn`'s. */
 export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
-  const own = styleValue(key, ownValue(ctx.own, key));
+  const raw = ownValue(ctx.own, key);
+  const own = styleValue(key, raw);
   // A field shows what the first part reads: a column of text, its body cells.
-  const [{ cascade, cascadeOrigin, cascadeStyleName }] = partsBelow(ctx, key);
-  const below = { cascade, cascadeOrigin, cascadeStyleName };
-  return own !== ''
-    ? { value: own, own, origin: 'own', styleName: '', ...below }
+  const [{ part: _, ...below }] = partsBelow(ctx, key);
+  const bySide = bySideOf(ctx.surface, key, raw);
+  return own !== '' || bySide
+    ? { value: own, own, origin: 'own', styleName: '', bySide, ...below }
     : {
         value: below.cascade,
         own: '',
         origin: below.cascadeOrigin,
         styleName: below.cascadeStyleName,
+        bySide: below.cascadeBySide,
         ...below,
       };
 }

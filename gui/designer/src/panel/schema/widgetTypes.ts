@@ -80,6 +80,9 @@ export interface WidgetProps {
    * `shown` is `undefined`: a placeholder, a name in a select's unset row, a
    * box's state. `undefined` where there is nothing to show. */
   readonly unset: Shown | undefined;
+  /** The value without the key is one for each side of a box: `unset` is
+   * `undefined`, but the control neither says "not set" nor steps from there. */
+  readonly bySide?: true;
   readonly context: SchemaContext;
   readonly onShown: (next: Shown) => void;
 }

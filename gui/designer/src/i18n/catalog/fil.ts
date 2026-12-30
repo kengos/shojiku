@@ -1187,6 +1187,7 @@ export const fil: LanguageCatalog = {
       'Nakabatay sa magulang. Ang purong numero ay points; maaari ring isulat ang 100% para maabot ang gilid ng magulang. Ang usog ay sa points lamang (hindi mm); pababa ang positibong Y.',
     'panel.effective.jump': 'Mga setting ng dokumento',
     'panel.source.unread': '{source} ({value})',
+    'panel.source.sides': '{source} (may sariling border ang bawat gilid)',
     'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'Lokal at pera',
     'pageSetup.title': 'Setup ng pahina',

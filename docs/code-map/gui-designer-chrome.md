@@ -109,12 +109,16 @@ style.
   names win, own properties of the registry only), `levelValue` (both), `isSet`,
   and `styleValue(key, raw)`, the display text of a raw value: a key whose wire
   form can be a MAP (`textCombineUpright: { digits: N }`) reads through its
-  codec, every other key through `display`.
+  codec, every other key through `display`. `isBySide(raw, spec)` is THE
+  answer to "is this one value for each side of a box": a map on a key of the
+  catalog kind `sides`, which is no text and not "unset".
 - `toolbar/effective.ts` — cascade-EFFECTIVE resolution over a prepared
   context — the ONE mirror the toolbar AND the panel consume:
   `effectiveValueIn(ctx, key)` / `effectiveStyles(…)` → per key
   `{value, cascade, own, origin, styleName, cascadeOrigin, cascadeStyleName}`
-  (`cascade` and its two are what removing the own value leaves), and
+  (`cascade` and its two are what removing the own value leaves), with `bySide` /
+  `cascadeBySide` where that value is one for each side (`isBySide`): the text is
+  `''`, and whoever shows it says so instead of "not set", and
   `partsBelow(ctx, key)` → the same three for every part. A key the surface does
   not take has nothing below; a value in the key's `inertValues` counts as the
   floor's (`buildStyleFloor`), which lies under `defaults.style`.

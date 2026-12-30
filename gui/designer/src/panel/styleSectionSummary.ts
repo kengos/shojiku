@@ -16,8 +16,10 @@ import {
 import { type FieldValues, isSet, valueAt } from './schema/fieldEdit';
 import { settingWord } from './schema/keyWords';
 import type { StyleSectionId } from './schema/styleSections';
+import { sourceText } from './sourceName';
 import type { SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
+import { sourceFrom } from './valueInEffect';
 
 export interface SummarisedItem {
   readonly read: ReadFn;
@@ -51,12 +53,18 @@ function lineOf(
 }
 
 /** The one outline a form mark draws, whose keys nothing further out than the
- * item's named styles gives. */
-function outlineOf({ value }: SummarisedItem): Stroke {
+ * item's named styles gives. A value by side is said by its source, as on its row;
+ * one source of both is said once. */
+function outlineOf({ t }: SummaryI18n, { value }: SummarisedItem): Stroke {
+  const [width, color] = [value('borderWidth'), value('borderColor')];
+  const sides = [width, color].flatMap(({ bySide, origin, styleName }) => {
+    const source = sourceFrom(origin, styleName);
+    return bySide && source !== null ? [sourceText(t, source, { bySide })] : [];
+  });
   return {
-    width: value('borderWidth').value,
-    color: value('borderColor').value,
-    others: [],
+    width: width.value,
+    color: color.value,
+    others: [...new Set(sides)],
     fill: value('backgroundColor').value,
   };
 }
@@ -86,7 +94,7 @@ export function styleSectionSummary(
     case 'fill':
       return hasBorderBox(type)
         ? fillSectionSummary(i18n, read, path, type, own('backgroundColor'))
-        : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item, keys) : outlineOf(item));
+        : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item, keys) : outlineOf(i18n, item));
     case 'opacity':
       return opacitySummary(i18n, own('opacity'));
     case 'typesetting':

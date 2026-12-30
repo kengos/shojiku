@@ -1294,6 +1294,7 @@ export const zhCn: LanguageCatalog = {
       '相对于父元素。纯数字表示磅；也可以写 100% 以延伸到父元素边缘。偏移只接受磅值（不支持 mm）；Y 为正时向下移动。',
     'panel.effective.jump': '前往文档设置',
     'panel.source.unread': '{source}（{value}）',
+    'panel.source.sides': '{source}（四条边分别设置）',
     'panel.source.open': '{source}，{place}',
     'panel.doc.localeCurrency': '地区与货币',
     'pageSetup.title': '页面设置',

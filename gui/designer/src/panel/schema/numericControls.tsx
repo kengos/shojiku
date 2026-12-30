@@ -22,6 +22,7 @@ function MeasureControl({
   describedBy,
   shown = '',
   unset,
+  bySide,
   context,
   onShown,
 }: WidgetProps) {
@@ -30,7 +31,8 @@ function MeasureControl({
   const length = spec.kind === 'length';
   const text = shown as string;
   const placeholder = unset as string | undefined;
-  const stepped = (dir: 1 | -1) => measureStep(context.shape, field, text, placeholder, dir);
+  const stepped = (dir: 1 | -1) =>
+    bySide && text === '' ? null : measureStep(context.shape, field, text, placeholder, dir);
   return (
     <StepperInput
       id={controlId}

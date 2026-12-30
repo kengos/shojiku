@@ -25,8 +25,8 @@ it('shows a value from each place, and a set field without a source', () => {
       panel.querySelectorAll('[data-field-row]').length,
     ]),
   ).toEqual([
-    ['Nothing set (255px)', 8],
-    ['Set on the item (255px)', 8],
+    ['Nothing set (255px)', 9],
+    ['Set on the item (255px)', 9],
   ]);
   // The one value the engine starts at.
   expect((within(unset).getByLabelText('Letter spacing') as HTMLInputElement).placeholder).toBe(
@@ -41,11 +41,12 @@ it('shows a value from each place, and a set field without a source', () => {
     style,
     style,
     `${style} (blue)`,
+    `${style} (each side has its own border)`,
     'Inherited from the level above',
     'Inherited from the level above',
   ]);
   // The size and the lines are set there.
-  expect(sources(set)).toHaveLength(5);
+  expect(sources(set)).toHaveLength(6);
   const boxes = (panel: HTMLElement) =>
     (within(panel).getAllByRole('checkbox') as HTMLInputElement[]).map((box) => box.checked);
   expect([boxes(unset), boxes(set)]).toEqual([

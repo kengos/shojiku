@@ -819,7 +819,8 @@ platform binaries.
   A line width over 1000 used to be written as 1000; now the field goes back to
   its last value. Picking "Solid" for a line writes it, where it used to remove
   the setting; × removes it. An outline with a width for each side no longer
-  shows the top one: the row says that it cannot be changed there. A value the
+  shows the top one: the row says that each side has its own, and names the style
+  where it comes from one. A value the
   Designer cannot edit, such as an opacity of 4 or a line width of 2000, is no
   longer in a field: the row says so, and × removes it. A setting in the file
   that has no effect there, such as a border type on an ellipse, shows its value,

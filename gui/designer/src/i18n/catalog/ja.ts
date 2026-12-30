@@ -1407,6 +1407,7 @@ export const ja: LanguageCatalog = {
       '親からの相対位置です。数値だけならポイント、100% と書けば親の端まで届きます。ずらしは pt の数値のみで指定します（mm 不可）。Y はプラスで下へ動きます。',
     'panel.effective.jump': '文書設定へ',
     'panel.source.unread': '{source}（{value}）',
+    'panel.source.sides': '{source}（上下左右で別々の枠線）',
     'panel.source.open': '{source}、{place}',
     'panel.doc.localeCurrency': 'ロケール・通貨',
     'pageSetup.title': 'ページ設定',

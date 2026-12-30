@@ -1392,6 +1392,7 @@ export const en: LanguageCatalog = {
       'Relative to the parent. A plain number is points; you can also write 100% to reach the parent’s edge. Offsets move an attached end in points only (not mm); positive Y moves down.',
     'panel.effective.jump': 'Document settings',
     'panel.source.unread': '{source} ({value})',
+    'panel.source.sides': '{source} (each side has its own border)',
     'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'Locale & currency',
     'pageSetup.title': 'Page setup',

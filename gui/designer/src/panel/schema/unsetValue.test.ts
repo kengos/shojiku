@@ -34,6 +34,7 @@ const BREAK = field('autoPageBreak', { kind: 'boolean' }, true);
 const COLOUR = field('color', { kind: 'color' }, '#000000');
 const RADIUS = field('borderRadius', { kind: 'length', bounds: {}, units: ['pt'] });
 const SIZE = field('fontSize', { kind: 'length', bounds: {}, units: ['pt'] }, 10);
+const WIDTH = field('borderWidth', { kind: 'number', bounds: {} }, 0);
 const DECORATION = COMPOSITES.get('TextDecoration') as Widget;
 const COMBINED = COMPOSITES.get('TextCombineUpright') as Widget;
 
@@ -141,6 +142,17 @@ describe('on an item', () => {
       source,
       unread: 'overline',
     });
+  });
+
+  it('is a value by side, not the initial one, where a style has one for each side', () => {
+    expect(unsetValue(WIDTH, MEASURE, styled({ borderWidth: { top: 3 } }))).toEqual({
+      shown: undefined,
+      placeholder: undefined,
+      source,
+      unread: undefined,
+      bySide: true,
+    });
+    expect(unsetValue(WIDTH, MEASURE, styled({ borderWidth: 3 })).bySide).toBeUndefined();
   });
 
   it('is the initial value, with no source, where nothing in the document sets the key', () => {

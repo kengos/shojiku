@@ -18,6 +18,9 @@ export interface UnsetValue {
   readonly source: ValueSource | null;
   /** The value as written, where the control has no display for it. */
   readonly unread: string | undefined;
+  /** The value is one for each side of a box: there is none to show or to step
+   * from, and it is not "unset" (`EffectiveValue`). */
+  readonly bySide?: true;
 }
 
 /** The initial value as text, the form the cascade gives a value in. */
@@ -47,7 +50,7 @@ export function unsetValue(
   widget: Pick<Widget, 'decode' | 'drawsUnsetAs' | 'placeholder'>,
   unset: SchemaContext['unset'],
 ): UnsetValue {
-  const { value, source } = valueWithoutKey(field, unset);
+  const { value, source, bySide } = valueWithoutKey(field, unset);
   const display = value === '' ? null : widget.decode(wireOf(field, value));
   // A control with no unset state of its own draws one on every surface.
   const hidden = unset === 'blank' && widget.drawsUnsetAs === undefined;
@@ -57,5 +60,6 @@ export function unsetValue(
     placeholder: widget.placeholder && shown !== undefined ? String(shown) : undefined,
     source,
     unread: value !== '' && display === null ? value : undefined,
+    bySide,
   };
 }

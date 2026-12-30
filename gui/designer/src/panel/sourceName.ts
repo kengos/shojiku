@@ -19,9 +19,16 @@ export function sourceName(t: Translate, source: ValueSource): string {
     : t(WORDS[source.kind]);
 }
 
-/** The source of a value, with the value as written (`unread`) where the field
- * cannot show it. */
-export function sourceText(t: Translate, source: ValueSource, unread?: string): string {
-  const name = sourceName(t, source);
-  return unread === undefined ? name : t('panel.source.unread', { source: name, value: unread });
+/** The source of a value, with what the field cannot show of it: the value as
+ * written (`unread`), or that it is one for each side of a box. */
+export function sourceText(
+  t: Translate,
+  value: ValueSource,
+  { unread, bySide }: { readonly unread?: string; readonly bySide?: true },
+): string {
+  const source = sourceName(t, value);
+  if (bySide) {
+    return t('panel.source.sides', { source });
+  }
+  return unread === undefined ? source : t('panel.source.unread', { source, value: unread });
 }

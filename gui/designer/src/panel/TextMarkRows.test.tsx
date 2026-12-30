@@ -32,6 +32,7 @@ function Harness({ text, ...props }: PanelProps) {
 const source = (mark: string, style = '') =>
   `styles:
   bold: { borderWidth: 3 }
+  sides: { borderWidth: { top: 3 }, borderColor: { top: "#ff0000" } }
 ${flowDocument(`{ type: text, text: a, mark: ${mark}${style} }`)}`;
 
 function open(text: string, capabilities?: readonly string[]) {
@@ -78,6 +79,21 @@ it('reads the circle’s own style and named styles, not the text’s', () => {
   expect(field('Border width').placeholder).toBe('3');
   fireEvent.click(screen.getByRole('button', { name: /^From style "bold"/ }));
   expect(onNavigateDefaults).toHaveBeenCalledWith('styles');
+});
+
+it('says that a named style gives each side a border, and does not step from it', () => {
+  open(source('{ styleNames: [sides] }'));
+  const said = 'From style "sides" (each side has its own border)';
+  expect(field('Border width').placeholder).toBe('');
+  expect(screen.getAllByText(said)).toHaveLength(2);
+  const color = screen.getByRole('group', { name: 'Border color', description: said });
+  expect(within(color).queryByText('Not set')).toBeNull();
+  for (const step of ['Increase', 'Decrease']) {
+    const button = screen.getByRole('button', { name: `${step} Border width` });
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+  }
+  type('Border width', '2');
+  expect(doc()).toBe(source('{ styleNames: [ sides ], style: { borderWidth: 2 } }'));
 });
 
 it('has a row for a key the engine added to the circle', () => {

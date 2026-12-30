@@ -18,6 +18,8 @@ export interface ValueInEffect {
   readonly value: string;
   /** `null` where nothing in the document made the value. */
   readonly source: ValueSource | null;
+  /** The value is one for each side of a box, which is no text (`EffectiveValue`). */
+  readonly bySide?: true;
 }
 
 /** The place an origin names; `styleName` is the named style of `style`. */
@@ -58,12 +60,15 @@ export function cascadeOr<T extends Cascade>(below: T, initial: string): T {
 /** `effective` with `cascadeOr` under the place's own value. */
 export function withInitial(effective: EffectiveValue, initial: string): EffectiveValue {
   const shown = cascadeOr(effective, initial);
-  return shown.own === '' ? { ...shown, value: shown.cascade, origin: shown.cascadeOrigin } : shown;
+  // Not by `own === ''`: a value by side of the place's own is `''` too.
+  return shown.origin !== 'own'
+    ? { ...shown, value: shown.cascade, origin: shown.cascadeOrigin }
+    : shown;
 }
 
 /** What removing the item's own value leaves. `initial`: the value the engine
  * starts the key at. */
 export function valueInEffect(effective: EffectiveValue, initial: string): ValueInEffect {
   const shown = cascadeOr(effective, initial);
-  return { value: shown.cascade, source: sourceOf(shown) };
+  return { value: shown.cascade, source: sourceOf(shown), bySide: shown.cascadeBySide };
 }

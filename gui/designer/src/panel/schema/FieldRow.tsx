@@ -59,7 +59,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   }
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.
-    return <ReadOnlyRow label={label} sides={isBySide(field.spec, value)} action={action} />;
+    return <ReadOnlyRow label={label} sides={isBySide(value, () => field.spec)} action={action} />;
   }
   const help = context.help?.(field.key);
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
@@ -96,6 +96,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
           describedBy={describedBy}
           shown={shown}
           unset={unset.shown}
+          bySide={unset.bySide}
           context={context}
           onShown={onShown}
         />

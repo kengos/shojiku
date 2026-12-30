@@ -126,6 +126,22 @@ describe('an unset field', () => {
     ]);
   });
 
+  it('leaves a choice empty over one for each side, and says so', () => {
+    render(
+      <ItemHost
+        source={source({ named: ['borderStyle: { top: dashed }'] })}
+        fields={fields('borderStyle')}
+      />,
+    );
+    const kind = screen.getByLabelText('Border type') as HTMLSelectElement;
+    expect([kind.value, kind.options[0].textContent]).toEqual(['', '']);
+    expect(described('Border type')).toBe('From style "s" (each side has its own border)');
+    fireEvent.change(kind, { target: { value: 'dotted' } });
+    expect(kind.value).toBe('dotted');
+    // The note has gone, so the row that removes the value says what it does.
+    expect(kind.options[0].textContent).toBe('Not set');
+  });
+
   it('shows a value the engine starts at, and names no source', () => {
     render(
       <ItemHost

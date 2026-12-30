@@ -16,7 +16,9 @@ afterEach(restoreCatalog);
 
 const STYLES = `styles:
   bold: { borderWidth: 3, borderColor: "#112233" }
-  sides: { borderWidth: { top: 3 } }
+  sides: { borderWidth: { top: 3 }, borderColor: { top: "#ff0000" } }
+  rule: { borderWidth: { bottom: 1 } }
+  red: { borderColor: { top: "#ff0000" } }
 `;
 
 interface PanelProps {
@@ -84,7 +86,7 @@ function type(name: string, text: string) {
 
 describe.each(['ellipse', 'checkbox'])('%s', (name) => {
   const item = (style = '', names = '') =>
-    `{ type: ${name}${names === '' ? '' : `, styleNames: [${names}]`}${
+    `{ type: ${name}${names === '' ? '' : `, styleNames: [ ${names} ]`}${
       style === '' ? '' : `, style: { ${style} }`
     } }`;
 
@@ -124,10 +126,56 @@ describe.each(['ellipse', 'checkbox'])('%s', (name) => {
     expect(onNavigateDefaults).toHaveBeenCalledWith('styles');
   });
 
-  it('names the style alone where it gives each side a width', () => {
-    open(item('', 'sides'));
-    expect(field('Border width').placeholder).toBe('');
-    expect(screen.getByText('From style "sides"')).toBeTruthy();
+  it('says that a named style gives each side a border, on the rows and while closed', () => {
+    const { closed, onNavigateDefaults } = open(item('', 'sides'));
+    const said = 'From style "sides" (each side has its own border)';
+    expect(closed[0]).toEqual(['Fill and border', said]);
+    expect([field('Border width').value, field('Border width').placeholder]).toEqual(['', '']);
+    expect(screen.getAllByText(said)).toHaveLength(2);
+    const color = screen.getByRole('group', { name: 'Border color', description: said });
+    expect(within(color).queryByText('Not set')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: `${said}, Document settings` })[0]);
+    expect(onNavigateDefaults).toHaveBeenCalledWith('styles');
+  });
+
+  it('does not step from a width by side, and writes the one typed', () => {
+    open(item('', 'rule'));
+    const steps = () =>
+      ['Increase', 'Decrease'].map(
+        (step) =>
+          (screen.getByRole('button', { name: `${step} Border width` }) as HTMLButtonElement)
+            .disabled,
+      );
+    expect(steps()).toEqual([true, true]);
+    type('Border width', '2');
+    expect(doc()).toBe(source(item('borderWidth: 2', 'rule')));
+    expect(steps()).toEqual([false, false]);
+    press('Increase Border width');
+    expect(doc()).toBe(source(item('borderWidth: 2.5', 'rule')));
+  });
+
+  it('shows the color picked over one by side', () => {
+    open(item('borderColor: "#112233"', 'red'));
+    expect(group('Border color').getByText('#112233')).toBeTruthy();
+    expect(screen.queryByText(/each side has its own/)).toBeNull();
+  });
+
+  it.each([
+    [
+      'borderColor: "#112233"',
+      'rule',
+      '#112233 · From style "rule" (each side has its own border)',
+    ],
+    [
+      'backgroundColor: "#eeeeee"',
+      'rule, red',
+      'From style "rule" (each side has its own border) · ' +
+        'From style "red" (each side has its own border) · Fill #eeeeee',
+    ],
+    ['borderWidth: 2', 'sides', '2pt · From style "sides" (each side has its own border)'],
+    ['borderWidth: 2, borderColor: "#112233"', 'sides', '2pt · #112233'],
+  ])('says each value by side once while closed: %s in %s', (style, names, summary) => {
+    expect(open(item(style, names)).closed[0][1]).toBe(summary);
   });
 
   it('does not show one side of a width by side, and × removes it', () => {

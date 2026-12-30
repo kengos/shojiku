@@ -917,7 +917,9 @@ table, `defaults` is `defaults.style`. A name it does not know stops the
 search, and the control shows no value and no source rather than a wrong one.
 Under the last layer is what the engine starts the key at.
 `toolbar/effective.ts` resolves one key over that; both go if inspect ever
-carries resolved style. Where a value comes from is said beside it — the
+carries resolved style. A border value given for each side is no one value: a
+place without a picture of a border says that each side has its own and where
+that comes from, never "not set". Where a value comes from is said beside it — the
 style "name", the header row, the body rows, the table, the level above, the
 document defaults — as a tooltip in the toolbar and a line under the control in
 the panel. `alternateStyle` (the zebra) is in no list, and a row-condition rule
@@ -955,7 +957,7 @@ an existing map → a targeted leaf op (untouched sides byte-exact), a
 0-width override to turn off a style-inherited border — resolved
 GUI-side by the dedicated map-aware `panel/borderModel` and authored by
 `panel/borderOps` (the generic
-`display()` cascade flattens a map to unset). Line style is solid/double
+`display()` cascade has no text for a map). Line style is solid/double
 (the engine's set — solid / double / dashed / dotted, the patterned
 pair gated on the engine advertising them); a `table` map
 draws the outer frame only (noted in the editor). In the same pass,

@@ -15,6 +15,8 @@ export interface UnsetSaid {
   readonly source: ValueSource | null;
   /** The value as written, where the control cannot show it. */
   readonly unread: string | undefined;
+  /** The value is one for each side of a box. */
+  readonly bySide?: true;
   /** Say that the key is not set, on a control that looks the same with the
    * value it shows written out. */
   readonly notSet?: boolean;
@@ -31,7 +33,7 @@ export function hasVisibleNote({ source, notSet = false }: UnsetSaid): boolean {
 }
 
 export function UnsetNote({
-  said: { placeholder, source, unread, notSet = false },
+  said: { placeholder, source, unread, bySide, notSet = false },
   onSource,
 }: {
   readonly said: UnsetSaid;
@@ -44,7 +46,9 @@ export function UnsetNote({
       {placeholder === undefined ? null : (
         <p className="sr-only">{t('panel.schema.unsetValue', { value: placeholder })}</p>
       )}
-      {source === null ? null : <SourceLine source={source} unread={unread} onOpen={onSource} />}
+      {source === null ? null : (
+        <SourceLine source={source} unread={unread} bySide={bySide} onOpen={onSource} />
+      )}
       {notSet ? <p className="m-0 mt-0.5 text-sm text-muted">{t('color.unset')}</p> : null}
     </div>
   );

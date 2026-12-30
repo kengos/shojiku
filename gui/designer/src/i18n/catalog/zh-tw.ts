@@ -1295,6 +1295,7 @@ export const zhTw: LanguageCatalog = {
       '相對於父元素。純數字表示點；也可以寫 100% 以延伸至父元素邊緣。偏移只接受點數（不支援 mm）；Y 為正時向下移動。',
     'panel.effective.jump': '前往文件設定',
     'panel.source.unread': '{source}（{value}）',
+    'panel.source.sides': '{source}（四個邊分別設定）',
     'panel.source.open': '{source}，{place}',
     'panel.doc.localeCurrency': '地區與貨幣',
     'pageSetup.title': '頁面設定',

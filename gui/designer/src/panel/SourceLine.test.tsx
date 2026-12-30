@@ -38,6 +38,13 @@ describe('SourceLine', () => {
     expect(screen.getByText('From style "見出し" (blue)')).toBeTruthy();
   });
 
+  it('says that the value is one for each side', () => {
+    draw({ source: { kind: 'row' }, bySide: true });
+    expect(
+      screen.getByText("From the body rows' settings (each side has its own border)"),
+    ).toBeTruthy();
+  });
+
   it('opens the part of the document settings that edits a style or the defaults', () => {
     const onOpen = vi.fn();
     draw({ source: STYLE, onOpen });

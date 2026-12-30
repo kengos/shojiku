@@ -33,9 +33,11 @@ export function styleValue(key: string, raw: unknown): string {
 
 /** Whether a value of a key is one for each side of a box: a map, on a key that
  * also takes one value for all four. No control for the one value can show it, and
- * it is no text (`styleValue`), so it is a state of its own and not "unset". */
-export function isBySide(spec: FieldSpec, raw: unknown): boolean {
-  return spec.kind === 'sides' && record(raw) !== undefined;
+ * it is no text (`styleValue`), so it is a state of its own and not "unset". `spec`
+ * is what the key catalog says of the key, asked only over a map: few values are
+ * one. */
+export function isBySide(raw: unknown, spec: () => FieldSpec | undefined): boolean {
+  return record(raw) !== undefined && spec()?.kind === 'sides';
 }
 
 function stringList(value: unknown): string[] {

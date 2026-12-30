@@ -61,8 +61,8 @@ function TextControl({ controlId, describedBy, shown = '', unset, onShown }: Wid
 
 /** A colour from the swatch picker, named in words beside the chip; unset, the one it
  * renders with. `label` names the swatch button. */
-function ColorControl({ label, unset = '', shown = unset, onShown }: WidgetProps) {
-  return <ColorValue label={label} value={shown as string} onCommit={onShown} />;
+function ColorControl({ label, unset = '', shown = unset, bySide, onShown }: WidgetProps) {
+  return <ColorValue label={label} value={shown as string} bySide={bySide} onCommit={onShown} />;
 }
 
 /** The checkbox alone, without its label. */

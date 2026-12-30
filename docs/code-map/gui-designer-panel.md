@@ -1037,12 +1037,15 @@ presence is not a text binding.
   `t(…)`. Carries a positive control, because a sweep asserting an EMPTY list
   passes when the matcher accepts everything.
 - `panel/valueInEffect.ts` (pure) — `valueInEffect(effective, initial)` →
-  `{ value, source }`: what removing the item's own value leaves, and the place in
+  `{ value, source, bySide }`: what removing the item's own value leaves, and the place in
   the document that made it (`style` with its name / `header` / `row` / `table` /
   `container` / `document`; `null` for a value of the engine or one that cannot
   be told); `sourceOf(effective)` is the place alone; `cascadeOr` / `withInitial`
   put the engine's initial value under a resolved one. `panel/sourceName.ts` is
-  the place in words, shared with the toolbar's tooltip.
+  the place in words, shared with the toolbar's tooltip, and `sourceText`, the
+  sentence with what the field cannot show: the value as written (`unread`), or
+  that each side has its own (`bySide`); the source line and a closed section
+  (`styleSectionSummary`) say the same one.
   `panel/SourceLine.tsx` draws the source: a
   button to the document settings for a style and the defaults
   (`DefaultsSection`, `hooks/useDocViews.ts`), text for the others.
@@ -1266,7 +1269,7 @@ presence is not a text binding.
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
   summaries `ItemDecorationSections` uses too, and `strokeSummary` for the one
   outline of a line or a form mark, a named style's included (of a line, every
-  key it sets: `settingWord`); where a row of the section says
+  key it sets: `settingWord`; a value by side as its source line says it); where a row of the section says
   that its value cannot be shown (`hasUnshown`), so does the closed section.
 - `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
@@ -2487,11 +2490,14 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `controlId` and `describedBy`). `placeholder` marks a control that draws
   `unset` as its placeholder.
 - `schema/unsetValue.ts` (pure) — `unsetValue(field, widget, unset)` →
-  `{ shown, placeholder, source, unread }`, worked out once per row by `FieldRow`
+  `{ shown, placeholder, source, unread, bySide }`, worked out once per row by `FieldRow`
   for the control, `fieldChange` and the note: the initial value or
   `valueInEffect`'s, through the widget's `decode` (an on/off key's `'true'` /
   `'false'` first becomes its boolean). `unread` = the text `decode` has no
   display for (a style's `color: blue`), which the source line writes out.
+  `bySide` = the value is one for each side: a control draws nothing for it (no
+  placeholder, no words beside the chip, an empty unset row), and its ▲▼ are
+  disabled until a value is typed.
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
   widget. `sides` takes its one-value arm's control (`editedField`), a
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /
@@ -2502,7 +2508,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   to the read-only row, while the reversed two-line decoration and
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its
-  initial. `schema/scalarControls.tsx` holds the select
+  initial. `schema/noneLabel.ts` is what a select's unset row reads.
+  `schema/scalarControls.tsx` holds the select
   (the values the engine takes: `offeredValues` of the spec's `choice`;
   `withAuthored`, `choiceWord`; any string decodes), text and
   the data-key and format pickers (`lineText` / `textEntry`; `widgetFor`
