@@ -2498,6 +2498,9 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   key (1 for a key not listed): the one table for the catalog-driven rows, the
   border pen and the letter spacing, size and line height rows. `opacity` has
   its own (`textLookOps.OPACITY_STEP`).
+- `schema/boundedStep.ts` (pure) — `boundedStart(start, bounds)`: where a ▲▼
+  click on a value below its range begins, at the lower bound (a bound of 0
+  keeps the start's unit).
 - `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
   number: `measureStep` (where it starts and what it leaves in the field) over
   `steppedMeasure` (moved by `stepOf` the key, unit kept, not past a bound,
@@ -2554,7 +2557,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   hint where its `unit` is `pt`, both encoded under the
   catalog's bounds, an unset one stepping from its placeholder, else the
   catalog initial, else 0, and from the lower bound where that is higher
-  (`schema/measureStep.ts`: a bound of 0 keeps the start's unit); an empty length or
+  (`schema/measureStep.ts`); an empty length or
   percentage keeps its badge, `unitWhenEmpty`; the fraction shown as % through `opacityPercent` /
   `fractionFromPercent`).
 - `schema/composites.tsx` — `COMPOSITES`, keyed by `$defs` name, VALUE-IN /

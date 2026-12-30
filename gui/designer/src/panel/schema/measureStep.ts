@@ -4,24 +4,16 @@
 import type { CatalogField, FieldBounds } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../../canvas/lengths';
 import { stepNumeral } from '../model';
+import { boundedStart } from './boundedStep';
 import { inBounds } from './entries';
 import { scalarText } from './fieldEdit';
 import type { SpecOf } from './scalarControls';
 import { stepOf } from './steps';
 
 /** Where the ▲▼ start: the value the field shows, its placeholder included, else
- * the catalog's initial value, else 0. A start below the lower bound moves up to
- * the bound: to 0 in the start's own unit where the bound is 0, else to the bound
- * as a bare number, since a bound is in pt. One the ▲▼ cannot read, such as
- * `2em`, stays as it is. */
+ * the catalog's initial value, else 0; moved into the bounds (`boundedStart`). */
 function stepStart(shownText: string | undefined, { initial }: CatalogField, bounds: FieldBounds) {
-  const start = shownText ?? scalarText(initial) ?? '0';
-  const lowest = bounds.minimum ?? bounds.exclusiveMinimum;
-  const length = readLength(start);
-  if (length === null || lowest === undefined || length.pt >= lowest) {
-    return start;
-  }
-  return lowest === 0 && length.unit !== null ? `0${length.unit}` : String(lowest);
+  return boundedStart(shownText ?? scalarText(initial) ?? '0', bounds);
 }
 
 /** A bare number or a `pt` length moved by `by` points, with every decimal it was
