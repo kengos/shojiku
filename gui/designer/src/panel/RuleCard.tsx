@@ -11,7 +11,7 @@ import { IconButton } from '../ui/Button';
 import { IconChevronDown, IconChevronUp, IconGrip, IconTrash } from '../ui/icons';
 import type { PickerOption } from './pickerModel';
 import type { RowConditionRow } from './rowConditionsModel';
-import { MAX_ROW_CONDITIONS } from './ruleOrder';
+import { maxRowConditions } from './ruleOrder';
 import { StyleChips } from './ruleStyleChips';
 import { ruleSummary } from './ruleSummary';
 import type { RuleDrag } from './useRuleDrag';
@@ -108,7 +108,7 @@ export function RuleCard({ rule, picked, place, actions, drag }: RuleCardProps) 
       <StyleChips rule={rule} />
       {place.applied ? null : (
         <p className="mx-2 mt-0 mb-1.5 text-muted text-xs">
-          {t('panel.rowConditions.overCap', { max: MAX_ROW_CONDITIONS })}
+          {t('panel.rowConditions.overCap', { max: maxRowConditions() })}
         </p>
       )}
       <span className="sr-only">{`${display + 1}`}</span>

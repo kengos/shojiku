@@ -1,10 +1,7 @@
-// @vitest-environment node
-//
 // The n-up grid model: what the panel reads off a `repeat` (hostile shapes
 // included) and every op its controls can author — and every value they must
-// refuse. The sheet cap is pinned to the engine's own constant.
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+// refuse.
+
 import { describe, expect, it } from 'vitest';
 import {
   countSteppable,
@@ -14,7 +11,6 @@ import {
   gridCountStepOp,
   gridGapOp,
   gridGapStepOp,
-  MAX_CELLS_PER_SHEET,
   newPageOp,
   readRepeatGrid,
 } from './repeatGrid';
@@ -137,10 +133,17 @@ describe('gridCountStepOp', () => {
   });
 
   it('reports which counts the ▲▼ can act on', () => {
-    expect(countSteppable('')).toBe(true);
-    expect(countSteppable('3')).toBe(true);
-    expect(countSteppable('0')).toBe(false);
-    expect(countSteppable('2.5')).toBe(false);
+    expect(countSteppable('columns', '')).toBe(true);
+    expect(countSteppable('columns', '3')).toBe(true);
+    expect(countSteppable('columns', '0')).toBe(false);
+    expect(countSteppable('columns', '2.5')).toBe(false);
+  });
+
+  it('brings a count past its largest value back', () => {
+    expect(countSteppable('columns', '65')).toBe(true);
+    expect(gridCountStepOp(P, 'columns', '65', -1, '')).toMatchObject({ value: 64 });
+    // The other axis leaves no room while it is past the cap itself.
+    expect(gridCountOp(P, 'rows', '1', '65')).toBeNull();
   });
 });
 
@@ -228,18 +231,5 @@ describe('the other grid ops', () => {
       value: true,
     });
     expect(cutMarksOp(P, false)).toEqual({ op: 'removeKey', path: P, keys: ['cutMarks'] });
-  });
-});
-
-describe('the sheet cap stays pinned to the engine', () => {
-  it('equals MAX_IMPOSITION_PER_PAGE in imposition.rs', () => {
-    const src = readFileSync(
-      fileURLToPath(new URL('../../../../engine/core/src/template/imposition.rs', import.meta.url)),
-      'utf8',
-    );
-    const found = /pub const MAX_IMPOSITION_PER_PAGE: usize = (\d+);/.exec(src);
-    // The control: a regex that stopped matching must fail, not compare to nothing.
-    expect(found).not.toBeNull();
-    expect(Number(found?.[1])).toBe(MAX_CELLS_PER_SHEET);
   });
 });

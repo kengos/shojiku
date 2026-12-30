@@ -14,24 +14,27 @@
 // container where a scalar belongs, or a read that throws all degrade to the
 // engine's defaults — never a throw.
 
-import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
+import { enumValues, keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
+import { mostCells } from './engineBounds';
 import { shapeDefault, shapeFlag } from './engineDefaults';
 import { display } from './itemView';
 import { MAX_GAP_PT } from './layoutOps';
 import { lengthOp, plainTextOp } from './model';
+import { countEntry } from './schema/entries';
 
 /** The engine capability keys the two newer controls are gated on: an engine
  * without them parse-rejects the key. */
 export const BREAK_BEFORE_CAPABILITY = 'repeat.breakBefore';
 export const CUT_MARKS_CAPABILITY = 'repeat.cutMarks';
 
-/** Cells one sheet may hold — the engine's `MAX_IMPOSITION_PER_PAGE`, which
- * clamps a larger grid with `imposition_grid_clamped`. Mirrored rather than
- * approached: a count the engine would clamp is a count the panel refuses. The
- * drift guard is this module's suite. */
-export const MAX_CELLS_PER_SHEET = 64;
+/** Cells one sheet may hold. The engine clamps a larger grid
+ * (`imposition_grid_clamped`), so a count it would clamp is a count the panel
+ * refuses. */
+export function maxCellsPerSheet(): number {
+  return mostCells('GridSpec');
+}
 
 export const GRID_COUNT_KEYS = ['columns', 'rows'] as const;
 export const GRID_GAP_KEYS = ['columnGap', 'rowGap'] as const;
@@ -96,22 +99,17 @@ export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
   };
 }
 
-/** A whole number of cells ≥ 1, or `null` for any other text (an empty one
- * included). */
-function readCount(raw: string): number | null {
-  const value = Number(raw);
-  return Number.isInteger(value) && value >= 1 ? value : null;
-}
-
 /** A count's effective value: the engine's default when unset, `null` when the
- * authored text is not a count. */
+ * authored text is not a count. One past its largest value is a count still: ▼
+ * can bring it back, and it leaves the other axis no room. */
 function effectiveCount(key: GridCountKey, raw: string): number | null {
-  return readCount(raw.trim() === '' ? defaultCount(key) : raw);
+  const { minimum } = keyBounds('GridSpec', key);
+  return countEntry(raw.trim() === '' ? defaultCount(key) : raw, { minimum });
 }
 
 /** A columns/rows edit. Empty CLEARS the key (the engine's default). A value that is
- * not a whole number ≥ 1, or that would make the sheet hold more than
- * `MAX_CELLS_PER_SHEET` cells alongside the OTHER axis as authored, authors
+ * not a whole number in the key's own range, or that would make the sheet hold
+ * more than `maxCellsPerSheet` cells alongside the OTHER axis as authored, authors
  * nothing — the field reseeds. */
 export function gridCountOp(
   path: string,
@@ -123,17 +121,17 @@ export function gridCountOp(
   if (raw.trim() === '') {
     return { op: 'removeKey', path, keys };
   }
-  const value = readCount(raw);
+  const value = countEntry(raw, keyBounds('GridSpec', key));
   const across = effectiveCount(key === 'columns' ? 'rows' : 'columns', other) ?? 1;
-  if (value === null || value * across > MAX_CELLS_PER_SHEET) {
+  if (value === null || value * across > maxCellsPerSheet()) {
     return null;
   }
   return { op: 'setScalar', path, keys, value };
 }
 
 /** Whether a count's ▲▼ can act: it is unset, or a readable count. */
-export function countSteppable(current: string): boolean {
-  return current.trim() === '' || readCount(current) !== null;
+export function countSteppable(key: GridCountKey, current: string): boolean {
+  return effectiveCount(key, current) !== null;
 }
 
 /** Step a count by one whole cell from its EFFECTIVE value (unset steps from

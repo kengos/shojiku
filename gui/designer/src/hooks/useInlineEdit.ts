@@ -150,7 +150,7 @@ export function useInlineEdit({
       // bumps the revision, which would put an empty step on the undo stack.
       //
       // A REFUSED batch leaves the editor OPEN. `MAX_BATCH_OPS` is 256 and
-      // `MAX_SPANS` is also 256, and a fragment can carry several writes — so a
+      // `maxSpans` is also 256, and a fragment can carry several writes — so a
       // reformat of a large document really can exceed the cap, and clearing
       // `editing` there would unmount the surface and take the reader's typing
       // with it, silently. Staying open keeps the words on screen: the surface

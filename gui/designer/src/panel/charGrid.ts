@@ -12,11 +12,12 @@
 // container where a scalar belongs, or a read that throws all degrade to
 // UNSET — never a throw, never a partial object with holes.
 
-import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
+import { enumValues, keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { lengthOp, plainTextOp, stepValueOp } from './model';
+import { countEntry } from './schema/entries';
 
 /** The item type this section edits. */
 export const CHAR_GRID_TYPE = 'char_grid';
@@ -68,23 +69,16 @@ export function readCharGrid(read: ReadFn, path: string): CharGridView {
   };
 }
 
-/** The largest count worth authoring. `charsPerLine × lines` is clamped to
- * 4096 cells at layout (`char_grid_clamped`), so a single dimension past that
- * can never take effect — and a `usize` field must not be handed a value that
- * cannot round-trip. */
-export const MAX_GRID_COUNT = 4096;
-
 /** A cell/line COUNT edit. NOT the shared `numberOp`: `charsPerLine` and
  * `lines` are REQUIRED, non-optional `usize` fields on the wire
  * (`CharGridSpec`), so the usual "empty clears the key" rule would author a
- * template the engine cannot parse. Empty, non-integer, below 1 or past the
- * layout cap therefore author NOTHING — the field simply reseeds. */
+ * template the engine cannot parse. Empty, non-integer or outside the
+ * key's own range therefore author NOTHING — the field simply reseeds. The two
+ * counts are checked one by one: a pair whose product the engine clamps
+ * (`char_grid_clamped`) is written. */
 export function countOp(path: string, key: GridCountKey, raw: string): Op | null {
-  const value = Number(raw.trim());
-  if (raw.trim() === '' || !Number.isInteger(value) || value < 1 || value > MAX_GRID_COUNT) {
-    return null;
-  }
-  return { op: 'setScalar', path, keys: ['grid', key], value };
+  const value = countEntry(raw, keyBounds('CharGridSpec', key));
+  return value === null ? null : { op: 'setScalar', path, keys: ['grid', key], value };
 }
 
 /** Step a count by one whole cell, through the same guard — so `▼` cannot walk
@@ -95,20 +89,23 @@ export function countStepOp(
   current: string,
   dir: number,
 ): Op | null {
-  // `Number('')` is 0, not NaN — without the steppable check an EMPTY field
-  // would step to 1 and author a count the author never typed. The ▲▼ are
-  // disabled in that state, so this only fires on a mid-render race, which is
-  // exactly when it must not author.
-  if (!countSteppable(current)) {
-    return null;
-  }
-  return countOp(path, key, String(Number(current.trim()) + dir));
+  // An EMPTY field must not step to 1 and author a count the author never typed.
+  // The ▲▼ are disabled in that state, so this only fires on a mid-render race,
+  // which is exactly when it must not author.
+  const value = steppedFrom(key, current);
+  return value === null ? null : countOp(path, key, String(value + dir));
+}
+
+/** The count the ▲▼ move, `null` where they cannot act. A count past its largest
+ * value is one: ▼ can bring it back. */
+function steppedFrom(key: GridCountKey, current: string): number | null {
+  const { minimum } = keyBounds('CharGridSpec', key);
+  return countEntry(current, { minimum });
 }
 
 /** Whether a count is in a state the ▲▼ can act on. */
-export function countSteppable(current: string): boolean {
-  const value = Number(current.trim());
-  return current.trim() !== '' && Number.isInteger(value) && value >= 1;
+export function countSteppable(key: GridCountKey, current: string): boolean {
+  return steppedFrom(key, current) !== null;
 }
 
 /** A grid LENGTH edit (cell side, line gap, char gap) — unit-preserving, and

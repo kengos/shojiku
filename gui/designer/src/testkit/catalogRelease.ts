@@ -1,0 +1,52 @@
+// The key catalog as another engine release would write it: a suite changes what
+// a keyword says and every read of the catalog follows, so a control that keeps
+// a number of its own shows. Only a value the catalog already states can be
+// changed, which keeps a misspelled place from testing nothing.
+//
+// Suite substrate, not product code (coverage-excluded like the rest of
+// `testkit/`).
+
+import document from '../../../../engine/authoring/reference/catalog.schema.json';
+
+type Node = Record<string, unknown>;
+type Branches = readonly { readonly properties: { readonly type: { readonly const: string } } }[];
+
+const undo: (() => void)[] = [];
+
+/** One step down: a key of a map, or the branch of a list with that `type:`. */
+function child(node: unknown, step: string): unknown {
+  return Array.isArray(node)
+    ? (node as Branches).find((branch) => branch.properties.type.const === step)
+    : (node as Node | undefined)?.[step];
+}
+
+/** The node of an item type's own key: `itemKey('text', 'spans')`. */
+export function itemKey(type: string, key: string): readonly string[] {
+  return ['Item', 'oneOf', type, 'properties', key];
+}
+
+/** The node of a key of a shape: `shapeKey('RowSpec', 'height')`. */
+export function shapeKey(shape: string, key: string): readonly string[] {
+  return [shape, 'properties', key];
+}
+
+/** Makes the keyword `word` of the node at `place` say `value`, until
+ * `restoreCatalog`. */
+export function releaseCatalog(place: readonly string[], word: string, value: unknown): void {
+  const node = place.reduce<unknown>(child, document.$defs) as Node | undefined;
+  if (node === undefined || !Object.hasOwn(node, word)) {
+    throw new Error(`the catalog states no ${word} at ${place.join('.')}`);
+  }
+  const before = node[word];
+  undo.push(() => {
+    node[word] = before;
+  });
+  node[word] = value;
+}
+
+/** Puts the catalog back; for `afterEach`. */
+export function restoreCatalog(): void {
+  for (const back of undo.splice(0).reverse()) {
+    back();
+  }
+}

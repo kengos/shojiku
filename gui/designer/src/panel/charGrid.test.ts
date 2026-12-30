@@ -14,7 +14,6 @@ import {
   countStepOp,
   countSteppable,
   gridLengthOp,
-  MAX_GRID_COUNT,
   readCharGrid,
   writingModeOp,
 } from './charGrid';
@@ -112,8 +111,8 @@ describe('countOp — a REQUIRED usize key', () => {
     expect(countOp(P, 'lines', 'abc')).toBeNull();
     expect(countOp(P, 'lines', '0')).toBeNull();
     expect(countOp(P, 'lines', '-3')).toBeNull();
-    expect(countOp(P, 'lines', String(MAX_GRID_COUNT + 1))).toBeNull();
-    expect(countOp(P, 'lines', String(MAX_GRID_COUNT))).not.toBeNull();
+    expect(countOp(P, 'lines', '4097')).toBeNull();
+    expect(countOp(P, 'lines', '4096')).not.toBeNull();
   });
 });
 
@@ -131,10 +130,16 @@ describe('countStepOp / countSteppable', () => {
   it('dispatches nothing from an unsteppable current value', () => {
     expect(countStepOp(P, 'lines', '', 1)).toBeNull();
     expect(countStepOp(P, 'lines', '3.5', 1)).toBeNull();
-    expect(countSteppable('')).toBe(false);
-    expect(countSteppable('0')).toBe(false);
-    expect(countSteppable('2.5')).toBe(false);
-    expect(countSteppable('12')).toBe(true);
+    expect(countSteppable('lines', '')).toBe(false);
+    expect(countSteppable('lines', '0')).toBe(false);
+    expect(countSteppable('lines', '2.5')).toBe(false);
+    expect(countSteppable('lines', '12')).toBe(true);
+  });
+
+  it('brings a count past its largest value back, and takes it no further up', () => {
+    expect(countSteppable('lines', '4097')).toBe(true);
+    expect(countStepOp(P, 'lines', '4097', -1)).toMatchObject({ value: 4096 });
+    expect(countStepOp(P, 'lines', '4096', 1)).toBeNull();
   });
 });
 

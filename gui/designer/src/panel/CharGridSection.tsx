@@ -62,7 +62,7 @@ export function CharGridSection({
             key={key}
             label={t(`panel.charGrid.${key}`)}
             value={view[key]}
-            canStep={countSteppable(view[key])}
+            canStep={countSteppable(key, view[key])}
             onCommit={(raw) => dispatch(countOp(path, key, raw))}
             // Stepped through the same guard as a typed value, so `▼` cannot
             // walk a REQUIRED dimension down to zero.

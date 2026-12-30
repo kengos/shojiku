@@ -12,7 +12,7 @@ import { useI18n } from '../i18n/context';
 import { IconButton } from '../ui/Button';
 import { INPUT } from '../ui/chrome';
 import { IconPlus } from '../ui/icons';
-import { addRubyOp, MAX_RUBY_ENTRIES, type RubyRowsContext, rubyAddable } from './rubyModel';
+import { addRubyOp, maxRubyEntries, type RubyRowsContext, rubyAddable } from './rubyModel';
 
 /** An entry input's look, shared with the existing rows (`RubyRows`). */
 export const ENTRY_INPUT = `${INPUT} min-w-0 flex-1`;
@@ -73,7 +73,7 @@ export function AddRow({ ctx }: { readonly ctx: RubyRowsContext }) {
         </IconButton>
       </div>
       {addable ? null : (
-        <p className="mt-1 text-sm text-muted">{t('panel.ruby.full', { max: MAX_RUBY_ENTRIES })}</p>
+        <p className="mt-1 text-sm text-muted">{t('panel.ruby.full', { max: maxRubyEntries() })}</p>
       )}
     </>
   );

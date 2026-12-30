@@ -1226,7 +1226,7 @@ export const en: LanguageCatalog = {
     'panel.repeat.newPage': 'Start on a new page',
     'panel.repeat.cutMarks': 'Draw cut marks',
     'panel.repeat.hint':
-      'One cell per data row, columns × rows to a page (64 at most). What a cell shows is the items listed under this grid in Structure.',
+      'One cell per data row, columns × rows to a page ({max} at most). What a cell shows is the items listed under this grid in Structure.',
     'panel.charGrid.charsPerLine': 'Cells per line',
     'panel.charGrid.lines': 'Lines',
     'panel.charGrid.cellSize': 'Cell size',

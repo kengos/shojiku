@@ -70,6 +70,13 @@ export function numberEntry(raw: string, bounds: FieldBounds): number | null | u
   return Number.isFinite(value) && inBounds(value, bounds) ? unsigned(value) : null;
 }
 
+/** A typed count: a whole number inside the bounds, `null` for anything else.
+ * An empty text is no count either; what it means is the field's own. */
+export function countEntry(raw: string, bounds: FieldBounds): number | null {
+  const value = numberEntry(raw, bounds) ?? null;
+  return Number.isInteger(value) ? value : null;
+}
+
 /** A typed text: empty removes the key, anything else is written as typed. */
 export function textEntry(raw: string): string | undefined {
   return raw.trim() === '' ? undefined : raw;

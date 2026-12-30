@@ -19,22 +19,27 @@
 // WRITE refuses — returns `null`, dispatches nothing — rather than author a value
 // the engine skips with a warning: an empty base or reading
 // (`empty_ruby_entry`), one over the per-entry cap (`ruby_entry_too_long`), an
-// entry past the list cap (`too_many_ruby_entries`). `rubyWire.test.ts` reads
-// both caps from the engine source.
+// entry past the list cap (`too_many_ruby_entries`). Both caps are the key
+// catalog's.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
+import { mostCharacters, mostItems } from './engineBounds';
 import { display } from './itemView';
 
 /** The engine capability an older build lacks — it rejects `ruby` at PARSE. */
 export const RUBY_CAPABILITY = 'text.ruby';
 
-/** `MAX_RUBY_ENTRIES` (engine/core/src/template/ruby.rs). */
-export const MAX_RUBY_ENTRIES = 256;
+/** The most entries a text takes. */
+export function maxRubyEntries(): number {
+  return mostItems('Item.text', 'ruby');
+}
 
-/** `MAX_RUBY_LEN` (engine/core/src/ruby.rs), counted in CHARS — Rust's
- * `chars()`, so one code point each, a surrogate pair included. */
-export const MAX_RUBY_CHARS = 64;
+/** The most characters a base or a reading can have: one number for both, since
+ * the section states it once. */
+export function maxRubyChars(): number {
+  return Math.min(mostCharacters('RubyPair', 'base'), mostCharacters('RubyPair', 'text'));
+}
 
 export type RubyField = 'base' | 'text';
 
@@ -104,12 +109,12 @@ export function readRuby(read: ReadFn, path: string): RubyView {
 /** A base or reading the engine applies: non-empty (verbatim — the engine
  * rejects only the empty string) and within the per-entry char cap. */
 export function rubyStringAccepted(value: string): boolean {
-  return value !== '' && [...value].length <= MAX_RUBY_CHARS;
+  return value !== '' && [...value].length <= maxRubyChars();
 }
 
 /** Whether another entry can be added (the list is readable and under the cap). */
 export function rubyAddable(view: RubyView): boolean {
-  return view.state !== 'unreadable' && view.rows.length < MAX_RUBY_ENTRIES;
+  return view.state !== 'unreadable' && view.rows.length < maxRubyEntries();
 }
 
 /** A new entry, appended (listed order is the match order). An absent list is

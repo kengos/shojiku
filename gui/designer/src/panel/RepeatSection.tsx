@@ -30,6 +30,7 @@ import {
   gridCountStepOp,
   gridGapOp,
   gridGapStepOp,
+  maxCellsPerSheet,
   newPageOp,
   readRepeatGrid,
 } from './repeatGrid';
@@ -75,7 +76,7 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
             value={view[key]}
             // Unset is the engine's own count, and says so.
             placeholder={defaultCount(key)}
-            canStep={countSteppable(view[key])}
+            canStep={countSteppable(key, view[key])}
             inputMode="decimal"
             onCommit={(raw) => dispatch(gridCountOp(path, key, raw, otherOf[key]))}
             onStep={(dir) => dispatch(gridCountStepOp(path, key, view[key], dir, otherOf[key]))}
@@ -121,7 +122,9 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
           onToggle={() => dispatch(cutMarksOp(path, !view.cutMarks))}
         />
       ) : null}
-      <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('panel.repeat.hint')}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-muted">
+        {t('panel.repeat.hint', { max: maxCellsPerSheet() })}
+      </p>
     </section>
   );
 }

@@ -3,7 +3,7 @@
 // a typed numeric entry authors under the catalog's bounds.
 
 import { describe, expect, it } from 'vitest';
-import { inBounds, lengthEntry, numberEntry, textEntry } from './entries';
+import { countEntry, inBounds, lengthEntry, numberEntry, textEntry } from './entries';
 import { fieldEditOp, isSet, sameValue, scalarText, setCount, valueAt } from './fieldEdit';
 
 describe('the edited object', () => {
@@ -69,6 +69,15 @@ describe('fieldEditOp', () => {
 });
 
 describe('numeric entries', () => {
+  it('takes a whole number inside the bounds for a count', () => {
+    const bounds = { minimum: 2, maximum: 9 };
+    expect(countEntry(' 2 ', bounds)).toBe(2);
+    expect(countEntry('9', bounds)).toBe(9);
+    for (const refused of ['', ' ', '1', '10', '2.5', 'abc', '4mm']) {
+      expect(countEntry(refused, bounds), refused).toBeNull();
+    }
+  });
+
   const bounds = { minimum: 0, maximum: 1000 };
   /** The units most lengths take, and those of a letter spacing. */
   const LENGTH = ['pt', 'mm', 'cm', 'in', 'em', 'rem', '%'];

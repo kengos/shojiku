@@ -129,7 +129,7 @@ describe('narrowRuns', () => {
     expect(run).toMatchObject({ kind: 'bound', content: 'k' });
   });
 
-  it('bounds the list at MAX_SPANS, the engine constant', () => {
+  it('bounds the list at the most fragments the engine draws', () => {
     const many = Array.from({ length: 300 }, (_, index) => ({ text: `f${index}` }));
     expect(narrowRuns(many)).toHaveLength(256);
   });

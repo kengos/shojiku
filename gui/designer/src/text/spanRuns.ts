@@ -16,7 +16,7 @@
 // panel names the styles instead.
 
 import { display } from '../panel/itemView';
-import { MAX_SPANS } from '../panel/spansModel';
+import { maxSpans } from '../panel/spansModel';
 import { combineToken } from '../panel/typesettingModel';
 import { record } from '../wire/record';
 
@@ -142,16 +142,16 @@ export function readMarks(style: unknown): RunMarks {
   };
 }
 
-/** The runs of an already-materialized `spans` value. Bounded by `MAX_SPANS`
- * exactly as the panel's list is: the engine applies the first `MAX_SPANS` and
- * warns about the rest, so painting more would show fragments the page does
+/** The runs of an already-materialized `spans` value. Bounded by `maxSpans`
+ * exactly as the panel's list is: the engine applies that many and warns about
+ * the rest, so painting more would show fragments the page does
  * not draw. */
 export function narrowRuns(value: unknown): readonly RunView[] {
   if (!Array.isArray(value)) {
     return [];
   }
   const out: RunView[] = [];
-  for (const [index, entry] of value.slice(0, MAX_SPANS).entries()) {
+  for (const [index, entry] of value.slice(0, maxSpans()).entries()) {
     const span = record(entry);
     if (span === undefined) {
       continue;

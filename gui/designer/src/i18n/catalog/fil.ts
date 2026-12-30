@@ -1019,7 +1019,7 @@ export const fil: LanguageCatalog = {
     'panel.repeat.newPage': 'Magsimula sa bagong pahina',
     'panel.repeat.cutMarks': 'Gumuhit ng mga marka ng pagputol',
     'panel.repeat.hint':
-      'Isang cell para sa bawat row ng data, column × row sa isang pahina (hanggang 64). Ang ipinapakita ng cell ay ang mga item na nakalista sa ilalim ng grid na ito sa Istruktura.',
+      'Isang cell para sa bawat row ng data, column × row sa isang pahina (hanggang {max}). Ang ipinapakita ng cell ay ang mga item na nakalista sa ilalim ng grid na ito sa Istruktura.',
     'panel.charGrid.charsPerLine': 'Kahon bawat linya',
     'panel.charGrid.lines': 'Mga linya',
     'panel.charGrid.cellSize': 'Laki ng kahon',

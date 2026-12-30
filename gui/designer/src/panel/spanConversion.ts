@@ -21,7 +21,7 @@ import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { readRecord } from '../wire/record';
 import { supports } from './engineSupport';
-import { MAX_SPANS } from './spansModel';
+import { maxSpans } from './spansModel';
 import { markStyleValue, type SnippetMap } from './spanWire';
 import { VERTICAL_RL } from './styleCondition';
 
@@ -67,7 +67,7 @@ export interface PlainCommitInput {
 
 /** The ONE batch a flow-surface commit over a PLAIN item applies — empty when
  * nothing changed, so no step lands on the undo stack; `null` when the edit is
- * REFUSED: more fragments than the engine draws (`MAX_SPANS` — it applies the
+ * REFUSED: more fragments than the engine draws (`maxSpans` — it applies the
  * first ones and drops the tail of the text), which the caller treats like a
  * refused batch and keeps the surface open.
  *
@@ -82,7 +82,7 @@ export function plainFlowCommitOps(input: PlainCommitInput): readonly Op[] | nul
   if (unmarked(fragments)) {
     return newText === oldText ? [] : commitOps({ read, path, oldText, newText, pending });
   }
-  if (fragments.length > MAX_SPANS) {
+  if (fragments.length > maxSpans()) {
     return null;
   }
   const item = readRecord(read, path);
