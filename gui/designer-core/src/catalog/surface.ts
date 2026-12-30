@@ -24,8 +24,8 @@ export type CatalogSurface =
   | { readonly kind: 'shape'; readonly shape: string };
 
 /** The item keys no generic section lists: the discriminator, the identity
- * and geometry, the style and its names, the visibility condition and the
- * data source each have an item panel section of their own. */
+ * and geometry, the style and its names, and the visibility condition each have
+ * an item panel section of their own on every type. */
 const STRUCTURAL_ITEM_KEYS: ReadonlySet<string> = new Set([
   'type',
   'id',
@@ -33,7 +33,6 @@ const STRUCTURAL_ITEM_KEYS: ReadonlySet<string> = new Set([
   'style',
   'styleNames',
   'visible',
-  'data',
 ]);
 
 /** The name of the catalog shape `surface` writes the keys of, as `keyBounds` and

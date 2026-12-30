@@ -69,7 +69,9 @@ describe('surfaceKeys', () => {
   it('lists an item type own keys without the structural ones', () => {
     const list = surfaceKeys({ kind: 'item', type: 'list' });
     expect(list).toEqual(expect.arrayContaining(['bindings', 'overflowText', 'text']));
-    const structural = ['type', 'id', 'box', 'style', 'styleNames', 'visible', 'data'];
+    // `data` is no such key: not every type has it, and each that has edits it its own way.
+    expect(list).toContain('data');
+    const structural = ['type', 'id', 'box', 'style', 'styleNames', 'visible'];
     expect(list.filter((key) => structural.includes(key))).toEqual([]);
     expect(surfaceKeys({ kind: 'item', type: 'nope' })).toEqual([]);
   });
