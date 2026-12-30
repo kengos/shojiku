@@ -12,7 +12,7 @@ import { AdvancedStyles, namesAt } from './AdvancedStyles';
 import { HiddenHeaderNote } from './HiddenHeaderField';
 import { applyPanelOp } from './model';
 import { styleTarget } from './schema/styleTarget';
-import { bodyValignHost, headerValignHost, TableBandFields } from './TableBandFields';
+import { bodyValignOffered, headerValignOffered, TableBandFields } from './TableBandFields';
 import type { TableStyleContext } from './TableStyleSection';
 import { readTableStyle } from './tableStyleModel';
 
@@ -45,7 +45,7 @@ export function TableBandBody({
           keys={ROW_KEYS}
           host={{
             fontFamilies,
-            verticalAlign: bodyValignHost(capabilities),
+            verticalAlign: bodyValignOffered(capabilities),
             fill: true,
           }}
           onOp={onOp}
@@ -74,7 +74,7 @@ export function TableBandBody({
         keys={HEADER_KEYS}
         host={{
           fontFamilies,
-          verticalAlign: headerValignHost(capabilities),
+          verticalAlign: headerValignOffered(capabilities),
           fill: true,
         }}
         onOp={onOp}

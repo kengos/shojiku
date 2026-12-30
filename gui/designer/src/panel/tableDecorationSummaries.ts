@@ -98,7 +98,7 @@ export function bandSummary(
   styleNames: readonly string[],
   /** Whether to report the band's vertical alignment: the header band's caller
    * passes `true` unconditionally; the body band's passes whether the engine
-   * honours it (`bodyValignHost`), since against an older engine a body band's
+   * honours it (`bodyValignOffered`), since against an older engine a body band's
    * value does nothing and is not reported as if it did. */
   verticalAlign = false,
 ): string {

@@ -29,7 +29,7 @@ import { addRuleOp, repointRuleOps, rulePath, setRuleEqualsOp } from './rowCondi
 import { openedRule, readRawEntries, readRowConditions } from './rowConditionsModel';
 import { sampleValues } from './ruleValues';
 import { styleTarget } from './schema/styleTarget';
-import { bodyValignHost, type ValignHost } from './TableBandFields';
+import { bodyValignOffered } from './TableBandFields';
 import { conditionsSummary } from './tableDecorationSummaries';
 import { useOpenRule } from './useOpenRule';
 
@@ -56,7 +56,7 @@ export function TableConditionsSection(props: ItemPanelProps) {
           fontFamilies: props.fontFamilies,
           params: props.params,
           dataKey: view.dataKey,
-          verticalAlign: bodyValignHost(props.capabilities),
+          verticalAlign: bodyValignOffered(props.capabilities),
           capabilities: props.capabilities,
         }}
         entries={entries}
@@ -82,7 +82,7 @@ export interface RowConditionsSectionProps {
     readonly fontFamilies: readonly string[];
     readonly params: string;
     readonly dataKey: string;
-    readonly verticalAlign: ValignHost;
+    readonly verticalAlign: boolean;
     readonly capabilities?: readonly string[];
   };
   /** The raw `row.conditionalStyles` entries, in wire order — the op builders

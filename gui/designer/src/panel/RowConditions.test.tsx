@@ -7,7 +7,6 @@ import { swatchLabel } from '../testkit/swatchLabel';
 import type { PickerOption } from './pickerModel';
 import { RowConditionsSection } from './RowConditions';
 import { rulePath } from './rowConditionOps';
-import type { ValignHost } from './TableBandFields';
 
 const TABLE = 'sections.body.items[0]';
 
@@ -55,7 +54,7 @@ function section(
   entries: readonly unknown[],
   controller = makeController(),
   floor?: Readonly<Record<string, unknown>>,
-  verticalAlign: ValignHost = false,
+  verticalAlign = false,
 ) {
   // The document holds the rules the list was read from.
   const rules = new Map(entries.map((rule, at) => [rulePath(TABLE, at), rule]));
@@ -754,7 +753,7 @@ describe('RowConditionsSection — style controls', () => {
         },
       }),
       undefined,
-      'table',
+      true,
     );
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
     // The rule sets none, so the band's `bottom` is what its rows render.

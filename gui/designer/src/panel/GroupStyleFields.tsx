@@ -21,7 +21,7 @@ import { AdvancedStyles, namesAt } from './AdvancedStyles';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { styleTarget } from './schema/styleTarget';
-import { headerValignHost, TableBandFields } from './TableBandFields';
+import { headerValignOffered, TableBandFields } from './TableBandFields';
 
 /** The capability under which an engine paints a group's own style. */
 export const GROUP_STYLE_CAPABILITY = 'table.headerGroups.style.fill';
@@ -55,7 +55,7 @@ export function GroupStyleFields({ context }: { readonly context: GroupStyleCont
         keys={GROUP_STYLE_KEYS}
         host={{
           fontFamilies: context.fontFamilies,
-          verticalAlign: headerValignHost(capabilities),
+          verticalAlign: headerValignOffered(capabilities),
           fill: true,
         }}
         onOp={(op: Op | null) => applyPanelOp(controller, op)}

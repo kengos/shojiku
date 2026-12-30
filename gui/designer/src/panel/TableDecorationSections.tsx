@@ -20,7 +20,7 @@ import { StyleNamesPicker } from './StyleNamesPicker';
 import { PanelColorField } from './StyleTabFields';
 import { styleTarget } from './schema/styleTarget';
 import { TableBandBody } from './TableBandBody';
-import { bodyValignHost } from './TableBandFields';
+import { bodyValignOffered } from './TableBandFields';
 import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
 import { TableTextSection } from './TableTextSection';
 import { typesettingParts } from './TypesettingSection';
@@ -143,7 +143,7 @@ export function TableDecorationSections(props: ItemPanelProps) {
               i18n,
               style.row,
               bandStyleNames(raw, 'row'),
-              bodyValignHost(capabilities) !== false,
+              bodyValignOffered(capabilities),
             )}
             // The section it points at is named by ITS title key, so the two
             // cannot drift apart.

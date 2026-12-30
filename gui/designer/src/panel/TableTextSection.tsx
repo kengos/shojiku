@@ -16,7 +16,7 @@ import { itemTextSummary } from './itemSectionSummaries';
 import { applyPanelOp } from './model';
 import { PanelSection } from './PanelSection';
 import { styleTarget } from './schema/styleTarget';
-import { bodyValignHost, TableBandFields } from './TableBandFields';
+import { bodyValignOffered, TableBandFields } from './TableBandFields';
 import { TextLookFields } from './TextLookFields';
 import { readBand } from './tableStyleModel';
 
@@ -29,7 +29,7 @@ export function TableTextSection(props: ItemPanelProps) {
   if (!hasCapability(capabilities, 'table.style')) {
     return null;
   }
-  const valign = bodyValignHost(capabilities);
+  const valign = bodyValignOffered(capabilities);
   const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
   return (
     <PanelSection
@@ -40,7 +40,7 @@ export function TableTextSection(props: ItemPanelProps) {
         readBand(controller.read(path)),
         effectiveValueIn(ctx, 'letterSpacing').own,
         '',
-        valign !== false,
+        valign,
       )}
       // The section it points at is named by ITS title key, not retyped.
       help={i18n.t('panel.tableSection.text.help', {

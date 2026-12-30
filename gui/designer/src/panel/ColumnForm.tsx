@@ -27,7 +27,7 @@ import { registryNames } from './itemView';
 import { applyPanelOp, plainTextOp } from './model';
 import { bindingScopeFor, pickerOptions, scopeAuthorable } from './pickerModel';
 import { styleTarget } from './schema/styleTarget';
-import { headerValignHost, TableBandFields } from './TableBandFields';
+import { headerValignOffered, TableBandFields } from './TableBandFields';
 
 /** A column's own cell style sits at `style.*` under the column itself. */
 const COLUMN_STYLE_KEYS = ['style'] as const;
@@ -77,7 +77,7 @@ export function ColumnForm({
     controller.apply(op);
   };
   const drawn = column.kind === 'qr_code' || column.kind === 'image';
-  const valign = headerValignHost(capabilities);
+  const valign = headerValignOffered(capabilities);
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
       <div>
@@ -155,16 +155,11 @@ export function ColumnForm({
               panel has to say which. */}
           <p className="m-0 mt-1 text-muted text-sm">
             {drawn
-              ? t(
-                  valign === false
-                    ? 'panel.column.styleHintDrawnNoValign'
-                    : 'panel.column.styleHintDrawn',
-                  {
-                    background: t('panel.field.backgroundColor'),
-                    textAlign: t('panel.field.textAlign'),
-                    verticalAlign: t('panel.field.verticalAlign'),
-                  },
-                )
+              ? t(valign ? 'panel.column.styleHintDrawn' : 'panel.column.styleHintDrawnNoValign', {
+                  background: t('panel.field.backgroundColor'),
+                  textAlign: t('panel.field.textAlign'),
+                  verticalAlign: t('panel.field.verticalAlign'),
+                })
               : t('panel.column.styleHint')}
           </p>
         </section>

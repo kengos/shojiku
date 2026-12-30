@@ -3,12 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
 import { cascadeAt } from '../testkit/cascade';
-import {
-  bodyValignHost,
-  headerValignHost,
-  TableBandFields,
-  type ValignHost,
-} from './TableBandFields';
+import { bodyValignOffered, headerValignOffered, TableBandFields } from './TableBandFields';
 
 const TABLE = 'sections.body.items[0]';
 const FLOOR = { textAlign: 'left', color: '#000000', fontWeight: 'normal' };
@@ -38,16 +33,15 @@ function band(
   doc: Record<string, unknown>,
   owner: 'header' | 'row' | 'column',
   options: {
-    readonly host?: Partial<{ fontFamilies: string[]; verticalAlign: ValignHost; fill: boolean }>;
+    readonly host?: Partial<{ fontFamilies: string[]; verticalAlign: boolean; fill: boolean }>;
+    readonly capabilities?: readonly string[];
   } = {},
 ) {
   const read = reader(doc);
   const onOp = vi.fn<(op: Op | null) => void>();
   const path = owner === 'column' ? `${TABLE}.columns[0]` : TABLE;
-  // An engine whose cells look for their own value alone, or one that has it all.
-  const capabilities = options.host?.verticalAlign === 'own' ? [] : undefined;
   const part = owner === 'column' ? undefined : owner;
-  const ctx = cascadeAt(read, path, { floor: FLOOR, capabilities }, part);
+  const ctx = cascadeAt(read, path, { floor: FLOOR, capabilities: options.capabilities }, part);
   const keys = owner === 'column' ? ['style'] : [owner, 'style'];
   render(
     <I18nProvider locale="en">
@@ -281,7 +275,7 @@ describe('TableBandFields — where the value came from', () => {
       band(
         docWith({ type: 'table', style: { ...TYPE, verticalAlign: 'top' }, columns: [{}] }),
         owner,
-        { host: { verticalAlign: 'table' } },
+        { host: { verticalAlign: true } },
       );
       const all = [...controls(), screen.getByRole('group', { name: 'Vertical alignment' })];
       expect(all.map(described)).toEqual(all.map(() => 'Inherited from the level above'));
@@ -296,7 +290,7 @@ describe('TableBandFields — where the value came from', () => {
           row: { style: { ...TYPE, verticalAlign: 'top' } },
         }),
         'row',
-        { host: { verticalAlign: 'table' } },
+        { host: { verticalAlign: true } },
       );
       const all = [...controls(), screen.getByRole('group', { name: 'Vertical alignment' })];
       expect(all.map(described)).toEqual(all.map(() => null));
@@ -496,12 +490,12 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     band(docWith({ type: 'table' }), 'row');
     expect(screen.queryByRole('group', { name: 'Vertical alignment' })).toBeNull();
     cleanup();
-    band(docWith({ type: 'table' }), 'header', { host: { verticalAlign: 'table' } });
+    band(docWith({ type: 'table' }), 'header', { host: { verticalAlign: true } });
     expect(screen.getByRole('group', { name: 'Vertical alignment' })).toBeTruthy();
   });
 
   it('reads an unset vertical alignment as MIDDLE — a table row’s default — and authors only a change', () => {
-    const onOp = band(docWith({ type: 'table' }), 'header', { host: { verticalAlign: 'table' } });
+    const onOp = band(docWith({ type: 'table' }), 'header', { host: { verticalAlign: true } });
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Middle' }).checked).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: 'Top' }));
     expect(onOp).toHaveBeenCalledWith({
@@ -516,7 +510,7 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     const onOp = band(
       docWith({ type: 'table', header: { style: { verticalAlign: 'bottom' } } }),
       'header',
-      { host: { verticalAlign: 'table' } },
+      { host: { verticalAlign: true } },
     );
     fireEvent.click(screen.getByRole('radio', { name: 'Middle' }));
     expect(onOp).toHaveBeenCalledWith({
@@ -534,7 +528,7 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     const onOp = band(
       docWith({ type: 'table', row: { style: { verticalAlign: 'top' } }, columns: [{}] }),
       'column',
-      { host: { verticalAlign: 'table' } },
+      { host: { verticalAlign: true } },
     );
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Top' }).checked).toBe(true);
     fireEvent.click(screen.getByRole('radio', { name: 'Middle' }));
@@ -553,7 +547,7 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     const onOp = band(
       docWith({ type: 'table', row: { style: { verticalAlign: 'top' } }, columns: [{}] }),
       'column',
-      { host: { verticalAlign: 'own' } },
+      { host: { verticalAlign: true }, capabilities: [] },
     );
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Middle' }).checked).toBe(true);
     expect(screen.queryByText(/Inherited/)).toBeNull();
@@ -566,22 +560,22 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
     });
   });
 
-  it('maps the engine’s two keys onto how each host offers vertical alignment', () => {
+  it('offers each host vertical alignment by the engine’s key for it', () => {
     const header = 'table.header.style.verticalAlign';
     const body = 'table.style.verticalAlign';
-    expect(headerValignHost([header, body])).toBe('table');
-    expect(headerValignHost([header])).toBe('own');
-    expect(headerValignHost([body])).toBe(false);
-    expect(bodyValignHost([header, body])).toBe('table');
-    expect(bodyValignHost([header])).toBe(false);
+    expect(headerValignOffered([header, body])).toBe(true);
+    expect(headerValignOffered([header])).toBe(true);
+    expect(headerValignOffered([body])).toBe(false);
+    expect(bodyValignOffered([header, body])).toBe(true);
+    expect(bodyValignOffered([header])).toBe(false);
     // No capability list at all is the embed with no engine answer yet: offer.
-    expect(headerValignHost(undefined)).toBe('table');
-    expect(bodyValignHost(undefined)).toBe('table');
+    expect(headerValignOffered(undefined)).toBe(true);
+    expect(bodyValignOffered(undefined)).toBe(true);
   });
 
   it('shows the body band the table’s vertical alignment, with where it came from', () => {
     band(docWith({ type: 'table', style: { verticalAlign: 'bottom' } }), 'row', {
-      host: { verticalAlign: 'table' },
+      host: { verticalAlign: true },
     });
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Bottom' }).checked).toBe(true);
     expect(screen.getByText(/Inherited/)).toBeTruthy();
@@ -596,7 +590,7 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
 
 describe('TableBandFields — labels and typed values', () => {
   it('labels the alignment controls and names the units a size takes', () => {
-    band(docWith({ type: 'table' }), 'row', { host: { verticalAlign: 'own' } });
+    band(docWith({ type: 'table' }), 'row', { host: { verticalAlign: true }, capabilities: [] });
     expect(screen.getByText('Text alignment', { selector: 'span' })).toBeTruthy();
     expect(screen.getByText('Vertical alignment', { selector: 'span' })).toBeTruthy();
     expect(screen.queryByText('mm, cm, in too')).toBeNull();
