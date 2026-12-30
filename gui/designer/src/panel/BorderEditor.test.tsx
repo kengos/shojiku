@@ -101,6 +101,12 @@ describe('BorderEditor — diagram', () => {
     expect(doc()).not.toContain('left');
   });
 
+  it('clears an edge drawn with the pen the editor opens with', () => {
+    render(<Harness source={RECT.replace('} }', '}, style: { borderWidth: { left: 1 } } }')} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Left border' }));
+    expect(doc()).not.toContain('left');
+  });
+
   it('applies the pen width and line style to a preset', () => {
     render(<Harness source={RECT} />);
     // Bump the pen width to 2, switch to double. The editor hosts more than

@@ -753,7 +753,25 @@ services/props; nothing in the component reads the singleton.
   `ids/idWire.test.ts` asserts it equals the `Item` enum. `styleKeyNames.ts` is
   the 24 style keys known so far as a literal, and `known(keys)` drops the others,
   so a test over a catalog list fails for a key that is gone and not for a new
-  one. `schemaHost.tsx` is
+  one. `entryTable/` is the entry table: what each
+  typed entry and each ▲▼ click leaves in the document, for every number and
+  length key with a field. `expected/<area>.txt` is the result, one line a
+  field, compared by `src/entryTable/<area>.test.ts` and written again by
+  `make gui:entry-table` (never by hand). A row is an `Entry` of `entry.ts`, in
+  the `<area>Entries.ts` of its area: a document, what is selected in it and the
+  field's English name, no production function. `screens.tsx` opens the five
+  screens the fields are on over a real editor, and is the one place that fixes
+  what the Designer gives them (every box laid out at 9pt, no canvas grid, the
+  data item a number); `drive.ts` types and clicks, and throws where a row's
+  document does not show its field; `results.ts` runs a row over the entries and
+  `table.ts` spells the table. Rows are listed by hand, one for each place a key
+  is written from, and nothing fails while a second place has none: a change of
+  a number field that changes no cell has no row yet. `entries.ts` gathers the
+  rows and gives the reason for each key with no field (`NO_FIELD`);
+  `src/entryTable/keys.test.ts` holds that each key the catalog has today has
+  one or the other, `schemaKeys.ts` walking the catalog for the keys that take
+  a number, typed so or not typed at all.
+  `schemaHost.tsx` is
   the catalog section's hosts over a real editor (`LiveHost` — one op per
   `FieldEdit`; `DraftHost` — local draft, one batch on save; `ItemHost` — live on
   an item's `style`, its unset fields showing the cascade). `contrast.ts` is the ONE WCAG ratio the suites measure

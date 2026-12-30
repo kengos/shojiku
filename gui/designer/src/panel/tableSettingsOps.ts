@@ -64,6 +64,11 @@ export function rowLengthOp(
   return lengthOp(path, keys, raw);
 }
 
+/** Whether ▲▼ can move a height: an empty field, or an absolute length. */
+export function rowLengthSteppable(current: string): boolean {
+  return current === '' || readLength(current) !== null;
+}
+
 /** One ▲▼ click on a height: steps the shown value (or `base` when the field is
  * empty) by a point, in its authored unit. Stopping at the floor dispatches
  * nothing rather than authoring a value the entry path would refuse. */

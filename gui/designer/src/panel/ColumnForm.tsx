@@ -21,11 +21,11 @@ import type { PaletteGroup } from '../palette/model';
 import { cascadeContext } from '../toolbar/cascade';
 import { BTN_SM, INPUT, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { ColumnContentFields } from './ColumnContentFields';
-import type { ColumnRow } from './columnsModel';
+import { type ColumnRow, columnWidthOp } from './columnsModel';
 import { Field, TextField } from './fields';
 import { ItemIdField } from './ItemIdField';
 import { registryNames } from './itemView';
-import { applyPanelOp, lengthOp, plainTextOp } from './model';
+import { applyPanelOp, plainTextOp } from './model';
 import { bindingScopeFor, pickerOptions, scopeAuthorable } from './pickerModel';
 import { headerValignHost, TableBandFields } from './TableBandFields';
 
@@ -125,7 +125,7 @@ export function ColumnForm({
             unitHint={t('stepper.unitHint')}
             onCommit={(value) => {
               if (value !== column.width) {
-                dispatch(lengthOp(path, ['width'], value));
+                dispatch(columnWidthOp(path, value));
               }
             }}
           />

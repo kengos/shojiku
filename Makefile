@@ -54,6 +54,10 @@
 #   Apply fixes
 #     make engine:format        rustfmt        make gui:format      biome
 #     make examples:render      re-render the committed example outputs
+#     make gui:entry-table      regenerate the table of what each number and
+#                               length field of the Designer writes
+#                               (gui/designer/src/testkit/entryTable/
+#                               expected/); its drift check rides gui:test
 #     make engine:map           regenerate the generated engine structure map
 #                               (docs/code-map/engine-structure.md); its drift
 #                               check rides engine:lint
@@ -753,7 +757,7 @@ include mk/investigate.mk
         engine\:napi engine\:package engine\:preview engine\:render engine\:test engine\:update \
         engine\:verify engine\:wasm \
         engine\:wasm-e2e examples\:check examples\:render gui\:budget gui\:dev \
-        gui\:e2e gui\:format gui\:lint gui\:lock gui\:normalize-examples \
+        gui\:e2e gui\:entry-table gui\:format gui\:lint gui\:lock gui\:normalize-examples \
         gui\:mutants gui\:serve gui\:shot gui\:test gui\:update gui\:verify help make\:check \
         proof proof\:deploy proof\:dotnet proof\:go proof\:java proof\:js \
         proof\:php proof\:published proof\:published\:crates \

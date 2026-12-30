@@ -55,6 +55,30 @@ export function spanOp(
   return value === current ? null : { op: 'setScalar', path, keys, value };
 }
 
+/** The cells the ▲▼ start from: the authored count, or the default an unset key
+ * means. */
+function shownSpan(key: SpanKey, current: unknown): number {
+  const value = display(current);
+  return value === '' ? defaultSpan(key) : Number(value);
+}
+
+/** Whether the ▲▼ can act: the span shown is a whole number of cells. */
+export function spanSteppable(key: SpanKey, current: unknown): boolean {
+  return Number.isInteger(shownSpan(key, current));
+}
+
+/** One ▲▼ click on a span, never below one cell. */
+export function spanStepOp(
+  path: string,
+  key: SpanKey,
+  dir: number,
+  max: number,
+  /** The authored value (`undefined` = no key). */
+  current: unknown,
+): Op | null {
+  return spanOp(path, key, String(Math.max(1, shownSpan(key, current) + dir)), max, current);
+}
+
 export function GridSpanFields({
   controller,
   path,
@@ -72,17 +96,16 @@ export function GridSpanFields({
   const { t } = useI18n();
   const box = boxOf(child);
   const field = (key: SpanKey, label: string, max: number) => {
-    const value = display(box[key]);
-    const current = value === '' ? defaultSpan(key) : Number(value);
-    const commit = (raw: string) => applyPanelOp(controller, spanOp(path, key, raw, max, box[key]));
+    const current = box[key];
+    const dispatch = (op: Op | null) => applyPanelOp(controller, op);
     return (
       <StepperField
         label={label}
-        value={value}
+        value={display(current)}
         placeholder={String(defaultSpan(key))}
-        canStep={Number.isInteger(current)}
-        onCommit={commit}
-        onStep={(dir) => commit(String(Math.max(1, current + dir)))}
+        canStep={spanSteppable(key, current)}
+        onCommit={(raw) => dispatch(spanOp(path, key, raw, max, current))}
+        onStep={(dir) => dispatch(spanStepOp(path, key, dir, max, current))}
       />
     );
   };

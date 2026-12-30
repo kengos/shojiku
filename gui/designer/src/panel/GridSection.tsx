@@ -9,7 +9,7 @@ import { useI18n } from '../i18n/context';
 import { GridGapFields } from './GridGapFields';
 import { GridSteppers } from './GridSteppers';
 import { GridTrackEditor, type TrackSupport } from './GridTrackEditor';
-import { readTracks, trackCount } from './gridTracks';
+import { readTracks, shownCounts } from './gridTracks';
 import type { ContainerLayout } from './layoutModel';
 
 export function GridSection({
@@ -25,14 +25,11 @@ export function GridSection({
 }) {
   const { box } = layout;
   const columnSpec = readTracks(box.columns);
-  // A grid always has columns: absent is one (the engine default) and an
-  // unreadable value gets no column controls at all.
-  const columns = columnSpec === null ? 1 : trackCount(columnSpec);
   const { t } = useI18n();
   const cellSlots = layout.children.filter((child) => child.flexItem);
-  const cells = cellSlots.length;
   const spanning = cellSlots.some((child) => child.spanning);
-  const rows = Math.max(1, Math.ceil(cells / columns));
+  // An unreadable value gets no column controls at all.
+  const { columns, rows } = shownCounts(columnSpec, cellSlots.length);
   const rowSpec = readTracks(box.rows);
   return (
     <>

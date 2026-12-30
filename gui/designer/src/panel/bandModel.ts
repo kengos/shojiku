@@ -10,7 +10,7 @@
 import { enumValues, type Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
-import { numberOp } from './model';
+import { numberOp, stepValueOp } from './model';
 
 export interface BandView {
   /** The AUTHORED repeat value, verbatim — `''` when the key is absent or not
@@ -72,4 +72,19 @@ export function bandRepeatOp(path: string, current: string, raw: string): Op | n
  * `numberOp`, not `lengthOp`. */
 export function bandHeightOp(path: string, raw: string): Op | null {
   return numberOp(path, ['height'], raw);
+}
+
+/** One step of the ▲▼ buttons, in pt. Band heights run in tens (the bundled
+ * examples: 40-100), so a 1pt step would be a long click; 4pt is the same
+ * "one useful nudge" the grid step gives a canvas drag. */
+const HEIGHT_STEP_PT = 4;
+
+/** Whether ▲▼ can move the height: only an authored one. */
+export function bandHeightSteppable(height: string): boolean {
+  return height !== '';
+}
+
+/** One ▲▼ click on the height, from its authored value. */
+export function bandHeightStepOp(path: string, current: string, dir: number): Op | null {
+  return stepValueOp(path, ['height'], current, dir, HEIGHT_STEP_PT, 'number');
 }

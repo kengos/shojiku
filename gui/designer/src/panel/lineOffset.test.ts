@@ -9,6 +9,8 @@ import {
   canStepOffset,
   type LineOffsetView,
   lineOffsetOps,
+  offsetReadable,
+  offsetSteppable,
   readLineOffset,
   stepLineOffsetOps,
 } from './lineOffset';
@@ -306,5 +308,26 @@ describe('canStepOffset', () => {
     expect(canStepOffset({ text: '-2.5', present: true, readable: true })).toBe(true);
     expect(canStepOffset({ text: '1e+21', present: true, readable: true })).toBe(false);
     expect(canStepOffset({ text: '', present: true, readable: false })).toBe(false);
+  });
+});
+
+describe('offsetReadable and offsetSteppable', () => {
+  const both = (offset: unknown) => {
+    const view = viewOf({ item: 'r1', offset });
+    return [offsetReadable(view, 'x'), offsetSteppable(view, 'x')];
+  };
+
+  it('read and step an unset axis and a number', () => {
+    expect(both(undefined)).toEqual([true, true]);
+    expect(both({ x: 4 })).toEqual([true, true]);
+  });
+
+  it('read a number too long to step', () => {
+    expect(both({ x: 1e21 })).toEqual([true, false]);
+  });
+
+  it('refuse a value the engine does not read', () => {
+    expect(both({ x: '4' })).toEqual([false, false]);
+    expect(both(5)).toEqual([false, false]);
   });
 });

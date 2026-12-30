@@ -65,6 +65,9 @@ export function gapOp(path: string, raw: string, key: GapKey = 'gap'): Op | null
   return lengthOp(path, keys, raw);
 }
 
+/** What one ▲▼ click adds to a gap or takes from it. */
+export const GAP_STEP_PT = 1;
+
 /** A gap ▲▼ step: steps the authored value (empty = the engine's default) by `dir` pt in its
  * authored form, re-guarded through `gapOp` so a step below zero clamps to 0
  * instead of authoring a negative. */

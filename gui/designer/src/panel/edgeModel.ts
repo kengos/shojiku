@@ -108,6 +108,12 @@ export function unsetSide(key: EdgeKey, view: EdgeView, side: EdgeSide): string 
   return view.mode === 'perSide' ? shapeDefault('EdgeMapRepr', side) : unsetEdge(key);
 }
 
+/** Whether ▲▼ can move the all-sides value: not while the sides differ, nor
+ * over a value the editor cannot read. */
+export function uniformSteppable(view: EdgeView): boolean {
+  return view.mode !== 'perSide' && view.mode !== 'other';
+}
+
 /** Whether ▲▼ can move a value: unset, or an absolute length — a bare
  * number or a `pt`/`mm`/`cm`/`in` one, stepped in its own unit. A relative
  * length (`%`, `em`, `rem`) and `auto` cannot be stepped by points. */

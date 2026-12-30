@@ -12,10 +12,11 @@
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import {
-  canStepOffset,
   defaultOffset,
   lineOffsetOps,
   type OffsetAxis,
+  offsetReadable,
+  offsetSteppable,
   readLineOffset,
   stepLineOffsetOps,
 } from './lineOffset';
@@ -50,7 +51,7 @@ export function LineOffsetFields({
   const field = (axis: OffsetAxis) => {
     // A value the engine cannot read (a `2mm` string, an `offset: 5`) has no
     // number to step from; the bubble says what the field takes instead.
-    const unreadable = !view[axis].readable || view.shape === 'other';
+    const unreadable = !offsetReadable(view, axis);
     return (
       <StepperField
         key={axis}
@@ -59,7 +60,7 @@ export function LineOffsetFields({
         unit="pt"
         inputMode="decimal"
         placeholder={defaultOffset(axis)}
-        canStep={!unreadable && canStepOffset(view[axis])}
+        canStep={offsetSteppable(view, axis)}
         stepHint={unreadable ? t('panel.line.offsetNumbersOnly') : undefined}
         onCommit={(raw) => controller.applyAll(lineOffsetOps(path, view, end, axis, raw, true))}
         onStep={(dir) =>

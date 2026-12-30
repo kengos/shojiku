@@ -112,3 +112,14 @@ export function spanOp(path: string, columnCount: number, raw: string): Op | nul
   }
   return { op: 'setScalar', path, keys: ['span'], value };
 }
+
+/** One ▲▼ click on the span. It steps from the RESOLVED coverage (what the render
+ * actually draws), not the possibly-garbage authored text. */
+export function spanStepOp(
+  path: string,
+  columnCount: number,
+  covered: number,
+  dir: number,
+): Op | null {
+  return spanOp(path, columnCount, String(covered + dir));
+}

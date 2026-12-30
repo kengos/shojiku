@@ -15,11 +15,9 @@ import { FIELD_LABEL } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
-import { type GapKey, gapOp, gapStepOp } from './layoutOps';
+import { GAP_STEP_PT, type GapKey, gapOp, gapStepOp } from './layoutOps';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
-
-const GAP_STEP_PT = 1;
 
 /** The fill-order pick: the default `row` removes the key (minimal wire). */
 export function gridFillOrderOp(path: string, order: string): Op {

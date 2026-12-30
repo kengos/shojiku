@@ -69,7 +69,8 @@ mechanism); capability gates are "undefined = show"
   replaced in place by removeItem+insertItem — never a whole-list rewrite;
   ingress: an fr weight in [0, `MAX_FLEX_GROW`], a fixed length non-negative
   and ≤ `MAX_TRACK_PT` when absolute, a relative `%`/`em`/`rem` passed
-  through), `trackListResizeOps`, `trackCount`.
+  through), `trackListResizeOps`, `trackCount`, `shownCounts` (the column and
+  row counts the panel shows for a number of cells).
 
 The container-layout model is a READ/WRITE pair; the write side depends on
 the read side, never the reverse.
@@ -144,8 +145,8 @@ The child-layout surface is a shell + one module per control cluster.
   (`gridFillOrderOp`: `column` writes `box.direction`, `row` removes it).
 - `panel/GridSpanFields.tsx` — a grid child's `columnSpan`/`rowSpan` steppers
   (`spanOp`: clamped to the column count / 64 FIRST, then 1 removes the key and
-  an unchanged value authors nothing), hosted under the
-  parent card by `GridSpanSection` only for a flex item in a grid parent
+  an unchanged value authors nothing; `spanStepOp`: one ▲▼ click through it,
+  offered while `spanSteppable`), hosted under the parent card by `GridSpanSection` only for a flex item in a grid parent
   behind `grid.span`.
 - `panel/JustifySelect.tsx` — the distribution dropdown (`justifyContent`):
   a row and a stack always, a grid only over a column-track LIST
@@ -153,7 +154,7 @@ The child-layout surface is a shell + one module per control cluster.
   out-of-vocabulary authored value kept as a verbatim option; a note under it
   in a stack with no height of its own.
 - `panel/GridSteppers.tsx` — the grid column/row cluster over `gridStructure`
-  plans, with the content-drop confirm Modal. Its non-commits — an emptied
+  plans (`typedTrackCount` reads the typed count), with the content-drop confirm Modal. Its non-commits — an emptied
   field, a non-finite count, a typed count that rounds to the current one, and
   a typed shrink the confirm then CANCELS — all reseed the stepper, because the
   blur reseeds unconditionally. It used to carry a partial `seed` nonce of its
@@ -238,7 +239,8 @@ the ruling stays here with the grid.
   `MAX_GRID_COUNT` (4096, the layout cell cap) all author NOTHING, and
   the step guard exists because `Number('')` is `0`, not `NaN`.
   `gridLengthOp` keeps the optional keys' clear-on-empty (clearing
-  `cellSize` is what returns it to the derived size); `writingModeOp`
+  `cellSize` is what returns it to the derived size) and `gridLengthStepOp`
+  steps them; `writingModeOp`
   never authors the engine default.
 - `panel/CharGridSection.tsx` — the 「manuscript grid」 section, rendered
   in the PLACEMENT tab under the box fields (that is where an author goes
@@ -327,7 +329,8 @@ read side, never the reverse.
 - `panel/borderRadius.ts` — the `borderRadius` property end to end: one
   authored length through the same cascade (`readRadius`), and
   `radiusOps` keeping the authored form (`50%` round-trips; clearing a
-  style-supplied radius authors an explicit `0`).
+  style-supplied radius authors an explicit `0`), `isRadiusSteppable` /
+  `radiusStepOps` its ▲▼.
 - `panel/lineModel.ts` — pure model for the `line` item's own stroke
   (`readLineStyle`/`lineStyleOps`; removes rather than authors engine
   defaults; non-numeric width refused, over-cap width clamped to
@@ -409,8 +412,8 @@ read side, never the reverse.
     decoration tab, canvas context menu, format toolbar. It reports WHICH
     edge was clicked (`onEdge`); it knows nothing about ops.
   - `panel/BorderPen.tsx` — the pen row (width stepper / colour /
-    line-style select) and the two line-style capability gates. The stepper
-    moves 0.5pt through `model.stepNumeral`. Editor
+    line-style select) and the two line-style capability gates. The width a
+    typed entry or a ▲▼ click (0.5pt) sets is `panel/penWidth.ts`'s. Editor
     state only — nothing here writes the document. All three columns are
     top-aligned and take the SAME `FIELD_LABEL`: the row used to bottom-align
     them while only the stepper carried its own `mb-2`, and only the stepper's
@@ -671,6 +674,7 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   bound fragment mounts `BoundContent` (`contentBound.tsx`) aimed at
   `<item>.spans[i]` — key picker (with the document-scope section inside a row
   scope), format, blank placeholder — every label scoped "… for fragment N".
+  A size or family is written by `typographyOps`'s `spanMetricOp`.
   Its metric list is `spansModel`'s `SPAN_METRIC_KEYS` intersected with
   `styleFieldSpecs`'s registry, by FILTER rather than lookup-or-throw: the first
   cut threw at module scope for a key the registry lacks and took 29 unrelated
@@ -1273,6 +1277,9 @@ presence is not a text binding.
   `inertValues`), `charGridVertical` (the grid's own `writingMode`
   field). `styleLabels.verticalOptionLabel` names `textAlign` top/middle/bottom
   for a vertical grid.
+- `panel/typographyOps.ts` (pure) — what the size and line height fields write:
+  `typographyOp` / `typographyStepOp` (an item's own rows), `bandSizeStepOp` (a
+  table band's), `spanMetricOp` (a text fragment's size or family).
 - `panel/ItemDecorationSections.tsx` — builds the section list above; bodies are
   `ItemTextFields` (`TypographyFields.tsx` — restricted by `only` for a
   char_grid, whose `rows` give its own-layer contexts and vertical labels; an
@@ -1373,8 +1380,8 @@ presence is not a text binding.
   `effectiveRepeat` (an absent `repeat:` means the engine's `every_page`),
   `bandRepeatOp` (null — no op, no undo step — when the pick is the mode
   already on screen, INCLUDING an unset band's implicit default, or is
-  outside the closed set) and `bandHeightOp` (`numberOp`: `Band.height` is
-  a plain number, so no unit strings).
+  outside the closed set) and `bandHeightOp` / `bandHeightStepOp` (`numberOp`:
+  `Band.height` is a plain number, so no unit strings; ▲▼ by 4pt).
 - `panel/BandForm.tsx` — the form itself: the repeat select (a document's
   unknown mode keeps its own option) + a `StepperField` height in pt. The
   ONLY surface that edits a band's `repeat`/`height`; before it existed
@@ -1503,7 +1510,8 @@ presence is not a text binding.
   same `Binding` and whose content resolves through the same
   `resolve_content`)), `StyleSection.tsx` (a router: a table to
   `TableDecorationSections`, anything else to `ItemDecorationSections`),
-  `BoxSection.tsx` (+`boxFields.tsx`, +`CharGridSection.tsx`,
+  `BoxSection.tsx` (+`boxFields.tsx`, whose axis writes are `boxOps.ts`,
+  +`CharGridSection.tsx`,
   +`SpacingSections.tsx`), or a type's own
   placement editor (`LinePointsEditor`, `RepeatSection`); shared prop contract in
   `itemPanelProps.ts` (`ItemPanelProps` + `hasCapability`); shared
@@ -1587,7 +1595,8 @@ presence is not a text binding.
   `panel/columnsModel.ts` (`readColumnsView` — whose row carries the column's
   own `style.textAlign` for the sheet's comparison row, its `kind`, `fit` and
   `data.placeholder` —
-  `columnPathInfo`/`addColumnOp`/`removeColumnOp`/`moveColumnOp`, plus
+  `columnPathInfo`/`addColumnOp`/`removeColumnOp`/`moveColumnOp`/`columnWidthOp`
+  (the column form's width field and the sheet's), plus
   **`readSelectionView`**: the view the FORMAT TOOLBAR resolves a selection
   through. `readItemView` requires a string `type`, which a column carries only
   when its author spelled the default out — so the toolbar used to appear for
@@ -1713,7 +1722,8 @@ presence is not a text binding.
   sits over — the engine's floor-at-1 + clamp accumulation mirrored, so
   the panel reports what the render draws; `null` = dropped group), and
   `spanOp` (NUMBER literal at the group's own path; refuses
-  empty/0/non-integer/out-of-range rather than clearing a required key).
+  empty/0/non-integer/out-of-range rather than clearing a required key;
+  `spanStepOp` steps the covered count through it).
 - `panel/GroupForm.tsx` — the single-group form a canvas click on a
   `…headerGroups[n]` cell opens: label (blur-commit) + span
   (`StepperField` stepping from the RESOLVED coverage) + a hint naming
@@ -2499,7 +2509,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `pt` badge + `stepper.unitHint` and number, both encoded under the
   catalog's bounds, an unset one stepping from its placeholder, else the
   catalog initial, else 0, and from the lower bound where that is higher
-  (`stepStart`: a bound of 0 keeps the start's unit); an empty length or
+  (`schema/measureStep.ts`: a bound of 0 keeps the start's unit); an empty length or
   percentage keeps its badge, `unitWhenEmpty`; the fraction shown as % through `opacityPercent` /
   `fractionFromPercent`).
 - `schema/composites.tsx` — `COMPOSITES`, keyed by `$defs` name, VALUE-IN /

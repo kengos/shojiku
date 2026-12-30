@@ -100,6 +100,27 @@ describe('BoxSection — pinnable (container child)', () => {
     expect((screen.getByLabelText('Height') as HTMLInputElement).value).toBe('30');
   });
 
+  it('tags a size as automatic only while the engine decides it', () => {
+    draw(
+      <PropertyPanel
+        controller={makeController(containerReads({ w: 80 }))}
+        path={CHILD}
+        geometry={containerGeo()}
+      />,
+    );
+    openLayout();
+    const field = (name: string) => screen.getByLabelText(name).parentElement as HTMLElement;
+    expect(within(field('Width')).queryByText(/Auto/)).toBeNull();
+    expect(within(field('Height')).getByText(/Auto/)).toBeTruthy();
+  });
+
+  it('tags no size as automatic before a layout', () => {
+    draw(<PropertyPanel controller={makeController(containerReads({}))} path={CHILD} />);
+    openLayout();
+    const width = screen.getByLabelText('Width').parentElement as HTMLElement;
+    expect(within(width).queryByText(/Auto/)).toBeNull();
+  });
+
   it('pins with ONE applyAll batch of both coordinates', () => {
     const controller = makeController(containerReads({}));
     draw(<PropertyPanel controller={controller} path={CHILD} geometry={containerGeo()} />);

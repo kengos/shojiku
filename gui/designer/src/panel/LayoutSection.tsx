@@ -29,13 +29,19 @@ import { hasCapability } from './itemPanelProps';
 import { JustifySelect, offersJustify } from './JustifySelect';
 import type { ContainerLayout, LayoutMode } from './layoutModel';
 import { basisOps, modeSwitchOps } from './layoutModeOps';
-import { addSlotOp, alignItemsOp, gapOp, gapStepOp, justifyContentOp, ratioOp } from './layoutOps';
+import {
+  addSlotOp,
+  alignItemsOp,
+  GAP_STEP_PT,
+  gapOp,
+  gapStepOp,
+  justifyContentOp,
+  ratioOp,
+} from './layoutOps';
 import { applyPanelOp } from './model';
 import { RatioRow } from './RatioRow';
 import { StepperField } from './StepperField';
 import { baselineOffered } from './valueChoices';
-
-const GAP_STEP_PT = 1;
 
 /** The engine capability that admits `box.type: grid`. */
 export const GRID_CAPABILITY = 'box.grid';

@@ -33,6 +33,9 @@ export interface Pen {
   readonly style: string;
 }
 
+/** The pen a border editor starts with. */
+export const FIRST_PEN: Pen = { width: 1, color: '', style: 'solid' };
+
 /** One resolved border property: the effective per-side values (for the
  * diagram), its origin, and the raw own form + below-own cascade (for writes). */
 export interface BorderProp<T> {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { spanOp } from './GridSpanFields';
+import { spanOp, spanSteppable } from './GridSpanFields';
 
 const PATH = 'sections.body.items[0].items[1]';
 
@@ -39,5 +39,14 @@ describe('spanOp', () => {
     for (const bad of ['0', '-2', '1.5', 'x', 'Infinity']) {
       expect(spanOp(PATH, 'rowSpan', bad, 64, 2)).toBeNull();
     }
+  });
+});
+
+describe('spanSteppable', () => {
+  it('steps an unset span and a whole number of cells, nothing else', () => {
+    expect(spanSteppable('columnSpan', undefined)).toBe(true);
+    expect(spanSteppable('columnSpan', 2)).toBe(true);
+    expect(spanSteppable('columnSpan', 0.5)).toBe(false);
+    expect(spanSteppable('columnSpan', 'two')).toBe(false);
   });
 });

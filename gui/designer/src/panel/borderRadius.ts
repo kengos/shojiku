@@ -80,3 +80,19 @@ export function radiusOps(path: string, radius: RadiusView, next: string): Op[] 
   }
   return [{ op: 'setScalar', path, keys, value: radiusWire(text) }];
 }
+
+/** Whether the ▲▼ steppers can act: a bare numeral, or an empty field (whose
+ * unset meaning is the 0 its placeholder shows). A `50%` / `4mm` value stays
+ * typeable but unsteppable — stepping must never rewrite the author's unit. */
+export function isRadiusSteppable(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed === '' || /^-?\d+(\.\d+)?$/.test(trimmed);
+}
+
+/** Ops for one ▲▼ click on a bare-numeral radius, clamped at 0. An empty field
+ * steps from 0 (its placeholder), so the first ▲ authors `1`. */
+export function radiusStepOps(path: string, radius: RadiusView, dir: 1 | -1): Op[] {
+  const current = radius.effective.trim() === '' ? 0 : Number(radius.effective);
+  const next = Math.max(0, Math.round((current + dir) * 10) / 10);
+  return radiusOps(path, radius, String(next));
+}

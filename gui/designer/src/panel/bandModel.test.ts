@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   bandHeightOp,
+  bandHeightSteppable,
   bandRepeatOp,
   effectiveRepeat,
   isKnownRepeat,
@@ -116,5 +117,12 @@ describe('bandHeightOp', () => {
   it('dispatches nothing for an unparseable entry', () => {
     expect(bandHeightOp(PATH, 'tall')).toBeNull();
     expect(bandHeightOp(PATH, 'Infinity')).toBeNull();
+  });
+});
+
+describe('bandHeightSteppable', () => {
+  it('steps a height that is set, and leaves an unset one alone', () => {
+    expect(bandHeightSteppable('48')).toBe(true);
+    expect(bandHeightSteppable('')).toBe(false);
   });
 });

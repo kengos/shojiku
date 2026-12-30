@@ -16,8 +16,8 @@ import type { PaletteGroup } from '../palette/model';
 import { ColumnKindCell, sheetShowsKinds } from './ColumnKindCell';
 import { ColumnSheetBindingRows } from './ColumnSheetBindingRows';
 import { columnSheetData } from './columnSheetData';
-import { readColumnsView } from './columnsModel';
-import { applyPanelOp, lengthOp, plainTextOp } from './model';
+import { columnWidthOp, readColumnsView } from './columnsModel';
+import { applyPanelOp, plainTextOp } from './model';
 import { ColumnAlignRow, ColumnHeaderRow, ColumnSampleCell, RowLabel } from './TableColumnCells';
 import { ColumnLabelCell, ColumnWidthCell } from './TableTextCells';
 import { useColumnHeaderDrag } from './useColumnHeaderDrag';
@@ -125,7 +125,7 @@ export function TableColumnSheet({
           key={`w${index}:${column.width}`}
           label={t('panel.column.width')}
           value={column.width}
-          onCommit={(next) => dispatch(lengthOp(`${columnsPath}[${index}]`, ['width'], next))}
+          onCommit={(next) => dispatch(columnWidthOp(`${columnsPath}[${index}]`, next))}
         />
       ))}
 

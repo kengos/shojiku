@@ -230,6 +230,13 @@ gui\:format: ## Apply Biome formatting/lint fixes across gui/ (writes files)
 		pnpm install --frozen-lockfile; \
 		pnpm format'
 
+gui\:entry-table: ## Regenerate the table of what each number field writes (gui/designer/src/testkit/entryTable/expected/)
+	@echo "== gui entry table =="
+	@$(PNPM_IN_DOCKER) 'npm install -g pnpm@$(PNPM_VERSION) >/dev/null 2>&1; \
+		pnpm config set store-dir /pnpm-store; \
+		pnpm install --frozen-lockfile; \
+		pnpm --filter @shojiku/designer exec vitest run src/entryTable -u'
+
 gui\:normalize-examples: ## Rewrite examples/*/*/templates.yml at the Designer's canonical CST fixed point (writes files)
 	@echo "== normalize examples =="
 	@$(PNPM_IN_DOCKER) 'npm install -g pnpm@$(PNPM_VERSION) >/dev/null 2>&1; \

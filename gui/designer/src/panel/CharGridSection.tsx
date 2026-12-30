@@ -22,12 +22,13 @@ import {
   GRID_COUNT_KEYS,
   GRID_LENGTH_KEYS,
   gridLengthOp,
+  gridLengthStepOp,
   writingModeOp,
 } from './charGrid';
 import type { CharGridInkView } from './charGridInk';
 import { shapeDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
-import { applyPanelOp, stepValueOp } from './model';
+import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
 
 /** The stepper increment for a cell/line COUNT — always one whole cell, never
@@ -96,9 +97,7 @@ export function CharGridSection({
                 : shapeDefault('CharGridSpec', key)
             }
             onCommit={(raw) => dispatch(gridLengthOp(path, key, raw))}
-            onStep={(dir) =>
-              dispatch(stepValueOp(path, ['grid', key], view[key], dir, step, 'length'))
-            }
+            onStep={(dir) => dispatch(gridLengthStepOp(path, key, view[key], dir, step))}
           />
         ))}
       </div>

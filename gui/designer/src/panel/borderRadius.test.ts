@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { radiusOps, readRadius } from './borderRadius';
+import { isRadiusSteppable, radiusOps, readRadius } from './borderRadius';
 
 describe('borderRadius: cascade, authored form, and minimal writes', () => {
   const read = (doc: Record<string, unknown>) => (path: string) =>
@@ -88,5 +88,20 @@ describe('borderRadius: cascade, authored form, and minimal writes', () => {
     ]);
     const unset = readRadius(read({ item: {} }), 'x');
     expect(radiusOps('x', unset, '')).toEqual([]);
+  });
+});
+
+describe('borderRadius: which values the ▲▼ can move', () => {
+  it('steps an empty field and a bare numeral, spaces around it or not', () => {
+    expect(isRadiusSteppable('')).toBe(true);
+    expect(isRadiusSteppable('12')).toBe(true);
+    expect(isRadiusSteppable(' 4 ')).toBe(true);
+    expect(isRadiusSteppable('-1.5')).toBe(true);
+  });
+
+  it('leaves a value with anything else in it alone', () => {
+    expect(isRadiusSteppable('x4')).toBe(false);
+    expect(isRadiusSteppable('4mm')).toBe(false);
+    expect(isRadiusSteppable('50%')).toBe(false);
   });
 });

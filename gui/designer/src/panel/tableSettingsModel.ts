@@ -12,6 +12,7 @@
 // moves a flag off the engine's own default.
 
 import { enumValues } from '@shojiku/designer-core';
+import { readLength } from '../canvas/lengths';
 import { record } from '../wire/record';
 import { shapeDefault, shapeFlag } from './engineDefaults';
 
@@ -19,6 +20,13 @@ import { shapeDefault, shapeFlag } from './engineDefaults';
  * start from it. */
 export function defaultRowMinHeight(): number {
   return Number(shapeDefault('RowSpec', 'minHeight'));
+}
+
+/** Where an unset header height steps from (pt): the header row is never
+ * shorter than the body rows' floor. */
+export function headerHeightBase(view: TableSettingsView): number {
+  const floor = readLength(view.minHeight);
+  return floor !== null && floor.pt > 0 ? floor.pt : defaultRowMinHeight();
 }
 
 /** The `cellPadding` when unset (pt). */

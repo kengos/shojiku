@@ -6,6 +6,9 @@ export default defineConfig({
     // the node environment with a `@vitest-environment node` docblock.
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
+    // A snapshot file that is missing or stale fails. Only `-u`
+    // (`make gui:entry-table`) writes one.
+    update: 'none',
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],

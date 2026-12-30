@@ -10,9 +10,8 @@ import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL } from '../ui/chrome';
 import { borderStyleChoices } from './borderStyleChoices';
 import type { Pen } from './borderTypes';
-import { borderWidthBounds, capped } from './engineBounds';
 import { hasCapability } from './itemPanelProps';
-import { stepNumeral } from './model';
+import { steppedPenWidth, typedPenWidth } from './penWidth';
 import { StepperField } from './StepperField';
 
 export interface BorderPenProps {
@@ -21,23 +20,19 @@ export interface BorderPenProps {
   readonly capabilities?: readonly string[];
 }
 
-/** The thinnest pen: at 0 an edge click would draw nothing. */
-const MIN_PEN_PT = 0.5;
-
 export function BorderPen({ pen, setPen, capabilities }: BorderPenProps) {
   const { t } = useI18n();
   const styleControl = hasCapability(capabilities, 'style.borderStyle');
 
-  const penWidth = (width: number) => capped(Math.max(MIN_PEN_PT, width), borderWidthBounds());
   const stepWidth = (dir: 1 | -1) =>
     setPen((p) => {
-      const next = stepNumeral(String(p.width), dir * 0.5);
-      return next === null ? p : { ...p, width: penWidth(Number(next)) };
+      const width = steppedPenWidth(p.width, dir);
+      return width === null ? p : { ...p, width };
     });
   const commitWidth = (raw: string) => {
-    const n = Number(raw);
-    if (Number.isFinite(n)) {
-      setPen((p) => ({ ...p, width: penWidth(n) }));
+    const width = typedPenWidth(raw);
+    if (width !== null) {
+      setPen((p) => ({ ...p, width }));
     }
   };
 
