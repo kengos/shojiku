@@ -19,13 +19,13 @@ describe('namedValue', () => {
 
   it('takes the later name, and the earlier one where that sets nothing', () => {
     expect(from('red', 'blue')).toEqual({ raw: 'blue', styleName: 'b' });
-    for (const empty of [undefined, null, '']) {
+    for (const empty of [undefined, null]) {
       expect(from('red', empty)).toEqual({ raw: 'red', styleName: 'a' });
     }
   });
 
-  it('takes 0, off and a map as values', () => {
-    for (const value of [0, false, { bottom: 1 }]) {
+  it('takes 0, off, an empty text and a map as values', () => {
+    for (const value of [0, false, '', { bottom: 1 }]) {
       expect(from('red', value)).toEqual({ raw: value, styleName: 'b' });
     }
   });

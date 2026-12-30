@@ -41,11 +41,11 @@ export interface WrittenValue {
   readonly styleName: string;
 }
 
-/** Whether a value is there: a key with nothing after it, or with an empty text,
- * sets nothing. A value of a shape the key does not take is one, since the engine
- * does not go on to the next place either. */
+/** Whether a value is there: a key with nothing after it sets nothing. An empty
+ * text is a value, and so is one of a shape the key does not take, since the
+ * engine does not go on to the next place either. */
 function isSet(raw: unknown): boolean {
-  return raw !== undefined && raw !== null && raw !== '';
+  return raw !== undefined && raw !== null;
 }
 
 /** The value `node` writes for `key` in its own `style`; `undefined` too for a
