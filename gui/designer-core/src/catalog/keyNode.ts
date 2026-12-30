@@ -1,4 +1,5 @@
-// Finding a shape of the key catalog, and a key of one, by name.
+// Finding a shape of the key catalog, a key of one by name, and what a keyword
+// says of a key's value.
 
 import { type CatalogNode, defNode, ownEntry } from './defs';
 
@@ -33,4 +34,20 @@ function formKeyNode(forms: readonly CatalogNode[], key: string): CatalogNode | 
     .filter((form) => form?.properties?.type?.const === undefined)
     .map((form) => ownEntry(form?.properties, key))
     .find((node) => node !== undefined);
+}
+
+/** What the keyword `word` says of a value of `node`: the node's own, else that
+ * of the shape it refers to or of the first of its forms that has one. A list's
+ * elements and a map's entries are other values, with keywords of their own. */
+export function statedAt<Word extends keyof CatalogNode>(
+  node: CatalogNode | undefined,
+  word: Word,
+): CatalogNode[Word] {
+  if (node === undefined || node[word] !== undefined) {
+    return node?.[word];
+  }
+  const target = node.$ref === undefined ? undefined : defNode(node.$ref);
+  return [target, ...(node.anyOf ?? []), ...(node.oneOf ?? [])]
+    .map((form) => statedAt(form, word))
+    .find((stated) => stated !== undefined);
 }
