@@ -550,10 +550,11 @@ first sentence of its `//!` header.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 8 files / 1167 lines; tests 20 files / 3434 lines
+### `render-png` (L4) — 9 files / 1181 lines; tests 20 files / 3435 lines
 
-- `src/canvas.rs` 38 — The blank canvas of one page: its pixel buffer, reserved so that a refusal by the allocator is an error instead of an abort.
-- `src/lib.rs` 276 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
+- `src/canvas.rs` 41 — The blank canvas of one page: its pixel buffer, reserved so that a refusal by the allocator is an error instead of an abort.
+- `src/encode.rs` 14 — The PNG file of one rasterized page.
+- `src/lib.rs` 273 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
 - `src/limits.rs` 85 — The limits of the PNG backend that a host can set: the field, its default and its table row, in one file.
 - `src/paint.rs` 251 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
 - `src/paint/gradient.rs` 75 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.

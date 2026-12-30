@@ -19,6 +19,7 @@ mod vertical;
 mod vertical_decoration;
 
 use super::*;
+use crate::encode::encode_error;
 use crate::paint::{build_path, pixmap_from_rgba};
 use serde_json::json;
 use shojiku_core::parse_template;

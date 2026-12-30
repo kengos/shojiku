@@ -19,20 +19,23 @@ pub(crate) fn new_canvas(width: u64, height: u64) -> Result<Pixmap, RenderPngErr
     blank_pixmap(width, height).ok_or(RenderPngError::CanvasAllocation { width, height })
 }
 
-/// The pixmap, or `None` when it cannot exist. tiny-skia's own `Pixmap::new`
-/// allocates with `vec!`, which aborts when the allocator fails and panics
-/// when the byte length passes `isize::MAX`; reserving the buffer here turns
-/// both into `None`.
+/// The pixmap, or `None` when it cannot exist.
 fn blank_pixmap(width: u64, height: u64) -> Option<Pixmap> {
     let (w, h) = (u32::try_from(width).ok()?, u32::try_from(height).ok()?);
     let size = IntSize::from_wh(w, h)?;
     let pixels = (w as usize).checked_mul(h as usize)?;
     let len = pixels.checked_mul(BYTES_PER_PIXEL)?;
+    Pixmap::from_vec(zeroed(len)?, size)
+}
+
+/// `len` zero bytes, or `None` when the allocator refuses them. tiny-skia's
+/// own buffers are made with `vec!`, which aborts when the allocator fails
+/// and panics when the length passes `isize::MAX`; here the reservation is
+/// the step that can be refused, and `resize` then fills what was reserved
+/// without allocating again.
+fn zeroed(len: usize) -> Option<Vec<u8>> {
     let mut data = Vec::new();
     data.try_reserve_exact(len).ok()?;
-    // The two lines stand in for `vec![0; len]`: the reservation is the
-    // step that can be refused, and `resize` then fills what was reserved
-    // without allocating again.
     data.resize(len, 0);
-    Pixmap::from_vec(data, size)
+    Some(data)
 }

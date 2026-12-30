@@ -123,7 +123,7 @@ pub fn render_png(
     let mut out = Vec::with_capacity(layout.pages.len());
     for page in &layout.pages {
         let pixmap = run.rasterize(page)?;
-        out.push(pixmap.encode_png().map_err(encode_error)?);
+        out.push(encode_page(pixmap)?);
     }
     Ok(out)
 }
@@ -162,7 +162,7 @@ pub fn render_png_page(
 ) -> Result<Vec<u8>, RenderPngError> {
     let mut run = RenderRun::start(layout, fonts, assets, options)?;
     let target = page_at(layout, page)?;
-    run.rasterize(target)?.encode_png().map_err(encode_error)
+    encode_page(run.rasterize(target)?)
 }
 
 /// Renders ONE page (0-based `page`) to raw un-premultiplied RGBA pixels — the
@@ -260,17 +260,14 @@ impl<'a> RenderRun<'a> {
     }
 }
 
-/// Maps a PNG-encoding failure. Named so the error path is unit-testable.
-fn encode_error<E: std::fmt::Debug>(error: E) -> RenderPngError {
-    RenderPngError::Encode(format!("{error:?}"))
-}
-
 mod canvas;
+mod encode;
 mod limits;
 mod paint;
 #[cfg(test)]
 mod tests;
 
 use canvas::new_canvas;
+use encode::encode_page;
 pub use limits::PngLimits;
 use paint::Painter;

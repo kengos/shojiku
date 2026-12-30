@@ -104,6 +104,7 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   handed to `Pixmap::from_vec`, so a size that cannot be held or allocated is
   `CanvasAllocation` and not tiny-skia's abort (`TooManyPixels` is the cap
   check of `RenderRun::start` alone). The canvas buffer only.
+- `encode.rs` — `encode_page`: the PNG file of one rasterized page.
 - `paint.rs` — the tiny-skia `Painter`. `box_path`/`shape_stroke` mirror the
   PDF backend's (same rounded path, same `visible_stroke` rule);
   `draw_path` plays back `LayoutItem::Path` via the shared `build_path`
