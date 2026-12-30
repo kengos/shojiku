@@ -319,9 +319,10 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 35 files / 4956 lines; tests 42 files / 6629 lines
+### `image` (L2) — 36 files / 5200 lines; tests 43 files / 6876 lines
 
-- `src/decode.rs` 212 — Raster pixel decoding to straight-alpha RGBA8.
+- `src/decode.rs` 243 — Raster pixel decoding to straight-alpha RGBA8.
+- `src/decode/webp_sizes.rs` 109 — The sizes a WebP states, compared before its pixels are read: every lossy frame with the canvas, and the first frame of an animation whose alpha is in a chunk of its own with its pixels.
 - `src/error.rs` 69 — Error type for asset classification, resolution, and decoding.
 - `src/fuzz.rs` 21 — The fuzz harnesses of the image crate, which the fuzz targets of the `image` group (`make engine:fuzz FUZZ_GROUP=image`) call: raster bytes through the asset classifier and the pixel decoders (`raster`), SVG markup through the subset parser (`svg`), and one params string through the whole asset load with a host policy (`source`).
 - `src/fuzz/raster.rs` 245 — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
@@ -341,7 +342,7 @@ first sentence of its `//!` header.
 - `src/prepare/load.rs` 261 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
 - `src/prepare/loaded.rs` 67 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
 - `src/raster.rs` 113 — Raster format sniffing and header-only dimension checks.
-- `src/raster/test_support.rs` 110 — Test-only fixture builders shared by the raster tests.
+- `src/raster/test_support.rs` 214 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 110 — Classification and decoding of raw image source strings.
 - `src/store.rs` 111 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 179 — SVG subset parsing: markup -> flattened solid-color path list.

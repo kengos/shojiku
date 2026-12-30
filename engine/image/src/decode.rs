@@ -11,13 +11,17 @@
 //! the store, so a decode here allocates at most `max_pixels * 4` bytes —
 //! for a GIF because loading admits only a first frame that is exactly the
 //! capped logical screen (`check_gif_first_frame`), and decoding refuses a
-//! frame reaching outside it. Each buffer of pixels made here is reserved
-//! first, so a refusal by the allocator is an error; what a codec allocates
-//! inside is not under this module's control.
+//! frame reaching outside it. A WebP with a lossy frame larger than its capped
+//! canvas is refused before a frame is decoded. Each buffer of pixels made
+//! here is reserved first, so a refusal by the allocator is an error; what a
+//! codec allocates inside is not under this module's control.
 
 use crate::error::ImageError;
 use crate::raster::RasterFormat;
 use std::io::Cursor;
+
+mod webp_sizes;
+use webp_sizes::{check_alpha_frame, check_lossy_frames};
 
 /// A decoded image: straight-alpha RGBA8, row-major, 4 bytes per pixel.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -96,7 +100,7 @@ pub(crate) fn codec_err<E: std::fmt::Display>(error: E) -> ImageError {
     ))
 }
 
-/// Reads a PNG up to its pixels.
+/// Reads a PNG up to its pixels, and checks what the decoder needs for them.
 fn open_png(
     bytes: &[u8],
     transformations: png::Transformations,
@@ -104,7 +108,28 @@ fn open_png(
     // png's reader needs Read + Seek; a slice is only Read.
     let mut decoder = png::Decoder::new(Cursor::new(bytes));
     decoder.set_transformations(transformations);
-    decoder.read_info().map_err(codec_err)
+    let reader = decoder.read_info().map_err(png_err)?;
+    let info = reader.info();
+    // A palette is of whole colors, 3 bytes each.
+    let colors = |palette: &[u8]| palette.len().is_multiple_of(3);
+    if info.color_type == png::ColorType::Indexed && !info.palette.as_deref().is_some_and(colors) {
+        return Err(ImageError::Bad(
+            "the palette of the PNG is missing or damaged".to_string(),
+        ));
+    }
+    Ok(reader)
+}
+
+/// The decoder's own text for its memory limit tells the reader to call a
+/// function of its. The limit counts a row of pixels, the color profile and
+/// the text together, so a size would mislead.
+fn png_err(error: png::DecodingError) -> ImageError {
+    match error {
+        png::DecodingError::LimitsExceeded => {
+            ImageError::Bad("the image needs more memory than the PNG decoder allows".to_string())
+        }
+        other => codec_err(other),
+    }
 }
 
 fn decode_png(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
@@ -180,9 +205,15 @@ fn decode_gif(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
 
 type WebpDecoder<'a> = image_webp::WebPDecoder<Cursor<&'a [u8]>>;
 
-/// Reads the chunk headers of a WebP.
+/// Reads the chunk headers of a WebP, and compares the sizes it states before
+/// a frame is decoded.
 fn open_webp(bytes: &[u8]) -> Result<WebpDecoder<'_>, ImageError> {
-    image_webp::WebPDecoder::new(Cursor::new(bytes)).map_err(codec_err)
+    let decoder = image_webp::WebPDecoder::new(Cursor::new(bytes)).map_err(codec_err)?;
+    check_lossy_frames(bytes, decoder.dimensions())?;
+    if decoder.is_animated() {
+        check_alpha_frame(bytes)?;
+    }
+    Ok(decoder)
 }
 
 /// The pixels of a WebP, or of its first frame: RGB or RGBA.

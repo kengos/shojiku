@@ -19,16 +19,33 @@ pub fn tiny_png(width: u32, height: u32) -> Vec<u8> {
         raw.push(0u8);
         raw.extend(std::iter::repeat_n(0x55u8, width as usize));
     }
-    // zlib wrapper around a single stored deflate block.
+    push_chunk(&mut out, b"IDAT", &zlib(&raw));
+
+    push_chunk(&mut out, b"IEND", &[]);
+    out
+}
+
+/// `raw` in a zlib wrapper around a single stored deflate block.
+fn zlib(raw: &[u8]) -> Vec<u8> {
     let mut idat = vec![0x78, 0x01];
     let len = raw.len() as u16;
     idat.push(0x01);
     idat.extend_from_slice(&len.to_le_bytes());
     idat.extend_from_slice(&(!len).to_le_bytes());
-    idat.extend_from_slice(&raw);
-    idat.extend_from_slice(&adler32(&raw).to_be_bytes());
-    push_chunk(&mut out, b"IDAT", &idat);
+    idat.extend_from_slice(raw);
+    idat.extend_from_slice(&adler32(raw).to_be_bytes());
+    idat
+}
 
+/// A PNG of 2 x 1 indexed pixels, both of the first color, with a `PLTE`
+/// chunk of this content when one is given.
+pub fn indexed_png(palette: Option<&[u8]>) -> Vec<u8> {
+    let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
+    push_chunk(&mut out, b"IHDR", &[0, 0, 0, 2, 0, 0, 0, 1, 8, 3, 0, 0, 0]);
+    if let Some(palette) = palette {
+        push_chunk(&mut out, b"PLTE", palette);
+    }
+    push_chunk(&mut out, b"IDAT", &zlib(&[0, 0, 0]));
     push_chunk(&mut out, b"IEND", &[]);
     out
 }
@@ -83,6 +100,93 @@ pub fn gif_with_frame(screen: (u16, u16), frame: (u16, u16, u16, u16)) -> Vec<u8
         encoder.write_frame(&first).expect("gif frame");
     }
     out
+}
+
+/// A PNG of this size and color type, 8 bits a channel, up to the first byte
+/// of its pixels.
+pub fn png_start(width: u32, height: u32, color: png::ColorType) -> Vec<u8> {
+    let mut ihdr = Vec::new();
+    ihdr.extend_from_slice(&width.to_be_bytes());
+    ihdr.extend_from_slice(&height.to_be_bytes());
+    ihdr.extend_from_slice(&[8, color as u8, 0, 0, 0]);
+    let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
+    push_chunk(&mut out, b"IHDR", &ihdr);
+    out.extend_from_slice(b"\0\0\0\x01IDAT");
+    out
+}
+
+/// A chunk of a WebP: its name, its length and its content.
+pub fn webp_chunk(name: &[u8; 4], content: &[u8]) -> Vec<u8> {
+    let mut out = name.to_vec();
+    out.extend_from_slice(&(content.len() as u32).to_le_bytes());
+    out.extend_from_slice(content);
+    out.resize(out.len().next_multiple_of(2), 0);
+    out
+}
+
+/// A WebP of these chunks.
+pub fn webp_file(chunks: &[Vec<u8>]) -> Vec<u8> {
+    let content = [b"WEBP".to_vec(), chunks.concat()].concat();
+    webp_chunk(b"RIFF", &content)
+}
+
+/// The header of an extended WebP that is this size and has these flags.
+pub fn webp_header(flags: u8, width: u32, height: u32) -> Vec<u8> {
+    let mut content = vec![flags, 0, 0, 0];
+    content.extend_from_slice(&(width - 1).to_le_bytes()[..3]);
+    content.extend_from_slice(&(height - 1).to_le_bytes()[..3]);
+    webp_chunk(b"VP8X", &content)
+}
+
+/// The pixels of a lossless WebP of this size, one color.
+pub fn webp_lossless(width: u32, height: u32) -> Vec<u8> {
+    let mut out = Vec::new();
+    let pixels = [10, 20, 30].repeat((width * height) as usize);
+    image_webp::WebPEncoder::new(&mut out)
+        .encode(&pixels, width, height, image_webp::ColorType::Rgb8)
+        .expect("webp encode");
+    let size = u32::from_le_bytes([out[16], out[17], out[18], out[19]]);
+    out[20..20 + size as usize].to_vec()
+}
+
+/// A 3x2 lossy WebP (`VP8 ` chunk, written by cwebp) whose height field
+/// carries the scaling code 1 in its top two bits: `0x4002`, size 2.
+pub const WEBP_LOSSY_SCALED_HEIGHT: [u8; 56] = [
+    0x52, 0x49, 0x46, 0x46, 0x30, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x20,
+    0x24, 0x00, 0x00, 0x00, 0x70, 0x01, 0x00, 0x9d, 0x01, 0x2a, 0x03, 0x00, 0x02, 0x40, 0x02, 0x00,
+    0x34, 0x25, 0x8c, 0x02, 0x74, 0x01, 0x88, 0x40, 0x00, 0xfe, 0xf9, 0x93, 0x6c, 0x19, 0x6d, 0xb1,
+    0x51, 0x18, 0x4d, 0x24, 0x76, 0x00, 0x00, 0x00,
+];
+
+/// The pixels of a lossy WebP of 3 x 2 px.
+pub fn webp_lossy() -> Vec<u8> {
+    WEBP_LOSSY_SCALED_HEIGHT[20..].to_vec()
+}
+
+/// A frame of an animated WebP: where it is, its size and its chunks.
+pub fn webp_frame((x, y): (u32, u32), (width, height): (u32, u32), chunks: &[Vec<u8>]) -> Vec<u8> {
+    let mut content = Vec::new();
+    for field in [x / 2, y / 2, width - 1, height - 1, 0] {
+        content.extend_from_slice(&field.to_le_bytes()[..3]);
+    }
+    content.push(0);
+    content.extend(chunks.concat());
+    webp_chunk(b"ANMF", &content)
+}
+
+/// An animated WebP with alpha, of this size and this one frame.
+pub fn webp_animation(width: u32, height: u32, frame: Vec<u8>) -> Vec<u8> {
+    webp_file(&[
+        webp_header(0x12, width, height),
+        webp_chunk(b"ANIM", &[0; 6]),
+        frame,
+    ])
+}
+
+/// An alpha chunk of 3 x 2 opaque pixels, not compressed: those of
+/// [`webp_lossy`].
+pub fn webp_alpha() -> Vec<u8> {
+    webp_chunk(b"ALPH", &[0, 255, 255, 255, 255, 255, 255])
 }
 
 /// A tiny 4x3 solid JPEG (generated once with `sips`; JPEG has no
