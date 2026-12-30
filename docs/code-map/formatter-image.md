@@ -197,14 +197,16 @@ the manifest wire's key list) lives in `docs/engine/`
 - `source.rs` — classify a raw source string: bundled path / data URI /
   inline SVG / remote URL. `form_of` tells the form without copying the
   text (what `prepare` calls); the public `classify` wraps it.
-- `limits.rs` — **`ImageLimits`**: the caps of one preparation (image
-  bytes, raster pixels, SVG elements, per-element cell images), private
-  fields read through getters; the default is today's numbers, and
-  `MAX_CELL_IMAGE_ASSETS` is the public name of one of them.
+- `limits.rs` — **`ImageLimits`**: the host-settable limits of this crate
+  (`maxImageBytes`, `maxImagePixels`, `maxSvgNodes`, `maxCellImages`):
+  private fields read through getters, the defaults, the rows (`SPECS`, each
+  most with its reason) and `set`; implements `shojiku_core::limit::Table`.
+  `MAX_CELL_IMAGE_ASSETS` is the public name of one default.
+  `limits/tests.rs` takes every field apart, so one without a row fails.
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny,
   the source rules only; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
   (`len > cap` → `TooLarge`) that `BundledFile::read`,
-  `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
+  `svg_text_kind` and `decode_data_uri` (the decoded length, computed before decoding)
   all call.
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
   size is read by image-webp, the decoder both backends use, because
@@ -348,12 +350,13 @@ the manifest wire's key list) lives in `docs/engine/`
   shared `fuzz/tree.rs`, each with a `tests.rs`; replayed by
   `tests/fuzz_corpus/`) — doc-hidden harnesses for the `image` fuzz
   group. `raster`: bytes through `kind_from_bytes` under one of four
-  `max_pixels` caps, then `decode_raster` — the decoded size equals the
+  `maxImagePixels` values, then `decode_raster` — the decoded size equals the
   header size (what the PDF backend embeds by), an accepted GIF's first
   frame is its logical screen, error messages stay bounded. `svg`:
   `parse_svg` under the default limits. `source`: one params value
   through `prepare_assets_injected` with a line of host settings
-  (`fuzz/source/host.rs`: source rules and caps) — remote never
+  (`fuzz/source/host.rs`: source rules, and caps given to
+  `ImageLimits::set`, whose answer is checked) — remote never
   loads, a bundled path loads exactly when confined and injected within
   the caps, traversal is reported, disallowed inline content gets no
   asset, no diagnostic is reported twice. `tree::assert_tree` is the ONE check of `svg/bound.rs`'s limits

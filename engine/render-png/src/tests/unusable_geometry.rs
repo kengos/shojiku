@@ -56,6 +56,7 @@ fn laid_out(template_yaml: &str) -> LayoutDocument {
         pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     });
     assert!(!out.diagnostics.has_errors(), "{:?}", out.diagnostics);
     out.document

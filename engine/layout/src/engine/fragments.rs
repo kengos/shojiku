@@ -11,7 +11,8 @@ use super::decoration::{self, push_side_borders};
 use super::flow::FlowLayouter;
 
 /// The page fragments accumulated as an item's atoms land: `(page, y0, y1)`
-/// in absolute page coordinates (pt, top-left origin). Border == content:
+/// in absolute page coordinates (pt, top-left origin), in page order with
+/// one span a page. Border == content:
 /// these items carry no box-model padding of their own.
 #[derive(Default)]
 pub(in crate::engine) struct Fragments {
@@ -38,14 +39,15 @@ impl Fragments {
     /// Extends `page`'s fragment to include `[y0, y1]` (the direct
     /// page-write path: `repeat` cells write pages themselves rather than
     /// going through `layouter.place`, so there is no cursor to read).
-    /// Unions with any existing span for the same page.
+    /// Unions with the span of the same page. The caller goes through the
+    /// pages in order, so that span is the last one.
     pub(in crate::engine) fn cover(&mut self, page: usize, y0: f64, y1: f64) {
-        match self.spans.iter_mut().find(|(p, _, _)| *p == page) {
-            Some((_, lo, hi)) => {
+        match self.spans.last_mut() {
+            Some((p, lo, hi)) if *p == page => {
                 *lo = lo.min(y0);
                 *hi = hi.max(y1);
             }
-            None => self.spans.push((page, y0, y1)),
+            _ => self.spans.push((page, y0, y1)),
         }
     }
 
@@ -99,17 +101,16 @@ impl Fragments {
         });
     }
 
-    /// Calls `f(page, y0, y1)` for every span whose page exists. Walks the
-    /// pages themselves, so a span naming a page past the last one is
-    /// skipped rather than indexed.
+    /// Calls `f(page, y0, y1)` for every span whose page exists. A span
+    /// naming a page past the last one is skipped rather than indexed.
     fn for_each_span(
         &self,
         layouter: &mut FlowLayouter,
         mut f: impl FnMut(&mut PageBuild, f64, f64),
     ) {
-        for (index, page) in layouter.pages.iter_mut().enumerate() {
-            for (_, y0, y1) in self.spans.iter().filter(|(p, _, _)| *p == index) {
-                f(page, *y0, *y1);
+        for &(index, y0, y1) in &self.spans {
+            for page in layouter.pages.iter_mut().skip(index).take(1) {
+                f(page, y0, y1);
             }
         }
     }

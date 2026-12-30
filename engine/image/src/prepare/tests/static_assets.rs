@@ -1,6 +1,7 @@
 //! Static (`src:`) assets: bundled files, confinement, caps, errors.
 
 use super::*;
+use crate::limits::with;
 
 #[test]
 fn loads_bundled_raster_and_svg() {
@@ -176,7 +177,7 @@ fn symlink_escape_is_a_traversal_error() {
 fn oversized_bundled_asset_is_rejected_by_metadata() {
     let dir = temp_dir("oversized");
     std::fs::write(dir.join("big.png"), tiny_png(64, 64)).expect("write");
-    let limits = ImageLimits::default().with_max_bytes(16);
+    let limits = with("maxImageBytes", 16);
     let tpl = template_with_image("        src: big.png");
     let (_store, diags) = prepare_assets(
         &tpl,
@@ -197,7 +198,7 @@ fn pixel_cap_and_unrecognized_bytes_are_static_errors() {
     let dir = temp_dir("pixels");
     std::fs::write(dir.join("big.png"), tiny_png(100, 100)).expect("write");
     std::fs::write(dir.join("junk.bin"), b"\x00\x01binary").expect("write");
-    let limits = ImageLimits::default().with_max_pixels(99);
+    let limits = with("maxImagePixels", 99);
     let tpl = template_with_image("        src: big.png");
     let (_store, diags) = prepare_assets(
         &tpl,

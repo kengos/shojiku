@@ -265,7 +265,7 @@ impl Origin {
 }
 
 mod bundled;
-mod cells;
+pub(crate) mod cells;
 mod load;
 mod loaded;
 #[cfg(test)]

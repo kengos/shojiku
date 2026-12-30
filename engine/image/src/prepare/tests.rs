@@ -9,6 +9,7 @@ mod injected_assets;
 mod long_src;
 mod omitted;
 mod repeat_cells;
+mod set_limits;
 mod shared_loads;
 mod static_assets;
 

@@ -25,7 +25,7 @@ use shojiku_core::parse_template;
 use shojiku_formatter::LangPack;
 use shojiku_image::{AssetKind, PathCmd, RgbaImage};
 use shojiku_layout::{ImageShape, LayoutItem, LineShape, RectShape, TextBlock};
-use shojiku_layout::{LayoutInput, LayoutPage, layout};
+use shojiku_layout::{LayoutInput, LayoutLimits, LayoutPage, layout};
 use std::path::PathBuf;
 
 pub(super) fn font_dir() -> PathBuf {
@@ -58,6 +58,7 @@ pub(super) fn render_scaled(
         pack,
         fonts,
         assets: Some(&assets),
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     let (doc, diags) = (out.document, out.diagnostics);

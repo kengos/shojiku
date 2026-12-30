@@ -42,7 +42,7 @@ pub(in crate::engine) use slots::{
 ///
 /// Each of them re-places a CONTAINER's children, so nesting compounds
 /// per level: `MAX_CONTAINER_DEPTH` of them is `2^32` placements. This is
-/// the same shape of guard `MAX_PAGES` is, and like it the number is a
+/// the same shape of guard the page limit is, and like it the number is a
 /// backstop rather than a budget an ordinary document approaches — a
 /// definite-height row, a column nobody asked to grow, and a grid without
 /// `fr` rows over an auto one each spend exactly nothing.

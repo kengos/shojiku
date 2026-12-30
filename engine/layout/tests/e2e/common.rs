@@ -8,6 +8,7 @@ mod diag;
 pub use diag::{arg_num, args_all_numeric};
 
 pub use serde_json::{Value, json};
+use shojiku_core::limit::Set;
 pub use shojiku_core::{
     Catalog, MAX_CONTAINER_DEPTH, MAX_GRID_TRACKS, MAX_SPANS, Template, parse_definitions,
     parse_template,
@@ -15,11 +16,11 @@ pub use shojiku_core::{
 pub use shojiku_diagnostics::{Diagnostic, Diagnostics};
 pub use shojiku_formatter::LangPack;
 pub use shojiku_layout::{
-    FontStore, ImageShape, LayoutDocument, LayoutInput, LayoutItem, LayoutOutput, LayoutPage,
-    LineShape, PathShape, RectShape, TextBlock, layout,
+    FontStore, ImageShape, LayoutDocument, LayoutInput, LayoutItem, LayoutLimits, LayoutOutput,
+    LayoutPage, LineShape, PathShape, RectShape, TextBlock, layout,
 };
 
-/// Pinned copy of the engine's page cap (`engine::flow::MAX_PAGES`): the
+/// Pinned copy of the engine's default page limit (`LayoutLimits`): the
 /// cap is part of the observable contract these tests assert on.
 pub const MAX_PAGES: usize = 500;
 
@@ -79,6 +80,22 @@ pub fn run_full(template_yaml: &str, params: Value) -> LayoutOutput {
     run_output(template_yaml, params, None)
 }
 
+/// [`run_full`] with one limit at `value` and the rest at their defaults.
+pub fn run_limited(template_yaml: &str, params: Value, key: &str, value: u64) -> LayoutOutput {
+    let template = parse_template(template_yaml).expect("template");
+    let mut limits = LayoutLimits::default();
+    assert_eq!(limits.set(key, value), Set::Done, "{key}={value}");
+    layout(&LayoutInput {
+        template: &template,
+        params: &params,
+        catalog: None,
+        pack: &ja_pack(),
+        fonts: ja_store(),
+        assets: None,
+        limits,
+    })
+}
+
 /// [`run_full`] with an asset store (image items in box-index tests).
 pub fn run_full_assets(
     template_yaml: &str,
@@ -117,6 +134,7 @@ pub fn run_with_defs(
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     (out.document, out.diagnostics)
@@ -139,6 +157,7 @@ pub fn run_with_fonts(
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     (out.document, out.diagnostics)
@@ -200,6 +219,7 @@ fn layout_template(
         pack: &pack,
         fonts,
         assets,
+        limits: LayoutLimits::default(),
     };
     layout(&input)
 }

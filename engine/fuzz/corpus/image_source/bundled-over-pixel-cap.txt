@@ -1,0 +1,2 @@
+px=1
+wide.png

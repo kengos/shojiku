@@ -69,6 +69,13 @@ Wire types stay in core; content measurement stays in layout.
 
 ## engine/layout/src — positioning
 
+- `limits.rs` — **`LayoutLimits`**: the host-settable limits of this crate
+  (`maxPages`, `maxListEntries`): the fields, the defaults, the rows
+  (`SPECS`, each most with its reason) and `set`; implements
+  `shojiku_core::limit::Table`. Read from `LayoutInput.limits`:
+  `FlowLayouter` keeps a copy of the page limit, and both list builders read
+  the entry limit. `limits/tests.rs` takes every field apart, so one without a
+  row fails.
 - `engine.rs` — module root: shared engine state; the
   `LayoutInput`/`LayoutOutput` `{ document, boxes, margin, diagnostics }`
   wire; `Ctx` (the `inherited` style cascade, the `scope` data axis
@@ -146,13 +153,13 @@ Wire types stay in core; content measurement stays in layout.
   `MAX_RESOLVED_PT` — and one stroke cap bounds both stroke widths. The guards run at USE,
   not in the cascade, since an inherited value can be hostile too.
 - `engine/flow.rs` — the flow item walk; `engine/flow/layouter.rs` —
-  `FlowLayouter`, the paginating cursor (page breaks, the `MAX_PAGES`
-  runaway cap, atom placement = vertical fit + horizontal-overflow check;
+  `FlowLayouter`, the paginating cursor (page breaks, the
+  `maxPages` runaway cap, atom placement = vertical fit + horizontal-overflow check;
   `region_h` is the region's height and `remaining` the height from the
   cursor to the region bottom).
   `PageBuilds` is a list of pages that starts with one page and has no way to
   remove one, so `last_mut` always returns a page; `page_at` returns `None`
-  only when the `MAX_PAGES` limit is reached.
+  only when the page limit is reached.
 - `engine/absolute.rs` — `absolute_atom`, the ONE per-kind dispatch for an
   item placed at its authored `box.y`: band items, absolute-body items and
   container children with `box.x`/`box.y` (called from

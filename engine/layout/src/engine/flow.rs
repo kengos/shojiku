@@ -38,7 +38,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             pct_w: None,
             fill_h: None,
         };
-        let mut layouter = FlowLayouter::new(&region, y, y + h);
+        let mut layouter = FlowLayouter::new(&region, y, y + h, self.input.limits.max_pages());
         // A hostile negative gap would walk the cursor backwards into
         // already-placed content; clamp to 0 (CSS gaps are non-negative,
         // matching `repeat_flow`). `%` resolves against the region height.

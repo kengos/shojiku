@@ -47,6 +47,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     let (doc, diags) = (out.document, out.diagnostics);
@@ -120,6 +121,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     let (doc, diags) = (out.document, out.diagnostics);
@@ -181,6 +183,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     let codes: Vec<&str> = out.diagnostics.iter().map(|d| d.code.as_str()).collect();
@@ -237,6 +240,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     let (doc, diags) = (out.document, out.diagnostics);

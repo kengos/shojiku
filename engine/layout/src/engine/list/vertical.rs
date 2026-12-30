@@ -23,7 +23,7 @@ use super::super::text::{
     along_offset, clamp_column_down, column_extent, column_left, vertical_decoration_specs,
 };
 use super::super::{Atom, Basis, Ctx, placed_box};
-use super::{EntryKeys, MAX_LIST_ENTRIES};
+use super::EntryKeys;
 
 impl<'a> Ctx<'a, '_> {
     /// Builds a vertical list atom from the resolved box and entries (the
@@ -62,7 +62,7 @@ impl<'a> Ctx<'a, '_> {
         } else {
             n_fit.saturating_sub(1)
         }
-        .min(MAX_LIST_ENTRIES);
+        .min(self.input.limits.max_list_entries());
         let cut = total - kept;
 
         let mut texts: Vec<String> = Vec::with_capacity(kept + 1);

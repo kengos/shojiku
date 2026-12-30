@@ -99,10 +99,12 @@ struct implements `shojiku_core::limit::Table`;
   the row's largest value. A row's setter is private to the row type, so
   nothing but `shojiku_core::limit::set` calls it. The largest value is the
   range in which the code cannot overflow, not a promise that the result fits
-  in memory: say in a comment beside it which arithmetic sets it. It is never
-  larger than `u32::MAX`, so a setter's conversion to `usize` loses nothing
-  on a 32-bit target; the crate's tests check that. A limit that guards a recursion
-  depth can only be lowered, so its largest value is its default.
+  in memory: say in a comment beside it which arithmetic sets it. It is lower
+  where a higher value would change nothing, because a fixed guard stops the
+  work first. It is never larger than `u32::MAX`, so a setter's conversion to
+  `usize` loses nothing on a 32-bit target; the crate's tests check that. A
+  limit that guards a recursion depth can only be lowered, so its largest
+  value is its default.
 - **The code that counts reads the value it was given**, and reports that
   same value when it refuses. No limit is a global or a thread-local.
 - **Each crate's tests take every field apart without `..`** and check that

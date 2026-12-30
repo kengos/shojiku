@@ -49,6 +49,7 @@ pub(crate) use text::{MIN_SHRINK_FONT_PT, clamp_line, clamp_with_ellipsis_checke
 
 use crate::boxes::{BoxIndex, PlacedBox, translate_boxes};
 use crate::font::FontStore;
+use crate::limits::LayoutLimits;
 use crate::style::ComputedStyle;
 use crate::tree::{LayoutDocument, LayoutItem};
 use serde_json::Value;
@@ -70,6 +71,8 @@ pub struct LayoutInput<'a> {
     /// Image assets already loaded by `shojiku_image::prepare_assets`;
     /// `None` behaves like an empty store.
     pub assets: Option<&'a AssetStore>,
+    /// The limits this layout runs under.
+    pub limits: LayoutLimits,
 }
 
 /// The layout pass's full output: the renderer tree, the id-addressable

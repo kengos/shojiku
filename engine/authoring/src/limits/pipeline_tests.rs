@@ -1,4 +1,4 @@
-//! Limits from `prepare` to the preview: a document prepared under
+//! The preview limit from `prepare` to the preview: a document prepared under
 //! `maxPreviewPixels` previews a page of exactly that many pixels and refuses
 //! one pixel more, lowered and raised, on each preview function, and two
 //! documents prepared in one thread keep their own limits.

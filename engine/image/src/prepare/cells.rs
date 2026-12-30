@@ -19,8 +19,9 @@ use walk::{element_cell_images, tables};
 
 /// The most array elements looked at for an image, over all image columns
 /// and cell images of a template: an element that loads nothing does not
-/// count against the limit on loaded images.
-const MAX_CHECKED_ELEMENTS: usize = 1_000_000;
+/// count against the limit on loaded images. It is also the most
+/// `maxCellImages` can be (`limits.rs`).
+pub(crate) const MAX_CHECKED_ELEMENTS: usize = 1_000_000;
 
 /// The shared load-fanout cap: rows × image columns (and repeat elements ×
 /// image items) are params-controlled, so one pair of counters bounds every
@@ -46,7 +47,8 @@ impl Cap {
 
     /// Takes one more element to look at, counts it and returns `true`. When
     /// a cap is reached, warns with that cap and returns `false`: the caller
-    /// stops.
+    /// stops. The cap on the elements looked at is fixed, so the number in
+    /// that warning is not the value of `maxCellImages`.
     fn take(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
         let max = if self.loaded >= self.max_loaded {
             self.max_loaded

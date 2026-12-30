@@ -73,9 +73,9 @@ pub enum DataUriPayload {
 
 /// Decodes a base64 `data:` URI.
 ///
-/// `max_bytes` caps the decoded size, checked against the encoded length
-/// *before* decoding so an oversized payload is rejected without
-/// allocating for it.
+/// `max_bytes` caps the decoded size, which the encoded length and its
+/// padding give *before* decoding, so an oversized payload is rejected
+/// without allocating for it.
 pub fn decode_data_uri(uri: &str, max_bytes: usize) -> Result<DataUriPayload, ImageError> {
     let rest = uri
         .strip_prefix("data:")
@@ -86,9 +86,11 @@ pub fn decode_data_uri(uri: &str, max_bytes: usize) -> Result<DataUriPayload, Im
     let mime = header
         .strip_suffix(";base64")
         .ok_or_else(|| ImageError::Bad("only base64 data URIs are supported".to_string()))?;
-    // Every 4 base64 chars decode to at most 3 bytes.
-    let worst_case = payload.len() / 4 * 3;
-    check_byte_cap(worst_case as u64, max_bytes)?;
+    // Every 4 base64 chars decode to 3 bytes, less one for each `=` that
+    // pads the last 4. A payload of another shape fails to decode below.
+    let padding = payload.bytes().rev().take(2).filter(|b| *b == b'=');
+    let decoded = (payload.len() / 4 * 3).saturating_sub(padding.count());
+    check_byte_cap(decoded as u64, max_bytes)?;
     let bytes = STANDARD.decode(payload).map_err(|e| {
         ImageError::Bad(format!(
             "invalid base64 payload: {}",

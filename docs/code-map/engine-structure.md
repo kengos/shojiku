@@ -318,29 +318,29 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 31 files / 4474 lines; tests 35 files / 5412 lines
+### `image` (L2) — 31 files / 4630 lines; tests 36 files / 5772 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 61 — Error type for asset classification, resolution, and decoding.
 - `src/fuzz.rs` 21 — The fuzz harnesses of the image crate, which the fuzz targets of the `image` group (`make engine:fuzz FUZZ_GROUP=image`) call: raster bytes through the asset classifier and the pixel decoders (`raster`), SVG markup through the subset parser (`svg`), and one params string through the whole asset load with a host policy (`source`).
-- `src/fuzz/raster.rs` 239 — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
-- `src/fuzz/source.rs` 280 ▲ — The asset-source harness the `image_source` fuzz target and the corpus replay test both run.
-- `src/fuzz/source/host.rs` 33 — The host's side of one asset-source fuzz input: its first line, read as the source rules and the limits the load runs under.
+- `src/fuzz/raster.rs` 245 — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
+- `src/fuzz/source.rs` 290 ▲ — The asset-source harness the `image_source` fuzz target and the corpus replay test both run.
+- `src/fuzz/source/host.rs` 61 — The host's side of one asset-source fuzz input: its first line, read as the source rules and the limits the load runs under.
 - `src/fuzz/svg.rs` 128 — The SVG harness the `image_svg` fuzz target and the corpus replay test both run.
 - `src/fuzz/tree.rs` 155 — The limits every SVG tree the image crate accepts must keep, asserted by all three image harnesses: on what `parse_svg` returns (`svg`), on an SVG tree that `kind_from_bytes` accepted from image bytes (`raster`), and on an SVG asset loaded from a params value (`source`).
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
 - `src/lib.rs` 39 — `shojiku-image` — image assets for the render pipeline.
-- `src/limits.rs` 81 — The limits on the images of one document: how large an image may be and how many a document's cells may load.
+- `src/limits.rs` 189 — The limits on the images of one document that a host can set: how large an image may be and how many a document's cells may load.
 - `src/policy.rs` 76 — Host-side policy for which image sources are acceptable.
 - `src/prepare.rs` 276 ▲ — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
 - `src/prepare/bundled.rs` 116 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
-- `src/prepare/cells.rs` 235 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
+- `src/prepare/cells.rs` 237 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
 - `src/prepare/load.rs` 261 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
 - `src/prepare/loaded.rs` 67 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
 - `src/raster.rs` 113 — Raster format sniffing and header-only dimension checks.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
-- `src/source.rs` 108 — Classification and decoding of raw image source strings.
+- `src/source.rs` 110 — Classification and decoding of raw image source strings.
 - `src/store.rs` 111 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 182 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
@@ -378,12 +378,12 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 153 files / 22418 lines; tests 311 files / 48132 lines
+### `layout` (L3) — 154 files / 22528 lines; tests 313 files / 48541 lines
 
 - `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
 - `src/color.rs` 32 — `#rrggbb` color parsing.
-- `src/engine.rs` 259 — Template + params -> positioned pages.
+- `src/engine.rs` 262 — Template + params -> positioned pages.
 - `src/engine/absolute.rs` 211 — The one absolute-placement dispatch: an item laid out at its authored `box.y` in a band, the absolute body, or a container — plus the one item walk the band and the absolute body share.
 - `src/engine/anchor.rs` 143 — Anchored line endpoints: the deferred record and its page resolution.
 - `src/engine/anchor/band.rs` 59 — The rectangle an anchored `ellipse` circles.
@@ -422,8 +422,8 @@ first sentence of its `//!` header.
 - `src/engine/flex/offsets.rs` 241 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 141 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.
 - `src/engine/flow.rs` 146 — Flow-section placement: the flow item walk; the paginating cursor lives in [`layouter`].
-- `src/engine/flow/layouter.rs` 170 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
-- `src/engine/fragments.rs` 116 — Per-page vertical extents of a paginating item's placed atoms, emitted as the item's own `PlacedBox` fragments (one per page it spans).
+- `src/engine/flow/layouter.rs` 175 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
+- `src/engine/fragments.rs` 117 — Per-page vertical extents of a paginating item's placed atoms, emitted as the item's own `PlacedBox` fragments (one per page it spans).
 - `src/engine/grid.rs` 283 ▲ — Static grid child placement (box-model Phase 3, `box.type: grid`): children without authored `box.x`/`box.y` tile the column tracks in fill order (`direction`), rows are explicit tracks or sized by their tallest child, and `justifyContent` distributes leftover track space.
 - `src/engine/grid/cells.rs` 187 — Cell assignment and `auto` column measurement.
 - `src/engine/grid/span.rs` 154 — Grid span placement: the occupancy map that assigns each grid child its `(column, row)` cell honoring `columnSpan`/`rowSpan`.
@@ -432,7 +432,7 @@ first sentence of its `//!` header.
 - `src/engine/intrinsic.rs` 151 — Max-content (intrinsic) width measurement — the ONE machine two consumers read: the flex row planner's `flexBasis: content` sizing and the grid's `auto` COLUMN tracks.
 - `src/engine/intrinsic/leaf.rs` 149 — Per-kind max-content width: the text leaf and the container recursion.
 - `src/engine/link.rs` 220 — Hyperlink resolution: interpolates `link.url` against the current data scope, then gates the resolved value before it enters the tree — layout is the trust boundary; renderers emit whatever the tree carries without judgment.
-- `src/engine/list.rs` 236 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
+- `src/engine/list.rs` 231 — List items: a bounded per-element list — one line per array entry, clamped at the last fitting entry with a count-aware overflow line (`他{count}件`).
 - `src/engine/list/vertical.rs` 158 — Vertical list building: each array entry is one COLUMN, laid right-to-left (the first entry rightmost).
 - `src/engine/marks.rs` 252 — Form marks (`ellipse`, `checkbox`): box-inscribed vector shapes whose *presence* is params-driven but whose *geometry* is template-fixed — an unmatched mark still reserves its box, so the blank↔filled one-template workflow never shifts layout between params sets.
 - `src/engine/marks/presence.rs` 59 — Form-mark presence: turns a `MarkBinding` into "draw / don't draw" against the current data scope, warning on the two params shapes the predicate cannot use.
@@ -514,7 +514,8 @@ first sentence of its `//!` header.
 - `src/fuzz/shape.rs` 190 — The shaping harness the `layout_shape` fuzz target and the corpus replay test both run.
 - `src/fuzz/wrap.rs` 236 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
 - `src/fuzz/wrap/width.rs` 135 — The width rule of the wrapping harness: a line fits the box by the wrapper's estimate, or as it is drawn, or but for its last unit that cannot be split.
-- `src/lib.rs` 33 — Shojiku layout engine.
+- `src/lib.rs` 35 — Shojiku layout engine.
+- `src/limits.rs` 104 — The limits of the layout that a host can set: the fields, their defaults and their table rows, in one file.
 - `src/style.rs` 264 — The style cascade: resolving authored [`Style`]s against inherited context into a fully concrete [`ComputedStyle`].
 - `src/tree.rs` 220 — The layout tree: fully positioned, fully formatted primitives.
 - `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
@@ -534,7 +535,7 @@ first sentence of its `//!` header.
 - `src/wrap/rich/width.rs` 115 — Lengths along the wrapping axis — the measurement half of the styled-char engine, tate-chu-yoko-aware: the per-char and per-token estimates the greedy fill adds up, and the length a line is drawn at.
 - `src/wrap/thai.rs` 74 — Thai word segmentation for line breaking.
 
-### `render-pdf` (L4) — 7 files / 957 lines; tests 23 files / 2983 lines
+### `render-pdf` (L4) — 7 files / 957 lines; tests 23 files / 2985 lines
 
 - `src/annot.rs` 124 — Link annotations: walks a laid-out page and emits one krilla link annotation per linked run/line rect (text) or draw box (image).
 - `src/draw.rs` 257 — krilla draw calls: layout items, images (raster + SVG playback), glyph mapping, and geometry/paint conversions at the f32 boundary.
@@ -544,7 +545,7 @@ first sentence of its `//!` header.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 8 files / 1166 lines; tests 20 files / 3432 lines
+### `render-png` (L4) — 8 files / 1166 lines; tests 20 files / 3434 lines
 
 - `src/canvas.rs` 38 — The blank canvas of one page: its pixel buffer, reserved so that a refusal by the allocator is an error instead of an abort.
 - `src/lib.rs` 275 ▲ — PNG preview rendering: rasterizes a [`LayoutDocument`] with tiny-skia.
@@ -555,7 +556,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 56 files / 7048 lines; tests 74 files / 12631 lines
+### `authoring` (L5) — 56 files / 7111 lines; tests 76 files / 13131 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -573,14 +574,14 @@ first sentence of its `//!` header.
 - `src/fs.rs` 122 — Filesystem pack discovery — the shared half of locale/font loading for the FS hosts (CLI, MCP server).
 - `src/fuzz.rs` 20 — The fuzz harnesses of the authoring crate: the locale-id check the `formatter_pack_paths` fuzz target runs (`locale`), the format catalog the `authoring_format_catalog` fuzz target of the `host` group runs (`catalog`), and the check of a host's limits the `authoring_limits` fuzz target of the same group runs (`limits`).
 - `src/fuzz/catalog.rs` 263 — The format-catalog harness the `authoring_format_catalog` fuzz target and the corpus replay test both run.
-- `src/fuzz/limits.rs` 193 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
+- `src/fuzz/limits.rs` 201 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
 - `src/fuzz/locale.rs` 31 — The locale-id harness the `formatter_pack_paths` fuzz target runs beside the formatter's pack-path harness, and the authoring corpus replay test runs over the same seeds.
 - `src/inspect.rs` 38 — The `inspect` envelope: engine info (version + capabilities) for GUI gating, the layout tree, the path-addressed box sidecar (one box per item, id-carrying or not), and the resolved page margins — the bundle a Designer canvas hit-tests against.
 - `src/lib.rs` 57 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
-- `src/limits.rs` 98 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
+- `src/limits.rs` 117 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
 - `src/limits/pairs.rs` 132 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
-- `src/prepare.rs` 134 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
+- `src/prepare.rs` 133 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
 - `src/preview.rs` 90 — Preview rasterization: every page to PNG bytes (the export/download form) or raw RGBA pixels (the canvas form, skipping the PNG encode).
 - `src/reference.rs` 87 — `reference` — the key catalog: the machine-readable facts of the authorable wire, held ONCE so every surface that describes a key renders the same source.
 - `src/reference/address.rs` 92 — Node addresses: the dotted names (`Style.fontSize`, `Item.text.data`, `PointSpec.item`) the annotation layer and the engine's fact tables use to name a node of the catalog, resolved onto the subschema they name.
@@ -612,7 +613,7 @@ first sentence of its `//!` header.
 - `src/reference/tables/spec.rs` 165 — The table spec: the editorial half of a generated table.
 - `src/reference/tables/splice.rs` 103 — Putting a generated table back into its page, between markers.
 - `src/sources.rs` 73 — Parsing + validation of the three source strings.
-- `src/test_support.rs` 75 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
+- `src/test_support.rs` 112 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
 ### `capi` (L6) — 18 files / 2258 lines; tests 22 files / 3310 lines
 

@@ -8,9 +8,7 @@ use crate::limits::Limits;
 use crate::sources::Sources;
 use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
-use shojiku_image::{
-    AssetPolicy, AssetStore, ImageLimits, prepare_assets, prepare_assets_injected,
-};
+use shojiku_image::{AssetPolicy, AssetStore, prepare_assets, prepare_assets_injected};
 use shojiku_layout::{BoxIndex, FontStore, LayoutDocument, LayoutInput, layout};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -34,7 +32,8 @@ pub enum AssetsInput<'a> {
         policy: &'a AssetPolicy,
         assets: &'a BTreeMap<String, Vec<u8>>,
     },
-    /// The host injected the bytes and built the store already.
+    /// The host injected the bytes and built the store already. The image
+    /// limits of [`PrepareCtx::limits`] are not applied to it.
     Prebuilt(AssetStore),
 }
 
@@ -81,20 +80,19 @@ pub fn prepare(sources: Sources, ctx: PrepareCtx) -> Result<Prepared, Diagnostic
         return Err(all);
     }
 
-    let image_limits = ImageLimits::default();
     let (assets, asset_diags) = match ctx.assets {
         AssetsInput::Prepare { policy, root } => prepare_assets(
             &sources.template,
             &sources.params,
             policy,
-            &image_limits,
+            &ctx.limits.image,
             root,
         ),
         AssetsInput::PrepareInjected { policy, assets } => prepare_assets_injected(
             &sources.template,
             &sources.params,
             policy,
-            &image_limits,
+            &ctx.limits.image,
             assets,
         ),
         AssetsInput::Prebuilt(store) => (store, Diagnostics::new()),
@@ -111,6 +109,7 @@ pub fn prepare(sources: Sources, ctx: PrepareCtx) -> Result<Prepared, Diagnostic
         pack: ctx.pack,
         fonts: ctx.fonts,
         assets: Some(&assets),
+        limits: ctx.limits.layout,
     });
     all.extend(out.diagnostics);
     // Validation and layout can each surface the same `(code, path)` for one

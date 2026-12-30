@@ -16,14 +16,17 @@ false`), no clap.
   `limit` module (`Table`, `Set`, the check), `LimitSpec` and `OutOfRange` (a
   host with limits of its own writes its table without a dependency on core).
 - `limits.rs` (public module `shojiku_authoring::limits`) — **`Limits`**:
-  the bundle of every crate's host-settable limits (`png: PngLimits` so far),
+  the bundle of every crate's host-settable limits (`layout: LayoutLimits`,
+  `image: ImageLimits`, `png: PngLimits`),
   `Copy`, and a `Table` that offers a pair to each owner in turn. It holds NO
   row; rows are in the owner's `limits.rs`. `Limits::from_pairs` /
   `from_json_pairs` call the generic check. `specs()` → `LimitRow` (key,
   default, most, doc; `#[non_exhaustive]`), from which a list of limits for a
   reader is made. Pure. `limits/tests.rs`: the pairs and the table as
-  literal numbers; `limits/pipeline_tests.rs`: a limit from `prepare` to
-  each `preview_*`.
+  literal numbers; `limits/layout_tests.rs` and `limits/image_tests.rs`: each
+  key through `prepare`, exactly the limit and one over it, with the whole
+  diagnostics; `limits/pipeline_tests.rs`: the preview limit from `prepare`
+  to each `preview_*`.
 - `limits/pairs.rs` — the ONE check of a host's values, generic over
   `T: Table + Default`: `from_pairs` (`(&str, u64)`) and `from_json_pairs`
   (`(String, Value)` in written order, repeats kept; a value counts only
@@ -68,8 +71,9 @@ false`), no clap.
   returns `Prepared { document, boxes, margin, diagnostics, assets,
   limits }` or the full `Diagnostics` on any errors. `PrepareCtx.limits`
   (`&Limits`; the context has no `Default`, so a host that sets none passes
-  `&Limits::default()`, as all four do today) is copied to
-  `Prepared.limits`. (No `title`: the PDF title —
+  `&Limits::default()`, as all four do today) goes to the asset walk
+  (`.image`; not applied to a `Prebuilt` store) and to `LayoutInput.limits`
+  (`.layout`), and is copied to `Prepared.limits`. (No `title`: the PDF title —
   and the rest of the document metadata — resolves in LAYOUT and rides
   `document.metadata`, so the hosts pass the tree and nothing else.)
 - `inspect.rs` — `InspectEnvelope { engine, document, boxes, margin }` +

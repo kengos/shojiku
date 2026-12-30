@@ -1,0 +1,5 @@
+maxPages=0
+maxPages=1
+maxImagePixels="many"
+maxSvgNodez=1
+maxCellImages=2

@@ -5,10 +5,12 @@
 use crate::limits::Limits;
 use crate::prepare::{AssetsInput, PrepareCtx, Prepared, prepare};
 use crate::sources::load_sources;
+use serde_json::Value;
 use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
 use shojiku_image::AssetPolicy;
 use shojiku_layout::FontStore;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
@@ -53,6 +55,20 @@ pub(crate) fn run_under(
     params: &str,
     limits: &Limits,
 ) -> Result<Prepared, Diagnostics> {
+    let assets = AssetsInput::Prepare {
+        policy: &AssetPolicy::default(),
+        root: None,
+    };
+    run_assets(tmpl, params, assets, limits)
+}
+
+/// [`run_under`] with the assets given.
+pub(crate) fn run_assets(
+    tmpl: &str,
+    params: &str,
+    assets: AssetsInput<'_>,
+    limits: &Limits,
+) -> Result<Prepared, Diagnostics> {
     let sources = load_sources(None, tmpl, params).expect("parse sources");
     let pack = ja_pack();
     prepare(
@@ -60,13 +76,34 @@ pub(crate) fn run_under(
         PrepareCtx {
             pack: &pack,
             fonts: ja_fonts(),
-            assets: AssetsInput::Prepare {
-                policy: &AssetPolicy::default(),
-                root: None,
-            },
+            assets,
             limits,
         },
     )
+}
+
+/// [`run_under`] with the bundled assets injected as bytes.
+pub(crate) fn run_injected(
+    tmpl: &str,
+    params: &str,
+    files: &BTreeMap<String, Vec<u8>>,
+    limits: &Limits,
+) -> Result<Prepared, Diagnostics> {
+    let assets = AssetsInput::PrepareInjected {
+        policy: &AssetPolicy::default(),
+        assets: files,
+    };
+    run_assets(tmpl, params, assets, limits)
+}
+
+/// The diagnostics as a host reads them, whole but for `origin`: a source
+/// line, which is not part of the contract.
+pub(crate) fn wire(diags: &Diagnostics) -> Value {
+    let mut items = diags.items.clone();
+    for item in &mut items {
+        item.origin = None;
+    }
+    serde_json::to_value(items).expect("serialize diagnostics")
 }
 
 /// A known-good prepared document for inspect/preview fixtures.

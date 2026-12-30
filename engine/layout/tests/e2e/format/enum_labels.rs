@@ -54,6 +54,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     (out.document, out.diagnostics)
@@ -189,6 +190,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     assert!(out.diagnostics.is_empty(), "got: {:?}", out.diagnostics);
@@ -241,6 +243,7 @@ sections:
         pack: &pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     assert!(out.diagnostics.is_empty(), "got: {:?}", out.diagnostics);
