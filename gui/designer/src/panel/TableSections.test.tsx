@@ -143,27 +143,11 @@ describe('the content tab', () => {
     expect(controller.applyAll).not.toHaveBeenCalled();
   });
 
-  it('explains keep-together in the page help only when the switch is offered', () => {
-    draw(TABLE, { capabilities: ['table.row.height'] });
-    fireEvent.click(screen.getByRole('button', { name: 'About When the table crosses a page' }));
-    expect(screen.queryByText(/Do not split:/)).toBeNull();
-  });
-
-  it('explains keep-together in the page help when the switch is there', () => {
-    draw();
-    fireEvent.click(screen.getByRole('button', { name: 'About When the table crosses a page' }));
-    expect(screen.getByText(/Do not split:/)).toBeTruthy();
-  });
-
-  it('gives a table inside a container the note, and no keep-together help', () => {
-    // The engine draws it as one block there, so the switches — and the help
-    // line for one of them — would describe something that cannot happen.
+  it('says in the summary that a table inside a container is drawn as one block', () => {
     draw(TABLE, { path: NESTED });
     expect(toggle('When the table crosses a page').textContent).toContain(
       'Does not cross pages (drawn as one block)',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'About When the table crosses a page' }));
-    expect(screen.queryByText(/Do not split:/)).toBeNull();
   });
 
   it('mentions the column sheet in the columns help only when its button is there', () => {
@@ -176,40 +160,6 @@ describe('the content tab', () => {
     draw(TABLE, { onOpenColumnSheet: vi.fn() });
     fireEvent.click(screen.getByRole('button', { name: 'About Columns' }));
     expect(screen.getByText(/Edit in a sheet: Compare the columns/)).toBeTruthy();
-  });
-
-  it('leads every rows-help line with the label of the field it explains', () => {
-    draw();
-    fireEvent.click(screen.getByRole('button', { name: 'About Rows and cells' }));
-    const text = screen.getByText(/Row height:/).textContent ?? '';
-    expect(text).toMatch(/^Row height: /m);
-    expect(text).toMatch(/^Header row height: /m);
-    expect(text).toMatch(/^Cell padding: /m);
-  });
-
-  it('explains the row heights in the rows help only when they are offered', () => {
-    draw(TABLE, { capabilities: [] });
-    fireEvent.click(screen.getByRole('button', { name: 'About Rows and cells' }));
-    expect(screen.queryByText(/Row height:/)).toBeNull();
-    expect(screen.getByText(/Cell padding:/)).toBeTruthy();
-  });
-
-  it('explains the row heights when they are there', () => {
-    draw();
-    fireEvent.click(screen.getByRole('button', { name: 'About Rows and cells' }));
-    expect(screen.getByText(/Row height:/)).toBeTruthy();
-  });
-
-  it('explains the merge switch in the empty-data help only when it is offered', () => {
-    draw(TABLE, { capabilities: [] });
-    fireEvent.click(screen.getByRole('button', { name: 'About Blanks' }));
-    expect(screen.queryByText(/Merge empty cells: In a data row/)).toBeNull();
-  });
-
-  it('explains the merge switch when it is there', () => {
-    draw();
-    fireEvent.click(screen.getByRole('button', { name: 'About Blanks' }));
-    expect(screen.getByText(/Merge empty cells: In a data row/)).toBeTruthy();
   });
 
   it('no longer carries a `?` of its own on any single switch', () => {
@@ -226,6 +176,67 @@ describe('the content tab', () => {
       'About Header groups',
       'About Name (ID)',
     ]);
+  });
+});
+
+describe('the `?` of a section', () => {
+  /** An engine with the keys behind the lines, by name. */
+  const ENGINE = [
+    'table.style',
+    'table.row.height',
+    'table.keepTogether',
+    'table.mergeEmptyCells',
+    'table.header.visuallyHidden',
+  ];
+
+  function lines(section: string): readonly string[] {
+    fireEvent.click(screen.getByRole('button', { name: `About ${section}` }));
+    const body = screen.getByText(section, { selector: 'p' }).nextElementSibling;
+    return (body?.textContent ?? '').split('\n');
+  }
+
+  const PADDING = 'Cell padding: The space between the text and the cell border.';
+  const PAGES = [
+    'What the table does when it does not fit on one page.',
+    'Continue on next page: Rows that do not fit continue on the next page.',
+    'Repeat header row: The header row is drawn again on each next page.',
+  ];
+  const ZERO = 'When there are 0 rows: Hide the table, or keep only the header row.';
+
+  it('leads each line with the label of the row it is about', () => {
+    draw(TABLE, { capabilities: ENGINE });
+    expect(lines('Rows and cells')).toEqual([
+      expect.stringMatching(/^Row height: "Auto" grows/),
+      'Header row height: Leave it empty for auto.',
+      PADDING,
+    ]);
+    expect(lines('When the table crosses a page')).toEqual([
+      ...PAGES,
+      expect.stringMatching(/^Do not split: If the table would split/),
+    ]);
+    expect(lines('Blanks')).toEqual([
+      ZERO,
+      expect.stringMatching(/^Merge empty cells: In a data row/),
+    ]);
+    styleTab();
+    expect(lines('Table style')).toEqual([
+      'A starting look for the whole table, and the striped rows switch.',
+      expect.stringMatching(/^Hide header row: The row is not drawn/),
+    ]);
+  });
+
+  it('has no line for a row the engine lacks', () => {
+    draw(TABLE, { capabilities: ['table.style'] });
+    expect(lines('Rows and cells')).toEqual([PADDING]);
+    expect(lines('When the table crosses a page')).toEqual(PAGES);
+    expect(lines('Blanks')).toEqual([ZERO]);
+    styleTab();
+    expect(lines('Table style')).toHaveLength(1);
+  });
+
+  it('explains no page setting on a table drawn as one block', () => {
+    draw(TABLE, { path: NESTED, capabilities: ENGINE });
+    expect(lines('When the table crosses a page')).toEqual([PAGES[0]]);
   });
 });
 
@@ -418,20 +429,6 @@ describe('the decoration tab', () => {
     ).toBeTruthy();
     // The editor's own `?` serves the section; the heading carries none.
     expect(screen.queryByRole('button', { name: 'About Border' })).toBeNull();
-  });
-
-  it('explains the hide-header switch only when the engine offers it', () => {
-    draw(TABLE, { capabilities: ['table.style'] });
-    styleTab();
-    fireEvent.click(screen.getByRole('button', { name: 'About Table style' }));
-    expect(screen.queryByText(/Hide header row:/)).toBeNull();
-  });
-
-  it('explains the hide-header switch when it is there', () => {
-    draw();
-    styleTab();
-    fireEvent.click(screen.getByRole('button', { name: 'About Table style' }));
-    expect(screen.getByText(/Hide header row:/)).toBeTruthy();
   });
 
   it('summarises the rule count and the named styles while closed', () => {
