@@ -1043,6 +1043,8 @@ export const zhCn: LanguageCatalog = {
     'panel.schema.moreSet.row': '正文行的其他设置（已设置 {n, number} 项）',
     'panel.schema.more.header': '表头行的其他设置',
     'panel.schema.moreSet.header': '表头行的其他设置（已设置 {n, number} 项）',
+    'panel.schema.on': '开',
+    'panel.schema.off': '关',
     'panel.schema.readOnly.sides': '四条边分别设置了边框。无法在此处更改。',
     'panel.schema.readOnly.value': '此设置的值无法在此处显示或更改。',
     'panel.schema.readOnly.where': '可以在模板文件（YAML）中编辑。',

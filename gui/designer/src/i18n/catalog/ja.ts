@@ -1144,6 +1144,8 @@ export const ja: LanguageCatalog = {
     'panel.schema.moreSet.row': '本文行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.header': '見出し行のその他の設定',
     'panel.schema.moreSet.header': '見出し行のその他の設定（{n, number}件設定済み）',
+    'panel.schema.on': 'オン',
+    'panel.schema.off': 'オフ',
     'panel.schema.readOnly.sides':
       '上下左右で別々の枠線が設定されています。この画面では変更できません。',
     'panel.schema.readOnly.value': 'この画面では表示も変更もできない値が設定されています。',

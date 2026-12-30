@@ -1127,6 +1127,8 @@ export const en: LanguageCatalog = {
     'panel.schema.moreSet.row': 'More settings for body rows ({n, number} set)',
     'panel.schema.more.header': 'More settings for the header row',
     'panel.schema.moreSet.header': 'More settings for the header row ({n, number} set)',
+    'panel.schema.on': 'On',
+    'panel.schema.off': 'Off',
     'panel.schema.readOnly.sides': "Each side has its own border. This can't be changed here.",
     'panel.schema.readOnly.value': "This setting has a value that can't be shown or changed here.",
     'panel.schema.readOnly.where': 'You can edit it in the template file (YAML).',

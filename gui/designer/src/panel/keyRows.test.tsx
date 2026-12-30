@@ -124,6 +124,21 @@ describe('a key the engine adds to an item type', () => {
   });
 });
 
+it.each([
+  ['true', 'On'],
+  ['false', 'Off'],
+])('says %s in words where a switch can only be removed', (value, word) => {
+  addCatalogKey(itemShape('rect'), 'glow', {
+    type: 'boolean',
+    'x-shojiku-capability': 'rect.glow',
+  });
+  render(<Panel text={flowDocument(`{ type: rect, glow: ${value} }`)} capabilities={[]} />);
+  press('More settings (1 set)');
+  expect(screen.getByRole('group', { name: 'glow' }).textContent).toBe(word);
+  press('Clear glow');
+  expect(doc()).toBe(flowDocument('{ type: rect }'));
+});
+
 describe('a key the engine adds to a part of a table', () => {
   const table = (rest: string) =>
     flowDocument(`{ type: table, data: { key: rows }, columns: [ { label: A } ]${rest} }`);

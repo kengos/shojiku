@@ -916,6 +916,8 @@ export const fil: LanguageCatalog = {
     'panel.schema.moreSet.row': 'Iba pang setting ng mga hanay ng katawan ({n, number} nakatakda)',
     'panel.schema.more.header': 'Iba pang setting ng header na hanay',
     'panel.schema.moreSet.header': 'Iba pang setting ng header na hanay ({n, number} nakatakda)',
+    'panel.schema.on': 'Naka-on',
+    'panel.schema.off': 'Naka-off',
     'panel.schema.readOnly.sides': 'May sariling border ang bawat gilid. Hindi ito mababago rito.',
     'panel.schema.readOnly.value':
       'May value ang setting na ito na hindi maipapakita o mababago rito.',

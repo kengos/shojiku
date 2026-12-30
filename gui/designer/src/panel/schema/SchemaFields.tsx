@@ -57,9 +57,8 @@ export function place(
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
   if (catalogField.editable === false) {
-    return set
-      ? { field: catalogField, widget: undefined, value, noEffect: { text: scalarText(value) } }
-      : null;
+    const said = typeof value === 'boolean' ? value : scalarText(value);
+    return set ? { field: catalogField, widget: undefined, value, noEffect: { said } } : null;
   }
   const widget = widgetFor(catalogField.spec, context.refs);
   if (widget === undefined || (set && !shows(widget, field, value))) {
