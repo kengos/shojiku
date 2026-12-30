@@ -30,6 +30,7 @@ describe('helpOf', () => {
       title: 'help.errorCorrection.title',
       body: 'help.errorCorrection.body',
     });
+    expect(helpOf(args, 'Style', 'borderRadius')?.body).toBe('border.radiusHint');
     expect(helpOf(args, 'Item.page_number', 'format')).toEqual({
       title: 'panel.section.helpLabel {"title":"format"}',
       body: 'panel.pageFormat.hint',

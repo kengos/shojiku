@@ -1,14 +1,12 @@
 // The decoration tab of a type whose style keys are drawn from the key catalog:
-// one collapsible section per style section that has a row (`styleFields`,
+// one collapsible section per style section that has a row (`styleRows`,
 // `sectionsOf`), the named styles, and 「その他の設定」 for a key in no section.
 // The border keeps its picture, inside the fill section; the keys it edits have
 // no row of their own.
 
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
-import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { record } from '../wire/record';
 import { borderEditorKeys } from './borderTypes';
 import { ItemBorder } from './ItemBorder';
 import { ItemSectionList } from './ItemSectionList';
@@ -17,14 +15,11 @@ import type { ItemSection } from './itemTextSections';
 import { applyPanelOp } from './model';
 import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
 import type { OfferedField } from './schema/fieldOffer';
-import { emptyWord } from './schema/keyWords';
 import { firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { hasUnshown, SchemaFields } from './schema/SchemaFields';
-import { styleFields } from './schema/styleFields';
+import { styleRows } from './schema/styleRows';
 import { STYLE_SECTIONS, sectionsOf } from './schema/styleSections';
-import { styleTarget } from './schema/styleTarget';
-import type { SchemaContext } from './schema/widgetTypes';
 import { styleNamesSection } from './styleNamesSection';
 import { styleSectionSummary } from './styleSectionSummary';
 import { opacityHelpKey } from './styleSurfaces';
@@ -36,32 +31,9 @@ export function StyleSections(props: ItemPanelProps) {
   const { type } = view;
   const root = useRef<HTMLDivElement>(null);
   const underPicture = useRef<HTMLDivElement>(null);
-  const cascade = cascadeFor(controller.read, styleTarget(controller.read, path), props);
-  const values = record(cascade.own.style) ?? {};
   const picture = borderEditorKeys(capabilities);
-  const { sections, rest } = sectionsOf(
-    styleFields({
-      surface: { kind: 'itemStyle', type },
-      own: values,
-      capabilities,
-      // No type drawn here has text of its own, so no key depends on a direction.
-      vertical: undefined,
-      special: picture,
-    }),
-  );
-  const context: SchemaContext = {
-    shape: 'Style',
-    unset: {
-      effective: (key) => effectiveValueIn(cascade, key),
-      onSource: props.onNavigateDefaults,
-    },
-    capabilities,
-    help: (key) =>
-      key === 'borderRadius'
-        ? { title: t('help.borderRadius.title'), body: t('border.radiusHint') }
-        : undefined,
-    emptyWord: (key) => emptyWord(t, 'Style', key),
-  };
+  const { cascade, fields: listed, values, context } = styleRows(t, props, picture);
+  const { sections, rest } = sectionsOf(listed);
   const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit));
   /** The heading of the section at `index`, or of the one that took its place: one
    * always follows, the named styles'. */

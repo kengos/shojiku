@@ -37,6 +37,7 @@ export function noteOf(t: Translate, shape: string, key: string): string | undef
 /** What the `?` of a row says, by `shape.key`: the string of its text, and of its
  * title where that is more than the row's own label. */
 const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string }> = new Map([
+  ['Style.borderRadius', { title: 'help.borderRadius.title', body: 'border.radiusHint' }],
   [
     'Item.qr_code.errorCorrection',
     { title: 'help.errorCorrection.title', body: 'help.errorCorrection.body' },
