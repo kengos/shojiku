@@ -318,7 +318,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 31 files / 4473 lines; tests 35 files / 5412 lines
+### `image` (L2) — 31 files / 4474 lines; tests 35 files / 5412 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 61 — Error type for asset classification, resolution, and decoding.
@@ -329,7 +329,7 @@ first sentence of its `//!` header.
 - `src/fuzz/svg.rs` 128 — The SVG harness the `image_svg` fuzz target and the corpus replay test both run.
 - `src/fuzz/tree.rs` 155 — The limits every SVG tree the image crate accepts must keep, asserted by all three image harnesses: on what `parse_svg` returns (`svg`), on an SVG tree that `kind_from_bytes` accepted from image bytes (`raster`), and on an SVG asset loaded from a params value (`source`).
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
-- `src/lib.rs` 38 — `shojiku-image` — image assets for the render pipeline.
+- `src/lib.rs` 39 — `shojiku-image` — image assets for the render pipeline.
 - `src/limits.rs` 81 — The limits on the images of one document: how large an image may be and how many a document's cells may load.
 - `src/policy.rs` 76 — Host-side policy for which image sources are acceptable.
 - `src/prepare.rs` 276 ▲ — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].

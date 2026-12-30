@@ -70,7 +70,7 @@ not double-blend at their seams). Out-of-range or non-finite values warn
 ## Formats
 
 - **Raster**: PNG, JPEG, GIF, WebP — sniffed by magic bytes, header
-  dimensions validated, size-capped by the asset policy. A GIF is drawn
+  dimensions validated, size-capped by the image limits. A GIF is drawn
   from its first frame, so that frame must fill the GIF's logical screen
   (same size, placed at the top-left corner); a GIF whose first frame is
   smaller, larger or offset is refused (`invalid_image_asset`

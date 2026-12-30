@@ -4,9 +4,10 @@
 //! validated bytes/vectors are ready to draw": source classification
 //! (bundled file / data URI / inline SVG / remote URL), the host-side
 //! [`AssetPolicy`] deciding which sources are acceptable per item, the
-//! [`ImageLimits`] on their size and number, the raster header checks, the SVG subset parser, and the [`AssetStore`]
-//! that layout measures from and renderers draw from (mirroring how
-//! `FontStore` is shared between those stages).
+//! [`ImageLimits`] on their size and number, the raster header checks, the
+//! SVG subset parser, and the [`AssetStore`] that layout measures from and
+//! renderers draw from (mirroring how `FontStore` is shared between those
+//! stages).
 
 mod decode;
 mod error;
