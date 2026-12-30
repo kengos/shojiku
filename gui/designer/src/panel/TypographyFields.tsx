@@ -6,7 +6,6 @@
 
 import type { Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
-import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
@@ -105,7 +104,7 @@ export function TypographyFields({
             <StepperField
               {...input}
               describedBy={describedBy}
-              canStep={readLength(base) !== null}
+              canStep={(dir) => typographyStepOp(path, measure, base, dir) !== null}
               unit={spec.kind === 'number' ? undefined : 'pt'}
               unitHint={t('stepper.unitHint')}
               onCommit={(v) => dispatch(typographyOp(path, measure, v))}

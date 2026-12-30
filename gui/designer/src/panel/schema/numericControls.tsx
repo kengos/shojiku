@@ -41,14 +41,10 @@ function MeasureControl({
       unit={spec.kind === 'length' ? 'pt' : spec.unit}
       unitWhenEmpty
       unitHint={length ? t('stepper.unitHint') : undefined}
-      canStep={stepped(1) !== null || stepped(-1) !== null}
+      canStep={(dir) => stepped(dir) !== null}
       onCommit={onShown}
-      onStep={(dir) => {
-        const next = stepped(dir);
-        if (next !== null) {
-          onShown(next);
-        }
-      }}
+      // Never `null`: the button of such a step is disabled.
+      onStep={(dir) => onShown(stepped(dir) as string)}
     />
   );
 }

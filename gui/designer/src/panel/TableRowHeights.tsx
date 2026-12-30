@@ -25,7 +25,6 @@ import {
   type HeightKeys,
   rowLengthOp,
   rowLengthStepOp,
-  rowLengthSteppable,
   rowModeOps,
 } from './tableSettingsOps';
 
@@ -54,6 +53,8 @@ function HeightField({
   const { t } = useI18n();
   const { path, controller } = props.context;
   const relative = isRelativeLength(props.value);
+  const stepped = (dir: 1 | -1) =>
+    rowLengthStepOp(path, props.keys, props.value, props.base, dir, props.floor);
   return (
     <StepperField
       label={label}
@@ -61,17 +62,12 @@ function HeightField({
       unit="pt"
       unitHint={t('stepper.unitHint')}
       placeholder={props.placeholder}
-      canStep={rowLengthSteppable(props.value)}
+      canStep={(dir) => stepped(dir) !== null}
       // Not the shared `stepper.relativeUnit`, which tells the reader to type
       // the value instead — this field refuses a typed percent too.
       stepHint={relative ? t('panel.tableSettings.relativeHeight') : undefined}
       onCommit={(raw) => applyPanelOp(controller, rowLengthOp(path, props.keys, raw, props.floor))}
-      onStep={(dir) =>
-        applyPanelOp(
-          controller,
-          rowLengthStepOp(path, props.keys, props.value, props.base, dir, props.floor),
-        )
-      }
+      onStep={(dir) => applyPanelOp(controller, stepped(dir))}
     />
   );
 }

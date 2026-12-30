@@ -777,6 +777,15 @@ platform binaries.
   and row gap in the Designer can be up to 1000000 pt,** as in the engine. They
   stopped at 10000. Switching a table to a fixed row height now starts at its
   minimum height in that range as well.
+- **One click on ▲ or ▼ in the Designer brings a value outside its range back.**
+  The click starts from the end of the range the value is past, so a cell gap of
+  `-1.5` steps up to 1 and 5000 lines step down to 4095. This holds for the
+  counts, the cell size and the gaps of a character grid, the counts and the gaps
+  of a repeat, the row heights of a table, the font size and the line height of
+  an item and the font size in a table's text settings. Where the other count of
+  a repeat leaves room for one cell or none, both buttons are disabled; empty the
+  field instead. In all of these fields, and for the lengths and numbers in "More
+  settings", a button that can do nothing is disabled on its own.
 - **`formatLength` of the Designer package returns `null` where the numeral it
   would write is 1e21 or more,** which is spelled with an exponent. It returned
   a number or a text no field reads back.

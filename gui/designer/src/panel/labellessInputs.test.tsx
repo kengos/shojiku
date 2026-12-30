@@ -97,6 +97,24 @@ describe('StepperInput', () => {
     expect(classes({ canStep: true, stepHint: 'why' }).buttons).toEqual(BUTTONS_WORDS);
   });
 
+  it('stops one button alone, and then gives no reason', () => {
+    const drawn = classes({ canStep: (dir) => dir === 1, stepHint: 'why' });
+    expect(drawn.buttons).toEqual(BUTTONS_WORDS);
+    draw(
+      <StepperInput
+        id="x"
+        label="X"
+        value="1"
+        canStep={(dir) => dir === -1}
+        onCommit={vi.fn()}
+        onStep={vi.fn()}
+      />,
+    );
+    const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+    expect(button('Increase X').disabled).toBe(true);
+    expect(button('Decrease X').disabled).toBe(false);
+  });
+
   it('dims a stopped button and rounds only the outer corners', () => {
     draw(
       <StepperInput

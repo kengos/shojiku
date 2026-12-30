@@ -54,17 +54,29 @@ describe('stepValueOp', () => {
   });
 
   it('dispatches nothing for a step out of the range', () => {
-    const size = (current: string, dir: number, bounds: FieldBounds) =>
+    const size = (current: string, dir: 1 | -1, bounds: FieldBounds) =>
       stepValueOp('p', ['style', 'fontSize'], current, dir, 1, 'length', bounds);
     const bounds = { exclusiveMinimum: 0, maximum: 10 };
     expect(size('1', -1, bounds)).toBeNull();
     expect(size('10', 1, bounds)).toBeNull();
     // 1.001 - 1 is above 0, and is written as 0.
     expect(size('1.001', -1, bounds)).toBeNull();
-    // The range is in points: 4mm is 11.3 pt, and one less is still above 10.
-    expect(size('4mm', -1, bounds)).toBeNull();
     expect(size('9', 1, bounds)).toMatchObject({ value: 10 });
     expect(size('1', -1, {})).toMatchObject({ value: 0 });
+  });
+
+  it('steps a value outside the range from the end it is past', () => {
+    const size = (current: string, dir: 1 | -1) =>
+      stepValueOp('p', ['style', 'fontSize'], current, dir, 1, 'length', {
+        exclusiveMinimum: 0,
+        maximum: 10,
+      });
+    expect(size('-5', 1)).toMatchObject({ value: 1 });
+    expect(size('-5', -1)).toBeNull();
+    expect(size('200', -1)).toMatchObject({ value: 9 });
+    expect(size('200', 1)).toBeNull();
+    // The range is in points, and 4mm is 11.3 pt.
+    expect(size('4mm', -1)).toMatchObject({ value: 9 });
   });
 });
 

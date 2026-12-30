@@ -11,6 +11,7 @@
 import { type FieldBounds, keyBounds, keyUnits, type Op } from '@shojiku/designer-core';
 import { plainNumeral, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
+import { boundedStart } from './schema/boundedStep';
 import { inBounds, lengthEntry } from './schema/entries';
 import { fieldEditOp } from './schema/fieldEdit';
 
@@ -69,11 +70,12 @@ export function numberOp(
 
 /** A stepper (▲▼) edit: step the CURRENT authored value by `dir * step` (pt),
  * preserving its unit, then author it through the same builder the typed field
- * uses (`number` kind = lineHeight → `numberOp`, else `lengthOp`). Returns
- * `null` (dispatch nothing) when the value is not a steppable length/number —
- * the caller also disables the buttons in that case, but the guard keeps a
- * mid-render race from authoring a hostile delta — and when the value to be
- * written is outside `bounds`. The range is the key's, which only the caller
+ * uses (`number` kind = lineHeight → `numberOp`, else `lengthOp`). A value
+ * outside `bounds` steps from the bound (`boundedStart`). Returns `null`
+ * (dispatch nothing) when the value is not a steppable length/number — the
+ * caller also disables the buttons in that case, but the guard keeps a mid-render
+ * race from authoring a hostile delta — and when the value to be written is
+ * outside `bounds`. The range is the key's, which only the caller
  * knows; without one any value is written. */
 export function stepValueOp(
   path: string | undefined,
@@ -84,7 +86,7 @@ export function stepValueOp(
   kind: 'length' | 'number',
   bounds: FieldBounds = {},
 ): Op | null {
-  const next = stepLength(current, dir, step);
+  const next = stepLength(boundedStart(current, bounds), dir, step);
   const stepped = readLength(next);
   if (stepped === null || !inBounds(stepped.pt, bounds)) {
     return null;

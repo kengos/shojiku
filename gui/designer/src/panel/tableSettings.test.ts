@@ -215,6 +215,7 @@ describe('rowLengthOp', () => {
 describe('rowLengthStepOp', () => {
   it('steps an empty field from its base', () => {
     expect(rowLengthStepOp(P, MIN_H, '', 24, 1, 'zero')).toMatchObject({ value: 25 });
+    expect(rowLengthStepOp(P, MIN_H, ' ', 24, 1, 'zero')).toMatchObject({ value: 25 });
     expect(rowLengthStepOp(P, ['header', 'height'], '', 31, -1, 'positive')).toMatchObject({
       value: 30,
     });
@@ -228,6 +229,13 @@ describe('rowLengthStepOp', () => {
     expect(rowLengthStepOp(P, ROW_H, '1', 24, -1, 'positive')).toBeNull();
     expect(rowLengthStepOp(P, MIN_H, '0', 24, -1, 'zero')).toBeNull();
     expect(rowLengthStepOp(P, MIN_H, '50%', 24, 1, 'zero')).toBeNull();
+  });
+
+  it('brings a height outside its range back from the end it is past', () => {
+    expect(rowLengthStepOp(P, ROW_H, '-5', 24, 1, 'positive')).toMatchObject({ value: 1 });
+    expect(rowLengthStepOp(P, ROW_H, '-5', 24, -1, 'positive')).toBeNull();
+    expect(rowLengthStepOp(P, MIN_H, '2000000', 24, -1, 'zero')).toMatchObject({ value: 999999 });
+    expect(rowLengthStepOp(P, MIN_H, '2000000', 24, 1, 'zero')).toBeNull();
   });
 });
 

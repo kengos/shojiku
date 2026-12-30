@@ -342,6 +342,18 @@ describe('the ▲▼ of an empty field', () => {
     expect(changed(src)).toEqual([`    borderRadius: ${written}`]);
   });
 
+  it('step an unset field that shows a value over the largest from the largest, and stop there', () => {
+    const [radius] = fields('borderRadius');
+    const spec = { kind: 'length', bounds: { minimum: 0, maximum: 9 }, units: ['pt'] } as const;
+    const src = source();
+    render(<LiveHost source={src} fields={[{ ...radius, initial: '20', spec }]} />);
+    const up = screen.getByRole<HTMLButtonElement>('button', { name: 'Increase Corner radius' });
+    expect(up.disabled).toBe(true);
+    step('Decrease Corner radius');
+    expect(changed(src)).toEqual(['    borderRadius: 8']);
+    expect(up.disabled).toBe(false);
+  });
+
   it('show % on an empty percentage', () => {
     render(<LiveHost source={source()} fields={fields('opacity')} />);
     expect(screen.getByText('%')).toBeTruthy();

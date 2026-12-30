@@ -198,13 +198,14 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
   `direction` is not echoed as selected; `breakBefore` other than `auto` reads
   as "starts on a new page", non-`true` `cutMarks` as off). Counts are OPTIONAL
   on the wire (default 1), so unlike `charGrid`'s an emptied count CLEARS its
-  key; `gridCountOp`/`gridCountStepOp` refuse a non-integer, `< 1`, or a value
-  outside the key's range, or whose product with the OTHER axis as authored
-  passes `maxCellsPerSheet()`, all read from the key catalog; a step starts from
-  the EFFECTIVE value, so unset ▲ gives 2.
+  key; `gridCountOp`/`gridCountStepOp` refuse a non-integer or a value
+  outside `countRange` (the key's range, and no more than leave the sheet at
+  `maxCellsPerSheet()` cells alongside the OTHER axis as authored), all read from
+  the key catalog; a step starts from the EFFECTIVE value, so unset ▲ gives 2, and
+  from the end of `countRange` where the value is past it.
   `gridGapOp`/`gridGapStepOp` (per-axis; unit-kept, empty clears; a `%` gap is
   legal on this wire, a negative authors 0, anything else goes through
-  `keyLengthOp`, and ▼ lands on 0), `relativeGapOp` (the same rule for the
+  `keyLengthOp`, and ▼ lands on 0 and stops there), `relativeGapOp` (the same rule for the
   cards' and the flowing region's `gap`, with the container gap's ceiling
   `MAX_GAP_PT`), `fillOrderOp` /
   `newPageOp` / `cutMarksOp` never author a default (row order, `page`,
@@ -213,9 +214,7 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
   as the engine reads it.
 - `panel/RepeatSection.tsx` — the 「grid on each page」 section over
   `ItemPanelProps`: columns/rows (count steppers, placeholder `1`; at the cap
-  ▲ stays enabled and does nothing — `canStep` governs both buttons, and
-  disabling it would take away the ▼ that still works; the hint names the
-  cap), column/row gap (length steppers by the canvas grid step, placeholder = the `gap`
+  ▲ alone is disabled; the hint names the cap), column/row gap (length steppers by the canvas grid step, placeholder = the `gap`
   shorthand or `0`), the fill-order `Segmented`, and two checkboxes gated on
   their capabilities — "Start on a new page" (`repeat.breakBefore`) and "Draw
   cut marks" (`repeat.cutMarks`). The grid itself needs only `repeat`.
@@ -232,15 +231,16 @@ the ruling stays here with the grid.
 - `panel/charGrid.ts` — the pure read/write model. `readCharGrid` (a
   non-map `grid`, a container where a scalar belongs, or a throwing read
   all degrade to unset; an unknown `writingMode` is NOT echoed back as
-  selected). `countOp`/`countStepOp`/`countSteppable` are NOT the shared
+  selected). `countOp`/`countStepOp` are NOT the shared
   `numberOp`: `CharGridSpec.chars_per_line`/`.lines` are REQUIRED,
   non-`Option` `usize`, so "empty clears the key" would author a template
   the engine cannot parse — empty, non-integer and outside the key's range in
   the key catalog all author NOTHING, and
-  the step guard exists because `Number('')` is `0`, not `NaN`.
+  an empty count does not step.
   `gridLengthOp` keeps the optional keys' clear-on-empty (clearing
   `cellSize` is what returns it to the derived size) and writes the rest through
-  `keyLengthOp`; `gridLengthStepOp` steps them, not past the range;
+  `keyLengthOp`; `gridLengthStepOp` steps them, not past the range, and from its end where the
+  length is outside it;
   `writingModeOp`
   never authors the engine default.
 - `panel/CharGridSection.tsx` — the 「manuscript grid」 section, rendered
@@ -942,7 +942,8 @@ presence is not a text binding.
   or root-addressed)/`bindingKeyOp`/`bindingPickOps` (a document pick
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
-  `stepValueOp`, and `stepNumeral` (a bare numeral moved by a signed step,
+  `stepValueOp` (one ▲▼ click, held to the `bounds` the caller gives and started
+  by `boundedStart`), and `stepNumeral` (a bare numeral moved by a signed step,
   rounded at the larger decimal count of the two and spelled by
   `canvas/lengths.plainNumeral`; `null` when it cannot move or be spelled).
 - `panel/contentSwitch.ts` — `switchContentOps`, the text ⇄ data switch as one
@@ -1102,8 +1103,9 @@ presence is not a text binding.
   `NumericComboField` already had, so the panel has ONE shape for "this field
   needs a sentence"; and the input's `inputMode`, withheld by default because most call
   sites take length strings a decimal keypad cannot type, passed only where the
-  WIRE refuses units (the three page-setup numerals). `stepHint` is the bubble shown while
-  `canStep` is FALSE, and the CALLER owns the string: only it knows which
+  WIRE refuses units (the three page-setup numerals). `canStep` is one answer for both
+  buttons or one for each `dir`, for a field whose range ends. `stepHint` is the
+  bubble shown while NEITHER can step, and the CALLER owns the string: only it knows which
   unsteppable state the field is in (a relative unit, empty, garbage, a
   count below 1), so a message naming `%`/`em` would be a lie over the
   others. The bubble rides the ▲▼ COLUMN, not the buttons — a disabled
@@ -1848,7 +1850,8 @@ columns, over a pure read model and a pure op module:
   `defaultCellPadding()`, `defaultEmptyBehavior()`, `defaultFlag(flag)`).
 - `panel/tableSettingsOps.ts` (pure, WRITE) — every builder returns `null` for
   an entry the wire should not get. `rowLengthOp`/`rowLengthStepOp` (absolute
-  lengths only and no 0 for a fixed height; the range is the key catalog's),
+  lengths only and no 0 for a fixed height; the range is the key catalog's, and a step from
+  outside it starts at its end),
   `rowModeOps` (fixed seeds `row.height` from the authored minimum, where the
   height field would take it, and drops
   `row.minHeight` in the same batch; auto removes `row.height`),
@@ -2498,9 +2501,12 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   key (1 for a key not listed): the one table for the catalog-driven rows, the
   border pen and the letter spacing, size and line height rows. `opacity` has
   its own (`textLookOps.OPACITY_STEP`).
-- `schema/boundedStep.ts` (pure) — `boundedStart(start, bounds)`: where a ▲▼
-  click on a value below its range begins, at the lower bound (a bound of 0
-  keeps the start's unit).
+- `schema/boundedStep.ts` (pure) — the one rule for a ▲▼ click on a value outside
+  its range: it begins at the bound the value is past. `boundedStart(start,
+  bounds)` for a length or a number (a bound of 0 keeps the start's unit), which
+  the catalog-driven fields, `model.stepValueOp`, the repeat gaps and the table's
+  heights use; `steppedCount(current, dir, bounds)` for the counts of the two
+  grids. Through the panel: `outsideRange.test.tsx`.
 - `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
   number: `measureStep` (where it starts and what it leaves in the field) over
   `steppedMeasure` (moved by `stepOf` the key, unit kept, not past a bound,
@@ -2556,8 +2562,9 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `pt` badge + `stepper.unitHint` and number, with the `pt` badge and no
   hint where its `unit` is `pt`, both encoded under the
   catalog's bounds, an unset one stepping from its placeholder, else the
-  catalog initial, else 0, and from the lower bound where that is higher
-  (`schema/measureStep.ts`); an empty length or
+  catalog initial, else 0, and from the bound that value is past
+  (`schema/measureStep.ts`), each button disabled where its click writes nothing;
+  an empty length or
   percentage keeps its badge, `unitWhenEmpty`; the fraction shown as % through `opacityPercent` /
   `fractionFromPercent`).
 - `schema/composites.tsx` — `COMPOSITES`, keyed by `$defs` name, VALUE-IN /

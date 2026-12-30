@@ -8,7 +8,7 @@
 // is geometry, not a content mode.
 
 import { enumValues, type Op } from '@shojiku/designer-core';
-import { isRelativeLength, readLength } from '../canvas/lengths';
+import { isRelativeLength } from '../canvas/lengths';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
@@ -18,7 +18,6 @@ import {
   type CharGridView,
   countOp,
   countStepOp,
-  countSteppable,
   GRID_COUNT_KEYS,
   GRID_LENGTH_KEYS,
   gridLengthOp,
@@ -31,9 +30,6 @@ import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
 
-/** The stepper increment for a cell/line COUNT — always one whole cell, never
- * the canvas grid step (a 6pt grid would step the cell count by six). */
-const COUNT_STEP = 1;
 /** Fallback increment for the grid lengths when the canvas grid is off. */
 const FALLBACK_STEP_PT = 1;
 
@@ -62,11 +58,11 @@ export function CharGridSection({
             key={key}
             label={t(`panel.charGrid.${key}`)}
             value={view[key]}
-            canStep={countSteppable(key, view[key])}
+            canStep={(dir) => countStepOp(path, key, view[key], dir) !== null}
             onCommit={(raw) => dispatch(countOp(path, key, raw))}
-            // Stepped through the same guard as a typed value, so `▼` cannot
-            // walk a REQUIRED dimension down to zero.
-            onStep={(dir) => dispatch(countStepOp(path, key, view[key], dir * COUNT_STEP))}
+            // Always one whole cell, never the canvas grid step (a 6pt grid
+            // would step the cell count by six).
+            onStep={(dir) => dispatch(countStepOp(path, key, view[key], dir))}
           />
         ))}
         {GRID_LENGTH_KEYS.map((key) => (
@@ -74,13 +70,10 @@ export function CharGridSection({
             key={key}
             label={t(`panel.charGrid.${key}`)}
             value={view[key]}
-            // The SAME steppability test the box fields use
-            // (`boxFields.tsx`): a value the panel cannot read as an absolute
-            // length cannot be stepped by points either, and `stepValueOp`
-            // would return `null`. Gating on "non-empty" instead left the ▲▼
-            // enabled and inert over a legal `5%` or `0.4em` — the very defect
-            // the width field was fixed for.
-            canStep={readLength(view[key]) !== null}
+            // A button is enabled exactly when its click writes something. A
+            // legal `5%` or `0.4em` cannot be stepped by points, and neither
+            // can an end of the range be passed.
+            canStep={(dir) => gridLengthStepOp(path, key, view[key], dir, step) !== null}
             stepHint={isRelativeLength(view[key]) ? t('stepper.relativeUnit') : undefined}
             unit="pt"
             unitHint={t('stepper.unitHint')}

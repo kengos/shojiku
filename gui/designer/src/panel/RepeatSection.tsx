@@ -9,7 +9,7 @@
 // in the structure pane and edited like any other.
 
 import { enumValues, type Op } from '@shojiku/designer-core';
-import { isRelativeLength, readLength } from '../canvas/lengths';
+import { isRelativeLength } from '../canvas/lengths';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
@@ -19,7 +19,6 @@ import { applyPanelOp } from './model';
 import {
   BREAK_BEFORE_CAPABILITY,
   CUT_MARKS_CAPABILITY,
-  countSteppable,
   cutMarksOp,
   defaultCount,
   defaultGap,
@@ -76,7 +75,7 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
             value={view[key]}
             // Unset is the engine's own count, and says so.
             placeholder={defaultCount(key)}
-            canStep={countSteppable(key, view[key])}
+            canStep={(dir) => gridCountStepOp(path, key, view[key], dir, otherOf[key]) !== null}
             inputMode="decimal"
             onCommit={(raw) => dispatch(gridCountOp(path, key, raw, otherOf[key]))}
             onStep={(dir) => dispatch(gridCountStepOp(path, key, view[key], dir, otherOf[key]))}
@@ -87,7 +86,7 @@ export function RepeatSection({ controller, path, gridStep, capabilities }: Item
             key={key}
             label={t(`panel.repeat.${key}`)}
             value={view[key]}
-            canStep={readLength(view[key]) !== null}
+            canStep={(dir) => gridGapStepOp(path, key, view[key], dir, step) !== null}
             stepHint={isRelativeLength(view[key]) ? t('stepper.relativeUnit') : undefined}
             unit="pt"
             unitHint={t('stepper.unitHint')}

@@ -13,10 +13,11 @@
 // default out, the `hiddenHeaderToggleOp` precedent: an unset key already means
 // it, and the file returns to what it was before the setting was touched.
 
-import { enumValues, type Op } from '@shojiku/designer-core';
+import { enumValues, keyBounds, type Op } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { type GroupRow, groupCoverage } from './groupModel';
 import { keyLengthOp } from './model';
+import { boundedStart } from './schema/boundedStep';
 import {
   defaultCellPadding,
   defaultEmptyBehavior,
@@ -64,14 +65,10 @@ export function rowLengthOp(
   return keyLengthOp(path, [map], { shape: HEIGHT_SHAPE[map], key }, raw);
 }
 
-/** Whether ▲▼ can move a height: an empty field, or an absolute length. */
-export function rowLengthSteppable(current: string): boolean {
-  return current === '' || readLength(current) !== null;
-}
-
 /** One ▲▼ click on a height: steps the shown value (or `base` when the field is
- * empty) by a point, in its authored unit. Stopping at the floor dispatches
- * nothing rather than authoring a value the entry path would refuse. */
+ * empty) by a point, in its authored unit, from the end of the range where the
+ * value is outside it. Stopping at the floor dispatches nothing rather than
+ * authoring a value the entry path would refuse. */
 export function rowLengthStepOp(
   path: string,
   keys: HeightKeys,
@@ -80,7 +77,9 @@ export function rowLengthStepOp(
   dir: 1 | -1,
   floor: HeightFloor,
 ): Op | null {
-  const next = stepLength(current.trim() === '' ? String(base) : current, dir, 1);
+  const [map, key] = keys;
+  const shown = current.trim() === '' ? String(base) : current;
+  const next = stepLength(boundedStart(shown, keyBounds(HEIGHT_SHAPE[map], key)), dir, 1);
   return next === null ? null : rowLengthOp(path, keys, String(next), floor);
 }
 

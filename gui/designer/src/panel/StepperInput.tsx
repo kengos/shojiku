@@ -22,10 +22,11 @@ export interface StepperInputProps {
   readonly onCommit: (value: string) => void;
   /** Step the value by one increment in `dir` (+1 up, −1 down). */
   readonly onStep: (dir: 1 | -1) => void;
-  /** Whether the current value is a steppable length/number; the ▲▼ buttons
-   * are disabled otherwise (a relative unit / empty / garbage value), while the
-   * text input stays editable so the user can type a fresh value. */
-  readonly canStep: boolean;
+  /** Whether the ▲▼ can step the current value: one answer for both, or one for
+   * each `dir`. A button that cannot is disabled (a relative unit / empty /
+   * garbage value for both, the end of the range for one), while the text input
+   * stays editable so the user can type a fresh value. */
+  readonly canStep: boolean | ((dir: 1 | -1) => boolean);
   /** A small suffix badge inside the input (e.g. an auto tag when the shown
    * value is an engine-resolved seed, not an authored one). Omit for none. */
   readonly tag?: string;
@@ -44,8 +45,8 @@ export interface StepperInputProps {
   /** Placeholder for an empty field whose unset meaning is a known value
    * (an unauthored coordinate means 0). Omit for none. */
   readonly placeholder?: string;
-  /** Why the ▲▼ are unavailable, shown as their hover bubble while `canStep`
-   * is false. The CALLER owns this string because only it knows which of the
+  /** Why the ▲▼ are unavailable, shown as their hover bubble while neither can
+   * step. The CALLER owns this string because only it knows which of the
    * several unsteppable states this field is in — a message naming percent and
    * em would be a lie over an empty or garbage value. Omit for no bubble. */
   readonly stepHint?: string;
@@ -86,6 +87,9 @@ export function StepperInput({
   const badge = badgeText(unit, shown, tag);
   const hint = showsUnitHint(unit, shown, unitHint) ? unitHint : undefined;
   const { t } = useI18n();
+  const steps = (dir: 1 | -1) => (typeof canStep === 'function' ? canStep(dir) : canStep);
+  const [up, down] = [steps(1), steps(-1)];
+  const reason = up || down ? undefined : stepHint;
   // Value-keyed as before, PLUS a nonce for the case the value cannot express:
   // a refused commit leaves the value untouched, so only the nonce moves. It
   // rides the inner input, never this component — see `useReseedKey`.
@@ -141,14 +145,14 @@ export function StepperInput({
         times is six controls a screen reader cannot tell apart. */}
       <span
         className={`-ml-px flex shrink-0 flex-col${
-          !canStep && stepHint !== undefined ? ' group/tip relative' : ''
+          reason === undefined ? '' : ' group/tip relative'
         }`}
       >
         <button
           type="button"
           className={`${stepBtn} rounded-tr-md`}
           aria-label={t('stepper.increment', { field: label })}
-          disabled={!canStep}
+          disabled={!up}
           onClick={() => onStep(1)}
         >
           <IconChevronUp size={10} />
@@ -157,12 +161,12 @@ export function StepperInput({
           type="button"
           className={`${stepBtn} -mt-px rounded-br-md`}
           aria-label={t('stepper.decrement', { field: label })}
-          disabled={!canStep}
+          disabled={!down}
           onClick={() => onStep(-1)}
         >
           <IconChevronDown size={10} />
         </button>
-        {!canStep && stepHint !== undefined ? <TipBubble text={stepHint} /> : null}
+        {reason === undefined ? null : <TipBubble text={reason} />}
       </span>
     </span>
   );

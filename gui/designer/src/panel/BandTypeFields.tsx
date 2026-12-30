@@ -10,7 +10,6 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useId } from 'react';
-import { readLength } from '../canvas/lengths';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
@@ -66,7 +65,7 @@ export function BandTypeFields({
             label={t('panel.field.fontSize')}
             describedBy={describedBy}
             value={size.value}
-            canStep={readLength(size.value) !== null}
+            canStep={(dir) => bandSizeStepOp(path, sizeKeys, size.value, dir) !== null}
             unit="pt"
             unitHint={t('stepper.unitHint')}
             onCommit={(raw) => onOp(comboWire(path, sizeKeys, size, raw, true))}

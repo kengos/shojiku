@@ -12,7 +12,6 @@ import { describe, expect, it } from 'vitest';
 import {
   countOp,
   countStepOp,
-  countSteppable,
   gridLengthOp,
   gridLengthStepOp,
   readCharGrid,
@@ -117,7 +116,7 @@ describe('countOp — a REQUIRED usize key', () => {
   });
 });
 
-describe('countStepOp / countSteppable', () => {
+describe('countStepOp', () => {
   it('steps through the same guard, so ▼ cannot reach zero', () => {
     expect(countStepOp(P, 'lines', '10', 1)).toEqual({
       op: 'setScalar',
@@ -131,15 +130,13 @@ describe('countStepOp / countSteppable', () => {
   it('dispatches nothing from an unsteppable current value', () => {
     expect(countStepOp(P, 'lines', '', 1)).toBeNull();
     expect(countStepOp(P, 'lines', '3.5', 1)).toBeNull();
-    expect(countSteppable('lines', '')).toBe(false);
-    expect(countSteppable('lines', '0')).toBe(false);
-    expect(countSteppable('lines', '2.5')).toBe(false);
-    expect(countSteppable('lines', '12')).toBe(true);
   });
 
-  it('brings a count past its largest value back, and takes it no further up', () => {
-    expect(countSteppable('lines', '4097')).toBe(true);
-    expect(countStepOp(P, 'lines', '4097', -1)).toMatchObject({ value: 4096 });
+  it('brings a count outside its range back from the end it is past', () => {
+    expect(countStepOp(P, 'lines', '5000', -1)).toMatchObject({ value: 4095 });
+    expect(countStepOp(P, 'lines', '5000', 1)).toBeNull();
+    expect(countStepOp(P, 'lines', '-3', 1)).toMatchObject({ value: 2 });
+    expect(countStepOp(P, 'lines', '-3', -1)).toBeNull();
     expect(countStepOp(P, 'lines', '4096', 1)).toBeNull();
   });
 });
@@ -182,6 +179,9 @@ describe('gridLengthOp / writingModeOp', () => {
     expect(gridLengthStepOp(P, 'cellSize', '1', -1, 1)).toBeNull();
     expect(gridLengthStepOp(P, 'charGap', '1', -1, 1)).toMatchObject({ value: 0 });
     expect(gridLengthStepOp(P, 'charGap', '0.5', -1, 1)).toBeNull();
+    // From outside it, the step starts at the end the length is past.
+    expect(gridLengthStepOp(P, 'charGap', '-5', 1, 1)).toMatchObject({ value: 1 });
+    expect(gridLengthStepOp(P, 'charGap', '2000000', -1, 1)).toMatchObject({ value: 999999 });
   });
 
   it('never authors the engine default writing mode', () => {

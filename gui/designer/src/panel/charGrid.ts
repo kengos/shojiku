@@ -17,6 +17,7 @@ import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { keyLengthOp, plainTextOp, stepValueOp } from './model';
+import { steppedCount } from './schema/boundedStep';
 import { countEntry } from './schema/entries';
 
 /** The item type this section edits. */
@@ -69,6 +70,11 @@ export function readCharGrid(read: ReadFn, path: string): CharGridView {
   };
 }
 
+/** The edit that writes a count; none for a refused one. */
+function setCount(path: string, key: GridCountKey, value: number | null): Op | null {
+  return value === null ? null : { op: 'setScalar', path, keys: ['grid', key], value };
+}
+
 /** A cell/line COUNT edit. NOT the shared `numberOp`: `charsPerLine` and
  * `lines` are REQUIRED, non-optional `usize` fields on the wire
  * (`CharGridSpec`), so the usual "empty clears the key" rule would author a
@@ -77,35 +83,20 @@ export function readCharGrid(read: ReadFn, path: string): CharGridView {
  * counts are checked one by one: a pair whose product the engine clamps
  * (`char_grid_clamped`) is written. */
 export function countOp(path: string, key: GridCountKey, raw: string): Op | null {
-  const value = countEntry(raw, keyBounds('CharGridSpec', key));
-  return value === null ? null : { op: 'setScalar', path, keys: ['grid', key], value };
+  return setCount(path, key, countEntry(raw, keyBounds('CharGridSpec', key)));
 }
 
-/** Step a count by one whole cell, through the same guard — so `▼` cannot walk
- * a required dimension down to zero. */
+/** Step a count by one whole cell inside the key's range — so `▼` cannot walk a
+ * required dimension down to zero, and a count outside the range comes back from
+ * its end. An EMPTY field does not step: a click must not author a count the
+ * author never typed. */
 export function countStepOp(
   path: string,
   key: GridCountKey,
   current: string,
-  dir: number,
+  dir: 1 | -1,
 ): Op | null {
-  // An EMPTY field must not step to 1 and author a count the author never typed.
-  // The ▲▼ are disabled in that state, so this only fires on a mid-render race,
-  // which is exactly when it must not author.
-  const value = steppedFrom(key, current);
-  return value === null ? null : countOp(path, key, String(value + dir));
-}
-
-/** The count the ▲▼ move, `null` where they cannot act. A count past its largest
- * value is one: ▼ can bring it back. */
-function steppedFrom(key: GridCountKey, current: string): number | null {
-  const { minimum } = keyBounds('CharGridSpec', key);
-  return countEntry(current, { minimum });
-}
-
-/** Whether a count is in a state the ▲▼ can act on. */
-export function countSteppable(key: GridCountKey, current: string): boolean {
-  return steppedFrom(key, current) !== null;
+  return setCount(path, key, steppedCount(current, dir, keyBounds('CharGridSpec', key)));
 }
 
 /** A grid LENGTH edit (cell side, line gap, char gap) — unit-preserving, and
@@ -115,7 +106,8 @@ export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op 
   return keyLengthOp(path, ['grid'], { shape: 'CharGridSpec', key }, raw);
 }
 
-/** One ▲▼ click on a grid length, from its authored value. */
+/** One ▲▼ click on a grid length, from its authored value or from the end of the
+ * range that value is past. */
 export function gridLengthStepOp(
   path: string,
   key: GridLengthKey,

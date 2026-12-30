@@ -4,7 +4,6 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  countSteppable,
   cutMarksOp,
   fillOrderOp,
   gridCountOp,
@@ -133,17 +132,22 @@ describe('gridCountStepOp', () => {
     expect(gridCountStepOp(P, 'columns', 'abc', 1, '')).toBeNull();
   });
 
-  it('reports which counts the ▲▼ can act on', () => {
-    expect(countSteppable('columns', '')).toBe(true);
-    expect(countSteppable('columns', '3')).toBe(true);
-    expect(countSteppable('columns', '0')).toBe(false);
-    expect(countSteppable('columns', '2.5')).toBe(false);
+  it('brings a count outside its range back from the end it is past', () => {
+    expect(gridCountStepOp(P, 'columns', '100', -1, '')).toMatchObject({ value: 63 });
+    expect(gridCountStepOp(P, 'columns', '100', 1, '')).toBeNull();
+    expect(gridCountStepOp(P, 'rows', '0', 1, '')).toMatchObject({ value: 2 });
+    expect(gridCountStepOp(P, 'rows', '0', -1, '')).toBeNull();
+    expect(gridCountStepOp(P, 'rows', '2.5', 1, '')).toBeNull();
   });
 
-  it('brings a count past its largest value back', () => {
-    expect(countSteppable('columns', '65')).toBe(true);
-    expect(gridCountStepOp(P, 'columns', '65', -1, '')).toMatchObject({ value: 64 });
-    // The other axis leaves no room while it is past the cap itself.
+  it('counts the other axis in the range: ten rows leave six columns', () => {
+    expect(gridCountStepOp(P, 'columns', '10', -1, '10')).toMatchObject({ value: 5 });
+    expect(gridCountStepOp(P, 'columns', '10', 1, '10')).toBeNull();
+    expect(gridCountStepOp(P, 'columns', '5', 1, '10')).toMatchObject({ value: 6 });
+    // A number of rows the engine cannot use takes no room.
+    expect(gridCountStepOp(P, 'columns', '5', 1, '-2')).toMatchObject({ value: 6 });
+    // One past the cap itself leaves no room at all.
+    expect(gridCountStepOp(P, 'columns', '100', -1, '100')).toBeNull();
     expect(gridCountOp(P, 'rows', '1', '65')).toBeNull();
   });
 });
@@ -213,6 +217,17 @@ describe('the other grid ops', () => {
     });
     expect(gridGapStepOp(P, 'columnGap', '', 1, 1)).toBeNull();
     expect(gridGapStepOp(P, 'columnGap', '5%', 1, 1)).toBeNull();
+    // At 0 there is nothing left to take away.
+    expect(gridGapStepOp(P, 'columnGap', '0', -1, 1)).toBeNull();
+    expect(gridGapStepOp(P, 'columnGap', '0mm', -1, 1)).toBeNull();
+    expect(gridGapStepOp(P, 'columnGap', '0', 1, 1)).toMatchObject({ value: 1 });
+  });
+
+  it('brings a gap outside its range back from the end it is past', () => {
+    expect(gridGapStepOp(P, 'columnGap', '-5', 1, 1)).toMatchObject({ value: 1 });
+    expect(gridGapStepOp(P, 'columnGap', '-5', -1, 1)).toMatchObject({ value: 0 });
+    expect(gridGapStepOp(P, 'columnGap', '2000000', -1, 1)).toMatchObject({ value: 999999 });
+    expect(gridGapStepOp(P, 'columnGap', '2000000', 1, 1)).toBeNull();
   });
 
   it('never authors a default: row order, a new page, no cut marks', () => {
