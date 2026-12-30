@@ -214,6 +214,14 @@ describe('what a pick authors', () => {
     );
   });
 
+  it('replaces an empty string by a digits map', () => {
+    const editor = Editor.create('t:\n  style:\n    textCombineUpright: ""\n');
+    expect(editor.apply(typesettingOp('t', 'textCombineUpright', '', 'digits2') as Op).ok).toBe(
+      true,
+    );
+    expect(editor.text()).toBe('t:\n  style:\n    textCombineUpright:\n      digits: 2\n');
+  });
+
   it('keeps a digits-looking spelling verbatim on any other key', () => {
     expect(typesettingOp(P, 'lineBreak', '', 'digits2')).toMatchObject({ value: 'digits2' });
   });
