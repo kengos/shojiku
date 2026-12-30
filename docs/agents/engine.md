@@ -285,7 +285,8 @@ in that mapping are deliberate:
   present (an image's `opacity`). Both come on top of the
   `x-shojiku-capability` of the key itself. They say what a value or a key
   needs, not where it is allowed: `EdgeValue` `auto` is a value of
-  `box.margin` only. On `Item.text.spans` the style keys are the text item's
+  `box.margin` only. A value whose number is the author's is named by its unit
+  (`GridTrack` `fr`). On `Item.text.spans` the style keys are the text item's
   `style:` when it has at least one span; on `Span`, each span's own. The rows
   of a table and its layers are about their own `style:` and its text cells and
   labels, not a `text` item in a `cell:` column. A declared capability that

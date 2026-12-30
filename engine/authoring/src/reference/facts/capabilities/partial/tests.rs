@@ -15,6 +15,15 @@ fn node(address: &str) -> Value {
         .clone()
 }
 
+/// Whether a form takes a weight of `fr`, whose number is the author's, so
+/// that only the unit can be named.
+fn is_weight(arm: &Value) -> bool {
+    arm["pattern"].as_str().is_some_and(|pattern| {
+        let pattern = regex_lite::Regex::new(pattern).expect("a catalog pattern compiles");
+        pattern.is_match("1fr")
+    })
+}
+
 /// The values a choice lists, however the shape spells them.
 fn choices(shape: &Value) -> Vec<Value> {
     let arms = shape["oneOf"].as_array().cloned().unwrap_or_default();
@@ -24,7 +33,8 @@ fn choices(shape: &Value) -> Vec<Value> {
         .flat_map(|arm| {
             let listed = arm["enum"].as_array().cloned().unwrap_or_default();
             let one = arm.get("const").cloned();
-            listed.into_iter().chain(one)
+            let weight = is_weight(arm).then(|| json!("fr"));
+            listed.into_iter().chain(one).chain(weight)
         })
         .collect()
 }
@@ -52,10 +62,8 @@ fn every_row_names_a_value_or_key_that_exists_and_a_declared_capability() {
 }
 
 /// The choices with no row in [`VALUES`]. No comment in the capability lists
-/// says that one of their values came later, except `GridTrack`'s `auto`: it
-/// needs `grid.auto` in `columns` and nothing in `rows`, which one row for the
-/// choice cannot say.
-const NO_LATER_VALUE: [&str; 26] = [
+/// says that one of their values came later.
+const NO_LATER_VALUE: [&str; 25] = [
     "AnchorEdge",
     "BindingScope",
     "BreakBefore",
@@ -67,7 +75,6 @@ const NO_LATER_VALUE: [&str; 26] = [
     "FontStyle",
     "FontWeight",
     "GridDirection",
-    "GridTrack",
     "HangingPunctuation",
     "JustifyContent",
     "KinsokuMode",
@@ -110,6 +117,7 @@ fn every_value_of_a_choice_with_later_ones_is_an_older_or_a_later_one() {
         "BorderStyleKind": ["solid", "double"],
         "BoxType": ["flex"],
         "EdgeValue": [],
+        "GridTrack": [],
         "ImageFit": ["contain", "stretch"],
         "LineBreak": ["normal", "anywhere"],
         "PageSize": ["A4", "Letter"],
@@ -158,6 +166,7 @@ fn the_rows_are_these() {
             }],
             ["BoxType", { "grid": "box.grid" }],
             ["EdgeValue", { "auto": "margin.auto" }],
+            ["GridTrack", { "fr": "grid.fr", "auto": "grid.auto" }],
             ["ImageFit", { "cover": "image.fit.cover_none", "none": "image.fit.cover_none" }],
             ["LineBreak", {
                 "strict": "style.lineBreak.strict_loose",

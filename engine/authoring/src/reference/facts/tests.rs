@@ -185,17 +185,11 @@ fn references_and_forms_are_written_where_a_picker_reads_them() {
     assert_eq!(names["x-shojiku-ref"], json!("style"));
     let family = &def(&catalog, "Style")["properties"]["fontFamily"];
     assert_eq!(family["x-shojiku-ref"], json!("font"));
-    let kinds: BTreeSet<&str> = [
-        refs::RefKind::Item,
-        refs::RefKind::Style,
-        refs::RefKind::Format,
-        refs::RefKind::DataKey,
-        refs::RefKind::Font,
-    ]
-    .iter()
-    .map(|k| k.as_str())
-    .collect();
-    assert_eq!(kinds.len(), 5);
+    let defaults = &def(&catalog, "TemplateDefaults")["properties"];
+    assert_eq!(defaults["locale"]["x-shojiku-ref"], json!("locale"));
+    assert_eq!(defaults["currency"]["x-shojiku-ref"], json!("currency"));
+    let document = &def(&catalog, "DocumentMeta")["properties"];
+    assert_eq!(document["language"]["x-shojiku-ref"], json!("language"));
 }
 
 #[test]

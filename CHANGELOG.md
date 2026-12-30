@@ -153,6 +153,12 @@ platform binaries.
   `%`, `em` and `rem` in a custom page size, and `null` at `letterSpacing`.
   The engine has always refused to read these; the schema leaves out what the
   engine refuses, and every template is laid out as before.
+- **The key catalog marks a locale, a currency and a language.**
+  `x-shojiku-ref` is `locale` on `defaults.locale`, `currency` on
+  `defaults.currency` and `language` on `document.language`, so an editor can
+  offer candidates. A value that is none of them can still be written.
+- **The key catalog gives the capabilities of `fr` and `auto` grid tracks**
+  (`x-shojiku-value-capabilities` on `GridTrack`: `grid.fr` and `grid.auto`).
 - **The Designer shows `pt` beside a border width in a named style's other
   settings.** The field took a number of points before as well; it now says
   so, as the length fields do.

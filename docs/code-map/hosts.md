@@ -194,9 +194,10 @@ false`), no clap.
   it does not state; layout does not read it.
   `effects/tests.rs` compares what each surface draws with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
   inert values), `effects/tests/reach.rs` (padding, opacity, inheritance).
-  `facts/refs.rs` — `RefKind` (item / style / format / dataKey / font), the named
-  references, every `styleNames`/`alternateStyleNames` list by name, and
-  `NOT_REFERENCES` for the reference-shaped names that are not one;
+  `facts/refs.rs` — `RefKind` (item / style / format / dataKey / font / locale /
+  currency / language), the named references, every
+  `styleNames`/`alternateStyleNames` list by name, and `NOT_REFERENCES` for
+  the reference-shaped names that are not one;
   `facts/kinds.rs` — `ValueKind` (color / fraction), the `NAMED` nodes whose
   meaning their JSON type does not carry (the colour strings, incl. each
   `BorderColor` form's string but not the union; the two 0–1 opacities). The

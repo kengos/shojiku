@@ -1418,7 +1418,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "x-shojiku-ref": "language"
         },
         "title": {
           "description": "The document title. Unset, it falls back to the template's `name:` and then to a generic default.",
@@ -1801,7 +1802,11 @@
           "pattern": "^[\\t\\n\\v\\f\\r ]*\\+?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*fr[\\t\\n\\v\\f\\r ]*$",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "auto": "grid.auto",
+        "fr": "grid.fr"
+      }
     },
     "HangingPunctuation": {
       "description": "How a line-terminating comma or full stop may hang past the end edge. `none` never hangs; `allow_end` hangs one that would otherwise wrap, keeping the line count down; `force_end` also excludes a FITTING trailing comma from the alignment width, so it hangs into the margin under centre or right alignment.",
@@ -7030,7 +7035,8 @@
             "string",
             "null"
           ],
-          "x-shojiku-capability": "template.defaults.document"
+          "x-shojiku-capability": "template.defaults.document",
+          "x-shojiku-ref": "currency"
         },
         "formats": {
           "anyOf": [
@@ -7050,7 +7056,8 @@
             "string",
             "null"
           ],
-          "x-shojiku-capability": "template.defaults.document"
+          "x-shojiku-capability": "template.defaults.document",
+          "x-shojiku-ref": "locale"
         },
         "style": {
           "anyOf": [

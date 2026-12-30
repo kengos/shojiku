@@ -94,14 +94,11 @@ const BOX: [(&str, &str); 6] = [
 
 /// Capabilities no keyword states. The completeness test holds every declared
 /// key to being gated, named in [`partial`] or listed here.
-pub const UNGATED: [&str; 68] = [
+pub const UNGATED: [&str; 66] = [
     // A new spelling of a key that already exists: the node is older than the
-    // capability, and the spelling is a pattern, a whole form, a name in an
-    // open string, or a value that needs it only in some places (`auto` in
-    // grid columns, not in rows).
+    // capability, and the spelling is a pattern, a whole form or a name in an
+    // open string.
     "box.percent",
-    "grid.fr",
-    "grid.auto",
     "length.physical",
     "length.em_rem",
     "style.fontSize.length",
