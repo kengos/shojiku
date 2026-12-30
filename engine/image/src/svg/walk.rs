@@ -3,6 +3,7 @@
 
 use crate::error::ImageError;
 use crate::geom::PathCmd;
+use shojiku_diagnostics::Echo;
 use svgtypes::PointsParser;
 
 use super::bound::{Bound, STROKE_DROPPED};
@@ -110,8 +111,10 @@ impl ParseCtx {
                 // not rendered directly.
                 "defs" | "linearGradient" | "radialGradient" => {}
                 other => {
-                    self.warnings
-                        .push(&format!("unsupported element <{other}> skipped"));
+                    self.warnings.push(&format!(
+                        "unsupported element <{}> skipped",
+                        Echo::inline(other)
+                    ));
                 }
             }
         }

@@ -287,7 +287,8 @@ the manifest wire's key list) lives in `docs/engine/`
 - `svg/gradient/parse.rs` — per-element + `<stop>` attribute/`style=`
   parsing.
 - `svg/warnings.rs` — **`Warnings`**: the notes of one parse, each distinct
-  text once.
+  text once, at most `MAX_WARNINGS` with a closing note. The texts quote the
+  SVG through `Echo::inline`.
 - `prepare.rs` — `prepare_assets` root: the template+params walk. Every
   function below it reports into one `DiagnosticCollector` limited to
   `MAX_ASSET_FINDINGS` per severity, and `asset_findings_omitted` counts
@@ -306,7 +307,8 @@ the manifest wire's key list) lives in `docs/engine/`
   per-element walks split on, so neither can both-claim or both-skip an
   item.
 - `prepare/assets.rs` — **`Assets`**: the store being filled; `insert`
-  records an asset and reports what an SVG leaves out (`svg_unsupported`).
+  records an asset and reports what an SVG leaves out (`svg_unsupported`),
+  once for each path that uses the SVG.
 - `prepare/cells.rs` — scoped per-element cell assets: `type: image`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =

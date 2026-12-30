@@ -78,7 +78,8 @@ not double-blend at their seams). Out-of-range or non-finite values warn
 - **SVG**: a deliberate subset parser (paths, basic shapes, groups,
   affine transforms, presentation attributes; node/depth caps). Text
   inside SVG is not rendered. Unsupported constructs warn
-  `svg_unsupported`.
+  `svg_unsupported`, each distinct problem of an SVG once and at most 1000
+  for one SVG: the last then says that more are not listed.
   - **The viewBox** (or `width`/`height`) must be between 0.001 and
     1,000,000 units on each side, with its origin within ±1,000,000,000;
     otherwise the SVG is refused (`invalid_image_asset` for a template

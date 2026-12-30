@@ -1,6 +1,7 @@
 //! SVG presentation state: affine transforms, inheritable style
 //! attributes, and their parsers.
 
+use shojiku_diagnostics::Echo;
 use std::str::FromStr;
 use svgtypes::{Color, Length, TransformListParser, TransformListToken};
 
@@ -99,7 +100,10 @@ impl Style {
         if let Some(raw) = node.attribute("stroke-width") {
             match parse_stroke_width(raw) {
                 Some(width) => style.stroke_width = width,
-                None => warnings.push(&format!("invalid stroke-width `{raw}` ignored")),
+                None => warnings.push(&format!(
+                    "invalid stroke-width `{}` ignored",
+                    Echo::inline(raw)
+                )),
             }
         }
         for name in [
@@ -133,7 +137,10 @@ fn parse_fill(raw: &str, warnings: &mut Warnings) -> Option<Option<PaintRef>> {
     match parse_color(value, warnings) {
         Some(color) => Some(Some(PaintRef::Solid(color))),
         None => {
-            warnings.push(&format!("unsupported paint `{value}` ignored"));
+            warnings.push(&format!(
+                "unsupported paint `{}` ignored",
+                Echo::inline(value)
+            ));
             None
         }
     }
@@ -153,7 +160,10 @@ fn parse_stroke(raw: &str, warnings: &mut Warnings) -> Option<Option<(f32, f32, 
     match parse_color(value, warnings) {
         Some(color) => Some(Some(color)),
         None => {
-            warnings.push(&format!("unsupported paint `{value}` ignored"));
+            warnings.push(&format!(
+                "unsupported paint `{}` ignored",
+                Echo::inline(value)
+            ));
             None
         }
     }
@@ -199,7 +209,8 @@ pub(super) fn attr_num(
         Some(number) => number,
         None => {
             warnings.push(&format!(
-                "invalid `{name}` value `{raw}` treated as {default}"
+                "invalid `{name}` value `{}` treated as {default}",
+                Echo::inline(raw)
             ));
             default
         }
@@ -210,7 +221,10 @@ pub(super) fn parse_transform(raw: &str, warnings: &mut Warnings) -> Affine {
     let mut matrix = Affine::IDENTITY;
     for token in TransformListParser::from(raw) {
         let Ok(token) = token else {
-            warnings.push(&format!("invalid transform `{raw}` truncated"));
+            warnings.push(&format!(
+                "invalid transform `{}` truncated",
+                Echo::inline(raw)
+            ));
             break;
         };
         let step = match token {

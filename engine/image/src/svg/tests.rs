@@ -8,6 +8,7 @@ mod paths;
 mod range;
 mod shapes;
 mod viewbox;
+mod warnings;
 mod well_formed;
 
 use super::*;

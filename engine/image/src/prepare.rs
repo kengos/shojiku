@@ -100,7 +100,9 @@ pub fn asset_key(item: &ImageItem) -> Option<String> {
 /// Each distinct diagnostic is reported once, and at most the first 1,000
 /// errors and 1,000 warnings are; `asset_findings_omitted` counts the rest. A
 /// problem that several rows share is reported once, and when it is past the
-/// limit it is counted once for each row.
+/// limit it is counted once for each row; what an SVG leaves out is counted
+/// once for each item or column that shows the SVG, however many rows there
+/// are.
 pub fn prepare_assets(
     template: &Template,
     params: &Value,

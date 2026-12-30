@@ -206,3 +206,18 @@ fn a_repeated_warning_fails() {
     t.warnings.push("a".to_string());
     assert_tree(&t, 4);
 }
+
+#[test]
+fn a_thousand_warnings_pass() {
+    let mut t = tree();
+    t.warnings = (0..1000).map(|i| i.to_string()).collect();
+    assert_tree(&t, 4);
+}
+
+#[test]
+#[should_panic(expected = "1001 warnings from one SVG")]
+fn more_warnings_fail() {
+    let mut t = tree();
+    t.warnings = (0..1001).map(|i| i.to_string()).collect();
+    assert_tree(&t, 4);
+}

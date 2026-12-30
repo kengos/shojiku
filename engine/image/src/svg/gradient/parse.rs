@@ -1,6 +1,7 @@
 //! Parsing of a single gradient element and its `<stop>` children into the
 //! owned [`GradientDef`] intermediate (no document lifetime kept).
 
+use shojiku_diagnostics::Echo;
 use std::str::FromStr;
 use svgtypes::{Length, LengthUnit};
 
@@ -96,7 +97,10 @@ fn coord(node: &roxmltree::Node, name: &str, warnings: &mut Warnings) -> Option<
             }
         },
         _ => {
-            warnings.push(&format!("invalid gradient `{name}` `{raw}` ignored"));
+            warnings.push(&format!(
+                "invalid gradient `{name}` `{}` ignored",
+                Echo::inline(raw)
+            ));
             None
         }
     }
@@ -108,7 +112,8 @@ fn units(node: &roxmltree::Node, warnings: &mut Warnings) -> Units {
         Some("userSpaceOnUse") => Units::User,
         Some(other) => {
             warnings.push(&format!(
-                "unsupported gradientUnits `{other}` -> objectBoundingBox"
+                "unsupported gradientUnits `{}` -> objectBoundingBox",
+                Echo::inline(other)
             ));
             Units::Bbox
         }
@@ -121,7 +126,10 @@ fn spread(node: &roxmltree::Node, warnings: &mut Warnings) -> SpreadMode {
         Some("reflect") => SpreadMode::Reflect,
         Some("repeat") => SpreadMode::Repeat,
         Some(other) => {
-            warnings.push(&format!("unsupported spreadMethod `{other}` -> pad"));
+            warnings.push(&format!(
+                "unsupported spreadMethod `{}` -> pad",
+                Echo::inline(other)
+            ));
             SpreadMode::Pad
         }
     }

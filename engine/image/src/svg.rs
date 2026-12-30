@@ -42,6 +42,7 @@ use length::is_user_unit;
 pub(crate) use paint::MAX_GRADIENT_STOPS;
 use style::{PaintRef, Style};
 use walk::ParseCtx;
+pub(crate) use warnings::MAX_WARNINGS;
 use warnings::Warnings;
 
 /// The deepest group nesting accepted. The walk recurses once a level, so
@@ -78,7 +79,8 @@ pub struct SvgTree {
     pub height: f64,
     /// Paths in document order.
     pub paths: Vec<SvgPath>,
-    /// Unsupported-feature notes, deduplicated.
+    /// Unsupported-feature notes, deduplicated: at most 1,000, the last of
+    /// which says so when there are more.
     pub warnings: Vec<String>,
 }
 

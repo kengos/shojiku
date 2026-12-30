@@ -582,6 +582,13 @@ platform binaries.
   decodes a raster once, however often it is drawn. What is drawn and
   reported does not change: each item still has its own policy check and its
   own diagnostics.
+- One SVG has at most 1,000 `svg_unsupported` warnings
+  (`shojiku_image::SvgTree::warnings`). When it leaves out more kinds of
+  things, the 1,000th is "more problems in this image are not listed". The
+  warnings of an SVG that several rows show are taken once for each item or
+  column: the `count` of `asset_findings_omitted` no longer adds them for
+  each row. A warning quotes at most 80 characters of a value or a name in
+  the SVG, and problems whose texts are then the same are one warning.
 - An SVG with more than 1,024 namespace declarations (`xmlns`), more than 256
   other attributes on one element, or a namespace name over 256 bytes is
   refused: `invalid_image_asset` for a template `src:`, `invalid_image_data`

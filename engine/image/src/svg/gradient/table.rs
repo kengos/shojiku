@@ -2,6 +2,7 @@
 //! finds: the definition with the stops it inherits. How a gradient fits the
 //! path it fills is the parent's part (`gradient.rs`).
 
+use shojiku_diagnostics::Echo;
 use std::collections::{HashMap, HashSet};
 
 use super::super::Warnings;
@@ -55,7 +56,7 @@ pub(super) struct Effective {
 /// modeled (the referencing gradient carries its own geometry in practice).
 pub(super) fn effective(map: &GradientMap, id: &str, warnings: &mut Warnings) -> Option<Effective> {
     let Some(head) = map.get(id) else {
-        warnings.push(&format!("unknown gradient `#{id}` ignored"));
+        warnings.push(&format!("unknown gradient `#{}` ignored", Echo::inline(id)));
         return None;
     };
     let mut stops = head.stops.clone();

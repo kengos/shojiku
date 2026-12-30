@@ -76,6 +76,11 @@ counted once for each row.
 Preparing the images has the same two limits, and `asset_findings_omitted`
 counts the rest in the same way: a problem that several rows share is
 reported once, and when it is past the limit it is counted once for each row.
+What an SVG leaves out (`svg_unsupported`) is counted once for each item or
+column that shows the SVG, however many rows there are, and one SVG has at
+most 1000 of these: when it leaves out more, the last one is "more problems in
+this image are not listed". Items that name one image in the same way, by the
+same `src:` or the same params key, count as one.
 A `cell_image_assets_capped` found after the first 1000 warnings is counted
 there and not listed.
 

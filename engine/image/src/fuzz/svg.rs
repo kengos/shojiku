@@ -9,8 +9,9 @@
 //! number at most twice the larger of the two coordinate ranges. The
 //! harness parses the markup under the default [`ImageLimits`] and asserts
 //! those limits on every accepted tree, together with the paint ranges, a
-//! path-command count bounded by the input length, deduplicated warnings,
-//! and the same result on a second parse.
+//! path-command count bounded by the input length, at most
+//! `MAX_WARNINGS` warnings, all different, and the same result on a second
+//! parse.
 //!
 //! Whether the parser dropped a path, a stroke or a gradient it should have
 //! dropped is not asserted by this harness: `parse_svg` returns only the

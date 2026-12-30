@@ -13,6 +13,7 @@ mod set_limits;
 mod shared_loads;
 mod static_assets;
 mod svg_markup;
+mod svg_warnings;
 
 use super::*;
 use crate::policy::AssetMode;

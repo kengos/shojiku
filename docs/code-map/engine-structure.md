@@ -318,7 +318,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 35 files / 4782 lines; tests 39 files / 6136 lines
+### `image` (L2) — 35 files / 4846 lines; tests 41 files / 6361 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 61 — Error type for asset classification, resolution, and decoding.
@@ -326,14 +326,14 @@ first sentence of its `//!` header.
 - `src/fuzz/raster.rs` 245 — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
 - `src/fuzz/source.rs` 290 ▲ — The asset-source harness the `image_source` fuzz target and the corpus replay test both run.
 - `src/fuzz/source/host.rs` 61 — The host's side of one asset-source fuzz input: its first line, read as the source rules and the limits the load runs under.
-- `src/fuzz/svg.rs` 140 — The SVG harness the `image_svg` fuzz target and the corpus replay test both run.
-- `src/fuzz/tree.rs` 155 — The limits every SVG tree the image crate accepts must keep, asserted by all three image harnesses: on what `parse_svg` returns (`svg`), on an SVG tree that `kind_from_bytes` accepted from image bytes (`raster`), and on an SVG asset loaded from a params value (`source`).
+- `src/fuzz/svg.rs` 141 — The SVG harness the `image_svg` fuzz target and the corpus replay test both run.
+- `src/fuzz/tree.rs` 157 — The limits every SVG tree the image crate accepts must keep, asserted by all three image harnesses: on what `parse_svg` returns (`svg`), on an SVG tree that `kind_from_bytes` accepted from image bytes (`raster`), and on an SVG asset loaded from a params value (`source`).
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
 - `src/lib.rs` 39 — `shojiku-image` — image assets for the render pipeline.
 - `src/limits.rs` 189 — The limits on the images of one document that a host can set: how large an image may be and how many a document's cells may load.
 - `src/policy.rs` 76 — Host-side policy for which image sources are acceptable.
-- `src/prepare.rs` 261 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
-- `src/prepare/assets.rs` 41 — The assets of one preparation as they are loaded, and the report of what each SVG among them leaves out.
+- `src/prepare.rs` 263 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
+- `src/prepare/assets.rs` 50 — The assets of one preparation as they are loaded, and the report of what each SVG among them leaves out.
 - `src/prepare/bundled.rs` 116 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
 - `src/prepare/cells.rs` 237 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
@@ -343,18 +343,18 @@ first sentence of its `//!` header.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 110 — Classification and decoding of raw image source strings.
 - `src/store.rs` 111 — Loaded, validated image assets addressable by id.
-- `src/svg.rs` 177 — SVG subset parsing: markup -> flattened solid-color path list.
+- `src/svg.rs` 179 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
 - `src/svg/gradient.rs` 212 — `<linearGradient>` / `<radialGradient>` support: collect gradient definitions from the document, then resolve a `url(#id)` fill against a path's bounding box into a backend-neutral [`SvgPaint`].
-- `src/svg/gradient/parse.rs` 135 — Parsing of a single gradient element and its `<stop>` children into the owned [`GradientDef`] intermediate (no document lifetime kept).
-- `src/svg/gradient/table.rs` 87 — The gradient definitions of one document, and what a reference to one finds: the definition with the stops it inherits.
+- `src/svg/gradient/parse.rs` 143 — Parsing of a single gradient element and its `<stop>` children into the owned [`GradientDef`] intermediate (no document lifetime kept).
+- `src/svg/gradient/table.rs` 88 — The gradient definitions of one document, and what a reference to one finds: the definition with the stops it inherits.
 - `src/svg/length.rs` 14 — Length units the SVG subset accepts: which unit counts as a user unit, and the number of a user-unit length.
 - `src/svg/markup.rs` 88 — The limits on the markup handed to the XML reader, checked on the text before it is parsed.
 - `src/svg/paint.rs` 129 — SVG paint: a resolved solid color or gradient.
 - `src/svg/path.rs` 283 ▲ — Path-data parsing (`d=`) into transformed cubic commands: smooth shorthands, quadratic elevation, and arc flattening.
-- `src/svg/style.rs` 247 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
-- `src/svg/walk.rs` 270 ▲ — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
-- `src/svg/warnings.rs` 18 — The notes on what one SVG leaves out: each distinct text once.
+- `src/svg/style.rs` 261 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
+- `src/svg/walk.rs` 273 ▲ — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
+- `src/svg/warnings.rs` 40 — The notes on what one SVG leaves out: each distinct text once, and a limited number of them.
 
 ### `layout-box` (L2) — 12 files / 1776 lines; tests 11 files / 1806 lines
 

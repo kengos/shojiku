@@ -104,7 +104,7 @@ fn every_raster_seed_keeps_the_raster_properties() {
 #[test]
 fn every_svg_seed_keeps_the_tree_limits() {
     let seeds = text_corpus("image_svg");
-    assert!(seeds.len() >= 19, "the committed SVG seeds are missing");
+    assert!(seeds.len() >= 20, "the committed SVG seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|(_, text)| svg(text)).collect();
     // Positive controls: a drawn path, a gradient fill, a warning, each
     // geometry the parser drops, and each refusal.
@@ -150,6 +150,17 @@ fn each_markup_seed_is_refused_for_its_own_reason() {
         assert_eq!(refused.to_string(), reason, "{name}");
         assert_eq!(svg(&markup).refused, Some(SvgRefusal::Markup), "{name}");
     }
+}
+
+#[test]
+fn the_seed_with_more_than_a_thousand_warnings_lists_a_thousand() {
+    let markup = seed("image_svg", "warnings-over-the-limit.svg");
+    let tree = parse_svg(&markup, &ImageLimits::default()).expect("the seed parses");
+    assert_eq!(tree.warnings.len(), 1000);
+    assert_eq!(
+        tree.warnings[999],
+        "more problems in this image are not listed"
+    );
 }
 
 #[test]

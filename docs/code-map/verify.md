@@ -203,8 +203,9 @@
   accepted raster's decoded size equals its header size and is within
   the pixel cap, an accepted GIF's first frame is its logical screen, an
   accepted SVG keeps every limit `svg/bound.rs` sets (viewBox size,
-  coordinate range, stroke and gradient limits) with at most one path
-  command per input byte, and a params image value is loaded or refused
+  coordinate range, stroke and gradient limits) and has at most 1,000
+  warnings, all different, with at most one path command per input
+  byte, and a params image value is loaded or refused
   exactly as the source policy says (remote, traversal, bundled-only,
   deny list, byte and pixel caps) and reports no diagnostic twice.
   `image_raster` takes bytes (the first
