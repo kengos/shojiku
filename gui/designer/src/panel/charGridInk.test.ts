@@ -180,4 +180,11 @@ describe('the other ink ops', () => {
       value: 6,
     });
   });
+
+  it('refuses a ruby size the engine cannot read or would not draw', () => {
+    for (const raw of ['abc', '0', '-1', '0em', '1000001']) {
+      expect(rubySizeOp(PATH, raw), raw).toBeNull();
+    }
+    expect(rubySizeOp(PATH, '50%')).toMatchObject({ value: '50%' });
+  });
 });

@@ -3,7 +3,7 @@
 // fragment's size or family (`SpanInspector`).
 
 import { keyBounds, type Op } from '@shojiku/designer-core';
-import { lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
+import { keyLengthOp, lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
 import { stepOf } from './schema/steps';
 import type { StyleFieldSpec } from './styleFieldSpecs';
 
@@ -42,7 +42,7 @@ export function bandSizeStepOp(
 }
 
 /** A typed size or family of one text fragment; `null` where it is the value the
- * field already shows. */
+ * field already shows, or a size the engine would not draw. */
 export function spanMetricOp(
   path: string,
   { key, kind }: Pick<StyleFieldSpec, 'key' | 'kind'>,
@@ -53,6 +53,6 @@ export function spanMetricOp(
     return null;
   }
   return kind === 'length'
-    ? lengthOp(path, ['style', key], raw)
+    ? keyLengthOp(path, ['style'], { shape: 'Style', key }, raw)
     : plainTextOp(path, ['style', key], raw);
 }

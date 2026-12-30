@@ -5,6 +5,7 @@ import {
   bindingKeyOp,
   bindingPickOps,
   formatOp,
+  keyLengthOp,
   lengthOp,
   numberOp,
   placeholderOp,
@@ -350,5 +351,31 @@ describe('stepNumeral', () => {
     expect(stepNumeral('-1.0000001', 1)).toBe('0');
     expect(stepNumeral('1.000001', -1)).toBe('0.000001');
     expect(stepNumeral('-1.000001', 1)).toBe('-0.000001');
+  });
+});
+
+describe('keyLengthOp', () => {
+  const width = { shape: 'Column', key: 'width' };
+
+  it('writes a length in the range and the units of the key, trimmed', () => {
+    const at = { op: 'setScalar', path: 'p', keys: ['a', 'width'] };
+    expect(keyLengthOp('p', ['a'], width, ' 40.0 ')).toEqual({ ...at, value: 40 });
+    expect(keyLengthOp('p', ['a'], width, ' 4mm ')).toEqual({ ...at, value: '4mm' });
+  });
+
+  it('removes the key on an empty entry', () => {
+    expect(keyLengthOp('p', [], width, ' ')).toEqual({
+      op: 'removeKey',
+      path: 'p',
+      keys: ['width'],
+    });
+  });
+
+  it('writes nothing for an entry the key refuses', () => {
+    for (const raw of ['abc', '-1', '1000001', 'auto']) {
+      expect(keyLengthOp('p', [], width, raw), raw).toBeNull();
+    }
+    // The units are the key's own: a letter spacing takes no percentage.
+    expect(keyLengthOp('p', [], { shape: 'Style', key: 'letterSpacing' }, '5%')).toBeNull();
   });
 });

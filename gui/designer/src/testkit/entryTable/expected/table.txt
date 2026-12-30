@@ -16,8 +16,8 @@ table records what is then written.
 In a diff, `git diff -U25` brings the line of column names into view.
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
-Column.width                    column form                        del      abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000
-Column.width                    column sheet                       del      abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000
+Column.width                    column form                        del      --       0        --       4        4mm      50%      2em      0em      --       --       --       20000    --
+Column.width                    column sheet                       del      --       0        --       4        4mm      50%      2em      0em      --       --       --       20000    --
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
 HeaderGroup.span                heading group                      --       --       --       --       4        --       --       --       --       --       --       --       --       --       2        5        --       8        2         2

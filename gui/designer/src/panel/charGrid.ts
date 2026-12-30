@@ -16,7 +16,7 @@ import { enumValues, keyBounds, type Op, type ReadFn } from '@shojiku/designer-c
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
-import { lengthOp, plainTextOp, stepValueOp } from './model';
+import { keyLengthOp, plainTextOp, stepValueOp } from './model';
 import { countEntry } from './schema/entries';
 
 /** The item type this section edits. */
@@ -111,8 +111,8 @@ export function countSteppable(key: GridCountKey, current: string): boolean {
 /** A grid LENGTH edit (cell side, line gap, char gap) — unit-preserving, and
  * an empty value CLEARS the key, which is what returns `cellSize` to the
  * engine's derive-from-the-content-width behaviour. */
-export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op {
-  return lengthOp(path, ['grid', key], raw);
+export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op | null {
+  return keyLengthOp(path, ['grid'], { shape: 'CharGridSpec', key }, raw);
 }
 
 /** One ▲▼ click on a grid length, from its authored value. */
@@ -123,7 +123,8 @@ export function gridLengthStepOp(
   dir: number,
   step: number,
 ): Op | null {
-  return stepValueOp(path, ['grid', key], current, dir, step, 'length');
+  const bounds = keyBounds('CharGridSpec', key);
+  return stepValueOp(path, ['grid', key], current, dir, step, 'length', bounds);
 }
 
 /** A writing-mode pick. The engine's default is never authored — an unset key

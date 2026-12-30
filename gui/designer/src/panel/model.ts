@@ -8,10 +8,11 @@
 // the format-picker vocabulary `formatModel.ts`, and the style-key table
 // `styleFieldSpecs.ts`.
 
-import type { FieldBounds, Op } from '@shojiku/designer-core';
+import { type FieldBounds, keyBounds, keyUnits, type Op } from '@shojiku/designer-core';
 import { plainNumeral, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
-import { inBounds } from './schema/entries';
+import { inBounds, lengthEntry } from './schema/entries';
+import { fieldEditOp } from './schema/fieldEdit';
 
 /** A number-or-unit-string value: a bare number is authored as a number (so the
  * round-trip form is preserved), anything else (`"50%"`, `"8mm"`) as a string. */
@@ -30,6 +31,26 @@ export function lengthOp(path: string | undefined, keys: readonly string[], raw:
   return raw.trim() === ''
     ? { op: 'removeKey', path, keys }
     : { op: 'setScalar', path, keys, value: lengthValue(raw) };
+}
+
+/** A key by its shape's name in the key catalog: `CharGridSpec`, or
+ * `Item.<type>`. */
+export interface CatalogKey {
+  readonly shape: string;
+  readonly key: string;
+}
+
+/** A typed length held to the range and the units the key catalog states for
+ * the key; `null` for one it refuses. An empty value clears the key. `base` is
+ * where the map with the key sits under `path`. */
+export function keyLengthOp(
+  path: string,
+  base: readonly string[],
+  { shape, key }: CatalogKey,
+  raw: string,
+): Op | null {
+  const value = lengthEntry(raw, keyBounds(shape, key), keyUnits(shape, key));
+  return value === null ? null : fieldEditOp(path, base, { keys: [key], value });
 }
 
 /** A strict-number field edit (e.g. lineHeight): empty clears; a non-finite

@@ -126,3 +126,48 @@ describe('the counts of a list or a grid', () => {
     expect(takes('Columns covered', '2')).toBe(true);
   });
 });
+
+const MANUSCRIPT = '{ type: char_grid, text: a, grid: { charsPerLine: 9, lines: 9 } }';
+const TABLE = '{ type: table, data: { key: rows }, columns: [{ label: a, width: 9 }] }';
+
+/** A length field: its name, the item and the tab it is on, its key's node. */
+interface LengthField {
+  readonly name: string;
+  readonly item: string;
+  readonly key: readonly string[];
+  readonly tabs?: readonly string[];
+  readonly within?: string;
+}
+
+const LENGTHS: readonly LengthField[] = [
+  ...(
+    [
+      ['Cell size', shapeKey('CharGridSpec', 'cellSize')],
+      ['Line gap', shapeKey('CharGridSpec', 'lineGap')],
+      ['Cell gap', shapeKey('CharGridSpec', 'charGap')],
+      ['Ruby size', itemKey('char_grid', 'rubySize')],
+    ] as const
+  ).map(([name, key]) => ({ name, key, item: MANUSCRIPT, tabs: ['Layout'] })),
+  { name: 'Column width', item: TABLE, key: shapeKey('Column', 'width'), within: '.columns[0]' },
+  {
+    name: 'Font size for fragment 1',
+    item: '{ type: text, spans: [{ text: a }] }',
+    key: shapeKey('Style', 'fontSize'),
+  },
+];
+
+describe('the lengths', () => {
+  it.each(LENGTHS)('holds $name to the range and the units of its key', (row) => {
+    const { name, item, key, tabs, within } = row;
+    releaseCatalog(key, 'maximum', 50);
+    releaseCatalog(['Length'], 'x-shojiku-units', ['pt', 'mm', 'em']);
+    open(item, tabs, within);
+    expect(takes(name, 'abc')).toBe(false);
+    expect(takes(name, '51')).toBe(false);
+    expect(takes(name, '50')).toBe(true);
+    expect(takes(name, '5cm')).toBe(false);
+    expect(takes(name, '5%')).toBe(false);
+    expect(takes(name, '2em')).toBe(true);
+    expect(takes(name, '4mm')).toBe(true);
+  });
+});

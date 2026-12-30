@@ -27,7 +27,7 @@ import { readRecord } from '../wire/record';
 import { borderWidthBounds } from './engineBounds';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
-import { lengthOp, plainTextOp } from './model';
+import { keyLengthOp, plainTextOp } from './model';
 import { inBounds } from './schema/entries';
 import { resolveUniform } from './uniformBorder';
 
@@ -144,6 +144,6 @@ export function kinsokuOp(path: string, mode: string): Op {
 }
 
 /** A ruby-size edit; an optional length, so empty clears back to 0.4 × the cell. */
-export function rubySizeOp(path: string, raw: string): Op {
-  return lengthOp(path, ['rubySize'], raw);
+export function rubySizeOp(path: string, raw: string): Op | null {
+  return keyLengthOp(path, [], { shape: 'Item.char_grid', key: 'rubySize' }, raw);
 }

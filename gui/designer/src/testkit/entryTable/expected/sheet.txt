@@ -16,10 +16,10 @@ table records what is then written.
 In a diff, `git diff -U25` brings the line of column names into view.
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
-CharGridSpec.cellSize           manuscript length                  del      abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  --       5        -0.5     11       5.06      4.6mm
-CharGridSpec.charGap            manuscript length                  del      abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  --       5        -0.5     11       5.06      4.6mm
+CharGridSpec.cellSize           manuscript length                  del      --       --       --       4        4mm      50%      2em      --       --       --       --       20000    --       --       5        --       11       5.06      4.6mm
+CharGridSpec.charGap            manuscript length                  del      --       0        --       4        4mm      50%      2em      0em      --       --       --       20000    --       --       5        --       11       5.06      4.6mm
 CharGridSpec.charsPerLine       manuscript count                   --       --       --       --       4        --       --       --       --       --       --       --       --       --       --       5        --       11       --        --
-CharGridSpec.lineGap            manuscript length                  del      abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  --       5        -0.5     11       5.06      4.6mm
+CharGridSpec.lineGap            manuscript length                  del      --       0        --       4        4mm      50%      2em      0em      --       --       --       20000    --       --       5        --       11       5.06      4.6mm
 CharGridSpec.lines              manuscript count                   --       --       --       --       4        --       --       --       --       --       --       --       --       --       --       5        --       11       --        --
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
