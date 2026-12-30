@@ -168,3 +168,38 @@ fn draw_raster_applies_whole_image_opacity() {
     assert!(px.blue() > px.red(), "blue channel dominates: {px:?}");
     assert!(px.red() > 100, "white shows through at half alpha: {px:?}");
 }
+
+#[test]
+fn a_raster_fills_the_box_it_is_drawn_in_and_nothing_else() {
+    let store = AssetStore::empty();
+    let painter = Painter {
+        fonts: fonts(),
+        assets: &store,
+        transform: Transform::from_scale(1.0, 1.0),
+        glyph_cache: HashMap::new(),
+    };
+    let mut pixmap = Pixmap::new(40, 40).expect("pixmap");
+    pixmap.fill(Color::WHITE);
+    let blue = RgbaImage {
+        width: 2,
+        height: 3,
+        rgba: [0, 0, 255, 255].repeat(6),
+    };
+    let shape = ImageShape {
+        asset_id: "x".to_string(),
+        opacity: 1.0,
+        link: None,
+        x: 5.0,
+        y: 5.0,
+        w: 10.0,
+        h: 12.0,
+    };
+    painter.draw_raster(&mut pixmap, blue, &shape, None);
+    let inside = |x: u32, y: u32| (5..15).contains(&x) && (5..17).contains(&y);
+    for y in 0..40 {
+        for x in 0..40 {
+            let px = pixmap.pixel(x, y).expect("in the pixmap");
+            assert_eq!(px.red(), if inside(x, y) { 0 } else { 255 }, "at {x},{y}");
+        }
+    }
+}

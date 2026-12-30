@@ -550,7 +550,7 @@ first sentence of its `//!` header.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 9 files / 1243 lines; tests 22 files / 3777 lines
+### `render-png` (L4) — 9 files / 1243 lines; tests 22 files / 3812 lines
 
 - `src/canvas.rs` 51 — The buffers the size of a page: its canvas, a layer over it, and the mask of a clip.
 - `src/encode.rs` 59 — The PNG file of one rasterized page: the bytes `Pixmap::encode_png` of tiny-skia gives, without its copy of the canvas, and into a buffer whose growth the allocator can refuse without ending the process.
