@@ -91,7 +91,7 @@ describe('capableFields', () => {
   });
 
   it('keeps a field the catalog does not gate', () => {
-    const ungated = listedFields({ kind: 'style' }, []).filter((f) => f.capability === undefined);
+    const ungated = listedFields({ kind: 'style' }, []).filter((f) => f.needs.length === 0);
     expect(ungated.map((field) => field.key).sort()).toEqual([
       'color',
       'fontFamily',

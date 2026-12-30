@@ -5,7 +5,7 @@
 // a key is listed exactly when no control of the surface's own edits it.
 
 import { type CatalogField, type CatalogSurface, surfaceFields } from '@shojiku/designer-core';
-import { hasCapability } from '../itemPanelProps';
+import { supports } from '../engineSupport';
 import { COMPOSITES } from './composites';
 
 /** The catalog fields of `surface` that no key in `owned` covers, in catalog
@@ -17,13 +17,11 @@ export function listedFields(
   return surfaceFields(surface, COMPOSITES).filter((field) => !owned.includes(field.key));
 }
 
-/** The fields the engine can read: a field gated on a capability the host does
+/** The fields the engine can read: a field that needs a capability the host does
  * not report is dropped; `undefined` capabilities (an ungated host) keep all. */
 export function capableFields(
   fields: readonly CatalogField[],
   capabilities: readonly string[] | undefined,
 ): readonly CatalogField[] {
-  return fields.filter(
-    (field) => field.capability === undefined || hasCapability(capabilities, field.capability),
-  );
+  return fields.filter((field) => supports(capabilities, field.needs));
 }

@@ -3,7 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { hasWordIn, unwordedKeys } from './unworded';
 
 function field(key: string, spec: FieldSpec): CatalogField {
-  return { key, spec, capability: undefined, required: false, initial: undefined };
+  return {
+    key,
+    spec,
+    needs: [],
+    condition: undefined,
+    inert: [],
+    required: false,
+    initial: undefined,
+  };
 }
 
 const WORDS = new Set(['lineBreak', 'lineBreak.strict', 'bindings', 'scope', 'borderStyle']);

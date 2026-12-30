@@ -314,16 +314,20 @@ files and `e2e/` excluded, with NO waiver list.
     recursive shapes (a data definition's `properties` map) as `opaque`; an
     empty enum is `opaque` too, and an `integer` reads as `number`. An `enum`
     behind a `$ref` keeps its `$defs` name as `choice`, for `valueNeeds`.
-    `CatalogField` = `{key, spec, capability, required, initial}`.
+    `CatalogField` = `{key, spec, needs, required, initial, condition,
+    inert}`: `needs` every capability the key needs there, `condition` when it
+    acts, `inert` its values that are drawn like the initial one.
     `fieldSpec` itself is internal to `catalog/` — callers get each spec
     from `surfaceFields`.
   - `surface.ts` — **`surfaceKeys(surface)` / `surfaceFields(surface,
     composites)`**: the catalog half of a "more settings" section's list
     (`CatalogSurface` = `StyleSurface`, or `item` of a `type` — its own keys
     less the structural set `type`/`id`/`box`/`style`/`styleNames`/`visible`/
-    `data`). For a `StyleSurface`, `surfaceStyleKeys` (`style.ts`) has its keys and `surfaceInitial` (`initials.ts`) where it starts one; The keys a
-    hand-made control already owns are the caller's to take away; no capability
-    filtering here (both live in the designer's `panel/schema/listedFields.ts`).
+    `data`). For a `StyleSurface`, `surfaceStyleKeys` (`style.ts`) has its keys
+    and `surfaceInitial` (`initials.ts`) where it starts one; each field carries
+    what `support.ts` and `effects.ts` answer for it. The keys a hand-made
+    control already owns are the caller's to take away; no capability filtering
+    here (both live in the designer's `panel/schema/listedFields.ts`).
 - `scripts/normalize-examples.ts` — the `normalize:examples` one-shot:
   rewrites every `examples/*/*/templates.yml` to the
   `serializeTemplate` fixed point.

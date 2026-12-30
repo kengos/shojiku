@@ -4,11 +4,13 @@
 // the surface's own, and is taken away by its caller.
 
 import { itemBranch, type ObjectNode } from './defs';
+import { inertValues, styleKeyCondition } from './effects';
 import type { CatalogField } from './fieldKinds';
 import { type CompositeNames, objectFields } from './fieldSpec';
 import { surfaceInitial } from './initials';
 import { surfaceStyleKeys } from './style';
 import { type StyleSurface, styleShape } from './styleSurface';
+import { styleKeyNeeds } from './support';
 
 /** Where a panel edits keys of one catalog object: a `style:`, or, for `item`,
  * an item of `type`: its own keys, less the structural ones every item panel
@@ -35,10 +37,8 @@ export function surfaceKeys(surface: CatalogSurface): readonly string[] {
   return surface.kind === 'item' ? itemKeys(itemBranch(surface.type)) : surfaceStyleKeys(surface);
 }
 
-/** `surfaceKeys` with each key's kind, capability, requiredness and initial
- * value; `composites` as for `fieldSpec`. The capability is the key's own: what
- * an item type needs on top is `surfaceNeeds`'s answer, and when a key acts is
- * `styleKeyCondition`'s. */
+/** `surfaceKeys` with what the engine says about each key there; `composites` as
+ * for `fieldSpec`. */
 export function surfaceFields(
   surface: CatalogSurface,
   composites: CompositeNames,
@@ -49,6 +49,9 @@ export function surfaceFields(
   }
   return objectFields(styleShape(surface), surfaceStyleKeys(surface), composites).map((field) => ({
     ...field,
+    needs: styleKeyNeeds(surface, field.key),
+    condition: styleKeyCondition(surface, field.key),
+    inert: inertValues(surface, field.key),
     initial: surfaceInitial(surface, field.key),
   }));
 }

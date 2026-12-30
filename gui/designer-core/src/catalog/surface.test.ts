@@ -95,10 +95,11 @@ describe('the style keys an item type takes', () => {
     expect(field('image', 'opacity')).toEqual({
       key: 'opacity',
       spec: { kind: 'percent' },
-      // The key's own: what the item type needs on top is `surfaceNeeds`'s.
-      capability: 'style.opacity',
+      needs: ['style.opacity', 'image.opacity'],
       required: false,
       initial: 1,
+      condition: undefined,
+      inert: [],
     });
   });
 
@@ -197,6 +198,50 @@ describe('the keys of a style that is on no item', () => {
   });
 });
 
+describe('what a field says of the place it is in', () => {
+  const field = (surface: StyleSurface, key: string) =>
+    surfaceFields(surface, COMPOSITES).find((one) => one.key === key);
+  const text = (spans: boolean): StyleSurface => ({ kind: 'itemStyle', type: 'text', spans });
+  const GRID: StyleSurface = { kind: 'itemStyle', type: 'char_grid' };
+  const HEADER: StyleSurface = { kind: 'tableStyle', place: 'header' };
+
+  it.each([
+    ['a text with spans', text(true), 'hangingPunctuation', { writingMode: 'vertical_rl' }],
+    ['a text without', text(false), 'hangingPunctuation', undefined],
+    ['a text without', text(false), 'textOrientation', { writingMode: 'vertical_rl' }],
+    ['a named style', { kind: 'style' }, 'textOrientation', { writingMode: 'vertical_rl' }],
+    ['a table’s header', HEADER, 'verticalAlign', { writingMode: 'horizontal_tb' }],
+  ] as const)('on %s, when %s acts', (_, surface, key, condition) => {
+    expect(field(surface, key)).toHaveProperty('condition', condition);
+  });
+
+  it.each([
+    ['a text with spans', text(true), 'textOverflow', ['shrink', 'ellipsis']],
+    ['a text without', text(false), 'textOverflow', []],
+    ['a char_grid', GRID, 'textCombineUpright', ['all']],
+  ] as const)('on %s, which values of %s do nothing', (_, surface, key, inert) => {
+    expect(field(surface, key)).toHaveProperty('inert', inert);
+  });
+
+  it.each([
+    [
+      'a column of images',
+      { kind: 'columnStyle', content: 'image' },
+      'verticalAlign',
+      ['style.verticalAlign', 'table.header.style.verticalAlign'],
+    ],
+    [
+      'a header group',
+      { kind: 'tableStyle', place: 'group' },
+      'borderRadius',
+      ['style.borderRadius', 'table.headerGroups.style.fill'],
+    ],
+    ['a line', { kind: 'lineStyle' }, 'style', ['line.style']],
+  ] as const)('on %s, every capability %s needs', (_, surface, key, needs) => {
+    expect(field(surface, key)).toHaveProperty('needs', needs);
+  });
+});
+
 describe('surfaceFields', () => {
   it('reads every Style key to a kind a control edits', () => {
     const kinds = Object.fromEntries(
@@ -205,7 +250,7 @@ describe('surfaceFields', () => {
     expect(kinds).toEqual(expect.objectContaining(KINDS));
   });
 
-  it('carries the capability, requiredness and initial value of each key', () => {
+  it('carries the needs, requiredness and initial value of each key', () => {
     const style = surfaceFields({ kind: 'defaultsStyle' }, COMPOSITES);
     expect(style.map(({ key }) => key)).toEqual(surfaceKeys({ kind: 'defaultsStyle' }));
     expect(style.find((field) => field.key === 'lineBreak')).toEqual({
@@ -215,22 +260,26 @@ describe('surfaceFields', () => {
         choice: 'LineBreak',
         values: expect.arrayContaining(['normal', 'strict', 'loose', 'anywhere']),
       },
-      capability: 'style.lineBreak',
+      needs: ['style.lineBreak'],
       required: false,
       initial: 'normal',
+      condition: undefined,
+      inert: [],
     });
-    expect(style.find((field) => field.key === 'fontSize')?.capability).toBeUndefined();
+    expect(style.find((field) => field.key === 'fontSize')?.needs).toEqual([]);
 
     const list = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES);
     const bindings = list.find((field) => field.key === 'bindings');
-    expect(bindings?.capability).toBe('binding.declarations');
+    expect(bindings?.needs).toEqual(['binding.declarations']);
     expect(bindings?.spec.kind).toBe('map');
     expect(list.find((field) => field.key === 'overflowText')).toEqual({
       key: 'overflowText',
       spec: { kind: 'text' },
-      capability: undefined,
+      needs: [],
       required: false,
       initial: '+{count}',
+      condition: undefined,
+      inert: [],
     });
     expect(surfaceFields({ kind: 'item', type: 'nope' }, COMPOSITES)).toEqual([]);
   });
