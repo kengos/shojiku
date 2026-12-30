@@ -154,12 +154,21 @@ describe('a field left empty, at another engine value', () => {
     expect(text()).not.toContain('Span');
   });
 
-  it('states a side beside other sides on its own', () => {
-    release.initial = { 'EdgeMapRepr.top': 7, 'OptBox.padding': 5 };
-    const item = '{ type: text, text: a, box: { padding: { left: 3 } } }';
-    expect(field(item, 'Layout', 'Padding: Top').placeholder).toBe('7');
-    up('Padding: Top');
-    expect(text()).toContain('top: 8');
+  // Each key reads the side of its own shape: a padding has no `auto` side.
+  it.each([
+    ['padding', 'Padding: Top', '7', 'top: 8'],
+    ['margin', 'Margin: Top', '9', 'top: 10'],
+  ])('states a side of a %s beside other sides on its own', (key, label, stated, written) => {
+    release.initial = {
+      'InsetSpec.top': 7,
+      'EdgeMapRepr.top': 9,
+      'OptBox.padding': 5,
+      'OptBox.margin': 5,
+    };
+    const item = `{ type: text, text: a, box: { ${key}: { left: 3 } } }`;
+    expect(field(item, 'Layout', label).placeholder).toBe(stated);
+    up(label);
+    expect(text()).toContain(written);
   });
 
   it.each([

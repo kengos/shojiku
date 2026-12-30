@@ -41,8 +41,10 @@ pub enum AnchorEdge {
 #[serde(deny_unknown_fields)]
 pub struct AnchorOffset {
     #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(with = "crate::schema::Points"))]
     pub x: f64,
     #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(with = "crate::schema::Points"))]
     pub y: f64,
 }
 

@@ -62,10 +62,16 @@
 //!   needed on top of the key's own. On `Item.text.spans` they are about the
 //!   text item's `style:` when it has spans, on `Span` about each span's;
 //! - `x-shojiku-value-kind` on a value whose meaning its JSON type does not
-//!   carry — a colour string, a 0–1 fraction ([`kinds`]);
+//!   carry — a colour string, a 0–1 fraction ([`kinds`]), a number of points.
+//!   `points` is written by the shape `Points` itself (`shojiku_core`'s
+//!   `schema/points.rs`) and reaches a key by reference, so every number that
+//!   is not a whole one is `Points`, a fraction, or one of the numbers with no
+//!   unit a test lists by name;
 //! - `x-shojiku-units` on a length, the units its string form takes. This one
 //!   is written by the shape's own schema (`shojiku_core`'s
-//!   `schema/length.rs`), beside the pattern made from the same list;
+//!   `schema/length.rs`), beside the pattern made from the same list, on each
+//!   of the three length shapes: `Length`, `SpacingLength` (no `%`) and
+//!   `PageLength` (the absolute units only);
 //! - `x-shojiku-form` on the two forms of a line endpoint, so a panel can
 //!   offer the choice between them.
 //!

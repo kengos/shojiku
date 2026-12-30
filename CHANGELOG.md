@@ -139,6 +139,20 @@ platform binaries.
   `Length` and on the new `SpacingLength`, the shape of `letterSpacing`. The
   schema now rules out a `letterSpacing` in `%`, which the engine has always
   refused to read; no template that rendered before is affected.
+- **The key catalog says which numbers are points, and which values padding, a
+  page margin and a custom page size take.** Three shapes are new. `Points` is
+  a bare number of points that takes no unit (`x-shojiku-value-kind: points`):
+  a table's `cellPadding`, a band's `height`, a line's `width`, an anchor's
+  `offset`, `borderWidth` and the one-number form of `margin` and `padding`.
+  `InsetSpec` is the shape of `padding` and of `page.margin` (`PageMargin`
+  keeps its name and refers to it): the forms of a margin, with no `auto`.
+  `PageLength` is the shape of the `w` and `h` of a custom page size: a length
+  in `pt`, `mm`, `cm` or `in`, with its own `x-shojiku-units`. `GridTrack` now
+  refers to `Length` where it repeated its pattern, and takes the same values.
+  The schema now rules out `auto` on a side of `padding` or `page.margin`,
+  `%`, `em` and `rem` in a custom page size, and `null` at `letterSpacing`.
+  The engine has always refused to read these; the schema leaves out what the
+  engine refuses, and every template is laid out as before.
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is

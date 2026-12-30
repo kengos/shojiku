@@ -5,21 +5,23 @@
 //! (`style/border.rs`'s `visit_sides`): every side optional, unknown side
 //! keys rejected by name. [`super::per_side_map`] is that shape.
 
-use super::{name, per_side_map, sub};
+use super::{Points, name, per_side_map, sub};
 use crate::{
     BorderColor, BorderStyle, BorderStyleKind, BorderWidth, TextCombineUpright, TextDecoration,
 };
 use schemars::{JsonSchema, Schema, SchemaGenerator, json_schema};
 use std::borrow::Cow;
 
-/// `borderWidth`: a non-negative pt number, or a per-side map of them.
+/// `borderWidth`: a non-negative number of points, or a per-side map of
+/// them.
 impl JsonSchema for BorderWidth {
     fn schema_name() -> Cow<'static, str> {
         "BorderWidth".into()
     }
 
-    fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
-        let side = json_schema!({ "type": "number", "minimum": 0 });
+    fn json_schema(generator: &mut SchemaGenerator) -> Schema {
+        let mut side = sub::<Points>(generator);
+        side.insert("minimum".into(), 0.into());
         let map = per_side_map(&side).to_value();
         json_schema!({ "oneOf": [side, map] })
     }

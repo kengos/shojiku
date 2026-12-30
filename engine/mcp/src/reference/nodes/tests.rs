@@ -12,7 +12,14 @@ fn a_pages_defs_are_exactly_its_declared_shapes() {
     let names: Vec<&String> = map.keys().collect();
     assert_eq!(
         names,
-        ["BoxType", "EdgeMapRepr", "EdgeSpec", "EdgeValue", "OptBox"],
+        [
+            "BoxType",
+            "EdgeMapRepr",
+            "EdgeSpec",
+            "EdgeValue",
+            "InsetSpec",
+            "OptBox"
+        ],
         "every declared shape, and nothing else"
     );
     // The prose is the AUTHORED annotation layer, not a schemars-lifted
@@ -107,7 +114,7 @@ fn a_catalog_that_cannot_be_read_degrades_to_an_empty_document() {
     // Positive control: the REAL catalog does parse, so the assertions
     // above are about malformed input rather than a parser that never works.
     let real = parse(shojiku_authoring::reference::CATALOG);
-    assert_eq!(real["$defs"].as_object().expect("$defs").len(), 85);
+    assert_eq!(real["$defs"].as_object().expect("$defs").len(), 88);
 }
 
 #[test]

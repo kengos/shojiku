@@ -86,6 +86,7 @@ pub struct TableItem {
     pub merge_empty_cells: Option<bool>,
     /// Padding inside each cell, in pt.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<crate::schema::Points>"))]
     pub cell_padding: Option<f64>,
     #[serde(
         rename = "styleNames",

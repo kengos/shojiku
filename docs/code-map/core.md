@@ -313,13 +313,20 @@ injected at parse). The template model splits along CSS lines.
   holds.
 - `schema/length.rs` — `Length` (number | unit-suffixed string),
   `SpacingLength` (the same without `%`; schema only, named by
-  `Style.letterSpacing`), each with its `x-shojiku-units`, made from the list
-  its pattern is made from;
-  `FlexBasis` (`content` | `0`), `GridTrack` (number | `auto` | `<n>fr` |
-  length), `TrackSpec` (integer count | track sequence).
-  `schema/edges.rs` — `EdgeValue`, `EdgeSpec` (number | `$ref`
-  `EdgeMapRepr` — the one genuinely delegated arm), `PageMargin` (the
-  two `EdgeSpec` forms), `PageSize` (8 names | `{w,h}`).
+  `Style.letterSpacing`, which takes no `null`) and `PageLength` (the absolute units; schema only,
+  the `w`/`h` of a custom `PageSize`), each with its `x-shojiku-units`, made
+  from the list its pattern is made from;
+  `FlexBasis` (`content` | `0`), `GridTrack` (`$ref` `Length` | `auto` |
+  `<n>fr`), `TrackSpec` (integer count | track sequence).
+  `schema/points.rs` — `Points` (schema only): a number marked
+  `x-shojiku-value-kind: points`, named by every `f64` field that is a count
+  of points and by the one-number arm of `BorderWidth`, `EdgeSpec` and
+  `InsetSpec`.
+  `schema/edges.rs` — `EdgeValue`, `EdgeSpec` (`Points` | `$ref`
+  `EdgeMapRepr` — the one genuinely delegated arm), `InsetSpec` (schema
+  only: `Points` | a per-side map of `Length` or `null`, so no `auto`; named by
+  `OptBox.padding`), `PageMargin` (a `$ref` to `InsetSpec` under its own
+  name), `PageSize` (8 names | `{w,h}` of `PageLength`).
   `schema/border.rs` — `BorderWidth`/`BorderColor`/`BorderStyle` (scalar |
   per-side map) + `TextCombineUpright` (`none`/`all` | `{digits: 2..=4}`).
   `schema/value.rs` — `EqualsValue` (scalars only), `EnumEntry`

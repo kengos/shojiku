@@ -64,9 +64,20 @@ where
     }
 }
 
+/// The schema a `$ref` arm names: the length types, which are the ones a
+/// string can match.
+fn referred(reference: &Value) -> Value {
+    match reference.as_str() {
+        Some("#/$defs/Length") => schema_of::<crate::Length>(),
+        Some("#/$defs/PageLength") => schema_of::<super::PageLength>(),
+        other => panic!("no schema for the reference {other:?}"),
+    }
+}
+
 /// Whether a `oneOf` schema admits the STRING `text` — exactly one arm must
-/// match, as `oneOf` requires: a `const` equal to it, or a string arm whose
-/// `pattern` matches (or that has no pattern at all). This is the catalog's
+/// match, as `oneOf` requires: a `const` equal to it, a string arm whose
+/// `pattern` matches (or that has no pattern at all), or a `$ref` to a schema
+/// that admits it. This is the catalog's
 /// own answer, evaluated the way a reader of the artifact evaluates it, so it
 /// can disagree with the parser — which is the point.
 fn schema_admits_string(schema: &Value, text: &str) -> bool {
@@ -74,6 +85,9 @@ fn schema_admits_string(schema: &Value, text: &str) -> bool {
     let matching = arms.iter().filter(|arm| {
         if let Some(constant) = arm.get("const") {
             return constant == text;
+        }
+        if let Some(reference) = arm.get("$ref") {
+            return schema_admits_string(&referred(reference), text);
         }
         if arm["type"] != "string" {
             return false;

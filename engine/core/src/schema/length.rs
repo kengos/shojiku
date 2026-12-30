@@ -48,6 +48,16 @@ fn spacing_units() -> Vec<&'static str> {
     UNITS.into_iter().filter(|unit| *unit != "%").collect()
 }
 
+/// [`UNITS`] without the ones that need something to be a share of: a font
+/// size (`em`, `rem`) or a parent (`%`). Left out by name, as above.
+fn absolute_units() -> Vec<&'static str> {
+    let relative = ["em", "rem", "%"];
+    UNITS
+        .into_iter()
+        .filter(|unit| !relative.contains(unit))
+        .collect()
+}
+
 /// A length that takes `units`: a number (pt), or a string with one of them.
 fn length_schema(units: &[&str]) -> Schema {
     json_schema!({
@@ -88,8 +98,9 @@ impl JsonSchema for Length {
 }
 
 /// A [`Length`] without `%`: the schema of `Style.letterSpacing`, whose parser
-/// (`spacing_length` in `style.rs`) refuses a percentage. No value has this
-/// type; the field stays a [`Length`].
+/// (`spacing_length` in `style.rs`) refuses a percentage. It refuses `null`
+/// too, so the key names this shape and not a choice of it and `null`. No
+/// value has this type; the field stays a [`Length`].
 pub struct SpacingLength;
 
 impl JsonSchema for SpacingLength {
@@ -99,6 +110,22 @@ impl JsonSchema for SpacingLength {
 
     fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
         length_schema(&spacing_units())
+    }
+}
+
+/// A [`Length`] in an absolute unit: the schema of the `w` and `h` of a
+/// custom page size, whose parser (`PageSize`'s `TryFrom`) refuses a length
+/// that follows a font size or a parent. No value has this type; the fields
+/// stay [`Length`]s.
+pub struct PageLength;
+
+impl JsonSchema for PageLength {
+    fn schema_name() -> Cow<'static, str> {
+        "PageLength".into()
+    }
+
+    fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
+        length_schema(&absolute_units())
     }
 }
 
@@ -114,20 +141,21 @@ impl JsonSchema for FlexBasis {
     }
 }
 
-/// A grid track: a number (pt), the keyword `auto`, an `fr` weight, or any
-/// length string.
+/// A grid track: a [`Length`], the keyword `auto`, or an `fr` weight. The
+/// length is a reference and not a copy of its pattern, so a reader that
+/// looks for the places a length is written finds this one.
 impl JsonSchema for GridTrack {
     fn schema_name() -> Cow<'static, str> {
         "GridTrack".into()
     }
 
-    fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
+    fn json_schema(generator: &mut SchemaGenerator) -> Schema {
+        let length = sub::<Length>(generator).to_value();
         json_schema!({
             "oneOf": [
-                { "type": "number" },
+                length,
                 { "const": "auto" },
                 { "type": "string", "pattern": fr_pattern() },
-                { "type": "string", "pattern": length_pattern(&UNITS) },
             ],
         })
     }

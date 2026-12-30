@@ -94,7 +94,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
       bounds: { minimum: -1000, exclusiveMinimum: undefined, maximum: 1000 },
     });
     // The two are different shapes: a letter spacing takes no percentage.
-    expect(styleNode('letterSpacing').anyOf?.[0].$ref).toBe('#/$defs/SpacingLength');
+    expect(styleNode('letterSpacing').$ref).toBe('#/$defs/SpacingLength');
     expect(styleNode('fontSize').anyOf?.[0].$ref).toBe('#/$defs/Length');
   });
 
@@ -125,6 +125,16 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(def('LineStyle').properties.opacity)).toEqual({ kind: 'percent' });
     // Positive control: a number the marker does not name stays a number.
     expect(spec(def('LineStyle').properties.width).kind).toBe('number');
+  });
+
+  it('reads each side of a custom page size as a length', () => {
+    const size = def('PageSize').oneOf?.[1].properties;
+    expect(spec(size?.w as CatalogNode)).toEqual({
+      kind: 'length',
+      bounds: { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined },
+    });
+    expect(size?.w.$ref).toBe('#/$defs/PageLength');
+    expect(def('PageLength')['x-shojiku-units']).toEqual(['pt', 'mm', 'cm', 'in']);
   });
 
   it('reads a boolean', () => {
