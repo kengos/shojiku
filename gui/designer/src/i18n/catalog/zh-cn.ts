@@ -920,6 +920,8 @@ export const zhCn: LanguageCatalog = {
     'panel.column.labelValue': '列标题的对齐方式为“{value}”。',
     'panel.column.styleHint':
       '应用于此列的正文单元格。其文字对齐也会优先于标题行，作用于此列自己的标题文字。',
+    'panel.column.styleHintCell':
+      '应用于此列单元格中放置的内容。{textAlign}也作用于本列的标题标签；{verticalAlign}仅作用于标题标签。',
     'panel.rowConditions.remove': '删除此规则',
     'panel.rowConditions.moveUp': '规则上移',
     'panel.rowConditions.moveDown': '规则下移',

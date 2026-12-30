@@ -1020,6 +1020,8 @@ export const ja: LanguageCatalog = {
     'panel.column.labelValue': '見出しは{value}になります。',
     'panel.column.styleHint':
       'この列の本文セルに適用されます。文字配置は、この列の見出しラベルにもヘッダー行より優先して効きます。',
+    'panel.column.styleHintCell':
+      'この列のセルの中身に適用されます。{textAlign}はこの列の見出しラベルにも効き、{verticalAlign}は見出しラベルだけに効きます。',
     'panel.rowConditions.remove': 'このルールを削除',
     'panel.rowConditions.moveUp': 'ルールを上へ移動',
     'panel.rowConditions.moveDown': 'ルールを下へ移動',

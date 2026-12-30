@@ -920,6 +920,8 @@ export const zhTw: LanguageCatalog = {
     'panel.column.labelValue': '欄標題的對齊方式為「{value}」。',
     'panel.column.styleHint':
       '套用於此欄的內文儲存格。其文字對齊也會優先於標題列，作用於此欄自己的標題文字。',
+    'panel.column.styleHintCell':
+      '套用於此欄儲存格中放置的內容。{textAlign}也作用於此欄的標題標籤；{verticalAlign}僅作用於標題標籤。',
     'panel.rowConditions.remove': '刪除此規則',
     'panel.rowConditions.moveUp': '規則上移',
     'panel.rowConditions.moveDown': '規則下移',

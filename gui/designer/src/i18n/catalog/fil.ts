@@ -790,6 +790,8 @@ export const fil: LanguageCatalog = {
     'panel.column.labelValue': 'Ang label ng column ay magiging "{value}".',
     'panel.column.styleHint':
       'Nalalapat sa mga cell ng nilalaman ng kolum na ito. Ang pagkakahanay nito ay mananaig din sa hanay ng pamagat para sa sariling label ng kolum na ito.',
+    'panel.column.styleHintCell':
+      'Nalalapat sa mga inilagay sa mga cell ng column na ito. Ang {textAlign} ay para rin sa label ng header ng column na ito; ang {verticalAlign} ay para lamang sa label na iyon.',
     'panel.rowConditions.remove': 'Alisin ang panuntunang ito',
     'panel.rowConditions.moveUp': 'Itaas ang panuntunan',
     'panel.rowConditions.moveDown': 'Ibaba ang panuntunan',

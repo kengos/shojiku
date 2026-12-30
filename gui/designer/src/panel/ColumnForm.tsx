@@ -78,6 +78,15 @@ export function ColumnForm({
   };
   const drawn = column.kind === 'qr_code' || column.kind === 'image';
   const valign = headerValignOffered(capabilities);
+  const hintWords = {
+    background: t('panel.field.backgroundColor'),
+    textAlign: t('panel.field.textAlign'),
+    verticalAlign: t('panel.field.verticalAlign'),
+  };
+  // The items of a `cell` column place themselves, so its vertical alignment
+  // reaches the label alone; without that control there is nothing to tell apart.
+  const cellHint =
+    column.kind === 'cell' && valign ? 'panel.column.styleHintCell' : 'panel.column.styleHint';
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
       <div>
@@ -155,12 +164,11 @@ export function ColumnForm({
               panel has to say which. */}
           <p className="m-0 mt-1 text-muted text-sm">
             {drawn
-              ? t(valign ? 'panel.column.styleHintDrawn' : 'panel.column.styleHintDrawnNoValign', {
-                  background: t('panel.field.backgroundColor'),
-                  textAlign: t('panel.field.textAlign'),
-                  verticalAlign: t('panel.field.verticalAlign'),
-                })
-              : t('panel.column.styleHint')}
+              ? t(
+                  valign ? 'panel.column.styleHintDrawn' : 'panel.column.styleHintDrawnNoValign',
+                  hintWords,
+                )
+              : t(cellHint, hintWords)}
           </p>
         </section>
         {column.hasCell && onSelectPath !== undefined ? (

@@ -95,6 +95,22 @@ describe('a column’s alignment', () => {
     ).not.toBeNull();
   });
 
+  it('is said to reach the label, and down the page nothing else, in a column of cells', () => {
+    const { unmount } = show(doc, { path: CELL });
+    expect(
+      screen.getByText(
+        'Applies to what is placed in this column’s cells. Text alignment also applies to this column’s header label; Vertical alignment applies to that label only.',
+      ),
+    ).not.toBeNull();
+    unmount();
+    const plain = /^Applies to this column’s body cells\./;
+    const old = show(doc, { path: CELL, capabilities: [] });
+    expect(screen.getByText(plain)).not.toBeNull();
+    old.unmount();
+    show(doc, { path: TEXT });
+    expect(screen.getByText(plain)).not.toBeNull();
+  });
+
   it('passes the table by on an engine that does not look there', () => {
     const capabilities = ['table.header.style.verticalAlign'];
     const doc = table({ verticalAlign: 'top' }, {}, { verticalAlign: 'bottom' });

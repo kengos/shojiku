@@ -1745,7 +1745,8 @@ presence is not a text binding.
   `TableBandFields` at `columns[n].style`, over `cascadeFor`, which
   is how a money column becomes right-aligned. On a QR code or image column
   the band drops its type controls (`BandFieldsHost.typography: false` —
-  nothing there carries text) and the hint says the content is centred. It says so: a column's `textAlign`/`verticalAlign` also wins
+  nothing there carries text) and the hint says the content is centred; on a
+  `cell` column it says that the vertical alignment reaches the label alone. It says so: a column's `textAlign`/`verticalAlign` also wins
   for that column's own header LABEL over the header row's, and where the column
   sets neither and the header row has another value, a `?` beside the control
   names it (`schema/styleWords.ts` `helpFor`)
