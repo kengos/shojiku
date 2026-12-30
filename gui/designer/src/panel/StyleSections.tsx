@@ -16,6 +16,7 @@ import type { ItemPanelProps } from './itemPanelProps';
 import type { ItemSection } from './itemTextSections';
 import { applyPanelOp } from './model';
 import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
+import { emptyWord } from './schema/keyWords';
 import { firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { SchemaFields } from './schema/SchemaFields';
@@ -56,6 +57,7 @@ export function StyleSections(props: ItemPanelProps) {
       key === 'borderRadius'
         ? { title: t('help.borderRadius.title'), body: t('border.radiusHint') }
         : undefined,
+    emptyWord: (key) => emptyWord(t, 'Style', key),
   };
   const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, ['style'], edit));
   /** The heading of the section at `index`, or of the one that took its place: one

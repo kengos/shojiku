@@ -196,6 +196,18 @@ describe('the fill and border section', () => {
     expect(doc()).toBe(named('borderRadius: 0'));
   });
 
+  it('shows 0 in gray for corners nothing sets, which is no value', () => {
+    open(source('rect'));
+    const corners = field('Corner radius');
+    expect([corners.value, corners.placeholder]).toEqual(['', '0']);
+    expect(corners.getAttribute('aria-describedby')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Clear Corner radius' })).toBeNull();
+    fireEvent.blur(corners);
+    expect(doc()).toBe(source('rect'));
+    press('Increase Corner radius');
+    expect(doc()).toBe(source('rect', ['borderRadius: 1']));
+  });
+
   it('explains the corners beside their label', () => {
     open(source('rect'));
     press('Rounded corners');

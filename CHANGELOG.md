@@ -714,7 +714,8 @@ platform binaries.
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under
   "Fill and border", and a setting the Designer has no section for is last. The
-  separate headings these two lists had are gone.
+  separate headings these two lists had are gone. An empty corner radius of a
+  named style shows 0 in gray.
 - **An unset setting in the Designer's panel shows the value the item renders
   with, in the field itself.** A font size taken from a style reads 18 in gray,
   a select reads "Regular (not set)" instead of "(default)", and a colour is a

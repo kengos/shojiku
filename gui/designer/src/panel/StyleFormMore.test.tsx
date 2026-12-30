@@ -99,6 +99,18 @@ describe('the named-style form’s More settings', () => {
     expect(within(dialog).getByText('Fill and border')).toBeTruthy();
   });
 
+  it('shows 0 in gray for the corners, and saves nothing for it', () => {
+    render(<Harness source={source()} />);
+    const dialog = openForm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));
+    const placeholder = (label: string) =>
+      (within(dialog).getByLabelText(label) as HTMLInputElement).placeholder;
+    expect(placeholder('Corner radius')).toBe('0');
+    expect(placeholder('Letter spacing')).toBe('');
+    save(dialog);
+    expect(doc()).toBe(source());
+  });
+
   it('keeps its edits in the draft until Save, then writes them with the rows’ as one undo step', () => {
     const src = source('lineBreak: normal', 'opacity: 0.5');
     render(<Harness source={src} />);

@@ -367,11 +367,12 @@ definitions
   their label. A row whose key is set has an × that removes the key, a value that
   cannot be changed there included; a required key has none. The focus then goes
   to the row's first control, to the next row's where the row went away with its
-  value, and to the disclosure's or the section's heading after the last row. An unset row shows
-  what the surface can say: nothing on a named style, which is a fragment; the
-  engine's initial value on the document defaults and a list; and, for a surface
-  that edits an item's `style`, the value the item renders with, over a line
-  that names the style, the container or the document defaults it comes from.
+  value, and to the disclosure's or the section's heading after the last row. An
+  unset row shows what the surface can say: nothing on a named style, which is a
+  fragment, but for the 0 of a corner radius; the engine's initial value on the
+  document defaults and a list; and, for a surface that edits an item's `style`,
+  the value the item renders with, over a line that names the style, the
+  container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.
   The ▲▼ of a length or a number start at the value the row shows, else at the
   engine's initial value, else at 0. A number the catalog marks as points shows

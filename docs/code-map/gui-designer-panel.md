@@ -2462,8 +2462,9 @@ conditional rules the next section owns).
 Controls drawn from the engine's key catalog instead of a hand table: the
 host hands `surfaceFields(surface, COMPOSITES)` (designer-core `catalog/`),
 less the keys it edits itself and the ones its capabilities lack, and gets
-one control per field. Nothing in the directory branches on a key name
-except the section table. Mounted by the named-style form (`StyleForm`,
+one control per field. Key names are looked up only in the tables
+(`styleSections.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
+branches on one. Mounted by the named-style form (`StyleForm`,
 draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 
 - `schema/fieldEdit.ts` — `FieldEdit` = `{ keys, value | undefined }`
@@ -2498,7 +2499,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
-  picker options, and `help(key)`, the title and body of a row's `?`) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
+  picker options, `help(key)`, the title and body of a row's `?`, and `emptyWord(key)`) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers only (their open
@@ -2572,6 +2573,11 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   key in no section, an empty section left out. It decides where a key is
   shown, never whether. `styleSections.test.ts` holds it against the known
   style keys.
+- `schema/keyWords.ts` (pure) — the words of one key of one shape, looked up as
+  `shape.key`: `emptyWord(t, shape, key)`, what an empty length or number shows
+  where no layer sets a value and the catalog states none (`0` for
+  `Style.borderRadius`). A placeholder only: nothing writes it, no note names it
+  and the ▲▼ do not start from it. `StyleSections` and `StyleForm` ask it.
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, key)`: the label of a key
   (`panel.field.<key>`), or the key itself where no catalog has one. `FieldRow`
   names the row, its buttons and its × with it.
