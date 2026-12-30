@@ -513,7 +513,9 @@ export const fil: LanguageCatalog = {
     'panel.tableSettings.rowHeight': 'Taas ng hanay',
     'panel.tableSettings.rowAuto': 'Awtomatiko',
     'panel.tableSettings.rowFixed': 'Nakapirmi',
-    'panel.tableSettings.minHeight': 'Pinakamababang taas',
+    'panel.tableSettings.minHeight': 'Minimum na taas',
+    'panel.tableSettings.minHeightFixed':
+      'Hindi ito ginagamit ng mga hanay na nakapirmi ang taas. Hindi pa rin bababa rito ang header na hanay na awtomatiko ang taas.',
     'panel.tableSettings.fixedHeight': 'Taas ng hanay',
     'panel.tableSettings.headerHeight': 'Taas ng header na hanay',
     'panel.tableSettings.auto': 'Awto',

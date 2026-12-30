@@ -56,6 +56,9 @@ export interface SchemaContext {
    * show (`keyWords.ts`). It is not a value: no note says it, and the ▲▼ do not
    * start from it. */
   readonly emptyWord?: (key: string) => string | undefined;
+  /** What is said under the value of a `key` that is listed only to be seen and
+   * removed, where it is more than that it has no effect here. */
+  readonly removableNote?: (key: string) => string | undefined;
 }
 
 /** What a control draws: an input's text, a select's option, a decoration, a

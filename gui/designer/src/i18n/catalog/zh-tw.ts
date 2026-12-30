@@ -663,6 +663,8 @@ export const zhTw: LanguageCatalog = {
     'panel.tableSettings.rowAuto': '自動',
     'panel.tableSettings.rowFixed': '固定',
     'panel.tableSettings.minHeight': '最小高度',
+    'panel.tableSettings.minHeightFixed':
+      '固定高度的列不使用此值。高度為自動的表頭列仍不會低於此高度。',
     'panel.tableSettings.fixedHeight': '列高',
     'panel.tableSettings.headerHeight': '表頭列高',
     'panel.tableSettings.auto': '自動',

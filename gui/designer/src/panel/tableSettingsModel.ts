@@ -54,9 +54,6 @@ export interface TableSettingsView {
   readonly rowMode: 'auto' | 'fixed';
   readonly rowHeight: string;
   readonly minHeight: string;
-  /** Whether `row.minHeight` is present at all — a value the text cannot show
-   * (a map, a boolean) still has to leave with the fixed switch. */
-  readonly minHeightAuthored: boolean;
   readonly headerHeight: string;
   readonly cellPadding: string;
   readonly emptyBehavior: string;
@@ -96,7 +93,6 @@ export function readTableSettings(raw: unknown): TableSettingsView {
     rowMode: isSet(row ?? {}, 'height') ? 'fixed' : 'auto',
     rowHeight: lengthText(rowHeight),
     minHeight: lengthText(own(row, 'minHeight')),
-    minHeightAuthored: own(row, 'minHeight') !== undefined,
     headerHeight: lengthText(own(header, 'height')),
     cellPadding: lengthText(own(table, 'cellPadding')),
     emptyBehavior:

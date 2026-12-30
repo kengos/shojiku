@@ -38,7 +38,6 @@ const HEIGHT_SHAPE = { row: 'RowSpec', header: 'TableHeaderSpec' } as const;
 export type HeightKeys = readonly [map: keyof typeof HEIGHT_SHAPE, key: 'height' | 'minHeight'];
 
 const ROW_HEIGHT = ['row', 'height'] as const;
-const ROW_MIN_HEIGHT = ['row', 'minHeight'] as const;
 
 /** A padding no real cell reaches — a hostile paste stops here. */
 export const MAX_CELL_PADDING_PT = 10000;
@@ -93,11 +92,9 @@ function fixHeightOp(path: string, minHeight: string): Op {
     : { op: 'setScalar', path, keys: ROW_HEIGHT, value: defaultRowMinHeight() };
 }
 
-/** The auto⇄fixed pick. Fixed authors `row.height` and, in the SAME batch,
- * drops the `row.minHeight` whose field the fixed mode hides — the engine
- * ignores it once a fixed height is set, so leaving it would keep a value in
- * the file that no control shows. Auto removes only `row.height`. Re-picking
- * the mode on screen is no edit. */
+/** The auto⇄fixed pick. Fixed authors `row.height`, auto removes it; both leave
+ * `row.minHeight`, which an auto header row is still held to. Re-picking the mode
+ * on screen is no edit. */
 export function rowModeOps(
   path: string,
   view: TableSettingsView,
@@ -106,14 +103,11 @@ export function rowModeOps(
   if (mode === view.rowMode) {
     return null;
   }
-  if (mode === 'auto') {
-    return [{ op: 'removeKey', path, keys: ROW_HEIGHT }];
-  }
-  const ops: Op[] = [fixHeightOp(path, view.minHeight)];
-  if (view.minHeightAuthored) {
-    ops.push({ op: 'removeKey', path, keys: ROW_MIN_HEIGHT });
-  }
-  return ops;
+  return [
+    mode === 'auto'
+      ? { op: 'removeKey', path, keys: ROW_HEIGHT }
+      : fixHeightOp(path, view.minHeight),
+  ];
 }
 
 /** A committed `cellPadding`: a bare numeral sets it, empty removes an authored

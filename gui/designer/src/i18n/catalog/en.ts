@@ -735,6 +735,8 @@ export const en: LanguageCatalog = {
     'panel.tableSettings.rowAuto': 'Auto',
     'panel.tableSettings.rowFixed': 'Fixed',
     'panel.tableSettings.minHeight': 'Minimum height',
+    'panel.tableSettings.minHeightFixed':
+      'Fixed rows do not use this. A header row whose height is auto is still at least this high.',
     'panel.tableSettings.fixedHeight': 'Row height',
     'panel.tableSettings.headerHeight': 'Header row height',
     'panel.tableSettings.auto': 'Auto',

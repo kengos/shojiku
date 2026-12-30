@@ -145,7 +145,6 @@ describe('TableSettingsSection — a table in the flow body', () => {
     expect(controller.applyAll).toHaveBeenCalledTimes(1);
     expect(controller.applyAll).toHaveBeenCalledWith([
       { op: 'setScalar', path: FLOW, keys: ['row', 'height'], value: 30 },
-      { op: 'removeKey', path: FLOW, keys: ['row', 'minHeight'] },
     ]);
   });
 

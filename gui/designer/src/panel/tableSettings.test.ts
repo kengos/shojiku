@@ -35,7 +35,6 @@ describe('readTableSettings', () => {
       rowMode: 'auto',
       rowHeight: '',
       minHeight: '',
-      minHeightAuthored: false,
       headerHeight: '',
       cellPadding: '',
       emptyBehavior: 'collapse',
@@ -131,19 +130,13 @@ describe('rowModeOps', () => {
     ]);
   });
 
-  it('fixes the rows at the authored minimum and drops it in the same batch', () => {
-    expect(rowModeOps(P, view({ minHeight: '10mm', minHeightAuthored: true }), 'fixed')).toEqual([
+  it('fixes the rows at the authored minimum, and leaves it', () => {
+    expect(rowModeOps(P, view({ minHeight: '10mm' }), 'fixed')).toEqual([
       { op: 'setScalar', path: P, keys: ROW_H, value: '10mm' },
-      { op: 'removeKey', path: P, keys: MIN_H },
     ]);
-    expect(rowModeOps(P, view({ minHeight: '30', minHeightAuthored: true }), 'fixed')?.[0]).toEqual(
-      {
-        op: 'setScalar',
-        path: P,
-        keys: ROW_H,
-        value: 30,
-      },
-    );
+    expect(rowModeOps(P, view({ minHeight: '30' }), 'fixed')).toEqual([
+      { op: 'setScalar', path: P, keys: ROW_H, value: 30 },
+    ]);
   });
 
   it('fixes the rows at a minimum as tall as a row can be', () => {
@@ -152,20 +145,18 @@ describe('rowModeOps', () => {
     ]);
   });
 
-  it('seeds from the engine floor when the minimum is unusable, and still drops it', () => {
+  it('seeds from the engine floor when the minimum is unusable, and leaves it', () => {
     for (const minHeight of ['50%', '0', 'abc', '1000001']) {
-      expect(rowModeOps(P, view({ minHeight, minHeightAuthored: true }), 'fixed')).toEqual([
+      expect(rowModeOps(P, view({ minHeight }), 'fixed')).toEqual([
         { op: 'setScalar', path: P, keys: ROW_H, value: 24 },
-        { op: 'removeKey', path: P, keys: MIN_H },
       ]);
     }
   });
 
-  it('drops a minimum the field cannot show, rather than leaving it behind', () => {
+  it('leaves a minimum the field cannot show', () => {
     for (const minHeight of [{}, [], true, null]) {
       expect(rowModeOps(P, readTableSettings({ row: { minHeight } }), 'fixed')).toEqual([
         { op: 'setScalar', path: P, keys: ROW_H, value: 24 },
-        { op: 'removeKey', path: P, keys: MIN_H },
       ]);
     }
   });
@@ -426,12 +417,10 @@ describe('the settings edits against a real document', () => {
     }
   });
 
-  it('switches the rows to fixed and back as single steps', () => {
-    const fixed = roundTrip(
-      rowModeOps(P, view({ minHeight: '20', minHeightAuthored: true }), 'fixed') as Op[],
-    );
-    expect(fixed).toContain('height: 20');
-    expect(fixed).not.toContain('minHeight');
+  it('switches the rows to fixed by one added line, in one step', () => {
+    const fixed = roundTrip(rowModeOps(P, view({ minHeight: '20' }), 'fixed') as Op[]);
+    const minimum = 'minHeight: 20 # a comment that must survive\n';
+    expect(fixed).toBe(SOURCE.replace(minimum, `${minimum}          height: 20\n`));
   });
 
   it('returns byte-identical after adding and removing the only header group', () => {

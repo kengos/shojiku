@@ -755,6 +755,8 @@ export const ja: LanguageCatalog = {
     'panel.tableSettings.rowAuto': '自動',
     'panel.tableSettings.rowFixed': '固定',
     'panel.tableSettings.minHeight': '最小の高さ',
+    'panel.tableSettings.minHeightFixed':
+      '固定の行には使われません。高さが自動の見出し行は、この高さより低くなりません。',
     'panel.tableSettings.fixedHeight': '行の高さ',
     'panel.tableSettings.headerHeight': '見出し行の高さ',
     'panel.tableSettings.auto': '自動',

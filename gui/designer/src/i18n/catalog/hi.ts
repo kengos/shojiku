@@ -486,6 +486,8 @@ export const hi: LanguageCatalog = {
     'panel.tableSettings.rowAuto': 'स्वचालित',
     'panel.tableSettings.rowFixed': 'स्थिर',
     'panel.tableSettings.minHeight': 'न्यूनतम ऊँचाई',
+    'panel.tableSettings.minHeightFixed':
+      'स्थिर ऊँचाई वाली पंक्तियाँ इसका उपयोग नहीं करतीं। स्वतः ऊँचाई वाली शीर्ष पंक्ति फिर भी इससे कम ऊँची नहीं होती।',
     'panel.tableSettings.fixedHeight': 'पंक्ति की ऊँचाई',
     'panel.tableSettings.headerHeight': 'शीर्ष पंक्ति की ऊँचाई',
     'panel.tableSettings.auto': 'स्वतः',

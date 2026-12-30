@@ -55,7 +55,8 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
       <ClearButton field={label} onClear={onClear} />
     );
   if (placed.noEffect) {
-    return <NoEffectRow label={label} text={placed.noEffect.text} action={action} />;
+    const said = context.removableNote?.(field.key);
+    return <NoEffectRow label={label} text={placed.noEffect.text} said={said} action={action} />;
   }
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.

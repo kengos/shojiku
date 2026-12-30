@@ -5,16 +5,20 @@
 // `row.minHeight` and `header.height` arrived in the same engine release, so no
 // engine declares `table` without it and splitting the gate would buy nothing.
 //
-// The mode IS the presence of `row.height` — the engine lets a fixed height win
-// over the auto rows' floor — so the field the other mode would show is not
-// merely hidden: `rowModeOps` drops its key in the same edit.
+// The mode IS the presence of `row.height`: the engine lets a fixed height win
+// over the auto rows' floor. A `row.minHeight` in the document then still holds
+// up a header row whose height is auto, so it is shown under the fixed height,
+// to be seen and removed.
 
+import { useRef } from 'react';
 import { isRelativeLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { Segmented } from '../ui/Segmented';
+import { MinHeightOfFixedRows } from './MinHeightOfFixedRows';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
+import { firstControl } from './schema/rowFocus';
 import {
   defaultRowMinHeight,
   headerHeightBase,
@@ -72,7 +76,7 @@ function HeightField({
   );
 }
 
-/** Apply a mode pick as ONE batch. A re-pick of the mode on screen authors
+/** Apply a mode pick as ONE step. A re-pick of the mode on screen authors
  * nothing — which a native radio never sends anyway, so this is exported to be
  * pinned below the UI rather than left as a guard no click can reach. */
 export function applyRowMode(
@@ -97,6 +101,7 @@ export function TableRowHeights({
   const { t } = useI18n();
   const { path, controller } = context;
   const unsetFloor = defaultRowMinHeight();
+  const header = useRef<HTMLDivElement>(null);
   return (
     <>
       <p className="mb-1 text-sm text-muted">{t('panel.tableSettings.rowHeight')}</p>
@@ -111,14 +116,22 @@ export function TableRowHeights({
       />
       <div className="mt-2">
         {view.rowMode === 'fixed' ? (
-          <HeightField
-            label={t('panel.tableSettings.fixedHeight')}
-            value={view.rowHeight}
-            keys={['row', 'height']}
-            base={unsetFloor}
-            floor="positive"
-            context={context}
-          />
+          <>
+            <HeightField
+              label={t('panel.tableSettings.fixedHeight')}
+              value={view.rowHeight}
+              keys={['row', 'height']}
+              base={unsetFloor}
+              floor="positive"
+              context={context}
+            />
+            <MinHeightOfFixedRows
+              path={path}
+              controller={controller}
+              // Asked after a click on the row, so the field below is mounted.
+              below={() => firstControl(header.current as HTMLDivElement)}
+            />
+          </>
         ) : (
           <HeightField
             label={t('panel.tableSettings.minHeight')}
@@ -130,15 +143,17 @@ export function TableRowHeights({
             context={context}
           />
         )}
-        <HeightField
-          label={t('panel.tableSettings.headerHeight')}
-          value={view.headerHeight}
-          keys={['header', 'height']}
-          base={headerHeightBase(view)}
-          floor="positive"
-          placeholder={t('panel.tableSettings.auto')}
-          context={context}
-        />
+        <div ref={header}>
+          <HeightField
+            label={t('panel.tableSettings.headerHeight')}
+            value={view.headerHeight}
+            keys={['header', 'height']}
+            base={headerHeightBase(view)}
+            floor="positive"
+            placeholder={t('panel.tableSettings.auto')}
+            context={context}
+          />
+        </div>
       </div>
     </>
   );
