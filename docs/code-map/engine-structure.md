@@ -179,13 +179,14 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 94 files / 12047 lines; tests 111 files / 17219 lines
+### `core` (L1) — 95 files / 12056 lines; tests 111 files / 17219 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 63 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
-- `src/error.rs` 292 ▲ — The crate error type for parsing untrusted input artifacts.
+- `src/error.rs` 213 — The crate error type for parsing untrusted input artifacts.
+- `src/error/diagnostic.rs` 88 — A [`CoreError`] as the structured diagnostic a host lists: which code, and which of the error's fields are its args.
 - `src/facts.rs` 75 — The engine's per-key facts about the style wire, as data.
 - `src/facts/cascade.rs` 209 — Where layout looks for a style key next, when the style it is reading has no value for it.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.

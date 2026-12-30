@@ -433,7 +433,8 @@ injected at parse). The template model splits along CSS lines.
   variants of the same name, and a `Located` whose reason is `NonFinite` is
   `NonFinite`, for its own code; `ContainerDepth` is this crate's. Echoed
   path/message are clipped, and the fields map into typed diagnostic args
-  (`to_diagnostic`; a limit is a `parse_error`, no code of its own). The
+  (`error/diagnostic.rs`, `to_diagnostic`; a limit is a `parse_error`, no
+  code of its own). The
   `Display` text is docdefs' own wording: the CLI and the C ABI show it.
   `from_yaml` is `internal::error_from_yaml`, for the template parse, and
   `in_item` is the re-located one. `too_large` is the size refusal for a host
