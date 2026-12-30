@@ -60,8 +60,9 @@ sections:
   collapse and blank pages are never generated
   ([page_break.md](page_break.md)).
 - Any other item taller than the flow region warns `section_overflow`
-  and draws over; more than 500 pages (`MAX_PAGES`) errors
-  `page_overflow` and truncates output.
+  and draws over. A document of more than 500 pages is an error
+  (`page_overflow`); a host can raise the number (`maxPages`,
+  [limits.md](limits.md)).
 
 ## Flow-only items
 
@@ -78,7 +79,8 @@ flow body — in a band, absolute body, or container it renders as one
 
 - An item that cannot be split and is taller than the region overflows rather
   than shrinking (`section_overflow`).
-- Layout stops at 500 pages and truncates the output (`page_overflow`).
+- A document has at most 500 pages unless the host sets `maxPages`
+  ([limits.md](limits.md)); one of more is refused (`page_overflow`).
 - Only a flow body paginates. An absolute body is a single page, and a band
   repeats rather than continuing.
 - Blank pages are never generated: a `page_break` with nothing after it
@@ -89,7 +91,7 @@ flow body — in a band, absolute body, or container it renders as one
 | Code | Meaning |
 | --- | --- |
 | `section_overflow` | an unsplittable item is taller than the flow region |
-| `page_overflow` | layout exceeded 500 pages; output truncated (error) |
+| `page_overflow` | the document has more pages than `maxPages` (500 unless the host sets it); an error, so no document is returned |
 
 ## See also
 

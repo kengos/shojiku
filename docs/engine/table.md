@@ -109,7 +109,8 @@ reject unknown keys, and every optional scalar is omitted-when-unset
   every row's bound value (data URI or bundled path) loads under
   `dyn:<array>[<index>].<key>`, gated by the asset policy with the
   **column `id`** as the policy identity and capped at 1000 loads per
-  template (`cell_image_assets_capped`). `fit` picks the object-fit
+  template (`cell_image_assets_capped`; `maxCellImages` in
+  [limits.md](limits.md)). `fit` picks the object-fit
   (default `contain`; `cover`/`none` overflow is clipped). `fit` on a
   non-image column warns `ignored_column_key`.
 - Qr/image cells scale to the row height instead of driving it — pair
@@ -403,7 +404,7 @@ own `data` problems stay on the table item.
 | `row_condition_scope_ignored` | an entry's `when` sets `scope: document`; ignored — the key is read from each row |
 | `too_many_row_conditions` | more than 16 `conditionalStyles` entries; the rest are ignored |
 | `ignored_column_key` | `fit` on a non-image column; ignored |
-| `cell_image_assets_capped` | per-element cell images over the 1000-load cap, or more than 1,000,000 elements to look at for one; rest skipped |
+| `cell_image_assets_capped` | per-element cell images over the 1000-load cap (`maxCellImages`, [limits.md](limits.md)), or more than 1,000,000 elements to look at for one; rest skipped |
 | `missing_asset` / `empty_qr_code_item` / `qr_content_too_long` | non-text cell content problems; the cell stays empty |
 
 Capability keys: `table`, `table.column.width.length`,

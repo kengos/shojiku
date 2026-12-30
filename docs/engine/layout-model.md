@@ -76,7 +76,10 @@ Templates are untrusted input; the resolve pass is guarded:
   (or non-finite) is dropped with `length_out_of_range` and the caller's
   default applies — a chain of >100% values cannot amplify geometry.
 - **Unresolvable `%`**: `percent_of_auto`, value dropped (above).
-- **Page cap**: 500 pages (`MAX_PAGES`), then `page_overflow` truncates.
+- **Page cap**: 500 pages, unless the host sets `maxPages`
+  ([limits.md](limits.md)). Past it `page_overflow` is an error and no
+  document is returned. Only Rust's `shojiku_layout::layout` still gives the
+  pages made so far, beside the error.
 - Params never supply geometry: all `x`/`y`/`w`/`h` are template-owned
   (the params ↔ geometry boundary).
 
@@ -156,8 +159,9 @@ The capability inventory and the reasoning behind each feature live in
 
 ## Limitations
 
-- The caps are hard: 500 pages (`page_overflow`), 32 levels of container
-  nesting (`container_depth_exceeded`), and ±1e6 pt on any resolved length
+- A document stops at 500 pages (`page_overflow`) unless the host sets
+  `maxPages` ([limits.md](limits.md)). The other caps are fixed: 32 levels of
+  container nesting (`container_depth_exceeded`), and ±1e6 pt on any resolved length
   (`length_out_of_range`).
 - The second-placement pass is budgeted; past it the innermost children keep
   their first placement (`reflow_budget_exhausted`).

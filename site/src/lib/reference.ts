@@ -252,7 +252,7 @@ const FENCE = /^(```+|~~~+)/;
  * invisible to every gate: the drift gate strips the generated blocks before
  * comparing, so it passes, the Limitations gate passes, and only the rendered
  * page is broken — a provenance strip or a live demo spliced INSIDE a code
- * fence. No page carries such a line today (verified across all 33); this
+ * fence. No page carries such a line today (verified across all 34); this
  * exists so that the day one does, the block still lands outside it.
  *
  * A fence closes only on its OWN delimiter, at least as long as the opener,

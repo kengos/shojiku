@@ -228,13 +228,14 @@ migration hint naming this page. A misspelled `type:` value is likewise
 rejected. `pattern` (regex) is reserved and not accepted in this
 version — semantic generation hints belong in `format`.
 
-Caps: schemas nest at most 16 levels (`MAX_SCHEMA_DEPTH`, checked before the
-file is read into the model), declare at
-most 4096 nodes (`MAX_SCHEMA_NODES`), and an `enum` lists at most 256
-members (`MAX_ENUM_VALUES`), labeled or bare, and a field's
-`displayFormats` lists at most 256 variants (`MAX_DISPLAY_FORMATS`). The path of a key (the
-names from the root joined with `.`, as in `order.lines.name`) holds at most
-1000 characters (`MAX_KEY_PATH`). A file over a cap is a `parse_error`.
+Limits: a schema nests at most 16 levels (`maxSchemaDepth`) and declares at
+most 4,096 fields, objects and arrays (`maxSchemaNodes`). An `enum` lists at
+most 256 members, labeled or bare (`maxSchemaEnumValues`), and the
+`displayFormats` of a field at most 256 variants (`maxSchemaDisplayFormats`).
+The path of a key (the names from the root joined with `.`, as in
+`order.lines.name`) has at most 1,000 characters (`maxSchemaKeyPathChars`). A
+file over a limit is a `parse_error`. These are the defaults: a host can raise
+them, except the depth, which it can only lower ([limits.md](limits.md)).
 
 If a definitions file has **zero properties**, it defines no keys, so
 every template binding reports `unknown_data_key`. Validation surfaces

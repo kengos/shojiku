@@ -275,6 +275,10 @@ false`), no clap.
   spellings a closed value set reaches the catalog in); `parse()` reads the
   annotation file as `node: "prose"` pairs (`BTreeMap<String, String>`),
   through the YAML door, returning its `YamlError`.
+  `reference/limits.rs` (DEFAULT) — the table of `docs/engine/limits.md`, from
+  `capabilities().limits`, between markers of its own (`limits#settable`, not in
+  `tables.yml`: every cell is the engine's); its test holds the committed page
+  to it;
   `reference/tables.rs` + `tables/` (DEFAULT feature) — the reference's
   markdown tables: assembled from a spec, AUDITED against the catalog and the
   code registry. **Only a `Severity` cell reads the engine (the code
@@ -677,7 +681,7 @@ host over authoring.
   response of ~65 KiB on `template`, whose 7 KiB of prose carry a 58 KiB
   schema half.
 - `resources.rs` — `resources/list` (both families in one listing: 34
-  example entries + 33 reference pages, complete, no cursor) +
+  example entries + 34 reference pages, complete, no cursor) +
   `resources/read`, which dispatches on the URI's own prefix. The example
   half is here (an entry's files together, or one named file);
   `MAX_ENTRY_BYTES` 64 KiB caps a BUNDLE and refuses with the

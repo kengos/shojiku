@@ -220,15 +220,15 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   (`engine/authoring/reference/catalog.schema.json`): the `item` group's
   ORDER comes from the catalog's own item list, so nobody maintains a
   second taxonomy. Four groups under `templates.yml` (root · item · item
-  keys · layout modes), `definitions.yml`, and five Concepts — exactly the
-  32 feature pages. A page missing its front-matter FAILS the build.
+  keys · layout modes), `definitions.yml`, and six Concepts — exactly the
+  33 feature pages. A page missing its front-matter FAILS the build.
   The projection makes exactly FOUR reversible edits to a body (links
   leaving `docs/engine/` → absolute repo URLs; `README.md` → the landing;
   inline code holding `{{` → `v-pre`, since Vue reads a double brace as an
   interpolation; the generated blocks between `<!-- rf:begin/end -->`
   markers) and `src/reference.test.ts` undoes all four and demands the
   source body BYTE FOR BYTE — so a fifth edit is a red gate. It also holds
-  BOTH totals, not `> 0` (34 source files, 33 routed — pinning only one
+  BOTH totals, not `> 0` (35 source files, 34 routed — pinning only one
   would let a `REPO_ONLY` addition shrink the site silently), the
   catalog↔front-matter bijection (every
   shape of `$defs` claimed exactly once), tree coverage, the internalised-outlink

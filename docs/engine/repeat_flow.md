@@ -49,8 +49,8 @@ paginate card-by-card. Flow-body only. Unknown keys are parse errors.
 - **Pagination = keep-together**: a card is an atom; one that doesn't
   fit moves whole to the next page (no mid-card split), so keep-together
   is inherent — there is no `keepTogether` key. A card taller than the
-  region warns `section_overflow` and overflows. Bounded by the 500-page
-  cap; the element loop stops once the cap truncates output.
+  region warns `section_overflow` and overflows. A document of more
+  than 500 pages is refused (`page_overflow`, [limits.md](limits.md)).
 - **v1 in-card boundaries** (same as `repeat` cells):
   `table`/`page_number`/nested repeats warn and skip. `image` works —
   static `src:` shared, `data:` element-scoped (see [image.md](image.md)).

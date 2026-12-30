@@ -67,13 +67,13 @@ fn initialize_list_and_capabilities_over_stdio() {
     assert!(caps.contains("mcp.stdio"));
     // Both read families are listable and readable over real stdio — the
     // whole point of the surface, proven through the shipped binary.
-    // 34 bundled examples + 33 reference pages.
+    // 34 bundled examples + 34 reference pages.
     assert_eq!(
         lines[3]["result"]["resources"]
             .as_array()
             .expect("resources")
             .len(),
-        67
+        68
     );
     let source = lines[4]["result"]["contents"][0]["text"]
         .as_str()

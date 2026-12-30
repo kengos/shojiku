@@ -163,14 +163,15 @@ The host asset policy gates dynamic cell images by the image item's `id`.
   `assets_root_missing`, `asset_traversal`).
 - SVG is a SUBSET parser; constructs outside it leave the shape unpainted
   (`svg_unsupported`).
-- Per-element cell images share a 1000-load cap across table columns and
-  `repeat`/`repeat_flow` cells (`cell_image_assets_capped`). An image that
-  several rows name counts once for each. A PNG, JPEG, GIF or WebP whose size
-  could be read, but that its decoder then refuses, counts too, at most once
-  however many rows name it. A missing file, an image whose size cannot be
-  read, one over a size limit of the host, and a GIF whose first frame cannot
-  be found or does not fill its screen do not count. At most 1,000,000 array
-  elements are looked at for an image, whether or not they hold one. A
+- Per-element cell images share a cap of 1,000 across table columns and
+  `repeat`/`repeat_flow` cells (`cell_image_assets_capped`), which a host can
+  raise (`maxCellImages`, [limits.md](limits.md)). An image that several rows
+  name counts once for each. A PNG, JPEG, GIF or WebP whose size could be
+  read, but that its decoder then refuses, counts too, at most once however
+  many rows name it. A missing file, an image whose size cannot be read, one
+  over a size limit of the host, and a GIF whose first frame cannot be found
+  or does not fill its screen do not count. At most 1,000,000 array elements
+  are looked at for an image, whether or not they hold one. A
   params-bound image can be refused by the host's asset policy
   (`dynamic_image_denied`).
 
@@ -183,7 +184,7 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 | `empty_image_item` | neither set, reported by layout itself; only a caller that lays out without validating sees it, since the render pipelines refuse the document with `image_source_missing` first |
 | `missing_asset` / `assets_root_missing` / `asset_traversal` | bundled path problems (absent, no root, escapes the root); `missing_asset` also follows a `data` image whose value never loaded. Its `key` is `src:` and the `src`, `src-sha256:` and the SHA-256 of a `src` over 1,000 characters, or `dyn:` and the `data` key |
 | `missing_data` | a `data` image's key is empty or absent from params (warning, with `missing_asset`; nothing is drawn) |
-| `invalid_image_data` / `invalid_image_asset` | undecodable or unresolvable sources, including a params value that is not a string |
+| `invalid_image_data` / `invalid_image_asset` | undecodable or unresolvable sources, including a params value that is not a string, and an image over a limit ([limits.md](limits.md)) |
 | `remote_asset_unsupported` | remote URL source; rejected |
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset, and coordinates, stroke widths or gradients past the coordinate range |

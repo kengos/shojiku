@@ -565,7 +565,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 57 files / 7345 lines; tests 79 files / 14736 lines
+### `authoring` (L5) — 58 files / 7412 lines; tests 80 files / 14843 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 95 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -593,7 +593,7 @@ first sentence of its `//!` header.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
 - `src/prepare.rs` 137 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
 - `src/preview.rs` 90 — Preview rasterization: every page to PNG bytes (the export/download form) or raw RGBA pixels (the canvas form, skipping the PNG encode).
-- `src/reference.rs` 87 — `reference` — the key catalog: the machine-readable facts of the authorable wire, held ONCE so every surface that describes a key renders the same source.
+- `src/reference.rs` 92 — `reference` — the key catalog: the machine-readable facts of the authorable wire, held ONCE so every surface that describes a key renders the same source.
 - `src/reference/address.rs` 92 — Node addresses: the dotted names (`Style.fontSize`, `Item.text.data`, `PointSpec.item`) the annotation layer and the engine's fact tables use to name a node of the catalog, resolved onto the subschema they name.
 - `src/reference/annotate.rs` 45 — Merging the annotation layer into the derived catalog.
 - `src/reference/annotations.rs` 295 ▲ — The annotation layer's RULE: every catalog node carries prose, and every annotation names a real node.
@@ -610,11 +610,12 @@ first sentence of its `//!` header.
 - `src/reference/facts/refs.rs` 123 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, a key of the params data, a font, a locale, a currency or a language.
 - `src/reference/facts/surfaces.rs` 119 — The nodes of the catalog a `style:` is written on, and what each says about the style keys it takes.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.
+- `src/reference/limits.rs` 51 — The table of `docs/engine/limits.md`: every limit a host can set, with its key, default, largest value and description, from the list `capabilities` answers, so the page and that list cannot differ.
 - `src/reference/pages.rs` 240 — The rule that keeps a page's HAND-WRITTEN diagnostics section honest against the engine's own registries.
 - `src/reference/pages/prose.rs` 93 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.
 - `src/reference/pages/scan.rs` 206 — The scan itself: one pass over a page's lines.
 - `src/reference/pages/vocabulary.rs` 119 — What the three lookups are made of, and the one place they are assembled.
-- `src/reference/run.rs` 237 — What `reference-gen` DOES, as a function a test can drive.
+- `src/reference/run.rs` 248 — What `reference-gen` DOES, as a function a test can drive.
 - `src/reference/tables.rs` 58 — `tables` — the reference's markdown tables: assembled from a spec, and AUDITED against the parser and the diagnostic-code registry.
 - `src/reference/tables/audit.rs` 282 ▲ — The rule that keeps a generated table honest against the catalog.
 - `src/reference/tables/generate.rs` 80 — Generating every page's tables, and putting them back.
@@ -665,7 +666,7 @@ first sentence of its `//!` header.
 - `src/source.rs` 21 — Reads the file of a template, definitions or params the caller named.
 - `src/verify.rs` 58 — The `verify` command: a signed PDF and a trust anchor in, a report out.
 
-### `mcp` (L6) — 32 files / 3551 lines; tests 33 files / 4808 lines
+### `mcp` (L6) — 32 files / 3552 lines; tests 33 files / 4808 lines
 
 - `src/examples.rs` 180 — The bundled-example read surface's data model: the embedded source files (`embed`), the `shojiku://example/…` grammar (`uri`), and the catalog that gives each entry a human title and a line saying what it exercises.
 - `src/examples/embed.rs` 156 — The compile-time example table: every bundled entry's source files, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
@@ -679,12 +680,12 @@ first sentence of its `//!` header.
 - `src/lib.rs` 78 — Implementation of the `shojiku-mcp` stdio MCP server.
 - `src/main.rs` 10 — `shojiku-mcp` binary entry point.
 - `src/reference.rs` 48 — The authoring-reference read surface's data model: the embedded pages (`embed`), their front matter and body (`page`), the `shojiku://reference/…` grammar (`uri`), and resolution into the key catalog (`nodes`).
-- `src/reference/embed.rs` 72 — The compile-time reference table: every page of the authoring reference, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
+- `src/reference/embed.rs` 73 — The compile-time reference table: every page of the authoring reference, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
 - `src/reference/nodes.rs` 203 — Resolution into the key catalog: a page's declared shapes as a JSON Schema fragment, and a fragment selector as the catalog node(s) it names.
 - `src/reference/page.rs` 92 — One reference page's data model: the YAML front matter split off the markdown, parsed for the four fields this surface serves, plus the H1 title and the body.
 - `src/reference/uri.rs` 86 — The `shojiku://reference/<page>[#<fragment>]` grammar: parsing a client-supplied string into a page reference, and formatting the two forms back.
 - `src/resources.rs` 155 — The MCP `resources` area: `resources/list` and `resources/read` over the two resource families — the bundled examples (served from this file) and the authoring reference (`resources/reference`).
-- `src/resources/reference.rs` 102 — The `resources` view of the authoring reference: the `resources/list` entries for the 33 pages, and the read of one page or one node.
+- `src/resources/reference.rs` 102 — The `resources` view of the authoring reference: the `resources/list` entries for the 34 pages, and the read of one page or one node.
 - `src/rpc.rs` 143 — JSON-RPC 2.0 plumbing: newline-delimited framing with a line cap, response/error builders, and the bounded echo for hostile strings.
 - `src/server.rs` 118 — The dispatch loop: initialize handshake, method routing, and the JSON-RPC error mapping.
 - `src/test_support.rs` 116 — Shared fixtures for the crate's unit tests: the bundled receipt example, the repo pack dirs, temp source files, and a one-shot tool-call helper.

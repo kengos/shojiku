@@ -34,7 +34,8 @@ bare item — no `box`, no `style`; just the type, an optional `id`, and
   - type: page_break
     visible: { key: order.long_form }
   ```
-- The 500-page cap applies as usual.
+- The limit on pages applies as usual: 500, unless the host sets `maxPages`
+  ([limits.md](limits.md)).
 
 Capability key: `page_break`.
 

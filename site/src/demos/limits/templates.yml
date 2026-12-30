@@ -1,0 +1,12 @@
+version: "0.1.0"
+page: { size: A5, margin: 24 }
+defaults: { locale: en-US }
+sections:
+  body:
+    type: flow
+    gap: 8
+    items:
+      - type: text
+        box: { w: 2000000, padding: 6 }
+        text: This box asks for a width of 2,000,000 pt. No length may pass 1,000,000 pt, so the engine reports it and gives the box the width of the page.
+        style: { fontSize: 11, borderWidth: 0.8, borderColor: "#1a3c6e" }

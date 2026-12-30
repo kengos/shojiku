@@ -104,6 +104,9 @@ platform binaries.
   the limit is fixed or already at its largest value (capability
   `diagnostics.args.setting`). A `parse_error` without `setting` has no `max`
   either. Codes, severities and messages are as before.
+- **A reference page for the limits**, `docs/engine/limits.md`: each limit a
+  host can set, with its default and largest value, what happens past it, and
+  the limits that cannot be set, with the reason.
 - **`capabilities` lists the limits a host can set.** Its JSON has a new
   `limits`: for each, the `key`, the `default`, the largest value (`most`), a
   `description` and the `hosts` that accept it (`cli`, `mcp`, `capi` or

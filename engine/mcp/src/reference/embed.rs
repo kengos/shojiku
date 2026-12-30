@@ -53,6 +53,7 @@ pub(crate) const PAGES: &[PageSource] = &[
     page!("image"),
     page!("layout-model"),
     page!("length"),
+    page!("limits"),
     page!("line"),
     page!("link"),
     page!("list"),

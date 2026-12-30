@@ -18,7 +18,7 @@ fn err(uri: &str) -> RpcError {
 fn list_returns_every_catalog_entry() {
     let listed = list();
     let resources = listed["resources"].as_array().expect("array");
-    // BOTH families, in one listing: 34 bundled examples and 33 reference
+    // BOTH families, in one listing: 34 bundled examples and 34 reference
     // pages. Counted per family rather than as one total, so a change that
     // drops one family and grows the other cannot pass.
     let family = |prefix: &str| {
@@ -28,8 +28,8 @@ fn list_returns_every_catalog_entry() {
             .count()
     };
     assert_eq!(family("shojiku://example/"), 34);
-    assert_eq!(family(crate::reference::uri::PREFIX), 33);
-    assert_eq!(resources.len(), 67, "nothing outside the two families");
+    assert_eq!(family(crate::reference::uri::PREFIX), 34);
+    assert_eq!(resources.len(), 68, "nothing outside the two families");
     for resource in resources {
         assert!(!resource["name"].as_str().expect("name").is_empty());
         assert!(!resource["title"].as_str().expect("title").is_empty());

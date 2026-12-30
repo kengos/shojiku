@@ -137,7 +137,7 @@ fn every_embedded_page_parses_and_reaches_the_catalog() {
     // page it cannot parse, so a malformed page shows up here rather than
     // as a quietly shorter catalog.
     assert_eq!(catalog().len(), embed::PAGES.len());
-    assert_eq!(catalog().len(), 33);
+    assert_eq!(catalog().len(), 34);
 }
 
 #[test]

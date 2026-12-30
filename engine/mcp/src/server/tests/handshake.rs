@@ -40,14 +40,14 @@ fn resources_are_listed_and_readable_over_the_loop() {
     );
     let responses = talk(input);
     assert_eq!(responses.len(), 4);
-    // Both families ride one listing: 34 bundled examples + 33 reference
+    // Both families ride one listing: 34 bundled examples + 34 reference
     // pages.
     assert_eq!(
         responses[0]["result"]["resources"]
             .as_array()
             .expect("resources")
             .len(),
-        67
+        68
     );
     assert_eq!(
         responses[1]["result"]["contents"]

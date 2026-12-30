@@ -44,8 +44,9 @@ box is a fixed slot; in a flow an auto-height list simply grows.
   `minHeight`/`maxHeight` (a horizontal list's entries past a `maxHeight`
   are drawn below the box; a vertical list cuts each entry column to the
   `maxHeight` with a `…`).
-- `MAX_LIST_ENTRIES` (1,000) bounds hostile arrays — capped entries
-  still count into `{count}`.
+- One list draws at most 1,000 entries of the array, unless the host
+  sets `maxListEntries` ([limits.md](limits.md)). The entries past it still
+  count into `{count}`, and no diagnostic is reported.
 - Under `writingMode: vertical_rl` each entry is a right-to-left COLUMN
   (see [vertical_text.md](vertical_text.md)); tate-chu-yoko
   (`textCombineUpright`) applies per entry, and the definite-`box.h`
