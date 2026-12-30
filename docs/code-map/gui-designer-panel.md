@@ -199,14 +199,14 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
   as "starts on a new page", non-`true` `cutMarks` as off). Counts are OPTIONAL
   on the wire (default 1), so unlike `charGrid`'s an emptied count CLEARS its
   key; `gridCountOp`/`gridCountStepOp` refuse a non-integer, `< 1`, or a value
-  whose product with the OTHER axis as authored passes `MAX_CELLS_PER_SHEET`
-  (64 — `MAX_IMPOSITION_PER_PAGE`, pinned by a drift guard reading
-  `imposition.rs`); a step starts from the EFFECTIVE value, so unset ▲ gives 2.
-  `gridGapOp`/`gridGapStepOp` (per-axis, through `relativeGapOp`, which the
-  cards' `gap` field shares; unit-kept, empty clears; the
-  container gap's ingress rule widened by one member — a `%` gap is legal on
-  this wire — so a negative authors 0, garbage or past `MAX_GAP_PT` authors
-  nothing, and ▼ lands on 0), `fillOrderOp` /
+  outside the key's range, or whose product with the OTHER axis as authored
+  passes `maxCellsPerSheet()`, all read from the key catalog; a step starts from
+  the EFFECTIVE value, so unset ▲ gives 2.
+  `gridGapOp`/`gridGapStepOp` (per-axis; unit-kept, empty clears; a `%` gap is
+  legal on this wire, a negative authors 0, anything else goes through
+  `keyLengthOp`, and ▼ lands on 0), `relativeGapOp` (the same rule for the
+  cards' and the flowing region's `gap`, with the container gap's ceiling
+  `MAX_GAP_PT`), `fillOrderOp` /
   `newPageOp` / `cutMarksOp` never author a default (row order, `page`,
   `false` all REMOVE the key). The `gap` shorthand is read, not edited: it is
   what an unset axis gap falls back to, and an axis edit wins over it exactly
@@ -235,12 +235,13 @@ the ruling stays here with the grid.
   selected). `countOp`/`countStepOp`/`countSteppable` are NOT the shared
   `numberOp`: `CharGridSpec.chars_per_line`/`.lines` are REQUIRED,
   non-`Option` `usize`, so "empty clears the key" would author a template
-  the engine cannot parse — empty, non-integer, `< 1` and past
-  `MAX_GRID_COUNT` (4096, the layout cell cap) all author NOTHING, and
+  the engine cannot parse — empty, non-integer and outside the key's range in
+  the key catalog all author NOTHING, and
   the step guard exists because `Number('')` is `0`, not `NaN`.
   `gridLengthOp` keeps the optional keys' clear-on-empty (clearing
-  `cellSize` is what returns it to the derived size) and `gridLengthStepOp`
-  steps them; `writingModeOp`
+  `cellSize` is what returns it to the derived size) and writes the rest through
+  `keyLengthOp`; `gridLengthStepOp` steps them, not past the range;
+  `writingModeOp`
   never authors the engine default.
 - `panel/CharGridSection.tsx` — the 「manuscript grid」 section, rendered
   in the PLACEMENT tab under the box fields (that is where an author goes
@@ -514,16 +515,16 @@ that answers it per FRAGMENT.
   true, and a present `rubySize` that
   reads as nothing is `sizeUnreadable`. WRITE returns `null` rather than author
   what the engine skips with a warning: an empty side, a side over
-  `MAX_RUBY_CHARS` (64, counted in code points like Rust's `chars().count()`),
-  an entry past `MAX_RUBY_ENTRIES` (256). `addRubyOp` creates the list
+  `maxRubyChars()` (counted in code points like Rust's `chars().count()`),
+  an entry past `maxRubyEntries()`; both come from the key catalog. `addRubyOp` creates the list
   (`putValue`) or appends (`insertItem` — listed order is the match order);
   `editRubyOp` is ONE targeted `setScalar` on `ruby[i]`, so siblings keep their
   bytes and comments; `removeRubyOp` takes the key with the last entry.
-  `rubySizeOp` refuses `%` (the engine resolves it against the PARENT WIDTH via
-  `resolve_x`), zero and signs (they parse, and layout silently swaps in the
-  default) and garbage (a whole-document parse error); `em` is the INHERITED
-  font size. Also `RubyRowsContext`, the rows' input bundle.
-  `rubyWire.test.ts` (node env) reads both caps, the two `TextItem` fields, the
+  `rubySizeOp` refuses `%` itself (the engine resolves it against the PARENT
+  WIDTH via `resolve_x`) and leaves the rest to `keyLengthOp`: zero, signs and a
+  size past the range parse, and layout silently swaps in the default; `em` is
+  the INHERITED font size. Also `RubyRowsContext`, the rows' input bundle.
+  `rubyWire.test.ts` (node env) reads how a side is counted, the two `TextItem` fields, the
   `text.ruby` capability and the length grammar from the engine source.
 - `panel/RubySection.tsx` — the content-tab section (see `ItemPanel` for why a
   sibling): gates on type `text` (the only struct with `ruby`) + capability
@@ -557,15 +558,14 @@ that answers it per FRAGMENT.
   `bindMarkOps` / `unbindMarkOps` at `<item>.mark`, so unbinding leaves
   `mark: {}` (`removeKey` prunes the maps its `keys` name, never the one at its
   `path`). `markPaddingOp` writes a non-negative length (a bare number as a
-  NUMBER) and refuses a sign (user decision — the engine shrinks the oval into
-  the glyphs), garbage, and an absolute length (read by
-  `canvas/lengths.readLength`) past `MAX_PADDING_PT`; a
+  NUMBER) and refuses a sign itself (user decision — the engine shrinks the oval
+  into the glyphs); `keyLengthOp` refuses garbage and an absolute length past the
+  key's range, where the engine would silently draw the default; a
   `padding: null` reads as unset (serde's `None`), not unreadable; `%`/`em`/`rem` all resolve against the text's own
   font size in `pad_pt`, so a percentage is safe here, unlike `rubySize`.
   `textMarkWire.test.ts` (node env) reads the four fields, the one `mark` on
-  `TextItem`, the `text.mark` capability, `DEFAULT_PAD_EM`, `pad_pt`'s basis and
-  its `MAX_RESOLVED_PT` bound (an absolute clearance past it is refused — the
-  engine would silently draw the default), and the unit list `parse_length_text`
+  `TextItem`, the `text.mark` capability, `DEFAULT_PAD_EM`, `pad_pt`'s basis,
+  and the unit list `parse_length_text`
   reports in its error message, from the engine source.
 - `panel/TextMarkSection.tsx` — the content-tab section, a sibling after the
   ruby one (the user placed everything in ONE section, content tab): gates on
@@ -632,8 +632,7 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   `placeholder` / `dataScope` (the same `Binding` an item's `data:` is).
   `bound` is the presence of a `data:` map, not a non-empty key — an emptied
   key stays bound (and keeps its picker), as `itemView`'s `hasData` does.
-  `MAX_SPANS` mirrors the engine constant and is pinned by reading
-  `engine/core/src/template/spans.rs`; it bounds the DISPLAY only.
+  `maxSpans()` is the key catalog's; it bounds the DISPLAY only.
 - `panel/spanWire.ts` — one fragment's MARKS as wire keys. A mark that is OFF
   authors a REMOVAL, not the engine's explicit `normal`/`none` keyword (minimal
   wire), and every removal is presence-guarded — `removeKey` on an absent key
@@ -936,7 +935,10 @@ presence is not a text binding.
   trailing counter lets `("20#1", 0)` and `("20", 1)` collide and silently skip
   a reseed). Read the panel-wide posture above for when a field bumps it.
 - `panel/model.ts` — the WRITE side: `applyPanelOp` (the shared dispatch
-  guard) + op builders `lengthOp`/`numberOp`/`plainTextOp` (item-scoped
+  guard) + op builders `keyLengthOp` (a typed length held to the range and the
+  units the key catalog states for a key, `null` when refused: the builder for a
+  length a hand-made control writes) / `lengthOp` (writes what was typed) /
+  `numberOp`/`plainTextOp` (item-scoped
   or root-addressed)/`bindingKeyOp`/`bindingPickOps` (a document pick
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
@@ -1271,7 +1273,10 @@ presence is not a text binding.
   `engineReads.test.tsx` replaces the catalog reads and checks that they follow.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
   widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
-  `letterSpacingBounds()`, and `capped(value, bounds)`.
+  `letterSpacingBounds()`, and `capped(value, bounds)`; and the most a key
+  takes: `mostItems`, `mostCharacters` and `mostCells` (`Infinity` where the
+  catalog states none). `engineLimits.test.tsx` changes one limit of the catalog
+  at a time and types at it in every editor that holds a value to one.
 - `panel/charGridText.ts` (pure) — a char_grid's text-row reads:
   `ownLayersContext` (the cascade context without ancestors, `defaults.style`
   or the floor — an unset own-layer row shows no hint, since the hint would
@@ -1283,7 +1288,8 @@ presence is not a text binding.
   for a vertical grid.
 - `panel/typographyOps.ts` (pure) — what the size and line height fields write:
   `typographyOp` / `typographyStepOp` (an item's own rows), `bandSizeStepOp` (a
-  table band's), `spanMetricOp` (a text fragment's size or family).
+  table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
+  or family).
 - `panel/StyleSections.tsx` — the decoration tab of the types in
   `StyleSection`'s `ROW_TYPES` (`rect`, `image`, `qr_code`): one section per
   style section with a row, each a `SchemaFields` over `styleFields`, then the
@@ -1656,15 +1662,17 @@ presence is not a text binding.
   columns section and `ColumnForm`. A `cell:` column gets neither, and an
   image column no format (the engine ignores one there) — those guards are
   this component's whole contract.
-- `panel/columnKinds.ts` (pure) — what a column RENDERS (`ColumnKind`:
-  `text` / `qr_code` / `image` / `cell`; `columnKindOf`, `cell` winning over
+- `panel/columnKinds.ts` (pure) — what a column RENDERS (`ColumnKind`: a value
+  of the engine's `ColumnType`, or `cell`; `columnKindLabel`, which shows a value
+  without wording by its spelling; `columnKindOf`, `cell` winning over
   `type` as layout draws it, hostile shapes reading as text) and
   `offeredKinds` — `table.column.type` / `table.column.cell` plus the kind the
   column already has. `panel/columnKindOps.ts` (pure) — `kindSwitchOps`, ONE
   batch per switch: between bound kinds only `type` moves, plus `fit` when
   leaving image (the key the engine warns on); `format`/`placeholder` stay,
   hidden on an image column. Into a `cell:`, the binding moves into one item
-  (`carryBinding`: the wire's four keys, own strings only) — a QR code or
+  (`carryBinding`: the wire's four keys, own strings only), a text item where the
+  column's type is no item type — a QR code or
   image item with a 100%×100% box, since a box-less one draws nothing — in a
   frame from `panel/carriedCellFrame.ts` (pure): `box.padding` = the table's
   `cellPadding` (4 when unset) and `box.justifyContent` = the column's
@@ -1695,7 +1703,7 @@ presence is not a text binding.
   `ContentSection` through `frameOf`; none for a `list` or a frame the
   document does not carry as a map), and a kind-specific `footer` after the
   binding — a `repeat_flow`'s `CardGapField.tsx` (its own top-level `gap`, the
-  n-up sheet's `relativeGapOp` ingress: `%` allowed, a negative 0, garbage
+  `relativeGapOp` ingress: `%` allowed, a negative 0, garbage
   refused, empty removes). `listSourceOwnedKeys()` is the list keys its own
   field edits (`text`, the key the entry-text field writes).
 - `panel/ListMoreSettings.tsx` — under a `list`'s source section (mounted by
@@ -1840,8 +1848,9 @@ columns, over a pure read model and a pure op module:
   `defaultCellPadding()`, `defaultEmptyBehavior()`, `defaultFlag(flag)`).
 - `panel/tableSettingsOps.ts` (pure, WRITE) — every builder returns `null` for
   an entry the wire should not get. `rowLengthOp`/`rowLengthStepOp` (absolute
-  lengths only, `MAX_ROW_HEIGHT_PT`, no negative, no 0 for a fixed height),
-  `rowModeOps` (fixed seeds `row.height` from the authored minimum and drops
+  lengths only and no 0 for a fixed height; the range is the key catalog's),
+  `rowModeOps` (fixed seeds `row.height` from the authored minimum, where the
+  height field would take it, and drops
   `row.minHeight` in the same batch; auto removes `row.height`),
   `cellPaddingOp`/`cellPaddingStepOp` (the all-sides rule of `edgeModel`, steps
   from 4), `emptyBehaviorOp` and `flagToggleOp` (back to the default REMOVES the
@@ -2044,8 +2053,7 @@ conditional rules the next section owns).
     applies entries in listed order and a later one wins, so the top card is the
     last entry — Sheets' "top wins" reading; only the list maps, the wire, the op
     builders and the open index stay in wire indices), the precedence note at 2+
-    rules, add disabled at `MAX_ROW_CONDITIONS` (16, the engine's
-    `MAX_ROW_CONDITIONAL_STYLES`, pinned by a source-reading drift test) with a
+    rules, add disabled at `maxRowConditions()` (from the key catalog) with a
     reason line, and a "not applied" line on a hand-authored card past the cap.
     A reorder is ONE `moveItem` (`moveRuleOp`; up = wire +1), from a card's ↑/↓
     buttons — the focus follows the moved rule, to the other button when the
@@ -2483,7 +2491,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `canvas/lengths.ts`) is held to the lower bound by its sign alone. `units`
   come from the catalog, so `borderRadius` takes `50%` and `letterSpacing`,
   which fails the template at parse over a `%`, refuses it),
-  `numberEntry` (both write `-0` as `0`),
+  `numberEntry` (both write `-0` as `0`), `countEntry` (a whole number in the
+  bounds),
   `textEntry` (empty removes). `null` = refused, write nothing.
 - `schema/steps.ts` (pure) — `stepOf(key)`, how far one ▲▼ click moves a style
   key (1 for a key not listed): the one table for the catalog-driven rows, the

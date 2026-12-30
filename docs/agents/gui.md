@@ -331,7 +331,13 @@ definitions
   cascade floor, the alignment and border-style controls and the panel's
   placeholders and ▲▼ steps use, for a style key and for a key of any other
   shape (a page margin, a table's row height). The ranges of stroke widths and
-  letter spacing are read there as well. The placeholders of corner radius, of a
+  letter spacing are read there as well, and so are the limits of the editors made
+  for one item type: how many ruby entries, fragments, row conditions, grid
+  cells and lines they take, and how long a column's width, a row's height or a
+  repeat grid's gap may be. A text that names such a limit shows the same
+  number. An entry outside the range, or one that is no value for the key, is not
+  written, and the field shows the document's value again; only a negative gap of
+  a repeat grid is written, as 0. The placeholders of corner radius, of a
   box's `x` and `y`, and of a stack's height shares are written by hand,
   because the catalog states no value for them. How far one press of a step
   button moves a number stays in the Designer: it is a matter of editing

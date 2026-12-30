@@ -764,6 +764,19 @@ platform binaries.
   be edited there. A negative radius in `em` or `rem`, which the engine
   draws as square corners, is no longer accepted: one already in the file is
   kept and can be removed with ×.
+- **The Designer refuses an entry the engine cannot use in more fields.** The
+  width of a column, the cell size, the gaps and the ruby size of a character
+  grid, and the font size of a fragment took anything, such as `abc` or `-1`,
+  and wrote it to the file. They now write nothing and show the old value
+  again. So does a text's ruby size over 1000000. In these fields a length is now
+  written as in the other length fields: digits, then the unit with no space.
+  `4 mm`, `+4mm` and `.5em`, which the engine reads, are refused too; type `4mm`
+  and `0.5em`. One already in the file is kept. The ▼ button of a character
+  grid's cell size and gaps no longer goes below the lowest value.
+- **A row height, a minimum row height, a header row height and a repeat's column
+  and row gap in the Designer can be up to 1000000 pt,** as in the engine. They
+  stopped at 10000. Switching a table to a fixed row height now starts at its
+  minimum height in that range as well.
 - **`formatLength` of the Designer package returns `null` where the numeral it
   would write is 1e21 or more,** which is spelled with an exponent. It returned
   a number or a text no field reads back.
