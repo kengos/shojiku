@@ -183,7 +183,7 @@ describe('planMove', () => {
     ]);
   });
 
-  it('refuses a drag whose committed value would overflow', () => {
+  it('refuses a drag whose committed value is too large to write', () => {
     const hugeRead = docRead({
       'sections.body': { type: 'absolute' },
       'sections.body.items[0]': { type: 'rect', box: { x: 9e20, y: 0, w: 10, h: 10 } },
@@ -315,7 +315,7 @@ describe('nudgeOps', () => {
     expect(nudgeOps(read, 'sections.body.items[0]', 0, 0)).toEqual([]);
   });
 
-  it('refuses a nudge whose committed value would overflow', () => {
+  it('refuses a nudge whose committed value is too large to write', () => {
     const hugeRead = docRead({
       'sections.body': { type: 'absolute' },
       'sections.body.items[0]': { type: 'rect', box: { x: 9e20, y: 0, w: 10, h: 10 } },

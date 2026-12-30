@@ -105,10 +105,10 @@ export function guideTargets(
 }
 
 /** The op for one axis, or nothing when the target is the base's own value or
- * is committed in the same form (an untouched axis never dirties the diff, nor
- * refuses the plan). `undefined`
- * signals a target `formatLength` refuses (refuse the whole plan). Exported so the
- * align/distribute model authors the SAME minimal changed-key wire. */
+ * is committed in the same form, so an axis that did not move never dirties the
+ * diff. `undefined` signals a target `formatLength` refuses (refuse the whole
+ * plan). Exported so the align/distribute model authors the SAME minimal
+ * changed-key wire. */
 export function axisOp(
   path: string,
   key: 'x' | 'y' | 'w' | 'h',
