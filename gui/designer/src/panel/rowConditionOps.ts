@@ -13,13 +13,19 @@
 
 import type { Op, SnippetValue } from '@shojiku/designer-core';
 import { equalsLiteral } from './equalsLiteral';
+import { listEntryPath } from './listEntryPath';
 import { equalsGoesStale } from './rowConditionsModel';
 
 /** The structural path of one entry — the op layer addresses a sequence
  * element by `[n]` in the PATH (the map-key `keys` cannot), which is what
  * lets an edit touch one rule's leaf and leave its neighbours byte-exact. */
-function entryPath(tablePath: string, index: number): string {
+export function rulePath(tablePath: string, index: number): string {
   return `${tablePath}.row.conditionalStyles[${index}]`;
+}
+
+/** Recognize a rule's path (`rulePath`). Returns the owning table's path. */
+export function ruleTablePath(path: string): string | null {
+  return listEntryPath(path, ['row', 'conditionalStyles'])?.ownerPath ?? null;
 }
 
 /** Guards an entry index against the list the caller read. */
@@ -76,7 +82,7 @@ export function setRuleKeyOp(
   if (!inRange(entries, index)) {
     return null;
   }
-  return { op: 'setScalar', path: entryPath(tablePath, index), keys: ['when', 'key'], value: key };
+  return { op: 'setScalar', path: rulePath(tablePath, index), keys: ['when', 'key'], value: key };
 }
 
 /** Repoints a rule at another field, reconciling a stale `equals`: a boolean
@@ -104,7 +110,7 @@ export function repointRuleOps(
   }
   // `keyOp` being non-null proves the index is in range, so the removal
   // needs no second guard.
-  return [keyOp, { op: 'removeKey', path: entryPath(tablePath, index), keys: ['when', 'equals'] }];
+  return [keyOp, { op: 'removeKey', path: rulePath(tablePath, index), keys: ['when', 'equals'] }];
 }
 
 /** Sets (or, with `null`/`''`, removes) a rule's `equals` — removing it is
@@ -119,7 +125,7 @@ export function setRuleEqualsOp(
   if (!inRange(entries, index)) {
     return null;
   }
-  const path = entryPath(tablePath, index);
+  const path = rulePath(tablePath, index);
   if (value === null || value === '') {
     return { op: 'removeKey', path, keys: ['when', 'equals'] };
   }

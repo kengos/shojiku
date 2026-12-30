@@ -9,10 +9,10 @@
 // DOM (inputs render verbatim; React escapes).
 
 import type { Op } from '@shojiku/designer-core';
-import { formatPath, parsePath } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { type ColumnKind, columnKindOf } from './columnKinds';
 import { type ItemView, readItemView } from './itemView';
+import { listEntryPath } from './listEntryPath';
 import { keyLengthOp } from './model';
 
 export interface ColumnRow {
@@ -90,25 +90,8 @@ export function readColumnsView(tableNode: unknown): readonly ColumnRow[] | null
 export function columnPathInfo(
   path: string,
 ): { readonly tablePath: string; readonly index: number } | null {
-  let segments: ReturnType<typeof parsePath>;
-  try {
-    segments = parsePath(path);
-  } catch {
-    return null;
-  }
-  const last = segments[segments.length - 1];
-  const parent = segments[segments.length - 2];
-  if (
-    segments.length < 3 ||
-    last === undefined ||
-    parent === undefined ||
-    last.kind !== 'index' ||
-    parent.kind !== 'key' ||
-    parent.key !== 'columns'
-  ) {
-    return null;
-  }
-  return { tablePath: formatPath(segments.slice(0, segments.length - 2)), index: last.index };
+  const entry = listEntryPath(path, ['columns']);
+  return entry === null ? null : { tablePath: entry.ownerPath, index: entry.index };
 }
 
 /** Append a label-only column (the honest blank state: the engine warns

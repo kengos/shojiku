@@ -7,8 +7,9 @@
 // edit is ONE designer-core op at the group's own structural path.
 
 import type { FieldBounds, Op } from '@shojiku/designer-core';
-import { formatPath, keyBounds, parsePath } from '@shojiku/designer-core';
+import { keyBounds } from '@shojiku/designer-core';
 import { record } from '../wire/record';
+import { listEntryPath } from './listEntryPath';
 import { countEntry } from './schema/entries';
 
 export interface GroupRow {
@@ -44,25 +45,8 @@ export function readGroupsView(tableNode: unknown): readonly GroupRow[] | null {
 export function groupPathInfo(
   path: string,
 ): { readonly tablePath: string; readonly index: number } | null {
-  let segments: ReturnType<typeof parsePath>;
-  try {
-    segments = parsePath(path);
-  } catch {
-    return null;
-  }
-  const last = segments[segments.length - 1];
-  const parent = segments[segments.length - 2];
-  if (
-    segments.length < 3 ||
-    last === undefined ||
-    parent === undefined ||
-    last.kind !== 'index' ||
-    parent.kind !== 'key' ||
-    parent.key !== 'headerGroups'
-  ) {
-    return null;
-  }
-  return { tablePath: formatPath(segments.slice(0, segments.length - 2)), index: last.index };
+  const entry = listEntryPath(path, ['headerGroups']);
+  return entry === null ? null : { tablePath: entry.ownerPath, index: entry.index };
 }
 
 /** The columns a `span` can count. */
