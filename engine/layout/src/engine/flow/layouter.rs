@@ -125,7 +125,7 @@ impl FlowLayouter {
         target: usize,
         diags: &mut Reports,
     ) -> Option<&mut PageBuild> {
-        while self.pages.len() <= target {
+        for _ in self.pages.len()..=target {
             if !self.break_page(diags) {
                 return None;
             }
