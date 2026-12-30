@@ -67,14 +67,18 @@ export function scalarSpec(node: CatalogNode, type: string | undefined): FieldSp
       return { kind: 'boolean' };
     case 'number':
     case 'integer':
-      return node['x-shojiku-value-kind'] === 'fraction'
-        ? { kind: 'percent' }
-        : { kind: 'number', bounds: boundsOf(node) };
+      return numberSpec(node);
     case 'string':
       return stringSpec(node);
     default:
       return OPAQUE;
   }
+}
+
+function numberSpec(node: CatalogNode): FieldSpec {
+  return node['x-shojiku-value-kind'] === 'fraction'
+    ? { kind: 'percent' }
+    : { kind: 'number', bounds: boundsOf(node) };
 }
 
 function stringSpec(node: CatalogNode): FieldSpec {
