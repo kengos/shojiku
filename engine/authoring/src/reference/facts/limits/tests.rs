@@ -114,3 +114,15 @@ fn every_keyword_is_on_a_node_of_the_type_it_holds() {
         );
     }
 }
+
+/// The one count the engine holds to the document (a table's columns) and not
+/// to a number of its own.
+#[test]
+fn only_a_header_groups_span_states_no_most() {
+    let open: Vec<&str> = super::FROM_ONE
+        .iter()
+        .filter(|(_, most)| most.is_none())
+        .map(|(node, _)| *node)
+        .collect();
+    assert_eq!(open, ["HeaderGroup.span"]);
+}
