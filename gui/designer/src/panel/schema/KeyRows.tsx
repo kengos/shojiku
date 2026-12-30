@@ -11,15 +11,15 @@ import {
 } from '@shojiku/designer-core';
 import type { EditorController } from '../../editor/useEditor';
 import { useI18n } from '../../i18n/context';
-import { readRecord, record } from '../../wire/record';
+import { record } from '../../wire/record';
 import { applyPanelOp } from '../model';
 import { COMPOSITES } from './composites';
-import { type FieldEdit, fieldEditOp, valueAt } from './fieldEdit';
+import { type FieldEdit, type FieldValues, fieldEditOp, valueAt } from './fieldEdit';
 import { offeredFields } from './fieldOffer';
-import { ownEditorKeys } from './keyPlaces';
-import { noteOf } from './keyWords';
+import { ownEditorKeys, sectionKeys, wideRow } from './keyPlaces';
+import { helpOf, noteOf } from './keyWords';
 import { SchemaDisclosure } from './SchemaDisclosure';
-import type { SchemaFieldsProps } from './SchemaFields';
+import { SchemaFields, type SchemaFieldsProps } from './SchemaFields';
 import type { SchemaContext } from './widgetTypes';
 
 /** The object the rows edit: `base` are the keys from the node at `path` down to
@@ -32,27 +32,58 @@ export interface KeyTarget {
 
 export interface KeyRowsProps extends Pick<SchemaFieldsProps, 'fallbackFocus'> {
   readonly target: KeyTarget;
+  /** The rows of this section (`sectionKeys`); without it, those of the keys that
+   * are in no section and have no editor, in 「その他の設定」. */
+  readonly section?: string;
   readonly controller: EditorController;
   readonly capabilities: readonly string[] | undefined;
 }
 
-export function KeyRows({ target, controller, capabilities, fallbackFocus }: KeyRowsProps) {
+export function KeyRows({
+  target,
+  section,
+  controller,
+  capabilities,
+  fallbackFocus,
+}: KeyRowsProps) {
   const { t } = useI18n();
   const { surface, path, base } = target;
   const shape = surfaceShape(surface);
-  const object = base.reduce<unknown>(
-    (node, key) => valueAt(record(node) ?? {}, key),
-    readRecord(controller.read, path),
+  // The panel draws only for a path that reads as a map (`readItemView`).
+  const values = base.reduce<FieldValues>(
+    (node, key) => record(valueAt(node, key)) ?? {},
+    controller.read(path) as FieldValues,
   );
-  const values = record(object) ?? {};
-  const fields = offeredFields({
+  const offered = offeredFields({
     fields: surfaceFields(surface, COMPOSITES),
     own: values,
     capabilities,
     special: ownEditorKeys(shape),
     notOffered: [],
   });
-  const context: SchemaContext = { shape, unset: 'initial', capabilities };
+  const context: SchemaContext = {
+    shape,
+    unset: 'initial',
+    capabilities,
+    help: (key) => helpOf(t, shape, key),
+    wide: (key) => wideRow(shape, key),
+  };
+  const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, base, edit));
+  const sections = sectionKeys(shape);
+  if (section !== undefined) {
+    const keys = sections[section] ?? [];
+    return (
+      <SchemaFields
+        fields={keys.flatMap((key) => offered.filter((field) => field.key === key))}
+        values={values}
+        context={context}
+        onEdit={onEdit}
+        fallbackFocus={fallbackFocus}
+      />
+    );
+  }
+  const placed = Object.values(sections).flat();
+  const fields = offered.filter((field) => !placed.includes(field.key));
   const notes = fields.flatMap(({ key }) => noteOf(t, shape, key) ?? []);
   return (
     <SchemaDisclosure
@@ -61,7 +92,7 @@ export function KeyRows({ target, controller, capabilities, fallbackFocus }: Key
       fields={fields}
       values={values}
       context={context}
-      onEdit={(edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, base, edit))}
+      onEdit={onEdit}
       fallbackFocus={fallbackFocus}
       footer={notes.map((note) => (
         <p key={note} className="m-0 mt-1 text-xs text-muted">

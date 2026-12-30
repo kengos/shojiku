@@ -3,44 +3,25 @@
 // content-bearing type shares; an image's surface is `contentImage.tsx`.
 
 import { useI18n } from '../i18n/context';
-import { FIELD_LABEL, INPUT } from '../ui/chrome';
-import { shapeDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
-import { applyPanelOp, plainTextOp } from './model';
 import { HelpfulHeading } from './panelHelpers';
+import { KeyRows } from './schema/KeyRows';
 
-/** A pattern is a label, not a document — long enough for the ja default `- {page}ページ -`,
- * short enough that the field can never carry a payload. */
-const MAX_PAGE_FORMAT_CHARS = 80;
-
-/** A `page_number`'s pattern field. The pattern is a free string because its two
- * tokens ARE the vocabulary — they are shown in the hint, and anything else
+/** A `page_number`'s pattern row. The pattern is a free string because its two
+ * tokens ARE the vocabulary — the row's `?` names them, and anything else
  * prints through verbatim, which is the documented behavior rather than an
  * error. */
-export function PageNumberContent(props: ItemPanelProps) {
+export function PageNumberContent({ controller, path, capabilities }: ItemPanelProps) {
   const { t } = useI18n();
-  const { controller, path, view } = props;
   return (
     <section>
       <HelpfulHeading title={t('panel.section.content')} topic="content" />
-      <label className={FIELD_LABEL} htmlFor="sj-page-format">
-        {t('panel.pageFormat')}
-      </label>
-      <input
-        id="sj-page-format"
-        key={view.pageFormat}
-        className={INPUT}
-        defaultValue={view.pageFormat}
-        maxLength={MAX_PAGE_FORMAT_CHARS}
-        // An unset pattern reads as the engine's own rather than as a blank.
-        placeholder={shapeDefault('Item.page_number', 'format')}
-        onBlur={(e) => {
-          if (e.target.value !== view.pageFormat) {
-            applyPanelOp(controller, plainTextOp(path, ['format'], e.target.value));
-          }
-        }}
+      <KeyRows
+        target={{ surface: { kind: 'item', type: 'page_number' }, path, base: [] }}
+        section="content"
+        controller={controller}
+        capabilities={capabilities}
       />
-      <p className="mt-1 mb-0 text-xs text-muted">{t('panel.pageFormat.hint')}</p>
     </section>
   );
 }

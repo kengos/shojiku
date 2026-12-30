@@ -12,9 +12,10 @@ import { FieldPickerInput } from '../FieldPicker';
 import { FormatPickerInput } from '../FormatPicker';
 import { TextInput } from '../fields';
 import { ColorValue } from '../PanelColorRow';
-import { styleOptionLabel, type Translate, unsetLabel } from '../styleLabels';
+import { type Translate, unsetLabel } from '../styleLabels';
 import { textEntry } from './entries';
 import { scalarText } from './fieldEdit';
+import { choiceWord } from './keyWords';
 import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** The spec of one kind. A control is only ever handed the kind the registry
@@ -29,7 +30,9 @@ export function noneLabelOf(
 ): string {
   return context.unset === 'blank'
     ? t('panel.field.formatNone')
-    : unsetLabel(t, field.key, unset as string | undefined);
+    : unsetLabel(t, field.key, unset as string | undefined, (_, key, value) =>
+        choiceWord(t, context.shape, key, value),
+      );
 }
 
 /** A typed or picked text: empty removes the key. */
@@ -50,7 +53,7 @@ function EnumControl(props: WidgetProps) {
       value={value}
       options={withAuthored(offered, value)}
       noneLabel={noneLabelOf(t, props)}
-      optionLabel={(option) => styleOptionLabel(t, field.key, option)}
+      optionLabel={(option) => choiceWord(t, context.shape, field.key, option)}
       onCommit={onShown}
     />
   );

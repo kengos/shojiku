@@ -33,8 +33,8 @@ import type { ContainerLayout } from './layoutModel';
 import { readLinePoints } from './linePoints';
 import { OverflowField } from './OverflowFields';
 import { PropertyPanel } from './PropertyPanel';
-import { QrErrorCorrectionField } from './QrErrorCorrectionField';
 import { RepeatSection } from './RepeatSection';
+import { KeyRows } from './schema/KeyRows';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { TableEmptyBody } from './TableSettingsSection';
 import { TextLookFields } from './TextLookFields';
@@ -332,10 +332,17 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'a QR code error correction',
-    () => <QrErrorCorrectionField {...itemProps('qr_code', {})} />,
+    () => (
+      <KeyRows
+        target={{ surface: { kind: 'item', type: 'qr_code' }, path: P, base: [] }}
+        section="content"
+        controller={controller({})}
+        capabilities={undefined}
+      />
+    ),
     select('Error correction'),
     [
-      '(Default: M, medium)',
+      'M: medium (about 15%) (not set)',
       'L: low (about 7%)',
       'M: medium (about 15%)',
       'Q: quartile (about 25%)',

@@ -7,9 +7,8 @@
 /** The keys an editor made for them edits, by the shape the keys are of. */
 const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Item.text', ['text', 'data', 'bindings', 'spans', 'ruby', 'rubySize', 'mark', 'link']],
-  ['Item.image', ['src', 'data', 'bindings', 'link', 'fit']],
-  ['Item.qr_code', ['text', 'data', 'bindings', 'errorCorrection']],
-  ['Item.page_number', ['format']],
+  ['Item.image', ['src', 'data', 'bindings', 'link']],
+  ['Item.qr_code', ['text', 'data', 'bindings']],
   ['Item.list', ['data', 'text', 'bindings']],
   ['Item.line', ['from', 'to']],
   ['Item.ellipse', ['anchor', 'data']],
@@ -52,7 +51,30 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['TableHeaderSpec', ['height', 'visuallyHidden', 'style', 'styleNames']],
 ]);
 
+/** The rows that stand in a section of the panel, by shape and section, in the
+ * order they are shown. */
+const SECTION_ROWS: ReadonlyMap<string, Readonly<Record<string, readonly string[]>>> = new Map([
+  ['Item.image', { content: ['fit'] }],
+  ['Item.qr_code', { content: ['errorCorrection'] }],
+  ['Item.page_number', { content: ['format'] }],
+]);
+
+/** The rows whose control needs the full width, by `shape.key`: a select cuts the
+ * words of the choice it shows. */
+const WIDE_ROWS: ReadonlySet<string> = new Set(['Item.qr_code.errorCorrection']);
+
 /** The keys of `shape` that an editor made for them edits. */
 export function ownEditorKeys(shape: string): readonly string[] {
   return OWN_EDITORS.get(shape) ?? [];
+}
+
+/** The keys of `shape` shown as rows in each section. */
+export function sectionKeys(shape: string): Readonly<Record<string, readonly string[]>> {
+  return SECTION_ROWS.get(shape) ?? {};
+}
+
+/** Whether the row of `key` of `shape` has its control below the label, at full
+ * width, whatever its kind. */
+export function wideRow(shape: string, key: string): boolean {
+  return WIDE_ROWS.has(`${shape}.${key}`);
 }

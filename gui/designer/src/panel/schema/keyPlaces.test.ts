@@ -5,7 +5,7 @@
 import { itemTypes, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { WIRE_ITEM_TYPES } from '../../testkit/itemTypes';
-import { ownEditorKeys } from './keyPlaces';
+import { ownEditorKeys, sectionKeys, wideRow } from './keyPlaces';
 
 /** The keys known today that have no place of their own. */
 const FURTHER: Readonly<Record<string, readonly string[]>> = {
@@ -79,7 +79,7 @@ describe('where each key is shown', () => {
   });
 
   it.each(Object.entries(KNOWN))('has one place for each key of %s', (shape, known) => {
-    const placed = ownEditorKeys(shape);
+    const placed = [...ownEditorKeys(shape), ...Object.values(sectionKeys(shape)).flat()];
     expect(catalogKeys(shape)).toEqual(expect.arrayContaining([...known]));
     // None twice, and none the engine does not have.
     expect(new Set(placed).size).toBe(placed.length);
@@ -90,5 +90,12 @@ describe('where each key is shown', () => {
   it('has none for a type the Designer does not know', () => {
     expect(ownEditorKeys('Item.constructor')).toEqual([]);
     expect(ownEditorKeys('constructor')).toEqual([]);
+    expect(sectionKeys('constructor')).toEqual({});
   });
+});
+
+it('gives a row of long choices the full width, by its shape and key', () => {
+  expect(wideRow('Item.qr_code', 'errorCorrection')).toBe(true);
+  expect(wideRow('Item.qr_code', 'shade')).toBe(false);
+  expect(wideRow('Item.text', 'errorCorrection')).toBe(false);
 });

@@ -4,6 +4,9 @@
 // stretched across it, or at its own size. Picking is safe, typing is not — and a
 // word like "cover" does not say whether the edges are cut.
 //
+// The picker alone, `FitSelect`, is the control of the item's row
+// (`schema/composites.tsx`); `FitField` puts a label above it for the column.
+//
 // The empty row is the engine default (`contain`) said out loud, and picking it
 // clears the key. `cover` and `none` are offered only where the engine declares
 // them (`fitChoices`); one already authored still shows by name, marked
@@ -48,7 +51,9 @@ function FitGlyph({ mode }: { readonly mode: string }) {
   );
 }
 
-export interface FitFieldProps {
+interface FitSelectProps {
+  /** The field's name. */
+  readonly label: string;
   /** The authored `fit` ('' when unset). */
   readonly value: string;
   readonly capabilities: readonly string[] | undefined;
@@ -56,7 +61,7 @@ export interface FitFieldProps {
   readonly onCommit: (value: string) => void;
 }
 
-export function FitField({ value, capabilities, onCommit }: FitFieldProps) {
+export function FitSelect({ label, value, capabilities, onCommit }: FitSelectProps) {
   const { t } = useI18n();
   const all = fitModes();
   const offered = fitChoices(capabilities);
@@ -78,10 +83,16 @@ export function FitField({ value, capabilities, onCommit }: FitFieldProps) {
       option(authored, t('panel.fit.unsupported', { mode: t(`panel.fit.${authored}`) })),
     );
   }
+  return <Select value={value} options={options} onChange={onCommit} label={label} />;
+}
+
+export function FitField(props: Omit<FitSelectProps, 'label'>) {
+  const { t } = useI18n();
+  const label = t('panel.field.fit');
   return (
     <div className="mb-2 flex flex-col gap-1">
-      <span className={FIELD_LABEL}>{t('panel.field.fit')}</span>
-      <Select value={value} options={options} onChange={onCommit} label={t('panel.field.fit')} />
+      <span className={FIELD_LABEL}>{label}</span>
+      <FitSelect label={label} {...props} />
     </div>
   );
 }

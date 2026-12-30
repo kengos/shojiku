@@ -12,7 +12,6 @@ import { useI18n } from '../i18n/context';
 import type { ChipContext } from '../text/chipContext';
 import { BTN_SM, INPUT, SECTION_TITLE } from '../ui/chrome';
 import { FieldPicker } from './FieldPicker';
-import { FitField } from './FitField';
 import { Field } from './fields';
 import {
   type ImageMemory,
@@ -22,8 +21,9 @@ import {
 } from './imageSourceOps';
 import type { ItemPanelProps } from './itemPanelProps';
 import { imageSourceSummary } from './itemView';
-import { applyPanelOp, bindingKeyOp, plainTextOp } from './model';
+import { applyPanelOp, bindingKeyOp } from './model';
 import { documentScopeCreateField, scopePickerProps } from './panelHelpers';
+import { KeyRows } from './schema/KeyRows';
 
 /** Whether the fixed option can be chosen: it is the mode already shown (an
  * image with neither source reads as fixed, and the selected option must not
@@ -115,10 +115,11 @@ export function ImageContent({
           ) : null}
         </>
       )}
-      <FitField
-        value={view.fit}
+      <KeyRows
+        target={{ surface: { kind: 'item', type: 'image' }, path, base: [] }}
+        section="content"
+        controller={controller}
         capabilities={capabilities}
-        onCommit={(v) => dispatch(plainTextOp(path, ['fit'], v))}
       />
     </section>
   );

@@ -66,6 +66,24 @@ describe('SchemaGallery', () => {
     ).toEqual(['unset', 'set', 'unshowable', 'out of range']);
   });
 
+  it('names and steps a field as a key of the shape it is on', () => {
+    render(
+      <I18nProvider locale="en">
+        <SchemaGallery
+          sections={[
+            section('number', 'style', 'lineHeight', { set: 1.5 }),
+            section('string', 'item:page_number', 'format', { set: '{page}' }),
+          ]}
+        />
+      </I18nProvider>,
+    );
+    const lines = row('number — lineHeight (style)', 'set');
+    fireEvent.click(within(lines).getByRole('button', { name: /increase/i }));
+    expect(lines.textContent).toContain('1.6');
+    const pattern = row('string — format (item:page_number)', 'set');
+    expect(within(pattern).getByRole('textbox', { name: 'Pattern' })).toBeTruthy();
+  });
+
   it('draws the field in a set row and the read-only row for an unshowable value', () => {
     renderGallery();
     expect(

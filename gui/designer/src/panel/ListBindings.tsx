@@ -3,12 +3,11 @@
 // them, with the fields of a declaration the engine can read.
 
 import { surfaceFields } from '@shojiku/designer-core';
-import { record } from '../wire/record';
 import { BindingsDisclosure } from './BindingsDisclosure';
 import { entryFields } from './bindingsModel';
 import type { ItemPanelProps } from './itemPanelProps';
 import { COMPOSITES } from './schema/composites';
-import { valueAt } from './schema/fieldEdit';
+import { type FieldValues, valueAt } from './schema/fieldEdit';
 import { capableFields } from './schema/listedFields';
 
 const BINDINGS = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES).filter(
@@ -17,12 +16,14 @@ const BINDINGS = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES).filte
 
 export function ListBindings(props: ItemPanelProps) {
   const { controller, path, view, capabilities } = props;
+  // The panel draws only for a path that reads as an item map (`readItemView`).
+  const item = controller.read(path) as FieldValues;
   return capableFields(BINDINGS, capabilities).map((field) => (
     <BindingsDisclosure
       key={field.key}
       props={props}
       fields={capableFields(entryFields(field), capabilities)}
-      bindings={valueAt(record(controller.read(path)) ?? {}, field.key)}
+      bindings={valueAt(item, field.key)}
       text={view.text}
     />
   ));

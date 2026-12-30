@@ -85,7 +85,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
           <HelpHint label={help.title} title={help.title} body={help.body} />
         )
       }
-      wide={widget.wide}
+      wide={widget.wide === true || context.wide?.(field.key) === true}
       action={action}
       note={note}
     >

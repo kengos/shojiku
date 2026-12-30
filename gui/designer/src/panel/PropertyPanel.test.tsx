@@ -824,7 +824,8 @@ describe('PropertyPanel', () => {
     draw(<PropertyPanel controller={controller} path={PATH} />);
     const field = screen.getByLabelText('Pattern') as HTMLInputElement;
     expect(field.value).toBe('- {page} -');
-    // The hint names both tokens, with its braces surviving the ICU pass.
+    // The `?` names both tokens, with its braces surviving the ICU pass.
+    fireEvent.click(screen.getByRole('button', { name: 'About Pattern' }));
     expect(screen.getByText(/\{page\} for this page/)).toBeTruthy();
 
     fireEvent.blur(field, { target: { value: 'p.{page}' } });
@@ -835,7 +836,7 @@ describe('PropertyPanel', () => {
       value: 'p.{page}',
     });
 
-    fireEvent.blur(field, { target: { value: '' } });
+    fireEvent.blur(screen.getByLabelText('Pattern'), { target: { value: '' } });
     expect(controller.apply).toHaveBeenLastCalledWith({
       op: 'removeKey',
       path: PATH,
