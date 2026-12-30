@@ -572,6 +572,25 @@ describe('TableColumnSheet — per-column alignment', () => {
     expect(samples[1].style.textAlign).toBe('right');
   });
 
+  it('draws the sample under what the cells follow, not only what the column authors', () => {
+    const { container } = sheet(
+      makeController({
+        ...TABLE_NODE,
+        header: { style: { textAlign: 'center' } },
+        row: { style: { textAlign: 'right' } },
+        columns: [
+          { data: { key: 'name' } },
+          { data: { key: 'name' }, style: { textAlign: 'left' } },
+          // The alignment of these two is the label's: the cells follow none.
+          { type: 'qr_code', data: { key: 'name' } },
+          { type: 'image', data: { key: 'name' }, style: { textAlign: 'right' } },
+        ],
+      }),
+    );
+    const samples = Array.from(container.querySelectorAll('output'));
+    expect(samples.map((sample) => sample.style.textAlign)).toEqual(['right', 'left', '', '']);
+  });
+
   it('ignores an alignment keyword the engine does not have', () => {
     // `TextAlign` is three keywords; a document carrying `justify` (or anything
     // else) must not reach the DOM as a style.

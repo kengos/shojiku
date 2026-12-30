@@ -842,6 +842,8 @@ platform binaries.
     so. It said "Inherited" before.
   - A `cell` column no longer shows the background of a named style, which it
     does not draw.
+  - The sample row of the column sheet is aligned as the cells are, where it
+    followed only what the column sets itself.
 
   A `char_grid` inside something that sets `textCombineUpright: all` says "Off
   (not set)" for "Horizontal in vertical", where it said "Not set".

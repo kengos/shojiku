@@ -468,7 +468,6 @@ describe('ColumnForm', () => {
       kind: 'text',
       fit: '',
       placeholder: '',
-      textAlign: '',
     },
   ) {
     return draw(
@@ -507,7 +506,6 @@ describe('ColumnForm', () => {
       kind: 'text',
       fit: '',
       placeholder: '',
-      textAlign: '',
     });
     expect(unitHintsFor('Column width').length).toBeGreaterThan(0);
   });
@@ -600,7 +598,6 @@ describe('ColumnForm', () => {
       kind: 'cell',
       fit: '',
       placeholder: '',
-      textAlign: '',
     });
     expect(screen.queryByLabelText('Data key')).toBeNull();
   });
@@ -617,7 +614,6 @@ describe('ColumnForm', () => {
       kind: 'text',
       fit: '',
       placeholder: '',
-      textAlign: '',
     });
     fireEvent.click(screen.getByRole('button', { name: 'Choose a format' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Currency symbol/ }));
@@ -641,7 +637,6 @@ describe('ColumnForm', () => {
       kind: 'text',
       fit: '',
       placeholder: '',
-      textAlign: '',
     });
     expect(screen.queryByLabelText('Format')).toBeNull();
   });
@@ -833,7 +828,6 @@ describe('column editors — binding scope', () => {
           kind: 'text',
           fit: '',
           placeholder: '',
-          textAlign: '',
         }}
         groups={SCOPED_GROUPS}
         params="{}"
@@ -872,7 +866,6 @@ describe('column editors — binding scope', () => {
           kind: 'text',
           fit: '',
           placeholder: '',
-          textAlign: '',
         }}
         groups={SCOPED_GROUPS}
         params="{}"
@@ -912,7 +905,6 @@ describe('column editors — binding scope', () => {
           kind: 'text',
           fit: '',
           placeholder: '',
-          textAlign: '',
         }}
         groups={SCOPED_GROUPS}
         params="{}"

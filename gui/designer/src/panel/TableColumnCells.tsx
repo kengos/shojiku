@@ -93,16 +93,16 @@ export function ColumnHeaderRow({ columns, drag, reorderLabel }: ColumnHeaderRow
   );
 }
 
-/** The read-only sample-data preview cell. It renders under the column's own
- * `textAlign` so the alignment row above it is showing its own effect — the
- * cheapest possible preview, and the reason the alignment row belongs in this
- * sheet rather than only in the single-column form. */
+/** The read-only sample-data preview cell. It renders under the `textAlign` the
+ * column's body cells are drawn with, so the alignment row above it is showing its
+ * own effect — the cheapest possible preview, and the reason the alignment row
+ * belongs in this sheet rather than only in the single-column form. */
 export function ColumnSampleCell({
   value,
   textAlign,
 }: {
   readonly value: unknown;
-  readonly textAlign?: string;
+  readonly textAlign: string;
 }) {
   return (
     <output
@@ -116,7 +116,7 @@ export function ColumnSampleCell({
 
 /** The engine's three `TextAlign` keywords are the only values that reach a
  * style; anything else a document carries is ignored rather than passed on. */
-function alignStyle(value: string | undefined): 'left' | 'center' | 'right' | undefined {
+function alignStyle(value: string): 'left' | 'center' | 'right' | undefined {
   return value === 'left' || value === 'center' || value === 'right' ? value : undefined;
 }
 

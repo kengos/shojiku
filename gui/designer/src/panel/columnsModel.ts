@@ -39,9 +39,6 @@ export interface ColumnRow {
   readonly fit: string;
   /** The binding's `data.placeholder` ('' when unset/not a string). */
   readonly placeholder: string;
-  /** The column's own `style.textAlign` ('' when unset) — the property the
-   * column sheet compares across columns, and the one a money column needs. */
-  readonly textAlign: string;
 }
 
 function displayLength(value: unknown): string {
@@ -69,7 +66,6 @@ export function readColumnsView(tableNode: unknown): readonly ColumnRow[] | null
     const placeholder = data?.placeholder;
     const fit = column?.fit;
     const kind = columnKindOf(entry);
-    const align = record(column?.style)?.textAlign;
     return {
       label: typeof label === 'string' ? label : '',
       key: typeof key === 'string' ? key : '',
@@ -80,7 +76,6 @@ export function readColumnsView(tableNode: unknown): readonly ColumnRow[] | null
       kind,
       fit: typeof fit === 'string' ? fit : '',
       placeholder: typeof placeholder === 'string' ? placeholder : '',
-      textAlign: typeof align === 'string' ? align : '',
     };
   });
 }

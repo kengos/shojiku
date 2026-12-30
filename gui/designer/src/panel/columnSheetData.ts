@@ -22,7 +22,7 @@ import type { FormatCatalog } from '../engine/types';
 import type { PaletteGroup } from '../palette/model';
 import { parseParams } from '../sample/model';
 import { cascadeFor } from '../toolbar/cascade';
-import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
+import { type EffectiveValue, effectiveValueIn, partsBelow } from '../toolbar/effective';
 import type { ColumnRow } from './columnsModel';
 import { formatOptions } from './formatModel';
 import { registryNames } from './itemView';
@@ -54,6 +54,10 @@ export interface ColumnSheetData {
   /** Column `index`'s cascade-effective `textAlign` — its own key over the row
    * band, the table, and whatever they sit on. */
   readonly alignFor: (index: number) => EffectiveValue;
+  /** The `textAlign` the body cells of column `index` are drawn with; `''` where
+   * nothing gives one, and in a column whose cells read none (a QR code or an
+   * image, whose alignment is the label's). */
+  readonly bodyAlignFor: (index: number) => string;
 }
 
 export function columnSheetData(options: ColumnSheetDataOptions): ColumnSheetData {
@@ -64,13 +68,17 @@ export function columnSheetData(options: ColumnSheetDataOptions): ColumnSheetDat
     rowScoped && scopeAuthorable(capabilities) ? pickerOptions(groups, null, params) : undefined;
   const sampleRoot = parseParams(params);
   const formatRegistry = registryNames(read('formats'));
+  const columnAt = (index: number) =>
+    cascadeFor(read, styleTarget(read, `${tablePath}.columns[${index}]`), { capabilities });
   return {
     rowScoped,
     rowOptions,
     documentOptions,
-    alignFor: (index: number) => {
-      const target = styleTarget(read, `${tablePath}.columns[${index}]`);
-      return effectiveValueIn(cascadeFor(read, target, { capabilities }), 'textAlign');
+    alignFor: (index: number) => effectiveValueIn(columnAt(index), 'textAlign'),
+    bodyAlignFor: (index: number) => {
+      const ctx = columnAt(index);
+      const [{ part }] = partsBelow(ctx, 'textAlign');
+      return part === 'body' ? effectiveValueIn(ctx, 'textAlign').value : '';
     },
     formatRowsFor: (key: string) => {
       const bound = rowOptions.find((option) => option.key === key);

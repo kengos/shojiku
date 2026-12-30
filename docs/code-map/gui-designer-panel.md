@@ -1625,8 +1625,7 @@ presence is not a text binding.
   label on a non-text column (switching is the column form's), then label-only add
   beside the column-sheet opener — each ONE op over
   `panel/columnsModel.ts` (`readColumnsView` — whose row carries the column's
-  own `style.textAlign` for the sheet's comparison row, its `kind`, `fit` and
-  `data.placeholder` —
+  `kind`, `fit` and `data.placeholder` too —
   `columnPathInfo`/`addColumnOp`/`removeColumnOp`/`moveColumnOp`/`columnWidthOp`
   (the column form's width field and the sheet's), plus
   **`readSelectionView`**: the view the FORMAT TOOLBAR resolves a selection
@@ -2166,7 +2165,8 @@ conditional rules the next section owns).
   `columnSheetData.ts` (what the sheet READS — picker options, the per-column
   format rows, the sample value, and `alignFor(index)`, each column's
   cascade-effective `textAlign`, so the sheet and `ColumnForm` agree about the
-  same key rather than the panel contradicting itself; no floor is threaded
+  same key rather than the panel contradicting itself, and `bodyAlignFor(index)`,
+  the one its body cells are drawn with, for the sample row; no floor is threaded
   there, since the sheet shows no origin and the floor changes only an origin
   LABEL).
 - `panel/DocumentSettingsPage.tsx` — the fullscreen document view
