@@ -9,6 +9,7 @@ const STEPS: ReadonlyMap<string, number> = new Map([
   ['Style.lineHeight', 0.1],
   ['Style.letterSpacing', 0.5],
   ['Style.borderWidth', 0.5],
+  ['LineStyle.width', 0.5],
 ]);
 
 /** The step of `key` of `shape`, in pt for a length: 1 for a key without one of

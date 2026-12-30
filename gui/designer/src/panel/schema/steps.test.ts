@@ -8,6 +8,7 @@ describe('stepOf', () => {
     expect(stepOf('Style', 'lineHeight')).toBe(0.1);
     expect(stepOf('Style', 'letterSpacing')).toBe(0.5);
     expect(stepOf('Style', 'borderWidth')).toBe(0.5);
+    expect(stepOf('LineStyle', 'width')).toBe(0.5);
   });
 
   it('moves every other key by one, one the Designer does not know included', () => {

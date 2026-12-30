@@ -60,9 +60,10 @@ export function helpOf(t: Translate, shape: string, key: string): RowHelp | unde
 }
 
 /** Where the words of a choice are, by `shape.key`, for one that is no choice of
- * a style. */
+ * a `Style`. */
 const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
+  ['LineStyle.style', 'border.style'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

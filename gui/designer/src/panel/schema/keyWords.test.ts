@@ -43,11 +43,16 @@ describe('helpOf', () => {
 });
 
 describe('choiceWord', () => {
-  const words = (key: string) => (key === 'panel.qr.ec.low' ? 'L: low' : key);
+  const text: Readonly<Record<string, string>> = {
+    'panel.qr.ec.low': 'L: low',
+    'border.style.dashed': 'Dashed',
+  };
+  const words = (key: string) => text[key] ?? key;
 
   it('words a choice of its own shape, and spells a value without a word', () => {
     expect(choiceWord(words, 'Item.qr_code', 'errorCorrection', 'low')).toBe('L: low');
     expect(choiceWord(words, 'Item.qr_code', 'errorCorrection', 'top')).toBe('top');
+    expect(choiceWord(words, 'LineStyle', 'style', 'dashed')).toBe('Dashed');
   });
 
   it('words every other key as a style is worded', () => {

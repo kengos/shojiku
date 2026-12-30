@@ -9,6 +9,10 @@ import type { Translate } from '../styleLabels';
 const SHAPE_LABELS: ReadonlyMap<string, string> = new Map([
   // A binding's `format` says how to write a value; this one is a line of text.
   ['Item.page_number.format', 'panel.pageFormat'],
+  // A `Style`'s `color` is the text's.
+  ['LineStyle.color', 'border.penColor'],
+  ['LineStyle.style', 'border.penStyle'],
+  ['LineStyle.width', 'border.penWidth'],
 ]);
 
 export function fieldLabel(t: Translate, shape: string, key: string): string {

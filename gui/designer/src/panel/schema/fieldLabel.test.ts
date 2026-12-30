@@ -20,5 +20,10 @@ describe('fieldLabel', () => {
   it('names a key of a shape that means something else by it on its own', () => {
     expect(label('en', 'format', 'Item.page_number')).toBe('Pattern');
     expect(label('en', 'format', 'Binding')).toBe('Format');
+    expect(['color', 'style', 'width'].map((key) => label('en', key, 'LineStyle'))).toEqual([
+      'Line color',
+      'Line type',
+      'Line width',
+    ]);
   });
 });
