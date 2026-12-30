@@ -11,23 +11,19 @@ import { useI18n } from '../i18n/context';
 import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { FillBorderFields, hasFillBorder } from './FillBorderFields';
+import { ItemSectionList } from './ItemSectionList';
 import type { ItemPanelProps } from './itemPanelProps';
 import { enumSummary, fillSectionSummary, opacitySummary } from './itemSectionSummaries';
 import { type ItemSection, textSections } from './itemTextSections';
-import { takesStyleNames } from './itemView';
 import { OpacityField } from './OpacityField';
 import { OverflowField, overflowOffered } from './OverflowFields';
-import { PanelSection } from './PanelSection';
-import { FieldHelp } from './panelHelpers';
-import { StyleNamesPicker } from './StyleNamesPicker';
+import { styleNamesSection } from './styleNamesSection';
 import {
   fillTitleKey,
   opacityDecorationOnly,
   opacityOffered,
-  openingSection,
   overflowKeyOf,
 } from './styleSurfaces';
-import { styleNamesSummary } from './tableDecorationSummaries';
 
 export function ItemDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -95,36 +91,6 @@ export function ItemDecorationSections(props: ItemPanelProps) {
       ),
     });
   }
-  if (takesStyleNames(type)) {
-    sections.push({
-      id: 'item.styleNames',
-      title: t('panel.field.styleNames'),
-      summary: styleNamesSummary(i18n, view.styleNames),
-      body: (
-        <StyleNamesPicker
-          controller={controller}
-          path={path}
-          styleNames={view.styleNames}
-          help={<FieldHelp topic="styleNames" />}
-        />
-      ),
-    });
-  }
-  const opening = openingSection(type, sections);
-  return (
-    <>
-      {sections.map((section) => (
-        <PanelSection
-          key={section.id}
-          id={section.id}
-          title={section.title}
-          summary={section.summary}
-          help={section.help}
-          defaultOpen={section.id === opening}
-        >
-          {section.body}
-        </PanelSection>
-      ))}
-    </>
-  );
+  sections.push(...styleNamesSection(props, i18n));
+  return <ItemSectionList type={type} sections={sections} />;
 }

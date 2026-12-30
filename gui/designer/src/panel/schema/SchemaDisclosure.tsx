@@ -12,13 +12,17 @@ import { DisclosureToggle } from '../DisclosureToggle';
 import { setCount } from './fieldEdit';
 import { SchemaFields, type SchemaFieldsProps } from './SchemaFields';
 
-export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'fallbackFocus'> {
+export interface SchemaDisclosureProps extends SchemaFieldsProps {
   /** A note under the fields, shown while open (what a listed key does when
    * the label alone cannot say it). */
   readonly footer?: ReactNode;
 }
 
-export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosureProps) {
+export function SchemaDisclosure({
+  footer = null,
+  fallbackFocus,
+  ...props
+}: SchemaDisclosureProps) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const bodyId = useId();
@@ -44,7 +48,7 @@ export function SchemaDisclosure({ footer = null, ...props }: SchemaDisclosurePr
       />
       {open ? (
         <div id={bodyId} className="mt-1">
-          <SchemaFields {...props} fallbackFocus={heading} />
+          <SchemaFields {...props} fallbackFocus={() => heading.current ?? fallbackFocus?.()} />
           {footer}
         </div>
       ) : null}

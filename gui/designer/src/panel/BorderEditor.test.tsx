@@ -14,17 +14,19 @@ function Harness({
   source,
   capabilities,
   isTable = false,
+  corners = true,
 }: {
   readonly source: string;
   readonly capabilities?: readonly string[];
   readonly isTable?: boolean;
+  readonly corners?: boolean;
 }) {
   const editor = useEditor(source);
   return (
     <I18nProvider locale="en">
       <BorderEditor
         view={readBorder(editor.read, PATH)}
-        radius={readRadius(editor.read, PATH)}
+        radius={corners ? readRadius(editor.read, PATH) : undefined}
         path={PATH}
         controller={editor}
         capabilities={capabilities}
@@ -318,6 +320,12 @@ describe('BorderEditor — patterned styles and corner radius', () => {
   it('hides the radius field without the borderRadius capability', () => {
     render(<Harness source={RECT} capabilities={['style.border']} />);
     expect(screen.queryByLabelText('Corner radius')).toBeNull();
+  });
+
+  it('leaves the radius to a host that edits the corners itself', () => {
+    render(<Harness source={RECT} corners={false} />);
+    expect(screen.queryByLabelText('Corner radius')).toBeNull();
+    expect(screen.getByLabelText('Line type')).toBeTruthy();
   });
 
   it('shows the radius field with the capability and writes a bare pt number', () => {

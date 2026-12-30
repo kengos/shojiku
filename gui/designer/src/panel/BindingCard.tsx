@@ -108,7 +108,7 @@ export function BindingCard({
           fields={fields}
           values={values}
           context={context}
-          fallbackFocus={remove}
+          fallbackFocus={() => remove.current}
           onEdit={(edit) => onApply(fieldEditOp(path, ['bindings', name], edit))}
         />
       )}

@@ -34,6 +34,7 @@ import { chipsFor, FieldHelp, HelpfulHeading, scopePickerProps } from './panelHe
 import { ShapeStyleEditor } from './ShapeStyleEditor';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { readShapeStyle } from './shapeStyle';
+import { VERTICAL_RL } from './styleCondition';
 import {
   clearTextMarkOp,
   defaultMarkPadding,
@@ -45,7 +46,6 @@ import {
   type TextMarkView,
   textMarkPresenceOps,
 } from './textMarkModel';
-import { VERTICAL_RL } from './typesettingModel';
 
 export function TextMarkSection(props: ItemPanelProps) {
   const { t } = useI18n();

@@ -27,8 +27,8 @@ export interface BorderEditorProps {
   readonly controller: EditorController;
   readonly capabilities?: readonly string[];
   /** The item's `borderRadius`, resolved through the same cascade as the
-   * per-side properties. */
-  readonly radius: RadiusView;
+   * per-side properties. A host that edits the corners itself leaves it out. */
+  readonly radius?: RadiusView;
   /** On a `table` one width is the GRID between the cells, and only the
    * per-side map form is an OUTER frame — the editor notes which is which, so
    * the per-side controls don't read as inner-cell borders. */
@@ -46,7 +46,6 @@ export function BorderEditor({
   const { t } = useI18n();
   const [pen, setPen] = useState<Pen>(FIRST_PEN);
   const perSide = hasCapability(capabilities, 'style.border.sides');
-  const radiusControl = hasCapability(capabilities, 'style.borderRadius');
 
   const dispatch = (ops: Op[]) => {
     if (ops.length > 0) {
@@ -83,7 +82,9 @@ export function BorderEditor({
         </button>
       </div>
 
-      {radiusControl ? <BorderRadiusField radius={radius} path={path} dispatch={dispatch} /> : null}
+      {radius !== undefined && hasCapability(capabilities, 'style.borderRadius') ? (
+        <BorderRadiusField radius={radius} path={path} dispatch={dispatch} />
+      ) : null}
     </div>
   );
 }

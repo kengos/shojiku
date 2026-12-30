@@ -10,7 +10,7 @@
 // control and no value draws nothing.
 
 import type { CatalogField } from '@shojiku/designer-core';
-import { type RefObject, useRef } from 'react';
+import { useRef } from 'react';
 import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
 import { FieldRow, type Placed } from './FieldRow';
@@ -27,9 +27,9 @@ export interface SchemaFieldsProps {
   readonly values: FieldValues;
   readonly context: SchemaContext;
   readonly onEdit: (edit: FieldEdit) => void;
-  /** What takes the focus when the last row goes away with its value; without
-   * it the focus is lost. */
-  readonly fallbackFocus?: RefObject<HTMLElement | null>;
+  /** What takes the focus when the last row goes away with its value, asked once
+   * it is gone; without it the focus is lost. */
+  readonly fallbackFocus?: () => HTMLElement | null | undefined;
 }
 
 /** The field as its row draws it, or `null` for no row: a control over the value,
@@ -67,7 +67,7 @@ export function SchemaFields({
       section.current as HTMLDivElement,
       rows.indexOf(item),
       () => onEdit({ keys: [item.field.key], value: undefined }),
-      fallbackFocus?.current,
+      fallbackFocus,
     );
   };
   return (

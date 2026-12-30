@@ -233,4 +233,46 @@ describe('the focus after clearing', () => {
     clear('Merge fields');
     expect(document.activeElement).toBe(heading);
   });
+
+  it('is on what the host names when More settings goes away with its last field', () => {
+    render(
+      <LiveHost
+        source={source('text: a', 'bindings: { a: b }')}
+        fields={[field('text', { kind: 'text' }), MAP]}
+        section={(props) => (
+          <>
+            {'bindings' in props.values ? (
+              <SchemaDisclosure
+                {...props}
+                fallbackFocus={() => screen.getByRole('button', { name: 'after' })}
+              />
+            ) : null}
+            <button type="button">after</button>
+          </>
+        )}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More settings (2 set)' }));
+    clear('Merge fields');
+    expect(screen.queryByLabelText('Text')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'after' }));
+  });
+
+  it('is on the control of a row whose label has a help button', () => {
+    const help = (key: string) =>
+      key === 'opacity' ? { title: 'About opacity', body: 'How much shows through.' } : undefined;
+    render(
+      <LiveHost
+        source={source('letterSpacing: 2', 'opacity: 0.5')}
+        fields={fields('letterSpacing', 'opacity')}
+        context={{ unset: 'blank', help }}
+      />,
+    );
+    const hints = screen.getAllByRole('button', { name: /^About / });
+    expect(hints).toHaveLength(1);
+    clear('Opacity');
+    expect(document.activeElement).toBe(screen.getByLabelText('Opacity'));
+    fireEvent.click(hints[0]);
+    expect(screen.getByText('How much shows through.')).toBeTruthy();
+  });
 });

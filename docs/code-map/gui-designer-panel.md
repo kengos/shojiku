@@ -1292,6 +1292,9 @@ presence is not a text binding.
   `textSections(props, ctx, i18n)` → the 「Text」 section and, after it,
   `item.typesetting` (from `TypesettingSection`), each only when the type gets
   it; also the `ItemSection` shape the builder lists.
+- `panel/styleCondition.ts` (pure) — `conditionHolds(condition, vertical)`: whether
+  the direction of a text meets a key's catalog condition (`vertical: undefined`
+  meets all), and `VERTICAL_RL`, the wire's word for vertical.
 - `panel/typesettingModel.ts` (pure) — the six typesetting `Style` keys
   (`writingMode`, `textOrientation`, `textCombineUpright`, `lineBreak`,
   `textSpacingTrim`, `hangingPunctuation`) as data: which types take

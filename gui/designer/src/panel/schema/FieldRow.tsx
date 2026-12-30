@@ -6,6 +6,7 @@
 // the object no longer parses.
 
 import type { CatalogField } from '@shojiku/designer-core';
+import { HelpHint } from '../../help/HelpHint';
 import { useI18n } from '../../i18n/context';
 import { PanelRow } from '../../ui/PanelRow';
 import { record } from '../../wire/record';
@@ -49,6 +50,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     const sides = field.spec.kind === 'sides' && record(value) !== undefined;
     return <ReadOnlyRow label={label} sides={sides} action={action} />;
   }
+  const help = context.help?.(field.key);
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);
   const unset = unsetValue(field, widget, context.unset);
   const onShown = (next: Shown) => {
@@ -63,7 +65,18 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
       <UnsetNote said={unset} onSource={onSource} />
     ) : undefined;
   return (
-    <PanelRow label={label} kind={widget.row} wide={widget.wide} action={action} note={note}>
+    <PanelRow
+      label={label}
+      kind={widget.row}
+      help={
+        help === undefined ? undefined : (
+          <HelpHint label={help.title} title={help.title} body={help.body} />
+        )
+      }
+      wide={widget.wide}
+      action={action}
+      note={note}
+    >
       {({ controlId, describedBy }) => (
         <widget.Control
           field={field}

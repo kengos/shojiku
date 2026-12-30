@@ -19,6 +19,7 @@ import {
 } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { supports } from './engineSupport';
+import { conditionHolds } from './styleCondition';
 
 export const TYPESETTING_KEYS = [
   'writingMode',
@@ -29,9 +30,6 @@ export const TYPESETTING_KEYS = [
   'hangingPunctuation',
 ] as const;
 export type TypesettingKey = (typeof TYPESETTING_KEYS)[number];
-
-/** The wire's vertical writing mode (`WritingMode::VerticalRl`). */
-export const VERTICAL_RL = 'vertical_rl';
 
 /** The `textCombineUpright` tokens the select works in: the two keywords as
  * themselves and the map `{ digits: N }` as `digitsN` (N in 2..=4, the range
@@ -74,8 +72,7 @@ function surfaceOf({ type, hasSpans }: TypesettingSubject) {
  * A container or a table can still pass the key on to text inside it that runs
  * the other way; that is not looked at here. */
 export function keyActs(subject: TypesettingSubject, key: TypesettingKey): boolean {
-  const condition = styleKeyCondition(surfaceOf(subject), key);
-  return condition === undefined || (condition.writingMode === VERTICAL_RL) === subject.vertical;
+  return conditionHolds(styleKeyCondition(surfaceOf(subject), key), subject.vertical);
 }
 
 /** Whether spans alone keep the key from doing anything: the text would take it

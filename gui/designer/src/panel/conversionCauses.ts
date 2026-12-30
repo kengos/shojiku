@@ -5,7 +5,8 @@
 import { inertValues, type ReadFn } from '@shojiku/designer-core';
 import { cascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { keyActs, VERTICAL_RL } from './typesettingModel';
+import { VERTICAL_RL } from './styleCondition';
+import { keyActs } from './typesettingModel';
 
 /** What changes in the engine's hands once this item holds spans:
  *  - `shrink` / `ellipsis` — the item's `textOverflow` (one value, so at most

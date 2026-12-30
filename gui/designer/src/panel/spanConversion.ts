@@ -23,7 +23,7 @@ import { readRecord } from '../wire/record';
 import { supports } from './engineSupport';
 import { MAX_SPANS } from './spansModel';
 import { markStyleValue, type SnippetMap } from './spanWire';
-import { VERTICAL_RL } from './typesettingModel';
+import { VERTICAL_RL } from './styleCondition';
 
 /** The flow surface over a plain item: its whole text as ONE unmarked run. */
 export function plainRun(text: string): RunView {

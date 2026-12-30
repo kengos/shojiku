@@ -27,6 +27,12 @@ export interface ItemValues {
   readonly onSource?: (section: DefaultsSection) => void;
 }
 
+/** What the `?` of a row says. */
+export interface RowHelp {
+  readonly title: string;
+  readonly body: string;
+}
+
 /** What the host knows about the surface, for every field in it. */
 export interface SchemaContext {
   /** What an unset field shows. `blank`: nothing, and a select's unset row
@@ -38,6 +44,8 @@ export interface SchemaContext {
   /** The engine's capability keys; `undefined` = all (see `hasCapability`). */
   readonly capabilities?: readonly string[];
   readonly refs?: RefOptions;
+  /** The `?` of a key's row; `undefined` for a row without one. */
+  readonly help?: (key: string) => RowHelp | undefined;
 }
 
 /** What a control draws: an input's text, a select's option, a decoration, a

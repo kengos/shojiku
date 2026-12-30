@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { readBorder } from './borderModel';
 import {
+  choicesSummary,
   enumSummary,
   fillSectionSummary,
   fillSummary,
@@ -21,6 +22,17 @@ describe('item section summaries', () => {
   it('names an enum value in the reader’s words, else not set', () => {
     expect(enumSummary(i18n, 'textOverflow', 'shrink')).toBe('style.value.textOverflow.shrink');
     expect(enumSummary(i18n, 'textOverflow', '')).toBe('panel.tableSection.band.unset');
+  });
+
+  it('joins the choices set among several keys, else not set', () => {
+    const own: Record<string, string> = { lineBreak: 'strict', writingMode: 'vertical_rl' };
+    const keys = ['writingMode', 'textOrientation', 'lineBreak'];
+    expect(choicesSummary(i18n, keys, (key) => own[key] ?? '')).toBe(
+      ['style.value.writingMode.vertical_rl', 'style.value.lineBreak.strict'].join(
+        'panel.tableSection.sep',
+      ),
+    );
+    expect(choicesSummary(i18n, keys, () => '')).toBe('panel.tableSection.band.unset');
   });
 
   it('joins the fill and a drawn border, else not set', () => {

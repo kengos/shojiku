@@ -20,10 +20,12 @@ import { effectiveValueIn } from '../toolbar/effective';
 import { charGridCombineHint, charGridVertical } from './charGridText';
 import { engineDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
+import { choicesSummary } from './itemSectionSummaries';
 import { applyPanelOp } from './model';
 import { StyleSelect } from './StyleSelect';
+import { VERTICAL_RL } from './styleCondition';
 import { styleOptionLabel, type Translate } from './styleLabels';
-import { joinParts, type SummaryI18n } from './tableContentSummaries';
+import type { SummaryI18n } from './tableContentSummaries';
 import {
   keyActs,
   type TypesettingKey,
@@ -31,7 +33,6 @@ import {
   typesettingOp,
   typesettingOptions,
   UNREADABLE_COMBINE,
-  VERTICAL_RL,
 } from './typesettingModel';
 
 /** The section's `?`: only where it styles something other than the item's own
@@ -77,20 +78,12 @@ export function typesettingParts(
   if (shown.length === 0) {
     return null;
   }
-  const summary =
-    joinParts(
-      i18n,
-      shown.map((key) => {
-        const own = effectiveValueIn(ctx, key).own;
-        return own === '' ? '' : styleOptionLabel(t, key, own);
-      }),
-    ) || t('panel.tableSection.band.unset');
   const help = helpKey(view.type);
   // The engine skips a text `mark:` on a vertical block
   // (`vertical_text_unsupported`), so say so beside the switch that causes it.
   const markHidden = view.type === 'text' && vertical && hasMark(controller.read(path));
   return {
-    summary,
+    summary: choicesSummary(i18n, shown, (key) => effectiveValueIn(ctx, key).own),
     help: help === undefined ? undefined : t(help),
     body: (
       <TypesettingFields
