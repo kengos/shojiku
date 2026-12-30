@@ -4,16 +4,16 @@
 //! adds only the CLI's concerns: reading source files, printing diagnostics
 //! to stderr, composing the PDF render, and writing output.
 
+use crate::source::read;
 use crate::{CliError, PreviewArgs, RenderArgs, RenderishArgs, ValidateArgs};
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, InputLimits, Limits, PrepareCtx, Prepared, inspect_json, load_sources, prepare,
-    preview_page, preview_pages, resolve_locale_id, validate_strings,
+    AssetsInput, Input, InputLimits, Limits, PrepareCtx, Prepared, inspect_json, load_sources,
+    parse_failure, prepare, preview_page, preview_pages, resolve_locale_id, validate_strings,
 };
 use shojiku_diagnostics::{Diagnostics, MAX_MESSAGE, sanitize};
 use shojiku_formatter::{LangPack, resolve_face_specs_with};
 use shojiku_layout::FontStore;
-use std::path::Path;
 
 pub fn resolve_preview_output(
     pattern: &str,
@@ -29,27 +29,35 @@ pub fn resolve_preview_output(
     }
 }
 
-fn read(path: &Path) -> Result<String, CliError> {
-    std::fs::read_to_string(path).map_err(|source| CliError::Io {
-        path: path.to_path_buf(),
-        source,
-    })
-}
-
 /// `shojiku validate`: prints diagnostics JSON; errors exit non-zero. A
 /// structural parse failure (unknown key, wrong type, non-finite number)
 /// is surfaced by the authoring layer as a single `parse_error`/
 /// `non_finite_number` diagnostic rather than an opaque error, so a GUI
-/// renders it inline. I/O failures (a missing file) stay `CliError`.
+/// renders it inline. So is a file over its size limit, which is not read to
+/// its end. I/O failures (a missing file) stay `CliError`.
 pub fn run_validate(args: &ValidateArgs) -> Result<Diagnostics, CliError> {
-    let defs = args.definitions.as_deref().map(read).transpose()?;
-    let template = read(&args.templates)?;
-    let params = args.params.as_deref().map(read).transpose()?;
+    match validate_files(args, &InputLimits::default()) {
+        Err(CliError::Core(err)) => Ok(parse_failure(&err)),
+        answer => answer,
+    }
+}
+
+/// Reads the files and validates them.
+fn validate_files(args: &ValidateArgs, limits: &InputLimits) -> Result<Diagnostics, CliError> {
+    let defs = args.definitions.as_deref();
+    let defs = defs
+        .map(|path| read(path, Input::Definitions, limits))
+        .transpose()?;
+    let template = read(&args.templates, Input::Template, limits)?;
+    let params = args.params.as_deref();
+    let params = params
+        .map(|path| read(path, Input::Params, limits))
+        .transpose()?;
     Ok(validate_strings(
         defs.as_deref(),
         &template,
         params.as_deref(),
-        &InputLimits::default(),
+        limits,
     ))
 }
 
@@ -66,9 +74,12 @@ struct CliPrepared {
 /// printed and collapsed to `ValidationFailed`.
 fn prepare_layout(common: &RenderishArgs) -> Result<CliPrepared, CliError> {
     let limits = Limits::default();
-    let defs = common.definitions.as_deref().map(read).transpose()?;
-    let template = read(&common.templates)?;
-    let params = read(&common.params)?;
+    let defs = common.definitions.as_deref();
+    let defs = defs
+        .map(|path| read(path, Input::Definitions, &limits.input))
+        .transpose()?;
+    let template = read(&common.templates, Input::Template, &limits.input)?;
+    let params = read(&common.params, Input::Params, &limits.input)?;
     let sources = load_sources(defs.as_deref(), &template, &params, &limits.input)?;
     // Gate validation errors before touching locale/font packs: a broken
     // template must report its own errors even in an environment with no

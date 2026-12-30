@@ -2,13 +2,18 @@
 //! the FS hosts (CLI, MCP server). Search-dir precedence, overlay-file
 //! lookup, and the id guard → overlay-read → [`load_pack`] composition live
 //! here so both hosts agree; bytes-injecting hosts (WASM) build the crate
-//! with `default-features = false` and never compile this module.
+//! with `default-features = false` and never compile this module. The files of
+//! the documents are read in `fs/source.rs`.
 
 use crate::locale::{LocaleError, MAX_LOCALE_ID, load_pack, valid_locale_id};
 use shojiku_diagnostics::Echo;
 use shojiku_formatter::{LangPack, LangPackError, read_pack_file};
 use std::path::PathBuf;
 use thiserror::Error;
+
+mod source;
+
+pub use source::{Pipes, SourceError, read_source};
 
 /// Filesystem pack loading failure. Message text is the contract both
 /// hosts print/echo, so it lives here rather than per host.

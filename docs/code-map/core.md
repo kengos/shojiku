@@ -436,7 +436,8 @@ injected at parse). The template model splits along CSS lines.
   (`to_diagnostic`; a limit is a `parse_error`, no code of its own). The
   `Display` text is docdefs' own wording: the CLI and the C ABI show it.
   `from_yaml` is `internal::error_from_yaml`, for the template parse, and
-  `in_item` is the re-located one. `error/tests/refusals.rs` holds the
+  `in_item` is the re-located one. `too_large` is the size refusal for a host
+  that compared a file's size before reading it. `error/tests/refusals.rs` holds the
   diagnostic and the text of each kind.
 - `shojiku_core::yaml` = **`docdefs::yaml`, the one YAML door**: core's
   template door, the formatter's pack doors, the authoring reference readers

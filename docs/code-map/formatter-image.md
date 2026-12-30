@@ -89,8 +89,9 @@ the manifest wire's key list) lives in `docs/engine/`
   `PackManifest::from_yaml`) report on broken or edge-case documents, in one
   `expected.txt`.
 - `lang/read.rs` — **`read_pack_file`**: the ONE way a pack file is read
-  from disk (`LangPack::load`, the manifest in `packs.rs`, the CLI's
-  `font add`, and the MCP server's `*Path` source arguments): refuses a path that is not a regular file after symlinks
+  from disk (`LangPack::load`, the manifest in `packs.rs`, the locale overlay
+  in `authoring::fs`, and the CLI's `font add`; the file of a template,
+  definitions or params goes through `authoring::fs::read_source`): refuses a path that is not a regular file after symlinks
   (`/dev/zero`, a FIFO, a dir → `InvalidInput`) BEFORE opening it, refuses
   a recorded size over the core cap, and reads through `take(cap + 1)` —
   so the cap holds at the read, not only at the door the text is handed to. Oversize →

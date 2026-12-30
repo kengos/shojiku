@@ -1247,7 +1247,11 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   code rather than minting one, because a refused input never became a
   document. 16 MiB is twice the Designer's documented 8 MiB template ceiling,
   so no legal document approaches it; the MCP surface keeps its own tighter
-  512 KiB inline cap. **YAML alias expansion is bounded by one
+  512 KiB inline cap. The CLI and the MCP server hold the file of a template,
+  definitions or params to the same size before they read it
+  (`authoring::fs::read_source`): a regular file by its recorded size, and a
+  pipe, which only the CLI reads, by reading no more than one byte past the
+  limit. The error is the one the parse gives, without the size for a pipe. **YAML alias expansion is bounded by one
   total**: the aliases of one document replay at most 100,000 events in all
   (`shojiku_core::yaml::MAX_ALIAS_EVENTS`, counted by the parser), at every
   YAML door. It is a number, not a multiple of the input, so a small

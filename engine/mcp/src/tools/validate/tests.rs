@@ -3,7 +3,8 @@
 
 use crate::rpc::INVALID_PARAMS;
 use crate::test_support::{
-    call_tool, content, diag_items, examples_dir, path_arg, read_example, temp_file,
+    assert_too_large, call_tool, content, diag_items, examples_dir, oversize_file, path_arg,
+    read_example, temp_file, text_json,
 };
 use serde_json::json;
 
@@ -145,4 +146,35 @@ fn a_source_given_twice_is_invalid_params() {
     };
     assert_eq!(code, INVALID_PARAMS);
     assert!(message.contains("mutually exclusive"), "{message}");
+}
+
+#[test]
+fn a_file_over_its_size_limit_is_a_diagnostic_like_a_parse_failure() {
+    let good = temp_file("v-over-good.yml", "sections: {}\n");
+    let big = oversize_file("v-over-big");
+    for (what, arguments) in [
+        ("template", json!({ "templatePath": big })),
+        (
+            "definitions",
+            json!({ "templatePath": good, "definitionsPath": big }),
+        ),
+        ("params", json!({ "templatePath": good, "paramsPath": big })),
+    ] {
+        let result = call_tool("validate", arguments).expect("validate");
+        assert_eq!(result["isError"], false, "{what}");
+        assert_too_large(text_json(&content(&result)[0]), what);
+    }
+    std::fs::remove_file(big).expect("cleanup");
+}
+
+#[test]
+fn a_file_that_cannot_be_read_is_an_error_with_its_path() {
+    let result =
+        call_tool("validate", json!({ "templatePath": "/no/such.yml" })).expect("validate");
+    assert_eq!(result["isError"], true);
+    let message = content(&result)[0]["text"].as_str().expect("text");
+    assert!(
+        message.starts_with("failed to read /no/such.yml: "),
+        "{message}"
+    );
 }

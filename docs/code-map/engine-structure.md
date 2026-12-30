@@ -179,13 +179,13 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 94 files / 12028 lines; tests 111 files / 17186 lines
+### `core` (L1) — 94 files / 12047 lines; tests 111 files / 17219 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 63 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
-- `src/error.rs` 273 ▲ — The crate error type for parsing untrusted input artifacts.
+- `src/error.rs` 292 ▲ — The crate error type for parsing untrusted input artifacts.
 - `src/facts.rs` 75 — The engine's per-key facts about the style wire, as data.
 - `src/facts/cascade.rs` 209 — Where layout looks for a style key next, when the style it is reading has no value for it.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
@@ -561,7 +561,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 56 files / 7161 lines; tests 77 files / 13677 lines
+### `authoring` (L5) — 57 files / 7257 lines; tests 78 files / 13910 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -576,7 +576,8 @@ first sentence of its `//!` header.
 - `src/formats/pattern.rs` 87 — The pattern probe's input side: which types a probe may name, how a host's raw `(type name, pattern)` pair becomes a [`PatternProbe`], and the one count cap.
 - `src/formats/probe.rs` 74 — Running one pattern probe.
 - `src/formats/variants.rs` 193 — Which spellings each field type offers, and what each one renders.
-- `src/fs.rs` 122 — Filesystem pack discovery — the shared half of locale/font loading for the FS hosts (CLI, MCP server).
+- `src/fs.rs` 127 — Filesystem pack discovery — the shared half of locale/font loading for the FS hosts (CLI, MCP server).
+- `src/fs/source.rs` 91 — Reads the file of a template, definitions or params, never past the size limit of that document.
 - `src/fuzz.rs` 20 — The fuzz harnesses of the authoring crate: the locale-id check the `formatter_pack_paths` fuzz target runs (`locale`), the format catalog the `authoring_format_catalog` fuzz target of the `host` group runs (`catalog`), and the check of a host's limits the `authoring_limits` fuzz target of the same group runs (`limits`).
 - `src/fuzz/catalog.rs` 263 — The format-catalog harness the `authoring_format_catalog` fuzz target and the corpus replay test both run.
 - `src/fuzz/limits.rs` 207 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
@@ -641,25 +642,26 @@ first sentence of its `//!` header.
 - `src/status.rs` 171 — Status codes, the panic shield, and the failure type every operation funnels into.
 - `src/status/wire.rs` 93 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
-### `cli` (L6) — 15 files / 2113 lines; tests 33 files / 5140 lines
+### `cli` (L6) — 16 files / 2146 lines; tests 34 files / 5332 lines
 
 - `src/args.rs` 203 — The flags each command takes, as clap types.
 - `src/args/font.rs` 108 — Flags for the `font` command — creating a user font pack on disk.
 - `src/args/signing.rs` 97 — Flags for the commands that sign a document or check a signature.
-- `src/commands.rs` 263 — Command implementations: input loading, the validate/inspect/render/ preview pipelines, and output writing.
+- `src/commands.rs` 274 ▲ — Command implementations: input loading, the validate/inspect/render/ preview pipelines, and output writing.
 - `src/error.rs` 202 — `CliError` and its machine-readable classification.
 - `src/external.rs` 132 — The `sign-prepare` / `sign-complete` pair: signing without a private key.
 - `src/font.rs` 193 — `shojiku font add` — creating a user font pack on disk.
 - `src/font/ids.rs` 105 — The id rules `font add` applies, as pure functions.
 - `src/font/write.rs` 155 — The filesystem half of `font add`: reading the source face, reading any existing manifest, and committing both files.
 - `src/formats.rs` 61 — `shojiku formats`: the format catalog as JSON — which display variants a document can pick per field type, what each one renders, and previews of patterns that are not authored yet.
-- `src/lib.rs` 86 — Implementation of the `shojiku` CLI commands.
+- `src/lib.rs` 87 — Implementation of the `shojiku` CLI commands.
 - `src/main.rs` 176 — `shojiku` binary entry point.
 - `src/report.rs` 159 — The `--report <path>` sidecar: what a lifecycle operation did, as JSON.
 - `src/sign.rs` 115 — The `sign` command: a rendered PDF in, a signed one out.
+- `src/source.rs` 21 — Reads the file of a template, definitions or params the caller named.
 - `src/verify.rs` 58 — The `verify` command: a signed PDF and a trust anchor in, a report out.
 
-### `mcp` (L6) — 32 files / 3489 lines; tests 33 files / 4683 lines
+### `mcp` (L6) — 32 files / 3546 lines; tests 33 files / 4805 lines
 
 - `src/examples.rs` 180 — The bundled-example read surface's data model: the embedded source files (`embed`), the `shojiku://example/…` grammar (`uri`), and the catalog that gives each entry a human title and a line saying what it exercises.
 - `src/examples/embed.rs` 156 — The compile-time example table: every bundled entry's source files, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
@@ -681,18 +683,18 @@ first sentence of its `//!` header.
 - `src/resources/reference.rs` 102 — The `resources` view of the authoring reference: the `resources/list` entries for the 33 pages, and the read of one page or one node.
 - `src/rpc.rs` 143 — JSON-RPC 2.0 plumbing: newline-delimited framing with a line cap, response/error builders, and the bounded echo for hostile strings.
 - `src/server.rs` 118 — The dispatch loop: initialize handshake, method routing, and the JSON-RPC error mapping.
-- `src/test_support.rs` 83 — Shared fixtures for the crate's unit tests: the bundled receipt example, the repo pack dirs, temp source files, and a one-shot tool-call helper.
+- `src/test_support.rs` 111 — Shared fixtures for the crate's unit tests: the bundled receipt example, the repo pack dirs, temp source files, and a one-shot tool-call helper.
 - `src/tools.rs` 136 — The MCP tool surface: the call dispatcher, the content-part builders every tool answers with, and the in-band failure mapping.
 - `src/tools/assets.rs` 106 — Per-call asset arguments, mirroring the CLI's `--assets-dir` / `--asset-mode` / `--allow|deny-dynamic-image`: which directory bundled images resolve against, and how much params-supplied (dynamic) content an item may carry.
 - `src/tools/examples.rs` 57 — The two example-reading tools.
-- `src/tools/formats.rs` 139 — The `format_catalog` tool: which display variants a document may pick per field type, what each one renders, and previews of patterns the document does not carry yet.
+- `src/tools/formats.rs` 149 — The `format_catalog` tool: which display variants a document may pick per field type, what each one renders, and previews of patterns the document does not carry yet.
 - `src/tools/inspect.rs` 35 — The `inspect_layout` tool: the inspect envelope (engine info, layout tree, path-addressed boxes for every item, page margins) followed by the diagnostics JSON — the machine-readable half of the preview/tree/diagnostics bundle.
-- `src/tools/pipeline.rs` 118 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
+- `src/tools/pipeline.rs` 119 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
 - `src/tools/preview.rs` 99 — The `render_preview` tool: lay out, rasterize, and answer one PNG image part per selected page followed by the diagnostics JSON — never an image alone.
 - `src/tools/reference.rs` 67 — The two reference-reading tools.
 - `src/tools/schema.rs` 233 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
-- `src/tools/sources.rs` 105 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
-- `src/tools/validate.rs` 39 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
+- `src/tools/sources.rs` 111 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
+- `src/tools/validate.rs` 51 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
 ### `wasm` (L6) — 7 files / 1070 lines; tests 7 files / 1323 lines
 

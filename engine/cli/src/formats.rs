@@ -11,9 +11,11 @@ mod tests;
 
 use crate::args::FormatsArgs;
 use crate::error::CliError;
+use crate::source::read;
 use shojiku_authoring::fs::{load_locale_pack, resolve_locale_dir};
 use shojiku_authoring::{
-    InputLimits, PatternProbe, check_probe_count, format_catalog, load_template, resolve_locale_id,
+    Input, InputLimits, PatternProbe, check_probe_count, format_catalog, load_template,
+    resolve_locale_id,
 };
 use shojiku_core::Template;
 
@@ -23,11 +25,9 @@ fn read_template(args: &FormatsArgs) -> Result<Option<Template>, CliError> {
     let Some(path) = args.templates.as_ref() else {
         return Ok(None);
     };
-    let src = std::fs::read_to_string(path).map_err(|source| CliError::Io {
-        path: path.clone(),
-        source,
-    })?;
-    Ok(Some(load_template(&src, &InputLimits::default())?))
+    let limits = InputLimits::default();
+    let src = read(path, Input::Template, &limits)?;
+    Ok(Some(load_template(&src, &limits)?))
 }
 
 /// Parses one `--probe` value: `<type>:<pattern>`.

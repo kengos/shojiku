@@ -282,3 +282,36 @@ fn a_labeled_enum_entry_without_its_label_in_an_aliased_list_says_its_line() {
         )
     );
 }
+
+#[test]
+fn a_size_a_host_compared_before_the_read_is_refused_as_the_parse_refuses_it() {
+    let input = " ".repeat(16_777_217);
+    for (document, parsed) in [
+        (Input::Template, parse_template(&input).map(|_| ())),
+        (Input::Definitions, parse_definitions(&input).map(|_| ())),
+        (Input::Params, parse_params(&input).map(|_| ())),
+    ] {
+        let compared = CoreError::too_large(document, Some(16_777_217), 16_777_216);
+        let parsed = parsed.expect_err("over the size limit");
+        assert_eq!(format!("{compared:?}"), format!("{parsed:?}"));
+    }
+}
+
+#[test]
+fn a_stream_over_the_size_limit_gives_no_size() {
+    let detail = "the input is over the 10-byte input cap";
+    let refused: Result<(), _> = Err(CoreError::too_large(Input::Params, None, 10));
+    assert_eq!(
+        refusal(refused),
+        (
+            format!("params is over a limit: {detail}"),
+            json!([
+                "parse_error",
+                "error",
+                null,
+                { "what": "params", "path": "", "detail": detail },
+                format!("failed to parse params at ``: {detail}"),
+            ])
+        )
+    );
+}

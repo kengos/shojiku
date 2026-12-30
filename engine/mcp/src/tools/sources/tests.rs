@@ -5,6 +5,11 @@
 use super::*;
 use serde_json::json;
 
+/// Reads `source` as a template under the default limits.
+fn read(source: &Source) -> Result<String, ToolFailure> {
+    source.read(Input::Template, &InputLimits::default())
+}
+
 fn err(arguments: &Value, key: &str) -> String {
     let Err((code, message)) = opt_source(arguments, key) else {
         panic!("expected invalid params");
@@ -75,7 +80,7 @@ fn an_inline_source_is_accepted_up_to_the_cap_and_refused_past_it() {
     // The admitted maximum still parses...
     let at_cap = "x".repeat(MAX_INLINE_BYTES);
     let source = some_source(&json!({ "template": at_cap }), "template");
-    let Ok(text) = source.read() else { panic!("expected inline text") };
+    let Ok(text) = read(&source) else { panic!("expected inline text") };
     assert_eq!(text.len(), MAX_INLINE_BYTES);
 
     // ...one byte more is refused, naming the cap and the fallback form.
@@ -99,7 +104,7 @@ fn the_oversize_refusal_never_echoes_the_payload() {
 fn a_path_source_reads_the_file_and_carries_its_directory() {
     let path = crate::test_support::temp_file("sources-read.yml", "page: {}\n");
     let source = some_source(&json!({ "templatePath": path.clone() }), "template");
-    let Ok(text) = source.read() else { panic!("expected the file's text") };
+    let Ok(text) = read(&source) else { panic!("expected the file's text") };
     assert_eq!(text, "page: {}\n");
     assert_eq!(
         source.dir(),
@@ -115,13 +120,13 @@ fn a_path_source_reads_the_file_and_carries_its_directory() {
 #[test]
 fn an_unreadable_path_fails_in_band_with_the_clipped_path() {
     let source = Source::Path(PathBuf::from("/no/such/file.yml"));
-    let Err(ToolFailure::Message(message)) = source.read() else {
+    let Err(ToolFailure::Message(message)) = read(&source) else {
         panic!("expected a message failure");
     };
     assert!(message.contains("/no/such/file.yml"), "{message}");
 
     let hostile = Source::Path(PathBuf::from(format!("/tmp/{}\u{7}", "p".repeat(400))));
-    let Err(ToolFailure::Message(message)) = hostile.read() else {
+    let Err(ToolFailure::Message(message)) = read(&hostile) else {
         panic!("expected a message failure");
     };
     assert!(
@@ -144,28 +149,49 @@ fn scratch(name: &str) -> PathBuf {
 }
 
 fn read_failure(path: &Path) -> String {
-    let Err(ToolFailure::Message(message)) = Source::Path(path.to_path_buf()).read() else {
+    let Err(ToolFailure::Message(message)) = read(&Source::Path(path.to_path_buf())) else {
         panic!("expected a refusal for {}", path.display());
     };
     message
 }
 
 #[test]
-fn a_path_source_over_the_input_cap_is_refused_naming_the_path_and_the_cap() {
-    let cap = shojiku_core::MAX_INPUT_BYTES;
+fn a_path_source_over_the_limit_is_the_diagnostic_of_its_document() {
     let big = scratch("oversize").join("big-template.yml");
     // Sparse, so the case costs no disk: refused from its recorded size.
     let file = std::fs::File::create(&big).expect("create");
-    file.set_len(cap as u64 + 1).expect("set_len");
-    let message = read_failure(&big);
-    assert!(message.contains("big-template.yml"), "{message}");
-    assert!(message.contains(&cap.to_string()), "{message}");
+    file.set_len(16_777_217).expect("set_len");
+    let source = Source::Path(big);
+    for (input, what) in [
+        (Input::Template, "template"),
+        (Input::Definitions, "definitions"),
+        (Input::Params, "params"),
+    ] {
+        let Err(ToolFailure::Diagnostics(diags)) = source.read(input, &InputLimits::default())
+        else {
+            panic!("expected diagnostics for {what}");
+        };
+        crate::test_support::assert_too_large(serde_json::to_value(&diags).expect("json"), what);
+    }
 
-    // Positive control: the same file at the cap is read whole, so inline
+    // Positive control: the same file at the limit is read whole, so inline
     // and path sources meet the one engine door.
-    file.set_len(cap as u64).expect("set_len");
-    let Ok(text) = Source::Path(big).read() else { panic!("expected the file at the cap") };
-    assert_eq!(text.len(), cap);
+    file.set_len(16_777_216).expect("set_len");
+    let Ok(text) = read(&source) else { panic!("expected the file at the limit") };
+    assert_eq!(text.len(), 16_777_216);
+}
+
+#[test]
+fn a_path_source_is_held_to_the_limits_it_is_given() {
+    let path = crate::test_support::temp_file("sources-ten.yml", "0123456789a");
+    let source = Source::Path(PathBuf::from(path));
+    let limits = shojiku_authoring::Limits::from_pairs([("maxParamsBytes", 10)]);
+    let limits = limits.expect("limits").input;
+    assert!(source.read(Input::Template, &limits).is_ok());
+    assert!(matches!(
+        source.read(Input::Params, &limits),
+        Err(ToolFailure::Diagnostics(_))
+    ));
 }
 
 #[test]
@@ -191,7 +217,7 @@ fn a_fifo_or_an_endless_device_path_source_is_refused_without_blocking() {
     // A symlink to an endless device: read whole, it never ends.
     let zero = dir.join("template.yml");
     std::os::unix::fs::symlink("/dev/zero", &zero).expect("symlink");
-    for path in [fifo, zero] {
+    for path in [zero, fifo] {
         let message = read_failure(&path);
         assert!(message.contains("not a regular file"), "{message}");
     }

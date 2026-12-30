@@ -64,6 +64,12 @@ false`), no clap.
   order, or every value in effect) is worked out from the pairs and
   `Limits::specs()` alone and compared with the engine's, which must also
   agree with `from_pairs` and echo a key bounded.
+- `fs/source.rs` — `read_source`, how both FS hosts read the file of a
+  template, definitions or params: never past `InputLimits::bytes(input)`
+  (recorded size of a regular file, else `take(most + 1)`), over it the
+  `CoreError` of the parse (`CoreError::too_large`). `Pipes::Read` (CLI) reads
+  `/dev/stdin` and FIFOs; `Pipes::Refuse` (MCP) opens regular files only. A
+  pack file goes through the formatter's `read_pack_file` instead.
 - `fs.rs` — the FS pack discovery both FS hosts share:
   `resolve_font_dirs`/`resolve_locale_dir` (flags > env > `./packs/*`),
   `primary_font_dir` (the dir a NEW pack is created in — the same
@@ -550,6 +556,9 @@ so layout/render/sign/verify stay socket-free.
   `FontStore::load_from_specs`; the all-present fast path skips fetch
   entirely), then `authoring::prepare` + `render_pdf` composition;
   `report_fetched` prints one stderr notice per downloaded face.
+- `source.rs` — `read`: `authoring::fs::read_source` with pipes read, and its
+  errors as `CliError::Io` / `Core`. `run_validate` prints a `Core` one as the
+  diagnostic.
 - `sign.rs` — `run_sign` over `shojiku_signing::sign_document`. The
   passphrase is asked for ONLY after the signing crate reports the key
   needs one, so an unencrypted key never prompts and a script never blocks
@@ -703,11 +712,12 @@ host over authoring.
   unambiguous), said in both descriptors, pinned in both directions by
   `tools/reference/tests.rs`. `tools/sources.rs` — `Source` Path|Inline (`<name>`
   XOR `<name>Path`, `MAX_INLINE_BYTES` per-argument cap). A path source is
-  read through the formatter's bounded `read_pack_file` (regular file after
-  symlinks, `take(cap + 1)` under `shojiku_core::MAX_INPUT_BYTES`), never
+  read through `authoring::fs::read_source` with `Pipes::Refuse`, never
   `read_to_string`: `/dev/zero` or a FIFO is refused in-band as a
-  `ToolFailure` naming the clipped path, not read without end or left
-  blocking the stdio loop.
+  `ToolFailure::Message` naming the clipped path, not read without end or left
+  blocking the stdio loop. A file over its size limit is
+  `ToolFailure::Diagnostics`, which `validate` answers with `isError: false`
+  and `format_catalog` beside the locale's catalog.
   `tools/assets.rs` — `AssetArgs` → `AssetPolicy` + root (capped id
   lists). `tools/pipeline.rs` — args → `prepare_from` (validation gate
   BEFORE pack/font loading — CLI-parity precedence). Per-tool impls in

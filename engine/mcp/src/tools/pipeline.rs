@@ -11,14 +11,15 @@ use crate::rpc::INVALID_PARAMS;
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, Limits, PrepareCtx, Prepared, load_sources, parse_failure, prepare,
+    AssetsInput, Input, Limits, PrepareCtx, Prepared, load_sources, parse_failure, prepare,
     resolve_locale_id,
 };
 use shojiku_diagnostics::Diagnostics;
 use shojiku_layout::FontStore;
 
-/// In-band tool failure, answered with `isError: true`: a plain message,
-/// or the diagnostics.
+/// In-band tool failure: a plain message, or the diagnostics. `validate` and
+/// `format_catalog` report diagnostics anyway, so to them only the message is
+/// an error (`isError: true`).
 pub(crate) enum ToolFailure {
     Message(String),
     Diagnostics(Diagnostics),
@@ -76,11 +77,11 @@ pub(crate) fn prepare_from(
 ) -> Result<PreparedDoc, ToolFailure> {
     let limits = Limits::default();
     let defs = match &call.definitions {
-        Some(source) => Some(source.read()?),
+        Some(source) => Some(source.read(Input::Definitions, &limits.input)?),
         None => None,
     };
-    let template = call.template.read()?;
-    let params = call.params.read()?;
+    let template = call.template.read(Input::Template, &limits.input)?;
+    let params = call.params.read(Input::Params, &limits.input)?;
     let sources = load_sources(defs.as_deref(), &template, &params, &limits.input)
         .map_err(|err| ToolFailure::Diagnostics(parse_failure(&err)))?;
     // Gate validation errors before touching locale/font packs: a broken

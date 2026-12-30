@@ -81,3 +81,31 @@ pub(crate) fn diag_items(part: &Value) -> Value {
     assert!(diags["items"].is_array(), "expected diagnostics: {diags}");
     diags["items"].clone()
 }
+
+/// Writes a file of one byte over the default size limit of a document, and
+/// returns its path string. Sparse: it takes no disk. The caller removes it.
+pub(crate) fn oversize_file(name: &str) -> String {
+    let path = std::env::temp_dir().join(format!("shojiku-mcp-{}-{name}", std::process::id()));
+    let file = std::fs::File::create(&path).expect("create");
+    file.set_len(16_777_217).expect("set_len");
+    path_arg(path)
+}
+
+/// Asserts that `diags`, a diagnostics JSON, is the one refusal of `what` for
+/// the size of [`oversize_file`].
+pub(crate) fn assert_too_large(mut diags: Value, what: &str) {
+    // The engine's source line, which moves with the code.
+    let origin = diags["items"][0]
+        .as_object_mut()
+        .and_then(|item| item.remove("origin"));
+    assert!(origin.is_some(), "{diags}");
+    let detail = "the input is 16777217 bytes, over the 16777216-byte input cap";
+    let expected = json!({ "items": [{
+        "code": "parse_error",
+        "category": "parse",
+        "severity": "error",
+        "message": format!("failed to parse {what} at ``: {detail}"),
+        "args": { "what": what, "path": "", "detail": detail },
+    }] });
+    assert_eq!(diags, expected);
+}
