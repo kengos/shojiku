@@ -374,6 +374,26 @@ describe('the switches over a real document', () => {
     expect(editor.undo()).toBe(false);
   });
 
+  it('to flow: the region is written under a null `box:`, whose comment stays', () => {
+    const body = (type: string, box: string[], y: string) =>
+      [
+        'page: { size: A4, margin: 25 }',
+        'sections:',
+        '  body:',
+        `    type: ${type}`,
+        ...box.map((line) => `    ${line}`),
+        '    items:',
+        '      - type: text',
+        `        box: { x: 0${y} }`,
+        '',
+      ].join('\n');
+    const editor = Editor.create(body('absolute', ['box: ~ # keep'], ', y: 74'));
+    expect(editor.applyAll(toFlowOps((p) => editor.read(p)) as Op[]).ok).toBe(true);
+    expect(editor.text()).toBe(
+      body('flow', ['box:', '  # keep', '  x: 0', '  y: 74', '  w: 100%', '  h: 717.89'], ''),
+    );
+  });
+
   it('to fixed position, and a band delete: one undo restores each whole', () => {
     const editor = Editor.create(
       [

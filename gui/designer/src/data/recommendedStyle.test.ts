@@ -14,14 +14,16 @@ const bag = (value: string) =>
 const NONE = 'type: object\nproperties:\n  total:\n    type: number # the amount\n';
 
 describe('readRecommended', () => {
-  it('reads an absent bag as an empty map', () => {
-    expect(readRecommended(NONE, AT)).toEqual({
-      kind: 'map',
-      textAlign: '',
-      fontWeight: '',
-      others: [],
-      keys: [],
-    });
+  it('reads an absent or a null bag as an empty map', () => {
+    for (const text of [NONE, bag('~'), bag('')]) {
+      expect(readRecommended(text, AT), text).toEqual({
+        kind: 'map',
+        textAlign: '',
+        fontWeight: '',
+        others: [],
+        keys: [],
+      });
+    }
   });
 
   it('reads the two keys and lists the others in authored order', () => {
@@ -34,8 +36,8 @@ describe('readRecommended', () => {
     });
   });
 
-  it('reads a scalar, a list or a null bag as unreadable', () => {
-    for (const value of ['right', '[ a ]', '~']) {
+  it('reads a scalar or a list bag as unreadable', () => {
+    for (const value of ['right', '0', 'false', '""', '[ a ]']) {
       expect(readRecommended(bag(value), AT).kind, value).toBe('unreadable');
     }
   });
@@ -57,6 +59,13 @@ describe('textAlignOp / boldOp', () => {
     expect(applyDefinitionOps(NONE, [textAlignOp(AT, read, 'right') as Op])).toContain(
       'recommendedStyle:\n      textAlign: right',
     );
+  });
+
+  it('writes under a null bag, and keeps its comment', () => {
+    const text = bag('~ # c');
+    expect(
+      applyDefinitionOps(text, [textAlignOp(AT, readRecommended(text, AT), 'right') as Op]),
+    ).toBe(`${bag('').trimEnd()}\n      # c\n      textAlign: right\n`);
   });
 
   it('merges into a bag with other keys, keeping them on set and on clear', () => {

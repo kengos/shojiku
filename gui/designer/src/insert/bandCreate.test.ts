@@ -103,11 +103,18 @@ describe('bandExists', () => {
   });
 
   it('reads a NON-MAP band as present rather than overwriting authored content', () => {
-    const editor = editorOver(
-      'version: 0.1.0\nsections:\n  body:\n    type: flow\n    items: []\n  footer: 3\n',
-    );
-    expect(bandExists(reader(editor), 'footer')).toBe(true);
-    expect(bandActivateOps(reader(editor), 'footer')).toEqual([]);
+    for (const value of ['3', '0', 'false', '""', '[]']) {
+      const editor = editorOver(
+        `version: 0.1.0\nsections:\n  body:\n    type: flow\n    items: []\n  footer: ${value}\n`,
+      );
+      expect(bandExists(reader(editor), 'footer'), value).toBe(true);
+      expect(bandActivateOps(reader(editor), 'footer'), value).toEqual([]);
+    }
+  });
+
+  it('reads a null band as absent, as the engine does', () => {
+    const editor = editorOver('sections:\n  body:\n    type: flow\n  footer: ~\n');
+    expect(bandExists(reader(editor), 'footer')).toBe(false);
   });
 });
 
@@ -120,6 +127,28 @@ describe('bandActivateOps', () => {
   it('authors NOTHING when the band already exists (no op, so no undo step)', () => {
     const editor = editorOver(WITH_FOOTER);
     expect(bandActivateOps(reader(editor), 'footer')).toEqual([]);
+  });
+});
+
+describe('a band whose value is null', () => {
+  const sections = (...footer: string[]) =>
+    ['sections:', ...footer, 'body:', '  type: flow', '  items: []'].join('\n  ').concat('\n');
+
+  it('is created in its place with its comment, and can be edited and filled', () => {
+    const source = sections('footer: ~ # later');
+    const editor = editorOver(source);
+    const select = vi.fn();
+    activateBand('footer', reader(editor), (ops) => editor.applyAll(ops), select);
+    const band = ['footer:', '  # later', '  repeat: every_page', '  height: 40', '  items: []'];
+    expect(editor.text()).toBe(sections(...band));
+    expect(select).toHaveBeenCalledWith('sections.footer');
+
+    const path = 'sections.footer';
+    expect(editor.apply({ op: 'setScalar', path, keys: ['height'], value: 60 }).ok).toBe(true);
+    expect(resolveInsertTarget(reader(editor), path).path).toBe('sections.footer.items');
+    editor.undo();
+    editor.undo();
+    expect(editor.text()).toBe(source);
   });
 });
 

@@ -158,6 +158,26 @@ describe('textMarkPresenceOps', () => {
     ]);
   });
 
+  it('binding keeps the comment of a null `mark:`, and of a null `data:` in it', () => {
+    const lines = (...text: string[]) => ['type: text', ...text].join('\n        ');
+    const bound = lines('mark:', '  # why', '  data:', '    key: ""');
+    const nullMark = editorOf(lines('mark: ~ # why'));
+    batch(nullMark, textMarkPresenceOps(PATH, view(nullMark), 'bound'));
+    expect(nullMark.text()).toBe(doc(bound));
+
+    const nullData = editorOf(lines('mark:', '  data: ~ # why'));
+    batch(nullData, textMarkPresenceOps(PATH, view(nullData), 'bound'));
+    expect(nullData.text()).toBe(doc(lines('mark:', '  data:', '    # why', '    key: ""')));
+  });
+
+  it('unbinding keeps the clearance and outline', () => {
+    const editor = editorOf(
+      '{ type: text, text: 猫, mark: { data: { key: pay }, padding: 3, style: { borderWidth: 2 } } }',
+    );
+    batch(editor, textMarkPresenceOps(PATH, view(editor), 'always'));
+    expect(editor.read(MARK)).toEqual({ padding: 3, style: { borderWidth: 2 } });
+  });
+
   it('unbinding keeps the circle: `mark: {}` is what is left', () => {
     const editor = editorOf(start.bound);
     batch(editor, textMarkPresenceOps(PATH, view(editor), 'always'));

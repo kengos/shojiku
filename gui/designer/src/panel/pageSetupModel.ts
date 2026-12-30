@@ -39,7 +39,8 @@ interface Dims {
  * placement, the named→custom switch, `pageSummary` and `orientedDimensions`
  * read it.
  * `hasSizeKey`/`hasOrientation` drive the switch ops (a removeKey must not run
- * on an absent key). */
+ * on an absent key). A null `size` is no value to remove: the dimensions are
+ * written under it, so `hasSizeKey` is false. */
 export type PageView =
   | {
       readonly mode: 'named';
@@ -125,7 +126,7 @@ function orientationOf(raw: unknown): Orientation {
 export function readPageView(raw: unknown): PageView {
   const page = record(raw);
   const sizeRaw = page?.size;
-  const hasSizeKey = sizeRaw !== undefined;
+  const hasSizeKey = sizeRaw != null;
   const hasOrientation = page?.orientation !== undefined;
   const sizeMap = record(sizeRaw);
   if (sizeMap !== undefined) {

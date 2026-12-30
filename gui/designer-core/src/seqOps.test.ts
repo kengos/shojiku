@@ -481,6 +481,77 @@ describe('insertItem block-style first insert', () => {
   });
 });
 
+describe('insertItem into a key whose value is null', () => {
+  const INSERT: Op = { op: 'insertItem', path: 'b.items', index: 0, value: { type: 'text' } };
+
+  it.each<[string, string, string]>([
+    [
+      'a comment beside `~`',
+      'b:\n  items: ~ # c\n  z: 1\n',
+      'b:\n  items:\n    # c\n    - type: text\n  z: 1\n',
+    ],
+    [
+      'comments beside and under nothing',
+      'b:\n  items: # c\n    # d\n  z: 1\n',
+      'b:\n  items:\n    # c\n    # d\n    - type: text\n  z: 1\n',
+    ],
+    ['a flow map', 'b: { items: ~ }\n', 'b: { items: [ { type: text } ] }\n'],
+    [
+      'an anchor no alias uses, which goes',
+      'b:\n  items: &i ~\n',
+      'b:\n  items:\n    - type: text\n',
+    ],
+  ])('creates the list there: %s', (_name, source, expected) => {
+    const out = apply(source, INSERT);
+    expect(out).toBe(expected);
+    expect(String(parseTemplate(out))).toBe(out);
+  });
+
+  it('creates the list at the document root', () => {
+    const out = apply('items: ~ # c\nz: 1\n', { ...INSERT, path: 'items' });
+    expect(out).toBe('items:\n  # c\n  - type: text\nz: 1\n');
+    expect(String(parseTemplate(out))).toBe(out);
+  });
+
+  it('leaves no blank line above a commented item moved to the top of the new list', () => {
+    // The null had no comment, so the list has none: an empty one would be written
+    // as a blank line above the comment the moved item brings.
+    const doc = parseTemplate('a:\n  - type: rect\n  # mine\n  - type: line\nb:\n  items: ~\n');
+    expect(applyOp(doc, INSERT).ok).toBe(true);
+    const move: Op = { op: 'moveItem', path: 'a', from: 1, to: 0, toPath: 'b.items' };
+    expect(applyOp(doc, move).ok).toBe(true);
+    expect(String(doc)).toBe(
+      'a:\n  - type: rect\nb:\n  items:\n    # mine\n    - type: line\n    - type: text\n',
+    );
+  });
+
+  it.each<[string, string, string, Op]>([
+    ['aliased', 'an alias elsewhere uses the anchor', 'b:\n  items: &i ~ # c\n  z: *i\n', INSERT],
+    ['aliased', 'the key holds an alias of a null', 'a: &i ~\nb:\n  items: *i\n', INSERT],
+    [
+      'index_out_of_range',
+      'an index past the end',
+      'b:\n  items: ~ # c\n',
+      { ...INSERT, index: 1 },
+    ],
+    [
+      'not_a_seq',
+      'a null list element',
+      'b:\n  items:\n    - ~\n',
+      { ...INSERT, path: 'b.items[0]' },
+    ],
+    ['not_a_seq', 'an empty string', 'b:\n  items: ""\n', INSERT],
+    ['not_a_seq', '0', 'b:\n  items: 0\n', INSERT],
+    ['not_a_seq', 'false', 'b:\n  items: false\n', INSERT],
+    ['path_not_found', 'the parent is null', 'b: ~ # c\n', INSERT],
+  ])('refuses with %s, changing nothing: %s', (code, _name, source, op) => {
+    const doc = parseTemplate(source);
+    const result = applyOp(doc, op);
+    expect(result.ok === false && result.error.code).toBe(code);
+    expect(String(doc)).toBe(source);
+  });
+});
+
 describe('removeItem', () => {
   it('removes a middle item, preserving the others byte-for-byte', () => {
     const out = apply(FIXTURE, { op: 'removeItem', path: 'sections.body.items', index: 1 });

@@ -92,7 +92,7 @@ daily users. Consequences:
   and labels, and drops the picks the list makes the engine refuse.
   `recommendedStyle` is written two keys at a time (`textAlign`, `fontWeight:
   bold`), MERGED into the bag so a hand-written key survives; a bag that is
-  not a map is reported and never written.
+  neither a map nor null is reported and never written.
   **Renaming a data name** rewrites, as ONE action, every reference this
   template makes to it (one template undo step; the census is the engine's
   own validate walks plus the column / header-group labels layout
@@ -1306,6 +1306,17 @@ Decisions made and recorded here:
   would rewrite large templates (the layout-showcase preset by ~950 lines) on
   the first write. The form it emits is a fixed point:
   `serializeTemplate(parseTemplate(s)) === s` once `s` is canonical.
+- **A null counts as a missing key where an op creates.** Where an op creates
+  what its address lacks (the maps on the way to its last key, or the list
+  `insertItem` adds to), a key written `~`, `null` or with nothing after it
+  counts as a key that is not there: the op puts the map or list in its place,
+  the key keeps its position and its comments, and the op is refused (`aliased`)
+  only when an alias elsewhere uses the null's anchor. Any other value that is no
+  map or list is refused as before. Where `putValue` writes a map or a list that
+  has an entry over such a null at its last key, what it writes takes the null's
+  comments in the same way, before its first entry. An empty map or list, a
+  scalar, and the flow list `setStrings` writes replace the null with its
+  comments, as before.
 - **Bundled presets are stored at that fixed point**, so a template-engineer's
   first-edit diff shows only the keys they touched (the adoption gate). This
   is enforced permanently, not once: `pnpm --filter @shojiku/designer-core

@@ -3,6 +3,7 @@
 // untouched), one expanding batch over the all-sides number, and a refusal for
 // anything the wire rejects.
 
+import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   EDGE_SIDES,
@@ -93,6 +94,14 @@ describe('edgeSideOps', () => {
         { op: 'putValue', path: P, keys: ['box', 'padding'], value: { left: '5%' } },
       ]);
     }
+  });
+
+  it('keeps the comment of a null padding', () => {
+    const editor = Editor.create('t:\n  box:\n    padding: ~ # c\n    w: 9\n');
+    const view = readEdge(editor.read('t'), 'padding');
+    const ops = edgeSideOps('t', 'padding', view, 'top', '4', PADDING) as Op[];
+    expect(editor.applyAll(ops).ok).toBe(true);
+    expect(editor.text()).toBe('t:\n  box:\n    padding:\n      # c\n      top: 4\n    w: 9\n');
   });
 
   it('clears one side, and the whole key with the last one', () => {
@@ -227,5 +236,6 @@ describe('uniformSteppable', () => {
     expect(uniformSteppable(readEdge(node(6), 'padding'))).toBe(true);
     expect(uniformSteppable(readEdge(node({ top: 6 }), 'padding'))).toBe(false);
     expect(uniformSteppable(readEdge(node('6mm'), 'padding'))).toBe(false);
+    expect(uniformSteppable(readEdge(node(null), 'padding'))).toBe(false);
   });
 });

@@ -22,6 +22,15 @@ describe('edgeOps / presetOps author the simplest wire form', () => {
     ]);
   });
 
+  it('(a2) a null → one edge on in its place, and its comment stays', () => {
+    const editor = Editor.create('t:\n  style:\n    borderWidth: ~ # c\n    color: red\n');
+    const read: ReadFn = (path) => editor.read(path);
+    expect(editor.applyAll(edgeOps('t', readBorder(read, 't'), 'top', PEN)).ok).toBe(true);
+    expect(editor.text()).toBe(
+      't:\n  style:\n    borderWidth:\n      # c\n      top: 1\n    color: red\n',
+    );
+  });
+
   it('(b) three sides → the fourth collapses to a scalar', () => {
     const v = readBorder(
       reader({ type: 'text', style: { borderWidth: { top: 1, right: 1, bottom: 1 } } }),

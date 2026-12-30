@@ -43,6 +43,8 @@ export interface MarginView {
   /** Each side's authored value verbatim; an unset side reads `"0"` (the wire
    * treats an unset per-side entry as 0, not the all-sides default). */
   readonly sides: Sides;
+  /** Whether a value stands at `page.margin`. A null is none: the sides are
+   * written under it, so a write has nothing to drop first. */
   readonly hasMarginKey: boolean;
   /** The wire form currently under `page.margin` — drives the per-side edit op
    * (a `map` takes a single-side set; anything else materializes the full map).
@@ -71,7 +73,7 @@ function uniformSides(value: string): Sides {
 export function readMarginView(pageRaw: unknown): MarginView {
   const page = record(pageRaw);
   const raw = page?.margin;
-  const hasMarginKey = raw !== undefined;
+  const hasMarginKey = raw != null;
   if (typeof raw === 'number' && Number.isFinite(raw)) {
     const value = String(raw);
     return {
@@ -100,7 +102,7 @@ export function readMarginView(pageRaw: unknown): MarginView {
     uniform: defaultMargin(),
     sides: uniformSides(defaultMargin()),
     hasMarginKey,
-    backing: hasMarginKey ? 'unknown' : 'none',
+    backing: raw === undefined ? 'none' : 'unknown',
   };
 }
 

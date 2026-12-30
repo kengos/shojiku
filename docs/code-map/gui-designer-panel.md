@@ -381,8 +381,9 @@ read side, never the reverse.
   entry removes the axis, and the last axis removes `offset` (never
   `offset: {}`). The reader keeps a present-but-unreadable value (`"2mm"`,
   `offset: 5`) apart from absent so it can be shown and replaced; a bare
-  `offset:` is NOT one of them — the engine reads it as no shift — but, like
-  any non-map offset, it is replaced whole in one batch on the first write.
+  `offset:` is NOT one of them — the engine reads it as no shift, and an axis is
+  written under it. Any other non-map offset is replaced whole in one batch on
+  the first write.
   A numeral `canvas/lengths.plainNumeral` cannot spell is refused. ▲▼ step by
   the canvas grid (1pt when off) through the same builder, so a step onto 0 removes too.
 - `panel/BorderEditor.tsx` — the Excel-style border editor shared by the
@@ -1732,7 +1733,8 @@ presence is not a text binding.
   the required `key` first), `readDeclarations`, `usesOf` (the `{name}` count
   through `parseSegments`), `suggestedName` / `nameProblem` (the charset is a
   `chipWire` round trip, never a regex), `addDeclarationOp` (an entry in
-  the map, or the whole map where `bindings:` holds none — `~` included) and
+  the map, or the whole map where `bindings:` holds none; over a null the op
+  keeps the comments there) and
   `deleteDeclarationOp` (the whole entry, the map with the last one — never
   `key` alone).
 - `panel/ColumnForm.tsx` — the single-column form a canvas click on a
@@ -1874,7 +1876,8 @@ columns, over a pure read model and a pure op module:
   verbatim with the ▲▼ disabled and the field's own hint
   (`panel.tableSettings.relativeHeight` — not the shared `stepper.relativeUnit`,
   whose "type it instead" this field would refuse); `applyRowMode` is the mode
-  pick, exported so its re-pick guard is pinned below the UI.
+  pick, exported so its re-pick guard is pinned below the UI. `TableRowHeights.test.tsx`
+  = the fields over a `header:` or `row:` whose value is null.
 - `panel/TablePageFields.tsx` — `pageMode`: `flow` when the table sits DIRECTLY
   in the flow body (`insertTargetOwner` on its parent list), `bounded`
   elsewhere, `null` when the panel cannot tell (no list entry, or a parent read
@@ -2106,7 +2109,8 @@ conditional rules the next section owns).
   waits on `panel/IdClearConfirm.tsx` (a modal — the destructive-confirm
   placement rule), which removes the id only. Uncontrolled input reseeded by a
   value+nonce key on every committing blur; Enter blurs, IME-guarded. A
-  non-string authored id is shown as written, read-only, never overwritten.
+  null id reads as unset. Any other non-string id is shown as written, read-only,
+  never overwritten.
 - `panel/VisibilitySection.tsx` — an item's `visible:` presence binding,
   rendered OUTSIDE the content/decoration/placement tabs because it applies to
   every item type and is none of those concerns — and BELOW them, because it is
@@ -2241,7 +2245,7 @@ conditional rules the next section owns).
     reassurance surface may not guess.
   - `panel/pageSetupOps.ts` — the WRITE side, every key a literal path:
     `selectSizeOp` (named→custom clears orientation+size in one batch so
-    no `orientation_ignored` lingers)/`orientationOp`/`customDimOp`/
+    no `orientation_ignored` lingers; a null `size` stays and is written under)/`orientationOp`/`customDimOp`/
     `customUnitOps`, plus the ▲▼ pair `canStepDimension`/`stepCustomDimOp` —
     which steps by one of the DISPLAYED unit (the numerals and the unit select
     share it, so a point-sized step would be invisible under `mm` and enormous
@@ -2272,7 +2276,7 @@ conditional rules the next section owns).
   `<input type="number">` gave them before the stepper absorbed them.
 - `panel/marginModel.ts` — pure page-margin model (`readMarginView`
   uniform/perSide, any other node shown as the uniform default; mode-switch
-  ops seed all four sides;
+  ops seed all four sides, under a null `margin` without dropping it first;
   per-side values carried VERBATIM, no unit conversion). The uniform ▲▼ pair
   (`canStepUniformMargin`/`stepUniformMarginOp`) steps by a POINT and
   re-authors through `uniformMarginOp` rather than through the shared

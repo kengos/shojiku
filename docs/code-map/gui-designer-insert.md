@@ -281,7 +281,8 @@ result LANDS:
   `BAND_NAMES`, `BAND_LABEL_KEYS` (ONE catalog key per band, shared by
   the insert menu, the layer tree and the panel heading — the
   `TYPE_LABEL_KEYS` precedent), `bandPath`/`bandFromPath` (exact match,
-  so a path INSIDE a band is not one), `bandExists` (a non-map band
+  so a path INSIDE a band is not one), `bandExists` (a null band reads as
+  absent, as in the engine; any other non-map band
   reads as PRESENT — overwriting it would destroy authored content),
   `bandCreateOp` (ONE `putValue` of exactly `{repeat, height, items}` —
   `Band` is `deny_unknown_fields`, and two of the three are
@@ -925,7 +926,7 @@ the panes never import each other.
   spellings as id suggestions; a read-only host gets no controls and no
   empty list.
 - `data/recommendedStyle.ts` — the hints for other tools: `readRecommended`
-  (a map, or `unreadable` for a scalar / list / null bag), `textAlignOp` /
+  (a map, or `unreadable` for a scalar / list bag; a null one reads as unset), `textAlignOp` /
   `boldOp` MERGE into the bag (other keys kept; clearing the bag's last own
   key removes the bag; an unreadable bag is never written), `BOLD`
   drift-pinned to the style enum; `readRowTitle` / `rowTitleOp`

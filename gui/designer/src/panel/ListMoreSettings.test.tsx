@@ -332,6 +332,17 @@ describe('adding a declaration', () => {
     expect(doc()).toBe(text);
   });
 
+  it('adds to a `bindings:` whose value is null, and keeps its comment', () => {
+    render(<Harness text={source('bindings: ~ # prices', 'text: "{name}"')} />);
+    fireEvent.click(toggle('Merge fields'));
+    fireEvent.click(screen.getByRole('button', { name: '+ Add a merge field' }));
+    addKey('unit_price');
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    expect(doc()).toBe(
+      source('bindings:', '  # prices', '  unit_price:', '    key: unit_price', 'text: "{name}"'),
+    );
+  });
+
   it('leaves a name the key cannot suggest empty, and keeps a typed name across a re-pick', () => {
     render(<Harness text={source('text: "{name}"')} />);
     fireEvent.click(toggle('Merge fields'));

@@ -1,3 +1,4 @@
+import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { readPageView } from './pageSetupModel';
 import {
@@ -41,6 +42,13 @@ describe('selectSizeOp', () => {
       { op: 'setScalar', keys: ['page', 'size', 'w'], value: '8.5in' },
       { op: 'setScalar', keys: ['page', 'size', 'h'], value: '11in' },
     ]);
+  });
+
+  it('writes under a null size, and keeps its comment', () => {
+    const editor = Editor.create('page:\n  size: ~ # paper\nz: 1\n');
+    const ops = selectSizeOp(readPageView(editor.read('page')), 'custom');
+    expect(editor.applyAll(ops).ok).toBe(true);
+    expect(editor.text()).toBe('page:\n  size:\n    # paper\n    w: 210mm\n    h: 297mm\nz: 1\n');
   });
 
   it('falls back to A4 dimensions when switching an unknown named size to custom', () => {

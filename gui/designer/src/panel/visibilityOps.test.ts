@@ -4,6 +4,7 @@
 // never serializes), and a repoint must reconcile a stale `equals` in the
 // same batch (one undo step).
 
+import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   addVisibleOp,
@@ -25,6 +26,18 @@ describe('adding and removing the binding', () => {
       keys: ['visible'],
       value: { key: '' },
     });
+  });
+
+  it('keeps the comment of a null `visible`', () => {
+    const editor = Editor.create('t:\n  visible: ~ # why\n  z: 1\n');
+    expect(editor.apply(addVisibleOp('t')).ok).toBe(true);
+    expect(editor.text()).toBe('t:\n  visible:\n    # why\n    key: ""\n  z: 1\n');
+  });
+
+  it('puts the map in place of an alias of a null', () => {
+    const editor = Editor.create('n: &n ~\nt:\n  visible: *n\n');
+    expect(editor.apply(addVisibleOp('t')).ok).toBe(true);
+    expect(editor.text()).toBe('n: &n ~\nt:\n  visible:\n    key: ""\n');
   });
 
   it('drops the whole key so the item draws unconditionally again', () => {

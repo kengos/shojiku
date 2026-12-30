@@ -99,7 +99,7 @@ describe('ops', () => {
   });
 
   it('writes the whole map where there is none to add to', () => {
-    for (const bindings of [undefined, null, 'x']) {
+    for (const bindings of [undefined, null, 'x', '', 0, false]) {
       expect(addDeclarationOp(P, 'price', 'unit_price', bindings)).toEqual({
         op: 'putValue',
         path: P,

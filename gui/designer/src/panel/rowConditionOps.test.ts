@@ -26,6 +26,24 @@ describe('op builders', () => {
     });
   });
 
+  it.each([
+    [
+      '`conditionalStyles:`',
+      ['row:', '  conditionalStyles: ~ # why'],
+      ['row:', '  conditionalStyles:', '    # why', '    - when:', '        key: ""'],
+    ],
+    [
+      '`row:`',
+      ['row: ~ # why'],
+      ['row:', '  # why', '  conditionalStyles:', '    - when:', '        key: ""'],
+    ],
+  ])('keeps the comment of a null %s through the FIRST rule', (_key, before, after) => {
+    const table = (lines: string[]) => ['t:', ...lines.map((l) => `  ${l}`), ''].join('\n');
+    const editor = Editor.create(table(before));
+    expect(editor.apply(addRuleOp('t', [])).ok).toBe(true);
+    expect(editor.text()).toBe(table(after));
+  });
+
   it('splices a later rule into the existing list', () => {
     expect(addRuleOp(TABLE, ONE)).toEqual({
       op: 'insertItem',

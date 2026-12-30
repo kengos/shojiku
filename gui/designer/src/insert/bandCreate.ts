@@ -56,13 +56,14 @@ export function bandFromPath(path: string): BandName | null {
   return BAND_NAMES.find((name) => bandPath(name) === path) ?? null;
 }
 
-/** Whether the document already authors this band. A band that is present but
- * not a map (a hostile document putting a scalar or a list at `sections.footer`)
+/** Whether the document already authors this band. The engine reads a null
+ * (`footer: ~`) as no band, and so does this. A band that is present but
+ * neither a map nor null (a hostile document putting a scalar or a list at `sections.footer`)
  * reads as PRESENT: it exists on the wire, so overwriting it would destroy
  * authored content, and the honest answer is to select it and let the panel
  * degrade. */
 export function bandExists(read: ReadFn, band: BandName): boolean {
-  return read(bandPath(band)) !== undefined;
+  return read(bandPath(band)) != null;
 }
 
 /** The one op that creates a band: exactly the three keys `Band` declares.

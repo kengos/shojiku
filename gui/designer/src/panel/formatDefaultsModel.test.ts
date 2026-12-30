@@ -1,3 +1,4 @@
+import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { FORMAT_DEFAULT_TYPES } from '../formats/model';
 import {
@@ -76,6 +77,15 @@ describe('formatDefaultPatternOp', () => {
       keys: ['defaults', 'formats', 'date', 'pattern'],
       value: 'yyyy',
     });
+  });
+
+  it('keeps the comment of a null slot', () => {
+    const editor = Editor.create('defaults:\n  formats:\n    date: ~ # c\n    number: n\n');
+    const { date } = readFormatDefaultsView(editor.read('defaults'));
+    expect(editor.apply(formatDefaultPatternOp('date', 'yyyy', date) as Op).ok).toBe(true);
+    expect(editor.text()).toBe(
+      'defaults:\n  formats:\n    date:\n      # c\n      pattern: yyyy\n    number: n\n',
+    );
   });
 
   it('replaces the whole value when switching arms — the wire union is untagged', () => {

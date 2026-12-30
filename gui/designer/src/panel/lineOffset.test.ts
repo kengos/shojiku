@@ -169,15 +169,33 @@ describe('lineOffsetOps — writes', () => {
     expect(toOf(editor)).toEqual({ item: 'r1', offset: { x: 4 } });
   });
 
-  it('replaces a bare `offset:` whole when a number is typed, and leaves it for a zero', () => {
+  it('writes under a bare `offset:` when a number is typed, and leaves it for a zero', () => {
     const editor = editorWith('{ item: r1, offset: ~ }');
     const view = readLineOffset((p) => editor.read(p), PATH, 'to');
     expect(lineOffsetOps(PATH, view, 'to', 'x', '0', true)).toEqual([]);
     expect(commit(editor, 'x', '4')).toEqual([
-      { op: 'removeKey', path: PATH, keys: ['to', 'offset'] },
       { op: 'setScalar', path: PATH, keys: ['to', 'offset', 'x'], value: 4 },
     ]);
     expect(toOf(editor)).toEqual({ item: 'r1', offset: { x: 4 } });
+  });
+
+  it('keeps the comment of a null `offset`, and the place of the key', () => {
+    const line = (...offset: string[]) =>
+      [
+        'sections:',
+        '  body:',
+        '    items:',
+        '      - type: rect',
+        '      - type: line',
+        '        to:',
+        ...offset.map((text) => `          ${text}`),
+        '          edge: top',
+        '          item: r1',
+        '',
+      ].join('\n');
+    const editor = Editor.create(line('offset: ~ # nudge'));
+    commit(editor, 'x', '4');
+    expect(editor.text()).toBe(line('offset:', '  # nudge', '  x: 4'));
   });
 
   it('refuses a magnitude that would print in exponent form', () => {
@@ -272,9 +290,8 @@ describe('stepLineOffsetOps', () => {
     ]);
   });
 
-  it('steps a bare `offset:` from 0, replacing the key', () => {
+  it('steps a bare `offset:` from 0, writing under the key', () => {
     expect(step({ item: 'r1', offset: null }, 1, 1)).toEqual([
-      { op: 'removeKey', path: PATH, keys: ['to', 'offset'] },
       { op: 'setScalar', path: PATH, keys: ['to', 'offset', 'x'], value: 1 },
     ]);
   });
