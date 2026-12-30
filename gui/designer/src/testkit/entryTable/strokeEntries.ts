@@ -3,7 +3,8 @@
 
 import { type Entry, ITEM, itemDocument } from './entry';
 
-/** A width in the style of the item in `item`, whose field is behind `open`. */
+/** A width in the style of the item in `item`, or in the one at `style` under it,
+ * whose field is behind `open`. */
 function stroke(
   key: string,
   field: string,
@@ -11,6 +12,7 @@ function stroke(
   open: readonly string[],
   input: string,
   keys: readonly string[],
+  style: readonly string[] = ['style'],
 ): Entry {
   return {
     key,
@@ -20,7 +22,7 @@ function stroke(
     select: ITEM,
     open,
     input,
-    at: { path: ITEM, keys: ['style', ...keys] },
+    at: { path: ITEM, keys: [...style, ...keys] },
   };
 }
 
@@ -57,6 +59,15 @@ export const STROKE_ENTRIES: readonly Entry[] = [
   stroke('Style.borderWidth', 'shape outline', '{ type: ellipse }', ['Style'], 'Line width', [
     'borderWidth',
   ]),
+  stroke(
+    'Style.borderWidth',
+    'outline of a circled text',
+    '{ type: text, text: a, mark: {} }',
+    [],
+    'Line width',
+    ['borderWidth'],
+    ['mark', 'style'],
+  ),
   stroke(
     'Style.borderWidth',
     'manuscript ruling',
