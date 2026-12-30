@@ -80,27 +80,32 @@ fn blank(atom: Atom) -> Atom {
     }
 }
 
-/// How much had been drawn before a hidden item was placed, per page.
+/// How much had been drawn before a hidden item was placed.
 ///
 /// The atom-returning arms can simply be [`blank`]ed, but the paginating
 /// ones (a split text block, a table, a `repeat`) push straight into the
 /// pages and hand back nothing — so hiding those needs a before/after
 /// mark rather than a value to transform.
+///
+/// Every arm writes to the page that is last when it starts and to the pages
+/// it opens, never to an earlier one, so the mark is of that page alone.
 pub(in crate::engine) struct DrawMark {
-    pages: Vec<(usize, usize)>,
+    /// The last page, by its index, and what it held.
+    page: usize,
+    items: usize,
+    boxes: usize,
     /// How many anchored items were deferred before this item was placed.
     /// A deferred item never rides the pages this mark brackets, so it is
     /// stamped from this count — see [`super::anchor`].
     anchors: usize,
 }
 
-/// Records the current draw state of every page.
+/// Records the current draw state of the last page.
 pub(in crate::engine) fn draw_mark(pages: &[PageBuild], anchors: usize) -> DrawMark {
     DrawMark {
-        pages: pages
-            .iter()
-            .map(|p| (p.items.len(), p.boxes.len()))
-            .collect(),
+        page: pages.len().saturating_sub(1),
+        items: pages.last().map_or(0, |page| page.items.len()),
+        boxes: pages.last().map_or(0, |page| page.boxes.len()),
         anchors,
     }
 }
@@ -119,17 +124,13 @@ pub(in crate::engine) fn blank_since(
     anchors: &mut [super::anchor::PendingAnchor],
 ) {
     stamp_anchors(anchors, mark.anchors);
-    for (index, page) in pages.iter_mut().enumerate() {
-        let (items, boxes) = mark.pages.get(index).copied().unwrap_or((0, 0));
+    // The marked page keeps what it held; the pages after it are the item's.
+    let held = std::iter::once((mark.items, mark.boxes)).chain(std::iter::repeat((0, 0)));
+    for (page, (items, boxes)) in pages.iter_mut().skip(mark.page).zip(held) {
         page.items.truncate(items);
         // Every write path into a page is a push/extend, so a page's box
-        // count cannot SHRINK between the mark and here. The clamp is
-        // defensive only — kept because indexing past the end would panic,
-        // and asserted so the assumption is checked in debug rather than
-        // merely believed.
-        debug_assert!(boxes <= page.boxes.len(), "a page's boxes cannot shrink");
-        let from = boxes.min(page.boxes.len());
-        for placed in &mut page.boxes[from..] {
+        // count cannot shrink below the mark; `skip` is total either way.
+        for placed in page.boxes.iter_mut().skip(boxes) {
             placed.hidden = true;
             placed.linked = false;
         }
