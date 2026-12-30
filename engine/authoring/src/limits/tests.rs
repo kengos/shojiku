@@ -4,7 +4,7 @@
 
 use super::*;
 use serde_json::json;
-use shojiku_core::OutOfRange;
+use shojiku_core::{Input, OutOfRange};
 use shojiku_diagnostics::Echo;
 use std::collections::BTreeSet;
 
@@ -31,6 +31,17 @@ fn the_list_of_limits_is_this_table() {
     assert_eq!(
         rows,
         [
+            ("maxTemplateBytes", 16_777_216, 4_294_967_295),
+            ("maxDefinitionsBytes", 16_777_216, 4_294_967_295),
+            ("maxParamsBytes", 16_777_216, 4_294_967_295),
+            ("maxInputDepth", 120, 120),
+            ("maxInputNodes", 4_000_000, 4_294_967_295),
+            ("maxInputAliasEvents", 100_000, 4_294_967_295),
+            ("maxSchemaDepth", 16, 16),
+            ("maxSchemaNodes", 4_096, 4_294_967_295),
+            ("maxSchemaEnumValues", 256, 4_294_967_295),
+            ("maxSchemaDisplayFormats", 256, 4_294_967_295),
+            ("maxSchemaKeyPathChars", 1_000, 4_294_967_295),
             ("maxPages", 500, 4_294_967_294),
             ("maxListEntries", 1_000, 4_294_967_295),
             ("maxImageBytes", 8_388_608, 2_147_483_647),
@@ -65,11 +76,15 @@ fn every_owner_is_listed_and_every_listed_limit_can_be_set() {
     // Taken apart without `..`: a crate bundled into `Limits` does not
     // compile here until its table is counted.
     let Limits {
+        input: _,
         layout: _,
         image: _,
         png: _,
     } = Limits::default();
-    let owned = LayoutLimits::SPECS.len() + ImageLimits::SPECS.len() + PngLimits::SPECS.len();
+    let owned = InputLimits::SPECS.len()
+        + LayoutLimits::SPECS.len()
+        + ImageLimits::SPECS.len()
+        + PngLimits::SPECS.len();
     assert_eq!(Limits::specs().count(), owned);
 
     for row in Limits::specs() {
@@ -118,9 +133,20 @@ fn each_key_reaches_its_owner_and_leaves_the_others() {
         ("maxSvgNodes", 5),
         ("maxCellImages", 6),
         ("maxPreviewPixels", 7),
+        ("maxTemplateBytes", 8),
+        ("maxDefinitionsBytes", 9),
+        ("maxParamsBytes", 10),
     ])
     .expect("limits");
-    let Limits { layout, image, png } = limits;
+    let Limits {
+        input,
+        layout,
+        image,
+        png,
+    } = limits;
+    assert_eq!(input.bytes(Input::Template), 8);
+    assert_eq!(input.bytes(Input::Definitions), 9);
+    assert_eq!(input.bytes(Input::Params), 10);
     assert_eq!((layout.max_pages(), layout.max_list_entries()), (1, 2));
     assert_eq!((image.max_bytes(), image.max_pixels()), (3, 4));
     assert_eq!((image.max_svg_nodes(), image.max_cell_images()), (5, 6));

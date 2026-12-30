@@ -243,3 +243,18 @@ fn a_row_built_while_the_program_runs_is_the_same_row() {
         })
     );
 }
+
+#[test]
+fn the_next_table_is_asked_only_when_the_key_is_no_row_of_this_one() {
+    let refused = Set::OutOfRange(OutOfRange {
+        key: "maxSmall",
+        given: 0,
+        most: 10,
+    });
+    assert_eq!(Set::NotMine.or_else(|| Set::Done), Set::Done);
+    assert_eq!(Set::NotMine.or_else(|| refused), refused);
+    assert_eq!(Set::NotMine.or_else(|| Set::NotMine), Set::NotMine);
+    for answer in [Set::Done, refused] {
+        assert_eq!(answer.or_else(|| panic!("asked")), answer);
+    }
+}

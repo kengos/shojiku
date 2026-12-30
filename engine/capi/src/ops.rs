@@ -38,9 +38,15 @@ pub(crate) struct Laid {
 /// Parses the sources, resolves the locale and fonts, and lays the document
 /// out. `step` names the operation for the failure's trace.
 pub(crate) fn lay_out(request: &Request, step: &'static str) -> Result<Laid, Failure> {
+    let limits = Limits::default();
     let params = request.require_params()?;
-    let sources = load_sources(request.definitions.as_deref(), &request.template, params)
-        .map_err(|err| Failure::host(step, "parse", &err))?;
+    let sources = load_sources(
+        request.definitions.as_deref(),
+        &request.template,
+        params,
+        &limits.input,
+    )
+    .map_err(|err| Failure::host(step, "parse", &err))?;
     // Gate the document's own errors before touching packs, so a broken
     // template reports itself even where no packs are installed — the CLI
     // orders it the same way, and `prepare` gates again harmlessly.
@@ -66,7 +72,7 @@ pub(crate) fn lay_out(request: &Request, step: &'static str) -> Result<Laid, Fai
                 policy: &policy,
                 root: request.assets_root(),
             },
-            limits: &Limits::default(),
+            limits: &limits,
         },
     )
     .map_err(|diagnostics| Failure::document(step, &diagnostics))?;

@@ -16,7 +16,8 @@ false`), no clap.
   `limit` module (`Table`, `Set`, the check), `LimitSpec` and `OutOfRange` (a
   host with limits of its own writes its table without a dependency on core).
 - `limits.rs` (public module `shojiku_authoring::limits`) — **`Limits`**:
-  the bundle of every crate's host-settable limits (`layout: LayoutLimits`,
+  the bundle of every crate's host-settable limits (`input: InputLimits`, the
+  one read before `prepare`; `layout: LayoutLimits`,
   `image: ImageLimits`, `png: PngLimits`),
   `Copy`, and a `Table` that offers a pair to each owner in turn. It holds NO
   row; rows are in the owner's `limits.rs`. `Limits::from_pairs` /
@@ -24,7 +25,8 @@ false`), no clap.
   default, most, doc; `#[non_exhaustive]`), from which a list of limits for a
   reader is made. Pure. `limits/tests.rs`: the pairs and the table as
   literal numbers; `limits/layout_tests.rs` and `limits/image_tests.rs`: each
-  key through `prepare`, exactly the limit and one over it, with the whole
+  key through `prepare` (`limits/input_tests.rs`: through `load_sources` +
+  `prepare` and through `validate_strings`), exactly the limit and one over it, with the whole
   diagnostics; `limits/pipeline_tests.rs`: the preview limit from `prepare`
   to each `preview_*`.
 - `limits/pairs.rs` — the ONE check of a host's values, generic over
@@ -38,7 +40,10 @@ false`), no clap.
 - `sources.rs` — `Sources`/`load_sources` (strings → parsed
   defs/template/params; hard-error render path) + `validate_strings`
   (the `validate` op; parse errors surface as a `parse_error`
-  diagnostic). Both return the diagnostics of core's
+  diagnostic) + `load_template` (a template alone, for the `formats`
+  commands). Each takes `&InputLimits` and has no form without it. A host
+  reads documents through these three only, never core's `parse_*`, which
+  would read under the defaults without a word. The first two return the diagnostics of core's
   `validate`; the only callers of core's `validate` in the
   host crates, so every host reports them.
 - `locale.rs` — `resolve_locale_id` (explicit > template > ja-JP) +

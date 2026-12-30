@@ -7,8 +7,8 @@
 use crate::{CliError, PreviewArgs, RenderArgs, RenderishArgs, ValidateArgs};
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, Limits, PrepareCtx, Prepared, inspect_json, load_sources, prepare, preview_page,
-    preview_pages, resolve_locale_id, validate_strings,
+    AssetsInput, InputLimits, Limits, PrepareCtx, Prepared, inspect_json, load_sources, prepare,
+    preview_page, preview_pages, resolve_locale_id, validate_strings,
 };
 use shojiku_diagnostics::{Diagnostics, MAX_MESSAGE, sanitize};
 use shojiku_formatter::{LangPack, resolve_face_specs_with};
@@ -49,6 +49,7 @@ pub fn run_validate(args: &ValidateArgs) -> Result<Diagnostics, CliError> {
         defs.as_deref(),
         &template,
         params.as_deref(),
+        &InputLimits::default(),
     ))
 }
 
@@ -64,10 +65,11 @@ struct CliPrepared {
 /// and runs the authoring pipeline. Validation/asset/layout errors are
 /// printed and collapsed to `ValidationFailed`.
 fn prepare_layout(common: &RenderishArgs) -> Result<CliPrepared, CliError> {
+    let limits = Limits::default();
     let defs = common.definitions.as_deref().map(read).transpose()?;
     let template = read(&common.templates)?;
     let params = read(&common.params)?;
-    let sources = load_sources(defs.as_deref(), &template, &params)?;
+    let sources = load_sources(defs.as_deref(), &template, &params, &limits.input)?;
     // Gate validation errors before touching locale/font packs: a broken
     // template must report its own errors even in an environment with no
     // packs installed (the authoring pipeline gates again, harmlessly).
@@ -93,7 +95,7 @@ fn prepare_layout(common: &RenderishArgs) -> Result<CliPrepared, CliError> {
                 policy: &policy,
                 root: Some(&root),
             },
-            limits: &Limits::default(),
+            limits: &limits,
         },
     )
     .map_err(report_and_fail)?;

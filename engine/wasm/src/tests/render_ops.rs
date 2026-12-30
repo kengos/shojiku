@@ -25,6 +25,36 @@ fn validate_surfaces_a_parse_error() {
 }
 
 #[test]
+fn params_over_the_default_size_are_refused_by_validate_and_by_render() {
+    let session = ready_session();
+    let params = format!("{{}}{}", " ".repeat(16_777_214));
+    assert_eq!(params.len(), 16_777_216);
+    assert_eq!(
+        session.validate(TEMPLATE, Some(&params), None).items.len(),
+        0
+    );
+
+    let over = format!("{params} ");
+    let rendered = session
+        .render(PageFormat::Png, TEMPLATE, &over, None, 1.0, None)
+        .expect("a document problem is no misuse");
+    assert!(rendered.prepared.is_none());
+    for diags in [
+        session.validate(TEMPLATE, Some(&over), None),
+        rendered.diagnostics,
+    ] {
+        let messages: Vec<String> = diags.iter().map(|d| d.message.clone()).collect();
+        assert_eq!(
+            messages,
+            [
+                "failed to parse params at ``: the input is 16777217 bytes, over the \
+              16777216-byte input cap"
+            ]
+        );
+    }
+}
+
+#[test]
 fn render_guards_locale_first_then_fonts() {
     // Bare session: the locale guard fires first — it is also the setup
     // order, so the error names the actual first step (set_locale).

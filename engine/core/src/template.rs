@@ -58,7 +58,7 @@ pub use items::{
 pub use link::Link;
 pub use marks::{CheckboxItem, EllipseItem, EqualsValue, MarkBinding, TextMark};
 pub use name::MAX_NAME_CHARS;
-pub use parse::parse_template;
+pub use parse::{parse_template, parse_template_with};
 pub use repeat_flow::RepeatFlowItem;
 pub use ruby::{MAX_RUBY_ENTRIES, RubyPair};
 pub use spans::{MAX_SPANS, Span};

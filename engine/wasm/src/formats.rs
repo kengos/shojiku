@@ -11,10 +11,9 @@ use crate::error::WasmError;
 use crate::session::Session;
 use serde::Deserialize;
 use shojiku_authoring::{
-    FormatCatalog, LocaleFacts, PatternProbe, check_probe_count, format_catalog, load_pack,
-    locale_facts,
+    FormatCatalog, InputLimits, LocaleFacts, PatternProbe, check_probe_count, format_catalog,
+    load_pack, load_template, locale_facts,
 };
-use shojiku_core::parse_template;
 
 /// One probe as a host sends it: `{ "fieldType": "date", "pattern": "…" }`.
 ///
@@ -64,7 +63,7 @@ impl Session {
         probes: &[PatternProbe],
     ) -> Result<FormatCatalog, WasmError> {
         let pack = self.pack.as_ref().ok_or(WasmError::LocaleNotSet)?;
-        let template = parse_template(template_src).ok();
+        let template = load_template(template_src, &InputLimits::default()).ok();
         Ok(format_catalog(template.as_ref(), pack, probes))
     }
 
@@ -90,7 +89,7 @@ impl Session {
         overlay: Option<&str>,
     ) -> Result<LocaleFacts, WasmError> {
         let pack = load_pack(locale_id, overlay).map_err(|e| WasmError::Locale(e.to_string()))?;
-        let template = parse_template(template_src).ok();
+        let template = load_template(template_src, &InputLimits::default()).ok();
         Ok(locale_facts(template.as_ref(), &pack))
     }
 }

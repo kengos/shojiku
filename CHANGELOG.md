@@ -42,14 +42,27 @@ platform binaries.
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
 
-- **Rust: the limits on pages, list entries, images and the PNG preview can be
-  set.** `shojiku_authoring::Limits::from_pairs([("maxPages", n)])` makes the
-  limits `prepare` takes in `PrepareCtx.limits`. A value is from 1 to the
-  largest value of its key, and a key left out keeps its default, which is the
-  number used before:
+- **Rust: the limits on the documents read, pages, list entries, images and
+  the PNG preview can be set.**
+  `shojiku_authoring::Limits::from_pairs([("maxPages", n)])` makes the limits.
+  `load_sources`, `load_template` and `validate_strings` take `limits.input`,
+  and `prepare` takes the whole in `PrepareCtx.limits`. A value is from 1 to
+  the largest value of its key, and a key left out keeps its default, which is
+  the number used before:
 
   | Key | Default | Largest value |
   | --- | --- | --- |
+  | `maxTemplateBytes` | 16,777,216 | 4,294,967,295 |
+  | `maxDefinitionsBytes` | 16,777,216 | 4,294,967,295 |
+  | `maxParamsBytes` | 16,777,216 | 4,294,967,295 |
+  | `maxInputDepth` | 120 | 120 |
+  | `maxInputNodes` | 4,000,000 | 4,294,967,295 |
+  | `maxInputAliasEvents` | 100,000 | 4,294,967,295 |
+  | `maxSchemaDepth` | 16 | 16 |
+  | `maxSchemaNodes` | 4,096 | 4,294,967,295 |
+  | `maxSchemaEnumValues` | 256 | 4,294,967,295 |
+  | `maxSchemaDisplayFormats` | 256 | 4,294,967,295 |
+  | `maxSchemaKeyPathChars` | 1,000 | 4,294,967,295 |
   | `maxPages` | 500 | 4,294,967,294 |
   | `maxListEntries` | 1,000 | 4,294,967,295 |
   | `maxImageBytes` | 8,388,608 | 2,147,483,647 |
@@ -57,6 +70,11 @@ platform binaries.
   | `maxSvgNodes` | 10,000 | 4,294,967,295 |
   | `maxCellImages` | 1,000 | 1,000,000 |
   | `maxPreviewPixels` | 64,000,000 | 536,870,911 |
+
+  `maxInputDepth` and `maxSchemaDepth` can only be lowered. Do not raise
+  `maxInputAliasEvents` for documents you do not trust: it is what keeps a
+  small document from expanding into a very large one. An image written in the
+  params as a `data:` URI counts into `maxParamsBytes` too.
 
   What happens past a limit is as before. A diagnostic's `max` is the value in
   effect, except that `cell_image_assets_capped` gives 1,000,000 when that
@@ -71,16 +89,18 @@ platform binaries.
   refused pair is a `LimitError` (unknown key, not a whole number, given
   twice, out of range); all of them come back together, in the order given. A
   JSON value must be written as an integer: `1000.0`, `1e3` and a number past
-  `u64::MAX` are not whole numbers here. `shojiku_layout::LayoutLimits`,
+  `u64::MAX` are not whole numbers here. `shojiku_core::InputLimits`, `shojiku_layout::LayoutLimits`,
   `shojiku_image::ImageLimits` and `shojiku_render_png::PngLimits` hold the
-  same limits for a caller of `layout`, `prepare_assets` and `render_png`. A
+  same limits for a caller of `parse_template_with`,
+  `parse_definitions_with`, `parse_params_with`, `layout`, `prepare_assets` and `render_png`. A
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. No CLI flag,
   request key or SDK option sets it yet.
 - **Rust: a table of limits is a type a host can write.**
   `shojiku_core::limit` has the row type `LimitSpec` (built with
   `LimitSpec::new`, read with `value`), the trait `Table` (`set`, `has`) and
-  the one check of a value, `limit::set`, which answers `Set`.
+  the one check of a value, `limit::set`, which answers `Set`
+  (`Set::or_else` asks the next table when this one has no such key).
   `shojiku_authoring::limits::from_pairs::<T>` and `from_json_pairs::<T>`
   check a host's pairs against any `T: Table + Default`, so a host with
   limits of its own puts them in a struct beside `Limits` and has the same
@@ -695,6 +715,13 @@ platform binaries.
   stroke, so a dashed, dotted or double pattern there never did anything;
   validation now says so, as it already did for text keys on them. A
   template that sets one renders exactly as before, with one more warning.
+- **Rust: `load_sources` and `validate_strings` of `shojiku_authoring` take the
+  limits they read under as a new last argument**, an `&InputLimits`. Pass
+  `&limits.input` of the `Limits` you give `prepare`, or
+  `&InputLimits::default()` for the limits of before.
+  `load_template`, which reads a template alone, and `shojiku_core::Input`,
+  which names one of the three documents (`InputLimits::bytes` gives its size
+  limit), are new.
 - **Rust: `PngOptions`, `LayoutInput`, `PrepareCtx` and `Prepared` each have a
   new field, `limits`.** Code that builds one with a struct literal no longer compiles.
   `shojiku_render_png::PngOptions { scale }` becomes

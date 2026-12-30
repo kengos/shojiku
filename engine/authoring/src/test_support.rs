@@ -69,7 +69,7 @@ pub(crate) fn run_assets(
     assets: AssetsInput<'_>,
     limits: &Limits,
 ) -> Result<Prepared, Diagnostics> {
-    let sources = load_sources(None, tmpl, params).expect("parse sources");
+    let sources = load_sources(None, tmpl, params, &limits.input).expect("parse sources");
     let pack = ja_pack();
     prepare(
         sources,

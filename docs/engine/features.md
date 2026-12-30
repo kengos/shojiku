@@ -1237,7 +1237,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   away completely keeps it, though the PDF has no link there. Skipped when
   false, so a link-free document's wire is byte-identical. Capability key
   `inspect.boxes.linked`.
-- **An input-size bound on every authored-wire door** (16 MiB,
+- **An input-size bound on every authored-wire door** (16 MiB by default,
   `shojiku_core::MAX_INPUT_BYTES`): templates, params, definitions, locale
   packs — both the plain door and the builtin-overlay arm — and all four
   places a font-pack manifest is parsed. Refused BEFORE the parse, since a
@@ -1247,7 +1247,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   code rather than minting one, because a refused input never became a
   document. 16 MiB is twice the Designer's documented 8 MiB template ceiling,
   so no legal document approaches it; the MCP surface keeps its own tighter
-  512 KiB inline cap. **YAML alias expansion is bounded by one fixed
+  512 KiB inline cap. **YAML alias expansion is bounded by one
   total**: the aliases of one document replay at most 100,000 events in all
   (`shojiku_core::yaml::MAX_ALIAS_EVENTS`, counted by the parser), at every
   YAML door. It is a number, not a multiple of the input, so a small
@@ -1258,7 +1258,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   and 200,000 values and 16 MiB of text under its anchors. Nesting depth
   is bounded too (the
   YAML door refuses past 120 levels, which is what keeps every walk over the
-  read tree safe). A document at that depth needs about 3 MiB of stack in a
+  read tree safe). These numbers are the defaults: for a template, definitions
+  and params a Rust caller can set them (`InputLimits`, below; the depth only
+  lower), and the packs keep them. A document at that depth needs about 3 MiB of stack in a
   debug build (the tests read one on a 4 MiB thread,
   `shojiku_core::yaml::DEEP_DOCUMENT_STACK`); the Designer's real-wasm suite
   reads 119 levels on wasm's 1 MiB stack, and a release native build needs
@@ -1527,7 +1529,23 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   value. The check is generic (`limits::from_pairs::<T>` over a
   `shojiku_core::limit::Table`), so a host with limits of its own has it read
   both tables. `prepare` takes the limits in `PrepareCtx` and the preview of
-  that document runs under the same ones. The keys (default; largest value):
+  that document runs under the same ones. The input limits
+  (`Limits.input`, `shojiku_core::InputLimits`) are an argument of
+  `load_sources`, `load_template` and `validate_strings`, with no form that
+  leaves them out, so a host that reads through them names its limits at each
+  read; what is over one is refused as before (`CoreError::OverLimit`, a `parse_error` from
+  `validate_strings`). The keys (default; largest value):
+  `maxTemplateBytes`, `maxDefinitionsBytes` and `maxParamsBytes` (16,777,216
+  each; 4,294,967,295), each for its own document; `maxInputDepth` (120; 120),
+  `maxInputNodes` (4,000,000; 4,294,967,295) and `maxInputAliasEvents`
+  (100,000; 4,294,967,295) for all three; and for definitions
+  `maxSchemaDepth` (16; 16), `maxSchemaNodes` (4,096; 4,294,967,295),
+  `maxSchemaEnumValues` and `maxSchemaDisplayFormats` (256 each;
+  4,294,967,295) and `maxSchemaKeyPathChars` (1,000; 4,294,967,295). The two
+  depths can only be lowered. A document's text with its aliases expanded, and
+  the text under its anchors, may each be as large as its size limit, and the
+  values under its anchors twice its alias events. An image in the params as a
+  `data:` URI is held to `maxParamsBytes` before `maxImageBytes`. The others:
   `maxPages` (500; 4,294,967,294), over which `page_overflow` refuses the
   document; `maxListEntries` (1,000; 4,294,967,295), past which a list's
   overflow line counts the entries; `maxImageBytes` (8,388,608;

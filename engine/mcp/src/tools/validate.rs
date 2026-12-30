@@ -6,7 +6,7 @@ use super::pipeline::ToolFailure;
 use super::sources::{Source, opt_source, req_source};
 use super::{ToolOutcome, failure_result, json_text, text_part, tool_result};
 use serde_json::Value;
-use shojiku_authoring::validate_strings;
+use shojiku_authoring::{InputLimits, validate_strings};
 
 /// Runs `validate` over the source arguments (paths or inline text).
 pub(crate) fn run(arguments: &Value) -> ToolOutcome {
@@ -30,7 +30,8 @@ fn run_inner(
     let defs = definitions.map(Source::read).transpose()?;
     let template = template.read()?;
     let params = params.map(Source::read).transpose()?;
-    let diags = validate_strings(defs.as_deref(), &template, params.as_deref());
+    let limits = InputLimits::default();
+    let diags = validate_strings(defs.as_deref(), &template, params.as_deref(), &limits);
     Ok(tool_result(vec![text_part(json_text(&diags))], false))
 }
 

@@ -8,7 +8,7 @@
 use crate::request::Request;
 use crate::result::ShojikuResult;
 use crate::status::{Failure, encode};
-use shojiku_authoring::validate_strings;
+use shojiku_authoring::{InputLimits, validate_strings};
 
 /// Validates the sources. Errors make the result unsuccessful; the
 /// diagnostics ride along either way.
@@ -17,6 +17,7 @@ pub(crate) fn run(request: &Request) -> Result<ShojikuResult, Failure> {
         request.definitions.as_deref(),
         &request.template,
         request.params.as_deref(),
+        &InputLimits::default(),
     );
     let json = encode(&diagnostics);
     if diagnostics.has_errors() {

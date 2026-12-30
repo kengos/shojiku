@@ -89,6 +89,57 @@ fn validating_a_broken_template_fails_without_becoming_a_usage_error() {
 }
 
 #[test]
+fn definitions_over_a_default_limit_are_refused_by_validate_and_by_render() {
+    let formats = |count: usize| {
+        let formats = vec!["{ id: ja }"; count].join(", ");
+        envelope(serde_json::json!({
+            "template": "sections: { body: { type: flow, items: [] } }\n",
+            "definitions": format!(
+                "type: object\nproperties:\n  day: {{ type: string, format: date, \
+                 displayFormats: [{formats}] }}\n"
+            ),
+            "params": "{}",
+        }))
+    };
+    let (status, out) = call(shojiku_validate, &formats(256));
+    assert_eq!((status, succeeded(out)), (SHOJIKU_OK, true));
+    free(out);
+
+    let (status, out) = call(shojiku_validate, &formats(257));
+    assert_eq!((status, succeeded(out)), (SHOJIKU_OK, false));
+    let mut diagnostics: serde_json::Value =
+        serde_json::from_str(&diagnostics_of(out)).expect("diagnostics parse");
+    free(out);
+    let item = diagnostics["items"][0].as_object_mut().expect("one item");
+    item.remove("origin");
+    let detail = "`displayFormats` lists more than 256 formats";
+    assert_eq!(
+        diagnostics,
+        serde_json::json!({ "items": [{
+            "severity": "error",
+            "code": "parse_error",
+            "category": "parse",
+            "message": format!("failed to parse definitions at `properties.day`: {detail}"),
+            "path": "properties.day",
+            "args": { "what": "definitions", "path": "properties.day", "detail": detail },
+        }] })
+    );
+
+    let (status, out) = call(shojiku_render, &formats(257));
+    assert_eq!((status, succeeded(out)), (SHOJIKU_OK, false));
+    let error: serde_json::Value = serde_json::from_str(&error_of(out)).expect("error parses");
+    free(out);
+    assert_eq!(
+        error,
+        serde_json::json!({
+            "step": "render",
+            "kind": "parse",
+            "message": format!("definitions is over a limit at `properties.day`: {detail}"),
+        })
+    );
+}
+
+#[test]
 fn rendering_the_receipt_produces_a_pdf() {
     let (status, out) = call(shojiku_render, &receipt_request());
     assert_eq!(status, SHOJIKU_OK, "error: {}", error_of(out));

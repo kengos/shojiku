@@ -9,7 +9,7 @@ const DEFINITIONS: &str =
 
 /// Every diagnostic, as `[code, severity, path, args, message]`.
 fn reported(definitions: Option<&str>, params: &str) -> Vec<Value> {
-    validate_strings(definitions, SIMPLE, Some(params))
+    validate_strings(definitions, SIMPLE, Some(params), &InputLimits::default())
         .iter()
         .map(|d| json!([d.code.as_str(), d.severity, d.path, d.args, d.message]))
         .collect()
@@ -184,7 +184,9 @@ fn a_refused_render_says_what_was_over_or_wrong_in_one_line() {
             "failed to parse params at `a`: the number `NaN` is not finite; NaN and infinity are not allowed",
         ),
     ] {
-        let err = load_sources(None, SIMPLE, params).err().expect("refused");
+        let err = load_sources(None, SIMPLE, params, &InputLimits::default())
+            .err()
+            .expect("refused");
         assert_eq!(err.to_string(), text);
     }
 }

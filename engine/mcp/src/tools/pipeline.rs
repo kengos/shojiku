@@ -73,13 +73,14 @@ pub(crate) fn prepare_from(
     server: &ServerArgs,
     call: &CallArgs,
 ) -> Result<PreparedDoc, ToolFailure> {
+    let limits = Limits::default();
     let defs = match &call.definitions {
         Some(source) => Some(source.read()?),
         None => None,
     };
     let template = call.template.read()?;
     let params = call.params.read()?;
-    let sources = load_sources(defs.as_deref(), &template, &params)
+    let sources = load_sources(defs.as_deref(), &template, &params, &limits.input)
         .map_err(|err| ToolFailure::Diagnostics(one_diag(&err)))?;
     // Gate validation errors before touching locale/font packs: a broken
     // template must report its own errors even with no packs installed.
@@ -105,7 +106,7 @@ pub(crate) fn prepare_from(
                 policy: &policy,
                 root: root.as_deref(),
             },
-            limits: &Limits::default(),
+            limits: &limits,
         },
     )
     .map_err(ToolFailure::Diagnostics)?;

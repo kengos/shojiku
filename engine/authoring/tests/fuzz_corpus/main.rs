@@ -79,7 +79,7 @@ fn every_catalog_seed_keeps_the_catalog_properties() {
 #[test]
 fn every_limits_seed_keeps_the_limits_properties() {
     let seeds = corpus("authoring_limits");
-    assert!(seeds.len() >= 15, "the committed limits seeds are missing");
+    assert!(seeds.len() >= 17, "the committed limits seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|text| limits(text)).collect();
     // Positive controls: each result the harness tells apart is reached.
     for (ran, what) in [

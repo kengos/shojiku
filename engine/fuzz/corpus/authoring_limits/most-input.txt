@@ -1,0 +1,11 @@
+maxTemplateBytes=4294967295
+maxDefinitionsBytes=4294967295
+maxParamsBytes=4294967295
+maxInputDepth=120
+maxInputNodes=4294967295
+maxInputAliasEvents=4294967295
+maxSchemaDepth=16
+maxSchemaNodes=4294967295
+maxSchemaEnumValues=4294967295
+maxSchemaDisplayFormats=4294967295
+maxSchemaKeyPathChars=4294967295

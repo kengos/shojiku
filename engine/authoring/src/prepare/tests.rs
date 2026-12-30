@@ -5,6 +5,7 @@ use super::*;
 use crate::limits::Limits;
 use crate::sources::load_sources;
 use crate::test_support::{SIMPLE, ja_fonts, ja_pack, run};
+use shojiku_core::InputLimits;
 use shojiku_image::{AssetPolicy, AssetStore};
 use std::collections::BTreeMap;
 
@@ -35,7 +36,7 @@ sections:
       - type: text
         text: hi
 "#;
-    let sources = load_sources(None, tmpl, "{}").unwrap();
+    let sources = load_sources(None, tmpl, "{}", &InputLimits::default()).unwrap();
     let pack = ja_pack();
     let prepared = prepare(
         sources,
@@ -67,7 +68,7 @@ sections:
 "#;
     let mut injected: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     injected.insert("logo.svg".to_string(), svg_bytes());
-    let sources = load_sources(None, tmpl, "{}").unwrap();
+    let sources = load_sources(None, tmpl, "{}", &InputLimits::default()).unwrap();
     let pack = ja_pack();
     let prepared = prepare(
         sources,
@@ -101,7 +102,7 @@ sections:
         src: logo.svg
         box: { x: 0, y: 0, w: 50, h: 50 }
 "#;
-    let sources = load_sources(None, tmpl, "{}").unwrap();
+    let sources = load_sources(None, tmpl, "{}", &InputLimits::default()).unwrap();
     let pack = ja_pack();
     let err = prepare(
         sources,
