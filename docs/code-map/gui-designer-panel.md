@@ -2453,11 +2453,11 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   first changed-guard of `fieldChange`.
 - `schema/entries.ts` — what a typed numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
-  numeral → number, an absolute length as typed, out of bounds → `null`, an
-  `em` / `rem` length within the length cap as typed (`isFontRelativeLength`,
-  `canvas/lengths.ts`), any other text `null` — `%` included: the
-  catalog cannot say which keys take it, and `letterSpacing` fails the
-  template at parse, so an authored `borderRadius: 50%` is read-only here),
+  numeral → number, a length in one of the key's own `units` as typed, out of
+  bounds or any other text → `null`; a relative length (`readRelativeLength`,
+  `canvas/lengths.ts`) is held to the lower bound by its sign alone. `units`
+  come from the catalog, so `borderRadius` takes `50%` and `letterSpacing`,
+  which fails the template at parse over a `%`, refuses it),
   `numberEntry` (both write `-0` as `0`),
   `textEntry` (empty removes). `null` = refused, write nothing.
 - `schema/steps.ts` (pure) — `stepOf(key)`, how far one ▲▼ click moves a style
@@ -2503,7 +2503,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `opaque` have none. `shows` is THE rule for whether a control can show a
   present value, derived from the codec and never written per widget: it
   decodes, encode is neither `undefined` nor `null`, and re-encoding lands on
-  the same display. So `''`, `textDecoration: overline`, an out-of-bounds measure, a `%` length, `opacity: 2` / `'40%'` / `1e-7` and `#ABC` all go
+  the same display. So `''`, `textDecoration: overline`, an out-of-bounds measure, `letterSpacing: 50%`, `borderRadius: -2em`, `opacity: 2` / `'40%'` / `1e-7` and `#ABC` all go
   to the read-only row, while the reversed two-line decoration and
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its

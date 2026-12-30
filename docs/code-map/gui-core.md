@@ -287,8 +287,8 @@ files and `e2e/` excluded, with NO waiver list.
     its scalar arm and each side, not the union), a `number`'s `unit: 'pt'`
     from the same keyword's `points` (the shape `Points`, reached by `$ref`;
     any other number has no `unit`), `ref` from
-    `x-shojiku-ref`, `length` from `x-shojiku-units` (on `Length`,
-    `SpacingLength` and `PageLength`, never their names), `sides` from a
+    `x-shojiku-ref`, `length` with its `units` from `x-shojiku-units` (on
+    `Length`, `SpacingLength` and `PageLength`, never their names), `sides` from a
     `oneOf [scalar, top/right/bottom/left object]` (its `scalar` = the
     scalar arm's kind, the union's bounds laid over it), `composite` from a
     `$ref` whose `$defs` name the CALLER passes in `composites`

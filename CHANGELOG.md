@@ -683,6 +683,11 @@ platform binaries.
   typed.** Letter spacing and border width now step by 0.5, where they stepped
   by 1. A step up from a corner radius of 4.0625 gives 5.0625, where it gave
   5.06.
+- **The corner radius in "More settings" of a named style takes a percentage,**
+  such as `50%`, as an item's own does. A radius already written as one can now
+  be edited there. A negative radius in `em` or `rem`, which the engine
+  draws as square corners, is no longer accepted: one already in the file is
+  kept and can be removed with ×.
 
 ### Removed
 

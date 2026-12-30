@@ -35,14 +35,20 @@ const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|cm|in|pt)?$/;
 const UNIT_DECIMALS: Record<SizeUnit, number> = { mm: 1, cm: 2, in: 2, pt: 1 };
 const NUMBER_DECIMALS = 2;
 
-/** A relative length's unit (`%`, `em`, `rem`), or `null`. A numeral past the
- * length cap is not one: it can overflow to infinity, which the engine refuses
- * at parse, failing the whole template. */
-function relativeUnit(value: string): string | null {
+/** A length relative to something the layout knows (`50%`, `2em`, `1.5rem`). */
+export interface RelativeLength {
+  readonly value: number;
+  readonly unit: string;
+}
+
+/** Read a relative length; `null` for anything else. A numeral past the length
+ * cap is not one: it can overflow to infinity, which the engine refuses at
+ * parse, failing the whole template. */
+export function readRelativeLength(value: string): RelativeLength | null {
   const trimmed = value.trim();
   const match =
-    trimmed.length <= MAX_LENGTH_CHARS ? /^-?\d+(?:\.\d+)?(%|r?em)$/.exec(trimmed) : null;
-  return match === null ? null : match[1];
+    trimmed.length <= MAX_LENGTH_CHARS ? /^(-?\d+(?:\.\d+)?)(%|r?em)$/.exec(trimmed) : null;
+  return match === null ? null : { value: Number(match[1]), unit: match[2] };
 }
 
 /** Whether a value is a RELATIVE length (`100%`, `2em`, `1.5rem`) — legal wire
@@ -51,15 +57,7 @@ function relativeUnit(value: string): string | null {
  * empty field and of garbage (`auto`, `12 mm`, a typo), and telling THOSE
  * authors their value is a percent or em is a lie about their own document. */
 export function isRelativeLength(value: string): boolean {
-  return relativeUnit(value) !== null;
-}
-
-/** Whether a value is a font-relative length (`2em`, `1.5rem`) — the relative
- * form every length key takes, where `%` is not (`letterSpacing` refuses it at
- * parse). */
-export function isFontRelativeLength(value: string): boolean {
-  const unit = relativeUnit(value);
-  return unit !== null && unit !== '%';
+  return readRelativeLength(value) !== null;
 }
 
 /** Read an authored `box` length value: a finite number is pt; a string must

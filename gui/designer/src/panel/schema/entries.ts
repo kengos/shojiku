@@ -4,7 +4,7 @@
 // returns `undefined`, which removes the key.
 
 import type { FieldBounds } from '@shojiku/designer-core';
-import { isFontRelativeLength, readLength } from '../../canvas/lengths';
+import { readLength, readRelativeLength } from '../../canvas/lengths';
 
 /** Whether `pt` lies inside the bounds. */
 export function inBounds(pt: number, bounds: FieldBounds): boolean {
@@ -21,24 +21,43 @@ function unsigned(value: number): number {
   return Object.is(value, -0) ? 0 : value;
 }
 
-/** A typed length: a bare numeral authors a number, an absolute length its
- * text; either is refused outside the bounds. An `em` / `rem` length is
- * written as typed; any other text is refused — `%` included: the catalog
- * cannot say which keys take it, and one that does not (`letterSpacing`)
- * fails the whole template at parse. */
-export function lengthEntry(raw: string, bounds: FieldBounds): number | string | null | undefined {
+/** Whether a relative length lies inside the lower bound as far as its sign
+ * tells. How many points it comes to is known at layout only, so a negative one
+ * is refused where every negative length is, and its size is not checked. */
+function signInBounds(value: number, { minimum, exclusiveMinimum }: FieldBounds): boolean {
+  // The number nearest 0 with the sign of `value`.
+  const nearest = Math.sign(value) * Number.MIN_VALUE;
+  return value > 0 || inBounds(nearest, { minimum, exclusiveMinimum });
+}
+
+/** A typed length: a bare numeral authors a number, a length in one of `units`
+ * its text; either is refused outside the bounds, and so is any other text.
+ * `units` are the key's own: a `%` the engine does not take on a key
+ * (`letterSpacing`) fails the whole template at parse. */
+export function lengthEntry(
+  raw: string,
+  bounds: FieldBounds,
+  units: readonly string[],
+): number | string | null | undefined {
   const text = raw.trim();
   if (text === '') {
     return undefined;
   }
-  const length = readLength(text);
-  if (length === null) {
-    return isFontRelativeLength(text) ? text : null;
+  const absolute = readLength(text);
+  if (absolute !== null) {
+    if (!inBounds(absolute.pt, bounds)) {
+      return null;
+    }
+    if (absolute.unit === null) {
+      return unsigned(absolute.pt);
+    }
+    return units.includes(absolute.unit) ? text : null;
   }
-  if (!inBounds(length.pt, bounds)) {
+  const relative = readRelativeLength(text);
+  if (relative === null || !units.includes(relative.unit)) {
     return null;
   }
-  return length.unit === null ? unsigned(length.pt) : text;
+  return signInBounds(relative.value, bounds) ? text : null;
 }
 
 /** A typed number: refused unless finite and inside the bounds. */

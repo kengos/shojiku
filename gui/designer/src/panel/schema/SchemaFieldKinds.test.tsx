@@ -209,7 +209,7 @@ describe('the place of the control', () => {
       { kind: 'ref', ref: 'style' },
       { kind: 'text' },
       { kind: 'enum', values: ['a'] },
-      { kind: 'length', bounds: {} },
+      { kind: 'length', bounds: {}, units: ['pt'] },
       { kind: 'number', bounds: {} },
       { kind: 'percent' },
       { kind: 'color' },

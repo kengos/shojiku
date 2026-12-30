@@ -58,8 +58,9 @@ function specAt(node: CatalogNode, composites: CompositeNames, depth: number): F
   if (node.$ref !== undefined) {
     return refSpec(node, node.$ref, composites, depth);
   }
-  if (node['x-shojiku-units'] !== undefined) {
-    return { kind: 'length', bounds: boundsOf(node) };
+  const units = node['x-shojiku-units'];
+  if (units !== undefined) {
+    return { kind: 'length', bounds: boundsOf(node), units };
   }
   if (node.anyOf !== undefined) {
     return nullableSpec(node, node.anyOf, composites, depth);

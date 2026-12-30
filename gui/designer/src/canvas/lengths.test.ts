@@ -1,20 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatLength,
-  isFontRelativeLength,
   isRelativeLength,
   ptLength,
   readLength,
+  readRelativeLength,
   snapLength,
   stepLength,
 } from './lengths';
 
 describe('relative lengths', () => {
-  it('takes em / rem as font-relative and % only as relative, each within the cap', () => {
-    expect(isFontRelativeLength(' 2em ')).toBe(true);
-    expect(isFontRelativeLength('1.5rem')).toBe(true);
-    expect(isFontRelativeLength('50%')).toBe(false);
-    expect(isFontRelativeLength(`${'9'.repeat(40)}em`)).toBe(false);
+  it('reads the number and the unit of a %, em or rem length, within the cap', () => {
+    expect(readRelativeLength(' 2em ')).toEqual({ value: 2, unit: 'em' });
+    expect(readRelativeLength('-1.5rem')).toEqual({ value: -1.5, unit: 'rem' });
+    expect(readRelativeLength('50%')).toEqual({ value: 50, unit: '%' });
+    expect(readRelativeLength('4mm')).toBeNull();
+    expect(readRelativeLength('12')).toBeNull();
+    expect(readRelativeLength('1.25em')).toEqual({ value: 1.25, unit: 'em' });
+    expect(readRelativeLength('x2em')).toBeNull();
+    expect(readRelativeLength('2em x')).toBeNull();
+    // The cap is 32 characters, the unit included.
+    expect(readRelativeLength(`${'9'.repeat(30)}em`)).toEqual({ value: 1e30, unit: 'em' });
+    expect(readRelativeLength(`${'9'.repeat(31)}em`)).toBeNull();
     expect(isRelativeLength('50%')).toBe(true);
     expect(isRelativeLength('2em')).toBe(true);
     expect(isRelativeLength('auto')).toBe(false);

@@ -92,9 +92,11 @@ export const MEASURE: Widget = {
   placeholder: true,
   decode: scalarText,
   encode: (shown, field) => {
-    const { bounds } = field.spec as SpecOf<'length' | 'number'>;
+    const spec = field.spec as SpecOf<'length' | 'number'>;
     const text = shown as string;
-    return field.spec.kind === 'length' ? lengthEntry(text, bounds) : numberEntry(text, bounds);
+    return spec.kind === 'length'
+      ? lengthEntry(text, spec.bounds, spec.units)
+      : numberEntry(text, spec.bounds);
   },
   Control: MeasureControl,
 };

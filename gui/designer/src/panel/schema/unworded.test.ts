@@ -11,7 +11,7 @@ const hasWord = (key: string, value: string | null) =>
   WORDS.has(value === null ? key : `${key}.${value}`);
 
 const LINE_BREAK = field('lineBreak', { kind: 'enum', values: ['strict', 'extra'] });
-const TEXT_GLOW = field('textGlow', { kind: 'length', bounds: {} });
+const TEXT_GLOW = field('textGlow', { kind: 'length', bounds: {}, units: ['pt'] });
 
 describe('unwordedKeys', () => {
   it('lists a key without a label, and a choice without a word', () => {
