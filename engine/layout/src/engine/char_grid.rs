@@ -31,6 +31,8 @@ use shojiku_layout_box::ResolvedBox;
 pub(super) struct GridPrep {
     pub rb: ResolvedBox,
     pub w: f64,
+    /// The border-box height of one sheet.
+    pub h: f64,
     pub geom: GridGeom,
     /// The assigned cells, in line order.
     pub cells: Vec<CellChar>,
@@ -99,7 +101,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             if layouter.truncated {
                 break;
             }
-            let atom = self.sheet_atom(item, &prep, region, s);
+            let atom = self.sheet_atom(item, &prep, s);
             layouter.place(super::flex::h_auto_margin(atom, region), &mut self.diags);
         }
     }
@@ -126,7 +128,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
                     .arg("dropped", cut),
             );
         }
-        Some(self.sheet_atom(item, &prep, basis, 0))
+        Some(self.sheet_atom(item, &prep, 0))
     }
 
     /// Resolves box, grid geometry, content, and cell assignment.
@@ -222,18 +224,21 @@ impl<'a, 'b> Ctx<'a, 'b> {
             _ => cell * 0.4,
         };
 
+        let geom = GridGeom {
+            cell,
+            char_gap,
+            line_gap,
+            cpl,
+            lines,
+            vertical,
+            ruby_size,
+        };
+
         Some(GridPrep {
             rb,
             w,
-            geom: GridGeom {
-                cell,
-                char_gap,
-                line_gap,
-                cpl,
-                lines,
-                vertical,
-                ruby_size,
-            },
+            h: rb.used_h(basis, geom.sheet_h()),
+            geom,
             cells,
             ruby,
             computed,

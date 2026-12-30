@@ -378,7 +378,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 152 files / 22259 lines; tests 309 files / 47546 lines
+### `layout` (L3) — 152 files / 22357 lines; tests 309 files / 47570 lines
 
 - `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -395,18 +395,18 @@ first sentence of its `//!` header.
 - `src/engine/atoms.rs` 229 — Leaf item atoms: rect, image (contain/cover/stretch/none fit against the prepared asset store; cover/none clipped to the box, and every SVG clipped to it whatever the fit), and line.
 - `src/engine/band.rs` 87 — Header/footer bands: which pages a band repeats on, its items placed per page through the shared absolute walk, and `page_number` substitution ({page}/{pages}).
 - `src/engine/cell.rs` 193 — The slot-filling, data-scoped cell: the ONE home for the container a `repeat` places per array element and a table column's `cell:` places per row.
-- `src/engine/char_grid.rs` 264 — `type: char_grid` — genkoyoshi/kanji workbooks/application-form fixed character cells: the engine assigns one char per cell (school kinsoku hang-back included), draws the cell grid as stroked rects, and lays ruby (furigana) along each base run.
-- `src/engine/char_grid/cells.rs` 209 — Cell assignment for `char_grid`: sequential fill with the school kinsoku rule set, `［＃改ページ］` sheet breaks, large-writing span blocks, and the per-line placement notes.
+- `src/engine/char_grid.rs` 269 — `type: char_grid` — genkoyoshi/kanji workbooks/application-form fixed character cells: the engine assigns one char per cell (school kinsoku hang-back included), draws the cell grid as stroked rects, and lays ruby (furigana) along each base run.
+- `src/engine/char_grid/cells.rs` 294 ▲ — Cell assignment for `char_grid`: sequential fill with the school kinsoku rule set, `［＃改ページ］` sheet breaks, large-writing span blocks, and the per-line placement notes.
 - `src/engine/char_grid/cells/align.rs` 86 — The post-assignment end-shift: `textAlign` (the item default) and the per-line placement notes (`地付き` / `地からＮ字上げ` / `中央`), which override the item's alignment for the lines they govern.
-- `src/engine/char_grid/cells/combine.rs` 69 — tate-chu-yoko (tate-chū-yoko) cell grouping for `char_grid`: the bounded digit-run representation sharing one cell, and its placement.
-- `src/engine/char_grid/cells/place.rs` 92 — Single-char placement for `char_grid` assignment: the school kinsoku rule sets (hang-back punctuation, opening brackets) and the wrap-then- place step every ordinary character routes through.
-- `src/engine/char_grid/cells/span.rs` 77 — large-writing block placement: a span segment's characters each fill an n×n block of cells.
+- `src/engine/char_grid/cells/combine.rs` 68 — tate-chu-yoko (tate-chū-yoko) cell grouping for `char_grid`: the bounded digit-run representation sharing one cell, and its placement.
+- `src/engine/char_grid/cells/place.rs` 90 — Single-char placement for `char_grid` assignment: the school kinsoku rule sets (hang-back punctuation, opening brackets) and the wrap-then- place step every ordinary character routes through.
+- `src/engine/char_grid/cells/span.rs` 90 — large-writing block placement: a span segment's characters each fill an n×n block of cells.
 - `src/engine/char_grid/clamp.rs` 71 — Clamping a markup note's cell demand to what the grid can hold.
 - `src/engine/char_grid/geom.rs` 92 — Resolved `char_grid` geometry: the pure cell/block → page-coordinate math, writing-mode aware.
 - `src/engine/char_grid/glyph.rs` 115 — Per-cell / per-block glyph placement for a `char_grid` sheet: the pure geometry turning one [`CellChar`] into a positioned [`TextLine`] and its font size.
 - `src/engine/char_grid/markup.rs` 41 — `char_grid` content → ruby segments: the opt-in `markup: aozora` parse and the diagnostic each of its warnings becomes.
 - `src/engine/char_grid/ruby.rs` 148 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
-- `src/engine/char_grid/sheet.rs` 238 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
+- `src/engine/char_grid/sheet.rs` 236 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
 - `src/engine/container.rs` 182 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
 - `src/engine/decoration.rs` 155 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
 - `src/engine/decoration/dash.rs` 54 — Dash-pattern derivation for `borderStyle: dashed | dotted`.

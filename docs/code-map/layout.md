@@ -408,7 +408,8 @@ Wire types stay in core; content measurement stays in layout.
   `along`/`across` = n cells' extent), `clamp.rs` (`clamp_markup` —
   large-writing scale/placement clamps), `markup.rs` (`markup: aozora` parse →
   segments + `RubyWarning`s, and each warning's diagnostic), `cells.rs`
-  (pure cell assignment: school kinsoku via `cells/place.rs`, tate-chu-yoko
+  (`Cells`, an iterator over the cells in line order, under the rules of one
+  `Fill`; `assign_cells` stores them up to a cap; school kinsoku via `cells/place.rs`, tate-chu-yoko
   via `cells/combine.rs` (`CombinedDigits`), sheet breaks, `Indent`;
   `cells/span.rs` — large-writing n×n block placement; `cells/align.rs` —
   post-assignment end-shift),

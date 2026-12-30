@@ -26,6 +26,15 @@ fn blocks_fill_along_the_row_by_scale() {
 }
 
 #[test]
+fn a_block_that_ends_at_the_line_end_stays_on_its_row() {
+    // Three blocks fill the six cells; the fourth opens the next row.
+    assert_eq!(
+        blocks("会話文字", 2, 6, 99),
+        vec![(0, 0, 2), (0, 2, 2), (0, 4, 2), (2, 0, 2)]
+    );
+}
+
+#[test]
 fn a_block_that_does_not_fit_wraps_to_the_next_block_row() {
     // cpl 3 fits one 2-wide block per row; the row pitch is the scale.
     assert_eq!(

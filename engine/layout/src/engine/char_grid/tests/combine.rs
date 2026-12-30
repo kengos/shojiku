@@ -38,6 +38,21 @@ fn a_run_longer_than_the_knob_stays_wholly_uncombined() {
 }
 
 #[test]
+fn a_short_run_after_a_longer_one_still_combines() {
+    let cells = cells_of("123あ45", 8, Some(2));
+    assert_eq!(
+        cells,
+        vec![
+            (0, 0, "1".into()),
+            (0, 1, "2".into()),
+            (0, 2, "3".into()),
+            (0, 3, "あ".into()),
+            (0, 4, "45".into()),
+        ]
+    );
+}
+
+#[test]
 fn a_group_at_the_knob_maximum_combines() {
     // The clamp's admitted maximum (4 digits) still forms one cell.
     let cells = cells_of("2026", 8, Some(4));
