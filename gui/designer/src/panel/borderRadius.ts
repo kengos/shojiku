@@ -8,6 +8,8 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';
 import { namedValue, ownValue } from './borderModel';
 import type { RadiusView } from './borderTypes';
+import { stepNumeral } from './model';
+import { stepOf } from './schema/steps';
 
 /** The wire key this module owns. */
 const BORDER_RADIUS_KEY = 'borderRadius';
@@ -89,10 +91,11 @@ export function isRadiusSteppable(text: string): boolean {
   return trimmed === '' || /^-?\d+(\.\d+)?$/.test(trimmed);
 }
 
-/** Ops for one ▲▼ click on a bare-numeral radius, clamped at 0. An empty field
- * steps from 0 (its placeholder), so the first ▲ authors `1`. */
+/** Ops for one ▲▼ click on a bare-numeral radius, keeping its decimals and
+ * clamped at 0. An empty field steps from 0 (its placeholder), so the first ▲
+ * authors `1`. */
 export function radiusStepOps(path: string, radius: RadiusView, dir: 1 | -1): Op[] {
-  const current = radius.effective.trim() === '' ? 0 : Number(radius.effective);
-  const next = Math.max(0, Math.round((current + dir) * 10) / 10);
-  return radiusOps(path, radius, String(next));
+  // `stepNumeral` reads an empty text as 0.
+  const next = stepNumeral(radius.effective, dir * stepOf(BORDER_RADIUS_KEY));
+  return next === null ? [] : radiusOps(path, radius, String(Math.max(0, Number(next))));
 }

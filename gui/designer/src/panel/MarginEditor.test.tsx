@@ -237,6 +237,15 @@ describe('MarginEditor uniform steppers', () => {
     ]);
   });
 
+  it('steps a margin just above one point down to zero', () => {
+    const controller = makeController({ margin: 1.0000001 });
+    draw(<MarginEditor controller={controller} />);
+    fireEvent.click(down());
+    expect(controller.applyAll).toHaveBeenCalledWith([
+      { op: 'setScalar', keys: ['page', 'margin'], value: 0 },
+    ]);
+  });
+
   it('authors nothing stepping down from zero, with the button still offered', () => {
     const controller = makeController({ margin: 0 });
     draw(<MarginEditor controller={controller} />);

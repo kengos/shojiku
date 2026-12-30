@@ -334,5 +334,15 @@ describe('stepNumeral', () => {
 
   it('answers null when the step cannot move the value', () => {
     expect(stepNumeral('100000000000000000', 0.5)).toBeNull();
+    expect(stepNumeral('1000000000000000000000', 1)).toBeNull();
+    expect(stepNumeral('1000000000000000000000', -1)).toBeNull();
+  });
+
+  it('never spells the result with an exponent', () => {
+    expect(stepNumeral('1.0000000000000002', -1)).toBe('0');
+    expect(stepNumeral('1.0000001', -1)).toBe('0');
+    expect(stepNumeral('-1.0000001', 1)).toBe('0');
+    expect(stepNumeral('1.000001', -1)).toBe('0.000001');
+    expect(stepNumeral('-1.000001', 1)).toBe('-0.000001');
   });
 });

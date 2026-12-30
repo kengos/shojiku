@@ -245,6 +245,12 @@ describe('stepUniformMarginOp', () => {
     ]);
   });
 
+  it('steps a margin just above one point down to zero', () => {
+    expect(stepUniformMarginOp('1.0000001', -1)).toEqual([
+      { op: 'setScalar', keys: ['page', 'margin'], value: 0 },
+    ]);
+  });
+
   it('authors NOTHING stepping down from a zero margin', () => {
     // The floor is the whole reason this builder exists rather than the generic
     // `stepValueOp` the item fields use: that one would author -1 here, a value

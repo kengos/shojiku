@@ -763,9 +763,12 @@ platform binaries.
   an empty opacity shows %. The corner radius no longer steps below 0, where the
   engine ignores it. A negative radius already in the file is kept and can be
   removed with ×.
-- **The ▲▼ buttons for the font size and the border pen width in the Designer
-  keep the decimals you typed.** A step up from 10.25 gave 11.3 and now gives
-  11.25; a pen width of 2.25 stepped to 2.8 and now steps to 2.75.
+- **The ▲▼ buttons for the font size, the border pen width and the corner
+  radius in the Designer keep the decimals you typed.** A step up from 10.25
+  gave 11.3 and now gives 11.25; a pen width of 2.25 stepped to 2.8 and now
+  steps to 2.75; a corner radius of 2.25 stepped to 3.3 and now steps to 3.25.
+  The all-sides page margin, which kept its decimals already, now steps down to
+  0 from a value just above 1, such as 1.0000001, where ▼ did nothing.
 
 - **The Designer no longer measures the page by a top or bottom margin the
   engine refuses.** A side such as `"36"`, `"1e2"` or `-5` was read as a

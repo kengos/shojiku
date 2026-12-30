@@ -330,7 +330,7 @@ read side, never the reverse.
   authored length through the same cascade (`readRadius`), and
   `radiusOps` keeping the authored form (`50%` round-trips; clearing a
   style-supplied radius authors an explicit `0`), `isRadiusSteppable` /
-  `radiusStepOps` its ▲▼.
+  `radiusStepOps` its ▲▼ (the typed decimals kept, down to 0).
 - `panel/lineModel.ts` — pure model for the `line` item's own stroke
   (`readLineStyle`/`lineStyleOps`; removes rather than authors engine
   defaults; non-numeric width refused, over-cap width clamped to
@@ -938,7 +938,8 @@ presence is not a text binding.
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
   `stepValueOp`, and `stepNumeral` (a bare numeral moved by a signed step,
-  rounded at the larger decimal count of the two; `null` when it cannot move).
+  rounded at the larger decimal count of the two and never spelled with an
+  exponent; `null` when it cannot move).
 - `panel/contentSwitch.ts` — `switchContentOps`, the text ⇄ data switch as one
   batch. It CARRIES the binding across: a text of one expression becomes that
   `data:`, a `data:` becomes `{key:format}` text, and what the text cannot say
