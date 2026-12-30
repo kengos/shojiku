@@ -61,15 +61,17 @@ fn a_data_uri_has_at_most_the_decoded_bytes_of_the_limit() {
             &template_with_image("        data: { key: pic }"),
             &json!({ "pic": uri }),
             &AssetPolicy::default(),
-            &with("maxImageBytes", 102),
+            &with("maxImageBytes", 100),
             None,
         );
         let diags: Vec<String> = diags.iter().map(|d| d.message.clone()).collect();
         (store.len(), diags)
     };
-    assert_eq!(load(102), (1, vec![]));
-    let refusal = "inline image: image data is 105 bytes which exceeds the 102 byte cap";
-    assert_eq!(load(105), (0, vec![refusal.to_string()]));
+    // The base64 of 99, 100 and 101 bytes has the same length.
+    assert_eq!(load(99), (1, vec![]));
+    assert_eq!(load(100), (1, vec![]));
+    let refusal = "inline image: image data is 101 bytes which exceeds the 100 byte cap";
+    assert_eq!(load(101), (0, vec![refusal.to_string()]));
 }
 
 #[test]

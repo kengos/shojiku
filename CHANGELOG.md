@@ -803,6 +803,10 @@ platform binaries.
   `char_grid_overflow`; both are now drawn whole. When the end of a base run
   with a reading is dropped, the part that is drawn now carries only its own
   share of the reading. A dropped character no longer warns `missing_glyph`.
+- **An image in a `data:` URI of the largest size, or one byte less, is no
+  longer refused.** The base64 padding was counted as image bytes, so a
+  payload of 8,388,607 or 8,388,608 bytes was refused as one of 8,388,609.
+  The size in the error is now the size of the image.
 - **In the Designer, an error in reading the definitions is no longer a
   button.** Its path is a place in that file and not in the template: a click
   selected an item that does not exist, or raised an error in the page when a

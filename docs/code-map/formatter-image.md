@@ -206,7 +206,7 @@ the manifest wire's key list) lives in `docs/engine/`
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny,
   the source rules only; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
   (`len > cap` → `TooLarge`) that `BundledFile::read`,
-  `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
+  `svg_text_kind` and `decode_data_uri` (the decoded length, computed before decoding)
   all call.
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
   size is read by image-webp, the decoder both backends use, because

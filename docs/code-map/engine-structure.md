@@ -318,7 +318,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 31 files / 4628 lines; tests 36 files / 5740 lines
+### `image` (L2) — 31 files / 4630 lines; tests 36 files / 5772 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 61 — Error type for asset classification, resolution, and decoding.
@@ -340,7 +340,7 @@ first sentence of its `//!` header.
 - `src/prepare/loaded.rs` 67 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
 - `src/raster.rs` 113 — Raster format sniffing and header-only dimension checks.
 - `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
-- `src/source.rs` 108 — Classification and decoding of raw image source strings.
+- `src/source.rs` 110 — Classification and decoding of raw image source strings.
 - `src/store.rs` 111 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 182 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
