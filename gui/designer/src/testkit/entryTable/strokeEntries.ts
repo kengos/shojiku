@@ -1,0 +1,68 @@
+// The rows of strokes: a border's width and corners, a shape's outline, a
+// manuscript grid's ruling and a line.
+
+import { type Entry, ITEM, itemDocument } from './entry';
+
+/** A width in the style of the item in `item`, whose field is behind `open`. */
+function stroke(
+  key: string,
+  field: string,
+  item: string,
+  open: readonly string[],
+  input: string,
+  keys: readonly string[],
+): Entry {
+  return {
+    key,
+    field,
+    screen: 'panel',
+    document: itemDocument(item),
+    select: ITEM,
+    open,
+    input,
+    at: { path: ITEM, keys: ['style', ...keys] },
+  };
+}
+
+const RECT = '{ type: rect }';
+
+/** The border fields hold a pen, and a click on "All sides" or on one border of
+ * the picture writes it. */
+function pen(key: string, field: string, keys: readonly string[], then: string): Entry {
+  return {
+    ...stroke(key, field, RECT, ['Style'], 'Line width', keys),
+    gesture: { press: then, holdsValue: true },
+  };
+}
+
+function edgePen(side: string, then: string): Entry {
+  return pen(`Style.borderWidth.${side}`, 'border pen, one edge', ['borderWidth', side], then);
+}
+
+export const STROKE_ENTRIES: readonly Entry[] = [
+  pen('Style.borderWidth', 'border pen, all', ['borderWidth'], 'All sides'),
+  edgePen('top', 'Top border'),
+  edgePen('right', 'Right border'),
+  edgePen('bottom', 'Bottom border'),
+  edgePen('left', 'Left border'),
+  stroke('Style.borderRadius', 'item corners', RECT, ['Style'], 'Corner radius', ['borderRadius']),
+  stroke('Style.borderWidth', 'shape outline', '{ type: ellipse }', ['Style'], 'Line width', [
+    'borderWidth',
+  ]),
+  stroke(
+    'Style.borderWidth',
+    'manuscript ruling',
+    '{ type: char_grid, text: a, grid: { charsPerLine: 9, lines: 9 } }',
+    ['Layout'],
+    'Ruling width',
+    ['borderWidth'],
+  ),
+  stroke(
+    'LineStyle.width',
+    'line',
+    '{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } }',
+    ['Style'],
+    'Line width',
+    ['width'],
+  ),
+];

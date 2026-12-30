@@ -1,0 +1,62 @@
+// The rows of letter spacing, opacity, the size of a ruby and the room inside
+// the circle around a text.
+
+import { type Entry, ITEM, itemDocument } from './entry';
+
+const TEXT = itemDocument('{ type: text, text: a }');
+const LINE = itemDocument('{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } }');
+
+function itemField(entry: Omit<Entry, 'screen' | 'select' | 'at'>, keys: readonly string[]): Entry {
+  return { ...entry, screen: 'panel', select: ITEM, at: { path: ITEM, keys } };
+}
+
+/** Shown in %, so 0.7 is the value a typed entry replaces. */
+function opacity(key: string, field: string, document: string): Entry {
+  return itemField(
+    { key, field, document, open: ['Style', 'Opacity'], input: 'Opacity', held: '0.7' },
+    ['style', 'opacity'],
+  );
+}
+
+export const LOOK_ENTRIES: readonly Entry[] = [
+  itemField(
+    {
+      key: 'Style.letterSpacing',
+      field: 'item text',
+      document: TEXT,
+      open: ['Style'],
+      input: 'Letter spacing',
+    },
+    ['style', 'letterSpacing'],
+  ),
+  opacity('Style.opacity', 'text opacity, in %', TEXT),
+  opacity('LineStyle.opacity', 'line opacity, in %', LINE),
+  itemField(
+    {
+      key: 'Item.text.rubySize',
+      field: 'text ruby',
+      document: itemDocument('{ type: text, text: a, ruby: [{ base: a, text: b }] }'),
+      input: 'Ruby size',
+    },
+    ['rubySize'],
+  ),
+  itemField(
+    {
+      key: 'Item.char_grid.rubySize',
+      field: 'manuscript ruby',
+      document: itemDocument('{ type: char_grid, text: a, grid: { charsPerLine: 9, lines: 9 } }'),
+      open: ['Layout'],
+      input: 'Ruby size',
+    },
+    ['rubySize'],
+  ),
+  itemField(
+    {
+      key: 'TextMark.padding',
+      field: 'circle around a text',
+      document: itemDocument('{ type: text, text: a, mark: {} }'),
+      input: 'Space between text and circle',
+    },
+    ['mark', 'padding'],
+  ),
+];
