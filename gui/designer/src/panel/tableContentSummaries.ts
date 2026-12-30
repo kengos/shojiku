@@ -1,10 +1,9 @@
 // The one-line summaries the table's CONTENT-tab sections show while closed —
 // what each section is set to, so reading a value needs no click. Pure over the
 // read models the sections themselves render from (`readTableSettings`,
-// `readColumnsView`, `readGroupsView`). A setting drawn as a row of the key
-// catalog is read here as the engine takes it: for a value it cannot read
-// (`keepTogether: "yes"`) the summary says the default, and the row says that
-// the value can't be changed here.
+// `readColumnsView`, `readGroupsView`). A value that a row of the section cannot
+// show (`keepTogether: "yes"`) is not theirs to say: `tableClosedSections.ts`
+// says it in place of the summary.
 //
 // Every string is catalog text; a document string (a data key, a group label)
 // is interpolated verbatim and rendered by React as text.

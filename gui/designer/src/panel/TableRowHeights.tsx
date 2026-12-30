@@ -35,6 +35,7 @@ import {
 interface HeightContext {
   readonly path: string;
   readonly controller: EditorController;
+  readonly capabilities: readonly string[] | undefined;
 }
 
 /** One height field: the entry and its ▲▼ share one key and one floor. An
@@ -99,7 +100,7 @@ export function TableRowHeights({
   readonly view: TableSettingsView;
 }) {
   const { t } = useI18n();
-  const { path, controller } = context;
+  const { path, controller, capabilities } = context;
   const unsetFloor = defaultRowMinHeight();
   const header = useRef<HTMLDivElement>(null);
   return (
@@ -116,24 +117,18 @@ export function TableRowHeights({
       />
       <div className="mt-2">
         {view.rowMode === 'fixed' ? (
-          <>
-            <HeightField
-              label={t('panel.tableSettings.fixedHeight')}
-              value={view.rowHeight}
-              keys={['row', 'height']}
-              base={unsetFloor}
-              floor="positive"
-              context={context}
-            />
-            <MinHeightOfFixedRows
-              path={path}
-              controller={controller}
-              // Asked after a click on the row, so the field below is mounted.
-              below={() => firstControl(header.current as HTMLDivElement)}
-            />
-          </>
+          <HeightField
+            key="fixed"
+            label={t('panel.tableSettings.fixedHeight')}
+            value={view.rowHeight}
+            keys={['row', 'height']}
+            base={unsetFloor}
+            floor="positive"
+            context={context}
+          />
         ) : (
           <HeightField
+            key="auto"
             label={t('panel.tableSettings.minHeight')}
             value={view.minHeight}
             keys={['row', 'minHeight']}
@@ -143,6 +138,14 @@ export function TableRowHeights({
             context={context}
           />
         )}
+        {/* There only while the rows are fixed (`minHeightRow`). */}
+        <MinHeightOfFixedRows
+          path={path}
+          controller={controller}
+          capabilities={capabilities}
+          // Asked after a click on the row, so the field below is mounted.
+          below={() => firstControl(header.current as HTMLDivElement)}
+        />
         <div ref={header}>
           <HeightField
             label={t('panel.tableSettings.headerHeight')}

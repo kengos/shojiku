@@ -384,3 +384,107 @@ describe('the header row left off the page', () => {
     expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
   });
 });
+
+describe('a closed section of a table', () => {
+  const NESTED = `${ITEM}.items[0]`;
+  const UNSHOWN = "This setting has a value that can't be shown or changed here.";
+  const nested = (rest: string) =>
+    flowDocument(
+      `{ type: container, items: [ { type: table, data: { key: rows }, columns: [ { label: A } ]${rest} } ] }`,
+    );
+  /** What the section says closed, and what its row `label` does once it is open. */
+  const both = (props: PanelProps, title: string, label: string) => {
+    render(<Panel {...props} />);
+    if (title === 'Table style') {
+      fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+      // Open at first.
+      press(title);
+    }
+    const summary = screen.getByRole('button', { name: title }).getAttribute('aria-describedby');
+    const closed = document.getElementById(summary as string)?.textContent;
+    press(title);
+    return [closed, screen.getByRole('group', { name: label }).textContent];
+  };
+
+  it.each([
+    ['Rows and cells', 'Cell padding', 'cellPadding: 4mm'],
+    ['Rows and cells', 'Cell padding', 'cellPadding: -1'],
+    ['Rows and cells', 'Cell padding', 'cellPadding: [ 4 ]'],
+    ['Rows and cells', 'Minimum height', 'row: { height: 20, minHeight: [ 40 ] }'],
+    ['When the table crosses a page', 'Continue on next page', 'autoPageBreak: "no"'],
+    ['When the table crosses a page', 'Repeat header row', 'repeatHeader: 0'],
+    ['When the table crosses a page', 'Do not split', 'keepTogether: "yes"'],
+    ['Blanks', 'When there are 0 rows', 'emptyBehavior: true'],
+    ['Blanks', 'Merge empty cells', 'mergeEmptyCells: 1'],
+    ['Table style', 'Hide header row', 'header: { visuallyHidden: "yes" }'],
+  ])('%s says as its row %s does that it cannot show %s', (title, label, written) => {
+    const [closed, row] = both({ text: table(`, ${written}`) }, title, label);
+    expect(closed).toBe(UNSHOWN);
+    expect(row).toContain(UNSHOWN);
+  });
+
+  it('says so of a table drawn as one block too', () => {
+    const text = nested(', keepTogether: [ true ]');
+    const said = both({ text, path: NESTED }, 'When the table crosses a page', 'Do not split');
+    expect(said).toEqual([UNSHOWN, UNSHOWN]);
+  });
+
+  it('says where the table stands while its rows show their values', () => {
+    const text = nested(', keepTogether: "yes"');
+    const said = both({ text, path: NESTED }, 'When the table crosses a page', 'Do not split');
+    expect(said).toEqual(['Does not cross pages (drawn as one block)', 'yes']);
+  });
+
+  it.each([
+    // The rows are auto: their minimum height is a field.
+    [
+      'row: { minHeight: [ 40 ] }',
+      undefined,
+      'Row height auto (min 24pt) · Header Auto · Padding 4pt',
+    ],
+    [
+      'row: { height: 20, minHeight: 40 }',
+      undefined,
+      'Row height fixed 20pt · Header Auto · Padding 4pt',
+    ],
+    // No row for the heights in an engine without them.
+    ['row: { height: 20, minHeight: [ 40 ] }', [], 'Padding 4pt'],
+  ])('sums up the rows of %s where the engine has %s', (written, capabilities, words) => {
+    render(<Panel text={table(`, ${written}`)} capabilities={capabilities} />);
+    expect(screen.getByText(words)).toBeTruthy();
+  });
+
+  it.each([
+    ['table.row.height', 'Row height auto (min 24pt) · Header Auto · Padding 4pt'],
+    ['table.keepTogether', 'Rows continue · Header repeats · Not split'],
+    ['table.mergeEmptyCells', '0 rows: Hide the table · Empty cells: merged left'],
+  ])('sums up what an engine with %s alone has', (capability, words) => {
+    const text = table(', keepTogether: true, mergeEmptyCells: true');
+    render(<Panel text={text} capabilities={[capability]} />);
+    expect(screen.getByText(words)).toBeTruthy();
+  });
+
+  it.each([
+    [['table.style', 'table.header.visuallyHidden'], 'Plain · Header row hidden'],
+    // The row says of the switch that it has no effect here.
+    [['table.style'], 'Plain'],
+  ])('sums up a hidden header row where the engine has %s as "%s"', (capabilities, words) => {
+    const text = table(', header: { visuallyHidden: true }');
+    render(<Panel text={text} capabilities={capabilities} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+    press('Table style');
+    const heading = screen.getByRole('button', { name: 'Table style' });
+    const summary = heading.getAttribute('aria-describedby') as string;
+    expect(document.getElementById(summary)?.textContent).toBe(words);
+  });
+
+  it('sums up nothing of the style in an engine without it', () => {
+    const text = table(', style: { backgroundColor: "#ff0000" }');
+    render(<Panel text={text} capabilities={[]} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+    press('Table style');
+    const heading = screen.getByRole('button', { name: 'Table style' });
+    expect(heading.getAttribute('aria-expanded')).toBe('false');
+    expect(heading.textContent).toBe('Table style');
+  });
+});

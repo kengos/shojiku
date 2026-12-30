@@ -24,15 +24,15 @@ import { bodyValignOffered } from './TableBandFields';
 import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
 import { TableTextSection } from './TableTextSection';
 import { typesettingParts } from './TypesettingSection';
+import { closedStyle } from './tableClosedSections';
 import { controlHelp, helpText } from './tableContentSummaries';
 import {
   bandSummary,
   borderSummary,
   borderWidthRaw,
   styleNamesSummary,
-  styleSummary,
 } from './tableDecorationSummaries';
-import { bandStyleNames, gridWidthOf, readTableStyle } from './tableStyleModel';
+import { bandStyleNames, readTableStyle } from './tableStyleModel';
 
 export function TableDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -55,7 +55,7 @@ export function TableDecorationSections(props: ItemPanelProps) {
         <PanelSection
           id="table.style"
           title={t('panel.tableSection.style.title')}
-          summary={styled ? styleSummary(i18n, style, gridWidthOf(raw)) : ''}
+          summary={styled ? closedStyle({ i18n, read: controller.read, path, capabilities }) : ''}
           help={
             // Without `table.style` the section holds only the fill banner (and
             // its swatch), which explain themselves; the presets and switches

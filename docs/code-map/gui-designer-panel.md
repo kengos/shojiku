@@ -1794,8 +1794,8 @@ properties」 shape), not the flat tabs every other type gets:
   values (plus the band's named styles by name); the border names grid (one
   number, default 0.5pt when unset) vs outer frame by the RAW wire FORM
   (`borderWidthRaw` — a per-side map is a frame even with four equal sides, which
-  the parsed side map cannot tell; a hostile shape gets no summary line). `helpText` joins a section's `?` lines,
-  dropping empty ones, so a control's line is passed only while that control is
+  the parsed side map cannot tell; a hostile shape gets no summary line).
+  `helpText` joins a section's `?` lines, dropping empty ones, so a control's line is passed only while that control is
   on screen (the column-sheet line: the host passed `onOpenColumnSheet`; row and
   header heights: `table.row.height`; keep-together: flow + capability; merge,
   hide-header: capability; the table-style text only when `table.style` is there
@@ -1803,6 +1803,11 @@ properties」 shape), not the flat tabs every other type gets:
   leads it with the control's OWN label key via `panel.tableSection.helpLine`, so
   help and label cannot drift. The Border section is the one without a `?` of its
   own (the border editor carries one).
+- `panel/tableClosedSections.ts` (pure) — what a table's sections with rows say
+  while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`. The
+  summary, or, where a row of the section cannot show its value (`hasUnshown`
+  over `keyRowList` and `minHeightRow`), the row's own words for that. A hidden
+  header row is summed up only where the engine has `header.visuallyHidden`.
 
 The table's ROW and PAGE settings are sections of the content tab, under the
 columns, over a pure read model and a pure op module:
@@ -1838,8 +1843,11 @@ columns, over a pure read model and a pure op module:
   `PanelSection`: once the last row goes away with its value, the focus goes to
   the section's heading. The table's sections use it.
 - `panel/tableKeyRows.ts` (pure) — `TABLE_KEY_ROWS`: which rows each of those
-  sections has: `rows` (`cellPadding`), `pages` (none of them offered to a table
+  sections has, for its body and for its closed summary: `rows` (`cellPadding`), `pages` (none of them offered to a table
   drawn as one block), `empty`, and `style` of its `header` (`visuallyHidden`).
+  The keys the engine has added since stand in "More settings" and are in none
+  of these. `minHeightRow` is the one answer to whether the `row.minHeight` row
+  of fixed rows stands (rows fixed, and `table.row.height`), and what it is.
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
   FIXED heights, but `row.minHeight` and `header.height` shipped in the same
@@ -1849,7 +1857,7 @@ columns, over a pure read model and a pure op module:
   (`panel.tableSettings.relativeHeight` — not the shared `stepper.relativeUnit`,
   whose "type it instead" this field would refuse). While the rows are fixed, a
   `row.minHeight` in the document is one row under their height
-  (`panel/MinHeightOfFixedRows.tsx`): its value, what it still does (the context's
+  (`panel/MinHeightOfFixedRows.tsx`, which draws what `minHeightRow` gives): its value, what it still does (the context's
   `removableNote`) and the ×. `applyRowMode` is the mode
   pick, exported so its re-pick guard is pinned below the UI. `TableRowHeights.test.tsx`
   = the fields over a `header:` or `row:` whose value is null.

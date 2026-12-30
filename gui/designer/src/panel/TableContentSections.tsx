@@ -17,23 +17,15 @@ import { TableColumnsSection } from './TableColumnsSection';
 import { TableGroupList } from './TableGroupList';
 import { pageMode, TablePageFields } from './TablePageFields';
 import { TableEmptyBody, TableRowsBody } from './TableSettingsSection';
-import {
-  columnsSummary,
-  controlHelp,
-  emptySummary,
-  groupsSummary,
-  helpText,
-  pagesSummary,
-  rowsSummary,
-} from './tableContentSummaries';
-import { readTableSettings } from './tableSettingsModel';
+import { closedEmpty, closedPages, closedRows } from './tableClosedSections';
+import { columnsSummary, controlHelp, groupsSummary, helpText } from './tableContentSummaries';
 
 export function TableContentSections(props: ItemPanelProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
   const raw = controller.read(path);
-  const settings = readTableSettings(raw);
+  const table = { i18n, read: controller.read, path, capabilities };
   const context = { path, controller, capabilities, onSelectPath: props.onSelectPath };
   const mode = pageMode(controller.read, path);
   const has = (key: string) => hasCapability(capabilities, key);
@@ -66,7 +58,7 @@ export function TableContentSections(props: ItemPanelProps) {
       <PanelSection
         id="table.rows"
         title={t('panel.tableSection.rows.title')}
-        summary={rowsSummary(i18n, settings, has('table.row.height'))}
+        summary={closedRows(table)}
         help={helpText(
           has('table.row.height')
             ? controlHelp(
@@ -91,7 +83,7 @@ export function TableContentSections(props: ItemPanelProps) {
         <PanelSection
           id="table.pages"
           title={t('panel.tableSection.pages.title')}
-          summary={pagesSummary(i18n, settings, mode, has('table.keepTogether'))}
+          summary={closedPages(table, mode)}
           help={helpText(
             t('panel.tableSection.pages.help'),
             ...(mode === 'flow'
@@ -119,7 +111,7 @@ export function TableContentSections(props: ItemPanelProps) {
       <PanelSection
         id="table.empty"
         title={t('panel.tableSection.empty.title')}
-        summary={emptySummary(i18n, settings, has('table.mergeEmptyCells'))}
+        summary={closedEmpty(table)}
         help={helpText(
           controlHelp(i18n, 'panel.field.emptyBehavior', 'panel.tableSection.empty.helpZero'),
           has('table.mergeEmptyCells')

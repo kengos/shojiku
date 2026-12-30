@@ -1,6 +1,7 @@
 // The rows of the keys of one object of the document, before anything draws them:
 // which keys have one (`offeredFields`, `keyPlaces.ts`), the object's values, and
-// what is said beside them (`keyWords.ts`). `KeyRows` draws them.
+// what is said beside them (`keyWords.ts`). `KeyRows` draws them; a closed section
+// asks them whether each can show its value.
 
 import {
   type CatalogSurface,

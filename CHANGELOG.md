@@ -849,12 +849,12 @@ platform binaries.
   invisible; it now shows its value, and × removes it. A value the engine cannot
   read, such as `keepTogether: "yes"` or a cell padding of `4mm`, is no longer
   drawn as an unticked box or in a field: the row says that it can't be changed
-  there. The labels are shorter, and the `?` of each section says what each
-  setting does. The unset choice for zero rows reads "Hide the table (not set)";
-  picking a choice writes it, where picking the engine's own used to remove the
-  setting. The ▲▼ buttons of the cell padding keep the decimals you typed, and
-  one of 0.5 no longer steps down to 0 (type it). A cell padding over 10,000 pt
-  can be typed.
+  there, and so does its section while it is closed. The labels are shorter, and
+  the `?` of each section says what each setting does. The unset choice for zero
+  rows reads "Hide the table (not set)"; picking a choice writes it, where
+  picking the engine's own used to remove the setting. The ▲▼ buttons of the
+  cell padding keep the decimals you typed, and one of 0.5 no longer steps down
+  to 0 (type it). A cell padding over 10,000 pt can be typed.
 - **Fixing the row height of a table in the Designer keeps its minimum height.**
   It used to be removed, and a header row whose height is auto then got lower,
   since the engine holds that row to the minimum as well. While the rows are
