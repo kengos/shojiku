@@ -3,15 +3,15 @@
 // many of them the target sets — a value in effect behind a closed door is
 // the "why does it look like this?" a non-engineer cannot answer — and the
 // count leaves the title once it is open and the values are in view. The open
-// state is component state and never reaches the template; a surface with no
-// field to list draws nothing.
+// state is component state and never reaches the template. Where no key has a row
+// it draws nothing, so an open disclosure is never empty.
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { type ReactNode, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context';
 import { DisclosureToggle } from '../DisclosureToggle';
 import { setCount } from './fieldEdit';
-import { type FieldBlock, SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { type FieldBlock, place, SchemaFields, type SchemaFieldsProps } from './SchemaFields';
 import { sectionsOf } from './styleSections';
 
 export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'layout'> {
@@ -36,8 +36,8 @@ export function SchemaDisclosure({
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const heading = useRef<HTMLButtonElement>(null);
-  const { fields, values } = props;
-  if (fields.length === 0) {
+  const { fields, values, context } = props;
+  if (fields.every((field) => place(field, values, context) === null)) {
     return null;
   }
   const count = setCount(
