@@ -117,3 +117,19 @@ fn select_pages_is_capped_without_an_explicit_page() {
     // The cap never blocks an explicit page.
     assert_eq!(select_pages(over, Some(over)), Ok(vec![over - 1]));
 }
+
+#[test]
+fn a_page_past_64_000_000_pixels_fails_naming_the_default_cap() {
+    // 8,000 x 8,001 pt at scale 1 is 64,008,000 pixels: 8,000 over the
+    // default of `maxPreviewPixels`, which is what this host passes. The
+    // refusal comes before any canvas is made.
+    let args = json!({
+        "template": "page: { size: { w: 8000, h: 8001 }, margin: 0 }\nsections:\n  body:\n    type: flow\n    box: { x: 0, y: 0, w: 8000, h: 8001 }\n    items: []\n",
+        "params": "{}",
+        "scale": 1.0,
+    });
+    let result = call_tool("render_preview", args).expect("preview");
+    assert_eq!(result["isError"], true);
+    let text = content(&result)[0]["text"].as_str().expect("text");
+    assert_eq!(text, "canvas 8000x8001px exceeds the 64000000 pixel cap");
+}

@@ -12,7 +12,26 @@ wrapped by every host (CLI / MCP / WASM); the only filesystem code is the
 feature-gated `fs` module (default-on; WASM builds `default-features =
 false`), no clap.
 
-- `lib.rs` — module root + `InjectedPack`/`RawPage` re-export.
+- `lib.rs` — module root + `InjectedPack`/`RawPage` re-export, and core's
+  `limit` module (`Table`, `Set`, the check), `LimitSpec` and `OutOfRange` (a
+  host with limits of its own writes its table without a dependency on core).
+- `limits.rs` (public module `shojiku_authoring::limits`) — **`Limits`**:
+  the bundle of every crate's host-settable limits (`png: PngLimits` so far),
+  `Copy`, and a `Table` that offers a pair to each owner in turn. It holds NO
+  row; rows are in the owner's `limits.rs`. `Limits::from_pairs` /
+  `from_json_pairs` call the generic check. `specs()` → `LimitRow` (key,
+  default, most, doc; `#[non_exhaustive]`), from which a list of limits for a
+  reader is made. Pure. `limits/tests.rs`: the pairs and the table as
+  literal numbers; `limits/pipeline_tests.rs`: a limit from `prepare` to
+  each `preview_*`.
+- `limits/pairs.rs` — the ONE check of a host's values, generic over
+  `T: Table + Default`: `from_pairs` (`(&str, u64)`) and `from_json_pairs`
+  (`(String, Value)` in written order, repeats kept; a value counts only
+  when written as a JSON integer) return EVERY refusal in the order given
+  (`LimitError`: `Duplicate` before `UnknownKey` before `NotAnInteger` before
+  `OutOfRange`; a key is carried as an `Echo`). A host with keys of its own
+  passes a struct of `Limits` plus its table; `pairs/tests.rs` does that with
+  a test-only table.
 - `sources.rs` — `Sources`/`load_sources` (strings → parsed
   defs/template/params; hard-error render path) + `validate_strings`
   (the `validate` op; parse errors surface as a `parse_error`
@@ -23,14 +42,19 @@ false`), no clap.
   `valid_locale_id` (the ONE charset-guard home) + `load_pack` (id +
   overlay string → builtin(+merge) | standalone | NotFound; never
   touches the FS).
-- `fuzz.rs` (+ `fuzz/locale.rs`, `fuzz/catalog.rs`, each with a
-  `tests.rs`; replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses.
+- `fuzz.rs` (+ `fuzz/locale.rs`, `fuzz/catalog.rs`, `fuzz/limits.rs`, each
+  with a `tests.rs`; replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses.
   `locale_id`: an id `valid_locale_id` accepts must be one path segment
   (the formatter's `assert_one_path_segment`); run by the
   `formatter_pack_paths` fuzz target. `catalog`: `format_catalog` over a
   template text (a hostile `formats:` registry) and pattern probes, for
   the `authoring_format_catalog` target of the `host` group
-  ([verify.md](verify.md)).
+  ([verify.md](verify.md)). `limits`: `key=value` lines (the value as
+  JSON) through `Limits::from_json_pairs`, for the `authoring_limits`
+  target of the same group; the whole expected answer (every refusal in
+  order, or every value in effect) is worked out from the pairs and
+  `Limits::specs()` alone and compared with the engine's, which must also
+  agree with `from_pairs` and echo a key bounded.
 - `fs.rs` — the FS pack discovery both FS hosts share:
   `resolve_font_dirs`/`resolve_locale_dir` (flags > env > `./packs/*`),
   `primary_font_dir` (the dir a NEW pack is created in — the same
@@ -41,8 +65,11 @@ false`), no clap.
 - `prepare.rs` — `prepare`: the validate-gate → assets → layout → dedup
   pipeline shared by inspect/preview/render; `AssetsInput` = `Prepare`
   (FS walk) | `PrepareInjected` (bundled-byte walk) | `Prebuilt`;
-  returns `Prepared { document, boxes, margin, diagnostics, assets }` or
-  the full `Diagnostics` on any errors. (No `title`: the PDF title —
+  returns `Prepared { document, boxes, margin, diagnostics, assets,
+  limits }` or the full `Diagnostics` on any errors. `PrepareCtx.limits`
+  (`&Limits`; the context has no `Default`, so a host that sets none passes
+  `&Limits::default()`, as all four do today) is copied to
+  `Prepared.limits`. (No `title`: the PDF title —
   and the rest of the document metadata — resolves in LAYOUT and rides
   `document.metadata`, so the hosts pass the tree and nothing else.)
 - `inspect.rs` — `InspectEnvelope { engine, document, boxes, margin }` +
@@ -102,7 +129,9 @@ false`), no clap.
   `format: <spelling>` and a sanitized one would be a dangling reference.
 - `preview.rs` — `preview_pages` (PNG per page) + `preview_raw` (RGBA)
   + the single-page `preview_page{,_raw}` (CLI `--page` / MCP `page` /
-  WASM `pageIndex` rasterize ONE page).
+  WASM `pageIndex` rasterize ONE page). All four build `PngOptions` from
+  `prepared.limits.png`, so a preview runs under the limits its document
+  was prepared under.
 - `capabilities.rs` — `EngineInfo`/`engine_info`/`run_capabilities`;
   the `CAPABILITIES` key array lives under `capabilities/list.rs`
   composing per-concern slices `list/{items,boxes,style,hosts}.rs`

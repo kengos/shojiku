@@ -11,6 +11,7 @@ homepage.workspace = true
 [dependencies]
 tiny-skia = { workspace = true }
 thiserror = { workspace = true }
+shojiku-core = { workspace = true }
 shojiku-image = { workspace = true }
 shojiku-layout = { workspace = true }
 
@@ -20,7 +21,6 @@ gif = { workspace = true }
 image-webp = { workspace = true }
 png = { workspace = true }
 serde_json = { workspace = true }
-shojiku-core = { workspace = true }
 shojiku-formatter = { workspace = true }
 
 [lints]

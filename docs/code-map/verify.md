@@ -223,17 +223,19 @@
   plus the previous track and the gap. Both take text, one value per
   token.
   **host** — `mcp_frames`, `mcp_uri`, `authoring_format_catalog`,
-  `capi_request` — the input a host passes to the engine: the MCP
+  `authoring_limits`, `capi_request` — the input a host passes to the engine: the MCP
   server's stdin bytes through the frame reader (with a cap of a few
   bytes, so the oversized branch is reachable) and the line handler,
   every answer one line of JSON-RPC 2.0 with the request's `id` and `tools/call` skipped;
   `shojiku://reference/…` and `shojiku://example/…` URIs, an accepted one
   rebuilding to itself and the read tool answering what `resources/read`
   answers; the format catalog over a hostile `formats:` registry and
-  pattern probes; and the C ABI's `shojiku_validate`, whose status is
+  pattern probes; a host's `limits` pairs (any key text, any JSON value)
+  through `Limits::from_json_pairs`, whose whole answer is compared with the
+  one worked out from the listed limits; and the C ABI's `shojiku_validate`, whose status is
   never `SHOJIKU_ERR_PANIC` (the corpus replay reports a panic as a
   failure of the never-`SHOJIKU_ERR_PANIC` assertion). `mcp_frames` and
-  `capi_request` take bytes, the other two text.
+  `capi_request` take bytes, the other three text.
   `src/lib.rs` generates the anchors a verifier needs, once per process —
   an empty anchor set short-circuits before any parser runs, so a target
   without one fuzzes nothing — and loads the text group's font chain once

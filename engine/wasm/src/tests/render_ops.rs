@@ -116,6 +116,34 @@ fn a_render_stage_failure_is_a_host_error() {
 }
 
 #[test]
+fn a_page_past_64_000_000_pixels_is_refused_naming_the_default_cap() {
+    // 8,000 x 8,001 pt at scale 1 is 64,008,000 pixels: 8,000 over the
+    // default of `maxPreviewPixels`, which is what this host passes. The
+    // refusal comes before any canvas is made, in each form and for one
+    // page as for all.
+    let template = "page: { size: { w: 8000, h: 8001 }, margin: 0 }\nsections:\n  body:\n    \
+                    type: flow\n    box: { x: 0, y: 0, w: 8000, h: 8001 }\n    items: []\n";
+    let session = ready_session();
+    for (format, page) in [
+        (PageFormat::Png, None),
+        (PageFormat::Raw, None),
+        (PageFormat::Png, Some(0)),
+        (PageFormat::Raw, Some(0)),
+    ] {
+        match session.render(format, template, "{}", None, 1.0, page) {
+            Err(error @ WasmError::Render(_)) => {
+                assert_eq!(error.code(), "render_error");
+                assert_eq!(
+                    error.to_string(),
+                    "render error: canvas 8000x8001px exceeds the 64000000 pixel cap"
+                );
+            }
+            other => panic!("{:?}", other.map(|_| ())),
+        }
+    }
+}
+
+#[test]
 fn a_parse_error_renders_no_pages_with_diagnostics() {
     let session = ready_session();
     let outcome = session

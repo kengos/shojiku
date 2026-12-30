@@ -48,9 +48,9 @@ impl Painter<'_> {
         // paths onto a transparent layer, then composite the layer with the
         // alpha (matching the PDF backend's `push_opacity`), so overlapping
         // paths don't double-blend at their seams. `1.0` draws in place;
-        // if the layer allocation fails (cannot happen while the target
-        // pixmap exists) the `None` arm also draws in place — opaque, never
-        // invisible, the same degrade policy as `invalid_opacity`.
+        // if tiny-skia gives no layer (`None`, its answer to a size no
+        // pixmap can have) the `None` arm also draws in place — opaque,
+        // never invisible, the same degrade policy as `invalid_opacity`.
         match (shape.opacity < 1.0)
             .then(|| Pixmap::new(pixmap.width(), pixmap.height()))
             .flatten()

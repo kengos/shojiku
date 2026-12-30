@@ -263,6 +263,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "authoring_limits"
+path = "fuzz_targets/authoring_limits.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "capi_request"
 path = "fuzz_targets/capi_request.rs"
 test = false

@@ -91,8 +91,19 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   so peak memory stays one canvas. Single-page primitives
   **`render_png_page`/`render_raw_page`** (`page: usize`, 0-based,
   bounds-checked via `page_at` → `RenderPngError::PageOutOfRange`) are
-  byte-identical to that page of the all-pages fns. Canvas caps live
-  here. A uniform `scale` (px/pt) is the only transform.
+  byte-identical to that page of the all-pages fns. The cap is checked
+  here against `PngOptions.limits`. A uniform `scale` (px/pt) is the only
+  transform.
+- `limits.rs` — **`PngLimits`**: the host-settable limits of this crate,
+  field + default + `SPECS` row in one file (`maxPreviewPixels`, default
+  64,000,000, most `i32::MAX / 4`; the comment says which arithmetic sets
+  the most). Private field, changed only through `set`; a
+  `shojiku_core::limit::Table`. `limits/tests.rs` takes every field apart,
+  so a field with no row fails, and holds every most to `u32::MAX`.
+- `canvas.rs` — `new_canvas`: the page's pixel buffer, reserved fallibly and
+  handed to `Pixmap::from_vec`, so a size that cannot be held or allocated is
+  `CanvasAllocation` and not tiny-skia's abort (`TooManyPixels` is the cap
+  check of `RenderRun::start` alone). The canvas buffer only.
 - `paint.rs` — the tiny-skia `Painter`. `box_path`/`shape_stroke` mirror the
   PDF backend's (same rounded path, same `visible_stroke` rule);
   `draw_path` plays back `LayoutItem::Path` via the shared `build_path`

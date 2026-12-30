@@ -76,6 +76,41 @@ it, and splitting a suite to fit a number moves cases across a seam chosen by
 arithmetic. What keeps a suite navigable is the next rule, and it is not a
 length.
 
+## Limits a host can set: one `limits.rs` per crate
+
+A limit that a host can set (a page count, a byte size, a pixel count) lives
+in the `limits.rs` of the crate that enforces it, and the three things that
+define it sit in that one file: the field of the crate's `…Limits` struct, its
+default, and its row in the struct's `SPECS` table (the key a host writes, the
+largest value accepted, one sentence of description). The row type is
+`shojiku_core::LimitSpec`, a row is built with `LimitSpec::new`, and the
+struct implements `shojiku_core::limit::Table`;
+`engine/render-png/src/limits.rs` is the model.
+
+- **Adding a limit is one row and the place that reads it.** `authoring`'s
+  `Limits` bundles each crate's struct and keeps no row of its own, so
+  `Limits::specs()` and the check of a host's values follow from the row.
+- **A host's values are checked in one place**,
+  `shojiku_authoring::limits::from_pairs` (and `from_json_pairs`), which is
+  generic over `Table`. A host with limits of its own implements `Table` for
+  a struct that holds `Limits` and its own table; it does not write a second
+  check.
+- **A field is private and changes only through `set`**, which accepts 1 to
+  the row's largest value. A row's setter is private to the row type, so
+  nothing but `shojiku_core::limit::set` calls it. The largest value is the
+  range in which the code cannot overflow, not a promise that the result fits
+  in memory: say in a comment beside it which arithmetic sets it. It is never
+  larger than `u32::MAX`, so a setter's conversion to `usize` loses nothing
+  on a 32-bit target; the crate's tests check that. A limit that guards a recursion
+  depth can only be lowered, so its largest value is its default.
+- **The code that counts reads the value it was given**, and reports that
+  same value when it refuses. No limit is a global or a thread-local.
+- **Each crate's tests take every field apart without `..`** and check that
+  each row writes exactly one field, so a field with no row does not pass.
+- **A constant that is not such a limit stays where it is used**: a value a
+  format fixes, the shape of an id, how much of an input an error quotes, a
+  guard on an internal loop.
+
 ## Where tests live, and what says which code they cover
 
 A suite that has been split has to say what it covers, because nothing else

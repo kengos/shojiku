@@ -5,6 +5,7 @@ mod decoration;
 mod draw;
 mod errors;
 mod gradients;
+mod limits;
 mod marks;
 mod pages;
 mod patterns;

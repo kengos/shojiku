@@ -102,7 +102,10 @@ fn single_page_paths_share_the_input_guards() {
             &doc,
             fonts(),
             &AssetStore::empty(),
-            &PngOptions { scale: f64::NAN },
+            &PngOptions {
+                scale: f64::NAN,
+                ..PngOptions::default()
+            },
             0
         ),
         Err(RenderPngError::BadScale(_))
@@ -112,7 +115,10 @@ fn single_page_paths_share_the_input_guards() {
             &doc,
             fonts(),
             &AssetStore::empty(),
-            &PngOptions { scale: -1.0 },
+            &PngOptions {
+                scale: -1.0,
+                ..PngOptions::default()
+            },
             0
         ),
         Err(RenderPngError::BadScale(_))

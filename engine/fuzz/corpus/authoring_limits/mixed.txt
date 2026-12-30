@@ -1,0 +1,6 @@
+maxPagez=10
+maxPreviewPixels=0
+maxPreviewPixels=true
+max[31mPages=1
+=1
+maxPreviewPixels

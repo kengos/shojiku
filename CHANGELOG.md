@@ -42,6 +42,30 @@ platform binaries.
 - **`invalid_size_bound` warning.** A negative `minWidth`, `maxWidth`,
   `minHeight` or `maxHeight` is now reported, and ignored (see Changed).
 
+- **Rust: the pixel cap of a PNG preview can be set.**
+  `shojiku_authoring::Limits::from_pairs([("maxPreviewPixels", n)])` makes
+  the limits `prepare` takes in `PrepareCtx.limits`; `n` is from 1 to
+  536,870,911 and the default is 64,000,000. A page of more pixels than `n`
+  is `RenderPngError::TooManyPixels`. `Limits::from_json_pairs` reads the
+  same pairs as JSON values, `Limits::specs()` lists every key with its
+  default and largest value, and a refused pair is a `LimitError` (unknown
+  key, not a whole number, given twice, out of range); all of them come back
+  together, in the order given. A JSON value must be written as an integer:
+  `1000.0`, `1e3` and a number past `u64::MAX` are not whole numbers here.
+  `shojiku_render_png::PngLimits` is the same limit for a caller of
+  `render_png`. The limit is a range, not a promise that a canvas of that
+  size fits in memory: the host that raises it answers for the memory. No CLI
+  flag, request key or SDK option sets it yet.
+- **Rust: a table of limits is a type a host can write.**
+  `shojiku_core::limit` has the row type `LimitSpec` (built with
+  `LimitSpec::new`, read with `value`), the trait `Table` (`set`, `has`) and
+  the one check of a value, `limit::set`, which answers `Set`.
+  `shojiku_authoring::limits::from_pairs::<T>` and `from_json_pairs::<T>`
+  check a host's pairs against any `T: Table + Default`, so a host with
+  limits of its own puts them in a struct beside `Limits` and has the same
+  check read both; `Limits::from_pairs` is that check over the engine's
+  limits alone.
+
 - **`shojiku_core::yaml`, one door for reading YAML in the Rust crate.**
   While it reads a document it refuses an oversize input, nesting past 120
   levels, a mapping key that is not a string or appears twice, a NaN or
@@ -526,6 +550,23 @@ platform binaries.
   stroke, so a dashed, dotted or double pattern there never did anything;
   validation now says so, as it already did for text keys on them. A
   template that sets one renders exactly as before, with one more warning.
+- **Rust: `PngOptions`, `PrepareCtx` and `Prepared` each have a new field,
+  `limits`.** Code that builds one with a struct literal no longer compiles.
+  `shojiku_render_png::PngOptions { scale }` becomes
+  `PngOptions { scale, ..PngOptions::default() }`;
+  `shojiku_authoring::PrepareCtx` takes `limits: &Limits::default()`, which
+  keeps today's behavior; `Prepared.limits` is the limits the document was
+  prepared under, and `preview_pages`, `preview_raw`, `preview_page` and
+  `preview_page_raw` render under them. `RenderPngError::TooManyPixels.cap`
+  is the cap in effect. The CLI, the MCP server, the WASM bindings and the
+  SDKs pass the defaults, so their output is unchanged.
+- **Rust: when the allocator refuses the canvas of a preview page, the
+  render is the new `RenderPngError::CanvasAllocation { width, height }`**
+  (`canvas {width}x{height}px could not be allocated`), where the process
+  used to stop. Only the buffer of the canvas itself: the other buffers of a
+  page are allocated as before. `TooManyPixels` still means the page is over
+  the pixel cap, and only that. An exhaustive `match` on `RenderPngError`
+  needs an arm for it.
 - **The Rust crates are built as edition 2024 and use let chains, so
   depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the

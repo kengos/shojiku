@@ -106,6 +106,47 @@ fn preview_writes_png_files() {
 }
 
 #[test]
+fn preview_refuses_a_page_past_64_000_000_pixels_naming_the_default_cap() {
+    // 8,000 x 8,001 pt at scale 1 is 64,008,000 pixels: 8,000 over the
+    // default of `maxPreviewPixels`, which is what this host passes. The
+    // refusal comes before any canvas is made.
+    let template = temp_path("huge-page.yml");
+    std::fs::write(
+        &template,
+        "page: { size: { w: 8000, h: 8001 }, margin: 0 }\nsections:\n  body:\n    type: flow\n    \
+         box: { x: 0, y: 0, w: 8000, h: 8001 }\n    items: []\n",
+    )
+    .expect("write template");
+    let params = temp_path("huge-page-params.json");
+    std::fs::write(&params, "{}").expect("write params");
+    let output = temp_path("huge-{page}.png");
+    let out = shojiku(&[
+        "preview",
+        "--templates",
+        &path_arg(template.clone()),
+        "--params",
+        &path_arg(params.clone()),
+        "--font-dir",
+        &path_arg(font_dir()),
+        "--locale-dir",
+        &path_arg(locale_dir()),
+        "--scale",
+        "1",
+        "--output",
+        &path_arg(output),
+    ]);
+    std::fs::remove_file(&template).ok();
+    std::fs::remove_file(&params).ok();
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert_eq!(out.status.code(), Some(1), "stderr: {stderr}");
+    assert!(
+        stderr.contains("canvas 8000x8001px exceeds the 64000000 pixel cap"),
+        "stderr: {stderr}"
+    );
+    assert!(!temp_path("huge-1.png").exists());
+}
+
+#[test]
 fn imposition_example_validates_and_imposes_data_scoped_cells() {
     // The 2×4 n-up ticket example: validate is clean, then inspect shows each
     // ticket data-scoped to its element, with the first and last element
