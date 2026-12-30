@@ -1,7 +1,8 @@
 import { enumValues } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from './catalog';
-import { choiceLabel } from './choiceLabel';
+import { choiceLabel, wordingAt } from './choiceLabel';
+import type { MessageArgs } from './format';
 import { translate } from './render';
 
 /** `t` bound to one language alone, so a missing translation is not covered by
@@ -37,6 +38,15 @@ describe('choiceLabel', () => {
 
   it('is the value itself when nothing words it, never the message key', () => {
     expect(choiceLabel(only('en'), 'toolbar.align', 'justify')).toBe('justify');
+  });
+});
+
+describe('wordingAt', () => {
+  it('is the words at the key with their arguments, and nothing where there are none', () => {
+    const t = (key: string, args?: MessageArgs) =>
+      translate(DEFAULT_CATALOG, ['en'], key, 'en', args);
+    expect(wordingAt(t, 'panel.repeat.hint', { max: 9 })).toContain('(9 at most)');
+    expect(wordingAt(t, 'panel.column.kindHint.barcode')).toBeUndefined();
   });
 });
 

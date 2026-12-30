@@ -19,7 +19,7 @@ import { kindName } from '../tree/labels';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { cellSummary, kindSwitchOps } from './columnKindOps';
-import { type ColumnKind, columnKindOf } from './columnKinds';
+import { type ColumnKind, columnKindLabel, columnKindOf } from './columnKinds';
 
 type I18nT = ReturnType<typeof useI18n>['t'];
 
@@ -73,7 +73,6 @@ export function useColumnKindSwitch(
     apply(to);
   };
   const close = () => setPending(null);
-  const kind = (target: ColumnKind) => t(`panel.column.kind.${target}`);
   const dialog =
     pending === null ? null : (
       <Modal
@@ -81,8 +80,8 @@ export function useColumnKindSwitch(
         onClose={close}
         title={
           label === ''
-            ? t('panel.column.kindConfirm.titleUnnamed', { kind: kind(pending) })
-            : t('panel.column.kindConfirm.title', { label, kind: kind(pending) })
+            ? t('panel.column.kindConfirm.titleUnnamed', { kind: columnKindLabel(t, pending) })
+            : t('panel.column.kindConfirm.title', { label, kind: columnKindLabel(t, pending) })
         }
         closeLabel={t('help.close')}
         footer={

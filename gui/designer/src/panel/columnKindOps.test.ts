@@ -3,9 +3,12 @@
 // and the hostile-document bounds.
 
 import { Editor, type Op } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import { carryBinding, cellSummary, kindSwitchOps } from './columnKindOps';
 import { readColumnsView } from './columnsModel';
+
+afterEach(restoreCatalog);
 
 const TABLE = 'sections.body.items[0]';
 const col = (n: number) => `${TABLE}.columns[${n}]`;
@@ -181,6 +184,20 @@ describe('kindSwitchOps into a cell', () => {
             box: { w: '100%', h: '100%' },
           },
         ],
+      },
+    });
+  });
+
+  it('carries a column type that is no item type as a text item', () => {
+    releaseCatalog(['ColumnType'], 'enum', ['text', 'qr_code', 'image', 'barcode']);
+    const editor = session(DOC.replace('type: qr_code', 'type: barcode'));
+    expect(kindSwitchOps(read(editor), col(1), 'cell')).toContainEqual({
+      op: 'putValue',
+      path: col(1),
+      keys: ['cell'],
+      value: {
+        box: FRAME,
+        items: [{ type: 'text', data: { key: 'url', placeholder: 'none' } }],
       },
     });
   });
