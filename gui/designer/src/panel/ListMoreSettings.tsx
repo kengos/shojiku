@@ -44,7 +44,7 @@ export function ListMoreSettings(props: ItemPanelProps) {
       <SchemaDisclosure
         fields={rest}
         values={item}
-        context={{ unset: 'initial', capabilities }}
+        context={{ shape: 'Item.list', unset: 'initial', capabilities }}
         onEdit={(edit) => applyPanelOp(controller, fieldEditOp(path, [], edit))}
         // The note explains overflowText, the only key listed here so far.
         footer={<p className="m-0 mt-1 text-xs text-muted">{t('panel.overflowText.note')}</p>}

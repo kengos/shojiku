@@ -10,7 +10,7 @@ import { hasWordIn, unwordedKeys } from '../panel/schema/unworded';
  * `defaults.style` are all keys of a named style. */
 const SURFACES: readonly CatalogSurface[] = [{ kind: 'style' }, { kind: 'item', type: 'list' }];
 
-const hasEnglishWord = hasWordIn(DEFAULT_CATALOG.en.chrome);
+const hasEnglishWord = hasWordIn(DEFAULT_CATALOG.en.chrome, 'Style');
 
 export function UnwordedKeys({
   fields = SURFACES.flatMap((surface) => surfaceFields(surface, COMPOSITES)),

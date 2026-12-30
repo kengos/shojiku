@@ -159,6 +159,7 @@ export function StyleForm(props: StyleFormProps) {
         fields={capableFields(LISTED, capabilities)}
         values={{ ...saved, ...edits }}
         context={{
+          shape: 'Style',
           unset: 'blank',
           capabilities,
           emptyWord: (key) => emptyWord(t, 'Style', key),

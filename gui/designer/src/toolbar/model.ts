@@ -177,7 +177,7 @@ export function isSizeSteppable({ value }: EffectiveValue): boolean {
 /** One −/+ click on the size, floored at 1pt, keeping the decimals the size
  * was typed with. */
 export function fontSizeStepOp(path: string, eff: EffectiveValue, dir: 1 | -1): Op | null {
-  const next = stepNumeral(eff.value, dir * stepOf('fontSize'));
+  const next = stepNumeral(eff.value, dir * stepOf('Style', 'fontSize'));
   return next === null ? null : fontSizeOp(path, eff, String(Math.max(1, Number(next))));
 }
 

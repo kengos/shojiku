@@ -3,8 +3,8 @@ import { DEFAULT_CATALOG } from '../../i18n/catalog';
 import { translate } from '../../i18n/render';
 import { fieldLabel } from './fieldLabel';
 
-const label = (language: string, key: string) =>
-  fieldLabel((id) => translate(DEFAULT_CATALOG, [language, 'en'], id, language), key);
+const label = (language: string, key: string, shape = 'Style') =>
+  fieldLabel((id) => translate(DEFAULT_CATALOG, [language, 'en'], id, language), shape, key);
 
 describe('fieldLabel', () => {
   it.each([
@@ -15,5 +15,10 @@ describe('fieldLabel', () => {
     ['en', 'constructor', 'constructor'],
   ])('names in %s the key %s %s', (language, key, expected) => {
     expect(label(language, key)).toBe(expected);
+  });
+
+  it('names a key of a shape that means something else by it on its own', () => {
+    expect(label('en', 'format', 'Item.page_number')).toBe('Pattern');
+    expect(label('en', 'format', 'Binding')).toBe('Format');
   });
 });

@@ -25,10 +25,10 @@ function wordsOf(field: CatalogField): readonly Unworded[] {
   ];
 }
 
-/** Whether the string table `chrome` holds the string that the label of `key`
+/** Whether the string table `chrome` holds the string that the label of `key` of `shape`
  * (`value` `null`), or the word of one of its choices, is read from. A choice
  * that names a string the table lacks has no word. */
-export function hasWordIn(chrome: Readonly<Record<string, string>>) {
+export function hasWordIn(chrome: Readonly<Record<string, string>>, shape: string) {
   return (key: string, value: string | null): boolean => {
     let found = false;
     const probe = (id: string) => {
@@ -36,7 +36,7 @@ export function hasWordIn(chrome: Readonly<Record<string, string>>) {
       return id;
     };
     if (value === null) {
-      fieldLabel(probe, key);
+      fieldLabel(probe, shape, key);
     } else {
       styleOptionLabel(probe, key, value);
     }

@@ -49,7 +49,7 @@ export interface FieldRowProps {
 export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
   const { t } = useI18n();
   const { field, widget, value } = placed;
-  const label = fieldLabel(t, field.key);
+  const label = fieldLabel(t, context.shape, field.key);
   const action =
     value === undefined || field.required ? undefined : (
       <ClearButton field={label} onClear={onClear} />

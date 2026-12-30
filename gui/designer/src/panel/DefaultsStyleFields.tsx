@@ -185,7 +185,7 @@ export function DefaultsStyleSection(props: DefaultsStyleFieldsProps) {
       <SchemaDisclosure
         fields={capableFields(LISTED, props.capabilities)}
         values={record(record(props.controller.read('defaults'))?.style) ?? {}}
-        context={{ unset: 'initial', capabilities: props.capabilities }}
+        context={{ shape: 'Style', unset: 'initial', capabilities: props.capabilities }}
         onEdit={(edit) => dispatch(fieldEditOp(undefined, ['defaults', 'style'], edit))}
       />
       <p className="mt-1 mb-0 text-sm text-muted">

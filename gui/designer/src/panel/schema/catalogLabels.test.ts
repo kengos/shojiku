@@ -53,7 +53,7 @@ describe('labels', () => {
       kind: 'enum',
       values: expect.arrayContaining([...values]),
     });
-    const has = hasWordIn(en);
+    const has = hasWordIn(en, 'Style');
     expect(values.filter((value) => !has(key, value))).toEqual([]);
   });
 

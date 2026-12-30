@@ -123,7 +123,7 @@ export function letterSpacingStepOp(
   dir: number,
   unset = engineDefault('letterSpacing'),
 ): Op | null {
-  const next = stepLength(shown === '' ? unset : shown, dir, stepOf('letterSpacing'));
+  const next = stepLength(shown === '' ? unset : shown, dir, stepOf('Style', 'letterSpacing'));
   return next === null ? null : letterSpacingOp(path, own, String(next));
 }
 

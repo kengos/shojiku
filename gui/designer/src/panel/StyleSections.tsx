@@ -50,6 +50,7 @@ export function StyleSections(props: ItemPanelProps) {
     }),
   );
   const context: SchemaContext = {
+    shape: 'Style',
     unset: {
       effective: (key) => effectiveValueIn(cascade, key),
       onSource: props.onNavigateDefaults,

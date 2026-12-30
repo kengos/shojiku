@@ -35,6 +35,9 @@ export interface RowHelp {
 
 /** What the host knows about the surface, for every field in it. */
 export interface SchemaContext {
+  /** The catalog shape whose keys the fields are (`Style`, `Item.list`): the same
+   * key can have another name and another step in another shape. */
+  readonly shape: string;
   /** What an unset field shows. `blank`: nothing, and a select's unset row
    * reads 「（既定）」 — a named style is a fragment, so a value shown there
    * would read as "becomes this". `initial`: the catalog's initial value, as

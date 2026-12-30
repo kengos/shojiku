@@ -17,7 +17,9 @@ const STATE_LABEL = {
   outOfRange: 'out of range',
 } as const;
 
-const DEFAULT_CONTEXT: SchemaContext = { unset: 'initial' };
+type GalleryContext = Omit<SchemaContext, 'shape'>;
+
+const DEFAULT_CONTEXT: GalleryContext = { unset: 'initial' };
 
 function Row({
   section,
@@ -26,7 +28,7 @@ function Row({
 }: {
   readonly section: GallerySection;
   readonly entry: GalleryCase;
-  readonly context: SchemaContext;
+  readonly context: GalleryContext;
 }) {
   const [last, setLast] = useState<FieldEdit | undefined>(undefined);
   // `SchemaFields` draws no row for a key with no control and no value.
@@ -43,7 +45,7 @@ function Row({
         <SchemaFields
           fields={[section.field]}
           values={entry.values}
-          context={context}
+          context={{ ...context, shape: shapeOf(section) }}
           onEdit={setLast}
         />
       )}
@@ -58,7 +60,7 @@ export function SchemaGallery({
   context = DEFAULT_CONTEXT,
   sections = schemaGallery(),
 }: {
-  readonly context?: SchemaContext;
+  readonly context?: GalleryContext;
   readonly sections?: readonly GallerySection[];
 }) {
   return (
@@ -73,6 +75,11 @@ export function SchemaGallery({
       ))}
     </div>
   );
+}
+
+/** The catalog shape the section's example key is of. */
+function shapeOf({ source }: GallerySection): string {
+  return source.surface === 'style' ? 'Style' : source.surface.replace('item:', 'Item.');
 }
 
 function heading({ title, source }: GallerySection): string {

@@ -63,6 +63,7 @@ export function UnsetValueGallery() {
               fields={FIELDS}
               values={values}
               context={{
+                shape: 'Style',
                 unset: { effective: (key) => effectiveValueIn(CASCADE, key), onSource: keep },
               }}
               onEdit={keep}
