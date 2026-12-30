@@ -281,13 +281,15 @@ result LANDS:
   `BAND_NAMES`, `BAND_LABEL_KEYS` (ONE catalog key per band, shared by
   the insert menu, the layer tree and the panel heading — the
   `TYPE_LABEL_KEYS` precedent), `bandPath`/`bandFromPath` (exact match,
-  so a path INSIDE a band is not one), `bandExists` (a non-map band
+  so a path INSIDE a band is not one), `bandExists` (a null band reads as
+  absent, as in the engine; any other non-map band
   reads as PRESENT — overwriting it would destroy authored content),
   `bandCreateOp` (ONE `putValue` of exactly `{repeat, height, items}` —
   `Band` is `deny_unknown_fields`, and two of the three are
   load-bearing: without `items: []` an insert falls through to the body,
   without a positive `height` the band is not a canvas drop target),
-  `bandActivateOps` and `activateBand`. Activation is IDEMPOTENT —
+  `bandActivateOps` (over a null band the three keys one by one, so its
+  comments stay) and `activateBand`. Activation is IDEMPOTENT —
   absent: create then select; present: select only, authoring nothing
   and minting no undo step — which is what lets the menu row and the
   tree row be the same word in both states instead of appearing,

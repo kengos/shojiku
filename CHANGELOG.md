@@ -929,7 +929,8 @@ platform binaries.
   condition, the field of a mark, the shift of a line's end and the pattern of a
   default format took them away and now keep them. The fix for a shape without a
   size is now offered for such a `box:` too, and the alignment and weight of a
-  data item for such a `recommendedStyle:`. The patch operations of `designer-core`, which an AI provider
+  data item for such a `recommendedStyle:`. A header or footer written that way
+  can now be added. The patch operations of `designer-core`, which an AI provider
   sends as well, follow the same rule.
 - **The Designer shows the text settings an item takes from a repeat's cell, a
   card or a table column.** A text in a cell set to 14pt is drawn at 14pt, but
