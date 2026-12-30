@@ -26,6 +26,7 @@ mod style;
 #[cfg(test)]
 mod tests;
 mod walk;
+mod warnings;
 
 pub use paint::{
     Affine, GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgPaint,
@@ -40,6 +41,7 @@ use length::is_user_unit;
 pub(crate) use paint::MAX_GRADIENT_STOPS;
 use style::{PaintRef, Style};
 use walk::ParseCtx;
+use warnings::Warnings;
 
 /// The deepest group nesting accepted. The walk recurses once a level, so
 /// this guards the stack; it is not a limit a host can set.
@@ -108,7 +110,7 @@ fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTre
         )));
     }
     let (min_x, min_y, width, height) = svg_size(&root)?;
-    let mut warnings = Warnings(Vec::new());
+    let mut warnings = Warnings::default();
     let gradients = gradient::collect(&doc, &mut warnings);
     let mut ctx = ParseCtx {
         warnings,
@@ -131,7 +133,7 @@ fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTre
         width,
         height,
         paths,
-        warnings: ctx.warnings.0,
+        warnings: ctx.warnings.into_vec(),
     })
 }
 
@@ -168,15 +170,4 @@ fn parse_dimension(attr: Option<&str>) -> Result<f64, ImageError> {
         return Err(ImageError::Svg(format!("`{raw}` is not a positive size")));
     }
     Ok(len.number)
-}
-
-/// Warning list with de-duplication (one note per distinct message).
-struct Warnings(Vec<String>);
-
-impl Warnings {
-    fn push(&mut self, msg: &str) {
-        if !self.0.iter().any(|w| w == msg) {
-            self.0.push(msg.to_string());
-        }
-    }
 }

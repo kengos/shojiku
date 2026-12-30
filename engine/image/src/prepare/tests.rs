@@ -17,6 +17,7 @@ use super::*;
 use crate::policy::AssetMode;
 use crate::raster::RasterFormat;
 use crate::raster::test_support::tiny_png;
+use crate::store::{Asset, AssetKind};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::json;

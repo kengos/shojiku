@@ -9,7 +9,7 @@
 
 use crate::limits::ImageLimits;
 use crate::policy::AssetPolicy;
-use crate::store::{Asset, AssetKind, AssetStore};
+use crate::store::AssetStore;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use shojiku_core::{Binding, BindingScope, ImageItem, Item, Template};
@@ -142,7 +142,7 @@ fn prepare_with<'a>(
     limits: &'a ImageLimits,
     assets_root: AssetsRoot<'a>,
 ) -> (AssetStore, Diagnostics) {
-    let mut store = AssetStore::empty();
+    let mut assets = Assets::default();
     let mut diags = DiagnosticCollector::new(MAX_ASSET_FINDINGS);
     let mut loader = Loader {
         policy,
@@ -154,7 +154,7 @@ fn prepare_with<'a>(
         // Sourceless items are a validate.rs error (image_source_missing).
         let Some(source) = source_of(item) else { continue };
         let key = key_of(&source);
-        if store.contains(&key) {
+        if assets.contains(&key) {
             continue;
         }
         let kind = match source {
@@ -164,30 +164,13 @@ fn prepare_with<'a>(
             }
         };
         let Some(kind) = kind else { continue };
-        insert_asset(&mut store, &mut diags, key, kind, &path);
+        assets.insert(key, kind, &path, &mut diags);
     }
-    cells::prepare_cell_assets(template, params, &mut loader, &mut store, &mut diags);
-    (store, diags.finish(Code::AssetFindingsOmitted))
-}
-
-/// Records an asset, surfacing any SVG parse warnings under its path.
-pub(super) fn insert_asset(
-    store: &mut AssetStore,
-    diags: &mut DiagnosticCollector,
-    key: String,
-    kind: AssetKind,
-    path: &str,
-) {
-    if let AssetKind::Svg(tree) = &kind {
-        for warning in &tree.warnings {
-            diags.push(
-                Diagnostic::new(Code::SvgUnsupported)
-                    .arg("detail", warning.to_string())
-                    .with_path(path.to_string()),
-            );
-        }
-    }
-    store.insert(Asset { id: key, kind });
+    cells::prepare_cell_assets(template, params, &mut loader, &mut assets, &mut diags);
+    (
+        assets.into_store(),
+        diags.finish(Code::AssetFindingsOmitted),
+    )
 }
 
 /// Collects the image items loaded through the shared (non-scoped) path:
@@ -264,6 +247,7 @@ impl Origin {
     }
 }
 
+mod assets;
 mod bundled;
 pub(crate) mod cells;
 mod load;
@@ -271,6 +255,7 @@ mod loaded;
 #[cfg(test)]
 mod tests;
 
+use assets::Assets;
 use load::Loader;
 pub(crate) use load::kind_from_bytes;
 use loaded::Loaded;

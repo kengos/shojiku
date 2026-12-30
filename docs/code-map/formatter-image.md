@@ -274,12 +274,16 @@ the manifest wire's key list) lives in `docs/engine/`
   **`SvgPaint`**/`LinearGradient`/`RadialGradient`/
   `GradientStop`/`SpreadMode`: gradient stops in a local space + a
   `local→viewBox` affine; stop normalization + `MAX_GRADIENT_STOPS`.
-- `svg/gradient.rs` — `<linearGradient>`/`<radialGradient>` collection +
-  `url(#id)` resolution: `gradientUnits` user/objectBoundingBox via path
-  bbox, `gradientTransform`, `spreadMethod`, one-level `href` stop
-  inheritance with a cycle guard, focal point.
+- `svg/gradient.rs` — how a gradient fits the path it fills:
+  `gradientUnits` user/objectBoundingBox via path bbox,
+  `gradientTransform`, `spreadMethod`, focal point.
+- `svg/gradient/table.rs` — the `<linearGradient>`/`<radialGradient>`
+  definitions of one document and what a reference finds: `href` stop
+  inheritance with a hop limit and a cycle guard.
 - `svg/gradient/parse.rs` — per-element + `<stop>` attribute/`style=`
   parsing.
+- `svg/warnings.rs` — **`Warnings`**: the notes of one parse, each distinct
+  text once.
 - `prepare.rs` — `prepare_assets` root: the template+params walk. Every
   function below it reports into one `DiagnosticCollector` limited to
   `MAX_ASSET_FINDINGS` per severity, and `asset_findings_omitted` counts
@@ -297,6 +301,8 @@ the manifest wire's key list) lives in `docs/engine/`
   **`is_element_scoped(image)`** is the ONE predicate the shared and
   per-element walks split on, so neither can both-claim or both-skip an
   item.
+- `prepare/assets.rs` — **`Assets`**: the store being filled; `insert`
+  records an asset and reports what an SVG leaves out (`svg_unsupported`).
 - `prepare/cells.rs` — scoped per-element cell assets: `type: image`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =

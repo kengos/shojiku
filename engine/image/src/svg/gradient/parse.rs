@@ -8,7 +8,8 @@ use super::super::Warnings;
 use super::super::length::is_user_unit;
 use super::super::paint::{GradientStop, SpreadMode};
 use super::super::style::{Affine, parse_color, parse_transform};
-use super::{Coord, GradientDef, Kind, Units};
+use super::table::GradientDef;
+use super::{Coord, Kind, Units};
 
 /// Parses one `<linearGradient>`/`<radialGradient>`. Requires an `id` (an
 /// unreferenceable gradient is dropped).
