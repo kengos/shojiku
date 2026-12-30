@@ -169,12 +169,12 @@ fn cover_fit_clips_the_cell_image() {
 
 #[test]
 fn svg_cell_image_is_clipped_even_when_it_fits() {
-    use shojiku_image::{Asset, AssetKind, AssetStore, SvgLimits, parse_svg};
+    use shojiku_image::{Asset, AssetKind, AssetStore, ImageLimits, parse_svg};
     let mut store = AssetStore::empty();
     store.insert(Asset {
         id: shojiku_image::cell_asset_key("items", 0, "photo"),
         kind: AssetKind::Svg(
-            parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &SvgLimits::default())
+            parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &ImageLimits::default())
                 .expect("svg")
                 .into(),
         ),

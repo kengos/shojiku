@@ -2,6 +2,7 @@
 //! sources, path confinement, and byte->asset classification.
 
 use crate::error::ImageError;
+use crate::limits::ImageLimits;
 use crate::policy::{AssetPolicy, check_byte_cap};
 use crate::raster::{RasterFormat, check_gif_first_frame, checked_dimensions, sniff};
 use crate::source::{DataUriPayload, SourceForm, decode_data_uri, form_of};
@@ -20,6 +21,7 @@ use super::loaded::Loaded;
 /// Loads the images of one preparation from their source strings.
 pub(super) struct Loader<'a> {
     pub policy: &'a AssetPolicy,
+    pub limits: &'a ImageLimits,
     pub assets_root: AssetsRoot<'a>,
     /// What the sources so far loaded to.
     pub loaded: Loaded<'a>,
@@ -107,8 +109,8 @@ impl<'a> Loader<'a> {
         path: &str,
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
-        let policy = self.policy;
-        let load: fn(&str, &AssetPolicy) -> Result<AssetKind, ImageError> = match form {
+        let limits = self.limits;
+        let load: fn(&str, &ImageLimits) -> Result<AssetKind, ImageError> = match form {
             SourceForm::Remote => {
                 remote_rejected(text, path, diags);
                 return None;
@@ -117,7 +119,7 @@ impl<'a> Loader<'a> {
             SourceForm::DataUri => data_uri_kind,
             SourceForm::SvgText => svg_text_kind,
         };
-        let outcome = self.loaded.text(text, |_| Rc::new(load(text, policy)));
+        let outcome = self.loaded.text(text, |_| Rc::new(load(text, limits)));
         report_inline(&outcome, origin, path, diags)
     }
 
@@ -128,7 +130,7 @@ impl<'a> Loader<'a> {
         path: &str,
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
-        let (root, policy) = (self.assets_root, self.policy);
+        let (root, limits) = (self.assets_root, self.limits);
         // No configured root is distinct from a load failure — an author with
         // no assets directory gets the actionable `assets_root_missing`.
         if matches!(root, AssetsRoot::None) {
@@ -141,8 +143,8 @@ impl<'a> Loader<'a> {
         }
         let outcome = self.loaded.text(rel, |loaded| match locate(root, rel) {
             Ok(file) => loaded.file(file.name(), || {
-                file.read(policy)
-                    .and_then(|bytes| kind_from_bytes(bytes, policy))
+                file.read(limits)
+                    .and_then(|bytes| kind_from_bytes(bytes, limits))
             }),
             Err(err) => Rc::new(Err(err)),
         });
@@ -173,18 +175,18 @@ pub(super) fn dynamic_denied(scope: &str, path: &str, diags: &mut DiagnosticColl
 /// payload of any MIME type other than `image/svg+xml` is classified by its
 /// bytes as a raster or SVG asset; an `image/svg+xml` payload is parsed as
 /// an SVG asset. [`decode_data_uri`] checks the byte cap.
-fn data_uri_kind(uri: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageError> {
-    decode_data_uri(uri, policy.max_asset_bytes).and_then(|payload| match payload {
-        DataUriPayload::Bytes(bytes) => kind_from_bytes(bytes, policy),
-        DataUriPayload::Svg(text) => svg_kind(&text, policy),
+fn data_uri_kind(uri: &str, limits: &ImageLimits) -> Result<AssetKind, ImageError> {
+    decode_data_uri(uri, limits.max_bytes()).and_then(|payload| match payload {
+        DataUriPayload::Bytes(bytes) => kind_from_bytes(bytes, limits),
+        DataUriPayload::Svg(text) => svg_kind(&text, limits),
     })
 }
 
 /// Builds an SVG asset from SVG markup carried in the source string, after
-/// checking the markup's byte length against the policy's byte cap.
-fn svg_text_kind(text: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageError> {
-    check_byte_cap(text.len() as u64, policy.max_asset_bytes)?;
-    svg_kind(text, policy)
+/// checking the markup's byte length against the byte cap.
+fn svg_text_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, ImageError> {
+    check_byte_cap(text.len() as u64, limits.max_bytes())?;
+    svg_kind(text, limits)
 }
 
 /// Returns the asset in `result` when loading inline content (a `data:` URI
@@ -232,10 +234,10 @@ fn report_bundled(
 /// looks like markup. The caller has already enforced the byte cap.
 pub(crate) fn kind_from_bytes(
     bytes: Vec<u8>,
-    policy: &AssetPolicy,
+    limits: &ImageLimits,
 ) -> Result<AssetKind, ImageError> {
     if let Some(format) = sniff(&bytes) {
-        let (width_px, height_px) = checked_dimensions(&bytes, policy.max_pixels)?;
+        let (width_px, height_px) = checked_dimensions(&bytes, limits)?;
         if format == RasterFormat::Gif {
             check_gif_first_frame(&bytes)?;
         }
@@ -249,14 +251,11 @@ pub(crate) fn kind_from_bytes(
     if bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'<') {
         let text = String::from_utf8(bytes)
             .map_err(|_| ImageError::Bad("markup is not valid UTF-8".to_string()))?;
-        return svg_kind(&text, policy);
+        return svg_kind(&text, limits);
     }
     Err(ImageError::Bad("unrecognized image format".to_string()))
 }
 
-fn svg_kind(text: &str, policy: &AssetPolicy) -> Result<AssetKind, ImageError> {
-    Ok(AssetKind::Svg(Arc::new(parse_svg(
-        text,
-        &policy.svg_limits,
-    )?)))
+fn svg_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, ImageError> {
+    Ok(AssetKind::Svg(Arc::new(parse_svg(text, limits)?)))
 }

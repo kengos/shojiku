@@ -7,6 +7,7 @@
 
 use crate::decode::codec_err;
 use crate::error::ImageError;
+use crate::limits::ImageLimits;
 use shojiku_diagnostics::Echo;
 
 /// Raster formats the PDF backend can embed.
@@ -39,7 +40,7 @@ pub fn sniff(bytes: &[u8]) -> Option<RasterFormat> {
 
 /// Reads dimensions from the image header (no pixel decode) and enforces
 /// the pixel cap.
-pub fn checked_dimensions(bytes: &[u8], max_pixels: u64) -> Result<(u64, u64), ImageError> {
+pub fn checked_dimensions(bytes: &[u8], limits: &ImageLimits) -> Result<(u64, u64), ImageError> {
     let (width, height) = header_size(bytes).map_err(|e| {
         ImageError::Bad(format!(
             "cannot read image dimensions: {}",
@@ -49,11 +50,11 @@ pub fn checked_dimensions(bytes: &[u8], max_pixels: u64) -> Result<(u64, u64), I
     if width == 0 || height == 0 {
         return Err(ImageError::Bad("image has a zero dimension".to_string()));
     }
-    if width.saturating_mul(height) > max_pixels {
+    if width.saturating_mul(height) > limits.max_pixels() {
         return Err(ImageError::TooManyPixels {
             width,
             height,
-            cap: max_pixels,
+            cap: limits.max_pixels(),
         });
     }
     Ok((width, height))

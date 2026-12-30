@@ -23,7 +23,7 @@ export const MAX_TEMPLATE_BYTES = 2 * 1024 * 1024;
 /** Absolute upper bound on the configurable template-size cap (bytes). A host
  * or editor may raise the limit toward this ceiling to hold inline images, but
  * never past it: the hostile-input bound is fixed. Aligned with the engine's
- * per-asset `AssetPolicy` default (8 MiB), so no single inlined image can
+ * per-asset `ImageLimits` default (8 MiB), so no single inlined image can
  * exceed what the engine would itself accept. */
 export const MAX_TEMPLATE_BYTES_CEILING = 8 * 1024 * 1024;
 

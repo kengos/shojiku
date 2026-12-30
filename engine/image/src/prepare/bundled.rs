@@ -2,10 +2,11 @@
 //! MCP hosts) or host-injected bytes (the WASM host). The traversal
 //! confinement (`..`, absolute, prefix, root all rejected) is shared so both
 //! roots reject an identical hostile path, and both enforce the same
-//! `max_asset_bytes` cap before the bytes reach `kind_from_bytes`.
+//! byte cap before the bytes reach `kind_from_bytes`.
 
 use crate::error::ImageError;
-use crate::policy::{AssetPolicy, check_byte_cap};
+use crate::limits::ImageLimits;
+use crate::policy::check_byte_cap;
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
 
@@ -91,15 +92,15 @@ impl BundledFile<'_> {
     }
 
     /// Reads the asset's bytes, enforcing the byte cap before reading.
-    pub(super) fn read(&self, policy: &AssetPolicy) -> Result<Vec<u8>, ImageError> {
+    pub(super) fn read(&self, limits: &ImageLimits) -> Result<Vec<u8>, ImageError> {
         match self {
             BundledFile::File(path) => {
                 let len = std::fs::metadata(path).map_err(io_err(path))?.len();
-                check_byte_cap(len, policy.max_asset_bytes)?;
+                check_byte_cap(len, limits.max_bytes())?;
                 std::fs::read(path).map_err(io_err(path))
             }
             BundledFile::Injected(_, bytes) => {
-                check_byte_cap(bytes.len() as u64, policy.max_asset_bytes)?;
+                check_byte_cap(bytes.len() as u64, limits.max_bytes())?;
                 Ok(bytes.to_vec())
             }
         }

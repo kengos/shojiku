@@ -24,10 +24,6 @@ fn the_defaults_match_the_cli_defaults() {
     let policy = parsed(&json!({})).policy();
     assert_eq!(policy.mode, AssetMode::Open);
     assert!(policy.dynamic_allow.is_empty() && policy.dynamic_deny.is_empty());
-    assert_eq!(
-        policy.max_asset_bytes,
-        AssetPolicy::default().max_asset_bytes
-    );
 }
 
 #[test]

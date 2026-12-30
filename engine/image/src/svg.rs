@@ -13,6 +13,7 @@
 
 use crate::error::ImageError;
 use crate::geom::PathCmd;
+use crate::limits::ImageLimits;
 use std::str::FromStr;
 use svgtypes::{Length, ViewBox};
 
@@ -40,23 +41,9 @@ pub(crate) use paint::MAX_GRADIENT_STOPS;
 use style::{PaintRef, Style};
 use walk::ParseCtx;
 
-/// Caps applied while parsing untrusted SVG markup.
-#[derive(Debug, Clone)]
-pub struct SvgLimits {
-    /// Maximum number of XML elements visited.
-    pub max_nodes: usize,
-    /// Maximum group nesting depth.
-    pub max_depth: usize,
-}
-
-impl Default for SvgLimits {
-    fn default() -> Self {
-        Self {
-            max_nodes: 10_000,
-            max_depth: 32,
-        }
-    }
-}
+/// The deepest group nesting accepted. The walk recurses once a level, so
+/// this guards the stack; it is not a limit a host can set.
+const MAX_GROUP_DEPTH: usize = 32;
 
 /// A styled, flattened path.
 ///
@@ -103,8 +90,15 @@ impl SvgTree {
     }
 }
 
-/// Parses SVG markup into an [`SvgTree`], enforcing `limits`.
-pub fn parse_svg(text: &str, limits: &SvgLimits) -> Result<SvgTree, ImageError> {
+/// Parses SVG markup into an [`SvgTree`]. More elements than
+/// [`ImageLimits::max_svg_nodes`] are refused, and so are groups nested
+/// more than 32 levels deep.
+pub fn parse_svg(text: &str, limits: &ImageLimits) -> Result<SvgTree, ImageError> {
+    parse_within(text, limits.max_svg_nodes(), MAX_GROUP_DEPTH)
+}
+
+/// [`parse_svg`] under the node and depth caps given.
+fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTree, ImageError> {
     let doc = roxmltree::Document::parse(text).map_err(|e| ImageError::Svg(format!("xml: {e}")))?;
     let root = doc.root_element();
     if root.tag_name().name() != "svg" {
@@ -119,7 +113,8 @@ pub fn parse_svg(text: &str, limits: &SvgLimits) -> Result<SvgTree, ImageError> 
     let mut ctx = ParseCtx {
         warnings,
         nodes: 0,
-        limits,
+        max_nodes,
+        max_depth,
         gradients,
         view: (width, height),
         bound: Bound::new((width, height)),

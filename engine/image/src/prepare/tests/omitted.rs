@@ -31,7 +31,13 @@ fn rows(photos: impl Iterator<Item = String>) -> Value {
 /// `(code, path, message)`.
 fn reported(template: &Template, params: &Value) -> Vec<(String, Option<String>, String)> {
     let none = BTreeMap::new();
-    let (_, diags) = prepare_assets_injected(template, params, &AssetPolicy::default(), &none);
+    let (_, diags) = prepare_assets_injected(
+        template,
+        params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &none,
+    );
     diags
         .iter()
         .map(|d| {
@@ -93,6 +99,7 @@ fn the_count_and_the_limit_are_arguments_of_a_warning() {
         &template(),
         &params,
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         Some(&temp_dir("omitted")),
     );
     let last = diags.iter().last().expect("a diagnostic");

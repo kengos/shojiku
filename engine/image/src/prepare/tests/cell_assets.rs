@@ -2,6 +2,7 @@
 //! denial, and the load cap.
 
 use super::*;
+use crate::limits::MAX_CELL_IMAGE_ASSETS;
 use shojiku_core::Template;
 
 fn table_template(columns_yaml: &str) -> Template {
@@ -30,7 +31,13 @@ fn image_columns_load_one_asset_per_element() {
     let template =
         table_template("          - { data: { key: photo }, type: image, id: photo_col }\n");
     let params = json!({ "items": [ { "photo": png_uri() }, { "photo": png_uri() } ] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(store.contains(&cell_asset_key("items", 0, "photo")));
     assert!(store.contains(&cell_asset_key("items", 1, "photo")));
@@ -45,7 +52,13 @@ fn cell_asset_key_is_the_shared_format() {
 fn missing_or_non_string_elements_are_skipped_quietly() {
     let template = table_template("          - { data: { key: photo }, type: image }\n");
     let params = json!({ "items": [ {}, { "photo": 5 }, { "photo": png_uri() } ] });
-    let (store, _) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, _) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(!store.contains(&cell_asset_key("items", 0, "photo")));
     assert!(!store.contains(&cell_asset_key("items", 1, "photo")));
     assert!(store.contains(&cell_asset_key("items", 2, "photo")));
@@ -60,7 +73,7 @@ fn denied_column_id_blocks_the_whole_column() {
         dynamic_deny: vec!["photo_col".to_string()],
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (store, diags) = prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
     assert!(!store.contains(&cell_asset_key("items", 0, "photo")));
 }
@@ -73,7 +86,7 @@ fn bundled_only_policy_rejects_inline_cell_content() {
         mode: AssetMode::BundledOnly,
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (store, diags) = prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
     assert!(!store.contains(&cell_asset_key("items", 0, "photo")));
 }
@@ -85,7 +98,13 @@ fn cell_image_loads_cap_with_a_warning() {
         .map(|_| json!({ "photo": png_uri() }))
         .collect();
     let params = json!({ "items": rows });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.iter().any(|d| d.code == "cell_image_assets_capped"));
     assert!(store.contains(&cell_asset_key("items", MAX_CELL_IMAGE_ASSETS - 1, "photo")));
     assert!(!store.contains(&cell_asset_key("items", MAX_CELL_IMAGE_ASSETS, "photo")));
@@ -95,7 +114,13 @@ fn cell_image_loads_cap_with_a_warning() {
 fn text_columns_load_nothing() {
     let template = table_template("          - { data: { key: photo } }\n");
     let params = json!({ "items": [ { "photo": png_uri() } ] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(!store.contains(&cell_asset_key("items", 0, "photo")));
 }
@@ -110,10 +135,22 @@ fn duplicate_columns_share_one_asset_and_missing_arrays_skip() {
         "          - { data: { key: photo }, type: image }\n",
     ));
     let params = json!({ "items": [ { "photo": png_uri() } ] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(store.contains(&cell_asset_key("items", 0, "photo")));
-    let (store, diags) = prepare_assets(&template, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(!store.contains(&cell_asset_key("items", 0, "photo")));
 }
@@ -127,7 +164,8 @@ fn a_denied_image_column_reports_dynamic_image_denied_for_this_column_at_the_tab
         dynamic_deny: vec!["photo_col".to_string()],
         ..AssetPolicy::default()
     };
-    let (_store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (_store, diags) =
+        prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     let denied: Vec<(&str, Option<&str>)> = diags
         .iter()
         .filter(|d| d.code == "dynamic_image_denied")
@@ -151,7 +189,13 @@ fn an_image_column_with_exactly_the_cap_of_rows_loads_every_row_without_a_capped
         .map(|_| json!({ "photo": png_uri() }))
         .collect();
     let params = json!({ "items": rows });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(
         !diags.iter().any(|d| d.code == "cell_image_assets_capped"),
         "{diags:?}"
@@ -168,7 +212,13 @@ fn capped_by_checked_elements(columns: usize, rows: usize) -> Vec<(Option<String
         .collect();
     let template = table_template(&columns);
     let params = json!({ "items": vec![serde_json::Value::Null; rows] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.is_empty());
     diags
         .iter()
@@ -205,7 +255,13 @@ fn the_warning_names_the_cap_on_loaded_images_when_that_one_is_reached() {
     let template = table_template("          - { data: { key: photo }, type: image }\n");
     let rows: Vec<serde_json::Value> = (0..1001).map(|_| json!({ "photo": SVG })).collect();
     let params = json!({ "items": rows });
-    let (_, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (_, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     let messages: Vec<_> = diags.iter().map(|d| d.message.as_str()).collect();
     assert_eq!(
         messages,

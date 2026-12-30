@@ -3,6 +3,11 @@
 use super::test_support::{gif_with_frame, tiny_png};
 use super::*;
 
+/// The limits with this cap on the pixels of a raster.
+fn pixels(max: u64) -> ImageLimits {
+    ImageLimits::default().with_max_pixels(max)
+}
+
 #[test]
 fn sniffs_magic_bytes() {
     assert_eq!(sniff(&tiny_png(1, 1)), Some(RasterFormat::Png));
@@ -20,14 +25,17 @@ fn sniffs_magic_bytes() {
 #[test]
 fn reads_dimensions_from_header() {
     let png = tiny_png(3, 2);
-    assert_eq!(checked_dimensions(&png, 1000).expect("dims"), (3, 2));
+    assert_eq!(
+        checked_dimensions(&png, &pixels(1000)).expect("dims"),
+        (3, 2)
+    );
 }
 
 #[test]
 fn enforces_pixel_cap() {
     let png = tiny_png(10, 10);
     assert!(matches!(
-        checked_dimensions(&png, 99),
+        checked_dimensions(&png, &pixels(99)),
         Err(ImageError::TooManyPixels {
             width: 10,
             height: 10,
@@ -39,7 +47,7 @@ fn enforces_pixel_cap() {
 #[test]
 fn rejects_undecodable_headers() {
     assert!(matches!(
-        checked_dimensions(b"not an image", 1000),
+        checked_dimensions(b"not an image", &pixels(1000)),
         Err(ImageError::Bad(_))
     ));
 }
@@ -49,7 +57,7 @@ fn rejects_zero_dimensions() {
     // A PNG header claiming 0x0 — imagesize reads the IHDR verbatim.
     let png = tiny_png(0, 0);
     assert!(matches!(
-        checked_dimensions(&png, 1000),
+        checked_dimensions(&png, &pixels(1000)),
         Err(ImageError::Bad(msg)) if msg.contains("zero")
     ));
 }
@@ -125,7 +133,7 @@ fn checked_dimensions_reads_a_lossy_webp_size_without_the_scaling_bits_as_decode
     // imagesize reads the height field whole (16386); the decoder and the
     // PDF backend read its low 14 bits (2).
     assert_eq!(
-        checked_dimensions(&WEBP_LOSSY_SCALED_HEIGHT, 6).expect("dims"),
+        checked_dimensions(&WEBP_LOSSY_SCALED_HEIGHT, &pixels(6)).expect("dims"),
         (3, 2)
     );
     let image = crate::decode_raster(RasterFormat::Webp, &WEBP_LOSSY_SCALED_HEIGHT)
@@ -136,7 +144,7 @@ fn checked_dimensions_reads_a_lossy_webp_size_without_the_scaling_bits_as_decode
 #[test]
 fn a_webp_whose_chunk_headers_cannot_be_parsed_is_refused() {
     assert!(matches!(
-        checked_dimensions(b"RIFF\x04\x00\x00\x00WEBPjunk", 1000),
+        checked_dimensions(b"RIFF\x04\x00\x00\x00WEBPjunk", &pixels(1000)),
         Err(ImageError::Bad(msg)) if msg.starts_with("cannot read image dimensions: ")
     ));
 }

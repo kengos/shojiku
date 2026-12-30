@@ -156,7 +156,7 @@ fn degenerate_image_box_is_skipped() {
         kind: AssetKind::Svg(
             shojiku_image::parse_svg(
                 r#"<svg viewBox="0 0 4 4"/>"#,
-                &shojiku_image::SvgLimits::default(),
+                &shojiku_image::ImageLimits::default(),
             )
             .expect("svg")
             .into(),
@@ -276,7 +276,7 @@ fn degenerate_rect_and_empty_svg_paths_are_skipped() {
         kind: AssetKind::Svg(
             shojiku_image::parse_svg(
                 r##"<svg viewBox="0 0 4 4"><path d="M 1 1" fill="#000000"/></svg>"##,
-                &shojiku_image::SvgLimits::default(),
+                &shojiku_image::ImageLimits::default(),
             )
             .expect("svg")
             .into(),

@@ -3,7 +3,7 @@
 //!
 //! `kind_from_bytes` classifies every image byte string: a raster by magic
 //! bytes, with its dimensions read from the header and capped by the
-//! policy's `max_pixels`, else an SVG when it starts with markup. Layout
+//! limits' `max_pixels`, else an SVG when it starts with markup. Layout
 //! sizes an accepted raster by those header dimensions, and the PNG backend
 //! decodes it with `decode_raster`, so the harness asserts that the header
 //! size and the decoded size are equal and that the decoded buffer has four
@@ -17,7 +17,7 @@
 
 use super::tree::assert_tree;
 use crate::error::ImageError;
-use crate::policy::AssetPolicy;
+use crate::limits::ImageLimits;
 use crate::prepare::kind_from_bytes;
 use crate::store::AssetKind;
 use crate::{RasterFormat, decode_raster, sniff};
@@ -27,7 +27,7 @@ use shojiku_diagnostics::MAX_INLINE_ECHO;
 mod tests;
 
 /// The `max_pixels` caps the first input byte selects from (by its value
-/// modulo the number of caps, 4): the default policy's cap, then caps
+/// modulo the number of caps, 4): the default cap, then caps
 /// small enough that a seed of a few hundred bytes can exceed them.
 const MAX_PIXELS: [u64; 4] = [40_000_000, 1_000_000, 4096, 1];
 
@@ -87,13 +87,11 @@ pub fn raster(data: &[u8]) -> RasterPaths {
     let Some((&select, bytes)) = data.split_first() else {
         return RasterPaths::default();
     };
-    let policy = AssetPolicy {
-        max_pixels: MAX_PIXELS[usize::from(select) % MAX_PIXELS.len()],
-        ..AssetPolicy::default()
-    };
-    let (outcome, paths) = run(bytes, &policy);
+    let max_pixels = MAX_PIXELS[usize::from(select) % MAX_PIXELS.len()];
+    let limits = ImageLimits::default().with_max_pixels(max_pixels);
+    let (outcome, paths) = run(bytes, &limits);
     assert!(
-        outcome == run(bytes, &policy).0,
+        outcome == run(bytes, &limits).0,
         "classifying and decoding the same bytes twice gave different results"
     );
     paths
@@ -101,9 +99,9 @@ pub fn raster(data: &[u8]) -> RasterPaths {
 
 /// One classification and, for a raster, one decode, asserting each
 /// property on the classification and decode results.
-fn run(bytes: &[u8], policy: &AssetPolicy) -> (Outcome, RasterPaths) {
+fn run(bytes: &[u8], limits: &ImageLimits) -> (Outcome, RasterPaths) {
     let mut paths = RasterPaths::default();
-    let outcome = match kind_from_bytes(bytes.to_vec(), policy) {
+    let outcome = match kind_from_bytes(bytes.to_vec(), limits) {
         Ok(AssetKind::Raster {
             format,
             width_px,
@@ -111,7 +109,7 @@ fn run(bytes: &[u8], policy: &AssetPolicy) -> (Outcome, RasterPaths) {
             ..
         }) => {
             let size = (width_px, height_px);
-            assert_accepted(bytes, format, size, policy.max_pixels);
+            assert_accepted(bytes, format, size, limits.max_pixels());
             let decoded = decode(bytes, format, size, &mut paths);
             Outcome::Raster(format, size, decoded)
         }
@@ -126,7 +124,7 @@ fn run(bytes: &[u8], policy: &AssetPolicy) -> (Outcome, RasterPaths) {
             Outcome::Svg(format!("{tree:?}"))
         }
         Err(err) => {
-            assert_error(&err, policy.max_pixels);
+            assert_error(&err, limits.max_pixels());
             paths.pixel_refused = matches!(err, ImageError::TooManyPixels { .. });
             paths.gif_frame_refused =
                 matches!(&err, ImageError::Bad(m) if m.starts_with("gif first frame"));

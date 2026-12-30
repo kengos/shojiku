@@ -150,7 +150,6 @@ impl RenderishArgs {
             mode: self.asset_mode.into(),
             dynamic_allow: self.allow_dynamic_image.clone(),
             dynamic_deny: self.deny_dynamic_image.clone(),
-            ..AssetPolicy::default()
         }
     }
 

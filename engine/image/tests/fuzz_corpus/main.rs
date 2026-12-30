@@ -9,7 +9,7 @@
 //! geometry the parser drops is both reported and absent from the tree.
 
 use shojiku_image::fuzz::{SvgRefusal, raster, source, svg};
-use shojiku_image::{SvgLimits, SvgPaint, parse_svg};
+use shojiku_image::{ImageLimits, SvgPaint, parse_svg};
 use std::path::PathBuf;
 
 /// Every seed committed for one fuzz target, by file name, as bytes.
@@ -131,7 +131,7 @@ fn every_svg_seed_keeps_the_tree_limits() {
 #[test]
 fn each_dropped_geometry_seed_is_reported_and_left_out_of_the_tree() {
     let tree = |name: &str| {
-        parse_svg(&seed("image_svg", name), &SvgLimits::default()).expect("the seed parses")
+        parse_svg(&seed("image_svg", name), &ImageLimits::default()).expect("the seed parses")
     };
     let warns = |name: &str, needle: &str| tree(name).warnings.iter().any(|w| w.contains(needle));
     // A path outside the coordinate range: warned, and only the square

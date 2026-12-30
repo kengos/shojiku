@@ -91,7 +91,7 @@ fn a_run_of_z_and_a_run_of_large_arcs_give_between_half_and_one_command_per_byte
         "a1e5 1e5 0 1 1 1 0".repeat(200)
     );
     for markup in [closes, arcs] {
-        let tree = parse_svg(&markup, &SvgLimits::default()).expect("the markup parses");
+        let tree = parse_svg(&markup, &ImageLimits::default()).expect("the markup parses");
         let commands: usize = tree.paths.iter().map(|p| p.cmds.len()).sum();
         assert!(
             commands * 2 > markup.len() && commands <= markup.len(),

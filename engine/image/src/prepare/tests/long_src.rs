@@ -10,7 +10,13 @@ fn keys(src: &str) -> (String, Option<String>) {
     let Body::Flow(flow) = &tpl.sections.body else { panic!("flow") };
     let Item::Image(image) = &flow.items[0] else { panic!("image") };
     let key = asset_key(image).expect("key");
-    let (store, _) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, _) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     let stored = store.get(&key).map(|asset| asset.id.clone());
     (key, stored)
 }

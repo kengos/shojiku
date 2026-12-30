@@ -8,7 +8,9 @@ use crate::limits::Limits;
 use crate::sources::Sources;
 use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
-use shojiku_image::{AssetPolicy, AssetStore, prepare_assets, prepare_assets_injected};
+use shojiku_image::{
+    AssetPolicy, AssetStore, ImageLimits, prepare_assets, prepare_assets_injected,
+};
 use shojiku_layout::{BoxIndex, FontStore, LayoutDocument, LayoutInput, layout};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -79,13 +81,22 @@ pub fn prepare(sources: Sources, ctx: PrepareCtx) -> Result<Prepared, Diagnostic
         return Err(all);
     }
 
+    let image_limits = ImageLimits::default();
     let (assets, asset_diags) = match ctx.assets {
-        AssetsInput::Prepare { policy, root } => {
-            prepare_assets(&sources.template, &sources.params, policy, root)
-        }
-        AssetsInput::PrepareInjected { policy, assets } => {
-            prepare_assets_injected(&sources.template, &sources.params, policy, assets)
-        }
+        AssetsInput::Prepare { policy, root } => prepare_assets(
+            &sources.template,
+            &sources.params,
+            policy,
+            &image_limits,
+            root,
+        ),
+        AssetsInput::PrepareInjected { policy, assets } => prepare_assets_injected(
+            &sources.template,
+            &sources.params,
+            policy,
+            &image_limits,
+            assets,
+        ),
         AssetsInput::Prebuilt(store) => (store, Diagnostics::new()),
     };
     all.extend(asset_diags);

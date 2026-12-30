@@ -1,5 +1,5 @@
 //! Template + params walk: load every referenced image into an
-//! [`AssetStore`], enforcing the [`AssetPolicy`].
+//! [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
 //!
 //! Severity rules: template-owned (`src`) failures and every
 //! policy/security violation (traversal, denied dynamic content, remote
@@ -7,6 +7,7 @@
 //! undecodable bytes, caps) degrade to **warnings** and the item is
 //! skipped, matching how `missing_data` behaves for text.
 
+use crate::limits::ImageLimits;
 use crate::policy::AssetPolicy;
 use crate::store::{Asset, AssetKind, AssetStore};
 use serde_json::Value;
@@ -18,11 +19,6 @@ use std::fmt::Write;
 use std::path::Path;
 
 use bundled::AssetsRoot;
-
-/// Cap on per-element cell images loaded for one template. Table rows ×
-/// image columns and repeat elements × image items are params-controlled;
-/// this one cap bounds the whole load fan-out across both.
-pub const MAX_CELL_IMAGE_ASSETS: usize = 1000;
 
 /// The most errors, and the most warnings, reported of one preparation; one
 /// more diagnostic counts the rest.
@@ -109,10 +105,11 @@ pub fn prepare_assets(
     template: &Template,
     params: &Value,
     policy: &AssetPolicy,
+    limits: &ImageLimits,
     assets_root: Option<&Path>,
 ) -> (AssetStore, Diagnostics) {
     let root = assets_root.map_or(AssetsRoot::None, AssetsRoot::Dir);
-    prepare_with(template, params, policy, root)
+    prepare_with(template, params, policy, limits, root)
 }
 
 /// Loads every image the template references, resolving bundled paths against
@@ -124,9 +121,16 @@ pub fn prepare_assets_injected(
     template: &Template,
     params: &Value,
     policy: &AssetPolicy,
+    limits: &ImageLimits,
     injected: &BTreeMap<String, Vec<u8>>,
 ) -> (AssetStore, Diagnostics) {
-    prepare_with(template, params, policy, AssetsRoot::Injected(injected))
+    prepare_with(
+        template,
+        params,
+        policy,
+        limits,
+        AssetsRoot::Injected(injected),
+    )
 }
 
 /// The shared walk over both roots: the FS and injected entry points differ
@@ -135,12 +139,14 @@ fn prepare_with<'a>(
     template: &'a Template,
     params: &'a Value,
     policy: &'a AssetPolicy,
+    limits: &'a ImageLimits,
     assets_root: AssetsRoot<'a>,
 ) -> (AssetStore, Diagnostics) {
     let mut store = AssetStore::empty();
     let mut diags = DiagnosticCollector::new(MAX_ASSET_FINDINGS);
     let mut loader = Loader {
         policy,
+        limits,
         assets_root,
         loaded: Loaded::default(),
     };

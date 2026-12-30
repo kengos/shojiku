@@ -10,8 +10,8 @@
 import { isSafeAssetName } from '../assets/paths';
 import type { FetchBytes } from './fontSource';
 
-/** A hard ceiling per fetched asset, mirroring the engine's `AssetPolicy`
- * default (`max_asset_bytes` 8 MiB) — bytes the engine would reject anyway are
+/** A hard ceiling per fetched asset, mirroring the engine's `ImageLimits`
+ * default (`max_bytes` 8 MiB) — bytes the engine would reject anyway are
  * never buffered app-side. */
 export const MAX_PRESET_ASSET_BYTES = 8 * 1024 * 1024;
 

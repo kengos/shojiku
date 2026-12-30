@@ -121,9 +121,9 @@ fn invalid_shape_numbers_fall_back_to_defaults() {
 
 #[test]
 fn rejects_documents_without_a_size() {
-    let err = parse_svg("<svg><rect/></svg>", &SvgLimits::default()).expect_err("no size");
+    let err = parse_svg("<svg><rect/></svg>", &ImageLimits::default()).expect_err("no size");
     assert!(err.to_string().contains("viewBox"), "got: {err}");
-    let err = parse_svg(r#"<svg width="10"><rect/></svg>"#, &SvgLimits::default())
+    let err = parse_svg(r#"<svg width="10"><rect/></svg>"#, &ImageLimits::default())
         .expect_err("height missing");
     assert!(err.to_string().contains("viewBox"), "got: {err}");
 }
@@ -137,7 +137,7 @@ fn rejects_bad_sizes() {
         r#"<svg width="-3" height="4"/>"#,
         r#"<svg width="x" height="4"/>"#,
     ] {
-        let result = parse_svg(doc, &SvgLimits::default());
+        let result = parse_svg(doc, &ImageLimits::default());
         assert!(matches!(result, Err(ImageError::Svg(_))), "accepted: {doc}");
     }
 }
@@ -145,11 +145,11 @@ fn rejects_bad_sizes() {
 #[test]
 fn rejects_non_svg_documents() {
     assert!(matches!(
-        parse_svg("not xml <", &SvgLimits::default()),
+        parse_svg("not xml <", &ImageLimits::default()),
         Err(ImageError::Svg(msg)) if msg.contains("xml")
     ));
     assert!(matches!(
-        parse_svg("<html/>", &SvgLimits::default()),
+        parse_svg("<html/>", &ImageLimits::default()),
         Err(ImageError::Svg(msg)) if msg.contains("<html>")
     ));
 }
@@ -158,14 +158,9 @@ fn rejects_non_svg_documents() {
 fn enforces_node_and_depth_caps() {
     let many: String = (0..20).map(|_| r#"<rect width="1" height="1"/>"#).collect();
     let doc = format!(r#"<svg viewBox="0 0 1 1">{many}</svg>"#);
-    let limits = SvgLimits {
-        max_nodes: 10,
-        max_depth: 32,
-    };
-    assert!(matches!(
-        parse_svg(&doc, &limits),
-        Err(ImageError::Svg(msg)) if msg.contains("elements")
-    ));
+    let refused = parse_within(&doc, 10, 32).expect_err("20 elements");
+    assert!(matches!(refused, ImageError::TooManySvgNodes { cap: 10 }));
+    assert_eq!(refused.to_string(), "invalid svg: more than 10 elements");
 
     let deep = format!(
         "{}{}{}",
@@ -173,14 +168,39 @@ fn enforces_node_and_depth_caps() {
         "<g>".repeat(5) + r#"<rect width="1" height="1"/>"# + &"</g>".repeat(5),
         "</svg>"
     );
-    let limits = SvgLimits {
-        max_nodes: 100,
-        max_depth: 3,
-    };
     assert!(matches!(
-        parse_svg(&deep, &limits),
+        parse_within(&deep, 100, 3),
         Err(ImageError::Svg(msg)) if msg.contains("nesting")
     ));
+}
+
+#[test]
+fn an_svg_of_exactly_the_most_elements_parses() {
+    let doc = |count: usize| {
+        let shapes = r#"<rect width="1" height="1"/>"#.repeat(count);
+        format!(r#"<svg viewBox="0 0 1 1">{shapes}</svg>"#)
+    };
+    let tree = parse_within(&doc(10), 10, 32).expect("10 elements under a cap of 10");
+    assert_eq!(tree.paths.len(), 10);
+    let refused = parse_within(&doc(11), 10, 32).expect_err("11 elements");
+    assert_eq!(refused.to_string(), "invalid svg: more than 10 elements");
+}
+
+#[test]
+fn groups_nest_32_deep_and_one_more_is_refused() {
+    let nested = |levels: usize| {
+        format!(
+            r#"<svg viewBox="0 0 1 1">{}<rect width="1" height="1"/>{}</svg>"#,
+            "<g>".repeat(levels),
+            "</g>".repeat(levels)
+        )
+    };
+    assert_eq!(parse(&nested(32)).paths.len(), 1);
+    let refused = parse_svg(&nested(33), &ImageLimits::default()).expect_err("33 levels");
+    assert_eq!(
+        refused.to_string(),
+        "invalid svg: nesting exceeds 32 levels"
+    );
 }
 
 #[test]

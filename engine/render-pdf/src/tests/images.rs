@@ -116,7 +116,7 @@ fn translucent_raster_and_svg_render_through_the_opacity_group() {
     let (_pack, fonts) = shared_fonts();
     let svg = shojiku_image::parse_svg(
         r##"<svg viewBox='0 0 10 10'><rect width='10' height='10' fill='#336699'/></svg>"##,
-        &shojiku_image::SvgLimits::default(),
+        &shojiku_image::ImageLimits::default(),
     )
     .expect("svg");
     for kind in [

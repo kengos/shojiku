@@ -34,10 +34,6 @@ fn bundled_only_requires_explicit_allow() {
 }
 
 #[test]
-fn default_caps_are_sane() {
-    let policy = AssetPolicy::default();
-    assert_eq!(policy.mode, AssetMode::Open);
-    assert!(policy.max_asset_bytes >= 1024 * 1024);
-    assert!(policy.max_pixels >= 1_000_000);
-    assert!(policy.svg_limits.max_nodes >= 1000);
+fn the_default_mode_is_open() {
+    assert_eq!(AssetPolicy::default().mode, AssetMode::Open);
 }

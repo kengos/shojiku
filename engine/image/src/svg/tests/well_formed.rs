@@ -27,7 +27,7 @@ fn markup_that_is_not_well_formed_xml_is_refused() {
         .iter()
         .filter(|(_, svg)| {
             !matches!(
-                parse_svg(svg, &SvgLimits::default()),
+                parse_svg(svg, &ImageLimits::default()),
                 Err(ImageError::Svg(_))
             )
         })

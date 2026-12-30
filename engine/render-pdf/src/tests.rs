@@ -57,6 +57,7 @@ pub(super) fn render_template(template_yaml: &str, params: serde_json::Value) ->
         &template,
         &params,
         &shojiku_image::AssetPolicy::default(),
+        &shojiku_image::ImageLimits::default(),
         None,
     );
     assert!(!asset_diags.has_errors(), "asset errors: {asset_diags:?}");
