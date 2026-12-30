@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 93 files / 11736 lines; tests 110 files / 16941 lines
+### `core` (L1) — 93 files / 11737 lines; tests 110 files / 16941 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -232,7 +232,7 @@ first sentence of its `//!` header.
 - `src/style/writing.rs` 179 — Writing-mode vocabulary: line direction (`writing-mode`), the character orientation within a vertical line (`text-orientation`), and tate-chu-yoko digit combining (`text-combine-upright`).
 - `src/template.rs` 287 ▲ — `templates` — page/section/item layout with data bindings.
 - `src/template/binding.rs` 91 — The data-binding wire: which params key an item reads, which format variant it displays, and which DATA SCOPE the key is resolved in.
-- `src/template/char_grid.rs` 150 — `type: char_grid` — fixed character cells: genkoyoshi / kanji workbooks / application-form box grids.
+- `src/template/char_grid.rs` 151 — `type: char_grid` — fixed character cells: genkoyoshi / kanji workbooks / application-form box grids.
 - `src/template/children.rs` 113 — [`Item::child_lists`] — the boxes of items an item nests, named by what holds them.
 - `src/template/document.rs` 63 — Document metadata wire (`document:`): what the PDF says the document IS, rather than what it draws.
 - `src/template/formats.rs` 168 — Template presentation defaults: the `defaults:` block (root style + per-type format defaults) and the top-level `formats:` named registry — the CSS-`:root` analog that lets a document say "dates look like THIS everywhere" while placements stay `data: { key }`.
@@ -378,7 +378,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 152 files / 22357 lines; tests 309 files / 47570 lines
+### `layout` (L3) — 153 files / 22418 lines; tests 311 files / 48132 lines
 
 - `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -395,8 +395,8 @@ first sentence of its `//!` header.
 - `src/engine/atoms.rs` 229 — Leaf item atoms: rect, image (contain/cover/stretch/none fit against the prepared asset store; cover/none clipped to the box, and every SVG clipped to it whatever the fit), and line.
 - `src/engine/band.rs` 87 — Header/footer bands: which pages a band repeats on, its items placed per page through the shared absolute walk, and `page_number` substitution ({page}/{pages}).
 - `src/engine/cell.rs` 193 — The slot-filling, data-scoped cell: the ONE home for the container a `repeat` places per array element and a table column's `cell:` places per row.
-- `src/engine/char_grid.rs` 269 — `type: char_grid` — genkoyoshi/kanji workbooks/application-form fixed character cells: the engine assigns one char per cell (school kinsoku hang-back included), draws the cell grid as stroked rects, and lays ruby (furigana) along each base run.
-- `src/engine/char_grid/cells.rs` 294 ▲ — Cell assignment for `char_grid`: sequential fill with the school kinsoku rule set, `［＃改ページ］` sheet breaks, large-writing span blocks, and the per-line placement notes.
+- `src/engine/char_grid.rs` 237 — `type: char_grid` — genkoyoshi/kanji workbooks/application-form fixed character cells: the engine assigns one char per cell (school kinsoku hang-back included), draws the cell grid as stroked rects, and lays ruby (furigana) along each base run.
+- `src/engine/char_grid/cells.rs` 249 — Cell assignment for `char_grid`: sequential fill with the school kinsoku rule set, `［＃改ページ］` sheet breaks, large-writing span blocks, and the per-line placement notes.
 - `src/engine/char_grid/cells/align.rs` 86 — The post-assignment end-shift: `textAlign` (the item default) and the per-line placement notes (`地付き` / `地からＮ字上げ` / `中央`), which override the item's alignment for the lines they govern.
 - `src/engine/char_grid/cells/combine.rs` 68 — tate-chu-yoko (tate-chū-yoko) cell grouping for `char_grid`: the bounded digit-run representation sharing one cell, and its placement.
 - `src/engine/char_grid/cells/place.rs` 90 — Single-char placement for `char_grid` assignment: the school kinsoku rule sets (hang-back punctuation, opening brackets) and the wrap-then- place step every ordinary character routes through.
@@ -405,8 +405,9 @@ first sentence of its `//!` header.
 - `src/engine/char_grid/geom.rs` 92 — Resolved `char_grid` geometry: the pure cell/block → page-coordinate math, writing-mode aware.
 - `src/engine/char_grid/glyph.rs` 115 — Per-cell / per-block glyph placement for a `char_grid` sheet: the pure geometry turning one [`CellChar`] into a positioned [`TextLine`] and its font size.
 - `src/engine/char_grid/markup.rs` 41 — `char_grid` content → ruby segments: the opt-in `markup: aozora` parse and the diagnostic each of its warnings becomes.
-- `src/engine/char_grid/ruby.rs` 148 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
-- `src/engine/char_grid/sheet.rs` 236 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
+- `src/engine/char_grid/ruby.rs` 197 — Ruby (furigana) placement for `char_grid`: each annotated base run gets its reading laid along the run — above it (horizontal) or to its right (vertical, as a real vertical column the renderers shape with GSUB `vert`) — shrunk to fit the run's extent with a 4pt floor.
+- `src/engine/char_grid/sheet.rs` 249 — One `char_grid` sheet's atom: background fill, the stroked cell grid, and the per-cell text blocks.
+- `src/engine/char_grid/sheets.rs` 77 — A `char_grid`'s content cut into sheets, one at a time.
 - `src/engine/container.rs` 182 — Containers: box resolution and the style cascade push/restore (the box-children walk, with flex placement, lives in `super::flex`; its absolutely positioned children go through `super::absolute`).
 - `src/engine/decoration.rs` 155 — Box decoration: the `backgroundColor` fill and the border stroke, emitted over an item's border box using existing tree primitives so renderers never change.
 - `src/engine/decoration/dash.rs` 54 — Dash-pattern derivation for `borderStyle: dashed | dotted`.
@@ -421,7 +422,7 @@ first sentence of its `//!` header.
 - `src/engine/flex/offsets.rs` 241 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 141 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.
 - `src/engine/flow.rs` 146 — Flow-section placement: the flow item walk; the paginating cursor lives in [`layouter`].
-- `src/engine/flow/layouter.rs` 171 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
+- `src/engine/flow/layouter.rs` 170 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
 - `src/engine/fragments.rs` 116 — Per-page vertical extents of a paginating item's placed atoms, emitted as the item's own `PlacedBox` fragments (one per page it spans).
 - `src/engine/grid.rs` 283 ▲ — Static grid child placement (box-model Phase 3, `box.type: grid`): children without authored `box.x`/`box.y` tile the column tracks in fill order (`direction`), rows are explicit tracks or sized by their tallest child, and `justifyContent` distributes leftover track space.
 - `src/engine/grid/cells.rs` 187 — Cell assignment and `auto` column measurement.

@@ -26,7 +26,7 @@ use shojiku_core::{KinsokuMode, LinePlacement, RubySegment};
 /// spans (large-writing), and the placement of its source line.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::engine) struct CellChar {
-    /// 0-based line index across the whole content (sheets slice this).
+    /// 0-based line index across the whole content, not the sheet.
     /// For a span it is the block's TOP line.
     pub line: usize,
     /// 0-based cell index along the line. For a span it is the block's
@@ -58,53 +58,6 @@ impl CellChar {
     }
 }
 
-/// Bounded cell collector: placements past `cap` are counted, not
-/// stored, so untrusted content length cannot drive memory.
-struct Sink {
-    cells: Vec<CellChar>,
-    cap: usize,
-    overflow: usize,
-}
-
-impl Sink {
-    fn push(&mut self, cell: CellChar) {
-        if self.cells.len() < self.cap {
-            self.cells.push(cell);
-        } else {
-            self.overflow += 1;
-        }
-    }
-}
-
-/// Assigns every content character to a cell, storing at most
-/// `max_cells` placements (the rest are counted in the returned
-/// overflow). Lines are unbounded here — sheet slicing is the caller's
-/// job.
-pub(super) fn assign_cells(
-    segments: &[RubySegment],
-    chars_per_line: usize,
-    lines_per_sheet: usize,
-    kinsoku: KinsokuMode,
-    max_cells: usize,
-    combine: Option<u8>,
-) -> (Vec<CellChar>, usize) {
-    let mut sink = Sink {
-        cells: Vec::new(),
-        cap: max_cells,
-        overflow: 0,
-    };
-    let fill = Fill {
-        cpl: chars_per_line,
-        lines: lines_per_sheet,
-        kinsoku,
-        combine,
-    };
-    for cell in Cells::new(segments, fill) {
-        sink.push(cell);
-    }
-    (sink.cells, sink.overflow)
-}
-
 /// The rules that fill a grid, the same for its whole content.
 #[derive(Clone, Copy)]
 pub(in crate::engine) struct Fill {
@@ -113,7 +66,9 @@ pub(in crate::engine) struct Fill {
     /// Lines per sheet.
     pub lines: usize,
     pub kinsoku: KinsokuMode,
-    /// The longest digit run that shares one cell; `None` = no run does.
+    /// The longest digit run that shares one cell (tate-chu-yoko); `None` =
+    /// no run does. The emitted blocks carry the same value, so the
+    /// renderers' arrangement combines identically.
     pub combine: Option<u8>,
 }
 

@@ -1024,9 +1024,10 @@ Item.char_grid: >-
   One character per cell in a fixed grid: manuscript paper, kanji practice
   sheets and application-form entry boxes. The engine assigns the cells,
   including the school kinsoku hang-back, so the bound string stays verbatim in
-  params. In a flow body, content past one sheet continues on FULL sheets on
-  the following pages; everywhere else the item draws exactly one sheet and the
-  overflow is dropped with `char_grid_overflow`.
+  params. In a flow body, content past one sheet continues on FULL sheets,
+  which stack while they fit on the page and go on to the following pages;
+  everywhere else the item draws exactly one sheet and the overflow is dropped
+  with `char_grid_overflow`.
 Item.char_grid.type: >-
   Required. `char_grid` selects a fixed grid that draws one character per
   cell.

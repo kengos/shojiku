@@ -58,14 +58,14 @@ fn every_hand_written_diagnostics_section_names_only_real_things() {
         census.distinct, 143,
         "distinct codes named across the pages"
     );
-    assert_eq!(census.tokens, 215, "underscore-bearing in-section tokens");
-    assert_eq!(census.checked, 30, "of which the second rule judged");
+    assert_eq!(census.tokens, 216, "underscore-bearing in-section tokens");
+    assert_eq!(census.checked, 31, "of which the second rule judged");
     assert_eq!(census.exempt, 0, "no line has needed a waiver yet");
     // The third rule's own population, and the guard on its excused list.
     // `excused_names` is DISTINCT names actually hit: holding it equal to the
     // list's length is what turns an entry that has stopped being needed into
     // a red test rather than a mask that quietly grows.
-    assert_eq!(census.outside, 716, "code-shaped names read in the prose");
+    assert_eq!(census.outside, 717, "code-shaped names read in the prose");
     assert_eq!(
         census.excused, 13,
         "of which the excused list accounted for"

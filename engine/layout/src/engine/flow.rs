@@ -3,7 +3,7 @@
 
 mod layouter;
 
-pub(in crate::engine) use layouter::{FlowLayouter, MAX_PAGES};
+pub(in crate::engine) use layouter::FlowLayouter;
 
 use shojiku_core::Item;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};

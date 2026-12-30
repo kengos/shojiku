@@ -9,10 +9,12 @@
 use shojiku_core::{CharGridItem, TextOrientation, TextSpacingTrim};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
+use super::super::text::collect_missing;
 use super::super::{Atom, Ctx, placed_box};
 use super::GridPrep;
 use super::cells::CellChar;
 use super::glyph::{self, CellFrame};
+use super::sheets::Sheet;
 use crate::tree::{LayoutItem, RectShape, TextBlock, TextLine};
 
 /// Block-level paint shared by the main block and its ruby blocks.
@@ -25,13 +27,21 @@ pub(super) struct BlockPaint {
     pub opacity: f32,
 }
 
+/// The characters of an item's drawn sheets that no font has.
+#[derive(Default)]
+pub(super) struct Missing {
+    chars: String,
+    /// There are more than `chars` names.
+    more: bool,
+}
+
 impl<'a, 'b> Ctx<'a, 'b> {
-    /// Builds sheet `sheet` (0-based) of a prepared grid as one atom.
+    /// Builds one sheet of a prepared grid as an atom.
     pub(super) fn sheet_atom(
         &mut self,
         item: &CharGridItem,
         prep: &GridPrep,
-        sheet: usize,
+        sheet: &Sheet,
     ) -> Atom {
         let geom = &prep.geom;
         let rb = &prep.rb;
@@ -68,14 +78,14 @@ impl<'a, 'b> Ctx<'a, 'b> {
         let frame = CellFrame {
             geom,
             base_size: prep.font_size,
-            lo: sheet * geom.lines,
+            lo: sheet.index * geom.lines,
             origin_x,
             top,
             faces: &faces,
-            combine: prep.combine,
+            combine: prep.fill.combine,
         };
         let mut lines: Vec<TextLine> = Vec::new();
-        for cell in prep.sheet_cells(sheet) {
+        for cell in &sheet.cells {
             let g = match geom.vertical {
                 true => glyph::cell_column(cell, &frame),
                 false => glyph::cell_glyph(cell, &frame),
@@ -86,9 +96,6 @@ impl<'a, 'b> Ctx<'a, 'b> {
                 1 => lines.push(g.line),
                 _ => items.push(cell_block(&paint, g.size, g.col_w, prep, vec![g.line])),
             }
-        }
-        if sheet == 0 {
-            self.warn_grid_missing_glyphs(prep, &faces, &paint.font_id);
         }
         items.push(cell_block(&paint, prep.font_size, geom.cell, prep, lines));
         self.push_ruby(&mut items, prep, sheet, &faces, &paint);
@@ -140,27 +147,33 @@ impl<'a, 'b> Ctx<'a, 'b> {
         }
     }
 
-    /// One `missing_glyph` warning per item over every placed char. The
-    /// AUTHORED chars are scanned — vertical presentation is a GSUB
-    /// substitution of the same base glyph on the shaped path, and the
-    /// degrade path substitutes a form only when a chain face covers it.
-    fn warn_grid_missing_glyphs(
+    /// Adds the characters of a drawn sheet that have no glyph to
+    /// `missing`. The AUTHORED chars are scanned — vertical presentation is
+    /// a GSUB substitution of the same base glyph on the shaped path, and
+    /// the degrade path substitutes a form only when a chain face covers it.
+    pub(super) fn collect_grid_missing(
         &mut self,
         prep: &GridPrep,
-        faces: &[&crate::font::FontFace],
-        font_id: &str,
+        cells: &[CellChar],
+        missing: &mut Missing,
     ) {
-        let drawn: String = prep.cells.iter().map(CellChar::text).collect();
-        let mut missing = String::new();
-        let truncated = super::super::text::collect_missing(&drawn, faces, &mut missing);
-        if !missing.is_empty() {
-            let ellipsis = if truncated { " …" } else { "" };
-            self.diags.push(
-                Diagnostic::new(Code::MissingGlyph)
-                    .arg("font", font_id)
-                    .arg("chars", format!("{missing}{ellipsis}")),
-            );
+        let faces = self.resolved_chain(&prep.computed).faces;
+        let drawn: String = cells.iter().map(CellChar::text).collect();
+        missing.more |= collect_missing(&drawn, &faces, &mut missing.chars);
+    }
+
+    /// The one `missing_glyph` warning of an item, over all its sheets.
+    pub(super) fn warn_grid_missing(&mut self, prep: &GridPrep, missing: &Missing) {
+        if missing.chars.is_empty() {
+            return;
         }
+        let font = self.resolved_chain(&prep.computed).primary.face.id.clone();
+        let ellipsis = if missing.more { " …" } else { "" };
+        self.diags.push(
+            Diagnostic::new(Code::MissingGlyph)
+                .arg("font", font)
+                .arg("chars", format!("{}{ellipsis}", missing.chars)),
+        );
     }
 }
 
@@ -230,7 +243,7 @@ fn cell_block(
     lines: Vec<TextLine>,
 ) -> LayoutItem {
     match prep.geom.vertical {
-        true => vertical_block(paint, size, col_w, prep.combine, lines),
+        true => vertical_block(paint, size, col_w, prep.fill.combine, lines),
         false => text_block(paint, size, lines),
     }
 }

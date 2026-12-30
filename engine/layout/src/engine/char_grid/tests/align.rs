@@ -1,8 +1,8 @@
 //! Unit tests for the `textAlign` end-alignment shift: the pure per-line
 //! math, and the pass over an assigned grid.
 
-use super::super::cells::{CellChar, align_cells, assign_cells};
-use super::{plain, run};
+use super::super::cells::{CellChar, align_cells};
+use super::{all_cells, plain, run};
 use shojiku_core::{KinsokuMode, TextAlign};
 
 /// The cell positions of every placed char, in assignment order.
@@ -12,7 +12,7 @@ fn positions(cells: &[CellChar]) -> Vec<(usize, usize)> {
 
 /// `text` assigned into a `cpl`-wide grid, then aligned.
 fn aligned(text: &str, cpl: usize, align: TextAlign) -> Vec<CellChar> {
-    let (mut cells, _) = assign_cells(&plain(text), cpl, 99, KinsokuMode::School, 100, None);
+    let mut cells = all_cells(&plain(text), cpl, 99, KinsokuMode::School, None);
     align_cells(&mut cells, cpl, align);
     cells
 }
@@ -111,7 +111,7 @@ fn alignment_is_line_relative_across_sheets() {
     // Lines carry their sheet's index; the shift keys off the line's own
     // fill, so a break's short line shifts like any other.
     let segments = vec![run("あ", false), run("い", true)];
-    let (mut cells, _) = assign_cells(&segments, 3, 2, KinsokuMode::None, 100, None);
+    let mut cells = all_cells(&segments, 3, 2, KinsokuMode::None, None);
     align_cells(&mut cells, 3, TextAlign::Right);
     assert_eq!(positions(&cells), vec![(0, 2), (2, 2)]);
 }

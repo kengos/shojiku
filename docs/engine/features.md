@@ -112,9 +112,10 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   kinsoku (hanging punctuation + opening-bracket push) with `kinsoku: none` opt-out,
   full-sheet pagination in flow bodies, single-sheet + `char_grid_overflow`
   in bands/absolute. Cell size derives from the width when unset; the
-  4096 cells/sheet cap and a page-cap-derived assignment bound hostile
-  inputs. Emits only rects + plain text blocks — renderers untouched.
-  Capability key `char_grid`. Reference: [char_grid.md](char_grid.md).
+  4096 cells/sheet cap bounds a sheet, and the text is laid out one sheet
+  at a time, up to the page limit. Emits only rects + plain text blocks —
+  renderers untouched. Capability key `char_grid`. Reference:
+  [char_grid.md](char_grid.md).
 - **Aozora ruby** (`markup: aozora`): `|base《reading》` parsed in
   `engine/core` (linear, capped, malformed markup degrades to literal
   text + `ruby_markup_invalid`), readings laid along their base runs

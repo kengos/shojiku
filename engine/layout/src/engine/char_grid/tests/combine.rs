@@ -1,13 +1,12 @@
 //! 縦中横 cell grouping: digit runs share one cell, longer runs stay
 //! wholly uncombined, and groups wrap like ordinary cells.
 
-use super::super::cells::assign_cells;
-use super::plain;
+use super::{all_cells, plain};
 use shojiku_core::KinsokuMode;
 
 /// `(line, pos, text)` of every stored cell.
 fn cells_of(text: &str, cpl: usize, combine: Option<u8>) -> Vec<(usize, usize, String)> {
-    let (cells, _) = assign_cells(&plain(text), cpl, 99, KinsokuMode::School, 100, combine);
+    let cells = all_cells(&plain(text), cpl, 99, KinsokuMode::School, combine);
     cells.iter().map(|c| (c.line, c.pos, c.text())).collect()
 }
 

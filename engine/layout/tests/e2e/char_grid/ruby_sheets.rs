@@ -65,6 +65,16 @@ fn a_reading_is_divided_over_the_sheets_of_its_base_run() {
 }
 
 #[test]
+fn a_reading_over_three_sheets_is_divided_by_the_whole_base_run() {
+    // 2 + 2 + 1 cells share ten characters as 4 + 4 + 2.
+    let texts: Vec<Vec<String>> = readings(&sheets("一二三四五《いろはにほへとちりぬ》", false, 1))
+        .into_iter()
+        .map(|page| page.into_iter().map(|(text, ..)| text).collect())
+        .collect();
+    assert_eq!(texts, [["いろはに"], ["ほへとち"], ["りぬ"]]);
+}
+
+#[test]
 fn a_reading_over_large_characters_is_divided_over_their_sheets() {
     // Each large character fills a sheet of 2 x 2 cells; は is on a third.
     let text = "会話《かいわ》［＃「会話」は大書き］葉《は》";
