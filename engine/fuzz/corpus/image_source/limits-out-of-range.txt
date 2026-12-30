@@ -1,0 +1,2 @@
+px=0 bytes=2147483648
+logo.png

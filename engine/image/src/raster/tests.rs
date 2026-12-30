@@ -2,10 +2,11 @@
 
 use super::test_support::{gif_with_frame, tiny_png};
 use super::*;
+use crate::limits::with;
 
 /// The limits with this cap on the pixels of a raster.
 fn pixels(max: u64) -> ImageLimits {
-    ImageLimits::default().with_max_pixels(max)
+    with("maxImagePixels", max)
 }
 
 #[test]

@@ -50,9 +50,10 @@ fn a_bundled_path_loads_exactly_the_injected_files_within_the_caps() {
         ..SourcePaths::default()
     };
     assert_eq!(source("bytes=10\nlogo.png"), capped);
-    assert_eq!(source("px=0\nsub/mark.png"), capped);
+    assert_eq!(source("px=1\nwide.png"), capped);
+    assert!(source("px=2\nwide.png").bundled);
     assert!(
-        source("px=0 bytes=x\nlogo.svg").bundled,
+        source("px=1 bytes=x\nlogo.svg").bundled,
         "an SVG has no pixel cap"
     );
 }
@@ -65,7 +66,7 @@ fn inline_content_loads_under_open_mode_or_an_allowed_item() {
     assert!(source(&format!("\n{SVG}")).inline_svg);
     assert!(source(&format!("mode=bundled allow=logo\n{SVG}")).inline_svg);
     assert!(
-        source(&format!("px=0\n{SVG}")).inline_svg,
+        source(&format!("px=1\n{SVG}")).inline_svg,
         "the pixel cap does not apply to inline SVG"
     );
 }
@@ -174,9 +175,27 @@ fn a_raster_over_the_byte_cap_fails() {
 fn a_raster_over_the_pixel_cap_fails() {
     let kind = AssetKind::Raster {
         format: crate::RasterFormat::Png,
-        bytes: Arc::new(PNG.to_vec()),
-        width_px: 1,
+        bytes: Arc::new(WIDE_PNG.to_vec()),
+        width_px: 2,
         height_px: 1,
     };
-    assert_caps(&kind, "", &settings("px=0").limits);
+    assert_caps(&kind, "", &settings("px=1").limits);
+}
+
+#[test]
+fn a_number_the_limit_refuses_keeps_the_default() {
+    for line in [
+        "px=0",
+        "px=178956971",
+        "bytes=0",
+        "bytes=2147483648",
+        "bytes=18446744073709551616",
+    ] {
+        assert_eq!(settings(line).limits, ImageLimits::default(), "{line}");
+    }
+    assert_eq!(settings("px=178956970").limits.max_pixels(), 178_956_970);
+    assert_eq!(
+        settings("bytes=2147483647").limits.max_bytes(),
+        2_147_483_647
+    );
 }

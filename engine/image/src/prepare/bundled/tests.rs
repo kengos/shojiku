@@ -1,6 +1,7 @@
 //! Confinement + byte-cap parity between the filesystem and injected roots.
 
 use super::*;
+use crate::limits::with;
 use crate::raster::test_support::tiny_png;
 
 fn injected(entries: &[(&str, Vec<u8>)]) -> BTreeMap<String, Vec<u8>> {
@@ -68,7 +69,7 @@ fn injected_root_rejects_a_traversal_key() {
 fn injected_root_enforces_the_byte_cap() {
     let map = injected(&[("logo.png", vec![0u8; 100])]);
     let root = AssetsRoot::Injected(&map);
-    let limits = ImageLimits::default().with_max_bytes(10);
+    let limits = with("maxImageBytes", 10);
     assert!(matches!(
         load_bytes(&root, "logo.png", &limits),
         Err(ImageError::TooLarge { .. })

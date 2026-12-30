@@ -1,6 +1,7 @@
 //! Dynamic (params-bound `data:`) assets and policy interaction.
 
 use super::*;
+use crate::limits::with;
 
 #[test]
 fn dynamic_inline_content_flows_through_policy() {
@@ -129,7 +130,7 @@ fn dynamic_content_problems_degrade_to_warnings() {
     assert!(diags.iter().any(|d| d.code == "invalid_image_data"));
 
     // Oversized inline SVG text hits the pre-parse byte cap.
-    let limits = ImageLimits::default().with_max_bytes(8);
+    let limits = with("maxImageBytes", 8);
     let (_s, diags) = prepare_assets(
         &tpl,
         &json!({ "qr": SVG }),

@@ -3,6 +3,7 @@
 //! path exactly.
 
 use super::*;
+use crate::limits::with;
 use std::collections::BTreeMap;
 
 fn map(entries: &[(&str, Vec<u8>)]) -> BTreeMap<String, Vec<u8>> {
@@ -143,7 +144,7 @@ sections:
 fn an_oversized_injected_asset_trips_the_byte_cap() {
     let tpl = template_with_image("        src: big.png");
     let injected = map(&[("big.png", vec![0u8; 1000])]);
-    let limits = ImageLimits::default().with_max_bytes(10);
+    let limits = with("maxImageBytes", 10);
     let (store, diags) = prepare_assets_injected(
         &tpl,
         &json!({}),

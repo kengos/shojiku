@@ -179,7 +179,7 @@ fn each_dropped_geometry_seed_is_reported_and_left_out_of_the_tree() {
 #[test]
 fn every_source_seed_keeps_the_source_rules() {
     let seeds = text_corpus("image_source");
-    assert!(seeds.len() >= 19, "the committed source seeds are missing");
+    assert!(seeds.len() >= 21, "the committed source seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|(_, text)| source(text)).collect();
     // Positive controls: each source form refused or loaded as the policy
     // decides.

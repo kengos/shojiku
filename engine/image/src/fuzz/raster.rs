@@ -21,6 +21,7 @@ use crate::limits::ImageLimits;
 use crate::prepare::kind_from_bytes;
 use crate::store::AssetKind;
 use crate::{RasterFormat, decode_raster, sniff};
+use shojiku_core::limit::Set;
 use shojiku_diagnostics::MAX_INLINE_ECHO;
 
 #[cfg(test)]
@@ -88,7 +89,12 @@ pub fn raster(data: &[u8]) -> RasterPaths {
         return RasterPaths::default();
     };
     let max_pixels = MAX_PIXELS[usize::from(select) % MAX_PIXELS.len()];
-    let limits = ImageLimits::default().with_max_pixels(max_pixels);
+    let mut limits = ImageLimits::default();
+    assert_eq!(
+        limits.set("maxImagePixels", max_pixels),
+        Set::Done,
+        "a cap of the table was refused"
+    );
     let (outcome, paths) = run(bytes, &limits);
     assert!(
         outcome == run(bytes, &limits).0,
