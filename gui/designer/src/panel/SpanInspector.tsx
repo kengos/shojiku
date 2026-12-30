@@ -24,12 +24,13 @@ import type { ChipContext } from '../text/chipContext';
 import { FIELD_LABEL } from '../ui/chrome';
 import { BoundContent } from './contentBound';
 import type { ItemPanelProps } from './itemPanelProps';
-import { applyPanelOp, lengthOp, plainTextOp } from './model';
+import { applyPanelOp } from './model';
 import { StyleFieldInput } from './StyleFieldInput';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { spanPath } from './spanLinkOps';
 import { SPAN_METRIC_KEYS, type SpanView } from './spansModel';
 import { STYLE_FIELDS } from './styleFieldSpecs';
+import { spanMetricOp } from './typographyOps';
 
 /** The metric specs, drawn from the ONE registry the style form and the
  * defaults screen also read — so a spec that gains an option or a unit gains it
@@ -106,14 +107,7 @@ export function SpanInspector({ span, chips, props }: SpanInspectorProps) {
             // and BUMPS THE REVISION, which is a dirty flag for an edit nobody
             // made — and a field re-committed on blur at its own value is the
             // ordinary way that happens.
-            applyPanelOp(
-              controller,
-              next === span.metrics[spec.key]
-                ? null
-                : spec.kind === 'length'
-                  ? lengthOp(path, ['style', spec.key], next)
-                  : plainTextOp(path, ['style', spec.key], next),
-            )
+            applyPanelOp(controller, spanMetricOp(path, spec, span.metrics[spec.key], next))
           }
         />
       ))}

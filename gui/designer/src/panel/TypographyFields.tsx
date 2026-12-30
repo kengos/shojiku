@@ -4,7 +4,7 @@
 // with, steps from it, and says under it where it comes from. Split from
 // `StyleTabFields`, which keeps the colour swatch row.
 
-import { keyBounds, type Op } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
 import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
@@ -15,11 +15,12 @@ import { effectiveValueIn } from '../toolbar/effective';
 import { ComboField } from './choiceFields';
 import { engineDefault } from './engineDefaults';
 import { TextField } from './fields';
-import { applyPanelOp, lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
+import { applyPanelOp, plainTextOp } from './model';
 import { StepperField } from './StepperField';
 import { StyleSelect } from './StyleSelect';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import type { Translate } from './styleLabels';
+import { typographyOp, typographyStepOp } from './typographyOps';
 import { UnsetField } from './UnsetField';
 import { valueInEffect } from './valueInEffect';
 
@@ -29,11 +30,6 @@ import { valueInEffect } from './valueInEffect';
 const TEXT_STYLE_FIELDS = STYLE_FIELDS.filter(
   (spec) => spec.key !== 'color' && spec.key !== 'backgroundColor',
 );
-
-/** Stepper increments. A font SIZE steps by 1pt (a grid jump is far too coarse
- * for type); a plain-number ratio (lineHeight) steps by 0.1. */
-const FONT_SIZE_STEP_PT = 1;
-const NUMBER_STEP = 0.1;
 
 /** The per-row reads a surface overrides: the cascade context a row resolves
  * over, and how a select row names its options. */
@@ -103,21 +99,17 @@ export function TypographyFields({
         if (spec.kind === 'length' || spec.kind === 'number') {
           // Capture the narrowed kind in a const — control-flow narrowing
           // does not carry into the deferred onStep/onCommit closures.
-          const kind = spec.kind;
-          const step = kind === 'number' ? NUMBER_STEP : FONT_SIZE_STEP_PT;
+          const measure = { key: spec.key, kind: spec.kind };
           const base = value === '' ? unset.value : value;
-          const bounds = keyBounds('Style', spec.key);
           field = (describedBy) => (
             <StepperField
               {...input}
               describedBy={describedBy}
               canStep={readLength(base) !== null}
-              unit={kind === 'number' ? undefined : 'pt'}
+              unit={spec.kind === 'number' ? undefined : 'pt'}
               unitHint={t('stepper.unitHint')}
-              onCommit={(v) =>
-                dispatch(kind === 'number' ? numberOp(path, keys, v) : lengthOp(path, keys, v))
-              }
-              onStep={(dir) => dispatch(stepValueOp(path, keys, base, dir, step, kind, bounds))}
+              onCommit={(v) => dispatch(typographyOp(path, measure, v))}
+              onStep={(dir) => dispatch(typographyStepOp(path, measure, base, dir))}
             />
           );
         } else if (spec.key === 'fontFamily' && fontFamilies.length > 0) {

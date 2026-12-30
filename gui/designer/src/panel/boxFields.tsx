@@ -4,13 +4,14 @@
 // and a container's own child-layout section.
 
 import type { Op } from '@shojiku/designer-core';
-import { isRelativeLength, readLength } from '../canvas/lengths';
+import { isRelativeLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
+import { boxAxisOp, boxAxisStepOp, boxAxisSteppable, shownBoxAxis } from './boxOps';
 import type { BoxAxis } from './itemView';
-import { applyPanelOp, lengthOp, stepValueOp } from './model';
+import { applyPanelOp } from './model';
 import type { ResolvedPlacement } from './placementGeometry';
 import { type Placement, pinOps, unpinOps } from './placementModel';
 import { StepperField } from './StepperField';
@@ -47,8 +48,8 @@ export function BoxAxisField({
   readonly complete?: (op: Op | null) => Op[] | null;
 }) {
   const { t } = useI18n();
-  const seeded = authored === '' && seed !== null && seed !== undefined;
-  const value = authored !== '' ? authored : seeded ? String(seed) : '';
+  const value = shownBoxAxis(authored, seed);
+  const seeded = authored === '' && value !== '';
   // A RELATIVE length (`100%`, `2em`) is a legal box value the engine resolves
   // at layout, but it is not one the panel can step by points — and
   // `canvas/lengths` deliberately refuses to read it, because rewriting it into
@@ -59,7 +60,6 @@ export function BoxAxisField({
   // also refuses garbage (`auto`, `12 mm`, a typo), and naming percent and em
   // over those would contradict the engine's own `invalid_length` diagnostic.
   const relative = isRelativeLength(value);
-  const keys = ['box', axis];
   const dispatch = (op: Op | null) => {
     if (complete === undefined) {
       applyPanelOp(controller, op);
@@ -74,7 +74,7 @@ export function BoxAxisField({
     <StepperField
       label={label}
       value={value}
-      canStep={readLength(value) !== null}
+      canStep={boxAxisSteppable(value)}
       tag={seeded ? t('panel.placement.autoTag') : undefined}
       unit="pt"
       unitHint={t('stepper.unitHint')}
@@ -82,8 +82,8 @@ export function BoxAxisField({
       // so they stay placeholder-less) — state it instead of a blank box.
       placeholder={value === '' && (axis === 'x' || axis === 'y') ? '0' : emptyHint}
       stepHint={relative ? t('stepper.relativeUnit') : undefined}
-      onCommit={(v) => dispatch(lengthOp(path, keys, v))}
-      onStep={(dir) => dispatch(stepValueOp(path, keys, value, dir, step, 'length'))}
+      onCommit={(v) => dispatch(boxAxisOp(path, axis, v))}
+      onStep={(dir) => dispatch(boxAxisStepOp(path, axis, value, dir, step))}
     />
   );
 }

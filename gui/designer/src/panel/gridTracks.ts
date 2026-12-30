@@ -85,6 +85,14 @@ export function trackCount(spec: TrackSpec): number {
   return spec.form === 'list' ? spec.tracks.length : 1;
 }
 
+/** The column and row counts a grid of `cells` cells shows. A grid always has
+ * columns: a value the editor cannot read (`null`) counts as one column. The rows
+ * are the ones the cells fill. */
+export function shownCounts(columnSpec: TrackSpec | null, cells: number) {
+  const columns = columnSpec === null ? 1 : trackCount(columnSpec);
+  return { columns, rows: Math.max(1, Math.ceil(cells / columns)) };
+}
+
 const axisKeys = (axis: TrackAxis) => ['box', axis];
 const seqPath = (path: string, axis: TrackAxis) => `${path}.box.${axis}`;
 

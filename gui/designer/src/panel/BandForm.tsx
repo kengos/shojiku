@@ -16,19 +16,16 @@ import { PANEL, SECTION_TITLE } from '../ui/chrome';
 import { BandDelete } from './BandDelete';
 import {
   bandHeightOp,
+  bandHeightStepOp,
+  bandHeightSteppable,
   bandRepeatOp,
   effectiveRepeat,
   isKnownRepeat,
   readBandView,
 } from './bandModel';
 import { Field } from './fields';
-import { applyPanelOp, stepValueOp } from './model';
+import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
-
-/** One step of the ▲▼ buttons, in pt. Band heights run in tens (the bundled
- * examples: 40-100), so a 1pt step would be a long click; 4pt is the same
- * "one useful nudge" the grid step gives a canvas drag. */
-const HEIGHT_STEP_PT = 4;
 
 export interface BandFormProps {
   readonly controller: EditorController;
@@ -72,11 +69,9 @@ export function BandForm({ controller, path, band }: BandFormProps) {
           label={t('panel.band.height')}
           value={view.height}
           unit="pt"
-          canStep={view.height !== ''}
+          canStep={bandHeightSteppable(view.height)}
           onCommit={(raw) => dispatch(bandHeightOp(path, raw))}
-          onStep={(dir) =>
-            dispatch(stepValueOp(path, ['height'], view.height, dir, HEIGHT_STEP_PT, 'number'))
-          }
+          onStep={(dir) => dispatch(bandHeightStepOp(path, view.height, dir))}
         />
         <p className="m-0 text-sm text-muted">{t('panel.band.heightHint')}</p>
         <BandDelete controller={controller} path={path} band={band} />

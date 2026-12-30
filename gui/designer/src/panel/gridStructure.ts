@@ -42,6 +42,15 @@ export interface GridPlan {
 
 const NO_CHANGE: GridPlan = { ops: [], drops: false };
 
+/** The column or row count a typed entry asks for; `null` where it asks for none.
+ * A cleared field is a non-commit, not a count: `Number('')` is 0, which would
+ * clamp to 1 and silently collapse the grid on a mere blur. */
+export function typedTrackCount(raw: string): number | null {
+  const text = raw.trim();
+  const count = Number(text);
+  return text === '' || !Number.isFinite(count) ? null : Math.round(count);
+}
+
 /** The batch that changes the grid's column count to `newCols` (clamped
  * `[1, MAX_GRID_COLS]`), keeping the row count: across-then-down every row is
  * padded or trimmed; down-then-across whole columns are appended or dropped.

@@ -16,7 +16,7 @@ import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
-import { lengthOp, plainTextOp } from './model';
+import { lengthOp, plainTextOp, stepValueOp } from './model';
 
 /** The item type this section edits. */
 export const CHAR_GRID_TYPE = 'char_grid';
@@ -116,6 +116,17 @@ export function countSteppable(current: string): boolean {
  * engine's derive-from-the-content-width behaviour. */
 export function gridLengthOp(path: string, key: GridLengthKey, raw: string): Op {
   return lengthOp(path, ['grid', key], raw);
+}
+
+/** One ▲▼ click on a grid length, from its authored value. */
+export function gridLengthStepOp(
+  path: string,
+  key: GridLengthKey,
+  current: string,
+  dir: number,
+  step: number,
+): Op | null {
+  return stepValueOp(path, ['grid', key], current, dir, step, 'length');
 }
 
 /** A writing-mode pick. The engine's default is never authored — an unset key

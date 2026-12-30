@@ -14,7 +14,7 @@ import { BTN_SM, INPUT, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { readColumnsView } from './columnsModel';
 import { Field } from './fields';
 import { GroupStyleFields } from './GroupStyleFields';
-import { type GroupRow, groupCoverage, spanOp } from './groupModel';
+import { type GroupRow, groupCoverage, spanOp, spanStepOp } from './groupModel';
 import { applyPanelOp, plainTextOp } from './model';
 import { StepperField } from './StepperField';
 import { removeHeaderGroupOp } from './tableSettingsOps';
@@ -74,9 +74,6 @@ export function GroupForm({
   const dispatch = (op: Op | null) => {
     applyPanelOp(controller, op);
   };
-  const commitSpan = (raw: string) => {
-    dispatch(spanOp(path, columns.length, raw));
-  };
   // The selection travels the way the Delete key's does
   // (`tree/selection`'s `nextSelectionAfterRemove`) — to the group that slides
   // into the freed slot, the new last one, or the table once none is left — so
@@ -118,15 +115,11 @@ export function GroupForm({
             label={t('panel.headerGroup.span')}
             value={group.span}
             canStep={coverage !== null}
-            onCommit={commitSpan}
-            // Steps from the RESOLVED coverage (what the render actually
-            // draws), not the possibly-garbage authored text. The buttons are
-            // disabled while coverage is null; the 0 base a disabled-state
-            // race would step from authors nothing (`spanOp` refuses 0 and
-            // out-of-range alike).
-            onStep={(dir) => {
-              commitSpan(String(coveredSpan + dir));
-            }}
+            onCommit={(raw) => dispatch(spanOp(path, columns.length, raw))}
+            // The buttons are disabled while coverage is null; the 0 base a
+            // disabled-state race would step from authors nothing (`spanOp`
+            // refuses 0 and out-of-range alike).
+            onStep={(dir) => dispatch(spanStepOp(path, columns.length, coveredSpan, dir))}
           />
           {covered.length > 0 ? (
             <p className="m-0 text-sm text-muted">

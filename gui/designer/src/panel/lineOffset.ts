@@ -167,6 +167,17 @@ export function stepLineOffsetOps(
   return lineOffsetOps(path, view, end, axis, String(next), anchored);
 }
 
+/** Whether the engine reads an axis as a number: a `2mm` string or an
+ * `offset: 5` has none to step from. */
+export function offsetReadable(view: LineOffsetView, axis: OffsetAxis): boolean {
+  return view[axis].readable && view.shape !== 'other';
+}
+
+/** Whether the ▲▼ of an axis's field can act. */
+export function offsetSteppable(view: LineOffsetView, axis: OffsetAxis): boolean {
+  return offsetReadable(view, axis) && canStepOffset(view[axis]);
+}
+
 /** Whether an axis's ▲▼ can step it: an empty axis (0) or a plain numeral. */
 export function canStepOffset(axis: OffsetAxisView): boolean {
   return axis.text === '' ? axis.readable : NUMERAL_RE.test(axis.text);

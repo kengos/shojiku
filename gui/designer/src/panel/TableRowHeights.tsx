@@ -9,14 +9,24 @@
 // over the auto rows' floor — so the field the other mode would show is not
 // merely hidden: `rowModeOps` drops its key in the same edit.
 
-import { isRelativeLength, readLength } from '../canvas/lengths';
+import { isRelativeLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { Segmented } from '../ui/Segmented';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
-import { defaultRowMinHeight, type TableSettingsView } from './tableSettingsModel';
-import { type HeightFloor, rowLengthOp, rowLengthStepOp, rowModeOps } from './tableSettingsOps';
+import {
+  defaultRowMinHeight,
+  headerHeightBase,
+  type TableSettingsView,
+} from './tableSettingsModel';
+import {
+  type HeightFloor,
+  rowLengthOp,
+  rowLengthStepOp,
+  rowLengthSteppable,
+  rowModeOps,
+} from './tableSettingsOps';
 
 interface HeightContext {
   readonly path: string;
@@ -50,7 +60,7 @@ function HeightField({
       unit="pt"
       unitHint={t('stepper.unitHint')}
       placeholder={props.placeholder}
-      canStep={props.value === '' || readLength(props.value) !== null}
+      canStep={rowLengthSteppable(props.value)}
       // Not the shared `stepper.relativeUnit`, which tells the reader to type
       // the value instead — this field refuses a typed percent too.
       stepHint={relative ? t('panel.tableSettings.relativeHeight') : undefined}
@@ -89,11 +99,7 @@ export function TableRowHeights({
 }) {
   const { t } = useI18n();
   const { path, controller } = context;
-  // The header row is never shorter than the body rows' floor, so an unset
-  // header height steps from there.
-  const floor = readLength(view.minHeight);
   const unsetFloor = defaultRowMinHeight();
-  const rowFloor = floor !== null && floor.pt > 0 ? floor.pt : unsetFloor;
   return (
     <>
       <p className="mb-1 text-sm text-muted">{t('panel.tableSettings.rowHeight')}</p>
@@ -131,7 +137,7 @@ export function TableRowHeights({
           label={t('panel.tableSettings.headerHeight')}
           value={view.headerHeight}
           keys={['header', 'height']}
-          base={rowFloor}
+          base={headerHeightBase(view)}
           floor="positive"
           placeholder={t('panel.tableSettings.auto')}
           context={context}

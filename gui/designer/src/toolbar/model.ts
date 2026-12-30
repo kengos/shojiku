@@ -11,6 +11,7 @@ import { readRadius } from '../panel/borderRadius';
 import { type BorderView, hasBorderBox, type RadiusView } from '../panel/borderTypes';
 import { hasCapability } from '../panel/itemPanelProps';
 import { type ItemView, registryNames } from '../panel/itemView';
+import { stepNumeral } from '../panel/model';
 import { STYLE_FIELDS } from '../panel/styleFieldSpecs';
 import { capturableStyleProps, updateTargetName } from '../styles/captureModel';
 import type { EffectiveStyles, EffectiveValue } from './effective';
@@ -168,6 +169,18 @@ export function fontFamilyOp(path: string, eff: EffectiveValue, raw: string): Op
  * empty clears — the panel's length policy, reused verbatim). */
 export function fontSizeOp(path: string, eff: EffectiveValue, raw: string): Op | null {
   return comboWire(path, styleKeys('fontSize'), eff, raw, true);
+}
+
+/** Whether the −/+ can act on the size: a plain number, never a unit string. */
+export function isSizeSteppable({ value }: EffectiveValue): boolean {
+  return /^\d+(\.\d+)?$/.test(value);
+}
+
+/** One −/+ click on the size: ±1pt, floored at 1, keeping the decimals the size
+ * was typed with. */
+export function fontSizeStepOp(path: string, eff: EffectiveValue, dir: 1 | -1): Op | null {
+  const next = stepNumeral(eff.value, dir);
+  return next === null ? null : fontSizeOp(path, eff, String(Math.max(1, Number(next))));
 }
 
 /** Set the color at `key`; `''` clears the own key (back to the cascade). */

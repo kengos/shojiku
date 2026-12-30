@@ -10,7 +10,6 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
-import { stepNumeral } from '../panel/model';
 import { useReseedKey } from '../panel/useReseedKey';
 import { TOUR_ANCHORS } from '../tutorial/anchors';
 import { IconMinus, IconPlus } from '../ui/icons';
@@ -18,7 +17,15 @@ import { Sep } from '../ui/Sep';
 import { TipBubble } from '../ui/TipBubble';
 import { FamilyControl } from './FamilyControl';
 import { FMT_BTN, hintTitle, originHint, ToggleButton } from './fmtChrome';
-import { fontFamilyOp, fontSizeOp, fontStyleOp, fontWeightOp, type ToolbarModel } from './model';
+import {
+  fontFamilyOp,
+  fontSizeOp,
+  fontSizeStepOp,
+  fontStyleOp,
+  fontWeightOp,
+  isSizeSteppable,
+  type ToolbarModel,
+} from './model';
 
 export function TypographyGroup({
   model,
@@ -43,19 +50,11 @@ export function TypographyGroup({
   readonly flowEditing?: boolean;
 }) {
   const { t } = useI18n();
-  // ±1pt per click, floored at 1, keeping the decimals the size was typed with.
   const sizeEff = model.eff.fontSize;
   const [sizeKey, reseedSize] = useReseedKey(sizeEff.value);
-  const steppable = /^\d+(\.\d+)?$/.test(sizeEff.value);
+  const steppable = isSizeSteppable(sizeEff);
   const stepSize = (dir: 1 | -1) =>
-    steppable
-      ? () => {
-          const next = stepNumeral(sizeEff.value, dir);
-          if (next !== null) {
-            dispatch(fontSizeOp(path, sizeEff, String(Math.max(1, Number(next)))));
-          }
-        }
-      : undefined;
+    steppable ? () => dispatch(fontSizeStepOp(path, sizeEff, dir)) : undefined;
 
   return (
     <>

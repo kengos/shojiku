@@ -18,7 +18,7 @@ import { BorderDiagram } from './BorderDiagram';
 import { BorderPen } from './BorderPen';
 import { BorderRadiusField } from './BorderRadiusField';
 import { edgeOps, presetOps } from './borderOps';
-import type { BorderView, Pen, RadiusView } from './borderTypes';
+import { type BorderView, FIRST_PEN, type Pen, type RadiusView } from './borderTypes';
 import { hasCapability } from './itemPanelProps';
 
 export interface BorderEditorProps {
@@ -44,7 +44,7 @@ export function BorderEditor({
   isTable,
 }: BorderEditorProps) {
   const { t } = useI18n();
-  const [pen, setPen] = useState<Pen>({ width: 1, color: '', style: 'solid' });
+  const [pen, setPen] = useState<Pen>(FIRST_PEN);
   const perSide = hasCapability(capabilities, 'style.border.sides');
   const radiusControl = hasCapability(capabilities, 'style.borderRadius');
 

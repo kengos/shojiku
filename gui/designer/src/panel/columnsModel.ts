@@ -13,6 +13,7 @@ import { formatPath, parsePath } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { type ColumnKind, columnKindOf } from './columnKinds';
 import { type ItemView, readItemView } from './itemView';
+import { lengthOp } from './model';
 
 export interface ColumnRow {
   /** The header label ('' when unset/not a string). */
@@ -131,6 +132,11 @@ export function removeColumnOp(tablePath: string, index: number): Op {
  * `moveItem` expects (adjacent swaps need no adjustment). */
 export function moveColumnOp(tablePath: string, from: number, to: number): Op {
   return { op: 'moveItem', path: `${tablePath}.columns`, from, to };
+}
+
+/** A typed column width; empty removes the key. */
+export function columnWidthOp(columnPath: string, raw: string): Op {
+  return lengthOp(columnPath, ['width'], raw);
 }
 
 /** The `ItemView` a selected node presents to the FORMAT toolbar. A table column

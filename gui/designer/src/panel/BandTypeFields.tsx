@@ -8,7 +8,7 @@
 // through a field that shows an inherited value must author nothing, and the
 // family combo has no guard of its own.
 
-import { keyBounds, type Op } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
 import { useId } from 'react';
 import { readLength } from '../canvas/lengths';
 import { useI18n } from '../i18n/context';
@@ -17,11 +17,8 @@ import { effectiveValueIn } from '../toolbar/effective';
 import { comboWire } from '../toolbar/wire';
 import { BandField } from './bandFieldParts';
 import { ComboField } from './choiceFields';
-import { stepValueOp } from './model';
 import { StepperField } from './StepperField';
-
-/** A font SIZE steps by 1pt, as the item's own typography fields do. */
-const FONT_SIZE_STEP_PT = 1;
+import { bandSizeStepOp } from './typographyOps';
 
 export function BandTypeFields({
   ctx,
@@ -73,19 +70,7 @@ export function BandTypeFields({
             unit="pt"
             unitHint={t('stepper.unitHint')}
             onCommit={(raw) => onOp(comboWire(path, sizeKeys, size, raw, true))}
-            onStep={(dir) =>
-              onOp(
-                stepValueOp(
-                  path,
-                  sizeKeys,
-                  size.value,
-                  dir,
-                  FONT_SIZE_STEP_PT,
-                  'length',
-                  keyBounds('Style', 'fontSize'),
-                ),
-              )
-            }
+            onStep={(dir) => onOp(bandSizeStepOp(path, sizeKeys, size.value, dir))}
           />
         )}
       </BandField>

@@ -32,7 +32,9 @@ export interface SchemaFieldsProps {
   readonly fallbackFocus?: RefObject<HTMLElement | null>;
 }
 
-function place(
+/** The field as its row draws it, or `null` for no row: a control over the value,
+ * or a read-only row for a value no control can show. */
+export function place(
   catalogField: CatalogField,
   values: FieldValues,
   context: SchemaContext,

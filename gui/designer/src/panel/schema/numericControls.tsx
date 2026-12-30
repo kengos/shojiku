@@ -4,30 +4,14 @@
 // over the shown text; what differs is the codec between that text and the
 // wire.
 
-import type { CatalogField, FieldBounds } from '@shojiku/designer-core';
-import { readLength } from '../../canvas/lengths';
 import { useI18n } from '../../i18n/context';
 import { StepperInput } from '../StepperInput';
 import { fractionFromPercent, opacityPercent, steppedOpacity } from '../textLookOps';
-import { lengthEntry, numberEntry, steppedMeasure } from './entries';
+import { lengthEntry, numberEntry } from './entries';
 import { scalarText } from './fieldEdit';
+import { measureStep } from './measureStep';
 import type { SpecOf } from './scalarControls';
 import type { Widget, WidgetProps } from './widgetTypes';
-
-/** Where the ▲▼ start: the value the field shows, its placeholder included, else
- * the catalog's initial value, else 0. A start below the lower bound moves up to
- * the bound: to 0 in the start's own unit where the bound is 0, else to the bound
- * as a bare number, since a bound is in pt. One the ▲▼ cannot read, such as
- * `2em`, stays as it is. */
-function stepStart(shownText: string | undefined, { initial }: CatalogField, bounds: FieldBounds) {
-  const start = shownText ?? scalarText(initial) ?? '0';
-  const lowest = bounds.minimum ?? bounds.exclusiveMinimum;
-  const length = readLength(start);
-  if (length === null || lowest === undefined || length.pt >= lowest) {
-    return start;
-  }
-  return lowest === 0 && length.unit !== null ? `0${length.unit}` : String(lowest);
-}
 
 /** A length or a number, stepped by one and held to the catalog's bounds. */
 function MeasureControl({
@@ -41,10 +25,9 @@ function MeasureControl({
 }: WidgetProps) {
   const { t } = useI18n();
   const length = field.spec.kind === 'length';
-  const { bounds } = field.spec as SpecOf<'length' | 'number'>;
   const text = shown as string;
   const placeholder = unset as string | undefined;
-  const start = stepStart(text === '' ? placeholder : text, field, bounds);
+  const stepped = (dir: 1 | -1) => measureStep(field, text, placeholder, dir);
   return (
     <StepperInput
       id={controlId}
@@ -55,14 +38,12 @@ function MeasureControl({
       unit={length ? 'pt' : undefined}
       unitWhenEmpty
       unitHint={length ? t('stepper.unitHint') : undefined}
-      canStep={
-        steppedMeasure(start, 1, bounds) !== null || steppedMeasure(start, -1, bounds) !== null
-      }
+      canStep={stepped(1) !== null || stepped(-1) !== null}
       onCommit={onShown}
       onStep={(dir) => {
-        const next = steppedMeasure(start, dir, bounds);
+        const next = stepped(dir);
         if (next !== null) {
-          onShown(String(next));
+          onShown(next);
         }
       }}
     />

@@ -24,6 +24,7 @@ import {
   type EdgeSide,
   edgeSteppable,
   readEdge,
+  uniformSteppable,
   unsetEdge,
   unsetSide,
 } from './edgeModel';
@@ -98,7 +99,7 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
           value={view.uniform}
           placeholder={view.mode === 'perSide' ? '' : unsetEdge(edgeKey)}
           unit="pt"
-          canStep={view.mode !== 'perSide' && view.mode !== 'other'}
+          canStep={uniformSteppable(view)}
           inputMode="decimal"
           onCommit={(entry) => dispatch(edgeUniformOps(path, edgeKey, view, entry, rules))}
           onStep={(dir) => dispatch(edgeUniformStepOps(path, edgeKey, view, dir, rules))}
