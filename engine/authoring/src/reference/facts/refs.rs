@@ -1,5 +1,5 @@
 //! Which catalog values name something defined elsewhere: another item's
-//! `id`, a named style, a named format, or a key of the params data.
+//! `id`, a named style, a named format, a key of the params data, or a font.
 
 use serde_json::Value;
 
@@ -14,6 +14,8 @@ pub enum RefKind {
     Format,
     /// A key path into the params data.
     DataKey,
+    /// A face or family id of the loaded font packs.
+    Font,
 }
 
 impl RefKind {
@@ -24,6 +26,7 @@ impl RefKind {
             RefKind::Style => "style",
             RefKind::Format => "format",
             RefKind::DataKey => "dataKey",
+            RefKind::Font => "font",
         }
     }
 }
@@ -31,7 +34,7 @@ impl RefKind {
 /// The references named one by one. Every `styleNames` and
 /// `alternateStyleNames` list is a style reference too, found by name in
 /// [`references`].
-pub const NAMED: [(&str, RefKind); 8] = [
+pub const NAMED: [(&str, RefKind); 9] = [
     // An ellipse names the item it circles; a line endpoint, the item its
     // edge lands on. Both are the bare id string.
     ("Item.ellipse.anchor", RefKind::Item),
@@ -46,6 +49,7 @@ pub const NAMED: [(&str, RefKind); 8] = [
     // A format choice: the name form is the reference; the map form is an
     // inline pattern.
     ("FormatRef", RefKind::Format),
+    ("Style.fontFamily", RefKind::Font),
 ];
 
 /// Nodes whose NAME looks like a reference and which are not one, with why.
@@ -67,7 +71,7 @@ pub const NOT_REFERENCES: [(&str, &str); 3] = [
 ];
 
 /// Property names a reference is spelled under.
-pub const REFERENCE_SHAPED: [&str; 7] = [
+pub const REFERENCE_SHAPED: [&str; 8] = [
     "anchor",
     "item",
     "key",
@@ -75,6 +79,7 @@ pub const REFERENCE_SHAPED: [&str; 7] = [
     "displayFormat",
     "styleNames",
     "alternateStyleNames",
+    "fontFamily",
 ];
 
 /// Every reference in `catalog`: the named ones plus each style-name list.

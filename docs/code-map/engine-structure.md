@@ -179,18 +179,19 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 90 files / 11009 lines; tests 105 files / 15822 lines
+### `core` (L1) — 91 files / 11417 lines; tests 106 files / 16085 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 47 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
 - `src/error.rs` 192 — The crate error type for parsing untrusted input artifacts.
-- `src/facts.rs` 60 — The engine's per-key facts about the style wire, as data.
+- `src/facts.rs` 75 — The engine's per-key facts about the style wire, as data.
+- `src/facts/cascade.rs` 209 — Where layout looks for a style key next, when the style it is reading has no value for it.
 - `src/facts/inherit.rs` 34 — Which style keys inherit: the CSS split, as the layout cascade applies it.
-- `src/facts/initial.rs` 103 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
+- `src/facts/initial.rs` 120 — The value each style key takes when nothing authors it — the CSS "initial" value every cascade starts from at the document root.
 - `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
-- `src/facts/paint.rs` 138 — Which surfaces paint with which style keys.
+- `src/facts/paint.rs` 266 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
 - `src/fuzz.rs` 124 — The fuzz harness of the template door, which the `core_template` fuzz target and its corpus replay test both call, so CI runs the assertions the fuzzer does.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
@@ -213,13 +214,13 @@ first sentence of its `//!` header.
 - `src/ruby/placement.rs` 21 — Per-line placement asked for by an aozora `［＃…］` note: where the source line's characters sit along their line.
 - `src/ruby/reading.rs` 73 — The `《…》` machinery: capturing a reading, choosing the base run it annotates, and validating the pair.
 - `src/ruby/warning.rs` 84 — Recoverable aozora-markup mistakes: what the parser reports when notation is well-formed enough to recognize but not to act on.
-- `src/schema.rs` 74 — `schema` — hand-written `JsonSchema` impls for the wire types whose `Deserialize` is hand-written too.
+- `src/schema.rs` 76 — `schema` — hand-written `JsonSchema` impls for the wire types whose `Deserialize` is hand-written too.
 - `src/schema/border.rs` 103 — Schemas for the per-side border properties, `textCombineUpright` and `textDecoration`.
 - `src/schema/edges.rs` 96 — Schemas for the edge/page geometry wire types.
-- `src/schema/length.rs` 121 — Schemas for the length- and track-shaped wire types.
+- `src/schema/length.rs` 154 — Schemas for the length- and track-shaped wire types.
 - `src/schema/point.rs` 43 — The schema for a `line` endpoint.
 - `src/schema/value.rs` 21 — The schema of the wire type that parses through `serde_json::Value`.
-- `src/style.rs` 275 ▲ — Painting core — the appearance property bag.
+- `src/style.rs` 279 ▲ — Painting core — the appearance property bag.
 - `src/style/border.rs` 266 — Per-side border wire: the scalar-or-map forms of `borderWidth` / `borderColor` and the new `borderStyle` (solid | double).
 - `src/style/decoration.rs` 83 — `textDecoration`'s wire spelling: `none`, `underline`, `line_through`, or both lines as one whitespace-separated string (`underline line_through`, either order — CSS `text-decoration-line`).
 - `src/style/enums.rs` 207 — The keyword enums of the style system: line breaking, font variants, overflow policies, alignment, text decoration, and the JP micro-typography knobs (spacing trim, hanging punctuation).
@@ -373,7 +374,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 152 files / 22258 lines; tests 309 files / 47540 lines
+### `layout` (L3) — 152 files / 22259 lines; tests 309 files / 47540 lines
 
 - `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -444,7 +445,7 @@ first sentence of its `//!` header.
 - `src/engine/resolve.rs` 155 — Resolve-pass primitives: thin `Ctx` bridges to the box-model math in `shojiku-layout-box` (length/edge resolution, `ResolvedBox`), the page margin resolution, and the layered style resolver (engine default <- inherited <- named styles <- inline).
 - `src/engine/resolve/sane.rs` 157 — Sanity guards over the style scalars a template can set to anything: color, font size, line height, letter spacing, and the two stroke widths.
 - `src/engine/sheet.rs` 21 — Sheet-level placement: the one emit tail every band and absolute-body item goes through, and the page-edge overflow check it carries.
-- `src/engine/table.rs` 236 — Tables: row-by-row pagination, repeating headers, keep-together, and the id-addressable table fragments.
+- `src/engine/table.rs` 237 — Tables: row-by-row pagination, repeating headers, keep-together, and the id-addressable table fragments.
 - `src/engine/table/atom.rs` 105 — The bounded (non-paginating) table atom: a `table` rendered as ONE stacked block for every context that is not the flow body — a container child, an absolute body, a band, or a grid cell.
 - `src/engine/table/content.rs` 83 — Non-text cell rendering: `type: qr_code` / `type: image` columns draw into the cell box (decoration + centered media), scaling to the row height rather than driving it.
 - `src/engine/table/geom.rs` 113 — Table geometry resolution: `Length` column widths (with the unsized equal-share fallback) and the guarded row/header heights + cell padding, all resolved against the flow region.
@@ -547,7 +548,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 49 files / 6055 lines; tests 53 files / 7892 lines
+### `authoring` (L5) — 51 files / 6299 lines; tests 58 files / 9324 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -576,13 +577,15 @@ first sentence of its `//!` header.
 - `src/reference/annotate.rs` 45 — Merging the annotation layer into the derived catalog.
 - `src/reference/annotations.rs` 295 ▲ — The annotation layer's RULE: every catalog node carries prose, and every annotation names a real node.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
-- `src/reference/facts.rs` 204 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
-- `src/reference/facts/capabilities.rs` 225 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
-- `src/reference/facts/capabilities/partial.rs` 176 — Capabilities that cover part of a key: one of its values, or its effect on one kind of item.
-- `src/reference/facts/effects.rs` 85 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
+- `src/reference/facts.rs` 178 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
+- `src/reference/facts/below.rs` 56 — `shojiku_core::facts::below` as a keyword: for each style key, what reads a value the surface's own style does not have, and where it looks next.
+- `src/reference/facts/capabilities.rs` 223 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities/partial.rs` 258 — Capabilities that cover part of a key: one of its values, its effect on one kind of item or layer of a table, or one of the layers it is looked up on.
+- `src/reference/facts/effects.rs` 95 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 235 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
 - `src/reference/facts/kinds.rs` 37 — Which catalog values carry a meaning their JSON type does not say: a string that is a colour, a number that is a fraction of one.
-- `src/reference/facts/refs.rs` 91 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, or a key of the params data.
+- `src/reference/facts/refs.rs` 96 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, a key of the params data, or a font.
+- `src/reference/facts/surfaces.rs` 119 — The nodes of the catalog a `style:` is written on, and what each says about the style keys it takes.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.
 - `src/reference/pages.rs` 240 — The rule that keeps a page's HAND-WRITTEN diagnostics section honest against the engine's own registries.
 - `src/reference/pages/prose.rs` 93 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.

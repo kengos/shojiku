@@ -122,12 +122,12 @@ describe('readTableStyle', () => {
 });
 
 describe('the mirrored engine constant', () => {
-  it('matches the layout crate’s TABLE_HEADER_FILL', () => {
+  it('matches the engine’s TABLE_HEADER_FILL', () => {
     // The panel shows this colour as the header's resolved default, so a change
     // on the engine side must fail HERE rather than quietly making the swatch
-    // lie about what the page will carry.
+    // lie about what the page will carry. Layout reads the same constant.
     const source = readFileSync(
-      resolve(process.cwd(), '../../engine/layout/src/engine/table.rs'),
+      resolve(process.cwd(), '../../engine/core/src/facts/initial.rs'),
       'utf8',
     );
     const declared = /const TABLE_HEADER_FILL: &str = "(#[0-9a-f]{6})";/.exec(source);

@@ -35,6 +35,8 @@ mod length;
 mod point;
 mod value;
 
+pub(crate) use length::SpacingLength;
+
 #[cfg(test)]
 mod tests;
 

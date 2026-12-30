@@ -7,7 +7,10 @@ use super::*;
 use crate::CAPABILITIES;
 use crate::reference::CATALOG;
 use crate::reference::annotations::nodes;
+use shojiku_core::{ItemKind, StyleKey};
 use std::collections::BTreeSet;
+
+pub(super) mod drawing;
 
 fn catalog() -> Value {
     serde_json::from_str(CATALOG).expect("the committed catalog parses")
@@ -180,16 +183,19 @@ fn references_and_forms_are_written_where_a_picker_reads_them() {
     assert_eq!(def(&catalog, "FormatRef")["x-shojiku-ref"], json!("format"));
     let names = &branch(&catalog, "text")["properties"]["styleNames"];
     assert_eq!(names["x-shojiku-ref"], json!("style"));
+    let family = &def(&catalog, "Style")["properties"]["fontFamily"];
+    assert_eq!(family["x-shojiku-ref"], json!("font"));
     let kinds: BTreeSet<&str> = [
         refs::RefKind::Item,
         refs::RefKind::Style,
         refs::RefKind::Format,
         refs::RefKind::DataKey,
+        refs::RefKind::Font,
     ]
     .iter()
     .map(|k| k.as_str())
     .collect();
-    assert_eq!(kinds.len(), 4);
+    assert_eq!(kinds.len(), 5);
 }
 
 #[test]

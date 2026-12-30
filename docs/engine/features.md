@@ -1707,7 +1707,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   site renders. The page→shape map is the page's own `reference:` front
   matter, so nothing is maintained beside it, and a test asserts both that
   the embedded set equals `docs/engine/` in both directions and that the
-  declared shapes are an exact partition of the catalog's 84 `$defs`.
+  declared shapes are an exact partition of the catalog's 85 `$defs`.
   This is what lets an agent with no checkout answer "which construct do I
   pick" — an example shows one way to do one thing, and a `validate`
   rejection can correct a wrong key inside a construct the agent already
@@ -1738,8 +1738,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   instead, and over what a read actually ANSWERS (the markdown plus the
   serialized schema half), not over the `.md` file. The reference bound is
   96 KiB, above the examples' 64 KiB, and today's largest response is
-  `shojiku://reference/template` at ~68 KiB — a 6 KiB file that declares
-  eight shapes, `Item` among them, so the schema half is ten times the
+  `shojiku://reference/template` at ~65 KiB — a 7 KiB file that declares
+  eight shapes, `Item` among them, so the schema half is eight times the
   prose.
 - **`resources` is declared bare** (`{}`): `resources/list` and
   `resources/read` are implemented, `subscribe` and `listChanged` are
@@ -1824,22 +1824,27 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `Style` key states its initial value (`x-shojiku-initial`), whether it
   inherits (`x-shojiku-inherited`) and, for the numeric ones, the bounds
   the layout guards hold it to (`minimum`/`exclusiveMinimum`/`maximum`);
-  each item type, `Span`, `TextMark`, a repeat's `ContainerItem` and
-  `defaults.style` lists the style keys that change its output
-  (`x-shojiku-style-keys`) and where it starts one elsewhere
-  (`x-shojiku-initial-overrides`); a value naming an item id, a named
-  style, a format or a data key says so (`x-shojiku-ref`); a node an older
+  each item type, `Span`, `TextMark`, a repeat's `ContainerItem`,
+  `defaults.style` and each of a table's own style layers (its header row, a
+  header group, the body row, `alternateStyle`, a conditional style, a column
+  by what its cells hold: `x-shojiku-style-when`) lists the style keys that
+  change its output (`x-shojiku-style-keys`), where it starts one elsewhere
+  (`x-shojiku-initial-overrides`) and which layers a key is looked up on when
+  its own style leaves it out (`x-shojiku-style-below`); a value naming an item id, a named
+  style, a format, a data key or a font says so (`x-shojiku-ref`); a node an older
   engine lacks names its capability key (`x-shojiku-capability`), as does a
   value (`x-shojiku-value-capabilities`) or an item type's style key
   (`x-shojiku-style-capabilities`) that came later than the key; a
   colour string or a 0–1 fraction says so (`x-shojiku-value-kind`:
-  `color`, `fraction`); every other key a template may leave out states the
+  `color`, `fraction`); a length lists the units it takes
+  (`x-shojiku-units`; `letterSpacing` has no `%`); every other key a template may leave out states the
   value it then takes (`cellPadding` 4, `page.margin` 25), unless no one
   value says it (a `box.direction` depends on `box.type`); a key that acts in
   vertical text only (`x-shojiku-effective-when`, or
   `x-shojiku-style-effective-when` on one surface), a value drawn like the
   key's initial one (`x-shojiku-inert-values`), an `opacity` that does not fade the content
-  (`x-shojiku-decoration-only`), a style key a surface does not inherit
+  (`x-shojiku-decoration-only`: a container, a QR code, a table's body row, the
+  layers over it and a column of QR codes), a style key a surface does not inherit
   (`x-shojiku-not-inherited`) and an item `box.padding` does not move
   (`x-shojiku-ignores-padding`) are marked; and the two forms of a line endpoint are tagged
   (`x-shojiku-form`). No `default` is written: a form generator copies a
@@ -1849,9 +1854,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   reference, capability and value-kind facts are tables beside the
   catalog, checked against every node and every declared capability. The
   unset values outside `Style` and the effect keywords are tables there too,
-  which layout does not read: tests that lay items out hold them to it. A
-  table's own style layers (column, row, header) carry no
-  `x-shojiku-style-keys` yet.
+  which layout does not read: tests that lay items out hold them to it.
 - **The reference's tables are assembled from a spec and audited against
   it.** 35 tables across 24 pages of `docs/engine/` — the 28 key tables and
   `diagnostics.md`'s 7 — are written between markers by

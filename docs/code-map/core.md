@@ -147,7 +147,8 @@ injected at parse). The template model splits along CSS lines.
   CSS split the layout cascade applies), `initial` (the document-root value;
   `line_initial` for the `line` item's `LineStyle`; `surface_initial` for
   the surfaces that start a key elsewhere — a form mark's 1pt outline, a
-  table's and a char_grid's 0.5pt ruling, a table's middle-aligned cells,
+  table's and a char_grid's 0.5pt ruling, a table's middle-aligned cells and
+  labels, the `TABLE_HEADER_FILL` of its header rows,
   and `Initial::FromSurface` for a char_grid's cell-relative glyph size),
   `facts/keys.rs` (the numbers and texts of unset keys outside
   `Style`: `TABLE_CELL_PADDING_PT`, `ROW_MIN_HEIGHT_PT`,
@@ -156,14 +157,21 @@ injected at parse). The template model splits along CSS lines.
   `range` → `ScalarRange` (the guard bounds and fallbacks, on the RESOLVED
   pt for the two lengths; `LINE_WIDTH`, and `OPACITY` shared with the line
   stroke), and `facts/paint.rs` — `painted_by` → the `Surface`s
-  (`Item(ItemKind)`, `Span`, `Mark`, `Document` = `defaults.style`) that
+  (`Item(ItemKind)`, `Span`, `Mark`, `Document` = `defaults.style`, and a
+  table's own layers `Header`, `HeaderGroup`, `Row`, `RowLayer` = the alternate
+  and conditional styles, `Column(ColumnContent)`, where
+  `ColumnContent: From<ColumnType>` names every `type`) that
   paint with a key on their own `style:`, read from the layout consumers;
   `takes` adds what inherits into held content (`holds_content`: container,
-  table, document). A table's own layers (column, row, header) are not
-  covered yet. Read by layout's guards (`sane.rs` takes every bound and
+  table, document, a body row and its layers, a column with a `cell:`).
+  `facts/cascade.rs` — `below(surface, key)` → the `Below` rows: for each
+  `Part` that reads a key the surface's own style does not have, the `Layer`s
+  looked at next, from the inside out; names only, no values. Held to what is
+  drawn by `shojiku-authoring`'s `reference/facts/below/tests/`, and written
+  out in `facts/cascade/tests.rs`. Read by layout's guards (`sane.rs` takes every bound and
   fallback from the range consts; the mark outline, grid ruling and table
-  cell alignment defaults from `MARK_STROKE_PT` / `GRID_STROKE_PT` /
-  `TABLE_CELL_VERTICAL_ALIGN`), by `style/inert.rs`, and by the key catalog
+  cell alignment and header fill defaults from `MARK_STROKE_PT` /
+  `GRID_STROKE_PT` / `TABLE_CELL_VERTICAL_ALIGN` / `TABLE_HEADER_FILL`), by `style/inert.rs`, and by the key catalog
   (`engine/authoring` `reference/facts.rs`); `facts/tests.rs` holds each
   form mark's row on its own and every initial value against the parser,
   and `shojiku-layout`'s `style/tests/facts.rs` holds the inheritance and
@@ -291,6 +299,9 @@ injected at parse). The template model splits along CSS lines.
   whitespace class, an escaped `-`), which `patterns_use_only_portable_classes`
   holds.
 - `schema/length.rs` — `Length` (number | unit-suffixed string),
+  `SpacingLength` (the same without `%`; schema only, named by
+  `Style.letterSpacing`), each with its `x-shojiku-units`, made from the list
+  its pattern is made from;
   `FlexBasis` (`content` | `0`), `GridTrack` (number | `auto` | `<n>fr` |
   length), `TrackSpec` (integer count | track sequence).
   `schema/edges.rs` — `EdgeValue`, `EdgeSpec` (number | `$ref`

@@ -230,7 +230,7 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   source body BYTE FOR BYTE — so a fifth edit is a red gate. It also holds
   BOTH totals, not `> 0` (34 source files, 33 routed — pinning only one
   would let a `REPO_ONLY` addition shrink the site silently), the
-  catalog↔front-matter bijection (84
+  catalog↔front-matter bijection (85
   shapes claimed exactly once), tree coverage, the internalised-outlink
   negative sweep, the bare-sibling sweep over the repo-only pages, and
   the Limitations claims (every code named on a

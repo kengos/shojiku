@@ -24,7 +24,6 @@ export type CompositeNames = Pick<ReadonlySet<string>, 'has'>;
  * definition's `properties` map of definitions) would otherwise never end. */
 export const MAX_SPEC_DEPTH = 8;
 
-const LENGTH = 'Length';
 const SIDES = 'bottom,left,right,top';
 
 /** The kind of `node`, with every `$ref` resolved against the catalog. A
@@ -59,6 +58,9 @@ function specAt(node: CatalogNode, composites: CompositeNames, depth: number): F
   if (node.$ref !== undefined) {
     return refSpec(node, node.$ref, composites, depth);
   }
+  if (node['x-shojiku-units'] !== undefined) {
+    return { kind: 'length', bounds: boundsOf(node) };
+  }
   if (node.anyOf !== undefined) {
     return nullableSpec(node, node.anyOf, composites, depth);
   }
@@ -71,9 +73,9 @@ function specAt(node: CatalogNode, composites: CompositeNames, depth: number): F
   return typedSpec(node, composites, depth);
 }
 
-/** A `$ref`: a composite or `Length` by name, else the target with the
- * referring node's own keywords (bounds, markers) laid over it; a closed set
- * keeps the name it is defined under. */
+/** A `$ref`: a composite by name, else the target with the referring node's
+ * own keywords (bounds, markers) laid over it; a closed set keeps the name it
+ * is defined under. */
 function refSpec(
   node: CatalogNode,
   ref: string,
@@ -83,9 +85,6 @@ function refSpec(
   const name = refName(ref);
   if (name !== undefined && composites.has(name)) {
     return { kind: 'composite', name };
-  }
-  if (name === LENGTH) {
-    return { kind: 'length', bounds: boundsOf(node) };
   }
   const target = defNode(ref);
   if (target === undefined) {

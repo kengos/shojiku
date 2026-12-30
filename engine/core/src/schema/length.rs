@@ -37,12 +37,35 @@ const UNSIGNED: &str = r"([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+\-]?[0-9]+)?";
 /// but not offered), the direction that never teaches a rejected input.
 const WS: &str = r"[\t\n\v\f\r ]*";
 
+/// The units of a length string: the absolute ones, the ones that follow a
+/// font size, then `%`. The patterns and the `x-shojiku-units` lists are both
+/// made from here.
+const UNITS: [&str; 7] = ["pt", "mm", "cm", "in", "em", "rem", "%"];
+
+/// [`UNITS`] without `%`, which is left out by its name and not by its place
+/// in the list.
+fn spacing_units() -> Vec<&'static str> {
+    UNITS.into_iter().filter(|unit| *unit != "%").collect()
+}
+
+/// A length that takes `units`: a number (pt), or a string with one of them.
+fn length_schema(units: &[&str]) -> Schema {
+    json_schema!({
+        "oneOf": [
+            { "type": "number" },
+            { "type": "string", "pattern": length_pattern(units) },
+        ],
+        "x-shojiku-units": units,
+    })
+}
+
 /// A whole length string. The parser trims the input and then the number,
 /// so whitespace is allowed at both ends and before the unit. Anchored at
 /// both ends: a pattern is a search, so without `^` it accepts any string
 /// that merely ENDS in a unit (`"abc10mm"`).
-fn length_pattern() -> String {
-    format!(r"^{WS}[+\-]?{UNSIGNED}{WS}(%|pt|rem|em|mm|cm|in){WS}$")
+fn length_pattern(units: &[&str]) -> String {
+    let units = units.join("|");
+    format!(r"^{WS}[+\-]?{UNSIGNED}{WS}({units}){WS}$")
 }
 
 /// An `fr` weight. The parser refuses a negative weight, so the only sign
@@ -60,12 +83,22 @@ impl JsonSchema for Length {
     }
 
     fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
-        json_schema!({
-            "oneOf": [
-                { "type": "number" },
-                { "type": "string", "pattern": length_pattern() },
-            ],
-        })
+        length_schema(&UNITS)
+    }
+}
+
+/// A [`Length`] without `%`: the schema of `Style.letterSpacing`, whose parser
+/// (`spacing_length` in `style.rs`) refuses a percentage. No value has this
+/// type; the field stays a [`Length`].
+pub struct SpacingLength;
+
+impl JsonSchema for SpacingLength {
+    fn schema_name() -> Cow<'static, str> {
+        "SpacingLength".into()
+    }
+
+    fn json_schema(_generator: &mut SchemaGenerator) -> Schema {
+        length_schema(&spacing_units())
     }
 }
 
@@ -94,7 +127,7 @@ impl JsonSchema for GridTrack {
                 { "type": "number" },
                 { "const": "auto" },
                 { "type": "string", "pattern": fr_pattern() },
-                { "type": "string", "pattern": length_pattern() },
+                { "type": "string", "pattern": length_pattern(&UNITS) },
             ],
         })
     }

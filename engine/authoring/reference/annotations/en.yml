@@ -1805,6 +1805,10 @@ Length: >-
   grid-track weight, so writing it where a length is expected is a parse error.
   A resolved length past a million points falls back to the key's default with
   `length_out_of_range`.
+SpacingLength: >-
+  A length for the space between characters: everything `Length` takes except
+  `%`, because the space between two characters has no parent size a percentage
+  could be of. `em` is the usual unit, a share of the text's own font size.
 TrackSpec: >-
   A grid axis: a COUNT, which splits the content size equally after the gaps,
   or a LIST of tracks mixing lengths, `fr` weights and `auto`.

@@ -1,5 +1,5 @@
-//! Capabilities that cover part of a key: one of its values, or its effect on
-//! one kind of item. An engine that has the key may still lack these, so they
+//! Capabilities that cover part of a key: one of its values, its effect on one
+//! kind of item or layer of a table, or one of the layers it is looked up on. An engine that has the key may still lack these, so they
 //! come on top of the `x-shojiku-capability` of the key itself.
 //!
 //! Nothing in this engine can show what an older one lacked. The rows follow
@@ -10,6 +10,7 @@
 use super::super::{Extension, ext};
 use serde_json::{Map, Value, json};
 use shojiku_core::StyleKey;
+use shojiku_core::facts::{ColumnContent, Layer};
 
 #[cfg(test)]
 mod tests;
@@ -88,13 +89,63 @@ const VERTICAL_COMBINED_LATER: [KeyNeeds; 3] = [
     ),
 ];
 
+/// A `verticalAlign` on the header row, on a header group, and on a column for
+/// its label.
+const HEADER_ALIGN: KeyNeeds = (
+    StyleKey::VerticalAlign,
+    &["table.header.style.verticalAlign"],
+);
+
+/// The keys of vertical text in a table's text cells and labels, whichever
+/// layer of the table writes them.
+const WRITING_MODE: KeyNeeds = (StyleKey::WritingMode, &[SURFACES]);
+const TEXT_ORIENTATION: KeyNeeds = (StyleKey::TextOrientation, &[SURFACES]);
+const TEXT_COMBINE: KeyNeeds = (StyleKey::TextCombineUpright, &[SURFACES]);
+
+/// A header group's own fill and border over the band of its row.
+const GROUP_FILL: &[&str] = &["table.headerGroups.style.fill"];
+
+/// A layer of the body row.
+const ROW: [KeyNeeds; 4] = [
+    (StyleKey::VerticalAlign, &["table.style.verticalAlign"]),
+    WRITING_MODE,
+    TEXT_ORIENTATION,
+    TEXT_COMBINE,
+];
+
+/// The rows of a column's `style:` by what its cells hold. A body cell has
+/// read its column's own `verticalAlign` all along, so a column of text has no
+/// row for it, though its label came to read it with
+/// `table.header.style.verticalAlign`. In the other columns only the label
+/// reads it.
+pub const fn column_needs(content: ColumnContent) -> &'static [KeyNeeds] {
+    match content {
+        ColumnContent::Text => &[WRITING_MODE, TEXT_ORIENTATION, TEXT_COMBINE],
+        ColumnContent::QrCode | ColumnContent::Image | ColumnContent::Cell => &[HEADER_ALIGN],
+    }
+}
+
+/// The capabilities a layer needs before `key` is looked up on it, all of them;
+/// `None` where every engine looks there.
+pub fn layer_needs(layer: Layer, key: StyleKey) -> Option<&'static [&'static str]> {
+    match (layer, key) {
+        (Layer::Row | Layer::Table, StyleKey::VerticalAlign) => {
+            Some(&["table.style.verticalAlign"])
+        }
+        (Layer::Header, StyleKey::VerticalAlign) => Some(HEADER_ALIGN.1),
+        _ => None,
+    }
+}
+
 /// A surface, the style keys an older engine ignores there, and the
 /// capabilities that must ALL be present for the key to act. As in
 /// [`super::super::effects`], a row on `spans` is about the text item's
-/// `style:`. A table's rows are about the table's own `style:`, not a column's
-/// or a header's, and what it does to text cells: a plain `text` in a `cell:`
-/// column needs only the key's own capability.
-pub const STYLE_KEYS: [(&str, &[KeyNeeds]); 9] = [
+/// `style:`. The rows of a table and its layers are about their own `style:` and
+/// what it does to text cells and labels: a plain `text` in a `cell:` column
+/// needs only the key's own capability. The rows of a column are
+/// [`column_needs`]'s; the ones for a `type` other than `text` are written
+/// under `x-shojiku-style-when`.
+pub const STYLE_KEYS: [(&str, &[KeyNeeds]); 16] = [
     ("Item.text.spans", &VERTICAL_COMBINED_LATER),
     (
         "Item.table",
@@ -140,7 +191,33 @@ pub const STYLE_KEYS: [(&str, &[KeyNeeds]); 9] = [
             &["style.textCombineUpright.all", SURFACES],
         )],
     ),
+    (
+        "TableHeaderSpec.style",
+        &[HEADER_ALIGN, WRITING_MODE, TEXT_ORIENTATION, TEXT_COMBINE],
+    ),
+    (
+        "HeaderGroup.style",
+        &[
+            HEADER_ALIGN,
+            WRITING_MODE,
+            TEXT_ORIENTATION,
+            TEXT_COMBINE,
+            (StyleKey::BackgroundColor, GROUP_FILL),
+            (StyleKey::BorderWidth, GROUP_FILL),
+            (StyleKey::BorderColor, GROUP_FILL),
+            (StyleKey::BorderStyle, GROUP_FILL),
+            (StyleKey::BorderRadius, GROUP_FILL),
+        ],
+    ),
+    ("RowSpec.style", &ROW),
+    ("RowSpec.alternateStyle", &ROW),
+    ("RowConditionalStyle.style", &ROW),
+    ("Column.style", column_needs(ColumnContent::Text)),
+    ("Column.cell", column_needs(ColumnContent::Cell)),
 ];
+
+/// The keyword of [`STYLE_KEYS`].
+pub const KEY_CAPABILITIES: &str = "x-shojiku-style-capabilities";
 
 /// Every keyword these rows put into the catalog.
 pub fn extensions() -> Vec<Extension> {
@@ -151,14 +228,19 @@ pub fn extensions() -> Vec<Extension> {
             .collect();
         ext(*node, "x-shojiku-value-capabilities", by_value.into())
     });
-    let keys = STYLE_KEYS.iter().map(|(node, keys)| {
-        let by_key: Map<String, Value> = keys
-            .iter()
-            .map(|(key, capabilities)| (key.as_str().to_string(), json!(capabilities)))
-            .collect();
-        ext(*node, "x-shojiku-style-capabilities", by_key.into())
-    });
+    let keys = STYLE_KEYS
+        .iter()
+        .map(|(node, keys)| ext(*node, KEY_CAPABILITIES, by_key(keys)));
     values.chain(keys).collect()
+}
+
+/// The value of [`KEY_CAPABILITIES`] for one surface's rows.
+pub fn by_key(keys: &[KeyNeeds]) -> Value {
+    let by_key: Map<String, Value> = keys
+        .iter()
+        .map(|(key, capabilities)| (key.as_str().to_string(), json!(capabilities)))
+        .collect();
+    by_key.into()
 }
 
 /// Every capability a row names, for the check that each declared one has a

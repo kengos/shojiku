@@ -94,7 +94,7 @@ const BOX: [(&str, &str); 6] = [
 
 /// Capabilities no keyword states. The completeness test holds every declared
 /// key to being gated, named in [`partial`] or listed here.
-pub const UNGATED: [&str; 70] = [
+pub const UNGATED: [&str; 68] = [
     // A new spelling of a key that already exists: the node is older than the
     // capability, and the spelling is a pattern, a whole form, a name in an
     // open string, or a value that needs it only in some places (`auto` in
@@ -135,8 +135,6 @@ pub const UNGATED: [&str; 70] = [
     "format.currency.coerce",
     "format.dated.declared_first",
     "style.writingMode.block_styles",
-    "table.header.style.verticalAlign",
-    "table.headerGroups.style.fill",
     // What a HOST offers, outside the template wire.
     "inspect.boxes",
     "inspect.boxes.all_items",

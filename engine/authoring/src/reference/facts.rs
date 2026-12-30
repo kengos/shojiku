@@ -17,7 +17,20 @@
 //!   where the surface derives it, as a character grid sizes its glyphs from
 //!   the cell);
 //! - `x-shojiku-style-keys` on each surface that takes a `style:` — the keys
-//!   that change its output, painted or inherited into what it holds;
+//!   that change its output, painted or inherited into what it holds. In a
+//!   table the header row, a header group, the body row, each layer over it
+//!   and a column are surfaces ([`surfaces`]);
+//! - `x-shojiku-style-below` on a surface, for each style key that is looked up
+//!   further when the surface's own `style` and `styleNames` have no value: a
+//!   row for each `part` that reads it, with the `layers` it looks at from the
+//!   inside out ([`below`]). A row's `needs` names, for a layer that came
+//!   later, the capabilities an engine must have to look there; without them
+//!   the next layer is the one that counts. A key with no row goes straight to
+//!   its initial value;
+//! - `x-shojiku-style-when` on `Column.type` — these same keywords for the
+//!   column's `style:` when `type` has that value. The ones on `Column.style`
+//!   are about a column of text, and the ones on `Column.cell` about the
+//!   column's `style:` when it has a `cell:`, which wins over `type`;
 //! - `x-shojiku-holds-content` on the surfaces whose style cascades into
 //!   children or cells;
 //! - where a key has no effect or a smaller one ([`effects`]):
@@ -29,15 +42,16 @@
 //!   `x-shojiku-inert-values`, the values of a style key that a surface draws
 //!   like the key's initial value (they still replace one inherited or
 //!   taken from a named style);
-//!   `x-shojiku-decoration-only`, the style keys that reach an item's fill
+//!   `x-shojiku-decoration-only`, the style keys that reach a surface's fill
 //!   and border and not what it holds;
 //!   `x-shojiku-not-inherited`, the inherited style keys a surface starts at
-//!   its own default unless its `styleNames` or `style` writes them; and
+//!   its own default unless its `styleNames` or `style` writes them, which are
+//!   the ones it takes with no row in `x-shojiku-style-below`; and
 //!   `x-shojiku-ignores-padding`, where `box.padding` moves nothing.
 //!   On `Item.text.spans` they are about the text item's `style:` when it has
 //!   spans;
-//! - `x-shojiku-ref` on a value that names something defined elsewhere in
-//!   the template or its data ([`refs`]); on a name-or-inline-map shape
+//! - `x-shojiku-ref` on a value that names something defined elsewhere: in
+//!   the template, its data or the font packs ([`refs`]); on a name-or-inline-map shape
 //!   (`FormatRef`) it is the string form that is the reference;
 //! - `x-shojiku-capability` on a node an older engine may not carry
 //!   ([`capabilities`]), and where it has the key but not all of it
@@ -49,6 +63,9 @@
 //!   text item's `style:` when it has spans, on `Span` about each span's;
 //! - `x-shojiku-value-kind` on a value whose meaning its JSON type does not
 //!   carry — a colour string, a 0–1 fraction ([`kinds`]);
+//! - `x-shojiku-units` on a length, the units its string form takes. This one
+//!   is written by the shape's own schema (`shojiku_core`'s
+//!   `schema/length.rs`), beside the pattern made from the same list;
 //! - `x-shojiku-form` on the two forms of a line endpoint, so a panel can
 //!   offer the choice between them.
 //!
@@ -57,14 +74,15 @@
 //! parser there — the direction that never teaches a rejected input.
 
 use serde_json::{Map, Value, json};
-use shojiku_core::facts::{self, ScalarRange, Surface};
-use shojiku_core::{ItemKind, StyleKey};
+use shojiku_core::facts::{self, ScalarRange};
 
+mod below;
 pub mod capabilities;
 pub mod effects;
 pub mod initials;
 pub mod kinds;
 pub mod refs;
+mod surfaces;
 #[cfg(test)]
 mod tests;
 
@@ -117,29 +135,7 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
     for (node, value) in initials::stated() {
         out.push(ext(node, "x-shojiku-initial", value));
     }
-    for (node, surface) in styled_nodes() {
-        let keys: Vec<&str> = facts::keys()
-            .filter(|key| facts::takes(surface, *key))
-            .map(StyleKey::as_str)
-            .collect();
-        out.push(ext(&node, "x-shojiku-style-keys", json!(keys)));
-        if facts::holds_content(surface) {
-            out.push(ext(&node, "x-shojiku-holds-content", json!(true)));
-        }
-        let overrides: Map<String, Value> = facts::keys()
-            .filter_map(|key| {
-                let value = facts::surface_initial(surface, key)?;
-                Some((key.as_str().to_string(), value.to_json()))
-            })
-            .collect();
-        if !overrides.is_empty() {
-            out.push(ext(
-                &node,
-                "x-shojiku-initial-overrides",
-                Value::Object(overrides),
-            ));
-        }
-    }
+    out.extend(surfaces::extensions());
     out.extend(effects::extensions());
     for (node, kind) in refs::references(catalog) {
         out.push(ext(node, "x-shojiku-ref", json!(kind.as_str())));
@@ -169,28 +165,6 @@ pub fn merge(defs: &mut Map<String, Value>, extensions: &[Extension]) -> Vec<Str
         }
     }
     missing
-}
-
-/// The catalog nodes that carry a `style:` the tables cover, and the surface
-/// each is. A repeat's cell and a repeat_flow's item are containers in their
-/// own shape. A table's own layers (`Column`, `RowSpec`, `HeaderGroup`, …)
-/// are not covered yet, so they carry no keyword.
-fn styled_nodes() -> Vec<(String, Surface)> {
-    let items = ItemKind::ALL
-        .into_iter()
-        .filter(|kind| facts::keys().any(|key| facts::takes(Surface::Item(*kind), key)))
-        .map(|kind| (format!("Item.{}", kind.as_str()), Surface::Item(kind)));
-    items
-        .chain([
-            (
-                "ContainerItem".to_string(),
-                Surface::Item(ItemKind::Container),
-            ),
-            ("Span".to_string(), Surface::Span),
-            ("TextMark".to_string(), Surface::Mark),
-            ("TemplateDefaults.style".to_string(), Surface::Document),
-        ])
-        .collect()
 }
 
 fn bounds(out: &mut Vec<Extension>, node: &str, range: ScalarRange) {

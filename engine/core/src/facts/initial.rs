@@ -71,8 +71,9 @@ pub fn line_initial() -> [(&'static str, Initial); 4] {
 /// Where `surface` starts `key` somewhere other than [`initial`], when its
 /// own style leaves it unset. A form mark strokes its outline at 1pt; a
 /// table and a character grid draw a 0.5pt grid; a table's cells sit in the
-/// middle; a character grid sizes its glyphs from the cell, which no fixed
-/// value states ([`Initial::FromSurface`]).
+/// middle, and so do its labels; its header row and header groups show the
+/// grey header band; a character grid sizes its glyphs from the cell, which no
+/// fixed value states ([`Initial::FromSurface`]).
 pub fn surface_initial(surface: Surface, key: StyleKey) -> Option<Initial> {
     use ItemKind as K;
     match (surface, key) {
@@ -82,7 +83,18 @@ pub fn surface_initial(surface: Surface, key: StyleKey) -> Option<Initial> {
         (Surface::Item(K::Table | K::CharGrid), StyleKey::BorderWidth) => {
             Some(Initial::Number(GRID_STROKE_PT))
         }
-        (Surface::Item(K::Table), StyleKey::VerticalAlign) => Some(Initial::Keyword("middle")),
+        (
+            Surface::Item(K::Table)
+            | Surface::Header
+            | Surface::HeaderGroup
+            | Surface::Row
+            | Surface::RowLayer
+            | Surface::Column(_),
+            StyleKey::VerticalAlign,
+        ) => Some(Initial::Keyword("middle")),
+        (Surface::Header | Surface::HeaderGroup, StyleKey::BackgroundColor) => {
+            Some(Initial::Keyword(TABLE_HEADER_FILL))
+        }
         (Surface::Item(K::CharGrid), StyleKey::FontSize) => Some(Initial::FromSurface),
         _ => None,
     }
@@ -101,3 +113,8 @@ pub const TABLE_CELL_VERTICAL_ALIGN: crate::VerticalAlign = crate::VerticalAlign
 /// A table's and a character grid's ruling width when the style authors
 /// none.
 pub const GRID_STROKE_PT: f64 = 0.5;
+
+/// The fill of a table's header row when the header's own style authors no
+/// `backgroundColor`, and of the band of its `headerGroups` row always: a
+/// group's own `backgroundColor` paints over that band.
+pub const TABLE_HEADER_FILL: &str = "#ededed";

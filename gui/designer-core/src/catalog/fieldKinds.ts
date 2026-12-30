@@ -17,7 +17,8 @@ export type FieldSpec =
    * `choice` is the `$defs` name of the set, which `valueNeeds` takes; a set
    * written in place has none. */
   | { readonly kind: 'enum'; readonly choice?: string; readonly values: readonly string[] }
-  /** A `$ref` to `Length`: a pt number or a length string. */
+  /** A shape that lists its units (`x-shojiku-units`): a pt number or a
+   * length string. */
   | { readonly kind: 'length'; readonly bounds: FieldBounds }
   /** A number. An `integer` reads as one too, with no mark of its own: today
    * no listed surface has an integer key, so a renderer that comes to one
@@ -29,7 +30,7 @@ export type FieldSpec =
   /** A string marked `x-shojiku-value-kind: color`: an `#rrggbb` string. */
   | { readonly kind: 'color' }
   /** A string marked `x-shojiku-ref`: it names something defined elsewhere
-   * (`dataKey`, `format`, `style`, `item`). */
+   * (`dataKey`, `format`, `style`, `item`, `font`). */
   | { readonly kind: 'ref'; readonly ref: string }
   /** Any other string. */
   | { readonly kind: 'text' }

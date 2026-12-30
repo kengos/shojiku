@@ -104,7 +104,7 @@ Rules this surface must keep, in both halves:
   generous of the two, 96 KiB against the bundle's 64 KiB, because a
   bundle must be read WHOLE to be usable while a page is a document read
   once and worked from: today's largest response is
-  `reference/template` at ~68 KiB, past the bundle cap and inside its
+  `reference/template` at ~65 KiB, past the bundle cap and inside its
   own.
 - **The catalog is gated against the tree, not hand-trusted.** A catalog
   the agent trusts is worse than none once it lies, so each half is

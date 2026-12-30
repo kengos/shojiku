@@ -97,7 +97,8 @@ fn no_row_names_a_surface_twice_or_a_kind_with_no_style() {
             );
         }
     }
-    assert_eq!(surfaces().count(), 18);
+    let all: BTreeSet<Surface> = surfaces().collect();
+    assert_eq!((all.len(), surfaces().count()), (26, 26));
 }
 
 #[test]
@@ -133,6 +134,52 @@ fn each_form_mark_paints_its_fill_border_and_alpha_only() {
     }
 }
 
+/// Each layer of a table by the keys it does not take, and for the columns
+/// whose cells hold no text, the ones they do.
+#[test]
+fn each_layer_of_a_table_takes_these_keys() {
+    let taken = |surface: Surface| names(keys().filter(|key| takes(surface, *key)));
+    let all_but = |missing: &[&'static str]| -> BTreeSet<&'static str> {
+        let missing: BTreeSet<&str> = missing.iter().copied().collect();
+        let all = names(keys());
+        assert!(missing.is_subset(&all));
+        all.difference(&missing).copied().collect()
+    };
+    let text = all_but(&["overflow"]);
+    for surface in [
+        Surface::Header,
+        Surface::HeaderGroup,
+        Surface::Column(ColumnContent::Text),
+    ] {
+        assert_eq!(taken(surface), text, "{surface:?}");
+        assert!(!holds_content(surface));
+    }
+    let band = all_but(&["overflow", "textOverflow", "textDecoration"]);
+    for surface in [Surface::Row, Surface::RowLayer] {
+        assert_eq!(taken(surface), band, "{surface:?}");
+        assert!(holds_content(surface));
+    }
+    let boxed = BTreeSet::from([
+        "textAlign",
+        "verticalAlign",
+        "backgroundColor",
+        "borderWidth",
+        "borderColor",
+        "borderStyle",
+        "borderRadius",
+        "opacity",
+    ]);
+    for content in [ColumnContent::QrCode, ColumnContent::Image] {
+        assert_eq!(taken(Surface::Column(content)), boxed, "{content:?}");
+        assert!(!holds_content(Surface::Column(content)));
+    }
+    let cell = Surface::Column(ColumnContent::Cell);
+    let mut handed_on = names(keys().filter(|key| inherits(*key)));
+    handed_on.insert("verticalAlign");
+    assert_eq!(taken(cell), handed_on);
+    assert!(holds_content(cell));
+}
+
 #[test]
 fn the_document_root_takes_exactly_the_inherited_keys() {
     let taken = names(keys().filter(|k| takes(Surface::Document, *k)));
@@ -146,7 +193,7 @@ fn surface_initials_name_the_surfaces_that_start_elsewhere() {
         .flat_map(|s| keys().map(move |k| (s, k)))
         .filter_map(|(s, k)| surface_initial(s, k).map(|v| (s, k, v)))
         .collect();
-    assert_eq!(overrides.len(), 7);
+    assert_eq!(overrides.len(), 17);
     for (surface, key, value) in overrides {
         assert!(takes(surface, key), "{surface:?} does not take {key:?}");
         assert_ne!(
@@ -163,6 +210,29 @@ fn surface_initials_name_the_surfaces_that_start_elsewhere() {
         surface_initial(Surface::Item(ItemKind::Table), StyleKey::VerticalAlign),
         Some(Initial::Keyword("middle"))
     );
+    for surface in [Surface::Header, Surface::HeaderGroup] {
+        assert_eq!(
+            surface_initial(surface, StyleKey::BackgroundColor),
+            Some(Initial::Keyword("#ededed"))
+        );
+    }
+    let centred = [
+        Surface::Header,
+        Surface::HeaderGroup,
+        Surface::Row,
+        Surface::RowLayer,
+        Surface::Column(ColumnContent::Text),
+        Surface::Column(ColumnContent::QrCode),
+        Surface::Column(ColumnContent::Image),
+        Surface::Column(ColumnContent::Cell),
+    ];
+    for surface in centred {
+        assert_eq!(
+            surface_initial(surface, StyleKey::VerticalAlign),
+            Some(Initial::Keyword("middle")),
+            "{surface:?}"
+        );
+    }
     let derived = surface_initial(Surface::Item(ItemKind::CharGrid), StyleKey::FontSize);
     assert_eq!(derived.map(Initial::to_json), Some(serde_json::Value::Null));
 }
@@ -174,5 +244,21 @@ fn the_table_cell_alignment_constant_is_the_keyword_the_table_states() {
         surface_initial(Surface::Item(ItemKind::Table), StyleKey::VerticalAlign)
             .map(Initial::to_json),
         Some(keyword)
+    );
+}
+
+/// A column's `type` is what its cells hold, each under the same name.
+#[test]
+fn a_column_type_is_the_content_of_the_same_name() {
+    use crate::ColumnType;
+    let contents =
+        [ColumnType::Text, ColumnType::QrCode, ColumnType::Image].map(ColumnContent::from);
+    assert_eq!(
+        contents,
+        [
+            ColumnContent::Text,
+            ColumnContent::QrCode,
+            ColumnContent::Image
+        ]
     );
 }

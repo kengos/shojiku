@@ -15,7 +15,7 @@ const KINDS = {
   borderStyle: 'sides',
   borderWidth: 'sides',
   color: 'color',
-  fontFamily: 'text',
+  fontFamily: 'ref',
   fontSize: 'length',
   fontStyle: 'enum',
   fontWeight: 'enum',

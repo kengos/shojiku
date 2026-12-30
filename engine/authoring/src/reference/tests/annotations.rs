@@ -104,7 +104,7 @@ fn every_description_in_the_artifact_is_exactly_its_annotation() {
 #[test]
 fn the_node_set_reaches_into_the_tagged_unions() {
     let doc = catalog();
-    assert_eq!(nodes(&doc).len(), 457, "annotatable nodes");
+    assert_eq!(nodes(&doc).len(), 458, "annotatable nodes");
     for node in [
         "Item.text",
         "Item.text.data",

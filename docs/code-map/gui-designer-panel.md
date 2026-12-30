@@ -1856,7 +1856,7 @@ conditional rules the next section owns).
   document putting `"true"`/`1`/`{}` there cannot light the control up). `headerFill` is packaged as the same `EffectiveValue` the
   item style fields use, so an UNSET header fill renders as the
   engine floor `#ededed` rather than as a blank swatch;
-  `TABLE_HEADER_FILL` mirrors `engine/layout/src/engine/table.rs` and a
+  `TABLE_HEADER_FILL` mirrors `engine/core/src/facts/initial.rs` and a
   drift-guard test reads that file. Colours are reported VERBATIM — the render
   site decides what may become CSS.
 - `panel/tableStyleOps.ts` (pure, WRITE) — `bandStyleOp` (one leaf

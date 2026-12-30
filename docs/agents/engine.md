@@ -170,9 +170,12 @@ rule; a localized reference is the site's to render.
 initial value, whether it inherits, the bounds a layout guard holds it to,
 which surfaces paint with it, what a value refers to, which capability
 gates it — is not in the parser's types, so the derive cannot produce it.
-The style facts are tables in `shojiku_core::facts`, each an exhaustive
-`match` over `StyleKey`, and those tables are what the layout guards
-(`sane.rs`) and validation's inert-key lists read. The three facts about
+The style facts are tables in `shojiku_core::facts`. Four are an exhaustive
+`match` over `StyleKey`, and they are what the layout guards (`sane.rs`) and
+validation's inert-key lists read. The fifth, `below`, follows from two of
+them and only names the layers a surface looks at next. Layout and validation
+read neither `below` nor the rows of a table's own layers; tests in
+`shojiku-authoring` hold both to what is drawn. The three facts about
 catalog NODES rather than style keys — which values are references, which
 capability gates which node, which values mean more than their JSON type
 (a colour string, a 0–1 fraction) — are tables beside the catalog
@@ -218,19 +221,25 @@ in that mapping are deliberate:
       changes nothing;
     - a style that also reaches what an item holds: not decidable from that
       style alone, as a horizontal container passes these keys on to vertical
-      text inside it. These are the surfaces with `x-shojiku-holds-content`, a
-      named style, `defaults.style`, and a table's column and row styles
-      (`row.style`, `alternateStyle`, `conditionalStyles`), which carry no
-      keyword of their own and reach the items of a `cell:` column.
-  - `x-shojiku-style-effective-when` is the same per style key on one surface.
+      text inside it. These are the surfaces with `x-shojiku-holds-content`
+      (a container, a table, its body row and the layers over it, a column with
+      a `cell:`), a named style and `defaults.style`.
+  - `x-shojiku-style-effective-when` is the same per style key on one surface:
+    a header row's and a header group's `verticalAlign` acts on horizontal
+    labels only. The body row and the columns carry none for theirs, as each
+    cell and label may run its own way.
   - `x-shojiku-inert-values` lists values that a surface draws like the key's
     initial value. Such a value still replaces one that is inherited or
     comes from a named style, so removing it can change the output.
-  - `x-shojiku-decoration-only` lists the keys that reach an item's fill and
-    border and not what it holds.
+  - `x-shojiku-decoration-only` lists the keys that reach a surface's fill and
+    border and not what it holds: the `opacity` of a container, of a QR code
+    (the item, and a column of them under `x-shojiku-style-when`), and of a
+    table's body row and the layers over it, whose cells stay opaque.
   - `x-shojiku-not-inherited` lists the keys that start at the surface's own
-    default unless its `styleNames` or `style` writes them. A
-    `fontSize` in `em` or `%` there, and any other `em` length of the item,
+    default unless its `styleNames` or `style` writes them. It is not a table
+    of its own: these are the inherited keys a surface takes that have no row
+    in `x-shojiku-style-below`, the document's style aside, which has nothing
+    outside it. A `fontSize` in `em` or `%` there, and any other `em` length of the item,
     still resolves against the inherited size.
   - `x-shojiku-ignores-padding` marks the items `box.padding` does not move. A
     table directly in a flow body ignores only the top and bottom padding;
@@ -238,6 +247,35 @@ in that mapping are deliberate:
 
   On `Item.text.spans` the keywords are about the text item's own `style:`
   when it has at least one span, not about each span's `style:`.
+- **A table's own layers are surfaces too**: `header.style`, a `headerGroups`
+  entry's, `row.style`, `alternateStyle`, a `conditionalStyles` entry's and a
+  column's. Their keywords are on the `style` key itself, as a body row has two
+  of them. A column takes different keys depending on what its cells hold, so
+  the column's `style:` has three homes: `Column.style` for text,
+  `x-shojiku-style-when` on `Column.type` for `qr_code` and `image`, and
+  `Column.cell` for a column with a `cell:`, which wins over `type`. The keyword
+  on `Column.cell` is about the COLUMN's `style:`; the `cell`'s own is
+  `ContainerItem`'s.
+- **Where a key is looked up next is `x-shojiku-style-below`**
+  (`shojiku_core::facts::below`). It depends on what reads the value: a text
+  column's `textAlign` falls back to the body row for its cells and to the
+  header row for its label. So each style key of a surface has a row per `part`
+  that looks further, with its `layers` from the inside out, and none when the
+  initial value comes next. A layer means its `style` and its `styleNames`. So
+  does the surface itself, with one exception that the tests name: a label does
+  not see a `textAlign` from its own column's `styleNames`. A row's `needs`
+  gives the capabilities an engine must have to look on a layer; an engine
+  without them goes on to the next. A text column's label reads the column's
+  own `verticalAlign` only on an engine with
+  `table.header.style.verticalAlign`; no keyword states that, as its cells have
+  always read it. A
+  layer that is on some rows only (`alternateStyle`, `conditionalStyles`) is
+  below nothing. A reader that meets a layer it does not know should stop there
+  rather than skip it. Layout does not read the table: tests write a value on
+  one layer at a time and hold every row, and every layer a row leaves out, to
+  what is drawn (`reference/facts/below/tests/`), for a table in a container
+  and for one directly in the flow body, which are laid out by code of their
+  own. They also hold that every row's part and layers are ones they draw.
 - **A capability can cover part of a key**
   (`reference/facts/capabilities/partial.rs`).
   `x-shojiku-value-capabilities` on a choice gives the capability of each
@@ -248,15 +286,21 @@ in that mapping are deliberate:
   `x-shojiku-capability` of the key itself. They say what a value or a key
   needs, not where it is allowed: `EdgeValue` `auto` is a value of
   `box.margin` only. On `Item.text.spans` the style keys are the text item's
-  `style:` when it has at least one span; on `Span`, each span's own. A table's rows are about the
-  table's own `style:` and its text cells, not a column's or a header's style
-  and not a `text` item in a `cell:` column. A declared capability that
+  `style:` when it has at least one span; on `Span`, each span's own. The rows
+  of a table and its layers are about their own `style:` and its text cells and
+  labels, not a `text` item in a `cell:` column. A declared capability that
   no keyword states is listed in `UNGATED`, so a new one has to be placed.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the
   numbers, and a validator running format as an assertion may refuse a
   name it does not know. The kind says what the value IS (`color`,
   `fraction`), never which control draws it; a reader picks the control.
+- **A length lists its units (`x-shojiku-units`).** The pattern of the string
+  form and this list are made from one constant (`core/src/schema/length.rs`),
+  so a reader never has to take a pattern apart to learn which units it may
+  offer. Two keys that take different units are two shapes: `letterSpacing` is
+  a `SpacingLength`, which has no `%`. A reader knows a length by the keyword,
+  not by the name of the shape, so a new length shape needs no change in it.
 - **The bounds use the standard `minimum`/`maximum`, though the engine
   does not refuse past them.** A guard warns and falls back rather than
   failing the document, so here the catalog is NARROWER than the parser —
