@@ -12,7 +12,7 @@ import type { CascadeContext } from '../toolbar/cascade';
 import type { EffectiveValue } from '../toolbar/effective';
 import { readCharGrid } from './charGrid';
 
-const CHAR_GRID = { kind: 'item', type: 'char_grid' } as const;
+const CHAR_GRID = { kind: 'itemStyle', type: 'char_grid' } as const;
 
 /** `ctx` cut down to the char_grid's own layers, with no floor either: a grid
  * takes these keys from nowhere else, so an unset row shows what the engine

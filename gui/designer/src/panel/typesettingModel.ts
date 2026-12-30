@@ -67,7 +67,7 @@ export interface TypesettingSubject {
 }
 
 function surfaceOf({ type, hasSpans }: TypesettingSubject) {
-  return { kind: 'item', type, spans: hasSpans } as const;
+  return { kind: 'itemStyle', type, spans: hasSpans } as const;
 }
 
 /** Whether the direction of the subject's own text meets the key's condition.
@@ -115,7 +115,7 @@ export function typesettingOptions(
   capabilities: readonly string[] | undefined,
   type = '',
 ): readonly string[] {
-  const inert = inertValues({ kind: 'item', type }, key);
+  const inert = inertValues({ kind: 'itemStyle', type }, key);
   return allOptions(key).filter(
     (option) => !inert.includes(option) && supports(capabilities, valueNeeds(CHOICE[key], option)),
   );

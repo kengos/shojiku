@@ -3,7 +3,8 @@
 // document or draws it without the effect. These reads only name the
 // capabilities; whether an engine has them is the caller's to check.
 
-import { defNode, defs, ownEntry, type StyleSurface, surfaceNodes } from './defs';
+import { defNode, ownEntry } from './defs';
+import { type StyleSurface, styleShape, surfaceNodes } from './styleSurface';
 
 /** The capabilities `surface` needs for `key` beyond the key's own, where it
  * came to take the key later than other surfaces did. All of them are needed.
@@ -18,7 +19,7 @@ export function surfaceNeeds(surface: StyleSurface, key: string): readonly strin
  * own, then `surfaceNeeds`. It does not say whether the surface takes the key
  * at all (`itemTakesStyle`). */
 export function styleKeyNeeds(surface: StyleSurface, key: string): readonly string[] {
-  const own = ownEntry(defs().Style.properties, key)?.['x-shojiku-capability'];
+  const own = ownEntry(styleShape(surface).properties, key)?.['x-shojiku-capability'];
   return [...(own === undefined ? [] : [own]), ...surfaceNeeds(surface, key)];
 }
 

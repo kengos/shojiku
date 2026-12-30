@@ -2,9 +2,9 @@
 // of the catalog. Beside the shapes, the places that start a style key somewhere
 // other than its value in `Style`: an item type and a text's circled `mark:`.
 
-import { defs, itemBranch } from './defs';
+import { defs, itemBranch, ownEntry } from './defs';
 import { keyNode } from './keyNode';
-import { styleKeyFacts } from './style';
+import { type StyleSurface, styleShape, surfaceNodes } from './styleSurface';
 
 /** The value `key` of `shape` takes when nothing authors it, in its wire form;
  * `undefined` where the engine works it out from something else, and for a
@@ -21,13 +21,22 @@ export function itemInitialOverrides(type: string): Readonly<Record<string, unkn
   return itemBranch(type)?.['x-shojiku-initial-overrides'] ?? {};
 }
 
-/** The value an item of `type` starts the style key `key` at: the type's own
- * where it has one (`undefined` where the item works it out itself), else the
- * key's initial value in `Style`. `undefined` also for a key `Style` does not
- * have. An empty or unknown `type` answers with `Style`'s. */
+/** The value the style key `key` starts at on `surface`: the surface's own where
+ * it has one (`undefined` where it works the value out itself), else the one the
+ * key's shape gives. `undefined` also for a key the shape does not have. */
+export function surfaceInitial(surface: StyleSurface, key: string): unknown {
+  const own = surfaceNodes(surface)
+    .map((node) => ownEntry(node['x-shojiku-initial-overrides'], key))
+    .find((value) => value !== undefined);
+  return own === undefined
+    ? ownEntry(styleShape(surface).properties, key)?.['x-shojiku-initial']
+    : (own ?? undefined);
+}
+
+/** `surfaceInitial` of an item of `type`. An empty or unknown `type` answers with
+ * `Style`'s. */
 export function itemStyleInitial(type: string, key: string): unknown {
-  const own = itemInitialOverrides(type);
-  return Object.hasOwn(own, key) ? (own[key] ?? undefined) : styleKeyFacts(key)?.initial;
+  return surfaceInitial({ kind: 'itemStyle', type }, key);
 }
 
 /** The value a key of a `line`'s own `style:` shape takes when nothing authors

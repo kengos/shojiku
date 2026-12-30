@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { StyleSurface } from './defs';
+import type { StyleSurface } from './styleSurface';
 import { styleKeyNeeds, surfaceNeeds, valueNeeds } from './support';
 
 // Over the REAL committed catalog: each capability below is one the engine
 // states, spelled out here.
-const item = (type: string): StyleSurface => ({ kind: 'item', type });
-const SPANS: StyleSurface = { kind: 'item', type: 'text', spans: true };
-const SPAN: StyleSurface = { kind: 'span' };
+const item = (type: string): StyleSurface => ({ kind: 'itemStyle', type });
+const SPANS: StyleSurface = { kind: 'itemStyle', type: 'text', spans: true };
+const SPAN: StyleSurface = { kind: 'spanStyle' };
 
 describe('surfaceNeeds', () => {
   it.each([
@@ -47,7 +47,11 @@ describe('surfaceNeeds', () => {
     ['an unknown key', item('image'), 'nope'],
     ['a key only an object prototype has', item('image'), 'constructor'],
     ['an unknown item type', item('nope'), 'opacity'],
-    ['an unknown item type with spans', { kind: 'item', type: 'nope', spans: true }, 'opacity'],
+    [
+      'an unknown item type with spans',
+      { kind: 'itemStyle', type: 'nope', spans: true },
+      'opacity',
+    ],
     ['a type only an object prototype has', item('constructor'), 'opacity'],
   ] as const)('names nothing for %s', (_, surface, key) => {
     expect(surfaceNeeds(surface, key)).toEqual([]);

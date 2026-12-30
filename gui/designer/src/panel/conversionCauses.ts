@@ -20,7 +20,7 @@ export function conversionCauses(read: ReadFn, path: string): readonly Conversio
   const ctx = cascadeContext(read, path);
   const out: ConversionCause[] = [];
   const overflow = effectiveValueIn(ctx, 'textOverflow').value;
-  const inert = inertValues({ kind: 'item', type: 'text', spans: true }, 'textOverflow');
+  const inert = inertValues({ kind: 'itemStyle', type: 'text', spans: true }, 'textOverflow');
   if ((overflow === 'shrink' || overflow === 'ellipsis') && inert.includes(overflow)) {
     out.push(overflow);
   }

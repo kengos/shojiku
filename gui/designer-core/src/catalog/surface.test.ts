@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { styleKeys } from './style';
+import type { StyleSurface } from './styleSurface';
 import { surfaceFields, surfaceKeys } from './surface';
 
 // Over the REAL committed catalog. The lists below hold the keys the engine has
@@ -111,6 +112,88 @@ describe('the style keys an item type takes', () => {
     ['a key with no value of its own', 'text', 'backgroundColor', undefined],
   ])('starts %s where the engine does', (_, type, key, initial) => {
     expect(field(type, key)).toHaveProperty('initial', initial);
+  });
+});
+
+const TEXT = [
+  'fontSize',
+  'fontFamily',
+  'lineHeight',
+  'color',
+  'textAlign',
+  'verticalAlign',
+  'lineBreak',
+  'textSpacingTrim',
+  'hangingPunctuation',
+];
+const BOX = ['backgroundColor', 'borderWidth', 'borderColor', 'borderStyle', 'borderRadius'];
+const TURNED = ['writingMode', 'textOrientation', 'textCombineUpright'];
+const FACE = ['fontWeight', 'fontStyle', 'letterSpacing'];
+
+describe('the keys of a style that is on no item', () => {
+  const HEADER = [...TEXT, ...BOX, 'textOverflow', ...FACE, 'textDecoration', 'opacity', ...TURNED];
+  const ROW = [...TEXT, ...BOX, ...FACE, 'opacity', ...TURNED];
+  const MEDIA = ['textAlign', 'verticalAlign', ...BOX, 'opacity'];
+  const SURFACES: readonly (readonly [string, StyleSurface, readonly string[]])[] = [
+    [
+      'a frame',
+      { kind: 'frameStyle' },
+      [
+        ...TEXT.filter((key) => key !== 'verticalAlign'),
+        ...BOX,
+        ...FACE,
+        'overflow',
+        'opacity',
+        ...TURNED,
+      ],
+    ],
+    [
+      'the circle around a text',
+      { kind: 'markStyle' },
+      ['backgroundColor', 'borderWidth', 'borderColor', 'opacity'],
+    ],
+    [
+      'a span',
+      { kind: 'spanStyle' },
+      ['fontSize', 'fontFamily', 'color', ...FACE, 'textDecoration', 'textCombineUpright'],
+    ],
+    ['a table’s header', { kind: 'tableStyle', place: 'header' }, HEADER],
+    ['a header group', { kind: 'tableStyle', place: 'group' }, HEADER],
+    ['a table’s rows', { kind: 'tableStyle', place: 'row' }, ROW],
+    ['every other row', { kind: 'tableStyle', place: 'alternateRow' }, ROW],
+    ['a conditional style', { kind: 'tableStyle', place: 'rule' }, ROW],
+    ['a column of text', { kind: 'columnStyle', content: 'text' }, HEADER],
+    ['a column of QR codes', { kind: 'columnStyle', content: 'qr_code' }, MEDIA],
+    ['a column of images', { kind: 'columnStyle', content: 'image' }, MEDIA],
+    ['a column of cells', { kind: 'columnStyle', content: 'cell' }, [...TEXT, ...FACE, ...TURNED]],
+  ];
+
+  it.each(SURFACES)('of %s', (_, surface, keys) => {
+    expect(known(surfaceKeys(surface))).toEqual(keys);
+    expect(surfaceFields(surface, COMPOSITES).map(({ key }) => key)).toEqual(surfaceKeys(surface));
+  });
+
+  it('are a shape of their own on a line', () => {
+    const keys = surfaceKeys({ kind: 'lineStyle' });
+    expect(keys).toEqual(expect.arrayContaining(['color', 'opacity', 'style', 'width']));
+    expect(keys).not.toContain('backgroundColor');
+    const width = surfaceFields({ kind: 'lineStyle' }, COMPOSITES).find(
+      ({ key }) => key === 'width',
+    );
+    expect(width).toMatchObject({ spec: { kind: 'number', unit: 'pt' }, initial: 1 });
+  });
+
+  it.each([
+    ['a table’s header', { kind: 'tableStyle', place: 'header' }, 'backgroundColor', '#ededed'],
+    ['a header group', { kind: 'tableStyle', place: 'group' }, 'backgroundColor', '#ededed'],
+    ['a table’s rows', { kind: 'tableStyle', place: 'row' }, 'verticalAlign', 'middle'],
+    ['a column of images', { kind: 'columnStyle', content: 'image' }, 'verticalAlign', 'middle'],
+    ['the circle around a text', { kind: 'markStyle' }, 'borderWidth', 1],
+    ['a named style', { kind: 'style' }, 'borderWidth', 0],
+    ['document defaults', { kind: 'defaultsStyle' }, 'fontSize', 10],
+  ] as const)('start where the engine does on %s', (_, surface, key, initial) => {
+    const field = surfaceFields(surface, COMPOSITES).find((one) => one.key === key);
+    expect(field).toHaveProperty('initial', initial);
   });
 });
 

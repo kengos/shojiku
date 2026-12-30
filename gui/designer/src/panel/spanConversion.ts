@@ -107,7 +107,10 @@ export function spansAuthorable(
   capabilities: readonly string[] | undefined,
   vertical: boolean,
 ): boolean {
-  const verticalNeeds = surfaceNeeds({ kind: 'item', type: 'text', spans: true }, 'writingMode');
+  const verticalNeeds = surfaceNeeds(
+    { kind: 'itemStyle', type: 'text', spans: true },
+    'writingMode',
+  );
   return supports(capabilities, ['text.spans', ...(vertical ? verticalNeeds : [])]);
 }
 
@@ -120,7 +123,7 @@ export function combineOffered(
   runs: readonly RunView[],
 ): boolean {
   return (
-    supports(capabilities, surfaceNeeds({ kind: 'span' }, 'textCombineUpright')) &&
+    supports(capabilities, surfaceNeeds({ kind: 'spanStyle' }, 'textCombineUpright')) &&
     (vertical || runs.some((run) => run.marks.combine !== ''))
   );
 }
