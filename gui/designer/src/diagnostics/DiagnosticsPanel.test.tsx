@@ -94,6 +94,57 @@ describe('DiagnosticsPanel', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 
+  it.each([
+    ['a params path', 'non_finite_number', 'params', '合計'],
+    ['a params path that reads as a template path', 'parse_error', 'params', 'total'],
+    ['a definitions path', 'parse_error', 'definitions', 'properties.total'],
+    ['the root of the template', 'parse_error', 'template', '.'],
+    ['a template path the engine cut', 'parse_error', 'template', 'sections.body.items[0].it…'],
+  ])('renders %s as an inert row (no button)', (_name, code, what, path) => {
+    const onSelect = vi.fn();
+    const diag: Diagnostic = {
+      severity: 'error',
+      code,
+      category: 'parse',
+      message: 'x',
+      args: { what, path, detail: 'why' },
+      path,
+    };
+    draw(
+      <DiagnosticsPanel
+        diagnostics={[diag]}
+        onSelect={onSelect}
+        read={noFix}
+        onApplyFix={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button')).toBeNull();
+    fireEvent.click(screen.getByText('エラー'));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('selects the place in the template a parse error names', () => {
+    const onSelect = vi.fn();
+    const diag: Diagnostic = {
+      severity: 'error',
+      code: 'non_finite_number',
+      category: 'parse',
+      message: 'x',
+      args: { what: 'template', path: 'sections.body.items[0].x' },
+      path: 'sections.body.items[0].x',
+    };
+    draw(
+      <DiagnosticsPanel
+        diagnostics={[diag]}
+        onSelect={onSelect}
+        read={noFix}
+        onApplyFix={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button'));
+    expect(onSelect).toHaveBeenCalledWith('sections.body.items[0].x');
+  });
+
   it('renders an HTML-looking arg value as inert text, never as markup', () => {
     const hostile: Diagnostic = {
       severity: 'warning',

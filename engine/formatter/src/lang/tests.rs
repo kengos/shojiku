@@ -191,7 +191,11 @@ fn an_oversize_font_pack_manifest_is_refused() {
     let doc = "version: 1\nlicense: OFL-1.1\nfaces: []\n";
     let manifest = format!("{doc}{}", "#".repeat(shojiku_core::MAX_INPUT_BYTES));
     let err = PackManifest::from_yaml(&manifest).expect_err("must refuse");
-    assert_eq!(err.kind, shojiku_core::yaml::YamlErrorKind::TooLarge);
+    assert_eq!(err.kind, shojiku_core::yaml::YamlErrorKind::OverLimit);
+    assert_eq!(
+        err.over.expect("the limit").limit,
+        shojiku_core::Limit::InputBytes
+    );
     assert_eq!(
         err.located_message(),
         format!(

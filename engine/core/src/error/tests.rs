@@ -1,4 +1,7 @@
-//! Tests for the crate error type and its diagnostic mapping.
+//! Tests for the crate error type and its diagnostic mapping. What each kind
+//! of refusal says, from the parse entry points, is in `refusals`.
+
+mod refusals;
 
 use super::*;
 use shojiku_diagnostics::MAX_ECHO;
@@ -37,55 +40,19 @@ fn located_without_location_omits_line_and_column() {
 }
 
 #[test]
-fn non_finite_maps_to_its_own_code() {
-    let diag = CoreError::NonFinite("params").to_diagnostic();
-    assert_eq!(diag.code, "non_finite_number");
-    assert!(diag.message.contains("params"));
-}
-
-#[test]
-fn structural_yaml_and_json_errors_degrade_to_parse_error() {
-    let input = "[unterminated";
-    let yaml = crate::yaml::parse(input).unwrap_err();
-    let diag = CoreError::from_yaml("template", input.len(), yaml).to_diagnostic();
-    assert_eq!(diag.code, "parse_error");
-    assert!(diag.args.contains_key("detail"));
-
-    let json = serde_json::from_str::<i32>("{").unwrap_err();
-    let err = CoreError::from(json);
-    assert!(matches!(err, CoreError::Json(_)), "{err:?}");
-    assert_eq!(err.to_diagnostic().code, "parse_error");
-}
-
-#[test]
 fn a_hostile_yaml_document_cannot_blow_up_the_parse_message() {
     // The residual this cycle closes: a syntax/enum-variant failure on the
-    // direct `Parse` path used to render the raw serde message, which quotes
+    // direct syntax path used to render the raw serde message, which quotes
     // the offending token verbatim.
     let hostile = format!("[{}", "k".repeat(10_000));
     let refusal = crate::yaml::parse(&hostile).unwrap_err();
-    let err = CoreError::from_yaml("template", hostile.len(), refusal);
-    assert!(matches!(err, CoreError::Parse(_)), "{err:?}");
+    let err = CoreError::from_yaml("template", refusal);
+    assert!(matches!(err, CoreError::Syntax { .. }), "{err:?}");
     let message = err.to_string();
     assert!(
         message.chars().count() <= MAX_ECHO + 64,
         "unbounded parse echo: {} chars",
         message.chars().count()
-    );
-}
-
-#[test]
-fn a_json_syntax_error_renders_no_control_characters() {
-    // The input holds raw ESC and BEL bytes inside a string. `serde_json`
-    // refuses them and names the position, so the `Json` message carries
-    // none of them. `parse_params` does not read this way: it goes through
-    // the YAML door.
-    let hostile = r#"{"k": "[31mred"} trailing"#;
-    let err = CoreError::from(serde_json::from_str::<serde_json::Value>(hostile).unwrap_err());
-    let message = err.to_string();
-    assert!(
-        !message.chars().any(char::is_control),
-        "control character survived into a params error: {message:?}"
     );
 }
 

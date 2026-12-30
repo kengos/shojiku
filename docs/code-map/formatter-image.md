@@ -122,7 +122,7 @@ the manifest wire's key list) lives in `docs/engine/`
   **`PackManifest`** (`packs/fonts/<pack>/manifest.yml`; camelCase,
   `deny_unknown`) — the manifest wire has ONE parse door, `from_yaml`, which
   is `shojiku_core::yaml::from_str` and returns its `YamlError` (the size
-  refusal included, the door's own `TooLarge`); every caller renders it with
+  refusal included, the door's own `OverLimit`); every caller renders it with
   `located_message()`; filesystem pack
   resolution (`packs.rs`), the injected bytes-first path (`packs/bytes.rs`),
   the wasm session's re-parse (`add_font_pack` takes the string from JS) and

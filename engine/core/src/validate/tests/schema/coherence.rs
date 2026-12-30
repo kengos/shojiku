@@ -1,18 +1,7 @@
-//! Schema-check edge cases: the mismatch message's JSON type words,
-//! a non-object params root, and the format/base-type coherence warning.
+//! Schema-check edge cases: the mismatch message's JSON type words
+//! and the format/base-type coherence warning.
 
 use super::*;
-
-#[test]
-fn a_non_object_params_root_is_silent() {
-    let template = tpl("      - type: text\n        text: static\n");
-    let diags = validate(Some(&sdefs()), &template, Some(&json!([1, 2])));
-    assert!(find(&diags, "params_unknown_key").is_empty(), "{diags:?}");
-    assert!(
-        find(&diags, "params_missing_required").is_empty(),
-        "{diags:?}"
-    );
-}
 
 #[test]
 fn mismatch_actual_covers_the_json_type_words() {

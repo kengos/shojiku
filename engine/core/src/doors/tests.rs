@@ -3,7 +3,7 @@
 //! validation over a definitions document at its caps.
 
 use super::*;
-use crate::MAX_SCHEMA_DEPTH;
+use crate::{Limit, MAX_SCHEMA_DEPTH};
 
 /// A chain of `depth` nested objects ending in one string leaf.
 fn nested(depth: usize) -> String {
@@ -94,9 +94,9 @@ fn an_oversize_definitions_document_is_not_re_parsed_by_the_v1_hint() {
     //
     // This fixture is VALID YAML whose top-level key is the one the hint
     // looks for. That is what makes the test fire: if the hint runs, it
-    // finds `groups` and returns `Located`, so seeing `TooLarge` proves the
+    // finds `groups` and returns `Located`, so seeing `OverLimit` proves the
     // second parse did not happen. A BROKEN fixture would not do: the
-    // hint returns `None` on it either way, and `TooLarge` would surface
+    // hint returns `None` on it either way, and `OverLimit` would surface
     // whether or not the parse ran.
     let doc = "groups:\n  - name: a\n";
     let oversize = format!("{doc}{}", "#".repeat(crate::MAX_INPUT_BYTES));
@@ -104,10 +104,13 @@ fn an_oversize_definitions_document_is_not_re_parsed_by_the_v1_hint() {
     assert!(
         matches!(
             err,
-            CoreError::TooLarge {
+            CoreError::OverLimit {
                 what: "definitions",
+                limit: Limit::InputBytes,
+                most: 16_777_216,
+                given: Some(bytes),
                 ..
-            }
+            } if bytes == oversize.len()
         ),
         "the v1 hint re-parsed the input: {err:?}"
     );
@@ -134,7 +137,7 @@ fn a_key_path_at_the_cap_parses_and_flattens_and_a_longer_one_is_refused() {
     assert_eq!(
         err.to_string(),
         format!(
-            "failed to parse definitions at `properties.{at}…`: a key path is longer than 1000 characters"
+            "definitions is over a limit at `properties.{at}…`: a key path is longer than 1000 characters"
         )
     );
 }
@@ -156,6 +159,6 @@ fn a_field_takes_256_display_formats_and_one_more_is_refused() {
     let err = parse_definitions(&listing(257)).expect_err("one over the cap");
     assert_eq!(
         err.to_string(),
-        "failed to parse definitions at `properties.total`: `displayFormats` lists more than 256 formats"
+        "definitions is over a limit at `properties.total`: `displayFormats` lists more than 256 formats"
     );
 }

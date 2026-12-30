@@ -54,6 +54,7 @@ export const zhTw: LanguageCatalog = {
     row_condition_scope_ignored: '`{key}`：`scope: document` 對列條件無效；鍵從每一列讀取',
     empty_link_url: '連結 URL 為空；已捨棄連結',
     unsupported_link_scheme: '連結 URL 必須是不含控制字元的 http/https/mailto/tel；已捨棄連結',
+    params_not_object: 'params 不是物件，而是 {actual}；其中的內容均未依 definitions 檢查',
     params_missing_required: 'params 缺少必要鍵 `{key}`',
     params_type_mismatch: '`{key}` 期望 {expected}，實際為 {actual}',
     params_out_of_range: '`{key}` 的值 {value} {relation} {limit}',
@@ -65,6 +66,7 @@ export const zhTw: LanguageCatalog = {
       '`{key}`：format `{format}` 不適用於 type `{type}`；按一般 {type} 處理',
     definitions_enum_labels_ignored:
       '`{key}`：`enum` 的顯示標籤僅適用於純文字欄位；`{type}` 的值不帶標籤顯示',
+    definitions_findings_omitted: 'definitions 中還有 {count} 個問題未列出',
     span_content_conflict: '此項目的內容鍵發生衝突；以 {winner} 為準',
     empty_span: 'span 既沒有 `text` 也沒有 `data`',
     empty_ruby_entry: 'ruby 項目需要非空的 `base` 與 `text`；已略過該項目',

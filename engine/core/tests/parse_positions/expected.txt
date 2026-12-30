@@ -22,6 +22,16 @@ line: 2
 column: 11
 message: properties: a mapping is needed here, but there is no value (an empty mapping is `{}`) at line 2, column 11
 
+## definitions-enum-257-values.yml
+over-limit definitions
+limit: enum_values
+most: 256
+given: 257
+path: properties.n
+line: 0
+column: 0
+message: `enum` lists more than 256 values
+
 ## definitions-local-tag.yml
 located definitions
 path: properties.name
@@ -54,8 +64,20 @@ line: 0
 column: 0
 message: the definitions root must be `type: object` with `properties`
 
+## definitions-schema-17-levels.yml
+over-limit definitions
+limit: schema_depth
+most: 16
+given: -
+path: properties.n1.properties.n2.properties.n3.properties.n4.properties.n5.properties.n6.properties.n7.properties.n8.properties.n9.properties.n10.properties.n11.properties.n12.properties.n13.properties.n14…
+line: 0
+column: 0
+message: schema nests deeper than 16 levels
+
 ## definitions-syntax-bad-indent.yml
-parse
+syntax definitions
+line: 5
+column: 4
 message: while parsing a block mapping, did not find expected key at line 5, column 4
 
 ## definitions-unknown-property-key.yml
@@ -97,15 +119,21 @@ ok null
 ok {"order":{"total":1.8446744073709552e+19}}
 
 ## params-nesting-125-levels.yml
-located params
+over-limit params
+limit: depth
+most: 120
+given: -
 path: deep[0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][0][…
-key: -
 line: 1
 column: 126
 message: the document nests deeper than 120 levels
 
 ## params-non-finite.yml
 non-finite params
+path: order.total
+line: 2
+column: 10
+message: the number `NaN` is not finite; NaN and infinity are not allowed
 
 ## params-non-string-key.yml
 located params
@@ -117,12 +145,18 @@ message: mapping key `2024` is not a string; every key must be one (quote it if 
 
 ## params-number-past-f64.yml
 non-finite params
+path: past_f64
+line: 1
+column: 11
+message: the number `inf` is not finite; NaN and infinity are not allowed
 
 ## params-scalar-edges.yml
 ok {"base":{"x":1},"merged":{"<<":{"x":1},"y":2},"octal":17.0,"octal_prefixed":15,"past_128_bits":1e+40,"standard_tag":"5","underscored":1000,"yes":"yes"}
 
 ## params-syntax-unclosed-brace.yml
-parse
+syntax params
+line: 1
+column: 11
 message: unclosed bracket '{' at line 1, column 11
 
 ## template-bad-enum-variant.yml
@@ -167,6 +201,10 @@ message: sections.header.items: a list is needed here, but there is no value (an
 
 ## template-non-finite.yml
 non-finite template
+path: sections.body.items[0].x
+line: 6
+column: 12
+message: the number `inf` is not finite; NaN and infinity are not allowed
 
 ## template-non-string-key-at-root.yml
 located template
@@ -217,15 +255,21 @@ column: 5
 message: the key `type` appears twice in one mapping
 
 ## template-syntax-tab-indent.yml
-parse
+syntax template
+line: 3
+column: 2
 message: tabs disallowed within this context (block indentation) at line 3, column 2
 
 ## template-syntax-undefined-alias.yml
-parse
+syntax template
+line: 4
+column: 12
 message: alias references unknown anchor at line 4, column 12
 
 ## template-syntax-unterminated-flow.yml
-parse
+syntax template
+line: 4
+column: 12
 message: unclosed bracket '[' at line 4, column 12
 
 ## template-table-column-wrong-key.yml

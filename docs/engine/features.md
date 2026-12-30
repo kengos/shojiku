@@ -42,9 +42,12 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   `params_out_of_range`/`params_length_out_of_range`/
   `params_enum_mismatch`/`params_unknown_key`, all warnings; blanks —
   `null`/`""` — skip checks, matching the blank-form convention; the
-  first 1000 are reported, then `params_findings_omitted` counts the rest);
-  `definitions_format_ignored` flags a known semantic format on a wrong
-  base. `deny_unknown_fields` throughout (a mistyped key is a located
+  first 1000 are reported, then `params_findings_omitted` counts the rest;
+  params that are no object are one `params_not_object`, and `null` params
+  are checked as `{}`); `definitions_format_ignored` flags a known semantic
+  format on a wrong base, and of the problems of the definitions the first
+  1000 are reported, then `definitions_findings_omitted` counts the rest.
+  `deny_unknown_fields` throughout (a mistyped key is a located
   parse error; the retired v1 `groups:` form errors with a migration
   hint); caps: depth 16 / 4096 nodes / 256 enum values / 256
   `displayFormats` per field / key paths of 1000 characters; a definitions
@@ -1290,7 +1293,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   params are not part of that limit. Preparing the images and the layout each
   have the same limit for what they find, counted by
   `asset_findings_omitted` and `layout_findings_omitted`. Params have their
-  own limit of 1000, counted by `params_findings_omitted`. Capability keys: `diagnostics.args`,
+  own limit of 1000, counted by `params_findings_omitted`, and so have
+  definitions, counted by `definitions_findings_omitted`. Capability keys: `diagnostics.args`,
   `diagnostics.parse_error`. See [diagnostics.md](diagnostics.md).
 - **Deprecated wire forms warn**: `validate` reports a form that still
   parses but is marked for removal as `deprecated_syntax` (warning;

@@ -114,8 +114,9 @@ fn effective<'a>(
         FieldType::Currency => defaults.currency.as_ref(),
         FieldType::Percentage => defaults.percentage.as_ref(),
         FieldType::Quantity => defaults.quantity.as_ref(),
-        // Strings, booleans, and images have no default format layer.
-        FieldType::String | FieldType::Boolean | FieldType::Image => None,
+        // Strings, booleans, and images have no default format layer. Nor does
+        // a type this crate does not know.
+        _ => None,
     }?;
     Some(match fr {
         FormatRef::Name(n) => Pick::Name(n),
@@ -166,11 +167,6 @@ pub fn format_value(
     let pick = effective(variant, spec, &ctx, field_type);
 
     match field_type {
-        // Booleans display as their bare `true`/`false`, and an image
-        // reference draws verbatim if bound to text — both like a string.
-        FieldType::String | FieldType::Boolean | FieldType::Image => {
-            Ok(text::format_text(value, spec, pick))
-        }
         FieldType::Number => {
             let n = as_f64(value)?;
             Ok(Formatted {
@@ -200,6 +196,9 @@ pub fn format_value(
                 warning: no_variant_warning(pick),
             })
         }
+        // Booleans display as their bare `true`/`false`, and an image
+        // reference draws verbatim if bound to text — both like a string.
+        _ => Ok(text::format_text(value, spec, pick)),
     }
 }
 

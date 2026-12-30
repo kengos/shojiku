@@ -65,6 +65,8 @@ export const en: LanguageCatalog = {
     empty_link_url: 'link URL is empty; link dropped',
     unsupported_link_scheme:
       'link URL must be http/https/mailto/tel without control characters; link dropped',
+    params_not_object:
+      'params are not an object but {actual}; nothing in them was checked against the definitions',
     params_missing_required: 'params do not contain required key `{key}`',
     params_type_mismatch: '`{key}` expects {expected}, got {actual}',
     params_out_of_range: '`{key}` value {value} is {relation} {limit}',
@@ -76,6 +78,7 @@ export const en: LanguageCatalog = {
       '`{key}`: format `{format}` does not apply to type `{type}`; treated as plain {type}',
     definitions_enum_labels_ignored:
       '`{key}`: `enum` value labels apply to plain text fields only; `{type}` values render unlabeled',
+    definitions_findings_omitted: '{count} more problems in definitions are not listed',
     span_content_conflict: 'conflicting content keys on this item; {winner} takes precedence',
     empty_span: 'span has neither `text` nor `data`',
     empty_ruby_entry: 'ruby entry needs a non-empty `base` and `text`; entry skipped',

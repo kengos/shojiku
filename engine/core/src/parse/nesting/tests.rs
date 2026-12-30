@@ -228,7 +228,13 @@ fn the_deepest_chain_the_door_reads_is_refused_not_read() {
     }
     let past_the_door = on_a_deep_stack(body(&chain(deepest + 1, TEXT))).expect_err("refused");
     assert!(
-        matches!(&past_the_door, CoreError::Located { message, .. } if message.as_str().contains("nests deeper than")),
+        matches!(
+            past_the_door,
+            CoreError::OverLimit {
+                limit: crate::Limit::Depth,
+                ..
+            }
+        ),
         "{past_the_door:?}"
     );
     // Past the door's bound the refusal is the door's, so the code is a

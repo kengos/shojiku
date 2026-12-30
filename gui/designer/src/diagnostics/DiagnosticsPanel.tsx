@@ -1,9 +1,9 @@
 // The diagnostics panel: the engine's diagnostics rendered from `code` + typed
 // `args` through the ICU catalog (never by parsing the English `message`), with
-// severity labels. A row that carries a `path` is a button that selects that
-// node on the canvas — reusing the ONE selection state, so a diagnostic and a
-// canvas box highlight the same thing (no separate highlight model). A pathless
-// row is inert. `origin` is never shown (a GUI hides the engine source
+// severity labels. A row whose `path` is a place in the template is a button
+// that selects that node on the canvas — reusing the ONE selection state, so a diagnostic and a
+// canvas box highlight the same thing (no separate highlight model). Any other
+// row is inert (`templatePath`). `origin` is never shown (a GUI hides the engine source
 // location). The diagnostics must come from the SAME render outcome the canvas
 // is showing, so a click resolves against current geometry.
 //
@@ -22,6 +22,7 @@ import { TipBubble } from '../ui/TipBubble';
 import { AdvisoryRow } from './AdvisoryRow';
 import type { TextCollision } from './collisions';
 import { fixFor, type ReadNode } from './fixModel';
+import { templatePath } from './templatePath';
 
 export interface DiagnosticsPanelProps {
   readonly diagnostics: readonly Diagnostic[];
@@ -72,7 +73,7 @@ function DiagnosticRow({
       <span className="text-text">{describe(diag)}</span>
     </>
   );
-  const { path } = diag;
+  const path = templatePath(diag);
   const fix = fixFor(diag, read);
   return (
     <li className="flex items-baseline gap-2">

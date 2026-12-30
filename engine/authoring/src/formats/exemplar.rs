@@ -77,7 +77,7 @@ pub(super) fn values(field_type: FieldType) -> Vec<Value> {
         FieldType::Percentage => vec![json!(PERCENTAGE)],
         FieldType::Quantity => QUANTITY.iter().map(|n| json!(n)).collect(),
         // No format layer applies to these, so the catalog never asks.
-        FieldType::String | FieldType::Boolean | FieldType::Image => Vec::new(),
+        _ => Vec::new(),
     }
 }
 
