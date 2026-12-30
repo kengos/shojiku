@@ -106,7 +106,7 @@ export function guideTargets(
 
 /** The op for one axis, or nothing when the committed form equals the base's
  * committed form (an untouched axis never dirties the diff). `undefined`
- * signals a non-finite target (refuse the whole plan). Exported so the
+ * signals a target `formatLength` refuses (refuse the whole plan). Exported so the
  * align/distribute model authors the SAME minimal changed-key wire. */
 export function axisOp(
   path: string,
@@ -133,8 +133,7 @@ export interface AxisTarget {
 }
 
 /** The ops of every entry whose value changed, in the order of `entries`.
- * `null` when one target cannot be written (it is not finite, or rounding it
- * overflows), which refuses the whole plan. */
+ * `null` when `formatLength` refuses one target, which refuses the whole plan. */
 export function axisOps(path: string, entries: readonly AxisTarget[]): readonly Op[] | null {
   const ops: Op[] = [];
   for (const { key, base, target } of entries) {

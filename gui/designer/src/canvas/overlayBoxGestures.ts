@@ -59,10 +59,10 @@ function arrowPlan(
     const step = manipulate.grid > 0 ? manipulate.grid : 1;
     const { dx, dy } = arrowDelta(key, step);
     const ops = nudgeOps(manipulate.read, path, dx, dy);
-    // A null batch means the delta itself was unusable — `grid` is a plain
-    // number on the wiring contract, so a host that never ran it through
-    // `normalizeGridStep` can hand us a non-finite step. Swallow the key
-    // rather than dispatching a garbage op.
+    // A null batch means a value cannot be written: the delta is not finite
+    // (`grid` is a plain number on the wiring contract, so a host that never ran
+    // it through `normalizeGridStep` can hand us such a step), or a coordinate is
+    // too large. Swallow the key rather than dispatching a garbage op.
     if (ops === null) {
       return { kind: 'consume' };
     }

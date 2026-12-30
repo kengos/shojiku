@@ -113,8 +113,13 @@ describe('formatLength', () => {
     expect(formatLength(Number.POSITIVE_INFINITY, 'mm')).toBeNull();
   });
 
-  it('refuses a value whose rounding overflows', () => {
+  it('refuses a value too large for plain digits', () => {
     expect(formatLength(Number.MAX_VALUE, null)).toBeNull();
+    expect(formatLength(1e21, null)).toBeNull();
+    expect(formatLength(-1e21, null)).toBeNull();
+    expect(formatLength(1e21, 'pt')).toBeNull();
+    expect(formatLength(1e20, null)).toBe(1e20);
+    expect(formatLength(1e20, 'pt')).toBe('100000000000000000000pt');
   });
 });
 
@@ -168,9 +173,11 @@ describe('stepLength', () => {
     expect(stepLength('auto', 1, 8)).toBeNull();
   });
 
-  it('returns null when the stepped value overflows to non-finite', () => {
-    // A readable base (1pt) plus a step that overflows the rounding multiply →
+  it('returns null when the stepped value is too large for plain digits', () => {
     // formatLength returns null, so no hostile delta reaches an op.
     expect(stepLength('1', 1, 1e308)).toBeNull();
+    expect(stepLength('1000000000000000000000', 1, 1)).toBeNull();
+    // `toFixed` gives 1e+30 here, and trimming its zeros would leave 1e+3.
+    expect(stepLength('1000000000000000000000000000000pt', 1, 1)).toBeNull();
   });
 });

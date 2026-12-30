@@ -1399,7 +1399,7 @@ presence is not a text binding.
   every item on its one page, so they would land on top of page 1; it
   COUNTS everything that changes for the confirm (`AbsoluteLoss`): those
   deletions, children that continue past page 1, children the preview did
-  not draw (hidden under the sample data) or whose position is not finite
+  not draw (hidden under the sample data) or whose position cannot be written
   (kept, at the top of page 1),
   `repeat`/`repeat_flow`/`page_break`, and the tables whose
   `TABLE_PAGINATION_KEYS` it removes — they act only on a table directly in
@@ -1415,7 +1415,7 @@ presence is not a text binding.
   switch rebases them (`linePinOps` by the preview's placed box, `lineFlowOps`
   by the top endpoint); an anchored line is absolutely placed in both and is
   left alone; `%`/em endpoints cannot be rebased and are counted. Values are
-  written through `canvas/lengths.formatLength`; a non-finite one writes nothing.
+  written through `canvas/lengths.formatLength`; one it refuses writes nothing.
 - `panel/bodyRegion.ts` (pure) — the body region is a WHOLE `BoxSpec` on the
   wire (x/y/w/h all required; a partial one is a parse error): `regionOps`
   completes a one-axis field edit with the whole-margin-box values

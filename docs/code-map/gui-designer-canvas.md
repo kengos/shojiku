@@ -477,7 +477,7 @@ hostile geometry degrades to null before it can reach an op.
   `rectsOverlap`/`marqueeSelection` → movable paths only).
 - `canvas/lengths.ts` — authored-length math: `readLength`/
   `formatLength` (commits in the AUTHORED form at per-unit precision;
-  non-finite → null)/`snapLength`/`stepLength` (unit-preserving,
+  non-finite, or too large for plain digits → null)/`snapLength`/`stepLength` (unit-preserving,
   reversible), `readRelativeLength` (`%` / `em` / `rem` within the length cap)
   and `isRelativeLength`; unit constants from `panel/pageSizes` —
   never a second mapping.

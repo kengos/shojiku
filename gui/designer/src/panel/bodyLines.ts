@@ -39,7 +39,7 @@ function lineEnds(line: Record<string, unknown>): Ends | null {
   return fx === null || fy === null || tx === null || ty === null ? null : { fx, fy, tx, ty };
 }
 
-/** The four endpoint writes, or `null` when a value is not finite. */
+/** The four endpoint writes, or `null` when `formatLength` refuses a value. */
 function endOps(path: string, ends: Ends): Op[] | null {
   const ops: Op[] = [];
   for (const [end, axis, pt] of [

@@ -58,7 +58,7 @@ function findBox(boxes: BoxIndex, path: string): PlacedBox | undefined {
   return undefined;
 }
 
-/** A pt value rounded to the authored (unitless) form, or `null` if non-finite
+/** A pt value rounded to the authored (unitless) form, or `null` if refused
  * — the same rounding the canvas DnD commit uses (`formatLength(_, null)`
  * returns a number). */
 function fmt(pt: number): number | null {

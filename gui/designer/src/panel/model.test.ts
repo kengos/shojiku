@@ -48,6 +48,9 @@ describe('stepValueOp', () => {
 
   it('dispatches nothing when the step overflows to non-finite', () => {
     expect(stepValueOp('p', ['box', 'x'], '1', 1, 1e308, 'length')).toBeNull();
+    const huge = '1000000000000000000000000000000';
+    expect(stepValueOp('p', ['box', 'x'], huge, 1, 1, 'length')).toBeNull();
+    expect(stepValueOp('p', ['box', 'x'], `${huge}pt`, 1, 1, 'length')).toBeNull();
   });
 
   it('dispatches nothing for a step out of the range', () => {

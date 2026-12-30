@@ -35,6 +35,9 @@ const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|cm|in|pt)?$/;
 const UNIT_DECIMALS: Record<SizeUnit, number> = { mm: 1, cm: 2, in: 2, pt: 1 };
 const NUMBER_DECIMALS = 2;
 
+/** From here on `String` and `toFixed` spell a number with an exponent. */
+const PLAIN_DIGITS_LIMIT = 1e21;
+
 /** A length relative to something the layout knows (`50%`, `2em`, `1.5rem`). */
 export interface RelativeLength {
   readonly value: number;
@@ -89,18 +92,16 @@ export function readLength(value: unknown): AuthoredLength | null {
 /** Format a pt value in the authored form: a rounded plain number when
  * `unit` is null, else a `"<numeral><unit>"` string at the unit's fixed
  * precision (trailing zeros trimmed, `-0` normalized). `null` when the value
- * is not finite — a hostile delta must not reach an op. */
+ * is not finite or too large for plain digits — a hostile delta must not reach
+ * an op. */
 export function formatLength(pt: number, unit: SizeUnit | null): number | string | null {
-  if (!Number.isFinite(pt)) {
+  // Written so that NaN is refused too.
+  if (!(Math.abs(pt) < PLAIN_DIGITS_LIMIT)) {
     return null;
   }
   if (unit === null) {
     const factor = 10 ** NUMBER_DECIMALS;
     const rounded = Math.round(pt * factor) / factor;
-    // Math.round of a huge value stays finite, but the multiply can overflow.
-    if (!Number.isFinite(rounded)) {
-      return null;
-    }
     return Object.is(rounded, -0) ? 0 : rounded;
   }
   // Every unit keeps ≥1 decimal, so toFixed always emits a dot to trim from.
@@ -126,7 +127,7 @@ export function snapLength(pt: number, step: number): number {
  * The step is NOT re-snapped to the grid, so `↑` then `↓` round-trips exactly
  * (nudge reversibility — an off-grid value keeps its offset). Returns `null`
  * when the current value is not a readable absolute length/number (relative
- * units, empty, garbage) or the stepped value overflows to non-finite — the
+ * units, empty, garbage) or `formatLength` refuses the stepped value — the
  * caller then dispatches nothing. */
 export function stepLength(current: string, dir: number, step: number): number | string | null {
   const base = readLength(current);
