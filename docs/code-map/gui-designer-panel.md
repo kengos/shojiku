@@ -1760,7 +1760,8 @@ properties」 shape), not the flat tabs every other type gets:
   lead line the title). The toggle's accessible NAME is the title alone
   (`aria-labelledby`); the summary is its DESCRIPTION (`aria-describedby`) — it
   always resolves and can carry document text. A closed body is not rendered.
-  Takes a `SectionId`.
+  Takes a `SectionId`. `sectionToggle(inside)` = the heading's button of the
+  section an element is in, for a body whose last row went away.
 - `panel/sectionOpenState.tsx` — `SectionOpenProvider` + `useSectionOpen(id,
   defaultOpen)`: Designer-local UI state (never in the template, never
   persisted). The provider is mounted in `Designer.tsx` because the tab bodies
@@ -1807,8 +1808,10 @@ The table's ROW and PAGE settings are sections of the content tab, under the
 columns, over a pure read model and a pure op module:
 
 - `panel/tableSettingsModel.ts` (pure, READ) — `readTableSettings`: the row
-  mode (`fixed` exactly when `row.height` is present), the three heights and
-  `cellPadding` as verbatim text, `emptyBehavior`, and the four switches read
+  mode (`fixed` exactly when `row.height` is set; `~` is not) and the three
+  heights as verbatim text, for the height fields; and, for the summaries
+  alone, `cellPadding`, `emptyBehavior` (any word, as spelled) and the four
+  switches read
   STRICTLY against the engine defaults (`autoPageBreak`/`repeatHeader` on unless
   a real `false`, `keepTogether`/`mergeEmptyCells` off unless a real `true`).
   Own-key reads; a hostile table degrades to the defaults. The engine's
@@ -1819,20 +1822,21 @@ columns, over a pure read model and a pure op module:
   lengths only and no 0 for a fixed height; the range is the key catalog's, and a step from
   outside it starts at its end),
   `rowModeOps` (fixed seeds `row.height` from the authored minimum, where the
-  height field would take it, and drops
-  `row.minHeight` in the same batch; auto removes `row.height`),
-  `cellPaddingOp`/`cellPaddingStepOp` (the all-sides rule of `edgeModel`, steps
-  from 4), `emptyBehaviorOp` and `flagToggleOp` (back to the default REMOVES the
-  key), `uncoveredColumns`/`addHeaderGroupOp` (a new group spans every column
+  height field would take it, and leaves `row.minHeight`, which still holds up a
+  header row whose height is auto; auto removes `row.height`),
+  `uncoveredColumns`/`addHeaderGroupOp` (a new group spans every column
   still uncovered, via `groupCoverage`) and `removeHeaderGroupOp` (the last group
   takes the `headerGroups` key with it).
 - `panel/TableSettingsSection.tsx` — two section BODIES over one
   `TableSettingsContext` (path, controller, capabilities, `onSelectPath`), the
   context every table-settings body takes: `TableRowsBody` (the row heights
-  above, then cell padding, then the keys of `row` and of `header` with no
-  control, `schema/KeyRows.tsx`) and `TableEmptyBody` (the empty-data select and the
-  merge switch, `table.mergeEmptyCells`). No heading, no `?` on a switch — the
+  above, then the `cellPadding` row, then the keys of `row` and of `header` with
+  no control, `schema/KeyRows.tsx`) and `TableEmptyBody` (the rows of
+  `emptyBehavior` and `mergeEmptyCells`). No heading, no `?` on a switch — the
   section around each body carries both.
+- `panel/SectionKeyRows.tsx` — `schema/KeyRows` for one `section`, inside a
+  `PanelSection`: once the last row goes away with its value, the focus goes to
+  the section's heading. The table's sections use it.
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
   FIXED heights, but `row.minHeight` and `header.height` shipped in the same
@@ -1840,7 +1844,10 @@ columns, over a pure read model and a pure op module:
   steps from the body rows' floor. An authored `%`/`em` height is shown
   verbatim with the ▲▼ disabled and the field's own hint
   (`panel.tableSettings.relativeHeight` — not the shared `stepper.relativeUnit`,
-  whose "type it instead" this field would refuse); `applyRowMode` is the mode
+  whose "type it instead" this field would refuse). While the rows are fixed, a
+  `row.minHeight` in the document is one row under their height
+  (`panel/MinHeightOfFixedRows.tsx`): its value, what it still does (the context's
+  `removableNote`) and the ×. `applyRowMode` is the mode
   pick, exported so its re-pick guard is pinned below the UI. `TableRowHeights.test.tsx`
   = the fields over a `header:` or `row:` whose value is null.
 - `panel/TablePageFields.tsx` — `pageMode`: `flow` when the table sits DIRECTLY
@@ -1848,8 +1855,10 @@ columns, over a pure read model and a pure op module:
   elsewhere, `null` when the panel cannot tell (no list entry, or a parent read
   that throws — `insertTargetOwner` would answer `container` there, and the note
   would assert a render fact nobody established). `TablePageFields` is the page
-  section's body and takes that answer: `flow` gets the three page switches
-  (`keepTogether` also needs `table.keepTogether`), `bounded` the note; on `null`
+  section's body and takes that answer: the rows of `autoPageBreak`,
+  `repeatHeader` and `keepTogether`, which under `bounded` come below the note
+  and are `notOffered`, so each is there only while the document sets it, to be
+  removed; on `null`
   `TableContentSections` renders no page section at all.
 - `panel/TableGroupList.tsx` — the 「Header groups」 section's body: one row per
   group (label, or 「unnamed」, + the RESOLVED coverage via `groupCoverage`, so a
@@ -1875,11 +1884,7 @@ conditional rules the next section owns).
   `row.alternateStyle.*`, over `plainTextOp` so "empty clears" has one home),
   `zebraToggleOp` (takes the CURRENT value, not a desired on/off — the
   checkbox's state is derived from that value, so a boolean would create a
-  can't-happen leg; it is therefore total), `clearIneffectiveFillOp`, and
-  `hiddenHeaderToggleOp` + `HIDDEN_HEADER_CAPABILITY`
-  (`table.header.visuallyHidden`) — the toggle takes the CURRENT value for the
-  same reason `zebraToggleOp` does, and unticking REMOVES the key rather than
-  writing `false`. Removing
+  can't-happen leg; it is therefore total) and `clearIneffectiveFillOp`. Removing
   the last band property prunes the emptied maps, so a band edited and cleared
   round-trips byte-identical (pinned over a real `Editor`).
 - `panel/tableStylePresets.ts` — Excel's table-style gallery as six looks over
@@ -1895,7 +1900,8 @@ conditional rules the next section owns).
   its OWN rather than `ItemPanelProps`: `IneffectiveFillBanner` (its own export,
   since it renders whether or not `table.style` is declared) and `TableStyleBody`
   (miniature, gallery, the zebra switch with — only while banded — the stripe
-  colour swatch at `row.alternateStyle.backgroundColor`, the hide-header switch).
+  colour swatch at `row.alternateStyle.backgroundColor`, the row of the header's
+  `visuallyHidden`).
   `panel/TableBandBody.tsx` is the two band sections' body over the same
   context (`band: 'header'` — the hidden-header note + the header band's fields,
   vertical alignment behind `table.header.style.verticalAlign` — or `'row'`,
@@ -1903,22 +1909,18 @@ conditional rules the next section owns).
   with the even rows' `alternateStyleNames` list beside its own). It assumes
   nothing about the panel's ~255px column: appearance editing is expected to
   move into a modal sheet, and a test mounts the bodies standalone so that move
-  stays a change of render site. The caller gates them on `table.style`; the
-  hide-header switch nests its own gate (`table.header.visuallyHidden`, which an
-  older engine parse-rejects outright). `gridWidthOf` (the preset-owned grid
+  stays a change of render site. The caller gates them on `table.style`.
+  `gridWidthOf` (the preset-owned grid
   width, `custom` for a per-side map) lives in `tableStyleModel.ts`, where the
   summary reads it too.
-- `panel/HiddenHeaderField.tsx` — TWO exports, because one idea has two
-  ends: `HiddenHeaderToggle`, the 「hide the header row on the page」 checkbox,
-  which `TableStyleBody` renders TOP-LEVEL beside the zebra switch (its
-  peer — both are table-level decisions, and Excel puts this one at the top),
-  and `HiddenHeaderNote`, the note that keeps the header band honest, which
-  stays in the header-row section beside the band fields it names. What the
-  switch means is the table-style section's `?`, not one of its own. The CHECKBOX is
-  capability-gated
-  (`table.header.visuallyHidden`; an older engine parse-rejects the key), the
-  NOTE is gated on the authored value instead — a document can carry the key
-  against an engine that would not offer it. The fields stay editable: the
+- `panel/HiddenHeaderNote.tsx` — the note that keeps the header band honest
+  while `header.visuallyHidden` is on, in the header-row section beside the band
+  fields it names. The switch itself is a row of the table-style section, beside
+  the zebra switch (both are table-level decisions, and Excel puts this one at
+  the top), and what it means is that section's `?`. The row asks the
+  capability (`table.header.visuallyHidden`; an older engine parse-rejects the
+  key), the note the authored value alone: a document can carry the key against
+  an engine that would not offer it. The fields stay editable: the
   engine paints none of them while the row is hidden, but disabling would hide
   values the document really carries.
 - `panel/TableStyleGallery.tsx` — the two pictures: `TableMiniature` (the live
@@ -2473,7 +2475,7 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
-  picker options, `help(key)`, the title and body of a row's `?`, `wide(key)`, a row at full width whatever its widget, and `emptyWord(key)`) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
+  picker options, `help(key)`, the title and body of a row's `?`, `wide(key)`, a row at full width whatever its widget, `emptyWord(key)`, and `removableNote(key)`, the line under a value that can only be removed where it is more than that it has no effect) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers and an image's fit (their
@@ -2559,20 +2561,24 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   the two at most (`keyPlaces.test.ts`, over the real catalog); one in neither is
   shown in 「その他の設定」. A key that becomes a row moves from the first table to
   the second. `wideRow(shape, key)`: the rows whose control goes below the label
-  whatever its kind (a QR code's `errorCorrection`), handed on as the context's
-  `wide`.
+  whatever its kind (a QR code's `errorCorrection`, a table's `emptyBehavior`),
+  handed on as the context's `wide`.
 - `schema/KeyRows.tsx` — the rows of one object that is no style: `target` =
   `{ surface, path, base }`, `base` the keys from the node down to the object
   (`['row']` under a table). With `section`, the rows of that section; without
-  it, the keys in neither table of `keyPlaces`, in a `SchemaDisclosure`. One op
-  per edit (`fieldEditOp`); no row where the object is written as something other
+  it, the keys in neither table of `keyPlaces`, in a `SchemaDisclosure`.
+  `notOffered` = the keys that do nothing where the object stands: a row only
+  while set, to be seen and removed. One op per edit (`fieldEditOp`); no row where the object is written as something other
   than a map or `~`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by
   the content tab of an image (`fit`), a QR code (`errorCorrection`) and a page
-  number (`format`).
+  number (`format`). A table's sections go through `panel/SectionKeyRows.tsx`:
+  `rows` (`cellPadding`), `pages`, `empty`, and `style` of its `header`
+  (`visuallyHidden`).
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
-  written (or the "can't be shown" sentence, for `text: null`), `panel.schema.readOnly.noEffect` as
-  the row's note, and the ×.
+  written, a boolean as On or Off (or the "can't be shown" sentence, for
+  `value: null`), its `line` or `panel.schema.readOnly.noEffect` as the row's
+  note, and the ×.
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line
   breaks / Overflow / Fill and border / Opacity, titled with the decoration
@@ -2692,7 +2698,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
   `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`
   and `header`: one row, one line, × back to the same bytes) and
-  `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`).
+  `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`) and
+  `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
+  `visuallyHidden`, and the `row.minHeight` of fixed rows).
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each
   list are on it.

@@ -842,6 +842,24 @@ platform binaries.
   value)" are gone. An unset error correction reads "M: medium (about 15%) (not
   set)". A pattern can be longer than 80 characters, and one of spaces only
   removes the setting.
+- **The cell padding of a table in the Designer, its page settings, its settings
+  for blanks and the switch that hides its header row are one row each,** and ×
+  removes the setting. A setting in the file that the table cannot use, because
+  it is drawn as one block or the connected engine does not have it, used to be
+  invisible; it now shows its value, and × removes it. A value the engine cannot
+  read, such as `keepTogether: "yes"` or a cell padding of `4mm`, is no longer
+  drawn as an unticked box or in a field: the row says that it can't be changed
+  there. The labels are shorter, and the `?` of each section says what each
+  setting does. The unset choice for zero rows reads "Hide the table (not set)";
+  picking a choice writes it, where picking the engine's own used to remove the
+  setting. The ▲▼ buttons of the cell padding keep the decimals you typed, and
+  one of 0.5 no longer steps down to 0 (type it). A cell padding over 10,000 pt
+  can be typed.
+- **Fixing the row height of a table in the Designer keeps its minimum height.**
+  It used to be removed, and a header row whose height is auto then got lower,
+  since the engine holds that row to the minimum as well. While the rows are
+  fixed, the minimum is shown under their height, and × removes it. A row
+  height written as `~` reads as auto, as the engine draws it.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

@@ -367,7 +367,9 @@ definitions
   hand, and what those have no control for they do not show.
   An item's own keys, and those of a table's `row` and `header`, each have one
   place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
-  (an image's fit, a QR code's error correction, a page number's pattern), or, for
+  (an image's fit, a QR code's error correction, a page number's pattern, a table's
+  cell padding, what it does at the end of a page and with blanks, and the switch
+  that hides its header row), or, for
   every other key, a row in "More settings". A key the engine adds to any item type
   is so shown and can be removed without a change to the Designer. An editor made
   for a key is still left out, with the key, on an engine without its capability
@@ -379,8 +381,8 @@ definitions
   it is left out while it has no row), under the section names the decoration
   tab uses, a key in no section last, one row per key: the label left, the
   control right, and only the data-key and format pickers, an image's fit, a QR
-  code's error correction and a value that cannot be changed there below their
-  label. A row whose key is set has an ×
+  code's error correction, what a table draws for zero rows and a value that
+  cannot be changed there below their label. A row whose key is set has an ×
   that removes the key, a value that cannot be changed there included; a
   required key has none. The focus then goes to the row's first control, to the
   next row's where the row went away with its value, and to the disclosure's or
