@@ -89,19 +89,17 @@ describe('entryFields', () => {
 describe('ops', () => {
   const P = 'sections.body.items[0]';
 
-  it('adds a declaration as one map holding its key, whether or not there is a map yet', () => {
-    for (const bindings of [{ qty: { key: 'qty' } }, undefined, null]) {
-      expect(addDeclarationOp(P, 'price', 'unit_price', bindings)).toEqual({
-        op: 'putValue',
-        path: P,
-        keys: ['bindings', 'price'],
-        value: { key: 'unit_price' },
-      });
-    }
+  it('adds a declaration as one map holding its key', () => {
+    expect(addDeclarationOp(P, 'price', 'unit_price', { qty: { key: 'qty' } })).toEqual({
+      op: 'putValue',
+      path: P,
+      keys: ['bindings', 'price'],
+      value: { key: 'unit_price' },
+    });
   });
 
-  it('writes the whole map over a value that is no map', () => {
-    for (const bindings of ['x', '', 0, false]) {
+  it('writes the whole map where there is none to add to', () => {
+    for (const bindings of [undefined, null, 'x', '', 0, false]) {
       expect(addDeclarationOp(P, 'price', 'unit_price', bindings)).toEqual({
         op: 'putValue',
         path: P,

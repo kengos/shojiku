@@ -67,13 +67,13 @@ export function nameProblem(name: string, declared: readonly string[]): 'charset
 }
 
 /** The op declaring `name` to read `key` on a list whose `bindings:` value
- * is `bindings`: an entry under it, which makes the map where there is none or
- * the value is null, or the whole map over any other value that is not a map,
- * where the op layer refuses an entry. */
+ * is `bindings`: an entry in the map, or, where the value is absent, null or
+ * anything else that is not a map, the whole map. Over a null the op keeps the
+ * comments there. */
 export function addDeclarationOp(path: string, name: string, key: string, bindings: unknown): Op {
-  return bindings == null || record(bindings) !== undefined
-    ? { op: 'putValue', path, keys: ['bindings', name], value: { key } }
-    : { op: 'putValue', path, keys: ['bindings'], value: { [name]: { key } } };
+  return record(bindings) === undefined
+    ? { op: 'putValue', path, keys: ['bindings'], value: { [name]: { key } } }
+    : { op: 'putValue', path, keys: ['bindings', name], value: { key } };
 }
 
 /** The op deleting the whole `name` entry — never its required `key` alone,

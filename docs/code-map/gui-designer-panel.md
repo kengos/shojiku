@@ -326,8 +326,7 @@ read side, never the reverse.
   `edgeOps` (an edge exactly matching the pen clears; anything else
   takes it) / `presetOps` (all-sides / none) over a wire layer that writes the
   item's OWN keys in the SIMPLEST form — all-equal → scalar, partial →
-  a non-blank-sides-only map (one op per side under an unset or a null key, so
-  its comments stay), own-already-a-map → per-side leaf ops, so
+  a non-blank-sides-only map, own-already-a-map → per-side leaf ops, so
   untouched sides stay byte-exact; an all-blank WIDTH over an inherited
   border authors an explicit `0` override.
 - `panel/borderRadius.ts` — the `borderRadius` property end to end: one
@@ -555,7 +554,7 @@ that answers it per FRAGMENT.
   non-map, cleared by `clearTextMarkOp`); a map's presence is `readMark` at
   `<item>.mark` (`static` → always, `bound` → bound); a present `padding` that
   reads as nothing is `paddingUnreadable`. WRITE: `textMarkPresenceOps` is one
-  batch per switch — on is `putValue mark {}` (bound: `setScalar` at `mark.data.key`), off
+  batch per switch — on is `putValue mark {}` (or `{ data: { key: '' } }`), off
   removes the whole mark, and a bind/unbind over an existing map is
   `bindMarkOps` / `unbindMarkOps` at `<item>.mark`, so unbinding leaves
   `mark: {}` (`removeKey` prunes the maps its `keys` name, never the one at its
@@ -719,8 +718,6 @@ presence is not a text binding.
   than writing `false`); an unchanged pick returns `[]`, so re-picking authors
   nothing and mints no undo step. `repointMarkOps` reconciles a stale `equals`
   and the scope into the same batch, exactly as `visibilityOps` does.
-  `bindMarkOps` writes `data.key`, over an absent or a null `data:` alike, and
-  replaces any other value that is no map.
 - `panel/MarkSection.tsx` — the content tab for both types: ONE control with
   three states for a checkbox and two for an ellipse (the difference is only
   that a checkbox's static form can be ticked), plus `MarkBindingFields` for the
@@ -1343,8 +1340,7 @@ presence is not a text binding.
   absent is unset, and any other PRESENT shape the engine cannot parse is
   `UNREADABLE_COMBINE`, so the row stays visible and its 「not set」 row can
   remove it) and `typesettingOp` (one
-  `putValue` per pick, so the map ↔ keyword switch is one op; a digits map over
-  an unset key is a `setScalar` at `digits`; `''` removes;
+  `putValue` per pick, so the map ↔ keyword switch is one op; `''` removes;
   unchanged is `null`). `combineValue` is the codec's other direction (a
   non-empty token → the wire value), shared with the catalog section's
   `TextCombineUpright` editor.
@@ -1389,8 +1385,8 @@ presence is not a text binding.
   builders.
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
   `box.margin` as an all-sides number plus four verbatim sides (`readEdge` →
-  none/null/uniform/perSide/other), and what a field authors: a leaf op on one side
-  of a map (siblings byte-exact) or under an unset or null key, a ONE-batch `putValue` expanding the
+  none/uniform/perSide/other), and what a field authors: a leaf op on one side
+  of a map (siblings byte-exact), a ONE-batch `putValue` expanding the
   all-sides number into a map, the all-sides number over any form; empty clears
   a side, the last side clears the key. `EdgeRules` carries the two
   differences: a margin may be negative, and `auto` only on the sides
@@ -1444,8 +1440,7 @@ presence is not a text binding.
   top-to-bottom reorder by y then x via `moveItem`, each `y` dropped unless
   it would empty a required box, each line rebased to its top endpoint, and
   a region from `bodyRegion.topRegion` so the topmost child keeps its `y`
-  instead of landing under a header band (axis by axis under a null `box:`,
-  as in `bodyRegion`). `'tooMany'` over the cap.
+  instead of landing under a header band. `'tooMany'` over the cap.
 - `panel/bodyLines.ts` (pure) — a `line` in the switch: its `from`/`to` are
   cursor-relative in a flow and margin-relative in an absolute body, so the
   switch rebases them (`linePinOps` by the preview's placed box, `lineFlowOps`
@@ -1455,8 +1450,7 @@ presence is not a text binding.
 - `panel/bodyRegion.ts` (pure) — the body region is a WHOLE `BoxSpec` on the
   wire (x/y/w/h all required; a partial one is a parse error): `regionOps`
   completes a one-axis field edit with the whole-margin-box values
-  (`REGION_DEFAULTS` 0/0/100%/100%), written axis by axis under a null `box:` so
-  its comments stay, and removes the region once every axis
+  (`REGION_DEFAULTS` 0/0/100%/100%) and removes the region once every axis
   is back at them; `topRegion` is the switch-back region — from the topmost
   child's `y` down to the footer band (the engine does not keep a flow out
   of the bands), `null` when the page height is not exact or the region height is not
@@ -1738,9 +1732,9 @@ presence is not a text binding.
 - `panel/bindingsModel.ts` — `entryFields` (the catalog's declaration fields,
   the required `key` first), `readDeclarations`, `usesOf` (the `{name}` count
   through `parseSegments`), `suggestedName` / `nameProblem` (the charset is a
-  `chipWire` round trip, never a regex), `addDeclarationOp` (an entry
-  under `bindings:`, also where it is absent or null; the whole map only over
-  another value that is no map) and
+  `chipWire` round trip, never a regex), `addDeclarationOp` (an entry in
+  the map, or the whole map where `bindings:` holds none; over a null the op
+  keeps the comments there) and
   `deleteDeclarationOp` (the whole entry, the map with the last one — never
   `key` alone).
 - `panel/ColumnForm.tsx` — the single-column form a canvas click on a
@@ -2096,8 +2090,7 @@ conditional rules the next section owns).
   `panel/rowConditionOps.ts` (pure, WRITE) — the op builders. The wire
   is a SEQUENCE, so an edit addresses ONE entry by `[n]` in the PATH and
   touches only its own leaf (a rule the user never opened must not move
-  in the diff); the FIRST rule is an `insertItem` too where `row:` is a map
-  with no list (a null one included), else seeds the list with `putValue`. The `equals`
+  in the diff); the FIRST rule seeds the list with `putValue`. The `equals`
   literal follows the FIELD's type through `panel/equalsLiteral.ts` — ONE home
   for the rule, `visibilityOps` and `markOps`: a number for a numeric field, the
   boolean for `true`/`false` on a boolean field, else the text — because the
@@ -2141,8 +2134,7 @@ conditional rules the next section owns).
   `null` when the item authors none / authors a non-map; re-exports
   `valueFormFor` so the two presence surfaces cannot disagree about which
   field type earns which control. `panel/visibilityOps.ts` (pure, WRITE) —
-  `visible:` is a MAP, so every edit is a leaf `setScalar`/`removeKey`, the add
-  too (`putValue` only over a value that is neither a map nor null);
+  `visible:` is a MAP, so every edit is a leaf `setScalar`/`removeKey`;
   clearing `collapse` REMOVES the key (unset never serializes) and a repoint
   reconciles a stale `equals` AND the data scope in the same batch (one undo
   step). A `page_break` gets no collapse control at all: the engine always
@@ -2380,8 +2372,8 @@ conditional rules the next section owns).
   on an empty pattern**: `InlineFormat.pattern` is a required wire field,
   so the panel's usual "empty clears the key" would author a template the
   ENGINE CANNOT PARSE — a failure no gate reports, because the op
-  succeeds and the YAML stays valid. An inline, a null or a missing slot is
-  written at its `pattern` key (`setScalar`, so its comments survive); any other
+  succeeds and the YAML stays valid. An inline slot is edited at its own
+  `pattern` key (`setScalar`, so the map's comments survive); any other
   slot is replaced whole, which is how the untagged `FormatRef` union
   switches arms.
 - `panel/PatternField.tsx` (+ `hooks/usePatternPreview.ts`) — writing a

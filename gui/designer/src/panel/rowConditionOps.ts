@@ -6,13 +6,12 @@
 // addresses ONE entry through the structural path's `[n]` index and touches
 // only its own leaf (`setScalar`/`removeKey` under it) — a whole-list rewrite
 // would re-serialize the neighbouring rules too, and a rule the user never
-// opened must not move in the diff. Adding a rule splices it in, and the op
-// makes the list where `row:` lacks one; only without a `row:` map, or over a
-// value that is no list, does `putValue` seed it. (2) The document is untrusted: an out-of-range index
+// opened must not move in the diff. Adding the FIRST rule is the exception:
+// nothing exists to index into, so it seeds the list (and the `row:` map)
+// with `putValue`. (2) The document is untrusted: an out-of-range index
 // refuses rather than writing.
 
 import type { Op, SnippetValue } from '@shojiku/designer-core';
-import { record } from '../wire/record';
 import { equalsLiteral } from './equalsLiteral';
 import { listEntryPath } from './listEntryPath';
 import { equalsGoesStale } from './rowConditionsModel';
@@ -35,14 +34,12 @@ function inRange(entries: readonly unknown[], index: number): boolean {
 }
 
 /** Appends a blank rule. Like the blank column the columns editor adds, the
- * empty key is HONEST: the engine reports it until a field is picked. `row` is
- * the table's `row:` as read. `insertItem` makes a missing list, a null one too,
- * but not the `row:` map above it, which the FIRST rule's `putValue` does. */
-export function addRuleOp(tablePath: string, entries: readonly unknown[], row: unknown): Op {
+ * empty key is HONEST: the engine reports it until a field is picked. The
+ * FIRST rule needs `putValue` (it auto-creates the missing `row:` map and the
+ * list); later ones splice into the existing sequence. */
+export function addRuleOp(tablePath: string, entries: readonly unknown[]): Op {
   const blank: SnippetValue = { when: { key: '' } };
-  const map = record(row);
-  const noList = map !== undefined && map.conditionalStyles == null;
-  if (entries.length === 0 && !noList) {
+  if (entries.length === 0) {
     return {
       op: 'putValue',
       path: tablePath,

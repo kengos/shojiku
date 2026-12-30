@@ -24,7 +24,7 @@
 // 0.5 pt); the panel refuses it, by the user's decision, rather than offer a
 // value that cuts the text it is meant to circle.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
@@ -52,8 +52,6 @@ export interface TextMarkView {
   /** Where everything inside the mark is written. */
   readonly markPath: string;
   readonly presence: TextMarkPresence;
-  /** The mark's `data:` as the document has it (`undefined` = none). */
-  readonly data: unknown;
   /** The authored `padding` as written (`''` = unset or unreadable). */
   readonly padding: string;
   /** A `padding` is present but reads as nothing (not a string or a number), so
@@ -75,7 +73,6 @@ export function readTextMark(read: ReadFn, path: string): TextMarkView {
     state: 'absent',
     markPath,
     presence: 'none',
-    data: undefined,
     padding: '',
     paddingUnreadable: false,
     styleNames: [],
@@ -95,7 +92,6 @@ export function readTextMark(read: ReadFn, path: string): TextMarkView {
     state: 'map',
     markPath,
     presence: readMark(read, markPath).mode === 'bound' ? 'bound' : 'always',
-    data: mark.data,
     padding: shown.length > MAX_DISPLAY ? `${shown.slice(0, MAX_DISPLAY)}…` : shown,
     paddingUnreadable: paddingRaw !== undefined && shown === '',
     styleNames: Array.isArray(names) ? names.filter((n): n is string => typeof n === 'string') : [],
@@ -117,14 +113,11 @@ export function textMarkPresenceOps(
     return [clearTextMarkOp(path)];
   }
   if (view.state === 'absent') {
-    return [
-      next === 'bound'
-        ? { op: 'setScalar', path, keys: ['mark', 'data', 'key'], value: '' }
-        : { op: 'putValue', path, keys: ['mark'], value: {} },
-    ];
+    const value: SnippetValue = next === 'bound' ? { data: { key: '' } } : {};
+    return [{ op: 'putValue', path, keys: ['mark'], value }];
   }
   return next === 'bound'
-    ? bindMarkOps(view.markPath, view.data, false)
+    ? bindMarkOps(view.markPath, false)
     : unbindMarkOps(view.markPath, false, false);
 }
 

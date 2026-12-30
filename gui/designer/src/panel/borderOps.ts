@@ -51,9 +51,7 @@ function clampWidths(sides: SideMap<number>): SideMap<number> {
  * - All-equal non-blank → a bare scalar (collapses a uniform map too).
  * - Partial map, own ALREADY a map → per-side leaf ops (setScalar the changed
  *   sides, removeKey the emptied ones) so untouched sides stay byte-exact.
- * - Partial map, own absent or null (`ownRaw` is `undefined` for both) → one op
- *   per non-blank side, which keeps the comments beside a null.
- * - Partial map, own scalar → a non-blank-sides-only map `putValue` (a
+ * - Partial map, own scalar/absent → a non-blank-sides-only map `putValue` (a
  *   scalar→map transition fails `setScalar`'s leaf write).
  */
 function writeProp<T>(
@@ -103,12 +101,7 @@ function writeProp<T>(
     }
     return ops;
   }
-  const sides = sparseMap(desired, blank) as Record<string, SnippetValue>;
-  return prop.ownRaw === undefined
-    ? Object.entries(sides).map(
-        ([side, value]): Op => ({ op: 'putValue', path, keys: [...keys, side], value }),
-      )
-    : [{ op: 'putValue', path, keys, value: sides }];
+  return [{ op: 'putValue', path, keys, value: sparseMap(desired, blank) as SnippetValue }];
 }
 
 /** Emit the ops for a desired full-border state (all three properties), pruning

@@ -15,14 +15,14 @@ function reader(item: unknown, styles: unknown = {}): ReadFn {
 const PEN: Pen = { width: 1, color: '', style: 'solid' };
 
 describe('edgeOps / presetOps author the simplest wire form', () => {
-  it('(a) empty → one edge on = that side alone, written under the key', () => {
+  it('(a) empty → one edge on = a single-side putValue map', () => {
     const v = readBorder(reader({ type: 'text' }), P);
     expect(edgeOps(P, v, 'top', PEN)).toEqual([
-      { op: 'putValue', path: P, keys: ['style', 'borderWidth', 'top'], value: 1 },
+      { op: 'putValue', path: P, keys: ['style', 'borderWidth'], value: { top: 1 } },
     ]);
   });
 
-  it('(a2) a null → one edge on under it, so its comment stays', () => {
+  it('(a2) a null → one edge on in its place, and its comment stays', () => {
     const editor = Editor.create('t:\n  style:\n    borderWidth: ~ # c\n    color: red\n');
     const read: ReadFn = (path) => editor.read(path);
     expect(editor.applyAll(edgeOps('t', readBorder(read, 't'), 'top', PEN)).ok).toBe(true);
@@ -80,12 +80,14 @@ describe('edgeOps / presetOps author the simplest wire form', () => {
     );
     // A blue pen at the same width recolors the top edge. The width is unchanged
     // (still the style's 1 on every side), so NO borderWidth is authored — only
-    // borderColor, on every side, preserving the style's other-edge colors.
+    // borderColor, as a full map preserving the style's other-edge colors.
     expect(edgeOps(P, v, 'top', { width: 1, color: '#0000ff', style: 'solid' })).toEqual([
-      { op: 'putValue', path: P, keys: ['style', 'borderColor', 'top'], value: '#0000ff' },
-      { op: 'putValue', path: P, keys: ['style', 'borderColor', 'right'], value: '#ff0000' },
-      { op: 'putValue', path: P, keys: ['style', 'borderColor', 'bottom'], value: '#ff0000' },
-      { op: 'putValue', path: P, keys: ['style', 'borderColor', 'left'], value: '#ff0000' },
+      {
+        op: 'putValue',
+        path: P,
+        keys: ['style', 'borderColor'],
+        value: { top: '#0000ff', right: '#ff0000', bottom: '#ff0000', left: '#ff0000' },
+      },
     ]);
   });
 
@@ -138,9 +140,9 @@ describe('edgeOps / presetOps author the simplest wire form', () => {
     const v = readBorder(reader({ type: 'text' }), P);
     const ops = edgeOps(P, v, 'bottom', { width: 2, color: '#123456', style: 'double' });
     expect(ops).toEqual([
-      { op: 'putValue', path: P, keys: ['style', 'borderWidth', 'bottom'], value: 2 },
-      { op: 'putValue', path: P, keys: ['style', 'borderColor', 'bottom'], value: '#123456' },
-      { op: 'putValue', path: P, keys: ['style', 'borderStyle', 'bottom'], value: 'double' },
+      { op: 'putValue', path: P, keys: ['style', 'borderWidth'], value: { bottom: 2 } },
+      { op: 'putValue', path: P, keys: ['style', 'borderColor'], value: { bottom: '#123456' } },
+      { op: 'putValue', path: P, keys: ['style', 'borderStyle'], value: { bottom: 'double' } },
     ]);
   });
 

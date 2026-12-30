@@ -19,30 +19,22 @@ const P = 'sections.body.items[3]';
 
 describe('switching to the bound form', () => {
   it('seeds `data:` with an empty key', () => {
-    expect(bindMarkOps(P, undefined, false)).toEqual([
-      { op: 'setScalar', path: P, keys: ['data', 'key'], value: '' },
+    expect(bindMarkOps(P, false)).toEqual([
+      { op: 'putValue', path: P, keys: ['data'], value: { key: '' } },
     ]);
-  });
-
-  it('replaces a `data:` no key can be written under', () => {
-    for (const data of [5, false, '', []]) {
-      expect(bindMarkOps(P, data, false)).toEqual([
-        { op: 'putValue', path: P, keys: ['data'], value: { key: '' } },
-      ]);
-    }
   });
 
   it('keeps the comment of a null `data:`', () => {
     const editor = Editor.create('t:\n  data: ~ # why\n  checked: true\n');
-    expect(editor.applyAll(bindMarkOps('t', editor.read('t.data'), true)).ok).toBe(true);
+    expect(editor.applyAll(bindMarkOps('t', true)).ok).toBe(true);
     expect(editor.text()).toBe('t:\n  data:\n    # why\n    key: ""\n');
   });
 
   it('drops `checked` in the SAME batch when the document carries it', () => {
     // One undo step, and the document is never in the shape the wire calls
     // mutually exclusive.
-    expect(bindMarkOps(P, undefined, true)).toEqual([
-      { op: 'setScalar', path: P, keys: ['data', 'key'], value: '' },
+    expect(bindMarkOps(P, true)).toEqual([
+      { op: 'putValue', path: P, keys: ['data'], value: { key: '' } },
       { op: 'removeKey', path: P, keys: ['checked'] },
     ]);
   });

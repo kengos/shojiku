@@ -27,7 +27,6 @@ import type { EditorController } from '../editor/useEditor';
 import { HelpHint } from '../help/HelpHint';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, SECTION_TITLE } from '../ui/chrome';
-import { readRecord } from '../wire/record';
 import { FieldPicker } from './FieldPicker';
 import { applyPanelOp } from './model';
 import type { PickerOption } from './pickerModel';
@@ -95,7 +94,7 @@ export function VisibilitySection({
         <button
           type="button"
           className={`${BTN_SM} ml-auto shrink-0`}
-          onClick={() => dispatch(addVisibleOp(path, readRecord(controller.read, path)?.visible))}
+          onClick={() => dispatch(addVisibleOp(path))}
         >
           {t('panel.visible.add')}
         </button>

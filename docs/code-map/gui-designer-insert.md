@@ -288,8 +288,7 @@ result LANDS:
   `Band` is `deny_unknown_fields`, and two of the three are
   load-bearing: without `items: []` an insert falls through to the body,
   without a positive `height` the band is not a canvas drop target),
-  `bandActivateOps` (over a null band the three keys one by one, so its
-  comments stay) and `activateBand`. Activation is IDEMPOTENT —
+  `bandActivateOps` and `activateBand`. Activation is IDEMPOTENT —
   absent: create then select; present: select only, authoring nothing
   and minting no undo step — which is what lets the menu row and the
   tree row be the same word in both states instead of appearing,

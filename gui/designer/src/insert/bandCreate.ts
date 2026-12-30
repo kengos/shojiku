@@ -66,33 +66,27 @@ export function bandExists(read: ReadFn, band: BandName): boolean {
   return read(bandPath(band)) != null;
 }
 
-const FRESH_BAND = { repeat: DEFAULT_BAND_REPEAT, height: DEFAULT_BAND_HEIGHT_PT, items: [] };
-
-/** The one op that creates a band the document lacks: exactly the three keys `Band` declares.
+/** The one op that creates a band: exactly the three keys `Band` declares.
  * `Band` is `deny_unknown_fields`, so a fourth key would be a parse error, and
  * two of these three are load-bearing rather than cosmetic — without
  * `items: []` an insert aimed at the band falls through to the body
  * (`resolveInsertTarget` needs the list to resolve into), and without a
  * positive `height` the band is not a canvas drop target. */
 export function bandCreateOp(band: BandName): Op {
-  return { op: 'putValue', keys: ['sections', band], value: FRESH_BAND };
+  return {
+    op: 'putValue',
+    keys: ['sections', band],
+    value: { repeat: DEFAULT_BAND_REPEAT, height: DEFAULT_BAND_HEIGHT_PT, items: [] },
+  };
 }
 
 /** What activating a band row does to the DOCUMENT: create it when it is
- * absent, and nothing at all when it is already there. Under a null the three
- * keys are written one by one, which keeps the comments there. The caller selects
+ * absent, and nothing at all when it is already there. The caller selects
  * `bandPath(band)` either way — that half is selection state, not a document
  * change, so re-activating a row that already has its band authors nothing and
  * mints no undo step. */
 export function bandActivateOps(read: ReadFn, band: BandName): readonly Op[] {
-  if (bandExists(read, band)) {
-    return [];
-  }
-  return read(bandPath(band)) === null
-    ? Object.entries(FRESH_BAND).map(
-        ([key, value]): Op => ({ op: 'putValue', keys: ['sections', band, key], value }),
-      )
-    : [bandCreateOp(band)];
+  return bandExists(read, band) ? [] : [bandCreateOp(band)];
 }
 
 /** Activating a band row, whole: author the band if it is missing, then select

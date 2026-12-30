@@ -154,7 +154,7 @@ describe('textMarkPresenceOps', () => {
       { op: 'putValue', path: PATH, keys: ['mark'], value: {} },
     ]);
     expect(textMarkPresenceOps(PATH, viewOf(start.none), 'bound')).toEqual([
-      { op: 'setScalar', path: PATH, keys: ['mark', 'data', 'key'], value: '' },
+      { op: 'putValue', path: PATH, keys: ['mark'], value: { data: { key: '' } } },
     ]);
   });
 

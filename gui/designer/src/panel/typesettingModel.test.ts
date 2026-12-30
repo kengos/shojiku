@@ -204,7 +204,7 @@ describe('what a pick authors', () => {
     });
   });
 
-  it('authors a digits token under an unset key, and keeps the comment of a null', () => {
+  it('keeps the comment of a null under a digits token', () => {
     const editor = Editor.create('t:\n  style:\n    textCombineUpright: ~ # c\n    color: red\n');
     expect(editor.apply(typesettingOp('t', 'textCombineUpright', '', 'digits3') as Op).ok).toBe(
       true,

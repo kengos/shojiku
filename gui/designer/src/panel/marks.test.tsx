@@ -136,7 +136,7 @@ describe('the presence control', () => {
       target: { value: 'bound' },
     });
     expect(controller.applyAll).toHaveBeenCalledWith([
-      { op: 'setScalar', path: PATH, keys: ['data', 'key'], value: '' },
+      { op: 'putValue', path: PATH, keys: ['data'], value: { key: '' } },
       { op: 'removeKey', path: PATH, keys: ['checked'] },
     ]);
   });

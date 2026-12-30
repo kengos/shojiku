@@ -39,11 +39,10 @@ function sideValue(text: string, side: EdgeSide, rules: EdgeRules): number | str
   return LENGTH.test(text) ? text : null;
 }
 
-/** The ops for a committed entry on one side. A map gets a leaf op, and so does
- * an unset key or a null, where the op makes the map; an all-sides number is
- * expanded into a map holding its value on the other sides; an unreadable value
- * is replaced by a one-side map. The other sides left unset read as 0 on the
- * wire, the value they already had.
+/** The ops for a committed entry on one side. A map gets a leaf op; an
+ * all-sides number is expanded into a map holding its value on the other
+ * sides; an unset key (or an unreadable one) becomes a one-side map, the other
+ * sides left unset — which the wire reads as 0, the value they already had.
  * Clearing the last authored side removes the key. `null` = no edit. */
 export function edgeSideOps(
   path: string,
@@ -79,7 +78,7 @@ export function edgeSideOps(
   if (value === null) {
     return null;
   }
-  if (view.mode !== 'uniform' && view.mode !== 'other') {
+  if (view.mode === 'perSide') {
     return [{ op: 'setScalar', path, keys: [...keys, side], value }];
   }
   const map: Record<string, number | string> = {};

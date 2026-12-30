@@ -35,11 +35,10 @@ export interface EdgeRules {
   readonly sides: readonly EdgeSide[];
 }
 
-/** `none`: unset. `null`: a key with no value, which a side is written under.
- * `uniform`: one number on every side. `perSide`: a map.
+/** `none`: unset. `uniform`: one number on every side. `perSide`: a map.
  * `other`: something a document can carry that neither form reads (a string,
  * a hostile value) — shown as unset, replaced by the next edit. */
-export type EdgeMode = 'none' | 'null' | 'uniform' | 'perSide' | 'other';
+export type EdgeMode = 'none' | 'uniform' | 'perSide' | 'other';
 
 export interface EdgeView {
   readonly mode: EdgeMode;
@@ -87,7 +86,7 @@ export function readEdge(node: unknown, key: EdgeKey): EdgeView {
     };
   }
   if (!isRecord(raw)) {
-    return { mode: raw === null ? 'null' : 'other', uniform: '', sides: EMPTY_SIDES };
+    return { mode: 'other', uniform: '', sides: EMPTY_SIDES };
   }
   const sides = {
     top: Object.hasOwn(raw, 'top') ? sideText(raw.top) : '',
@@ -116,9 +115,9 @@ export function unsetSide(key: EdgeKey, view: EdgeView, side: EdgeSide): string 
 }
 
 /** Whether ▲▼ can move the all-sides value: not while the sides differ, nor
- * over a null or a value the editor cannot read. */
+ * over a value the editor cannot read. */
 export function uniformSteppable(view: EdgeView): boolean {
-  return view.mode === 'none' || view.mode === 'uniform';
+  return view.mode !== 'perSide' && view.mode !== 'other';
 }
 
 /** Whether ▲▼ can move a value: unset, or an absolute length — a bare

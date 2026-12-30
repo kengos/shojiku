@@ -235,7 +235,7 @@ describe('FrameForm via CellPanel', () => {
         value: 0.5,
       });
       expect(controller.applyAll).toHaveBeenCalledWith([
-        { op: 'setScalar', path, keys: ['box', 'padding', 'top'], value: '2mm' },
+        { op: 'putValue', path, keys: ['box', 'padding'], value: { top: '2mm' } },
       ]);
       unmount();
     }

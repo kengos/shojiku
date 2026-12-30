@@ -3980,7 +3980,7 @@ describe('table style edits against the real engine (receipt-us)', () => {
     ];
     expect(editor.applyAll(style).ok).toBe(true);
     const entries = () => (editor.read(`${table}.row.conditionalStyles`) as unknown[]) ?? [];
-    expect(editor.apply(addRuleOp(table, [], editor.read(`${table}.row`))).ok).toBe(true);
+    expect(editor.apply(addRuleOp(table, [])).ok).toBe(true);
     const rule = `${table}.row.conditionalStyles[0]`;
     const ruleOps: Op[] = [
       { op: 'setScalar', path: rule, keys: ['when', 'key'], value: 'void' },
@@ -4016,7 +4016,7 @@ describe('table style edits against the real engine (receipt-us)', () => {
     const bodyItems = editor.read('sections.body.items') as readonly { type?: string }[];
     const table = `sections.body.items[${bodyItems.findIndex((item) => item?.type === 'table')}]`;
     const existing = (editor.read(`${table}.row.conditionalStyles`) as unknown[] | undefined) ?? [];
-    expect(editor.apply(addRuleOp(table, existing, editor.read(`${table}.row`))).ok).toBe(true);
+    expect(editor.apply(addRuleOp(table, existing)).ok).toBe(true);
     const rule = `${table}.row.conditionalStyles[${existing.length}]`;
     const ruleOps: Op[] = [
       { op: 'setScalar', path: rule, keys: ['when', 'key'], value: 'name' },

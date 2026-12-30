@@ -14,7 +14,6 @@
 import { useI18n } from '../i18n/context';
 import type { ChipContext } from '../text/chipContext';
 import { INPUT } from '../ui/chrome';
-import { readRecord } from '../wire/record';
 import { Field } from './fields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { MarkBindingFields } from './MarkBindingFields';
@@ -58,9 +57,7 @@ export function MarkSection({ props, chips }: MarkSectionProps) {
       return;
     }
     if (next === 'bound') {
-      controller.applyAll(
-        bindMarkOps(path, readRecord(controller.read, path)?.data, row.hasChecked),
-      );
+      controller.applyAll(bindMarkOps(path, row.hasChecked));
       return;
     }
     controller.applyAll(

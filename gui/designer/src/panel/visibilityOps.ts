@@ -2,8 +2,8 @@
 //
 // `visible:` is a MAP on the item, not a sequence, so every edit is a leaf
 // `setScalar`/`removeKey` under it — no index arithmetic and no whole-list
-// rewrite. Adding the binding is one too, except over a value that is neither a
-// map nor null, where an op under it is refused: there `putValue` replaces it.
+// rewrite. Adding the binding is the one exception: nothing exists to write
+// into, so `putValue` seeds the map.
 //
 // Two rules the wire enforces and this file honours: unset never serializes
 // (clearing `collapse` REMOVES the key rather than writing `false`), and a
@@ -11,18 +11,16 @@
 // control is yes/no, which cannot show the old field's `equals`, so a kept one
 // would be hidden AND still override the boolean read.
 
-import type { Op } from '@shojiku/designer-core';
+import type { Op, SnippetValue } from '@shojiku/designer-core';
 import { equalsLiteral } from './equalsLiteral';
 import { equalsGoesStale } from './rowConditionsModel';
 
 /** Adds a `visible:` binding with no field picked yet. The empty key is
  * HONEST — the engine reports it until a field is chosen — and matches how
- * the row-conditions editor seeds a blank rule. `visible` is the item's value
- * there now. */
-export function addVisibleOp(path: string, visible: unknown): Op {
-  return visible == null
-    ? { op: 'setScalar', path, keys: ['visible', 'key'], value: '' }
-    : { op: 'putValue', path, keys: ['visible'], value: { key: '' } };
+ * the row-conditions editor seeds a blank rule. */
+export function addVisibleOp(path: string): Op {
+  const blank: SnippetValue = { key: '' };
+  return { op: 'putValue', path, keys: ['visible'], value: blank };
 }
 
 /** Drops the whole binding, so the item draws unconditionally again. */
