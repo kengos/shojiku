@@ -78,6 +78,8 @@ describe('keyInitial', () => {
     ['EdgeMapRepr', 'right', 0],
     ['EdgeMapRepr', 'bottom', 0],
     ['EdgeMapRepr', 'left', 0],
+    ['BorderWidth', 'top', 0],
+    ['BorderColor', 'left', '#000000'],
     ['GridSpec', 'columns', 1],
     ['GridSpec', 'rows', 1],
     ['GridSpec', 'direction', 'row'],
@@ -126,6 +128,8 @@ describe('keyInitial', () => {
     ['a union named without its type', 'Item', 'cellPadding'],
     ['a type of a union told apart by other keys', 'BorderWidth.top', 'top'],
     ['a key', 'Item.table', 'nope'],
+    ['a key of no form of a union', 'BorderWidth', 'nope'],
+    ['a key only an object prototype has, in a form', 'BorderWidth', 'constructor'],
     ['a key only an object prototype has', 'Item.table', 'constructor'],
     ['a shape only an object prototype has', 'constructor', 'name'],
   ])('is undefined for %s the catalog does not have', (_, shape, key) => {
@@ -154,6 +158,14 @@ describe('keyBounds', () => {
       minimum: undefined,
       exclusiveMinimum: 0,
       maximum: 1000,
+    });
+  });
+
+  it('reads the range of a side of a per-side map', () => {
+    expect(keyBounds('BorderWidth', 'top')).toEqual({
+      minimum: 0,
+      exclusiveMinimum: undefined,
+      maximum: undefined,
     });
   });
 

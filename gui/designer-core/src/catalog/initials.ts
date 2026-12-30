@@ -3,7 +3,7 @@
 // places that start a style key somewhere other than its value in `Style`: an
 // item type and a text's circled `mark:`.
 
-import { type CatalogNode, defNode, defs, itemBranch } from './defs';
+import { type CatalogNode, defNode, defs, itemBranch, ownEntry } from './defs';
 import { boundsOf, type FieldBounds } from './fieldKinds';
 import { styleKeyFacts } from './style';
 
@@ -18,8 +18,18 @@ function shapeNode(shape: string): CatalogNode | undefined {
     : node?.oneOf?.find((branch) => branch.properties?.type?.const === type.join('.'));
 }
 
+/** The node of `key` in `shape`: one of its own keys, else a key of the one
+ * form of the shape that has it and no `type:` (a side of a per-side map). */
 function keyNode(shape: string, key: string): CatalogNode | undefined {
-  return shapeNode(shape)?.properties?.[key];
+  const node = shapeNode(shape);
+  return ownEntry(node?.properties, key) ?? formKeyNode(node?.oneOf ?? [], key);
+}
+
+function formKeyNode(forms: readonly CatalogNode[], key: string): CatalogNode | undefined {
+  return forms
+    .filter((form) => form.properties?.type?.const === undefined)
+    .map((form) => ownEntry(form.properties, key))
+    .find((node) => node !== undefined);
 }
 
 /** The value `key` of `shape` takes when nothing authors it, in its wire form;
