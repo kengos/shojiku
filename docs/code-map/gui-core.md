@@ -257,7 +257,8 @@ files and `e2e/` excluded, with NO waiver list.
     `Body.<type>`, and `key` one of its own keys or a key of its form with no
     `type:` (a side of `InsetSpec` or `BorderWidth`). A shape or a form that
     only refers to another (`PageMargin`, the map form of `EdgeSpec`) has the
-    keys of that one.
+    keys of that one. `statedAt(node, word)` is what a keyword says of a key's
+    value, on the key or on what it refers to.
   - `limits.ts` — the ranges and counts of any shape `keyNode.ts` finds:
     `keyBounds(shape, key)` (the range of a number, on the key or on what it
     refers to: `OptBox.padding` has `InsetSpec`'s), `keyLimit(shape, key)`
@@ -265,6 +266,8 @@ files and `e2e/` excluded, with NO waiver list.
     form's) and `maxCells(shape)` (`x-shojiku-max-cells`: the two keys whose
     product is held, and its maximum). What is inside a list or a map is not
     read. An unknown shape or key has no limit, never a throw.
+  - `units.ts` — `keyUnits(shape, key)`: the units a length at a key can be
+    written in (`x-shojiku-units`), empty where it takes none.
   - `initials.ts` — what an unset key means, for the same shapes:
     `keyInitial(shape, key)`; plus `surfaceInitial(surface, key)` (the value a style key starts at on any
     `StyleSurface`; internal to `catalog/`),
