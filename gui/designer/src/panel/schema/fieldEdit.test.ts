@@ -3,8 +3,9 @@
 // a typed or stepped numeric entry authors under the catalog's bounds.
 
 import { describe, expect, it } from 'vitest';
-import { inBounds, lengthEntry, numberEntry, steppedMeasure, textEntry } from './entries';
+import { inBounds, lengthEntry, numberEntry, textEntry } from './entries';
 import { fieldEditOp, isSet, sameValue, scalarText, setCount, valueAt } from './fieldEdit';
+import { steppedMeasure } from './measureStep';
 
 describe('the edited object', () => {
   it('reads own keys only, and counts a `~` as unset', () => {

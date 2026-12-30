@@ -3,11 +3,10 @@
 
 import { borderWidthBounds, capped } from './engineBounds';
 import { stepNumeral } from './model';
+import { stepOf } from './schema/steps';
 
 /** The thinnest pen: at 0 an edge click would draw nothing. */
 const MIN_PEN_PT = 0.5;
-
-const STEP_PT = 0.5;
 
 function penWidth(width: number): number {
   return capped(Math.max(MIN_PEN_PT, width), borderWidthBounds());
@@ -21,6 +20,6 @@ export function typedPenWidth(raw: string): number | null {
 
 /** The width one ▲▼ click sets; `null` where the step cannot move it. */
 export function steppedPenWidth(current: number, dir: 1 | -1): number | null {
-  const next = stepNumeral(String(current), dir * STEP_PT);
+  const next = stepNumeral(String(current), dir * stepOf('borderWidth'));
   return next === null ? null : penWidth(Number(next));
 }

@@ -413,7 +413,7 @@ read side, never the reverse.
     edge was clicked (`onEdge`); it knows nothing about ops.
   - `panel/BorderPen.tsx` — the pen row (width stepper / colour /
     line-style select) and the two line-style capability gates. The width a
-    typed entry or a ▲▼ click (0.5pt) sets is `panel/penWidth.ts`'s. Editor
+    typed entry or a ▲▼ click sets is `panel/penWidth.ts`'s. Editor
     state only — nothing here writes the document. All three columns are
     top-aligned and take the SAME `FIELD_LABEL`: the row used to bottom-align
     them while only the stepper carried its own `mb-2`, and only the stepper's
@@ -2450,15 +2450,23 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   own save. Also the reads every field shares: `valueAt` (own keys only),
   `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
   first changed-guard of `fieldChange`.
-- `schema/entries.ts` — what a typed or stepped numeric entry authors under
+- `schema/entries.ts` — what a typed numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
   numeral → number, an absolute length as typed, out of bounds → `null`, an
   `em` / `rem` length within the length cap as typed (`isFontRelativeLength`,
   `canvas/lengths.ts`), any other text `null` — `%` included: the
   catalog cannot say which keys take it, and `letterSpacing` fails the
   template at parse, so an authored `borderRadius: 50%` is read-only here),
-  `numberEntry` (both write `-0` as `0`), `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over a text it cannot read),
+  `numberEntry` (both write `-0` as `0`),
   `textEntry` (empty removes). `null` = refused, write nothing.
+- `schema/steps.ts` (pure) — `stepOf(key)`, how far one ▲▼ click moves a style
+  key (1 for a key not listed): the one table the border pen, the letter
+  spacing, the size and line height rows read. `opacity` has its own
+  (`textLookOps.OPACITY_STEP`).
+- `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
+  number: `measureStep` (where it starts and what it leaves in the field) over
+  `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over a
+  text it cannot read).
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
   section: `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in

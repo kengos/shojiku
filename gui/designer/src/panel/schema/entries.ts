@@ -1,13 +1,10 @@
-// What a typed entry or a ▲▼ click authors on a numeric field, held to the
-// bounds the catalog states for the key. An entry the field refuses returns
-// `null` and writes nothing (the input then reseeds to the document's value);
-// an empty one returns `undefined`, which removes the key.
+// What a typed entry authors on a numeric field, held to the bounds the catalog
+// states for the key. An entry the field refuses returns `null` and writes
+// nothing (the input then reseeds to the document's value); an empty one
+// returns `undefined`, which removes the key.
 
 import type { FieldBounds } from '@shojiku/designer-core';
-import { isFontRelativeLength, readLength, stepLength } from '../../canvas/lengths';
-
-/** One ▲▼ click moves a length or a number by one (pt for a length). */
-const STEP = 1;
+import { isFontRelativeLength, readLength } from '../../canvas/lengths';
 
 /** Whether `pt` lies inside the bounds. */
 export function inBounds(pt: number, bounds: FieldBounds): boolean {
@@ -52,21 +49,6 @@ export function numberEntry(raw: string, bounds: FieldBounds): number | null | u
   }
   const value = Number(text);
   return Number.isFinite(value) && inBounds(value, bounds) ? unsigned(value) : null;
-}
-
-/** The value one ▲▼ click in `dir` authors over the shown length or number,
- * keeping its unit; `null` when the shown text cannot be stepped (empty, a
- * relative unit) or the step would leave the bounds. */
-export function steppedMeasure(
-  shown: string,
-  dir: 1 | -1,
-  bounds: FieldBounds,
-): number | string | null {
-  const length = readLength(shown);
-  if (length === null || !inBounds(length.pt + dir * STEP, bounds)) {
-    return null;
-  }
-  return stepLength(shown, dir, STEP);
 }
 
 /** A typed text: empty removes the key, anything else is written as typed. */
