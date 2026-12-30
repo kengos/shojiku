@@ -4,9 +4,11 @@
 // of host consume it: a LIVE host turns each edit into one op at once
 // (`fieldEditOp`), a DRAFT host (the named-style form) keeps the value until
 // its own save. Also the reads every field shares: whether the object holds a
-// key, the value as an input's text, and whether an edit would change anything.
+// key, the value as an input's text, whether an edit would change anything, and
+// the keys of a part of a node (`partValues`).
 
 import type { Op, SnippetValue } from '@shojiku/designer-core';
+import { isRecord } from '../../wire/record';
 
 /** One committed field: the keys under the edited object, and the wire value
  * to author there — `undefined` removes the key. */
@@ -72,4 +74,20 @@ export function fieldEditOp(
   return typeof edit.value === 'object'
     ? { op: 'putValue', path, keys, value: edit.value }
     : { op: 'setScalar', path, keys, value: edit.value };
+}
+
+/** The keys of the part of a node that `base` leads to, such as a table's `row`;
+ * `node` is that node as read. An absent part is empty, and so is one written as
+ * `~`: the ops write under both. `undefined` where the value there is no map:
+ * nothing can be written into it. */
+export function partValues(node: FieldValues, base: readonly string[]): FieldValues | undefined {
+  let values = node;
+  for (const key of base) {
+    const value = valueAt(values, key) ?? {};
+    if (!isRecord(value)) {
+      return undefined;
+    }
+    values = value;
+  }
+  return values;
 }

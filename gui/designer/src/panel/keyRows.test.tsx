@@ -165,6 +165,54 @@ describe('a key the engine adds to a part of a table', () => {
     expect(doc()).toBe(table(', row: { shade: soft }'));
   });
 
+  it.each(PARTS)('writes into a %s that is `~`, in one step', (part, shape, title) => {
+    addCatalogKey([shape], 'shade', SHADE);
+    const text = table(`, ${part}: ~`);
+    render(<Panel text={text} />);
+    press(/^Rows and cells/);
+    press(title);
+    fireEvent.change(screen.getByLabelText('shade'), { target: { value: 'hard' } });
+    expect(doc()).toBe(table(`, ${part}: { shade: hard }`));
+    press('undo');
+    expect(doc()).toBe(text);
+  });
+
+  it.each(PARTS)('keeps the comment of a %s written as `~`', (part, shape, title) => {
+    addCatalogKey([shape], 'shade', SHADE);
+    const block = (value: string) =>
+      `sections:
+  body:
+    type: flow
+    items:
+      - type: table
+        data: { key: rows }
+        columns: [ { label: A } ]
+        ${part}:${value}
+`;
+    render(<Panel text={block(' ~ # keep me')} />);
+    press(/^Rows and cells/);
+    press(title);
+    fireEvent.change(screen.getByLabelText('shade'), { target: { value: 'hard' } });
+    expect(doc()).toBe(
+      block(`
+          # keep me
+          shade: hard`),
+    );
+  });
+
+  it.each(PARTS)(
+    'has no row for a %s that is no map, which could not be written',
+    (part, shape) => {
+      addCatalogKey([shape], 'shade', SHADE);
+      for (const value of ['5', '[ { shade: soft } ]']) {
+        const { unmount } = render(<Panel text={table(`, ${part}: ${value}`)} />);
+        press(/^Rows and cells/);
+        expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
+        unmount();
+      }
+    },
+  );
+
   it('keeps the other keys of the part, and gives the focus to the section', () => {
     addCatalogKey(['RowSpec'], 'shade', { ...SHADE, 'x-shojiku-capability': 'row.shade' });
     render(<Panel text={table(', row: { height: 20, shade: soft }')} capabilities={['table']} />);

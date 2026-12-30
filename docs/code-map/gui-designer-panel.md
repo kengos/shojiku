@@ -2451,7 +2451,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   section reports. Two host kinds consume it: a LIVE host makes one op of
   each (`fieldEditOp`: removal / `setScalar` for a scalar, which keeps the
   node's comments / `putValue` for a map), a DRAFT host keeps it until its
-  own save. Also the reads every field shares: `valueAt` (own keys only),
+  own save. `partValues(node, base)` → `FieldValues | undefined`: the keys of a
+  part of a node (a table's `row`); a `~` reads as empty, any other value that is
+  no map has no part. Also the reads every field shares: `valueAt` (own keys only),
   `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
   first changed-guard of `fieldChange`.
 - `schema/entries.ts` — what a typed numeric entry authors under
@@ -2568,7 +2570,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `{ surface, path, base }`, `base` the keys from the node down to the object
   (`['row']` under a table). With `section`, the rows of that section; without
   it, the keys in neither table of `keyPlaces`, in a `SchemaDisclosure`. One op
-  per edit (`fieldEditOp`). `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
+  per edit (`fieldEditOp`); no row where the object is written as something other
+  than a map or `~`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by
   the content tab of an image (`fit`), a QR code (`errorCorrection`) and a page
   number (`format`).

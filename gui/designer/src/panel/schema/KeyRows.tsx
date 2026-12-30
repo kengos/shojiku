@@ -11,10 +11,9 @@ import {
 } from '@shojiku/designer-core';
 import type { EditorController } from '../../editor/useEditor';
 import { useI18n } from '../../i18n/context';
-import { record } from '../../wire/record';
 import { applyPanelOp } from '../model';
 import { COMPOSITES } from './composites';
-import { type FieldEdit, type FieldValues, fieldEditOp, valueAt } from './fieldEdit';
+import { type FieldEdit, type FieldValues, fieldEditOp, partValues } from './fieldEdit';
 import { offeredFields } from './fieldOffer';
 import { ownEditorKeys, sectionKeys, wideRow } from './keyPlaces';
 import { helpOf, noteOf } from './keyWords';
@@ -51,10 +50,10 @@ export function KeyRows({
   const { surface, path, base } = target;
   const shape = surfaceShape(surface);
   // The panel draws only for a path that reads as a map (`readItemView`).
-  const values = base.reduce<FieldValues>(
-    (node, key) => record(valueAt(node, key)) ?? {},
-    controller.read(path) as FieldValues,
-  );
+  const values = partValues(controller.read(path) as FieldValues, base);
+  if (values === undefined) {
+    return null;
+  }
   const offered = offeredFields({
     fields: surfaceFields(surface, COMPOSITES),
     own: values,

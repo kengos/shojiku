@@ -4,7 +4,15 @@
 
 import { describe, expect, it } from 'vitest';
 import { countEntry, inBounds, lengthEntry, numberEntry, textEntry } from './entries';
-import { fieldEditOp, isSet, sameValue, scalarText, setCount, valueAt } from './fieldEdit';
+import {
+  fieldEditOp,
+  isSet,
+  partValues,
+  sameValue,
+  scalarText,
+  setCount,
+  valueAt,
+} from './fieldEdit';
 
 describe('the edited object', () => {
   it('reads own keys only, and counts a `~` as unset', () => {
@@ -65,6 +73,27 @@ describe('fieldEditOp', () => {
       keys: ['defaults', 'style', 'textCombineUpright'],
       value: { digits: 2 },
     });
+  });
+});
+
+describe('partValues', () => {
+  it('reads the map at the base keys, and the node itself at none', () => {
+    const node = { row: { height: 9 } };
+    expect(partValues(node, [])).toBe(node);
+    expect(partValues(node, ['row'])).toBe(node.row);
+  });
+
+  it('reads an absent part as empty', () => {
+    expect(partValues({}, ['a', 'constructor'])).toEqual({});
+  });
+
+  it.each([[['a']], [['a', 'b']]])('reads a `~` on the way to %j as empty', (base) => {
+    expect(partValues({ a: null }, base)).toEqual({});
+  });
+
+  it('has no part where a value that is no map is in the way', () => {
+    expect(partValues({ a: 5 }, ['a'])).toBeUndefined();
+    expect(partValues({ a: [] }, ['a', 'b'])).toBeUndefined();
   });
 });
 
