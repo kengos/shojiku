@@ -167,6 +167,7 @@ describe('the keys of a style that is on no item', () => {
     ['a column of text', { kind: 'columnStyle', content: 'text' }, HEADER],
     ['a column of QR codes', { kind: 'columnStyle', content: 'qr_code' }, MEDIA],
     ['a column of images', { kind: 'columnStyle', content: 'image' }, MEDIA],
+    ['a column of a type without a rule', { kind: 'columnStyle', content: 'constructor' }, HEADER],
     ['a column of cells', { kind: 'columnStyle', content: 'cell' }, [...TEXT, ...FACE, ...TURNED]],
   ];
 

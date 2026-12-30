@@ -2,7 +2,7 @@
 // which keys it takes there: the shape that defines the keys, and the nodes
 // whose keywords narrow them.
 
-import { type CatalogNode, defs, itemBranch, type ObjectNode } from './defs';
+import { type CatalogNode, defs, itemBranch, type ObjectNode, ownEntry } from './defs';
 
 /** Where a `style:` is written:
  * - `style`: a named style (`styles.<name>`); `defaultsStyle`: `defaults.style`;
@@ -11,7 +11,8 @@ import { type CatalogNode, defs, itemBranch, type ObjectNode } from './defs';
  * - `markStyle`: the circle around a text; `lineStyle`: a line, whose style is a
  *   shape of its own; `spanStyle`: one span of a text;
  * - `tableStyle`: a part of a table, where `rule` is one conditional style;
- * - `columnStyle`: a table column, by what its body cells hold. */
+ * - `columnStyle`: a table column, by what its body cells hold: a value of its
+ *   `type`, or `cell`. */
 export type StyleSurface =
   | { readonly kind: 'style' }
   | { readonly kind: 'defaultsStyle' }
@@ -24,7 +25,7 @@ export type StyleSurface =
       readonly kind: 'tableStyle';
       readonly place: 'header' | 'group' | 'row' | 'alternateRow' | 'rule';
     }
-  | { readonly kind: 'columnStyle'; readonly content: 'text' | 'qr_code' | 'image' | 'cell' };
+  | { readonly kind: 'columnStyle'; readonly content: string };
 
 /** The shape that defines the keys of a `style:` on `surface`. */
 export function styleShape(surface: StyleSurface): ObjectNode {
@@ -80,17 +81,11 @@ function tablePartNode(place: Extract<StyleSurface, { kind: 'tableStyle' }>['pla
   }
 }
 
-function columnNode(
-  content: Extract<StyleSurface, { kind: 'columnStyle' }>['content'],
-): CatalogNode {
-  const { properties } = defs().Column;
-  switch (content) {
-    case 'text':
-      return properties.style;
-    case 'cell':
-      return properties.cell;
-    case 'qr_code':
-    case 'image':
-      return properties.type['x-shojiku-style-when'][content];
+/** A `type` the catalog says nothing more of takes the style as a column does. */
+function columnNode(content: string): CatalogNode {
+  const { style, cell, type } = defs().Column.properties;
+  if (content === 'cell') {
+    return cell;
   }
+  return ownEntry(type['x-shojiku-style-when'], content) ?? style;
 }

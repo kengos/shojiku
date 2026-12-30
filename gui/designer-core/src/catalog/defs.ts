@@ -105,7 +105,7 @@ interface Defs {
   readonly Column: StyledShape<'style' | 'cell'> & {
     readonly properties: {
       readonly type: {
-        readonly 'x-shojiku-style-when': Readonly<Record<'qr_code' | 'image', CatalogNode>>;
+        readonly 'x-shojiku-style-when': Readonly<Record<string, CatalogNode>>;
       };
     };
   };
