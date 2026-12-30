@@ -14,6 +14,7 @@ describe('public surface', () => {
     expect(typeof core.toYamlPath).toBe('function');
     expect(typeof core.surfaceKeys).toBe('function');
     expect(typeof core.surfaceFields).toBe('function');
+    expect(typeof core.surfaceShape).toBe('function');
     expect(core.MAX_HISTORY).toBeGreaterThan(0);
     expect(core.MAX_BATCH_OPS).toBeGreaterThan(0);
     expect(core.MAX_KEY_DEPTH).toBeGreaterThan(0);

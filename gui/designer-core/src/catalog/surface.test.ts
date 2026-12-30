@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { styleKeys } from './style';
 import type { StyleSurface } from './styleSurface';
-import { surfaceFields, surfaceKeys } from './surface';
+import { surfaceFields, surfaceKeys, surfaceShape } from './surface';
 
 // Over the REAL committed catalog. The lists below hold the keys the engine has
 // had so far: one it drops, renames or moves to another surface fails here, and
@@ -72,6 +72,15 @@ describe('surfaceKeys', () => {
     const structural = ['type', 'id', 'box', 'style', 'styleNames', 'visible', 'data'];
     expect(list.filter((key) => structural.includes(key))).toEqual([]);
     expect(surfaceKeys({ kind: 'item', type: 'nope' })).toEqual([]);
+  });
+
+  it('lists every key of a shape by its name', () => {
+    expect(surfaceKeys({ kind: 'shape', shape: 'TableHeaderSpec' })).toEqual(
+      expect.arrayContaining(['height', 'style', 'styleNames', 'visuallyHidden']),
+    );
+    expect(surfaceKeys({ kind: 'shape', shape: 'Item.list' })).toContain('box');
+    expect(surfaceKeys({ kind: 'shape', shape: 'Nope' })).toEqual([]);
+    expect(surfaceKeys({ kind: 'shape', shape: 'ImageFit' })).toEqual([]);
   });
 });
 
@@ -286,5 +295,32 @@ describe('surfaceFields', () => {
       below: [],
     });
     expect(surfaceFields({ kind: 'item', type: 'nope' }, COMPOSITES)).toEqual([]);
+  });
+
+  it('carries the same of each key of a shape', () => {
+    const header = surfaceFields({ kind: 'shape', shape: 'TableHeaderSpec' }, COMPOSITES);
+    expect(header.find((field) => field.key === 'visuallyHidden')).toEqual({
+      key: 'visuallyHidden',
+      spec: { kind: 'boolean' },
+      needs: ['table.header.visuallyHidden'],
+      required: false,
+      initial: false,
+      condition: undefined,
+      inert: [],
+      below: [],
+    });
+    expect(surfaceFields({ kind: 'shape', shape: 'ImageFit' }, COMPOSITES)).toEqual([]);
+  });
+});
+
+describe('surfaceShape', () => {
+  it.each([
+    [{ kind: 'style' }, 'Style'],
+    [{ kind: 'itemStyle', type: 'text' }, 'Style'],
+    [{ kind: 'lineStyle' }, 'LineStyle'],
+    [{ kind: 'item', type: 'table' }, 'Item.table'],
+    [{ kind: 'shape', shape: 'RowSpec' }, 'RowSpec'],
+  ] as const)('names the shape of %o', (surface, shape) => {
+    expect(surfaceShape(surface)).toBe(shape);
   });
 });
