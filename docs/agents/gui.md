@@ -891,43 +891,45 @@ fill, border), which a table column's `cell:` shares.
 **Every style control shows the cascade-EFFECTIVE value** (decided design
 for the toggle-state-vs-effective-style question), the toolbar first and
 now the table's band and per-column style editors too: B/I/align/family/
-size/color reflect what the item actually renders with — own style →
-named styles (later wins) → ancestors (inherited keys) → `defaults.style`
-→ the engine floor — resolved GUI-side over the document by
-`toolbar/cascade.ts` + `toolbar/effective.ts` (layer gathering and
-per-key resolution — a bounded mirror of the engine cascade; swap the
-pair out if inspect ever carries resolved style), with a "from style
-『name』 / inherited / from defaults" note: a tooltip in the toolbar, a line
-under the control in the panel. The
-ancestor layers of an item are, nearest first: each `container` it sits in,
-a repeat's `cell`, a card's `item` and, inside a table column's `cell`, that
-cell, the column, the row band and the table. A table COLUMN sits on the row band and then the table, a table's own header/body BANDS sit
-directly on the table, and a row-CONDITION rule sits on the body band — the
-engine's arrangement, composed rather than looked up because `header`/`row`
-are map keys with no structural path. `alternateStyle` (the zebra) is
-deliberately in none of these stacks, and a row-condition rule is in no
-stack but its own card's: each applies to some rows only, and a control
+size/color reflect what the item actually renders with. The place's own
+style comes first, then its named styles (later wins), then the layers the
+engine reads next. **Which layers those are, and in what order, is the
+engine's to say**: the key catalog lists them for each surface and key
+(`x-shojiku-style-below`, [engine.md](engine.md)), and the Designer reads the
+list and holds no order of its own. What the Designer knows is where in a
+document each name of the list is (`toolbar/cascade.ts`): `outer` is what a node
+sits in, nearest first — each `container`, a repeat's `cell`, a card's
+`item` and, inside a table column's `cell`, that cell, the column, the row
+band and the table —, `header`, `row` and `table` are those parts of the
+table, `defaults` is `defaults.style`. A name it does not know stops the
+search, and the control shows no value and no source rather than a wrong one.
+Under the last layer is what the engine starts the key at.
+`toolbar/effective.ts` resolves one key over that; both go if inspect ever
+carries resolved style. Where a value comes from is said beside it — the
+style "name", the header row, the body rows, the table, the level above, the
+document defaults — as a tooltip in the toolbar and a line under the control in
+the panel. `alternateStyle` (the zebra) is in no list, and a row-condition rule
+is in none but its own card's: each applies to some rows only, and a control
 shows one value. On a striped row, or one a rule matches, the page can
 therefore differ from the value a field shows for the column or for an item
 in its cell.
+**One place can have two values.** While a column sets nothing itself, its
+cells follow the body rows and its label the header row. The control shows the
+cells' value, and a `?` beside an alignment says what the label becomes where
+that is another one. A QR code or image column centres its cells, so its
+alignment is the label's alone and shows the header row's. So does the vertical
+alignment of a column with a `cell:`, which places its own items.
 A control that shows a cascaded value must author over one, so the ops are
 shared rather than reimplemented per surface (`toolbar/wire.ts`, keyed by a
 full key path): toggling toward a state the below-own cascade already
 yields just REMOVES the own key; `normal` (or an explicit alignment) is
 authored ONLY as a cascade override — nothing restates engine defaults into
-the wire. **A non-inherited property gets no cascade display from an ANCESTOR
-layer.** A table cell looks like it carries its row band's
-`backgroundColor` because the row band PAINTS beneath it; that is paint
-order, and reporting it as a cascade would offer a revert that reverts
-nothing. A named style is not an ancestor, so a `backgroundColor` arriving
-through `styleNames` IS document-made and does earn its source line.
-**One real cascade of a non-inherited property is known and not yet
-shown**: `apply_row_conditions` overlays a matching row-condition rule onto
-the already-resolved row style instead of starting from the initial values,
-so a body band's `backgroundColor` survives into the rule and paints the
-matching rows, while the rule card's swatch reads blank. Expressing it needs
-a per-context inherited-key set that also stops after the first ancestor —
-a design question, not a wiring one.
+the wire. **Paint order is not a cascade.** A table cell looks like it carries
+its row band's `backgroundColor` because the row band PAINTS beneath it; the catalog
+lists no layer for it, so the column shows none, and a revert that reverts
+nothing is not offered. A `backgroundColor` arriving through `styleNames` is
+the column's own and earns its source line. A row-condition rule does start
+from the body rows' computed style, so its card shows their background.
 
 The **border editor + swatch pickers** shipped (gdoc/Excel-style): an
 Excel-style diagram whose four edges are click targets, plus a
@@ -1226,7 +1228,7 @@ Decisions made and recorded here:
   `pageHitAt` and nests `paletteDrag: PaletteDragHandlers` inside
   itself. The construction idiom is the `<X>Options` → `<X>` hook pair
   (`useDocViews(options: DocViewsOptions): DocViews`), the React-shaped
-  `cascadeContext(args) → CascadeContext` (`toolbar/cascade.ts`: a
+  `cascadeFor(read, target, options) → CascadeContext` (`toolbar/cascade.ts`: a
   builder gathers the layers ONCE, the resolvers take it first).
   **Where the rule bites**: a component whose inputs span more than one
   concern, or a hook returning several related values. A leaf
@@ -1408,7 +1410,8 @@ map ([gui-designer](../code-map/gui-designer.md) /
   an unset control shows the RESOLVED value itself — a placeholder, an unset
   row such as "Regular (not set)", a swatch with its colour in words — and one
   line under it names only the place in the document that made that value
-  (style "name" / the level above / document defaults), which for a style and
+  (style "name" / the header row / the body rows / the table / the level above /
+  document defaults), which for a style and
   the defaults is a link into the document-settings view. A value the ENGINE
   starts at has no such place, so no source is named, and it is never said to
   come from the document defaults; an item's text colour and its underline

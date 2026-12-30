@@ -1,17 +1,11 @@
-// Cascade-EFFECTIVE style resolution for the format toolbar: what the
-// selected item actually renders with, not just its own `style` keys — so a
-// title bolded via its named style shows B pressed (with a "from style" hint)
-// instead of lying unpressed. A bounded GUI-side mirror of the engine cascade
-// (docs/engine/style.md, low → high): engine default ← inherited ancestor ←
-// named styles in listed order (later wins) ← inline style. The ancestors are the
-// own+named styles of what the item sits in, nearest first: `container` items, a
-// repeat's `cell`, a card's `item` and, inside a table column's `cell`, that cell,
-// the column, the table's `row` and the table. The ancestors and `defaults.style`
-// apply to inherited properties only. If the inspect wire ever carries resolved
-// style, this walk is the code to delete.
+// The value one style key is in effect with at a place of the document: what the
+// page is drawn with, not just the place's own `style`, so a title that is bold
+// through its named style shows B pressed (with where that comes from) instead of
+// unpressed.
 //
-// The layers themselves are gathered by `toolbar/cascade`; this module is the
-// per-key RESOLUTION over them.
+// `toolbar/cascade` reads the layers, in the order the engine's key catalog gives;
+// this module resolves one key over them and says where the value comes from. If
+// the inspect wire ever carries resolved style, the two are the code to delete.
 //
 // Ops stay minimal-wire: the toolbar's builders (toolbar/model) consult the
 // `cascade` value (effective EXCLUDING the own layer) so toggling authors an

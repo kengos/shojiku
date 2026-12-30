@@ -84,33 +84,44 @@ tooltip replaces it — gated by `ui/chromeConvention.test.ts`).
 
 ## Format toolbar
 
-The cascade mirror is TWO files — layer gathering (`cascade.ts`) and
-per-key resolution (`effective.ts`); both go if inspect ever carries
-resolved style.
+The order of the layers is the key catalog's (`styleKeyBelow`); these files know
+where in a document each layer is. They go if inspect ever carries resolved
+style.
 
-- `toolbar/cascade.ts` — the cascade LAYERS below one item, read ONCE:
-  `cascadeContext(read, path, floor?)` → `CascadeContext` (item,
-  registry, defaults, ancestors, floor; every layer read try/caught and
-  narrowed). The ancestors come from ONE walk outward from the selected node,
-  a path segment at a time: a `container` item, a frame (`frameOf` in
-  `panel/frameModel.ts`: a repeat's `cell`, a card's `item`, a column's
-  `cell`) and a table column are each a layer, and a column adds the table's
-  `row` and the table after itself; the selected node is not its own ancestor.
+- `toolbar/cascade.ts` — the layers below one place that writes a style, read
+  ONCE: `cascadeFor(read, target, {floor, capabilities})` → `CascadeContext`
+  (`target` is `panel/schema/styleTarget.ts`'s answer; every read guarded).
+  `layers` maps each layer NAME of the catalog to its nodes in the document.
+  `belowOwn(ctx, {key, below})` → one `BelowValue` for each part of the place
+  (`part`, `raw`, `from`, `styleName`): the named styles first, then the
+  catalog's layers in its order, without one whose capability the engine lacks.
+  A name not in `layers` ends the search as `unknown`. `cascade.test.ts` checks
+  that every name in the schema but `textItem` is known.
+- `toolbar/outerLayers.ts` — `outerLayers(read, path)`, the `outer` layer: ONE
+  walk outward from a node, a path segment at a time. A `container` item, a
+  frame (`frameOf` in `panel/frameModel.ts`: a repeat's `cell`, a card's `item`,
+  a column's `cell`) and a table column are each a layer, and a column adds the
+  table's `row` and the table after itself; the node is not its own ancestor.
   The engine's order is pinned with the same sizes in
-  `engine/layout/tests/e2e/table/container_cell/styles.rs`. `styleValue(key, raw)` is the one per-layer value reader: a key
-  whose wire form can be a MAP (`textCombineUpright: { digits: N }`) reads
-  through its codec, every other key through `display`.
+  `engine/layout/tests/e2e/table/container_cell/styles.rs`.
+- `toolbar/styledNode.ts` — `StyledNode`, the `style` + `styleNames` of one
+  place, and the ONE look-up of a key there: `ownValue`, `namedValue` (later
+  names win, own properties of the registry only), `levelValue` (both), `isSet`,
+  and `styleValue(key, raw)`, the display text of a raw value: a key whose wire
+  form can be a MAP (`textCombineUpright: { digits: N }`) reads through its
+  codec, every other key through `display`.
 - `toolbar/effective.ts` — cascade-EFFECTIVE resolution over a prepared
-  context — the ONE mirror the toolbar AND the panel's decoration tab consume:
+  context — the ONE mirror the toolbar AND the panel consume:
   `effectiveValueIn(ctx, key)` / `effectiveStyles(…)` → per key
   `{value, cascade, own, origin, styleName, cascadeOrigin, cascadeStyleName}`
-  (`cascade` and its two are what removing the own value leaves); the
-  engine-default floor
-  (`buildStyleFloor`) sits below `defaults.style` for inherited keys. A
-  bounded GUI-side mirror of the engine cascade (docs/engine/style.md).
+  (`cascade` and its two are what removing the own value leaves), and
+  `partsBelow(ctx, key)` → the same three for every part. A key the surface does
+  not take has nothing below; a value in the key's `inertValues` counts as the
+  floor's (`buildStyleFloor`), which lies under `defaults.style`.
 - `toolbar/wire.ts` — the minimal-wire DECISIONS every cascade-aware control
   authors through, keyed by a full `keys` array rather than a style key:
-  `toggleWire` / `alignWire` / `comboWire` (+ `alignedValue`). Array-keyed
+  `toggleWire` / `alignWire` / `comboWire` (+ `alignedValue`, and
+  `shownAlign`, the segment that is pressed). Array-keyed
   because a table BAND's properties do not live at `style.*` — the header row's
   sit at `header.style.*`, the body row's at `row.style.*` — so the toolbar and
   the band/column editors share ONE copy of the rule instead of two. Never

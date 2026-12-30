@@ -1058,11 +1058,14 @@ presence is not a text binding.
   passes when the matcher accepts everything.
 - `panel/valueInEffect.ts` (pure) — `valueInEffect(effective, initial)` →
   `{ value, source }`: what removing the item's own value leaves, and the place in
-  the document that made it (`style` with its name / `container` / `document`;
-  `null` for a value of the engine); `sourceOf(effective)` is the place alone.
+  the document that made it (`style` with its name / `header` / `row` / `table` /
+  `container` / `document`; `null` for a value of the engine or one that cannot
+  be told); `sourceOf(effective)` is the place alone; `cascadeOr` / `withInitial`
+  put the engine's initial value under a resolved one. `panel/sourceName.ts` is
+  the place in words, shared with the toolbar's tooltip.
   `panel/SourceLine.tsx` draws the source: a
   button to the document settings for a style and the defaults
-  (`DefaultsSection`, `hooks/useDocViews.ts`), text for a container.
+  (`DefaultsSection`, `hooks/useDocViews.ts`), text for the others.
   `panel/UnsetNote.tsx` — what is said under an unset field: the placeholder's
   value as a hidden description (not every screen reader reads a placeholder)
   and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say, `hasVisibleNote`
@@ -1242,6 +1245,7 @@ presence is not a text binding.
   the key catalog: `engineDefault(key, type?)` (the root initial value, or the
   item type's own: a table's middle-aligned cells, a form mark's 1 pt outline, a
   char_grid's ruling; designer-core's `itemStyleInitial` decides which),
+  `surfaceDefault(surface, key)` (the same for any place a style is written),
   `engineStyleDefaults()` (every inherited field but the
   host-derived `fontFamily`) and `buildStyleFloor`. A control that writes
   nothing for the default asks it too (`toolbar/wire`'s alignments, the border
@@ -1279,15 +1283,10 @@ presence is not a text binding.
   takes: `mostItems`, `mostCharacters` and `mostCells` (`Infinity` where the
   catalog states none). `engineLimits.test.tsx` changes one limit of the catalog
   at a time and types at it in every editor that holds a value to one.
-- `panel/charGridText.ts` (pure) — a char_grid's text-row reads:
-  `ownLayersContext` (the cascade context without ancestors, `defaults.style`
-  or the floor — an unset own-layer row shows no hint, since the hint would
-  name the document defaults as its source), `charGridContextFor` (routes the keys
-  the catalog's `notInherited` names, size and alignment, through it),
-  `charGridCombineHint` (no hint for an inherited value in the grid's
-  `inertValues`), `charGridVertical` (the grid's own `writingMode`
-  field). `styleLabels.verticalOptionLabel` names `textAlign` top/middle/bottom
-  for a vertical grid.
+- `panel/charGridText.ts` (pure) — `charGridVertical` (the grid's own
+  `writingMode` field). `styleLabels.verticalOptionLabel` names `textAlign`
+  top/middle/bottom for a vertical grid. What a grid inherits is the catalog's
+  order alone.
 - `panel/typographyOps.ts` (pure) — what the size and line height fields write:
   `typographyOp` / `typographyStepOp` (an item's own rows), `bandSizeStepOp` (a
   table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
@@ -1678,7 +1677,7 @@ presence is not a text binding.
   image item with a 100%×100% box, since a box-less one draws nothing — in a
   frame from `panel/carriedCellFrame.ts` (pure): `box.padding` = the table's
   `cellPadding` (4 when unset) and `box.justifyContent` = the column's
-  effective vertical alignment through `tableValignIn`, the two things a
+  effective vertical alignment through `toolbar/cascade`, the two things a
   container cell does not get from the table; out of
   one, `cellSummary` (top-level count + types, the first bound item
   depth-first, bounded in depth and nodes) lends its binding back. Removals
@@ -1743,12 +1742,13 @@ presence is not a text binding.
   column's NAME (`ItemIdField` — a column `id` is one box-index placement per
   cell and a host asset policy's key for its dynamic images), width
   (scope via `bindingScopeFor`), then the column's OWN cell style — the same
-  `TableBandFields` at `columns[n].style`, over `cascadeContext(read, path,
-  floor)` (a column has a path, so its row band and table come for free), which
+  `TableBandFields` at `columns[n].style`, over `cascadeFor`, which
   is how a money column becomes right-aligned. On a QR code or image column
   the band drops its type controls (`BandFieldsHost.typography: false` —
   nothing there carries text) and the hint says the content is centred. It says so: a column's `textAlign`/`verticalAlign` also wins
-  for that column's own header LABEL over the header row's
+  for that column's own header LABEL over the header row's, and where the column
+  sets neither and the header row has another value, a `?` beside the control
+  names it (`schema/styleWords.ts` `helpFor`)
   ([table.md](../engine/table.md)).
 - `panel/groupModel.ts` — pure model for table `headerGroups` editing
   (columnsModel's sibling): `readGroupsView` (hostile-tolerant
@@ -1773,7 +1773,7 @@ presence is not a text binding.
   Between the hint and the button sits the group's 「書式」 part,
   `panel/GroupStyleFields.tsx` (`GroupStyleContext`, gated on
   `table.headerGroups.style.fill`): `TableBandFields` at the group's own
-  `style.*` over `bandContext(tableCtx, group)` — a group resolves over the
+  `style.*` over `cascadeFor` — a group resolves over the
   TABLE, not the header band (`engine/layout/src/engine/table/span.rs`) — with
   vertical alignment (a group honours it) and an unset fill shown as the
   engine's `#ededed` — the group row's band resolves from an EMPTY style, so the
@@ -1808,7 +1808,7 @@ properties」 shape), not the flat tabs every other type gets:
 - `panel/TableDecorationSections.tsx` — the decoration tab, in the engine's
   layer order: 「Table style」 (open at first; `table.style`, or an ineffective
   fill to show), 「文字（表全体）」/"Text (whole table)" (`panel/TableTextSection.tsx`, `table.style`-gated: the
-  band controls at the table's OWN `style.*` over `cascadeContext` — what every
+  band controls at the table's OWN `style.*` over `cascadeFor` — what every
   cell inherits — minus the background and the vertical alignment, which the
   engine ignores on a table's own style; summary `textSummary`), the
   typesetting section (`table.typesetting`, `TypesettingSection` — the six keys
@@ -1898,14 +1898,10 @@ conditional rules the next section owns).
   properties — alignment, fill, colour, weight, family, size, italic, vertical
   alignment — out of whatever sits at `<owner>.style`, the table's own `style` too;
   a bare numeric size reads as its numeral; a non-map band or style degrades to
-  unset) and `readTableStyle` → `{header, headerFill, row, zebra,
-  ineffectiveFill, hiddenHeader}` (`hiddenHeader` reads `=== true`, so a
-  document putting `"true"`/`1`/`{}` there cannot light the control up). `headerFill` is packaged as the same `EffectiveValue` the
-  item style fields use, so an UNSET header fill renders as the
-  engine floor `#ededed` rather than as a blank swatch;
-  `TABLE_HEADER_FILL` mirrors `engine/core/src/facts/initial.rs` and a
-  drift-guard test reads that file. Colours are reported VERBATIM — the render
-  site decides what may become CSS.
+  unset) and `readTableStyle` → `{header, row, zebra, ineffectiveFill,
+  hiddenHeader}` (`hiddenHeader` reads `=== true`, so a document putting
+  `"true"`/`1`/`{}` there cannot light the control up). Colours
+  are reported VERBATIM — the render site decides what may become CSS.
 - `panel/tableStyleOps.ts` (pure, WRITE) — `bandStyleOp` (one leaf
   `setScalar`/`removeKey` at `header.style.*` / `row.style.*` /
   `row.alternateStyle.*`, over `plainTextOp` so "empty clears" has one home),
@@ -1963,36 +1959,20 @@ conditional rules the next section owns).
   the checkbox directly above it) and `TableStyleGallery` (the thumbnails). FIGURES, not renders — the
   canvas carries the real engine preview — drawn over a fixed paper-white ground
   in BOTH schemes, because the page they depict is paper.
-- `panel/bandCascade.ts` (pure) — the cascade CONTEXT of a table's bands.
-  `header`/`row` are map keys under the table item, not indices, so there is no
-  path to hand `cascadeContext`: `bandContext(tableCtx, owner)` composes it
-  instead — the band's own `style`/`styleNames` as the item, the TABLE pushed in
-  as the innermost ancestor, which is the engine's own arrangement
-  (`engine/layout/src/engine/table/atom.rs` sets the inherited context to the
-  table's computed style around both the header atom and every row atom).
-  `readBandCascades(read, tablePath, floor?)` reads both bands in one pass;
-  `ruleContext(tableCtx, rule)` is TWO applications of `bandContext` — a
-  row-condition rule is one more layer over the body band, which is literally
-  what `apply_row_conditions` does, and `alternateStyle` is deliberately not in
-  the stack (the zebra applies to every other row and the card shows one value);
-  `bandInk(ctx)` is what the MINIATURE draws (effective, not authored);
-  `tableValignIn(ctx)` resolves `verticalAlign` the engine's way — own, named,
-  then each ancestor layer out to and including the first `type: table` one —
-  the one non-inherited key this walk carries (the header LABEL row also clones
-  its band's whole computed style, so other non-inherited keys ride along
-  there) — and `TableBandFields` uses it only for a `'table'` `ValignHost`
-  (`headerValignHost`/`bodyValignHost` map the engine's two keys; `'own'` is an
-  engine with the header key alone, whose cells never fall back);
-  A column needs none of this —
-  it has a path, so `toolbar/cascade` already puts the row band and the table
-  under it. `backgroundColor` travels none of these ANCESTOR layers (it does not
-  inherit): a cell looks like it carries the row band's fill because the row
-  band PAINTS beneath it, and the panel must not report paint order as a
-  cascade. Two riders: a named style is not an ancestor, so a `styleNames`
-  background is document-made and does earn its line; and a row-condition RULE
-  genuinely does inherit the band's background (`apply_row_conditions` overlays
-  onto the resolved row style), which this module does NOT express yet — the
-  header note carries why.
+- `panel/schema/styleTarget.ts` (pure) — WHICH place a style is written:
+  `styleTarget(read, path, part?)` → `StyleTarget` (`path` of the node, `base`
+  and `names` = where its keys and named styles are under it, and the key
+  catalog's `surface`), `null` for a node that holds no style. `StylePart` names
+  a part written under another node's path (a form mark's own style, a table's
+  header row, body row and alternate row).
+  `toolbar/cascade` reads the document at the answer.
+- `panel/listEntryPath.ts` (pure) — `segmentsOf(path)` and
+  `listEntryPath`: a path that ends in an entry of a list, as the owner's path
+  and the index. `columnPathInfo`, `groupPathInfo` and `ruleTablePath` are made
+  from it.
+- `panel/bandInk.ts` (pure) — what the MINIATURE draws of a band: `bandFill(ctx)`
+  (an unset header row is the engine's `#ededed`) and `bandInk(ctx)` (effective,
+  not authored).
 - `panel/TableBandFields.tsx` — the controls one styled band carries, in Google's
   format-toolbar order: family + size (`panel/BandTypeFields.tsx`), bold, italic,
   text colour, background, horizontal alignment, vertical alignment — rendered
@@ -2003,15 +1983,14 @@ conditional rules the next section owns).
   {fontFamilies, verticalAlign, fill}` bundle: vertical alignment only where it
   reaches the page (header band, a column and a group behind
   `TABLE_VALIGN_CAPABILITY`; the body band, a rule and the table's own section
-  behind `TABLE_BODY_VALIGN_CAPABILITY` = `table.style.verticalAlign`) and no
-  background on the table's own style (`BandFieldsHost.verticalAlign` is a
-  `ValignHost`: `false` / `'own'` / `'table'`). Where the engine declares the
-  body key its value is `bandCascade`'s `tableValignIn`, not the plain
-  cascade: a cell falls back through the table
-  layers under it out to the table (never past it), so a column over a `top`
-  band shows `top` and re-picking `middle` authors it. The
+  behind `TABLE_BODY_VALIGN_CAPABILITY` = `table.style.verticalAlign`;
+  `headerValignOffered` / `bodyValignOffered`) and no background on the table's
+  own style. A cell's vertical alignment falls back through the row band to the
+  table by the catalog's list, so a column over a `top` band shows `top` and
+  re-picking `middle` authors it. The
   shared parts — `AlignSegment`, `VAlignSegment` (unset = `middle`, via
-  `alignWire`'s `fallback`), `BandToggle`, `BandField` (a control and the
+  `shownAlign`'s `fallback`), `BandLabel` (a segment's name and its `?`),
+  `BandToggle`, `BandField` (a control and the
   `UnsetField` note under it, the source as text) — live in `panel/bandFieldParts.tsx`. Every
   control shows its CASCADE-EFFECTIVE state — the toolbar's semantics, so a
   column whose row band is bold shows a CHECKED box — and therefore authors
@@ -2082,7 +2061,8 @@ conditional rules the next section owns).
     a FIXED owned set (`backgroundColor`/`color`/`fontWeight`) and removes the
     owned keys it does not declare, in ONE `applyAll`; the active tile is
     `matchRulePreset` over the wire; `Map` lookup), the SHARED `TableBandFields`
-    at the entry's `style.*` over `ruleContext` (vertical alignment only behind
+    at the entry's `style.*` over `cascadeFor`, the body rows' background
+    included (vertical alignment only behind
     `TABLE_BODY_VALIGN_CAPABILITY`, via `host.verticalAlign`), the
     rule's `styleNames` in `AdvancedStyles`, and 「完了」. Every edit applies at
     once, so back and 「完了」 both only return to the list. It takes the entry

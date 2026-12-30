@@ -292,7 +292,13 @@ files and `e2e/` excluded, with NO waiver list.
     `x-shojiku-effective-when` on the `Style` key; `undefined` = always acts;
     whether it holds for one item is the caller's), `inertValues(surface, key)`,
     `decorationOnly(surface)`, `notInherited(surface)` (lists, empty for an
-    unknown name) and `ignoresPadding(surface)`.
+    unknown name; no Designer code reads the second, whose answer
+    `styleKeyBelow` holds) and `ignoresPadding(surface)`.
+  - `below.ts` — `styleKeyBelow(surface, key)`: where the engine looks a key up
+    after the place's own `styleNames` (`x-shojiku-style-below`), a row for each
+    part that reads it (`Below`: `part`, `layers` nearest first, `needs` = the
+    capabilities a layer waits for). Empty where the initial value comes next.
+    A field of `surfaceFields` carries the same answer as `below`.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
     of its own object (`box`, `link`, `styleNames`), and whether it is required.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:
