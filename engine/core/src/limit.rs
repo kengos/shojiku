@@ -127,5 +127,14 @@ pub fn set<T>(specs: &[LimitSpec<T>], limits: &mut T, key: &str, value: u64) -> 
     }
 }
 
+/// The setting that raises the limit `key` of `specs` when it is at `value`:
+/// the key itself, or `None` when the limit is at its most or over it, so
+/// that no higher value can be set. What refuses a document over a limit
+/// names this, never the key alone.
+pub fn setting<T>(specs: &[LimitSpec<T>], key: &str, value: u64) -> Option<&'static str> {
+    let spec = specs.iter().find(|spec| spec.key == key)?;
+    (value < spec.most).then_some(spec.key)
+}
+
 #[cfg(test)]
 mod tests;

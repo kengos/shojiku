@@ -96,6 +96,15 @@ platform binaries.
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. No CLI flag,
   request key or SDK option sets it yet.
+- **A diagnostic about a limit says which setting raises it.** `page_overflow`
+  and `cell_image_assets_capped` have a new arg `setting`, such as
+  `maxPages`, and so do `invalid_image_asset` and `invalid_image_data` when an
+  image is over a limit, with `max`, the value in effect. `setting` is absent
+  when the limit is fixed or already at its largest value. Codes, severities
+  and messages are as before.
+- **Rust: `shojiku_core::limit::setting` gives the key that raises a limit**
+  of a table for a value in effect, and `Diagnostic::with_setting` puts it on
+  a diagnostic.
 - **Rust: `shojiku_authoring::fs::read_source` reads the file of a template,
   definitions or params (`Input`) no further than its limit in
   `InputLimits`.** `Pipes` says whether a pipe is read, and `SourceError` is an
@@ -364,6 +373,12 @@ platform binaries.
   A document over one of the limits this version adds (nesting, keys and
   values, text, aliases) reads `params is over a limit: …`, with the path of
   the node when it nests too deep.
+
+- **The one-line form of a diagnostic about a limit ends with the key of the
+  limit**, such as `` (`maxPages`) ``: the line the CLI prints, and Rust's
+  `Display`. Code that compares or splits that line must allow for it; read
+  `code` and `args` instead. `message` does not change, and neither does the
+  line of any other diagnostic.
 
 - **Rust: `shojiku_core::CoreError` says by variant what is wrong with an
   input.** A `match` over it changes like this:

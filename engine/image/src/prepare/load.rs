@@ -156,8 +156,7 @@ impl<'a> Loader<'a> {
             Rc::new(load(text, limits))
         });
         if let Err(refusal) = &*outcome {
-            let detail = format!("inline image: {}", refusal.error);
-            diags.push(origin.content_problem(detail, path));
+            diags.push(origin.content_problem("inline image", &refusal.error, path));
         }
         Answer::new(&outcome, ran)
     }
@@ -240,7 +239,7 @@ fn bundled_problem(error: &ImageError, rel: &str, origin: Origin, path: &str) ->
         ImageError::Traversal(p) => Diagnostic::new(Code::AssetTraversal)
             .arg("path", p.as_str())
             .with_path(path.to_string()),
-        err => origin.content_problem(format!("asset `{}`: {err}", Echo::inline(rel)), path),
+        err => origin.content_problem(&format!("asset `{}`", Echo::inline(rel)), err, path),
     }
 }
 

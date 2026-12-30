@@ -202,7 +202,11 @@ the manifest wire's key list) lives in `docs/engine/`
   (`maxImageBytes`, `maxImagePixels`, `maxSvgNodes`, `maxCellImages`):
   private fields read through getters, the defaults, the rows (`SPECS`, each
   most with its reason) and `set`; implements `shojiku_core::limit::Table`.
-  `MAX_CELL_IMAGE_ASSETS` is the public name of one default.
+  `MAX_CELL_IMAGE_ASSETS` is the public name of one default. `over(err)`
+  gives an image refused over a limit its `max` and `setting` (every other
+  `ImageError` is listed there as no limit), `cell_images_setting` the
+  `setting` of `cell_image_assets_capped`; the 1,000,000 elements looked at
+  have none.
   `limits/tests.rs` takes every field apart, so one without a row fails.
 - `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny,
   the source rules only; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison

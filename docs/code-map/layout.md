@@ -74,7 +74,7 @@ Wire types stay in core; content measurement stays in layout.
   (`SPECS`, each most with its reason) and `set`; implements
   `shojiku_core::limit::Table`. Read from `LayoutInput.limits`:
   `FlowLayouter` keeps a copy of the page limit, and both list builders read
-  the entry limit. `limits/tests.rs` takes every field apart, so one without a
+  the entry limit. `pages_setting` is the `setting` of a `page_overflow`. `limits/tests.rs` takes every field apart, so one without a
   row fails.
 - `engine.rs` — module root: shared engine state; the
   `LayoutInput`/`LayoutOutput` `{ document, boxes, margin, diagnostics }`

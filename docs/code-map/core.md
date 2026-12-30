@@ -282,7 +282,9 @@ injected at parse). The template model splits along CSS lines.
   a table of host-settable limits; `limit::set`, the one check of a value
   (1 to `most`; `Set::NotMine` / `Done` / `OutOfRange(OutOfRange)`, and only
   `Done` writes; a setter that answers `Err(most)` is `OutOfRange` with that
-  most); `Set::or_else`, which offers the pair to the next table when this one
+  most); `limit::setting`, the one rule for whether a limit's key is worth
+  naming (a value in effect under the row's most → the key), which every
+  owner's `setting` arg and error text goes through; `Set::or_else`, which offers the pair to the next table when this one
   has no such key; and the trait `Table` (`set`, `has`; `limit::has` answers it for a
   slice of rows), which the pair check of `engine/authoring` is generic
   over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (core,
@@ -507,5 +509,10 @@ injected at parse). The template model splits along CSS lines.
   echo boundary (CLI stderr + its diagnostics lines, the `--report`
   sidecar, the capi status wire, the MCP JSON-RPC error, the wasm
   thrown `Error.message`).
+- `Diagnostic::with_setting(Option)` — the arg `setting`: the key of the
+  limit the document is over, absent when it is fixed or at its largest
+  value. No template has a `{setting}`; the message never changes with it.
+  `Display` ends with it, through `setting_suffix`, the one spelling of a key
+  at the end of a line of text.
 - `CoreError::to_diagnostic()` (in core) maps located parse errors →
   diagnostics.

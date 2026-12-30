@@ -34,7 +34,11 @@ ICU catalog) can render its own message and the engine never translates:
 - **`args`** — typed interpolation data (`String | Number | Bool`,
   serialized as bare JSON scalars); a consumer formats its own localized
   message from these. String args are control-character-stripped and
-  length-clipped (untrusted echo). Omitted when empty.
+  length-clipped (untrusted echo). Omitted when empty. A diagnostic about a
+  limit the host can raise has `setting`, the key of that limit (such as
+  `maxPages`); it is absent when the limit is fixed or already at its largest
+  value. The `message` does not contain it; the line the CLI prints for the
+  diagnostic ends with it.
 - **`message`** — the English default rendering of `code`'s template
   filled with `args`; a fallback for AI/CLI/dev, not the translation.
 - **`category`** — a coarse, **re-categorizable** domain (`parse` |
@@ -192,7 +196,7 @@ inline:
 | `grid_column_overflow` | warning | a grid child (`child` pt) is wider than the `track` pt run of `span` column tracks it sits in, so it spills over its neighbour (an `auto` column sizes to its content; a fixed or `fr` one does not) |
 | `grid_row_overflow` | warning | a grid child (`child` pt) is taller than its explicit `track` pt row track and overflows it visually (an auto row grows instead of warning) |
 | `grid_span_overflow` | warning | a grid child (`child` pt) spanning `span` rows, the last of them explicit, is taller than the `track` pt those rows give it and overflows visually (an auto last row grows instead) |
-| `page_overflow` | error | layout exceeded 500 pages; output truncated |
+| `page_overflow` | error | the document has more pages than `max` (`maxPages`, 500 unless the host sets it), so no document is returned |
 | `grid_tracks_clamped` | warning | grid `columns`/`rows` outside 1..=64 tracks; clamped |
 | `imposition_grid_clamped` | warning | `repeat` grid over 64 cells/page (or a zero axis); clamped |
 | `char_grid_clamped` | warning | `char_grid` outside 1..=4096 cells/sheet; clamped |
@@ -290,11 +294,11 @@ inline:
 | Code | Meaning |
 | --- | --- |
 | `missing_asset` / `assets_root_missing` / `asset_traversal` | bundled path absent / no assets root / path escapes the root |
-| `invalid_image_asset` (error) / `invalid_image_data` (warning) | undecodable static asset / dynamic data |
+| `invalid_image_asset` (error) / `invalid_image_data` (warning) | undecodable static asset / dynamic data, or an image over `maxImageBytes`, `maxImagePixels` or `maxSvgNodes`; one over a limit also has `max`, the value in effect |
 | `remote_asset_unsupported` | remote URL source; the render path has no network I/O |
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset parser |
-| `cell_image_assets_capped` | per-element cell images (table columns + repeat/repeat_flow cells) over the shared caps, 1000 images (loaded, or refused by their decoder) and 1,000,000 elements looked at; `max` is the one reached, and the rest are skipped |
+| `cell_image_assets_capped` | per-element cell images (table columns + repeat/repeat_flow cells) over a shared cap: the images loaded or refused by their decoder (`maxCellImages`, 1000 unless the host sets it) or 1,000,000 elements looked at, which is fixed; `max` is the one reached, and the rest are skipped |
 | `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 <!-- rf:table:end -->
 

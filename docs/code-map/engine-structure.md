@@ -139,14 +139,14 @@ first sentence of its `//!` header.
 ▲ = within 10% of the 300-line cap (≥270); ■ = over it under a
 `line-budget-exempt` waiver. Test files are summarised per crate.
 
-### `diagnostics` (L0) — 8 files / 889 lines; tests 7 files / 790 lines
+### `diagnostics` (L0) — 8 files / 915 lines; tests 7 files / 812 lines
 
 - `src/arg.rs` 132 — Typed diagnostic argument values.
 - `src/category.rs` 32 — Semantic domain grouping for diagnostics.
-- `src/code.rs` 286 ▲ — The closed diagnostic-code registry.
+- `src/code.rs` 289 ▲ — The closed diagnostic-code registry.
 - `src/collector.rs` 83 — Collecting diagnostics under a limit: which of them are kept, and how many are left out.
 - `src/deprecation.rs` 51 — When a deprecated thing goes: the release that deprecated it and the one that removes it, for a wire form (`deprecated_syntax`) and for a diagnostic code alike — readable by a consumer, and checked by the engine's own tests so a removal cannot be forgotten once its release arrives (`docs/architecture.md` § Deprecation).
-- `src/lib.rs` 228 — Structured diagnostics shared across the Shojiku engine.
+- `src/lib.rs` 251 — Structured diagnostics shared across the Shojiku engine.
 - `src/render.rs` 48 — Single-pass message-template substitution.
 - `src/sink.rs` 29 — Where a diagnostic is reported to, for code that does not need to know what becomes of it.
 
@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 95 files / 12056 lines; tests 111 files / 17219 lines
+### `core` (L1) — 95 files / 12065 lines; tests 111 files / 17233 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -205,7 +205,7 @@ first sentence of its `//!` header.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
 - `src/lib.rs` 76 — Shojiku data model.
-- `src/limit.rs` 131 — The row type of a table of limits that a host can set, and the one check every such table shares.
+- `src/limit.rs` 140 — The row type of a table of limits that a host can set, and the one check every such table shares.
 - `src/limits.rs` 249 — The limits of reading a template, definitions and params that a host can set: the fields, their defaults and their table rows, in one file.
 - `src/parse.rs` 49 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
 - `src/parse/locate.rs` 139 — Re-locates a template parse failure that the tagged-enum buffering cut short.
@@ -320,7 +320,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 36 files / 5425 lines; tests 44 files / 7415 lines
+### `image` (L2) — 36 files / 5466 lines; tests 44 files / 7424 lines
 
 - `src/decode.rs` 273 ▲ — Raster pixel decoding: to straight-alpha RGBA8 for a pixel backend, and as the PDF backend does it, to see that it will.
 - `src/decode/webp_sizes.rs` 109 — The sizes a WebP states, compared before its pixels are read: every lossy frame with the canvas, and the first frame of an animation whose alpha is in a chunk of its own with its pixels.
@@ -333,14 +333,14 @@ first sentence of its `//!` header.
 - `src/fuzz/tree.rs` 157 — The limits every SVG tree the image crate accepts must keep, asserted by all three image harnesses: on what `parse_svg` returns (`svg`), on an SVG tree that `kind_from_bytes` accepted from image bytes (`raster`), and on an SVG asset loaded from a params value (`source`).
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
 - `src/lib.rs` 39 — `shojiku-image` — image assets for the render pipeline.
-- `src/limits.rs` 192 — The limits on the images of one document that a host can set: how large an image may be and how many a document's cells may load.
+- `src/limits.rs` 224 — The limits on the images of one document that a host can set: how large an image may be and how many a document's cells may load.
 - `src/policy.rs` 76 — Host-side policy for which image sources are acceptable.
-- `src/prepare.rs` 263 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
+- `src/prepare.rs` 270 ▲ — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
 - `src/prepare/assets.rs` 50 — The assets of one preparation as they are loaded, and the report of what each SVG among them leaves out.
 - `src/prepare/bundled.rs` 116 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
-- `src/prepare/cells.rs` 241 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
+- `src/prepare/cells.rs` 244 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
-- `src/prepare/load.rs` 276 ▲ — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
+- `src/prepare/load.rs` 275 ▲ — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
 - `src/prepare/loaded.rs` 84 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
 - `src/raster.rs` 189 — Raster format sniffing, header-only dimension checks, and the question whether an image can be drawn.
 - `src/raster/test_support.rs` 264 — Test-only fixture builders shared by the raster tests.
@@ -385,7 +385,7 @@ first sentence of its `//!` header.
 - `src/read.rs` 80 — Reading a response body without trusting its length.
 - `src/transport.rs` 116 — The HTTP seam.
 
-### `layout` (L3) — 154 files / 22529 lines; tests 313 files / 48613 lines
+### `layout` (L3) — 154 files / 22539 lines; tests 313 files / 48612 lines
 
 - `src/boxes.rs` 160 — Id-addressable resolved boxes: the GUI-facing sidecar the layout pass emits alongside the renderer tree.
 - `src/boxes/text.rs` 111 — Text metrics of the box-index sidecar: per-line optical anchors for horizontal text items and per-column anchors for vertical ones.
@@ -429,7 +429,7 @@ first sentence of its `//!` header.
 - `src/engine/flex/offsets.rs` 241 — The row side of the flex walk: the main-axis pre-pass (slot bases from measured widths) and the cross-axis offsets, feeding the walk in the parent module.
 - `src/engine/flex/slots.rs` 141 — Slot emission: the document-order tail every box-children walk (flex and grid) shares, plus the flow body's horizontal auto-margin shift.
 - `src/engine/flow.rs` 146 — Flow-section placement: the flow item walk; the paginating cursor lives in [`layouter`].
-- `src/engine/flow/layouter.rs` 175 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
+- `src/engine/flow/layouter.rs` 180 — The paginating flow cursor: page breaks, the page cap, and atom placement (vertical fit + the horizontal-overflow check).
 - `src/engine/fragments.rs` 117 — Per-page vertical extents of a paginating item's placed atoms, emitted as the item's own `PlacedBox` fragments (one per page it spans).
 - `src/engine/grid.rs` 283 ▲ — Static grid child placement (box-model Phase 3, `box.type: grid`): children without authored `box.x`/`box.y` tile the column tracks in fill order (`direction`), rows are explicit tracks or sized by their tallest child, and `justifyContent` distributes leftover track space.
 - `src/engine/grid/cells.rs` 187 — Cell assignment and `auto` column measurement.
@@ -522,7 +522,7 @@ first sentence of its `//!` header.
 - `src/fuzz/wrap.rs` 236 — The line-wrapping harness the `layout_wrap` fuzz target and the corpus replay test both run.
 - `src/fuzz/wrap/width.rs` 135 — The width rule of the wrapping harness: a line fits the box by the wrapper's estimate, or as it is drawn, or but for its last unit that cannot be split.
 - `src/lib.rs` 35 — Shojiku layout engine.
-- `src/limits.rs` 104 — The limits of the layout that a host can set: the fields, their defaults and their table rows, in one file.
+- `src/limits.rs` 109 — The limits of the layout that a host can set: the fields, their defaults and their table rows, in one file.
 - `src/style.rs` 264 — The style cascade: resolving authored [`Style`]s against inherited context into a fully concrete [`ComputedStyle`].
 - `src/tree.rs` 220 — The layout tree: fully positioned, fully formatted primitives.
 - `src/tree/affine.rs` 32 — The matrices for drawing text, as [`Affine`] values in f64: the synthetic-italic skew, the clockwise quarter turn of a rotated vertical glyph, and the uniform scale of a combined vertical glyph.
@@ -564,7 +564,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 57 files / 7284 lines; tests 79 files / 14565 lines
+### `authoring` (L5) — 57 files / 7284 lines; tests 79 files / 14610 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -645,7 +645,7 @@ first sentence of its `//!` header.
 - `src/status.rs` 171 — Status codes, the panic shield, and the failure type every operation funnels into.
 - `src/status/wire.rs` 93 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
-### `cli` (L6) — 16 files / 2146 lines; tests 34 files / 5332 lines
+### `cli` (L6) — 16 files / 2146 lines; tests 34 files / 5372 lines
 
 - `src/args.rs` 203 — The flags each command takes, as clap types.
 - `src/args/font.rs` 108 — Flags for the `font` command — creating a user font pack on disk.

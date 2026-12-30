@@ -3,6 +3,7 @@
 //! their defaults and their table rows are in this one file. Which sources
 //! are accepted at all is the policy's part (`policy.rs`).
 
+use crate::error::ImageError;
 use shojiku_core::LimitSpec;
 use shojiku_core::limit::{self, Set, Table};
 
@@ -168,6 +169,37 @@ impl ImageLimits {
     pub fn max_cell_images(&self) -> usize {
         self.max_cell_images
     }
+}
+
+/// The limit an image was refused over.
+pub(crate) struct Over {
+    /// Its value in effect.
+    pub(crate) max: u64,
+    /// The setting that raises it, if one can.
+    pub(crate) setting: Option<&'static str>,
+}
+
+/// The limit `err` is about, or `None` when an image was refused for another
+/// reason.
+pub(crate) fn over(err: &ImageError) -> Option<Over> {
+    let (key, max) = match err {
+        ImageError::TooLarge { cap, .. } => ("maxImageBytes", *cap as u64),
+        ImageError::TooManyPixels { cap, .. } => ("maxImagePixels", *cap),
+        ImageError::TooManySvgNodes { cap } => ("maxSvgNodes", *cap as u64),
+        ImageError::Traversal(_)
+        | ImageError::Io { .. }
+        | ImageError::Missing(_)
+        | ImageError::Bad(_)
+        | ImageError::Svg(_)
+        | ImageError::Allocation { .. } => return None,
+    };
+    let setting = limit::setting(ImageLimits::SPECS, key, max);
+    Some(Over { max, setting })
+}
+
+/// The setting that raises a limit of `max_cell_images`, if one can.
+pub(crate) fn cell_images_setting(max_cell_images: usize) -> Option<&'static str> {
+    limit::setting(ImageLimits::SPECS, "maxCellImages", max_cell_images as u64)
 }
 
 impl Table for ImageLimits {

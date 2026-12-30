@@ -90,6 +90,9 @@ struct implements `shojiku_core::limit::Table`;
 - **Adding a limit is one row and the place that reads it.** `authoring`'s
   `Limits` bundles each crate's struct and keeps no row of its own, so
   `Limits::specs()` and the check of a host's values follow from the row.
+  What refuses over the limit names its key through
+  `shojiku_core::limit::setting`, as the arg `setting` of a diagnostic
+  (`Diagnostic::with_setting`).
 - **A host's values are checked in one place**,
   `shojiku_authoring::limits::from_pairs` (and `from_json_pairs`), which is
   generic over `Table`. A host with limits of its own implements `Table` for

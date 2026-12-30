@@ -15,6 +15,7 @@ mod walk;
 use super::assets::Assets;
 use super::load::{Answer, Loader, dynamic_denied};
 use super::{cell_asset_key, document_asset_key};
+use crate::limits::cell_images_setting;
 use walk::{element_cell_images, tables};
 
 /// The most array elements looked at for an image, over all image columns
@@ -48,12 +49,13 @@ impl Cap {
     /// Takes one more element to look at, counts it and returns `true`. When
     /// a cap is reached, warns with that cap and returns `false`: the caller
     /// stops. The cap on the elements looked at is fixed, so the number in
-    /// that warning is not the value of `maxCellImages`.
+    /// that warning is not the value of `maxCellImages` and it names no
+    /// setting.
     fn take(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
-        let max = if self.counted >= self.max_counted {
-            self.max_counted
+        let (max, setting) = if self.counted >= self.max_counted {
+            (self.max_counted, cell_images_setting(self.max_counted))
         } else if self.checked >= MAX_CHECKED_ELEMENTS {
-            MAX_CHECKED_ELEMENTS
+            (MAX_CHECKED_ELEMENTS, None)
         } else {
             self.checked += 1;
             return true;
@@ -61,6 +63,7 @@ impl Cap {
         diags.push(
             Diagnostic::new(Code::CellImageAssetsCapped)
                 .arg("max", max)
+                .with_setting(setting)
                 .with_path(path.to_string()),
         );
         false

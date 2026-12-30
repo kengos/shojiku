@@ -258,3 +258,17 @@ fn the_next_table_is_asked_only_when_the_key_is_no_row_of_this_one() {
         assert_eq!(answer.or_else(|| panic!("asked")), answer);
     }
 }
+
+#[test]
+fn a_value_below_the_most_names_the_key_that_raises_it() {
+    for (key, value, setting) in [
+        ("maxSmall", 1, Some("maxSmall")),
+        ("maxSmall", 9, Some("maxSmall")),
+        ("maxSmall", 10, None),
+        ("maxSmall", 11, None),
+        ("maxLarge", 11, Some("maxLarge")),
+        ("maxOther", 1, None),
+    ] {
+        assert_eq!(super::setting(SPECS, key, value), setting, "{key}={value}");
+    }
+}

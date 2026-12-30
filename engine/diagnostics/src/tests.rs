@@ -51,6 +51,28 @@ fn arg_renders_message_and_stores_typed_value() {
 }
 
 #[test]
+fn a_setting_is_an_arg_the_message_leaves_out() {
+    let d = Diagnostic::new(DiagnosticCode::PageOverflow).arg("max", 500usize);
+    let named = d.clone().with_setting(Some("maxPages"));
+    assert_eq!(named.args.get("setting"), Some(&"maxPages".into()));
+    assert_eq!(named.message, "layout exceeded 500 pages; output truncated");
+    assert_eq!(d.clone().with_setting(None), d);
+}
+
+#[test]
+fn display_ends_with_the_setting() {
+    let d = Diagnostic::new(DiagnosticCode::PageOverflow).arg("max", 500usize);
+    let text = "error[page_overflow] layout exceeded 500 pages; output truncated";
+    assert_eq!(d.to_string(), text);
+    let named = d.with_setting(Some("maxPages"));
+    assert_eq!(named.to_string(), format!("{text} (`maxPages`)"));
+    assert_eq!(
+        named.with_path("sections.body").to_string(),
+        format!("{text} (at sections.body) (`maxPages`)")
+    );
+}
+
+#[test]
 fn display_includes_code_and_path() {
     let d = Diagnostic::new(DiagnosticCode::UnknownDataKey)
         .arg("key", "total")
