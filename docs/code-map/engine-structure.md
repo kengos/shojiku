@@ -561,7 +561,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 56 files / 7159 lines; tests 77 files / 13677 lines
+### `authoring` (L5) — 56 files / 7161 lines; tests 77 files / 13677 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -617,7 +617,7 @@ first sentence of its `//!` header.
 - `src/reference/tables/render.rs` 117 — Rendering a spec into GFM table markdown.
 - `src/reference/tables/spec.rs` 165 — The table spec: the editorial half of a generated table.
 - `src/reference/tables/splice.rs` 103 — Putting a generated table back into its page, between markers.
-- `src/sources.rs` 95 — Parsing + validation of the three source strings.
+- `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 112 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
 ### `capi` (L6) — 18 files / 2265 lines; tests 22 files / 3361 lines
@@ -659,7 +659,7 @@ first sentence of its `//!` header.
 - `src/sign.rs` 115 — The `sign` command: a rendered PDF in, a signed one out.
 - `src/verify.rs` 58 — The `verify` command: a signed PDF and a trust anchor in, a report out.
 
-### `mcp` (L6) — 32 files / 3498 lines; tests 33 files / 4683 lines
+### `mcp` (L6) — 32 files / 3489 lines; tests 33 files / 4683 lines
 
 - `src/examples.rs` 180 — The bundled-example read surface's data model: the embedded source files (`embed`), the `shojiku://example/…` grammar (`uri`), and the catalog that gives each entry a human title and a line saying what it exercises.
 - `src/examples/embed.rs` 156 — The compile-time example table: every bundled entry's source files, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
@@ -685,21 +685,21 @@ first sentence of its `//!` header.
 - `src/tools.rs` 136 — The MCP tool surface: the call dispatcher, the content-part builders every tool answers with, and the in-band failure mapping.
 - `src/tools/assets.rs` 106 — Per-call asset arguments, mirroring the CLI's `--assets-dir` / `--asset-mode` / `--allow|deny-dynamic-image`: which directory bundled images resolve against, and how much params-supplied (dynamic) content an item may carry.
 - `src/tools/examples.rs` 57 — The two example-reading tools.
-- `src/tools/formats.rs` 142 — The `format_catalog` tool: which display variants a document may pick per field type, what each one renders, and previews of patterns the document does not carry yet.
+- `src/tools/formats.rs` 139 — The `format_catalog` tool: which display variants a document may pick per field type, what each one renders, and previews of patterns the document does not carry yet.
 - `src/tools/inspect.rs` 35 — The `inspect_layout` tool: the inspect envelope (engine info, layout tree, path-addressed boxes for every item, page margins) followed by the diagnostics JSON — the machine-readable half of the preview/tree/diagnostics bundle.
-- `src/tools/pipeline.rs` 124 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
+- `src/tools/pipeline.rs` 118 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
 - `src/tools/preview.rs` 99 — The `render_preview` tool: lay out, rasterize, and answer one PNG image part per selected page followed by the diagnostics JSON — never an image alone.
 - `src/tools/reference.rs` 67 — The two reference-reading tools.
 - `src/tools/schema.rs` 233 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
 - `src/tools/sources.rs` 105 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
 - `src/tools/validate.rs` 39 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
-### `wasm` (L6) — 7 files / 1073 lines; tests 7 files / 1323 lines
+### `wasm` (L6) — 7 files / 1070 lines; tests 7 files / 1323 lines
 
 - `src/error.rs` 112 — The wasm-surface host-misuse error type plus its stable `code`/`args` registry.
 - `src/formats.rs` 95 — The format-catalog op over an injected [`Session`]: which display variants the document can pick per field type, what each renders, and a preview of a pattern that is not authored yet.
 - `src/lib.rs` 44 — `shojiku-wasm` — the browser/Workers WASM host over the shared `shojiku-authoring` surface.
-- `src/render.rs` 280 ▲ — Validate + render over the injected [`Session`].
+- `src/render.rs` 277 ▲ — Validate + render over the injected [`Session`].
 - `src/session.rs` 166 — The pure session core: injected fonts/assets/locale accumulated ONCE and retained across renders (bytes cross the boundary a single time; the `FontStore` is built once).
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.

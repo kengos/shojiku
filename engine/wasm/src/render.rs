@@ -13,8 +13,8 @@
 use crate::error::WasmError;
 use crate::session::Session;
 use shojiku_authoring::{
-    AssetsInput, InputLimits, Limits, PrepareCtx, Prepared, RawPage, load_sources, prepare,
-    preview_page, preview_page_raw, preview_pages, preview_raw,
+    AssetsInput, InputLimits, Limits, PrepareCtx, Prepared, RawPage, load_sources, parse_failure,
+    prepare, preview_page, preview_page_raw, preview_pages, preview_raw,
 };
 use shojiku_diagnostics::Diagnostics;
 use shojiku_formatter::LangPack;
@@ -195,11 +195,8 @@ fn stage(
     definitions: Option<&str>,
 ) -> Result<Prepared, Diagnostics> {
     let limits = Limits::default();
-    let sources = load_sources(definitions, template, params, &limits.input).map_err(|err| {
-        let mut diags = Diagnostics::default();
-        diags.push(err.to_diagnostic());
-        diags
-    })?;
+    let sources = load_sources(definitions, template, params, &limits.input)
+        .map_err(|err| parse_failure(&err))?;
     let policy = AssetPolicy::default();
     prepare(
         sources,

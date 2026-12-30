@@ -721,7 +721,8 @@ platform binaries.
   `&InputLimits::default()` for the limits of before.
   `load_template`, which reads a template alone, and `shojiku_core::Input`,
   which names one of the three documents (`InputLimits::bytes` gives its size
-  limit), are new.
+  limit), are new. So is `parse_failure`: a `CoreError` as the diagnostics
+  `validate_strings` answers with.
 - **Rust: `PngOptions`, `LayoutInput`, `PrepareCtx` and `Prepared` each have a
   new field, `limits`.** Code that builds one with a struct literal no longer compiles.
   `shojiku_render_png::PngOptions { scale }` becomes

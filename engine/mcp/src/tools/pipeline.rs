@@ -11,7 +11,8 @@ use crate::rpc::INVALID_PARAMS;
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, Limits, PrepareCtx, Prepared, load_sources, prepare, resolve_locale_id,
+    AssetsInput, Limits, PrepareCtx, Prepared, load_sources, parse_failure, prepare,
+    resolve_locale_id,
 };
 use shojiku_diagnostics::Diagnostics;
 use shojiku_layout::FontStore;
@@ -81,7 +82,7 @@ pub(crate) fn prepare_from(
     let template = call.template.read()?;
     let params = call.params.read()?;
     let sources = load_sources(defs.as_deref(), &template, &params, &limits.input)
-        .map_err(|err| ToolFailure::Diagnostics(one_diag(&err)))?;
+        .map_err(|err| ToolFailure::Diagnostics(parse_failure(&err)))?;
     // Gate validation errors before touching locale/font packs: a broken
     // template must report its own errors even with no packs installed.
     if sources.validation.has_errors() {
@@ -111,13 +112,6 @@ pub(crate) fn prepare_from(
     )
     .map_err(ToolFailure::Diagnostics)?;
     Ok(PreparedDoc { prepared, fonts })
-}
-
-/// Wraps a source parse failure as a one-item diagnostics list.
-fn one_diag(err: &shojiku_core::CoreError) -> Diagnostics {
-    let mut diags = Diagnostics::new();
-    diags.push(err.to_diagnostic());
-    diags
 }
 
 #[cfg(test)]

@@ -27,7 +27,8 @@ use crate::rpc::INVALID_PARAMS;
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_locale_dir};
 use shojiku_authoring::{
-    InputLimits, PatternProbe, check_probe_count, format_catalog, load_template, resolve_locale_id,
+    InputLimits, PatternProbe, check_probe_count, format_catalog, load_template, parse_failure,
+    resolve_locale_id,
 };
 use shojiku_core::Template;
 use shojiku_diagnostics::Diagnostics;
@@ -85,15 +86,11 @@ fn run_inner(
 /// These diagnostics are PARSE-ONLY. An empty list here says the file is
 /// well-formed, never that the document is valid; `validate` is that tool.
 fn parse(src: Option<&str>) -> (Option<Template>, Diagnostics) {
-    let mut diagnostics = Diagnostics::new();
-    let template = src.and_then(|src| match load_template(src, &InputLimits::default()) {
-        Ok(template) => Some(template),
-        Err(err) => {
-            diagnostics.push(err.to_diagnostic());
-            None
-        }
-    });
-    (template, diagnostics)
+    match src.map(|src| load_template(src, &InputLimits::default())) {
+        None => (None, Diagnostics::new()),
+        Some(Ok(template)) => (Some(template), Diagnostics::new()),
+        Some(Err(err)) => (None, parse_failure(&err)),
+    }
 }
 
 /// Parses the `probes` argument: `[{ "fieldType": "date", "pattern": "…" }]`.

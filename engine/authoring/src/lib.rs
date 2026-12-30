@@ -50,7 +50,7 @@ pub use shojiku_render_png::RawPage;
 // own writes its table without a new dependency and hands it, with `Limits`,
 // to the pair check of `limits`.
 pub use shojiku_core::limit::{self, LimitSpec, OutOfRange};
-pub use sources::{Sources, load_sources, load_template, validate_strings};
+pub use sources::{Sources, load_sources, load_template, parse_failure, validate_strings};
 // What those read under (`Limits::input`), and which document it is.
 pub use shojiku_core::{Input, InputLimits};
 

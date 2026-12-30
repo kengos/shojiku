@@ -41,7 +41,8 @@ false`), no clap.
   defs/template/params; hard-error render path) + `validate_strings`
   (the `validate` op; parse errors surface as a `parse_error`
   diagnostic) + `load_template` (a template alone, for the `formats`
-  commands). Each takes `&InputLimits` and has no form without it. A host
+  commands) + `parse_failure` (a `CoreError` as the diagnostics a host
+  lists). The first three take `&InputLimits` and have no form without it. A host
   reads documents through these three only, never core's `parse_*`, which
   would read under the defaults without a word. The first two return the diagnostics of core's
   `validate`; the only callers of core's `validate` in the
