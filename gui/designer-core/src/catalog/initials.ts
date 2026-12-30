@@ -1,6 +1,6 @@
 // What the key catalog says a key means when nothing authors it, for any shape
 // of the catalog. Beside the shapes, the places that start a style key somewhere
-// other than its value in `Style`: an item type and a text's circled `mark:`.
+// other than its value in the key's shape (`surfaceInitial`).
 
 import { defs, itemBranch, ownEntry } from './defs';
 import { keyNode } from './keyNode';

@@ -1141,6 +1141,7 @@ export const ja: LanguageCatalog = {
       '上下左右で別々の枠線が設定されています。この画面では変更できません。',
     'panel.schema.readOnly.value': 'この画面では表示も変更もできない値が設定されています。',
     'panel.schema.readOnly.where': 'テンプレートのファイル（YAML）で編集できます。',
+    'panel.schema.readOnly.noEffect': 'ここでは効かない設定です。',
     'panel.schema.clear': '「{field}」の設定を消す',
     'panel.schema.unsetValue': '未設定のときの値 {value}',
     'panel.field.key': 'データキー',

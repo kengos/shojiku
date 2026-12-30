@@ -98,6 +98,13 @@ export function opacityDecorationOnly(type: string): boolean {
   return decorationOnly({ kind: 'itemStyle', type }).includes('opacity');
 }
 
+/** The sentence behind the opacity section's `?`. */
+export function opacityHelpKey(type: string): string {
+  return opacityDecorationOnly(type)
+    ? 'panel.itemSection.opacity.decorationHelp'
+    : 'panel.itemSection.opacity.help';
+}
+
 /** Whether the type's padding field is offered against this engine: the type
  * has a `box`, and its padding moves something. A table directly in a flow body
  * takes the left and right sides only (`horizontalOnly` in `edgeRules.ts`). */

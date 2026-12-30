@@ -9,8 +9,7 @@ import { useI18n } from '../i18n/context';
 import { ColorSwatchPicker } from '../ui/ColorSwatchPicker';
 import { FIELD_LABEL } from '../ui/chrome';
 import { borderStyleChoices } from './borderStyleChoices';
-import type { Pen } from './borderTypes';
-import { hasCapability } from './itemPanelProps';
+import { borderEditorKeys, type Pen } from './borderTypes';
 import { steppedPenWidth, typedPenWidth } from './penWidth';
 import { StepperField } from './StepperField';
 
@@ -22,7 +21,7 @@ export interface BorderPenProps {
 
 export function BorderPen({ pen, setPen, capabilities }: BorderPenProps) {
   const { t } = useI18n();
-  const styleControl = hasCapability(capabilities, 'style.borderStyle');
+  const styleControl = borderEditorKeys(capabilities).includes('borderStyle');
 
   const stepWidth = (dir: 1 | -1) =>
     setPen((p) => {

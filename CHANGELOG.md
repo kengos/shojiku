@@ -691,6 +691,25 @@ platform binaries.
   CLI they drive is installed that way. The prebuilt CLI binaries, the
   Docker image and the five SDKs that carry the engine library need no Rust
   toolchain.
+- **The Style tab of a rectangle, an image and a QR code in the Designer has one
+  row per setting,** with the name on the left, the value on the right and an ×
+  that removes it. A setting added to the engine gets a row there in the
+  Designer built with that engine, with no control written for it. A setting in
+  the file that has no effect on the item, such as a font size on an image, used
+  to be invisible; it now shows its value, and × removes it. So does a setting
+  the connected engine does not have, which used to have a field in one case:
+  the fill of an image with an engine that does not list
+  `style.backgroundColor.box`. A value the Designer cannot edit, such as an
+  opacity of 4, a corner radius of `auto` or a fill of `red`, is no longer in a
+  field: the row says that it cannot be changed there, and × removes it.
+- **The corner radius row on the Style tab of a rectangle, an image and a QR
+  code in the Designer checks what you type.** The corner radius in the border
+  menu of the toolbar and of the right-click menu works as before. Text that is
+  no length, a negative radius and one over 1,000,000 pt used to be written to
+  the file; now the field goes back to its last value. ▲▼ also move a radius in
+  `pt`, `mm`, `cm` or `in`. A radius of 0.5, or an empty field, no longer steps down to 0 (type
+  it). Emptying the field removes the item's own radius, so the one of its style
+  shows again; type 0 for square corners.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

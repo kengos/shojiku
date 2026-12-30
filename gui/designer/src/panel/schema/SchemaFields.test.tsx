@@ -546,6 +546,31 @@ describe('text', () => {
   });
 });
 
+describe('a key without effect', () => {
+  const without = (key: string) => ({ ...fields(key)[0], editable: false });
+
+  it('has a row for its value only, and keeps it through an edit beside it', () => {
+    const src = source('lineBreak: strict');
+    render(
+      <LiveHost
+        source={src}
+        fields={[without('lineBreak'), without('opacity'), ...fields('letterSpacing')]}
+      />,
+    );
+    const row = screen.getByRole('group', {
+      name: 'Line-break rules',
+      description: 'This setting has no effect here.',
+    });
+    expect(row.textContent).toBe('strict');
+    expect(screen.queryByText('Opacity')).toBeNull();
+    blur('Letter spacing', '1');
+    expect(changed(src)).toEqual(['    letterSpacing: 1']);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Line-break rules' }));
+    expect(changed(src)).toEqual(['    letterSpacing: 1', '    lineBreak: strict']);
+    expect(document.activeElement).toBe(screen.getByLabelText('Letter spacing'));
+  });
+});
+
 describe('layout', () => {
   /** The labels in each row that places its control beside the label. */
   function rows(container: HTMLElement): (string | null)[][] {

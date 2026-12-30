@@ -650,7 +650,8 @@ is Tailwind utilities over the `--sj-*` tokens.
   (columns 88px / up to 200px / 20px, the last for `action`, one button that acts
   on the row; kept empty without one), or with `wide` the control below at full
   width and `action` on the label's line, in the same column. In both the button
-  comes after the control in the DOM, so in the tab order. `note` goes under the
+  comes after the control in the DOM, so in the tab order. `help` puts a `?` after
+  the label's words, outside the `<label>`, in a `data-row-help` element. `note` goes under the
   control, in its column, last in the tab order, and describes the control: a
   `group` row puts `aria-describedby` on its group, an `input` row hands
   `describedBy` to its control. The children are a

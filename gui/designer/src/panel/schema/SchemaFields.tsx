@@ -20,6 +20,10 @@ import { clearRow } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
 import type { SchemaContext } from './widgetTypes';
 
+/** A field the section lists. `editable: false`: the key does nothing where the
+ * section edits, so it gets a row only while it has a value, and no control. */
+export type RowField = CatalogField & { readonly editable?: boolean };
+
 /** One drawn block of rows. */
 export interface FieldBlock {
   readonly titleKey?: string;
@@ -31,7 +35,7 @@ export interface FieldBlock {
 export interface SchemaFieldsProps {
   /** The fields to list, already narrowed by the host to the keys it has no
    * control of its own for, and to its capabilities. */
-  readonly fields: readonly CatalogField[];
+  readonly fields: readonly RowField[];
   /** The blocks of the fields that have a row; one block without it. */
   readonly layout?: (fields: readonly CatalogField[]) => readonly FieldBlock[];
   readonly values: FieldValues;
@@ -43,15 +47,18 @@ export interface SchemaFieldsProps {
 }
 
 /** The field as its row draws it, or `null` for no row: a control over the value,
- * or a read-only row for a value no control can show. */
+ * or a row without one for a value no control can show or that has no effect. */
 export function place(
-  catalogField: CatalogField,
+  catalogField: RowField,
   values: FieldValues,
   context: SchemaContext,
 ): Placed | null {
   const field = editedField(catalogField);
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
+  if (catalogField.editable === false) {
+    return set ? { field: catalogField, widget: undefined, value, noEffect: true } : null;
+  }
   const widget = widgetFor(catalogField.spec, context.refs);
   if (widget === undefined || (set && !shows(widget, field, value))) {
     return set ? { field: catalogField, widget: undefined, value } : null;

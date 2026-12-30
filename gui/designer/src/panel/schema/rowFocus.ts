@@ -7,11 +7,16 @@
 
 import { flushSync } from 'react-dom';
 
-/** What a row's value is edited with: not the `?` beside its label. */
+/** What the values in `row` are edited with: not the `?` beside its label. */
 function controlsOf(row: Element): HTMLElement[] {
   return Array.from(row.querySelectorAll<HTMLElement>('input, select, button')).filter(
     (control) => control.closest('[data-row-help]') === null,
   );
+}
+
+/** The first control of the first row in `block` that has one. */
+export function firstControl(block: Element): HTMLElement | undefined {
+  return controlsOf(block)[0];
 }
 
 /** Removes the value of the row at `index` among the rows of `section` (the

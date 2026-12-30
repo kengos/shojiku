@@ -18,12 +18,7 @@ import { type ItemSection, textSections } from './itemTextSections';
 import { OpacityField } from './OpacityField';
 import { OverflowField, overflowOffered } from './OverflowFields';
 import { styleNamesSection } from './styleNamesSection';
-import {
-  fillTitleKey,
-  opacityDecorationOnly,
-  opacityOffered,
-  overflowKeyOf,
-} from './styleSurfaces';
+import { fillTitleKey, opacityHelpKey, opacityOffered, overflowKeyOf } from './styleSurfaces';
 
 export function ItemDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -75,11 +70,7 @@ export function ItemDecorationSections(props: ItemPanelProps) {
       id: 'item.opacity',
       title: t('panel.field.opacity'),
       summary: opacitySummary(i18n, own('opacity')),
-      help: t(
-        opacityDecorationOnly(type)
-          ? 'panel.itemSection.opacity.decorationHelp'
-          : 'panel.itemSection.opacity.help',
-      ),
+      help: t(opacityHelpKey(type)),
       body: (
         <OpacityField
           type={type}

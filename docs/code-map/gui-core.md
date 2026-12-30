@@ -266,7 +266,8 @@ files and `e2e/` excluded, with NO waiver list.
     product is held, and its maximum). What is inside a list or a map is not
     read. An unknown shape or key has no limit, never a throw.
   - `initials.ts` — what an unset key means, for the same shapes:
-    `keyInitial(shape, key)`; plus
+    `keyInitial(shape, key)`; plus `surfaceInitial(surface, key)` (the value a style key starts at on any
+    `StyleSurface`; internal to `catalog/`),
     `itemStyleInitial(type, key)` (the value an item type starts a style key at:
     its own override, `undefined` where that is `null`, else the `Style` value),
     `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item

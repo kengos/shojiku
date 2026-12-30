@@ -311,7 +311,9 @@ read side, never the reverse.
   less the ones an older engine refuses, by `valueNeeds`).
 - `panel/borderTypes.ts` — what a border IS: `hasBorderBox(type)` (the type
   takes `borderStyle` in the key catalog; false for the THREE insertable types whose stroke is not a border box — `line` and the two form
-  marks, each with its own editor), the editor-local `Pen`, the
+  marks, each with its own editor), `borderEditorKeys(capabilities)` (the style keys the
+  border editor edits on this engine, the corners aside; `BorderPen` offers its
+  line types by it), the editor-local `Pen`, the
   resolved `BorderProp`/`BorderView`/`RadiusView`.
   The vocabulary the panel, the toolbar and the line editor share.
 - `panel/borderModel.ts` — what the DOCUMENT says: the non-inherited
@@ -385,7 +387,8 @@ read side, never the reverse.
 - `panel/BorderEditor.tsx` — the Excel-style border editor shared by the
   decoration tab + toolbar popover; keyed by path at each host so the pen
   resets on selection change. The SHELL only: pen state, the
-  `style.border.sides` / `style.borderRadius` gates, the all-sides/none
+  `style.border.sides` / `style.borderRadius` gates (no `radius` prop = no corner
+  field, for a host with a row for it), the all-sides/none
   presets, and the ONE `applyAll` per action (one undo step). Its
   clusters:
   - `panel/BorderDiagram.tsx` — the 96×64 paper diagram: per-edge SVG
@@ -1281,7 +1284,23 @@ presence is not a text binding.
 - `panel/typographyOps.ts` (pure) — what the size and line height fields write:
   `typographyOp` / `typographyStepOp` (an item's own rows), `bandSizeStepOp` (a
   table band's), `spanMetricOp` (a text fragment's size or family).
-- `panel/ItemDecorationSections.tsx` — builds the section list above; bodies are
+- `panel/StyleSections.tsx` — the decoration tab of the types in
+  `StyleSection`'s `ROW_TYPES` (`rect`, `image`, `qr_code`): one section per
+  style section with a row, each a `SchemaFields` over `styleFields`, then the
+  named styles, then `SchemaDisclosure` for a key in no section. The fill section
+  has the fill, `ItemBorder` with `corners={false}` (`borderEditorKeys` are its
+  keys, so they get no row), then the corners. After the × of the fill
+  the focus goes to the first row under the picture; after that of a last row, to
+  the heading of the section, or of the one that took its place.
+  `panel/styleSectionSummary.ts` is what a section says while closed, over the
+  summaries `ItemDecorationSections` uses too.
+- `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
+  the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
+  named styles' section, for a type that takes `styleNames`. Both hosts of the
+  decoration tab use them.
+- `panel/ItemBorder.tsx` — `BorderEditor` under the word 「枠線」 over an item's own
+  keys, with the corners unless `corners={false}`.
+- `panel/ItemDecorationSections.tsx` — builds the section list of every other type; bodies are
   `ItemTextFields` (`TypographyFields.tsx` — restricted by `only` for a
   char_grid, whose `rows` give its own-layer contexts and vertical labels; an
   enum row's hint names its value in the option's words —
@@ -1513,7 +1532,8 @@ presence is not a text binding.
   data-bound type takes them — a `char_grid` included, whose `data:` is the
   same `Binding` and whose content resolves through the same
   `resolve_content`)), `StyleSection.tsx` (a router: a table to
-  `TableDecorationSections`, anything else to `ItemDecorationSections`),
+  `TableDecorationSections`, a type in `ROW_TYPES` to `StyleSections`, anything
+  else to `ItemDecorationSections`),
   `BoxSection.tsx` (+`boxFields.tsx`, whose axis writes are `boxOps.ts`,
   +`CharGridSection.tsx`,
   +`SpacingSections.tsx`), or a type's own
@@ -1572,7 +1592,7 @@ presence is not a text binding.
     child gets the auto⇄fixed `ui/Segmented` (native-radio segmented
     control); unset w/h seed resolved sizes into dimmed steppers.
   - The decoration tab of a non-table item is collapsible sections
-    (`ItemDecorationSections`, `PanelSection` + the `item.*` `SectionId`s): Text,
+    (`StyleSections` or `ItemDecorationSections`, `PanelSection` + the `item.*` `SectionId`s): Text,
     Overflow, Fill and border (or the item's own stroke editor — a `line`'s
     `LineStyleEditor`, a form mark's `ShapeStyleEditor`, neither of which
     strokes a border box), Opacity, Styles; the first section starts open, except that a
@@ -2478,7 +2498,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
-  picker options) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
+  picker options, and `help(key)`, the title and body of a row's `?`) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers only (their open
@@ -2535,6 +2555,16 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `TextCombineUpright` (the `combineToken` / `combineValue` select; an
   unparseable shape is its own removable `invalid` row). The same map is the
   `composites` argument `surfaceFields` takes.
+- `schema/styleFields.ts` (pure) — `styleFields({ surface, own, capabilities,
+  vertical, special })` → the `StyleField`s (`CatalogField` + `editable`) that get
+  a row where a style is written: a key the place takes and the engine has, when
+  the text direction meets its `condition` (`conditionHolds`; `vertical:
+  undefined` meets all) or the document sets it; any other `Style` key only while
+  the document sets it, with `editable: false`. `special` = the keys another part
+  of the panel edits, never listed. Drawn by `StyleSections` so far.
+- `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
+  written (or the "can't be shown" sentence), `panel.schema.readOnly.noEffect` as
+  the row's note, and the ×.
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line
   breaks / Overflow / Fill and border / Opacity, titled with the decoration
@@ -2627,6 +2657,9 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   initial), `SchemaDisclosure.test.tsx` (the closed/count/open legs, opening
   authors nothing, and the draft host: nothing written until save, then one
   undo step). The hosts are `testkit/schemaHost.tsx`.
+  `styleFields.test.ts` (pure): which keys get a row, per place, engine, document
+  and direction; `panel/StyleSections.test.tsx` drives the decoration tab through
+  `PropertyPanel` with a key `textGlow` added to the catalog.
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each
   list are on it.

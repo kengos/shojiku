@@ -15,6 +15,7 @@ import { ClearButton } from './ClearButton';
 import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
+import { NoEffectRow } from './NoEffectRow';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
@@ -26,6 +27,8 @@ export interface Placed {
   readonly widget: Widget | undefined;
   /** The object's own value; `undefined` when unset. */
   readonly value: unknown;
+  /** The key does nothing here: its value is shown, and can only be removed. */
+  readonly noEffect?: boolean;
 }
 
 export interface FieldRowProps {
@@ -45,6 +48,9 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     value === undefined || field.required ? undefined : (
       <ClearButton field={label} onClear={onClear} />
     );
+  if (placed.noEffect) {
+    return <NoEffectRow label={label} value={value} action={action} />;
+  }
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.
     const sides = field.spec.kind === 'sides' && record(value) !== undefined;
