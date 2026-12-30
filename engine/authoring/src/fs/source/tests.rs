@@ -67,7 +67,7 @@ fn each_document_is_read_up_to_its_own_limit() {
                 over(read_source(&file, input, &ten, pipes)),
                 (
                     format!(
-                        "{what} is over a limit: the input is 11 bytes, over the 10-byte input cap"
+                        "{what} is over a limit: the input is 11 bytes, over the 10-byte input cap (`{key}`)"
                     ),
                     Some(11)
                 )
@@ -97,7 +97,7 @@ fn the_default_limit_is_16_mib() {
     };
     assert_eq!(
         over(read()).0,
-        "template is over a limit: the input is 16777217 bytes, over the 16777216-byte input cap"
+        "template is over a limit: the input is 16777217 bytes, over the 16777216-byte input cap (`maxTemplateBytes`)"
     );
     file.set_len(16_777_216).expect("set_len");
     assert_eq!(read().expect("at the limit").len(), 16_777_216);
@@ -177,7 +177,8 @@ fn a_pipe_is_read_up_to_the_limit_and_gives_no_size_over_it() {
     assert_eq!(
         over(read_source(&past, Input::Params, &ten, Pipes::Read)),
         (
-            "params is over a limit: the input is over the 10-byte input cap".to_string(),
+            "params is over a limit: the input is over the 10-byte input cap (`maxParamsBytes`)"
+                .to_string(),
             None
         )
     );
@@ -191,7 +192,7 @@ fn what_never_ends_is_refused_past_the_limit() {
     assert_eq!(
         over(read),
         (
-            "params is over a limit: the input is over the 16777216-byte input cap".to_string(),
+            "params is over a limit: the input is over the 16777216-byte input cap (`maxParamsBytes`)".to_string(),
             None
         )
     );

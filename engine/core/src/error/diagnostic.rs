@@ -2,6 +2,7 @@
 //! which of the error's fields are its args.
 
 use super::CoreError;
+use crate::limits::setting;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode, Echo};
 
 impl CoreError {
@@ -11,7 +12,9 @@ impl CoreError {
     /// `container_depth_exceeded`, and anything else is `parse_error`. The
     /// field path and line/column become typed args; `line`/`column` are
     /// omitted when unknown (0) so the diagnostic never over-promises an
-    /// exact location for an item-internal (tagged-enum) error.
+    /// exact location for an item-internal (tagged-enum) error. A refusal
+    /// over a limit a host can raise has its key as `setting` and the value of
+    /// that key as `max`.
     pub fn to_diagnostic(&self) -> Diagnostic {
         match self {
             CoreError::Located {
@@ -30,12 +33,20 @@ impl CoreError {
             }
             CoreError::OverLimit {
                 what,
+                limit,
+                most,
                 path,
                 line,
                 column,
                 message,
                 ..
-            } => placed(parse_error(what, path.as_ref(), message), *line, *column),
+            } => {
+                let diag = placed(parse_error(what, path.as_ref(), message), *line, *column);
+                match setting(what, *limit, *most) {
+                    Some((key, max)) => diag.arg("max", max).with_setting(Some(key)),
+                    None => diag,
+                }
+            }
             CoreError::Syntax {
                 what,
                 line,

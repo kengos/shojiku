@@ -140,7 +140,7 @@ fn preview_refuses_a_page_past_64_000_000_pixels_naming_the_default_cap() {
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(1), "stderr: {stderr}");
     assert!(
-        stderr.contains("canvas 8000x8001px exceeds the 64000000 pixel cap"),
+        stderr.contains("canvas 8000x8001px exceeds the 64000000 pixel cap (`maxPreviewPixels`)"),
         "stderr: {stderr}"
     );
     assert!(!temp_path("huge-1.png").exists());

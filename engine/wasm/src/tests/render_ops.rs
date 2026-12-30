@@ -165,7 +165,7 @@ fn a_page_past_64_000_000_pixels_is_refused_naming_the_default_cap() {
                 assert_eq!(error.code(), "render_error");
                 assert_eq!(
                     error.to_string(),
-                    "render error: canvas 8000x8001px exceeds the 64000000 pixel cap"
+                    "render error: canvas 8000x8001px exceeds the 64000000 pixel cap (`maxPreviewPixels`)"
                 );
             }
             other => panic!("{:?}", other.map(|_| ())),

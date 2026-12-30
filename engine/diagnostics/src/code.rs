@@ -11,7 +11,8 @@
 //! removed one and refuse a row that brings it back. Two args are in no
 //! template: `setting`, the key of the host setting that raises the limit a
 //! diagnostic is about ([`with_setting`](crate::Diagnostic::with_setting)),
-//! and the `max` of an image refused over a limit. New codes are added
+//! and the `max` beside it where the template has none (`parse_error`, an image
+//! over a limit). New codes are added
 //! freely; a code is removed only after a release has marked it deprecated
 //! (before 1.0 the next minor, after it the next major —
 //! `docs/architecture.md` § Deprecation). The mark is the row's `deprecated(since, removed_in)`,

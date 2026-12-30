@@ -159,6 +159,11 @@ pub(super) const KEYS: &[&str] = &[
     // English string. A shipped code and its arg keys are never renamed or
     // repurposed; one is removed only after a release deprecated it.
     "diagnostics.args",
+    // A diagnostic about a limit a host can raise carries that limit's key as
+    // `args.setting` (`maxPages`) and its value as `args.max`. Absent this
+    // key, no `setting` says only that the engine is older, not that the limit
+    // is fixed.
+    "diagnostics.args.setting",
     // Structural parse failures are surfaced by `validate` as a
     // `parse_error` / `non_finite_number` diagnostic (with `path` +
     // line/column args) rather than an opaque error string.

@@ -136,5 +136,8 @@ pub fn setting<T>(specs: &[LimitSpec<T>], key: &str, value: u64) -> Option<&'sta
     (value < spec.most).then_some(spec.key)
 }
 
+/// How the text of an error over a limit ends: with [`setting`]'s answer.
+pub use shojiku_diagnostics::setting_suffix;
+
 #[cfg(test)]
 mod tests;

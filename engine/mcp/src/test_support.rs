@@ -99,13 +99,18 @@ pub(crate) fn assert_too_large(mut diags: Value, what: &str) {
         .as_object_mut()
         .and_then(|item| item.remove("origin"));
     assert!(origin.is_some(), "{diags}");
+    let setting = match what {
+        "template" => "maxTemplateBytes",
+        "definitions" => "maxDefinitionsBytes",
+        _ => "maxParamsBytes",
+    };
     let detail = "the input is 16777217 bytes, over the 16777216-byte input cap";
     let expected = json!({ "items": [{
         "code": "parse_error",
         "category": "parse",
         "severity": "error",
         "message": format!("failed to parse {what} at ``: {detail}"),
-        "args": { "what": what, "path": "", "detail": detail },
+        "args": { "what": what, "path": "", "detail": detail, "max": 16_777_216.0, "setting": setting },
     }] });
     assert_eq!(diags, expected);
 }

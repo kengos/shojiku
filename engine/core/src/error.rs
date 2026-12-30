@@ -1,6 +1,7 @@
 //! The crate error type for parsing untrusted input artifacts.
 
-use crate::limits::Input;
+use crate::limit::setting_suffix;
+use crate::limits::{Input, setting};
 use crate::parse::locate::ItemFault;
 use crate::yaml::YamlError;
 use docdefs::{Limit, Reason, internal};
@@ -30,8 +31,13 @@ pub enum CoreError {
         message: Echo,
     },
     /// The input is over a limit on what a document may hold, or on what
-    /// definitions may declare.
-    #[error("{what} is over a limit{}: {message}", at(.path))]
+    /// definitions may declare. The text ends with the setting that raises the
+    /// limit, when one can.
+    #[error(
+        "{what} is over a limit{}: {message}{}",
+        at(.path),
+        raised_by(.what, *.limit, *.most)
+    )]
     OverLimit {
         what: &'static str,
         /// Which limit.
@@ -98,10 +104,16 @@ fn at(path: &Option<Echo>) -> String {
         .map_or_else(String::new, |path| format!(" at `{path}`"))
 }
 
+/// How the one-line text of a limit ends: the setting that raises it, if one
+/// can.
+fn raised_by(what: &str, limit: Limit, most: usize) -> String {
+    setting_suffix(setting(what, limit, most).map(|(key, _)| key))
+}
+
 /// Every error of reading a document is the variant of the same name, and a
 /// number that is not finite is [`CoreError::NonFinite`]. The one-line text
-/// stays docdefs' own. The `reason` of a located error is not kept: nothing
-/// here branches on it.
+/// stays docdefs' own, but for the setting after a limit. The `reason` of a
+/// located error is not kept: nothing here branches on it.
 impl From<docdefs::Error> for CoreError {
     fn from(err: docdefs::Error) -> Self {
         match err {

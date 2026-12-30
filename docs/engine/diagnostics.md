@@ -37,8 +37,9 @@ ICU catalog) can render its own message and the engine never translates:
   length-clipped (untrusted echo). Omitted when empty. A diagnostic about a
   limit the host can raise has `setting`, the key of that limit (such as
   `maxPages`); it is absent when the limit is fixed or already at its largest
-  value. The `message` does not contain it; the line the CLI prints for the
-  diagnostic ends with it.
+  value. `setting` always comes with `max`, the value of that key in effect.
+  The `message` does not contain the key; the line the CLI prints for the
+  diagnostic ends with it. Capability key: `diagnostics.args.setting`.
 - **`message`** — the English default rendering of `code`'s template
   filled with `args`; a fallback for AI/CLI/dev, not the translation.
 - **`category`** — a coarse, **re-categorizable** domain (`parse` |
@@ -117,7 +118,7 @@ inline:
 <!-- rf:table:start diagnostics#parse-errors (generated — edit the catalog or reference/tables.yml, then `make reference:generate`) -->
 | Code | Severity | Meaning |
 | --- | --- | --- |
-| `parse_error` | error | a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`; empty for a syntax error and for a limit on the file as a whole) + `detail` (the underlying message) + `line`/`column` when known. A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start. |
+| `parse_error` | error | a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`; empty for a syntax error and for a limit on the file as a whole) + `detail` (the underlying message) + `line`/`column` when known + `setting` and `max` (the key that raises the limit and its value in effect, for a document over a limit a host can raise). A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start. |
 | `non_finite_number` | error | a `.nan`/`.inf`/overflowing number anywhere in the artifact, with `args` `what` + `path` (the field path) + `line`/`column` |
 <!-- rf:table:end -->
 

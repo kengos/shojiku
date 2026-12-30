@@ -76,7 +76,7 @@ platform binaries.
   small document from expanding into a very large one. An image written in the
   params as a `data:` URI counts into `maxParamsBytes` too.
 
-  What happens past a limit is as before. A diagnostic's `max` is the value in
+  What a limit does is as before. A diagnostic's `max` is the value in
   effect, except that `cell_image_assets_capped` gives 1,000,000 when that
   many array elements were looked at for an image. The decoder of an image
   format can have a lower limit of its own than `maxImagePixels`, which a
@@ -96,15 +96,17 @@ platform binaries.
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. No CLI flag,
   request key or SDK option sets it yet.
-- **A diagnostic about a limit says which setting raises it.** `page_overflow`
-  and `cell_image_assets_capped` have a new arg `setting`, such as
-  `maxPages`, and so do `invalid_image_asset` and `invalid_image_data` when an
-  image is over a limit, with `max`, the value in effect. `setting` is absent
-  when the limit is fixed or already at its largest value. Codes, severities
-  and messages are as before.
+- **A diagnostic about a limit says which setting raises it.** `page_overflow`,
+  `cell_image_assets_capped`, the `parse_error` of a document over a limit,
+  and the `invalid_image_asset` or `invalid_image_data` of an image over one
+  have a new arg `setting`, such as `maxPages`, and the `parse_error` and the
+  image codes also a new `max`, the value in effect. `setting` is absent when
+  the limit is fixed or already at its largest value (capability
+  `diagnostics.args.setting`). A `parse_error` without `setting` has no `max`
+  either. Codes, severities and messages are as before.
 - **Rust: `shojiku_core::limit::setting` gives the key that raises a limit**
-  of a table for a value in effect, and `Diagnostic::with_setting` puts it on
-  a diagnostic.
+  of a table for a value in effect, `Diagnostic::with_setting` puts it on a
+  diagnostic, and `limit::setting_suffix` is how a line of text ends with it.
 - **Rust: `shojiku_authoring::fs::read_source` reads the file of a template,
   definitions or params (`Input`) no further than its limit in
   `InputLimits`.** `Pipes` says whether a pipe is read, and `SourceError` is an
@@ -373,6 +375,12 @@ platform binaries.
   A document over one of the limits this version adds (nesting, keys and
   values, text, aliases) reads `params is over a limit: …`, with the path of
   the node when it nests too deep.
+
+- **The error text for a document over a limit, and for a preview page of too
+  many pixels, ends with the key of the limit**, such as
+  `` (`maxParamsBytes`) ``, unless the limit is fixed or at its largest value.
+  Code that compares the whole text must allow for it. The `CoreError` and
+  `RenderPngError` variants and their fields do not change with it.
 
 - **The one-line form of a diagnostic about a limit ends with the key of the
   limit**, such as `` (`maxPages`) ``: the line the CLI prints, and Rust's

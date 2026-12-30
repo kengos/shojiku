@@ -296,7 +296,10 @@ injected at parse). The template model splits along CSS lines.
   `maxInputDepth` and `maxSchemaDepth` can only be lowered: a deeper document
   can overflow the reader's stack, a deeper schema is past what
   `catalog/flatten.rs` is held to. `Input` (Template | Definitions | Params)
-  picks the size, which `bytes(input)` gives.
+  picks the size, which `bytes(input)` gives. `limits/setting.rs` maps
+  docdefs' `Limit` (which its `Limit::setting` folds: the totals of text to
+  the size, values under anchors to the alias events) and the document to the
+  key of a row and its value in effect; a `Limit` it does not know has none.
 
 ### JSON Schema for the key catalog (`schema` feature, non-default)
 
@@ -437,7 +440,9 @@ injected at parse). The template model splits along CSS lines.
   path/message are clipped, and the fields map into typed diagnostic args
   (`error/diagnostic.rs`, `to_diagnostic`; a limit is a `parse_error`, no
   code of its own). The
-  `Display` text is docdefs' own wording: the CLI and the C ABI show it.
+  `Display` text is docdefs' own wording: the CLI and the C ABI show it. A
+  limit a host can raise ends it with the key, and is the diagnostic's
+  `setting` and `max` (`limits/setting.rs`).
   `from_yaml` is `internal::error_from_yaml`, for the template parse, and
   `in_item` is the re-located one. `too_large` is the size refusal for a host
   that compared a file's size before reading it. `error/tests/refusals.rs` holds the
@@ -513,6 +518,7 @@ injected at parse). The template model splits along CSS lines.
   limit the document is over, absent when it is fixed or at its largest
   value. No template has a `{setting}`; the message never changes with it.
   `Display` ends with it, through `setting_suffix`, the one spelling of a key
-  at the end of a line of text.
+  at the end of a line of text (`shojiku_core::limit::setting_suffix` for the
+  errors of the other crates).
 - `CoreError::to_diagnostic()` (in core) maps located parse errors →
   diagnostics.

@@ -76,13 +76,13 @@ fn an_error_over_a_limit_says_which_its_value_and_what_was_counted() {
 }
 
 #[test]
-fn the_one_line_text_is_the_one_docdefs_writes() {
+fn the_one_line_text_is_the_one_docdefs_writes_with_the_setting_after_a_limit() {
     fn text<T, E: std::fmt::Display>(result: Result<T, E>) -> String {
         result.err().expect("refused").to_string()
     }
     let big = " ".repeat(16_777_217);
     let enum_values = too_many_enum_values();
-    for input in ["a: {b", &big, "a:\n  b: .nan\n", "o:\n  a: 1\n  a: 2\n"] {
+    for input in ["a: {b", "a:\n  b: .nan\n", "o:\n  a: 1\n  a: 2\n"] {
         assert_eq!(
             text(parse_params(input)),
             text(docdefs::parse_params(input))
@@ -92,10 +92,18 @@ fn the_one_line_text_is_the_one_docdefs_writes() {
             text(docdefs::parse_definitions(input))
         );
     }
+    let with = |text: String, key: &str| format!("{text} (`{key}`)");
+    assert_eq!(
+        text(parse_params(&big)),
+        with(text(docdefs::parse_params(&big)), "maxParamsBytes")
+    );
     // A limit with a path.
     assert_eq!(
         text(parse_definitions(&enum_values)),
-        text(docdefs::parse_definitions(&enum_values))
+        with(
+            text(docdefs::parse_definitions(&enum_values)),
+            "maxSchemaEnumValues"
+        )
     );
 }
 
@@ -123,36 +131,46 @@ fn a_document_that_is_not_yaml_names_itself_and_its_line() {
 fn an_input_over_the_size_limit_has_no_place() {
     let input = " ".repeat(16_777_217);
     let detail = "the input is 16777217 bytes, over the 16777216-byte input cap";
-    for (what, refused) in [
-        ("template", refusal(parse_template(&input))),
-        ("definitions", refusal(parse_definitions(&input))),
-        ("params", refusal(parse_params(&input))),
+    for (what, setting, refused) in [
+        (
+            "template",
+            "maxTemplateBytes",
+            refusal(parse_template(&input)),
+        ),
+        (
+            "definitions",
+            "maxDefinitionsBytes",
+            refusal(parse_definitions(&input)),
+        ),
+        ("params", "maxParamsBytes", refusal(parse_params(&input))),
     ] {
         let diagnostic = json!([
             "parse_error",
             "error",
             null,
-            { "what": what, "path": "", "detail": detail },
+            { "what": what, "path": "", "detail": detail, "max": 16_777_216.0, "setting": setting },
             format!("failed to parse {what} at ``: {detail}"),
         ]);
-        assert_eq!(
-            refused,
-            (format!("{what} is over a limit: {detail}"), diagnostic)
-        );
+        let text = format!("{what} is over a limit: {detail} (`{setting}`)");
+        assert_eq!(refused, (text, diagnostic));
     }
 }
 
 #[test]
 fn a_limit_on_the_whole_document_has_a_line_and_no_path() {
-    for (input, (line, column), detail) in [
+    for (input, setting, max, (line, column), detail) in [
         (
             too_many_alias_events(),
+            "maxInputAliasEvents",
+            100_000.0,
             (2.0, 401.0),
             "alias replay limit exceeded: total_replayed_events=100001 > 100000 at line 1, \
              column 2411 (defined at line 1, column 7) (used at line 2, column 401)",
         ),
         (
             too_much_text(),
+            "maxParamsBytes",
+            16_777_216.0,
             (2.0, 61.0),
             "the text of the document, aliases expanded, is over 16777216 bytes in all at line 2, column 61",
         ),
@@ -160,12 +178,20 @@ fn a_limit_on_the_whole_document_has_a_line_and_no_path() {
         assert_eq!(
             refusal(parse_params(&input)),
             (
-                format!("params is over a limit: {detail}"),
+                format!("params is over a limit: {detail} (`{setting}`)"),
                 json!([
                     "parse_error",
                     "error",
                     null,
-                    { "what": "params", "path": "", "detail": detail, "line": line, "column": column },
+                    {
+                        "what": "params",
+                        "path": "",
+                        "detail": detail,
+                        "line": line,
+                        "column": column,
+                        "max": max,
+                        "setting": setting,
+                    },
                     format!("failed to parse params at ``: {detail}"),
                 ])
             )
@@ -174,7 +200,7 @@ fn a_limit_on_the_whole_document_has_a_line_and_no_path() {
 }
 
 #[test]
-fn a_limit_on_nesting_names_the_node() {
+fn a_limit_on_nesting_names_the_node_and_no_setting() {
     let input = format!("{{\"a\": {}}}", "[".repeat(120) + &"]".repeat(120));
     let refused = crate::testing::on_a_deep_document_stack(move || refusal(parse_params(&input)));
     // An echo is 200 characters and a marker; an argument has no marker.
@@ -202,12 +228,20 @@ fn a_limit_of_definitions_names_the_field() {
     assert_eq!(
         refusal(parse_definitions(&input)),
         (
-            format!("definitions is over a limit at `properties.n`: {detail}"),
+            format!(
+                "definitions is over a limit at `properties.n`: {detail} (`maxSchemaEnumValues`)"
+            ),
             json!([
                 "parse_error",
                 "error",
                 "properties.n",
-                { "what": "definitions", "path": "properties.n", "detail": detail },
+                {
+                    "what": "definitions",
+                    "path": "properties.n",
+                    "detail": detail,
+                    "max": 256.0,
+                    "setting": "maxSchemaEnumValues",
+                },
                 format!("failed to parse definitions at `properties.n`: {detail}"),
             ])
         )
@@ -304,12 +338,12 @@ fn a_stream_over_the_size_limit_gives_no_size() {
     assert_eq!(
         refusal(refused),
         (
-            format!("params is over a limit: {detail}"),
+            format!("params is over a limit: {detail} (`maxParamsBytes`)"),
             json!([
                 "parse_error",
                 "error",
                 null,
-                { "what": "params", "path": "", "detail": detail },
+                { "what": "params", "path": "", "detail": detail, "max": 10.0, "setting": "maxParamsBytes" },
                 format!("failed to parse params at ``: {detail}"),
             ])
         )

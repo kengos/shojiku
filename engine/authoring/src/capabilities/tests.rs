@@ -98,6 +98,8 @@ fn engine_info_reports_version_capabilities_and_locales() {
     // structural tests pass whether or not a given key is present.
     assert!(info.capabilities.contains(&"diagnostics.layout.path"));
     assert!(info.capabilities.contains(&"table.headerGroups.style.fill"));
+    // The key of the limit a diagnostic is about.
+    assert!(info.capabilities.contains(&"diagnostics.args.setting"));
     // Deprecated wire forms reported as a warning.
     assert!(info.capabilities.contains(&"diagnostics.deprecated_syntax"));
     // Pinned individually: the registry's structural tests (composition,
