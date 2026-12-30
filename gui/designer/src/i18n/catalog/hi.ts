@@ -867,10 +867,6 @@ export const hi: LanguageCatalog = {
     'panel.field.bindings': 'मर्ज फ़ील्ड',
     'panel.schema.more': 'अन्य सेटिंग्स',
     'panel.schema.moreSet': 'अन्य सेटिंग्स ({n, number} सेट)',
-    'panel.schema.group.spacing': 'अंतर और रेखाएँ',
-    'panel.schema.group.border': 'बॉर्डर',
-    'panel.schema.group.position': 'लंबवत स्थिति और ओवरफ़्लो',
-    'panel.schema.group.vertical': 'लंबवत लेखन और पंक्ति-विराम',
     'panel.schema.readOnly.sides': 'हर किनारे का अपना बॉर्डर है। इसे यहाँ बदला नहीं जा सकता।',
     'panel.schema.readOnly.value':
       'इस सेटिंग में ऐसा मान है जिसे यहाँ न दिखाया जा सकता है, न बदला जा सकता है।',

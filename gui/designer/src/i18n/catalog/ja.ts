@@ -1137,10 +1137,6 @@ export const ja: LanguageCatalog = {
     'panel.field.bindings': '差し込みの設定',
     'panel.schema.more': 'その他の設定',
     'panel.schema.moreSet': 'その他の設定（{n, number}件設定済み）',
-    'panel.schema.group.spacing': '字間・下線',
-    'panel.schema.group.border': '枠線',
-    'panel.schema.group.position': '上下の位置とはみ出し',
-    'panel.schema.group.vertical': '縦書き・禁則',
     'panel.schema.readOnly.sides':
       '上下左右で別々の枠線が設定されています。この画面では変更できません。',
     'panel.schema.readOnly.value': 'この画面では表示も変更もできない値が設定されています。',

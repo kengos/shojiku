@@ -239,12 +239,12 @@ describe('the source of a value', () => {
     expect(
       screen.getAllByRole('button').map((button) => button.getAttribute('aria-label')),
     ).toEqual([
-      'Increase Line height',
-      'Decrease Line height',
-      'From document defaults, Document settings',
       'Increase Letter spacing',
       'Decrease Letter spacing',
       'From style "s", Document settings',
+      'Increase Line height',
+      'Decrease Line height',
+      'From document defaults, Document settings',
     ]);
     expect(
       screen.getByRole('textbox', {

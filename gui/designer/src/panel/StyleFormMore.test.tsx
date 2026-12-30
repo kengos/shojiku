@@ -87,7 +87,7 @@ describe('the named-style form’s More settings', () => {
     expect(doc()).toBe(src);
   });
 
-  it('lists the keys no row edits, in their groups, as blank fields', () => {
+  it('lists the keys no row edits, in their sections, as blank fields', () => {
     render(<Harness source={source()} />);
     const dialog = openForm();
     fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));
@@ -96,7 +96,7 @@ describe('the named-style form’s More settings', () => {
     }
     expect(within(dialog).getByRole('button', { name: 'Border color' })).toBeTruthy();
     expect((within(dialog).getByLabelText('Letter spacing') as HTMLInputElement).value).toBe('');
-    expect(within(dialog).getByText('Border')).toBeTruthy();
+    expect(within(dialog).getByText('Fill and border')).toBeTruthy();
   });
 
   it('keeps its edits in the draft until Save, then writes them with the rows’ as one undo step', () => {

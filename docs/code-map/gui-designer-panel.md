@@ -2443,7 +2443,7 @@ Controls drawn from the engine's key catalog instead of a hand table: the
 host hands `surfaceFields(surface, COMPOSITES)` (designer-core `catalog/`),
 less the keys it edits itself and the ones its capabilities lack, and gets
 one control per field. Nothing in the directory branches on a key name
-except the group table. Mounted by the named-style form (`StyleForm`,
+except the section table. Mounted by the named-style form (`StyleForm`,
 draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 
 - `schema/fieldEdit.ts` — `FieldEdit` = `{ keys, value | undefined }`
@@ -2535,11 +2535,13 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `TextCombineUpright` (the `combineToken` / `combineValue` select; an
   unparseable shape is its own removable `invalid` row). The same map is the
   `composites` argument `surfaceFields` takes.
-- `schema/fieldGroups.ts` — `FIELD_GROUPS`, the section's ONE key-name
-  table (字間・下線 / 枠線 / 上下の位置とはみ出し / 縦書き・禁則, then opacity
-  under a rule with no heading — 透明度 would read inverted), held by
-  `catalogLabels.test.ts`'s partition over the known keys a style disclosure
-  lists; `blocksOf` (ungrouped keys first, empty groups dropped).
+- `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
+  section a style key is shown in and in what order (Text / Vertical text & line
+  breaks / Overflow / Fill and border / Opacity, titled with the decoration
+  tab's own strings); `sectionsOf(fields)` → `{ sections, rest }`, `rest` for a
+  key in no section, an empty section left out. It decides where a key is
+  shown, never whether. `styleSections.test.ts` holds it against the known
+  style keys.
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, key)`: the label of a key
   (`panel.field.<key>`), or the key itself where no catalog has one. `FieldRow`
   names the row, its buttons and its × with it.
@@ -2555,7 +2557,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   is for a per-side map only (a plain record; an array gets the generic one). Changes no value; the value survives edits around
   it, and only the row's clear button removes it. A key with no control and no value draws nothing.
 - `schema/SchemaFields.tsx` — the renderer: places each field (control /
-  read-only / nothing) and lays the blocks out, one row per field.
+  read-only / nothing), one row per field, in the order given or in the
+  `FieldBlock`s its `layout` prop makes of the fields that have a row.
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
   label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
   the display a control was left in, and the display without the key
@@ -2570,9 +2573,11 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   when the key has a value and is not required, on the read-only row too.
   `SchemaFields` reports the removal as an `onEdit` and moves the focus through
   `schema/rowFocus.ts` `clearRow`: the removal is drawn at once (`flushSync`),
-  then the first control at or after the row's index takes the focus, else
-  the `fallbackFocus` prop (the disclosure's button, `DisclosureToggle`
-  `buttonRef`; on a `BindingCard`, its 削除).
+  then the first control at or after the row's index takes the focus (not the
+  `?` beside a label), else, or where the whole section went away, what the
+  `fallbackFocus` prop answers once that is drawn (the disclosure's button,
+  `DisclosureToggle` `buttonRef`, else its host's own answer; on a
+  `BindingCard`, its 削除).
 - `schema/listedFields.ts` — what a surface lists: `listedFields(surface,
   owned)` = `surfaceFields` less the owned keys (each surface's ONE
   owned-keys function, read off the table its rows render from), and
@@ -2581,7 +2586,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 - `schema/SchemaDisclosure.tsx` — 「その他の設定」, closed by default; closed
   with values it says 「（{n}件設定済み）」 (n = listed keys the target sets),
   open it drops the count; the open state is never written; no fields → no
-  disclosure; an optional `footer` sits under the fields.
+  disclosure; an optional `footer` sits under the fields. Open, it lays them
+  out by `sectionsOf`: each section headed, `rest` last under a rule.
 - `gallery/` (subpath `@shojiku/designer/gallery` via `gallery/index.ts`; NOT in
   the package barrel, so hosts never see it) — what the
   dev-only page `designer-app/gallery.html` mounts: `GalleryPage.tsx` (the
@@ -2609,7 +2615,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `SchemaItemFields.test.tsx` (an item's fields: value and source per layer, a
   style's underline taken off and put back, ▲▼ from the value shown), `catalogLabels.test.ts` (every known key has
   an en label, every known choice a word, the
-  new strings in all six catalogs, the group partition),
+  new strings in all six catalogs),
   `SchemaFields.test.tsx` (one case per kind on the real named-style fields
   over a live host: one changed line, empty removes, unchanged blur writes
   nothing, undo byte-identical; out-of-set enum; per-side map read-only;

@@ -76,7 +76,7 @@ describe('the clear button', () => {
         fields={fields('letterSpacing', 'borderWidth', 'borderColor', 'lineBreak', 'opacity')}
       />,
     );
-    expect(clearButtons()).toEqual(['Clear Letter spacing', 'Clear Border width', 'Clear Opacity']);
+    expect(clearButtons()).toEqual(['Clear Border width', 'Clear Letter spacing', 'Clear Opacity']);
   });
 
   it('is not on a required key, with or without a control', () => {

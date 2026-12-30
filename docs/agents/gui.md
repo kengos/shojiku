@@ -351,7 +351,8 @@ definitions
   itself, in a closed 「その他の設定」 / "More settings" disclosure under the
   surface's own rows (the named-style form, `defaults.style` and a list's
   content tab, where the `bindings:` declarations get a disclosure of their
-  own), one row per key: the label left, the control right, and only the
+  own), under the section names the decoration tab uses, a key in no section
+  last, one row per key: the label left, the control right, and only the
   data-key and format pickers and a value that cannot be changed there below
   their label. A row whose key is set has an × that removes the key, a value that
   cannot be changed there included; a required key has none. The focus then goes

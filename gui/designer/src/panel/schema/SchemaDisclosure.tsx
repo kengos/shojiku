@@ -6,16 +6,25 @@
 // state is component state and never reaches the template; a surface with no
 // field to list draws nothing.
 
+import type { CatalogField } from '@shojiku/designer-core';
 import { type ReactNode, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context';
 import { DisclosureToggle } from '../DisclosureToggle';
 import { setCount } from './fieldEdit';
-import { SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { type FieldBlock, SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { sectionsOf } from './styleSections';
 
-export interface SchemaDisclosureProps extends SchemaFieldsProps {
+export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'layout'> {
   /** A note under the fields, shown while open (what a listed key does when
    * the label alone cannot say it). */
   readonly footer?: ReactNode;
+}
+
+/** The style sections under their headings, then the keys in none, set apart by a
+ * rule: they are not of the section above them. */
+function sectionBlocks(fields: readonly CatalogField[]): readonly FieldBlock[] {
+  const { sections, rest } = sectionsOf(fields);
+  return rest.length === 0 ? sections : [...sections, { ruled: sections.length > 0, fields: rest }];
 }
 
 export function SchemaDisclosure({
@@ -48,7 +57,11 @@ export function SchemaDisclosure({
       />
       {open ? (
         <div id={bodyId} className="mt-1">
-          <SchemaFields {...props} fallbackFocus={() => heading.current ?? fallbackFocus?.()} />
+          <SchemaFields
+            {...props}
+            layout={sectionBlocks}
+            fallbackFocus={() => heading.current ?? fallbackFocus?.()}
+          />
           {footer}
         </div>
       ) : null}

@@ -1,9 +1,10 @@
-// The catalog-driven field section: the catalog fields the host lists, laid out
-// in the `FIELD_GROUPS` blocks, one row per field. It picks each field's control
-// by its kind (`widgetFor`), and `FieldRow` draws it and reports each change as
-// a `FieldEdit`; the section never writes, and no key name decides anything
-// here. A row's clear button removes the key, and the section then moves the
-// focus (`clearRow`), since only it knows which row comes next.
+// The catalog-driven field section: the catalog fields the host lists, one row
+// per field, in the host's order or in the blocks its `layout` makes of them. It
+// picks each field's control by its kind (`widgetFor`), and `FieldRow` draws it
+// and reports each change as a `FieldEdit`; the section never writes, and no key
+// name decides anything here. A row's clear button removes the key, and the
+// section then moves the focus (`clearRow`), since only it knows which row comes
+// next: the next row of the section, in whichever block.
 //
 // A value its control cannot show (`shows`) is drawn on the read-only row and
 // never reported, so it survives every edit made around it; a key with no
@@ -15,15 +16,24 @@ import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
 import { FieldRow, type Placed } from './FieldRow';
 import { type FieldEdit, type FieldValues, isSet, valueAt } from './fieldEdit';
-import { blocksOf } from './fieldGroups';
 import { clearRow } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
 import type { SchemaContext } from './widgetTypes';
 
-export interface SchemaFieldsProps {
-  /** The fields to list, in catalog order — already narrowed by the host to
-   * the keys it has no control of its own for, and to its capabilities. */
+/** One drawn block of rows. */
+export interface FieldBlock {
+  readonly titleKey?: string;
+  /** Whether a rule sets the block apart from the one above it. */
+  readonly ruled?: boolean;
   readonly fields: readonly CatalogField[];
+}
+
+export interface SchemaFieldsProps {
+  /** The fields to list, already narrowed by the host to the keys it has no
+   * control of its own for, and to its capabilities. */
+  readonly fields: readonly CatalogField[];
+  /** The blocks of the fields that have a row; one block without it. */
+  readonly layout?: (fields: readonly CatalogField[]) => readonly FieldBlock[];
   readonly values: FieldValues;
   readonly context: SchemaContext;
   readonly onEdit: (edit: FieldEdit) => void;
@@ -49,8 +59,12 @@ export function place(
   return { field, widget, value };
 }
 
+const oneBlock = (fields: readonly CatalogField[]): readonly FieldBlock[] =>
+  fields.length === 0 ? [] : [{ fields }];
+
 export function SchemaFields({
   fields,
+  layout = oneBlock,
   values,
   context,
   onEdit,
@@ -59,7 +73,10 @@ export function SchemaFields({
   const { t } = useI18n();
   const section = useRef<HTMLDivElement>(null);
   const placed = fields.flatMap((field) => place(field, values, context) ?? []);
-  const blocks = blocksOf(placed, (item) => item.field.key);
+  const blocks = layout(placed.map((item) => item.field)).map((block) => ({
+    ...block,
+    items: block.fields.flatMap((field) => placed.filter((item) => item.field === field)),
+  }));
   const rows = blocks.flatMap((block) => block.items);
   const clear = (item: Placed) => {
     // A row's button is only pressed while the section is mounted.

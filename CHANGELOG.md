@@ -691,6 +691,11 @@ platform binaries.
   CLI they drive is installed that way. The prebuilt CLI binaries, the
   Docker image and the five SDKs that carry the engine library need no Rust
   toolchain.
+- **"More settings" of a named style and of the document defaults uses the
+  section names of the item panel.** Letter spacing, underline and vertical
+  alignment are under "Text", overflow is under "Overflow", the border is under
+  "Fill and border", and a setting the Designer has no section for is last. The
+  separate headings these two lists had are gone.
 - **An unset setting in the Designer's panel shows the value the item renders
   with, in the field itself.** A font size taken from a style reads 18 in gray,
   a select reads "Regular (not set)" instead of "(default)", and a colour is a
