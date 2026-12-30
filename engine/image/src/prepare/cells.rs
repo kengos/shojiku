@@ -14,20 +14,21 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollecto
 mod walk;
 
 use super::load::{Loader, dynamic_denied};
-use super::{MAX_CELL_IMAGE_ASSETS, cell_asset_key, document_asset_key, insert_asset};
+use super::{cell_asset_key, document_asset_key, insert_asset};
 use walk::{element_cell_images, tables};
 
 /// The most array elements looked at for an image, over all image columns
 /// and cell images of a template: an element that loads nothing does not
-/// count against [`MAX_CELL_IMAGE_ASSETS`].
+/// count against the limit on loaded images.
 const MAX_CHECKED_ELEMENTS: usize = 1_000_000;
 
 /// The shared load-fanout cap: rows × image columns (and repeat elements ×
 /// image items) are params-controlled, so one pair of counters bounds every
 /// per-element asset load across tables AND repeat cells. Reaching the cap
 /// reports it and stops the whole walk, so it is reported at most once.
-#[derive(Default)]
 struct Cap {
+    /// The most images loaded.
+    max_loaded: usize,
     /// Images loaded.
     loaded: usize,
     /// Elements looked at, whether or not they loaded an image.
@@ -35,12 +36,20 @@ struct Cap {
 }
 
 impl Cap {
+    fn new(max_loaded: usize) -> Self {
+        Self {
+            max_loaded,
+            loaded: 0,
+            checked: 0,
+        }
+    }
+
     /// Takes one more element to look at, counts it and returns `true`. When
     /// a cap is reached, warns with that cap and returns `false`: the caller
     /// stops.
     fn take(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
-        let max = if self.loaded >= MAX_CELL_IMAGE_ASSETS {
-            MAX_CELL_IMAGE_ASSETS
+        let max = if self.loaded >= self.max_loaded {
+            self.max_loaded
         } else if self.checked >= MAX_CHECKED_ELEMENTS {
             MAX_CHECKED_ELEMENTS
         } else {
@@ -70,7 +79,7 @@ pub(super) fn prepare_cell_assets<'a>(
     store: &mut AssetStore,
     diags: &mut DiagnosticCollector,
 ) {
-    let mut cap = Cap::default();
+    let mut cap = Cap::new(loader.limits.max_cell_images());
     for (path, table) in tables(template) {
         if table_column_assets(table, &path, params, loader, store, diags, &mut cap) {
             return;

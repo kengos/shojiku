@@ -1,7 +1,8 @@
 //! Unit tests for the loaded-asset store.
 
 use super::*;
-use crate::svg::{SvgLimits, parse_svg};
+use crate::limits::ImageLimits;
+use crate::svg::parse_svg;
 
 fn raster_asset(id: &str) -> Asset {
     Asset {
@@ -34,7 +35,7 @@ fn store_inserts_and_looks_up() {
 fn intrinsic_size_covers_both_kinds() {
     assert_eq!(raster_asset("r").intrinsic_size(), (20.0, 10.0));
 
-    let tree = parse_svg(r#"<svg viewBox="0 0 64 32"/>"#, &SvgLimits::default()).expect("svg");
+    let tree = parse_svg(r#"<svg viewBox="0 0 64 32"/>"#, &ImageLimits::default()).expect("svg");
     let svg = Asset {
         id: "s".to_string(),
         kind: AssetKind::Svg(tree.into()),
@@ -48,7 +49,7 @@ fn only_svg_clips_to_its_viewport() {
     // outside the viewBox, so layout must clip it whatever the fit.
     assert!(!raster_asset("r").clips_to_viewport());
 
-    let tree = parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &SvgLimits::default()).expect("svg");
+    let tree = parse_svg(r#"<svg viewBox="0 0 10 10"/>"#, &ImageLimits::default()).expect("svg");
     let svg = Asset {
         id: "s".to_string(),
         kind: AssetKind::Svg(tree.into()),

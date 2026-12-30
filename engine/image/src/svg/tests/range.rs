@@ -91,7 +91,7 @@ fn a_viewbox_past_a_limit_refuses_the_svg() {
         "viewBox='10000000000 0 10 10'",
         "width='10000000' height='10'",
     ] {
-        let err = parse_svg(&format!("<svg {root}/>"), &SvgLimits::default())
+        let err = parse_svg(&format!("<svg {root}/>"), &ImageLimits::default())
             .expect_err("past a viewBox limit");
         assert!(
             err.to_string().contains("outside the supported range"),

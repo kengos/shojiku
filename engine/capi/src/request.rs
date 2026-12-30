@@ -104,13 +104,12 @@ impl Request {
         resolve_locale_dir(&self.locale_dirs)
     }
 
-    /// The asset policy for this call; caps stay at the engine defaults.
+    /// The asset policy for this call: which image sources are accepted.
     pub(crate) fn asset_policy(&self) -> Result<AssetPolicy, Failure> {
         Ok(AssetPolicy {
             mode: self.mode()?,
             dynamic_allow: self.allow_dynamic_image.clone(),
             dynamic_deny: self.deny_dynamic_image.clone(),
-            ..AssetPolicy::default()
         })
     }
 

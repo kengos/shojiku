@@ -207,7 +207,7 @@ fn layout_template(
 /// A store with one 10x10 raster under `src:logo.png` and one 20x10
 /// SVG under `dyn:qr`.
 pub fn test_assets() -> shojiku_image::AssetStore {
-    use shojiku_image::{Asset, AssetKind, AssetStore, RasterFormat, SvgLimits, parse_svg};
+    use shojiku_image::{Asset, AssetKind, AssetStore, ImageLimits, RasterFormat, parse_svg};
     let mut store = AssetStore::empty();
     store.insert(Asset {
         id: "src:logo.png".to_string(),
@@ -221,7 +221,7 @@ pub fn test_assets() -> shojiku_image::AssetStore {
     store.insert(Asset {
         id: "dyn:qr".to_string(),
         kind: AssetKind::Svg(
-            parse_svg(r#"<svg viewBox="0 0 20 10"/>"#, &SvgLimits::default())
+            parse_svg(r#"<svg viewBox="0 0 20 10"/>"#, &ImageLimits::default())
                 .expect("svg")
                 .into(),
         ),

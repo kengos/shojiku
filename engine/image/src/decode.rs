@@ -7,7 +7,7 @@
 //! and a second raster backend reuses the same decode path. The codec
 //! crates are already in the workspace tree via krilla's raster-images, so
 //! decoding lives here unconditionally rather than behind a feature.
-//! Dimensions were already capped by `AssetPolicy` before an asset reached
+//! Dimensions were already capped by `ImageLimits` before an asset reached
 //! the store, so a decode here allocates at most `max_pixels * 4` bytes —
 //! for a GIF because loading admits only a first frame that is exactly the
 //! capped logical screen (`check_gif_first_frame`), and decoding refuses a

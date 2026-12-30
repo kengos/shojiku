@@ -8,7 +8,13 @@ fn dynamic_inline_content_flows_through_policy() {
     let params = json!({ "qr": png_data_uri() });
 
     // Open mode: allowed.
-    let (store, diags) = prepare_assets(&tpl, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert!(store.contains("dyn:qr"));
 
@@ -17,7 +23,7 @@ fn dynamic_inline_content_flows_through_policy() {
         mode: AssetMode::BundledOnly,
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&tpl, &params, &policy, None);
+    let (store, diags) = prepare_assets(&tpl, &params, &policy, &ImageLimits::default(), None);
     assert!(store.is_empty());
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
 
@@ -27,7 +33,7 @@ fn dynamic_inline_content_flows_through_policy() {
         dynamic_allow: vec!["qr".to_string()],
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&tpl, &params, &policy, None);
+    let (store, diags) = prepare_assets(&tpl, &params, &policy, &ImageLimits::default(), None);
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert!(store.contains("dyn:qr"));
 
@@ -36,7 +42,7 @@ fn dynamic_inline_content_flows_through_policy() {
         dynamic_deny: vec!["qr".to_string()],
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&tpl, &params, &policy, None);
+    let (store, diags) = prepare_assets(&tpl, &params, &policy, &ImageLimits::default(), None);
     assert!(store.is_empty());
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
 }
@@ -47,7 +53,13 @@ fn dynamic_svg_text_and_bundled_selection() {
     std::fs::write(dir.join("stamp.png"), tiny_png(2, 2)).expect("write");
 
     let tpl = template_with_image("        id: qr\n        data: { key: qr }");
-    let (store, diags) = prepare_assets(&tpl, &json!({ "qr": SVG }), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({ "qr": SVG }),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert!(matches!(
         &store.get("dyn:qr").expect("qr").kind,
@@ -59,7 +71,13 @@ fn dynamic_svg_text_and_bundled_selection() {
         mode: AssetMode::BundledOnly,
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&tpl, &json!({ "qr": "stamp.png" }), &policy, Some(&dir));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({ "qr": "stamp.png" }),
+        &policy,
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert!(store.contains("dyn:qr"));
 
@@ -68,6 +86,7 @@ fn dynamic_svg_text_and_bundled_selection() {
         &tpl,
         &json!({ "qr": "https://evil.example/x.png" }),
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         None,
     );
     assert!(store.is_empty());
@@ -78,12 +97,24 @@ fn dynamic_svg_text_and_bundled_selection() {
 fn dynamic_content_problems_degrade_to_warnings() {
     let tpl = template_with_image("        id: qr\n        data: { key: qr }");
 
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.is_empty());
     assert!(!diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "missing_data"));
 
-    let (_s, diags) = prepare_assets(&tpl, &json!({ "qr": 42 }), &AssetPolicy::default(), None);
+    let (_s, diags) = prepare_assets(
+        &tpl,
+        &json!({ "qr": 42 }),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(!diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "invalid_image_data"));
 
@@ -91,17 +122,21 @@ fn dynamic_content_problems_degrade_to_warnings() {
         &tpl,
         &json!({ "qr": "data:image/png;base64,@@" }),
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         None,
     );
     assert!(!diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "invalid_image_data"));
 
     // Oversized inline SVG text hits the pre-parse byte cap.
-    let policy = AssetPolicy {
-        max_asset_bytes: 8,
-        ..AssetPolicy::default()
-    };
-    let (_s, diags) = prepare_assets(&tpl, &json!({ "qr": SVG }), &policy, None);
+    let limits = ImageLimits::default().with_max_bytes(8);
+    let (_s, diags) = prepare_assets(
+        &tpl,
+        &json!({ "qr": SVG }),
+        &AssetPolicy::default(),
+        &limits,
+        None,
+    );
     assert!(!diags.has_errors());
     assert!(
         diags
@@ -115,6 +150,7 @@ fn dynamic_content_problems_degrade_to_warnings() {
         &tpl,
         &json!({ "qr": "nope.png" }),
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         Some(&dir),
     );
     assert!(!diags.has_errors());
@@ -124,7 +160,13 @@ fn dynamic_content_problems_degrade_to_warnings() {
 #[test]
 fn svg_warnings_surface_as_diagnostics() {
     let tpl = template_with_image("        src: \"<svg viewBox='0 0 4 4'><text>hi</text></svg>\"");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert_eq!(store.len(), 1);
     assert!(!diags.has_errors());
     assert!(
@@ -149,7 +191,13 @@ sections:
 "#
     ))
     .expect("template");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert_eq!(store.len(), 1);
     let asset = store.get(&format!("src:{svg_uri}")).expect("asset");
@@ -159,7 +207,13 @@ sections:
 #[test]
 fn items_without_any_source_are_skipped() {
     let tpl = template_with_image("        id: bare");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.is_empty());
     assert!(diags.is_empty());
 }
@@ -170,8 +224,13 @@ fn a_params_gif_whose_first_frame_differs_from_the_screen_is_skipped_with_an_inv
     let tpl = template_with_image("        id: logo\n        data: { key: logo }");
     let gif = crate::raster::test_support::gif_with_frame((1, 1), (0, 0, 100, 100));
     let uri = format!("data:image/gif;base64,{}", STANDARD.encode(gif));
-    let (store, diags) =
-        prepare_assets(&tpl, &json!({ "logo": uri }), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({ "logo": uri }),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.is_empty());
     assert!(!diags.has_errors());
     assert!(
@@ -183,8 +242,13 @@ fn a_params_gif_whose_first_frame_differs_from_the_screen_is_skipped_with_an_inv
     // The same picture with its frame filling the screen loads.
     let gif = crate::raster::test_support::gif_with_frame((100, 100), (0, 0, 100, 100));
     let uri = format!("data:image/gif;base64,{}", STANDARD.encode(gif));
-    let (store, diags) =
-        prepare_assets(&tpl, &json!({ "logo": uri }), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({ "logo": uri }),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert_eq!(store.len(), 1);
 }
@@ -196,7 +260,13 @@ fn a_denied_image_item_reports_dynamic_image_denied_for_this_item_at_the_item_pa
         dynamic_deny: vec!["qr".to_string()],
         ..AssetPolicy::default()
     };
-    let (_store, diags) = prepare_assets(&tpl, &json!({ "qr": png_data_uri() }), &policy, None);
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({ "qr": png_data_uri() }),
+        &policy,
+        &ImageLimits::default(),
+        None,
+    );
     let denied: Vec<(&str, Option<&str>)> = diags
         .iter()
         .filter(|d| d.code == "dynamic_image_denied")
@@ -218,7 +288,13 @@ fn a_bundled_only_policy_reports_dynamic_image_denied_for_this_item_on_inline_pa
         mode: AssetMode::BundledOnly,
         ..AssetPolicy::default()
     };
-    let (_store, diags) = prepare_assets(&tpl, &json!({ "qr": png_data_uri() }), &policy, None);
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({ "qr": png_data_uri() }),
+        &policy,
+        &ImageLimits::default(),
+        None,
+    );
     let denied: Vec<(&str, Option<&str>)> = diags
         .iter()
         .filter(|d| d.code == "dynamic_image_denied")

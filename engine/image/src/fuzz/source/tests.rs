@@ -118,11 +118,11 @@ fn a_repeated_diagnostic_fails() {
 #[should_panic(expected = "a remote URL became an asset")]
 fn a_remote_asset_fails() {
     let svg = AssetKind::Svg(
-        crate::parse_svg(SVG, &crate::SvgLimits::default())
+        crate::parse_svg(SVG, &crate::ImageLimits::default())
             .expect("svg")
             .into(),
     );
-    check_rules("http://x", Some(&svg), &[], &AssetPolicy::default());
+    check_rules("http://x", Some(&svg), &[], &Host::default());
 }
 
 #[test]
@@ -145,7 +145,7 @@ fn an_unreported_traversal_fails() {
         "../x",
         None,
         &[],
-        &AssetPolicy::default(),
+        &ImageLimits::default(),
         &mut SourcePaths::default(),
     );
 }
@@ -154,7 +154,7 @@ fn an_unreported_traversal_fails() {
 #[should_panic(expected = "loaded: false, expected: true")]
 fn an_injected_file_that_did_not_load_fails() {
     let mut paths = SourcePaths::default();
-    check_bundled("logo.png", None, &[], &AssetPolicy::default(), &mut paths);
+    check_bundled("logo.png", None, &[], &ImageLimits::default(), &mut paths);
 }
 
 #[test]
@@ -166,7 +166,7 @@ fn a_raster_over_the_byte_cap_fails() {
         width_px: 1,
         height_px: 1,
     };
-    assert_caps(&kind, "", &settings("bytes=10"));
+    assert_caps(&kind, "", &settings("bytes=10").limits);
 }
 
 #[test]
@@ -178,5 +178,5 @@ fn a_raster_over_the_pixel_cap_fails() {
         width_px: 1,
         height_px: 1,
     };
-    assert_caps(&kind, "", &settings("px=0"));
+    assert_caps(&kind, "", &settings("px=0").limits);
 }

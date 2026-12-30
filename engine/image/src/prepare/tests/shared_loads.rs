@@ -64,7 +64,13 @@ fn two_spellings_of_an_injected_file_share_one_asset_content() {
     let tpl = images(&["src: logo.png", "src: ./logo.png", "data: { key: pic }"]);
     let files = injected(&[("logo.png", tiny_png(6, 3))]);
     let params = json!({ "pic": " logo.png " });
-    let (store, diags) = prepare_assets_injected(&tpl, &params, &AssetPolicy::default(), &files);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &files,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(shared(&store, "src:logo.png", "src:./logo.png"));
     assert!(shared(&store, "src:logo.png", "dyn:pic"));
@@ -76,7 +82,13 @@ fn two_spellings_of_a_file_on_disk_share_one_asset_content() {
     std::fs::create_dir_all(dir.join("art")).expect("mkdir");
     std::fs::write(dir.join("art/logo.svg"), SVG).expect("write");
     let tpl = images(&["src: art/logo.svg", "src: art/./logo.svg"]);
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(shared(&store, "src:art/logo.svg", "src:art/./logo.svg"));
 }
@@ -89,7 +101,13 @@ fn files_with_the_same_bytes_or_the_same_name_in_two_folders_are_two_images() {
         ("b/logo.png", tiny_png(6, 3)),
         ("c/logo.png", tiny_png(2, 2)),
     ]);
-    let (store, diags) = prepare_assets_injected(&tpl, &json!({}), &AssetPolicy::default(), &files);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &files,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     assert!(!shared(&store, "src:a/logo.png", "src:b/logo.png"));
     let size = |id: &str| store.get(id).map(Asset::intrinsic_size);
@@ -118,7 +136,13 @@ sections:
         { "photo": format!("\n{} ", png_data_uri()) },
         { "photo": SVG },
     ] });
-    let (store, diags) = prepare_assets(&tpl, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "{diags:?}");
     let key = |row| cell_asset_key("items", row, "photo");
     assert!(shared(&store, &key(0), &key(2)));
@@ -145,7 +169,13 @@ fn a_link_shares_with_the_file_it_leads_to_and_a_link_out_of_the_root_does_not()
         "src: away/logo.png",
         "src: away/./logo.png",
     ]);
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&root));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&root),
+    );
     assert!(shared(&store, "src:in/logo.png", "src:same/logo.png"));
     assert_eq!(store.len(), 2);
     assert_eq!(
@@ -166,7 +196,13 @@ fn a_file_named_as_a_folder_is_not_the_file() {
     let dir = temp_dir("shared-as-folder");
     std::fs::write(dir.join("logo.png"), tiny_png(6, 3)).expect("write");
     let tpl = images(&["src: logo.png/", "src: logo.png", "src: logo.png/."]);
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert_eq!(store.len(), 1);
     assert!(store.contains("src:logo.png"));
     let found: Vec<_> = diags
@@ -194,7 +230,13 @@ fn every_user_of_an_unusable_image_reports_it_at_its_own_path() {
     ]);
     let files = injected(&[("bad.png", b"junk".to_vec())]);
     let params = json!({ "a": "bad.png", "b": "bad.png", "c": "data:text/plain,x" });
-    let (store, diags) = prepare_assets_injected(&tpl, &params, &AssetPolicy::default(), &files);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &files,
+    );
     assert!(store.is_empty());
     let unknown = "unsupported or malformed image data: unrecognized image format";
     let encoding = "unsupported or malformed image data: only base64 data URIs are supported";
@@ -215,8 +257,13 @@ fn every_user_of_an_unusable_image_reports_it_at_its_own_path() {
 fn a_file_that_is_not_there_is_reported_as_each_user_wrote_it() {
     let tpl = images(&["src: no.png", "src: ./no.png", "data: { key: a }"]);
     let params = json!({ "a": "./no.png" });
-    let (_, diags) =
-        prepare_assets_injected(&tpl, &params, &AssetPolicy::default(), &BTreeMap::new());
+    let (_, diags) = prepare_assets_injected(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &BTreeMap::new(),
+    );
     let line = |code: &str, item: usize, rel: &str| {
         format!(
             "{code} sections.body.items[{item}]: \
@@ -247,9 +294,8 @@ fn an_item_the_policy_refuses_gets_nothing_another_item_loaded() {
         mode: AssetMode::BundledOnly,
         dynamic_allow: vec!["free".to_owned(), "closed".to_owned(), "again".to_owned()],
         dynamic_deny: vec!["closed".to_owned()],
-        ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&tpl, &params, &policy, None);
+    let (store, diags) = prepare_assets(&tpl, &params, &policy, &ImageLimits::default(), None);
     assert!(shared(&store, "dyn:a", "dyn:d"));
     assert_eq!(store.len(), 2);
     let denied = "the asset policy denies dynamic image content for this item";
@@ -267,7 +313,13 @@ fn every_user_of_an_svg_reports_what_it_leaves_out() {
     let svg = r#"<svg viewBox="0 0 8 8"><text/></svg>"#;
     let tpl = images(&["data: { key: a }", "data: { key: b }"]);
     let params = json!({ "a": svg, "b": svg });
-    let (store, diags) = prepare_assets(&tpl, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(shared(&store, "dyn:a", "dyn:b"));
     let paths: Vec<_> = diags
         .iter()
@@ -291,8 +343,13 @@ fn two_items_bound_to_one_unusable_value_both_report_it() {
         "data: { key: inline }",
     ]);
     let params = json!({ "file": "no.png", "inline": "data:x" });
-    let (_, diags) =
-        prepare_assets_injected(&tpl, &params, &AssetPolicy::default(), &BTreeMap::new());
+    let (_, diags) = prepare_assets_injected(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &BTreeMap::new(),
+    );
     let line = |item: usize, detail: &str| {
         format!("invalid_image_data sections.body.items[{item}]: {detail}")
     };

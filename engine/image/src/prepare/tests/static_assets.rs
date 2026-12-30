@@ -31,7 +31,13 @@ sections:
 "#,
     )
     .expect("template");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     // footer reuses the body's key — loaded once.
     assert_eq!(store.len(), 2);
@@ -54,17 +60,35 @@ sections:
 #[test]
 fn static_sources_cover_inline_and_remote() {
     let tpl = template_with_image(&format!("        src: \"{}\"", png_data_uri()));
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert_eq!(store.len(), 1);
 
     let tpl = template_with_image("        src: \"<svg viewBox='0 0 4 4'/>\"");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert_eq!(store.len(), 1);
 
     let tpl = template_with_image("        src: https://example.com/logo.png");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "remote_asset_unsupported"));
     assert!(store.is_empty());
@@ -73,16 +97,34 @@ fn static_sources_cover_inline_and_remote() {
 #[test]
 fn static_failures_are_errors() {
     let tpl = template_with_image("        src: \"data:image/png;base64,@@\"");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "invalid_image_asset"));
 
     let tpl = template_with_image("        src: missing.png");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), None);
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.iter().any(|d| d.code == "assets_root_missing"));
 
     let dir = temp_dir("missing-file");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "invalid_image_asset"));
 }
@@ -92,7 +134,13 @@ fn traversal_attempts_are_errors() {
     let dir = temp_dir("traversal");
     for src in ["../secret.png", "/etc/passwd"] {
         let tpl = template_with_image(&format!("        src: \"{src}\""));
-        let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+        let (_store, diags) = prepare_assets(
+            &tpl,
+            &json!({}),
+            &AssetPolicy::default(),
+            &ImageLimits::default(),
+            Some(&dir),
+        );
         assert!(
             diags.iter().any(|d| d.code == "asset_traversal"),
             "src `{src}`: {diags:?}"
@@ -111,7 +159,13 @@ fn symlink_escape_is_a_traversal_error() {
     std::os::unix::fs::symlink(outside.join("secret.png"), &link).expect("symlink");
 
     let tpl = template_with_image("        src: link.png");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(
         diags.iter().any(|d| d.code == "asset_traversal"),
         "diagnostics: {diags:?}"
@@ -122,12 +176,15 @@ fn symlink_escape_is_a_traversal_error() {
 fn oversized_bundled_asset_is_rejected_by_metadata() {
     let dir = temp_dir("oversized");
     std::fs::write(dir.join("big.png"), tiny_png(64, 64)).expect("write");
-    let policy = AssetPolicy {
-        max_asset_bytes: 16,
-        ..AssetPolicy::default()
-    };
+    let limits = ImageLimits::default().with_max_bytes(16);
     let tpl = template_with_image("        src: big.png");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &policy, Some(&dir));
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &limits,
+        Some(&dir),
+    );
     assert!(
         diags
             .iter()
@@ -140,19 +197,28 @@ fn pixel_cap_and_unrecognized_bytes_are_static_errors() {
     let dir = temp_dir("pixels");
     std::fs::write(dir.join("big.png"), tiny_png(100, 100)).expect("write");
     std::fs::write(dir.join("junk.bin"), b"\x00\x01binary").expect("write");
-    let policy = AssetPolicy {
-        max_pixels: 99,
-        ..AssetPolicy::default()
-    };
+    let limits = ImageLimits::default().with_max_pixels(99);
     let tpl = template_with_image("        src: big.png");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &policy, Some(&dir));
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &limits,
+        Some(&dir),
+    );
     assert!(
         diags.iter().any(|d| d.message.contains("pixel cap")),
         "diags: {diags:?}"
     );
 
     let tpl = template_with_image("        src: junk.bin");
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(
         diags
             .iter()
@@ -167,11 +233,23 @@ fn bundled_svg_with_bad_utf8_or_bad_markup_errors() {
     std::fs::write(dir.join("bad.svg"), "<svg><unclosed").expect("write");
 
     let tpl = template_with_image("        src: bad-utf8.svg");
-    let (_s, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (_s, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.iter().any(|d| d.message.contains("UTF-8")));
 
     let tpl = template_with_image("        src: bad.svg");
-    let (_s, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (_s, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.iter().any(|d| d.code == "invalid_image_asset"));
 }
 
@@ -199,7 +277,13 @@ sections:
     ))
     .expect("template");
 
-    let (_store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (_store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     let detail = diags
         .iter()
         .find(|d| d.code == "invalid_image_asset")
@@ -232,7 +316,13 @@ fn a_bundled_gif_whose_first_frame_differs_from_the_screen_is_refused_with_an_in
     )
     .expect("write");
     let tpl = template_with_image("        src: frame.gif");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(store.is_empty());
     assert!(
         diags.iter().any(|d| d.code == "invalid_image_asset"

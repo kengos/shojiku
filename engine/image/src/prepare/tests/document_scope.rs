@@ -5,6 +5,7 @@
 
 use super::super::{cell_asset_key, prepare_assets};
 use super::png_data_uri;
+use crate::limits::ImageLimits;
 use crate::policy::AssetPolicy;
 use serde_json::json;
 use shojiku_core::{Template, parse_template};
@@ -60,7 +61,13 @@ fn a_document_scoped_cell_image_loads_one_shared_asset() {
         "logo": png_data_uri(),
         "rows": [{ "photo": "a" }, { "photo": "b" }, { "photo": "c" }],
     });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     // One asset under the shared id, regardless of element count — and
     // nothing under a per-element key.
@@ -83,7 +90,13 @@ fn an_element_scoped_sibling_still_loads_per_element() {
         "logo": png_data_uri(),
         "rows": [{ "photo": png_data_uri() }, { "photo": png_data_uri() }],
     });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains("dyn:logo"));
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
@@ -99,7 +112,13 @@ fn a_document_scoped_image_in_a_cell_column_loads_shared() {
         "                  data: { key: logo, scope: document }\n",
     ));
     let params = json!({ "logo": png_data_uri(), "rows": [{}, {}] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains("dyn:logo"));
     assert_eq!(store.len(), 1);
@@ -122,7 +141,13 @@ fn a_static_src_in_a_cell_column_loads_too() {
         "                  src: logo.png\n",
     ));
     let params = json!({ "rows": [{}, {}] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains("src:logo.png"));
     assert_eq!(store.len(), 1);
@@ -141,7 +166,7 @@ fn a_denied_id_still_blocks_a_document_scoped_cell_image() {
         dynamic_deny: vec!["logo_img".to_string()],
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (store, diags) = prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
     assert!(!store.contains("dyn:logo"));
 }
@@ -164,7 +189,13 @@ sections:
     )
     .expect("template");
     let params = json!({ "stamp": png_data_uri(), "rows": [{}, {}, {}] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains("dyn:stamp"));
     assert!(!store.contains(&cell_asset_key("rows", 0, "stamp")));

@@ -2,8 +2,9 @@
 //! cells: static `src:` loads once (shared), a `data:` binding loads one
 //! asset per element (`dyn:<array>[<i>].<key>`), all under the shared cap.
 
-use super::super::{MAX_CELL_IMAGE_ASSETS, cell_asset_key, prepare_assets};
+use super::super::{cell_asset_key, prepare_assets};
 use super::png_data_uri;
+use crate::limits::{ImageLimits, MAX_CELL_IMAGE_ASSETS};
 use crate::policy::{AssetMode, AssetPolicy};
 use serde_json::json;
 use shojiku_core::{Template, parse_template};
@@ -39,7 +40,13 @@ fn static_src_in_a_repeat_cell_loads_once_shared() {
         "            - type: image\n              box: { w: 20, h: 20 }\n              src: logo.png\n",
     );
     let params = json!({ "rows": [{}, {}, {}] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     // One shared asset regardless of element count.
     assert!(store.contains("src:logo.png"));
@@ -77,7 +84,13 @@ sections:
     )
     .expect("template");
     let params = json!({ "rows": [{}] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains("src:logo.png"));
     assert_eq!(store.len(), 1);
@@ -95,6 +108,7 @@ fn a_failing_static_cell_src_reports_and_loads_nothing() {
         &template,
         &json!({ "rows": [{}] }),
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         Some(&dir),
     );
     assert!(store.is_empty());
@@ -114,7 +128,13 @@ fn dynamic_data_in_a_repeat_cell_loads_per_element() {
     ));
     let uri = png_data_uri();
     let params = json!({ "rows": [{ "photo": uri, "label": "a" }, { "photo": png_data_uri(), "label": "b" }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
     assert!(store.contains(&cell_asset_key("rows", 1, "photo")));
@@ -130,7 +150,7 @@ fn a_denied_cell_image_id_blocks_its_loads() {
         dynamic_deny: vec!["photo_img".to_string()],
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (store, diags) = prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
     assert!(!store.contains(&cell_asset_key("rows", 0, "photo")));
 }
@@ -145,7 +165,7 @@ fn a_bundled_only_policy_rejects_inline_cell_content() {
         mode: AssetMode::BundledOnly,
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (store, diags) = prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
     assert!(!store.contains(&cell_asset_key("rows", 0, "photo")));
 }
@@ -167,7 +187,13 @@ fn a_conflicting_src_and_data_cell_image_loads_only_the_static_asset() {
         "              data: { key: photo }\n",
     ));
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains("src:logo.png"));
     assert!(!store.contains(&cell_asset_key("rows", 0, "photo")));
@@ -179,7 +205,13 @@ fn a_missing_array_for_a_repeat_image_loads_nothing() {
     let template = repeat_template(
         "            - type: image\n              box: { w: 20, h: 20 }\n              data: { key: photo }\n",
     );
-    let (store, diags) = prepare_assets(&template, &json!({}), &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.is_empty());
 }
@@ -194,6 +226,7 @@ fn a_sourceless_cell_image_loads_nothing() {
         &template,
         &json!({ "rows": [{}] }),
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         None,
     );
     assert!(diags.is_empty(), "diags: {diags:?}");
@@ -210,7 +243,13 @@ fn a_cell_image_in_a_nested_container_is_collected() {
         "                  data: { key: photo }\n",
     ));
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
 }
@@ -235,7 +274,13 @@ sections:
     )
     .expect("template");
     let params = json!({ "cards": [{ "photo": png_data_uri() }, { "photo": png_data_uri() }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains(&cell_asset_key("cards", 0, "photo")));
     assert!(store.contains(&cell_asset_key("cards", 1, "photo")));
@@ -251,7 +296,13 @@ fn repeat_cell_images_respect_the_load_cap() {
         .map(|_| json!({ "photo": png_data_uri() }))
         .collect();
     let params = json!({ "rows": rows });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.iter().any(|d| d.code == "cell_image_assets_capped"));
     assert!(store.contains(&cell_asset_key("rows", MAX_CELL_IMAGE_ASSETS - 1, "photo")));
     assert!(!store.contains(&cell_asset_key("rows", MAX_CELL_IMAGE_ASSETS, "photo")));
@@ -288,7 +339,13 @@ sections:
     let repeat_rows: Vec<serde_json::Value> =
         (0..5).map(|_| json!({ "photo": png_data_uri() })).collect();
     let params = json!({ "items": table_rows, "rows": repeat_rows });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.iter().any(|d| d.code == "cell_image_assets_capped"));
     // The table loaded cap-2 assets, so the repeat fits exactly two.
     assert!(store.contains(&cell_asset_key("items", MAX_CELL_IMAGE_ASSETS - 3, "photo")));
@@ -310,7 +367,13 @@ fn a_repeat_nested_in_a_repeat_cell_loads_no_images_of_its_own() {
     ));
     let uri = png_data_uri();
     let params = json!({ "rows": [{ "photo": uri, "inner": [{ "photo": uri }] }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
     assert!(!store.contains(&cell_asset_key("inner", 0, "photo")));
@@ -330,7 +393,8 @@ fn a_denied_repeat_cell_image_reports_dynamic_image_denied_for_this_image_at_the
         dynamic_deny: vec!["photo_img".to_string()],
         ..AssetPolicy::default()
     };
-    let (_store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (_store, diags) =
+        prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     let denied: Vec<(&str, Option<&str>)> = diags
         .iter()
         .filter(|d| d.code == "dynamic_image_denied")

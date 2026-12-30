@@ -2,11 +2,11 @@
 //! gradients skip without panicking.
 
 use super::*;
-use shojiku_image::{Asset, AssetStore, SvgLimits};
+use shojiku_image::{Asset, AssetStore, ImageLimits};
 
 /// A one-page 100x100pt doc drawing SVG asset `id` over the whole page.
 fn svg_page(svg: &str) -> (AssetStore, LayoutDocument) {
-    let tree = shojiku_image::parse_svg(svg, &SvgLimits::default()).expect("parse svg");
+    let tree = shojiku_image::parse_svg(svg, &ImageLimits::default()).expect("parse svg");
     let mut store = AssetStore::empty();
     store.insert(Asset {
         id: "g".to_string(),

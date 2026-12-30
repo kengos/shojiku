@@ -5,6 +5,7 @@
 
 use super::super::{cell_asset_key, prepare_assets};
 use super::png_data_uri;
+use crate::limits::ImageLimits;
 use crate::policy::AssetPolicy;
 use serde_json::json;
 use shojiku_core::{Template, parse_template};
@@ -31,7 +32,13 @@ fn a_data_image_in_a_cell_column_loads_one_asset_per_row() {
     );
     let uri = png_data_uri();
     let params = json!({ "rows": [{ "photo": uri }, { "photo": uri }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
     assert!(store.contains(&cell_asset_key("rows", 1, "photo")));
@@ -47,7 +54,13 @@ fn an_image_column_loads_inside_a_container_bounded_table() {
         "      - type: container\n        items:\n          - type: table\n            data: { key: rows }\n            row: { height: 20 }\n            columns:\n              - { type: image, data: { key: photo }, width: 40 }\n",
     );
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(
         store.contains(&cell_asset_key("rows", 0, "photo")),
@@ -61,7 +74,13 @@ fn a_cell_image_nested_in_a_container_inside_the_cell_still_loads() {
         "      - type: table\n        data: { key: rows }\n        columns:\n          - cell:\n              items:\n                - type: container\n                  items:\n                    - type: image\n                      box: { w: 20, h: 20 }\n                      data: { key: photo }\n",
     );
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
-    let (store, _) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, _) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
 }
 
@@ -75,7 +94,7 @@ fn a_denied_cell_image_reports_and_loads_nothing() {
         dynamic_deny: vec!["photo_img".to_string()],
         ..AssetPolicy::default()
     };
-    let (store, diags) = prepare_assets(&template, &params, &policy, None);
+    let (store, diags) = prepare_assets(&template, &params, &policy, &ImageLimits::default(), None);
     assert!(store.is_empty());
     assert!(
         diags.iter().any(|d| d.code == "dynamic_image_denied"),
@@ -91,7 +110,13 @@ fn an_image_column_without_data_prepares_nothing() {
         "      - type: table\n        data: { key: rows }\n        columns:\n          - { type: image, width: 40 }\n",
     );
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.is_empty());
     assert!(diags.is_empty(), "diags: {diags:?}");
 }
@@ -102,7 +127,13 @@ fn a_cell_column_without_images_prepares_nothing() {
         "      - type: table\n        data: { key: rows }\n        columns:\n          - cell:\n              items:\n                - { type: text, data: { key: note } }\n",
     );
     let params = json!({ "rows": [{ "note": "hi" }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(store.is_empty());
     assert!(diags.is_empty(), "diags: {diags:?}");
 }
@@ -124,7 +155,13 @@ fn an_image_column_loads_in_a_header_or_footer_table() {
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
     for section in ["header", "footer"] {
         let template = band(section, table);
-        let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+        let (store, diags) = prepare_assets(
+            &template,
+            &params,
+            &AssetPolicy::default(),
+            &ImageLimits::default(),
+            None,
+        );
         assert!(diags.is_empty(), "{section} diags: {diags:?}");
         assert!(
             store.contains(&cell_asset_key("rows", 0, "photo")),
@@ -140,7 +177,13 @@ fn a_cell_column_image_loads_in_a_band_table() {
         "      - type: container\n        items:\n          - type: table\n            data: { key: rows }\n            columns:\n              - cell:\n                  items:\n                    - type: image\n                      box: { w: 20, h: 20 }\n                      data: { key: photo }\n",
     );
     let params = json!({ "rows": [{ "photo": png_data_uri() }] });
-    let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+    let (store, diags) = prepare_assets(
+        &template,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(diags.is_empty(), "diags: {diags:?}");
     assert!(store.contains(&cell_asset_key("rows", 0, "photo")));
 }
@@ -155,7 +198,13 @@ fn a_repeat_left_in_a_band_loads_nothing() {
         "      - type: repeat_flow\n        data: { key: rows }\n        item:\n          items:\n            - { type: image, box: { w: 20, h: 20 }, data: { key: photo } }\n",
     ] {
         let template = band("header", repeat);
-        let (store, diags) = prepare_assets(&template, &params, &AssetPolicy::default(), None);
+        let (store, diags) = prepare_assets(
+            &template,
+            &params,
+            &AssetPolicy::default(),
+            &ImageLimits::default(),
+            None,
+        );
         assert!(diags.is_empty(), "diags: {diags:?}");
         assert_eq!(store.len(), 0, "a band repeat loaded an asset");
     }

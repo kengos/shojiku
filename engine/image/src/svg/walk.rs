@@ -10,12 +10,15 @@ use super::gradient::{self, GradientMap};
 use super::paint::SvgPaint;
 use super::path::{PathSink, parse_path_data};
 use super::style::{Affine, PaintRef, Style, attr_num, parse_transform};
-use super::{SvgLimits, SvgPath, Warnings};
+use super::{SvgPath, Warnings};
 
-pub(super) struct ParseCtx<'l> {
+pub(super) struct ParseCtx {
     pub(super) warnings: Warnings,
     pub(super) nodes: usize,
-    pub(super) limits: &'l SvgLimits,
+    /// The most elements visited.
+    pub(super) max_nodes: usize,
+    /// The deepest group nesting entered.
+    pub(super) max_depth: usize,
     pub(super) gradients: GradientMap,
     /// ViewBox `(width, height)`, for `%` coordinates under userSpaceOnUse.
     pub(super) view: (f64, f64),
@@ -23,7 +26,7 @@ pub(super) struct ParseCtx<'l> {
     pub(super) bound: Bound,
 }
 
-impl ParseCtx<'_> {
+impl ParseCtx {
     pub(super) fn walk_children(
         &mut self,
         parent: &roxmltree::Node,
@@ -32,19 +35,18 @@ impl ParseCtx<'_> {
         depth: usize,
         out: &mut Vec<SvgPath>,
     ) -> Result<(), ImageError> {
-        if depth > self.limits.max_depth {
+        if depth > self.max_depth {
             return Err(ImageError::Svg(format!(
                 "nesting exceeds {} levels",
-                self.limits.max_depth
+                self.max_depth
             )));
         }
         for node in parent.children().filter(roxmltree::Node::is_element) {
             self.nodes += 1;
-            if self.nodes > self.limits.max_nodes {
-                return Err(ImageError::Svg(format!(
-                    "more than {} elements",
-                    self.limits.max_nodes
-                )));
+            if self.nodes > self.max_nodes {
+                return Err(ImageError::TooManySvgNodes {
+                    cap: self.max_nodes,
+                });
             }
             let ctm = match node.attribute("transform") {
                 Some(raw) => ctm.then(&parse_transform(raw, &mut self.warnings)),

@@ -34,8 +34,13 @@ sections:
         ("logo.png", tiny_png(6, 3)),
         ("art/logo.svg", SVG.as_bytes().to_vec()),
     ]);
-    let (store, diags) =
-        prepare_assets_injected(&tpl, &json!({}), &AssetPolicy::default(), &injected);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &injected,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert_eq!(store.len(), 2);
     assert!(matches!(
@@ -56,8 +61,13 @@ sections:
 #[test]
 fn a_missing_injected_bundled_asset_is_an_error() {
     let tpl = template_with_image("        src: logo.png");
-    let (store, diags) =
-        prepare_assets_injected(&tpl, &json!({}), &AssetPolicy::default(), &BTreeMap::new());
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &BTreeMap::new(),
+    );
     assert!(diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "invalid_image_asset"));
     assert!(store.is_empty());
@@ -67,8 +77,13 @@ fn a_missing_injected_bundled_asset_is_an_error() {
 fn an_injected_traversal_path_is_rejected() {
     let tpl = template_with_image("        src: ../secret.png");
     let injected = map(&[("secret.png", tiny_png(6, 3))]);
-    let (store, diags) =
-        prepare_assets_injected(&tpl, &json!({}), &AssetPolicy::default(), &injected);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &injected,
+    );
     assert!(diags.iter().any(|d| d.code == "asset_traversal"));
     assert!(store.is_empty());
 }
@@ -81,6 +96,7 @@ fn an_injected_dynamic_bundled_asset_loads() {
         &tpl,
         &json!({ "pic": "stamp.png" }),
         &AssetPolicy::default(),
+        &ImageLimits::default(),
         &injected,
     );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
@@ -111,7 +127,13 @@ sections:
     .expect("template");
     let injected = map(&[("a.png", tiny_png(6, 3)), ("b.png", tiny_png(6, 3))]);
     let params = json!({ "rows": [{ "pic": "a.png" }, { "pic": "b.png" }] });
-    let (store, diags) = prepare_assets_injected(&tpl, &params, &AssetPolicy::default(), &injected);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &params,
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        &injected,
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert!(store.get("dyn:rows[0].pic").is_some());
     assert!(store.get("dyn:rows[1].pic").is_some());
@@ -121,11 +143,14 @@ sections:
 fn an_oversized_injected_asset_trips_the_byte_cap() {
     let tpl = template_with_image("        src: big.png");
     let injected = map(&[("big.png", vec![0u8; 1000])]);
-    let policy = AssetPolicy {
-        max_asset_bytes: 10,
-        ..AssetPolicy::default()
-    };
-    let (store, diags) = prepare_assets_injected(&tpl, &json!({}), &policy, &injected);
+    let limits = ImageLimits::default().with_max_bytes(10);
+    let (store, diags) = prepare_assets_injected(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &limits,
+        &injected,
+    );
     assert!(diags.has_errors());
     assert!(diags.iter().any(|d| d.code == "invalid_image_asset"));
     assert!(store.is_empty());

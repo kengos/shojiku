@@ -197,8 +197,12 @@ the manifest wire's key list) lives in `docs/engine/`
 - `source.rs` — classify a raw source string: bundled path / data URI /
   inline SVG / remote URL. `form_of` tells the form without copying the
   text (what `prepare` calls); the public `classify` wraps it.
-- `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny +
-  caps; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
+- `limits.rs` — **`ImageLimits`**: the caps of one preparation (image
+  bytes, raster pixels, SVG elements, per-element cell images), private
+  fields read through getters; the default is today's numbers, and
+  `MAX_CELL_IMAGE_ASSETS` is the public name of one of them.
+- `policy.rs` — `AssetPolicy`: open|bundled-only + per-item allow/deny,
+  the source rules only; **`check_byte_cap(len, cap)`**, the ONE byte-cap comparison
   (`len > cap` → `TooLarge`) that `BundledFile::read`,
   `svg_text_kind` and `decode_data_uri` (its worst-case decoded length)
   all call.
@@ -219,7 +223,9 @@ the manifest wire's key list) lives in `docs/engine/`
   "can this asset paint outside the rect the fit math gave it" — true
   only for SVG, which is why layout clips every SVG image to its
   content box whatever the `fit`.
-- `svg.rs` — subset SVG parser root: `SvgLimits`/`SvgTree`/`parse_svg`;
+- `svg.rs` — subset SVG parser root: `SvgTree`/`parse_svg` (the element cap comes
+  from `ImageLimits`; the group depth cap `MAX_GROUP_DEPTH`, 32, is a
+  constant here because it guards the walk's recursion);
   `SvgTree::viewbox_to_box(x, y, w, h) → Affine` maps the viewBox onto
   a drawing box (both backends' SVG drawing pushes it through their
   `affine_transform`). `SvgPath.fill` is an **`SvgPaint`** = solid OR gradient. resvg/usvg
@@ -293,7 +299,8 @@ the manifest wire's key list) lives in `docs/engine/`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =
   `dyn:<array>[<i>].<key>`, policy id = the column/image `id`, one
-  shared `Cap` across both walks: `MAX_CELL_IMAGE_ASSETS` loaded images
+  shared `Cap` across both walks: `ImageLimits::max_cell_images` loaded
+  images (`Cap` keeps a copy, compares and reports with it)
   and `MAX_CHECKED_ELEMENTS` elements looked at. Both walks
   describe their binding as a `CellImage` and share
   **`load_per_element`** (cap checked before each element, which counts
@@ -310,7 +317,7 @@ the manifest wire's key list) lives in `docs/engine/`
   document-scoped ones the shared walk owns, and skipping a band's
   `repeat`/`repeat_flow` (layout never draws one, so its images would
   only spend the shared cap).
-- `prepare/load.rs` — **`Loader`** (policy, root, `Loaded`; one for the
+- `prepare/load.rs` — **`Loader`** (policy, limits, root, `Loaded`; one for the
   whole walk): `static_asset` (template `src:`), `dynamic_asset`
   (params-bound) and `dynamic_value` (its tail, also the cell walk's) do
   the checks of ONE user of an image (deny list, `allows_inline_dynamic`),
@@ -345,7 +352,8 @@ the manifest wire's key list) lives in `docs/engine/`
   header size (what the PDF backend embeds by), an accepted GIF's first
   frame is its logical screen, error messages stay bounded. `svg`:
   `parse_svg` under the default limits. `source`: one params value
-  through `prepare_assets_injected` with a policy line — remote never
+  through `prepare_assets_injected` with a line of host settings
+  (`fuzz/source/host.rs`: source rules and caps) — remote never
   loads, a bundled path loads exactly when confined and injected within
   the caps, traversal is reported, disallowed inline content gets no
   asset, no diagnostic is reported twice. `tree::assert_tree` is the ONE check of `svg/bound.rs`'s limits

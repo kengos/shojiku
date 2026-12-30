@@ -12,7 +12,7 @@ mod well_formed;
 use super::*;
 
 pub(super) fn parse(text: &str) -> SvgTree {
-    parse_svg(text, &SvgLimits::default()).expect("parse")
+    parse_svg(text, &ImageLimits::default()).expect("parse")
 }
 
 /// The solid fill color of a path, or `None` for no/gradient fill.

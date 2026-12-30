@@ -47,6 +47,7 @@ pub(super) fn render_scaled(
         &template,
         &params,
         &shojiku_image::AssetPolicy::default(),
+        &shojiku_image::ImageLimits::default(),
         None,
     );
     assert!(!diags.has_errors(), "asset errors: {diags:?}");

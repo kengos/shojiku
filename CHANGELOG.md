@@ -639,6 +639,18 @@ platform binaries.
   `preview_page_raw` render under them. `RenderPngError::TooManyPixels.cap`
   is the cap in effect. The CLI, the MCP server, the WASM bindings and the
   SDKs pass the defaults, so their output is unchanged.
+- **Rust: the caps on images are `shojiku_image::ImageLimits`, no longer
+  part of `AssetPolicy`.** `AssetPolicy` keeps the source rules (`mode`,
+  `dynamic_allow`, `dynamic_deny`); its fields `max_asset_bytes`,
+  `max_pixels` and `svg_limits` are gone, and so is `SvgLimits`.
+  `prepare_assets` and `prepare_assets_injected` take `&ImageLimits` after
+  the policy, `parse_svg` takes `&ImageLimits` where it took `&SvgLimits`,
+  and `checked_dimensions` takes `&ImageLimits` where it took a number;
+  `&ImageLimits::default()` is the same caps as before. The nesting of SVG
+  groups stays at 32 levels and can no longer be set. An SVG with too many
+  elements is the new `ImageError::TooManySvgNodes { cap }`, with the same
+  text, where it was `ImageError::Svg`, so an exhaustive `match` on
+  `ImageError` needs an arm for it.
 - **Rust: when the allocator refuses the canvas of a preview page, the
   render is the new `RenderPngError::CanvasAllocation { width, height }`**
   (`canvas {width}x{height}px could not be allocated`), where the process

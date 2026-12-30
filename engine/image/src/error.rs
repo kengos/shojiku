@@ -25,27 +25,33 @@ pub enum ImageError {
     /// host-injected bytes (the injected-root mirror of an I/O not-found).
     #[error("bundled asset `{0}` was not injected")]
     Missing(String),
-    /// Encoded or decoded data exceeds the policy byte cap.
+    /// Encoded or decoded data exceeds the byte cap.
     #[error("image data is {len} bytes which exceeds the {cap} byte cap")]
     TooLarge {
         /// Observed (or worst-case decoded) size in bytes.
         len: usize,
-        /// Policy cap in bytes.
+        /// The byte cap in effect.
         cap: usize,
     },
-    /// Raster dimensions exceed the policy pixel cap.
+    /// Raster dimensions exceed the pixel cap.
     #[error("image is {width}x{height}px which exceeds the {cap} pixel cap")]
     TooManyPixels {
         /// Header width in px.
         width: u64,
         /// Header height in px.
         height: u64,
-        /// Policy cap on `width * height`.
+        /// The cap on `width * height` in effect.
         cap: u64,
     },
     /// The data is not a supported image format.
     #[error("unsupported or malformed image data: {0}")]
     Bad(String),
+    /// SVG markup has more elements than the limit.
+    #[error("invalid svg: more than {cap} elements")]
+    TooManySvgNodes {
+        /// The element cap in effect.
+        cap: usize,
+    },
     /// SVG markup was rejected by the subset parser.
     #[error("invalid svg: {0}")]
     Svg(String),

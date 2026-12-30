@@ -15,7 +15,8 @@
 //! the same asset and the same diagnostics.
 
 use super::tree::assert_tree;
-use crate::policy::{AssetMode, AssetPolicy};
+use crate::limits::ImageLimits;
+use crate::policy::AssetMode;
 use crate::prepare_assets_injected;
 use crate::store::{AssetKind, AssetStore};
 use serde_json::json;
@@ -24,8 +25,11 @@ use shojiku_diagnostics::{DiagnosticCode as Code, Diagnostics};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
+mod host;
 #[cfg(test)]
 mod tests;
+
+use host::{Host, settings};
 
 /// The id of the template's one image item, as the `allow` and `deny`
 /// settings name it.
@@ -82,26 +86,8 @@ pub struct SourcePaths {
     pub capped: bool,
 }
 
-/// Reads the policy from the first input line: `mode=open|bundled`,
-/// `allow=<id>`, `deny=<id>`, `bytes=<cap>` and `px=<cap>`, separated by
-/// spaces; anything else keeps the default policy's value.
-fn settings(line: &str) -> AssetPolicy {
-    let mut policy = AssetPolicy::default();
-    for (key, value) in line.split(' ').filter_map(|token| token.split_once('=')) {
-        match key {
-            "mode" if value == "bundled" => policy.mode = AssetMode::BundledOnly,
-            "allow" => policy.dynamic_allow.push(value.to_string()),
-            "deny" => policy.dynamic_deny.push(value.to_string()),
-            "bytes" => policy.max_asset_bytes = value.parse().unwrap_or(policy.max_asset_bytes),
-            "px" => policy.max_pixels = value.parse().unwrap_or(policy.max_pixels),
-            _ => {}
-        }
-    }
-    policy
-}
-
 /// Loads one fuzz input's params value and asserts the source rules. The
-/// first line holds the policy settings (see [`settings`]); the rest
+/// first line holds the host's settings (see [`settings`]); the rest
 /// of the input, after that line's `\n`, is the params value.
 ///
 /// # Panics
@@ -109,9 +95,9 @@ fn settings(line: &str) -> AssetPolicy {
 /// Panics when a rule fails; the message names it.
 pub fn source(input: &str) -> SourcePaths {
     let (line, value) = input.split_once('\n').unwrap_or((input, ""));
-    let policy = settings(line);
-    let (store, diags) = load(value, &policy);
-    let (again, again_diags) = load(value, &policy);
+    let host = settings(line);
+    let (store, diags) = load(value, &host);
+    let (again, again_diags) = load(value, &host);
     assert!(
         summary(&store) == summary(&again) && diags == again_diags,
         "loading the same value twice gave different results"
@@ -120,9 +106,9 @@ pub fn source(input: &str) -> SourcePaths {
     let asset = store.get(ASSET_KEY).map(|a| &a.kind);
     let codes: Vec<Code> = diags.items.iter().map(|d| d.code).collect();
     if let Some(kind) = asset {
-        assert_caps(kind, value, &policy);
+        assert_caps(kind, value, &host.limits);
     }
-    check_rules(value.trim(), asset, &codes, &policy)
+    check_rules(value.trim(), asset, &codes, &host)
 }
 
 /// Asserts that no diagnostic is reported twice.
@@ -138,8 +124,9 @@ fn check_rules(
     trimmed: &str,
     asset: Option<&AssetKind>,
     codes: &[Code],
-    policy: &AssetPolicy,
+    host: &Host,
 ) -> SourcePaths {
+    let policy = &host.policy;
     let mut paths = SourcePaths::default();
     if policy.dynamic_deny.iter().any(|id| id == ITEM_ID) {
         assert!(asset.is_none(), "a denied item received an asset");
@@ -174,7 +161,7 @@ fn check_rules(
         paths.data_svg = data && matches!(asset, Some(AssetKind::Svg(_)));
         paths.inline_svg = !data && asset.is_some();
     } else {
-        check_bundled(trimmed, asset, codes, policy, &mut paths);
+        check_bundled(trimmed, asset, codes, &host.limits, &mut paths);
         paths.bundled = asset.is_some();
     }
     paths
@@ -195,7 +182,7 @@ fn check_bundled(
     rel: &str,
     asset: Option<&AssetKind>,
     codes: &[Code],
-    policy: &AssetPolicy,
+    limits: &ImageLimits,
     paths: &mut SourcePaths,
 ) {
     let segments: Vec<&str> = rel
@@ -217,7 +204,7 @@ fn check_bundled(
     let key = segments.join("/");
     let file = injected_files().into_iter().find(|(path, ..)| *path == key);
     let loads = file.is_some_and(|(_, bytes, pixels)| {
-        bytes.len() <= policy.max_asset_bytes && pixels.is_none_or(|p| p <= policy.max_pixels)
+        bytes.len() <= limits.max_bytes() && pixels.is_none_or(|p| p <= limits.max_pixels())
     });
     paths.capped = file.is_some() && !loads;
     assert_eq!(
@@ -233,7 +220,7 @@ fn check_bundled(
 /// base64 in the value (which decodes to fewer bytes), or the injected
 /// [`SVG`], so the path-command bound is the larger of `value.len()` and
 /// `SVG.len()`.
-fn assert_caps(kind: &AssetKind, value: &str, policy: &AssetPolicy) {
+fn assert_caps(kind: &AssetKind, value: &str, limits: &ImageLimits) {
     match kind {
         AssetKind::Raster {
             bytes,
@@ -242,11 +229,11 @@ fn assert_caps(kind: &AssetKind, value: &str, policy: &AssetPolicy) {
             ..
         } => {
             assert!(
-                bytes.len() <= policy.max_asset_bytes,
+                bytes.len() <= limits.max_bytes(),
                 "a raster asset is over the byte cap"
             );
             assert!(
-                width_px.saturating_mul(*height_px) <= policy.max_pixels,
+                width_px.saturating_mul(*height_px) <= limits.max_pixels(),
                 "a raster asset is over the pixel cap"
             );
         }
@@ -260,8 +247,14 @@ fn summary(store: &AssetStore) -> Option<String> {
 }
 
 /// Loads `value` as the params value of the template's image item.
-fn load(value: &str, policy: &AssetPolicy) -> (AssetStore, Diagnostics) {
-    prepare_assets_injected(template(), &json!({ "img": value }), policy, injected())
+fn load(value: &str, host: &Host) -> (AssetStore, Diagnostics) {
+    prepare_assets_injected(
+        template(),
+        &json!({ "img": value }),
+        &host.policy,
+        &host.limits,
+        injected(),
+    )
 }
 
 /// The template: one image item, id [`ITEM_ID`], bound to params `img`.

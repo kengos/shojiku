@@ -6,8 +6,8 @@
 
 /// Upper bound on gradient stops kept, so hostile markup cannot make stop
 /// vectors grow without limit (each stop is also an element bounded by
-/// [`super::SvgLimits::max_nodes`], but the cap keeps a single gradient
-/// cheap regardless).
+/// [`ImageLimits::max_svg_nodes`](crate::ImageLimits::max_svg_nodes), but
+/// the cap keeps a single gradient cheap regardless).
 pub(crate) const MAX_GRADIENT_STOPS: usize = 256;
 
 /// How a gradient repeats outside its `[0, 1]` span.

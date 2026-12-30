@@ -13,9 +13,9 @@ fn injected(entries: &[(&str, Vec<u8>)]) -> BTreeMap<String, Vec<u8>> {
 fn load_bytes(
     root: &AssetsRoot<'_>,
     rel: &str,
-    policy: &AssetPolicy,
+    limits: &ImageLimits,
 ) -> Result<Vec<u8>, ImageError> {
-    locate(*root, rel)?.read(policy)
+    locate(*root, rel)?.read(limits)
 }
 
 #[test]
@@ -40,7 +40,7 @@ fn confined_key_rejects_parent_and_absolute() {
 fn injected_root_loads_a_matching_key() {
     let map = injected(&[("logo.png", tiny_png(6, 3))]);
     let root = AssetsRoot::Injected(&map);
-    let bytes = load_bytes(&root, "./logo.png", &AssetPolicy::default()).unwrap();
+    let bytes = load_bytes(&root, "./logo.png", &ImageLimits::default()).unwrap();
     assert_eq!(bytes, tiny_png(6, 3));
 }
 
@@ -49,7 +49,7 @@ fn injected_root_reports_a_missing_key() {
     let map = injected(&[("logo.png", tiny_png(6, 3))]);
     let root = AssetsRoot::Injected(&map);
     assert!(matches!(
-        load_bytes(&root, "other.png", &AssetPolicy::default()),
+        load_bytes(&root, "other.png", &ImageLimits::default()),
         Err(ImageError::Missing(_))
     ));
 }
@@ -59,7 +59,7 @@ fn injected_root_rejects_a_traversal_key() {
     let map = injected(&[("logo.png", tiny_png(6, 3))]);
     let root = AssetsRoot::Injected(&map);
     assert!(matches!(
-        load_bytes(&root, "../logo.png", &AssetPolicy::default()),
+        load_bytes(&root, "../logo.png", &ImageLimits::default()),
         Err(ImageError::Traversal(_))
     ));
 }
@@ -68,12 +68,9 @@ fn injected_root_rejects_a_traversal_key() {
 fn injected_root_enforces_the_byte_cap() {
     let map = injected(&[("logo.png", vec![0u8; 100])]);
     let root = AssetsRoot::Injected(&map);
-    let policy = AssetPolicy {
-        max_asset_bytes: 10,
-        ..AssetPolicy::default()
-    };
+    let limits = ImageLimits::default().with_max_bytes(10);
     assert!(matches!(
-        load_bytes(&root, "logo.png", &policy),
+        load_bytes(&root, "logo.png", &limits),
         Err(ImageError::TooLarge { .. })
     ));
 }
@@ -81,7 +78,7 @@ fn injected_root_enforces_the_byte_cap() {
 #[test]
 fn none_root_reports_missing() {
     assert!(matches!(
-        load_bytes(&AssetsRoot::None, "logo.png", &AssetPolicy::default()),
+        load_bytes(&AssetsRoot::None, "logo.png", &ImageLimits::default()),
         Err(ImageError::Missing(_))
     ));
 }

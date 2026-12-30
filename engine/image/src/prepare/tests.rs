@@ -92,7 +92,13 @@ sections:
 "#,
     )
     .expect("template");
-    let (store, diags) = prepare_assets(&tpl, &json!({}), &AssetPolicy::default(), Some(&dir));
+    let (store, diags) = prepare_assets(
+        &tpl,
+        &json!({}),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        Some(&dir),
+    );
     assert!(diags.is_empty(), "diagnostics: {diags:?}");
     assert_eq!(store.len(), 1);
     assert!(store.get("src:logo.png").is_some());

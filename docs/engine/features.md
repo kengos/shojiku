@@ -1325,8 +1325,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
 
 ### Images (`engine/image`)
 - Source classification (bundled path / `data:` URI / inline SVG /
-  remote-rejected), `AssetPolicy` (open vs bundled-only + caps), path
-  confinement, raster decode (png/zune-jpeg/gif/image-webp). SVG is a
+  remote-rejected), `AssetPolicy` (open vs bundled-only), `ImageLimits` (the
+  caps), path confinement, raster decode (png/zune-jpeg/gif/image-webp). SVG is a
   **subset parser** (roxmltree + svgtypes + kurbo).
 - **Bounded output for hostile input**: an SVG arc flattens to at most
   eleven cubics (the tolerance scales with the radius kurbo resolves, so

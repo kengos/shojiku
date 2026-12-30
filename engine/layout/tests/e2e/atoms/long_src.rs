@@ -2,7 +2,7 @@
 //! `missing_asset` name the asset by the digest of the text.
 
 use crate::common::*;
-use shojiku_image::{AssetPolicy, prepare_assets};
+use shojiku_image::{AssetPolicy, ImageLimits, prepare_assets};
 
 /// The key of `long_svg(4)`, with the SHA-256 `sha256sum` gives for its text.
 const KEY_OF_SIDE_4: &str =
@@ -60,7 +60,13 @@ fn drawn_ids(doc: &LayoutDocument) -> Vec<String> {
 fn every_cell_draws_its_images_under_the_ids_they_were_loaded_with() {
     let yaml = template(&long_svg(4), &long_svg(5));
     let parsed = parse_template(&yaml).expect("template");
-    let (assets, found) = prepare_assets(&parsed, &params(), &AssetPolicy::default(), None);
+    let (assets, found) = prepare_assets(
+        &parsed,
+        &params(),
+        &AssetPolicy::default(),
+        &ImageLimits::default(),
+        None,
+    );
     assert!(found.is_empty(), "{found:?}");
     let (doc, diags) = run_with_assets(&yaml, params(), Some(&assets));
     assert!(diags.is_empty(), "{diags:?}");

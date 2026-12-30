@@ -7,7 +7,7 @@
 //! widths (x) or heights (y) from the viewBox origin, a stroke width at
 //! most `RANGE_RATIO` times the smaller viewBox side, and every gradient
 //! number at most twice the larger of the two coordinate ranges. The
-//! harness parses the markup under the default [`SvgLimits`] and asserts
+//! harness parses the markup under the default [`ImageLimits`] and asserts
 //! those limits on every accepted tree, together with the paint ranges, a
 //! path-command count bounded by the input length, deduplicated warnings,
 //! and the same result on a second parse.
@@ -22,21 +22,21 @@
 use super::tree::assert_tree;
 use crate::error::ImageError;
 use crate::svg::{GRADIENT_DROPPED, NON_FINITE, OUT_OF_RANGE, STROKE_DROPPED};
-use crate::{SvgLimits, SvgPaint, SvgTree, parse_svg};
+use crate::{ImageLimits, SvgPaint, SvgTree, parse_svg};
 
 #[cfg(test)]
 mod tests;
 
-/// Why [`parse_svg`] refused a document, read from its error message.
+/// Why [`parse_svg`] refused a document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SvgRefusal {
     /// The root element is not `<svg>`.
     Root,
     /// The viewBox (or `width`/`height`) is outside the accepted limits.
     ViewBox,
-    /// More elements than `SvgLimits::max_nodes`.
+    /// More elements than `ImageLimits::max_svg_nodes`.
     Nodes,
-    /// Groups nested deeper than `SvgLimits::max_depth`.
+    /// Groups nested deeper than the parser enters.
     Depth,
     /// Any other refusal (malformed XML, a missing or unparsable size).
     Other,
@@ -72,7 +72,7 @@ pub struct SvgPaths {
 /// Panics when an accepted tree breaks a limit (see [`assert_tree`]) or
 /// when two parses of the same markup differ.
 pub fn svg(input: &str) -> SvgPaths {
-    let limits = SvgLimits::default();
+    let limits = ImageLimits::default();
     let first = parse_svg(input, &limits);
     assert_eq!(
         format!("{first:?}"),
@@ -109,15 +109,17 @@ fn paths_of(tree: &SvgTree) -> SvgPaths {
     }
 }
 
-/// Reads the refusal reason from a [`parse_svg`] error's message.
+/// Reads the refusal reason from a [`parse_svg`] error: its kind, else its
+/// message.
 fn refusal_of(err: &ImageError) -> SvgRefusal {
+    if matches!(err, ImageError::TooManySvgNodes { .. }) {
+        return SvgRefusal::Nodes;
+    }
     let message = err.to_string();
     if message.contains("root element is") {
         SvgRefusal::Root
     } else if message.contains("outside the supported range") {
         SvgRefusal::ViewBox
-    } else if message.contains("more than") {
-        SvgRefusal::Nodes
     } else if message.contains("nesting exceeds") {
         SvgRefusal::Depth
     } else {

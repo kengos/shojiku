@@ -36,13 +36,12 @@ impl AssetArgs {
         })
     }
 
-    /// The policy for this call (caps stay at the engine defaults).
+    /// The policy for this call: which image sources are accepted.
     pub(crate) fn policy(&self) -> AssetPolicy {
         AssetPolicy {
             mode: self.mode,
             dynamic_allow: self.allow.clone(),
             dynamic_deny: self.deny.clone(),
-            ..AssetPolicy::default()
         }
     }
 
