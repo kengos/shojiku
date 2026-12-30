@@ -1293,7 +1293,8 @@ presence is not a text binding.
   the focus goes to the first row under the picture; after that of a last row, to
   the heading of the section, or of the one that took its place.
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
-  summaries `ItemDecorationSections` uses too.
+  summaries `ItemDecorationSections` uses too; where a row of the section says
+  that its value cannot be shown (`hasUnshown`), so does the closed section.
 - `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
   named styles' section, for a type that takes `styleNames`. Both hosts of the
@@ -2564,7 +2565,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   the document sets it, with `editable: false`. `special` = the keys another part
   of the panel edits, never listed. Drawn by `StyleSections` so far.
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
-  written (or the "can't be shown" sentence), `panel.schema.readOnly.noEffect` as
+  written (or the "can't be shown" sentence, for `text: null`), `panel.schema.readOnly.noEffect` as
   the row's note, and the ×.
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line
@@ -2595,6 +2596,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 - `schema/SchemaFields.tsx` — the renderer: places each field (control /
   read-only / nothing), one row per field, in the order given or in the
   `FieldBlock`s its `layout` prop makes of the fields that have a row.
+  `hasUnshown(fields, values, context)`: whether one of those rows says that its
+  value cannot be shown (`isUnshown` of a placed field, in `FieldRow.tsx`).
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
   label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
   the display a control was left in, and the display without the key

@@ -701,7 +701,8 @@ platform binaries.
   the fill of an image with an engine that does not list
   `style.backgroundColor.box`. A value the Designer cannot edit, such as an
   opacity of 4, a corner radius of `auto` or a fill of `red`, is no longer in a
-  field: the row says that it cannot be changed there, and × removes it.
+  field: the row says that it cannot be changed there, and × removes it. The
+  closed section says so too, where an opacity of 4 used to read "400%".
 - **The corner radius row on the Style tab of a rectangle, an image and a QR
   code in the Designer checks what you type.** The corner radius in the border
   menu of the toolbar and of the right-click menu works as before. Text that is

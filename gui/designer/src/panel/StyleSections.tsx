@@ -19,7 +19,7 @@ import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
 import { emptyWord } from './schema/keyWords';
 import { firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
-import { SchemaFields } from './schema/SchemaFields';
+import { hasUnshown, SchemaFields } from './schema/SchemaFields';
 import { type StyleField, styleFields } from './schema/styleFields';
 import { STYLE_SECTIONS, sectionsOf } from './schema/styleSections';
 import type { SchemaContext } from './schema/widgetTypes';
@@ -93,6 +93,7 @@ export function StyleSections(props: ItemPanelProps) {
           path,
           type,
           own: (key) => effectiveValueIn(cascade, key).own,
+          unshown: hasUnshown(fields, values, context),
         },
         id,
         keys,

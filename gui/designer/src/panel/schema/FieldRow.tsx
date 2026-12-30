@@ -27,8 +27,14 @@ export interface Placed {
   readonly widget: Widget | undefined;
   /** The object's own value; `undefined` when unset. */
   readonly value: unknown;
-  /** The key does nothing here: its value is shown, and can only be removed. */
-  readonly noEffect?: boolean;
+  /** For a key that does nothing here, whose value can only be removed: that value
+   * as text, `null` for one that has none. */
+  readonly noEffect?: { readonly text: string | null };
+}
+
+/** Whether the row says that its value cannot be shown, in place of the value. */
+export function isUnshown({ widget, noEffect }: Placed): boolean {
+  return noEffect === undefined ? widget === undefined : noEffect.text === null;
 }
 
 export interface FieldRowProps {
@@ -49,7 +55,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
       <ClearButton field={label} onClear={onClear} />
     );
   if (placed.noEffect) {
-    return <NoEffectRow label={label} value={value} action={action} />;
+    return <NoEffectRow label={label} text={placed.noEffect.text} action={action} />;
   }
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.

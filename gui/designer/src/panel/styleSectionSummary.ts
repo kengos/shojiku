@@ -18,15 +18,22 @@ export interface SummarisedItem {
   readonly type: string;
   /** The item's own value of a style key, `''` for none. */
   readonly own: (key: string) => string;
+  /** Whether a row of the section says that its value cannot be shown. */
+  readonly unshown: boolean;
 }
 
 /** `keys` are the section's, in display order. */
 export function styleSectionSummary(
   i18n: SummaryI18n,
-  { read, path, type, own }: SummarisedItem,
+  { read, path, type, own, unshown }: SummarisedItem,
   id: StyleSectionId,
   keys: readonly string[],
 ): string {
+  if (unshown) {
+    // In the row's own words: the summaries below would leave the value out, or
+    // spell it as if it were in a field.
+    return i18n.t('panel.schema.readOnly.value');
+  }
   switch (id) {
     case 'text':
       return itemTextSummary(

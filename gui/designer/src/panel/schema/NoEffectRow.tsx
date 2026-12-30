@@ -5,15 +5,15 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '../../i18n/context';
 import { PanelRow } from '../../ui/PanelRow';
-import { scalarText } from './fieldEdit';
 
 export function NoEffectRow({
   label,
-  value,
+  text,
   action,
 }: {
   readonly label: string;
-  readonly value: unknown;
+  /** `null`: the value cannot be shown. */
+  readonly text: string | null;
   /** The button that removes the value. */
   readonly action: ReactNode;
 }) {
@@ -27,7 +27,7 @@ export function NoEffectRow({
     >
       {() => (
         <span className="break-words text-sm text-text">
-          {scalarText(value) ?? t('panel.schema.readOnly.value')}
+          {text ?? t('panel.schema.readOnly.value')}
         </span>
       )}
     </PanelRow>

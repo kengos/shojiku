@@ -264,6 +264,79 @@ describe('a closed section', () => {
   });
 });
 
+describe('a section with a value that cannot be shown', () => {
+  /** What the section `title` says while closed, and what its row `label` says. */
+  const both = (title: string, label: string) => {
+    const said = () => sections().find(([shown]) => shown === title)?.[1];
+    const button = screen.getByRole('button', { name: title });
+    if (button.getAttribute('aria-expanded') === 'true') {
+      fireEvent.click(button);
+    }
+    const closed = said();
+    press(title);
+    return [closed, screen.getByRole('group', { name: label }).textContent];
+  };
+  const sentence = translated('panel.schema.readOnly.value');
+
+  it.each([
+    ['Opacity', 'Opacity', 'opacity: 4'],
+    ['Opacity', 'Opacity', 'opacity: -1'],
+    ['Opacity', 'Opacity', 'opacity: 40%'],
+    ['Opacity', 'Opacity', 'opacity: true'],
+    ['Opacity', 'Opacity', 'opacity: [0.5]'],
+    ['Opacity', 'Opacity', 'opacity: { a: 1 }'],
+    ['Opacity', 'Opacity', "opacity: ''"],
+    ['Fill and border', 'Background', 'backgroundColor: [red]'],
+    ['Fill and border', 'Background', 'backgroundColor: red'],
+    ['Fill and border', 'Corner radius', 'borderRadius: -4'],
+    ['Text', 'Font size', 'fontSize: { a: 1 }'],
+    ['Text', 'Line height', 'lineHeight: [1]'],
+    ['Vertical text & line breaks', 'Line-break rules', 'lineBreak: [strict]'],
+    ['Overflow', 'Content overflow', 'overflow: { a: 1 }'],
+  ])('%s says so closed as its row %s does, for %s', (title, label, line) => {
+    open(source('rect', [line]));
+    const [closed, row] = both(title, label);
+    expect(closed).toBe(sentence);
+    expect(row).toContain(sentence);
+  });
+
+  it('says so beside a value that can be', () => {
+    open(source('image', ['fontSize: 12', 'letterSpacing: [2]']));
+    const [closed, row] = both('Text', 'Letter spacing');
+    expect(closed).toBe(sentence);
+    expect(row).toContain(sentence);
+  });
+
+  it('shows a value without effect as text, one no field would take included', () => {
+    open(source('image', ['color: red', 'backgroundColor: red']), []);
+    expect(both('Text', 'Color')).toEqual(['Text red', expect.stringMatching(/^red/)]);
+    expect(both('Fill and border', 'Background')).toEqual([
+      'Fill red',
+      expect.stringMatching(/^red/),
+    ]);
+  });
+});
+
+describe('a closed opacity section', () => {
+  const said = (opacity: string) => {
+    open(source('rect', [`opacity: ${opacity}`]));
+    return sections()[1][1];
+  };
+
+  it('says that nothing is set where nothing is', () => {
+    open(source('rect'));
+    expect(sections()[1]).toEqual(['Opacity', 'Not set']);
+  });
+
+  it.each([
+    ['0', '0%'],
+    ['1', '100%'],
+    ['0.125', '12.5%'],
+  ])('says %s as the percentage in its field', (opacity, percent) => {
+    expect(said(opacity)).toBe(percent);
+  });
+});
+
 describe('an engine without a key', () => {
   it('has no field for it, and shows a value in the file as one without effect', () => {
     open(source('image', ['opacity: 0.4', 'borderStyle: dashed', 'textGlow: soft']), []);

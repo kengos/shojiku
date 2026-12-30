@@ -14,8 +14,8 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { useRef } from 'react';
 import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
-import { FieldRow, type Placed } from './FieldRow';
-import { type FieldEdit, type FieldValues, isSet, valueAt } from './fieldEdit';
+import { FieldRow, isUnshown, type Placed } from './FieldRow';
+import { type FieldEdit, type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
 import { clearRow } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
 import type { SchemaContext } from './widgetTypes';
@@ -57,13 +57,28 @@ export function place(
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
   if (catalogField.editable === false) {
-    return set ? { field: catalogField, widget: undefined, value, noEffect: true } : null;
+    return set
+      ? { field: catalogField, widget: undefined, value, noEffect: { text: scalarText(value) } }
+      : null;
   }
   const widget = widgetFor(catalogField.spec, context.refs);
   if (widget === undefined || (set && !shows(widget, field, value))) {
     return set ? { field: catalogField, widget: undefined, value } : null;
   }
   return { field, widget, value };
+}
+
+/** Whether a row of `fields` says that its value cannot be shown. A section asks it
+ * while it is closed, so that it and its rows give one answer. */
+export function hasUnshown(
+  fields: readonly RowField[],
+  values: FieldValues,
+  context: SchemaContext,
+): boolean {
+  return fields.some((field) => {
+    const placed = place(field, values, context);
+    return placed !== null && isUnshown(placed);
+  });
 }
 
 const oneBlock = (fields: readonly CatalogField[]): readonly FieldBlock[] =>
