@@ -30,6 +30,7 @@ shojiku-diagnostics = { workspace = true }
 shojiku-formatter = { workspace = true }
 shojiku-image = { workspace = true }
 shojiku-layout = { workspace = true }
+shojiku-layout-box = { workspace = true }
 shojiku-render-png = { workspace = true }
 
 [dev-dependencies]

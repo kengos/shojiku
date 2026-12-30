@@ -1642,6 +1642,7 @@ dependencies = [
  "shojiku-formatter",
  "shojiku-image",
  "shojiku-layout",
+ "shojiku-layout-box",
  "shojiku-render-png",
  "thiserror",
 ]

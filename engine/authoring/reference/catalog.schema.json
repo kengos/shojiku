@@ -176,6 +176,8 @@
                 }
               ],
               "description": "The vertical space in points between stacked items.",
+              "maximum": 1000000.0,
+              "minimum": 0.0,
               "x-shojiku-initial": 0
             },
             "items": {
@@ -357,19 +359,27 @@
       "properties": {
         "h": {
           "$ref": "#/$defs/Length",
-          "description": "The rectangle's height; `%` resolves against the parent height. Required — a `BoxSpec` states every side."
+          "description": "The rectangle's height; `%` resolves against the parent height. Required — a `BoxSpec` states every side.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         },
         "w": {
           "$ref": "#/$defs/Length",
-          "description": "The rectangle's width; `%` resolves against the parent width. Required — a `BoxSpec` states every side."
+          "description": "The rectangle's width; `%` resolves against the parent width. Required — a `BoxSpec` states every side.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         },
         "x": {
           "$ref": "#/$defs/Length",
-          "description": "Offset from the parent box's left edge. Required — a `BoxSpec` states every side."
+          "description": "Offset from the parent box's left edge. Required — a `BoxSpec` states every side.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         },
         "y": {
           "$ref": "#/$defs/Length",
-          "description": "Offset from the parent box's top edge. Required — a `BoxSpec` states every side."
+          "description": "Offset from the parent box's top edge. Required — a `BoxSpec` states every side.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         }
       },
       "required": [
@@ -422,7 +432,9 @@
               "type": "null"
             }
           ],
-          "description": "The cell's side length. Omitted, it is derived from the content width divided by the cells per line — or by the lines, on a vertical grid — with the gaps subtracted. Non-positive warns `invalid_cell_size` and skips the item."
+          "description": "The cell's side length. Omitted, it is derived from the content width divided by the cells per line — or by the lines, on a vertical grid — with the gaps subtracted. Non-positive warns `invalid_cell_size` and skips the item.",
+          "exclusiveMinimum": 0.0,
+          "maximum": 1000000.0
         },
         "charGap": {
           "anyOf": [
@@ -434,12 +446,15 @@
             }
           ],
           "description": "Space between cells along a line, which is what separates workbook-style boxes. Defaults to 0.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-initial": 0
         },
         "charsPerLine": {
           "description": "Cells per line. Required, and at least 1.",
           "format": "uint",
-          "minimum": 0,
+          "maximum": 4096,
+          "minimum": 1,
           "type": "integer"
         },
         "lineGap": {
@@ -452,12 +467,15 @@
             }
           ],
           "description": "Space between lines, which is the ruby band. Defaults to 0. Ruby for the FIRST line draws outside the grid, so reserve room with box padding or leftover box width.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-initial": 0
         },
         "lines": {
           "description": "Lines per sheet. Required, and at least 1.",
           "format": "uint",
-          "minimum": 0,
+          "maximum": 4096,
+          "minimum": 1,
           "type": "integer"
         }
       },
@@ -465,7 +483,14 @@
         "charsPerLine",
         "lines"
       ],
-      "type": "object"
+      "type": "object",
+      "x-shojiku-max-cells": {
+        "keys": [
+          "charsPerLine",
+          "lines"
+        ],
+        "max": 4096
+      }
     },
     "Column": {
       "additionalProperties": false,
@@ -1106,7 +1131,9 @@
               "type": "null"
             }
           ],
-          "description": "The column's width. `%` resolves against the flow region width, and physical units work. Omitted means an equal share of whatever is left after the sized columns, so all-omitted is an even split. Negative becomes 0 with `invalid_column_width`; sized columns exceeding the flow width warn `table_too_wide`."
+          "description": "The column's width. `%` resolves against the flow region width, and physical units work. Omitted means an equal share of whatever is left after the sized columns, so all-omitted is an even split. Negative becomes 0 with `invalid_column_width`; sized columns exceeding the flow width warn `table_too_wide`.",
+          "maximum": 1000000.0,
+          "minimum": 0.0
         }
       },
       "type": "object"
@@ -1397,6 +1424,7 @@
           "items": {
             "type": "string"
           },
+          "maxItems": 64,
           "type": "array"
         },
         "description": {
@@ -1411,6 +1439,7 @@
           "items": {
             "type": "string"
           },
+          "maxItems": 64,
           "type": "array"
         },
         "language": {
@@ -1418,7 +1447,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "x-shojiku-ref": "language"
         },
         "title": {
           "description": "The document title. Unset, it falls back to the template's `name:` and then to a generic default.",
@@ -1454,6 +1484,8 @@
             }
           ],
           "description": "The bottom side's spacing. `%` resolves against the parent's WIDTH, not its height.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
           "x-shojiku-initial": 0
         },
         "left": {
@@ -1466,6 +1498,8 @@
             }
           ],
           "description": "The left side's spacing. `%` resolves against the parent's width.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
           "x-shojiku-initial": 0
         },
         "right": {
@@ -1478,6 +1512,8 @@
             }
           ],
           "description": "The right side's spacing. `%` resolves against the parent's width.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
           "x-shojiku-initial": 0
         },
         "top": {
@@ -1490,6 +1526,8 @@
             }
           ],
           "description": "The top side's spacing. `%` resolves against the parent's WIDTH, as the CSS margin and padding rule says, so a vertical edge stays definite inside an auto-height container.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
           "x-shojiku-initial": 0
         }
       },
@@ -1497,6 +1535,8 @@
     },
     "EdgeSpec": {
       "description": "Outer spacing: one number of points for all four sides, or a map naming the sides individually. The map specifies ALL FOUR — an unset side is 0, not some inherited default. Only authored keys are written back.",
+      "maximum": 1000000.0,
+      "minimum": -1000000.0,
       "oneOf": [
         {
           "$ref": "#/$defs/Points"
@@ -1727,12 +1767,15 @@
               "type": "null"
             }
           ],
-          "description": "The gap between columns, resolving `%` against the region width. Defaults to the `gap` shorthand; negative is 0, as in CSS."
+          "description": "The gap between columns, resolving `%` against the region width. Defaults to the `gap` shorthand; negative is 0, as in CSS.",
+          "maximum": 1000000.0,
+          "minimum": 0.0
         },
         "columns": {
           "description": "Cells across per page; defaults to 1. Columns times rows clamps to 64 with `imposition_grid_clamped`.",
           "format": "uint",
-          "minimum": 0,
+          "maximum": 64,
+          "minimum": 1,
           "type": [
             "integer",
             "null"
@@ -1761,6 +1804,8 @@
             }
           ],
           "description": "Both axes at once, the CSS shorthand. Defaults to 0; a per-axis key wins over it.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "repeat.grid.gap",
           "x-shojiku-initial": 0
         },
@@ -1773,12 +1818,15 @@
               "type": "null"
             }
           ],
-          "description": "The gap between rows, resolving `%` against the region height. Defaults to the `gap` shorthand; negative is 0, as in CSS."
+          "description": "The gap between rows, resolving `%` against the region height. Defaults to the `gap` shorthand; negative is 0, as in CSS.",
+          "maximum": 1000000.0,
+          "minimum": 0.0
         },
         "rows": {
           "description": "Cells down per page; defaults to 1.",
           "format": "uint",
-          "minimum": 0,
+          "maximum": 64,
+          "minimum": 1,
           "type": [
             "integer",
             "null"
@@ -1786,10 +1834,19 @@
           "x-shojiku-initial": 1
         }
       },
-      "type": "object"
+      "type": "object",
+      "x-shojiku-max-cells": {
+        "keys": [
+          "columns",
+          "rows"
+        ],
+        "max": 64
+      }
     },
     "GridTrack": {
       "description": "One grid track: a fixed length, an `fr` weight taking a share of what is left after the fixed tracks and the gaps, or `auto`, sized to the widest or tallest cell placed in it. Weights must be finite and non-negative.",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
       "oneOf": [
         {
           "$ref": "#/$defs/Length"
@@ -1801,7 +1858,11 @@
           "pattern": "^[\\t\\n\\v\\f\\r ]*\\+?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*fr[\\t\\n\\v\\f\\r ]*$",
           "type": "string"
         }
-      ]
+      ],
+      "x-shojiku-value-capabilities": {
+        "auto": "grid.auto",
+        "fr": "grid.fr"
+      }
     },
     "HangingPunctuation": {
       "description": "How a line-terminating comma or full stop may hang past the end edge. `none` never hangs; `allow_end` hangs one that would otherwise wrap, keeping the line count down; `force_end` also excludes a FITTING trailing comma from the alignment width, so it hangs into the margin under centre or right alignment.",
@@ -1834,7 +1895,7 @@
         "span": {
           "description": "Required. How many columns this group covers. Cumulative span past the column count is clamped with `header_group_span_clamped`.",
           "format": "uint",
-          "minimum": 0,
+          "minimum": 1,
           "type": "integer"
         },
         "style": {
@@ -2117,6 +2178,8 @@
     },
     "InsetSpec": {
       "description": "Inner spacing, and the margin of a page: one number of points for all four sides, or a map naming the sides individually, each a length. The forms are a margin's, but no side takes `auto`, which is a parse error here, as a negative side is. An unset side of the map is 0. Only authored keys are written back.",
+      "maximum": 1000000.0,
+      "minimum": 0.0,
       "oneOf": [
         {
           "$ref": "#/$defs/Points"
@@ -2134,6 +2197,8 @@
                 }
               ],
               "description": "The bottom side's inset, as a length. `%` resolves against the WIDTH of the parent, or of the page for a page margin, not its height.",
+              "maximum": 1000000.0,
+              "minimum": 0.0,
               "x-shojiku-initial": 0
             },
             "left": {
@@ -2146,6 +2211,8 @@
                 }
               ],
               "description": "The left side's inset, as a length. `%` resolves against the width of the parent, or of the page for a page margin.",
+              "maximum": 1000000.0,
+              "minimum": 0.0,
               "x-shojiku-initial": 0
             },
             "right": {
@@ -2158,6 +2225,8 @@
                 }
               ],
               "description": "The right side's inset, as a length. `%` resolves against the width of the parent, or of the page for a page margin.",
+              "maximum": 1000000.0,
+              "minimum": 0.0,
               "x-shojiku-initial": 0
             },
             "top": {
@@ -2170,6 +2239,8 @@
                 }
               ],
               "description": "The top side's inset, as a length. `%` resolves against the WIDTH of the parent, or of the page for a page margin, as the CSS padding rule says.",
+              "maximum": 1000000.0,
+              "minimum": 0.0,
               "x-shojiku-initial": 0
             }
           },
@@ -2189,6 +2260,7 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for this item's `{name}` interpolations, carrying the options the bare `{key}` grammar cannot — a format, a placeholder, a document scope, or a key outside `[A-Za-z0-9_.]`.",
+              "maxProperties": 256,
               "propertyNames": {
                 "maxLength": 1000
               },
@@ -2254,6 +2326,7 @@
               "items": {
                 "$ref": "#/$defs/RubyPair"
               },
+              "maxItems": 256,
               "type": "array",
               "x-shojiku-capability": "text.ruby"
             },
@@ -2267,6 +2340,8 @@
                 }
               ],
               "description": "The reading font size. Unset means half the item's font size. A reading longer than its base shrinks linearly to the run's width, with a 4 pt readability floor past which `ruby_overflow` warns.",
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000000.0,
               "x-shojiku-capability": "text.ruby"
             },
             "spans": {
@@ -2274,6 +2349,7 @@
               "items": {
                 "$ref": "#/$defs/Span"
               },
+              "maxItems": 256,
               "type": "array",
               "x-shojiku-capability": "text.spans",
               "x-shojiku-inert-values": {
@@ -2647,6 +2723,7 @@
                 }
               ],
               "description": "Inner padding of every text, QR and image cell, in points. Defaults to 4. A container cell is inset by its own `cell.box.padding` instead. Negative clamps with `invalid_cell_padding`.",
+              "minimum": 0.0,
               "x-shojiku-initial": 4.0
             },
             "columns": {
@@ -3179,6 +3256,7 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for the `{name}` interpolations in this item's link URL.",
+              "maxProperties": 256,
               "propertyNames": {
                 "maxLength": 1000
               },
@@ -3618,6 +3696,8 @@
                 }
               ],
               "description": "The space between cards, resolving `%` against the region height. Defaults to 0; negative clamps to 0 and out-of-range drops with `length_out_of_range`.",
+              "maximum": 1000000.0,
+              "minimum": 0.0,
               "x-shojiku-initial": 0
             },
             "id": {
@@ -3667,6 +3747,7 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for this item's `{name}` interpolations, carrying the options the bare `{key}` grammar cannot.",
+              "maxProperties": 256,
               "propertyNames": {
                 "maxLength": 1000
               },
@@ -3780,6 +3861,7 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for the `{name}` interpolations in `text`. They resolve per ENTRY like the template itself, unless one authors a document scope.",
+              "maxProperties": 256,
               "propertyNames": {
                 "maxLength": 1000
               },
@@ -4041,6 +4123,7 @@
                 "$ref": "#/$defs/Binding"
               },
               "description": "Named declarations for this item's `{name}` interpolations, carrying the options the bare `{key}` grammar cannot.",
+              "maxProperties": 256,
               "propertyNames": {
                 "maxLength": 1000
               },
@@ -4114,7 +4197,9 @@
                   "type": "null"
                 }
               ],
-              "description": "The reading font size; unset means 0.4 of the cell. A reading longer than its base shrinks to fit with a 4 pt floor, past which `ruby_overflow` warns."
+              "description": "The reading font size; unset means 0.4 of the cell. A reading longer than its base shrinks to fit with a 4 pt floor, past which `ruby_overflow` warns.",
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000000.0
             },
             "style": {
               "$ref": "#/$defs/Style",
@@ -4716,12 +4801,15 @@
             }
           ],
           "description": "The space between grid column tracks, winning over the `gap` shorthand. Defaults to 0; negative becomes 0.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.grid"
         },
         "columnSpan": {
           "description": "How many grid column tracks this child spans; the cell run is the spanned widths plus the gaps between them. Defaults to 1 and clamps to the track count with `grid_span_clamped`. Outside a `type: grid` parent it warns `span_outside_grid` and is inert.",
           "format": "uint",
-          "minimum": 0,
+          "maximum": 64,
+          "minimum": 1,
           "type": [
             "integer",
             "null"
@@ -4770,6 +4858,7 @@
         "flexGrow": {
           "description": "Mirrors CSS `flex-grow`: this child's share of the LEFTOVER main-axis size, among the children with no authored size on that axis. Defaults to 0 — the CSS default, where nothing grows unless asked. A child key, so it is valid on a leaf; inert on a child with an authored main-axis size and under grid, where cells are track-sized. Works on both axes, each on its own main axis.",
           "format": "double",
+          "minimum": 0.0,
           "type": [
             "number",
             "null"
@@ -4786,6 +4875,8 @@
             }
           ],
           "description": "The main-axis space between flex children, and the both-axes shorthand under grid, where the per-axis keys win. `%` resolves against the main-axis content size; negative becomes 0. Defaults to 0. Absolutely placed children ignore it.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.flex",
           "x-shojiku-initial": 0
         },
@@ -4798,7 +4889,9 @@
               "type": "null"
             }
           ],
-          "description": "The border-box height; `%` resolves against the parent height. Omitted means AUTO height — the box grows to its content, which is the lowest child bottom for a container and the wrapped text height for text. A definite height is what activates the `textOverflow` policies on text."
+          "description": "The border-box height; `%` resolves against the parent height. Omitted means AUTO height — the box grows to its content, which is the lowest child bottom for a container and the wrapped text height for text. A definite height is what activates the `textOverflow` policies on text.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         },
         "justifyContent": {
           "anyOf": [
@@ -4836,6 +4929,8 @@
             }
           ],
           "description": "An upper bound on the border-box height. Shorter than the content it behaves like a too-short explicit height: the content overflows visually and does not warn, because the author set the bound.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.minmax"
         },
         "maxWidth": {
@@ -4848,6 +4943,8 @@
             }
           ],
           "description": "An upper bound on the border-box width, resolving `%` against the parent width. Loses to `minWidth` where the two conflict, as in CSS.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.minmax"
         },
         "minHeight": {
@@ -4860,6 +4957,8 @@
             }
           ],
           "description": "A lower bound on the border-box height. Taller than the content, it reserves the extra space for `verticalAlign` to distribute — and a flow text carries that reservation across a page split, leading the first fragment and trailing the last. A `%` bound against an auto-height parent drops with `percent_of_auto`.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.minmax"
         },
         "minWidth": {
@@ -4872,6 +4971,8 @@
             }
           ],
           "description": "A lower bound on the border-box width, resolving `%` against the parent width. Bounds clamp in CSS order — min wins over max wins over the size — so a minimum of 200 beside a maximum of 100 resolves to 200.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.minmax"
         },
         "padding": {
@@ -4897,12 +4998,15 @@
             }
           ],
           "description": "The space between grid row tracks, winning over the `gap` shorthand. Defaults to 0; negative becomes 0.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "box.grid"
         },
         "rowSpan": {
           "description": "How many grid row tracks this child spans, reserving the cells beneath. Defaults to 1 and clamps to 64 with `grid_span_clamped`. Outside a `type: grid` parent it warns `span_outside_grid` and is inert.",
           "format": "uint",
-          "minimum": 0,
+          "maximum": 64,
+          "minimum": 1,
           "type": [
             "integer",
             "null"
@@ -4944,7 +5048,9 @@
               "type": "null"
             }
           ],
-          "description": "The border-box width; `%` resolves against the parent width. Omitted means fill the parent width minus the horizontal margins."
+          "description": "The border-box width; `%` resolves against the parent width. Omitted means fill the parent width minus the horizontal margins.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         },
         "x": {
           "anyOf": [
@@ -4955,7 +5061,9 @@
               "type": "null"
             }
           ],
-          "description": "Offset from the parent box's left edge; defaults to 0. In a flow it offsets within the flow region. Authoring it on a container child opts that child out of flex placement, which is the absolute escape hatch."
+          "description": "Offset from the parent box's left edge; defaults to 0. In a flow it offsets within the flow region. Authoring it on a container child opts that child out of flex placement, which is the absolute escape hatch.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         },
         "y": {
           "anyOf": [
@@ -4966,7 +5074,9 @@
               "type": "null"
             }
           ],
-          "description": "Offset from the parent box's top edge; defaults to 0. In a flow it is IGNORED — the cursor owns the vertical position. Authoring it on a container child opts that child out of flex placement."
+          "description": "Offset from the parent box's top edge; defaults to 0. In a flow it is IGNORED — the cursor owns the vertical position. Authoring it on a container child opts that child out of flex placement.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0
         }
       },
       "type": "object"
@@ -5034,11 +5144,15 @@
           "properties": {
             "h": {
               "$ref": "#/$defs/PageLength",
-              "description": "The custom size's page height, as a length in absolute units. Required together with `w`."
+              "description": "The custom size's page height, as a length in absolute units. Required together with `w`.",
+              "exclusiveMinimum": 0.0,
+              "maximum": 14400.0
             },
             "w": {
               "$ref": "#/$defs/PageLength",
-              "description": "The custom size's page width, as a length in absolute units. Required together with `h`."
+              "description": "The custom size's page width, as a length in absolute units. Required together with `h`.",
+              "exclusiveMinimum": 0.0,
+              "maximum": 14400.0
             }
           },
           "required": [
@@ -5087,11 +5201,15 @@
           "properties": {
             "x": {
               "$ref": "#/$defs/Length",
-              "description": "The coordinate form's horizontal position, from the parent box's left edge; `%` resolves against the parent width. Required together with `y`."
+              "description": "The coordinate form's horizontal position, from the parent box's left edge; `%` resolves against the parent width. Required together with `y`.",
+              "maximum": 1000000.0,
+              "minimum": -1000000.0
             },
             "y": {
               "$ref": "#/$defs/Length",
-              "description": "The coordinate form's vertical position, from the parent box's top edge; `%` resolves against the parent height. Required together with `x`."
+              "description": "The coordinate form's vertical position, from the parent box's top edge; `%` resolves against the parent height. Required together with `x`.",
+              "maximum": 1000000.0,
+              "minimum": -1000000.0
             }
           },
           "required": [
@@ -5724,6 +5842,7 @@
           "items": {
             "$ref": "#/$defs/RowConditionalStyle"
           },
+          "maxItems": 16,
           "type": "array",
           "x-shojiku-capability": "table.row.conditionalStyles"
         },
@@ -5737,6 +5856,8 @@
             }
           ],
           "description": "A fixed height for every body row, which is what activates the column-level `textOverflow` policies. `%` resolves against the region height; negative falls back to auto with `invalid_row_height`.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-capability": "table.row.height"
         },
         "minHeight": {
@@ -5749,6 +5870,8 @@
             }
           ],
           "description": "The height an auto row grows from. Defaults to 24 pt.",
+          "maximum": 1000000.0,
+          "minimum": 0.0,
           "x-shojiku-initial": 24.0
         },
         "style": {
@@ -5973,10 +6096,12 @@
       "properties": {
         "base": {
           "description": "Required. The run of drawn text this reading belongs to, matched verbatim and in listed order. No match warns `ruby_base_not_found`.",
+          "maxLength": 64,
           "type": "string"
         },
         "text": {
           "description": "Required. The reading drawn over the base run, centred on its shaped extent and split proportionally when the base wraps across lines.",
+          "maxLength": 64,
           "type": "string"
         }
       },
@@ -6404,6 +6529,7 @@
             }
           ],
           "description": "Mirrors CSS `border-radius`, as a single value for all four corners — there is no per-corner form. `%` resolves against both axes independently, so `50%` is a circle on a square box. An absolute radius too large to fit shrinks by one uniform factor, the CSS overlapping-curves rule, which is what makes a large value a stadium rather than an ellipse. Not inherited; defaults to 0. Refused with `border_radius_ignored` on a per-side or `double` border, a `table` and the form marks; negative or non-finite warns `invalid_border_radius`.",
+          "maximum": 1000000.0,
           "minimum": 0.0,
           "x-shojiku-capability": "style.borderRadius",
           "x-shojiku-inherited": false
@@ -6712,7 +6838,9 @@
               "type": "null"
             }
           ],
-          "description": "A fixed height for the header row."
+          "description": "A fixed height for the header row.",
+          "maximum": 1000000.0,
+          "minimum": 0.0
         },
         "style": {
           "anyOf": [
@@ -6969,6 +7097,7 @@
             "$ref": "#/$defs/NamedFormat"
           },
           "description": "The named format registry a binding's `format:` may reference — date and datetime patterns given a name once and reused. At most 256 entries.",
+          "maxProperties": 256,
           "propertyNames": {
             "maxLength": 1000
           },
@@ -6996,6 +7125,7 @@
             "$ref": "#/$defs/Style"
           },
           "description": "The named-style registry items reference through `styleNames`, the CSS-class analogue. At most 256 entries (`too_many_styles`); styles are flat, so one cannot reference another.",
+          "maxProperties": 256,
           "propertyNames": {
             "maxLength": 1000
           },
@@ -7030,7 +7160,8 @@
             "string",
             "null"
           ],
-          "x-shojiku-capability": "template.defaults.document"
+          "x-shojiku-capability": "template.defaults.document",
+          "x-shojiku-ref": "currency"
         },
         "formats": {
           "anyOf": [
@@ -7050,7 +7181,8 @@
             "string",
             "null"
           ],
-          "x-shojiku-capability": "template.defaults.document"
+          "x-shojiku-capability": "template.defaults.document",
+          "x-shojiku-ref": "locale"
         },
         "style": {
           "anyOf": [
@@ -7160,6 +7292,8 @@
             }
           ],
           "description": "The clearance between the glyph band and the oval. Unset applies an em-proportional default with a perceptual OVERSHOOT baked in, since a round shape flush with the caps reads smaller than it is. A negative value clamps so the oval stays positive.",
+          "maximum": 1000000.0,
+          "minimum": -1000000.0,
           "x-shojiku-initial": "0.4em"
         },
         "style": {
@@ -7247,13 +7381,15 @@
       "description": "A grid axis: a COUNT, which splits the content size equally after the gaps, or a LIST of tracks mixing lengths, `fr` weights and `auto`.",
       "oneOf": [
         {
-          "minimum": 0,
+          "maximum": 64,
+          "minimum": 1,
           "type": "integer"
         },
         {
           "items": {
             "$ref": "#/$defs/GridTrack"
           },
+          "maxItems": 64,
           "type": "array"
         }
       ]

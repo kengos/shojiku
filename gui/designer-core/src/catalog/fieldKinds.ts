@@ -32,7 +32,8 @@ export type FieldSpec =
   /** A string marked `x-shojiku-value-kind: color`: an `#rrggbb` string. */
   | { readonly kind: 'color' }
   /** A string marked `x-shojiku-ref`: it names something defined elsewhere
-   * (`dataKey`, `format`, `style`, `item`, `font`). */
+   * (`dataKey`, `format`, `style`, `item`, `font`, `locale`, `currency`,
+   * `language`). A value that is none of the candidates can still be written. */
   | { readonly kind: 'ref'; readonly ref: string }
   /** Any other string. */
   | { readonly kind: 'text' }

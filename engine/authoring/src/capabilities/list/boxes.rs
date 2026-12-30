@@ -65,8 +65,8 @@ pub(super) const KEYS: &[&str] = &[
     // `auto` grid COLUMN tracks (`columns: ["auto", "1fr"]`): the track is
     // as wide as the widest cell placed in it. Older engines parse-reject
     // `auto` (not a Length, not an `fr`), the same gate story as
-    // `grid.fr`. `auto` in a ROW list is the implicit auto row and needs
-    // no capability of its own.
+    // `grid.fr`. `auto` in a ROW list is the implicit auto row; it is read
+    // by the same parser, so this key covers it too.
     "grid.auto",
     // box.flexBasis — `content` (the default: an unsized row child starts
     // at its max-content width) or `0` (the `flex: 1` idiom, where

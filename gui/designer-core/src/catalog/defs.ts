@@ -28,6 +28,9 @@ export interface CatalogNode {
   readonly minimum?: number;
   readonly exclusiveMinimum?: number;
   readonly maximum?: number;
+  readonly maxItems?: number;
+  readonly maxLength?: number;
+  readonly maxProperties?: number;
   readonly 'x-shojiku-initial'?: unknown;
   readonly 'x-shojiku-inherited'?: boolean;
   readonly 'x-shojiku-capability'?: string;
@@ -44,6 +47,7 @@ export interface CatalogNode {
   readonly 'x-shojiku-decoration-only'?: readonly string[];
   readonly 'x-shojiku-not-inherited'?: readonly string[];
   readonly 'x-shojiku-ignores-padding'?: boolean;
+  readonly 'x-shojiku-max-cells'?: { readonly keys: readonly string[]; readonly max: number };
 }
 
 /** What must hold for a style key to do anything: the text it reaches is

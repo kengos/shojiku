@@ -218,8 +218,21 @@ describe('a length key', () => {
     expect(changed(src)).toEqual([`    ${key}: ${written}`, `    ${key}: ${value}`]);
   });
 
-  it('shows a negative radius read-only, and × removes exactly its line', () => {
-    const src = source('borderRadius: -3');
+  it('refuses a radius past the size the engine drops a length at, and takes that size', () => {
+    const src = source('borderRadius: 4');
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    blur('Corner radius', '1000001');
+    blur('Corner radius', '1000001pt');
+    expect(doc()).toBe(src);
+    blur('Corner radius', '1000000');
+    expect(changed(src)).toEqual(['    borderRadius: 1000000', '    borderRadius: 4']);
+  });
+
+  it.each([
+    ['a negative radius', '-3'],
+    ['a radius past the size of a length', '1000001'],
+  ])('shows %s read-only, and × removes exactly its line', (_, radius) => {
+    const src = source(`borderRadius: ${radius}`);
     render(<LiveHost source={src} fields={fields('borderRadius')} />);
     expect(controlsOn('Corner radius')).toEqual([]);
     expect(
@@ -227,7 +240,7 @@ describe('a length key', () => {
     ).toBeTruthy();
     expect(doc()).toBe(src);
     fireEvent.click(screen.getByRole('button', { name: 'Clear Corner radius' }));
-    expect(doc()).toBe(src.replace('    borderRadius: -3\n', ''));
+    expect(doc()).toBe(src.replace(`    borderRadius: ${radius}\n`, ''));
   });
 
   it('edits a percentage radius, which has nothing to step by', () => {

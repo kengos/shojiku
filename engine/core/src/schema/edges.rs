@@ -52,7 +52,8 @@ impl JsonSchema for EdgeSpec {
 /// this type; the fields stay what they are.
 ///
 /// Both parsers also refuse a negative side — a bound on the value, which
-/// this shape does not carry.
+/// this shape does not carry; `reference/facts/limits.rs` in
+/// `shojiku-authoring` writes it.
 pub struct InsetSpec;
 
 impl JsonSchema for InsetSpec {
@@ -85,7 +86,8 @@ impl JsonSchema for PageMargin {
 /// parser's `TryFrom` accepts exactly the eight names below. Each side of the
 /// custom arm must be ABSOLUTE (pt or mm/cm/in, so no `%`/`em`), which is
 /// what a [`PageLength`] is. It must also be positive and at most
-/// `MAX_PAGE_PT` — bounds on the value, which the shape does not carry.
+/// `MAX_PAGE_PT` — bounds on the value, which the shape does not carry;
+/// `reference/facts/limits.rs` in `shojiku-authoring` writes them.
 impl JsonSchema for PageSize {
     fn schema_name() -> Cow<'static, str> {
         "PageSize".into()

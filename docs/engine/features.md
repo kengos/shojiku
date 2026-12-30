@@ -1843,6 +1843,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `Style` key states its initial value (`x-shojiku-initial`), whether it
   inherits (`x-shojiku-inherited`) and, for the numeric ones, the bounds
   the layout guards hold it to (`minimum`/`exclusiveMinimum`/`maximum`);
+  most other numbers, lists, maps and strings the engine holds to a range or
+  a count state it with the standard keywords (a length up to 1,000,000 pt,
+  256 `spans`; not yet the 16 `styleNames`), and a grid the most cells it may
+  have (`x-shojiku-max-cells`);
   each item type, `Span`, `TextMark`, a repeat's `ContainerItem`,
   `defaults.style` and each of a table's own style layers (its header row, a
   header group, the body row, `alternateStyle`, a conditional style, a column
@@ -1850,7 +1854,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   change its output (`x-shojiku-style-keys`), where it starts one elsewhere
   (`x-shojiku-initial-overrides`) and which layers a key is looked up on when
   its own style leaves it out (`x-shojiku-style-below`); a value naming an item id, a named
-  style, a format, a data key or a font says so (`x-shojiku-ref`); a node an older
+  style, a format, a data key, a font, a locale, a currency or a language says
+  so (`x-shojiku-ref`: which candidates to offer, not a closed list); a node an older
   engine lacks names its capability key (`x-shojiku-capability`), as does a
   value (`x-shojiku-value-capabilities`) or an item type's style key
   (`x-shojiku-style-capabilities`) that came later than the key; a

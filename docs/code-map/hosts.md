@@ -156,15 +156,14 @@ false`), no clap.
   annotation merge and the fact keywords both resolve through it.
   `reference/facts.rs` + `facts/` (DEFAULT) — `extensions(catalog)`: the
   `shojiku_core::facts` tables as catalog keywords — the standard
-  `minimum` / `exclusiveMinimum` / `maximum` (`Style.borderRadius` has only a
-  `minimum`, written here: `facts::range` has both ends), NO `default` anywhere (a form
+  range and count words (`facts/limits.rs`), NO `default` anywhere (a form
   generator writes a `default` into the document, which would stop a
   `Style` key inheriting or put a key an older engine lacks into the
   file), and `x-shojiku-initial`, `-inherited`, `-style-keys`, `-holds-content`,
   `-initial-overrides`, `-ref`, `-capability`, `-form`, `-value-kind`, `-effective-when`,
   `-style-effective-when`, `-inert-values`, `-decoration-only`,
   `-not-inherited`, `-ignores-padding`, `-value-capabilities`,
-  `-style-capabilities`, `-style-below`, `-style-when` — and `merge`, which writes them and returns
+  `-style-capabilities`, `-style-below`, `-style-when`, `-max-cells` — and `merge`, which writes them and returns
   the addresses that named no node.
   `facts/surfaces.rs` — the nodes a `style:` is written on, each with its
   `Surface`, and the keywords about its style keys (`words(surface)`, which
@@ -193,9 +192,17 @@ false`), no clap.
   it does not state; layout does not read it.
   `effects/tests.rs` compares what each surface draws with and without a key; `effects/tests/conditions.rs` (vertical-only keys,
   inert values), `effects/tests/reach.rs` (padding, opacity, inheritance).
-  `facts/refs.rs` — `RefKind` (item / style / format / dataKey / font), the named
-  references, every `styleNames`/`alternateStyleNames` list by name, and
-  `NOT_REFERENCES` for the reference-shaped names that are not one;
+  `facts/limits.rs` — the ranges and counts: `RANGES` (keys that stop at
+  zero), `NEGATIVE` (lengths and points that may be negative, with why),
+  `FROM_ONE`, `COUNTS`, `CELLS` (`-max-cells`), and `shojiku_core::facts`'
+  ranges for `Style` / `LineStyle`; `limits/lengths.rs` finds the nodes whose
+  number is a length's, which all get `MAX_RESOLVED_PT` as `maximum` unless
+  they have a narrower one; `limits/tests/cases.rs` has a document per ranged
+  key and `limits/tests/ends.rs` lays each out at an end and past it;
+  `facts/refs.rs` — `RefKind` (item / style / format / dataKey / font / locale /
+  currency / language), the named references, every
+  `styleNames`/`alternateStyleNames` list by name, and `NOT_REFERENCES` for
+  the reference-shaped names that are not one;
   `facts/kinds.rs` — `ValueKind` (color / fraction), the `NAMED` nodes whose
   meaning their JSON type does not carry (the colour strings, incl. each
   `BorderColor` form's string but not the union; the two 0–1 opacities). The
@@ -213,7 +220,8 @@ false`), no clap.
   percentage, an `em` length, an absolute length, `auto`, an `fr` weight, a
   number and `null`; `numbers.rs` holds every number that is not a whole one to
   exactly one of `Points`, `fraction` and the named numbers with no unit, and
-  lists the places that take `Points`;
+  lists the places that take `Points`; `ranges.rs` holds every length and
+  number of points to `RANGES`-or-`NEGATIVE` and every length to a `maximum`;
   `facts/capabilities.rs` — node → capability key, by naming rule plus the
   `NAMED`/`BOX`/template lists (a listed pair replaces the naming rule for
   its node), and `UNGATED`, the keys no keyword
