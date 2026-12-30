@@ -5,14 +5,13 @@
 // what this adds is what the panel says about the answer, such as that a value
 // the engine starts at has no source, since nothing in the document made it.
 
-import type { EffectiveValue } from '../toolbar/effective';
+import type { EffectiveValue, StyleOrigin } from '../toolbar/effective';
 
-/** The place in the document that made a value: a named style, something the
- * item sits in, or the document defaults. */
+/** The place in the document that made a value: a named style, a part of the
+ * table the place is in, something further out, or the document defaults. */
 export type ValueSource =
   | { readonly kind: 'style'; readonly name: string }
-  | { readonly kind: 'container' }
-  | { readonly kind: 'document' };
+  | { readonly kind: 'header' | 'row' | 'table' | 'container' | 'document' };
 
 export interface ValueInEffect {
   /** `''` where there is no value. */
@@ -21,19 +20,30 @@ export interface ValueInEffect {
   readonly source: ValueSource | null;
 }
 
-/** The place that made the value left once the item's own is gone. */
-export function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): ValueSource | null {
-  switch (cascadeOrigin) {
+/** The place an origin names; `styleName` is the named style of `style`. */
+export function sourceFrom(origin: StyleOrigin, styleName: string): ValueSource | null {
+  switch (origin) {
     case 'style':
-      return { kind: 'style', name: cascadeStyleName };
+      return { kind: 'style', name: styleName };
+    case 'header':
+    case 'row':
+    case 'table':
+      return { kind: origin };
     case 'inherited':
       return { kind: 'container' };
     case 'default':
       return { kind: 'document' };
+    case 'own':
     case 'engine':
+    case 'unknown':
     case 'unset':
       return null;
   }
+}
+
+/** The place that made the value left once the item's own is gone. */
+export function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): ValueSource | null {
+  return sourceFrom(cascadeOrigin, cascadeStyleName);
 }
 
 /** `effective` with the value the engine starts the key at, where no layer has

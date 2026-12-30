@@ -818,6 +818,9 @@ export const zhTw: LanguageCatalog = {
     'panel.spans.field': '片段 {n, number} 的{field}',
     'toolbar.origin.style': '來自樣式「{name}」',
     'toolbar.origin.inherited': '繼承自上層元素',
+    'toolbar.origin.header': '來自標題列的設定',
+    'toolbar.origin.row': '來自內文列的設定',
+    'toolbar.origin.table': '來自表格的設定',
     'toolbar.origin.default': '來自文件預設值',
     'toolbar.border': '框線',
     'align.title': '對齊與分佈',
@@ -914,6 +917,7 @@ export const zhTw: LanguageCatalog = {
     'panel.column.placeholderQr': '空白列的 QR 碼內容',
     'panel.column.kindTag': '類型：{kind}',
     'panel.column.kindFor': '欄「{label}」的類型',
+    'panel.column.labelValue': '欄標題的對齊方式為「{value}」。',
     'panel.column.styleHint':
       '套用於此欄的內文儲存格。其文字對齊也會優先於標題列，作用於此欄自己的標題文字。',
     'panel.rowConditions.remove': '刪除此規則',

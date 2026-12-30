@@ -26,6 +26,9 @@ describe('SourceLine', () => {
       return text;
     };
     expect(words(STYLE)).toBe('From style "見出し"');
+    expect(words({ kind: 'header' })).toBe("From the header row's settings");
+    expect(words({ kind: 'row' })).toBe("From the body rows' settings");
+    expect(words({ kind: 'table' })).toBe("From the table's settings");
     expect(words({ kind: 'container' })).toBe('Inherited from the level above');
     expect(words({ kind: 'document' })).toBe('From document defaults');
   });

@@ -681,6 +681,9 @@ export const fil: LanguageCatalog = {
     'panel.spans.field': '{field} para sa bahagi {n, number}',
     'toolbar.origin.style': 'Mula sa istilong "{name}"',
     'toolbar.origin.inherited': 'Minana mula sa antas sa itaas',
+    'toolbar.origin.header': 'Mula sa mga setting ng header row',
+    'toolbar.origin.row': 'Mula sa mga setting ng mga hanay ng katawan',
+    'toolbar.origin.table': 'Mula sa mga setting ng talahanayan',
     'toolbar.origin.default': 'Mula sa mga default ng dokumento',
     'toolbar.border': 'Border',
     'align.title': 'Pantayin at ipamahagi',
@@ -784,6 +787,7 @@ export const fil: LanguageCatalog = {
     'panel.column.placeholderQr': 'Laman ng QR para sa blangkong hilera',
     'panel.column.kindTag': 'Uri: {kind}',
     'panel.column.kindFor': 'Uri ng kolum na “{label}”',
+    'panel.column.labelValue': 'Ang label ng column ay magiging "{value}".',
     'panel.column.styleHint':
       'Nalalapat sa mga cell ng nilalaman ng kolum na ito. Ang pagkakahanay nito ay mananaig din sa hanay ng pamagat para sa sariling label ng kolum na ito.',
     'panel.rowConditions.remove': 'Alisin ang panuntunang ito',

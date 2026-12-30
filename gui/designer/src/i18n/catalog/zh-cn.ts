@@ -818,6 +818,9 @@ export const zhCn: LanguageCatalog = {
     'panel.spans.field': '片段 {n, number} 的{field}',
     'toolbar.origin.style': '来自样式“{name}”',
     'toolbar.origin.inherited': '继承自上层元素',
+    'toolbar.origin.header': '来自标题行的设置',
+    'toolbar.origin.row': '来自正文行的设置',
+    'toolbar.origin.table': '来自表格的设置',
     'toolbar.origin.default': '来自文档默认值',
     'toolbar.border': '边框',
     'align.title': '对齐与分布',
@@ -914,6 +917,7 @@ export const zhCn: LanguageCatalog = {
     'panel.column.placeholderQr': '空行的二维码内容',
     'panel.column.kindTag': '类型：{kind}',
     'panel.column.kindFor': '列“{label}”的类型',
+    'panel.column.labelValue': '列标题的对齐方式为“{value}”。',
     'panel.column.styleHint':
       '应用于此列的正文单元格。其文字对齐也会优先于标题行，作用于此列自己的标题文字。',
     'panel.rowConditions.remove': '删除此规则',

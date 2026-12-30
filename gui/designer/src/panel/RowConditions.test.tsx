@@ -901,14 +901,15 @@ describe('RowConditionsSection — a rule sits on the body band', () => {
   // and the weight the row BAND does.
   it('narrates where the inherited values came from', () => {
     withTable();
-    expect(screen.getAllByText('Inherited from the level above')).toHaveLength(2);
-    for (const control of [
-      screen.getByRole('checkbox', { name: 'Bold' }),
-      screen.getByRole('group', { name: 'Text alignment' }),
-    ]) {
-      const id = control.getAttribute('aria-describedby') ?? '';
-      expect(document.getElementById(id)?.textContent).toBe('Inherited from the level above');
-    }
+    const said = (control: HTMLElement) =>
+      document.getElementById(control.getAttribute('aria-describedby') ?? '')?.textContent;
+    expect(said(screen.getByRole('checkbox', { name: 'Bold' }))).toBe(
+      "From the body rows' settings",
+    );
+    expect(said(screen.getByRole('group', { name: 'Text alignment' }))).toBe(
+      "From the table's settings",
+    );
+    expect(screen.getAllByText(/^(From|Inherited)/)).toHaveLength(2);
   });
 });
 

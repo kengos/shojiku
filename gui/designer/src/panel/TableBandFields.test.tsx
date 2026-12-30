@@ -212,7 +212,7 @@ describe('TableBandFields — the ops are cascade-aware', () => {
 describe('TableBandFields — where the value came from', () => {
   it('narrates an INHERITED value with the origin line', () => {
     band(docWith({ type: 'table', style: { color: '#00aa00' } }), 'row');
-    expect(screen.getByText('Inherited from the level above')).not.toBeNull();
+    expect(screen.getByText("From the table's settings")).not.toBeNull();
     expect(screen.getByText('#00aa00')).not.toBeNull();
   });
 
@@ -278,8 +278,8 @@ describe('TableBandFields — where the value came from', () => {
         { host: { verticalAlign: true } },
       );
       const all = [...controls(), screen.getByRole('group', { name: 'Vertical alignment' })];
-      expect(all.map(described)).toEqual(all.map(() => 'Inherited from the level above'));
-      expect(originLines()).toEqual(all.map(() => 'Inherited from the level above'));
+      expect(all.map(described)).toEqual(all.map(() => "From the table's settings"));
+      expect(originLines()).toEqual(all.map(() => "From the table's settings"));
     });
 
     it('and not on a control whose value was authored HERE', () => {
@@ -313,7 +313,7 @@ describe('TableBandFields — where the value came from', () => {
 
   it('writes out a colour the swatch cannot show', () => {
     band(docWith({ type: 'table', style: { color: 'blue' } }), 'row');
-    expect(originLines()).toEqual(['Inherited from the level above (blue)']);
+    expect(originLines()).toEqual(["From the table's settings (blue)"]);
   });
 
   it('renders no line and no hint for values authored HERE', () => {
@@ -326,7 +326,7 @@ describe('TableBandFields — where the value came from', () => {
     );
     expect(originLines()).toEqual([]);
     expect(screen.queryByText('From document defaults')).toBeNull();
-    expect(screen.queryByText('Inherited from the level above')).toBeNull();
+    expect(screen.queryByText(/^(From|Inherited)/)).toBeNull();
   });
 
   // `#ededed` is a grey nobody wrote, so the swatch shows it and names it, but no
@@ -550,7 +550,7 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
       { host: { verticalAlign: true }, capabilities: [] },
     );
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Middle' }).checked).toBe(true);
-    expect(screen.queryByText(/Inherited/)).toBeNull();
+    expect(screen.queryByText(/^(From|Inherited)/)).toBeNull();
     fireEvent.click(screen.getByRole('radio', { name: 'Top' }));
     expect(onOp).toHaveBeenCalledWith({
       op: 'setScalar',
@@ -578,7 +578,7 @@ describe('TableBandFields — type face, italic and vertical alignment', () => {
       host: { verticalAlign: true },
     });
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Bottom' }).checked).toBe(true);
-    expect(screen.getByText(/Inherited/)).toBeTruthy();
+    expect(screen.getByText(/From the table's settings/)).toBeTruthy();
   });
 
   it('withholds the background where the host says a fill paints nothing', () => {

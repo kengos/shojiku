@@ -56,7 +56,7 @@ describe('the layers a band sits on', () => {
     expect(effectiveValueIn(ctx, 'color')).toMatchObject({
       value: '#123456',
       own: '',
-      origin: 'inherited',
+      origin: 'table',
     });
   });
 
@@ -119,7 +119,7 @@ describe('the layers a band sits on', () => {
     expect(effectiveValueIn(ctx, 'textAlign')).toMatchObject({
       value: 'right',
       own: '',
-      origin: 'inherited',
+      origin: 'row',
     });
   });
 
@@ -206,9 +206,9 @@ describe('a rule is one more layer over the body band', () => {
 
   it('stacks the rule over the body band over the table', () => {
     // The band wins where it speaks…
-    expect(ruleValue({}, 'color')).toMatchObject({ value: '#222222', origin: 'inherited' });
+    expect(ruleValue({}, 'color')).toMatchObject({ value: '#222222', origin: 'row' });
     // …and the table shows through where it does not.
-    expect(ruleValue({}, 'textAlign')).toMatchObject({ value: 'center', origin: 'inherited' });
+    expect(ruleValue({}, 'textAlign')).toMatchObject({ value: 'center', origin: 'table' });
   });
 
   it("lets the rule's own value beat the band's", () => {
@@ -232,7 +232,7 @@ describe('a rule is one more layer over the body band', () => {
   });
 
   it('degrades a hostile rule entry to an empty item', () => {
-    expect(ruleValue('nope', 'color')).toMatchObject({ value: '#222222', origin: 'inherited' });
+    expect(ruleValue('nope', 'color')).toMatchObject({ value: '#222222', origin: 'row' });
     expect(ruleValue(7, 'color').own).toBe('');
   });
 });
@@ -266,9 +266,9 @@ describe('vertical alignment: a cell falls back through the table layers', () =>
       value: 'top',
       cascade: 'top',
       own: '',
-      origin: 'inherited',
+      origin: 'row',
       styleName: '',
-      cascadeOrigin: 'inherited',
+      cascadeOrigin: 'row',
       cascadeStyleName: '',
     });
     const bare = docWith({ type: 'table', style: { verticalAlign: 'bottom' }, columns: [{}] });
@@ -287,7 +287,7 @@ describe('vertical alignment: a cell falls back through the table layers', () =>
       own: 'middle',
       origin: 'own',
       styleName: '',
-      cascadeOrigin: 'inherited',
+      cascadeOrigin: 'row',
       cascadeStyleName: '',
     });
   });
@@ -344,7 +344,7 @@ describe('what a rule takes of the body row’s own look', () => {
 
   it('is its opacity, and none of the table’s border', () => {
     const row = { style: { opacity: 0.5 }, conditionalStyles };
-    expect(rule({ row }, 'opacity')).toMatchObject({ value: '0.5', origin: 'inherited' });
+    expect(rule({ row }, 'opacity')).toMatchObject({ value: '0.5', origin: 'row' });
     expect(rule({ row, style: { borderWidth: 2 } }, 'borderWidth')).toMatchObject({
       value: '',
       origin: 'unset',
@@ -354,7 +354,7 @@ describe('what a rule takes of the body row’s own look', () => {
   it('is a border by side, which has no one value to show', () => {
     const row = { style: { borderWidth: { bottom: 1 } }, conditionalStyles };
     const width = rule({ row }, 'borderWidth');
-    expect(width).toMatchObject({ value: '', origin: 'inherited' });
-    expect(valueInEffect(width, '0')).toEqual({ value: '', source: { kind: 'container' } });
+    expect(width).toMatchObject({ value: '', origin: 'row' });
+    expect(valueInEffect(width, '0')).toEqual({ value: '', source: { kind: 'row' } });
   });
 });

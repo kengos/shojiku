@@ -10,7 +10,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import type { EffectiveValue } from '../toolbar/effective';
-import { alignedValue, alignWire } from '../toolbar/wire';
+import { alignWire, shownAlign } from '../toolbar/wire';
 import { IconGrip } from '../ui/icons';
 import { AlignSegment } from './bandFieldParts';
 import type { ColumnRow } from './columnsModel';
@@ -40,7 +40,7 @@ export function ColumnAlignRow({ columns, columnsPath, alignFor, onOp }: ColumnA
           <AlignSegment
             // biome-ignore lint/suspicious/noArrayIndexKey: positional cell — the control is controlled by its own value, so it re-renders in place when a reorder swaps the data at this position
             key={`a${index}`}
-            value={alignedValue(eff.value)}
+            value={shownAlign(eff)}
             onChange={(next) => onOp(alignWire(`${columnsPath}[${index}]`, ALIGN_KEYS, eff, next))}
           />
         );

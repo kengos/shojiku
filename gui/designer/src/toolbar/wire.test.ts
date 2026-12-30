@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EffectiveValue } from './effective';
-import { alignedValue, alignWire, comboWire, toggleWire } from './wire';
+import { alignedValue, alignWire, comboWire, shownAlign, toggleWire } from './wire';
 
 const P = 'sections.body.items[0]';
 /** A BAND's key path — the whole reason this module is keyed by an array: the
@@ -62,6 +62,23 @@ describe('toggleWire at a band key path', () => {
       path: P,
       keys: BAND,
       value: 'bold',
+    });
+  });
+});
+
+describe('an alignment that cannot be told', () => {
+  const eff = ev({ origin: 'unknown', cascadeOrigin: 'unknown' });
+
+  it('is shown as none, and one picked over it is written', () => {
+    expect(shownAlign(eff)).toBe('');
+    expect(shownAlign(ev())).toBe('left');
+    expect(shownAlign(ev({ value: 'right' }))).toBe('right');
+    expect(shownAlign(ev(), 'middle')).toBe('middle');
+    expect(alignWire(P, BAND_ALIGN, eff, 'left')).toEqual({
+      op: 'setScalar',
+      path: P,
+      keys: BAND_ALIGN,
+      value: 'left',
     });
   });
 });

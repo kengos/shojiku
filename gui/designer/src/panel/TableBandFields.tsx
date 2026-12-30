@@ -32,7 +32,7 @@ import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { BOLD_VALUE, ITALIC_VALUE } from '../toolbar/model';
-import { alignedValue, alignWire, comboWire, toggleWire } from '../toolbar/wire';
+import { alignWire, comboWire, shownAlign, toggleWire } from '../toolbar/wire';
 import { FIELD_LABEL } from '../ui/chrome';
 import { BandTypeFields } from './BandTypeFields';
 import { AlignSegment, BandField, BandToggle, VAlignSegment } from './bandFieldParts';
@@ -163,7 +163,7 @@ export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFields
           <div className="mt-2 mb-2">
             <span className={FIELD_LABEL}>{t('panel.field.textAlign')}</span>
             <AlignSegment
-              value={alignedValue(align.value)}
+              value={shownAlign(align)}
               describedBy={describedBy}
               onChange={(value) => onOp(alignWire(path, at('textAlign'), align, value))}
             />
@@ -176,7 +176,7 @@ export function TableBandFields({ ctx, path, keys, host, onOp }: TableBandFields
             <div className="mb-2">
               <span className={FIELD_LABEL}>{t('panel.field.verticalAlign')}</span>
               <VAlignSegment
-                value={alignedValue(valign.value, middle)}
+                value={shownAlign(valign, middle)}
                 describedBy={describedBy}
                 onChange={(value) =>
                   onOp(alignWire(path, at('verticalAlign'), valign, value, middle))

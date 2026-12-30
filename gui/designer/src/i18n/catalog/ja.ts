@@ -914,6 +914,9 @@ export const ja: LanguageCatalog = {
     'panel.spans.field': '断片 {n, number} の{field}',
     'toolbar.origin.style': 'スタイル「{name}」由来',
     'toolbar.origin.inherited': '親要素から継承',
+    'toolbar.origin.header': '見出し行の設定から',
+    'toolbar.origin.row': '本文行の設定から',
+    'toolbar.origin.table': '表の設定から',
     'toolbar.origin.default': '文書の既定値由来',
     'toolbar.border': '枠線',
     'align.title': '整列と等間隔',
@@ -1014,6 +1017,7 @@ export const ja: LanguageCatalog = {
     'panel.column.placeholderQr': '空欄時のQRコードの中身',
     'panel.column.kindTag': '種類：{kind}',
     'panel.column.kindFor': '列「{label}」の種類',
+    'panel.column.labelValue': '見出しは{value}になります。',
     'panel.column.styleHint':
       'この列の本文セルに適用されます。文字配置は、この列の見出しラベルにもヘッダー行より優先して効きます。',
     'panel.rowConditions.remove': 'このルールを削除',

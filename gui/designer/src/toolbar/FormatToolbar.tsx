@@ -31,7 +31,7 @@ import { effectiveStyles } from './effective';
 import { alignOp, formatContext, readToolbar, type ToolbarModel } from './model';
 import { StylePicker } from './StylePicker';
 import { TypographyGroup } from './TypographyGroup';
-import { alignedValue } from './wire';
+import { shownAlign } from './wire';
 
 export interface FormatToolbarProps {
   readonly controller: EditorController;
@@ -176,7 +176,7 @@ export function FormatToolbar({
           <Sep />
           <AlignControl
             eff={model.eff.textAlign}
-            active={alignedValue(model.align)}
+            active={shownAlign(model.eff.textAlign)}
             onPick={(value) => dispatch(alignOp(path, model.eff.textAlign, value))}
           />
         </>

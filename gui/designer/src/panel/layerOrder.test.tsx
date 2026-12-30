@@ -69,5 +69,5 @@ it('shows the table’s where the engine passes the rows by', () => {
 
 it('shows no value where a place it does not know may have one', () => {
   expect(sizeAfter('zone', 'table')).toBe('');
-  expect(screen.queryByText('Inherited from the level above')).toBeNull();
+  expect(screen.queryByText(/^(From|Inherited)/)).toBeNull();
 });

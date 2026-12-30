@@ -38,7 +38,20 @@ export type ToolbarStyleKey = (typeof TOOLBAR_STYLE_KEYS)[number];
 // `default` = a value authored in `defaults.style`; `engine` = the engine's own
 // built-in default (the floor below `defaults.style` — an unset inherited key
 // still renders with a real value, and the toolbar/panel show it as the default origin).
-export type StyleOrigin = 'own' | 'style' | 'inherited' | 'default' | 'engine' | 'unset';
+// `header`, `row` and `table` = that part of the table a place is in; `inherited` =
+// something further out. `unknown` = a place this Designer does not know may give
+// the value, so there is none to show.
+export type StyleOrigin =
+  | 'own'
+  | 'style'
+  | 'header'
+  | 'row'
+  | 'table'
+  | 'inherited'
+  | 'default'
+  | 'engine'
+  | 'unknown'
+  | 'unset';
 
 export interface EffectiveValue {
   /** The cascade-resolved display value (`''` = unset everywhere — the
@@ -65,9 +78,9 @@ export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
 /** The origin of a value the layer `from` gives. */
 const ORIGINS: Readonly<Record<string, EffectiveValue['cascadeOrigin']>> = {
   style: 'style',
-  row: 'inherited',
-  header: 'inherited',
-  table: 'inherited',
+  row: 'row',
+  header: 'header',
+  table: 'table',
   outer: 'inherited',
   defaults: 'default',
 };
@@ -90,7 +103,7 @@ function cascadeOf(ctx: CascadeContext, key: string): Cascade {
   // A value that is drawn like the initial one replaces what is under it, and is
   // not one to show.
   if (from !== null && !inertValues(ctx.surface, key).includes(cascade)) {
-    return { cascade, cascadeOrigin: ORIGINS[from] ?? 'unset', cascadeStyleName: styleName };
+    return { cascade, cascadeOrigin: ORIGINS[from] ?? 'unknown', cascadeStyleName: styleName };
   }
   // The floor is under the document's defaults, so a key that is looked up
   // nowhere has none.
