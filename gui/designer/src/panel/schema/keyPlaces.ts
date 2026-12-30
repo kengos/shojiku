@@ -20,10 +20,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
     'Item.char_grid',
     ['text', 'data', 'bindings', 'grid', 'writingMode', 'kinsoku', 'markup', 'rubySize'],
   ],
-  [
-    'Item.table',
-    ['data', 'columns', 'headerGroups', 'header', 'row', 'emptyBehavior', 'mergeEmptyCells'],
-  ],
+  ['Item.table', ['data', 'columns', 'headerGroups', 'header', 'row']],
   [
     'RowSpec',
     [
@@ -47,13 +44,20 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
   ['Item.page_number', { content: ['format'] }],
   [
     'Item.table',
-    { rows: ['cellPadding'], pages: ['autoPageBreak', 'repeatHeader', 'keepTogether'] },
+    {
+      rows: ['cellPadding'],
+      pages: ['autoPageBreak', 'repeatHeader', 'keepTogether'],
+      empty: ['emptyBehavior', 'mergeEmptyCells'],
+    },
   ],
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the
  * words of the choice it shows. */
-const WIDE_ROWS: ReadonlySet<string> = new Set(['Item.qr_code.errorCorrection']);
+const WIDE_ROWS: ReadonlySet<string> = new Set([
+  'Item.qr_code.errorCorrection',
+  'Item.table.emptyBehavior',
+]);
 
 /** The keys of `shape` that an editor made for them edits. */
 export function ownEditorKeys(shape: string): readonly string[] {

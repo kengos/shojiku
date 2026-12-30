@@ -117,7 +117,7 @@ describe('TableSettingsSection — a table in the flow body', () => {
     expect(field('Header row height').placeholder).toBe('Auto');
     expect(field('Cell padding').placeholder).toBe('4');
     expect(screen.getByRole('combobox', { name: 'When there are 0 rows' })).toBeTruthy();
-    expect(box('Merge empty cells into the cell on their left').checked).toBe(false);
+    expect(box('Merge empty cells').checked).toBe(false);
     expect(box('Continue on next page').checked).toBe(true);
     expect(box('Repeat header row').checked).toBe(true);
     expect(box('Do not split').checked).toBe(false);
@@ -129,7 +129,7 @@ describe('TableSettingsSection — a table in the flow body', () => {
     fireEvent.click(box('Continue on next page'));
     fireEvent.click(box('Repeat header row'));
     fireEvent.click(box('Do not split'));
-    fireEvent.click(box('Merge empty cells into the cell on their left'));
+    fireEvent.click(box('Merge empty cells'));
     expect(vi.mocked(controller.apply).mock.calls.map(([op]) => op)).toEqual([
       { op: 'setScalar', path: FLOW, keys: ['autoPageBreak'], value: false },
       { op: 'setScalar', path: FLOW, keys: ['repeatHeader'], value: false },
@@ -210,7 +210,7 @@ describe('TableSettingsSection — a table in the flow body', () => {
     ).toBe(true);
   });
 
-  it('picks what an empty array draws, and clears it back to the default', () => {
+  it('picks what an empty array draws', () => {
     const controller = section();
     fireEvent.change(screen.getByRole('combobox', { name: 'When there are 0 rows' }), {
       target: { value: 'reserve' },
@@ -220,18 +220,6 @@ describe('TableSettingsSection — a table in the flow body', () => {
       path: FLOW,
       keys: ['emptyBehavior'],
       value: 'reserve',
-    });
-  });
-
-  it('shows an authored reserve and removes it when the default is picked', () => {
-    const controller = section({ ...TABLE, emptyBehavior: 'reserve' });
-    fireEvent.change(screen.getByRole('combobox', { name: 'When there are 0 rows' }), {
-      target: { value: 'collapse' },
-    });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'removeKey',
-      path: FLOW,
-      keys: ['emptyBehavior'],
     });
   });
 });
@@ -244,7 +232,7 @@ describe('TableSettingsSection — a table the engine draws as one block', () =>
     expect(screen.queryByRole('checkbox', { name: 'Repeat header row' })).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'Do not split' })).toBeNull();
     expect(field('Cell padding')).toBeTruthy();
-    expect(box('Merge empty cells into the cell on their left')).toBeTruthy();
+    expect(box('Merge empty cells')).toBeTruthy();
   });
 
   it('says so for a table directly in an absolute body', () => {
@@ -291,9 +279,7 @@ describe('TableSettingsSection — engine capabilities', () => {
     expect(screen.queryByRole('radio', { name: 'Fixed' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Header row height' })).toBeNull();
     expect(screen.queryByRole('checkbox', { name: 'Do not split' })).toBeNull();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Merge empty cells into the cell on their left' }),
-    ).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Merge empty cells' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add header group' })).toBeNull();
     // Ungated: they ride on the table itself.
     expect(field('Cell padding')).toBeTruthy();
@@ -311,7 +297,7 @@ describe('TableSettingsSection — engine capabilities', () => {
     });
     expect(screen.getByRole('radio', { name: 'Fixed' })).toBeTruthy();
     expect(box('Do not split')).toBeTruthy();
-    expect(box('Merge empty cells into the cell on their left')).toBeTruthy();
+    expect(box('Merge empty cells')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add header group' })).toBeTruthy();
   });
 });

@@ -743,10 +743,10 @@ export const en: LanguageCatalog = {
     'panel.tableSettings.relativeHeight':
       'Percent and em heights cannot be stepped, and this field takes pt, mm, cm or in. Clear it to remove the value.',
     'panel.field.cellPadding': 'Cell padding',
-    'panel.tableSettings.empty': 'When there are 0 rows',
-    'panel.tableSettings.empty.collapse': 'Hide the whole table',
+    'panel.field.emptyBehavior': 'When there are 0 rows',
+    'panel.tableSettings.empty.collapse': 'Hide the table',
     'panel.tableSettings.empty.reserve': 'Show the header row only',
-    'panel.tableSettings.mergeEmptyCells': 'Merge empty cells into the cell on their left',
+    'panel.field.mergeEmptyCells': 'Merge empty cells',
     'panel.field.autoPageBreak': 'Continue on next page',
     'panel.field.repeatHeader': 'Repeat header row',
     'panel.field.keepTogether': 'Do not split',
@@ -791,7 +791,7 @@ export const en: LanguageCatalog = {
     'panel.tableSection.empty.zero': '0 rows: {value}',
     'panel.tableSection.empty.merge': 'Empty cells: merged left',
     'panel.tableSection.empty.noMerge': 'Empty cells: not merged',
-    'panel.tableSection.empty.helpZero': 'Hide the whole table, or keep only the header row.',
+    'panel.tableSection.empty.helpZero': 'Hide the table, or keep only the header row.',
     'panel.tableSection.empty.helpMerge':
       'In a data row, an empty cell merges into the nearest cell with a value to its left, which widens to cover it, as merged cells do in a spreadsheet. An empty cell with no value to its left stays as it is, so put a heading in the first column and leave the rest empty to get one wide cell.',
     'panel.tableSection.groups.title': 'Header groups',

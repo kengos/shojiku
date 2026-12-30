@@ -61,8 +61,8 @@ describe('the shared helpers', () => {
 
   it('leads a control help line with the control’s own label, per locale', () => {
     expect(
-      controlHelp(en, 'panel.tableSettings.mergeEmptyCells', 'panel.tableSection.empty.helpMerge'),
-    ).toMatch(/^Merge empty cells into the cell on their left: In a data row/);
+      controlHelp(en, 'panel.field.mergeEmptyCells', 'panel.tableSection.empty.helpMerge'),
+    ).toMatch(/^Merge empty cells: In a data row/);
     expect(
       controlHelp(ja, 'panel.field.keepTogether', 'panel.tableSection.pages.helpKeep'),
     ).toMatch(/^途中で分けない：/);
@@ -129,7 +129,7 @@ describe('content-tab summaries', () => {
 
   it('empty: the zero-row choice and the merge switch', () => {
     expect(emptySummary(en, settings({}), true)).toBe(
-      '0 rows: Hide the whole table · Empty cells: not merged',
+      '0 rows: Hide the table · Empty cells: not merged',
     );
     const view = settings({ emptyBehavior: 'reserve', mergeEmptyCells: true });
     expect(emptySummary(en, view, true)).toBe(
@@ -139,7 +139,7 @@ describe('content-tab summaries', () => {
 
   it('empty: no merge part against an engine without it', () => {
     expect(emptySummary(en, settings({ mergeEmptyCells: true }), false)).toBe(
-      '0 rows: Hide the whole table',
+      '0 rows: Hide the table',
     );
   });
 

@@ -1,29 +1,20 @@
-// Pure op builders for the table's row and page settings (`tableSettingsModel`
-// reads them). Every builder answers `null` — dispatch nothing, mint no undo
-// step — for an entry the wire should not receive, so a refused edit and a
-// no-op pick look the same to the caller.
+// Pure op builders for the table's row heights and header groups
+// (`tableSettingsModel` and `groupModel` read them). Every builder answers
+// `null` — dispatch nothing, mint no undo step — for an entry the wire should
+// not receive, so a refused edit and a no-op pick look the same to the caller.
 //
 // The ingress rules are borrowed from the siblings that already guard each
 // value kind rather than invented: a row height is a length like a container
-// gap (`layoutOps.gapOp` — absolute units only, a ceiling), minus the
-// negative clamp, because a negative height is not "0" to the engine but "auto
-// with a warning". Turning a
-// setting back to its engine default REMOVES the key rather than spelling the
-// default out, the `hiddenHeaderToggleOp` precedent: an unset key already means
-// it, and the file returns to what it was before the setting was touched.
+// gap (`layoutOps.gapOp` — absolute units only, a ceiling), minus the negative
+// clamp, because a negative height is not "0" to the engine but "auto with a
+// warning".
 
-import { enumValues, keyBounds, type Op } from '@shojiku/designer-core';
+import { keyBounds, type Op } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { type GroupRow, groupCoverage } from './groupModel';
 import { keyLengthOp } from './model';
 import { boundedStart } from './schema/boundedStep';
-import {
-  defaultEmptyBehavior,
-  defaultFlag,
-  defaultRowMinHeight,
-  type TableFlag,
-  type TableSettingsView,
-} from './tableSettingsModel';
+import { defaultRowMinHeight, type TableSettingsView } from './tableSettingsModel';
 
 /** What a height may go down to: a floor of `0` for the auto-row minimum, and
  * `positive` for a fixed height, where 0 would draw rows with no room at all. */
@@ -100,31 +91,6 @@ export function rowModeOps(
       ? { op: 'removeKey', path, keys: ROW_HEIGHT }
       : fixHeightOp(path, view.minHeight),
   ];
-}
-
-/** An `emptyBehavior` pick. Picking the engine's default removes the key;
- * re-picking what is on screen, or anything outside the engine's values, is no
- * edit. */
-export function emptyBehaviorOp(
-  path: string,
-  current: TableSettingsView['emptyBehavior'],
-  next: string,
-): Op | null {
-  if (next === current || !enumValues('EmptyBehavior').includes(next)) {
-    return null;
-  }
-  return next === defaultEmptyBehavior()
-    ? { op: 'removeKey', path, keys: ['emptyBehavior'] }
-    : { op: 'setScalar', path, keys: ['emptyBehavior'], value: next };
-}
-
-/** Flip one switch from `current`. Moving AWAY from the engine default writes
- * the boolean; moving back to it removes the key. */
-export function flagToggleOp(path: string, flag: TableFlag, current: boolean): Op {
-  const next = !current;
-  return next === defaultFlag(flag)
-    ? { op: 'removeKey', path, keys: [flag] }
-    : { op: 'setScalar', path, keys: [flag], value: next };
 }
 
 /** How many columns no header group covers yet — the engine's own

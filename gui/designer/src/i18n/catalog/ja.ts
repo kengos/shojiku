@@ -763,10 +763,10 @@ export const ja: LanguageCatalog = {
     'panel.tableSettings.relativeHeight':
       'パーセントやemの高さは段階調整できず、この欄は pt・mm・cm・in を受け付けます。消すと値が外れます。',
     'panel.field.cellPadding': 'セルの余白',
-    'panel.tableSettings.empty': 'データが0件のとき',
+    'panel.field.emptyBehavior': 'データが0件のとき',
     'panel.tableSettings.empty.collapse': '表ごと表示しない',
     'panel.tableSettings.empty.reserve': '見出し行だけ表示する',
-    'panel.tableSettings.mergeEmptyCells': '空のセルを左のセルと結合する',
+    'panel.field.mergeEmptyCells': '空セルを結合',
     'panel.field.autoPageBreak': '次のページに続ける',
     'panel.field.repeatHeader': '見出し行をくり返す',
     'panel.field.keepTogether': '途中で分けない',

@@ -8,8 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { readTableSettings, type TableSettingsView } from './tableSettingsModel';
 import {
   addHeaderGroupOp,
-  emptyBehaviorOp,
-  flagToggleOp,
   removeHeaderGroupOp,
   rowLengthOp,
   rowLengthStepOp,
@@ -101,7 +99,10 @@ describe('readTableSettings', () => {
     expect(strings.mergeEmptyCells).toBe(false);
     expect(strings.autoPageBreak).toBe(true);
     expect(strings.repeatHeader).toBe(true);
-    expect(strings.emptyBehavior).toBe('collapse');
+    // A word is what the row of the open section shows.
+    expect(strings.emptyBehavior).toBe('bogus');
+    expect(readTableSettings({ emptyBehavior: '' }).emptyBehavior).toBe('collapse');
+    expect(readTableSettings({ emptyBehavior: 5 }).emptyBehavior).toBe('collapse');
     const real = readTableSettings({
       keepTogether: true,
       mergeEmptyCells: true,
@@ -231,53 +232,6 @@ describe('rowLengthStepOp', () => {
   });
 });
 
-describe('emptyBehaviorOp', () => {
-  it('writes reserve, and removes it when the default is picked back', () => {
-    expect(emptyBehaviorOp(P, 'collapse', 'reserve')).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['emptyBehavior'],
-      value: 'reserve',
-    });
-    expect(emptyBehaviorOp(P, 'reserve', 'collapse')).toEqual({
-      op: 'removeKey',
-      path: P,
-      keys: ['emptyBehavior'],
-    });
-  });
-
-  it('makes no edit for a re-pick or a value outside the engine set', () => {
-    expect(emptyBehaviorOp(P, 'collapse', 'collapse')).toBeNull();
-    expect(emptyBehaviorOp(P, 'collapse', 'bogus')).toBeNull();
-  });
-});
-
-describe('flagToggleOp', () => {
-  it('writes a default-on flag off, and removes it when turned back on', () => {
-    for (const flag of ['autoPageBreak', 'repeatHeader'] as const) {
-      expect(flagToggleOp(P, flag, true)).toEqual({
-        op: 'setScalar',
-        path: P,
-        keys: [flag],
-        value: false,
-      });
-      expect(flagToggleOp(P, flag, false)).toEqual({ op: 'removeKey', path: P, keys: [flag] });
-    }
-  });
-
-  it('writes a default-off flag on, and removes it when turned back off', () => {
-    for (const flag of ['keepTogether', 'mergeEmptyCells'] as const) {
-      expect(flagToggleOp(P, flag, false)).toEqual({
-        op: 'setScalar',
-        path: P,
-        keys: [flag],
-        value: true,
-      });
-      expect(flagToggleOp(P, flag, true)).toEqual({ op: 'removeKey', path: P, keys: [flag] });
-    }
-  });
-});
-
 describe('header groups', () => {
   it('adds the first group over every column', () => {
     expect(addHeaderGroupOp(P, [], 3, 'Group')).toEqual({
@@ -359,11 +313,6 @@ describe('the settings edits against a real document', () => {
     const single: readonly Op[] = [
       rowLengthOp(P, MIN_H, '30', 'zero') as Op,
       rowLengthOp(P, ['header', 'height'], '28', 'positive') as Op,
-      emptyBehaviorOp(P, 'collapse', 'reserve') as Op,
-      flagToggleOp(P, 'autoPageBreak', true),
-      flagToggleOp(P, 'repeatHeader', true),
-      flagToggleOp(P, 'keepTogether', false),
-      flagToggleOp(P, 'mergeEmptyCells', false),
       addHeaderGroupOp(P, [], 2, 'Group') as Op,
     ];
     for (const op of single) {
@@ -382,14 +331,6 @@ describe('the settings edits against a real document', () => {
     expect(editor.apply(addHeaderGroupOp(P, [], 2, 'Group') as Op).ok).toBe(true);
     expect(editor.text()).toContain('headerGroups:');
     expect(editor.apply(removeHeaderGroupOp(P, 0, 1)).ok).toBe(true);
-    expect(editor.text()).toBe(SOURCE);
-  });
-
-  it('returns byte-identical after a switch goes off and back on', () => {
-    const editor = Editor.create(SOURCE);
-    editor.apply(flagToggleOp(P, 'repeatHeader', true));
-    expect(editor.text()).toContain('repeatHeader: false');
-    editor.apply(flagToggleOp(P, 'repeatHeader', false));
     expect(editor.text()).toBe(SOURCE);
   });
 });

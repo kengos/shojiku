@@ -494,10 +494,10 @@ export const hi: LanguageCatalog = {
     'panel.tableSettings.relativeHeight':
       'प्रतिशत या em वाली ऊँचाई को चरणों में नहीं बदला जा सकता, और यह फ़ील्ड pt, mm, cm या in लेता है। मान हटाने के लिए इसे खाली करें।',
     'panel.field.cellPadding': 'सेल पैडिंग',
-    'panel.tableSettings.empty': 'जब 0 पंक्तियाँ हों',
+    'panel.field.emptyBehavior': 'जब 0 पंक्तियाँ हों',
     'panel.tableSettings.empty.collapse': 'पूरी तालिका छिपाएँ',
     'panel.tableSettings.empty.reserve': 'केवल शीर्ष पंक्ति दिखाएँ',
-    'panel.tableSettings.mergeEmptyCells': 'खाली सेल को बाईं ओर के सेल में मर्ज करें',
+    'panel.field.mergeEmptyCells': 'खाली सेल मर्ज करें',
     'panel.field.autoPageBreak': 'अगले पृष्ठ पर जारी रखें',
     'panel.field.repeatHeader': 'शीर्षक पंक्ति दोहराएँ',
     'panel.field.keepTogether': 'बीच में न बाँटें',

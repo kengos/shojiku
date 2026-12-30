@@ -671,10 +671,10 @@ export const zhTw: LanguageCatalog = {
     'panel.tableSettings.relativeHeight':
       '百分比或 em 的高度無法逐步調整，此欄接受 pt、mm、cm 或 in。清空即可移除該值。',
     'panel.field.cellPadding': '儲存格內距',
-    'panel.tableSettings.empty': '資料為 0 筆時',
+    'panel.field.emptyBehavior': '資料為 0 筆時',
     'panel.tableSettings.empty.collapse': '隱藏整個表格',
     'panel.tableSettings.empty.reserve': '僅顯示表頭列',
-    'panel.tableSettings.mergeEmptyCells': '將空儲存格與左側儲存格合併',
+    'panel.field.mergeEmptyCells': '合併空儲存格',
     'panel.field.autoPageBreak': '延續到下一頁',
     'panel.field.repeatHeader': '重複標題列',
     'panel.field.keepTogether': '不分割',

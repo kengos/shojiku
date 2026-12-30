@@ -522,11 +522,10 @@ export const fil: LanguageCatalog = {
     'panel.tableSettings.relativeHeight':
       'Hindi maaaring i-step ang taas na nasa porsiyento o em, at pt, mm, cm o in ang tinatanggap ng field na ito. Burahin ito para alisin ang halaga.',
     'panel.field.cellPadding': 'Padding ng cell',
-    'panel.tableSettings.empty': 'Kapag 0 ang hanay',
-    'panel.tableSettings.empty.collapse': 'Itago ang buong talahanayan',
-    'panel.tableSettings.empty.reserve': 'Ipakita lang ang header na hanay',
-    'panel.tableSettings.mergeEmptyCells':
-      'Pagsamahin ang walang lamang cell sa cell sa kaliwa nito',
+    'panel.field.emptyBehavior': 'Kapag 0 ang hanay',
+    'panel.tableSettings.empty.collapse': 'Itago ang talahanayan',
+    'panel.tableSettings.empty.reserve': 'Header row lang',
+    'panel.field.mergeEmptyCells': 'Pagsamahin ang walang lamang cell',
     'panel.field.autoPageBreak': 'Ituloy sa susunod na pahina',
     'panel.field.repeatHeader': 'Ulitin ang header row',
     'panel.field.keepTogether': 'Huwag hatiin',
@@ -575,8 +574,7 @@ export const fil: LanguageCatalog = {
     'panel.tableSection.empty.zero': '0 hanay: {value}',
     'panel.tableSection.empty.merge': 'Walang lamang cell: pinagsama sa kaliwa',
     'panel.tableSection.empty.noMerge': 'Walang lamang cell: hindi pinagsasama',
-    'panel.tableSection.empty.helpZero':
-      'Itago ang buong talahanayan, o iwan lamang ang header row.',
+    'panel.tableSection.empty.helpZero': 'Itago ang talahanayan, o iwan lamang ang header row.',
     'panel.tableSection.empty.helpMerge':
       'Sa isang hanay ng data, ang walang lamang cell ay sumasama sa pinakamalapit na cell na may value sa kaliwa nito, na lumalapad para sakupin ito, gaya ng pinagsamang mga cell sa spreadsheet. Nananatili ang walang lamang cell na walang value sa kaliwa nito, kaya ilagay ang pamagat sa unang column at iwanang walang laman ang iba para maging iisang malapad na cell.',
     'panel.tableSection.groups.title': 'Mga header group',

@@ -3,11 +3,14 @@
 // cannot edit looks like.
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { itemKey, releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import { flowDocument, ITEM } from '../testkit/entryTable/entry';
 import { PropertyPanel } from './PropertyPanel';
+
+afterEach(restoreCatalog);
 
 interface PanelProps {
   readonly text: string;
@@ -154,6 +157,14 @@ describe('the cell padding of a table', () => {
     },
   );
 
+  it('follows the engine to another value of its own', () => {
+    releaseCatalog(itemKey('table', 'cellPadding'), 'x-shojiku-initial', 7);
+    padding();
+    expect(field().placeholder).toBe('7');
+    press('Increase Cell padding');
+    expect(doc()).toBe(table(', cellPadding: 8'));
+  });
+
   it('stands under the heights', () => {
     padding(', cellPadding: ~');
     const header = screen.getByRole('textbox', { name: 'Header row height' });
@@ -199,6 +210,14 @@ describe('what a table does at the end of a page', () => {
     press(`Clear ${name}`);
     expect(doc()).toBe(table());
     expect(document.activeElement).toBe(box(name));
+  });
+
+  it('follows the engine to another state of its own', () => {
+    releaseCatalog(itemKey('table', 'repeatHeader'), 'x-shojiku-initial', false);
+    open({ text: table() });
+    expect(box('Repeat header row').checked).toBe(false);
+    fireEvent.click(box('Repeat header row'));
+    expect(doc()).toBe(table(', repeatHeader: true'));
   });
 
   it('still offers the header row where the rows do not continue', () => {
@@ -264,5 +283,54 @@ describe('what a table does at the end of a page', () => {
       .textContent?.split('\n')
       .find((text) => words.test(text));
     expect(line?.startsWith(`${name}: `)).toBe(true);
+  });
+});
+
+describe('what a table does with blanks', () => {
+  const open = (rest = '', capabilities?: readonly string[]) => {
+    render(<Panel text={table(rest)} capabilities={capabilities} />);
+    press('Blanks');
+  };
+  const choice = () => screen.getByRole('combobox', { name: 'When there are 0 rows' });
+  const merge = () => screen.getByRole('checkbox', { name: 'Merge empty cells' });
+  const options = () => within(choice()).getAllByRole('option') as HTMLOptionElement[];
+
+  it('names the engine choice while unset, and writes it where it is picked', () => {
+    open();
+    expect(options().map((option) => option.textContent)).toEqual([
+      'Hide the table (not set)',
+      'Hide the table',
+      'Show the header row only',
+    ]);
+    fireEvent.change(choice(), { target: { value: 'reserve' } });
+    expect(doc()).toBe(table(', emptyBehavior: reserve'));
+    fireEvent.change(choice(), { target: { value: 'collapse' } });
+    expect(doc()).toBe(table(', emptyBehavior: collapse'));
+    press('Clear When there are 0 rows');
+    expect(doc()).toBe(table());
+    expect(document.activeElement).toBe(choice());
+  });
+
+  it('shows a choice the engine does not know as it is spelled', () => {
+    open(', emptyBehavior: hide');
+    expect((choice() as HTMLSelectElement).value).toBe('hide');
+  });
+
+  it('merges empty cells, and removes the key when it no longer does', () => {
+    open();
+    fireEvent.click(merge());
+    expect(doc()).toBe(table(', mergeEmptyCells: true'));
+    fireEvent.click(merge());
+    expect(doc()).toBe(table());
+  });
+
+  it('shows a merge the engine does not have, and gives the focus to the section', () => {
+    open(', mergeEmptyCells: true', ['table.row.height']);
+    expect(screen.queryByRole('checkbox', { name: 'Merge empty cells' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Merge empty cells' }).textContent).toBe('On');
+    press('Clear Merge empty cells');
+    expect(doc()).toBe(table());
+    expect(screen.queryByText('Merge empty cells')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Blanks' }));
   });
 });

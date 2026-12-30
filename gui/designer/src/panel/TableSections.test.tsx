@@ -203,17 +203,13 @@ describe('the content tab', () => {
   it('explains the merge switch in the empty-data help only when it is offered', () => {
     draw(TABLE, { capabilities: [] });
     fireEvent.click(screen.getByRole('button', { name: 'About Blanks' }));
-    expect(
-      screen.queryByText(/Merge empty cells into the cell on their left: In a data row/),
-    ).toBeNull();
+    expect(screen.queryByText(/Merge empty cells: In a data row/)).toBeNull();
   });
 
   it('explains the merge switch when it is there', () => {
     draw();
     fireEvent.click(screen.getByRole('button', { name: 'About Blanks' }));
-    expect(
-      screen.getByText(/Merge empty cells into the cell on their left: In a data row/),
-    ).toBeTruthy();
+    expect(screen.getByText(/Merge empty cells: In a data row/)).toBeTruthy();
   });
 
   it('no longer carries a `?` of its own on any single switch', () => {

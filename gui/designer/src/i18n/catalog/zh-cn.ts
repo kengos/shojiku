@@ -671,10 +671,10 @@ export const zhCn: LanguageCatalog = {
     'panel.tableSettings.relativeHeight':
       '百分比或 em 的高度无法步进调整，此栏接受 pt、mm、cm 或 in。清空即可移除该值。',
     'panel.field.cellPadding': '单元格内边距',
-    'panel.tableSettings.empty': '数据为 0 条时',
+    'panel.field.emptyBehavior': '数据为 0 条时',
     'panel.tableSettings.empty.collapse': '隐藏整个表格',
     'panel.tableSettings.empty.reserve': '仅显示表头行',
-    'panel.tableSettings.mergeEmptyCells': '将空单元格与左侧单元格合并',
+    'panel.field.mergeEmptyCells': '合并空单元格',
     'panel.field.autoPageBreak': '延续到下一页',
     'panel.field.repeatHeader': '重复标题行',
     'panel.field.keepTogether': '不拆分',

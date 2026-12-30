@@ -1,8 +1,9 @@
-// Pure model for a table's ROW and PAGE settings as the wire carries them: the
-// body-row height (auto with a floor, or fixed), the header row's height, the
-// cell padding, what an empty array draws, empty-cell merging and the three
-// pagination flags. Authored values only, read off the materialized table node;
-// the write side is `tableSettingsOps`.
+// Pure model for a table's ROW and PAGE settings as the wire carries them, for the
+// row-height fields and the summaries of the closed sections: the body-row height
+// (auto with a floor, or fixed), the header row's height, the cell padding, what
+// an empty array draws, empty-cell merging and the three pagination flags.
+// Authored values only, read off the materialized table node; the heights' write
+// side is `tableSettingsOps`.
 //
 // The document is untrusted: a `row` that is a list, a `header` that is a
 // string or a table that is not a map at all degrade to the engine defaults
@@ -11,7 +12,6 @@
 // displayed it. The booleans are read STRICTLY: only a real `true` or `false`
 // moves a flag off the engine's own default.
 
-import { enumValues } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import { record } from '../wire/record';
 import { shapeDefault, shapeFlag } from './engineDefaults';
@@ -95,9 +95,11 @@ export function readTableSettings(raw: unknown): TableSettingsView {
     minHeight: lengthText(own(row, 'minHeight')),
     headerHeight: lengthText(own(header, 'height')),
     cellPadding: lengthText(own(table, 'cellPadding')),
+    // As spelled, like the row of the open section.
     emptyBehavior:
-      enumValues('EmptyBehavior').find((value) => value === emptyBehavior) ??
-      defaultEmptyBehavior(),
+      typeof emptyBehavior === 'string' && emptyBehavior !== ''
+        ? emptyBehavior
+        : defaultEmptyBehavior(),
     mergeEmptyCells: flagState(table, 'mergeEmptyCells'),
     autoPageBreak: flagState(table, 'autoPageBreak'),
     repeatHeader: flagState(table, 'repeatHeader'),

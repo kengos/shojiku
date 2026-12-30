@@ -102,8 +102,6 @@ import { TABLE_BODY_VALIGN_CAPABILITY, TABLE_VALIGN_CAPABILITY } from '../panel/
 import { readTableSettings } from '../panel/tableSettingsModel';
 import {
   addHeaderGroupOp,
-  emptyBehaviorOp,
-  flagToggleOp,
   removeHeaderGroupOp,
   rowLengthOp,
   rowModeOps,
@@ -3867,11 +3865,15 @@ describe('table row and page settings against the real engine (receipt-us)', () 
       rowLengthOp(table, ['row', 'height'], '44', 'positive'),
       rowLengthOp(table, ['header', 'height'], '48', 'positive'),
       fieldEditOp(table, [], { keys: ['cellPadding'], value: 6 }),
-      emptyBehaviorOp(table, view.emptyBehavior, 'reserve'),
-      flagToggleOp(table, 'mergeEmptyCells', view.mergeEmptyCells),
-      flagToggleOp(table, 'autoPageBreak', view.autoPageBreak),
-      flagToggleOp(table, 'repeatHeader', view.repeatHeader),
-      flagToggleOp(table, 'keepTogether', view.keepTogether),
+      ...(
+        [
+          ['emptyBehavior', 'reserve'],
+          ['mergeEmptyCells', true],
+          ['autoPageBreak', false],
+          ['repeatHeader', false],
+          ['keepTogether', true],
+        ] as const
+      ).map(([key, value]) => fieldEditOp(table, [], { keys: [key], value })),
       addHeaderGroupOp(table, readGroupsView(editor.read(table)) ?? [], columnCount, 'Group'),
     ];
     for (const op of ops) {

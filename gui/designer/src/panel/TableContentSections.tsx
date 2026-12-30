@@ -121,13 +121,9 @@ export function TableContentSections(props: ItemPanelProps) {
         title={t('panel.tableSection.empty.title')}
         summary={emptySummary(i18n, settings, has('table.mergeEmptyCells'))}
         help={helpText(
-          controlHelp(i18n, 'panel.tableSettings.empty', 'panel.tableSection.empty.helpZero'),
+          controlHelp(i18n, 'panel.field.emptyBehavior', 'panel.tableSection.empty.helpZero'),
           has('table.mergeEmptyCells')
-            ? controlHelp(
-                i18n,
-                'panel.tableSettings.mergeEmptyCells',
-                'panel.tableSection.empty.helpMerge',
-              )
+            ? controlHelp(i18n, 'panel.field.mergeEmptyCells', 'panel.tableSection.empty.helpMerge')
             : '',
         )}
       >
