@@ -318,7 +318,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 35 files / 4846 lines; tests 41 files / 6361 lines
+### `image` (L2) — 35 files / 4889 lines; tests 41 files / 6468 lines
 
 - `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/error.rs` 61 — Error type for asset classification, resolution, and decoding.
@@ -345,15 +345,15 @@ first sentence of its `//!` header.
 - `src/store.rs` 111 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 179 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
-- `src/svg/gradient.rs` 212 — `<linearGradient>` / `<radialGradient>` support: collect gradient definitions from the document, then resolve a `url(#id)` fill against a path's bounding box into a backend-neutral [`SvgPaint`].
-- `src/svg/gradient/parse.rs` 143 — Parsing of a single gradient element and its `<stop>` children into the owned [`GradientDef`] intermediate (no document lifetime kept).
-- `src/svg/gradient/table.rs` 88 — The gradient definitions of one document, and what a reference to one finds: the definition with the stops it inherits.
+- `src/svg/gradient.rs` 216 — `<linearGradient>` / `<radialGradient>` support: fit a gradient of the document (`gradient/table.rs`) to a path's bounding box, as a backend-neutral [`SvgPaint`].
+- `src/svg/gradient/parse.rs` 143 — Parsing of a single gradient element and its `<stop>` children into the [`GradientDef`] intermediate.
+- `src/svg/gradient/table.rs` 106 — The gradient definitions of one document, and what a reference to one finds: the definition and the stops it draws with.
 - `src/svg/length.rs` 14 — Length units the SVG subset accepts: which unit counts as a user unit, and the number of a user-unit length.
 - `src/svg/markup.rs` 88 — The limits on the markup handed to the XML reader, checked on the text before it is parsed.
 - `src/svg/paint.rs` 129 — SVG paint: a resolved solid color or gradient.
 - `src/svg/path.rs` 283 ▲ — Path-data parsing (`d=`) into transformed cubic commands: smooth shorthands, quadratic elevation, and arc flattening.
-- `src/svg/style.rs` 261 — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
-- `src/svg/walk.rs` 273 ▲ — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
+- `src/svg/style.rs` 277 ▲ — SVG presentation state: affine transforms, inheritable style attributes, and their parsers.
+- `src/svg/walk.rs` 278 ▲ — The element walk: group/shape traversal with node and depth caps, emitting solid-color paths.
 - `src/svg/warnings.rs` 40 — The notes on what one SVG leaves out: each distinct text once, and a limited number of them.
 
 ### `layout-box` (L2) — 12 files / 1776 lines; tests 11 files / 1806 lines

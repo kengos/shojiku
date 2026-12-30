@@ -42,7 +42,7 @@ fn linear(x2: f64, stops: Vec<GradientStop>) -> SvgPaint {
         y2: 0.0,
         transform: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
         spread: SpreadMode::Pad,
-        stops,
+        stops: stops.into(),
     })
 }
 
@@ -72,7 +72,7 @@ fn a_tree_within_every_limit_passes() {
             cr: 20_000.0,
             transform: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
             spread: SpreadMode::Reflect,
-            stops: vec![stop(0.0), stop(0.5), stop(0.5), stop(1.0)],
+            stops: [stop(0.0), stop(0.5), stop(0.5), stop(1.0)].into(),
         }));
     });
     assert_tree(&radial, 4);

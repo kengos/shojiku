@@ -262,7 +262,7 @@ the manifest wire's key list) lives in `docs/engine/`
   the length of a namespace name). Not in `ImageLimits`: a host cannot set
   them.
 - `svg/style.rs` — affine transforms + inheritable presentation attrs;
-  `PaintRef` = solid | `url(#id)` gradient ref; `parse_color`.
+  `PaintRef` = solid | the position of a gradient | an unknown id; `parse_color`.
 - `svg/walk.rs` — the element walk: group/shape traversal with node and
   depth caps, per-path bbox + gradient-fill resolution.
 - `svg/path.rs` — `d=` parsing into transformed cubics, arc flattening,
@@ -281,9 +281,12 @@ the manifest wire's key list) lives in `docs/engine/`
 - `svg/gradient.rs` — how a gradient fits the path it fills:
   `gradientUnits` user/objectBoundingBox via path bbox,
   `gradientTransform`, `spreadMethod`, focal point.
-- `svg/gradient/table.rs` — the `<linearGradient>`/`<radialGradient>`
-  definitions of one document and what a reference finds: `href` stop
-  inheritance with a hop limit and a cycle guard.
+- `svg/gradient/table.rs` — **`Gradients`**: the
+  `<linearGradient>`/`<radialGradient>` definitions of one document, by
+  position; ids are looked up once, where a `fill` or `href` names them.
+  `stops` follows the `href` chain (hop limit, cycle guard) to an
+  `Arc<[GradientStop]>` normalized when the definition was read, which every
+  path painted with it shares.
 - `svg/gradient/parse.rs` — per-element + `<stop>` attribute/`style=`
   parsing.
 - `svg/warnings.rs` — **`Warnings`**: the notes of one parse, each distinct

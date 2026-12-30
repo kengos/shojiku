@@ -6,6 +6,7 @@ use std::str::FromStr;
 use svgtypes::{Color, Length, TransformListParser, TransformListToken};
 
 use super::Warnings;
+use super::gradient::Gradients;
 use super::length::user_units;
 
 /// 2D affine transform (column-major `a b c d e f`, SVG convention).
@@ -68,11 +69,14 @@ impl Affine {
 }
 
 /// A fill reference: a flat color or a gradient paint server (`url(#id)`,
-/// resolved later against the document's gradient table).
+/// fitted later to each path it fills).
 #[derive(Debug, Clone)]
 pub(super) enum PaintRef {
     Solid((f32, f32, f32)),
-    Gradient(String),
+    /// The gradient at this position of the document's [`Gradients`].
+    Gradient(usize),
+    /// An id no gradient has; a path filled with it is reported.
+    UnknownGradient(Echo),
 }
 
 /// Inheritable presentation attributes (the supported subset).
@@ -85,10 +89,15 @@ pub(super) struct Style {
 
 impl Style {
     /// Child style: this element's attributes over the inherited values.
-    pub(super) fn updated(&self, node: &roxmltree::Node, warnings: &mut Warnings) -> Style {
+    pub(super) fn updated(
+        &self,
+        node: &roxmltree::Node,
+        gradients: &Gradients,
+        warnings: &mut Warnings,
+    ) -> Style {
         let mut style = self.clone();
         if let Some(raw) = node.attribute("fill")
-            && let Some(paint) = parse_fill(raw, warnings)
+            && let Some(paint) = parse_fill(raw, gradients, warnings)
         {
             style.fill = paint;
         }
@@ -126,13 +135,20 @@ impl Style {
 /// Parses a `fill` value into a [`PaintRef`]. `Some(paint)` overrides the
 /// inherited value; `None` (unparseable) keeps it. Recognizes solid
 /// colors, `none`, and `url(#id)` gradient references.
-fn parse_fill(raw: &str, warnings: &mut Warnings) -> Option<Option<PaintRef>> {
+fn parse_fill(
+    raw: &str,
+    gradients: &Gradients,
+    warnings: &mut Warnings,
+) -> Option<Option<PaintRef>> {
     let value = raw.trim();
     if value == "none" {
         return Some(None);
     }
     if let Some(id) = gradient_ref_id(value) {
-        return Some(Some(PaintRef::Gradient(id)));
+        let unknown = || PaintRef::UnknownGradient(Echo::inline(id));
+        return Some(Some(
+            gradients.find(id).map_or_else(unknown, PaintRef::Gradient),
+        ));
     }
     match parse_color(value, warnings) {
         Some(color) => Some(Some(PaintRef::Solid(color))),
@@ -170,10 +186,10 @@ fn parse_stroke(raw: &str, warnings: &mut Warnings) -> Option<Option<(f32, f32, 
 }
 
 /// Extracts `id` from a `url(#id)` paint reference, else `None`.
-fn gradient_ref_id(value: &str) -> Option<String> {
+fn gradient_ref_id(value: &str) -> Option<&str> {
     let inner = value.strip_prefix("url(")?.strip_suffix(')')?.trim();
     let id = inner.strip_prefix('#')?.trim();
-    (!id.is_empty()).then(|| id.to_string())
+    (!id.is_empty()).then_some(id)
 }
 
 /// Parses a solid color to `0..=1` RGB; warns on dropped alpha. `None`

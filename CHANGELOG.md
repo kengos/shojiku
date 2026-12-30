@@ -566,6 +566,10 @@ platform binaries.
   shares the bytes of a raster. Rust code that builds the variant by hand
   wraps the tree: `AssetKind::Svg(tree.into())`. Code that only reads the
   tree is unchanged.
+- **Rust: `shojiku_image::LinearGradient::stops` and `RadialGradient::stops`
+  are `Arc<[GradientStop]>`** instead of `Vec<GradientStop>`: the paths
+  painted with one gradient share them. Code that builds a gradient by hand
+  writes `stops: stops.into()`; code that only reads them is unchanged.
 - The images of table columns and of `repeat`/`repeat_flow` cells are looked
   for in at most 1,000,000 array elements over the whole template. The rest
   are skipped with the `cell_image_assets_capped` warning, whose `max` is

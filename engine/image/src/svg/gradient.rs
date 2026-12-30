@@ -1,22 +1,22 @@
-//! `<linearGradient>` / `<radialGradient>` support: collect gradient
-//! definitions from the document, then resolve a `url(#id)` fill against
-//! a path's bounding box into a backend-neutral [`SvgPaint`]. Coordinates
-//! resolve to a local space (unit square for `objectBoundingBox`, user
-//! units for `userSpaceOnUse`) paired with a `local -> viewBox` affine, so
-//! the renderers reuse the same viewBox->box scale they apply to paths.
+//! `<linearGradient>` / `<radialGradient>` support: fit a gradient of the
+//! document (`gradient/table.rs`) to a path's bounding box, as a
+//! backend-neutral [`SvgPaint`]. Coordinates resolve to a local space (unit
+//! square for `objectBoundingBox`, user units for `userSpaceOnUse`) paired
+//! with a `local -> viewBox` affine, so the renderers reuse the same
+//! viewBox->box scale they apply to paths.
+
+use std::sync::Arc;
 
 use super::Warnings;
 use super::bound::{Bound, GRADIENT_DROPPED};
-use super::paint::{
-    GradientStop, LinearGradient, RadialGradient, SpreadMode, SvgPaint, normalize_stops,
-};
+use super::paint::{GradientStop, LinearGradient, RadialGradient, SpreadMode, SvgPaint};
 use super::style::Affine;
 
 mod parse;
 mod table;
 
-use table::{Effective, effective};
-pub(super) use table::{GradientMap, collect};
+use table::GradientDef;
+pub(super) use table::{Gradients, collect};
 
 /// A gradient coordinate: a plain number or a percentage (kept as a
 /// `0..=1` fraction) — the two resolve differently under `userSpaceOnUse`.
@@ -53,29 +53,33 @@ pub(super) enum Kind {
     },
 }
 
-/// Resolves a `url(#id)` fill against the filled path's `bbox`
-/// (`(min_x, min_y, w, h)` in viewBox coords, `None` when degenerate) and
-/// the document `view` size. `None` = nothing to paint.
+/// Resolves a fill with the gradient at `index` of `gradients` against the
+/// filled path's `bbox` (`(min_x, min_y, w, h)` in viewBox coords, `None`
+/// when degenerate) and the document `view` size. `None` = nothing to paint
+/// (a gradient without stops is skipped, like a `fill: none`).
 pub(super) fn resolve(
-    map: &GradientMap,
-    id: &str,
+    gradients: &Gradients,
+    index: usize,
     ctm: &Affine,
     bbox: Option<(f64, f64, f64, f64)>,
     view: (f64, f64),
     bound: Bound,
     warnings: &mut Warnings,
 ) -> Option<SvgPaint> {
-    let eff = effective(map, id, warnings)?;
-    let (transform, dims) = space(&eff, ctm, bbox, view, warnings)?;
-    let stops = normalize_stops(eff.stops)?;
+    let def = gradients.def(index);
+    let stops = gradients.stops(index, warnings);
+    let (transform, dims) = space(def, ctm, bbox, view, warnings)?;
+    if stops.is_empty() {
+        return None;
+    }
     let row = transform.to_row();
     let limit = bound.gradient_limit();
     let assemble = |frame| {
         build(
-            &eff.kind,
-            eff.units,
+            &def.kind,
+            def.units,
             frame,
-            eff.spread,
+            def.spread,
             stops.clone(),
             dims,
             limit,
@@ -83,7 +87,7 @@ pub(super) fn resolve(
     };
     // The rebased geometry first; when a small linear part makes the
     // rebased points large, the geometry as authored may still fit.
-    let paint = assemble(rebase(eff.units, row)).or_else(|| assemble((row, (0.0, 0.0))));
+    let paint = assemble(rebase(def.units, row)).or_else(|| assemble((row, (0.0, 0.0))));
     if paint.is_none() {
         warnings.push(GRADIENT_DROPPED);
     }
@@ -104,14 +108,14 @@ fn within(points: &[f64], transform: &[f64; 6], limit: f64) -> bool {
 /// coordinates. `None` when an `objectBoundingBox` gradient has no usable
 /// box.
 fn space(
-    eff: &Effective,
+    def: &GradientDef,
     ctm: &Affine,
     bbox: Option<(f64, f64, f64, f64)>,
     view: (f64, f64),
     warnings: &mut Warnings,
 ) -> Option<(Affine, (f64, f64))> {
-    match eff.units {
-        Units::User => Some((ctm.then(&eff.transform), view)),
+    match def.units {
+        Units::User => Some((ctm.then(&def.transform), view)),
         Units::Bbox => {
             let (mx, my, w, h) = bbox
                 .filter(|&(_, _, w, h)| w > 0.0 && h > 0.0)
@@ -121,12 +125,12 @@ fn space(
                 })?;
             let bbox_map = Affine::from_row(w, 0.0, 0.0, h, mx, my);
             // Unit-square coordinates; gradientTransform applies in that space.
-            Some((bbox_map.then(&eff.transform), (1.0, 1.0)))
+            Some((bbox_map.then(&def.transform), (1.0, 1.0)))
         }
     }
 }
 
-/// Assembles the final [`SvgPaint`] from folded geometry + normalized
+/// Assembles the final [`SvgPaint`] from the geometry + normalized
 /// stops; `None` when that geometry is not [`within`] `limit`. `frame` is
 /// the local -> viewBox affine and the shift added to every local point
 /// (see [`rebase`]).
@@ -135,7 +139,7 @@ fn build(
     units: Units,
     frame: ([f64; 6], (f64, f64)),
     spread: SpreadMode,
-    stops: Vec<GradientStop>,
+    stops: Arc<[GradientStop]>,
     dims: (f64, f64),
     limit: f64,
 ) -> Option<SvgPaint> {

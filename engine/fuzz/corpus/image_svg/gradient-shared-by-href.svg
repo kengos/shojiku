@@ -1,0 +1,17 @@
+<svg viewBox="0 0 8 8">
+  <defs>
+    <linearGradient id="a" href="#stops"/>
+    <radialGradient id="b" href="#a"/>
+    <linearGradient id="loop" href="#loop"/>
+    <linearGradient id="stops">
+      <stop offset="0" stop-color="#ff0000"/>
+      <stop offset="1" stop-color="#0000ff" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#a)">
+    <rect width="8" height="8"/>
+    <rect width="4" height="4" fill="url(#b)"/>
+    <rect width="2" height="2" fill="url(#loop)"/>
+    <rect width="1" height="1" fill="url(#missing)"/>
+  </g>
+</svg>

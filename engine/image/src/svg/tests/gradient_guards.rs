@@ -162,3 +162,57 @@ fn gradient_stroke_is_ignored() {
         tree.warnings
     );
 }
+
+/// Definitions `g0` to `g<last>`, each with an `href` to the next one.
+fn chain(last: usize) -> String {
+    (0..=last)
+        .map(|i| format!(r##"<linearGradient id="g{i}" href="#g{}"/>"##, i + 1))
+        .collect()
+}
+
+#[test]
+fn an_href_chain_ends_where_it_always_did() {
+    let stops = |id: &str| format!(r##"<linearGradient id="{id}"><stop/></linearGradient>"##);
+    let too_deep = ["gradient href chain too deep"];
+    // Eight steps are followed, and the ninth is refused, whether or not it
+    // leads anywhere.
+    let reached = one_rect(&(chain(7) + &stops("g8")), "url(#g0)");
+    assert_eq!((reached.paths.len(), reached.warnings.len()), (1, 0));
+    let past = one_rect(&(chain(8) + &stops("g9")), "url(#g0)");
+    assert_eq!(
+        (past.paths.len(), &past.warnings[..]),
+        (0, &too_deep.map(String::from)[..])
+    );
+    let dangling = one_rect(&chain(8), "url(#g0)");
+    assert_eq!(dangling.warnings, too_deep);
+    // A chain that ends at a missing id, or at a definition with no stops,
+    // is no problem of its own.
+    for defs in [chain(7), chain(7) + r##"<linearGradient id="g8"/>"##] {
+        let tree = one_rect(&defs, "url(#g0)");
+        assert_eq!((tree.paths.len(), tree.warnings.len()), (0, 0));
+    }
+}
+
+#[test]
+fn a_gradient_that_names_itself_is_a_cycle() {
+    let tree = one_rect(r##"<linearGradient id="a" href="#a"/>"##, "url(#a)");
+    assert_eq!(tree.warnings, ["gradient href cycle ignored"]);
+}
+
+#[test]
+fn an_unknown_gradient_is_named_once_when_a_path_is_drawn_with_it() {
+    assert_eq!(
+        one_rect("", "url(#nope)").warnings,
+        ["unknown gradient `#nope` ignored"]
+    );
+    let shown = "i".repeat(80);
+    let tree = parse(&format!(
+        r##"<svg viewBox="0 0 10 10"><g fill="url(#{shown}xyz)">
+              <rect width="1" height="1"/><rect width="2" height="1"/></g>
+              <g fill="url(#unused)"/></svg>"##
+    ));
+    assert_eq!(
+        tree.warnings,
+        [format!("unknown gradient `#{shown}…` ignored")]
+    );
+}

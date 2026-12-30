@@ -2,6 +2,7 @@
 //! and `href` stop inheritance.
 
 use super::*;
+use std::sync::Arc;
 
 #[test]
 fn linear_object_bounding_box_maps_to_bbox() {
@@ -152,4 +153,42 @@ fn spread_methods_parse() {
     );
     assert_eq!(linear(&tree.paths[0]).spread, SpreadMode::Reflect);
     assert_eq!(linear(&tree.paths[1]).spread, SpreadMode::Repeat);
+}
+
+#[test]
+fn paths_with_one_gradient_share_its_stops() {
+    let tree = parse(
+        r##"<svg viewBox="0 0 10 10">
+              <linearGradient id="a" href="#stops"/>
+              <radialGradient id="b" href="#a"/>
+              <g fill="url(#a)">
+                <rect width="10" height="10"/>
+                <rect width="5" height="5"/>
+                <rect width="5" height="5" fill="url(#b)"/>
+              </g>
+              <linearGradient id="stops">
+                <stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/>
+              </linearGradient>
+            </svg>"##,
+    );
+    let stops = &linear(&tree.paths[0]).stops;
+    assert_eq!(stops.len(), 2);
+    assert!(Arc::ptr_eq(stops, &linear(&tree.paths[1]).stops));
+    assert!(Arc::ptr_eq(stops, &radial(&tree.paths[2]).stops));
+}
+
+#[test]
+fn the_last_gradient_with_an_id_is_the_one_used() {
+    let tree = parse(
+        r##"<svg viewBox="0 0 10 10">
+              <linearGradient id="g"><stop stop-color="#ff0000"/></linearGradient>
+              <linearGradient id="h" href="#g"/>
+              <linearGradient id="g"><stop stop-color="#0000ff"/></linearGradient>
+              <rect width="10" height="10" fill="url(#g)"/>
+              <rect width="10" height="10" fill="url(#h)"/>
+            </svg>"##,
+    );
+    for path in &tree.paths {
+        assert_eq!(linear(path).stops[0].color, (0.0, 0.0, 1.0));
+    }
 }

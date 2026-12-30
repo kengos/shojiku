@@ -7,27 +7,27 @@ use shojiku_diagnostics::Echo;
 use svgtypes::PointsParser;
 
 use super::bound::{Bound, STROKE_DROPPED};
-use super::gradient::{self, GradientMap};
+use super::gradient::{self, Gradients};
 use super::paint::SvgPaint;
 use super::path::{PathSink, parse_path_data};
 use super::style::{Affine, PaintRef, Style, attr_num, parse_transform};
 use super::{SvgPath, Warnings};
 
-pub(super) struct ParseCtx {
+pub(super) struct ParseCtx<'a> {
     pub(super) warnings: Warnings,
     pub(super) nodes: usize,
     /// The most elements visited.
     pub(super) max_nodes: usize,
     /// The deepest group nesting entered.
     pub(super) max_depth: usize,
-    pub(super) gradients: GradientMap,
+    pub(super) gradients: Gradients<'a>,
     /// ViewBox `(width, height)`, for `%` coordinates under userSpaceOnUse.
     pub(super) view: (f64, f64),
     /// The range every emitted coordinate and stroke width is held to.
     pub(super) bound: Bound,
 }
 
-impl ParseCtx {
+impl ParseCtx<'_> {
     pub(super) fn walk_children(
         &mut self,
         parent: &roxmltree::Node,
@@ -53,7 +53,7 @@ impl ParseCtx {
                 Some(raw) => ctm.then(&parse_transform(raw, &mut self.warnings)),
                 None => *ctm,
             };
-            let style = style.updated(&node, &mut self.warnings);
+            let style = style.updated(&node, &self.gradients, &mut self.warnings);
             match node.tag_name().name() {
                 "g" => self.walk_children(&node, &ctm, &style, depth + 1, out)?,
                 "path" => {
@@ -232,17 +232,22 @@ impl ParseCtx {
     ) -> Option<SvgPaint> {
         match fill? {
             PaintRef::Solid(color) => Some(SvgPaint::Solid(*color)),
-            PaintRef::Gradient(id) => {
+            PaintRef::Gradient(index) => {
                 let bbox = path_bbox(cmds);
                 gradient::resolve(
                     &self.gradients,
-                    id,
+                    *index,
                     ctm,
                     bbox,
                     self.view,
                     self.bound,
                     &mut self.warnings,
                 )
+            }
+            PaintRef::UnknownGradient(id) => {
+                self.warnings
+                    .push(&format!("unknown gradient `#{id}` ignored"));
+                None
             }
         }
     }
