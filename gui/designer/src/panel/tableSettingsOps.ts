@@ -7,8 +7,7 @@
 // value kind rather than invented: a row height is a length like a container
 // gap (`layoutOps.gapOp` — absolute units only, a ceiling), minus the
 // negative clamp, because a negative height is not "0" to the engine but "auto
-// with a warning"; the cell padding is a padding (the all-sides rule of
-// `edgeModel` — a bare non-negative numeral, since the wire takes a plain number in pt). Turning a
+// with a warning". Turning a
 // setting back to its engine default REMOVES the key rather than spelling the
 // default out, the `hiddenHeaderToggleOp` precedent: an unset key already means
 // it, and the file returns to what it was before the setting was touched.
@@ -19,7 +18,6 @@ import { type GroupRow, groupCoverage } from './groupModel';
 import { keyLengthOp } from './model';
 import { boundedStart } from './schema/boundedStep';
 import {
-  defaultCellPadding,
   defaultEmptyBehavior,
   defaultFlag,
   defaultRowMinHeight,
@@ -38,12 +36,6 @@ const HEIGHT_SHAPE = { row: 'RowSpec', header: 'TableHeaderSpec' } as const;
 export type HeightKeys = readonly [map: keyof typeof HEIGHT_SHAPE, key: 'height' | 'minHeight'];
 
 const ROW_HEIGHT = ['row', 'height'] as const;
-
-/** A padding no real cell reaches — a hostile paste stops here. */
-export const MAX_CELL_PADDING_PT = 10000;
-
-/** A bare non-negative decimal — the only `cellPadding` spelling the wire takes. */
-const BARE_NUMERAL = /^\d+(?:\.\d+)?$/;
 
 /** A committed height entry. Empty clears the key; an absolute length in the
  * key's range is authored in its typed form (`12` stays a number, `10mm` stays
@@ -108,37 +100,6 @@ export function rowModeOps(
       ? { op: 'removeKey', path, keys: ROW_HEIGHT }
       : fixHeightOp(path, view.minHeight),
   ];
-}
-
-/** A committed `cellPadding`: a bare numeral sets it, empty removes an authored
- * one (and is no edit when there is none), a sign, a unit or garbage is
- * refused. */
-export function cellPaddingOp(path: string, current: string, raw: string): Op | null {
-  const trimmed = raw.trim();
-  if (trimmed === '') {
-    return current === '' ? null : { op: 'removeKey', path, keys: ['cellPadding'] };
-  }
-  if (!BARE_NUMERAL.test(trimmed) || Number(trimmed) > MAX_CELL_PADDING_PT) {
-    return null;
-  }
-  return { op: 'setScalar', path, keys: ['cellPadding'], value: Number(trimmed) };
-}
-
-/** Whether ▲▼ can move the padding: unset (it steps from the engine default)
- * or a bare numeral. */
-export function canStepCellPadding(current: string): boolean {
-  return current === '' || BARE_NUMERAL.test(current.trim());
-}
-
-/** One ▲▼ click on the padding: a point from the shown value, clamped at 0;
- * the floor itself dispatches nothing. */
-export function cellPaddingStepOp(path: string, current: string, dir: 1 | -1): Op | null {
-  if (!canStepCellPadding(current)) {
-    return null;
-  }
-  const base = current === '' ? defaultCellPadding() : Number(current.trim());
-  const next = Math.max(0, Math.round((base + dir) * 1000) / 1000);
-  return next === base ? null : cellPaddingOp(path, current, String(next));
 }
 
 /** An `emptyBehavior` pick. Picking the engine's default removes the key;

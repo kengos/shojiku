@@ -82,11 +82,7 @@ export function TableContentSections(props: ItemPanelProps) {
                 'panel.tableSection.rows.helpHeaderHeight',
               )
             : '',
-          controlHelp(
-            i18n,
-            'panel.tableSettings.cellPadding',
-            'panel.tableSection.rows.helpPadding',
-          ),
+          controlHelp(i18n, 'panel.field.cellPadding', 'panel.tableSection.rows.helpPadding'),
         )}
       >
         <TableRowsBody context={context} />

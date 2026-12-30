@@ -8,12 +8,8 @@ import { describe, expect, it } from 'vitest';
 import { readTableSettings, type TableSettingsView } from './tableSettingsModel';
 import {
   addHeaderGroupOp,
-  canStepCellPadding,
-  cellPaddingOp,
-  cellPaddingStepOp,
   emptyBehaviorOp,
   flagToggleOp,
-  MAX_CELL_PADDING_PT,
   removeHeaderGroupOp,
   rowLengthOp,
   rowLengthStepOp,
@@ -235,48 +231,6 @@ describe('rowLengthStepOp', () => {
   });
 });
 
-describe('cellPadding', () => {
-  it('sets a bare numeral and refuses anything else', () => {
-    expect(cellPaddingOp(P, '', '6')).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['cellPadding'],
-      value: 6,
-    });
-    for (const raw of [
-      '-1',
-      '2mm',
-      'abc',
-      '+3',
-      String(MAX_CELL_PADDING_PT + 1),
-      '9'.repeat(400),
-    ]) {
-      expect(cellPaddingOp(P, '', raw)).toBeNull();
-    }
-    expect(cellPaddingOp(P, '', String(MAX_CELL_PADDING_PT))).not.toBeNull();
-  });
-
-  it('clears an authored padding and makes no edit when there is none', () => {
-    expect(cellPaddingOp(P, '6', '')).toEqual({ op: 'removeKey', path: P, keys: ['cellPadding'] });
-    expect(cellPaddingOp(P, '', ' ')).toBeNull();
-  });
-
-  it('steps from the engine default when unset, clamped at 0', () => {
-    expect(cellPaddingStepOp(P, '', 1)).toMatchObject({ value: 5 });
-    expect(cellPaddingStepOp(P, '', -1)).toMatchObject({ value: 3 });
-    expect(cellPaddingStepOp(P, '0.5', -1)).toMatchObject({ value: 0 });
-    expect(cellPaddingStepOp(P, '0', -1)).toBeNull();
-  });
-
-  it('cannot step a value that is not a bare numeral', () => {
-    expect(canStepCellPadding('')).toBe(true);
-    expect(canStepCellPadding('4')).toBe(true);
-    expect(canStepCellPadding('4mm')).toBe(false);
-    expect(cellPaddingStepOp(P, '4mm', 1)).toBeNull();
-    expect(cellPaddingStepOp(P, '-1', 1)).toBeNull();
-  });
-});
-
 describe('emptyBehaviorOp', () => {
   it('writes reserve, and removes it when the default is picked back', () => {
     expect(emptyBehaviorOp(P, 'collapse', 'reserve')).toEqual({
@@ -395,8 +349,8 @@ function roundTrip(ops: readonly Op[], undo = true): string {
 
 describe('the settings edits against a real document', () => {
   it('each edit is one undo step, and touches only its own keys', () => {
-    const edited = roundTrip([cellPaddingOp(P, '', '6') as Op]);
-    expect(edited).toContain('cellPadding: 6');
+    const edited = roundTrip([rowLengthOp(P, ['header', 'height'], '28', 'positive') as Op]);
+    expect(edited).toContain('height: 28');
     expect(edited).toContain('minHeight: 20 # a comment that must survive');
     expect(edited).toContain('# the invoice lines');
   });

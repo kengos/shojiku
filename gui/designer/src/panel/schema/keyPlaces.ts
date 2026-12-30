@@ -33,7 +33,6 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
       'keepTogether',
       'emptyBehavior',
       'mergeEmptyCells',
-      'cellPadding',
     ],
   ],
   [
@@ -53,10 +52,11 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
 
 /** The rows that stand in a section of the panel, by shape and section, in the
  * order they are shown. */
-const SECTION_ROWS: ReadonlyMap<string, Readonly<Record<string, readonly string[]>>> = new Map([
+const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>>([
   ['Item.image', { content: ['fit'] }],
   ['Item.qr_code', { content: ['errorCorrection'] }],
   ['Item.page_number', { content: ['format'] }],
+  ['Item.table', { rows: ['cellPadding'] }],
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the

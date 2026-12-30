@@ -762,7 +762,7 @@ export const ja: LanguageCatalog = {
     'panel.tableSettings.auto': '自動',
     'panel.tableSettings.relativeHeight':
       'パーセントやemの高さは段階調整できず、この欄は pt・mm・cm・in を受け付けます。消すと値が外れます。',
-    'panel.tableSettings.cellPadding': 'セルの余白',
+    'panel.field.cellPadding': 'セルの余白',
     'panel.tableSettings.empty': 'データが0件のとき',
     'panel.tableSettings.empty.collapse': '表ごと表示しない',
     'panel.tableSettings.empty.reserve': '見出し行だけ表示する',

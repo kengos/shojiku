@@ -98,3 +98,65 @@ describe('the minimum height of a table whose rows are fixed', () => {
     expect(screen.queryByText('Minimum height')).toBeNull();
   });
 });
+
+describe('the cell padding of a table', () => {
+  const padding = (rest = '') => {
+    render(<Panel text={table(rest)} />);
+    press('Rows and cells');
+  };
+  const field = () => screen.getByRole('textbox', { name: 'Cell padding' }) as HTMLInputElement;
+  const type = (value: string) => {
+    fireEvent.change(field(), { target: { value } });
+    fireEvent.blur(field());
+  };
+
+  it('keeps every digit when stepped, and one undo takes the step back', () => {
+    padding(', cellPadding: 4.0625');
+    press('Increase Cell padding');
+    expect(doc()).toBe(table(', cellPadding: 5.0625'));
+    press('undo');
+    expect(doc()).toBe(table(', cellPadding: 4.0625'));
+  });
+
+  it('shows and starts from the engine value, and × goes back to it', () => {
+    padding();
+    expect(field().placeholder).toBe('4');
+    expect(screen.queryByRole('button', { name: 'Clear Cell padding' })).toBeNull();
+    press('Decrease Cell padding');
+    expect(doc()).toBe(table(', cellPadding: 3'));
+    press('Clear Cell padding');
+    expect(doc()).toBe(table());
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('writes a number of points, and nothing for a unit, a word or a minus', () => {
+    padding(', cellPadding: 6');
+    for (const refused of ['2mm', 'abc', '-1']) {
+      type(refused);
+      expect(doc()).toBe(table(', cellPadding: 6'));
+      expect(field().value).toBe('6');
+    }
+    type('20000');
+    expect(doc()).toBe(table(', cellPadding: 20000'));
+    type('');
+    expect(doc()).toBe(table());
+  });
+
+  it.each(['4mm', '-1', '[ 4 ]'])(
+    'says that %s cannot be changed here, and removes it',
+    (value) => {
+      padding(`, cellPadding: ${value}`);
+      expect(screen.queryByRole('textbox', { name: 'Cell padding' })).toBeNull();
+      expect(screen.getByText(/can't be shown or changed here/)).toBeTruthy();
+      press('Clear Cell padding');
+      expect(doc()).toBe(table());
+      expect(document.activeElement).toBe(field());
+    },
+  );
+
+  it('stands under the heights', () => {
+    padding(', cellPadding: ~');
+    const header = screen.getByRole('textbox', { name: 'Header row height' });
+    expect(header.compareDocumentPosition(field())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});

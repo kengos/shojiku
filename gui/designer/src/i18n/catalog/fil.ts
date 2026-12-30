@@ -521,7 +521,7 @@ export const fil: LanguageCatalog = {
     'panel.tableSettings.auto': 'Awto',
     'panel.tableSettings.relativeHeight':
       'Hindi maaaring i-step ang taas na nasa porsiyento o em, at pt, mm, cm o in ang tinatanggap ng field na ito. Burahin ito para alisin ang halaga.',
-    'panel.tableSettings.cellPadding': 'Padding ng cell',
+    'panel.field.cellPadding': 'Padding ng cell',
     'panel.tableSettings.empty': 'Kapag 0 ang hanay',
     'panel.tableSettings.empty.collapse': 'Itago ang buong talahanayan',
     'panel.tableSettings.empty.reserve': 'Ipakita lang ang header na hanay',

@@ -670,7 +670,7 @@ export const zhTw: LanguageCatalog = {
     'panel.tableSettings.auto': '自動',
     'panel.tableSettings.relativeHeight':
       '百分比或 em 的高度無法逐步調整，此欄接受 pt、mm、cm 或 in。清空即可移除該值。',
-    'panel.tableSettings.cellPadding': '儲存格內距',
+    'panel.field.cellPadding': '儲存格內距',
     'panel.tableSettings.empty': '資料為 0 筆時',
     'panel.tableSettings.empty.collapse': '隱藏整個表格',
     'panel.tableSettings.empty.reserve': '僅顯示表頭列',

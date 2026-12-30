@@ -15,18 +15,11 @@ import { useI18n } from '../i18n/context';
 import { Field } from './fields';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp } from './model';
-import { StepperField } from './StepperField';
 import { KeyRows } from './schema/KeyRows';
 import { firstControl } from './schema/rowFocus';
 import { TableRowHeights } from './TableRowHeights';
-import { defaultCellPadding, readTableSettings } from './tableSettingsModel';
-import {
-  canStepCellPadding,
-  cellPaddingOp,
-  cellPaddingStepOp,
-  emptyBehaviorOp,
-  flagToggleOp,
-} from './tableSettingsOps';
+import { readTableSettings } from './tableSettingsModel';
+import { emptyBehaviorOp, flagToggleOp } from './tableSettingsOps';
 
 /** Everything the section needs, and nothing about where it is hosted. */
 export interface TableSettingsContext {
@@ -57,7 +50,6 @@ const PARTS = [
  * `table.row.height`), the cell padding, then the keys of the body rows and of
  * the header row that nothing else edits. */
 export function TableRowsBody({ context }: { readonly context: TableSettingsContext }) {
-  const { t } = useI18n();
   const { path, controller, capabilities } = context;
   const view = readTableSettings(controller.read(path));
   const body = useRef<HTMLDivElement>(null);
@@ -66,15 +58,11 @@ export function TableRowsBody({ context }: { readonly context: TableSettingsCont
       {hasCapability(capabilities, 'table.row.height') ? (
         <TableRowHeights context={context} view={view} />
       ) : null}
-      <StepperField
-        label={t('panel.tableSettings.cellPadding')}
-        value={view.cellPadding}
-        unit="pt"
-        placeholder={String(defaultCellPadding())}
-        inputMode="decimal"
-        canStep={canStepCellPadding(view.cellPadding)}
-        onCommit={(raw) => applyPanelOp(controller, cellPaddingOp(path, view.cellPadding, raw))}
-        onStep={(dir) => applyPanelOp(controller, cellPaddingStepOp(path, view.cellPadding, dir))}
+      <KeyRows
+        target={{ surface: { kind: 'item', type: 'table' }, path, base: [] }}
+        section="rows"
+        controller={controller}
+        capabilities={capabilities}
       />
       {PARTS.map(({ part, shape, titleKeys }) => (
         <KeyRows

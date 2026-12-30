@@ -742,7 +742,7 @@ export const en: LanguageCatalog = {
     'panel.tableSettings.auto': 'Auto',
     'panel.tableSettings.relativeHeight':
       'Percent and em heights cannot be stepped, and this field takes pt, mm, cm or in. Clear it to remove the value.',
-    'panel.tableSettings.cellPadding': 'Cell padding',
+    'panel.field.cellPadding': 'Cell padding',
     'panel.tableSettings.empty': 'When there are 0 rows',
     'panel.tableSettings.empty.collapse': 'Hide the whole table',
     'panel.tableSettings.empty.reserve': 'Show the header row only',

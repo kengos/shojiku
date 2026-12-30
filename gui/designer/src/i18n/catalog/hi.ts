@@ -493,7 +493,7 @@ export const hi: LanguageCatalog = {
     'panel.tableSettings.auto': 'स्वतः',
     'panel.tableSettings.relativeHeight':
       'प्रतिशत या em वाली ऊँचाई को चरणों में नहीं बदला जा सकता, और यह फ़ील्ड pt, mm, cm या in लेता है। मान हटाने के लिए इसे खाली करें।',
-    'panel.tableSettings.cellPadding': 'सेल पैडिंग',
+    'panel.field.cellPadding': 'सेल पैडिंग',
     'panel.tableSettings.empty': 'जब 0 पंक्तियाँ हों',
     'panel.tableSettings.empty.collapse': 'पूरी तालिका छिपाएँ',
     'panel.tableSettings.empty.reserve': 'केवल शीर्ष पंक्ति दिखाएँ',
