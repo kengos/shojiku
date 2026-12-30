@@ -811,6 +811,23 @@ platform binaries.
   `pt`, `mm`, `cm` or `in`. A radius of 0.5, or an empty field, no longer steps down to 0 (type
   it). Emptying the field removes the item's own radius, so the one of its style
   shows again; type 0 for square corners.
+- **The Style tab of an ellipse, a check mark and a line in the Designer has one
+  row per setting too, and so does the style of the circle around a text,** with
+  the same names, × and ▲▼. The outline of an ellipse, a check mark or a circle
+  is now "Border width" and "Border color", as in a named style. ▲▼ move a width
+  by 0.5, and an unset one shows its value in gray with the style it comes from.
+  A line width over 1000 used to be written as 1000; now the field goes back to
+  its last value. Picking "Solid" for a line writes it, where it used to remove
+  the setting; × removes it. An outline with a width for each side no longer
+  shows the top one: the row says that it cannot be changed there. A value the
+  Designer cannot edit, such as an opacity of 4 or a line width of 2000, is no
+  longer in a field: the row says so, and × removes it. A setting in the file
+  that has no effect there, such as a border type on an ellipse, shows its value,
+  and × removes it. The closed "Line" section also names the line type, and the
+  "?" on "Fill and border" of a check mark says that the border color is the
+  color of the mark too.
+- **The circle around a text can be faded in the Designer.** Its style has an
+  opacity, which only the template file could set.
 - **A setting the engine adds to an item gets a row in the Designer built with
   that engine,** for every item type and for the rows and the header row of a
   table, in "More settings" until the Designer has a place of its own for it.
