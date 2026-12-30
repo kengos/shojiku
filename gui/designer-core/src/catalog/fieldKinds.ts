@@ -17,9 +17,9 @@ export type FieldSpec =
    * `choice` is the `$defs` name of the set, which `valueNeeds` takes; a set
    * written in place has none. */
   | { readonly kind: 'enum'; readonly choice?: string; readonly values: readonly string[] }
-  /** A shape that lists its units (`x-shojiku-units`): a pt number or a
-   * length string. */
-  | { readonly kind: 'length'; readonly bounds: FieldBounds }
+  /** A shape that lists its units (`x-shojiku-units`): a pt number, or a
+   * string in one of `units`. */
+  | { readonly kind: 'length'; readonly bounds: FieldBounds; readonly units: readonly string[] }
   /** A number. An `integer` reads as one too, with no mark of its own: today
    * no listed surface has an integer key, so a renderer that comes to one
    * must step it by whole numbers itself. `unit` is `'pt'` for a number marked

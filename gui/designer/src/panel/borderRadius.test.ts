@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { isRadiusSteppable, radiusOps, readRadius } from './borderRadius';
+import { isRadiusSteppable, radiusOps, radiusStepOps, readRadius } from './borderRadius';
 
 describe('borderRadius: cascade, authored form, and minimal writes', () => {
   const read = (doc: Record<string, unknown>) => (path: string) =>
@@ -103,5 +103,41 @@ describe('borderRadius: which values the ▲▼ can move', () => {
     expect(isRadiusSteppable('x4')).toBe(false);
     expect(isRadiusSteppable('4mm')).toBe(false);
     expect(isRadiusSteppable('50%')).toBe(false);
+  });
+});
+
+describe('borderRadius: what one ▲▼ click writes', () => {
+  /** What the click leaves in the document over an own radius; `[]` for none. */
+  const step = (own: unknown, dir: 1 | -1) => {
+    const item = own === undefined ? {} : { style: { borderRadius: own } };
+    const view = readRadius((path) => (path === 'styles' ? undefined : item), 'x');
+    return radiusStepOps('x', view, dir);
+  };
+  const written = (value: number) => [
+    { op: 'setScalar', path: 'x', keys: ['style', 'borderRadius'], value },
+  ];
+
+  it('keeps the decimals the radius was typed with', () => {
+    expect(step(2.25, 1)).toEqual(written(3.25));
+    expect(step('4.0625', -1)).toEqual(written(3.0625));
+    expect(step(2.2, -1)).toEqual(written(1.2));
+  });
+
+  it('starts an empty field at 0 and stops at 0', () => {
+    expect(step(undefined, 1)).toEqual(written(1));
+    expect(step(undefined, -1)).toEqual(written(0));
+    expect(step(0.5, -1)).toEqual(written(0));
+    expect(step(0, -1)).toEqual([]);
+  });
+
+  it('writes a number, never text with an exponent, from just above a whole point', () => {
+    expect(step(1.0000000000000002, -1)).toEqual(written(0));
+    expect(step(1.0000001, -1)).toEqual(written(0));
+    expect(step(1.000001, -1)).toEqual(written(0.000001));
+  });
+
+  it('writes nothing where the step cannot move the value', () => {
+    expect(step(1e17, 1)).toEqual([]);
+    expect(step('1000000000000000000000', 1)).toEqual([]);
   });
 });

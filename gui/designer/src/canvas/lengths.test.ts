@@ -1,25 +1,56 @@
 import { describe, expect, it } from 'vitest';
+import { unitToPt } from '../panel/pageSizes';
 import {
   formatLength,
-  isFontRelativeLength,
   isRelativeLength,
+  plainNumeral,
   ptLength,
   readLength,
+  readRelativeLength,
   snapLength,
   stepLength,
 } from './lengths';
 
 describe('relative lengths', () => {
-  it('takes em / rem as font-relative and % only as relative, each within the cap', () => {
-    expect(isFontRelativeLength(' 2em ')).toBe(true);
-    expect(isFontRelativeLength('1.5rem')).toBe(true);
-    expect(isFontRelativeLength('50%')).toBe(false);
-    expect(isFontRelativeLength(`${'9'.repeat(40)}em`)).toBe(false);
+  it('reads the number and the unit of a %, em or rem length, within the cap', () => {
+    expect(readRelativeLength(' 2em ')).toEqual({ value: 2, unit: 'em' });
+    expect(readRelativeLength('-1.5rem')).toEqual({ value: -1.5, unit: 'rem' });
+    expect(readRelativeLength('50%')).toEqual({ value: 50, unit: '%' });
+    expect(readRelativeLength('4mm')).toBeNull();
+    expect(readRelativeLength('12')).toBeNull();
+    expect(readRelativeLength('1.25em')).toEqual({ value: 1.25, unit: 'em' });
+    expect(readRelativeLength('x2em')).toBeNull();
+    expect(readRelativeLength('2em x')).toBeNull();
+    // The cap is 32 characters, the unit included.
+    expect(readRelativeLength(`${'9'.repeat(30)}em`)).toEqual({ value: 1e30, unit: 'em' });
+    expect(readRelativeLength(`${'9'.repeat(31)}em`)).toBeNull();
     expect(isRelativeLength('50%')).toBe(true);
     expect(isRelativeLength('2em')).toBe(true);
     expect(isRelativeLength('auto')).toBe(false);
     expect(isRelativeLength(`${'9'.repeat(40)}%`)).toBe(false);
   });
+});
+
+describe('plainNumeral', () => {
+  it.each([
+    [12.5, '12.5'],
+    [-3, '-3'],
+    [0.000001, '0.000001'],
+    [999999999999999900000, '999999999999999900000'],
+  ])('spells %d in plain digits', (value, digits) => {
+    expect(plainNumeral(value)).toBe(digits);
+  });
+
+  it.each([[1e-7], [-2e-16], [-0]])('is 0 for %d, too small for plain digits', (value) => {
+    expect(plainNumeral(value)).toBe('0');
+  });
+
+  it.each([[1e21], [-1e21], [Number.NaN], [Number.POSITIVE_INFINITY], [Number.NEGATIVE_INFINITY]])(
+    'refuses %d',
+    (value) => {
+      expect(plainNumeral(value)).toBeNull();
+    },
+  );
 });
 
 describe('readLength', () => {
@@ -106,8 +137,18 @@ describe('formatLength', () => {
     expect(formatLength(Number.POSITIVE_INFINITY, 'mm')).toBeNull();
   });
 
-  it('refuses a value whose rounding overflows', () => {
+  it('refuses a value too large for plain digits', () => {
     expect(formatLength(Number.MAX_VALUE, null)).toBeNull();
+    expect(formatLength(1e21, null)).toBeNull();
+    expect(formatLength(-1e21, null)).toBeNull();
+    expect(formatLength(1e21, 'pt')).toBeNull();
+    expect(formatLength(1e20, null)).toBe(1e20);
+    expect(formatLength(1e20, 'pt')).toBe('100000000000000000000pt');
+  });
+
+  it('holds the numeral it writes to plain digits, not the points it stands for', () => {
+    expect(formatLength(unitToPt(1e21, 'mm'), 'mm')).toBeNull();
+    expect(formatLength(1e21, 'mm')).toBe('352777777777777770496mm');
   });
 });
 
@@ -161,9 +202,11 @@ describe('stepLength', () => {
     expect(stepLength('auto', 1, 8)).toBeNull();
   });
 
-  it('returns null when the stepped value overflows to non-finite', () => {
-    // A readable base (1pt) plus a step that overflows the rounding multiply →
+  it('returns null when the stepped value is too large for plain digits', () => {
     // formatLength returns null, so no hostile delta reaches an op.
     expect(stepLength('1', 1, 1e308)).toBeNull();
+    expect(stepLength('1000000000000000000000', 1, 1)).toBeNull();
+    // `toFixed` gives 1e+30 here, and trimming its zeros would leave 1e+3.
+    expect(stepLength('1000000000000000000000000000000pt', 1, 1)).toBeNull();
   });
 });

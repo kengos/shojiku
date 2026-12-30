@@ -84,14 +84,16 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec({ oneOf: [{ const: 'a' }] })).toEqual({ kind: 'enum', values: ['a'] });
   });
 
-  it('reads a shape that lists units as length, with the referring node bounds', () => {
+  it('reads a shape that lists units as length, with them and the referring node bounds', () => {
     expect(spec(styleNode('fontSize'))).toEqual({
       kind: 'length',
       bounds: { minimum: undefined, exclusiveMinimum: 0, maximum: 1000 },
+      units: ['pt', 'mm', 'cm', 'in', 'em', 'rem', '%'],
     });
     expect(spec(styleNode('letterSpacing'))).toEqual({
       kind: 'length',
       bounds: { minimum: -1000, exclusiveMinimum: undefined, maximum: 1000 },
+      units: ['pt', 'mm', 'cm', 'in', 'em', 'rem'],
     });
     // The two are different shapes: a letter spacing takes no percentage.
     expect(styleNode('letterSpacing').$ref).toBe('#/$defs/SpacingLength');
@@ -103,6 +105,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec({ oneOf, minimum: 1, 'x-shojiku-units': ['pt'] })).toEqual({
       kind: 'length',
       bounds: { minimum: 1, exclusiveMinimum: undefined, maximum: undefined },
+      units: ['pt'],
     });
     expect(spec({ oneOf })).toEqual({ kind: 'opaque' });
     // A caller that edits lengths itself still gets the name.
@@ -151,7 +154,11 @@ describe('fieldSpec — one kind per catalog shape', () => {
     // A side is a choice of a length and null, and reads as the length.
     const sides = def('InsetSpec').oneOf?.[1].properties;
     expect(sides?.top.anyOf).toEqual([{ $ref: '#/$defs/Length' }, { type: 'null' }]);
-    expect(spec(sides?.top as CatalogNode)).toEqual({ kind: 'length', bounds: open });
+    expect(spec(sides?.top as CatalogNode)).toEqual({
+      kind: 'length',
+      bounds: open,
+      units: ['pt', 'mm', 'cm', 'in', 'em', 'rem', '%'],
+    });
     // A margin's map is a shape of its own, which no field edits.
     expect(spec(def('OptBox').properties.margin)).toEqual({ kind: 'opaque' });
   });
@@ -161,9 +168,9 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(size?.w as CatalogNode)).toEqual({
       kind: 'length',
       bounds: { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined },
+      units: ['pt', 'mm', 'cm', 'in'],
     });
     expect(size?.w.$ref).toBe('#/$defs/PageLength');
-    expect(def('PageLength')['x-shojiku-units']).toEqual(['pt', 'mm', 'cm', 'in']);
   });
 
   it('reads a boolean', () => {

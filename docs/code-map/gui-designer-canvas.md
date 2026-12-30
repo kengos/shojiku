@@ -477,10 +477,11 @@ hostile geometry degrades to null before it can reach an op.
   `rectsOverlap`/`marqueeSelection` → movable paths only).
 - `canvas/lengths.ts` — authored-length math: `readLength`/
   `formatLength` (commits in the AUTHORED form at per-unit precision;
-  non-finite → null)/`snapLength`/`stepLength` (unit-preserving,
-  reversible), `isRelativeLength` (`%` / `em` / `rem`) and
-  `isFontRelativeLength` (`em` / `rem` within the length cap — the relative
-  form every length key takes); unit constants from `panel/pageSizes` —
+  `null` where `plainNumeral` refuses the numeral)/`snapLength`/`stepLength`
+  (unit-preserving, reversible), `plainNumeral` (the digits of a computed number
+  as the fields read them back: `'0'` for a rest under 1e-6, `null` from 1e21 on
+  or not finite — the one owner of both limits), `readRelativeLength` (`%` / `em` / `rem` within the length cap)
+  and `isRelativeLength`; unit constants from `panel/pageSizes` —
   never a second mapping.
 - `canvas/guides.ts` — smart-guide math (`alignPositions`/`axisGuide`/
   `guideLineFor`, which is a `lineAcross` of the moving box and the

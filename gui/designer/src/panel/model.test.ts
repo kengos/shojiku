@@ -48,6 +48,9 @@ describe('stepValueOp', () => {
 
   it('dispatches nothing when the step overflows to non-finite', () => {
     expect(stepValueOp('p', ['box', 'x'], '1', 1, 1e308, 'length')).toBeNull();
+    const huge = '1000000000000000000000000000000';
+    expect(stepValueOp('p', ['box', 'x'], huge, 1, 1, 'length')).toBeNull();
+    expect(stepValueOp('p', ['box', 'x'], `${huge}pt`, 1, 1, 'length')).toBeNull();
   });
 
   it('dispatches nothing for a step out of the range', () => {
@@ -334,5 +337,19 @@ describe('stepNumeral', () => {
 
   it('answers null when the step cannot move the value', () => {
     expect(stepNumeral('100000000000000000', 0.5)).toBeNull();
+    expect(stepNumeral('1000000000000000000000', 1)).toBeNull();
+    expect(stepNumeral('1000000000000000000000', -1)).toBeNull();
+  });
+
+  it('answers null when the result is too large for plain digits', () => {
+    expect(stepNumeral('999999999999999868928', 200000)).toBeNull();
+  });
+
+  it('never spells the result with an exponent', () => {
+    expect(stepNumeral('1.0000000000000002', -1)).toBe('0');
+    expect(stepNumeral('1.0000001', -1)).toBe('0');
+    expect(stepNumeral('-1.0000001', 1)).toBe('0');
+    expect(stepNumeral('1.000001', -1)).toBe('0.000001');
+    expect(stepNumeral('-1.000001', 1)).toBe('-0.000001');
   });
 });

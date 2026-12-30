@@ -4,12 +4,8 @@
 
 import { keyBounds, type Op } from '@shojiku/designer-core';
 import { lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
+import { stepOf } from './schema/steps';
 import type { StyleFieldSpec } from './styleFieldSpecs';
-
-/** Stepper increments. A font SIZE steps by 1pt (a grid jump is far too coarse
- * for type); a plain-number ratio (lineHeight) steps by 0.1. */
-const FONT_SIZE_STEP_PT = 1;
-const NUMBER_STEP = 0.1;
 
 /** A style key the ▲▼ rows edit: a length or a plain number. */
 export interface MeasureSpec {
@@ -30,8 +26,8 @@ export function typographyStepOp(
   shown: string,
   dir: number,
 ): Op | null {
-  const step = kind === 'number' ? NUMBER_STEP : FONT_SIZE_STEP_PT;
-  return stepValueOp(path, ['style', key], shown, dir, step, kind, keyBounds('Style', key));
+  const bounds = keyBounds('Style', key);
+  return stepValueOp(path, ['style', key], shown, dir, stepOf(key), kind, bounds);
 }
 
 /** One ▲▼ click on the font size at `keys`, a band's own style. */
@@ -42,7 +38,7 @@ export function bandSizeStepOp(
   dir: number,
 ): Op | null {
   const bounds = keyBounds('Style', 'fontSize');
-  return stepValueOp(path, keys, shown, dir, FONT_SIZE_STEP_PT, 'length', bounds);
+  return stepValueOp(path, keys, shown, dir, stepOf('fontSize'), 'length', bounds);
 }
 
 /** A typed size or family of one text fragment; `null` where it is the value the

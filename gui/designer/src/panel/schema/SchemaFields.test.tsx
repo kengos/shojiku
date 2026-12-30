@@ -196,15 +196,26 @@ describe('a length key', () => {
     expect(doc()).toBe(src);
   });
 
-  it('refuses an entry past the catalog bound and steps by one point', () => {
-    const src = source('borderRadius: 4');
+  it('refuses an entry past the catalog bound and steps by one point, keeping the decimals', () => {
+    const src = source('borderRadius: 2.25');
     render(<LiveHost source={src} fields={fields('borderRadius', 'letterSpacing')} />);
     blur('Letter spacing', '5000');
     expect(doc()).toBe(src);
     // The refused entry does not stay on screen over the document.
     expect((screen.getByLabelText('Letter spacing') as HTMLInputElement).value).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Increase Corner radius' }));
-    expect(changed(src)).toEqual(['    borderRadius: 5', '    borderRadius: 4']);
+    expect(changed(src)).toEqual(['    borderRadius: 3.25', '    borderRadius: 2.25']);
+  });
+
+  it.each([
+    ['borderRadius', 'Corner radius', '1.0000001', '0'],
+    ['borderRadius', 'Corner radius', '1.0000001pt', '0pt'],
+    ['letterSpacing', 'Letter spacing', '0.50000001', '0'],
+  ])('steps a %s just above one step down to zero (%s %s)', (key, label, value, written) => {
+    const src = source(`${key}: ${value}`);
+    render(<LiveHost source={src} fields={fields(key)} />);
+    fireEvent.click(screen.getByRole('button', { name: `Decrease ${label}` }));
+    expect(changed(src)).toEqual([`    ${key}: ${written}`, `    ${key}: ${value}`]);
   });
 
   it('shows a negative radius read-only, and × removes exactly its line', () => {
@@ -217,6 +228,27 @@ describe('a length key', () => {
     expect(doc()).toBe(src);
     fireEvent.click(screen.getByRole('button', { name: 'Clear Corner radius' }));
     expect(doc()).toBe(src.replace('    borderRadius: -3\n', ''));
+  });
+
+  it('edits a percentage radius, which has nothing to step by', () => {
+    const src = source('borderRadius: 50%');
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    expect((screen.getByLabelText('Corner radius') as HTMLInputElement).value).toBe('50%');
+    for (const name of ['Increase Corner radius', 'Decrease Corner radius']) {
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
+    blur('Corner radius', '-5%');
+    expect(doc()).toBe(src);
+    blur('Corner radius', '25%');
+    expect(changed(src)).toEqual(['    borderRadius: 25%', '    borderRadius: 50%']);
+  });
+
+  it('shows a radius of a negative em read-only', () => {
+    const src = source('borderRadius: -2em');
+    render(<LiveHost source={src} fields={fields('borderRadius')} />);
+    expect(controlsOn('Corner radius')).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Corner radius' }));
+    expect(doc()).toBe(src.replace('    borderRadius: -2em\n', ''));
   });
 
   it('writes an em length as typed, refuses a percentage and other text, and stops at the bound', () => {
@@ -237,7 +269,7 @@ describe('a length at its upper bound', () => {
     const src = source('letterSpacing: 1000');
     render(<LiveHost source={src} fields={fields('letterSpacing')} />);
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Letter spacing' }));
-    expect(changed(src)).toEqual(['    letterSpacing: 999', '    letterSpacing: 1000']);
+    expect(changed(src)).toEqual(['    letterSpacing: 999.5', '    letterSpacing: 1000']);
   });
 });
 
@@ -264,9 +296,9 @@ describe('the ▲▼ of an empty field', () => {
     step('Decrease Letter spacing');
     step('Increase Line height');
     expect(changed(src)).toEqual([
-      '    borderWidth: 1',
-      '    letterSpacing: -1',
-      '    lineHeight: 2.4',
+      '    borderWidth: 0.5',
+      '    letterSpacing: -0.5',
+      '    lineHeight: 1.5',
     ]);
   });
 
@@ -276,7 +308,8 @@ describe('the ▲▼ of an empty field', () => {
   ])('start at the lower bound where 0 is below it (%s)', (_, bounds) => {
     const src = source();
     const [radius] = fields('borderRadius');
-    render(<LiveHost source={src} fields={[{ ...radius, spec: { kind: 'length', bounds } }]} />);
+    const spec = { kind: 'length', bounds, units: ['pt'] } as const;
+    render(<LiveHost source={src} fields={[{ ...radius, spec }]} />);
     step('Decrease Corner radius');
     expect(doc()).toBe(src);
     step('Increase Corner radius');
@@ -288,7 +321,7 @@ describe('the ▲▼ of an empty field', () => {
     ['at the bound, from itself in its unit', '5pt', '6pt'],
   ])('start a length %s', (_, initial, written) => {
     const [radius] = fields('borderRadius');
-    const spec = { kind: 'length', bounds: { minimum: 5 } } as const;
+    const spec = { kind: 'length', bounds: { minimum: 5 }, units: ['pt'] } as const;
     const src = source();
     render(<LiveHost source={src} fields={[{ ...radius, initial, spec }]} />);
     step('Increase Corner radius');
@@ -376,17 +409,6 @@ describe('a key that also takes a per-side map', () => {
     ).toBeTruthy();
     blur('Corner radius', '3');
     expect(changed(src)).toEqual(['    borderRadius: 3']);
-  });
-
-  it('shows a percentage radius read-only and keeps it through an edit of another key', () => {
-    const src = source('borderRadius: 50%');
-    render(<LiveHost source={src} fields={fields('borderRadius', 'borderWidth')} />);
-    expect(controlsOn('Corner radius')).toEqual([]);
-    expect(
-      screen.getByText("This setting has a value that can't be shown or changed here."),
-    ).toBeTruthy();
-    blur('Border width', '2');
-    expect(changed(src)).toEqual(['    borderWidth: 2']);
   });
 
   it('picks a border colour from a swatch, names it, and clears it', () => {

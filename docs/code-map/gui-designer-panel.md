@@ -330,7 +330,7 @@ read side, never the reverse.
   authored length through the same cascade (`readRadius`), and
   `radiusOps` keeping the authored form (`50%` round-trips; clearing a
   style-supplied radius authors an explicit `0`), `isRadiusSteppable` /
-  `radiusStepOps` its ▲▼.
+  `radiusStepOps` its ▲▼ (the typed decimals kept, down to 0).
 - `panel/lineModel.ts` — pure model for the `line` item's own stroke
   (`readLineStyle`/`lineStyleOps`; removes rather than authors engine
   defaults; non-numeric width refused, over-cap width clamped to
@@ -380,8 +380,8 @@ read side, never the reverse.
   `offset: 5`) apart from absent so it can be shown and replaced; a bare
   `offset:` is NOT one of them — the engine reads it as no shift — but, like
   any non-map offset, it is replaced whole in one batch on the first write.
-  A numeral at or past 1e21 is refused (it would print in exponent form). ▲▼ step by the canvas grid
-  (1pt when off) through the same builder, so a step onto 0 removes too.
+  A numeral `canvas/lengths.plainNumeral` cannot spell is refused. ▲▼ step by
+  the canvas grid (1pt when off) through the same builder, so a step onto 0 removes too.
 - `panel/BorderEditor.tsx` — the Excel-style border editor shared by the
   decoration tab + toolbar popover; keyed by path at each host so the pen
   resets on selection change. The SHELL only: pen state, the
@@ -413,7 +413,7 @@ read side, never the reverse.
     edge was clicked (`onEdge`); it knows nothing about ops.
   - `panel/BorderPen.tsx` — the pen row (width stepper / colour /
     line-style select) and the two line-style capability gates. The width a
-    typed entry or a ▲▼ click (0.5pt) sets is `panel/penWidth.ts`'s. Editor
+    typed entry or a ▲▼ click sets is `panel/penWidth.ts`'s. Editor
     state only — nothing here writes the document. All three columns are
     top-aligned and take the SAME `FIELD_LABEL`: the row used to bottom-align
     them while only the stepper carried its own `mb-2`, and only the stepper's
@@ -938,7 +938,8 @@ presence is not a text binding.
   authors `data.scope: document` — the only spelling the GUI writes; a
   row pick clears it only when present)/`formatOp`/`placeholderOp`/
   `stepValueOp`, and `stepNumeral` (a bare numeral moved by a signed step,
-  rounded at the larger decimal count of the two; `null` when it cannot move).
+  rounded at the larger decimal count of the two and spelled by
+  `canvas/lengths.plainNumeral`; `null` when it cannot move or be spelled).
 - `panel/contentSwitch.ts` — `switchContentOps`, the text ⇄ data switch as one
   batch. It CARRIES the binding across: a text of one expression becomes that
   `data:`, a `data:` becomes `{key:format}` text, and what the text cannot say
@@ -1398,7 +1399,7 @@ presence is not a text binding.
   every item on its one page, so they would land on top of page 1; it
   COUNTS everything that changes for the confirm (`AbsoluteLoss`): those
   deletions, children that continue past page 1, children the preview did
-  not draw (hidden under the sample data) or whose position is not finite
+  not draw (hidden under the sample data) or whose position cannot be written
   (kept, at the top of page 1),
   `repeat`/`repeat_flow`/`page_break`, and the tables whose
   `TABLE_PAGINATION_KEYS` it removes — they act only on a table directly in
@@ -1414,7 +1415,7 @@ presence is not a text binding.
   switch rebases them (`linePinOps` by the preview's placed box, `lineFlowOps`
   by the top endpoint); an anchored line is absolutely placed in both and is
   left alone; `%`/em endpoints cannot be rebased and are counted. Values are
-  written through `canvas/lengths.formatLength`; a non-finite one writes nothing.
+  written through `canvas/lengths.formatLength`; one it refuses writes nothing.
 - `panel/bodyRegion.ts` (pure) — the body region is a WHOLE `BoxSpec` on the
   wire (x/y/w/h all required; a partial one is a parse error): `regionOps`
   completes a one-axis field edit with the whole-margin-box values
@@ -2450,15 +2451,24 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   own save. Also the reads every field shares: `valueAt` (own keys only),
   `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
   first changed-guard of `fieldChange`.
-- `schema/entries.ts` — what a typed or stepped numeric entry authors under
+- `schema/entries.ts` — what a typed numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
-  numeral → number, an absolute length as typed, out of bounds → `null`, an
-  `em` / `rem` length within the length cap as typed (`isFontRelativeLength`,
-  `canvas/lengths.ts`), any other text `null` — `%` included: the
-  catalog cannot say which keys take it, and `letterSpacing` fails the
-  template at parse, so an authored `borderRadius: 50%` is read-only here),
-  `numberEntry` (both write `-0` as `0`), `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over a text it cannot read),
+  numeral → number, a length in one of the key's own `units` as typed, out of
+  bounds or any other text → `null`; a relative length (`readRelativeLength`,
+  `canvas/lengths.ts`) is held to the lower bound by its sign alone. `units`
+  come from the catalog, so `borderRadius` takes `50%` and `letterSpacing`,
+  which fails the template at parse over a `%`, refuses it),
+  `numberEntry` (both write `-0` as `0`),
   `textEntry` (empty removes). `null` = refused, write nothing.
+- `schema/steps.ts` (pure) — `stepOf(key)`, how far one ▲▼ click moves a style
+  key (1 for a key not listed): the one table for the catalog-driven rows, the
+  border pen and the letter spacing, size and line height rows. `opacity` has
+  its own (`textLookOps.OPACITY_STEP`).
+- `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
+  number: `measureStep` (where it starts and what it leaves in the field) over
+  `steppedMeasure` (moved by `stepOf` the key, unit kept, not past a bound,
+  `null` over a text it cannot read; a bare number and a `pt` length keep every
+  decimal through `stepNumeral`, another unit is rounded by `stepLength`).
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
   section: `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
@@ -2493,7 +2503,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `opaque` have none. `shows` is THE rule for whether a control can show a
   present value, derived from the codec and never written per widget: it
   decodes, encode is neither `undefined` nor `null`, and re-encoding lands on
-  the same display. So `''`, `textDecoration: overline`, an out-of-bounds measure, a `%` length, `opacity: 2` / `'40%'` / `1e-7` and `#ABC` all go
+  the same display. So `''`, `textDecoration: overline`, an out-of-bounds measure, `letterSpacing: 50%`, `borderRadius: -2em`, `opacity: 2` / `'40%'` / `1e-7` and `#ABC` all go
   to the read-only row, while the reversed two-line decoration and
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its
@@ -2591,7 +2601,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   values never written back; `sections` replaces the catalog's in its test). Not named `schemaGallery.ts`: on a
   case-insensitive filesystem an import of `./SchemaGallery` without an
   extension finds that `.ts` file before `SchemaGallery.tsx`.
-- Tests: `fieldEdit.test.ts`, `fieldChange.test.ts` and `unsetValue.test.ts` (pure),
+- Tests: `fieldEdit.test.ts`, `steps.test.ts`, `measureStep.test.ts`, `fieldChange.test.ts` and `unsetValue.test.ts` (pure),
   `fieldLabel.test.ts` and `unworded.test.ts` (pure),
   `SchemaItemFields.test.tsx` (an item's fields: value and source per layer, a
   style's underline taken off and put back, ▲▼ from the value shown), `catalogLabels.test.ts` (every known key has

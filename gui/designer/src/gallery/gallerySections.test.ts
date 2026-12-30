@@ -115,12 +115,14 @@ describe('galleryCases', () => {
         .filter((c) => c.state === 'outOfRange')
         .map((c) => c.values);
     expect(outOfRange({ kind: 'number', bounds: { minimum: 2 } }, { set: 5 })).toEqual([{ k: 1 }]);
-    expect(outOfRange({ kind: 'length', bounds: { exclusiveMinimum: 0 } })).toEqual([{ k: -1 }]);
+    expect(outOfRange({ kind: 'length', bounds: { exclusiveMinimum: 0 }, units: [] })).toEqual([
+      { k: -1 },
+    ]);
     expect(outOfRange({ kind: 'number', bounds: { minimum: 10, exclusiveMinimum: 4 } })).toEqual([
       { k: 9 },
     ]);
     expect(outOfRange({ kind: 'number', bounds: { maximum: 9 } })).toEqual([]);
-    expect(outOfRange({ kind: 'length', bounds: {} })).toEqual([]);
+    expect(outOfRange({ kind: 'length', bounds: {}, units: [] })).toEqual([]);
     expect(outOfRange({ kind: 'text' })).toEqual([]);
   });
 

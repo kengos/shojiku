@@ -22,8 +22,8 @@ const LINES = field('textDecoration', { kind: 'composite', name: 'TextDecoration
 const COMBINE = field('textCombineUpright', { kind: 'composite', name: 'TextCombineUpright' });
 const BREAK = field('autoPageBreak', { kind: 'boolean' }, true);
 const COLOUR = field('color', { kind: 'color' }, '#000000');
-const RADIUS = field('borderRadius', { kind: 'length', bounds: {} });
-const SIZE = field('fontSize', { kind: 'length', bounds: {} }, 10);
+const RADIUS = field('borderRadius', { kind: 'length', bounds: {}, units: ['pt'] });
+const SIZE = field('fontSize', { kind: 'length', bounds: {}, units: ['pt'] }, 10);
 const DECORATION = COMPOSITES.get('TextDecoration') as Widget;
 const COMBINED = COMPOSITES.get('TextCombineUpright') as Widget;
 

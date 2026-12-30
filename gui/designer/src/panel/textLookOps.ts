@@ -17,6 +17,7 @@ import type { EffectiveValue } from '../toolbar/effective';
 import { letterSpacingBounds } from './engineBounds';
 import { engineDefault, shapeDefault } from './engineDefaults';
 import { inBounds } from './schema/entries';
+import { stepOf } from './schema/steps';
 
 const SIGNED_NUMERAL = /^-?\d+(?:\.\d+)?$/;
 /** `%` is a parse error on this key — CSS letter-spacing has no percentage. */
@@ -112,10 +113,6 @@ export function steppedOpacity(shown: string, dir: number, unset = unsetOpacity(
   return clamped === base ? null : clamped;
 }
 
-/** A letter-spacing ▲▼ moves by half a point — a whole point is a visible jump
- * at body sizes. */
-const SPACING_STEP_PT = 0.5;
-
 /** One letter-spacing ▲▼ click over the shown value (`unset` when empty),
  * through the same ingress as a typed entry; `null` over a value the stepper
  * cannot move (a relative unit, garbage). */
@@ -126,7 +123,7 @@ export function letterSpacingStepOp(
   dir: number,
   unset = engineDefault('letterSpacing'),
 ): Op | null {
-  const next = stepLength(shown === '' ? unset : shown, dir, SPACING_STEP_PT);
+  const next = stepLength(shown === '' ? unset : shown, dir, stepOf('letterSpacing'));
   return next === null ? null : letterSpacingOp(path, own, String(next));
 }
 

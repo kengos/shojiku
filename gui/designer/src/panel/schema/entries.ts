@@ -1,13 +1,10 @@
-// What a typed entry or a ▲▼ click authors on a numeric field, held to the
-// bounds the catalog states for the key. An entry the field refuses returns
-// `null` and writes nothing (the input then reseeds to the document's value);
-// an empty one returns `undefined`, which removes the key.
+// What a typed entry authors on a numeric field, held to the bounds the catalog
+// states for the key. An entry the field refuses returns `null` and writes
+// nothing (the input then reseeds to the document's value); an empty one
+// returns `undefined`, which removes the key.
 
 import type { FieldBounds } from '@shojiku/designer-core';
-import { isFontRelativeLength, readLength, stepLength } from '../../canvas/lengths';
-
-/** One ▲▼ click moves a length or a number by one (pt for a length). */
-const STEP = 1;
+import { readLength, readRelativeLength } from '../../canvas/lengths';
 
 /** Whether `pt` lies inside the bounds. */
 export function inBounds(pt: number, bounds: FieldBounds): boolean {
@@ -24,24 +21,43 @@ function unsigned(value: number): number {
   return Object.is(value, -0) ? 0 : value;
 }
 
-/** A typed length: a bare numeral authors a number, an absolute length its
- * text; either is refused outside the bounds. An `em` / `rem` length is
- * written as typed; any other text is refused — `%` included: the catalog
- * cannot say which keys take it, and one that does not (`letterSpacing`)
- * fails the whole template at parse. */
-export function lengthEntry(raw: string, bounds: FieldBounds): number | string | null | undefined {
+/** Whether a relative length lies inside the lower bound as far as its sign
+ * tells. How many points it comes to is known at layout only, so a negative one
+ * is refused where every negative length is, and its size is not checked. */
+function signInBounds(value: number, { minimum, exclusiveMinimum }: FieldBounds): boolean {
+  // The number nearest 0 with the sign of `value`.
+  const nearest = Math.sign(value) * Number.MIN_VALUE;
+  return value > 0 || inBounds(nearest, { minimum, exclusiveMinimum });
+}
+
+/** A typed length: a bare numeral authors a number, a length in one of `units`
+ * its text; either is refused outside the bounds, and so is any other text.
+ * `units` are the key's own: a `%` the engine does not take on a key
+ * (`letterSpacing`) fails the whole template at parse. */
+export function lengthEntry(
+  raw: string,
+  bounds: FieldBounds,
+  units: readonly string[],
+): number | string | null | undefined {
   const text = raw.trim();
   if (text === '') {
     return undefined;
   }
-  const length = readLength(text);
-  if (length === null) {
-    return isFontRelativeLength(text) ? text : null;
+  const absolute = readLength(text);
+  if (absolute !== null) {
+    if (!inBounds(absolute.pt, bounds)) {
+      return null;
+    }
+    if (absolute.unit === null) {
+      return unsigned(absolute.pt);
+    }
+    return units.includes(absolute.unit) ? text : null;
   }
-  if (!inBounds(length.pt, bounds)) {
+  const relative = readRelativeLength(text);
+  if (relative === null || !units.includes(relative.unit)) {
     return null;
   }
-  return length.unit === null ? unsigned(length.pt) : text;
+  return signInBounds(relative.value, bounds) ? text : null;
 }
 
 /** A typed number: refused unless finite and inside the bounds. */
@@ -52,21 +68,6 @@ export function numberEntry(raw: string, bounds: FieldBounds): number | null | u
   }
   const value = Number(text);
   return Number.isFinite(value) && inBounds(value, bounds) ? unsigned(value) : null;
-}
-
-/** The value one ▲▼ click in `dir` authors over the shown length or number,
- * keeping its unit; `null` when the shown text cannot be stepped (empty, a
- * relative unit) or the step would leave the bounds. */
-export function steppedMeasure(
-  shown: string,
-  dir: 1 | -1,
-  bounds: FieldBounds,
-): number | string | null {
-  const length = readLength(shown);
-  if (length === null || !inBounds(length.pt + dir * STEP, bounds)) {
-    return null;
-  }
-  return stepLength(shown, dir, STEP);
 }
 
 /** A typed text: empty removes the key, anything else is written as typed. */

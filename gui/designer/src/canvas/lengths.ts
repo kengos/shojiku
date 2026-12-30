@@ -35,14 +35,32 @@ const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|cm|in|pt)?$/;
 const UNIT_DECIMALS: Record<SizeUnit, number> = { mm: 1, cm: 2, in: 2, pt: 1 };
 const NUMBER_DECIMALS = 2;
 
-/** A relative length's unit (`%`, `em`, `rem`), or `null`. A numeral past the
- * length cap is not one: it can overflow to infinity, which the engine refuses
- * at parse, failing the whole template. */
-function relativeUnit(value: string): string | null {
+/** The plain digits of a number the Designer computed, as its fields read a
+ * numeral back. `String` spells a magnitude under 1e-6 or from 1e21 with an
+ * exponent, which no field reads: one too small for plain digits is `'0'`, one
+ * too large, or not finite, is `null`. */
+export function plainNumeral(value: number): string | null {
+  const text = String(value);
+  if (/^-?\d+(?:\.\d+)?$/.test(text)) {
+    return text;
+  }
+  return Math.abs(value) < 1 ? '0' : null;
+}
+
+/** A length relative to something the layout knows (`50%`, `2em`, `1.5rem`). */
+export interface RelativeLength {
+  readonly value: number;
+  readonly unit: string;
+}
+
+/** Read a relative length; `null` for anything else. A numeral past the length
+ * cap is not one: it can overflow to infinity, which the engine refuses at
+ * parse, failing the whole template. */
+export function readRelativeLength(value: string): RelativeLength | null {
   const trimmed = value.trim();
   const match =
-    trimmed.length <= MAX_LENGTH_CHARS ? /^-?\d+(?:\.\d+)?(%|r?em)$/.exec(trimmed) : null;
-  return match === null ? null : match[1];
+    trimmed.length <= MAX_LENGTH_CHARS ? /^(-?\d+(?:\.\d+)?)(%|r?em)$/.exec(trimmed) : null;
+  return match === null ? null : { value: Number(match[1]), unit: match[2] };
 }
 
 /** Whether a value is a RELATIVE length (`100%`, `2em`, `1.5rem`) — legal wire
@@ -51,15 +69,7 @@ function relativeUnit(value: string): string | null {
  * empty field and of garbage (`auto`, `12 mm`, a typo), and telling THOSE
  * authors their value is a percent or em is a lie about their own document. */
 export function isRelativeLength(value: string): boolean {
-  return relativeUnit(value) !== null;
-}
-
-/** Whether a value is a font-relative length (`2em`, `1.5rem`) — the relative
- * form every length key takes, where `%` is not (`letterSpacing` refuses it at
- * parse). */
-export function isFontRelativeLength(value: string): boolean {
-  const unit = relativeUnit(value);
-  return unit !== null && unit !== '%';
+  return readRelativeLength(value) !== null;
 }
 
 /** Read an authored `box` length value: a finite number is pt; a string must
@@ -90,23 +100,21 @@ export function readLength(value: unknown): AuthoredLength | null {
 
 /** Format a pt value in the authored form: a rounded plain number when
  * `unit` is null, else a `"<numeral><unit>"` string at the unit's fixed
- * precision (trailing zeros trimmed, `-0` normalized). `null` when the value
- * is not finite — a hostile delta must not reach an op. */
+ * precision (trailing zeros trimmed, `-0` normalized). `null` when the numeral,
+ * in that unit, is not finite or too large for plain digits (`plainNumeral`) — a
+ * hostile delta must not reach an op. */
 export function formatLength(pt: number, unit: SizeUnit | null): number | string | null {
-  if (!Number.isFinite(pt)) {
+  const numeral = unit === null ? pt : pt / unitToPt(1, unit);
+  if (plainNumeral(numeral) === null) {
     return null;
   }
   if (unit === null) {
     const factor = 10 ** NUMBER_DECIMALS;
     const rounded = Math.round(pt * factor) / factor;
-    // Math.round of a huge value stays finite, but the multiply can overflow.
-    if (!Number.isFinite(rounded)) {
-      return null;
-    }
     return Object.is(rounded, -0) ? 0 : rounded;
   }
   // Every unit keeps ≥1 decimal, so toFixed always emits a dot to trim from.
-  const fixed = (pt / unitToPt(1, unit)).toFixed(UNIT_DECIMALS[unit]);
+  const fixed = numeral.toFixed(UNIT_DECIMALS[unit]);
   let cleaned = fixed.replace(/\.?0+$/, '');
   if (cleaned === '-0' || cleaned === '') {
     cleaned = '0';
@@ -128,7 +136,7 @@ export function snapLength(pt: number, step: number): number {
  * The step is NOT re-snapped to the grid, so `↑` then `↓` round-trips exactly
  * (nudge reversibility — an off-grid value keeps its offset). Returns `null`
  * when the current value is not a readable absolute length/number (relative
- * units, empty, garbage) or the stepped value overflows to non-finite — the
+ * units, empty, garbage) or `formatLength` refuses the stepped value — the
  * caller then dispatches nothing. */
 export function stepLength(current: string, dir: number, step: number): number | string | null {
   const base = readLength(current);

@@ -13,7 +13,11 @@ function field(key: string, spec: CatalogField['spec'], required = false): Catal
   return { key, spec, capability: undefined, required, initial: undefined };
 }
 
-const SPACING = field('letterSpacing', { kind: 'length', bounds: { maximum: 1000 } });
+const SPACING = field('letterSpacing', {
+  kind: 'length',
+  bounds: { maximum: 1000 },
+  units: ['pt'],
+});
 const OPACITY = field('opacity', { kind: 'percent' });
 const WEIGHT = field('fontWeight', { kind: 'enum', values: ['normal', 'bold'] });
 const KEY = field('key', { kind: 'text' }, true);

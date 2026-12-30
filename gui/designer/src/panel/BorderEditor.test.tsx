@@ -380,6 +380,32 @@ describe('BorderEditor — patterned styles and corner radius', () => {
     expect(doc()).not.toContain('borderRadius: -');
   });
 
+  it('keeps the decimals of the radius it steps, and undoes the step in one', () => {
+    const source = `sections:
+  body:
+    type: flow
+    items:
+      - { type: rect, box: { w: 50, h: 20 }, style: { borderRadius: 2.25 } }
+`;
+    render(<Harness source={source} capabilities={['style.border', 'style.borderRadius']} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Corner radius' }));
+    expect(doc()).toBe(source.replace('2.25', '3.25'));
+    fireEvent.click(screen.getByTestId('undo'));
+    expect(doc()).toBe(source);
+  });
+
+  it('steps a radius with the noise of a computed number down to 0', () => {
+    const source = `sections:
+  body:
+    type: flow
+    items:
+      - { type: rect, box: { w: 50, h: 20 }, style: { borderRadius: 1.0000000000000002 } }
+`;
+    render(<Harness source={source} capabilities={['style.border', 'style.borderRadius']} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Corner radius' }));
+    expect(doc()).toBe(source.replace('1.0000000000000002', '0'));
+  });
+
   it('cannot step a value carrying a unit, so the unit is never invented away', () => {
     const pill = `sections:
   body:

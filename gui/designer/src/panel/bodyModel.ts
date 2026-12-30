@@ -80,7 +80,7 @@ export interface AbsoluteLoss {
    * item on its one page, so they would land on top of page 1. */
   readonly pastFirstPage: number;
   /** Children the preview did not draw (hidden under the sample data), a line
-   * whose endpoints cannot be rebased, or a position that is not finite — kept,
+   * whose endpoints cannot be rebased, or a position that cannot be written — kept,
    * at the top of page 1. */
   readonly unplaced: number;
   /** Children that start on page 1 and continue after it — cut at page 1. */
@@ -95,7 +95,7 @@ export type AbsolutePlan = { readonly ops: Op[]; readonly loss: AbsoluteLoss };
 
 /** The `box.x`/`box.y` that keep a boxed child at `box` (page coordinates;
  * `top`/`left` the margin origin), less the child's own margin, or `null` when
- * a position is not finite. */
+ * `formatLength` refuses a position. */
 function boxPinOps(
   read: ReadFn,
   path: string,

@@ -108,7 +108,7 @@ describe('a measure key', () => {
     const number = field('lineHeight', { kind: 'number', bounds: {} }, 1.2);
     render(<LiveHost source={src} fields={[number]} context={{ unset: 'initial' }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Increase Line height' }));
-    expect(doc()).toContain('lineHeight: 2.2');
+    expect(doc()).toContain('lineHeight: 1.3');
     fireEvent.blur(screen.getByLabelText('Line height'), { target: { value: '-0' } });
     expect(doc()).toContain('lineHeight: 0\n');
   });
@@ -209,7 +209,7 @@ describe('the place of the control', () => {
       { kind: 'ref', ref: 'style' },
       { kind: 'text' },
       { kind: 'enum', values: ['a'] },
-      { kind: 'length', bounds: {} },
+      { kind: 'length', bounds: {}, units: ['pt'] },
       { kind: 'number', bounds: {} },
       { kind: 'percent' },
       { kind: 'color' },

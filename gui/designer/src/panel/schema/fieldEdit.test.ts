@@ -1,9 +1,9 @@
 // The catalog section's value reads and entry rules: what an edited object
 // holds, whether an edit changes it, the op a live host makes of one, and what
-// a typed or stepped numeric entry authors under the catalog's bounds.
+// a typed numeric entry authors under the catalog's bounds.
 
 import { describe, expect, it } from 'vitest';
-import { inBounds, lengthEntry, numberEntry, steppedMeasure, textEntry } from './entries';
+import { inBounds, lengthEntry, numberEntry, textEntry } from './entries';
 import { fieldEditOp, isSet, sameValue, scalarText, setCount, valueAt } from './fieldEdit';
 
 describe('the edited object', () => {
@@ -70,6 +70,9 @@ describe('fieldEditOp', () => {
 
 describe('numeric entries', () => {
   const bounds = { minimum: 0, maximum: 1000 };
+  /** The units most lengths take, and those of a letter spacing. */
+  const LENGTH = ['pt', 'mm', 'cm', 'in', 'em', 'rem', '%'];
+  const SPACING = ['pt', 'mm', 'cm', 'in', 'em', 'rem'];
 
   it('holds a value to every bound the catalog states', () => {
     expect(inBounds(0, bounds)).toBe(true);
@@ -81,15 +84,38 @@ describe('numeric entries', () => {
   });
 
   it('authors a bare length as a number, a unit length as typed, and refuses one out of bounds', () => {
-    expect(lengthEntry('  ', bounds)).toBeUndefined();
-    expect(lengthEntry(' 12 ', bounds)).toBe(12);
-    expect(lengthEntry('3mm', bounds)).toBe('3mm');
-    expect(lengthEntry('-1', bounds)).toBeNull();
-    expect(lengthEntry('40cm', bounds)).toBeNull();
-    // A font-relative unit is passed on; `%` is refused, since not every
-    // length key takes it.
-    expect(lengthEntry('2rem', bounds)).toBe('2rem');
-    expect(lengthEntry('50%', bounds)).toBeNull();
+    expect(lengthEntry('  ', bounds, LENGTH)).toBeUndefined();
+    expect(lengthEntry(' 12 ', bounds, LENGTH)).toBe(12);
+    expect(lengthEntry('-0', bounds, LENGTH)).toBe(0);
+    expect(lengthEntry('3mm', bounds, LENGTH)).toBe('3mm');
+    expect(lengthEntry('-1', bounds, LENGTH)).toBeNull();
+    expect(lengthEntry('40cm', bounds, LENGTH)).toBeNull();
+    expect(lengthEntry('abc', bounds, LENGTH)).toBeNull();
+    expect(lengthEntry('auto', bounds, LENGTH)).toBeNull();
+  });
+
+  it('takes a unit only where the key lists it, and a bare number everywhere', () => {
+    expect(lengthEntry(' 50% ', bounds, LENGTH)).toBe('50%');
+    expect(lengthEntry('50%', bounds, SPACING)).toBeNull();
+    expect(lengthEntry('2rem', bounds, SPACING)).toBe('2rem');
+    expect(lengthEntry('2em', bounds, ['pt'])).toBeNull();
+    expect(lengthEntry('3mm', bounds, ['pt'])).toBeNull();
+    expect(lengthEntry('3', bounds, [])).toBe(3);
+  });
+
+  it('holds a relative length to the lower bound by its sign alone, and to no upper bound', () => {
+    expect(lengthEntry('-5%', bounds, LENGTH)).toBeNull();
+    expect(lengthEntry('-2em', bounds, LENGTH)).toBeNull();
+    expect(lengthEntry('0em', bounds, LENGTH)).toBe('0em');
+    expect(lengthEntry('2000%', bounds, LENGTH)).toBe('2000%');
+    expect(lengthEntry('0em', { exclusiveMinimum: 0 }, LENGTH)).toBeNull();
+    expect(lengthEntry('-2em', { exclusiveMinimum: 0 }, LENGTH)).toBeNull();
+    expect(lengthEntry('0.1em', { exclusiveMinimum: 0 }, LENGTH)).toBe('0.1em');
+    expect(lengthEntry('0em', { minimum: 5 }, LENGTH)).toBeNull();
+    expect(lengthEntry('1em', { minimum: 5 }, LENGTH)).toBe('1em');
+    expect(lengthEntry('-5%', { minimum: -1000000 }, LENGTH)).toBe('-5%');
+    expect(lengthEntry('-2000em', { minimum: -1000 }, LENGTH)).toBe('-2000em');
+    expect(lengthEntry('-2em', {}, LENGTH)).toBe('-2em');
   });
 
   it('authors a finite number within bounds and refuses anything else', () => {
@@ -97,15 +123,6 @@ describe('numeric entries', () => {
     expect(numberEntry('1.5', bounds)).toBe(1.5);
     expect(numberEntry('abc', bounds)).toBeNull();
     expect(numberEntry('2000', bounds)).toBeNull();
-  });
-
-  it('steps by one, keeping the unit, and not past a bound or over an unsteppable value', () => {
-    expect(steppedMeasure('12', 1, bounds)).toBe(13);
-    expect(steppedMeasure('2mm', -1, bounds)).toBe('1.6mm');
-    expect(steppedMeasure('0', -1, bounds)).toBeNull();
-    expect(steppedMeasure('1000', 1, bounds)).toBeNull();
-    expect(steppedMeasure('', 1, bounds)).toBeNull();
-    expect(steppedMeasure('50%', 1, bounds)).toBeNull();
   });
 
   it('removes the key for an empty text and keeps any other text as typed', () => {

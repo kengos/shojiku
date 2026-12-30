@@ -14,7 +14,7 @@
 // an endpoint that is not anchored.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import { stepLength } from '../canvas/lengths';
+import { plainNumeral, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import type { LineEnd } from './linePoints';
@@ -44,10 +44,6 @@ export interface LineOffsetView {
 }
 
 const MAX_NUMERAL_CHARS = 32;
-// At 1e21 `String(n)` switches to exponent form, which this field could
-// neither step nor show back as typed — and the engine drops anything past
-// ±1e6 anyway, so nothing that large is a shift anyone means.
-const MAX_MAGNITUDE = 1e21;
 // A plain decimal numeral: no unit, no exponent, no leading `+`.
 const NUMERAL_RE = /^-?\d+(?:\.\d+)?$/;
 
@@ -136,7 +132,7 @@ export function lineOffsetOps(
   }
   // The regex admits only a plain numeral of ≤32 chars, so `Number` is finite.
   const value = Number(text);
-  if (Math.abs(value) >= MAX_MAGNITUDE) {
+  if (plainNumeral(value) === null) {
     return [];
   }
   const write: Op = { op: 'setScalar', path, keys: [...offsetKeys, axis], value };
