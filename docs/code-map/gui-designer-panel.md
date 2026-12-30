@@ -2506,7 +2506,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `isHexColor` draws) and
   checkbox (`CheckInput`);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
-  `pt` badge + `stepper.unitHint` and number, both encoded under the
+  `pt` badge + `stepper.unitHint` and number, with the `pt` badge and no
+  hint where its `unit` is `pt`, both encoded under the
   catalog's bounds, an unset one stepping from its placeholder, else the
   catalog initial, else 0, and from the lower bound where that is higher
   (`schema/measureStep.ts`: a bound of 0 keeps the start's unit); an empty length or

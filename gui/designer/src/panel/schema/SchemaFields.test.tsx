@@ -300,6 +300,15 @@ describe('the ▲▼ of an empty field', () => {
     expect(screen.getByText('%')).toBeTruthy();
   });
 
+  it('show pt on a number of points, and offer no other unit', () => {
+    const src = source();
+    render(<LiveHost source={src} fields={fields('borderWidth')} />);
+    expect(screen.getByText('pt')).toBeTruthy();
+    expect(screen.queryByText(/mm/)).toBeNull();
+    blur('Border width', '2mm');
+    expect(doc()).toBe(src);
+  });
+
   it('show no unit on a plain number', () => {
     render(<LiveHost source={source()} fields={fields('lineHeight')} />);
     expect(screen.queryByText('pt')).toBeNull();

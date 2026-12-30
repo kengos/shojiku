@@ -153,6 +153,9 @@ platform binaries.
   `%`, `em` and `rem` in a custom page size, and `null` at `letterSpacing`.
   The engine has always refused to read these; the schema leaves out what the
   engine refuses, and every template is laid out as before.
+- **The Designer shows `pt` beside a border width in a named style's other
+  settings.** The field took a number of points before as well; it now says
+  so, as the length fields do.
 - **The Designer sets a character grid's alignment and tate-chu-yoko.** A
   `char_grid` now offers Text alignment (`textAlign`), which moves a partly
   filled line toward its end — named top, middle and bottom when the grid is

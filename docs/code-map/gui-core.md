@@ -284,7 +284,9 @@ files and `e2e/` excluded, with NO waiver list.
     / `text` / `sides` / `composite` / `map` / `opaque`). Only shape and
     markers decide, never a key name: `color` / `percent` from
     `x-shojiku-value-kind` (`color` / `fraction`; BorderColor carries it on
-    its scalar arm and each side, not the union), `ref` from
+    its scalar arm and each side, not the union), a `number`'s `unit: 'pt'`
+    from the same keyword's `points` (the shape `Points`, reached by `$ref`;
+    any other number has no `unit`), `ref` from
     `x-shojiku-ref`, `length` from `x-shojiku-units` (on `Length`,
     `SpacingLength` and `PageLength`, never their names), `sides` from a
     `oneOf [scalar, top/right/bottom/left object]` (its `scalar` = the

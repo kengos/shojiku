@@ -127,6 +127,35 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(def('LineStyle').properties.width).kind).toBe('number');
   });
 
+  it('reads a number of points with its unit, and any other number without one', () => {
+    const points = (bounds: object) => ({ kind: 'number', bounds, unit: 'pt' });
+    const open = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
+    expect(spec(def('Points'))).toEqual(points(open));
+    expect(spec(def('Band').properties.height)).toEqual(points(open));
+    expect(spec(def('AnchorOffset').properties.x)).toEqual(points(open));
+    expect(spec(def('AnchorOffset').properties.y)).toEqual(points(open));
+    expect(spec(itemBranch('table')?.properties.cellPadding as CatalogNode)).toEqual(points(open));
+    expect(spec(def('LineStyle').properties.width)).toEqual(
+      points({ minimum: 0, exclusiveMinimum: undefined, maximum: 1000 }),
+    );
+    expect(spec(styleNode('lineHeight'))).not.toHaveProperty('unit');
+    expect(spec(def('OptBox').properties.flexGrow)).not.toHaveProperty('unit');
+    expect(spec({ type: 'number', 'x-shojiku-value-kind': 'nope' })).not.toHaveProperty('unit');
+  });
+
+  it('reads padding and a page margin as sides of points, and a margin as before', () => {
+    const open = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
+    const inset = { kind: 'sides', scalar: { kind: 'number', bounds: open, unit: 'pt' } };
+    expect(spec(def('OptBox').properties.padding)).toEqual(inset);
+    expect(spec(def('PageSpec').properties.margin)).toEqual(inset);
+    // A side is a choice of a length and null, and reads as the length.
+    const sides = def('InsetSpec').oneOf?.[1].properties;
+    expect(sides?.top.anyOf).toEqual([{ $ref: '#/$defs/Length' }, { type: 'null' }]);
+    expect(spec(sides?.top as CatalogNode)).toEqual({ kind: 'length', bounds: open });
+    // A margin's map is a shape of its own, which no field edits.
+    expect(spec(def('OptBox').properties.margin)).toEqual({ kind: 'opaque' });
+  });
+
   it('reads each side of a custom page size as a length', () => {
     const size = def('PageSize').oneOf?.[1].properties;
     expect(spec(size?.w as CatalogNode)).toEqual({
@@ -174,6 +203,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
       scalar: {
         kind: 'number',
         bounds: { minimum: 0, exclusiveMinimum: undefined, maximum: 1000 },
+        unit: 'pt',
       },
     });
   });

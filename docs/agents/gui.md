@@ -363,7 +363,9 @@ definitions
   that names the style, the container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.
   The ▲▼ of a length or a number start at the value the row shows, else at the
-  engine's initial value, else at 0. A choice the engine does not support is left
+  engine's initial value, else at 0. A number the catalog marks as points shows
+  `pt` as a length does, without the hint that offers another unit, since it
+  takes none. A choice the engine does not support is left
   out, unless the file already has it. A key without a label shows its own name,
   and a choice without a word its spelling, so a key the engine adds works before
   it is worded; the gallery page lists what is still to be worded. No test fails
