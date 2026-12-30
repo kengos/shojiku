@@ -2,7 +2,7 @@
 // of the catalog. Beside the shapes, the places that start a style key somewhere
 // other than its value in the key's shape (`surfaceInitial`).
 
-import { defs, itemBranch, ownEntry } from './defs';
+import { itemBranch, ownEntry } from './defs';
 import { keyNode } from './keyNode';
 import { type StyleSurface, styleShape, surfaceNodes } from './styleSurface';
 
@@ -37,16 +37,4 @@ export function surfaceInitial(surface: StyleSurface, key: string): unknown {
  * `Style`'s. */
 export function itemStyleInitial(type: string, key: string): unknown {
   return surfaceInitial({ kind: 'itemStyle', type }, key);
-}
-
-/** The value a key of a `line`'s own `style:` shape takes when nothing authors
- * it; `undefined` for a key the shape does not have. */
-export function lineStyleInitial(key: string): unknown {
-  return keyInitial('LineStyle', key);
-}
-
-/** Where a text item's circled `mark:` starts a style key somewhere other than
- * its root initial value (its 1 pt outline). */
-export function textMarkInitialOverrides(): Readonly<Record<string, unknown>> {
-  return defs().TextMark['x-shojiku-initial-overrides'];
 }

@@ -1,31 +1,14 @@
-// How the engine reads a UNIFORM border — the rule shared by every surface that
-// strokes one closed path instead of four bands: a `char_grid`'s cell ruling and
-// the two form marks' outlines (`ellipse`, `checkbox`), which all resolve through
-// `Ctx::shape_paint` / `push_grid_rects` rather than through `push_decoration`.
-//
-// The two surfaces reach that rule through DIFFERENT engine code, so read both
-// before changing anything here:
-//
-//   * `engine/layout/src/engine/char_grid.rs` states it literally — the width is
-//     `bw.uniform().unwrap_or_else(|| bw.sides()[0])` (:196) and `authored()`
-//     (:230) walks `styleNames`, then the item's own style, and NOTHING below.
-//   * `engine/layout/src/engine/marks.rs`'s `shape_paint` (:173-219) quotes
-//     neither: it takes `computed.border_widths[0]` off
-//     `resolve_style(names, inline)` and keeps a separate `authored` presence
-//     flag over the `MAX_STYLE_NAMES` window.
-//
-// They agree, for two independent reasons worth writing down rather than
-// re-deriving: `ComputedStyle::overlaid` replaces `border_width` WHOLESALE
-// (`style.rs:212`, `self.border_widths = v.sides()`), so a later layer never
-// merges into an earlier one side-wise; and `ComputedStyle::base` resets
-// `backgroundColor`/`borderWidth`/`borderColor` as NON-inherited
-// (`style.rs:144-164`), so there is nothing below the named styles to fall to.
+// How the engine reads the border of a `char_grid`, whose ruling is one line
+// drawn many times and not the four sides of a box
+// (`engine/layout/src/engine/char_grid.rs`): the width is the one value, or the
+// TOP side of a value by side, and `styleNames` and the item's own style are all
+// that is searched.
 //
 // Both facts are load-bearing for what a control may author:
 //
 //   * a per-side MAP silently collapses to its TOP side. Reading through the
 //     generic cascade instead would flatten a map to unset and report a set
-//     stroke as blank.
+//     ruling as blank.
 //   * the resolution is by key PRESENCE, not by whether a value happens to
 //     display as something: an item authoring `borderWidth: { bottom: 1 }` over
 //     a style's `borderWidth: 2` strokes at ZERO (the top side is unset), while
@@ -33,10 +16,9 @@
 //     contradicting the canvas beside it. A key with nothing after it is not
 //     present.
 //
-// The DEFAULT an absent key means differs per surface (0.5pt for a grid ruling,
-// 1pt for a form mark), so it is not decided here — each caller states its own.
-// So does the `MAX_STYLE_NAMES` (16) window: `resolveUniform` applies none, so
-// "later name wins" is really "later of however many the engine reads".
+// What an absent key means is not decided here: the caller states it. Nor is the
+// `MAX_STYLE_NAMES` (16) window: `resolveUniform` applies none, so "later name
+// wins" is really "later of however many the engine reads".
 
 import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { record } from '../wire/record';

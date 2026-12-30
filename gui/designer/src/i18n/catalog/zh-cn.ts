@@ -410,8 +410,6 @@ export const zhCn: LanguageCatalog = {
     'panel.mark.tickValue': '值为此时勾选',
     'panel.mark.conflict': '此项同时设置了勾选和数据绑定。数据优先；请清除其中一个。',
     'panel.mark.documentScope': '读取的是顶层字段，而非本行。',
-    'panel.field.shapeStroke': '轮廓',
-    'panel.shape.widthFromStyle': '宽度来自样式「{name}」。',
     'panel.ellipse.circle': '圈住某个元素',
     'panel.ellipse.circling': '圈住',
     'panel.ellipse.pickItem': '选择元素…',

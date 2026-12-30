@@ -15,9 +15,7 @@ export type { CompositeNames } from './catalog/fieldSpec';
 export {
   itemStyleInitial,
   keyInitial,
-  lineStyleInitial,
   surfaceInitial,
-  textMarkInitialOverrides,
 } from './catalog/initials';
 export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
 export { keyBounds, keyLimit, maxCells } from './catalog/limits';

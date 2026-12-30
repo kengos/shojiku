@@ -5,15 +5,9 @@
 
 import { type FieldBounds, keyBounds, keyLimit, maxCells } from '@shojiku/designer-core';
 
-/** The range of a `borderWidth`: a box's border, a form mark's outline and a
- * char_grid's ruling. */
+/** The range of a `borderWidth`: a box's border and a char_grid's ruling. */
 export function borderWidthBounds(): FieldBounds {
   return keyBounds('Style', 'borderWidth');
-}
-
-/** The range of a `line`'s own `style.width`. */
-export function lineWidthBounds(): FieldBounds {
-  return keyBounds('LineStyle', 'width');
 }
 
 /** The range of `letterSpacing`. */

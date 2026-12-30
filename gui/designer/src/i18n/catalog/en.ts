@@ -464,8 +464,6 @@ export const en: LanguageCatalog = {
     'panel.mark.tickValue': 'Ticked when the value is',
     'panel.mark.conflict': 'This item sets a tick AND binds one. The data wins; clear one of them.',
     'panel.mark.documentScope': 'Reads a top-level field, not this row.',
-    'panel.field.shapeStroke': 'Outline',
-    'panel.shape.widthFromStyle': 'Width comes from the style “{name}”.',
     'panel.ellipse.circle': 'Circle an item',
     'panel.ellipse.circling': 'Circling',
     'panel.ellipse.pickItem': 'Choose an item…',

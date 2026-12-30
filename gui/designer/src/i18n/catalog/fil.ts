@@ -236,8 +236,6 @@ export const fil: LanguageCatalog = {
     'panel.mark.conflict':
       'May tsek AT may datos ang item na ito. Mananaig ang datos; alisin ang isa.',
     'panel.mark.documentScope': 'Nagbabasa ng field sa itaas na antas, hindi ng hilerang ito.',
-    'panel.field.shapeStroke': 'Balangkas',
-    'panel.shape.widthFromStyle': 'Ang kapal ay mula sa estilong “{name}”.',
     'panel.ellipse.circle': 'Bilugan ang isang item',
     'panel.ellipse.circling': 'Binibilugan',
     'panel.ellipse.pickItem': 'Pumili ng item…',

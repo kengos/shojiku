@@ -221,8 +221,6 @@ export const hi: LanguageCatalog = {
     'panel.mark.tickValue': 'इस मान पर निशान लगेगा',
     'panel.mark.conflict': 'इस आइटम में निशान और डेटा दोनों सेट हैं। डेटा प्रभावी होगा; किसी एक को हटाएँ।',
     'panel.mark.documentScope': 'यह इस पंक्ति का नहीं, शीर्ष-स्तर का फ़ील्ड पढ़ता है।',
-    'panel.field.shapeStroke': 'रूपरेखा',
-    'panel.shape.widthFromStyle': 'चौड़ाई शैली “{name}” से आ रही है।',
     'panel.ellipse.circle': 'किसी आइटम को घेरें',
     'panel.ellipse.circling': 'घेर रहा है',
     'panel.ellipse.pickItem': 'आइटम चुनें…',

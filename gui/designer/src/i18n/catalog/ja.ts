@@ -484,8 +484,6 @@ export const ja: LanguageCatalog = {
     'panel.mark.conflict':
       'チェックとデータの両方が設定されています。データが優先されます。どちらかを消してください。',
     'panel.mark.documentScope': 'この行ではなく、最上位の項目を読みます。',
-    'panel.field.shapeStroke': '輪郭',
-    'panel.shape.widthFromStyle': '太さはスタイル「{name}」から来ています。',
     'panel.ellipse.circle': '要素を囲む',
     'panel.ellipse.circling': '囲む要素',
     'panel.ellipse.pickItem': '要素を選ぶ…',
