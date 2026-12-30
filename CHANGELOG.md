@@ -96,6 +96,12 @@ platform binaries.
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. No CLI flag,
   request key or SDK option sets it yet.
+- **Rust: `shojiku_authoring::fs::read_source` reads the file of a template,
+  definitions or params (`Input`) no further than its limit in
+  `InputLimits`.** `Pipes` says whether a pipe is read, and `SourceError` is an
+  I/O error or the `CoreError` the parse gives for the size.
+  `shojiku_core::CoreError::too_large` makes that error for a host that
+  compares a size before it reads.
 - **Rust: a table of limits is a type a host can write.**
   `shojiku_core::limit` has the row type `LimitSpec` (built with
   `LimitSpec::new`, read with `value`), the trait `Table` (`set`, `has`) and
@@ -247,6 +253,24 @@ platform binaries.
 
 ### Changed
 
+- **The CLI and the MCP server read a template, definitions or params file
+  only up to its size limit (16 MiB).** A larger file is refused by the size
+  the file system records, without being read, with the text the CLI gave before. A
+  pipe is still read by the CLI (`--params /dev/stdin`, `--params <(…)`), and
+  no further than the limit; the refusal then says "the input is over the
+  16777216-byte input cap", without a size.
+  - A file that is over the limit and not UTF-8 is refused for its size.
+  - A size over the limit is reported before a syntax error in another of the
+    documents, and before a file read after it that is missing or unreadable
+    (the order is definitions, template, params).
+  - In the CLI, the error of a file that is not UTF-8 names the byte, such as
+    "invalid utf-8 sequence of 1 bytes from index 4", where it said "stream
+    did not contain valid UTF-8".
+  - In the MCP server, a file over the limit is a `parse_error` diagnostic, as
+    an inline document the engine refuses is, where it was a "failed to read"
+    message. `validate` answers it with `isError: false`, `format_catalog`
+    with the catalog of the locale, and `inspect_layout` and `render_preview`
+    with `isError: true`.
 - **A named style's other settings refuse a corner radius over 1,000,000 pt**,
   the most the key catalog now states for a length. A style that already has
   one shows it as a value that can't be changed here, with a × that removes
@@ -721,7 +745,8 @@ platform binaries.
   `&InputLimits::default()` for the limits of before.
   `load_template`, which reads a template alone, and `shojiku_core::Input`,
   which names one of the three documents (`InputLimits::bytes` gives its size
-  limit), are new.
+  limit), are new. So is `parse_failure`: a `CoreError` as the diagnostics
+  `validate_strings` answers with.
 - **Rust: `PngOptions`, `LayoutInput`, `PrepareCtx` and `Prepared` each have a
   new field, `limits`.** Code that builds one with a struct literal no longer compiles.
   `shojiku_render_png::PngOptions { scale }` becomes

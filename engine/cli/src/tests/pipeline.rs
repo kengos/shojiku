@@ -280,6 +280,24 @@ fn missing_file_is_io_error() {
 }
 
 #[test]
+fn each_missing_file_of_a_render_is_an_io_error_with_its_path() {
+    let missing = PathBuf::from("/no/such/file");
+    let edits: [fn(&mut RenderishArgs, PathBuf); 3] = [
+        |common, path| common.definitions = Some(path),
+        |common, path| common.templates = path,
+        |common, path| common.params = path,
+    ];
+    for edit in edits {
+        let mut args = example_preview_args();
+        edit(&mut args.common, missing.clone());
+        let Err(CliError::Io { path, .. }) = run_preview(&args) else {
+            panic!("expected an I/O error");
+        };
+        assert_eq!(path, missing);
+    }
+}
+
+#[test]
 fn preview_propagates_render_errors() {
     let mut args = example_preview_args();
     args.scale = 0.0;

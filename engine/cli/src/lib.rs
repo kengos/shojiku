@@ -60,6 +60,7 @@ mod font;
 mod formats;
 mod report;
 mod sign;
+mod source;
 #[cfg(test)]
 mod tests;
 mod verify;

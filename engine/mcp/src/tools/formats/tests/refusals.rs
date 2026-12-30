@@ -163,3 +163,25 @@ fn an_unloadable_locale_wins_over_an_unparseable_template() {
         "the parse diagnostic cannot ride a failure: {message}"
     );
 }
+
+#[test]
+fn a_template_file_over_its_size_limit_leaves_the_catalog_of_the_locale() {
+    let (plain, _) = ok_call(json!({ "lang": "ja-JP" }));
+    let path = crate::test_support::oversize_file("formats-over");
+    let (catalog, items) = ok_call(json!({ "lang": "ja-JP", "templatePath": path }));
+    std::fs::remove_file(path).expect("cleanup");
+    assert_eq!(catalog, plain);
+    crate::test_support::assert_too_large(json!({ "items": items }), "template");
+}
+
+#[test]
+fn a_template_file_that_cannot_be_read_fails_with_its_path() {
+    let result = call_tool("format_catalog", json!({ "templatePath": "/no/such.yml" }))
+        .expect("an in-band failure");
+    assert_eq!(result["isError"], true);
+    let message = content(&result)[0]["text"].as_str().expect("text");
+    assert!(
+        message.starts_with("failed to read /no/such.yml: "),
+        "{message}"
+    );
+}

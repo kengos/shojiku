@@ -13,6 +13,7 @@ mod formats;
 mod outputs;
 mod report;
 mod sign;
+mod sources;
 mod validate;
 mod verify;
 

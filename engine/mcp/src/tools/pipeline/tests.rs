@@ -2,7 +2,10 @@
 //! gate order.
 
 use super::*;
-use crate::test_support::{examples_dir, path_arg, read_example, server_args, temp_file};
+use crate::test_support::{
+    assert_too_large, call_tool, content, examples_dir, oversize_file, path_arg, read_example,
+    server_args, temp_file, text_json,
+};
 use serde_json::json;
 use shojiku_diagnostics::{Diagnostics, Severity};
 use std::path::PathBuf;
@@ -279,4 +282,43 @@ fn a_denied_item_is_refused_even_under_the_open_default() {
     arguments["denyDynamicImage"] = json!(["verification_qr"]);
     let diags = diagnostics_of(prepare_failure(&server_args(), &arguments));
     assert!(diags.iter().any(|d| d.code == "dynamic_image_denied"));
+}
+
+#[test]
+fn a_file_over_its_size_limit_fails_with_its_diagnostic() {
+    let template = temp_file("pipe-over-good.yml", "sections: {}\n");
+    let params = temp_file("pipe-over-good.json", "{}");
+    let big = oversize_file("pipe-over-big");
+    for (what, arguments) in [
+        (
+            "template",
+            json!({ "templatePath": big, "paramsPath": params }),
+        ),
+        (
+            "params",
+            json!({ "templatePath": template, "paramsPath": big }),
+        ),
+        (
+            "definitions",
+            json!({ "templatePath": template, "paramsPath": params, "definitionsPath": big }),
+        ),
+    ] {
+        let diags = diagnostics_of(prepare_failure(&server_args(), &arguments));
+        assert_too_large(serde_json::to_value(&diags).expect("json"), what);
+    }
+    std::fs::remove_file(big).expect("cleanup");
+}
+
+#[test]
+fn the_tools_answer_a_file_over_its_size_limit_as_an_error_with_its_diagnostic() {
+    let big = oversize_file("tools-over-big");
+    for tool in ["inspect_layout", "render_preview"] {
+        let arguments = json!({ "templatePath": big, "params": "{}" });
+        let result = call_tool(tool, arguments).expect("an in-band failure");
+        assert_eq!(result["isError"], true, "{tool}");
+        let parts = content(&result);
+        assert_eq!(parts.len(), 1, "{tool}");
+        assert_too_large(text_json(&parts[0]), "template");
+    }
+    std::fs::remove_file(big).expect("cleanup");
 }

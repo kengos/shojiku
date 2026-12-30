@@ -1,5 +1,6 @@
 //! The crate error type for parsing untrusted input artifacts.
 
+use crate::limits::Input;
 use crate::parse::locate::ItemFault;
 use crate::yaml::YamlError;
 use docdefs::{Limit, Reason, internal};
@@ -184,6 +185,24 @@ impl CoreError {
             line: 0,
             column: 0,
             message: err.message,
+        }
+    }
+
+    /// The refusal of `input` for its size, over `most` bytes, by a host that
+    /// compared the size of a file before it read it. It is the error the
+    /// parse of the whole text gives. `given` is `None` for a stream that was
+    /// not read to its end.
+    pub fn too_large(input: Input, given: Option<usize>, most: usize) -> Self {
+        let is = given.map_or_else(|| "is".to_string(), |bytes| format!("is {bytes} bytes,"));
+        CoreError::OverLimit {
+            what: input.what(),
+            limit: Limit::InputBytes,
+            most,
+            given,
+            path: None,
+            line: 0,
+            column: 0,
+            message: format!("the input {is} over the {most}-byte input cap").into(),
         }
     }
 

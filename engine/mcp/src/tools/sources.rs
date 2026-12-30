@@ -7,7 +7,8 @@
 use super::pipeline::{ToolFailure, opt_string};
 use crate::rpc::{INVALID_PARAMS, clip};
 use serde_json::Value;
-use shojiku_formatter::read_pack_file;
+use shojiku_authoring::fs::{Pipes, SourceError, read_source};
+use shojiku_authoring::{Input, InputLimits, parse_failure};
 use std::path::{Path, PathBuf};
 
 /// Longest accepted inline source, per argument. Explicit and transport
@@ -36,19 +37,24 @@ impl Source {
         }
     }
 
-    /// Resolves to text. A file is read the way a pack file is
-    /// ([`read_pack_file`]): only when it is a regular file once symlinks are
-    /// followed, and never past the engine's input cap — so `/dev/zero`
-    /// cannot exhaust memory, a FIFO cannot block the stdio server, and a
-    /// path source meets the same 16 MiB door as the text the parse would
-    /// refuse anyway. A read failure surfaces in-band so the client sees
-    /// which path was unreadable (bounded like any other hostile string)
-    /// and, for an oversize file, the cap.
-    pub(crate) fn read(&self) -> Result<String, ToolFailure> {
+    /// Resolves to text, read as `input` under `limits`. A file is opened
+    /// only when it is a regular one once symlinks are followed, and never
+    /// read past the size limit of the document, so `/dev/zero` cannot
+    /// exhaust memory and a FIFO cannot block the stdio server.
+    ///
+    /// A file over the limit is the diagnostic that inline text over it gets.
+    /// One that cannot be read is a message with the path (bounded like any
+    /// other hostile string), so the client sees which it was.
+    pub(crate) fn read(&self, input: Input, limits: &InputLimits) -> Result<String, ToolFailure> {
         match self {
-            Source::Path(path) => read_pack_file(path).map_err(|err| {
-                ToolFailure::Message(format!("failed to read {}: {err}", clip_path(path)))
-            }),
+            Source::Path(path) => {
+                read_source(path, input, limits, Pipes::Refuse).map_err(|err| match err {
+                    SourceError::Core(err) => ToolFailure::Diagnostics(parse_failure(&err)),
+                    SourceError::Io(err) => {
+                        ToolFailure::Message(format!("failed to read {}: {err}", clip_path(path)))
+                    }
+                })
+            }
             Source::Inline(text) => Ok(text.clone()),
         }
     }

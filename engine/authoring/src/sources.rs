@@ -68,24 +68,26 @@ pub fn validate_strings(
         .transpose()
     {
         Ok(defs) => defs,
-        Err(err) => return one_parse_diag(&err),
+        Err(err) => return parse_failure(&err),
     };
     let template = match load_template(template, limits) {
         Ok(template) => template,
-        Err(err) => return one_parse_diag(&err),
+        Err(err) => return parse_failure(&err),
     };
     let params = match params
         .map(|text| parse_params_with(text, limits))
         .transpose()
     {
         Ok(p) => p,
-        Err(err) => return one_parse_diag(&err),
+        Err(err) => return parse_failure(&err),
     };
     validate(defs.as_ref(), &template, params.as_ref())
 }
 
-/// Wraps a parse failure as a one-item diagnostics list.
-fn one_parse_diag(err: &CoreError) -> Diagnostics {
+/// The diagnostics of a document that could not be read: the one that says
+/// why. It is what a host shows where it lists diagnostics and there is no
+/// document to report anything else about.
+pub fn parse_failure(err: &CoreError) -> Diagnostics {
     let mut diags = Diagnostics::new();
     diags.push(err.to_diagnostic());
     diags

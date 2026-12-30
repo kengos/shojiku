@@ -27,7 +27,8 @@ use crate::rpc::INVALID_PARAMS;
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_locale_dir};
 use shojiku_authoring::{
-    InputLimits, PatternProbe, check_probe_count, format_catalog, load_template, resolve_locale_id,
+    Input, InputLimits, PatternProbe, check_probe_count, format_catalog, load_template,
+    parse_failure, resolve_locale_id,
 };
 use shojiku_core::Template;
 use shojiku_diagnostics::Diagnostics;
@@ -55,8 +56,7 @@ fn run_inner(
     lang: Option<&str>,
     probes: &[PatternProbe],
 ) -> Result<Value, ToolFailure> {
-    let src = template.map(Source::read).transpose()?;
-    let (template, diagnostics) = parse(src.as_deref());
+    let (template, diagnostics) = read_template(template, &InputLimits::default())?;
     let locale = resolve_locale_id(
         lang,
         template.as_ref().and_then(|t| t.defaults.locale.as_deref()),
@@ -73,10 +73,10 @@ fn run_inner(
     ))
 }
 
-/// Parses the template when one was passed.
+/// Reads the template when one was passed.
 ///
-/// A source that does not parse yields the pack-and-builtins catalog PLUS the
-/// parse diagnostic, rather than a refusal. An empty `formats:` half with
+/// A source that does not parse, or is over its size limit, yields the
+/// pack-and-builtins catalog PLUS the diagnostic, rather than a refusal. An empty `formats:` half with
 /// nothing beside it reads as "the registry does not work"; the diagnostic
 /// says which line broke. The other two hosts answer differently on purpose —
 /// the CLI hard-errors because a command has one outcome, and the wasm host
@@ -84,16 +84,23 @@ fn run_inner(
 ///
 /// These diagnostics are PARSE-ONLY. An empty list here says the file is
 /// well-formed, never that the document is valid; `validate` is that tool.
-fn parse(src: Option<&str>) -> (Option<Template>, Diagnostics) {
-    let mut diagnostics = Diagnostics::new();
-    let template = src.and_then(|src| match load_template(src, &InputLimits::default()) {
-        Ok(template) => Some(template),
-        Err(err) => {
-            diagnostics.push(err.to_diagnostic());
-            None
-        }
-    });
-    (template, diagnostics)
+///
+/// A file that cannot be read at all is the caller's mistake, and fails.
+fn read_template(
+    source: Option<&Source>,
+    limits: &InputLimits,
+) -> Result<(Option<Template>, Diagnostics), ToolFailure> {
+    let Some(source) = source else {
+        return Ok((None, Diagnostics::new()));
+    };
+    let text = match source.read(Input::Template, limits) {
+        Err(ToolFailure::Diagnostics(diagnostics)) => return Ok((None, diagnostics)),
+        read => read?,
+    };
+    Ok(match load_template(&text, limits) {
+        Ok(template) => (Some(template), Diagnostics::new()),
+        Err(err) => (None, parse_failure(&err)),
+    })
 }
 
 /// Parses the `probes` argument: `[{ "fieldType": "date", "pattern": "…" }]`.
