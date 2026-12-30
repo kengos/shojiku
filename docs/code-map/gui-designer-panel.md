@@ -2616,8 +2616,10 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
 
 ## Diagnostics
 
-- `diagnostics/DiagnosticsPanel.tsx` — localized rows; a `path`-carrying
-  row is a button reusing selection to highlight on canvas; a
+- `diagnostics/DiagnosticsPanel.tsx` — localized rows; a row
+  whose `path` is a place in the template (`selectablePath`: not one into
+  params or definitions, and one `parsePath` reads) is a button reusing
+  selection to highlight on canvas; a
   mechanically-fixable row renders a sibling fix button →
   `onApplyFix(ops)` (one `applyAll`). It shows TWO kinds: the engine's
   `diagnostics`, and the GUI's own `advisories` below them. The empty

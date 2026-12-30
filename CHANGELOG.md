@@ -611,6 +611,11 @@ platform binaries.
 
 ### Fixed
 
+- **In the Designer, a problem in the params or the definitions is no longer
+  a button.** Its path is a place in that file and not in the template: a
+  click selected an item that does not exist, or raised an error in the page
+  when the key was not ASCII, such as `合計`. The row now only shows the
+  message. The same holds for a place in the template that cannot be selected.
 - **A `text` with `spans` in an `auto` grid column is no longer broken one
   character per line.** The column counted nothing for it and was 0 wide, with
   no warning. It is now as wide as the longest paragraph, as for a `text:`
