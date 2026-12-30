@@ -175,7 +175,7 @@ describe('keyBounds', () => {
 
   it('has no end for a key without a range, and for one the catalog lacks', () => {
     const open = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
-    expect(keyBounds('Item.table', 'cellPadding')).toEqual(open);
+    expect(keyBounds('Item.table', 'autoPageBreak')).toEqual(open);
     expect(keyBounds('LineStyle', 'nope')).toEqual(open);
     expect(keyBounds('LineStyle', 'constructor')).toEqual(open);
     expect(keyBounds('Nope', 'width')).toEqual(open);

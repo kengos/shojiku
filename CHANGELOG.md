@@ -85,7 +85,8 @@ platform binaries.
   `default` is written, since a form generator would copy it into the
   template and stop the key inheriting.
 - **The key catalog states that `borderRadius` is 0 or more.**
-  `catalog.schema.json` has `minimum: 0` on it. The engine still accepts a
+  `catalog.schema.json` has `minimum: 0` on it, and the `maximum` of every
+  length. The engine still accepts a
   negative radius, warns `invalid_border_radius` and draws square corners.
 - **The key catalog marks colours and fractions, and a list's overflow
   line.** A value whose JSON type does not say what it means now carries
@@ -153,6 +154,21 @@ platform binaries.
   `%`, `em` and `rem` in a custom page size, and `null` at `letterSpacing`.
   The engine has always refused to read these; the schema leaves out what the
   engine refuses, and every template is laid out as before.
+- **The key catalog states the range of every length and the most entries of
+  most lists and maps the engine caps.** A length has a `maximum` of 1,000,000 pt, the
+  size past which the engine drops one, unless its key has a narrower one (a
+  custom page size: 14,400). A gap, a padding, a row height, a column width, a
+  size limit or a grid track is 0 or more; a `cellSize`, a `rubySize` and a
+  custom page size are more than 0; a grid's counts and spans start at 1.
+  `spans`, `bindings`, `ruby`, `conditionalStyles`, `styles`, `formats`,
+  `keywords`, `authors` and a track list state the most entries they may have
+  (`maxItems`, `maxProperties`), and a `ruby` entry its longest base
+  and text (`maxLength`). `x-shojiku-max-cells` on `GridSpec` and `CharGridSpec` states
+  the most cells the two counts may give together (64 and 4,096). The schema
+  puts values the engine refuses, or warns about and fixes, outside the range;
+  so are a few it silently draws as the nearest value or as unset, such as a
+  negative gap. Every document still renders as before. A range is a number of
+  points, and does not hold a string such as `20000pt`.
 - **The key catalog marks a locale, a currency and a language.**
   `x-shojiku-ref` is `locale` on `defaults.locale`, `currency` on
   `defaults.currency` and `language` on `document.language`, so an editor can

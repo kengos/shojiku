@@ -3,8 +3,9 @@
 //! panel, an agent — learns them from the same document as the shapes.
 //!
 //! Standard keywords where JSON Schema has one and means the same thing
-//! (`minimum`, `exclusiveMinimum`, `maximum`; [`limits`]); `x-shojiku-*`
-//! extensions for the rest, which a validator ignores:
+//! (`minimum`, `exclusiveMinimum`, `maximum`, `maxItems`, `maxLength`,
+//! `maxProperties`; [`limits`]); `x-shojiku-*` extensions for the rest, which a
+//! validator ignores:
 //!
 //! - `x-shojiku-initial` on each `Style.<key>` and `LineStyle.<key>`, and on
 //!   every other key with one value for being unset ([`initials`]). NOT
@@ -72,12 +73,16 @@
 //!   `schema/length.rs`), beside the pattern made from the same list, on each
 //!   of the three length shapes: `Length`, `SpacingLength` (no `%`) and
 //!   `PageLength` (the absolute units only);
+//! - `x-shojiku-max-cells` on a grid whose two counts are held together
+//!   ([`limits`]): the `keys` that hold them and the `max` of their product;
 //! - `x-shojiku-form` on the two forms of a line endpoint, so a panel can
 //!   offer the choice between them.
 //!
-//! The ranges are guard bounds, not parse rules: the engine warns and falls
-//! back rather than refusing a document, so the schema is NARROWER than the
-//! parser there — the direction that never teaches a rejected input.
+//! Most ranges are guard bounds, not parse rules: past them the engine warns
+//! and falls back, or draws the end itself, rather than refusing a document, so
+//! the schema is NARROWER than the parser there — the direction that never
+//! teaches a rejected input. A few are the parser's own (a padding, a page
+//! margin, a custom page size).
 
 use serde_json::{Map, Value, json};
 use shojiku_core::facts;
@@ -124,7 +129,7 @@ pub fn extensions(catalog: &Value) -> Vec<Extension> {
             out.push(ext(&node, "x-shojiku-initial", value.to_json()));
         }
     }
-    out.extend(limits::extensions());
+    out.extend(limits::extensions(catalog));
     for (key, value) in facts::line_initial() {
         out.push(ext(
             format!("LineStyle.{key}"),

@@ -79,15 +79,11 @@ migration. Of the 129 description cells a catalog node can be resolved for,
 **none is identical** to the catalog's prose and 46 carry a cross-page link it
 has no equivalent for. The type cells are the same story; the exact count moves
 with the comparison method, so the durable statement is the REASON rather than
-a figure: a derived type cell cannot carry `length ≥ 0` or `count ≥ 1`, because
-a hand-written `Deserialize` enforces those at parse time and the schema never
-records them.
-Two kinds of thing account for it. Page CONTEXT — `box.md` says `y` is ignored
-in a flow because the cursor owns it, which is true of that page and not of the
-key. And CONSTRAINTS the schema has no room for: `length ≥ 0` and `integer ≥ 1`
-are enforced by a hand-written `Deserialize` at parse time, so they are not in
-the artifact to derive, and a derived cell would silently drop them. The
-FACTS / NARRATIVE line the annotation layer already draws is the same line.
+a figure: the cells carry page CONTEXT — `box.md` says `y` is ignored in a
+flow because the cursor owns it, which is true of that page and not of the
+key. A range (`length ≥ 0`, `integer ≥ 1`) is not such a reason: the catalog
+states it (`reference/facts/limits.rs`). The FACTS / NARRATIVE line the
+annotation layer already draws is the same line.
 
 The reason it must be data rather than four prose copies is already
 visible: the Designer carries hand-copied style keys and hand-copied
@@ -318,9 +314,7 @@ in that mapping are deliberate:
   sides is also read through each key that takes one, since two keys can
   share the map and differ in their parser. The places are listed by name,
   so a key whose shape stops taking a number fails too. Ranges are not
-  compared. A bound the engine warns about is narrower in the schema on
-  purpose (below), and a value the parser refuses for its size or its sign,
-  such as a negative padding, may still pass the schema.
+  compared there; the bullet on ranges below says what holds them.
 - **A length lists its units (`x-shojiku-units`).** The pattern of the string
   form and this list are made from one constant (`core/src/schema/length.rs`),
   so a reader never has to take a pattern apart to learn which units it may
@@ -329,12 +323,29 @@ in that mapping are deliberate:
   `PageLength`, which has the absolute units only. A reader knows a length by
   the keyword, not by the name of the shape, so a new length shape needs no
   change in it.
-- **The bounds use the standard `minimum`/`maximum`, though the engine
-  does not refuse past them.** A guard warns and falls back rather than
-  failing the document, so here the catalog is NARROWER than the parser —
-  the one direction that never teaches an agent to emit what the engine
-  throws away. (The parse-time constraints the paragraph above names, like
-  `count ≥ 1`, are still not in the artifact.)
+- **The ranges and counts use the standard keywords, though the engine
+  rarely refuses past them** (`reference/facts/limits.rs`: `minimum`,
+  `exclusiveMinimum`, `maximum`, `maxItems`, `maxLength`, `maxProperties`, and
+  `x-shojiku-max-cells` for the product of a grid's two counts). A guard warns
+  and falls back, or draws the end itself, rather than failing the document, so
+  here the catalog is NARROWER than the parser — the one direction that never
+  teaches an agent to emit what the engine throws away. The numbers are the
+  engine's constants, never written again. Three rules:
+  - every length has a `maximum`: `MAX_RESOLVED_PT`, unless its key has a
+    narrower one. The generation writes it on each key it finds a length at,
+    so there is no list to forget;
+  - every length and every number of points stops at zero (`RANGES`) or is
+    listed as one that may be negative, with what that does (`NEGATIVE`). A
+    new key in neither fails `reference/tests/value_forms/ranges.rs`;
+  - the value at an end works with no warning about it, and the one past it is
+    refused, warned about, or drawn as the end or as the key left out.
+    `reference/facts/limits/tests/` lays out a document per key for each end,
+    so a range with no document fails. The ends the engine passes over with no
+    warning are listed there (`SILENT`): past any other end it must refuse or
+    warn, so an end written too small fails even where the value draws nothing.
+  A range is a number of points, and does not hold a string: `20000pt` passes
+  the schema at a custom page size, and the parser refuses it. A reader that
+  offers units resolves the string first.
 
 **Home: `engine/authoring`.** The data files live under it and are
 embedded with `include_str!`, so the surface needs no root path and a URI

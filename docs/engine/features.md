@@ -1843,6 +1843,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `Style` key states its initial value (`x-shojiku-initial`), whether it
   inherits (`x-shojiku-inherited`) and, for the numeric ones, the bounds
   the layout guards hold it to (`minimum`/`exclusiveMinimum`/`maximum`);
+  most other numbers, lists, maps and strings the engine holds to a range or
+  a count state it with the standard keywords (a length up to 1,000,000 pt,
+  256 `spans`; not yet the 16 `styleNames`), and a grid the most cells it may
+  have (`x-shojiku-max-cells`);
   each item type, `Span`, `TextMark`, a repeat's `ContainerItem`,
   `defaults.style` and each of a table's own style layers (its header row, a
   header group, the body row, `alternateStyle`, a conditional style, a column

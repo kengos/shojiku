@@ -81,15 +81,18 @@ fn style_keys_carry_inheritance_defaults_and_bounds() {
     assert_eq!(width["maximum"], json!(1000.0));
 }
 
-/// The engine shrinks a radius too large for its box rather than replacing it,
-/// so only the lower bound is stated.
+/// A corner radius is a length, so its upper end is the one of every length.
+/// The engine shrinks a radius to its box, and has no end of its own.
 #[test]
-fn a_border_radius_has_a_lower_bound_and_no_upper_one() {
+fn a_border_radius_stops_at_zero_and_at_the_size_of_a_length() {
     let (catalog, _) = merged();
     let radius = &def(&catalog, "Style")["properties"]["borderRadius"];
     assert_eq!(radius["minimum"], json!(0.0));
     assert!(radius.get("exclusiveMinimum").is_none());
-    assert!(radius.get("maximum").is_none());
+    assert_eq!(
+        radius["maximum"],
+        json!(shojiku_layout_box::MAX_RESOLVED_PT)
+    );
 }
 
 #[test]

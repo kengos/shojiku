@@ -137,7 +137,9 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(spec(def('Band').properties.height)).toEqual(points(open));
     expect(spec(def('AnchorOffset').properties.x)).toEqual(points(open));
     expect(spec(def('AnchorOffset').properties.y)).toEqual(points(open));
-    expect(spec(itemBranch('table')?.properties.cellPadding as CatalogNode)).toEqual(points(open));
+    expect(spec(itemBranch('table')?.properties.cellPadding as CatalogNode)).toEqual(
+      points({ ...open, minimum: 0 }),
+    );
     expect(spec(def('LineStyle').properties.width)).toEqual(
       points({ minimum: 0, exclusiveMinimum: undefined, maximum: 1000 }),
     );
@@ -147,8 +149,8 @@ describe('fieldSpec — one kind per catalog shape', () => {
   });
 
   it('reads padding and a page margin as sides of points, and a margin as before', () => {
-    const open = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
-    const inset = { kind: 'sides', scalar: { kind: 'number', bounds: open, unit: 'pt' } };
+    const bounds = { minimum: 0, exclusiveMinimum: undefined, maximum: 1_000_000 };
+    const inset = { kind: 'sides', scalar: { kind: 'number', bounds, unit: 'pt' } };
     expect(spec(def('OptBox').properties.padding)).toEqual(inset);
     expect(spec(def('PageSpec').properties.margin)).toEqual(inset);
     // A side is a choice of a length and null, and reads as the length.
@@ -156,7 +158,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
     expect(sides?.top.anyOf).toEqual([{ $ref: '#/$defs/Length' }, { type: 'null' }]);
     expect(spec(sides?.top as CatalogNode)).toEqual({
       kind: 'length',
-      bounds: open,
+      bounds,
       units: ['pt', 'mm', 'cm', 'in', 'em', 'rem', '%'],
     });
     // A margin's map is a shape of its own, which no field edits.
@@ -167,7 +169,7 @@ describe('fieldSpec — one kind per catalog shape', () => {
     const size = def('PageSize').oneOf?.[1].properties;
     expect(spec(size?.w as CatalogNode)).toEqual({
       kind: 'length',
-      bounds: { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined },
+      bounds: { minimum: undefined, exclusiveMinimum: 0, maximum: 14_400 },
       units: ['pt', 'mm', 'cm', 'in'],
     });
     expect(size?.w.$ref).toBe('#/$defs/PageLength');
