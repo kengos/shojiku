@@ -712,3 +712,120 @@ describe('writing under a key whose value is null', () => {
     expect(apply(written, { op: 'removeKey', ...HEIGHT })).toBe(under('z: 1'));
   });
 });
+
+describe('putValue over a null at its last key', () => {
+  const at = (key: string, value: SnippetValue): Op => ({
+    op: 'putValue',
+    path: 't',
+    keys: [key],
+    value,
+  });
+  const HEADER = at('header', { height: 30, repeat: true });
+  /** A map `t` holding the given lines. */
+  const under = (...lines: string[]) =>
+    ['t:', ...lines.map((line) => (line === '' ? '' : `  ${line}`)), ''].join('\n');
+
+  it.each<[string, string, string]>([
+    [
+      'a comment beside `~`',
+      under('header: ~ # keep me', 'z: 1'),
+      under('header:', '  # keep me', '  height: 30', '  repeat: true', 'z: 1'),
+    ],
+    [
+      'a comment beside nothing',
+      under('header: # keep me', 'z: 1'),
+      under('header:', '  # keep me', '  height: 30', '  repeat: true', 'z: 1'),
+    ],
+    [
+      'comments under the key',
+      under('header:', '  # height: 20', '  # keep below', 'z: 1'),
+      under(
+        'header:',
+        '  # height: 20',
+        '  # keep below',
+        '  height: 30',
+        '  repeat: true',
+        'z: 1',
+      ),
+    ],
+    [
+      'comments on both sides of `~`',
+      under('header:', '  # over', '  ~ # beside', 'z: 1'),
+      under('header:', '  # over', '  # beside', '  height: 30', '  repeat: true', 'z: 1'),
+    ],
+    [
+      'a blank line before the key',
+      under('a: 1', '', 'header: ~ # c'),
+      under('a: 1', '', 'header:', '  # c', '  height: 30', '  repeat: true'),
+    ],
+    [
+      'a flow map',
+      't: { header: ~, z: 1 }\n',
+      't: { header: { height: 30, repeat: true }, z: 1 }\n',
+    ],
+    [
+      'an anchor no alias uses, which goes',
+      under('header: &h ~ # c', 'z: 1'),
+      under('header:', '  # c', '  height: 30', '  repeat: true', 'z: 1'),
+    ],
+    [
+      'a tag, which goes',
+      under('header: !!null ~ # c', 'z: 1'),
+      under('header:', '  # c', '  height: 30', '  repeat: true', 'z: 1'),
+    ],
+  ])('keeps the comments before the first entry of a map: %s', (_name, source, expected) => {
+    const out = apply(source, HEADER);
+    expect(out).toBe(expected);
+    expect(String(parseTemplate(out))).toBe(out);
+    const byKey = apply(
+      apply(source, { op: 'putValue', path: 't', keys: ['header', 'height'], value: 30 }),
+      { op: 'putValue', path: 't', keys: ['header', 'repeat'], value: true },
+    );
+    expect(out).toBe(byKey);
+  });
+
+  it.each<[string, SnippetValue, string[]]>([
+    ['maps', [{ when: { key: '' } }], ['- when:', '    key: ""']],
+    ['scalars', ['a', 'b'], ['- a', '- b']],
+  ])('keeps the comment before the first entry of a list of %s', (_name, value, entries) => {
+    const out = apply(under('conditionalStyles: ~ # c', 'z: 1'), at('conditionalStyles', value));
+    expect(out).toBe(
+      under('conditionalStyles:', '  # c', ...entries.map((line) => `  ${line}`), 'z: 1'),
+    );
+    expect(String(parseTemplate(out))).toBe(out);
+  });
+
+  it.each<[string, Op, string]>([
+    ['an empty map', at('header', {}), 'header: {}'],
+    ['an empty list', at('header', []), 'header: []'],
+    [
+      'a flow list',
+      { op: 'setStrings', path: 't', keys: ['header'], values: ['a', 'b'] },
+      'header: [ a, b ]',
+    ],
+    ['a scalar', at('header', 'x'), 'header: x'],
+  ])('replaces the comment too with %s, which has no line to put it before', (_name, op, line) => {
+    const out = apply(under('header: ~ # c', 'z: 1'), op);
+    expect(out).toBe(under(line, 'z: 1'));
+    expect(String(parseTemplate(out))).toBe(out);
+  });
+
+  it.each<[string, string[]]>([
+    ['an alias of a null', ['header: *n # c']],
+    ['a number', ['header: 5 # c']],
+    ['an empty string', ['header: "" # c']],
+    ['a map', ['header:', '  # c', '  height: 1']],
+  ])('replaces any other value whole: %s', (_name, header) => {
+    const out = apply(under('n: &n ~', ...header, 'z: 1'), HEADER);
+    expect(out).toBe(under('n: &n ~', 'header:', '  height: 30', '  repeat: true', 'z: 1'));
+    expect(String(parseTemplate(out))).toBe(out);
+  });
+
+  it('refuses a null whose anchor an alias elsewhere uses, changing nothing', () => {
+    const source = under('header: &h ~ # c', 'z: *h');
+    const doc = parseTemplate(source);
+    const result = applyOp(doc, HEADER);
+    expect(result.ok === false && result.error.code).toBe('aliased');
+    expect(String(doc)).toBe(source);
+  });
+});

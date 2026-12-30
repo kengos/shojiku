@@ -1312,7 +1312,11 @@ Decisions made and recorded here:
   counts as a key that is not there: the op puts the map or list in its place,
   the key keeps its position and its comments, and the op is refused (`aliased`)
   only when an alias elsewhere uses the null's anchor. Any other value that is no
-  map or list is refused as before.
+  map or list is refused as before. Where `putValue` writes a map or a list that
+  has an entry over such a null at its last key, what it writes takes the null's
+  comments in the same way, before its first entry. An empty map or list, a
+  scalar, and the flow list `setStrings` writes replace the null with its
+  comments, as before.
 - **Bundled presets are stored at that fixed point**, so a template-engineer's
   first-edit diff shows only the keys they touched (the adoption gate). This
   is enforced permanently, not once: `pnpm --filter @shojiku/designer-core

@@ -79,7 +79,9 @@ files and `e2e/` excluded, with NO waiver list.
   structural injection). **`putValue`** `{path?, keys, value}` is the
   map-key twin of `insertItem` — a JSON-shaped `SnippetValue` set at the
   key path, validated by the SAME snippet checker, then composed via
-  `doc.createNode` (the styles-registry create-empty-style form).
+  `doc.createNode` (the styles-registry create-empty-style form); a map or a
+  list with an entry keeps the comments of a null it replaces, before its
+  first entry (`opCreate.ts`).
 - `seqOps.ts` — the four sequence ops (required `path`; the root is a
   map, never a seq); the `moveItem` arm delegates to `seqMove.ts`.
   **`insertItem`** `{path, index, value}`: `value` is
@@ -168,9 +170,10 @@ files and `e2e/` excluded, with NO waiver list.
   `setLeaf`'s intermediate maps, the deferred sequence auto-create. For both a
   key written `~`, `null` or with nothing after it counts as missing: `putCreated`
   puts the map or list there with the null's comments, and an alias elsewhere of
-  the null's anchor refuses the op (`aliased`). The last key of a map-key op is
-  replaced, not created, so a comment beside a null there still goes when a map or
-  a list is written over it. Its
+  the null's anchor refuses the op (`aliased`). `putValue` of a map or a list
+  that has an entry goes in through `putCreated` too, so it keeps the comments of
+  a null at its last key; an empty one, a scalar and the flow list of `setStrings`
+  replace them. Its
   `writeLeaf` also decides the FORM of a written scalar: a string carrying a
   `\n` is authored as a BLOCK LITERAL rather than left to the serializer's
   per-value choice, which otherwise gives an ordinary multi-line address a

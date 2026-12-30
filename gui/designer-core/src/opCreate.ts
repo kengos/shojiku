@@ -9,6 +9,11 @@
 // its comments. The op is refused (`aliased`) only when an alias elsewhere uses
 // the null's anchor. Any other value that is no map or list is refused: it is
 // something the author wrote.
+//
+// Where `putValue` writes a map or a list that has an entry over such a null at
+// its last key, what it writes takes the null's comments in the same way, before
+// its first entry. An empty map or list, a scalar, and the flow list `setStrings`
+// writes replace the null with its comments.
 
 import {
   type Document,
@@ -30,10 +35,11 @@ function isNull(node: unknown): node is Scalar {
   return isScalar(node) && node.value === null;
 }
 
-/** Puts the map or list an op creates at `key`. Over a null it takes the null's
- * comments, before its first entry: where the parser puts them once the author
- * writes an entry under them. The null's anchor and its tag go. An alias of that
- * anchor would then point at nothing, so check for one first. */
+/** Puts the map or list an op creates, or the one with an entry that `putValue`
+ * writes, at `key`. Over a null it takes the null's comments, before its first
+ * entry: where the parser puts them once the author writes an entry under them.
+ * The null's anchor and its tag go. An alias of that anchor would then point at
+ * nothing, so check for one first. */
 function putCreated(map: YAMLMap, key: string, fresh: YAMLMap | YAMLSeq): void {
   const old = findPairByKey(map, key)?.value;
   if (isNull(old)) {
@@ -106,7 +112,12 @@ export function resolveSeqForInsert(doc: Document, path: string): InsertResolve 
  * alias elsewhere uses. `setScalar` over a scalar at the last key is not a
  * replacement: `writeLeaf` keeps the anchor. A null on the way there is one,
  * because a map takes its place: keeping the anchor would give every alias of it
- * that map. */
+ * that map.
+ *
+ * A map or a list with an entry goes in through `putCreated`, which moves the
+ * comments of a null before that entry. The other forms have no such line: a
+ * comment put before `{}`, `[]` or a flow list moves the value to a line of its
+ * own. */
 export function setLeaf(
   doc: Document,
   path: string | undefined,
@@ -145,7 +156,12 @@ export function setLeaf(
     putCreated(map, intermediates[cursor], fresh);
     map = fresh;
   }
-  writeLeaf(map, keys[keys.length - 1], leaf);
+  const last = keys[keys.length - 1];
+  if ((isMap(leaf) || isSeq(leaf)) && leaf.items.length > 0 && leaf.flow !== true) {
+    putCreated(map, last, leaf);
+  } else {
+    writeLeaf(map, last, leaf);
+  }
   return OK;
 }
 
