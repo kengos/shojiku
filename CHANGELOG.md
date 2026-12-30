@@ -726,6 +726,11 @@ platform binaries.
   page are allocated as before. `TooManyPixels` still means the page is over
   the pixel cap, and only that. An exhaustive `match` on `RenderPngError`
   needs an arm for it.
+- **Rust: `shojiku_image::ImageError` and
+  `shojiku_render_png::RenderPngError` are `#[non_exhaustive]`.** A `match`
+  on one outside its crate needs a `_` arm, which also covers the new
+  `TooManySvgNodes` and `CanvasAllocation`; a later version can then add an
+  error without breaking it.
 - **The Rust crates are built as edition 2024 and use let chains, so
   depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the

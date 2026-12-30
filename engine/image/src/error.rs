@@ -8,6 +8,7 @@ use thiserror::Error;
 /// assets and policy/security violations, warnings for params-supplied
 /// content) so a render degrades instead of panicking on hostile input.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum ImageError {
     /// Asset path points outside the assets root (`..`, absolute path, or
     /// a symlink escaping the root).

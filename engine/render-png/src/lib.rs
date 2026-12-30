@@ -38,6 +38,7 @@ impl Default for PngOptions {
 
 /// Errors from PNG rendering.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum RenderPngError {
     /// The layout document has no pages.
     #[error("layout document has no pages")]
