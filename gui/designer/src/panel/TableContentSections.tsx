@@ -94,16 +94,26 @@ export function TableContentSections(props: ItemPanelProps) {
           summary={pagesSummary(i18n, settings, mode, has('table.keepTogether'))}
           help={helpText(
             t('panel.tableSection.pages.help'),
+            ...(mode === 'flow'
+              ? [
+                  controlHelp(
+                    i18n,
+                    'panel.field.autoPageBreak',
+                    'panel.tableSection.pages.helpContinue',
+                  ),
+                  controlHelp(
+                    i18n,
+                    'panel.field.repeatHeader',
+                    'panel.tableSection.pages.helpRepeat',
+                  ),
+                ]
+              : []),
             mode === 'flow' && has('table.keepTogether')
-              ? controlHelp(
-                  i18n,
-                  'panel.tableSettings.keepTogether',
-                  'panel.tableSection.pages.helpKeep',
-                )
+              ? controlHelp(i18n, 'panel.field.keepTogether', 'panel.tableSection.pages.helpKeep')
               : '',
           )}
         >
-          <TablePageFields context={context} view={settings} mode={mode} />
+          <TablePageFields context={context} mode={mode} />
         </PanelSection>
       )}
       <PanelSection

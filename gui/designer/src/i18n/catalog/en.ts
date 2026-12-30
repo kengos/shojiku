@@ -747,9 +747,9 @@ export const en: LanguageCatalog = {
     'panel.tableSettings.empty.collapse': 'Hide the whole table',
     'panel.tableSettings.empty.reserve': 'Show the header row only',
     'panel.tableSettings.mergeEmptyCells': 'Merge empty cells into the cell on their left',
-    'panel.tableSettings.autoPageBreak': 'Continue rows that do not fit on the next page',
-    'panel.tableSettings.repeatHeader': 'Repeat the header row on the next page too',
-    'panel.tableSettings.keepTogether': 'Do not split the table',
+    'panel.field.autoPageBreak': 'Continue on next page',
+    'panel.field.repeatHeader': 'Repeat header row',
+    'panel.field.keepTogether': 'Do not split',
     'panel.tableSettings.boundedNote':
       'Here the table is drawn as one block, so it does not continue onto the next page.',
     'panel.tableSettings.addGroup': 'Add header group',
@@ -783,6 +783,8 @@ export const en: LanguageCatalog = {
     'panel.tableSection.pages.none': 'All off',
     'panel.tableSection.pages.bounded': 'Does not cross pages (drawn as one block)',
     'panel.tableSection.pages.help': 'What the table does when it does not fit on one page.',
+    'panel.tableSection.pages.helpContinue': 'Rows that do not fit continue on the next page.',
+    'panel.tableSection.pages.helpRepeat': 'The header row is drawn again on each next page.',
     'panel.tableSection.pages.helpKeep':
       'If the table would split across pages but fits on one, it starts on a new page instead. A table taller than a page still continues as usual.',
     'panel.tableSection.empty.title': 'Blanks',

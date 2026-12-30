@@ -527,9 +527,9 @@ export const fil: LanguageCatalog = {
     'panel.tableSettings.empty.reserve': 'Ipakita lang ang header na hanay',
     'panel.tableSettings.mergeEmptyCells':
       'Pagsamahin ang walang lamang cell sa cell sa kaliwa nito',
-    'panel.tableSettings.autoPageBreak': 'Ituloy sa susunod na pahina ang mga hanay na hindi kasya',
-    'panel.tableSettings.repeatHeader': 'Ulitin din ang header row sa susunod na pahina',
-    'panel.tableSettings.keepTogether': 'Huwag hatiin ang talahanayan',
+    'panel.field.autoPageBreak': 'Ituloy sa susunod na pahina',
+    'panel.field.repeatHeader': 'Ulitin ang header row',
+    'panel.field.keepTogether': 'Huwag hatiin',
     'panel.tableSettings.boundedNote':
       'Dito, iginuguhit ang talahanayan bilang iisang bloke, kaya hindi ito nagpapatuloy sa susunod na pahina.',
     'panel.tableSettings.addGroup': 'Magdagdag ng header group',
@@ -565,6 +565,10 @@ export const fil: LanguageCatalog = {
     'panel.tableSection.pages.bounded': 'Hindi tumatawid ng pahina (iginuguhit bilang isang bloke)',
     'panel.tableSection.pages.help':
       'Ang ginagawa ng talahanayan kapag hindi ito kasya sa isang pahina.',
+    'panel.tableSection.pages.helpContinue':
+      'Itinutuloy sa susunod na pahina ang mga hanay na hindi kasya.',
+    'panel.tableSection.pages.helpRepeat':
+      'Iginuguhit muli ang header row sa bawat susunod na pahina.',
     'panel.tableSection.pages.helpKeep':
       'Kung mahahati ang talahanayan sa mga pahina pero kasya sa isa, magsisimula ito sa bagong pahina. Ang talahanayang mas mahaba sa isang pahina ay magpapatuloy gaya ng dati.',
     'panel.tableSection.empty.title': 'Mga blangko',

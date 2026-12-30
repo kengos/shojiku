@@ -34,6 +34,9 @@ export interface KeyRowsProps extends Pick<SchemaDisclosureProps, 'fallbackFocus
   /** The rows of this section (`sectionKeys`); without it, those of the keys that
    * are in no section and have no editor, in 「その他の設定」. */
   readonly section?: string;
+  /** The keys that do nothing where the object stands: one has a row only while it
+   * is set, to be seen and removed. */
+  readonly notOffered?: readonly string[];
   readonly controller: EditorController;
   readonly capabilities: readonly string[] | undefined;
 }
@@ -41,6 +44,7 @@ export interface KeyRowsProps extends Pick<SchemaDisclosureProps, 'fallbackFocus
 export function KeyRows({
   target,
   section,
+  notOffered = [],
   controller,
   capabilities,
   fallbackFocus,
@@ -59,7 +63,7 @@ export function KeyRows({
     own: values,
     capabilities,
     special: ownEditorKeys(shape),
-    notOffered: [],
+    notOffered,
   });
   const context: SchemaContext = {
     shape,

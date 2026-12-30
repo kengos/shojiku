@@ -146,13 +146,13 @@ describe('the content tab', () => {
   it('explains keep-together in the page help only when the switch is offered', () => {
     draw(TABLE, { capabilities: ['table.row.height'] });
     fireEvent.click(screen.getByRole('button', { name: 'About When the table crosses a page' }));
-    expect(screen.queryByText(/Do not split the table:/)).toBeNull();
+    expect(screen.queryByText(/Do not split:/)).toBeNull();
   });
 
   it('explains keep-together in the page help when the switch is there', () => {
     draw();
     fireEvent.click(screen.getByRole('button', { name: 'About When the table crosses a page' }));
-    expect(screen.getByText(/Do not split the table:/)).toBeTruthy();
+    expect(screen.getByText(/Do not split:/)).toBeTruthy();
   });
 
   it('gives a table inside a container the note, and no keep-together help', () => {
@@ -163,7 +163,7 @@ describe('the content tab', () => {
       'Does not cross pages (drawn as one block)',
     );
     fireEvent.click(screen.getByRole('button', { name: 'About When the table crosses a page' }));
-    expect(screen.queryByText(/Do not split the table:/)).toBeNull();
+    expect(screen.queryByText(/Do not split:/)).toBeNull();
   });
 
   it('mentions the column sheet in the columns help only when its button is there', () => {
@@ -221,13 +221,15 @@ describe('the content tab', () => {
     draw();
     fireEvent.click(toggle('When the table crosses a page'));
     fireEvent.click(toggle('Blanks'));
-    for (const name of [
-      'Do not split the table',
-      'Merge empty cells into the cell on their left',
-    ]) {
-      const row = screen.getByRole('checkbox', { name }).closest('label')?.parentElement;
-      expect(row?.querySelector('button')).toBeNull();
-    }
+    const helps = screen.getAllByRole('button', { name: /^About / });
+    expect(helps.map((help) => help.getAttribute('aria-label'))).toEqual([
+      'About Columns',
+      'About Rows and cells',
+      'About When the table crosses a page',
+      'About Blanks',
+      'About Header groups',
+      'About Name (ID)',
+    ]);
   });
 });
 

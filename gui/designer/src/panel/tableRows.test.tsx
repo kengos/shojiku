@@ -2,7 +2,7 @@
 // editor: what each shows, the bytes an edit leaves, and what a value the row
 // cannot edit looks like.
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
@@ -158,5 +158,111 @@ describe('the cell padding of a table', () => {
     padding(', cellPadding: ~');
     const header = screen.getByRole('textbox', { name: 'Header row height' });
     expect(header.compareDocumentPosition(field())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});
+
+describe('what a table does at the end of a page', () => {
+  const SWITCHES = ['Continue on next page', 'Repeat header row', 'Do not split'];
+  const NESTED = `${ITEM}.items[0]`;
+  const nested = (rest = '') =>
+    flowDocument(
+      `{ type: container, items: [ { type: table, data: { key: rows }, columns: [ { label: A } ]${rest} } ] }`,
+    );
+  const open = (props: PanelProps) => {
+    render(<Panel {...props} />);
+    press('When the table crosses a page');
+    const section = screen
+      .getByRole('button', { name: 'When the table crosses a page' })
+      .closest('section') as HTMLElement;
+    return within(section);
+  };
+  const box = (name: string) => screen.getByRole('checkbox', { name }) as HTMLInputElement;
+
+  it('has a switch for each setting, at the state of the engine', () => {
+    const section = open({ text: table() });
+    expect(section.getAllByRole('checkbox')).toEqual(SWITCHES.map(box));
+    expect(SWITCHES.map((name) => box(name).checked)).toEqual([true, true, false]);
+    expect(section.queryByText(/drawn as one block/)).toBeNull();
+  });
+
+  it.each([
+    ['Continue on next page', 'autoPageBreak: false'],
+    ['Repeat header row', 'repeatHeader: false'],
+    ['Do not split', 'keepTogether: true'],
+  ])('writes the other state of "%s", and removes it with its own', (name, written) => {
+    open({ text: table() });
+    fireEvent.click(box(name));
+    expect(doc()).toBe(table(`, ${written}`));
+    fireEvent.click(box(name));
+    expect(doc()).toBe(table());
+    press('undo');
+    press(`Clear ${name}`);
+    expect(doc()).toBe(table());
+    expect(document.activeElement).toBe(box(name));
+  });
+
+  it('still offers the header row where the rows do not continue', () => {
+    const section = open({ text: table(', autoPageBreak: false') });
+    expect(section.getAllByRole('checkbox')).toEqual(SWITCHES.map(box));
+  });
+
+  it('says of a value that is no switch that it cannot be changed here', () => {
+    const section = open({ text: table(', keepTogether: "yes"') });
+    expect(section.queryByRole('checkbox', { name: 'Do not split' })).toBeNull();
+    expect(section.getByText(/can't be shown or changed here/)).toBeTruthy();
+    press('Clear Do not split');
+    expect(doc()).toBe(table());
+    expect(document.activeElement).toBe(box('Do not split'));
+  });
+
+  it('only says so on a table drawn as one block that sets none', () => {
+    const section = open({ text: nested(', keepTogether: ~'), path: NESTED });
+    expect(section.getByText(/drawn as one block/)).toBeTruthy();
+    expect(section.queryAllByRole('group')).toEqual([]);
+    expect(section.queryByRole('checkbox')).toBeNull();
+  });
+
+  it('shows what a table drawn as one block sets, and removes it', () => {
+    const section = open({
+      text: nested(', repeatHeader: false, keepTogether: true'),
+      path: NESTED,
+    });
+    expect(section.getByText(/drawn as one block/)).toBeTruthy();
+    expect(section.queryByRole('checkbox')).toBeNull();
+    const values = section.getAllByRole('group').map((row) => row.textContent);
+    expect(values).toEqual(['Off', 'On']);
+    expect(section.getAllByText('This setting has no effect here.')).toHaveLength(2);
+    press('Clear Repeat header row');
+    expect(doc()).toBe(nested(', keepTogether: true'));
+    press('Clear Do not split');
+    expect(doc()).toBe(nested());
+    // The heading of the section, once its last row went away.
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'When the table crosses a page' }),
+    );
+  });
+
+  it('shows a setting the engine does not have, and leaves it out where unset', () => {
+    const capabilities = ['table.row.height'];
+    const section = open({ text: table(', keepTogether: true'), capabilities });
+    expect(section.getAllByRole('checkbox')).toHaveLength(2);
+    expect(section.getByRole('group', { name: 'Do not split' }).textContent).toBe('On');
+    press('Clear Do not split');
+    expect(doc()).toBe(table());
+    expect(section.queryByText('Do not split')).toBeNull();
+  });
+
+  it.each([
+    ['Continue on next page', /Rows that do not fit continue on the next page/],
+    ['Repeat header row', /The header row is drawn again on each next page/],
+    ['Do not split', /starts on a new page instead/],
+  ])('says in the help of the section what "%s" does', (name, words) => {
+    open({ text: table() });
+    press('About When the table crosses a page');
+    const line = screen
+      .getByText(words)
+      .textContent?.split('\n')
+      .find((text) => words.test(text));
+    expect(line?.startsWith(`${name}: `)).toBe(true);
   });
 });

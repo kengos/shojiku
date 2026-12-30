@@ -498,9 +498,9 @@ export const hi: LanguageCatalog = {
     'panel.tableSettings.empty.collapse': 'पूरी तालिका छिपाएँ',
     'panel.tableSettings.empty.reserve': 'केवल शीर्ष पंक्ति दिखाएँ',
     'panel.tableSettings.mergeEmptyCells': 'खाली सेल को बाईं ओर के सेल में मर्ज करें',
-    'panel.tableSettings.autoPageBreak': 'न समाने वाली पंक्तियाँ अगले पृष्ठ पर जारी रखें',
-    'panel.tableSettings.repeatHeader': 'अगले पृष्ठ पर भी शीर्षक पंक्ति दोहराएँ',
-    'panel.tableSettings.keepTogether': 'तालिका को बीच में न बाँटें',
+    'panel.field.autoPageBreak': 'अगले पृष्ठ पर जारी रखें',
+    'panel.field.repeatHeader': 'शीर्षक पंक्ति दोहराएँ',
+    'panel.field.keepTogether': 'बीच में न बाँटें',
     'panel.tableSettings.boundedNote':
       'यहाँ तालिका एक खंड के रूप में बनती है, इसलिए यह अगले पृष्ठ पर जारी नहीं रहती।',
     'panel.tableSettings.addGroup': 'शीर्ष समूह जोड़ें',
@@ -534,6 +534,8 @@ export const hi: LanguageCatalog = {
     'panel.tableSection.pages.none': 'सभी बंद',
     'panel.tableSection.pages.bounded': 'पृष्ठ पार नहीं करती (एक खंड के रूप में खींची जाती है)',
     'panel.tableSection.pages.help': 'जब तालिका एक पृष्ठ में न समाए तब वह क्या करती है।',
+    'panel.tableSection.pages.helpContinue': 'न समाने वाली पंक्तियाँ अगले पृष्ठ पर जारी रहती हैं।',
+    'panel.tableSection.pages.helpRepeat': 'हर अगले पृष्ठ पर शीर्षक पंक्ति फिर से बनाई जाती है।',
     'panel.tableSection.pages.helpKeep':
       'यदि तालिका पृष्ठों में बँटती पर एक पृष्ठ में समा जाती, तो वह नए पृष्ठ से शुरू होती है। एक पृष्ठ से लंबी तालिका पहले की तरह आगे जारी रहती है।',
     'panel.tableSection.empty.title': 'रिक्त स्थान का प्रबंधन',

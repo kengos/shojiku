@@ -22,18 +22,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ],
   [
     'Item.table',
-    [
-      'data',
-      'columns',
-      'headerGroups',
-      'header',
-      'row',
-      'autoPageBreak',
-      'repeatHeader',
-      'keepTogether',
-      'emptyBehavior',
-      'mergeEmptyCells',
-    ],
+    ['data', 'columns', 'headerGroups', 'header', 'row', 'emptyBehavior', 'mergeEmptyCells'],
   ],
   [
     'RowSpec',
@@ -56,7 +45,10 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
   ['Item.image', { content: ['fit'] }],
   ['Item.qr_code', { content: ['errorCorrection'] }],
   ['Item.page_number', { content: ['format'] }],
-  ['Item.table', { rows: ['cellPadding'] }],
+  [
+    'Item.table',
+    { rows: ['cellPadding'], pages: ['autoPageBreak', 'repeatHeader', 'keepTogether'] },
+  ],
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the

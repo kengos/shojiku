@@ -767,9 +767,9 @@ export const ja: LanguageCatalog = {
     'panel.tableSettings.empty.collapse': '表ごと表示しない',
     'panel.tableSettings.empty.reserve': '見出し行だけ表示する',
     'panel.tableSettings.mergeEmptyCells': '空のセルを左のセルと結合する',
-    'panel.tableSettings.autoPageBreak': '収まらない行は次のページに続ける',
-    'panel.tableSettings.repeatHeader': '次のページにも見出し行をくり返す',
-    'panel.tableSettings.keepTogether': '表を途中で分けない',
+    'panel.field.autoPageBreak': '次のページに続ける',
+    'panel.field.repeatHeader': '見出し行をくり返す',
+    'panel.field.keepTogether': '途中で分けない',
     'panel.tableSettings.boundedNote':
       'この位置のテーブルはひとまとまりで描かれるため、次のページへは続きません。',
     'panel.tableSettings.addGroup': '見出しグループを追加',
@@ -803,6 +803,8 @@ export const ja: LanguageCatalog = {
     'panel.tableSection.pages.none': 'すべてオフ',
     'panel.tableSection.pages.bounded': 'ページをまたがない（ひとまとまりで描画）',
     'panel.tableSection.pages.help': '表が1ページに収まらないときの動きです。',
+    'panel.tableSection.pages.helpContinue': '収まらない行は次のページに続きます。',
+    'panel.tableSection.pages.helpRepeat': '次のページにも見出し行を描きます。',
     'panel.tableSection.pages.helpKeep':
       '表がページをまたいでしまうが1ページには収まる場合、新しいページから始めます。1ページより長い表はこれまでどおり次のページへ続きます。',
     'panel.tableSection.empty.title': '空白の扱い',

@@ -64,8 +64,8 @@ describe('the shared helpers', () => {
       controlHelp(en, 'panel.tableSettings.mergeEmptyCells', 'panel.tableSection.empty.helpMerge'),
     ).toMatch(/^Merge empty cells into the cell on their left: In a data row/);
     expect(
-      controlHelp(ja, 'panel.tableSettings.keepTogether', 'panel.tableSection.pages.helpKeep'),
-    ).toMatch(/^表を途中で分けない：/);
+      controlHelp(ja, 'panel.field.keepTogether', 'panel.tableSection.pages.helpKeep'),
+    ).toMatch(/^途中で分けない：/);
   });
 });
 
