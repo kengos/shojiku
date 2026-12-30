@@ -25,6 +25,7 @@ LineStyle.opacity               line opacity, in %, over 0.7       del      --  
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
 Style.letterSpacing             item text                          del      --       0        -1       4        4mm      --       2em      0em      -2em     --       --       --       --       0.5      4.5      0        11.5     4.56      4.4mm
 Style.opacity                   text opacity, in %, over 0.7       del      --       0        0        0.04     --       0.5      --       --       --       0        --       1        1        --       1        0.4      1        1         --
+Style.opacity                   rectangle opacity, in %, over 0.7  del      --       0        0        0.04     --       0.5      --       --       --       0        --       1        1        --       1        0.4      1        1         --
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
 TextMark.padding                circle around a text               del      --       0        --       4        4mm      50%      2em      0em      --       --       --       20000    --

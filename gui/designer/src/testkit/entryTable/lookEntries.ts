@@ -30,6 +30,7 @@ export const LOOK_ENTRIES: readonly Entry[] = [
     ['style', 'letterSpacing'],
   ),
   opacity('Style.opacity', 'text opacity, in %', TEXT),
+  opacity('Style.opacity', 'rectangle opacity, in %', itemDocument('{ type: rect }')),
   opacity('LineStyle.opacity', 'line opacity, in %', LINE),
   itemField(
     {
