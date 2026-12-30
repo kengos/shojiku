@@ -678,6 +678,11 @@ platform binaries.
 - **"More settings" in the Designer offers only the values the connected engine
   supports.** With an older engine, "Strict" is no longer in the list of
   line-break rules. A value the file already has stays in the list.
+- **The ▲▼ buttons in "More settings" of a named style and of the document
+  defaults move by a step that suits the setting, and keep the decimals you
+  typed.** Letter spacing and border width now step by 0.5, where they stepped
+  by 1. A step up from a corner radius of 4.0625 gives 5.0625, where it gave
+  5.06.
 
 ### Removed
 

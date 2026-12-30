@@ -16,8 +16,8 @@ table records what is then written.
 In a diff, `git diff -U25` brings the line of column names into view.
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
-Style.borderRadius              named style, more                  del      --       0        --       4        4mm      --       2em      0em      -2em     --       --       20000    2000000  1        5        --       11       5.06      4.6mm
-Style.borderWidth               named style, more                  del      --       0        --       4        --       --       --       --       --       --       --       --       --       1        5        --       11       5.06      n/a
-Style.letterSpacing             named style, more                  del      --       0        -1       4        4mm      --       2em      0em      -2em     --       --       --       --       1        5        -0.5     11       5.06      4.6mm
-Style.letterSpacing             document defaults, more            del      --       0        -1       4        4mm      --       2em      0em      -2em     --       --       --       --       1        5        -0.5     11       5.06      4.6mm
+Style.borderRadius              named style, more                  del      --       0        --       4        4mm      --       2em      0em      -2em     --       --       20000    2000000  1        5        --       11       5.0625    4.6mm
+Style.borderWidth               named style, more                  del      --       0        --       4        --       --       --       --       --       --       --       --       --       0.5      4.5      0        11.5     4.5625    n/a
+Style.letterSpacing             named style, more                  del      --       0        -1       4        4mm      --       2em      0em      -2em     --       --       --       --       0.5      4.5      0        11.5     4.5625    4.4mm
+Style.letterSpacing             document defaults, more            del      --       0        -1       4        4mm      --       2em      0em      -2em     --       --       --       --       0.5      4.5      0        11.5     4.5625    4.4mm
 Style.opacity                   named style, more, in %, over 0.7  del      --       0        0        0.04     --       0.5      --       --       --       0        --       1        1        --       n/a      0.4      n/a      n/a       n/a

@@ -2461,13 +2461,14 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `numberEntry` (both write `-0` as `0`),
   `textEntry` (empty removes). `null` = refused, write nothing.
 - `schema/steps.ts` (pure) — `stepOf(key)`, how far one ▲▼ click moves a style
-  key (1 for a key not listed): the one table the border pen, the letter
-  spacing, the size and line height rows read. `opacity` has its own
-  (`textLookOps.OPACITY_STEP`).
+  key (1 for a key not listed): the one table for the catalog-driven rows, the
+  border pen and the letter spacing, size and line height rows. `opacity` has
+  its own (`textLookOps.OPACITY_STEP`).
 - `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
   number: `measureStep` (where it starts and what it leaves in the field) over
-  `steppedMeasure` (one pt / one, unit kept, not past a bound, `null` over a
-  text it cannot read).
+  `steppedMeasure` (moved by `stepOf` the key, unit kept, not past a bound,
+  `null` over a text it cannot read; a bare number and a `pt` length keep every
+  decimal through `stepNumeral`, another unit is rounded by `stepLength`).
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
   section: `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
@@ -2600,7 +2601,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   values never written back; `sections` replaces the catalog's in its test). Not named `schemaGallery.ts`: on a
   case-insensitive filesystem an import of `./SchemaGallery` without an
   extension finds that `.ts` file before `SchemaGallery.tsx`.
-- Tests: `fieldEdit.test.ts`, `fieldChange.test.ts` and `unsetValue.test.ts` (pure),
+- Tests: `fieldEdit.test.ts`, `steps.test.ts`, `measureStep.test.ts`, `fieldChange.test.ts` and `unsetValue.test.ts` (pure),
   `fieldLabel.test.ts` and `unworded.test.ts` (pure),
   `SchemaItemFields.test.tsx` (an item's fields: value and source per layer, a
   style's underline taken off and put back, ▲▼ from the value shown), `catalogLabels.test.ts` (every known key has

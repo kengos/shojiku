@@ -1,11 +1,10 @@
 // The catalog section's value reads and entry rules: what an edited object
 // holds, whether an edit changes it, the op a live host makes of one, and what
-// a typed or stepped numeric entry authors under the catalog's bounds.
+// a typed numeric entry authors under the catalog's bounds.
 
 import { describe, expect, it } from 'vitest';
 import { inBounds, lengthEntry, numberEntry, textEntry } from './entries';
 import { fieldEditOp, isSet, sameValue, scalarText, setCount, valueAt } from './fieldEdit';
-import { steppedMeasure } from './measureStep';
 
 describe('the edited object', () => {
   it('reads own keys only, and counts a `~` as unset', () => {
@@ -98,15 +97,6 @@ describe('numeric entries', () => {
     expect(numberEntry('1.5', bounds)).toBe(1.5);
     expect(numberEntry('abc', bounds)).toBeNull();
     expect(numberEntry('2000', bounds)).toBeNull();
-  });
-
-  it('steps by one, keeping the unit, and not past a bound or over an unsteppable value', () => {
-    expect(steppedMeasure('12', 1, bounds)).toBe(13);
-    expect(steppedMeasure('2mm', -1, bounds)).toBe('1.6mm');
-    expect(steppedMeasure('0', -1, bounds)).toBeNull();
-    expect(steppedMeasure('1000', 1, bounds)).toBeNull();
-    expect(steppedMeasure('', 1, bounds)).toBeNull();
-    expect(steppedMeasure('50%', 1, bounds)).toBeNull();
   });
 
   it('removes the key for an empty text and keeps any other text as typed', () => {

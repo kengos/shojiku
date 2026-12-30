@@ -14,7 +14,7 @@ import { measureStep } from './measureStep';
 import type { SpecOf } from './scalarControls';
 import type { Widget, WidgetProps } from './widgetTypes';
 
-/** A length or a number, stepped by one and held to the catalog's bounds. */
+/** A length or a number, its ▲▼ held to the catalog's bounds. */
 function MeasureControl({
   field,
   label,

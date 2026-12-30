@@ -196,15 +196,26 @@ describe('a length key', () => {
     expect(doc()).toBe(src);
   });
 
-  it('refuses an entry past the catalog bound and steps by one point', () => {
-    const src = source('borderRadius: 4');
+  it('refuses an entry past the catalog bound and steps by one point, keeping the decimals', () => {
+    const src = source('borderRadius: 2.25');
     render(<LiveHost source={src} fields={fields('borderRadius', 'letterSpacing')} />);
     blur('Letter spacing', '5000');
     expect(doc()).toBe(src);
     // The refused entry does not stay on screen over the document.
     expect((screen.getByLabelText('Letter spacing') as HTMLInputElement).value).toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Increase Corner radius' }));
-    expect(changed(src)).toEqual(['    borderRadius: 5', '    borderRadius: 4']);
+    expect(changed(src)).toEqual(['    borderRadius: 3.25', '    borderRadius: 2.25']);
+  });
+
+  it.each([
+    ['borderRadius', 'Corner radius', '1.0000001', '0'],
+    ['borderRadius', 'Corner radius', '1.0000001pt', '0pt'],
+    ['letterSpacing', 'Letter spacing', '0.50000001', '0'],
+  ])('steps a %s just above one step down to zero (%s %s)', (key, label, value, written) => {
+    const src = source(`${key}: ${value}`);
+    render(<LiveHost source={src} fields={fields(key)} />);
+    fireEvent.click(screen.getByRole('button', { name: `Decrease ${label}` }));
+    expect(changed(src)).toEqual([`    ${key}: ${written}`, `    ${key}: ${value}`]);
   });
 
   it('shows a negative radius read-only, and × removes exactly its line', () => {
@@ -237,7 +248,7 @@ describe('a length at its upper bound', () => {
     const src = source('letterSpacing: 1000');
     render(<LiveHost source={src} fields={fields('letterSpacing')} />);
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Letter spacing' }));
-    expect(changed(src)).toEqual(['    letterSpacing: 999', '    letterSpacing: 1000']);
+    expect(changed(src)).toEqual(['    letterSpacing: 999.5', '    letterSpacing: 1000']);
   });
 });
 
@@ -264,9 +275,9 @@ describe('the ▲▼ of an empty field', () => {
     step('Decrease Letter spacing');
     step('Increase Line height');
     expect(changed(src)).toEqual([
-      '    borderWidth: 1',
-      '    letterSpacing: -1',
-      '    lineHeight: 2.4',
+      '    borderWidth: 0.5',
+      '    letterSpacing: -0.5',
+      '    lineHeight: 1.5',
     ]);
   });
 
