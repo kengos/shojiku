@@ -1,4 +1,5 @@
-//! Unit tests for the device-space range check on drawn SVG paths.
+//! Unit tests for the device-space range check on drawn SVG paths, and for
+//! the pixmap made from a decoded raster.
 
 use super::*;
 
@@ -68,4 +69,20 @@ fn a_rotated_path_is_checked_at_its_mapped_corners() {
         Transform::from_rotate(45.0),
         0.0
     ));
+}
+
+#[test]
+fn a_decoded_raster_is_premultiplied_pixel_by_pixel() {
+    let image = RgbaImage {
+        width: 3,
+        height: 1,
+        rgba: vec![200, 100, 50, 255, 200, 100, 50, 128, 200, 100, 50, 0],
+    };
+    let pixmap = pixmap_from_rgba(image).expect("a buffer of the image's size");
+    assert_eq!((pixmap.width(), pixmap.height()), (3, 1));
+    // Each channel times alpha over 255, rounded to the nearest.
+    assert_eq!(
+        pixmap.data(),
+        [200, 100, 50, 255, 100, 50, 25, 128, 0, 0, 0, 0]
+    );
 }

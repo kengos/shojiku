@@ -261,7 +261,7 @@ fn pixmap_from_rgba_rejects_bad_length() {
         height: 2,
         rgba: vec![0; 3],
     };
-    assert!(pixmap_from_rgba(&bad).is_none());
+    assert!(pixmap_from_rgba(bad).is_none());
 }
 
 #[test]

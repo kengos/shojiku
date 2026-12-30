@@ -550,7 +550,7 @@ first sentence of its `//!` header.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 9 files / 1242 lines; tests 22 files / 3760 lines
+### `render-png` (L4) — 9 files / 1243 lines; tests 22 files / 3777 lines
 
 - `src/canvas.rs` 51 — The buffers the size of a page: its canvas, a layer over it, and the mask of a clip.
 - `src/encode.rs` 59 — The PNG file of one rasterized page: the bytes `Pixmap::encode_png` of tiny-skia gives, without its copy of the canvas, and into a buffer whose growth the allocator can refuse without ending the process.
@@ -558,7 +558,7 @@ first sentence of its `//!` header.
 - `src/limits.rs` 84 — The limits of the PNG backend that a host can set: the field, its default and its table row, in one file.
 - `src/paint.rs` 263 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
 - `src/paint/gradient.rs` 75 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.
-- `src/paint/image.rs` 187 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
+- `src/paint/image.rs` 188 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 

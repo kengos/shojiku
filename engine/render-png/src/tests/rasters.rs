@@ -128,7 +128,7 @@ fn draw_raster_skips_corrupt_buffer() {
         w: 10.0,
         h: 10.0,
     };
-    painter.draw_raster(&mut pixmap, &corrupt, &shape, None);
+    painter.draw_raster(&mut pixmap, corrupt, &shape, None);
     // Untouched: top-left stays white.
     assert_eq!(
         pixmap.pixels()[0],
@@ -162,7 +162,7 @@ fn draw_raster_applies_whole_image_opacity() {
         w: 10.0,
         h: 10.0,
     };
-    painter.draw_raster(&mut pixmap, &blue, &shape, None);
+    painter.draw_raster(&mut pixmap, blue, &shape, None);
     // 0.5*blue + 0.5*white ≈ (127, 127, 255): blue dominates, white shows.
     let px = pixmap.pixels()[0];
     assert!(px.blue() > px.red(), "blue channel dominates: {px:?}");
