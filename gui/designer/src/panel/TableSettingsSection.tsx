@@ -14,6 +14,7 @@ import { SectionKeyRows } from './SectionKeyRows';
 import { KeyRows } from './schema/KeyRows';
 import { firstControl } from './schema/rowFocus';
 import { TableRowHeights } from './TableRowHeights';
+import { TABLE_KEY_ROWS } from './tableKeyRows';
 import { readTableSettings } from './tableSettingsModel';
 
 /** Everything the section needs, and nothing about where it is hosted. */
@@ -54,8 +55,7 @@ export function TableRowsBody({ context }: { readonly context: TableSettingsCont
         <TableRowHeights context={context} view={view} />
       ) : null}
       <SectionKeyRows
-        target={{ surface: { kind: 'item', type: 'table' }, path, base: [] }}
-        section="rows"
+        {...TABLE_KEY_ROWS.rows(path)}
         controller={controller}
         capabilities={capabilities}
       />
@@ -79,8 +79,7 @@ export function TableRowsBody({ context }: { readonly context: TableSettingsCont
 export function TableEmptyBody({ context }: { readonly context: TableSettingsContext }) {
   return (
     <SectionKeyRows
-      target={{ surface: { kind: 'item', type: 'table' }, path: context.path, base: [] }}
-      section="empty"
+      {...TABLE_KEY_ROWS.empty(context.path)}
       controller={context.controller}
       capabilities={context.capabilities}
     />

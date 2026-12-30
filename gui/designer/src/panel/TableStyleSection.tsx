@@ -23,6 +23,7 @@ import { SwatchRow } from './ruleInputs';
 import { SectionKeyRows } from './SectionKeyRows';
 import { styleTarget } from './schema/styleTarget';
 import { TableMiniature, TableStyleGallery } from './TableStyleGallery';
+import { TABLE_KEY_ROWS } from './tableKeyRows';
 import { gridWidthOf, readTableStyle } from './tableStyleModel';
 import { bandStyleOp, clearIneffectiveFillOp, zebraToggleOp } from './tableStyleOps';
 import { matchPreset, presetOps } from './tableStylePresets';
@@ -127,8 +128,7 @@ export function TableStyleBody({ context }: { readonly context: TableStyleContex
           are table-level decisions an author looks for without opening
           anything. */}
       <SectionKeyRows
-        target={{ surface: { kind: 'shape', shape: 'TableHeaderSpec' }, path, base: ['header'] }}
-        section="style"
+        {...TABLE_KEY_ROWS.style(path)}
         controller={controller}
         capabilities={capabilities}
       />

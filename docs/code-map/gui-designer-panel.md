@@ -1837,6 +1837,9 @@ columns, over a pure read model and a pure op module:
 - `panel/SectionKeyRows.tsx` — `schema/KeyRows` for one `section`, inside a
   `PanelSection`: once the last row goes away with its value, the focus goes to
   the section's heading. The table's sections use it.
+- `panel/tableKeyRows.ts` (pure) — `TABLE_KEY_ROWS`: which rows each of those
+  sections has: `rows` (`cellPadding`), `pages` (none of them offered to a table
+  drawn as one block), `empty`, and `style` of its `header` (`visuallyHidden`).
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
   FIXED heights, but `row.minHeight` and `header.height` shipped in the same
@@ -2563,18 +2566,20 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   the second. `wideRow(shape, key)`: the rows whose control goes below the label
   whatever its kind (a QR code's `errorCorrection`, a table's `emptyBehavior`),
   handed on as the context's `wide`.
-- `schema/KeyRows.tsx` — the rows of one object that is no style: `target` =
+- `schema/keyRowList.ts` (pure) — which rows one object that is no style has:
+  `keyRowList(t, read, capabilities, choice)` → the `fields`, `values` and
+  `context` `SchemaFields` draws, or `undefined` where the object is written as
+  something other than a map or `~`. `choice.target` =
   `{ surface, path, base }`, `base` the keys from the node down to the object
   (`['row']` under a table). With `section`, the rows of that section; without
-  it, the keys in neither table of `keyPlaces`, in a `SchemaDisclosure`.
-  `notOffered` = the keys that do nothing where the object stands: a row only
-  while set, to be seen and removed. One op per edit (`fieldEditOp`); no row where the object is written as something other
-  than a map or `~`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
+  it, those of the keys in neither table of `keyPlaces`. `notOffered` = the keys
+  that do nothing where the object stands: a row only while set, to be seen and
+  removed.
+- `schema/KeyRows.tsx` — draws that list, one op per edit (`fieldEditOp`): a
+  section's rows as they are, the others in a `SchemaDisclosure`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by
   the content tab of an image (`fit`), a QR code (`errorCorrection`) and a page
-  number (`format`). A table's sections go through `panel/SectionKeyRows.tsx`:
-  `rows` (`cellPadding`), `pages`, `empty`, and `style` of its `header`
-  (`visuallyHidden`).
+  number (`format`). A table's sections go through `panel/SectionKeyRows.tsx`.
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
   written, a boolean as On or Off (or the "can't be shown" sentence, for
   `value: null`), its `line` or `panel.schema.readOnly.noEffect` as the row's

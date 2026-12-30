@@ -11,8 +11,8 @@ import { useI18n } from '../i18n/context';
 import { insertTargetOwner } from '../insert/flowPlacement';
 import { seqPosition } from '../tree/reorder';
 import { SectionKeyRows } from './SectionKeyRows';
-import { sectionKeys } from './schema/keyPlaces';
 import type { TableSettingsContext } from './TableSettingsSection';
+import { TABLE_KEY_ROWS } from './tableKeyRows';
 
 /** Where the table at `path` sits: directly in the flow body (`flow`, where it
  * paginates), somewhere the engine draws it as one block (`bounded`), or `null`
@@ -52,10 +52,7 @@ export function TablePageFields({
         <p className="m-0 mb-2 text-sm text-muted">{t('panel.tableSettings.boundedNote')}</p>
       ) : null}
       <SectionKeyRows
-        target={{ surface: { kind: 'item', type: 'table' }, path, base: [] }}
-        section="pages"
-        // A table drawn as one block reads none of the keys about pages.
-        notOffered={mode === 'bounded' ? sectionKeys('Item.table').pages : undefined}
+        {...TABLE_KEY_ROWS.pages(path, mode)}
         controller={controller}
         capabilities={capabilities}
       />
