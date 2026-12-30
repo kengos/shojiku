@@ -12,7 +12,6 @@ import { I18nProvider } from '../i18n/context';
 import { cascadeAt } from '../testkit/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { borderStyleChoices } from './borderStyleChoices';
-import { charGridCombineHint } from './charGridText';
 import { conversionCauses } from './conversionCauses';
 import { PropertyPanel } from './PropertyPanel';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
@@ -240,18 +239,16 @@ describe('a style key that does less on one item type', () => {
 
   it('drops an inherited value from a char_grid’s hint where it does nothing', () => {
     release.inert = { 'char_grid.textCombineUpright': ['digits4'] };
-    const from = (value: string) =>
-      ({
-        value,
-        cascade: value,
-        own: '',
-        origin: 'inherited',
-        styleName: '',
-        cascadeOrigin: 'inherited',
-        cascadeStyleName: '',
-      }) as const;
-    expect(charGridCombineHint(from('digits4')).origin).toBe('unset');
-    expect(charGridCombineHint(from('all')).origin).toBe('inherited');
+    const from = (value: object | string) => {
+      const nodes: Record<string, unknown> = {
+        'body.items[0]': { type: 'container', style: { textCombineUpright: value } },
+        'body.items[0].items[0]': { type: 'char_grid' },
+      };
+      const ctx = cascadeAt((path) => nodes[path], 'body.items[0].items[0]');
+      return effectiveValueIn(ctx, 'textCombineUpright').origin;
+    };
+    expect(from({ digits: 4 })).toBe('unset');
+    expect(from('all')).toBe('inherited');
   });
 
   it('looks for a char_grid’s value where the engine does', () => {

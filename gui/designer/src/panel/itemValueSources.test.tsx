@@ -429,10 +429,10 @@ describe('a character grid', () => {
     expect(field('Weight')).toEqual(['', 'Bold (not set)', 'Inherited from the level above']);
   });
 
-  it('names the start of a vertical line, and says nothing of a combination it ignores', () => {
+  it('names the start of a vertical line, and shows Off for a combination it ignores', () => {
     open(paper('vertical_rl'), at);
     expect(field('Text alignment')).toEqual(['', 'Top (not set)', null]);
-    expect(field('Horizontal in vertical')).toEqual(['', 'Not set', null]);
+    expect(field('Horizontal in vertical')).toEqual(['', 'Off (not set)', null]);
   });
 
   it('shows a combination it does take', () => {

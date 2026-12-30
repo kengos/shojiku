@@ -17,7 +17,7 @@ import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
 import { type CascadeContext, cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { charGridCombineHint, charGridVertical } from './charGridText';
+import { charGridVertical } from './charGridText';
 import { engineDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { choicesSummary } from './itemSectionSummaries';
@@ -113,19 +113,12 @@ function TypesettingFields({ props, ctx, keys, note }: TypesettingFieldsProps) {
     <>
       {keys.map((key) => {
         const effective = effectiveValueIn(ctx, key);
-        const below =
-          type === 'char_grid' && key === 'textCombineUpright'
-            ? charGridCombineHint(effective)
-            : effective;
-        // A combination the grid ignores is no value of its own either: the row
-        // then says only that the key is not set.
-        const ignored = below.cascade !== effective.cascade;
         return (
           <StyleSelect
             key={key}
             styleKey={key}
-            effective={below}
-            initial={ignored ? '' : engineDefault(key, type)}
+            effective={effective}
+            initial={engineDefault(key, type)}
             options={typesettingOptions(key, capabilities, type)}
             optionLabel={(option, unsetRow) => ownOptionLabel(t, key, option, unsetRow)}
             onCommit={(next) => dispatch(typesettingOp(path, key, effective.own, next))}

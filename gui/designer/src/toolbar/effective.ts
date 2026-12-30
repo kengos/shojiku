@@ -17,13 +17,7 @@
 // `cascade` value (effective EXCLUDING the own layer) so toggling authors an
 // own key only when the cascade does not already yield the target.
 
-import {
-  type Below,
-  type ReadFn,
-  type StyleSurface,
-  styleKeyBelow,
-  styleKeyFacts,
-} from '@shojiku/designer-core';
+import { inertValues, type ReadFn, styleKeyBelow, surfaceKeys } from '@shojiku/designer-core';
 import { display } from '../panel/itemView';
 import { styleTarget } from '../panel/schema/styleTarget';
 import { belowOwn, type CascadeContext, type CascadeOptions, cascadeFor } from './cascade';
@@ -78,39 +72,31 @@ const ORIGINS: Readonly<Record<string, EffectiveValue['cascadeOrigin']>> = {
   defaults: 'default',
 };
 
+/** The value of a key without the place's own `style`, and where it comes from. */
+type Cascade = Pick<EffectiveValue, 'cascade' | 'cascadeOrigin' | 'cascadeStyleName'>;
+
+const NONE: Cascade = { cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' };
+
 /** What a key has below the place's own `style`, as the first of its parts reads
- * it: a column shows what its body cells have. */
-function cascadeOf(
-  ctx: CascadeContext,
-  key: string,
-): Pick<EffectiveValue, 'cascade' | 'cascadeOrigin' | 'cascadeStyleName'> {
-  const below = belowToday(ctx.surface, key);
+ * it: a column of text shows what its body cells have. A key the place does not
+ * take has nothing there. */
+function cascadeOf(ctx: CascadeContext, key: string): Cascade {
+  if (!surfaceKeys(ctx.surface).includes(key)) {
+    return NONE;
+  }
+  const below = styleKeyBelow(ctx.surface, key);
   const [{ raw, from, styleName }] = belowOwn(ctx, { key, below });
-  if (from !== null) {
-    return {
-      cascade: styleValue(key, raw),
-      cascadeOrigin: ORIGINS[from] ?? 'unset',
-      cascadeStyleName: styleName,
-    };
+  const cascade = styleValue(key, raw);
+  // A value that is drawn like the initial one replaces what is under it, and is
+  // not one to show.
+  if (from !== null && !inertValues(ctx.surface, key).includes(cascade)) {
+    return { cascade, cascadeOrigin: ORIGINS[from] ?? 'unset', cascadeStyleName: styleName };
   }
   // The floor is under the document's defaults, so a key that is looked up
   // nowhere has none.
   return below.length > 0 && Object.hasOwn(ctx.floor, key)
-    ? { cascade: display(ctx.floor[key]), cascadeOrigin: 'engine', cascadeStyleName: '' }
-    : { cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' };
-}
-
-/** The layers of `key` as the panel has shown them until now: every column like
- * one of text, and of the keys that are not inherited only a table's vertical
- * alignment. */
-function belowToday(surface: StyleSurface, key: string): readonly Below[] {
-  if (styleKeyFacts(key)?.inherited !== true && key !== 'verticalAlign') {
-    return [];
-  }
-  return styleKeyBelow(
-    surface.kind === 'columnStyle' ? { kind: 'columnStyle', content: 'text' } : surface,
-    key,
-  );
+    ? { ...NONE, cascade: display(ctx.floor[key]), cascadeOrigin: 'engine' }
+    : NONE;
 }
 
 /** One style key's cascade-effective value over a prepared context, shared by the
