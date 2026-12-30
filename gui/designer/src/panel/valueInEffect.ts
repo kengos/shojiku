@@ -37,9 +37,9 @@ export function sourceOf({ cascadeOrigin, cascadeStyleName }: EffectiveValue): V
 }
 
 /** `effective` with the value the engine starts the key at, where no layer has
- * one. `initial` is `''` where the engine has none either. */
+ * one; a value the panel cannot show as text is one. `initial` is `''` where the engine has none either. */
 export function withInitial(effective: EffectiveValue, initial: string): EffectiveValue {
-  if (effective.cascade !== '' || initial === '') {
+  if (effective.cascadeOrigin !== 'unset' || initial === '') {
     return effective;
   }
   const below = { cascade: initial, cascadeOrigin: 'engine', cascadeStyleName: '' } as const;

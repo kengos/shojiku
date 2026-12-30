@@ -8,8 +8,8 @@
 
 import { enumValues, type ReadFn } from '@shojiku/designer-core';
 import { formatList } from '../i18n/format';
+import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { readRecord, record } from '../wire/record';
-import { namedValue, ownValue } from './borderModel';
 import { allEqual } from './borderSides';
 import type { BorderView } from './borderTypes';
 import { engineDefault } from './engineDefaults';
@@ -50,10 +50,10 @@ export function styleSummary(i18n: SummaryI18n, view: TableStyleView, gridWidth:
  * when its four sides are equal (docs/engine/table.md). The parsed side map
  * cannot tell those two apart. */
 export function borderWidthRaw(read: ReadFn, path: string): unknown {
-  const item = readRecord(read, path) ?? {};
+  const node = styledNode(readRecord(read, path));
   return (
-    ownValue(item, 'borderWidth') ??
-    namedValue(item, readRecord(read, 'styles') ?? {}, 'borderWidth')?.raw
+    ownValue(node, 'borderWidth') ??
+    namedValue(node, readRecord(read, 'styles') ?? {}, 'borderWidth')?.raw
   );
 }
 

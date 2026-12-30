@@ -5,6 +5,7 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import type { StylePart } from '../panel/schema/styleTarget';
+import { valueInEffect } from '../panel/valueInEffect';
 import { cascadeAt } from '../testkit/cascade';
 import { effectiveValueIn } from './effective';
 
@@ -333,5 +334,27 @@ describe('vertical alignment: a cell falls back through the table layers', () =>
     });
     // The table's OWN context has no table layer below it, so it walks nothing.
     expect(valign(doc, NESTED).value).toBe('');
+  });
+});
+
+describe('what a rule takes of the body row’s own look', () => {
+  const rule = (table: object, key: string) =>
+    effectiveValueIn(contextAt(docWith({ type: 'table', ...table }), RULE), key);
+  const conditionalStyles = [{}];
+
+  it('is its opacity, and none of the table’s border', () => {
+    const row = { style: { opacity: 0.5 }, conditionalStyles };
+    expect(rule({ row }, 'opacity')).toMatchObject({ value: '0.5', origin: 'inherited' });
+    expect(rule({ row, style: { borderWidth: 2 } }, 'borderWidth')).toMatchObject({
+      value: '',
+      origin: 'unset',
+    });
+  });
+
+  it('is a border by side, which has no one value to show', () => {
+    const row = { style: { borderWidth: { bottom: 1 } }, conditionalStyles };
+    const width = rule({ row }, 'borderWidth');
+    expect(width).toMatchObject({ value: '', origin: 'inherited' });
+    expect(valueInEffect(width, '0')).toEqual({ value: '', source: { kind: 'container' } });
   });
 });

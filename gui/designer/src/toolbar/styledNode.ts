@@ -41,6 +41,13 @@ export interface WrittenValue {
   readonly styleName: string;
 }
 
+/** Whether a value is there: a key with nothing after it, or with an empty text,
+ * sets nothing. A value of a shape the key does not take is one, since the engine
+ * does not go on to the next place either. */
+function isSet(raw: unknown): boolean {
+  return raw !== undefined && raw !== null && raw !== '';
+}
+
 /** The value `node` writes for `key` in its own `style`. */
 export function ownValue(node: StyledNode, key: string): unknown {
   return record(node.style)?.[key];
@@ -60,7 +67,7 @@ export function namedValue(
       continue;
     }
     const raw = record(registry[name])?.[key];
-    if (styleValue(key, raw) !== '') {
+    if (isSet(raw)) {
       return { raw, styleName: name };
     }
   }
@@ -75,5 +82,5 @@ export function levelValue(
   key: string,
 ): WrittenValue | null {
   const raw = ownValue(node, key);
-  return styleValue(key, raw) === '' ? namedValue(node, registry, key) : { raw, styleName: '' };
+  return isSet(raw) ? { raw, styleName: '' } : namedValue(node, registry, key);
 }

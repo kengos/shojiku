@@ -37,8 +37,8 @@
 // So does the `MAX_STYLE_NAMES` (16) window: `resolveUniform` applies none, so
 // "later name wins" is really "later of however many the engine reads".
 
+import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { record } from '../wire/record';
-import { namedValue, ownValue } from './borderModel';
 import { display } from './itemView';
 
 /** Where a uniform border value came from. */
@@ -69,11 +69,12 @@ export function resolveUniform(
   registry: Record<string, unknown>,
   key: string,
 ): UniformBorderValue {
-  const own = ownValue(item, key);
+  const node = styledNode(item);
+  const own = ownValue(node, key);
   if (own !== undefined) {
     return { value: topSide(own), styleName: null };
   }
-  const found = namedValue(item, registry, key);
+  const found = namedValue(node, registry, key);
   return found === null
     ? { value: '', styleName: null }
     : { value: topSide(found.raw), styleName: found.styleName };
