@@ -83,6 +83,11 @@ describe('readTableSettings', () => {
     expect(read.cellPadding).toBe('6');
   });
 
+  it('reads a height written as `~` as unset, so the rows are auto', () => {
+    const read = readTableSettings({ row: { height: null, minHeight: 40 } });
+    expect(read).toEqual(readTableSettings({ row: { minHeight: 40 } }));
+  });
+
   it('shows a relative fixed row height verbatim too', () => {
     const read = readTableSettings({ row: { height: '50%' } });
     expect(read.rowMode).toBe('fixed');

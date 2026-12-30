@@ -15,6 +15,7 @@ import { enumValues } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import { record } from '../wire/record';
 import { shapeDefault, shapeFlag } from './engineDefaults';
+import { isSet } from './schema/fieldEdit';
 
 /** The auto-row floor when `row.minHeight` is unset (pt). The height steppers
  * start from it. */
@@ -48,8 +49,8 @@ export function defaultFlag(flag: TableFlag): boolean {
 }
 
 export interface TableSettingsView {
-  /** `fixed` exactly when `row.height` is authored — the engine lets it win
-   * over `row.minHeight`, so its presence is what the mode IS. */
+  /** `fixed` exactly when `row.height` is set (a `~` is not) — the engine lets
+   * it win over `row.minHeight`, so its presence is what the mode IS. */
   readonly rowMode: 'auto' | 'fixed';
   readonly rowHeight: string;
   readonly minHeight: string;
@@ -92,7 +93,7 @@ export function readTableSettings(raw: unknown): TableSettingsView {
   const rowHeight = own(row, 'height');
   const emptyBehavior = own(table, 'emptyBehavior');
   return {
-    rowMode: rowHeight === undefined ? 'auto' : 'fixed',
+    rowMode: isSet(row ?? {}, 'height') ? 'fixed' : 'auto',
     rowHeight: lengthText(rowHeight),
     minHeight: lengthText(own(row, 'minHeight')),
     minHeightAuthored: own(row, 'minHeight') !== undefined,
