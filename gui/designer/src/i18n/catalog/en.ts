@@ -943,7 +943,7 @@ export const en: LanguageCatalog = {
     'panel.tableStyle.title': 'Table style',
     'panel.tableStyle.preview': 'Preview of the table banding',
     'panel.tableStyle.zebra': 'Banded rows',
-    'panel.tableStyle.hiddenHeader': 'Hide the header row on the page',
+    'panel.field.visuallyHidden': 'Hide header row',
     'panel.tableStyle.fillIgnored':
       'This fill is not drawn on a table. Use the table style below to shade rows.',
     'panel.tableStyle.fillClear': 'Remove the fill',

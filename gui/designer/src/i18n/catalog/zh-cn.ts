@@ -860,7 +860,7 @@ export const zhCn: LanguageCatalog = {
     'panel.tableStyle.title': '表格样式',
     'panel.tableStyle.preview': '表格条纹预览',
     'panel.tableStyle.zebra': '镶边行',
-    'panel.tableStyle.hiddenHeader': '不在页面上显示标题行',
+    'panel.field.visuallyHidden': '隐藏标题行',
     'panel.tableStyle.fillIgnored':
       '此填充不会绘制在表格上。要给行上色，请使用下面的「表格样式」。',
     'panel.tableStyle.fillClear': '删除填充',

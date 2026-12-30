@@ -960,7 +960,7 @@ export const ja: LanguageCatalog = {
     'panel.tableStyle.title': '表のスタイル',
     'panel.tableStyle.preview': '表の帯のプレビュー',
     'panel.tableStyle.zebra': '縞模様（行）',
-    'panel.tableStyle.hiddenHeader': '見出し行を紙面に表示しない',
+    'panel.field.visuallyHidden': '見出し行を隠す',
     'panel.tableStyle.fillIgnored':
       'この塗りつぶしは表には描画されません。行を塗るときは下の「表のスタイル」を使ってください。',
     'panel.tableStyle.fillClear': '塗りつぶしを消す',

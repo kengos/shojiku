@@ -689,7 +689,7 @@ export const hi: LanguageCatalog = {
     'panel.tableStyle.title': 'तालिका शैली',
     'panel.tableStyle.preview': 'तालिका की पट्टियों का पूर्वावलोकन',
     'panel.tableStyle.zebra': 'एक पंक्ति छोड़कर रंग',
-    'panel.tableStyle.hiddenHeader': 'पृष्ठ पर शीर्षक पंक्ति न दिखाएँ',
+    'panel.field.visuallyHidden': 'शीर्षक पंक्ति छिपाएँ',
     'panel.tableStyle.fillIgnored':
       'यह भराव तालिका पर नहीं बनता। पंक्तियाँ रंगने के लिए नीचे दी गई तालिका शैली का उपयोग करें।',
     'panel.tableStyle.fillClear': 'भराव हटाएँ',

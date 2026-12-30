@@ -730,7 +730,7 @@ export const fil: LanguageCatalog = {
     'panel.tableStyle.title': 'Estilo ng talahanayan',
     'panel.tableStyle.preview': 'Preview ng mga banda ng talahanayan',
     'panel.tableStyle.zebra': 'Salit-salit na kulay ng hanay',
-    'panel.tableStyle.hiddenHeader': 'Huwag ipakita ang hilera ng pamagat sa pahina',
+    'panel.field.visuallyHidden': 'Itago ang header row',
     'panel.tableStyle.fillIgnored':
       'Hindi iginuguhit ang fill na ito sa talahanayan. Gamitin ang estilo ng talahanayan sa ibaba para kulayan ang mga hanay.',
     'panel.tableStyle.fillClear': 'Alisin ang fill',

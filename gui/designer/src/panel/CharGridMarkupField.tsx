@@ -4,9 +4,9 @@
 // content-bearing type passes through: gating inside the component costs that file
 // one import and one mount instead of a type test, a capability test and a mount.
 //
-// It carries BOTH its gates for the same reason `HiddenHeaderToggle` does — the
-// type test, because only a `char_grid` has this key, and the capability test,
-// because an engine without `char_grid.markup.aozora` would reject the value.
+// It carries BOTH its gates: the type test, because only a `char_grid` has this
+// key, and the capability test, because an engine without
+// `char_grid.markup.aozora` would reject the value.
 //
 // The sentence under it is not decoration. Turning this on changes what the
 // template does with data it does not control: `《》` in a customer's name stops

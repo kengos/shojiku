@@ -19,8 +19,8 @@ import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
 import { BTN_SM } from '../ui/chrome';
 import { bandFill, bandInk } from './bandInk';
-import { HiddenHeaderToggle } from './HiddenHeaderField';
 import { SwatchRow } from './ruleInputs';
+import { SectionKeyRows } from './SectionKeyRows';
 import { styleTarget } from './schema/styleTarget';
 import { TableMiniature, TableStyleGallery } from './TableStyleGallery';
 import { gridWidthOf, readTableStyle } from './tableStyleModel';
@@ -126,11 +126,11 @@ export function TableStyleBody({ context }: { readonly context: TableStyleContex
       {/* The peer of the zebra switch, not a detail of the header band: both
           are table-level decisions an author looks for without opening
           anything. */}
-      <HiddenHeaderToggle
-        path={path}
-        hidden={view.hiddenHeader}
+      <SectionKeyRows
+        target={{ surface: { kind: 'shape', shape: 'TableHeaderSpec' }, path, base: ['header'] }}
+        section="style"
+        controller={controller}
         capabilities={capabilities}
-        onOp={(op) => controller.apply(op)}
       />
     </>
   );

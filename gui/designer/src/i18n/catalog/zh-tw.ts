@@ -860,7 +860,7 @@ export const zhTw: LanguageCatalog = {
     'panel.tableStyle.title': '表格樣式',
     'panel.tableStyle.preview': '表格條紋預覽',
     'panel.tableStyle.zebra': '鑲邊列',
-    'panel.tableStyle.hiddenHeader': '不在頁面上顯示標題列',
+    'panel.field.visuallyHidden': '隱藏標題列',
     'panel.tableStyle.fillIgnored':
       '此填滿不會繪製在表格上。要為列上色，請使用下面的「表格樣式」。',
     'panel.tableStyle.fillClear': '移除填滿',

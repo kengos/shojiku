@@ -33,7 +33,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
       'conditionalStyles',
     ],
   ],
-  ['TableHeaderSpec', ['height', 'visuallyHidden', 'style', 'styleNames']],
+  ['TableHeaderSpec', ['height', 'style', 'styleNames']],
 ]);
 
 /** The rows that stand in a section of the panel, by shape and section, in the
@@ -50,6 +50,7 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
       empty: ['emptyBehavior', 'mergeEmptyCells'],
     },
   ],
+  ['TableHeaderSpec', { style: ['visuallyHidden'] }],
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the

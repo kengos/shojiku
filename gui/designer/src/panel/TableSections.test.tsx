@@ -424,14 +424,14 @@ describe('the decoration tab', () => {
     draw(TABLE, { capabilities: ['table.style'] });
     styleTab();
     fireEvent.click(screen.getByRole('button', { name: 'About Table style' }));
-    expect(screen.queryByText(/Hide the header row on the page:/)).toBeNull();
+    expect(screen.queryByText(/Hide header row:/)).toBeNull();
   });
 
   it('explains the hide-header switch when it is there', () => {
     draw();
     styleTab();
     fireEvent.click(screen.getByRole('button', { name: 'About Table style' }));
-    expect(screen.getByText(/Hide the header row on the page:/)).toBeTruthy();
+    expect(screen.getByText(/Hide header row:/)).toBeTruthy();
   });
 
   it('summarises the rule count and the named styles while closed', () => {

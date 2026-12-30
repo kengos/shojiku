@@ -33,7 +33,6 @@ import {
   styleSummary,
 } from './tableDecorationSummaries';
 import { bandStyleNames, gridWidthOf, readTableStyle } from './tableStyleModel';
-import { HIDDEN_HEADER_CAPABILITY } from './tableStyleOps';
 
 export function TableDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -64,10 +63,10 @@ export function TableDecorationSections(props: ItemPanelProps) {
             styled
               ? helpText(
                   t('panel.tableSection.style.help'),
-                  hasCapability(capabilities, HIDDEN_HEADER_CAPABILITY)
+                  hasCapability(capabilities, 'table.header.visuallyHidden')
                     ? controlHelp(
                         i18n,
-                        'panel.tableStyle.hiddenHeader',
+                        'panel.field.visuallyHidden',
                         'panel.tableSection.style.helpHidden',
                       )
                     : '',

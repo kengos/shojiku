@@ -334,3 +334,53 @@ describe('what a table does with blanks', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Blanks' }));
   });
 });
+
+describe('the header row left off the page', () => {
+  const NAME = 'Hide header row';
+  const open = (rest = '', capabilities?: readonly string[]) => {
+    render(<Panel text={table(rest)} capabilities={capabilities} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+  };
+  const box = () => screen.getByRole('checkbox', { name: NAME }) as HTMLInputElement;
+
+  it('is written under the header, and leaves with the header when it is shown again', () => {
+    open();
+    fireEvent.click(box());
+    expect(doc()).toBe(table(', header: { visuallyHidden: true }'));
+    fireEvent.click(box());
+    expect(doc()).toBe(table());
+  });
+
+  it('is written into a header that is `~`', () => {
+    open(', header: ~');
+    fireEvent.click(box());
+    expect(doc()).toBe(table(', header: { visuallyHidden: true }'));
+  });
+
+  it('keeps the other settings of the header when it is cleared', () => {
+    open(', header: { height: 30, visuallyHidden: true }');
+    press(`Clear ${NAME}`);
+    expect(doc()).toBe(table(', header: { height: 30 }'));
+    expect(document.activeElement).toBe(box());
+  });
+
+  it('has no row where the header is no map, which could not be written', () => {
+    open(', header: 5');
+    expect(screen.queryByText(NAME)).toBeNull();
+  });
+
+  it('is shown with its value where the engine does not have it', () => {
+    open(', header: { visuallyHidden: true }', ['table.style']);
+    expect(screen.getByRole('group', { name: NAME }).textContent).toBe('On');
+    press(`Clear ${NAME}`);
+    expect(doc()).toBe(table());
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Table style' }));
+  });
+
+  it('stands on the Style tab only', () => {
+    render(<Panel text={table(', header: { visuallyHidden: true }')} />);
+    press('Rows and cells');
+    expect(screen.queryByText(NAME)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
+  });
+});
