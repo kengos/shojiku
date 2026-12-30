@@ -100,8 +100,7 @@ export function setLeaf(
     }
     map = child;
   }
-  const previous =
-    cursor === intermediates.length ? findPairByKey(map, keys[keys.length - 1])?.value : undefined;
+  const previous = findPairByKey(map, keys[cursor])?.value;
   const keepsAnchor = isScalar(previous) && !isNode(leaf);
   if (!keepsAnchor && aliasedFromOutside(doc, previous)) {
     return fail('aliased', ALIASED_REFUSAL);
