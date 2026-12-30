@@ -3,6 +3,7 @@
 
 use super::{Painter, affine_transform, build_path, shape_stroke, solid_paint};
 use crate::RenderPngError;
+use crate::canvas::new_canvas;
 use shojiku_image::{AssetKind, RgbaImage, SvgTree, decode_raster};
 use shojiku_layout::ImageShape;
 use tiny_skia::{FillRule, Mask, Pixmap, PixmapPaint, Transform};
@@ -22,10 +23,7 @@ impl Painter<'_> {
             return Ok(());
         }
         match &asset.kind {
-            AssetKind::Svg(tree) => {
-                self.draw_svg(pixmap, tree, shape, mask);
-                Ok(())
-            }
+            AssetKind::Svg(tree) => self.draw_svg(pixmap, tree, shape, mask),
             AssetKind::Raster { format, bytes, .. } => {
                 let image = decode_raster(*format, bytes).map_err(|e| RenderPngError::Decode {
                     id: shape.asset_id.clone(),
@@ -43,28 +41,23 @@ impl Painter<'_> {
         tree: &SvgTree,
         shape: &ImageShape,
         mask: Option<&Mask>,
-    ) {
+    ) -> Result<(), RenderPngError> {
         // `opacity` is a group over the whole vector image: render the
         // paths onto a transparent layer, then composite the layer with the
         // alpha (matching the PDF backend's `push_opacity`), so overlapping
-        // paths don't double-blend at their seams. `1.0` draws in place;
-        // if tiny-skia gives no layer (`None`, its answer to a size no
-        // pixmap can have) the `None` arm also draws in place — opaque,
-        // never invisible, the same degrade policy as `invalid_opacity`.
-        match (shape.opacity < 1.0)
-            .then(|| Pixmap::new(pixmap.width(), pixmap.height()))
-            .flatten()
-        {
-            Some(mut layer) => {
-                self.draw_svg_paths(&mut layer, tree, shape, None);
-                let paint = PixmapPaint {
-                    opacity: shape.opacity.clamp(0.0, 1.0),
-                    ..Default::default()
-                };
-                pixmap.draw_pixmap(0, 0, layer.as_ref(), &paint, Transform::identity(), mask);
-            }
-            None => self.draw_svg_paths(pixmap, tree, shape, mask),
+        // paths don't double-blend at their seams. `1.0` draws in place.
+        if shape.opacity < 1.0 {
+            let mut layer = new_canvas(pixmap.width().into(), pixmap.height().into())?;
+            self.draw_svg_paths(&mut layer, tree, shape, None);
+            let paint = PixmapPaint {
+                opacity: shape.opacity.clamp(0.0, 1.0),
+                ..Default::default()
+            };
+            pixmap.draw_pixmap(0, 0, layer.as_ref(), &paint, Transform::identity(), mask);
+        } else {
+            self.draw_svg_paths(pixmap, tree, shape, mask);
         }
+        Ok(())
     }
 
     fn draw_svg_paths(

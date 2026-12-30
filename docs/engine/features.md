@@ -1566,7 +1566,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   lower limit of its own than `maxImagePixels`. A preview page over
   `maxPreviewPixels` is `RenderPngError::TooManyPixels`; a canvas within it
   whose buffer the allocator refuses is `RenderPngError::CanvasAllocation`,
-  not an abort (the canvas buffer only).
+  not an abort, and so is the mask of a clip or the layer of a translucent
+  SVG.
 
 ### CLI (`engine/cli`)
 - `render` / `validate` / `inspect` / `preview` / `formats` / `sign` /

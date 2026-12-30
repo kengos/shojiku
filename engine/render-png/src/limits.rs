@@ -21,9 +21,8 @@ const MAX_CANVAS_PIXELS: u64 = 64_000_000;
 /// its `f32` coordinates stop holding every integer (`paint/image.rs`,
 /// `MAX_DEVICE_PX`).
 ///
-/// When the allocator refuses the buffer of the canvas itself, the render is
-/// an error (`canvas.rs`). Only that buffer is covered: the other buffers of
-/// a page are allocated as before.
+/// When the allocator refuses the canvas, or a mask or layer of its size, the
+/// render is an error (`canvas.rs`).
 const MOST_CANVAS_PIXELS: u64 = 536_870_911;
 
 /// The limits of one PNG render. A field changes only through

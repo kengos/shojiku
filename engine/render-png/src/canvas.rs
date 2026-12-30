@@ -1,9 +1,9 @@
-//! The blank canvas of one page: its pixel buffer, reserved so that a
-//! refusal by the allocator is an error instead of an abort. Only this
-//! buffer: the other buffers of a page are allocated as before.
+//! The buffers the size of a page: its canvas, a layer over it, and the mask
+//! of a clip. Each is reserved so that a refusal by the allocator is an error
+//! instead of an abort.
 
 use crate::RenderPngError;
-use tiny_skia::{IntSize, Pixmap};
+use tiny_skia::{IntSize, Mask, Pixmap};
 
 /// Bytes per pixel of a tiny-skia pixmap (premultiplied RGBA8).
 const BYTES_PER_PIXEL: usize = 4;
@@ -16,16 +16,26 @@ const BYTES_PER_PIXEL: usize = 4;
 ///
 /// [`RenderRun::start`]: crate::RenderRun
 pub(crate) fn new_canvas(width: u64, height: u64) -> Result<Pixmap, RenderPngError> {
-    blank_pixmap(width, height).ok_or(RenderPngError::CanvasAllocation { width, height })
+    blank(width, height, BYTES_PER_PIXEL)
+        .and_then(|(data, size)| Pixmap::from_vec(data, size))
+        .ok_or(RenderPngError::CanvasAllocation { width, height })
 }
 
-/// The pixmap, or `None` when it cannot exist.
-fn blank_pixmap(width: u64, height: u64) -> Option<Pixmap> {
+/// Allocates a mask that hides the whole canvas, one byte per pixel. Fails as
+/// [`new_canvas`] does.
+pub(crate) fn new_mask(width: u64, height: u64) -> Result<Mask, RenderPngError> {
+    blank(width, height, 1)
+        .and_then(|(data, size)| Mask::from_vec(data, size))
+        .ok_or(RenderPngError::CanvasAllocation { width, height })
+}
+
+/// A zeroed buffer of that many bytes per pixel and the size it is for, or
+/// `None` when it cannot exist.
+fn blank(width: u64, height: u64, bytes_per_pixel: usize) -> Option<(Vec<u8>, IntSize)> {
     let (w, h) = (u32::try_from(width).ok()?, u32::try_from(height).ok()?);
     let size = IntSize::from_wh(w, h)?;
     let pixels = (w as usize).checked_mul(h as usize)?;
-    let len = pixels.checked_mul(BYTES_PER_PIXEL)?;
-    Pixmap::from_vec(zeroed(len)?, size)
+    Some((zeroed(pixels.checked_mul(bytes_per_pixel)?)?, size))
 }
 
 /// `len` zero bytes, or `None` when the allocator refuses them. tiny-skia's

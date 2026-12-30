@@ -59,9 +59,11 @@ pub enum RenderPngError {
         /// The pixel cap in effect.
         cap: u64,
     },
-    /// The canvas of a page within the cap could not be allocated: the
-    /// allocator refused its buffer, or no pixmap can have this size. Raising
-    /// [`PngLimits::max_pixels`] does not help.
+    /// The canvas of a page within the cap, or a buffer of the same size that
+    /// drawing it needs (the mask of a clip, the layer of a translucent SVG),
+    /// could not be allocated: the allocator refused it, or no pixmap can
+    /// have this size. Raising [`PngLimits::max_pixels`] does not help; a
+    /// smaller scale does.
     #[error("canvas {width}x{height}px could not be allocated")]
     CanvasAllocation {
         /// Scaled canvas width in px.

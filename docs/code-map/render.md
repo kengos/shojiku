@@ -100,18 +100,21 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   the most). Private field, changed only through `set`; a
   `shojiku_core::limit::Table`. `limits/tests.rs` takes every field apart,
   so a field with no row fails, and holds every most to `u32::MAX`.
-- `canvas.rs` — `new_canvas`: the page's pixel buffer, reserved fallibly and
-  handed to `Pixmap::from_vec`, so a size that cannot be held or allocated is
-  `CanvasAllocation` and not tiny-skia's abort (`TooManyPixels` is the cap
-  check of `RenderRun::start` alone). The canvas buffer only.
+- `canvas.rs` — the buffers the size of a page: `new_canvas` (the page, and
+  the layer of a translucent SVG) and `new_mask` (a clip), reserved fallibly
+  and handed to `Pixmap::from_vec` / `Mask::from_vec`, so a size that cannot
+  be held or allocated is `CanvasAllocation` and not tiny-skia's abort
+  (`TooManyPixels` is the cap check of `RenderRun::start` alone).
 - `encode.rs` — `encode_page`: the PNG file of one rasterized page.
 - `paint.rs` — the tiny-skia `Painter`. `box_path`/`shape_stroke` mirror the
   PDF backend's (same rounded path, same `visible_stroke` rule);
   `draw_path` plays back `LayoutItem::Path` via the shared `build_path`
-  with round caps/joins; clip groups are an intersected `Mask` threaded
-  through every draw call. **`solid_paint`** (solid color
-  + opacity, anti-aliased) is the one solid `Paint` every fill and stroke
-  uses; **`affine_transform`**: `Affine` → tiny-skia `Transform`.
+  with round caps/joins; clip groups are a `Mask` threaded through every
+  draw call: a clip fills a new one and `intersect` cuts it down to its
+  parent, with the values of tiny-skia's `intersect_path`
+  (`paint/tests.rs` compares the two), which allocates a second mask.
+  **`solid_paint`** (solid color + opacity, anti-aliased) is the one solid
+  `Paint` every fill and stroke uses; **`affine_transform`**: `Affine` → tiny-skia `Transform`.
 - `paint/text.rs` — per-`RunView` glyph-outline fills
   (`FontFace::glyph_path`), synthetic bold/italic + decoration (`block.band`)
   per run; **`build_chain`** (face + id pairs for the glyph cache, shared
@@ -131,3 +134,6 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   16,800 px wide or tall (about 5,600 px with a stroke at the parser's
   stroke limit), less its offset on the page, can reach it, which is where
   PNG may differ from PDF.
+- `tests/allocation/` — a binary of its own, because its global allocator
+  refuses the n-th large request: each page-sized buffer refused is an
+  error, not an abort.
