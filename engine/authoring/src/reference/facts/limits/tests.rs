@@ -42,6 +42,26 @@ fn a_grid_is_cut_past_its_cells_and_not_at_them() {
     }
 }
 
+/// Each end is written once, whether a table has it or the walk that finds the
+/// lengths writes it.
+#[test]
+fn every_length_has_one_lower_end_and_one_upper_end() {
+    let catalog: Value =
+        serde_json::from_str(crate::reference::CATALOG).expect("the catalog parses");
+    let rows = extensions(&catalog);
+    let nodes = lengths::nodes(&catalog);
+    assert!(nodes.len() > NEGATIVE.len());
+    for node in nodes {
+        let ends = |keywords: &[&str]| {
+            rows.iter()
+                .filter(|row| row.node == node && keywords.contains(&row.keyword))
+                .count()
+        };
+        assert_eq!(ends(&["minimum", "exclusiveMinimum"]), 1, "`{node}`");
+        assert_eq!(ends(&["maximum"]), 1, "`{node}`");
+    }
+}
+
 /// The JSON types a keyword holds, as `type` names them.
 fn held_by(keyword: &str) -> &'static [&'static str] {
     match keyword {

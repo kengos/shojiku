@@ -2,8 +2,8 @@
 //! with no warning, and the value past it is not read or warns. Past the few
 //! ends listed in [`SILENT`] it is drawn as the end itself or as a key left out.
 
-use super::super::extensions;
-use super::cases::{Case, cases};
+use super::super::{NEGATIVE, extensions};
+use super::cases::{Case, SHIFTS, cases, number_case};
 use crate::reference::CATALOG;
 use crate::reference::facts::tests::drawing::IMAGE;
 use crate::test_support::run;
@@ -231,4 +231,47 @@ fn every_document_draws_a_value_inside_the_range_differently() {
         }
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+/// The one place listed as negative that nothing draws.
+const NOT_DRAWN: &str = "Band.height";
+
+/// The sizes of a body region, which has no room at any of them.
+const AS_ZERO: [&str; 2] = ["BoxSpec.w", "BoxSpec.h"];
+
+/// A place listed as negative takes a negative number with no warning, and it
+/// does something other than zero does, but for the two in [`AS_ZERO`].
+#[test]
+fn a_number_listed_as_negative_acts_below_zero() {
+    let mut cases = cases();
+    cases.extend(SHIFTS.iter().map(number_case));
+    let mut wrong = Vec::new();
+    for (node, _) in NEGATIVE.iter().filter(|(node, _)| *node != NOT_DRAWN) {
+        let mut tried = 0;
+        for case in cases.iter().filter(|case| case.node == *node) {
+            let (below, zero) = (outcome(&case.at(&json!(-2))), outcome(&case.at(&json!(0))));
+            let at_zero = AS_ZERO.contains(node);
+            if below == Outcome::Unread || !below.codes().is_empty() || (below == zero) != at_zero {
+                wrong.push(format!("`{node}`: -2 gives {below:?}"));
+            }
+            tried += 1;
+        }
+        if tried == 0 {
+            wrong.push(format!("`{node}` has no document here"));
+        }
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn nothing_draws_the_height_of_a_band() {
+    let band = |height: &str| {
+        outcome(&format!(
+            "sections: {{ header: {{ {height} items: [{{ type: text, text: a }}] }}, body: {{ type: flow, items: [{{ type: text, text: b }}] }} }}"
+        ))
+    };
+    let unset = band("");
+    assert_ne!(unset, Outcome::Unread);
+    assert_eq!(band("height: -2,"), unset);
+    assert_eq!(band("height: 200,"), unset);
 }

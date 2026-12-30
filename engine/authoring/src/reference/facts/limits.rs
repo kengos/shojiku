@@ -78,24 +78,12 @@ const RANGES: &[(&str, &str)] = &[
 pub const NEGATIVE: &[(&str, &str)] = &[
     ("OptBox.x", "left of the parent's edge"),
     ("OptBox.y", "above the parent's edge"),
-    (
-        "OptBox.w",
-        "read as it is; the item is laid out all the same",
-    ),
-    (
-        "OptBox.h",
-        "read as it is; the item is laid out all the same",
-    ),
+    ("OptBox.w", "kept as it is: a box drawn leftward"),
+    ("OptBox.h", "kept as it is: a box drawn upward"),
     ("BoxSpec.x", "left of the page area"),
     ("BoxSpec.y", "above the page area"),
-    (
-        "BoxSpec.w",
-        "read as it is; the body is laid out all the same",
-    ),
-    (
-        "BoxSpec.h",
-        "read as it is; the body is laid out all the same",
-    ),
+    ("BoxSpec.w", "a body with no room across, as at 0"),
+    ("BoxSpec.h", "a body with no room down, as at 0"),
     ("PointSpec.x", "left of the parent's edge"),
     ("PointSpec.y", "above the parent's edge"),
     (

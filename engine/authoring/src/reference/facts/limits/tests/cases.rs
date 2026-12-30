@@ -52,8 +52,10 @@ macro_rules! body {
     };
 }
 
-/// The numbers: a node, a value inside its range, and the document.
-const NUMBERS: &[(&str, f64, &str)] = &[
+/// A node, a value inside its range, and the document.
+type Number = (&'static str, f64, &'static str);
+
+const NUMBERS: &[Number] = &[
     (
         "Style.fontSize",
         20.0,
@@ -590,8 +592,27 @@ fn bindings(value: &Value) -> String {
     entries(value, |i| format!("b{i}: {{ key: a }}"))
 }
 
-pub(super) fn cases() -> Vec<Case> {
-    let numbers = NUMBERS.iter().map(|&(node, middle, template)| Case {
+/// The shifts of an anchored end, which have no range: the engine holds the
+/// point they land on, and not the shift.
+pub(super) const SHIFTS: &[Number] = &[
+    (
+        "AnchorOffset.x",
+        5.0,
+        body!(
+            "{ type: rect, id: a, box: { w: 9, h: 9 } }, { type: container, box: { h: 9 }, items: [{ type: line, from: { x: 0, y: 0 }, to: { item: a, edge: left, offset: { <x: VALUE> } } }] }"
+        ),
+    ),
+    (
+        "AnchorOffset.y",
+        5.0,
+        body!(
+            "{ type: rect, id: a, box: { w: 9, h: 9 } }, { type: container, box: { h: 9 }, items: [{ type: line, from: { x: 0, y: 0 }, to: { item: a, edge: left, offset: { <y: VALUE> } } }] }"
+        ),
+    ),
+];
+
+pub(super) fn number_case(&(node, middle, template): &Number) -> Case {
+    Case {
         node,
         template,
         fill: number,
@@ -600,7 +621,11 @@ pub(super) fn cases() -> Vec<Case> {
         } else {
             json!(middle)
         }),
-    });
+    }
+}
+
+pub(super) fn cases() -> Vec<Case> {
+    let numbers = NUMBERS.iter().map(number_case);
     let counts = COUNTS.iter().map(|&(node, fill, template)| Case {
         node,
         template,
