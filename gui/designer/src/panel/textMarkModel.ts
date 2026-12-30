@@ -25,12 +25,12 @@
 // value that cuts the text it is meant to circle.
 
 import type { Op, ReadFn, SnippetValue } from '@shojiku/designer-core';
-import { readLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { readMark } from './markModel';
 import { bindMarkOps, unbindMarkOps } from './markOps';
+import { keyLengthOp } from './model';
 
 /** The engine capability an older build lacks — it rejects `mark` at PARSE. */
 export const TEXT_MARK_CAPABILITY = 'text.mark';
@@ -126,49 +126,23 @@ export function clearTextMarkOp(path: string): Op {
   return { op: 'removeKey', path, keys: ['mark'] };
 }
 
-/** A non-negative bare number: points. */
-const NUMERAL = /^\d+(?:\.\d+)?$/;
-/** A non-negative length in a unit the engine parses. A sign never matches. */
-const PADDING_LENGTH = /^\d+(?:\.\d+)?(?:pt|mm|cm|in|em|rem|%)$/;
 /** A value longer than this is refused rather than written (a hostile paste). */
 const MAX_PADDING_CHARS = 16;
-
-/** `MAX_RESOLVED_PT` (engine/layout-box/src/resolve.rs): past it `pad_pt` silently
- * swaps in the default, so the field would show a clearance the page does not use. */
-export const MAX_PADDING_PT = 1_000_000;
-
-/** Whether an accepted entry stays inside what the engine draws. The
- * font-relative forms (`em`/`rem`/`%`) depend on the size, `readLength` does not
- * read them, and they are not bounded here. */
-function withinBound(text: string): boolean {
-  const length = readLength(text);
-  return length === null || length.pt <= MAX_PADDING_PT;
-}
 
 /** A committed clearance. Empty removes an authored (or unreadable) one — the
  * engine default is 0.4 × the font size; a non-negative length is written (a
  * bare number as a NUMBER, the pt wire form); anything else is refused: a sign
- * (by decision, see the header), garbage (a whole-document parse error), and an
- * absolute length past `MAX_PADDING_PT` (the engine draws the default instead).
+ * (by decision, see the header; the engine takes one), garbage (a whole-document
+ * parse error), and an absolute length past the key's range (the engine draws
+ * the default instead, so the field would show a clearance the page does not
+ * use).
  * Unchanged is no edit. Only offered while the mark is a map. */
 export function markPaddingOp(view: TextMarkView, entry: string): Op | null {
   const text = entry.trim();
-  const path = view.markPath;
-  const keys = ['padding'];
-  if (text === '') {
-    return view.padding === '' && !view.paddingUnreadable ? null : { op: 'removeKey', path, keys };
-  }
-  if (text === view.padding || text.length > MAX_PADDING_CHARS) {
+  // An unreadable clearance shows nothing, and an empty entry is what removes it.
+  const unchanged = text === view.padding && !view.paddingUnreadable;
+  if (unchanged || text.length > MAX_PADDING_CHARS || text.startsWith('-')) {
     return null;
   }
-  if (!PADDING_LENGTH.test(text) && !NUMERAL.test(text)) {
-    return null;
-  }
-  if (!withinBound(text)) {
-    return null;
-  }
-  if (NUMERAL.test(text)) {
-    return { op: 'setScalar', path, keys, value: Number(text) };
-  }
-  return { op: 'setScalar', path, keys, value: text };
+  return keyLengthOp(view.markPath, [], { shape: 'TextMark', key: 'padding' }, text);
 }

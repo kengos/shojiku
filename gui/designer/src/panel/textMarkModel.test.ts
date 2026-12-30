@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import {
   clearTextMarkOp,
   MARK_PADDING_PRESETS,
-  MAX_PADDING_PT,
   markPaddingOp,
   readTextMark,
   type TextMarkPresence,
@@ -223,20 +222,26 @@ describe('markPaddingOp', () => {
   });
 
   it('refuses a sign, an unknown unit, a space, and garbage', () => {
-    for (const entry of ['-1', '+1', '-0.2em', 'abc', '1px', '1 em', '.5em', 'em', '1e3']) {
+    for (const entry of [
+      '-1',
+      '-0',
+      '+1',
+      '-0.2em',
+      '-0em',
+      'abc',
+      '1px',
+      '1 em',
+      '.5em',
+      'em',
+      '1e3',
+    ]) {
       expect(markPaddingOp(circled, entry), entry).toBeNull();
     }
   });
 
   it('refuses an absolute length the engine would swap for the default', () => {
-    expect(markPaddingOp(circled, String(MAX_PADDING_PT))).not.toBeNull();
-    for (const entry of [
-      String(MAX_PADDING_PT + 1),
-      '1000001pt',
-      '40000in',
-      '400000cm',
-      '9999999mm',
-    ]) {
+    expect(markPaddingOp(circled, '1000000')).not.toBeNull();
+    for (const entry of ['1000001', '1000001pt', '40000in', '400000cm', '9999999mm']) {
       expect(markPaddingOp(circled, entry), entry).toBeNull();
     }
     expect(markPaddingOp(circled, '13888in')).not.toBeNull();
