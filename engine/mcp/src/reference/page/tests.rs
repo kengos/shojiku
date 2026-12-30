@@ -34,7 +34,14 @@ fn a_real_page_parses_into_its_four_fields() {
     assert!(page.summary.starts_with("Position, size, margin"));
     assert_eq!(
         page.shapes,
-        ["OptBox", "BoxType", "EdgeSpec", "EdgeValue", "EdgeMapRepr"]
+        [
+            "OptBox",
+            "BoxType",
+            "EdgeSpec",
+            "EdgeValue",
+            "EdgeMapRepr",
+            "InsetSpec"
+        ]
     );
     assert!(page.title.starts_with("`box`"));
     assert!(page.body.starts_with("# `box`"));

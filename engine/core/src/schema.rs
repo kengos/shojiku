@@ -14,14 +14,23 @@
 //! would push `edges.rs` and `style/border.rs` past
 //! the 300-line budget, while one `cfg_attr` line per type does not.
 //!
-//! Two shapes appear:
+//! Three shapes appear:
 //!
 //! - **forwarded** — the impl deserializes through an intermediate `*Repr`
 //!   whose derived schema IS the accepted shape, so the schema delegates to
-//!   it and cannot drift (`Length`, `PageSize`, `FlexBasis`, `GridTrack`);
+//!   it and cannot drift (the map arm of `EdgeSpec`, `EdgeMapRepr`);
 //! - **hand-written** — the impl is a visitor with no single `Repr`, so the
 //!   accepted forms are spelled out here and pinned by a test that feeds each
-//!   declared form through the real `Deserialize`.
+//!   declared form through the real `Deserialize`;
+//! - **schema only** — a type no value has, named by a field's
+//!   `schemars(with = "…")` or by another schema here, where the field's own
+//!   type does not say what its parser takes: a `Length` that refuses `%`
+//!   (`SpacingLength`) or every relative unit (`PageLength`), a margin form
+//!   that refuses `auto` (`InsetSpec`), an `f64` that is a number of points
+//!   (`Points`). The parsers stay where they are, each with its own refusal,
+//!   because this module is compiled only with the `schema` feature and a
+//!   parser cannot call into it. A test reads each through a key that names
+//!   it.
 //!
 //! What is deliberately NOT here is prose. Node-local `description` is the
 //! annotation layer's job, authored per locale and merged at generation time;
@@ -33,9 +42,12 @@ mod border;
 mod edges;
 mod length;
 mod point;
+mod points;
 mod value;
 
-pub(crate) use length::SpacingLength;
+pub(crate) use edges::InsetSpec;
+pub(crate) use length::{PageLength, SpacingLength};
+pub(crate) use points::Points;
 
 #[cfg(test)]
 mod tests;

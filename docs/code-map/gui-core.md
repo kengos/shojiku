@@ -250,7 +250,9 @@ files and `e2e/` excluded, with NO waiver list.
     An unknown type or key falls to an empty answer, never a throw.
   - `initials.ts` — what an unset key means and the range of a number, for any
     shape: `keyInitial(shape, key)` and `keyBounds(shape, key)`, where `shape`
-    is a `$defs` name (`RowSpec`) or `Item.<type>` / `Body.<type>`; plus
+    is a `$defs` name (`RowSpec`) or `Item.<type>` / `Body.<type>`, and `key`
+    one of its own keys or a key of its form with no `type:` (a side of
+    `InsetSpec` or `BorderWidth`); plus
     `itemStyleInitial(type, key)` (the value an item type starts a style key at:
     its own override, `undefined` where that is `null`, else the `Style` value),
     `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item
@@ -282,9 +284,11 @@ files and `e2e/` excluded, with NO waiver list.
     / `text` / `sides` / `composite` / `map` / `opaque`). Only shape and
     markers decide, never a key name: `color` / `percent` from
     `x-shojiku-value-kind` (`color` / `fraction`; BorderColor carries it on
-    its scalar arm and each side, not the union), `ref` from
-    `x-shojiku-ref`, `length` from `x-shojiku-units` (on `Length` and
-    `SpacingLength`, never their names), `sides` from a
+    its scalar arm and each side, not the union), a `number`'s `unit: 'pt'`
+    from the same keyword's `points` (the shape `Points`, reached by `$ref`;
+    any other number has no `unit`), `ref` from
+    `x-shojiku-ref`, `length` from `x-shojiku-units` (on `Length`,
+    `SpacingLength` and `PageLength`, never their names), `sides` from a
     `oneOf [scalar, top/right/bottom/left object]` (its `scalar` = the
     scalar arm's kind, the union's bounds laid over it), `composite` from a
     `$ref` whose `$defs` name the CALLER passes in `composites`

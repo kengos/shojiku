@@ -11,7 +11,7 @@
 
 use super::{parses, pin, schema_admits_string, schema_narrower, schema_of, strings_agree};
 use crate::edges::EdgeMapRepr;
-use crate::schema::SpacingLength;
+use crate::schema::{PageLength, SpacingLength};
 use crate::{EdgeSpec, FlexBasis, GridTrack, Length, PageSize, Style};
 use serde_json::json;
 
@@ -70,7 +70,8 @@ fn length_pattern_agrees_with_the_parser() {
 
 /// Each length type lists its units, and they are the ones its pattern and the
 /// parser take: a tool offers these and no other. A `SpacingLength` is read
-/// through `letterSpacing`, the one key of that type.
+/// through `letterSpacing`, the one key of that type, and a `PageLength`
+/// through the width of a custom page size.
 #[test]
 fn a_length_type_lists_the_units_it_takes() {
     const ALL: [&str; 7] = ["pt", "mm", "cm", "in", "em", "rem", "%"];
@@ -88,6 +89,9 @@ fn a_length_type_lists_the_units_it_takes() {
     });
     lists(&schema_of::<SpacingLength>(), &ALL[..6], |text| {
         parses::<Style>(&format!("{{ letterSpacing: \"{text}\" }}"))
+    });
+    lists(&schema_of::<PageLength>(), &ALL[..4], |text| {
+        parses::<PageSize>(&format!("{{ w: \"{text}\", h: 100 }}"))
     });
 }
 
@@ -117,10 +121,12 @@ fn letter_spacing_takes_any_length_but_a_percentage() {
     assert!(parses::<Style>("{ letterSpacing: -2 }"));
     let mut generator = super::generator();
     let style = <Style as schemars::JsonSchema>::json_schema(&mut generator).to_value();
-    assert_eq!(
-        style["properties"]["letterSpacing"]["anyOf"][0],
-        json!({ "$ref": "#/$defs/SpacingLength" })
-    );
+    // Not a choice with `null`: the parser refuses it, unlike at other keys.
+    let key = &style["properties"]["letterSpacing"];
+    assert_eq!(key["$ref"], json!("#/$defs/SpacingLength"));
+    assert_eq!(key.get("anyOf"), None);
+    assert_eq!(style.get("required"), None, "the key may be left out");
+    assert!(!parses::<Style>("{ letterSpacing: null }"));
 }
 
 /// The extreme case, and the one that falsified the forwarding premise:
@@ -149,7 +155,20 @@ fn page_size_takes_one_of_eight_names_or_a_custom_pair() {
             "{ w: 100, h: 200 }",
         ],
         // Not a name, and a custom side that is not ABSOLUTE.
-        &["A6", "letter", "{ w: \"50%\", h: 200 }"],
+        &[
+            "A6",
+            "letter",
+            "{ w: \"50%\", h: 200 }",
+            "{ w: 100, h: \"2em\" }",
+        ],
+    );
+    let custom = &schema_of::<PageSize>()["oneOf"][1]["properties"];
+    let absolute = json!({ "$ref": "#/$defs/PageLength" });
+    assert_eq!(custom["w"], absolute);
+    assert_eq!(custom["h"], absolute);
+    assert_eq!(
+        schema_of::<PageLength>()["oneOf"][0],
+        json!({ "type": "number" })
     );
     let names = schema_of::<PageSize>()["oneOf"][0]["enum"]
         .as_array()
@@ -164,6 +183,12 @@ fn grid_track_takes_a_number_auto_an_fr_weight_or_a_length() {
         &["100", "auto", "\"1fr\"", "\"30%\"", "\"20mm\""],
         &["\"1x\"", "\"fill\""],
     );
+    // The length is a reference, so the two cannot come apart, and the
+    // other two arms are the ones a length never matches.
+    let arms = schema_of::<GridTrack>()["oneOf"].clone();
+    assert_eq!(arms[0], json!({ "$ref": "#/$defs/Length" }));
+    assert_eq!(arms[1], json!({ "const": "auto" }));
+    assert_eq!(arms.as_array().map(Vec::len), Some(3));
 }
 
 /// The spelling the length and track patterns must keep so every regex
@@ -175,6 +200,7 @@ fn patterns_use_only_portable_classes() {
     let schemas = [
         schema_of::<Length>(),
         schema_of::<SpacingLength>(),
+        schema_of::<PageLength>(),
         schema_of::<GridTrack>(),
     ];
     let patterns: Vec<String> = schemas
@@ -182,7 +208,7 @@ fn patterns_use_only_portable_classes() {
         .flat_map(|schema| schema["oneOf"].as_array().expect("a oneOf").clone())
         .filter_map(|arm| arm["pattern"].as_str().map(str::to_owned))
         .collect();
-    assert_eq!(patterns.len(), 4, "one length arm per type plus the fr arm");
+    assert_eq!(patterns.len(), 4, "one arm per length type plus the fr arm");
     for pattern in &patterns {
         for banned in [r"\d", r"\s", "[+-", "+-]"] {
             assert!(!pattern.contains(banned), "`{pattern}` spells `{banned}`");
@@ -213,7 +239,7 @@ fn edge_spec_map_arm_refs_its_deserialize_repr() {
     let schema = schema_of::<EdgeSpec>();
     let arms = schema["oneOf"].as_array().expect("EdgeSpec is a oneOf");
     assert_eq!(arms.len(), 2, "a number arm and a map arm");
-    assert_eq!(arms[0]["type"], "number");
+    assert_eq!(arms[0], json!({ "$ref": "#/$defs/Points" }));
     let reference = arms[1]["$ref"].as_str().expect("the map arm is a $ref");
     assert!(
         reference.ends_with("/EdgeMapRepr"),

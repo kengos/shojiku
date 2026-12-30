@@ -126,7 +126,7 @@ describe("the front-matter and the catalog agree", () => {
 
   it("claims every catalog shape exactly once", () => {
     const defs = Object.keys(catalog.$defs).sort();
-    expect(defs).toHaveLength(85);
+    expect(defs).toHaveLength(88);
     expect([...claimed].sort()).toEqual(defs);
   });
 

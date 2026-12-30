@@ -19,6 +19,7 @@ pub const DEFAULT_STROKE_PT: f64 = 1.0;
 #[serde(deny_unknown_fields)]
 pub struct LineStyle {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<crate::schema::Points>"))]
     width: Option<f64>,
     #[serde(
         default,

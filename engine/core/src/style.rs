@@ -188,10 +188,7 @@ pub struct Style {
         deserialize_with = "spacing_length",
         skip_serializing_if = "Option::is_none"
     )]
-    #[cfg_attr(
-        feature = "schema",
-        schemars(with = "Option<crate::schema::SpacingLength>")
-    )]
+    #[cfg_attr(feature = "schema", schemars(with = "crate::schema::SpacingLength"))]
     pub letter_spacing: Option<Length>,
     /// What a box does with content outside its border box (CSS
     /// `overflow`). Not inherited. Honored on container-like boxes

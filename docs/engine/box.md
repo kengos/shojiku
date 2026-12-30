@@ -3,7 +3,7 @@ reference:
   group: item-keys
   order: 1
   keys: [box]
-  shapes: [OptBox, BoxType, EdgeSpec, EdgeValue, EdgeMapRepr]
+  shapes: [OptBox, BoxType, EdgeSpec, EdgeValue, EdgeMapRepr, InsetSpec]
   summary: "Position, size, margin, padding and min/max bounds — the border-box every item is placed by."
 ---
 
@@ -115,13 +115,17 @@ are rejected. Only authored keys serialize back.
 ## `padding` — inner spacing
 
 Same forms as `margin`, minus `auto`; negative values are rejected at
-parse. Padding insets the content without growing the box (border-box):
+parse.
+
+Padding insets the content without growing the box (border-box):
 a container's child basis, a text item's wrap width and
 vertical-alignment area, an image's fit box, and `repeat` cells. `rect`
 has no content and ignores padding. Auto heights grow by the vertical
 padding; an explicit `h` does not (content overflowing the *content box*
 warns `container_overflow` / `text_overflow`). Content sizes clamp at 0
-when padding exceeds the box.
+when padding exceeds the box. The key catalog names the form of this key
+`InsetSpec` (a number of points, or a map whose sides are lengths), and
+`page.margin` has it too.
 
 ## Layout-mode keys
 

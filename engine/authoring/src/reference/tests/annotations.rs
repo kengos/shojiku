@@ -104,7 +104,7 @@ fn every_description_in_the_artifact_is_exactly_its_annotation() {
 #[test]
 fn the_node_set_reaches_into_the_tagged_unions() {
     let doc = catalog();
-    assert_eq!(nodes(&doc).len(), 458, "annotatable nodes");
+    assert_eq!(nodes(&doc).len(), 465, "annotatable nodes");
     for node in [
         "Item.text",
         "Item.text.data",
@@ -117,6 +117,7 @@ fn the_node_set_reaches_into_the_tagged_unions() {
         "PageSize.w",
         "PointSpec.item",
         "BorderWidth.top",
+        "InsetSpec.top",
         "TextCombineUpright.digits",
     ] {
         assert!(
@@ -126,7 +127,7 @@ fn the_node_set_reaches_into_the_tagged_unions() {
     }
     assert_eq!(
         anonymous_branches(&doc),
-        (7, 20),
+        (8, 24),
         "branches with no discriminator, and the keys they hold"
     );
     // The flat spelling is only unambiguous while no shape carries both.

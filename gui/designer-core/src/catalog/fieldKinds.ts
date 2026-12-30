@@ -22,8 +22,10 @@ export type FieldSpec =
   | { readonly kind: 'length'; readonly bounds: FieldBounds }
   /** A number. An `integer` reads as one too, with no mark of its own: today
    * no listed surface has an integer key, so a renderer that comes to one
-   * must step it by whole numbers itself. */
-  | { readonly kind: 'number'; readonly bounds: FieldBounds }
+   * must step it by whole numbers itself. `unit` is `'pt'` for a number marked
+   * `x-shojiku-value-kind: points`, which takes no other unit; a number
+   * without it has no unit (a line height, a share). */
+  | { readonly kind: 'number'; readonly bounds: FieldBounds; readonly unit?: 'pt' }
   /** A number marked `x-shojiku-value-kind: fraction`: 0 to 1, shown as %. */
   | { readonly kind: 'percent' }
   | { readonly kind: 'boolean' }
@@ -67,13 +69,23 @@ export function scalarSpec(node: CatalogNode, type: string | undefined): FieldSp
       return { kind: 'boolean' };
     case 'number':
     case 'integer':
-      return node['x-shojiku-value-kind'] === 'fraction'
-        ? { kind: 'percent' }
-        : { kind: 'number', bounds: boundsOf(node) };
+      return numberSpec(node);
     case 'string':
       return stringSpec(node);
     default:
       return OPAQUE;
+  }
+}
+
+function numberSpec(node: CatalogNode): FieldSpec {
+  const bounds = boundsOf(node);
+  switch (node['x-shojiku-value-kind']) {
+    case 'fraction':
+      return { kind: 'percent' };
+    case 'points':
+      return { kind: 'number', bounds, unit: 'pt' };
+    default:
+      return { kind: 'number', bounds };
   }
 }
 

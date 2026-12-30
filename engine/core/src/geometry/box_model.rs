@@ -78,6 +78,10 @@ pub struct OptBox {
         deserialize_with = "crate::edges::deserialize_padding",
         skip_serializing_if = "Option::is_none"
     )]
+    #[cfg_attr(
+        feature = "schema",
+        schemars(with = "Option<crate::schema::InsetSpec>")
+    )]
     pub padding: Option<EdgeSpec>,
     /// The layout mode for this box's children (box-model Phase 2).
     /// Unset behaves like `flex`; the key exists to be explicit and to

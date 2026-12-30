@@ -292,15 +292,42 @@ in that mapping are deliberate:
   no keyword states is listed in `UNGATED`, so a new one has to be placed.
 - **A value's meaning is `x-shojiku-value-kind`, not `format`.** The
   standard `format` keyword already carries the derive's `double` on the
-  numbers, and a validator running format as an assertion may refuse a
-  name it does not know. The kind says what the value IS (`color`,
-  `fraction`), never which control draws it; a reader picks the control.
+  numbers the derive writes, and a validator running format as an assertion
+  may refuse a name it does not know. The kind says what the value IS
+  (`color`, `fraction`, `points`), never which control draws it; a reader
+  picks the control.
+- **Every number that is not a whole one says what it measures.** A bare
+  number of points is the shape `Points` (`core/src/schema/points.rs`), which
+  carries `x-shojiku-value-kind: points` and reaches a key by reference; a 0–1
+  share is `fraction`; any other is a number with no unit, listed by name with
+  the reason (`reference/tests/value_forms/numbers.rs`: `lineHeight`,
+  `flexGrow`, the bounds of a data definition, and the three shapes that take
+  a number or a string). A new `f64` key lands in none of the three and fails
+  that test until it is placed. The number inside a length is the length's.
+- **A key's shape takes what its parser takes.** Where a field's Rust type
+  says more than its parser reads, the field names a shape of the schema
+  only: `SpacingLength` (no `%`; its key takes no `null` either),
+  `PageLength` (the absolute units, for a custom page size), `InsetSpec` (a
+  margin's forms with no `auto`, for `padding` and `page.margin`). The
+  parsers stay where they are, each with its own refusal.
+  `reference/tests/value_forms.rs` writes a percentage, an `em` length, an
+  absolute length, `auto`, an `fr` weight, a number and `null` at every key
+  that takes a number or a length, in the smallest document of its shape,
+  and holds that the schema and the parser give the same answer. A map of
+  sides is also read through each key that takes one, since two keys can
+  share the map and differ in their parser. The places are listed by name,
+  so a key whose shape stops taking a number fails too. Ranges are not
+  compared. A bound the engine warns about is narrower in the schema on
+  purpose (below), and a value the parser refuses for its size or its sign,
+  such as a negative padding, may still pass the schema.
 - **A length lists its units (`x-shojiku-units`).** The pattern of the string
   form and this list are made from one constant (`core/src/schema/length.rs`),
   so a reader never has to take a pattern apart to learn which units it may
   offer. Two keys that take different units are two shapes: `letterSpacing` is
-  a `SpacingLength`, which has no `%`. A reader knows a length by the keyword,
-  not by the name of the shape, so a new length shape needs no change in it.
+  a `SpacingLength`, which has no `%`, and a side of a custom page size is a
+  `PageLength`, which has the absolute units only. A reader knows a length by
+  the keyword, not by the name of the shape, so a new length shape needs no
+  change in it.
 - **The bounds use the standard `minimum`/`maximum`, though the engine
   does not refuse past them.** A guard warns and falls back rather than
   failing the document, so here the catalog is NARROWER than the parser —

@@ -13,7 +13,7 @@ const IMAGE: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAA
 
 /// A key, a template with `KEY` where it goes in a flow mapping, and a value
 /// other than its initial one.
-const CASES: [(&str, &str, &str); 65] = [
+const CASES: [(&str, &str, &str); 69] = [
     (
         "PageSpec.size",
         r##"page: { KEY }
@@ -264,21 +264,41 @@ sections: { body: { type: flow,  items: [{ type: text, text: a }] } }"##,
     ),
     (
         "EdgeMapRepr.top",
-        r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { direction: row }, items: [{ type: text, text: a, box: { w: 60, margin: { KEY } } }, { type: text, text: bbb }] }, { type: text, text: ccc }] } }"##,
         r##"5"##,
     ),
     (
         "EdgeMapRepr.right",
-        r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { direction: row }, items: [{ type: text, text: a, box: { w: 60, margin: { KEY } } }, { type: text, text: bbb }] }, { type: text, text: ccc }] } }"##,
         r##"5"##,
     ),
     (
         "EdgeMapRepr.bottom",
-        r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { direction: row }, items: [{ type: text, text: a, box: { w: 60, margin: { KEY } } }, { type: text, text: bbb }] }, { type: text, text: ccc }] } }"##,
         r##"5"##,
     ),
     (
         "EdgeMapRepr.left",
+        r##"sections: { body: { type: flow,  items: [{ type: container, box: { direction: row }, items: [{ type: text, text: a, box: { w: 60, margin: { KEY } } }, { type: text, text: bbb }] }, { type: text, text: ccc }] } }"##,
+        r##"5"##,
+    ),
+    (
+        "InsetSpec.top",
+        r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
+        r##"5"##,
+    ),
+    (
+        "InsetSpec.right",
+        r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
+        r##"5"##,
+    ),
+    (
+        "InsetSpec.bottom",
+        r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
+        r##"5"##,
+    ),
+    (
+        "InsetSpec.left",
         r##"sections: { body: { type: flow,  items: [{ type: text, text: a, box: { w: 60, padding: { KEY } }, style: { textAlign: center } }, { type: text, text: bbb }] } }"##,
         r##"5"##,
     ),

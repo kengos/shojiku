@@ -40,15 +40,13 @@
       "description": "A shift applied to an anchored endpoint after the target's edge is resolved, in points. Either axis may be omitted.",
       "properties": {
         "x": {
+          "$ref": "#/$defs/Points",
           "description": "Horizontal shift of the resolved anchor point, in points.",
-          "format": "double",
-          "type": "number",
           "x-shojiku-initial": 0
         },
         "y": {
+          "$ref": "#/$defs/Points",
           "description": "Vertical shift of the resolved anchor point, in points.",
-          "format": "double",
-          "type": "number",
           "x-shojiku-initial": 0
         }
       },
@@ -59,12 +57,15 @@
       "description": "A header or footer band: absolutely positioned items repeated on the pages `repeat` selects. Coordinates resolve against the page margin box, so a band item's `y` is measured from the margin, not from the band. `page_number` items are valid only here.",
       "properties": {
         "height": {
-          "description": "The band's nominal height. Informational: items place at their own absolute coordinates and are not clipped to it.",
-          "format": "double",
-          "type": [
-            "number",
-            "null"
-          ]
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Points"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The band's nominal height. Informational: items place at their own absolute coordinates and are not clipped to it."
         },
         "items": {
           "description": "The band's items, each placed at its own coordinates.",
@@ -315,34 +316,34 @@
       "description": "A border stroke width in points: one number for all four sides, or a map naming `top`, `right`, `bottom` and `left` individually, whose unset sides are 0.",
       "oneOf": [
         {
-          "minimum": 0,
-          "type": "number"
+          "$ref": "#/$defs/Points",
+          "minimum": 0
         },
         {
           "additionalProperties": false,
           "properties": {
             "bottom": {
+              "$ref": "#/$defs/Points",
               "description": "The bottom side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number",
               "x-shojiku-initial": 0
             },
             "left": {
+              "$ref": "#/$defs/Points",
               "description": "The left side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number",
               "x-shojiku-initial": 0
             },
             "right": {
+              "$ref": "#/$defs/Points",
               "description": "The right side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number",
               "x-shojiku-initial": 0
             },
             "top": {
+              "$ref": "#/$defs/Points",
               "description": "The top side's stroke width in points, at least 0. Unset, that side is 0.",
               "minimum": 0,
-              "type": "number",
               "x-shojiku-initial": 0
             }
           },
@@ -1441,7 +1442,7 @@
     },
     "EdgeMapRepr": {
       "additionalProperties": false,
-      "description": "The per-side form of spacing. Each side is independent, and an unset one is 0.",
+      "description": "The per-side form of a margin. Each side is independent, and an unset one is 0.",
       "properties": {
         "bottom": {
           "anyOf": [
@@ -1495,10 +1496,10 @@
       "type": "object"
     },
     "EdgeSpec": {
-      "description": "Outer or inner spacing: one number for all four sides, or a map naming the sides individually. The map specifies ALL FOUR — an unset side is 0, not some inherited default. Only authored keys are written back.",
+      "description": "Outer spacing: one number of points for all four sides, or a map naming the sides individually. The map specifies ALL FOUR — an unset side is 0, not some inherited default. Only authored keys are written back.",
       "oneOf": [
         {
-          "type": "number"
+          "$ref": "#/$defs/Points"
         },
         {
           "$ref": "#/$defs/EdgeMapRepr"
@@ -1791,17 +1792,13 @@
       "description": "One grid track: a fixed length, an `fr` weight taking a share of what is left after the fixed tracks and the gaps, or `auto`, sized to the widest or tallest cell placed in it. Weights must be finite and non-negative.",
       "oneOf": [
         {
-          "type": "number"
+          "$ref": "#/$defs/Length"
         },
         {
           "const": "auto"
         },
         {
           "pattern": "^[\\t\\n\\v\\f\\r ]*\\+?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*fr[\\t\\n\\v\\f\\r ]*$",
-          "type": "string"
-        },
-        {
-          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(pt|mm|cm|in|em|rem|%)[\\t\\n\\v\\f\\r ]*$",
           "type": "string"
         }
       ]
@@ -2117,6 +2114,68 @@
         "pattern"
       ],
       "type": "object"
+    },
+    "InsetSpec": {
+      "description": "Inner spacing, and the margin of a page: one number of points for all four sides, or a map naming the sides individually, each a length. The forms are a margin's, but no side takes `auto`, which is a parse error here, as a negative side is. An unset side of the map is 0. Only authored keys are written back.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Points"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "bottom": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The bottom side's inset, as a length. `%` resolves against the WIDTH of the parent, or of the page for a page margin, not its height.",
+              "x-shojiku-initial": 0
+            },
+            "left": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The left side's inset, as a length. `%` resolves against the width of the parent, or of the page for a page margin.",
+              "x-shojiku-initial": 0
+            },
+            "right": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The right side's inset, as a length. `%` resolves against the width of the parent, or of the page for a page margin.",
+              "x-shojiku-initial": 0
+            },
+            "top": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Length"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The top side's inset, as a length. `%` resolves against the WIDTH of the parent, or of the page for a page margin, as the CSS padding rule says.",
+              "x-shojiku-initial": 0
+            }
+          },
+          "type": "object"
+        }
+      ]
     },
     "Item": {
       "description": "One entry in an `items:` array, selected by its `type:` discriminator. Almost every item shares `id`, `box`, `style`, `styleNames` and `link`; the exceptions are `line`, which carries `from`/`to` points and its own style shape, and `page_break`, which takes only an id.",
@@ -2579,12 +2638,15 @@
               "x-shojiku-capability": "table.box"
             },
             "cellPadding": {
-              "description": "Inner padding of every text, QR and image cell, in points. Defaults to 4. A container cell is inset by its own `cell.box.padding` instead. Negative clamps with `invalid_cell_padding`.",
-              "format": "double",
-              "type": [
-                "number",
-                "null"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Points"
+                },
+                {
+                  "type": "null"
+                }
               ],
+              "description": "Inner padding of every text, QR and image cell, in points. Defaults to 4. A container cell is inset by its own `cell.box.padding` instead. Negative clamps with `invalid_cell_padding`.",
               "x-shojiku-initial": 4.0
             },
             "columns": {
@@ -4520,14 +4582,17 @@
           "x-shojiku-initial": "solid"
         },
         "width": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Points"
+            },
+            {
+              "type": "null"
+            }
+          ],
           "description": "The stroke width in points; defaults to 1. Capped from 0 to 1000, the same bound border widths carry, since both reach the renderers' stroke maths directly. A negative, non-finite or over-cap value warns `invalid_line_width` and strokes at 1 pt — unlike a border, where 0 legitimately means no border, a line that strokes nothing draws nothing. An authored 0 passes through undiagnosed.",
-          "format": "double",
           "maximum": 1000.0,
           "minimum": 0.0,
-          "type": [
-            "number",
-            "null"
-          ],
           "x-shojiku-initial": 1.0
         }
       },
@@ -4812,7 +4877,7 @@
         "padding": {
           "anyOf": [
             {
-              "$ref": "#/$defs/EdgeSpec"
+              "$ref": "#/$defs/InsetSpec"
             },
             {
               "type": "null"
@@ -4927,16 +4992,27 @@
         }
       ]
     },
-    "PageMargin": {
-      "description": "The printable-area insets: a bare point number for all four sides, or a per-side map whose unset sides are 0. The authored form round-trips. Negative sides, `auto` and unknown map keys are all parse errors, and so is the top-right-bottom-left array, removed in 0.4.0.",
+    "PageLength": {
+      "description": "One side of a custom page size: a length in an absolute unit, so a bare number of points or a string carrying `pt`, `mm`, `cm` or `in`. `%`, `em` and `rem` are parse errors, because a page has no parent and no font size to be a share of. A side must be more than 0 and at most 14400 pt, which is 200 inches, the page size limit of the PDF format.",
       "oneOf": [
         {
           "type": "number"
         },
         {
-          "$ref": "#/$defs/EdgeMapRepr"
+          "pattern": "^[\\t\\n\\v\\f\\r ]*[+\\-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+\\-]?[0-9]+)?[\\t\\n\\v\\f\\r ]*(pt|mm|cm|in)[\\t\\n\\v\\f\\r ]*$",
+          "type": "string"
         }
+      ],
+      "x-shojiku-units": [
+        "pt",
+        "mm",
+        "cm",
+        "in"
       ]
+    },
+    "PageMargin": {
+      "$ref": "#/$defs/InsetSpec",
+      "description": "The printable-area insets: a bare point number for all four sides, or a per-side map whose unset sides are 0. The authored form round-trips. Negative sides, `auto` and unknown map keys are all parse errors, and so is the top-right-bottom-left array, removed in 0.4.0."
     },
     "PageSize": {
       "description": "A paper size: one of eight named presets, or a custom `{ w, h }` in absolute units. The names are the whole set — `A3`, `A4` and `A5` from ISO A; `B4` and `B5` from the JAPANESE JIS B series, which is not ISO B; and `Letter`, `Legal` and `Tabloid`. Anything else is a parse error, so a size this list does not carry has to be written as dimensions. Every named size gets the same 25 pt default margin.",
@@ -4957,11 +5033,11 @@
           "additionalProperties": false,
           "properties": {
             "h": {
-              "$ref": "#/$defs/Length",
+              "$ref": "#/$defs/PageLength",
               "description": "The custom size's page height, as a length in absolute units. Required together with `w`."
             },
             "w": {
-              "$ref": "#/$defs/Length",
+              "$ref": "#/$defs/PageLength",
               "description": "The custom size's page width, as a length in absolute units. Required together with `h`."
             }
           },
@@ -5052,6 +5128,11 @@
           "x-shojiku-form": "anchor"
         }
       ]
+    },
+    "Points": {
+      "description": "A bare number of PDF points, where a length string is a parse error: `4`, never `\"4mm\"`. It is the form of the keys that take no unit — a table's cell padding, a band's height, a line's stroke width, an anchor's offset, a border width — and of the one-number form of a margin and a padding, whose sides take a unit in the map form.",
+      "type": "number",
+      "x-shojiku-value-kind": "points"
     },
     "Repeat": {
       "description": "Which pages a band is drawn on. `every_page` draws it throughout; `first_page` and `last_page` draw it once at the respective end; and `except_first_page` draws it everywhere but the opening page, which is the cover-page convention.",
@@ -6436,14 +6517,7 @@
           "x-shojiku-initial": "none"
         },
         "letterSpacing": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/SpacingLength"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/SpacingLength",
           "description": "Mirrors CSS `letter-spacing`. Added to every character advance, so measurement, wrapping, alignment and drawing share one policy. Points or a length string taking `pt`/`mm`/`cm`/`in` or `em`/`rem`, where `em` is the item's own computed size; `%` is a parse error, as in CSS. Negative values are allowed. Inherited; defaults to 0. Magnitude over 1000 pt falls back to 0 with `invalid_letter_spacing`.",
           "maximum": 1000.0,
           "minimum": -1000.0,

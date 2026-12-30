@@ -140,6 +140,7 @@ pub struct Band {
     repeat: Option<Repeat>,
     /// Band height in pt (informational; items use absolute page coords).
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(with = "Option<crate::schema::Points>"))]
     pub height: Option<f64>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub items: Vec<Item>,

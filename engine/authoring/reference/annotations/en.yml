@@ -836,11 +836,11 @@ BoxType: >-
   need not be written; `grid` must be, because grid keys never imply the mode
   on their own.
 EdgeSpec: >-
-  Outer or inner spacing: one number for all four sides, or a map naming the
+  Outer spacing: one number of points for all four sides, or a map naming the
   sides individually. The map specifies ALL FOUR — an unset side is 0, not some
   inherited default. Only authored keys are written back.
 EdgeMapRepr: >-
-  The per-side form of spacing. Each side is independent, and an unset one is
+  The per-side form of a margin. Each side is independent, and an unset one is
   0.
 EdgeMapRepr.top: >-
   The top side's spacing. `%` resolves against the parent's WIDTH, as the CSS
@@ -853,6 +853,24 @@ EdgeMapRepr.bottom: >-
   height.
 EdgeMapRepr.left: >-
   The left side's spacing. `%` resolves against the parent's width.
+InsetSpec: >-
+  Inner spacing, and the margin of a page: one number of points for all four
+  sides, or a map naming the sides individually, each a length. The forms are
+  a margin's, but no side takes `auto`, which is a parse error here, as a
+  negative side is. An unset side of the map is 0. Only authored keys are
+  written back.
+InsetSpec.top: >-
+  The top side's inset, as a length. `%` resolves against the WIDTH of the
+  parent, or of the page for a page margin, as the CSS padding rule says.
+InsetSpec.right: >-
+  The right side's inset, as a length. `%` resolves against the width of the
+  parent, or of the page for a page margin.
+InsetSpec.bottom: >-
+  The bottom side's inset, as a length. `%` resolves against the WIDTH of the
+  parent, or of the page for a page margin, not its height.
+InsetSpec.left: >-
+  The left side's inset, as a length. `%` resolves against the width of the
+  parent, or of the page for a page margin.
 EdgeValue: >-
   One side's spacing: a length, or `auto` on a margin. An auto margin absorbs
   the free space under flex placement and horizontally in a flow — left and
@@ -1731,6 +1749,12 @@ PageSize.w: >-
 PageSize.h: >-
   The custom size's page height, as a length in absolute units. Required
   together with `w`.
+PageLength: >-
+  One side of a custom page size: a length in an absolute unit, so a bare
+  number of points or a string carrying `pt`, `mm`, `cm` or `in`. `%`, `em`
+  and `rem` are parse errors, because a page has no parent and no font size to
+  be a share of. A side must be more than 0 and at most 14400 pt, which is 200
+  inches, the page size limit of the PDF format.
 Orientation: >-
   The sheet's orientation. `portrait` is the default; `landscape` swaps the two
   dimensions of a named size and does nothing to a custom one.
@@ -1809,6 +1833,12 @@ SpacingLength: >-
   A length for the space between characters: everything `Length` takes except
   `%`, because the space between two characters has no parent size a percentage
   could be of. `em` is the usual unit, a share of the text's own font size.
+Points: >-
+  A bare number of PDF points, where a length string is a parse error: `4`,
+  never `"4mm"`. It is the form of the keys that take no unit — a table's cell
+  padding, a band's height, a line's stroke width, an anchor's offset, a
+  border width — and of the one-number form of a margin and a padding, whose
+  sides take a unit in the map form.
 TrackSpec: >-
   A grid axis: a COUNT, which splits the content size equally after the gaps,
   or a LIST of tracks mixing lengths, `fr` weights and `auto`.

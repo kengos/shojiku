@@ -184,6 +184,7 @@ fn a_closed_enum_lists_exactly_the_accepted_values() {
 }
 
 mod annotations;
+mod value_forms;
 
 #[cfg(feature = "schema")]
 mod regenerated;

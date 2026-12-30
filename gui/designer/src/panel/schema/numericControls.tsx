@@ -1,4 +1,5 @@
-// The ▲▼ widgets: a length (pt badge, other units allowed), a number, and a
+// The ▲▼ widgets: a length (pt badge, other units allowed), a number (pt badge
+// where the catalog says it is a number of points, and no other unit), and a
 // fraction shown as a percentage (the decoration tab's opacity rule: 0.4 reads
 // 「40」 and a typed 40 authors 0.4). All three are the panel's `StepperInput`
 // over the shown text; what differs is the codec between that text and the
@@ -24,7 +25,8 @@ function MeasureControl({
   onShown,
 }: WidgetProps) {
   const { t } = useI18n();
-  const length = field.spec.kind === 'length';
+  const spec = field.spec as SpecOf<'length' | 'number'>;
+  const length = spec.kind === 'length';
   const text = shown as string;
   const placeholder = unset as string | undefined;
   const stepped = (dir: 1 | -1) => measureStep(field, text, placeholder, dir);
@@ -35,7 +37,7 @@ function MeasureControl({
       label={label}
       value={text}
       placeholder={placeholder}
-      unit={length ? 'pt' : undefined}
+      unit={spec.kind === 'length' ? 'pt' : spec.unit}
       unitWhenEmpty
       unitHint={length ? t('stepper.unitHint') : undefined}
       canStep={stepped(1) !== null || stepped(-1) !== null}

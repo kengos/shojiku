@@ -6,11 +6,14 @@
 //! too WIDE, and a catalog that is too wide is the one that teaches an agent
 //! to emit input the engine rejects.
 
-use super::{pin, schema_of};
+use super::{parses, pin, schema_of};
+use crate::geometry::AnchorOffset;
+use crate::schema::{InsetSpec, Points};
 use crate::{
-    BorderColor, BorderStyle, BorderStyleKind, BorderWidth, EdgeValue, EqualsValue, PageMargin,
-    PointSpec, TextCombineUpright, TextDecoration, TrackSpec,
+    Band, BorderColor, BorderStyle, BorderStyleKind, BorderWidth, EdgeValue, EqualsValue,
+    LineStyle, OptBox, PageMargin, PointSpec, TextCombineUpright, TextDecoration, TrackSpec,
 };
+use serde_json::json;
 
 #[test]
 fn edge_value_takes_a_length_or_auto() {
@@ -62,6 +65,82 @@ fn border_width_takes_a_non_negative_number_or_a_side_map() {
         // The schema says `minimum: 0` and the side keys are closed.
         &["-1", "{ top: -1 }", "{ topp: 1 }"],
     );
+    let schema = schema_of::<BorderWidth>();
+    let side = json!({ "$ref": "#/$defs/Points", "minimum": 0 });
+    assert_eq!(schema["oneOf"][0], side);
+    for name in ["top", "right", "bottom", "left"] {
+        assert_eq!(schema["oneOf"][1]["properties"][name], side);
+    }
+}
+
+/// `Points` is a type of the schema only, so it is held to the parser through
+/// keys that name it: each takes a number and refuses a length string.
+#[test]
+fn a_number_of_points_takes_no_unit() {
+    assert_eq!(
+        schema_of::<Points>(),
+        json!({ "type": "number", "x-shojiku-value-kind": "points" })
+    );
+    let points = json!({ "$ref": "#/$defs/Points" });
+    let nullable = json!([points, { "type": "null" }]);
+    assert_eq!(
+        schema_of::<Band>()["properties"]["height"]["anyOf"],
+        nullable
+    );
+    assert!(parses::<Band>("{ height: 4.5 }"));
+    assert!(!parses::<Band>("{ height: \"4mm\" }"));
+    assert_eq!(
+        schema_of::<LineStyle>()["properties"]["width"]["anyOf"],
+        nullable
+    );
+    assert!(parses::<LineStyle>("{ width: 2 }"));
+    assert!(!parses::<LineStyle>("{ width: \"2pt\" }"));
+    let offset = schema_of::<AnchorOffset>();
+    assert_eq!(offset["properties"]["x"], points);
+    assert_eq!(offset["properties"]["y"], points);
+    assert_eq!(offset.get("required"), None, "both axes default to 0");
+    assert!(parses::<AnchorOffset>("{ x: 4, y: -2 }"));
+    assert!(!parses::<AnchorOffset>("{ x: \"4mm\" }"));
+}
+
+/// `InsetSpec` is a type of the schema only, so it is held to the parser
+/// through `padding`: a number of points or a map of lengths, and no `auto`. A
+/// `null` side is one left out.
+#[test]
+fn padding_takes_a_number_or_a_side_map_of_lengths() {
+    let schema = schema_of::<InsetSpec>();
+    let arms = schema["oneOf"].as_array().expect("InsetSpec is a oneOf");
+    assert_eq!(arms.len(), 2, "a number arm and a map arm");
+    assert_eq!(arms[0], json!({ "$ref": "#/$defs/Points" }));
+    assert_eq!(arms[1]["additionalProperties"], json!(false));
+    let sides = arms[1]["properties"].as_object().expect("the side keys");
+    assert_eq!(sides.len(), 4);
+    let side = json!({ "anyOf": [{ "$ref": "#/$defs/Length" }, { "type": "null" }] });
+    for name in ["top", "right", "bottom", "left"] {
+        assert_eq!(sides[name], side);
+    }
+    let padding = &schema_of::<OptBox>()["properties"]["padding"]["anyOf"];
+    assert_eq!(padding[0], json!({ "$ref": "#/$defs/InsetSpec" }));
+    for taken in [
+        "4",
+        "{ top: 4 }",
+        "{ left: \"5%\", right: \"2em\" }",
+        "{ top: null }",
+        "{}",
+    ] {
+        assert!(
+            parses::<OptBox>(&format!("{{ padding: {taken} }}")),
+            "{taken}"
+        );
+    }
+    for refused in ["\"4mm\"", "{ top: auto }", "{ topp: 4 }", "auto"] {
+        assert!(
+            !parses::<OptBox>(&format!("{{ padding: {refused} }}")),
+            "{refused}"
+        );
+    }
+    // A margin side still takes `auto`: the two forms differ in that alone.
+    assert!(parses::<OptBox>("{ margin: { left: auto } }"));
 }
 
 #[test]
@@ -93,10 +172,15 @@ fn border_style_takes_a_closed_keyword_set_or_a_side_map() {
     );
 }
 
+/// `page.margin` is an `InsetSpec` under its own name.
 #[test]
 fn page_margin_takes_a_number_or_a_side_map() {
+    assert_eq!(
+        schema_of::<PageMargin>(),
+        json!({ "$ref": "#/$defs/InsetSpec" })
+    );
     pin::<PageMargin>(
-        &["10", "{ top: 5 }"],
+        &["10", "{ top: 5 }", "{ top: null }"],
         // Negative and `auto` are rejected at parse; strings outright; the
         // positional array since 0.4.0.
         &["-1", "{ top: auto }", "\"10mm\"", "[1, 2, 3, 4]"],

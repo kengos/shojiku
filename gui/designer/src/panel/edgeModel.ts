@@ -102,10 +102,16 @@ export function unsetEdge(key: EdgeKey): string {
   return shapeDefault('OptBox', key);
 }
 
+/** The catalog shape whose per-side map a key is written in. */
+const SIDES_SHAPE: Readonly<Record<EdgeKey, string>> = {
+  margin: 'EdgeMapRepr',
+  padding: 'InsetSpec',
+};
+
 /** What one side means while it is empty: its own default beside other authored
  * sides, else the whole key's. */
 export function unsetSide(key: EdgeKey, view: EdgeView, side: EdgeSide): string {
-  return view.mode === 'perSide' ? shapeDefault('EdgeMapRepr', side) : unsetEdge(key);
+  return view.mode === 'perSide' ? shapeDefault(SIDES_SHAPE[key], side) : unsetEdge(key);
 }
 
 /** Whether ▲▼ can move the all-sides value: not while the sides differ, nor

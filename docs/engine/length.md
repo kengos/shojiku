@@ -3,7 +3,7 @@ reference:
   group: concept
   order: 1
   keys: [length]
-  shapes: [Length]
+  shapes: [Length, Points]
   summary: "Every geometry value: absolute units, `%`, `em`/`rem`, and where each has no basis."
 ---
 
@@ -28,6 +28,16 @@ margins, padding, gaps, table column widths and row heights) is a
 preview backend's scale factor. `fr` is **not** a Length either — it is a
 grid-track-only weight ([grid.md](grid.md)), so `"1fr"` anywhere a plain
 length is expected is an "invalid length" parse error.
+
+## Numbers of points
+
+Some keys take a bare number of points and no length string: a table's
+`cellPadding`, a band's `height`, a line's `style.width`, the `x` and `y` of an
+anchored endpoint's `offset`, `borderWidth` (the one number and each side), and
+the one-number form of `margin`, `padding` and `page.margin`. There `4` is 4 pt
+and `"4mm"` is a parse error. The key catalog names this form `Points`, and
+marks it `x-shojiku-value-kind: points`, so a tool can tell it from a number
+that has no unit at all, such as `lineHeight` or `flexGrow`.
 
 ## What `em` means
 
@@ -93,7 +103,11 @@ Capability keys: `length.physical`, `box.percent`, `length.em_rem`,
   (`length_out_of_range`).
 - Physical units are STRINGS (`"15mm"`); a bare number is always pt.
 - `page.margin` takes a bare pt number or a per-side map — a single
-  unit-bearing scalar (`margin: 15mm`) is refused.
+  unit-bearing scalar (`margin: 15mm`) is refused. `margin` and `padding`
+  on a box are the same.
+- A custom `page.size` takes the absolute units only (`pt`, `mm`, `cm`,
+  `in`): `%`, `em` and `rem` are parse errors there. The key catalog names
+  that form `PageLength`.
 - There is no `calc()` and no arithmetic of any kind.
 
 ## See also

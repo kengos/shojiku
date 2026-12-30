@@ -1,5 +1,7 @@
 //! Which catalog values carry a meaning their JSON type does not say: a
-//! string that is a colour, a number that is a fraction of one.
+//! string that is a colour, a number that is a fraction of one. The third
+//! kind, a number of points, is not a row here: the shape `Points` carries it
+//! (`shojiku_core`'s `schema/points.rs`) and a key takes it by reference.
 
 /// What a value is, beyond its JSON type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

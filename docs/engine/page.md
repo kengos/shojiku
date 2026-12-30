@@ -3,7 +3,7 @@ reference:
   group: root
   order: 2
   keys: [page]
-  shapes: [PageSpec, PageSize, Orientation, PageMargin]
+  shapes: [PageSpec, PageSize, PageLength, Orientation, PageMargin]
   summary: "Sheet geometry: paper size, orientation, and the margin box every coordinate resolves against."
 ---
 

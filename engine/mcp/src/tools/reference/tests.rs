@@ -69,9 +69,9 @@ fn every_shape_the_listing_advertises_is_addressable() {
             checked += 1;
         }
     }
-    // Positive control, and the partition restated from the wire: 85
+    // Positive control, and the partition restated from the wire: 88
     // catalog shapes, each advertised exactly once.
-    assert_eq!(checked, 85);
+    assert_eq!(checked, 88);
 }
 
 #[test]

@@ -198,7 +198,22 @@ false`), no clap.
   `NOT_REFERENCES` for the reference-shaped names that are not one;
   `facts/kinds.rs` — `ValueKind` (color / fraction), the `NAMED` nodes whose
   meaning their JSON type does not carry (the colour strings, incl. each
-  `BorderColor` form's string but not the union; the two 0–1 opacities);
+  `BorderColor` form's string but not the union; the two 0–1 opacities). The
+  kind `points` is not a row: the shape `Points` carries it (core's
+  `schema/points.rs`);
+  `reference/tests/value_forms.rs` (+ `value_forms/`) — the value forms
+  against the parser, over the committed catalog: `places.rs` collects every
+  key, side of a per-side map and list element that takes a number or a
+  length (`listed.rs` lists them by name, so one that stops taking a number
+  fails), `holders.rs` has the
+  smallest document of each object form that has one (a form with such a key
+  and no document fails), `reached.rs` follows the catalog from its root to
+  the form a document points at, `admits.rs` reads a node as a schema reader does
+  (no ranges), and the suite holds that both sides give the same answer for a
+  percentage, an `em` length, an absolute length, `auto`, an `fr` weight, a
+  number and `null`; `numbers.rs` holds every number that is not a whole one to
+  exactly one of `Points`, `fraction` and the named numbers with no unit, and
+  lists the places that take `Points`;
   `facts/capabilities.rs` — node → capability key, by naming rule plus the
   `NAMED`/`BOX`/template lists (a listed pair replaces the naming rule for
   its node), and `UNGATED`, the keys no keyword
@@ -254,13 +269,13 @@ false`), no clap.
   `src/bin/reference-gen.rs` — `[[bin]]` with `required-features =
   ["schema"]`, so a default build never compiles it. Wiring over
   `reference::run` (below); it takes no arguments and reads no environment.
-  Artifact: `reference/catalog.schema.json` — 85 named shapes, and **458
+  Artifact: `reference/catalog.schema.json` — 88 named shapes, and **465
   annotatable NODES**, which is not the same set: the wire's tagged unions
   are internally tagged, so schemars emits them as `oneOf` branches rather
   than named shapes and the 15 item types plus the 2 body kinds live only
   there. A node is a shape, one of its properties, a DISCRIMINATED branch,
   or one of that branch's properties, its `type` included (`Item.text.data`,
-  `Item.text.type`), or a key of one of the 7 ANONYMOUS branches (20 keys),
+  `Item.text.type`), or a key of one of the 8 ANONYMOUS branches (24 keys),
   addressed through the shape (`PageSize.w`, `PointSpec.item`); `audit`
   refuses a spelling that addresses two keys (`Problem::Ambiguous`). The two
   roots (`template`, `definitions`) are `$ref`s `generate.rs` builds, so
@@ -624,7 +639,7 @@ host over authoring.
   rides `howToRead` and the `get_reference` descriptor. `reference/tests.rs`
   holds the two DRIFT GATES — the embedded set against the real
   `docs/engine/` directory both ways, and the declared shapes as an exact
-  PARTITION of the catalog's 85 `$defs` (asserted engine-side, not only in
+  PARTITION of the catalog's `$defs` (asserted engine-side, not only in
   the site's suite) — plus `MAX_REFERENCE_BYTES`, the family's own
   build-time size bound, measured over what a read ANSWERS (body + schema
   half) rather than over the `.md` file: 96 KiB, against a largest

@@ -32,6 +32,9 @@ shojiku-image = { workspace = true }
 shojiku-layout = { workspace = true }
 shojiku-render-png = { workspace = true }
 
+[dev-dependencies]
+regex-lite = { workspace = true }
+
 [lints]
 workspace = true
 
