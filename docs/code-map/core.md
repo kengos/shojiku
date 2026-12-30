@@ -280,7 +280,8 @@ injected at parse). The template model splits along CSS lines.
   a table of host-settable limits; `limit::set`, the one check of a value
   (1 to `most`; `Set::NotMine` / `Done` / `OutOfRange(OutOfRange)`, and only
   `Done` writes; a setter that answers `Err(most)` is `OutOfRange` with that
-  most); and the trait `Table` (`set`, `has`; `limit::has` answers it for a
+  most); `Set::or_else`, which offers the pair to the next table when this one
+  has no such key; and the trait `Table` (`set`, `has`; `limit::has` answers it for a
   slice of rows), which the pair check of `engine/authoring` is generic
   over. It names NO limit: each owner crate keeps its rows in its own `limits.rs` (layout,
   image, render-png) and `engine/authoring` `limits.rs` bundles them.

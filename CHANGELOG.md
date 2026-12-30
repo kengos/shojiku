@@ -80,7 +80,8 @@ platform binaries.
 - **Rust: a table of limits is a type a host can write.**
   `shojiku_core::limit` has the row type `LimitSpec` (built with
   `LimitSpec::new`, read with `value`), the trait `Table` (`set`, `has`) and
-  the one check of a value, `limit::set`, which answers `Set`.
+  the one check of a value, `limit::set`, which answers `Set`
+  (`Set::or_else` asks the next table when this one has no such key).
   `shojiku_authoring::limits::from_pairs::<T>` and `from_json_pairs::<T>`
   check a host's pairs against any `T: Table + Default`, so a host with
   limits of its own puts them in a struct beside `Limits` and has the same

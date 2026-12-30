@@ -70,6 +70,18 @@ pub enum Set {
     OutOfRange(OutOfRange),
 }
 
+impl Set {
+    /// This answer, or that of `next` when no row of the table asked had the
+    /// key: how a struct that holds several tables offers a pair to each in
+    /// turn.
+    pub fn or_else(self, next: impl FnOnce() -> Set) -> Set {
+        match self {
+            Set::NotMine => next(),
+            answer => answer,
+        }
+    }
+}
+
 /// A table of limits: something a `(key, value)` pair can be offered to.
 /// Each `…Limits` struct is one, and so is a struct that holds several and
 /// offers the pair to each in turn, which is how a host puts limits of its

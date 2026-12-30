@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 93 files / 11737 lines; tests 110 files / 16941 lines
+### `core` (L1) — 93 files / 11749 lines; tests 110 files / 16956 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -204,7 +204,7 @@ first sentence of its `//!` header.
 - `src/interpolate.rs` 178 — `{key}` / `{key:format}` interpolation inside static text.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
 - `src/lib.rs` 74 — Shojiku data model.
-- `src/limit.rs` 119 — The row type of a table of limits that a host can set, and the one check every such table shares.
+- `src/limit.rs` 131 — The row type of a table of limits that a host can set, and the one check every such table shares.
 - `src/parse.rs` 44 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
 - `src/parse/locate.rs` 139 — Re-locates a template parse failure that the tagged-enum buffering cut short.
 - `src/parse/locate/variant.rs` 94 — The typed read of a buffered node's VARIANT struct: the one read that says where inside a `Body` or an `Item` serde failed.
@@ -560,7 +560,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 56 files / 7111 lines; tests 76 files / 13131 lines
+### `authoring` (L5) — 56 files / 7108 lines; tests 76 files / 13131 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -582,7 +582,7 @@ first sentence of its `//!` header.
 - `src/fuzz/locale.rs` 31 — The locale-id harness the `formatter_pack_paths` fuzz target runs beside the formatter's pack-path harness, and the authoring corpus replay test runs over the same seeds.
 - `src/inspect.rs` 38 — The `inspect` envelope: engine info (version + capabilities) for GUI gating, the layout tree, the path-addressed box sidecar (one box per item, id-carrying or not), and the resolved page margins — the bundle a Designer canvas hit-tests against.
 - `src/lib.rs` 57 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
-- `src/limits.rs` 117 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
+- `src/limits.rs` 114 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
 - `src/limits/pairs.rs` 132 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
 - `src/prepare.rs` 133 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.

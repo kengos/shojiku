@@ -82,14 +82,11 @@ impl Limits {
 /// turn, and the first that has the key answers.
 impl Table for Limits {
     fn set(&mut self, key: &str, value: u64) -> Set {
-        match self.layout.set(key, value) {
-            Set::NotMine => {}
-            answer => return answer,
-        }
-        match self.image.set(key, value) {
-            Set::NotMine => self.png.set(key, value),
-            answer => answer,
-        }
+        let Self { layout, image, png } = self;
+        layout
+            .set(key, value)
+            .or_else(|| image.set(key, value))
+            .or_else(|| png.set(key, value))
     }
 
     fn has(key: &str) -> bool {
