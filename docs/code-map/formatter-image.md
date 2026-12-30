@@ -257,8 +257,12 @@ the manifest wire's key list) lives in `docs/engine/`
   **`user_units`** (the number of a finite user-unit length); the unit
   check `parse_dimension`, `parse_stroke_width`, `attr_num` and the
   gradient `coord` share. Each caller keeps its own sign rule and wording.
+- `svg/markup.rs` — `check`: what `parse_within` refuses on the text, before
+  the XML reader sees it (namespace declarations, attributes on one element,
+  the length of a namespace name). Not in `ImageLimits`: a host cannot set
+  them.
 - `svg/style.rs` — affine transforms + inheritable presentation attrs;
-  `PaintRef` = solid | `url(#id)` gradient ref; `parse_color`.
+  `PaintRef` = solid | the position of a gradient | an unknown id; `parse_color`.
 - `svg/walk.rs` — the element walk: group/shape traversal with node and
   depth caps, per-path bbox + gradient-fill resolution.
 - `svg/path.rs` — `d=` parsing into transformed cubics, arc flattening,
@@ -274,12 +278,20 @@ the manifest wire's key list) lives in `docs/engine/`
   **`SvgPaint`**/`LinearGradient`/`RadialGradient`/
   `GradientStop`/`SpreadMode`: gradient stops in a local space + a
   `local→viewBox` affine; stop normalization + `MAX_GRADIENT_STOPS`.
-- `svg/gradient.rs` — `<linearGradient>`/`<radialGradient>` collection +
-  `url(#id)` resolution: `gradientUnits` user/objectBoundingBox via path
-  bbox, `gradientTransform`, `spreadMethod`, one-level `href` stop
-  inheritance with a cycle guard, focal point.
+- `svg/gradient.rs` — how a gradient fits the path it fills:
+  `gradientUnits` user/objectBoundingBox via path bbox,
+  `gradientTransform`, `spreadMethod`, focal point.
+- `svg/gradient/table.rs` — **`Gradients`**: the
+  `<linearGradient>`/`<radialGradient>` definitions of one document, by
+  position; ids are looked up once, where a `fill` or `href` names them.
+  `stops` follows the `href` chain (hop limit, cycle guard) to an
+  `Arc<[GradientStop]>` normalized when the definition was read, which every
+  path painted with it shares.
 - `svg/gradient/parse.rs` — per-element + `<stop>` attribute/`style=`
   parsing.
+- `svg/warnings.rs` — **`Warnings`**: the notes of one parse, each distinct
+  text once, at most `MAX_WARNINGS` with a closing note. The texts quote the
+  SVG through `Echo::inline`.
 - `prepare.rs` — `prepare_assets` root: the template+params walk. Every
   function below it reports into one `DiagnosticCollector` limited to
   `MAX_ASSET_FINDINGS` per severity, and `asset_findings_omitted` counts
@@ -297,6 +309,9 @@ the manifest wire's key list) lives in `docs/engine/`
   **`is_element_scoped(image)`** is the ONE predicate the shared and
   per-element walks split on, so neither can both-claim or both-skip an
   item.
+- `prepare/assets.rs` — **`Assets`**: the store being filled; `insert`
+  records an asset and reports what an SVG leaves out (`svg_unsupported`),
+  once for each path that uses the SVG.
 - `prepare/cells.rs` — scoped per-element cell assets: `type: image`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =

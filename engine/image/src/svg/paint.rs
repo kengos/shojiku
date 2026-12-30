@@ -4,10 +4,9 @@
 //! straight to their gradient backend and reuse the same viewBox->box
 //! scale they already apply to the flattened paths.
 
-/// Upper bound on gradient stops kept, so hostile markup cannot make stop
-/// vectors grow without limit (each stop is also an element bounded by
-/// [`ImageLimits::max_svg_nodes`](crate::ImageLimits::max_svg_nodes), but
-/// the cap keeps a single gradient cheap regardless).
+use std::sync::Arc;
+
+/// The most stops kept of one gradient: its first ones.
 pub(crate) const MAX_GRADIENT_STOPS: usize = 256;
 
 /// How a gradient repeats outside its `[0, 1]` span.
@@ -58,8 +57,9 @@ pub struct LinearGradient {
     pub transform: GradientTransform,
     /// Spread beyond `[0, 1]`.
     pub spread: SpreadMode,
-    /// Color stops, normalized (offsets clamped/sorted).
-    pub stops: Vec<GradientStop>,
+    /// Color stops, normalized (offsets clamped/sorted); shared by the paths
+    /// painted with the same gradient.
+    pub stops: Arc<[GradientStop]>,
 }
 
 /// A radial gradient: focal circle `(fx, fy, fr)` to end circle
@@ -82,8 +82,9 @@ pub struct RadialGradient {
     pub transform: GradientTransform,
     /// Spread beyond `[0, 1]`.
     pub spread: SpreadMode,
-    /// Color stops, normalized (offsets clamped/sorted).
-    pub stops: Vec<GradientStop>,
+    /// Color stops, normalized (offsets clamped/sorted); shared by the paths
+    /// painted with the same gradient.
+    pub stops: Arc<[GradientStop]>,
 }
 
 /// A resolved fill paint: a flat color or a gradient.
@@ -98,9 +99,8 @@ pub enum SvgPaint {
 }
 
 /// Clamps offsets/opacity to `0..=1`, forces offsets non-decreasing, and
-/// caps the count. Returns `None` when no usable stop remains (an empty
-/// gradient is skipped by the caller, like a `fill: none`).
-pub(crate) fn normalize_stops(mut stops: Vec<GradientStop>) -> Option<Vec<GradientStop>> {
+/// caps the count.
+pub(crate) fn normalize_stops(mut stops: Vec<GradientStop>) -> Arc<[GradientStop]> {
     stops.truncate(MAX_GRADIENT_STOPS);
     let mut prev = 0.0_f32;
     for stop in &mut stops {
@@ -116,7 +116,7 @@ pub(crate) fn normalize_stops(mut stops: Vec<GradientStop>) -> Option<Vec<Gradie
             clamp01(stop.color.2),
         );
     }
-    (!stops.is_empty()).then_some(stops)
+    stops.into()
 }
 
 /// Clamps a channel/alpha to `0..=1`, mapping non-finite to 0.

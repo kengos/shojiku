@@ -9,8 +9,9 @@
 //! number at most twice the larger of the two coordinate ranges. The
 //! harness parses the markup under the default [`ImageLimits`] and asserts
 //! those limits on every accepted tree, together with the paint ranges, a
-//! path-command count bounded by the input length, deduplicated warnings,
-//! and the same result on a second parse.
+//! path-command count bounded by the input length, at most
+//! `MAX_WARNINGS` warnings, all different, and the same result on a second
+//! parse.
 //!
 //! Whether the parser dropped a path, a stroke or a gradient it should have
 //! dropped is not asserted by this harness: `parse_svg` returns only the
@@ -38,6 +39,9 @@ pub enum SvgRefusal {
     Nodes,
     /// Groups nested deeper than the parser enters.
     Depth,
+    /// More namespace declarations, more attributes on one element or a
+    /// longer namespace name than the parser takes.
+    Markup,
     /// Any other refusal (malformed XML, a missing or unparsable size).
     Other,
 }
@@ -122,6 +126,15 @@ fn refusal_of(err: &ImageError) -> SvgRefusal {
         SvgRefusal::ViewBox
     } else if message.contains("nesting exceeds") {
         SvgRefusal::Depth
+    } else if [
+        "namespace declarations",
+        "attributes on one element",
+        "a namespace name is over",
+    ]
+    .iter()
+    .any(|reason| message.contains(reason))
+    {
+        SvgRefusal::Markup
     } else {
         SvgRefusal::Other
     }

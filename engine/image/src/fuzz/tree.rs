@@ -4,7 +4,7 @@
 //! and on an SVG asset loaded from a params value (`source`).
 
 use crate::geom::PathCmd;
-use crate::svg::{MAX_GRADIENT_STOPS, RANGE_RATIO, VIEWBOX_MAX, VIEWBOX_MIN};
+use crate::svg::{MAX_GRADIENT_STOPS, MAX_WARNINGS, RANGE_RATIO, VIEWBOX_MAX, VIEWBOX_MIN};
 use crate::{GradientStop, SvgPaint, SvgPath, SvgTree};
 
 #[cfg(test)]
@@ -43,6 +43,8 @@ pub(crate) fn assert_tree(tree: &SvgTree, input_len: usize) {
     for path in &tree.paths {
         assert_path(path, range);
     }
+    let count = tree.warnings.len();
+    assert!(count <= MAX_WARNINGS, "{count} warnings from one SVG");
     for (i, warning) in tree.warnings.iter().enumerate() {
         assert!(
             !tree.warnings[..i].contains(warning),

@@ -1,22 +1,24 @@
 //! Parsing of a single gradient element and its `<stop>` children into the
-//! owned [`GradientDef`] intermediate (no document lifetime kept).
+//! [`GradientDef`] intermediate.
 
+use shojiku_diagnostics::Echo;
 use std::str::FromStr;
 use svgtypes::{Length, LengthUnit};
 
 use super::super::Warnings;
 use super::super::length::is_user_unit;
-use super::super::paint::{GradientStop, SpreadMode};
+use super::super::paint::{GradientStop, SpreadMode, normalize_stops};
 use super::super::style::{Affine, parse_color, parse_transform};
-use super::{Coord, GradientDef, Kind, Units};
+use super::table::GradientDef;
+use super::{Coord, Kind, Units};
 
-/// Parses one `<linearGradient>`/`<radialGradient>`. Requires an `id` (an
-/// unreferenceable gradient is dropped).
-pub(super) fn parse_def(
-    node: &roxmltree::Node,
+/// Parses one `<linearGradient>`/`<radialGradient>` with its `id`; one without
+/// an `id` cannot be referenced and is dropped. Its `href` is not resolved.
+pub(super) fn parse_def<'a>(
+    node: &roxmltree::Node<'a, '_>,
     warnings: &mut Warnings,
-) -> Option<(String, GradientDef)> {
-    let id = node.attribute("id")?.to_string();
+) -> Option<(&'a str, GradientDef)> {
+    let id = node.attribute("id")?;
     let kind = match node.tag_name().name() {
         "linearGradient" => Kind::Linear {
             x1: coord(node, "x1", warnings),
@@ -39,8 +41,8 @@ pub(super) fn parse_def(
             .attribute("gradientTransform")
             .map_or(Affine::IDENTITY, |raw| parse_transform(raw, warnings)),
         spread: spread(node, warnings),
-        stops: parse_stops(node, warnings),
-        href: href(node),
+        stops: normalize_stops(parse_stops(node, warnings)),
+        href: None,
     };
     Some((id, def))
 }
@@ -95,7 +97,10 @@ fn coord(node: &roxmltree::Node, name: &str, warnings: &mut Warnings) -> Option<
             }
         },
         _ => {
-            warnings.push(&format!("invalid gradient `{name}` `{raw}` ignored"));
+            warnings.push(&format!(
+                "invalid gradient `{name}` `{}` ignored",
+                Echo::inline(raw)
+            ));
             None
         }
     }
@@ -107,7 +112,8 @@ fn units(node: &roxmltree::Node, warnings: &mut Warnings) -> Units {
         Some("userSpaceOnUse") => Units::User,
         Some(other) => {
             warnings.push(&format!(
-                "unsupported gradientUnits `{other}` -> objectBoundingBox"
+                "unsupported gradientUnits `{}` -> objectBoundingBox",
+                Echo::inline(other)
             ));
             Units::Bbox
         }
@@ -120,7 +126,10 @@ fn spread(node: &roxmltree::Node, warnings: &mut Warnings) -> SpreadMode {
         Some("reflect") => SpreadMode::Reflect,
         Some("repeat") => SpreadMode::Repeat,
         Some(other) => {
-            warnings.push(&format!("unsupported spreadMethod `{other}` -> pad"));
+            warnings.push(&format!(
+                "unsupported spreadMethod `{}` -> pad",
+                Echo::inline(other)
+            ));
             SpreadMode::Pad
         }
     }
@@ -128,7 +137,7 @@ fn spread(node: &roxmltree::Node, warnings: &mut Warnings) -> SpreadMode {
 
 /// The `href`/`xlink:href` target id (local attribute name, either
 /// namespace), stripped of its leading `#`.
-fn href(node: &roxmltree::Node) -> Option<String> {
+pub(super) fn href<'a>(node: &roxmltree::Node<'a, '_>) -> Option<&'a str> {
     let raw = node.attributes().find(|a| a.name() == "href")?.value();
-    raw.strip_prefix('#').map(str::to_string)
+    raw.strip_prefix('#')
 }

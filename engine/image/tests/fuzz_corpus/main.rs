@@ -104,7 +104,7 @@ fn every_raster_seed_keeps_the_raster_properties() {
 #[test]
 fn every_svg_seed_keeps_the_tree_limits() {
     let seeds = text_corpus("image_svg");
-    assert!(seeds.len() >= 16, "the committed SVG seeds are missing");
+    assert!(seeds.len() >= 21, "the committed SVG seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|(_, text)| svg(text)).collect();
     // Positive controls: a drawn path, a gradient fill, a warning, each
     // geometry the parser drops, and each refusal.
@@ -119,6 +119,7 @@ fn every_svg_seed_keeps_the_tree_limits() {
         SvgRefusal::ViewBox,
         SvgRefusal::Nodes,
         SvgRefusal::Depth,
+        SvgRefusal::Markup,
         SvgRefusal::Other,
     ] {
         assert!(
@@ -126,6 +127,54 @@ fn every_svg_seed_keeps_the_tree_limits() {
             "no SVG seed is refused as {refusal:?}"
         );
     }
+}
+
+#[test]
+fn each_markup_seed_is_refused_for_its_own_reason() {
+    for (name, reason) in [
+        (
+            "namespaces-over-the-limit.svg",
+            "invalid svg: more than 1024 namespace declarations",
+        ),
+        (
+            "attributes-over-the-limit.svg",
+            "invalid svg: more than 256 attributes on one element",
+        ),
+        (
+            "namespace-name-over-the-limit.svg",
+            "invalid svg: a namespace name is over 256 bytes",
+        ),
+    ] {
+        let markup = seed("image_svg", name);
+        let refused = parse_svg(&markup, &ImageLimits::default()).expect_err(name);
+        assert_eq!(refused.to_string(), reason, "{name}");
+        assert_eq!(svg(&markup).refused, Some(SvgRefusal::Markup), "{name}");
+    }
+}
+
+#[test]
+fn the_seed_with_more_than_a_thousand_warnings_lists_a_thousand() {
+    let markup = seed("image_svg", "warnings-over-the-limit.svg");
+    let tree = parse_svg(&markup, &ImageLimits::default()).expect("the seed parses");
+    assert_eq!(tree.warnings.len(), 1000);
+    assert_eq!(
+        tree.warnings[999],
+        "more problems in this image are not listed"
+    );
+}
+
+#[test]
+fn the_seed_with_a_shared_gradient_draws_it_and_reports_the_unusable_ones() {
+    let markup = seed("image_svg", "gradient-shared-by-href.svg");
+    let tree = parse_svg(&markup, &ImageLimits::default()).expect("the seed parses");
+    assert_eq!(tree.paths.len(), 2);
+    assert_eq!(
+        tree.warnings,
+        [
+            "gradient href cycle ignored",
+            "unknown gradient `#missing` ignored",
+        ]
+    );
 }
 
 #[test]

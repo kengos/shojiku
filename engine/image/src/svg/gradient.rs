@@ -1,26 +1,22 @@
-//! `<linearGradient>` / `<radialGradient>` support: collect gradient
-//! definitions from the document, then resolve a `url(#id)` fill against
-//! a path's bounding box into a backend-neutral [`SvgPaint`]. Coordinates
-//! resolve to a local space (unit square for `objectBoundingBox`, user
-//! units for `userSpaceOnUse`) paired with a `local -> viewBox` affine, so
-//! the renderers reuse the same viewBox->box scale they apply to paths.
+//! `<linearGradient>` / `<radialGradient>` support: fit a gradient of the
+//! document (`gradient/table.rs`) to a path's bounding box, as a
+//! backend-neutral [`SvgPaint`]. Coordinates resolve to a local space (unit
+//! square for `objectBoundingBox`, user units for `userSpaceOnUse`) paired
+//! with a `local -> viewBox` affine, so the renderers reuse the same
+//! viewBox->box scale they apply to paths.
 
-use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
 
 use super::Warnings;
 use super::bound::{Bound, GRADIENT_DROPPED};
-use super::paint::{
-    GradientStop, LinearGradient, RadialGradient, SpreadMode, SvgPaint, normalize_stops,
-};
+use super::paint::{GradientStop, LinearGradient, RadialGradient, SpreadMode, SvgPaint};
 use super::style::Affine;
 
 mod parse;
+mod table;
 
-/// Longest `href` chain followed while inheriting stops/attributes.
-const MAX_HREF_HOPS: usize = 8;
-
-/// Gradient definitions keyed by `id`.
-pub(super) type GradientMap = HashMap<String, GradientDef>;
+use table::GradientDef;
+pub(super) use table::{Gradients, collect};
 
 /// A gradient coordinate: a plain number or a percentage (kept as a
 /// `0..=1` fraction) — the two resolve differently under `userSpaceOnUse`.
@@ -57,53 +53,33 @@ pub(super) enum Kind {
     },
 }
 
-/// A parsed gradient definition (before ref-resolution against a path).
-#[derive(Debug, Clone)]
-pub(super) struct GradientDef {
-    pub(super) kind: Kind,
-    pub(super) units: Units,
-    pub(super) transform: Affine,
-    pub(super) spread: SpreadMode,
-    pub(super) stops: Vec<GradientStop>,
-    pub(super) href: Option<String>,
-}
-
-/// Collects every `id`-bearing gradient definition in the document.
-pub(super) fn collect(doc: &roxmltree::Document, warnings: &mut Warnings) -> GradientMap {
-    let mut map = GradientMap::new();
-    for node in doc.descendants().filter(roxmltree::Node::is_element) {
-        if matches!(node.tag_name().name(), "linearGradient" | "radialGradient")
-            && let Some((id, def)) = parse::parse_def(&node, warnings)
-        {
-            map.insert(id, def);
-        }
-    }
-    map
-}
-
-/// Resolves a `url(#id)` fill against the filled path's `bbox`
-/// (`(min_x, min_y, w, h)` in viewBox coords, `None` when degenerate) and
-/// the document `view` size. `None` = nothing to paint.
+/// Resolves a fill with the gradient at `index` of `gradients` against the
+/// filled path's `bbox` (`(min_x, min_y, w, h)` in viewBox coords, `None`
+/// when degenerate) and the document `view` size. `None` = nothing to paint
+/// (a gradient without stops is skipped, like a `fill: none`).
 pub(super) fn resolve(
-    map: &GradientMap,
-    id: &str,
+    gradients: &Gradients,
+    index: usize,
     ctm: &Affine,
     bbox: Option<(f64, f64, f64, f64)>,
     view: (f64, f64),
     bound: Bound,
     warnings: &mut Warnings,
 ) -> Option<SvgPaint> {
-    let eff = effective(map, id, warnings)?;
-    let (transform, dims) = space(&eff, ctm, bbox, view, warnings)?;
-    let stops = normalize_stops(eff.stops)?;
+    let def = gradients.def(index);
+    let stops = gradients.stops(index, warnings);
+    let (transform, dims) = space(def, ctm, bbox, view, warnings)?;
+    if stops.is_empty() {
+        return None;
+    }
     let row = transform.to_row();
     let limit = bound.gradient_limit();
     let assemble = |frame| {
         build(
-            &eff.kind,
-            eff.units,
+            &def.kind,
+            def.units,
             frame,
-            eff.spread,
+            def.spread,
             stops.clone(),
             dims,
             limit,
@@ -111,7 +87,7 @@ pub(super) fn resolve(
     };
     // The rebased geometry first; when a small linear part makes the
     // rebased points large, the geometry as authored may still fit.
-    let paint = assemble(rebase(eff.units, row)).or_else(|| assemble((row, (0.0, 0.0))));
+    let paint = assemble(rebase(def.units, row)).or_else(|| assemble((row, (0.0, 0.0))));
     if paint.is_none() {
         warnings.push(GRADIENT_DROPPED);
     }
@@ -128,65 +104,18 @@ fn within(points: &[f64], transform: &[f64; 6], limit: f64) -> bool {
         .all(|&v| v.is_finite() && v.abs() <= limit)
 }
 
-/// A gradient with `href`-inherited stops folded in.
-struct Effective {
-    kind: Kind,
-    units: Units,
-    transform: Affine,
-    spread: SpreadMode,
-    stops: Vec<GradientStop>,
-}
-
-/// Folds the `href` chain: geometry/units/transform/spread come from the
-/// entry def; stops are inherited from the first def down the chain that
-/// has any (the common Inkscape/Illustrator stop-holder pattern). Cycles
-/// and over-long chains warn and stop. Coordinate inheritance is not
-/// modeled (the referencing gradient carries its own geometry in practice).
-fn effective(map: &GradientMap, id: &str, warnings: &mut Warnings) -> Option<Effective> {
-    let Some(head) = map.get(id) else {
-        warnings.push(&format!("unknown gradient `#{id}` ignored"));
-        return None;
-    };
-    let mut stops = head.stops.clone();
-    let mut visited: HashSet<&str> = HashSet::from([id]);
-    let mut cur = head;
-    let mut hops = 0;
-    while stops.is_empty() {
-        let Some(href) = cur.href.as_deref() else { break };
-        if !visited.insert(href) {
-            warnings.push("gradient href cycle ignored");
-            break;
-        }
-        if hops >= MAX_HREF_HOPS {
-            warnings.push("gradient href chain too deep");
-            break;
-        }
-        let Some(next) = map.get(href) else { break };
-        stops = next.stops.clone();
-        cur = next;
-        hops += 1;
-    }
-    Some(Effective {
-        kind: head.kind.clone(),
-        units: head.units,
-        transform: head.transform,
-        spread: head.spread,
-        stops,
-    })
-}
-
 /// The local->viewBox affine and the per-axis dims used to resolve
 /// coordinates. `None` when an `objectBoundingBox` gradient has no usable
 /// box.
 fn space(
-    eff: &Effective,
+    def: &GradientDef,
     ctm: &Affine,
     bbox: Option<(f64, f64, f64, f64)>,
     view: (f64, f64),
     warnings: &mut Warnings,
 ) -> Option<(Affine, (f64, f64))> {
-    match eff.units {
-        Units::User => Some((ctm.then(&eff.transform), view)),
+    match def.units {
+        Units::User => Some((ctm.then(&def.transform), view)),
         Units::Bbox => {
             let (mx, my, w, h) = bbox
                 .filter(|&(_, _, w, h)| w > 0.0 && h > 0.0)
@@ -196,12 +125,12 @@ fn space(
                 })?;
             let bbox_map = Affine::from_row(w, 0.0, 0.0, h, mx, my);
             // Unit-square coordinates; gradientTransform applies in that space.
-            Some((bbox_map.then(&eff.transform), (1.0, 1.0)))
+            Some((bbox_map.then(&def.transform), (1.0, 1.0)))
         }
     }
 }
 
-/// Assembles the final [`SvgPaint`] from folded geometry + normalized
+/// Assembles the final [`SvgPaint`] from the geometry + normalized
 /// stops; `None` when that geometry is not [`within`] `limit`. `frame` is
 /// the local -> viewBox affine and the shift added to every local point
 /// (see [`rebase`]).
@@ -210,7 +139,7 @@ fn build(
     units: Units,
     frame: ([f64; 6], (f64, f64)),
     spread: SpreadMode,
-    stops: Vec<GradientStop>,
+    stops: Arc<[GradientStop]>,
     dims: (f64, f64),
     limit: f64,
 ) -> Option<SvgPaint> {

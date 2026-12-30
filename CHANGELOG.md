@@ -566,6 +566,10 @@ platform binaries.
   shares the bytes of a raster. Rust code that builds the variant by hand
   wraps the tree: `AssetKind::Svg(tree.into())`. Code that only reads the
   tree is unchanged.
+- **Rust: `shojiku_image::LinearGradient::stops` and `RadialGradient::stops`
+  are `Arc<[GradientStop]>`** instead of `Vec<GradientStop>`: the paths
+  painted with one gradient share them. Code that builds a gradient by hand
+  writes `stops: stops.into()`; code that only reads them is unchanged.
 - The images of table columns and of `repeat`/`repeat_flow` cells are looked
   for in at most 1,000,000 array elements over the whole template. The rest
   are skipped with the `cell_image_assets_capped` warning, whose `max` is
@@ -582,6 +586,20 @@ platform binaries.
   decodes a raster once, however often it is drawn. What is drawn and
   reported does not change: each item still has its own policy check and its
   own diagnostics.
+- One SVG has at most 1,000 `svg_unsupported` warnings
+  (`shojiku_image::SvgTree::warnings`). When it leaves out more kinds of
+  things, the 1,000th is "more problems in this image are not listed". The
+  warnings of an SVG that several rows show are taken once for each item or
+  column: the `count` of `asset_findings_omitted` no longer adds them for
+  each row. A warning quotes at most 80 characters of a value or a name in
+  the SVG, and problems whose texts are then the same are one warning.
+- An SVG with more than 1,024 namespace declarations (`xmlns`), more than 256
+  other attributes on one element, or a namespace name over 256 bytes is
+  refused: `invalid_image_asset` for a template `src:`, `invalid_image_data`
+  for a params value, and `ImageError::Svg` from `shojiku_image::parse_svg`.
+  Remove the declarations and attributes the drawing does not use, or export
+  the file again. A file that repeats `xmlns` on each of its elements counts
+  each one.
 - **The engine reads and writes YAML with serde-saphyr instead of
   serde_yaml**, whose parser is no longer maintained; `cargo deny` now
   ignores no advisory at all. What changes for a document:
@@ -708,6 +726,11 @@ platform binaries.
   page are allocated as before. `TooManyPixels` still means the page is over
   the pixel cap, and only that. An exhaustive `match` on `RenderPngError`
   needs an arm for it.
+- **Rust: `shojiku_image::ImageError` and
+  `shojiku_render_png::RenderPngError` are `#[non_exhaustive]`.** A `match`
+  on one outside its crate needs a `_` arm, which also covers the new
+  `TooManySvgNodes` and `CanvasAllocation`; a later version can then add an
+  error without breaking it.
 - **The Rust crates are built as edition 2024 and use let chains, so
   depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the

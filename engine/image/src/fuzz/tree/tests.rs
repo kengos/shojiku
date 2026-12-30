@@ -42,7 +42,7 @@ fn linear(x2: f64, stops: Vec<GradientStop>) -> SvgPaint {
         y2: 0.0,
         transform: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
         spread: SpreadMode::Pad,
-        stops,
+        stops: stops.into(),
     })
 }
 
@@ -72,7 +72,7 @@ fn a_tree_within_every_limit_passes() {
             cr: 20_000.0,
             transform: [1.0, 0.0, 0.0, 1.0, 0.0, 0.0],
             spread: SpreadMode::Reflect,
-            stops: vec![stop(0.0), stop(0.5), stop(0.5), stop(1.0)],
+            stops: [stop(0.0), stop(0.5), stop(0.5), stop(1.0)].into(),
         }));
     });
     assert_tree(&radial, 4);
@@ -204,5 +204,20 @@ fn a_stop_opacity_below_zero_fails() {
 fn a_repeated_warning_fails() {
     let mut t = tree();
     t.warnings.push("a".to_string());
+    assert_tree(&t, 4);
+}
+
+#[test]
+fn a_thousand_warnings_pass() {
+    let mut t = tree();
+    t.warnings = (0..1000).map(|i| i.to_string()).collect();
+    assert_tree(&t, 4);
+}
+
+#[test]
+#[should_panic(expected = "1001 warnings from one SVG")]
+fn more_warnings_fail() {
+    let mut t = tree();
+    t.warnings = (0..1001).map(|i| i.to_string()).collect();
     assert_tree(&t, 4);
 }

@@ -20,12 +20,14 @@ use svgtypes::{Length, ViewBox};
 mod bound;
 mod gradient;
 mod length;
+mod markup;
 mod paint;
 mod path;
 mod style;
 #[cfg(test)]
 mod tests;
 mod walk;
+mod warnings;
 
 pub use paint::{
     Affine, GradientStop, GradientTransform, LinearGradient, RadialGradient, SpreadMode, SvgPaint,
@@ -40,6 +42,8 @@ use length::is_user_unit;
 pub(crate) use paint::MAX_GRADIENT_STOPS;
 use style::{PaintRef, Style};
 use walk::ParseCtx;
+pub(crate) use warnings::MAX_WARNINGS;
+use warnings::Warnings;
 
 /// The deepest group nesting accepted. The walk recurses once a level, so
 /// this guards the stack; it is not a limit a host can set.
@@ -75,7 +79,8 @@ pub struct SvgTree {
     pub height: f64,
     /// Paths in document order.
     pub paths: Vec<SvgPath>,
-    /// Unsupported-feature notes, deduplicated.
+    /// Unsupported-feature notes, deduplicated: at most 1,000, the last of
+    /// which says so when there are more.
     pub warnings: Vec<String>,
 }
 
@@ -92,13 +97,16 @@ impl SvgTree {
 
 /// Parses SVG markup into an [`SvgTree`]. More elements than
 /// [`ImageLimits::max_svg_nodes`] are refused, and so are groups nested
-/// more than 32 levels deep.
+/// more than 32 levels deep, more than 1,024 namespace declarations, more
+/// than 256 other attributes on one element and a namespace name over 256
+/// bytes.
 pub fn parse_svg(text: &str, limits: &ImageLimits) -> Result<SvgTree, ImageError> {
     parse_within(text, limits.max_svg_nodes(), MAX_GROUP_DEPTH)
 }
 
 /// [`parse_svg`] under the node and depth caps given.
 fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTree, ImageError> {
+    markup::check(text)?;
     let doc = roxmltree::Document::parse(text).map_err(|e| ImageError::Svg(format!("xml: {e}")))?;
     let root = doc.root_element();
     if root.tag_name().name() != "svg" {
@@ -108,7 +116,7 @@ fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTre
         )));
     }
     let (min_x, min_y, width, height) = svg_size(&root)?;
-    let mut warnings = Warnings(Vec::new());
+    let mut warnings = Warnings::default();
     let gradients = gradient::collect(&doc, &mut warnings);
     let mut ctx = ParseCtx {
         warnings,
@@ -131,7 +139,7 @@ fn parse_within(text: &str, max_nodes: usize, max_depth: usize) -> Result<SvgTre
         width,
         height,
         paths,
-        warnings: ctx.warnings.0,
+        warnings: ctx.warnings.into_vec(),
     })
 }
 
@@ -168,15 +176,4 @@ fn parse_dimension(attr: Option<&str>) -> Result<f64, ImageError> {
         return Err(ImageError::Svg(format!("`{raw}` is not a positive size")));
     }
     Ok(len.number)
-}
-
-/// Warning list with de-duplication (one note per distinct message).
-struct Warnings(Vec<String>);
-
-impl Warnings {
-    fn push(&mut self, msg: &str) {
-        if !self.0.iter().any(|w| w == msg) {
-            self.0.push(msg.to_string());
-        }
-    }
 }

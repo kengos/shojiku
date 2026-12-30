@@ -6,15 +6,15 @@
 //! `scope: document` binding load once, through the shared walk in
 //! `prepare.rs`.
 
-use crate::store::AssetStore;
 use serde_json::Value;
 use shojiku_core::{BindingScope, ColumnType, TableItem, Template, resolve_path};
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollector};
 
 mod walk;
 
+use super::assets::Assets;
 use super::load::{Loader, dynamic_denied};
-use super::{cell_asset_key, document_asset_key, insert_asset};
+use super::{cell_asset_key, document_asset_key};
 use walk::{element_cell_images, tables};
 
 /// The most array elements looked at for an image, over all image columns
@@ -78,17 +78,17 @@ pub(super) fn prepare_cell_assets<'a>(
     template: &Template,
     params: &'a Value,
     loader: &mut Loader<'a>,
-    store: &mut AssetStore,
+    assets: &mut Assets,
     diags: &mut DiagnosticCollector,
 ) {
     let mut cap = Cap::new(loader.limits.max_cell_images());
     for (path, table) in tables(template) {
-        if table_column_assets(table, &path, params, loader, store, diags, &mut cap) {
+        if table_column_assets(table, &path, params, loader, assets, diags, &mut cap) {
             return;
         }
     }
     for cell in element_cell_images(template) {
-        if load_cell_image(&cell, params, loader, store, diags, &mut cap) {
+        if load_cell_image(&cell, params, loader, assets, diags, &mut cap) {
             return;
         }
     }
@@ -101,7 +101,7 @@ fn table_column_assets<'a>(
     path: &str,
     params: &'a Value,
     loader: &mut Loader<'a>,
-    store: &mut AssetStore,
+    assets: &mut Assets,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
@@ -124,7 +124,7 @@ fn table_column_assets<'a>(
         if binding.scope() == BindingScope::Document {
             let key = document_asset_key(&binding.key);
             let value = resolve_path(params, &binding.key).and_then(Value::as_str);
-            load_element(&key, ident, value, loader, store, diags, path);
+            load_element(&key, ident, value, loader, assets, diags, path);
             continue;
         }
         let cell = CellImage {
@@ -133,7 +133,7 @@ fn table_column_assets<'a>(
             ident,
             path: path.to_string(),
         };
-        if load_per_element(&cell, params, loader, store, diags, cap) {
+        if load_per_element(&cell, params, loader, assets, diags, cap) {
             return true;
         }
     }
@@ -163,7 +163,7 @@ fn load_cell_image<'a>(
     cell: &CellImage<'_>,
     params: &'a Value,
     loader: &mut Loader<'a>,
-    store: &mut AssetStore,
+    assets: &mut Assets,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
@@ -171,7 +171,7 @@ fn load_cell_image<'a>(
         dynamic_denied(" for this image", &cell.path, diags);
         return false;
     }
-    load_per_element(cell, params, loader, store, diags, cap)
+    load_per_element(cell, params, loader, assets, diags, cap)
 }
 
 /// Loads one asset per element of the array at `cell.array_key`
@@ -184,7 +184,7 @@ fn load_per_element<'a>(
     cell: &CellImage<'_>,
     params: &'a Value,
     loader: &mut Loader<'a>,
-    store: &mut AssetStore,
+    assets: &mut Assets,
     diags: &mut DiagnosticCollector,
     cap: &mut Cap,
 ) -> bool {
@@ -203,7 +203,7 @@ fn load_per_element<'a>(
         // A missing/non-string element degrades like missing text
         // (the cell renders empty; layout warns missing_asset).
         let value = resolve_path(elem, cell.binding_key).and_then(Value::as_str);
-        if load_element(&key, cell.ident, value, loader, store, diags, path) {
+        if load_element(&key, cell.ident, value, loader, assets, diags, path) {
             cap.record();
         }
     }
@@ -219,11 +219,11 @@ fn load_element<'a>(
     ident: Option<&str>,
     value: Option<&'a str>,
     loader: &mut Loader<'a>,
-    store: &mut AssetStore,
+    assets: &mut Assets,
     diags: &mut DiagnosticCollector,
     path: &str,
 ) -> bool {
-    if store.contains(key) {
+    if assets.contains(key) {
         return false;
     }
     let Some(raw) = value else {
@@ -232,6 +232,6 @@ fn load_element<'a>(
     let Some(kind) = loader.dynamic_value(ident, raw, path, diags) else {
         return false;
     };
-    insert_asset(store, diags, key.to_string(), kind, path);
+    assets.insert(key.to_string(), kind, path, diags);
     true
 }
