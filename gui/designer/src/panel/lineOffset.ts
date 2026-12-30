@@ -37,9 +37,9 @@ export interface LineOffsetView {
   readonly x: OffsetAxisView;
   readonly y: OffsetAxisView;
   /** `null` = a bare `offset:` (or `offset: ~`), which the engine reads as no
-   * shift; `other` = any other value that is not a map (`offset: 5`), which it
-   * refuses. Under either, no axis can be written, so a write replaces the key
-   * whole — but only `other` is shown as something to fix. */
+   * shift, and an axis is written under it; `other` = any other value that is
+   * not a map (`offset: 5`), which the engine refuses: a write replaces it
+   * whole, and it is shown as something to fix. */
   readonly shape: 'absent' | 'map' | 'null' | 'other';
 }
 
@@ -136,7 +136,7 @@ export function lineOffsetOps(
     return [];
   }
   const write: Op = { op: 'setScalar', path, keys: [...offsetKeys, axis], value };
-  return view.shape === 'map' || view.shape === 'absent' ? [write] : [dropOffset, write];
+  return view.shape === 'other' ? [dropOffset, write] : [write];
 }
 
 /** The ops for one ▲▼ step of `step` pt, or `[]` when the value cannot be

@@ -920,11 +920,16 @@ platform binaries.
   line, and a solid one with `opacity` no longer has corners darker than its
   sides.
 - **In the Designer, a setting made under a key that the template writes as `~`
-  or leaves empty, such as `header: ~`, `style:` or `columns:`, is now written,
-  and the comments there stay.** It was refused, in the panel without a word; a
-  merge field added to such a `bindings:` took its comments away. The fix for a
-  shape without a size is now offered for such a `box:` too. The patch operations
-  of `designer-core`, which an AI provider sends as well, follow the same rule.
+  or leaves empty, such as `header: ~`, `style:` or `columns:`, is now written.**
+  It was refused, in the panel without a word. The comments there stay, except
+  where a control writes the whole value at once, such as a list of names, a
+  line-break rule, a circle that is always drawn or a column's cell. A merge
+  field, the page's margins and custom size, one side of a padding, a margin or a
+  border, the area of the body, a display condition, a table's first row
+  condition, the field of a mark, the shift of a line's end and the pattern of a
+  default format took them away and now keep them. The fix for a shape without a
+  size is now offered for such a `box:` too. The patch operations of `designer-core`, which an AI provider
+  sends as well, follow the same rule.
 - **The Designer shows the text settings an item takes from a repeat's cell, a
   card or a table column.** A text in a cell set to 14pt is drawn at 14pt, but
   the toolbar and the panel showed 10. They now read the cell or the card, and

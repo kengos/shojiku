@@ -33,7 +33,8 @@ export interface DefaultsFormatFieldsProps {
 
 export function DefaultsFormatFields({ controller, catalog, probe }: DefaultsFormatFieldsProps) {
   const { t } = useI18n();
-  const view = readFormatDefaultsView(controller.read('defaults'));
+  const defaults = controller.read('defaults');
+  const view = readFormatDefaultsView(defaults);
 
   return (
     <div>
@@ -52,7 +53,7 @@ export function DefaultsFormatFields({ controller, catalog, probe }: DefaultsFor
             // REQUIRED wire field, so clearing the box would author a template
             // the engine cannot parse — the field simply reseeds instead.
             onPattern={(pattern) =>
-              applyPanelOp(controller, formatDefaultPatternOp(type, pattern, value))
+              applyPanelOp(controller, formatDefaultPatternOp(type, pattern, defaults))
             }
           />
         );

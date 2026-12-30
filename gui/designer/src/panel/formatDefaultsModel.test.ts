@@ -1,3 +1,4 @@
+import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { FORMAT_DEFAULT_TYPES } from '../formats/model';
 import {
@@ -66,21 +67,37 @@ describe('formatDefaultPatternOp', () => {
   it('AUTHORS NOTHING on an empty pattern', () => {
     // `InlineFormat.pattern` is required: writing `{}` produces a template the
     // engine cannot parse, and the op would still succeed with valid YAML.
-    expect(formatDefaultPatternOp('date', '', { kind: 'unset' })).toBeNull();
-    expect(formatDefaultPatternOp('date', '', { kind: 'inline', pattern: 'y' })).toBeNull();
+    expect(formatDefaultPatternOp('date', '', undefined)).toBeNull();
+    expect(formatDefaultPatternOp('date', '', { formats: { date: { pattern: 'y' } } })).toBeNull();
   });
 
-  it('edits an inline slot at its own pattern key, so the map’s comments survive', () => {
-    expect(formatDefaultPatternOp('date', 'yyyy', { kind: 'inline', pattern: 'y' })).toEqual({
-      op: 'setScalar',
-      keys: ['defaults', 'formats', 'date', 'pattern'],
-      value: 'yyyy',
-    });
+  it('writes at the pattern key of an inline, a null or a missing slot', () => {
+    for (const defaults of [
+      { formats: { date: { pattern: 'y' } } },
+      { formats: { date: null } },
+      { formats: {} },
+      undefined,
+    ]) {
+      expect(formatDefaultPatternOp('date', 'yyyy', defaults)).toEqual({
+        op: 'setScalar',
+        keys: ['defaults', 'formats', 'date', 'pattern'],
+        value: 'yyyy',
+      });
+    }
+  });
+
+  it('keeps the comment of a null slot', () => {
+    const editor = Editor.create('defaults:\n  formats:\n    date: ~ # c\n    number: n\n');
+    const op = formatDefaultPatternOp('date', 'yyyy', editor.read('defaults')) as Op;
+    expect(editor.apply(op).ok).toBe(true);
+    expect(editor.text()).toBe(
+      'defaults:\n  formats:\n    date:\n      # c\n      pattern: yyyy\n    number: n\n',
+    );
   });
 
   it('replaces the whole value when switching arms — the wire union is untagged', () => {
-    for (const current of [{ kind: 'unset' } as const, { kind: 'name', name: 'wareki' } as const]) {
-      expect(formatDefaultPatternOp('date', 'yyyy', current)).toEqual({
+    for (const date of ['wareki', '', 7, [], { pattern: 3 }]) {
+      expect(formatDefaultPatternOp('date', 'yyyy', { formats: { date } })).toEqual({
         op: 'putValue',
         keys: ['defaults', 'formats', 'date'],
         value: { pattern: 'yyyy' },

@@ -6,7 +6,7 @@
 // other direction, and the wire it switches between, is `bodyModel`.
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { lineFlowOps, lineTop } from './bodyLines';
 import { BODY_PATH, bodyMode, children, ITEMS } from './bodyModel';
 import { topRegion } from './bodyRegion';
@@ -46,7 +46,14 @@ export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
     items.map((child) => coordinate(child, 'y')),
   );
   if (region !== null) {
-    ops.push({ op: 'putValue', path: BODY_PATH, keys: ['box'], value: region });
+    // Under a null `box:` axis by axis, which keeps the comments there.
+    ops.push(
+      ...(readRecord(read, BODY_PATH)?.box === null
+        ? Object.entries(region).map(
+            ([key, value]): Op => ({ op: 'putValue', path: BODY_PATH, keys: ['box', key], value }),
+          )
+        : [{ op: 'putValue' as const, path: BODY_PATH, keys: ['box'], value: region }]),
+    );
   }
   // Place each child at its sorted position in turn; `current` mirrors the
   // list as the moves reorder it, so every index is valid when applied.

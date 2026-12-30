@@ -4,6 +4,7 @@
 // never serializes), and a repoint must reconcile a stale `equals` in the
 // same batch (one undo step).
 
+import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   addVisibleOp,
@@ -19,12 +20,31 @@ describe('adding and removing the binding', () => {
   it('seeds the map with an empty key', () => {
     // The empty key is honest: the engine reports it until a field is
     // picked, exactly as the row-conditions editor's blank rule does.
-    expect(addVisibleOp(P)).toEqual({
-      op: 'putValue',
-      path: P,
-      keys: ['visible'],
-      value: { key: '' },
-    });
+    for (const visible of [undefined, null]) {
+      expect(addVisibleOp(P, visible)).toEqual({
+        op: 'setScalar',
+        path: P,
+        keys: ['visible', 'key'],
+        value: '',
+      });
+    }
+  });
+
+  it('replaces a value no key can be written under', () => {
+    for (const visible of [5, false, '', []]) {
+      expect(addVisibleOp(P, visible)).toEqual({
+        op: 'putValue',
+        path: P,
+        keys: ['visible'],
+        value: { key: '' },
+      });
+    }
+  });
+
+  it('keeps the comment of a null `visible`', () => {
+    const editor = Editor.create('t:\n  visible: ~ # why\n  z: 1\n');
+    expect(editor.apply(addVisibleOp('t', editor.read('t.visible'))).ok).toBe(true);
+    expect(editor.text()).toBe('t:\n  visible:\n    # why\n    key: ""\n  z: 1\n');
   });
 
   it('drops the whole key so the item draws unconditionally again', () => {

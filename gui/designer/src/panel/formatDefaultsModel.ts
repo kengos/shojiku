@@ -66,19 +66,21 @@ export function formatDefaultNameOp(type: string, spelling: string): Op {
  *
  * `null` on an EMPTY pattern: authoring `{}` there produces a template the
  * engine cannot parse, so nothing is written and the field reseeds from the
- * document. A slot already holding an inline map is edited at its own
- * `pattern` key (a `setScalar`, so the map's comments survive); any other slot
- * is replaced whole, which is how the untagged union switches arms. */
+ * document. `defaults` is the document's `defaults:` as read. A slot that holds
+ * an inline map, a null or nothing is written at its `pattern` key (a
+ * `setScalar`, so its comments survive); any other slot is replaced whole,
+ * which is how the untagged union switches arms. */
 export function formatDefaultPatternOp(
   type: string,
   pattern: string,
-  current: FormatDefaultValue,
+  defaults: unknown,
 ): Op | null {
   if (pattern.length === 0) {
     return null;
   }
   const keys = ['defaults', 'formats', type];
-  return current.kind === 'inline'
+  const slot = record(record(defaults)?.formats)?.[type];
+  return slot == null || readSlot(slot).kind === 'inline'
     ? { op: 'setScalar', keys: [...keys, 'pattern'], value: pattern }
     : { op: 'putValue', keys, value: { pattern } };
 }

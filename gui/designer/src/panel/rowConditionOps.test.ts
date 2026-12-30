@@ -17,17 +17,48 @@ const TABLE = 'sections.body.items[0]';
 describe('op builders', () => {
   const ONE = [{ when: { key: 'a' } }];
 
-  it('seeds the list for the FIRST rule (nothing exists to index into)', () => {
-    expect(addRuleOp(TABLE, [])).toEqual({
-      op: 'putValue',
-      path: TABLE,
-      keys: ['row', 'conditionalStyles'],
-      value: [{ when: { key: '' } }],
-    });
+  it('seeds the list for the FIRST rule where `row:` is no map or holds no list', () => {
+    for (const row of [undefined, null, { conditionalStyles: 5 }, { conditionalStyles: '' }]) {
+      expect(addRuleOp(TABLE, [], row)).toEqual({
+        op: 'putValue',
+        path: TABLE,
+        keys: ['row', 'conditionalStyles'],
+        value: [{ when: { key: '' } }],
+      });
+    }
+  });
+
+  it('inserts the FIRST rule where the `row:` map has no list yet, or a null one', () => {
+    for (const row of [{ minHeight: 5 }, { conditionalStyles: null }]) {
+      expect(addRuleOp(TABLE, [], row)).toEqual({
+        op: 'insertItem',
+        path: `${TABLE}.row.conditionalStyles`,
+        index: 0,
+        value: { when: { key: '' } },
+      });
+    }
+  });
+
+  it.each([
+    [
+      '`conditionalStyles:`',
+      ['row:', '  conditionalStyles: ~ # why'],
+      ['row:', '  conditionalStyles:', '    # why', '    - when:', '        key: ""'],
+    ],
+    [
+      '`row:`',
+      ['row: ~ # why'],
+      ['row:', '  # why', '  conditionalStyles:', '    - when:', '        key: ""'],
+    ],
+  ])('keeps the comment of a null %s through the FIRST rule', (_key, before, after) => {
+    const table = (lines: string[]) => ['t:', ...lines.map((l) => `  ${l}`), ''].join('\n');
+    const editor = Editor.create(table(before));
+    expect(editor.apply(addRuleOp('t', [], editor.read('t.row'))).ok).toBe(true);
+    expect(editor.text()).toBe(table(after));
   });
 
   it('splices a later rule into the existing list', () => {
-    expect(addRuleOp(TABLE, ONE)).toEqual({
+    expect(addRuleOp(TABLE, ONE, { conditionalStyles: ONE })).toEqual({
       op: 'insertItem',
       path: `${TABLE}.row.conditionalStyles`,
       index: 1,
@@ -285,7 +316,7 @@ describe('over a real document', () => {
       '',
     ].join('\n');
     const ed = Editor.create(bare);
-    expect(ed.apply(addRuleOp(TABLE, [])).ok).toBe(true);
+    expect(ed.apply(addRuleOp(TABLE, [], undefined)).ok).toBe(true);
     expect(ed.text()).toContain('conditionalStyles:');
     expect(ed.text()).toContain('key: ""');
   });

@@ -1,9 +1,11 @@
+import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   canStepUniformMargin,
   enterPerSideOps,
   enterUniformOps,
   MARGIN_SIDES,
+  type MarginView,
   perSideOp,
   readMarginView,
   stepUniformMarginOp,
@@ -98,6 +100,31 @@ describe('readMarginView', () => {
 
   it('treats a non-map page node as the default (no page key)', () => {
     expect(readMarginView('not a map').hasMarginKey).toBe(false);
+  });
+});
+
+describe('a null margin', () => {
+  const page = (...lines: string[]) =>
+    ['# why', 'page:', ...lines.map((line) => `  ${line}`), 'z: 1', ''].join('\n');
+
+  it('shows the default, and is not a margin the page is known to have', () => {
+    expect(readMarginView({ margin: null })).toMatchObject({
+      mode: 'uniform',
+      uniform: '25',
+      hasMarginKey: false,
+      backing: 'unknown',
+    });
+  });
+
+  it.each([
+    ['the switch to per-side', enterPerSideOps, 25],
+    ['one side', (view: MarginView) => perSideOp(view, 'top', '9') ?? [], 9],
+  ])('keeps its comment and its place through %s', (_name, ops, top) => {
+    const editor = Editor.create(page('margin: ~ # keep'));
+    expect(editor.applyAll(ops(readMarginView(editor.read('page')))).ok).toBe(true);
+    expect(editor.text()).toBe(
+      page('margin:', '  # keep', `  top: ${top}`, '  right: 25', '  bottom: 25', '  left: 25'),
+    );
   });
 });
 

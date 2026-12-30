@@ -1,4 +1,4 @@
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { Editor, type Op, type ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { regionOps } from './bodyRegion';
 
@@ -26,6 +26,16 @@ describe('regionOps', () => {
     // A hostile region reads as none.
     expect(regionOps(read({ box: [1] }), BODY, set('w', '50%'))).toEqual(
       put({ x: 0, y: 0, w: '50%', h: '100%' }),
+    );
+  });
+
+  it('keeps the comment of a null `box:`', () => {
+    const editor = Editor.create('b:\n  box: ~ # keep\n  type: flow\n');
+    const edit: Op = { op: 'setScalar', path: 'b', keys: ['box', 'x'], value: 9 };
+    const ops = regionOps((p) => editor.read(p), 'b', edit) as Op[];
+    expect(editor.applyAll(ops).ok).toBe(true);
+    expect(editor.text()).toBe(
+      'b:\n  box:\n    # keep\n    x: 9\n    y: 0\n    w: 100%\n    h: 100%\n  type: flow\n',
     );
   });
 

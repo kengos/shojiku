@@ -55,10 +55,10 @@ describe('with no binding authored', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Show conditionally' }));
     expect(apply).toHaveBeenCalledWith({
-      op: 'putValue',
+      op: 'setScalar',
       path: P,
-      keys: ['visible'],
-      value: { key: '' },
+      keys: ['visible', 'key'],
+      value: '',
     });
   });
 });

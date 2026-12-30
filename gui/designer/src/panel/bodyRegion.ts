@@ -17,6 +17,7 @@ import { isRecord, readRecord, record } from '../wire/record';
 
 type Axis = 'x' | 'y' | 'w' | 'h';
 const AXES: readonly Axis[] = ['x', 'y', 'w', 'h'];
+type Region = Record<string, number | string>;
 
 /** Each axis's value when the region is the whole margin box. */
 export const REGION_DEFAULTS: Readonly<Record<Axis, number | string>> = {
@@ -28,7 +29,8 @@ export const REGION_DEFAULTS: Readonly<Record<Axis, number | string>> = {
 
 /** The batch that applies one axis edit (`op`: a `setScalar` or `removeKey` on
  * `['box', axis]`, as the box fields build it) to the body at `path` as a whole
- * region, or `null` when there is nothing to do. */
+ * region, or `null` when there is nothing to do. Under a null `box:` the axes are
+ * written one by one, which keeps the comments there. */
 export function regionOps(read: ReadFn, path: string, op: Op | null): Op[] | null {
   if (op === null || !('keys' in op) || op.keys[0] !== 'box') {
     return null;
@@ -44,10 +46,12 @@ export function regionOps(read: ReadFn, path: string, op: Op | null): Op[] | nul
   if (AXES.every((key) => next[key] === REGION_DEFAULTS[key])) {
     return current ? [{ op: 'removeKey', path, keys: ['box'] }] : null;
   }
-  const region = Object.fromEntries(AXES.map((key) => [key, next[key]]));
-  return [
-    { op: 'putValue', path, keys: ['box'], value: region as Record<string, number | string> },
-  ];
+  const region = Object.fromEntries(AXES.map((key) => [key, next[key]])) as Region;
+  return raw === null
+    ? Object.entries(region).map(
+        ([key, value]): Op => ({ op: 'putValue', path, keys: ['box', key], value }),
+      )
+    : [{ op: 'putValue', path, keys: ['box'], value: region }];
 }
 
 /** The region that keeps the topmost child where it was (`ys`: where each
@@ -55,10 +59,7 @@ export function regionOps(read: ReadFn, path: string, op: Op | null): Op[] | nul
  * down to the footer band (the engine does not keep a flow out of the bands
  * by itself). `null` when a child sits at the margin's top, the document does
  * not state its page height exactly, or the height is not writable. */
-export function topRegion(
-  read: ReadFn,
-  ys: readonly number[],
-): Record<string, number | string> | null {
+export function topRegion(read: ReadFn, ys: readonly number[]): Region | null {
   const top = Math.min(...ys);
   const footer = record(read('sections.footer'))?.height;
   const bottom = typeof footer === 'number' && footer > 0 ? footer : 0;

@@ -3,6 +3,7 @@
 // form included, hostile shapes degrading rather than throwing), and what a
 // pick authors.
 
+import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   combineToken,
@@ -201,6 +202,16 @@ describe('what a pick authors', () => {
       keys: ['style', 'textCombineUpright'],
       value: { digits: 3 },
     });
+  });
+
+  it('authors a digits token under an unset key, and keeps the comment of a null', () => {
+    const editor = Editor.create('t:\n  style:\n    textCombineUpright: ~ # c\n    color: red\n');
+    expect(editor.apply(typesettingOp('t', 'textCombineUpright', '', 'digits3') as Op).ok).toBe(
+      true,
+    );
+    expect(editor.text()).toBe(
+      't:\n  style:\n    textCombineUpright:\n      # c\n      digits: 3\n    color: red\n',
+    );
   });
 
   it('keeps a digits-looking spelling verbatim on any other key', () => {

@@ -167,6 +167,10 @@ export function typesettingOp(
     return { op: 'removeKey', path, keys };
   }
   const value = key === 'textCombineUpright' ? combineValue(next) : next;
+  if (own === '' && typeof value !== 'string') {
+    // Under a key that is absent or null, so a comment beside the null stays.
+    return { op: 'setScalar', path, keys: [...keys, 'digits'], value: value.digits };
+  }
   // `putValue` replaces whatever node is there, so switching between the map
   // and a keyword is one op on the one key.
   return { op: 'putValue', path, keys, value };

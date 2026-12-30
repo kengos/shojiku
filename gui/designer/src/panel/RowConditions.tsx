@@ -19,6 +19,7 @@
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
+import { readRecord } from '../wire/record';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { PanelSection } from './PanelSection';
@@ -156,7 +157,7 @@ export function RowConditionsSection(props: RowConditionsSectionProps) {
       dispatch={dispatch}
       onOpen={setOpenIndex}
       onAdd={() => {
-        dispatch(addRuleOp(path, entries));
+        dispatch(addRuleOp(path, entries, readRecord(controller.read, path)?.row));
         setOpenIndex(rules.length);
       }}
     />

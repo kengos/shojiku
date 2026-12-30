@@ -20,17 +20,21 @@
 // the old field's `equals`, so a kept one would be hidden AND still override
 // the boolean read.
 
-import type { Op, SnippetValue } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
 import { equalsLiteral } from './equalsLiteral';
 import { equalsGoesStale } from './rowConditionsModel';
 
 /** Switches the mark to its BOUND form: a `data:` with no field picked yet.
  * The empty key is HONEST — the engine reports it until a field is chosen —
- * and matches how the row-conditions editor seeds a blank rule. Drops
- * `checked` when the document carries it (rule 1). */
-export function bindMarkOps(path: string, hasChecked: boolean): readonly Op[] {
-  const blank: SnippetValue = { key: '' };
-  const ops: Op[] = [{ op: 'putValue', path, keys: ['data'], value: blank }];
+ * and matches how the row-conditions editor seeds a blank rule. `data` is the
+ * mark's value there now: one that is neither a map nor null refuses a key under
+ * it, so it is replaced. Drops `checked` when the document carries it (rule 1). */
+export function bindMarkOps(path: string, data: unknown, hasChecked: boolean): readonly Op[] {
+  const ops: Op[] = [
+    data == null
+      ? { op: 'setScalar', path, keys: ['data', 'key'], value: '' }
+      : { op: 'putValue', path, keys: ['data'], value: { key: '' } },
+  ];
   if (hasChecked) {
     ops.push({ op: 'removeKey', path, keys: ['checked'] });
   }
