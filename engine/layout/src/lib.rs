@@ -12,6 +12,7 @@ mod fit;
 mod font;
 #[doc(hidden)]
 pub mod fuzz;
+mod limits;
 mod style;
 mod tree;
 mod wrap;
@@ -23,6 +24,7 @@ pub use font::{
     FontError, FontFace, FontStore, PositionedGlyph, RunOptions, VGlyph, arrange_vertical,
     embedding_restricted, face_sha256, shape_run,
 };
+pub use limits::LayoutLimits;
 pub use shojiku_core::TextOrientation;
 pub use tree::{
     ClipShape, Corners, DEFAULT_DOCUMENT_TITLE, Dash, DecorationSpec, DocumentMetadata, ImageShape,

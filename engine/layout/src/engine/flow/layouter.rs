@@ -10,9 +10,6 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 use super::super::reports::Reports;
 use super::super::{Atom, Basis, PageBuild, translate};
 
-/// Hard cap to keep a runaway template from looping forever.
-const MAX_PAGES: usize = 500;
-
 /// The pages a flow has built: never empty, because the only constructor
 /// takes the first page, and only growable, because there is no method
 /// that removes one.
@@ -66,10 +63,17 @@ pub(in crate::engine) struct FlowLayouter {
     /// No atom placed yet on the current page.
     pub(in crate::engine) fresh_page: bool,
     pub(in crate::engine) truncated: bool,
+    /// The most pages this flow may have (`LayoutLimits::max_pages`).
+    max_pages: usize,
 }
 
 impl FlowLayouter {
-    pub(in crate::engine) fn new(region: &Basis, region_top: f64, region_bottom: f64) -> Self {
+    pub(in crate::engine) fn new(
+        region: &Basis,
+        region_top: f64,
+        region_bottom: f64,
+        max_pages: usize,
+    ) -> Self {
         Self {
             pages: PageBuilds::new(PageBuild::default()),
             region_top,
@@ -79,6 +83,7 @@ impl FlowLayouter {
             cursor: region_top,
             fresh_page: true,
             truncated: false,
+            max_pages,
         }
     }
 
@@ -105,9 +110,9 @@ impl FlowLayouter {
 
     /// Starts a new page; returns false when the page cap is hit.
     pub(in crate::engine) fn break_page(&mut self, diags: &mut Reports) -> bool {
-        if self.pages.len() >= MAX_PAGES {
+        if self.pages.len() >= self.max_pages {
             if !self.truncated {
-                diags.push(Diagnostic::new(Code::PageOverflow).arg("max", MAX_PAGES));
+                diags.push(Diagnostic::new(Code::PageOverflow).arg("max", self.max_pages));
                 self.truncated = true;
             }
             return false;
@@ -119,7 +124,7 @@ impl FlowLayouter {
     }
 
     /// The page at index `target` (0-based), starting new pages until it exists.
-    /// `None` only when `break_page` refuses a new page at `MAX_PAGES`.
+    /// `None` only when `break_page` refuses a new page at the page limit.
     pub(in crate::engine) fn page_at(
         &mut self,
         target: usize,

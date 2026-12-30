@@ -10,13 +10,18 @@ use crate::common::*;
 type Outcome = (usize, String, Vec<(&'static str, String)>);
 
 fn outcome(yaml: &str) -> Outcome {
-    let (doc, diags) = run(yaml, json!({}));
-    let text: String = doc.pages.iter().map(all_text).collect();
-    let diags = diags
+    outcome_of(&run_full(yaml, json!({})))
+}
+
+fn outcome_of(out: &LayoutOutput) -> Outcome {
+    let pages = &out.document.pages;
+    let text: String = pages.iter().map(all_text).collect();
+    let diags = out
+        .diagnostics
         .iter()
         .map(|d| (d.code.as_str(), d.message.clone()))
         .collect();
-    (doc.pages.len(), text.replace('\n', ""), diags)
+    (pages.len(), text.replace('\n', ""), diags)
 }
 
 /// `outcome` of a flow grid of 20pt cells on a page 200pt high.
@@ -94,29 +99,29 @@ fn letters() -> impl Iterator<Item = char> + Clone {
     ('ア'..).take(40).cycle()
 }
 
-/// `outcome` of a flow grid of one cell of `cell` pt to a sheet, on a page
-/// `page_h` high.
-fn one_cell(page_h: f64, cell: &str, text: &str) -> Outcome {
-    outcome(&grid_template(
+/// A flow grid of one cell of `cell` pt to a sheet, on a page `page_h` high.
+fn one_cell_template(page_h: f64, cell: &str, text: &str) -> String {
+    grid_template(
         100.0,
         page_h,
         &format!(
             "        text: \"{text}\"\n        grid: {{ charsPerLine: 1, lines: 1, cellSize: {cell} }}\n"
         ),
-    ))
+    )
 }
 
-/// How many sheets of [`one_cell`] the first page holds, read from a layout.
+/// `outcome` of [`one_cell_template`].
+fn one_cell(page_h: f64, cell: &str, text: &str) -> Outcome {
+    outcome(&one_cell_template(page_h, cell, text))
+}
+
+/// How many sheets of [`one_cell_template`] the first page holds, read from
+/// a layout.
 fn sheets_on_a_page(page_h: f64, cell: &str) -> usize {
-    let yaml = grid_template(
-        100.0,
-        page_h,
-        &format!(
-            "        text: {}\n        grid: {{ charsPerLine: 1, lines: 1, cellSize: {cell} }}\n",
-            "あ".repeat(40)
-        ),
+    let (doc, _) = run(
+        &one_cell_template(page_h, cell, &"あ".repeat(40)),
+        json!({}),
     );
-    let (doc, _) = run(&yaml, json!({}));
     assert!(doc.pages.len() > 1, "{cell} on {page_h}");
     grid_rects(&doc.pages[0]).len()
 }
@@ -168,6 +173,26 @@ fn every_size_draws_the_text_whole() {
             let (pages, drawn, mut diags) = one_cell(100.0, &cell, &text);
             diags.retain(|d| d.0 != "section_overflow");
             assert_eq!((pages, drawn, diags), (4, text, vec![]), "{cell}{mark}");
+        }
+    }
+}
+
+#[test]
+fn every_size_draws_whole_pages_up_to_the_page_limit() {
+    // The limit is above the number of sheets a page holds.
+    for page_h in [32.18, 60.29, 128.01] {
+        for n in 2..=6 {
+            let cell = format!("{:.3}", (page_h + 0.01) / f64::from(n));
+            let full: String = letters()
+                .take(9 * sheets_on_a_page(page_h, &cell))
+                .collect();
+            let yaml = one_cell_template(page_h, &cell, &format!("{full}い"));
+            let message = "layout exceeded 9 pages; output truncated";
+            assert_eq!(
+                outcome_of(&run_limited(&yaml, json!({}), "maxPages", 9)),
+                (9, full, vec![("page_overflow", message.to_string())]),
+                "{cell} on {page_h}"
+            );
         }
     }
 }

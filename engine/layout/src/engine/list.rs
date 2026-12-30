@@ -26,11 +26,6 @@ pub(super) struct EntryKeys<'a> {
     pub catalog_key: &'a str,
 }
 
-/// Cap on rendered entries. Params are untrusted and a hostile array
-/// would otherwise drive unbounded measurement; entries past the cap are
-/// never rendered but still count into the overflow line's `{count}`.
-pub(super) const MAX_LIST_ENTRIES: usize = 1000;
-
 impl<'a, 'b> Ctx<'a, 'b> {
     /// Builds a list atom. The array resolves scope-aware: inside a
     /// `repeat` cell `data.key` is a field of the bound element, at the
@@ -116,7 +111,7 @@ impl<'a, 'b> Ctx<'a, 'b> {
             }
             None => total,
         }
-        .min(MAX_LIST_ENTRIES);
+        .min(self.input.limits.max_list_entries());
         let cut = total - kept;
 
         let mut texts: Vec<String> = Vec::with_capacity(kept + 1);

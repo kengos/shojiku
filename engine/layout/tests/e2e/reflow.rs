@@ -5,7 +5,7 @@
 //! row, a `flexGrow` column, and a grid whose `fr` rows have to wait for
 //! an auto row to be measured. Each of them re-places a CONTAINER's
 //! children, so nesting compounds the cost per level. The budget is the
-//! same shape of guard `MAX_PAGES` is: a backstop no ordinary document
+//! same shape of guard the page limit is: a backstop no ordinary document
 //! approaches, whose degradation is benign — the children keep the size
 //! they had before the feature existed.
 

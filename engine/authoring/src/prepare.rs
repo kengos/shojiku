@@ -11,7 +11,7 @@ use shojiku_formatter::LangPack;
 use shojiku_image::{
     AssetPolicy, AssetStore, ImageLimits, prepare_assets, prepare_assets_injected,
 };
-use shojiku_layout::{BoxIndex, FontStore, LayoutDocument, LayoutInput, layout};
+use shojiku_layout::{BoxIndex, FontStore, LayoutDocument, LayoutInput, LayoutLimits, layout};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -111,6 +111,7 @@ pub fn prepare(sources: Sources, ctx: PrepareCtx) -> Result<Prepared, Diagnostic
         pack: ctx.pack,
         fonts: ctx.fonts,
         assets: Some(&assets),
+        limits: LayoutLimits::default(),
     });
     all.extend(out.diagnostics);
     // Validation and layout can each surface the same `(code, path)` for one

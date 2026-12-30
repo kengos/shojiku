@@ -29,7 +29,7 @@ use shojiku_core::parse_template;
 use shojiku_formatter::LangPack;
 use shojiku_image::RasterFormat;
 use shojiku_layout::{ImageShape, LayoutItem};
-use shojiku_layout::{LayoutInput, layout};
+use shojiku_layout::{LayoutInput, LayoutLimits, layout};
 use std::path::PathBuf;
 
 pub(super) fn font_dir() -> PathBuf {
@@ -68,6 +68,7 @@ pub(super) fn render_template(template_yaml: &str, params: serde_json::Value) ->
         pack,
         fonts,
         assets: Some(&assets),
+        limits: LayoutLimits::default(),
     };
     let out = layout(&input);
     let (doc, diags) = (out.document, out.diagnostics);
@@ -88,6 +89,7 @@ pub(super) fn laid_out(template_yaml: &str) -> shojiku_layout::LayoutDocument {
         pack,
         fonts,
         assets: None,
+        limits: LayoutLimits::default(),
     });
     assert!(!out.diagnostics.has_errors(), "{:?}", out.diagnostics);
     out.document

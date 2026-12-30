@@ -3,6 +3,8 @@
 
 use crate::common::*;
 
+mod settable;
+
 #[test]
 fn page_cap_truncates_with_error() {
     let rows: Vec<Value> = (1..=100_000).map(|i| json!({"n": i})).collect();

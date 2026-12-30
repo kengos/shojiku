@@ -116,7 +116,7 @@ pub fn render_png(
     options: &PngOptions,
 ) -> Result<Vec<Vec<u8>>, RenderPngError> {
     // Each pixmap is encoded and dropped before the next page is rasterized:
-    // peak memory stays one canvas (a MAX_PAGES document would otherwise hold
+    // peak memory stays one canvas (a 500-page document would otherwise hold
     // every uncompressed page at once).
     let mut run = RenderRun::start(layout, fonts, assets, options)?;
     let mut out = Vec::with_capacity(layout.pages.len());

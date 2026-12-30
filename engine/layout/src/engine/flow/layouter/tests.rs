@@ -13,7 +13,7 @@ fn layouter(region_top: f64, region_bottom: f64) -> FlowLayouter {
         pct_w: None,
         fill_h: None,
     };
-    FlowLayouter::new(&region, region_top, region_bottom)
+    FlowLayouter::new(&region, region_top, region_bottom, 500)
 }
 
 #[test]
