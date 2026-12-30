@@ -100,6 +100,7 @@ describe('the style keys an item type takes', () => {
       initial: 1,
       condition: undefined,
       inert: [],
+      below: [],
     });
   });
 
@@ -166,6 +167,7 @@ describe('the keys of a style that is on no item', () => {
     ['a column of text', { kind: 'columnStyle', content: 'text' }, HEADER],
     ['a column of QR codes', { kind: 'columnStyle', content: 'qr_code' }, MEDIA],
     ['a column of images', { kind: 'columnStyle', content: 'image' }, MEDIA],
+    ['a column of a type without a rule', { kind: 'columnStyle', content: 'constructor' }, HEADER],
     ['a column of cells', { kind: 'columnStyle', content: 'cell' }, [...TEXT, ...FACE, ...TURNED]],
   ];
 
@@ -265,6 +267,7 @@ describe('surfaceFields', () => {
       initial: 'normal',
       condition: undefined,
       inert: [],
+      below: [],
     });
     expect(style.find((field) => field.key === 'fontSize')?.needs).toEqual([]);
 
@@ -280,6 +283,7 @@ describe('surfaceFields', () => {
       initial: '+{count}',
       condition: undefined,
       inert: [],
+      below: [],
     });
     expect(surfaceFields({ kind: 'item', type: 'nope' }, COMPOSITES)).toEqual([]);
   });

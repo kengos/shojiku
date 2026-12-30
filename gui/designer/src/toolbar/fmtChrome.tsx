@@ -11,6 +11,8 @@
 
 import type { ReactNode } from 'react';
 import type { I18n } from '../i18n/context';
+import { sourceName } from '../panel/sourceName';
+import { sourceFrom } from '../panel/valueInEffect';
 import { IconChevronDown } from '../ui/icons';
 import { TipBubble } from '../ui/TipBubble';
 import type { EffectiveValue } from './effective';
@@ -39,17 +41,11 @@ export function Caret() {
  * value (a `title` tooltip + the same text for assistive tech); `undefined`
  * for an own/unset value — nothing to explain. */
 export function originHint(t: I18n['t'], eff: EffectiveValue): string | undefined {
-  if (eff.origin === 'style') {
-    return t('toolbar.origin.style', { name: eff.styleName });
-  }
-  if (eff.origin === 'inherited') {
-    return t('toolbar.origin.inherited');
-  }
-  // Both a `defaults.style` value and the engine-default floor read as the default origin —
-  // the user's mental model is one "document default", not two layers.
-  return eff.origin === 'default' || eff.origin === 'engine'
-    ? t('toolbar.origin.default')
-    : undefined;
+  // The engine's own start reads as the document's default: the user's mental
+  // model is one "document default", not two layers.
+  const source =
+    eff.origin === 'engine' ? { kind: 'document' as const } : sourceFrom(eff.origin, eff.styleName);
+  return source === null ? undefined : sourceName(t, source);
 }
 
 /** Every control's hover tooltip: its NAME, plus the origin hint when the

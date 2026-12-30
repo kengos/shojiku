@@ -53,7 +53,6 @@ describe('readColumnsView', () => {
         kind: 'text',
         fit: '',
         placeholder: '',
-        textAlign: '',
       },
       {
         label: '金額',
@@ -65,7 +64,6 @@ describe('readColumnsView', () => {
         kind: 'text',
         fit: '',
         placeholder: '',
-        textAlign: '',
       },
       {
         label: '幅数値',
@@ -77,7 +75,6 @@ describe('readColumnsView', () => {
         kind: 'text',
         fit: '',
         placeholder: '',
-        textAlign: '',
       },
       {
         label: '明細',
@@ -89,7 +86,6 @@ describe('readColumnsView', () => {
         kind: 'cell',
         fit: '',
         placeholder: '',
-        textAlign: '',
       },
       // A hostile non-map entry still yields a row so indices stay true.
       {
@@ -102,7 +98,6 @@ describe('readColumnsView', () => {
         kind: 'text',
         fit: '',
         placeholder: '',
-        textAlign: '',
       },
     ]);
   });
@@ -135,7 +130,6 @@ describe('readColumnsView', () => {
         kind: 'text',
         fit: '',
         placeholder: '',
-        textAlign: '',
       },
     ]);
   });
@@ -171,7 +165,6 @@ describe('column ops', () => {
       kind: 'text',
       fit: '',
       placeholder: '',
-      textAlign: '',
     });
   });
 
@@ -214,24 +207,6 @@ describe('readColumnsView — column binding scope', () => {
       ],
     });
     expect(rows?.map((row) => row.scope)).toEqual(['document', '', '', '']);
-  });
-});
-
-describe('readColumnsView — the column’s own alignment', () => {
-  it('reads an authored textAlign off the column style', () => {
-    const rows = readColumnsView({ columns: [{ style: { textAlign: 'right' } }] });
-    expect(rows?.[0].textAlign).toBe('right');
-  });
-
-  it('reads it as unset when the style is absent, not a map, or not a string', () => {
-    for (const column of [
-      {},
-      { style: 'right' },
-      { style: ['right'] },
-      { style: { textAlign: 3 } },
-    ]) {
-      expect(readColumnsView({ columns: [column] })?.[0].textAlign).toBe('');
-    }
   });
 });
 

@@ -898,6 +898,9 @@ export const en: LanguageCatalog = {
     'panel.spans.field': '{field} for fragment {n, number}',
     'toolbar.origin.style': 'From style "{name}"',
     'toolbar.origin.inherited': 'Inherited from the level above',
+    'toolbar.origin.header': "From the header row's settings",
+    'toolbar.origin.row': "From the body rows' settings",
+    'toolbar.origin.table': "From the table's settings",
     'toolbar.origin.default': 'From document defaults',
     'toolbar.border': 'Border',
     'align.title': 'Align and distribute',
@@ -997,8 +1000,11 @@ export const en: LanguageCatalog = {
     'panel.column.placeholderQr': 'Blank-row QR content',
     'panel.column.kindTag': 'Type: {kind}',
     'panel.column.kindFor': 'Type of column “{label}”',
+    'panel.column.labelValue': 'The column label becomes "{value}".',
     'panel.column.styleHint':
       'Applies to this column’s body cells. Its alignment also wins over the header row for this column’s own label.',
+    'panel.column.styleHintCell':
+      'Applies to what is placed in this column’s cells. {textAlign} also applies to this column’s header label; {verticalAlign} applies to that label only.',
     'panel.rowConditions.remove': 'Remove this rule',
     'panel.rowConditions.moveUp': 'Move rule up',
     'panel.rowConditions.moveDown': 'Move rule down',

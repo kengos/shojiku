@@ -204,6 +204,19 @@ describe('edgeOps / presetOps author the simplest wire form', () => {
     expect(presetOps(P, v, 'all', PEN)).toEqual([]);
   });
 
+  it('writes the pen’s color over an empty one a later style gives', () => {
+    const v = readBorder(
+      reader(
+        { type: 'text', styleNames: ['red', 'blank'] },
+        { red: { borderWidth: 1, borderColor: '#ff0000' }, blank: { borderColor: '' } },
+      ),
+      P,
+    );
+    expect(presetOps(P, v, 'all', { ...PEN, color: '#ff0000' })).toEqual([
+      { op: 'setScalar', path: P, keys: ['style', 'borderColor'], value: '#ff0000' },
+    ]);
+  });
+
   it('clamps a hostile pen width to the engine cap on write', () => {
     const v = readBorder(reader({ type: 'text' }), P);
     expect(presetOps(P, v, 'all', { width: 1e300, color: '', style: 'solid' })).toEqual([

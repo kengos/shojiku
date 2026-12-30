@@ -18,6 +18,7 @@ function made(key: string, spec: CatalogField['spec']): CatalogField {
     needs: [],
     condition: undefined,
     inert: [],
+    below: [],
     required: false,
     initial: undefined,
   };

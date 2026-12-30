@@ -119,7 +119,7 @@ describe('readToolbar applicability', () => {
     expect(model).toMatchObject({
       bold: true,
       italic: true,
-      align: 'center',
+      eff: { textAlign: { value: 'center' } },
       color: '#112233',
       styleNames: ['heading'],
     });
@@ -131,7 +131,7 @@ describe('readToolbar applicability', () => {
     const model = readToolbar(readItemView({ type: 'text', text: 'x' }), effOf());
     expect(model?.bold).toBe(false);
     expect(model?.italic).toBe(false);
-    expect(model?.align).toBe('');
+    expect(model?.eff.textAlign.value).toBe('');
   });
 
   it('reads a rect fill off the effective backgroundColor', () => {

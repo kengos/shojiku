@@ -3,6 +3,7 @@
 // half — the keys a hand-made control on the same surface already edits — is
 // the surface's own, and is taken away by its caller.
 
+import { styleKeyBelow } from './below';
 import { itemBranch, type ObjectNode } from './defs';
 import { inertValues, styleKeyCondition } from './effects';
 import type { CatalogField } from './fieldKinds';
@@ -52,6 +53,7 @@ export function surfaceFields(
     needs: styleKeyNeeds(surface, field.key),
     condition: styleKeyCondition(surface, field.key),
     inert: inertValues(surface, field.key),
+    below: styleKeyBelow(surface, field.key),
     initial: surfaceInitial(surface, field.key),
   }));
 }

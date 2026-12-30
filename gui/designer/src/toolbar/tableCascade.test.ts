@@ -1,17 +1,16 @@
+// What a table's parts show for a key they do not set: the header row, the body
+// row, a column, a row condition and a header group, over the layers the engine
+// gives each.
+
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { cascadeContext } from '../toolbar/cascade';
-import { effectiveValueIn } from '../toolbar/effective';
-import {
-  bandContext,
-  bandInk,
-  headerFillOf,
-  readBandCascades,
-  ruleContext,
-  tableValignIn,
-} from './bandCascade';
+import type { StylePart } from '../panel/schema/styleTarget';
+import { valueInEffect } from '../panel/valueInEffect';
+import { cascadeAt } from '../testkit/cascade';
+import { effectiveValueIn } from './effective';
 
 const TABLE = 'sections.body.items[0]';
+const RULE = `${TABLE}.row.conditionalStyles[0]`;
 const FLOOR = { textAlign: 'left', color: '#000000', fontWeight: 'normal' };
 
 /** A `read` over one document literal, resolving ANY structural path the way the
@@ -35,33 +34,37 @@ function docWith(table: unknown, rest: Record<string, unknown> = {}): Record<str
   return { sections: { body: { items: [table] } }, ...rest };
 }
 
-/** One band's effective value for `key`, the way the editor resolves it. */
-function bandValue(doc: Record<string, unknown>, owner: 'header' | 'row', key: string) {
-  return effectiveValueIn(readBandCascades(reader(doc), TABLE, FLOOR)[owner], key);
+/** The context of the style at `path`, or of the part of the node there. */
+function contextAt(doc: Record<string, unknown>, path: string, part?: StylePart) {
+  return cascadeAt(reader(doc), path, { floor: FLOOR }, part);
 }
 
-describe('bandContext — the layers a band sits on', () => {
-  it('takes the band as the item and pushes the TABLE in as the innermost ancestor', () => {
+/** One band's effective value for `key`, the way the editor resolves it. */
+function bandValue(doc: Record<string, unknown>, owner: 'header' | 'row', key: string) {
+  return effectiveValueIn(contextAt(doc, TABLE, owner), key);
+}
+
+describe('the layers a band sits on', () => {
+  it('takes the band as the place itself and the TABLE as a layer below it', () => {
     const doc = docWith({
       type: 'table',
       style: { color: '#123456' },
       row: { style: {} },
     });
-    const ctx = readBandCascades(reader(doc), TABLE, FLOOR).row;
-    expect(ctx.ancestors[0]).toMatchObject({ type: 'table', style: { color: '#123456' } });
+    const ctx = contextAt(doc, TABLE, 'row');
+    expect(ctx.layers.table).toEqual([{ style: { color: '#123456' }, styleNames: undefined }]);
     expect(effectiveValueIn(ctx, 'color')).toMatchObject({
       value: '#123456',
       own: '',
-      origin: 'inherited',
+      origin: 'table',
     });
   });
 
-  it('gives the header and body bands the SAME ancestor stack', () => {
+  it('gives the header and body bands the SAME layers', () => {
     const doc = docWith({ type: 'table', style: { textAlign: 'center' } });
-    const bands = readBandCascades(reader(doc), TABLE, FLOOR);
-    expect(bands.header.ancestors).toEqual(bands.row.ancestors);
-    expect(effectiveValueIn(bands.header, 'textAlign').value).toBe('center');
-    expect(effectiveValueIn(bands.row, 'textAlign').value).toBe('center');
+    expect(contextAt(doc, TABLE, 'header').layers).toEqual(contextAt(doc, TABLE, 'row').layers);
+    expect(bandValue(doc, 'header', 'textAlign').value).toBe('center');
+    expect(bandValue(doc, 'row', 'textAlign').value).toBe('center');
   });
 
   it("lets the band's own value beat the table's", () => {
@@ -105,9 +108,6 @@ describe('bandContext — the layers a band sits on', () => {
     });
   });
 
-  // The layer a column sits on is `toolbar/cascade`'s, not this module's — but
-  // it is the third of the three stacks the band editors render, so the panel
-  // owes an assertion that it really is row-band-over-table.
   it('resolves a COLUMN over its row band, then the table', () => {
     const doc = docWith({
       type: 'table',
@@ -115,11 +115,11 @@ describe('bandContext — the layers a band sits on', () => {
       row: { style: { textAlign: 'right' } },
       columns: [{ label: 'a' }],
     });
-    const ctx = cascadeContext(reader(doc), `${TABLE}.columns[0]`, FLOOR);
+    const ctx = contextAt(doc, `${TABLE}.columns[0]`);
     expect(effectiveValueIn(ctx, 'textAlign')).toMatchObject({
       value: 'right',
       own: '',
-      origin: 'inherited',
+      origin: 'row',
     });
   });
 
@@ -137,7 +137,7 @@ describe('bandContext — the layers a band sits on', () => {
       value: '',
       origin: 'unset',
     });
-    const column = cascadeContext(reader(doc), `${TABLE}.columns[0]`, FLOOR);
+    const column = contextAt(doc, `${TABLE}.columns[0]`);
     expect(effectiveValueIn(column, 'backgroundColor')).toMatchObject({
       value: '',
       origin: 'unset',
@@ -145,15 +145,15 @@ describe('bandContext — the layers a band sits on', () => {
   });
 });
 
-describe('bandContext — a hostile document degrades, never throws', () => {
+describe('a hostile document degrades, never throws', () => {
   it.each([
     ['a string band', 'nope'],
     ['a sequence band', [1, 2]],
     ['a numeric band', 7],
     ['an absent band', undefined],
   ])('reads %s as an empty item', (_label, band) => {
-    const ctx = bandContext(cascadeContext(reader(docWith({ type: 'table' })), TABLE, FLOOR), band);
-    expect(effectiveValueIn(ctx, 'color')).toMatchObject({ own: '', origin: 'engine' });
+    const doc = docWith({ type: 'table', row: band });
+    expect(bandValue(doc, 'row', 'color')).toMatchObject({ own: '', origin: 'engine' });
   });
 
   it('reads a band whose `style` is a sequence as unset', () => {
@@ -188,28 +188,27 @@ describe('bandContext — a hostile document degrades, never throws', () => {
 
   it('contributes no layers for a column path that does not parse', () => {
     const doc = docWith({ type: 'table', style: { textAlign: 'right' } });
-    const ctx = cascadeContext(reader(doc), '', FLOOR);
-    expect(ctx.ancestors).toEqual([]);
+    const ctx = contextAt(doc, '');
+    expect(ctx.layers.outer).toEqual([]);
     expect(effectiveValueIn(ctx, 'textAlign')).toMatchObject({ value: 'left', origin: 'engine' });
   });
 });
 
-describe('ruleContext — a rule is one more layer over the body band', () => {
-  const DOC = docWith({
-    type: 'table',
-    style: { textAlign: 'center', color: '#111111' },
-    row: { style: { fontWeight: 'bold', color: '#222222' } },
-  });
-
+describe('a rule is one more layer over the body band', () => {
   function ruleValue(rule: unknown, key: string) {
-    return effectiveValueIn(ruleContext(cascadeContext(reader(DOC), TABLE, FLOOR), rule), key);
+    const doc = docWith({
+      type: 'table',
+      style: { textAlign: 'center', color: '#111111' },
+      row: { style: { fontWeight: 'bold', color: '#222222' }, conditionalStyles: [rule] },
+    });
+    return effectiveValueIn(contextAt(doc, RULE), key);
   }
 
   it('stacks the rule over the body band over the table', () => {
     // The band wins where it speaks…
-    expect(ruleValue({}, 'color')).toMatchObject({ value: '#222222', origin: 'inherited' });
+    expect(ruleValue({}, 'color')).toMatchObject({ value: '#222222', origin: 'row' });
     // …and the table shows through where it does not.
-    expect(ruleValue({}, 'textAlign')).toMatchObject({ value: 'center', origin: 'inherited' });
+    expect(ruleValue({}, 'textAlign')).toMatchObject({ value: 'center', origin: 'table' });
   });
 
   it("lets the rule's own value beat the band's", () => {
@@ -224,118 +223,24 @@ describe('ruleContext — a rule is one more layer over the body band', () => {
   it('leaves `alternateStyle` out of the stack', () => {
     const zebra = docWith({
       type: 'table',
-      row: { style: {}, alternateStyle: { fontWeight: 'bold' } },
+      row: { style: {}, alternateStyle: { fontWeight: 'bold' }, conditionalStyles: [{}] },
     });
-    const ctx = ruleContext(cascadeContext(reader(zebra), TABLE, FLOOR), {});
-    expect(effectiveValueIn(ctx, 'fontWeight')).toMatchObject({
+    expect(effectiveValueIn(contextAt(zebra, RULE), 'fontWeight')).toMatchObject({
       value: 'normal',
       origin: 'engine',
     });
   });
 
   it('degrades a hostile rule entry to an empty item', () => {
-    expect(ruleValue('nope', 'color')).toMatchObject({ value: '#222222', origin: 'inherited' });
+    expect(ruleValue('nope', 'color')).toMatchObject({ value: '#222222', origin: 'row' });
     expect(ruleValue(7, 'color').own).toBe('');
   });
 });
 
-describe('bandInk — what the miniature draws', () => {
-  it('reports the EFFECTIVE ink, not the authored one', () => {
-    const doc = docWith({ type: 'table' }, { defaults: { style: { color: '#00aa00' } } });
-    const bands = readBandCascades(reader(doc), TABLE, FLOOR);
-    expect(bandInk(bands.header)).toEqual({ color: '#00aa00', bold: false, fill: '' });
-  });
-
-  it('reads a bold band, however the boldness arrives', () => {
-    const doc = docWith(
-      {
-        type: 'table',
-        header: { style: { fontWeight: 'bold' } },
-        row: { styleNames: ['strong'] },
-      },
-      { styles: { strong: { fontWeight: 'bold' } } },
-    );
-    const bands = readBandCascades(reader(doc), TABLE, FLOOR);
-    expect(bandInk(bands.header).bold).toBe(true);
-    expect(bandInk(bands.row).bold).toBe(true);
-  });
-});
-
-// `table_header_atom` resolves the header's own style AND its `styleNames`, and
-// falls back to `#ededed` only when THAT produced nothing. Reading the wire alone
-// would report the floor for a header tinted through a named style.
-describe('headerFillOf — resolved, then floored', () => {
-  const FLOOR = '#ededed';
-
-  function headerFill(doc: Record<string, unknown>) {
-    return headerFillOf(readBandCascades(reader(doc), TABLE, {}).header, FLOOR);
-  }
-
-  it('falls to the engine floor when nothing supplies a fill', () => {
-    expect(headerFill(docWith({ type: 'table' }))).toEqual({
-      value: FLOOR,
-      cascade: FLOOR,
-      own: '',
-      origin: 'engine',
-      styleName: '',
-      cascadeOrigin: 'engine',
-      cascadeStyleName: '',
-    });
-  });
-
-  it("reports an authored fill as the band's OWN value", () => {
-    expect(
-      headerFill(docWith({ type: 'table', header: { style: { backgroundColor: '#dbe7ff' } } })),
-    ).toMatchObject({ value: '#dbe7ff', own: '#dbe7ff', origin: 'own' });
-  });
-
-  it('says what an authored fill gives way to: the named style, else the floor', () => {
-    const header = { style: { backgroundColor: '#dbe7ff' } };
-    const own = { value: '#dbe7ff', own: '#dbe7ff', origin: 'own', styleName: '' };
-    expect(headerFill(docWith({ type: 'table', header }))).toEqual({
-      ...own,
-      cascade: FLOOR,
-      cascadeOrigin: 'engine',
-      cascadeStyleName: '',
-    });
-    expect(
-      headerFill(
-        docWith(
-          { type: 'table', header: { ...header, styleNames: ['dark'] } },
-          { styles: { dark: { backgroundColor: '#1f2937' } } },
-        ),
-      ),
-    ).toEqual({
-      ...own,
-      cascade: '#1f2937',
-      cascadeOrigin: 'style',
-      cascadeStyleName: 'dark',
-    });
-  });
-
-  it('reports a fill arriving through `styleNames`, rather than the floor', () => {
-    const doc = docWith(
-      { type: 'table', header: { styleNames: ['dark'] } },
-      { styles: { dark: { backgroundColor: '#1f2937' } } },
-    );
-    expect(headerFill(doc)).toMatchObject({
-      value: '#1f2937',
-      origin: 'style',
-      styleName: 'dark',
-    });
-  });
-
-  it('carries a named-style fill into the miniature too', () => {
-    const doc = docWith(
-      { type: 'table', row: { styleNames: ['tint'] } },
-      { styles: { tint: { backgroundColor: '#eef2ff' } } },
-    );
-    expect(bandInk(readBandCascades(reader(doc), TABLE, {}).row).fill).toBe('#eef2ff');
-  });
-});
-
-describe('tableValignIn — a cell falls back through the table layers', () => {
+describe('vertical alignment: a cell falls back through the table layers', () => {
   const COLUMN = `${TABLE}.columns[0]`;
+  const valign = (doc: Record<string, unknown>, path: string, part?: StylePart) =>
+    effectiveValueIn(contextAt(doc, path, part), 'verticalAlign');
   /** A table in a `container` that authors `bottom` itself — which must never
    * reach a cell, since the walk stops at the table. */
   function nested(table: Record<string, unknown>, rest: Record<string, unknown> = {}) {
@@ -357,17 +262,17 @@ describe('tableValignIn — a cell falls back through the table layers', () => {
       row: { style: { verticalAlign: 'top' } },
       columns: [{}],
     });
-    expect(tableValignIn(cascadeContext(reader(doc), COLUMN, FLOOR))).toEqual({
+    expect(valign(doc, COLUMN)).toEqual({
       value: 'top',
       cascade: 'top',
       own: '',
-      origin: 'inherited',
+      origin: 'row',
       styleName: '',
-      cascadeOrigin: 'inherited',
+      cascadeOrigin: 'row',
       cascadeStyleName: '',
     });
     const bare = docWith({ type: 'table', style: { verticalAlign: 'bottom' }, columns: [{}] });
-    expect(tableValignIn(cascadeContext(reader(bare), COLUMN, FLOOR)).value).toBe('bottom');
+    expect(valign(bare, COLUMN).value).toBe('bottom');
   });
 
   it('keeps a layer’s own value, carrying what is below it as the cascade', () => {
@@ -376,13 +281,13 @@ describe('tableValignIn — a cell falls back through the table layers', () => {
       row: { style: { verticalAlign: 'top' } },
       columns: [{ style: { verticalAlign: 'middle' } }],
     });
-    expect(tableValignIn(cascadeContext(reader(doc), COLUMN, FLOOR))).toEqual({
+    expect(valign(doc, COLUMN)).toEqual({
       value: 'middle',
       cascade: 'top',
       own: 'middle',
       origin: 'own',
       styleName: '',
-      cascadeOrigin: 'inherited',
+      cascadeOrigin: 'row',
       cascadeStyleName: '',
     });
   });
@@ -392,7 +297,7 @@ describe('tableValignIn — a cell falls back through the table layers', () => {
       { type: 'table', style: { verticalAlign: 'bottom' }, row: { styleNames: ['up'] } },
       { styles: { up: { verticalAlign: 'top' } } },
     );
-    expect(tableValignIn(readBandCascades(reader(doc), TABLE, FLOOR).row)).toMatchObject({
+    expect(valign(doc, TABLE, 'row')).toMatchObject({
       value: 'top',
       origin: 'style',
       styleName: 'up',
@@ -403,34 +308,53 @@ describe('tableValignIn — a cell falls back through the table layers', () => {
     const doc = docWith({
       type: 'table',
       style: { verticalAlign: 'bottom' },
-      row: { style: { verticalAlign: 'top' } },
+      row: { style: { verticalAlign: 'top' }, conditionalStyles: [{}] },
+      headerGroups: [{}],
     });
-    const read = reader(doc);
-    const bands = readBandCascades(read, TABLE, FLOOR);
     // Both bands sit on the table; the header's own row is not the body's.
-    expect(tableValignIn(bands.header).value).toBe('bottom');
+    expect(valign(doc, TABLE, 'header').value).toBe('bottom');
     // A rule sits on the body band first.
-    const tableCtx = cascadeContext(read, TABLE, FLOOR);
-    expect(tableValignIn(ruleContext(tableCtx, {})).value).toBe('top');
+    expect(valign(doc, RULE).value).toBe('top');
     // A group sits on the table alone.
-    expect(tableValignIn(bandContext(tableCtx, {})).value).toBe('bottom');
+    expect(valign(doc, `${TABLE}.headerGroups[0]`).value).toBe('bottom');
     // A rule over a band that sets none falls through to the table.
-    const bandless = cascadeContext(
-      reader(docWith({ type: 'table', style: { verticalAlign: 'bottom' } })),
-      TABLE,
-      FLOOR,
-    );
-    expect(tableValignIn(ruleContext(bandless, {})).value).toBe('bottom');
+    const bandless = docWith({
+      type: 'table',
+      style: { verticalAlign: 'bottom' },
+      row: { conditionalStyles: [{}] },
+    });
+    expect(valign(bandless, RULE).value).toBe('bottom');
   });
 
   it('stops at the table — a container above it hands a cell nothing', () => {
     const doc = nested({ type: 'table', columns: [{}] });
-    const read = reader(doc);
-    expect(tableValignIn(cascadeContext(read, `${NESTED}.columns[0]`, FLOOR))).toMatchObject({
+    expect(valign(doc, `${NESTED}.columns[0]`)).toMatchObject({
       value: '',
       origin: 'unset',
     });
     // The table's OWN context has no table layer below it, so it walks nothing.
-    expect(tableValignIn(cascadeContext(read, NESTED, FLOOR)).value).toBe('');
+    expect(valign(doc, NESTED).value).toBe('');
+  });
+});
+
+describe('what a rule takes of the body row’s own look', () => {
+  const rule = (table: object, key: string) =>
+    effectiveValueIn(contextAt(docWith({ type: 'table', ...table }), RULE), key);
+  const conditionalStyles = [{}];
+
+  it('is its opacity, and none of the table’s border', () => {
+    const row = { style: { opacity: 0.5 }, conditionalStyles };
+    expect(rule({ row }, 'opacity')).toMatchObject({ value: '0.5', origin: 'row' });
+    expect(rule({ row, style: { borderWidth: 2 } }, 'borderWidth')).toMatchObject({
+      value: '',
+      origin: 'unset',
+    });
+  });
+
+  it('is a border by side, which has no one value to show', () => {
+    const row = { style: { borderWidth: { bottom: 1 } }, conditionalStyles };
+    const width = rule({ row }, 'borderWidth');
+    expect(width).toMatchObject({ value: '', origin: 'row' });
+    expect(valueInEffect(width, '0')).toEqual({ value: '', source: { kind: 'row' } });
   });
 });

@@ -19,8 +19,6 @@
 import { textMarkInitialOverrides } from '@shojiku/designer-core';
 import { useState } from 'react';
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
-import { effectiveValueIn } from '../toolbar/effective';
 import { BTN_SM, INPUT } from '../ui/chrome';
 import { Field } from './fields';
 import type { ItemPanelProps } from './itemPanelProps';
@@ -34,7 +32,7 @@ import { chipsFor, FieldHelp, HelpfulHeading, scopePickerProps } from './panelHe
 import { ShapeStyleEditor } from './ShapeStyleEditor';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { readShapeStyle } from './shapeStyle';
-import { VERTICAL_RL } from './styleCondition';
+import { verticalBlock } from './spanConversion';
 import {
   clearTextMarkOp,
   defaultMarkPadding,
@@ -56,9 +54,7 @@ export function TextMarkSection(props: ItemPanelProps) {
   const view = readTextMark(controller.read, path);
   // The engine skips the circle on a vertical block (`vertical_text_unsupported`)
   // — the same sentence the vertical-text section shows beside its switch.
-  const vertical =
-    effectiveValueIn(cascadeContext(controller.read, path, props.floor), 'writingMode').value ===
-    VERTICAL_RL;
+  const vertical = verticalBlock(controller.read, path);
   return (
     <section className="mt-4">
       <HelpfulHeading

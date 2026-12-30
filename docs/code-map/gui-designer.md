@@ -774,6 +774,7 @@ services/props; nothing in the component reads the singleton.
   `catalogRelease.ts` changes what one keyword of the key catalog says, the way
   an engine release would (`releaseCatalog`), and puts it back
   (`restoreCatalog`), so a suite sees which controls follow it.
+  `cascade.ts` gives a test the cascade of a style in a document (`cascadeAt`).
   `schemaHost.tsx` is
   the catalog section's hosts over a real editor (`LiveHost` — one op per
   `FieldEdit`; `DraftHost` — local draft, one batch on save; `ItemHost` — live on

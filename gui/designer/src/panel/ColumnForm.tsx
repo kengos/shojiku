@@ -7,18 +7,17 @@
 // per-cell layer a business form actually needs: a money column right-aligned,
 // a quantity column centred.
 //
-// A column HAS a structural path, so its cascade needs no composing: the shared
-// `cascadeContext` already puts the row band and the table under it
-// (`toolbar/cascade` § columnLayers), which is what makes a bold row band show
-// a checked Bold box here instead of an unchecked one. In a `cell:` column the
-// column's own style is in turn a layer of every item in the cell.
+// The row band and the table are layers under a column (`toolbar/cascade`), which
+// is what makes a bold row band show a checked Bold box here instead of an
+// unchecked one. In a `cell:` column the column's own style is in turn a layer of
+// every item in the cell.
 
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
 import { useI18n } from '../i18n/context';
 import type { PaletteGroup } from '../palette/model';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { BTN_SM, INPUT, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { ColumnContentFields } from './ColumnContentFields';
 import { type ColumnRow, columnWidthOp } from './columnsModel';
@@ -27,7 +26,8 @@ import { ItemIdField } from './ItemIdField';
 import { registryNames } from './itemView';
 import { applyPanelOp, plainTextOp } from './model';
 import { bindingScopeFor, pickerOptions, scopeAuthorable } from './pickerModel';
-import { headerValignHost, TableBandFields } from './TableBandFields';
+import { styleTarget } from './schema/styleTarget';
+import { headerValignOffered, TableBandFields } from './TableBandFields';
 
 /** A column's own cell style sits at `style.*` under the column itself. */
 const COLUMN_STYLE_KEYS = ['style'] as const;
@@ -77,7 +77,16 @@ export function ColumnForm({
     controller.apply(op);
   };
   const drawn = column.kind === 'qr_code' || column.kind === 'image';
-  const valign = headerValignHost(capabilities);
+  const valign = headerValignOffered(capabilities);
+  const hintWords = {
+    background: t('panel.field.backgroundColor'),
+    textAlign: t('panel.field.textAlign'),
+    verticalAlign: t('panel.field.verticalAlign'),
+  };
+  // The items of a `cell` column place themselves, so its vertical alignment
+  // reaches the label alone; without that control there is nothing to tell apart.
+  const cellHint =
+    column.kind === 'cell' && valign ? 'panel.column.styleHintCell' : 'panel.column.styleHint';
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
       <div>
@@ -133,7 +142,10 @@ export function ColumnForm({
         <section className="mb-4">
           <h3 className={SECTION_TITLE}>{t('panel.column.style')}</h3>
           <TableBandFields
-            ctx={cascadeContext(controller.read, path, floor)}
+            ctx={cascadeFor(controller.read, styleTarget(controller.read, path), {
+              floor,
+              capabilities,
+            })}
             path={path}
             keys={COLUMN_STYLE_KEYS}
             host={{
@@ -153,16 +165,10 @@ export function ColumnForm({
           <p className="m-0 mt-1 text-muted text-sm">
             {drawn
               ? t(
-                  valign === false
-                    ? 'panel.column.styleHintDrawnNoValign'
-                    : 'panel.column.styleHintDrawn',
-                  {
-                    background: t('panel.field.backgroundColor'),
-                    textAlign: t('panel.field.textAlign'),
-                    verticalAlign: t('panel.field.verticalAlign'),
-                  },
+                  valign ? 'panel.column.styleHintDrawn' : 'panel.column.styleHintDrawnNoValign',
+                  hintWords,
                 )
-              : t('panel.column.styleHint')}
+              : t(cellHint, hintWords)}
           </p>
         </section>
         {column.hasCell && onSelectPath !== undefined ? (

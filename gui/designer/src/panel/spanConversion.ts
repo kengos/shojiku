@@ -17,10 +17,11 @@ import type { PendingDecl } from '../text/declModel';
 import { otherSurfaceNames } from '../text/declModel';
 import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunView, sameMarks } from '../text/spanRuns';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { readRecord } from '../wire/record';
 import { supports } from './engineSupport';
+import { styleTarget } from './schema/styleTarget';
 import { maxSpans } from './spansModel';
 import { markStyleValue, type SnippetMap } from './spanWire';
 import { VERTICAL_RL } from './styleCondition';
@@ -130,7 +131,9 @@ export function combineOffered(
 
 /** The block's cascade-effective writing mode is vertical. */
 export function verticalBlock(read: ReadFn, path: string): boolean {
-  return effectiveValueIn(cascadeContext(read, path), 'writingMode').value === VERTICAL_RL;
+  return (
+    effectiveValueIn(cascadeFor(read, styleTarget(read, path)), 'writingMode').value === VERTICAL_RL
+  );
 }
 
 /** What a double-click opens over a text item: the flow surface's seed and

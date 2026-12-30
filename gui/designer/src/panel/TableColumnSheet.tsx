@@ -59,7 +59,7 @@ export function TableColumnSheet({
     capabilities,
     formatCatalog,
   });
-  const { sampleFor, alignFor } = sheet;
+  const { sampleFor, alignFor, bodyAlignFor } = sheet;
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
   const headerDrag = useColumnHeaderDrag(tablePath, columns.length, dispatch);
 
@@ -149,14 +149,14 @@ export function TableColumnSheet({
         onOp={dispatch}
       />
 
-      {/* Read-only sample-data preview row, drawn under the alignment above it. */}
+      {/* Read-only sample-data preview row, aligned as the body cells are. */}
       <RowLabel>{t('sheet.columns.sample')}</RowLabel>
       {columns.map((column, index) => (
         <ColumnSampleCell
           // biome-ignore lint/suspicious/noArrayIndexKey: positional cell — read-only, so it re-renders in place when a reorder swaps the data at this position
           key={`s${index}`}
           value={sampleFor(column)}
-          textAlign={column.textAlign}
+          textAlign={bodyAlignFor(index)}
         />
       ))}
     </div>

@@ -1,6 +1,6 @@
 // Pure model for a table's ROW-BAND styling as the WIRE carries it, read from the
 // materialized table node. Authored values only — what a band RESOLVES to is
-// `panel/bandCascade`'s job, and the preset gallery needs the wire precisely
+// `toolbar/cascade`'s job, and the preset gallery needs the wire precisely
 // because a preset describes what it AUTHORS. Read from the header row (`header.style`), the body rows (`row.style`), the zebra
 // overlay (`row.alternateStyle`), and the item's own `style.backgroundColor` —
 // which a table DOES NOT PAINT (the engine asserts it: an authored table fill
@@ -14,12 +14,6 @@
 // reach an inline style is `isHexColor`'s decision at the render site.
 
 import { record } from '../wire/record';
-
-/** The engine's header fill when no header style sets one
- * (`engine/core/src/facts/initial.rs` `TABLE_HEADER_FILL`). Mirrored here so an
- * unset header swatch shows the colour the page will actually carry; pinned
- * against the engine constant by a drift-guard test. */
-export const TABLE_HEADER_FILL = '#ededed';
 
 /** The properties a band editor owns. Module-local: it exists to derive the
  * type, and nothing outside needs the list itself. */
@@ -107,13 +101,14 @@ export function readTableStyle(tableNode: unknown): TableStyleView {
  * the border editor authors when the four sides differ) is not "no width":
  * reporting it as unset would let the gallery mark `plain` active on a table
  * that carries an outer frame. It reports a sentinel no preset declares, so such
- * a table reads as hand-tuned. */
+ * a table reads as hand-tuned. A key with nothing after it is one that is not
+ * there, as the engine reads it. */
 export function gridWidthOf(tableNode: unknown): string {
   const width = record(record(tableNode)?.style)?.borderWidth;
   if (typeof width === 'number') {
     return Number.isFinite(width) ? String(width) : '';
   }
-  return width === undefined ? '' : 'custom';
+  return width === undefined || width === null ? '' : 'custom';
 }
 
 /** The named styles a band applies (`header.styleNames` / `row.styleNames`),

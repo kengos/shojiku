@@ -77,6 +77,27 @@ describe('readBorder resolves the cascade-effective per-side state', () => {
     expect(v.width.origin).toBe('own');
     expect(v.width.cascade).toEqual({ top: 2, right: 2, bottom: 2, left: 2 });
   });
+
+  it('takes the named style’s where an own key has nothing after it', () => {
+    const framed = { borderWidth: 2, borderColor: '#ff0000', borderStyle: 'dashed' };
+    const style = { borderWidth: null, borderColor: null, borderStyle: null };
+    const view = (own: object) =>
+      readBorder(reader({ type: 'text', styleNames: ['framed'], ...own }, { framed }), P);
+    expect(view({ style })).toEqual(view({}));
+    expect(view({ style }).width).toMatchObject({ origin: 'style', styleName: 'framed' });
+  });
+
+  it('keeps an own 0 and an own empty colour, which the engine draws', () => {
+    const v = readBorder(
+      reader(
+        { type: 'text', styleNames: ['framed'], style: { borderWidth: 0, borderColor: '' } },
+        { framed: { borderWidth: 2, borderColor: '#ff0000' } },
+      ),
+      P,
+    );
+    expect(v.width).toMatchObject({ origin: 'own', effective: { top: 0 } });
+    expect(v.color).toMatchObject({ origin: 'own', effective: { top: '' } });
+  });
 });
 
 describe('hostile / malformed values degrade safely', () => {

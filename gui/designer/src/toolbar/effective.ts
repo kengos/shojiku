@@ -1,26 +1,21 @@
-// Cascade-EFFECTIVE style resolution for the format toolbar: what the
-// selected item actually renders with, not just its own `style` keys — so a
-// title bolded via its named style shows B pressed (with a "from style" hint)
-// instead of lying unpressed. A bounded GUI-side mirror of the engine cascade
-// (docs/engine/style.md, low → high): engine default ← inherited ancestor ←
-// named styles in listed order (later wins) ← inline style. The ancestors are the
-// own+named styles of what the item sits in, nearest first: `container` items, a
-// repeat's `cell`, a card's `item` and, inside a table column's `cell`, that cell,
-// the column, the table's `row` and the table. The ancestors and `defaults.style`
-// apply to inherited properties only. If the inspect wire ever carries resolved
-// style, this walk is the code to delete.
+// The value one style key is in effect with at a place of the document: what the
+// page is drawn with, not just the place's own `style`, so a title that is bold
+// through its named style shows B pressed (with where that comes from) instead of
+// unpressed.
 //
-// The layers themselves are gathered by `toolbar/cascade`; this module is the
-// per-key RESOLUTION over them.
+// `toolbar/cascade` reads the layers, in the order the engine's key catalog gives;
+// this module resolves one key over them and says where the value comes from. If
+// the inspect wire ever carries resolved style, the two are the code to delete.
 //
 // Ops stay minimal-wire: the toolbar's builders (toolbar/model) consult the
 // `cascade` value (effective EXCLUDING the own layer) so toggling authors an
 // own key only when the cascade does not already yield the target.
 
-import { type ReadFn, styleKeyFacts } from '@shojiku/designer-core';
+import { inertValues, type ReadFn, styleKeyBelow, surfaceKeys } from '@shojiku/designer-core';
 import { display } from '../panel/itemView';
-import { record } from '../wire/record';
-import { type CascadeContext, cascadeContext, levelValue, namedValue, styleValue } from './cascade';
+import { styleTarget } from '../panel/schema/styleTarget';
+import { belowOwn, type CascadeContext, type CascadeOptions, cascadeFor } from './cascade';
+import { ownValue, styleValue } from './styledNode';
 
 /** The style keys the toolbar renders/edits. */
 export const TOOLBAR_STYLE_KEYS = [
@@ -37,7 +32,20 @@ export type ToolbarStyleKey = (typeof TOOLBAR_STYLE_KEYS)[number];
 // `default` = a value authored in `defaults.style`; `engine` = the engine's own
 // built-in default (the floor below `defaults.style` — an unset inherited key
 // still renders with a real value, and the toolbar/panel show it as the default origin).
-export type StyleOrigin = 'own' | 'style' | 'inherited' | 'default' | 'engine' | 'unset';
+// `header`, `row` and `table` = that part of the table a place is in; `inherited` =
+// something further out. `unknown` = a place this Designer does not know may give
+// the value, so there is none to show.
+export type StyleOrigin =
+  | 'own'
+  | 'style'
+  | 'header'
+  | 'row'
+  | 'table'
+  | 'inherited'
+  | 'default'
+  | 'engine'
+  | 'unknown'
+  | 'unset';
 
 export interface EffectiveValue {
   /** The cascade-resolved display value (`''` = unset everywhere — the
@@ -61,60 +69,81 @@ export interface EffectiveValue {
 
 export type EffectiveStyles = Readonly<Record<ToolbarStyleKey, EffectiveValue>>;
 
-/** One style key's cascade-effective value over a prepared context — THE mirror
- * of the engine cascade (docs/engine/style.md), shared by the format toolbar
- * (`effectiveStyles`, the fixed `TOOLBAR_STYLE_KEYS`) and the property panel
- * (its full `STYLE_FIELDS` set). Never a second cascade. The own layer wins;
- * below it, named styles (later wins), then — only for a key the engine inherits —
- * the ancestor layers innermost-out, then `defaults.style`. */
-export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
-  const own = styleValue(key, record(ctx.item.style)?.[key]);
-  let cascade = '';
-  let cascadeOrigin: EffectiveValue['cascadeOrigin'] = 'unset';
-  let cascadeStyleName = '';
-  const named = namedValue(ctx.item, ctx.registry, key);
-  if (named !== null) {
-    cascade = named.value;
-    cascadeOrigin = 'style';
-    cascadeStyleName = named.styleName;
-  } else if (styleKeyFacts(key)?.inherited === true) {
-    for (const ancestor of ctx.ancestors) {
-      const inherited = levelValue(ancestor, ctx.registry, key);
-      if (inherited !== '') {
-        cascade = inherited;
-        cascadeOrigin = 'inherited';
-        break;
-      }
-    }
-    if (cascade === '') {
-      const fromDefaults = styleValue(key, ctx.defaults[key]);
-      if (fromDefaults !== '') {
-        cascade = fromDefaults;
-        cascadeOrigin = 'default';
-      } else if (Object.hasOwn(ctx.floor, key)) {
-        // The engine-default floor: own-property access only (the key is closed
-        // vocab, but the floor map is guarded regardless). A present floor
-        // entry is a real value, so an unset inherited key shows the default origin.
-        cascade = display(ctx.floor[key]);
-        cascadeOrigin = 'engine';
-      }
-    }
+/** The origin of a value the layer `from` gives. */
+const ORIGINS: Readonly<Record<string, EffectiveValue['cascadeOrigin']>> = {
+  style: 'style',
+  row: 'row',
+  header: 'header',
+  table: 'table',
+  outer: 'inherited',
+  defaults: 'default',
+};
+
+/** The value of a key without the place's own `style`, and where it comes from. */
+export type Cascade = Pick<EffectiveValue, 'cascade' | 'cascadeOrigin' | 'cascadeStyleName'>;
+
+/** What one part of a place reads, by the key catalog's name for the part. */
+export interface PartCascade extends Cascade {
+  readonly part: string;
+}
+
+const NONE: Cascade = { cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' };
+
+/** What each part of the place has for a key below the place's own `style`; at
+ * least one. A key the place does not take has nothing there. */
+export function partsBelow(ctx: CascadeContext, key: string): readonly PartCascade[] {
+  if (!surfaceKeys(ctx.surface).includes(key)) {
+    return [{ part: 'own', ...NONE }];
   }
+  const below = styleKeyBelow(ctx.surface, key);
+  const inert = inertValues(ctx.surface, key);
+  // The floor is under the document's defaults, so a key that is looked up
+  // nowhere has none.
+  const start: Cascade =
+    below.length > 0 && Object.hasOwn(ctx.floor, key)
+      ? { ...NONE, cascade: display(ctx.floor[key]), cascadeOrigin: 'engine' }
+      : NONE;
+  return belowOwn(ctx, { key, below }).map(({ part, raw, from, styleName }) => {
+    const cascade = styleValue(key, raw);
+    // A value that is drawn like the initial one replaces what is under it, and
+    // is not one to show.
+    return from === null || inert.includes(cascade)
+      ? { part, ...start }
+      : {
+          part,
+          cascade,
+          cascadeOrigin: ORIGINS[from] ?? 'unknown',
+          cascadeStyleName: styleName,
+        };
+  });
+}
+
+/** One style key's cascade-effective value over a prepared context, shared by the
+ * format toolbar (`effectiveStyles`, the fixed `TOOLBAR_STYLE_KEYS`) and the
+ * property panel. The own style wins; what is below it is `belowOwn`'s. */
+export function effectiveValueIn(ctx: CascadeContext, key: string): EffectiveValue {
+  const own = styleValue(key, ownValue(ctx.own, key));
+  // A field shows what the first part reads: a column of text, its body cells.
+  const [{ cascade, cascadeOrigin, cascadeStyleName }] = partsBelow(ctx, key);
   const below = { cascade, cascadeOrigin, cascadeStyleName };
   return own !== ''
     ? { value: own, own, origin: 'own', styleName: '', ...below }
-    : { value: cascade, own: '', origin: cascadeOrigin, styleName: cascadeStyleName, ...below };
+    : {
+        value: below.cascade,
+        own: '',
+        origin: below.cascadeOrigin,
+        styleName: below.cascadeStyleName,
+        ...below,
+      };
 }
 
-/** Resolve the toolbar keys' effective values for the item at `path`, over the
- * optional engine-default `floor` (an unset inherited key resolves to its real
- * engine default with origin `engine`). */
+/** Resolve the toolbar keys' effective values for the node at `path`. */
 export function effectiveStyles(
   read: ReadFn,
   path: string,
-  floor?: Readonly<Record<string, unknown>>,
+  options?: CascadeOptions,
 ): EffectiveStyles {
-  const ctx = cascadeContext(read, path, floor);
+  const ctx = cascadeFor(read, styleTarget(read, path), options);
   const out = {} as Record<ToolbarStyleKey, EffectiveValue>;
   for (const key of TOOLBAR_STYLE_KEYS) {
     out[key] = effectiveValueIn(ctx, key);

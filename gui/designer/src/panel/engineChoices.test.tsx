@@ -10,10 +10,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldOtherTools } from '../data/OtherToolsSection';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { EMPTY_CASCADE } from '../testkit/cascade';
 import { itemDocument } from '../testkit/entryTable/entry';
 import { fakeProbe } from '../testkit/formatCatalog';
 import { AlignControl } from '../toolbar/AlignControl';
-import type { CascadeContext } from '../toolbar/cascade';
 import { AlignRow } from './AlignRow';
 import { BandForm } from './BandForm';
 import { BorderPen } from './BorderPen';
@@ -81,7 +81,6 @@ const itemProps = (type: string, node: object) =>
     gridStep: 0,
   }) as unknown as ItemPanelProps;
 
-const CTX: CascadeContext = { item: {}, registry: {}, defaults: {}, ancestors: [], floor: {} };
 const NO_EFFECT = {
   value: '',
   cascade: '',
@@ -157,13 +156,20 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'the vertical alignment of a text',
-    () => <TextLookFields type="text" path={P} controller={controller({})} ctx={CTX} />,
+    () => <TextLookFields type="text" path={P} controller={controller({})} ctx={EMPTY_CASCADE} />,
     select('Vertical alignment'),
     ['Top (not set)', 'Top', 'Middle', 'Bottom'],
   ],
   [
     'what a text does past its box',
-    () => <OverflowField styleKey="textOverflow" path={P} controller={controller({})} ctx={CTX} />,
+    () => (
+      <OverflowField
+        styleKey="textOverflow"
+        path={P}
+        controller={controller({})}
+        ctx={EMPTY_CASCADE}
+      />
+    ),
     select('Text overflow'),
     [
       'Let it stick out (not set)',
@@ -180,7 +186,7 @@ const CONTROLS: readonly (readonly [
         styleKey="textOverflow"
         path={P}
         controller={controller({})}
-        ctx={CTX}
+        ctx={EMPTY_CASCADE}
         capabilities={['style.textOverflow', 'style.textOverflow.clip']}
       />
     ),
@@ -200,7 +206,7 @@ const CONTROLS: readonly (readonly [
         styleKey="textOverflow"
         path={P}
         controller={controller({})}
-        ctx={CTX}
+        ctx={EMPTY_CASCADE}
         capabilities={['style.textOverflow']}
       />
     ),
@@ -209,7 +215,9 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'what a box does past its edge',
-    () => <OverflowField styleKey="overflow" path={P} controller={controller({})} ctx={CTX} />,
+    () => (
+      <OverflowField styleKey="overflow" path={P} controller={controller({})} ctx={EMPTY_CASCADE} />
+    ),
     select('Content overflow'),
     ['Let it stick out (not set)', 'Let it stick out', 'Cut off at the edge'],
   ],
@@ -558,7 +566,7 @@ describe('the vertical alignment of a text', () => {
           type="text"
           path={P}
           controller={controller({})}
-          ctx={CTX}
+          ctx={EMPTY_CASCADE}
           capabilities={capabilities}
         />
       </I18nProvider>,

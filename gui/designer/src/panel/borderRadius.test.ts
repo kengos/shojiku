@@ -41,6 +41,15 @@ describe('borderRadius: cascade, authored form, and minimal writes', () => {
     });
   });
 
+  it('takes the named style’s under an own key with nothing after it, and can clear it', () => {
+    const item = { styleNames: ['card'], style: { borderRadius: null } };
+    const view = readRadius(read({ item, styles: { card: { borderRadius: 4 } } }), 'x');
+    expect(view).toEqual({ effective: '4', origin: 'style', styleName: 'card', ownPresent: false });
+    expect(radiusOps('x', view, '')).toEqual([
+      { op: 'setScalar', path: 'x', keys: ['style', 'borderRadius'], value: 0 },
+    ]);
+  });
+
   it('reads a hostile in-memory value as unset rather than crashing', () => {
     for (const bad of [{ top: 4 }, true, [4], Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(readRadius(read({ item: { style: { borderRadius: bad } } }), 'x').effective).toBe('');

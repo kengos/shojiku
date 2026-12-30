@@ -1,185 +1,167 @@
-// The cascade LAYERS below one item — the read half of the effective-style
-// mirror (`toolbar/effective` resolves a key over them). Gathering is separated
-// from resolution because a multi-key resolution (the toolbar's control set,
-// the panel's whole decoration tab) reads the document ONCE and then resolves each key
-// against the prepared context.
+// The cascade below one place that writes a style: the layers the engine looks a
+// style key up in once the place itself has no value for it, and the value each
+// part of the place ends up with.
 //
-// Every layer read is guarded: a throwing/absent/hostile subtree resolves to an
-// empty map, so a malformed document degrades to "unset" instead of crashing
-// the toolbar. Registry names are attacker strings, so the named-style lookup
-// is own-property-guarded — never a prototype walk.
+// WHICH layers, and in what order, is the engine's to say: the key catalog lists
+// them by name for each surface and key (`CatalogField.below`), and this module
+// holds none of it. What it knows is where in a document each name is. A name it
+// does not know (an engine newer than this Designer) stops the walk: the layer may
+// hold the value, so what comes after it is not shown as the value in effect.
+//
+// The document is read ONCE per context, so that a resolution of many keys (a
+// panel tab, the toolbar's controls) does not read it again for each.
+//
+// Every read is guarded: a throwing, absent or hostile subtree is a layer with no
+// value, so a malformed document degrades to "unset" instead of crashing.
 
-import { formatPath, type PathSegment, parsePath, type ReadFn } from '@shojiku/designer-core';
+import type { CatalogField, ReadFn, StyleSurface } from '@shojiku/designer-core';
 import { columnPathInfo } from '../panel/columnsModel';
-import { frameOf } from '../panel/frameModel';
-import { display } from '../panel/itemView';
-import { combineToken } from '../panel/typesettingModel';
+import { supports } from '../panel/engineSupport';
+import { groupPathInfo } from '../panel/groupModel';
+import { ruleTablePath } from '../panel/rowConditionOps';
+import type { StyleTarget } from '../panel/schema/styleTarget';
 import { readRecord, record } from '../wire/record';
+import { outerLayers } from './outerLayers';
+import { levelValue, namedValue, type StyledNode, styledNode } from './styledNode';
 
-/** One style value as the display string every resolution compares. A key
- * whose wire form can be a MAP reads through its own codec — without it a
- * `textCombineUpright: { digits: 2 }` in a named style or an ancestor resolves
- * as unset. Every other key keeps `display` (a map there is not a value the
- * panel shows). */
-export function styleValue(key: string, raw: unknown): string {
-  return key === 'textCombineUpright' ? combineToken(raw) : display(raw);
+export interface CascadeContext {
+  readonly surface: StyleSurface;
+  /** The place itself. */
+  readonly own: StyledNode;
+  /** The places each name of the key catalog's layers stands for, nearest first. */
+  readonly layers: Readonly<Record<string, readonly StyledNode[]>>;
+  /** The named styles of the document. */
+  readonly registry: Readonly<Record<string, unknown>>;
+  /** What the engine starts an inherited key at in this document, by key: the
+   * catalog's values and the host's font family
+   * (`panel/engineDefaults` › `buildStyleFloor`). Empty where the caller gives
+   * none. */
+  readonly floor: Readonly<Record<string, unknown>>;
+  /** The engine's capability keys; `undefined` for one that has them all. */
+  readonly capabilities: readonly string[] | undefined;
 }
 
-function stringList(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+export interface CascadeOptions {
+  readonly floor?: Readonly<Record<string, unknown>>;
+  readonly capabilities?: readonly string[];
 }
 
-/** The item's named-styles value for `key`: listed order, LATER wins.
- * Registry names are hostile strings — own-property-guarded lookup only. */
-export function namedValue(
-  item: Record<string, unknown>,
-  registry: Record<string, unknown>,
+/** The value a part of a place has below the place's own `style`. */
+export interface BelowValue {
+  /** The part, as the key catalog names it. */
+  readonly part: string;
+  /** The value as it is written; `undefined` where there is none, or where it
+   * cannot be told. */
+  readonly raw: unknown;
+  /** The named style that gives it to the place itself, else `''`. */
+  readonly styleName: string;
+  /** Where it comes from: `style` for a named style of the place itself, else
+   * the layer's name. `unknown` where a layer this Designer does not know comes
+   * first, and `null` where no layer has a value. */
+  readonly from: string | null;
+}
+
+/** What a node that cannot be read is asked as: a place with no style, on the
+ * document's defaults alone. */
+const NOWHERE: StyleTarget = {
+  path: '',
+  base: ['style'],
+  names: null,
+  surface: { kind: 'frameStyle' },
+};
+
+/** What is at `keys` under `node`, or `undefined` where a step is not a map. */
+function at(node: unknown, keys: readonly string[]): unknown {
+  return keys.reduce((value, key) => record(value)?.[key], node);
+}
+
+/** The table a part of one is in, or `null` for every other place. A part with no
+ * path of its own is written at the table's. */
+function tablePathOf({ path, surface }: StyleTarget): string | null {
+  if (surface.kind !== 'tableStyle' && surface.kind !== 'columnStyle') {
+    return null;
+  }
+  const entry = columnPathInfo(path) ?? groupPathInfo(path);
+  return entry?.tablePath ?? ruleTablePath(path) ?? path;
+}
+
+/** The places the layers of the key catalog stand for around `target`. `textItem`,
+ * the text a span is in, has none here: no control edits a span through this. */
+function layersAround(read: ReadFn, target: StyleTarget): CascadeContext['layers'] {
+  const tablePath = tablePathOf(target);
+  const shared = {
+    outer: outerLayers(read, tablePath ?? target.path),
+    defaults: [{ style: readRecord(read, 'defaults')?.style, styleNames: undefined }],
+  };
+  if (tablePath === null) {
+    return shared;
+  }
+  const table = readRecord(read, tablePath);
+  return {
+    ...shared,
+    row: [styledNode(record(table?.row))],
+    header: [styledNode(record(table?.header))],
+    table: [styledNode(table)],
+  };
+}
+
+/** Everything the values of `target` are read from, in one pass over the document.
+ * `null` is a place that cannot be read. */
+export function cascadeFor(
+  read: ReadFn,
+  target: StyleTarget | null,
+  { floor = {}, capabilities }: CascadeOptions = {},
+): CascadeContext {
+  const place = target ?? NOWHERE;
+  const node = readRecord(read, place.path);
+  return {
+    surface: place.surface,
+    own: {
+      style: at(node, place.base),
+      styleNames: place.names === null ? undefined : at(node, place.names),
+    },
+    layers: layersAround(read, place),
+    registry: readRecord(read, 'styles') ?? {},
+    floor,
+    capabilities,
+  };
+}
+
+/** The value of one part below the place: the nearest layer's that has one. A
+ * layer the engine at hand does not look at is left out. */
+function valueBelow(
+  { layers, registry, capabilities }: CascadeContext,
   key: string,
-): { readonly value: string; readonly styleName: string } | null {
-  const names = stringList(item.styleNames);
-  for (let i = names.length - 1; i >= 0; i--) {
-    const name = names[i];
-    if (!Object.hasOwn(registry, name)) {
+  { layers: names, needs = {} }: CatalogField['below'][number],
+): Omit<BelowValue, 'part'> {
+  for (const name of names) {
+    if (Object.hasOwn(needs, name) && !supports(capabilities, needs[name])) {
       continue;
     }
-    const value = styleValue(key, record(registry[name])?.[key]);
-    if (value !== '') {
-      return { value, styleName: name };
+    if (!Object.hasOwn(layers, name)) {
+      return { raw: undefined, styleName: '', from: 'unknown' };
+    }
+    for (const node of layers[name]) {
+      const found = levelValue(node, registry, key);
+      if (found !== null) {
+        return { raw: found.raw, styleName: '', from: name };
+      }
     }
   }
-  return null;
+  return { raw: undefined, styleName: '', from: null };
 }
 
-/** One level's resolved value (own style over named styles) — the engine's
- * per-item resolution, reused for ancestors. */
-export function levelValue(
-  item: Record<string, unknown>,
-  registry: Record<string, unknown>,
-  key: string,
-): string {
-  const own = styleValue(key, record(item.style)?.[key]);
-  if (own !== '') {
-    return own;
-  }
-  return namedValue(item, registry, key)?.value ?? '';
-}
-
-/** The layers a TABLE COLUMN sits on, innermost first (none for any other
- * path). A column is not an item, and the engine's cascade for one of its body cells is not the item cascade:
- * `prepare.rs` resolves each cell over `resolve_row_style(&table.row, …)`, which
- * is `row.style`/`row.styleNames` over the TABLE's own style — and the table's
- * inherited properties do cascade into cells
- * (`table_style_cascades_inherited_properties_but_not_background`).
- *
- * Without these two layers the toolbar reads a column's cascade as empty, so an
- * alignment the row band supplies shows as unset and `alignOp`'s
- * clicking-the-active-option-reverts rule fires on the wrong option: it either
- * does nothing at all or removes an own key and lets the value JUMP. Both were
- * reachable the moment the body-band editor gave `row.style` a GUI.
- *
- * `alternateStyle` and `conditionalStyles` are deliberately NOT layers here: they
- * apply to some rows and not others, and the toolbar shows one value. */
-function columnLayers(read: ReadFn, path: string): Record<string, unknown>[] {
-  const info = columnPathInfo(path);
-  if (info === null) {
-    return [];
-  }
-  const table = readRecord(read, info.tablePath);
-  if (table === undefined) {
-    return [];
-  }
-  const rowSpec = record(table.row);
-  const rowLayer =
-    rowSpec === undefined ? undefined : { style: rowSpec.style, styleNames: rowSpec.styleNames };
-  return rowLayer === undefined ? [table] : [rowLayer, table];
-}
-
-/** The keys a sub-template frame can sit under. */
-const FRAME_KEYS: ReadonlySet<string> = new Set(['cell', 'item']);
-
-/** The node at `segments` when what is inside it inherits its style, else `null`:
- * a `container` item, a sub-template frame (a repeat's `cell`, a card's `item`, a
- * column's `cell`) or a table column. A repeat, a section and a page band have no
- * `style`, and a table reaches its cells through `columnLayers`. A step that can
- * be none of them, such as the `items` list, is not read: it holds everything
- * under it. */
-function inheritedNode(
-  read: ReadFn,
-  segments: readonly PathSegment[],
-): Record<string, unknown> | null {
-  const last = segments[segments.length - 1];
-  if (last.kind === 'key' && !FRAME_KEYS.has(last.key)) {
-    return null;
-  }
-  const path = formatPath(segments);
-  const node = readRecord(read, path);
-  if (node === undefined) {
-    return null;
-  }
-  const isContainer = last.kind === 'index' && node.type === 'container';
-  const inherited = isContainer || columnPathInfo(path) !== null || frameOf(read, path) !== null;
-  return inherited ? node : null;
-}
-
-/** The ancestor LAYERS of `path`, innermost first: one walk from the selected
- * node outward, one path segment at a time. Each step adds the node it reaches
- * (`inheritedNode`), then, at a table column, the row and the table under it
- * (`columnLayers`). The selected node itself is the item layer, not an ancestor.
- * A layer that cannot be read is skipped and the walk goes on; so is a frame
- * whose owner cannot be read. A path that does not
- * parse contributes none (the item layers still resolve). */
-function ancestorLayers(read: ReadFn, path: string): Record<string, unknown>[] {
-  let segments: PathSegment[];
-  try {
-    segments = parsePath(path);
-  } catch {
-    return [];
-  }
-  const out: Record<string, unknown>[] = [];
-  for (let end = segments.length; end > 0; end--) {
-    const step = segments.slice(0, end);
-    const node = end === segments.length ? null : inheritedNode(read, step);
-    if (node !== null) {
-      out.push(node);
-    }
-    out.push(...columnLayers(read, formatPath(step)));
-  }
-  return out;
-}
-
-/** The cascade layers below one item, read ONCE so a multi-key resolution (the
- * panel's whole 装飾 tab, the toolbar's control set) reads the document a single
- * time. */
-export interface CascadeContext {
-  readonly item: Record<string, unknown>;
-  readonly registry: Record<string, unknown>;
-  readonly defaults: Record<string, unknown>;
-  readonly ancestors: readonly Record<string, unknown>[];
-  /** The engine-default floor (below `defaults.style`): an unset inherited key
-   * resolves to this real value with origin `engine`. Empty when the caller
-   * threads no floor (the toolbar/panel always do; a bare call resolves the
-   * floor-less keys to `unset`, unchanged from before). */
-  readonly floor: Readonly<Record<string, unknown>>;
-}
-
-/** Gather the cascade layers for the item at `path` (own item, styles registry,
- * `defaults.style`, the ancestor layers of `ancestorLayers` and the
- * engine-default `floor`). A
- * hostile/absent layer resolves to an empty map — the per-key resolver then
- * reads it as unset, never a crash. `floor` is an own-property map keyed by
- * style key (hostile registry/pack strings never reach it — the Designer reads
- * it from the engine's key catalog and adds a length-clipped host family:
- * `panel/engineDefaults` › `buildStyleFloor`). */
-export function cascadeContext(
-  read: ReadFn,
-  path: string,
-  floor: Readonly<Record<string, unknown>> = {},
-): CascadeContext {
-  return {
-    item: readRecord(read, path) ?? {},
-    registry: readRecord(read, 'styles') ?? {},
-    defaults: record(readRecord(read, 'defaults')?.style) ?? {},
-    ancestors: ancestorLayers(read, path),
-    floor,
-  };
+/** What each part of the place has for `field` without the place's own `style`: a
+ * row for each part the catalog names, and one where it names none. The named
+ * styles of the place itself come first for every part. */
+export function belowOwn(
+  ctx: CascadeContext,
+  field: Pick<CatalogField, 'key' | 'below'>,
+): readonly BelowValue[] {
+  const named = namedValue(ctx.own, ctx.registry, field.key);
+  const parts = field.below.length === 0 ? [{ part: 'own', layers: [] }] : field.below;
+  return parts.map((below) => ({
+    part: below.part,
+    ...(named === null ? valueBelow(ctx, field.key, below) : { ...named, from: 'style' }),
+  }));
 }

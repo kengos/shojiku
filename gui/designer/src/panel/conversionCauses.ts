@@ -3,8 +3,9 @@
 // differently once it holds spans.
 
 import { inertValues, type ReadFn } from '@shojiku/designer-core';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
+import { styleTarget } from './schema/styleTarget';
 import { VERTICAL_RL } from './styleCondition';
 import { keyActs } from './typesettingModel';
 
@@ -18,7 +19,7 @@ export type ConversionCause = 'shrink' | 'ellipsis' | 'hanging';
 
 /** The causes that apply to the plain item at `path`, in a fixed order. */
 export function conversionCauses(read: ReadFn, path: string): readonly ConversionCause[] {
-  const ctx = cascadeContext(read, path);
+  const ctx = cascadeFor(read, styleTarget(read, path));
   const out: ConversionCause[] = [];
   const overflow = effectiveValueIn(ctx, 'textOverflow').value;
   const inert = inertValues({ kind: 'itemStyle', type: 'text', spans: true }, 'textOverflow');

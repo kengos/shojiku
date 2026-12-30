@@ -44,6 +44,15 @@ export function alignedValue(value: string, fallback = engineDefault('textAlign'
   return value === '' ? fallback : value;
 }
 
+/** The alignment a control shows checked: `alignedValue`, but none where the
+ * value cannot be told. */
+export function shownAlign(
+  { value, origin }: Pick<EffectiveValue, 'value' | 'origin'>,
+  fallback?: string,
+): string {
+  return origin === 'unknown' ? value : alignedValue(value, fallback);
+}
+
 /** Pick alignment `value`: picking the one already shown — or the one the
  * cascade would yield on its own — reverts to the cascade (drops the own key);
  * anything else authors the own key. `fallback` is what an unset value means
@@ -56,8 +65,8 @@ export function alignWire(
   fallback = engineDefault('textAlign'),
 ): Op | null {
   if (
-    value === alignedValue(eff.value, fallback) ||
-    value === alignedValue(eff.cascade, fallback)
+    value === shownAlign(eff, fallback) ||
+    value === shownAlign({ value: eff.cascade, origin: eff.cascadeOrigin }, fallback)
   ) {
     return eff.own === '' ? null : { op: 'removeKey', path, keys };
   }

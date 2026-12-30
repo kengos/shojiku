@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
-import type { cascadeContext } from '../toolbar/cascade';
+import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { ComboField } from './choiceFields';
 import { engineDefault } from './engineDefaults';
@@ -30,13 +30,6 @@ const TEXT_STYLE_FIELDS = STYLE_FIELDS.filter(
   (spec) => spec.key !== 'color' && spec.key !== 'backgroundColor',
 );
 
-/** The per-row reads a surface overrides: the cascade context a row resolves
- * over, and how a select row names its options. */
-export interface TypographyRows {
-  readonly contextFor: (key: string) => ReturnType<typeof cascadeContext>;
-  readonly optionLabel: (t: Translate, field: string, option: string) => string;
-}
-
 /** The text item's typography rows, one per `TEXT_STYLE_FIELDS` spec: a select
  * for an enum, the fontFamily combo when the host supplies families, a ▲▼
  * stepper for a length/number, else a plain field. */
@@ -48,31 +41,29 @@ export function TypographyFields({
   ctx,
   onNavigate,
   only,
-  rows,
+  wording,
 }: {
   readonly controller: EditorController;
   readonly path: string;
   readonly type: string;
   readonly fontFamilies: readonly string[];
-  readonly ctx: ReturnType<typeof cascadeContext>;
+  readonly ctx: CascadeContext;
   readonly onNavigate?: (section: DefaultsSection) => void;
   /** Restrict the rows to these keys (a `char_grid`'s glyph subset); absent =
    * every typography row. */
   readonly only?: readonly string[];
-  /** How a surface whose rows do not all follow the item cascade reads them
-   * (a `char_grid`); absent = every row over `ctx`, labelled as horizontal. */
-  readonly rows?: TypographyRows;
+  /** How a select row names its options. */
+  readonly wording: (t: Translate, field: string, option: string) => string;
 }) {
   const { t } = useI18n();
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  const contextFor = rows?.contextFor ?? (() => ctx);
   const specs =
     only === undefined ? TEXT_STYLE_FIELDS : TEXT_STYLE_FIELDS.filter((s) => only.includes(s.key));
   return (
     <>
       {specs.map((spec) => {
         const keys = ['style', spec.key];
-        const effective = effectiveValueIn(contextFor(spec.key), spec.key);
+        const effective = effectiveValueIn(ctx, spec.key);
         const value = effective.own;
         const initial = engineDefault(spec.key, type);
         const commitText = (v: string) => dispatch(plainTextOp(path, keys, v));
@@ -84,7 +75,7 @@ export function TypographyFields({
               effective={effective}
               initial={initial}
               options={spec.options}
-              wording={rows?.optionLabel}
+              wording={wording}
               onCommit={commitText}
               onSource={onNavigate}
             />

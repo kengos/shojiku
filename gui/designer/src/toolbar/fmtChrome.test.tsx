@@ -28,6 +28,10 @@ describe('originHint', () => {
     expect(originHint(t, ev('inherited'))).toBe('toolbar.origin.inherited');
   });
 
+  it.each(['header', 'row', 'table'] as const)('names the %s a value comes from', (part) => {
+    expect(originHint(t, ev(part))).toBe(`toolbar.origin.${part}`);
+  });
+
   it('reads BOTH defaults.style and the engine floor as one 既定値', () => {
     // The user's mental model is a single "document default", not two cascade
     // layers — so these two origins must not produce different hints.
@@ -41,6 +45,7 @@ describe('originHint', () => {
 
   it('offers no hint for an unset value', () => {
     expect(originHint(t, ev('unset'))).toBeUndefined();
+    expect(originHint(t, ev('unknown'))).toBeUndefined();
   });
 });
 

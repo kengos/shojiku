@@ -7,9 +7,11 @@
 
 import { enumValues } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
+import { HelpHint } from '../help/HelpHint';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { type EffectiveValue, effectiveValueIn } from '../toolbar/effective';
+import { FIELD_LABEL } from '../ui/chrome';
 import {
   IconAlignBottom,
   IconAlignCenter,
@@ -118,6 +120,21 @@ export function BandField({
     >
       {children}
     </UnsetField>
+  );
+}
+
+/** The name of a segmented control, and a `?` beside it where there is something
+ * to say about its value. */
+export function BandLabel({ label, help }: { readonly label: string; readonly help?: string }) {
+  const { t } = useI18n();
+  const name = <span className={FIELD_LABEL}>{label}</span>;
+  return help === undefined ? (
+    name
+  ) : (
+    <span className="flex items-center gap-1">
+      {name}
+      <HelpHint label={t('panel.section.helpLabel', { title: label })} title={label} body={help} />
+    </span>
   );
 }
 

@@ -16,12 +16,14 @@
 
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
+import { cascadeFor } from '../toolbar/cascade';
 import { BTN_SM } from '../ui/chrome';
-import { bandInk, headerFillOf, readBandCascades } from './bandCascade';
+import { bandFill, bandInk } from './bandInk';
 import { HiddenHeaderToggle } from './HiddenHeaderField';
 import { SwatchRow } from './ruleInputs';
+import { styleTarget } from './schema/styleTarget';
 import { TableMiniature, TableStyleGallery } from './TableStyleGallery';
-import { gridWidthOf, readTableStyle, TABLE_HEADER_FILL } from './tableStyleModel';
+import { gridWidthOf, readTableStyle } from './tableStyleModel';
 import { bandStyleOp, clearIneffectiveFillOp, zebraToggleOp } from './tableStyleOps';
 import { matchPreset, presetOps } from './tableStylePresets';
 
@@ -67,20 +69,22 @@ export function IneffectiveFillBanner({ context }: { readonly context: TableStyl
 /** The 「Table style」 section's body. The caller gates it on `table.style`. */
 export function TableStyleBody({ context }: { readonly context: TableStyleContext }) {
   const { t } = useI18n();
-  const { path, controller, capabilities, floor } = context;
+  const { path, controller, capabilities } = context;
   const raw = controller.read(path);
   const view = readTableStyle(raw);
   const gridWidth = gridWidthOf(raw);
   // The gallery reads the WIRE, not the cascade: a preset describes what it
   // AUTHORS, so a colour the table inherits must not make one read as active.
   const active = matchPreset(view, gridWidth);
-  const bands = readBandCascades(controller.read, path, floor);
-  const headerInk = bandInk(bands.header);
-  const rowInk = bandInk(bands.row);
+  const band = (part: 'header' | 'row') =>
+    cascadeFor(controller.read, styleTarget(controller.read, path, part), context);
+  const header = band('header');
+  const headerInk = bandInk(header);
+  const rowInk = bandInk(band('row'));
   return (
     <>
       <TableMiniature
-        headerFill={headerFillOf(bands.header, TABLE_HEADER_FILL).value}
+        headerFill={bandFill(header).value}
         headerColor={headerInk.color}
         headerBold={headerInk.bold}
         zebra={view.zebra}

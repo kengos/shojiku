@@ -829,6 +829,27 @@ platform binaries.
   longer refused.** The base64 padding was counted as image bytes, so a
   payload of 8,388,607 or 8,388,608 bytes was refused as one of 8,388,609.
   The size in the error is now the size of the image.
+- **In the Designer, the style fields of a table show the values the page is
+  drawn with.** They now follow the order in which the engine looks a style up:
+  - A row condition shows the background of the body rows, which a matching row
+    keeps, where it showed none.
+  - The alignment of a QR code or image column, and the vertical alignment of a
+    `cell` column, show the header row's, which the label follows, and not the
+    body rows'.
+  - Where the label of a text or cell column aligns another way than its cells,
+    a `?` beside the control says how.
+  - A value that comes from the table, its header row or its body rows says
+    so. It said "Inherited" before.
+  - A `cell` column no longer shows the background of a named style, which it
+    does not draw.
+  - The sample row of the column sheet is aligned as the cells are, where it
+    followed only what the column sets itself.
+
+  A `char_grid` inside something that sets `textCombineUpright: all` says "Off
+  (not set)" for "Horizontal in vertical", where it said "Not set".
+- **In the Designer, a border key with nothing after it (`borderWidth:`) no
+  longer hides the border of a named style.** The page draws that border; the
+  controls showed none. On a table it no longer turns the look into "Custom".
 - **In the Designer, an error in reading the definitions is no longer a
   button.** Its path is a place in that file and not in the template: a click
   selected an item that does not exist, or raised an error in the page when a

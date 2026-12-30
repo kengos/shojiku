@@ -15,14 +15,15 @@
 import type { Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
-import { type CascadeContext, cascadeContext } from '../toolbar/cascade';
+import { type CascadeContext, cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { charGridCombineHint, charGridVertical } from './charGridText';
+import { charGridVertical } from './charGridText';
 import { engineDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { choicesSummary } from './itemSectionSummaries';
 import { applyPanelOp } from './model';
 import { StyleSelect } from './StyleSelect';
+import { styleTarget } from './schema/styleTarget';
 import { VERTICAL_RL } from './styleCondition';
 import { styleOptionLabel, type Translate } from './styleLabels';
 import type { SummaryI18n } from './tableContentSummaries';
@@ -59,7 +60,7 @@ export function typesettingParts(
 ): TypesettingParts | null {
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
-  const ctx = cascadeContext(controller.read, path, props.floor);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
   // A char_grid's direction is its own `writingMode` field, not a style key.
   const vertical =
     view.type === 'char_grid'
@@ -112,19 +113,12 @@ function TypesettingFields({ props, ctx, keys, note }: TypesettingFieldsProps) {
     <>
       {keys.map((key) => {
         const effective = effectiveValueIn(ctx, key);
-        const below =
-          type === 'char_grid' && key === 'textCombineUpright'
-            ? charGridCombineHint(effective)
-            : effective;
-        // A combination the grid ignores is no value of its own either: the row
-        // then says only that the key is not set.
-        const ignored = below.cascade !== effective.cascade;
         return (
           <StyleSelect
             key={key}
             styleKey={key}
-            effective={below}
-            initial={ignored ? '' : engineDefault(key, type)}
+            effective={effective}
+            initial={engineDefault(key, type)}
             options={typesettingOptions(key, capabilities, type)}
             optionLabel={(option, unsetRow) => ownOptionLabel(t, key, option, unsetRow)}
             onCommit={(next) => dispatch(typesettingOp(path, key, effective.own, next))}

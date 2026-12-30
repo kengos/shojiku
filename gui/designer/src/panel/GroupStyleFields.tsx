@@ -15,14 +15,13 @@
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { SECTION_TITLE } from '../ui/chrome';
 import { AdvancedStyles, namesAt } from './AdvancedStyles';
-import { bandContext, headerFillOf } from './bandCascade';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp } from './model';
-import { headerValignHost, TableBandFields } from './TableBandFields';
-import { TABLE_HEADER_FILL } from './tableStyleModel';
+import { styleTarget } from './schema/styleTarget';
+import { headerValignOffered, TableBandFields } from './TableBandFields';
 
 /** The capability under which an engine paints a group's own style. */
 export const GROUP_STYLE_CAPABILITY = 'table.headerGroups.style.fill';
@@ -34,7 +33,6 @@ export interface GroupStyleContext {
   readonly controller: EditorController;
   /** The group's structural path (`…headerGroups[n]`). */
   readonly path: string;
-  readonly tablePath: string;
   readonly fontFamilies: readonly string[];
   readonly capabilities?: readonly string[];
   readonly floor?: Readonly<Record<string, unknown>>;
@@ -42,13 +40,12 @@ export interface GroupStyleContext {
 
 export function GroupStyleFields({ context }: { readonly context: GroupStyleContext }) {
   const { t } = useI18n();
-  const { controller, path, tablePath, capabilities } = context;
+  const { controller, path, capabilities } = context;
   if (!hasCapability(capabilities, GROUP_STYLE_CAPABILITY)) {
     return null;
   }
-  const tableCtx = cascadeContext(controller.read, tablePath, context.floor);
   const group = controller.read(path);
-  const ctx = bandContext(tableCtx, group);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), context);
   return (
     <section className="mt-4">
       <h3 className={SECTION_TITLE}>{t('panel.headerGroup.format')}</h3>
@@ -58,10 +55,9 @@ export function GroupStyleFields({ context }: { readonly context: GroupStyleCont
         keys={GROUP_STYLE_KEYS}
         host={{
           fontFamilies: context.fontFamilies,
-          verticalAlign: headerValignHost(capabilities),
+          verticalAlign: headerValignOffered(capabilities),
           fill: true,
         }}
-        headerFill={headerFillOf(ctx, TABLE_HEADER_FILL)}
         onOp={(op: Op | null) => applyPanelOp(controller, op)}
       />
       <AdvancedStyles

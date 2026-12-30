@@ -4,8 +4,8 @@
 // HERE through `effectiveStyles`.
 import { Editor, type ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { cascadeContext } from './cascade';
-import { effectiveStyles, effectiveValueIn } from './effective';
+import { cascadeAt, EMPTY_CASCADE } from '../testkit/cascade';
+import { effectiveStyles, effectiveValueIn, partsBelow } from './effective';
 
 /** A read function over a flat path → materialized-value table. */
 function readOf(doc: Record<string, unknown>): ReadFn {
@@ -71,7 +71,7 @@ describe('effectiveStyles — layer resolution', () => {
       'sections.body.items[2]': { type: 'container', style: { letterSpacing: 2 } },
       defaults: { style: { letterSpacing: 1 } },
     });
-    const ctx = cascadeContext(read, path);
+    const ctx = cascadeAt(read, path);
     expect(effectiveValueIn(ctx, 'letterSpacing')).toMatchObject({
       value: '2',
       origin: 'inherited',
@@ -107,7 +107,7 @@ describe('effectiveStyles — layer resolution', () => {
       },
       defaults: { style: { hangingPunctuation: 'allow_end' } },
     });
-    const ctx = cascadeContext(read, path);
+    const ctx = cascadeAt(read, path);
     for (const [key, value] of [
       ['writingMode', 'vertical_rl'],
       ['textOrientation', 'upright'],
@@ -134,7 +134,7 @@ describe('effectiveStyles — layer resolution', () => {
   it('reads an upright-digits map from defaults.style, and a hostile one as unreadable', () => {
     const at = (value: unknown) =>
       effectiveValueIn(
-        cascadeContext(
+        cascadeAt(
           readOf({ [P]: { type: 'text' }, defaults: { style: { textCombineUpright: value } } }),
           P,
         ),
@@ -230,7 +230,10 @@ describe('effectiveStyles — layer resolution', () => {
 describe('effectiveValueIn — which keys an ancestor hands down', () => {
   const reached = (key: string) =>
     effectiveValueIn(
-      { item: {}, registry: {}, defaults: {}, ancestors: [{ style: { [key]: 'x' } }], floor: {} },
+      {
+        ...EMPTY_CASCADE,
+        layers: { outer: [{ style: { [key]: 'x' }, styleNames: undefined }], defaults: [] },
+      },
       key,
     ).origin;
 
@@ -281,7 +284,7 @@ describe('effectiveStyles — engine-default floor', () => {
 
   it('floors every unset inherited key to its engine default with origin `engine`', () => {
     const read = readOf({ [P]: { type: 'text' } });
-    const eff = effectiveStyles(read, P, FLOOR);
+    const eff = effectiveStyles(read, P, { floor: FLOOR });
     expect(eff.fontSize).toEqual({
       value: '10',
       cascade: '10',
@@ -301,7 +304,7 @@ describe('effectiveStyles — engine-default floor', () => {
       [P]: { type: 'text' },
       defaults: { style: { fontSize: 12 } },
     });
-    const eff = effectiveStyles(read, P, FLOOR);
+    const eff = effectiveStyles(read, P, { floor: FLOOR });
     expect(eff.fontSize).toMatchObject({ value: '12', origin: 'default' });
     // A key the defaults do NOT author still floors.
     expect(eff.color).toMatchObject({ value: '#000000', origin: 'engine' });
@@ -314,7 +317,7 @@ describe('effectiveStyles — engine-default floor', () => {
       'sections.body.items[0]': { type: 'container', style: { color: '#123456' } },
       styles: { title: { fontWeight: 'bold' } },
     });
-    const eff = effectiveStyles(read, path, FLOOR);
+    const eff = effectiveStyles(read, path, { floor: FLOOR });
     expect(eff.fontSize).toMatchObject({ value: '20', origin: 'own' });
     expect(eff.fontWeight).toMatchObject({ value: 'bold', origin: 'style' });
     expect(eff.color).toMatchObject({ value: '#123456', origin: 'inherited' });
@@ -325,14 +328,16 @@ describe('effectiveStyles — engine-default floor', () => {
 
   it('never floors backgroundColor (a non-inherited key) even if the floor lists it', () => {
     const read = readOf({ [P]: { type: 'rect' } });
-    const eff = effectiveStyles(read, P, { ...FLOOR, backgroundColor: '#ffffff' });
+    const eff = effectiveStyles(read, P, {
+      floor: { ...FLOOR, backgroundColor: '#ffffff' },
+    });
     expect(eff.backgroundColor).toMatchObject({ value: '', origin: 'unset' });
   });
 
   it('floors fontFamily only when the floor carries it (a builtin locale omits it)', () => {
     const read = readOf({ [P]: { type: 'text' } });
     const noFamilyFloor = { fontSize: '10' };
-    const eff = effectiveStyles(read, P, noFamilyFloor);
+    const eff = effectiveStyles(read, P, { floor: noFamilyFloor });
     expect(eff.fontSize).toMatchObject({ value: '10', origin: 'engine' });
     // fontFamily is not in the floor → stays unset, exactly as before.
     expect(eff.fontFamily).toMatchObject({ value: '', origin: 'unset' });
@@ -342,7 +347,7 @@ describe('effectiveStyles — engine-default floor', () => {
     const read = readOf({ [P]: { type: 'text' } });
     // No floor entry for these keys; the closed style vocab never asks for a
     // prototype name, and the map read is own-property-guarded regardless.
-    const eff = effectiveStyles(read, P, {});
+    const eff = effectiveStyles(read, P, { floor: {} });
     expect(eff.fontSize).toMatchObject({ value: '', origin: 'unset' });
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
@@ -586,7 +591,7 @@ describe.each([
 
 describe('the ancestor layers of nodes the rule names no layer for', () => {
   const sizes = (read: ReadFn, path: string) =>
-    cascadeContext(read, path).ancestors.map(
+    cascadeAt(read, path).layers.outer.map(
       (layer) => (layer.style as { fontSize?: number } | undefined)?.fontSize,
     );
 
@@ -627,5 +632,17 @@ describe('the ancestor layers of nodes the rule names no layer for', () => {
     expect(
       sizes(read, 'sections.body.items[0].item.items[0].cell.items[0].columns[0].cell.items[0]'),
     ).toEqual([9, 12, 13, 14, 7, 6]);
+  });
+});
+
+describe('partsBelow', () => {
+  it('has one part, with nothing in it, for a key the place does not take', () => {
+    const ctx = cascadeAt(
+      () => ({ type: 'image', styleNames: ['a'], a: { fontSize: 9 } }),
+      'sections.body.items[0]',
+    );
+    expect(partsBelow(ctx, 'fontSize')).toEqual([
+      { part: 'own', cascade: '', cascadeOrigin: 'unset', cascadeStyleName: '' },
+    ]);
   });
 });

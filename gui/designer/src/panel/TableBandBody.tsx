@@ -7,13 +7,14 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
+import { cascadeFor } from '../toolbar/cascade';
 import { AdvancedStyles, namesAt } from './AdvancedStyles';
-import { headerFillOf, readBandCascades } from './bandCascade';
 import { HiddenHeaderNote } from './HiddenHeaderField';
 import { applyPanelOp } from './model';
-import { bodyValignHost, headerValignHost, TableBandFields } from './TableBandFields';
+import { styleTarget } from './schema/styleTarget';
+import { bodyValignOffered, headerValignOffered, TableBandFields } from './TableBandFields';
 import type { TableStyleContext } from './TableStyleSection';
-import { readTableStyle, TABLE_HEADER_FILL } from './tableStyleModel';
+import { readTableStyle } from './tableStyleModel';
 
 /** The key paths the two bands own under the table item. */
 const HEADER_KEYS = ['header', 'style'] as const;
@@ -31,20 +32,20 @@ export function TableBandBody({
   readonly band: 'header' | 'row';
 }) {
   const { t } = useI18n();
-  const { path, controller, floor, capabilities, fontFamilies } = context;
+  const { path, controller, capabilities, fontFamilies } = context;
   const raw = controller.read(path);
-  const bands = readBandCascades(controller.read, path, floor);
+  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path, band), context);
   const onOp = (op: Op | null) => applyPanelOp(controller, op);
   if (band === 'row') {
     return (
       <>
         <TableBandFields
-          ctx={bands.row}
+          ctx={ctx}
           path={path}
           keys={ROW_KEYS}
           host={{
             fontFamilies,
-            verticalAlign: bodyValignHost(capabilities),
+            verticalAlign: bodyValignOffered(capabilities),
             fill: true,
           }}
           onOp={onOp}
@@ -68,15 +69,14 @@ export function TableBandBody({
     <>
       <HiddenHeaderNote hidden={readTableStyle(raw).hiddenHeader} />
       <TableBandFields
-        ctx={bands.header}
+        ctx={ctx}
         path={path}
         keys={HEADER_KEYS}
         host={{
           fontFamilies,
-          verticalAlign: headerValignHost(capabilities),
+          verticalAlign: headerValignOffered(capabilities),
           fill: true,
         }}
-        headerFill={headerFillOf(bands.header, TABLE_HEADER_FILL)}
         onOp={onOp}
       />
       <AdvancedStyles

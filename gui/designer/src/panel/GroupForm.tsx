@@ -129,7 +129,7 @@ export function GroupForm({
               })}
             </p>
           ) : null}
-          <GroupStyleFields context={{ controller, path, tablePath, ...host }} />
+          <GroupStyleFields context={{ controller, path, ...host }} />
           <button
             type="button"
             className={`${BTN_SM} mt-3`}

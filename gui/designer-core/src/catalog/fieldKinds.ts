@@ -1,7 +1,7 @@
 // The `FieldSpec` vocabulary (see `fieldSpec.ts`), and the kinds a node with
 // one scalar `type` reads as.
 
-import type { CatalogNode, StyleKeyCondition } from './defs';
+import type { Below, CatalogNode, StyleKeyCondition } from './defs';
 
 /** The bounds a number is held to, on the resolved pt for a length. */
 export interface FieldBounds {
@@ -64,6 +64,10 @@ export interface CatalogField {
   readonly condition: StyleKeyCondition | undefined;
   /** The values that are drawn like the initial value. */
   readonly inert: readonly string[];
+  /** Where the engine looks for a style key next, a row for each part that reads
+   * it; empty = nowhere, so the initial value comes after the place's own named
+   * styles. */
+  readonly below: readonly Below[];
 }
 
 export const OPAQUE: FieldSpec = { kind: 'opaque' };

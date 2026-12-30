@@ -31,7 +31,7 @@ import { effectiveStyles } from './effective';
 import { alignOp, formatContext, readToolbar, type ToolbarModel } from './model';
 import { StylePicker } from './StylePicker';
 import { TypographyGroup } from './TypographyGroup';
-import { alignedValue } from './wire';
+import { shownAlign } from './wire';
 
 export interface FormatToolbarProps {
   readonly controller: EditorController;
@@ -87,7 +87,10 @@ export function FormatToolbar({
   // Column-aware: a table column formats like the text item it defaults to,
   // whether or not it spells its `type` out.
   const view = subject === null ? null : readSelectionView(subject.node, subject.path);
-  const eff = path === null || view === null ? null : effectiveStyles(controller.read, path, floor);
+  const eff =
+    path === null || view === null
+      ? null
+      : effectiveStyles(controller.read, path, { floor, capabilities });
   const model: ToolbarModel | null = eff === null ? null : readToolbar(view, eff);
 
   // No formatting target (nothing selected, a ghost path, or a non-boxed item
@@ -98,7 +101,7 @@ export function FormatToolbar({
   }
 
   // Everything the clusters and the capture modal need about this selection,
-  // derived ONCE (the `cascadeContext` shape: build the context, then read it).
+  // derived ONCE (the `cascadeFor` shape: build the context, then read it).
   const ctx = formatContext({
     read: controller.read,
     path,
@@ -173,7 +176,7 @@ export function FormatToolbar({
           <Sep />
           <AlignControl
             eff={model.eff.textAlign}
-            active={alignedValue(model.align)}
+            active={shownAlign(model.eff.textAlign)}
             onPick={(value) => dispatch(alignOp(path, model.eff.textAlign, value))}
           />
         </>

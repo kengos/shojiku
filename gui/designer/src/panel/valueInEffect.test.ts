@@ -2,31 +2,41 @@
 // contexts: the value, and the place in the document that made it.
 
 import { describe, expect, it } from 'vitest';
+import { EMPTY_CASCADE } from '../testkit/cascade';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { type ValueInEffect, valueInEffect } from './valueInEffect';
 
-const EMPTY: CascadeContext = { item: {}, registry: {}, defaults: {}, ancestors: [], floor: {} };
+/** The layers of a text in something with `outer`, in a document with `defaults`. */
+const layers = (outer: object, defaults: object = {}): Partial<CascadeContext> => ({
+  layers: {
+    outer: [{ style: outer, styleNames: undefined }],
+    defaults: [{ style: defaults, styleNames: undefined }],
+  },
+});
 
 describe('valueInEffect', () => {
   const cases: readonly [string, Partial<CascadeContext>, string, string, ValueInEffect][] = [
     [
       'a named style',
-      { item: { styleNames: ['見出し'] }, registry: { 見出し: { fontWeight: 'bold' } } },
+      {
+        own: { style: undefined, styleNames: ['見出し'] },
+        registry: { 見出し: { fontWeight: 'bold' } },
+      },
       'fontWeight',
       'normal',
       { value: 'bold', source: { kind: 'style', name: '見出し' } },
     ],
     [
       'a container',
-      { ancestors: [{ style: { fontSize: 12 } }] },
+      layers({ fontSize: 12 }),
       'fontSize',
       '10',
       { value: '12', source: { kind: 'container' } },
     ],
     [
       'the document defaults',
-      { defaults: { lineHeight: 1.6 } },
+      layers({}, { lineHeight: 1.6 }),
       'lineHeight',
       '1.4',
       { value: '1.6', source: { kind: 'document' } },
@@ -34,7 +44,7 @@ describe('valueInEffect', () => {
     ['the engine', { floor: { fontSize: '10' } }, 'fontSize', '10', { value: '10', source: null }],
     [
       'the initial value of a key that does not inherit',
-      { ancestors: [{ style: { verticalAlign: 'bottom' } }] },
+      layers({ verticalAlign: 'bottom' }),
       'verticalAlign',
       'top',
       { value: 'top', source: null },
@@ -42,7 +52,7 @@ describe('valueInEffect', () => {
     [
       'the named style under a value of the item',
       {
-        item: { style: { fontSize: 9 }, styleNames: ['見出し'] },
+        own: { style: { fontSize: 9 }, styleNames: ['見出し'] },
         registry: { 見出し: { fontSize: 12 } },
       },
       'fontSize',
@@ -58,7 +68,7 @@ describe('valueInEffect', () => {
     ],
     [
       'a relative length, as it is written',
-      { ancestors: [{ style: { fontSize: '2em' } }] },
+      layers({ fontSize: '2em' }),
       'fontSize',
       '10',
       { value: '2em', source: { kind: 'container' } },
@@ -66,8 +76,8 @@ describe('valueInEffect', () => {
     ['nothing', {}, 'borderRadius', '', { value: '', source: null }],
   ];
 
-  it.each(cases)('is the value of %s', (_, layers, key, initial, expected) => {
-    expect(valueInEffect(effectiveValueIn({ ...EMPTY, ...layers }, key), initial)).toEqual(
+  it.each(cases)('is the value of %s', (_, context, key, initial, expected) => {
+    expect(valueInEffect(effectiveValueIn({ ...EMPTY_CASCADE, ...context }, key), initial)).toEqual(
       expected,
     );
   });

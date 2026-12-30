@@ -18,18 +18,18 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
-import { cascadeContext } from '../toolbar/cascade';
-import { ruleContext } from './bandCascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { PanelSection } from './PanelSection';
 import { type PickerOption, pickerOptions } from './pickerModel';
 import { RuleControls } from './RuleControls';
 import { RuleList } from './RuleList';
-import { addRuleOp, repointRuleOps, setRuleEqualsOp } from './rowConditionOps';
+import { addRuleOp, repointRuleOps, rulePath, setRuleEqualsOp } from './rowConditionOps';
 import { openedRule, readRawEntries, readRowConditions } from './rowConditionsModel';
 import { sampleValues } from './ruleValues';
-import { bodyValignHost, type ValignHost } from './TableBandFields';
+import { styleTarget } from './schema/styleTarget';
+import { bodyValignOffered } from './TableBandFields';
 import { conditionsSummary } from './tableDecorationSummaries';
 import { useOpenRule } from './useOpenRule';
 
@@ -56,7 +56,8 @@ export function TableConditionsSection(props: ItemPanelProps) {
           fontFamilies: props.fontFamilies,
           params: props.params,
           dataKey: view.dataKey,
-          verticalAlign: bodyValignHost(props.capabilities),
+          verticalAlign: bodyValignOffered(props.capabilities),
+          capabilities: props.capabilities,
         }}
         entries={entries}
         options={
@@ -74,14 +75,15 @@ export interface RowConditionsSectionProps {
   /** The engine-default floor for the rule style cascade. */
   readonly floor?: Readonly<Record<string, unknown>>;
   /** What the rule view needs from the host: its font families, the sample
-   * params + the table's array key its value chips are read from, and whether
-   * the engine honours a rule's vertical alignment
-   * (`TABLE_BODY_VALIGN_CAPABILITY`). */
+   * params + the table's array key its value chips are read from, whether the
+   * engine honours a rule's vertical alignment (`TABLE_BODY_VALIGN_CAPABILITY`),
+   * and the engine's capability keys. */
   readonly host: {
     readonly fontFamilies: readonly string[];
     readonly params: string;
     readonly dataKey: string;
-    readonly verticalAlign: ValignHost;
+    readonly verticalAlign: boolean;
+    readonly capabilities?: readonly string[];
   };
   /** The raw `row.conditionalStyles` entries, in wire order — the op builders
    * guard their indices against them, so they are handed back untouched. */
@@ -100,6 +102,7 @@ export function RowConditionsSection(props: RowConditionsSectionProps) {
   if (opened !== null) {
     const { rule: open, index: at } = opened;
     const picked = pickedFor(open.key);
+    const here = rulePath(path, at);
     return (
       <RuleControls
         controller={controller}
@@ -107,8 +110,11 @@ export function RowConditionsSection(props: RowConditionsSectionProps) {
         entry={entries[at]}
         options={options}
         picked={picked}
-        ctx={ruleContext(cascadeContext(controller.read, path, floor), entries[at])}
-        path={`${path}.row.conditionalStyles[${at}]`}
+        ctx={cascadeFor(controller.read, styleTarget(controller.read, here), {
+          floor,
+          capabilities: host.capabilities,
+        })}
+        path={here}
         fontFamilies={host.fontFamilies}
         verticalAlign={host.verticalAlign}
         samples={

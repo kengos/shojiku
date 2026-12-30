@@ -9,6 +9,7 @@ function field(key: string, spec: FieldSpec): CatalogField {
     needs: [],
     condition: undefined,
     inert: [],
+    below: [],
     required: false,
     initial: undefined,
   };

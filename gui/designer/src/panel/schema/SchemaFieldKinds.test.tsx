@@ -17,7 +17,16 @@ import { widgetFor } from './widgets';
 import type { RefOptions } from './widgetTypes';
 
 function field(key: string, spec: CatalogField['spec'], initial?: unknown): CatalogField {
-  return { key, spec, needs: [], condition: undefined, inert: [], required: false, initial };
+  return {
+    key,
+    spec,
+    needs: [],
+    condition: undefined,
+    inert: [],
+    below: [],
+    required: false,
+    initial,
+  };
 }
 
 const BASE = 'sections:\n  body:\n    type: flow\n    items: []\n';

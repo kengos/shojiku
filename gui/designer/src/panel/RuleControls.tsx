@@ -24,7 +24,7 @@ import { RulePresetGallery } from './RulePresetGallery';
 import { type RowConditionRow, valueFormFor } from './rowConditionsModel';
 import { matchRulePreset, rulePresetOps } from './rulePresets';
 import { ruleSummary } from './ruleSummary';
-import { TableBandFields, type ValignHost } from './TableBandFields';
+import { TableBandFields } from './TableBandFields';
 import { ValueControl } from './ValueControl';
 
 /** A rule's own style sits at `style.*` under the rule entry itself. */
@@ -39,14 +39,14 @@ export interface RuleControlsProps {
   /** The option the rule's field resolves to (undefined = an unknown key). */
   readonly picked: PickerOption | undefined;
   /** The rule's cascade context — its own style over the body band over the
-   * table (`panel/bandCascade` § ruleContext). */
+   * table (`toolbar/cascade`). */
   readonly ctx: CascadeContext;
   /** The rule entry's structural path (`…row.conditionalStyles[n]`). */
   readonly path: string;
   readonly fontFamilies: readonly string[];
   /** Whether the engine honours a rule's `verticalAlign`
    * (`TABLE_BODY_VALIGN_CAPABILITY`) — the control is withheld otherwise. */
-  readonly verticalAlign: ValignHost;
+  readonly verticalAlign: boolean;
   /** The values the sample data carries for the picked field. */
   readonly samples: readonly string[];
   readonly onKeyChange: (key: string) => void;

@@ -18,8 +18,9 @@ import {
   sameValue,
 } from '../panel/schema/fieldEdit';
 import { SchemaFields } from '../panel/schema/SchemaFields';
+import { styleTarget } from '../panel/schema/styleTarget';
 import type { ItemValues, SchemaContext } from '../panel/schema/widgetTypes';
-import { cascadeContext } from '../toolbar/cascade';
+import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { record } from '../wire/record';
 
@@ -90,7 +91,7 @@ export function ItemHost({
   readonly onSource?: ItemValues['onSource'];
 }) {
   const editor = useEditor(source);
-  const cascade = cascadeContext(editor.read, ITEM_PATH, floor);
+  const cascade = cascadeFor(editor.read, styleTarget(editor.read, ITEM_PATH), { floor });
   const effective = (key: string) => effectiveValueIn(cascade, key);
   return (
     <I18nProvider locale="en">

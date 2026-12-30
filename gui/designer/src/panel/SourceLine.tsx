@@ -1,13 +1,13 @@
 // The line under an unset field that says which place in the document made the
 // value it shows. A named style and the document defaults are edited in the
-// document settings, so there the line is a button that opens them; a container's
-// line is text only, because no screen edits every kind of place an item can sit
-// in. The style's name renders as React text.
+// document settings, so there the line is a button that opens them; any
+// other line is text only, because no screen edits every kind of place an item
+// can sit in. The style's name renders as React text.
 
 import type { ReactNode } from 'react';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
-import type { Translate } from './styleLabels';
+import { sourceName } from './sourceName';
 import type { ValueSource } from './valueInEffect';
 
 export interface SourceLineProps {
@@ -19,25 +19,16 @@ export interface SourceLineProps {
   readonly onOpen?: (section: DefaultsSection) => void;
 }
 
-/** What each kind of source is called, and the part of the document settings
- * that edits it. */
-function described(
-  t: Translate,
-  source: ValueSource,
-): { readonly name: string; readonly section?: DefaultsSection } {
-  switch (source.kind) {
-    case 'style':
-      return { name: t('toolbar.origin.style', { name: source.name }), section: 'styles' };
-    case 'container':
-      return { name: t('toolbar.origin.inherited') };
-    case 'document':
-      return { name: t('toolbar.origin.default'), section: 'defaults' };
-  }
-}
+/** The part of the document settings that edits each kind of source. */
+const SECTIONS: Readonly<Partial<Record<ValueSource['kind'], DefaultsSection>>> = {
+  style: 'styles',
+  document: 'defaults',
+};
 
 export function SourceLine({ source, unread, onOpen }: SourceLineProps) {
   const { t } = useI18n();
-  const { name, section } = described(t, source);
+  const name = sourceName(t, source);
+  const section = SECTIONS[source.kind];
   const text =
     unread === undefined ? name : t('panel.source.unread', { source: name, value: unread });
   let line: ReactNode = text;

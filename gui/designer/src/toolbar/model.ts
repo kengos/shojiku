@@ -49,8 +49,6 @@ export interface ToolbarModel {
   readonly eff: EffectiveStyles;
   readonly bold: boolean;
   readonly italic: boolean;
-  /** The effective alignment (`''` = unset — the engine default `left`). */
-  readonly align: string;
   /** The effective color at `colorKey` (may be a hostile string — the
    * component guards the swatch preview via `isHexColor`). */
   readonly color: string;
@@ -77,7 +75,6 @@ export function readToolbar(view: ItemView | null, eff: EffectiveStyles): Toolba
     eff,
     bold: typography && eff.fontWeight.value === BOLD_VALUE,
     italic: typography && eff.fontStyle.value === ITALIC_VALUE,
-    align: typography ? eff.textAlign.value : '',
     color: typography ? eff.color.value : eff.backgroundColor.value,
     styleNames: view.styleNames,
   };

@@ -101,6 +101,7 @@ describe('galleryCases', () => {
     needs: [],
     condition: undefined,
     inert: [],
+    below: [],
     required: false,
     initial: undefined,
   });

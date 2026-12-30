@@ -646,6 +646,9 @@ export const hi: LanguageCatalog = {
     'panel.spans.field': 'अंश {n, number} का {field}',
     'toolbar.origin.style': 'शैली "{name}" से',
     'toolbar.origin.inherited': 'ऊपरी तत्व से विरासत में',
+    'toolbar.origin.header': 'शीर्षक पंक्ति की सेटिंग से',
+    'toolbar.origin.row': 'मुख्य पंक्तियों की सेटिंग से',
+    'toolbar.origin.table': 'तालिका की सेटिंग से',
     'toolbar.origin.default': 'दस्तावेज़ डिफ़ॉल्ट से',
     'toolbar.border': 'बॉर्डर',
     'align.title': 'संरेखित और वितरित करें',
@@ -743,8 +746,11 @@ export const hi: LanguageCatalog = {
     'panel.column.placeholderQr': 'खाली पंक्ति का QR सामग्री',
     'panel.column.kindTag': 'प्रकार: {kind}',
     'panel.column.kindFor': 'स्तंभ “{label}” का प्रकार',
+    'panel.column.labelValue': 'स्तंभ लेबल "{value}" होगा।',
     'panel.column.styleHint':
       'इस स्तंभ की मुख्य कोशिकाओं पर लागू होता है। इसका संरेखण इस स्तंभ के अपने शीर्षक पर शीर्ष पंक्ति से भी ऊपर रहता है।',
+    'panel.column.styleHintCell':
+      'इस स्तंभ के सेल में रखी सामग्री पर लागू होता है। {textAlign} इस स्तंभ के शीर्ष लेबल पर भी लागू होता है; {verticalAlign} केवल उस लेबल पर लागू होता है।',
     'panel.rowConditions.remove': 'यह नियम हटाएँ',
     'panel.rowConditions.moveUp': 'नियम ऊपर ले जाएँ',
     'panel.rowConditions.moveDown': 'नियम नीचे ले जाएँ',

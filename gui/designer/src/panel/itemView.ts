@@ -121,6 +121,11 @@ function stringList(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
 }
 
+/** Whether an item holds inline rich text: an empty `spans` list is none. */
+export function hasSpans(node: Readonly<Record<string, unknown>>): boolean {
+  return Array.isArray(node.spans) && node.spans.length > 0;
+}
+
 /** Extract the panel's display values from a materialized item node, or `null`
  * when the node is not an item map (nothing editable to show). */
 export function readItemView(raw: unknown): ItemView | null {
@@ -134,7 +139,7 @@ export function readItemView(raw: unknown): ItemView | null {
   return {
     type: rec.type,
     hasText: rec.text !== undefined,
-    hasSpans: Array.isArray(rec.spans) && rec.spans.length > 0,
+    hasSpans: hasSpans(rec),
     hasData: data !== undefined,
     contentMode: data !== undefined ? 'data' : 'text',
     text: display(rec.text),

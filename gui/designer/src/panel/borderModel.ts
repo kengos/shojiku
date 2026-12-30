@@ -7,17 +7,14 @@
 //
 // Reads resolve the cascade-EFFECTIVE per-side state (for the diagram) plus the
 // item's OWN raw form and the below-own cascade (which `borderOps` needs for
-// minimal-wire writes). The cascade primitives are shared with `borderRadius`,
-// which resolves the same own > named-styles chain for a single length.
+// minimal-wire writes). What a style and its named styles hold is asked of
+// `toolbar/styledNode`, as everywhere else.
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { namedValue, ownValue, type StyledNode, styledNode } from '../toolbar/styledNode';
 import { readRecord, record } from '../wire/record';
 import { allBlank, type SideMap, uniform } from './borderSides';
 import type { BorderProp, BorderView } from './borderTypes';
-
-function stringList(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
-}
 
 /** A finite, non-negative width; anything else (negative, non-finite, string,
  * array) reads as 0 = off — a hostile in-memory value never crashes the read. */
@@ -65,43 +62,16 @@ function parseStr(raw: unknown): SideMap<string> {
   };
 }
 
-/** The item's own raw value for a border key (`undefined` = the key is absent
- * from the item's own `style`). */
-export function ownValue(item: Record<string, unknown>, key: string): unknown {
-  return record(item.style)?.[key];
-}
-
-/** The below-own (named-style) raw value for a border key: listed order, LATER
- * wins. Registry names are hostile strings — own-property-guarded lookup only. */
-export function namedValue(
-  item: Record<string, unknown>,
-  registry: Record<string, unknown>,
-  key: string,
-): { readonly raw: unknown; readonly styleName: string } | null {
-  const names = stringList(item.styleNames);
-  for (let i = names.length - 1; i >= 0; i--) {
-    const name = names[i];
-    if (!Object.hasOwn(registry, name)) {
-      continue;
-    }
-    const raw = record(registry[name])?.[key];
-    if (raw !== undefined) {
-      return { raw, styleName: name };
-    }
-  }
-  return null;
-}
-
 /** Resolve one border property over the item + registry, parsed with `parse`. */
 function resolveProp<T>(
-  item: Record<string, unknown>,
+  node: StyledNode,
   registry: Record<string, unknown>,
   key: string,
   parse: (raw: unknown) => SideMap<T>,
 ): BorderProp<T> {
-  const ownRaw = ownValue(item, key);
+  const ownRaw = ownValue(node, key);
   const ownPresent = ownRaw !== undefined;
-  const named = namedValue(item, registry, key);
+  const named = namedValue(node, registry, key);
   const cascade = parse(named?.raw);
   if (ownPresent) {
     return { effective: parse(ownRaw), origin: 'own', styleName: '', ownRaw, ownPresent, cascade };
@@ -128,12 +98,12 @@ function resolveProp<T>(
 
 /** Resolve the full border view for the item at `path`. */
 export function readBorder(read: ReadFn, path: string): BorderView {
-  const item = readRecord(read, path) ?? {};
+  const node = styledNode(readRecord(read, path));
   const registry = readRecord(read, 'styles') ?? {};
   return {
-    width: resolveProp(item, registry, 'borderWidth', parseWidth),
-    color: resolveProp(item, registry, 'borderColor', parseStr),
-    style: resolveProp(item, registry, 'borderStyle', parseStr),
+    width: resolveProp(node, registry, 'borderWidth', parseWidth),
+    color: resolveProp(node, registry, 'borderColor', parseStr),
+    style: resolveProp(node, registry, 'borderStyle', parseStr),
   };
 }
 

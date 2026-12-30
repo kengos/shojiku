@@ -1,12 +1,12 @@
 // The `borderRadius` property, end to end. It resolves through the same
-// non-inherited cascade as the per-side keys (own > named styles, reusing
-// `borderModel`'s primitives) but is ONE authored length rather than a
+// non-inherited cascade as the per-side keys (own > named styles, asked of
+// `toolbar/styledNode`) but is ONE authored length rather than a
 // scalar-or-map, so it sits outside the per-side keys and outside the pen —
 // and its AUTHORED FORM is load-bearing: `50%` must round-trip as `50%`.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
+import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { readRecord } from '../wire/record';
-import { namedValue, ownValue } from './borderModel';
 import type { RadiusView } from './borderTypes';
 import { stepNumeral } from './model';
 import { stepOf } from './schema/steps';
@@ -26,9 +26,9 @@ function radiusText(raw: unknown): string {
 
 /** Resolve `borderRadius` for the item at `path`. */
 export function readRadius(read: ReadFn, path: string): RadiusView {
-  const item = readRecord(read, path) ?? {};
+  const node = styledNode(readRecord(read, path));
   const registry = readRecord(read, 'styles') ?? {};
-  const ownRaw = ownValue(item, BORDER_RADIUS_KEY);
+  const ownRaw = ownValue(node, BORDER_RADIUS_KEY);
   if (ownRaw !== undefined) {
     return {
       effective: radiusText(ownRaw),
@@ -37,7 +37,7 @@ export function readRadius(read: ReadFn, path: string): RadiusView {
       ownPresent: true,
     };
   }
-  const named = namedValue(item, registry, BORDER_RADIUS_KEY);
+  const named = namedValue(node, registry, BORDER_RADIUS_KEY);
   if (named !== null) {
     return {
       effective: radiusText(named.raw),
