@@ -383,10 +383,11 @@ platform binaries.
   `RenderPngError` variants and their fields do not change with it.
 
 - **The one-line form of a diagnostic about a limit ends with the key of the
-  limit**, such as `` (`maxPages`) ``: the line the CLI prints, and Rust's
-  `Display`. Code that compares or splits that line must allow for it; read
-  `code` and `args` instead. `message` does not change, and neither does the
-  line of any other diagnostic.
+  limit**, such as `` (`maxPages`) ``: the line the CLI prints, Rust's
+  `Display`, and the string form in every SDK (`to_s`, `str()`, `toString()`,
+  …). Code that compares or splits that line must allow for it; read `code` and
+  `args` instead. `message` does not change, and neither does the line of any
+  other diagnostic.
 
 - **Rust: `shojiku_core::CoreError` says by variant what is wrong with an
   input.** A `match` over it changes like this:

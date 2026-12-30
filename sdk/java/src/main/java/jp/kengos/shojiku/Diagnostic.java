@@ -132,8 +132,18 @@ public final class Diagnostic {
     return value instanceof String string ? string : null;
   }
 
+  /**
+   * The path and the message, then the key of the limit's setting when it has one.
+   *
+   * @return the line, empty when the engine sent neither
+   */
   @Override
   public String toString() {
+    Object setting = item.get("args") instanceof Map<?, ?> args ? args.get("setting") : null;
+    return setting instanceof String key ? line() + " (`" + key + "`)" : line();
+  }
+
+  private String line() {
     String path = path();
     String message = message();
     if (path == null) {

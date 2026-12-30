@@ -36,8 +36,11 @@ module Shojiku
       @severity == "warning"
     end
 
+    # Path and message, then the key of the limit's setting when it has one.
     def to_s
-      [@path, @message].compact.join(": ")
+      text = [@path, @message].compact.join(": ")
+      setting = @args["setting"]
+      setting.is_a?(String) ? "#{text} (`#{setting}`)" : text
     end
   end
 end

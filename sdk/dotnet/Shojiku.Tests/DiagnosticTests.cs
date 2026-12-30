@@ -90,6 +90,30 @@ public sealed class DiagnosticTests(EngineFixture engine) : ShojikuTest(engine)
     }
 
     [Fact]
+    public void ADiagnosticPrintsTheSettingOfItsLimitAtTheEnd()
+    {
+        Assert.Equal(
+            "a.b: m (`maxPages`)",
+            Assert.Single(Diagnostic.Parse(
+                """{"items":[{"path":"a.b","message":"m","args":{"max":500,"setting":"maxPages"}}]}""")).ToString());
+        Assert.Equal(
+            "a.b: m",
+            Assert.Single(Diagnostic.Parse(
+                """{"items":[{"path":"a.b","message":"m","args":{"max":500}}]}""")).ToString());
+    }
+
+    [Fact]
+    public void ASettingThatIsNotAStringIsNotPrinted()
+    {
+        Assert.Equal(
+            "m",
+            Assert.Single(Diagnostic.Parse("""{"items":[{"message":"m","args":{"setting":null}}]}""")).ToString());
+        Assert.Equal(
+            "m",
+            Assert.Single(Diagnostic.Parse("""{"items":[{"message":"m","args":{"setting":5}}]}""")).ToString());
+    }
+
+    [Fact]
     public void ARealRenderCarriesRealDiagnostics()
     {
         var result = Engine.Client().Generate("warns");

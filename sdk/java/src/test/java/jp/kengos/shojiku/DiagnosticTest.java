@@ -89,6 +89,46 @@ class DiagnosticTest extends Fixtures {
   }
 
   @Test
+  void aDiagnosticPrintsTheSettingOfItsLimitAtTheEnd() {
+    assertEquals(
+        "a.b: m (`maxPages`)",
+        Diagnostic.parse(
+                "{\"items\":[{\"path\":\"a.b\",\"message\":\"m\","
+                    + "\"args\":{\"max\":500,\"setting\":\"maxPages\"}}]}")
+            .get(0)
+            .toString());
+    assertEquals(
+        "a.b: m",
+        Diagnostic.parse(
+                "{\"items\":[{\"path\":\"a.b\",\"message\":\"m\",\"args\":{\"max\":500}}]}")
+            .get(0)
+            .toString());
+  }
+
+  @Test
+  void aSettingThatIsNotAStringIsNotPrinted() {
+    assertEquals(
+        "m",
+        Diagnostic.parse("{\"items\":[{\"message\":\"m\",\"args\":{\"setting\":null}}]}")
+            .get(0)
+            .toString());
+    assertEquals(
+        "m",
+        Diagnostic.parse("{\"items\":[{\"message\":\"m\",\"args\":{\"setting\":5}}]}")
+            .get(0)
+            .toString());
+  }
+
+  @Test
+  void aDiagnosticPrintsWhenAnotherArgIsNull() {
+    assertEquals(
+        "m",
+        Diagnostic.parse("{\"items\":[{\"message\":\"m\",\"args\":{\"max\":null}}]}")
+            .get(0)
+            .toString());
+  }
+
+  @Test
   void aRealRenderCarriesRealDiagnostics() {
     Result<DocumentArtifact> result = client().build().generate("warns", null);
 

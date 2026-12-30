@@ -90,7 +90,8 @@ contract behind it.
   `enabled:` flag governs every `SHOJIKU_*` lookup.
 - `lib/shojiku/result.rb`, `failure.rb`, `diagnostic.rb` — the result/trace
   shape six SDKs mirror. Diagnostics pass through with `code` + `args`
-  untranslated; `Failure#step` is always the SDK's lifecycle step, never the
+  untranslated; the string form is path, message and `args.setting`, as the
+  engine's `Display` ends (seven SDKs, one line each); `Failure#step` is always the SDK's lifecycle step, never the
   engine's internal one.
 - `lib/shojiku/artifact.rb` — bytes (always `ASCII-8BIT`), `page_count`
   (absent, not zero, on a signed artifact), `write`, `sign`, `verify`, and

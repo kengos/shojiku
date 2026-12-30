@@ -43,4 +43,7 @@ class Diagnostic:
         return self.severity == "warning"
 
     def __str__(self) -> str:
-        return ": ".join(part for part in (self.path, self.message) if part is not None)
+        """Path and message, then the key of the limit's setting when it has one."""
+        text = ": ".join(part for part in (self.path, self.message) if part is not None)
+        setting = self.args.get("setting")
+        return f"{text} (`{setting}`)" if isinstance(setting, str) else text

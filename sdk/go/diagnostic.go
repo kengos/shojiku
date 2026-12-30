@@ -106,6 +106,8 @@ func (d Diagnostic) IsError() bool { return d.severity == "error" }
 // IsWarning reports whether this diagnostic rode along with a success.
 func (d Diagnostic) IsWarning() bool { return d.severity == "warning" }
 
+// String is the path and the message, then the key of the limit's setting
+// when the diagnostic has one.
 func (d Diagnostic) String() string {
 	parts := make([]string, 0, 2)
 	for _, part := range []string{d.path, d.message} {
@@ -113,5 +115,9 @@ func (d Diagnostic) String() string {
 			parts = append(parts, part)
 		}
 	}
-	return strings.Join(parts, ": ")
+	text := strings.Join(parts, ": ")
+	if setting, ok := d.args["setting"].(string); ok {
+		return text + " (`" + setting + "`)"
+	}
+	return text
 }
