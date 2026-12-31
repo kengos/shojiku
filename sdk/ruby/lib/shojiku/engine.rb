@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fiddle"
+require "json"
 
 module Shojiku
   # Everything copied out of one result handle, before that handle is freed.
@@ -27,7 +28,10 @@ module Shojiku
       invoke { |out| call(:shojiku_engine_info, out) }
     end
 
-    def render(request)
+    # `options` is what {Limits} wrote, nil when nothing is set.
+    def render(request, options = nil)
+      return render_with(options, request) if options
+
       invoke { |out| call(:shojiku_render, request, request.bytesize, out) }
     end
 
@@ -61,6 +65,28 @@ module Shojiku
     end
 
     private
+
+    # Looked up here and not when the client is built, for the reason in
+    # {Surface::RENDER_WITH}.
+    def render_with(options, request)
+      check_limits_supported
+      function = @library.function(:shojiku_render_with, RENDER_WITH, INT)
+      invoke do |out|
+        function.call(options, options.bytesize, request, request.bytesize, out)
+      end
+    end
+
+    # The capability is what tells an older library: the ABI revision is the
+    # same with the function and without it. A yes is remembered, because an open
+    # library cannot change it; threads that ask at the same time all get it.
+    def check_limits_supported
+      @limits_supported ||= JSON.parse(engine_info.json)["capabilities"].include?("capi.limits")
+      return if @limits_supported
+
+      raise AbiMismatch,
+            "#{@library.path} does not advertise `capi.limits`, so it cannot take `limits`. " \
+            "Use an engine library of the same version as this package, or a newer one."
+    end
 
     # The one place a lifecycle call crosses.
     def call(name, *)

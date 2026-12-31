@@ -46,6 +46,11 @@ module Shojiku
       shojiku_verify: (PAIR * 2) + OUT
     }.freeze
 
+    # The render that takes options before the request. Not in the table above:
+    # those are looked up when a client is built, and a library from before
+    # this function still renders for a client that sets no limits.
+    RENDER_WITH = (PAIR + PAIR + OUT).freeze
+
     # The accessors that lend a buffer: a result, a pointer slot, a length slot.
     BUFFERS = %i[
       shojiku_result_pdf shojiku_result_json shojiku_result_diagnostics_json

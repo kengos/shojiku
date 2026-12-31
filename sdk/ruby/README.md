@@ -238,6 +238,7 @@ Shojiku::Client.new(
   logger: Rails.logger,         # optional; host events only (see Logging)
   strict: true,                 # the input ceiling (see below)
   providers: { invoice: … },    # signing providers, by name
+  limits: { max_pages: 1000 },  # how large a document may be (see below)
   env: true                     # consult SHOJIKU_* variables at all
 )
 ```
@@ -269,6 +270,45 @@ layer. An explicit argument still wins, and a configured value still
 wins over the environment — with `strict:` the one deliberate exception
 (below). `Shojiku.reset_configuration!` drops the lot, which is what a
 test suite wants between examples.
+
+### Limits
+
+A document may be as large as the engine's
+[limits](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md)
+allow. `limits:` sets them, each key in snake case:
+
+```ruby
+client = Shojiku::Client.new(
+  templates: "app/templates",
+  limits: { max_pages: 1000, max_request_bytes: 8_388_608 }
+)
+```
+
+- A limit you leave out keeps its default. `client.engine_info["limits"]`
+  lists the `key`, the `default` and the largest value (`most`) of each; the
+  ones whose `hosts` has `capi` are for this gem.
+- A client's own `limits:` replaces the configured set as a whole, and
+  `limits: {}` is the defaults.
+- `max_request_bytes`, 4 MiB by default, is for the template, definitions and
+  params together, as JSON text. It is reached before the limit of a source
+  (16 MiB), so raise it first.
+- A document over most limits is a failed result. The key, such as `maxPages`,
+  is in `args["setting"]` of a diagnostic or at the end of the failure's
+  message. Three cases are different:
+  - Sources over `max_request_bytes` raise `Shojiku::UsageError`, also when
+    you set no limits.
+  - List entries over `max_list_entries` are left out of a successful
+    document, with no diagnostic.
+  - Images left out of the cells, or an image of the params over its limit,
+    are warnings on a successful document.
+- A wrong key or value raises `Shojiku::UsageError` at the first render; a
+  `limits:` that is not a Hash, or that JSON cannot hold, raises it when the
+  client is built. An engine library too old for limits raises
+  `Shojiku::AbiMismatch` at the first render; a client without `limits:` still
+  works with it.
+- The limits are your application's setting. **Never take a limit from a
+  request or from what comes with a document.** Before you raise one, read
+  [what to consider](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md#limits-a-host-can-set).
 
 ### Locking down where signable input comes from
 
