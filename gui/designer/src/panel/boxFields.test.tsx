@@ -162,3 +162,121 @@ describe.each([
     );
   });
 });
+
+const NO_EFFECT = 'This setting has no effect here.';
+const said = (name: string) => screen.getByRole('group', { name }).textContent;
+const focused = () => document.activeElement;
+const axisFields = () =>
+  AXES.map(([name]) => name).filter((name) => screen.queryByRole('textbox', { name }) !== null);
+const button = (name: string) => screen.getByRole('button', { name });
+
+describe('a table on an engine that takes no box on one', () => {
+  const OLD = ['box.padding', 'box.margin', 'grid.span', 'box.grid'];
+  const table = (box = '') =>
+    itemDocument(`{ type: table, data: { key: rows }, columns: []${box} }`);
+
+  it('has no field for its place, its size and its spacing', () => {
+    const { unmount } = layout({ text: table(), capabilities: OLD });
+    expect(axisFields()).toEqual([]);
+    expect(screen.getByText('Not available in this version.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Spacing' })).toBeNull();
+    unmount();
+    layout({ text: table(), capabilities: [...OLD, 'table.box'] });
+    expect(axisFields()).toEqual(['X', 'Y', 'Width', 'Height']);
+    expect(button('Spacing')).toBeTruthy();
+  });
+
+  it('shows what is set, and × removes it', () => {
+    const box = ', box: { w: 50%, h: [1], padding: 3, margin: { top: 2 } }';
+    layout({ text: table(box), capabilities: OLD });
+    expect(axisFields()).toEqual([]);
+    expect(screen.queryByText('Not available in this version.')).toBeNull();
+    expect(said('Width')).toBe('50%');
+    expect(said('Height')).toBe("This setting has a value that can't be shown or changed here.");
+    press('Clear Width');
+    expect(focused()).toBe(button('Clear Height'));
+    press('Clear Height');
+    // With no field to go to, the focus goes to the `?` of the heading.
+    expect(focused()).toBe(button('Where coordinates start'));
+    press('Spacing');
+    expect(screen.queryByLabelText('Padding: Left')).toBeNull();
+    expect(screen.queryByLabelText('Margin: Left')).toBeNull();
+    expect(screen.getAllByText(NO_EFFECT)).toHaveLength(2);
+    expect(said('Padding')).toBe('3');
+    press('Clear Padding');
+    expect(focused()).toBe(button('Clear Margin'));
+    press('Clear Margin');
+    expect(doc()).toBe(table());
+    expect(screen.queryByRole('button', { name: 'Spacing' })).toBeNull();
+    expect(focused()).toBe(button('Where coordinates start'));
+    press('undo');
+    expect(doc()).toBe(table(', box: { margin: { top: 2 } }'));
+  });
+
+  it('is offered no mode and no span in a grid, where a set span can be removed', () => {
+    const inGrid = (box = '') =>
+      itemDocument(
+        `{ type: container, box: { type: grid, columns: 3 }, items: [ { type: table, data: { key: rows }, columns: []${box} } ] }`,
+      );
+    const path = `${ITEM}.items[0]`;
+    const { unmount } = layout({ text: inGrid(), path, capabilities: OLD });
+    expect(screen.queryByRole('group', { name: 'Placement' })).toBeNull();
+    expect(screen.queryByText('Cell size in the grid')).toBeNull();
+    unmount();
+    layout({ text: inGrid(', box: { columnSpan: 2, rowSpan: 3 }'), path, capabilities: OLD });
+    expect(screen.queryByRole('textbox', { name: 'Cells across' })).toBeNull();
+    expect(said('Cells across')).toBe('2');
+    press('Clear Cells across');
+    expect(focused()).toBe(button('Clear Cells down'));
+    press('Clear Cells down');
+    expect(doc()).toBe(inGrid());
+    expect(focused()).toBe(button('Where coordinates start'));
+  });
+});
+
+describe('a key of the box that the engine does not have', () => {
+  it('is shown while it is set: a margin on an item, beside its padding', () => {
+    const { unmount } = layout({ text: text('margin: 4'), capabilities: ['box.padding'] });
+    press('Spacing');
+    expect(said('Margin')).toBe('4');
+    press('Clear Margin');
+    expect(doc()).toBe(itemDocument('{ type: text, text: a }'));
+    expect(focused()).toBe(button('Spacing'));
+    unmount();
+  });
+
+  it('is shown while it is set: a padding on an item that has nothing to inset', () => {
+    const rect = (padding: string) => itemDocument(`{ type: rect, box: { w: 9${padding} } }`);
+    layout({ text: rect(', padding: { left: 4 }') });
+    press('Spacing');
+    expect(screen.queryByLabelText('Padding: Left')).toBeNull();
+    press('Clear Padding');
+    expect(doc()).toBe(rect(''));
+  });
+
+  it('is shown while it is set: the padding of a card', () => {
+    const card = (box: string) =>
+      itemDocument(`{ type: repeat_flow, data: { key: rows }, item: { items: []${box} } }`);
+    render(<Panel text={card(', box: { padding: 7 }')} path={`${ITEM}.item`} capabilities={[]} />);
+    expect(screen.queryByLabelText('Padding (all sides)')).toBeNull();
+    expect(said('Padding')).toBe('7');
+    press('Clear Padding');
+    expect(doc()).toBe(card(''));
+    expect(focused()?.tagName).toBe('INPUT');
+  });
+
+  it('is shown while it is set: a span of an item in a grid', () => {
+    const cell = (box: string) =>
+      itemDocument(
+        `{ type: container, box: { type: grid, columns: 3 }, items: [ { type: text, text: a${box} } ] }`,
+      );
+    layout({
+      text: cell(', box: { rowSpan: 2 }'),
+      path: `${ITEM}.items[0]`,
+      capabilities: ['box.grid'],
+    });
+    press('Clear Cells down');
+    expect(doc()).toBe(cell(''));
+    expect(focused()).toBe(input('X'));
+  });
+});

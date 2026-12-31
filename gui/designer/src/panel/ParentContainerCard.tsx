@@ -26,6 +26,8 @@ export interface ParentContainerCardProps {
   readonly onHighlight?: (path: string | null) => void;
   /** The engine's capability keys; absent = the bundled engine. */
   readonly capabilities?: readonly string[];
+  /** What takes the focus when the last row of the child's spans goes. */
+  readonly fallbackFocus?: () => HTMLElement | null | undefined;
 }
 
 export function ParentContainerCard({
@@ -36,6 +38,7 @@ export function ParentContainerCard({
   onHighlight,
   capabilities,
   childPath,
+  fallbackFocus,
 }: ParentContainerCardProps) {
   const { t } = useI18n();
   // A repeat cell / card frame is named the way its own form names it.
@@ -75,6 +78,7 @@ export function ParentContainerCard({
           path={childPath}
           parent={layout}
           capabilities={capabilities}
+          fallbackFocus={fallbackFocus}
         />
       )}
     </>

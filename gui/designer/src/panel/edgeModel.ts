@@ -18,6 +18,10 @@ import { isRecord } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 
 export type EdgeKey = 'padding' | 'margin';
+
+/** The two in the order of their fields. */
+export const EDGE_KEYS: readonly EdgeKey[] = ['padding', 'margin'];
+
 export type EdgeSide = 'top' | 'right' | 'bottom' | 'left';
 
 /** The four sides in wire order. */

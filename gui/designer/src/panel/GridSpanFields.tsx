@@ -11,21 +11,26 @@ import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
-import { type BoxTarget, boxTargetAt, removeBoxKeyOp } from './boxTarget';
+import { type BoxTarget, boxTargetAt, removeBoxKeyOp, takesBoxKey } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
 import { boxOf, isFlexItem } from './flexParticipants';
 import { MAX_GRID_TRACKS } from './gridTracks';
-import { hasCapability } from './itemPanelProps';
 import { display } from './itemView';
 import type { ContainerLayout } from './layoutModel';
 import { applyPanelOp } from './model';
+import { NoEffectValues } from './NoEffectValues';
+import { noEffectKeys } from './noEffectValues';
 import { StepperField } from './StepperField';
 import { keyEditOp } from './schema/keyEdit';
 
-/** The engine capability that admits the span keys. */
-export const SPAN_CAPABILITY = 'grid.span';
-
 export type SpanKey = 'columnSpan' | 'rowSpan';
+
+const SPAN_LABELS = {
+  columnSpan: 'panel.layout.span.columns',
+  rowSpan: 'panel.layout.span.rows',
+} as const;
+
+const SPAN_KEYS: readonly SpanKey[] = ['columnSpan', 'rowSpan'];
 
 /** The cells an unset span covers. */
 function defaultSpan(key: SpanKey): number {
@@ -81,76 +86,63 @@ export function spanStepOp(
   return spanOp(box, key, String(Math.max(1, shownSpan(key, current) + dir)), max, current);
 }
 
-export function GridSpanFields({
+/** The span fields where they apply: a child the grid lays out, in a grid
+ * parent, against an engine that reads spans. Against another, a span that is set is
+ * shown to be removed. */
+export function GridSpanSection({
   controller,
   path,
-  child,
-  columns,
+  parent,
+  capabilities,
+  fallbackFocus,
 }: {
   readonly controller: EditorController;
   /** The grid CHILD's path. */
   readonly path: string;
-  /** The child node as authored. */
-  readonly child: unknown;
-  /** The parent grid's column count (the column span's ceiling). */
-  readonly columns: number;
+  /** The direct parent container's layout. */
+  readonly parent: ContainerLayout;
+  readonly capabilities: readonly string[] | undefined;
+  /** What takes the focus when the last span without a field goes. */
+  readonly fallbackFocus?: () => HTMLElement | null | undefined;
 }) {
   const { t } = useI18n();
-  const box = boxOf(child);
-  const target = boxTargetAt(controller.read, path);
-  const field = (key: SpanKey, label: string, max: number) => {
-    const current = box[key];
+  const node = readRecord(controller.read, path);
+  if (parent.mode !== 'grid' || !isFlexItem(node)) {
+    return null;
+  }
+  const own = boxOf(node);
+  const box = boxTargetAt(controller.read, path);
+  const taken = SPAN_KEYS.filter((key) => takesBoxKey(box, key, capabilities));
+  const untaken = noEffectKeys(
+    t,
+    controller.read,
+    box,
+    SPAN_KEYS.filter((key) => !taken.includes(key)),
+  );
+  if (taken.length + untaken.length === 0) {
+    return null;
+  }
+  const field = (key: SpanKey) => {
+    const current = own[key];
+    const max = key === 'columnSpan' ? (parent.columns ?? 1) : MAX_GRID_TRACKS;
     const dispatch = (op: Op | null) => applyPanelOp(controller, op);
     return (
       <StepperField
-        label={label}
+        key={key}
+        label={t(SPAN_LABELS[key])}
         value={display(current)}
         placeholder={String(defaultSpan(key))}
         canStep={spanSteppable(key, current)}
-        onCommit={(raw) => dispatch(spanOp(target, key, raw, max, current))}
-        onStep={(dir) => dispatch(spanStepOp(target, key, dir, max, current))}
+        onCommit={(raw) => dispatch(spanOp(box, key, raw, max, current))}
+        onStep={(dir) => dispatch(spanStepOp(box, key, dir, max, current))}
       />
     );
   };
   return (
     <section className="mt-3">
       <h3 className={SECTION_TITLE}>{t('panel.layout.span')}</h3>
-      <div className="grid grid-cols-2 gap-2">
-        {field('columnSpan', t('panel.layout.span.columns'), columns)}
-        {field('rowSpan', t('panel.layout.span.rows'), MAX_GRID_TRACKS)}
-      </div>
+      <div className="grid grid-cols-2 gap-2">{taken.map(field)}</div>
+      <NoEffectValues controller={controller} values={untaken} fallbackFocus={fallbackFocus} />
     </section>
-  );
-}
-
-/** The span fields where they apply: a child the grid lays out, in a grid
- * parent, against an engine that reads spans — otherwise nothing. */
-export function GridSpanSection({
-  controller,
-  path,
-  parent,
-  capabilities,
-}: {
-  readonly controller: EditorController;
-  readonly path: string;
-  /** The direct parent container's layout. */
-  readonly parent: ContainerLayout;
-  readonly capabilities: readonly string[] | undefined;
-}) {
-  const node = readRecord(controller.read, path);
-  if (
-    parent.mode !== 'grid' ||
-    !isFlexItem(node) ||
-    !hasCapability(capabilities, SPAN_CAPABILITY)
-  ) {
-    return null;
-  }
-  return (
-    <GridSpanFields
-      controller={controller}
-      path={path}
-      child={node}
-      columns={parent.columns ?? 1}
-    />
   );
 }

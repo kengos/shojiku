@@ -7,10 +7,13 @@ import type { RefObject } from 'react';
 import { useI18n } from '../i18n/context';
 import { BoxAxisGrid } from './BoxAxisGrid';
 import { BoxHint, PlacementSegment } from './boxFields';
-import type { BoxTarget } from './boxTarget';
+import { type BoxTarget, takesBox } from './boxTarget';
 import { EllipseAnchorField } from './EllipseAnchorField';
 import { anchorHidesCoords } from './ellipseAnchor';
 import type { ItemPanelProps } from './itemPanelProps';
+import { BOX_AXES } from './itemView';
+import { NoEffectValues } from './NoEffectValues';
+import { noEffectKeys } from './noEffectValues';
 import { HelpfulHeading } from './panelHelpers';
 import { resolvePlacement } from './placementGeometry';
 import type { Placement } from './placementModel';
@@ -27,6 +30,19 @@ export interface OwnPlacementProps extends ItemPanelProps {
   readonly isContainer: boolean;
   /** The item's direct parent is a container. */
   readonly inContainer: boolean;
+  /** What takes the focus when the last value without a field goes. */
+  readonly fallbackFocus: () => HTMLElement | null | undefined;
+}
+
+/** In place of the fields, for an item the engine takes no box on. */
+function UntakenBox({ controller, box, fallbackFocus }: OwnPlacementProps) {
+  const { t } = useI18n();
+  const values = noEffectKeys(t, controller.read, box, BOX_AXES);
+  return values.length === 0 ? (
+    <p className="m-0 text-sm text-muted">{t('panel.layout.tracks.unsupported')}</p>
+  ) : (
+    <NoEffectValues controller={controller} values={values} fallbackFocus={fallbackFocus} />
+  );
 }
 
 export function OwnPlacement(props: OwnPlacementProps) {
@@ -66,6 +82,14 @@ export function OwnPlacement(props: OwnPlacementProps) {
   const flat = placement.kind === 'plain';
   const resolved = resolvePlacement(geometry ?? null, controller.read, path, placement);
 
+  if (!takesBox(props.box, props.capabilities)) {
+    return (
+      <section ref={props.sectionRef}>
+        {heading}
+        <UntakenBox {...props} />
+      </section>
+    );
+  }
   return (
     <section ref={props.sectionRef}>
       {heading}

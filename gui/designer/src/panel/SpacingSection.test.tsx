@@ -178,10 +178,10 @@ describe('the spacing section', () => {
     expect(screen.getByText(/^Padding is the space between the border/)).not.toBeNull();
   });
 
-  it('has only the one the engine has', () => {
+  it('has a field for only the one the engine has', () => {
     const text = flowDoc('{ type: text, text: hi, box: { padding: 6, margin: 2 } }');
     layout(text, undefined, ['box.margin']);
-    expect(summary()).toBe('Margin 2pt');
+    expect(summary()).toBe('Padding 6pt · Margin 2pt');
     openSection('Spacing');
     expect(screen.queryByLabelText('Padding (all sides)')).toBeNull();
     expect(screen.getByLabelText('Margin (all sides)')).not.toBeNull();

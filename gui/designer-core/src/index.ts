@@ -28,7 +28,7 @@ export {
   styleKeys,
 } from './catalog/style';
 export type { StyleSurface } from './catalog/styleSurface';
-export { styleKeyNeeds, surfaceNeeds, valueNeeds } from './catalog/support';
+export { keyNeeds, styleKeyNeeds, surfaceNeeds, valueNeeds } from './catalog/support';
 export { type CatalogSurface, surfaceFields, surfaceKeys, surfaceShape } from './catalog/surface';
 export { keyUnits } from './catalog/units';
 export {

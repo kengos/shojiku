@@ -9,18 +9,20 @@
 // way back out to the owner sits at the foot, because the tree places the frame
 // between the owner and its fields.
 
+import { useRef } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, PANEL, SECTION_TITLE } from '../ui/chrome';
-import { boxTargetAt } from './boxTarget';
+import { boxTargetAt, takesBoxKey } from './boxTarget';
 import { EdgeFields } from './EdgeFields';
 import { FRAME_PADDING_RULES } from './edgeRules';
 import { FrameLayoutSection } from './FrameLayoutSection';
 import { FrameStyleFields } from './FrameStyleFields';
 import type { Frame } from './frameModel';
 import { ItemIdField } from './ItemIdField';
-import { hasCapability } from './itemPanelProps';
+import { NoEffectValues } from './NoEffectValues';
+import { noEffectKeys } from './noEffectValues';
 
 export interface FrameFormProps {
   readonly controller: EditorController;
@@ -47,8 +49,10 @@ export function FrameForm({
 }: FrameFormProps) {
   const { t } = useI18n();
   const { kind } = frame;
+  const form = useRef<HTMLElement>(null);
+  const box = boxTargetAt(controller.read, path);
   return (
-    <aside className={PANEL} aria-label={t('panel.title')}>
+    <aside ref={form} className={PANEL} aria-label={t('panel.title')}>
       <h3 className={SECTION_TITLE}>{t(`panel.frame.title.${kind}`)}</h3>
       <p className="mt-0 mb-2 text-sm text-muted">{t(`panel.frame.every.${kind}`)}</p>
       {kind === 'columnCell' ? (
@@ -63,14 +67,20 @@ export function FrameForm({
           capabilities={capabilities}
         />
       )}
-      {hasCapability(capabilities, 'box.padding') ? (
+      {takesBoxKey(box, 'padding', capabilities) ? (
         <EdgeFields
           controller={controller}
-          box={boxTargetAt(controller.read, path)}
+          box={box}
           edgeKey="padding"
           rules={FRAME_PADDING_RULES}
         />
-      ) : null}
+      ) : (
+        <NoEffectValues
+          controller={controller}
+          values={noEffectKeys(t, controller.read, box, ['padding'])}
+          fallbackFocus={() => form.current?.querySelector('input')}
+        />
+      )}
       <FrameStyleFields
         controller={controller}
         path={path}
