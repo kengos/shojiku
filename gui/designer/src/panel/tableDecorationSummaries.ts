@@ -8,7 +8,7 @@
 
 import { formatList } from '../i18n/format';
 import { styleOptionLabel, type Wording } from './styleLabels';
-import { ownPart, partsText, type SummaryPart } from './summaryPart';
+import { ownPart, type SummaryPart } from './summaryPart';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
@@ -112,12 +112,6 @@ export function bandTextParts(
     { key: 'textAlign', words: wording(t, 'textAlign', band.textAlign) },
     { key: 'verticalAlign', words: valignPart(i18n, band, verticalAlign) },
   ];
-}
-
-/** The table's own text settings (`table.style`), which it hands every cell. */
-export function textSummary(i18n: SummaryI18n, table: BandView, verticalAlign = false): string {
-  const parts = bandTextParts(i18n, table, verticalAlign);
-  return partsText(i18n, parts);
 }
 
 export function conditionsSummary(i18n: SummaryI18n, count: number): string {

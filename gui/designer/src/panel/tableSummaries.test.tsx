@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { readBorder } from './borderModel';
 import { readGroupsView } from './groupModel';
+import { itemTextSummary } from './itemSectionSummaries';
 import { borderSummary, borderWidthRaw } from './tableBorderSummary';
 import {
   type ClosedTable,
@@ -25,12 +26,7 @@ import {
   lengthText,
   type SummaryI18n,
 } from './tableContentSummaries';
-import {
-  bandSummary,
-  conditionsSummary,
-  styleNamesSummary,
-  textSummary,
-} from './tableDecorationSummaries';
+import { bandSummary, conditionsSummary, styleNamesSummary } from './tableDecorationSummaries';
 import { bandStyleNames, readBand, readTableStyle } from './tableStyleModel';
 
 function i18nFor(locale: string): SummaryI18n {
@@ -293,9 +289,9 @@ describe('decoration-tab summaries', () => {
   });
 
   it('text: the table’s own type face, weight, colour and alignment, or not set', () => {
-    expect(textSummary(en, readBand({}))).toBe('Not set');
+    expect(itemTextSummary(en, readBand({}), '', false)).toBe('Not set');
     expect(
-      textSummary(
+      itemTextSummary(
         en,
         readBand({
           style: {
@@ -306,15 +302,16 @@ describe('decoration-tab summaries', () => {
             textAlign: 'right',
           },
         }),
+        '',
+        false,
       ),
     ).toBe('noto-sans · 9pt · Bold · Text #333333 · Right');
-    expect(textSummary(en, readBand({ style: { fontWeight: '900', textAlign: 'justify' } }))).toBe(
-      '900 · justify',
-    );
+    const odd = readBand({ style: { fontWeight: '900', textAlign: 'justify' } });
+    expect(itemTextSummary(en, odd, '', false)).toBe('900 · justify');
     // The vertical alignment joins only where the engine honours it.
     const valigned = readBand({ style: { textAlign: 'right', verticalAlign: 'bottom' } });
-    expect(textSummary(en, valigned, true)).toBe('Right · Bottom');
-    expect(textSummary(en, valigned)).toBe('Right');
+    expect(itemTextSummary(en, valigned, '', true)).toBe('Right · Bottom');
+    expect(itemTextSummary(en, valigned, '', false)).toBe('Right');
   });
 
   it('conditions: none, or the rule count', () => {

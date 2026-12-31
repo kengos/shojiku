@@ -1780,7 +1780,7 @@ properties」 shape), not the flat tabs every other type gets:
   fill to show), 「文字（表全体）」/"Text (whole table)" (`panel/TableTextSection.tsx`, `table.style`-gated: the
   band controls at the table's OWN `style.*` over `cascadeFor` — what every
   cell inherits — minus the background and the vertical alignment, which the
-  engine ignores on a table's own style; summary `textSummary`), the
+  engine ignores on a table's own style; summary `itemTextSummary`), the
   typesetting section (`table.typesetting`, `TypesettingSection` — the six keys
   every cell inherits), 「Border」 (`style.border`; the `BorderEditor` with `isTable`,
   whose own `?` and table note serve the section, so its heading has none),
