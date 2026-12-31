@@ -94,7 +94,7 @@ export function BoxSection(props: ItemPanelProps) {
   // Spacing and size limits, as collapsible sections under the box fields.
   const spacing = (
     <>
-      <SpacingSection {...props} placement={placement} />
+      <SpacingSection {...props} box={box} placement={placement} />
       <SizeLimitsSection
         target={box}
         horizontalOnly={horizontalOnly(view.type, placement)}

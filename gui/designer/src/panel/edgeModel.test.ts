@@ -5,6 +5,7 @@
 
 import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
+import { boxTarget } from './boxTarget';
 import {
   EDGE_SIDES,
   type EdgeRules,
@@ -16,6 +17,7 @@ import {
 import { edgeSideOps, edgeSideStepOps, edgeUniformOps, edgeUniformStepOps } from './edgeOps';
 
 const P = 'sections.body.items[0]';
+const BOX = boxTarget(P, 'text');
 const PADDING: EdgeRules = { negative: false, auto: new Set(), sides: EDGE_SIDES };
 const MARGIN: EdgeRules = { negative: true, auto: new Set(['left', 'right']), sides: EDGE_SIDES };
 const node = (edge: unknown, key = 'padding') => ({ type: 'text', box: { [key]: edge } });
@@ -68,29 +70,31 @@ describe('readEdge', () => {
 describe('edgeSideOps', () => {
   it('edits one side of a map with a leaf op, so the others stay byte-exact', () => {
     const view = readEdge(node({ top: 4, left: '2mm' }), 'padding');
-    expect(edgeSideOps(P, 'padding', view, 'right', '3mm', PADDING)).toEqual([
+    expect(edgeSideOps(BOX, 'padding', view, 'right', '3mm', PADDING)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'padding', 'right'], value: '3mm' },
     ]);
-    expect(edgeSideOps(P, 'padding', view, 'top', ' 5 ', PADDING)).toEqual([
+    expect(edgeSideOps(BOX, 'padding', view, 'top', ' 5 ', PADDING)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'padding', 'top'], value: 5 },
     ]);
   });
 
   it('expands the all-sides number into a map, keeping its value on the other sides', () => {
-    expect(edgeSideOps(P, 'padding', readEdge(node(6), 'padding'), 'top', '10', PADDING)).toEqual([
-      {
-        op: 'putValue',
-        path: P,
-        keys: ['box', 'padding'],
-        value: { top: 10, right: 6, bottom: 6, left: 6 },
-      },
-    ]);
+    expect(edgeSideOps(BOX, 'padding', readEdge(node(6), 'padding'), 'top', '10', PADDING)).toEqual(
+      [
+        {
+          op: 'putValue',
+          path: P,
+          keys: ['box', 'padding'],
+          value: { top: 10, right: 6, bottom: 6, left: 6 },
+        },
+      ],
+    );
   });
 
   it('starts a one-side map from unset (the other sides already mean 0)', () => {
     for (const edge of [undefined, '4mm']) {
       const view = readEdge(edge === undefined ? { type: 'text' } : node(edge), 'padding');
-      expect(edgeSideOps(P, 'padding', view, 'left', '5%', PADDING)).toEqual([
+      expect(edgeSideOps(BOX, 'padding', view, 'left', '5%', PADDING)).toEqual([
         { op: 'putValue', path: P, keys: ['box', 'padding'], value: { left: '5%' } },
       ]);
     }
@@ -99,53 +103,55 @@ describe('edgeSideOps', () => {
   it('keeps the comment of a null padding', () => {
     const editor = Editor.create('t:\n  box:\n    padding: ~ # c\n    w: 9\n');
     const view = readEdge(editor.read('t'), 'padding');
-    const ops = edgeSideOps('t', 'padding', view, 'top', '4', PADDING) as Op[];
+    const ops = edgeSideOps(boxTarget('t', 'text'), 'padding', view, 'top', '4', PADDING) as Op[];
     expect(editor.applyAll(ops).ok).toBe(true);
     expect(editor.text()).toBe('t:\n  box:\n    padding:\n      # c\n      top: 4\n    w: 9\n');
   });
 
   it('clears one side, and the whole key with the last one', () => {
     const two = readEdge(node({ top: 4, left: 2 }), 'padding');
-    expect(edgeSideOps(P, 'padding', two, 'top', '', PADDING)).toEqual([
+    expect(edgeSideOps(BOX, 'padding', two, 'top', '', PADDING)).toEqual([
       { op: 'removeKey', path: P, keys: ['box', 'padding', 'top'] },
     ]);
     const one = readEdge(node({ top: 4 }), 'padding');
-    expect(edgeSideOps(P, 'padding', one, 'top', ' ', PADDING)).toEqual([
+    expect(edgeSideOps(BOX, 'padding', one, 'top', ' ', PADDING)).toEqual([
       { op: 'removeKey', path: P, keys: ['box', 'padding'] },
     ]);
   });
 
   it('clearing a side of the all-sides number keeps it on the other three', () => {
-    expect(edgeSideOps(P, 'padding', readEdge(node(6), 'padding'), 'left', '', PADDING)).toEqual([
+    expect(edgeSideOps(BOX, 'padding', readEdge(node(6), 'padding'), 'left', '', PADDING)).toEqual([
       { op: 'putValue', path: P, keys: ['box', 'padding'], value: { top: 6, right: 6, bottom: 6 } },
     ]);
   });
 
   it('authors nothing for an unchanged entry or a clear of an empty side', () => {
-    expect(edgeSideOps(P, 'padding', readEdge(node(6), 'padding'), 'top', '6', PADDING)).toBeNull();
-    expect(edgeSideOps(P, 'padding', readEdge({}, 'padding'), 'top', '', PADDING)).toBeNull();
+    expect(
+      edgeSideOps(BOX, 'padding', readEdge(node(6), 'padding'), 'top', '6', PADDING),
+    ).toBeNull();
+    expect(edgeSideOps(BOX, 'padding', readEdge({}, 'padding'), 'top', '', PADDING)).toBeNull();
   });
 
   it('refuses a negative padding, a unit the wire lacks, garbage and a hostile length', () => {
     const view = readEdge({}, 'padding');
     for (const bad of ['-3', '-2mm', '5px', 'abc', '1e3', '5 mm', 'auto', '1'.repeat(17)]) {
-      expect(edgeSideOps(P, 'padding', view, 'top', bad, PADDING)).toBeNull();
+      expect(edgeSideOps(BOX, 'padding', view, 'top', bad, PADDING)).toBeNull();
     }
   });
 
   it('lets a margin go negative, and take auto only on the sides that use it', () => {
     const view = readEdge({}, 'margin');
-    expect(edgeSideOps(P, 'margin', view, 'top', '-4', MARGIN)).toEqual([
+    expect(edgeSideOps(BOX, 'margin', view, 'top', '-4', MARGIN)).toEqual([
       { op: 'putValue', path: P, keys: ['box', 'margin'], value: { top: -4 } },
     ]);
-    expect(edgeSideOps(P, 'margin', view, 'left', 'auto', MARGIN)).toEqual([
+    expect(edgeSideOps(BOX, 'margin', view, 'left', 'auto', MARGIN)).toEqual([
       { op: 'putValue', path: P, keys: ['box', 'margin'], value: { left: 'auto' } },
     ]);
-    expect(edgeSideOps(P, 'margin', view, 'top', 'auto', MARGIN)).toBeNull();
+    expect(edgeSideOps(BOX, 'margin', view, 'top', 'auto', MARGIN)).toBeNull();
   });
 
   it('writes a negative zero as 0', () => {
-    expect(edgeSideOps(P, 'margin', readEdge({}, 'margin'), 'top', '-0', MARGIN)).toEqual([
+    expect(edgeSideOps(BOX, 'margin', readEdge({}, 'margin'), 'top', '-0', MARGIN)).toEqual([
       { op: 'putValue', path: P, keys: ['box', 'margin'], value: { top: 0 } },
     ]);
   });
@@ -154,29 +160,29 @@ describe('edgeSideOps', () => {
 describe('edgeUniformOps', () => {
   it('sets one number over any form, and removes on empty', () => {
     const map = readEdge(node({ top: 4 }), 'padding');
-    expect(edgeUniformOps(P, 'padding', map, '8', PADDING)).toEqual([
+    expect(edgeUniformOps(BOX, 'padding', map, '8', PADDING)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'padding'], value: 8 },
     ]);
-    expect(edgeUniformOps(P, 'padding', map, '', PADDING)).toEqual([
+    expect(edgeUniformOps(BOX, 'padding', map, '', PADDING)).toEqual([
       { op: 'removeKey', path: P, keys: ['box', 'padding'] },
     ]);
   });
 
   it('authors nothing unchanged, empty over unset, or outside the grammar', () => {
     const six = readEdge(node(6), 'padding');
-    expect(edgeUniformOps(P, 'padding', six, '6', PADDING)).toBeNull();
-    expect(edgeUniformOps(P, 'padding', readEdge({}, 'padding'), '', PADDING)).toBeNull();
+    expect(edgeUniformOps(BOX, 'padding', six, '6', PADDING)).toBeNull();
+    expect(edgeUniformOps(BOX, 'padding', readEdge({}, 'padding'), '', PADDING)).toBeNull();
     for (const bad of ['4mm', '-1', 'x', '9'.repeat(17)]) {
-      expect(edgeUniformOps(P, 'padding', six, bad, PADDING)).toBeNull();
+      expect(edgeUniformOps(BOX, 'padding', six, bad, PADDING)).toBeNull();
     }
   });
 
   it('takes a signed margin, and a negative zero as 0', () => {
     const view = readEdge({}, 'margin');
-    expect(edgeUniformOps(P, 'margin', view, '-5', MARGIN)).toEqual([
+    expect(edgeUniformOps(BOX, 'margin', view, '-5', MARGIN)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'margin'], value: -5 },
     ]);
-    expect(edgeUniformOps(P, 'margin', view, '-0', MARGIN)).toEqual([
+    expect(edgeUniformOps(BOX, 'margin', view, '-0', MARGIN)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'margin'], value: 0 },
     ]);
   });
@@ -212,15 +218,17 @@ describe('stepping', () => {
 
   it('steps a side and the all-sides value through the commit rules', () => {
     const view = readEdge(node({ top: 4 }), 'padding');
-    expect(edgeSideStepOps(P, 'padding', view, 'top', 1, PADDING)).toEqual([
+    expect(edgeSideStepOps(BOX, 'padding', view, 'top', 1, PADDING)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'padding', 'top'], value: 5 },
     ]);
-    expect(edgeSideStepOps(P, 'padding', view, 'right', -1, PADDING)).toBeNull();
+    expect(edgeSideStepOps(BOX, 'padding', view, 'right', -1, PADDING)).toBeNull();
     const six = readEdge(node(6), 'padding');
-    expect(edgeUniformStepOps(P, 'padding', six, 1, PADDING)).toEqual([
+    expect(edgeUniformStepOps(BOX, 'padding', six, 1, PADDING)).toEqual([
       { op: 'setScalar', path: P, keys: ['box', 'padding'], value: 7 },
     ]);
-    expect(edgeUniformStepOps(P, 'padding', readEdge(node(0), 'padding'), -1, PADDING)).toBeNull();
+    expect(
+      edgeUniformStepOps(BOX, 'padding', readEdge(node(0), 'padding'), -1, PADDING),
+    ).toBeNull();
   });
 
   it('stops a padding at 0 and lets a margin go below it', () => {

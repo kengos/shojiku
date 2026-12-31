@@ -18,8 +18,10 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { itemsOf } from '../tree/itemsPath';
 import { readRecord } from '../wire/record';
+import { type BoxTarget, removeBoxKeyOp } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
 import { lengthOp } from './model';
+import { keyEditOp } from './schema/keyEdit';
 
 /** Ingress caps: never author a value the engine would warn on or discard
  * (`invalid_flex_grow`, negative gaps read as 0) — and cap magnitudes so a
@@ -93,16 +95,15 @@ export function gapStepOp(
  * `[0, MAX_FLEX_GROW]` authors it; negative / non-finite / over-cap input
  * dispatches nothing — the engine warns `invalid_flex_grow` on what it would
  * degrade, so it is never authored. */
-export function ratioOp(childPath: string, raw: string): Op | null {
-  const keys = ['box', 'flexGrow'];
+export function ratioOp(box: BoxTarget, raw: string): Op | null {
   if (raw.trim() === '') {
-    return { op: 'removeKey', path: childPath, keys };
+    return removeBoxKeyOp(box, 'flexGrow');
   }
   const value = Number(raw);
   if (!Number.isFinite(value) || value < 0 || value > MAX_FLEX_GROW) {
     return null;
   }
-  return { op: 'setScalar', path: childPath, keys, value };
+  return keyEditOp(box, { keys: ['flexGrow'], value });
 }
 
 /** The add-slot edit: ONE `insertItem` appending a placeholder text child

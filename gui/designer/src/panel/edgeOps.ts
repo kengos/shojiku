@@ -6,6 +6,7 @@
 // owner ignores it, a unit the engine lacks — is refused (`null`).
 
 import type { Op } from '@shojiku/designer-core';
+import { type BoxTarget, removeBoxKeyOp } from './boxTarget';
 import {
   EDGE_SIDES,
   type EdgeKey,
@@ -45,7 +46,7 @@ function sideValue(text: string, side: EdgeSide, rules: EdgeRules): number | str
  * sides left unset — which the wire reads as 0, the value they already had.
  * Clearing the last authored side removes the key. `null` = no edit. */
 export function edgeSideOps(
-  path: string,
+  box: BoxTarget,
   key: EdgeKey,
   view: EdgeView,
   side: EdgeSide,
@@ -56,13 +57,12 @@ export function edgeSideOps(
   if (text === view.sides[side]) {
     return null;
   }
-  const keys = ['box', key];
+  const { path } = box;
+  const keys = [...box.base, key];
   if (text === '') {
     const rest = EDGE_SIDES.filter((other) => other !== side && view.sides[other] !== '');
     if (view.mode === 'perSide') {
-      return rest.length === 0
-        ? [{ op: 'removeKey', path, keys }]
-        : [{ op: 'removeKey', path, keys: [...keys, side] }];
+      return rest.length === 0 ? [removeBoxKeyOp(box, key)] : [removeBoxKeyOp(box, key, side)];
     }
     // The all-sides number loses one side: the other three keep it.
     return [
@@ -95,16 +95,17 @@ export function edgeSideOps(
 /** The ops for the all-sides field: a bare numeral (signed for a margin) sets
  * the key to one number, replacing whatever form it had; empty removes it. */
 export function edgeUniformOps(
-  path: string,
+  box: BoxTarget,
   key: EdgeKey,
   view: EdgeView,
   entry: string,
   rules: EdgeRules,
 ): Op[] | null {
   const text = entry.trim();
-  const keys = ['box', key];
+  const { path } = box;
+  const keys = [...box.base, key];
   if (text === '') {
-    return view.mode === 'none' ? null : [{ op: 'removeKey', path, keys }];
+    return view.mode === 'none' ? null : [removeBoxKeyOp(box, key)];
   }
   if (text === view.uniform || text.length > MAX_EDGE_CHARS || !NUMERAL.test(text)) {
     return null;
@@ -118,7 +119,7 @@ export function edgeUniformOps(
 
 /** One ▲▼ click on a side: the stepped entry through the same commit rules. */
 export function edgeSideStepOps(
-  path: string,
+  box: BoxTarget,
   key: EdgeKey,
   view: EdgeView,
   side: EdgeSide,
@@ -126,17 +127,17 @@ export function edgeSideStepOps(
   rules: EdgeRules,
 ): Op[] | null {
   const next = steppedEdge(view.sides[side] || unsetSide(key, view, side), dir, rules);
-  return next === null ? null : edgeSideOps(path, key, view, side, next, rules);
+  return next === null ? null : edgeSideOps(box, key, view, side, next, rules);
 }
 
 /** One ▲▼ click on the all-sides field. */
 export function edgeUniformStepOps(
-  path: string,
+  box: BoxTarget,
   key: EdgeKey,
   view: EdgeView,
   dir: number,
   rules: EdgeRules,
 ): Op[] | null {
   const next = steppedEdge(view.uniform || unsetEdge(key), dir, rules);
-  return next === null ? null : edgeUniformOps(path, key, view, next, rules);
+  return next === null ? null : edgeUniformOps(box, key, view, next, rules);
 }

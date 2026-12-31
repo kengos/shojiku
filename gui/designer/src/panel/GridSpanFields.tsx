@@ -11,6 +11,7 @@ import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
+import { type BoxTarget, boxTargetAt, removeBoxKeyOp } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
 import { boxOf, isFlexItem } from './flexParticipants';
 import { MAX_GRID_TRACKS } from './gridTracks';
@@ -19,6 +20,7 @@ import { display } from './itemView';
 import type { ContainerLayout } from './layoutModel';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
+import { keyEditOp } from './schema/keyEdit';
 
 /** The engine capability that admits the span keys. */
 export const SPAN_CAPABILITY = 'grid.span';
@@ -35,7 +37,7 @@ function defaultSpan(key: SpanKey): number {
  * nothing would change (the value is already there, or the default with no key)
  * or the text is not a whole number of at least 1. `''` means the default. */
 export function spanOp(
-  path: string,
+  box: BoxTarget,
   key: SpanKey,
   raw: string,
   max: number,
@@ -43,7 +45,6 @@ export function spanOp(
   current: unknown,
 ): Op | null {
   const present = current !== undefined;
-  const keys = ['box', key];
   const text = raw.trim();
   const n = text === '' ? defaultSpan(key) : Number(text);
   if (!Number.isInteger(n) || n < 1) {
@@ -51,9 +52,9 @@ export function spanOp(
   }
   const value = Math.min(max, n);
   if (value === defaultSpan(key)) {
-    return present ? { op: 'removeKey', path, keys } : null;
+    return present ? removeBoxKeyOp(box, key) : null;
   }
-  return value === current ? null : { op: 'setScalar', path, keys, value };
+  return value === current ? null : keyEditOp(box, { keys: [key], value });
 }
 
 /** The cells the ▲▼ start from: the authored count, or the default an unset key
@@ -70,14 +71,14 @@ export function spanSteppable(key: SpanKey, current: unknown): boolean {
 
 /** One ▲▼ click on a span, never below one cell. */
 export function spanStepOp(
-  path: string,
+  box: BoxTarget,
   key: SpanKey,
   dir: number,
   max: number,
   /** The authored value (`undefined` = no key). */
   current: unknown,
 ): Op | null {
-  return spanOp(path, key, String(Math.max(1, shownSpan(key, current) + dir)), max, current);
+  return spanOp(box, key, String(Math.max(1, shownSpan(key, current) + dir)), max, current);
 }
 
 export function GridSpanFields({
@@ -96,6 +97,7 @@ export function GridSpanFields({
 }) {
   const { t } = useI18n();
   const box = boxOf(child);
+  const target = boxTargetAt(controller.read, path);
   const field = (key: SpanKey, label: string, max: number) => {
     const current = box[key];
     const dispatch = (op: Op | null) => applyPanelOp(controller, op);
@@ -105,8 +107,8 @@ export function GridSpanFields({
         value={display(current)}
         placeholder={String(defaultSpan(key))}
         canStep={spanSteppable(key, current)}
-        onCommit={(raw) => dispatch(spanOp(path, key, raw, max, current))}
-        onStep={(dir) => dispatch(spanStepOp(path, key, dir, max, current))}
+        onCommit={(raw) => dispatch(spanOp(target, key, raw, max, current))}
+        onStep={(dir) => dispatch(spanStepOp(target, key, dir, max, current))}
       />
     );
   };

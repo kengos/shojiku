@@ -59,7 +59,7 @@ import { toAbsoluteOps } from '../panel/bodyModel';
 import { regionOps } from '../panel/bodyRegion';
 import { readBorder } from '../panel/borderModel';
 import { edgeOps, presetOps } from '../panel/borderOps';
-import { boxTarget } from '../panel/boxTarget';
+import { boxTarget, boxTargetAt } from '../panel/boxTarget';
 import { kindSwitchOps } from '../panel/columnKindOps';
 import { switchContentOps } from '../panel/contentSwitch';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
@@ -795,7 +795,7 @@ describe('editor edit -> engine re-render (receipt-us)', () => {
     const gap = gapOp(containerPath, '12');
     expect(gap).not.toBeNull();
     expect(editor.apply(gap as NonNullable<typeof gap>).ok).toBe(true);
-    const ratio = ratioOp(`${containerPath}.items[0]`, '2');
+    const ratio = ratioOp(boxTarget(`${containerPath}.items[0]`, 'text'), '2');
     expect(ratio).not.toBeNull();
     expect(editor.apply(ratio as NonNullable<typeof ratio>).ok).toBe(true);
     expect(containerLayoutFor(readFn, containerPath)).toMatchObject({
@@ -964,10 +964,10 @@ describe('editor edit -> engine re-render (receipt-us)', () => {
 
     // A span over two columns: the cell is both tracks plus the gap between.
     const spanned = rect(boxes, cell(1)).w + 10 + rect(boxes, cell(2)).w;
-    apply([spanOp(cell(1), 'columnSpan', '2', 3, undefined) as Op]);
+    apply([spanOp(boxTarget(cell(1), 'text'), 'columnSpan', '2', 3, undefined) as Op]);
     boxes = await render();
     expect(rect(boxes, cell(1)).w).toBeCloseTo(spanned, 0);
-    apply([spanOp(cell(1), 'columnSpan', '1', 3, 2) as Op]);
+    apply([spanOp(boxTarget(cell(1), 'text'), 'columnSpan', '1', 3, 2) as Op]);
 
     // Down, then across: the second cell goes under the first.
     apply([gridFillOrderOp(path, 'column')]);
@@ -3052,7 +3052,7 @@ describe('iterable scaffolds against the real engine', () => {
       const field = `${frame}.items[0]`;
       const x = (boxes: typeof before) => boxes.find((box) => box.path === field)?.border.x;
       const ops = edgeUniformOps(
-        frame,
+        boxTargetAt((p) => editor.read(p), frame),
         'padding',
         readEdge(editor.read(frame), 'padding'),
         '20',
@@ -3126,7 +3126,7 @@ describe('iterable scaffolds against the real engine', () => {
     const before = outcome.inspect?.boxes.pages.flat() ?? [];
     const x = (boxes: typeof before) => boxes.find((box) => box.path === field)?.border.x;
     const ops = edgeUniformOps(
-      frame,
+      boxTargetAt((p) => editor.read(p), frame),
       'padding',
       readEdge(editor.read(frame), 'padding'),
       '13',
@@ -4283,7 +4283,7 @@ describe('text and box style edits against the real engine', () => {
     const before = await draw(textItem);
     const text = edit(textItem, (editor) => [
       ...(edgeSideOps(
-        P,
+        boxTarget(P, 'text'),
         'padding',
         readEdge(editor.read(P), 'padding'),
         'left',
@@ -4309,7 +4309,7 @@ describe('text and box style edits against the real engine', () => {
       );
     const step1 = edit(textItem, (editor) => [
       ...(edgeSideOps(
-        P,
+        boxTarget(P, 'text'),
         'margin',
         readEdge(editor.read(P), 'margin'),
         'left',
@@ -4319,7 +4319,7 @@ describe('text and box style edits against the real engine', () => {
     ]);
     const text = edit(step1, (editor) => [
       ...(edgeSideOps(
-        P,
+        boxTarget(P, 'text'),
         'margin',
         readEdge(editor.read(P), 'margin'),
         'right',

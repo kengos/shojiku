@@ -117,3 +117,48 @@ describe('a card', () => {
     expect(doc()).toBe(card(''));
   });
 });
+
+// The engine refuses a rectangle without its `box`, so clearing the last key of one
+// leaves the box empty. Another item loses the empty box.
+describe.each([
+  ['rect', ', box: {}'],
+  ['text', ''],
+])('the last key of the box of a %s', (kind, left) => {
+  const inOwner = (owner: string, rest: string) =>
+    itemDocument(
+      `{ type: container, box: { ${owner} }, items: [ { type: ${kind}, id: a${rest} } ] }`,
+    );
+  const cleared = (owner: string, box: string, clear: () => void, path = `${ITEM}.items[0]`) => {
+    const drawn = layout({ text: inOwner(owner, `, box: { ${box} }`), path });
+    clear();
+    expect(doc()).toBe(inOwner(owner, left));
+    press('undo');
+    expect(doc()).toBe(inOwner(owner, `, box: { ${box} }`));
+    drawn.unmount();
+  };
+
+  it('goes from the fields of the item', () => {
+    const auto = () => fireEvent.click(screen.getByRole('radio', { name: 'Auto' }));
+    const margin = (label: string) => () => {
+      press('Spacing');
+      fireEvent.blur(screen.getByLabelText(label), { target: { value: '' } });
+    };
+    cleared('direction: row', 'w: 7', () => type('Width', ''));
+    cleared('direction: row', 'h: 7', () => type('Height', ''));
+    cleared('direction: row', 'x: 7', auto);
+    cleared('direction: row', 'x: 7, y: 8', auto);
+    cleared('direction: row', 'margin: 7', margin('Margin (all sides)'));
+    cleared('direction: row', 'margin: { left: 7 }', margin('Margin: Left'));
+    cleared('type: grid, columns: 3', 'columnSpan: 2', () => type('Cells across', ''));
+  });
+
+  it('goes from the fields of its container', () => {
+    cleared('direction: row', 'flexGrow: 2', () => type('Ratio 1', ''), ITEM);
+    cleared(
+      'direction: row',
+      'flexBasis: 0',
+      () => fireEvent.click(screen.getByRole('checkbox')),
+      ITEM,
+    );
+  });
+});

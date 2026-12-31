@@ -17,6 +17,7 @@ import { isRelativeLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { formatList } from '../i18n/format';
+import type { BoxTarget } from './boxTarget';
 import {
   EDGE_SIDES,
   type EdgeKey,
@@ -34,21 +35,22 @@ import { StepperField } from './StepperField';
 
 export interface EdgeFieldsProps {
   readonly controller: EditorController;
-  readonly path: string;
+  /** The box of the item or the frame. */
+  readonly box: BoxTarget;
   readonly edgeKey: EdgeKey;
   readonly rules: EdgeRules;
 }
 
-export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps) {
+export function EdgeFields({ controller, box, edgeKey, rules }: EdgeFieldsProps) {
   const { t, locale } = useI18n();
-  const view = readEdge(controller.read(path), edgeKey);
+  const view = readEdge(controller.read(box.path), edgeKey);
   const dispatch = (ops: Op[] | null): void => {
     if (ops !== null) {
       controller.applyAll(ops);
     }
   };
   const commitSide = (side: EdgeSide, entry: string) =>
-    dispatch(edgeSideOps(path, edgeKey, view, side, entry, rules));
+    dispatch(edgeSideOps(box, edgeKey, view, side, entry, rules));
   const side = (s: EdgeSide) => {
     const value = view.sides[s];
     const sideLabel = t('panel.edge.side', {
@@ -82,7 +84,7 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
         canStep={edgeSteppable(value)}
         stepHint={isRelativeLength(value) ? t('stepper.relativeUnit') : undefined}
         onCommit={(entry) => commitSide(s, entry)}
-        onStep={(dir) => dispatch(edgeSideStepOps(path, edgeKey, view, s, dir, rules))}
+        onStep={(dir) => dispatch(edgeSideStepOps(box, edgeKey, view, s, dir, rules))}
       />
     );
   };
@@ -101,8 +103,8 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
           unit="pt"
           canStep={uniformSteppable(view)}
           inputMode="decimal"
-          onCommit={(entry) => dispatch(edgeUniformOps(path, edgeKey, view, entry, rules))}
-          onStep={(dir) => dispatch(edgeUniformStepOps(path, edgeKey, view, dir, rules))}
+          onCommit={(entry) => dispatch(edgeUniformOps(box, edgeKey, view, entry, rules))}
+          onStep={(dir) => dispatch(edgeUniformStepOps(box, edgeKey, view, dir, rules))}
         />
       ) : null}
       <div className="grid grid-cols-2 gap-2">{rules.sides.map(side)}</div>

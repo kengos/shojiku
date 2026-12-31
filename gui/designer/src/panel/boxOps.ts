@@ -25,7 +25,8 @@ export function boxAxisSteppable(shown: string): boolean {
 /** A typed box axis; empty removes the key, and one the engine cannot read or would
  * ignore is `null`. */
 export function boxAxisOp(box: BoxTarget, axis: BoxAxis, raw: string): Op | null {
-  return keyLengthOp(box.path, box.base, { shape: surfaceShape(box.surface), key: axis }, raw);
+  const key = { shape: surfaceShape(box.surface), key: axis };
+  return keyLengthOp(box.path, box.base, key, raw, box.required);
 }
 
 /** One ▲▼ click on a box axis, from the value the field shows: the authored one,

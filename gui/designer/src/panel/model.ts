@@ -13,7 +13,7 @@ import { plainNumeral, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { boundedStart } from './schema/boundedStep';
 import { inBounds, lengthEntry } from './schema/entries';
-import { fieldEditOp } from './schema/fieldEdit';
+import { keyEditOp } from './schema/keyEdit';
 
 /** A number-or-unit-string value: a bare number is authored as a number (so the
  * round-trip form is preserved), anything else (`"50%"`, `"8mm"`) as a string. */
@@ -43,15 +43,17 @@ export interface CatalogKey {
 
 /** A typed length held to the range and the units the key catalog states for
  * the key; `null` for one it refuses. An empty value clears the key. `base` is
- * where the map with the key sits under `path`. */
+ * where the map with the key sits under `path`; a `required` one stays when its last
+ * key goes (`keyEditOp`). */
 export function keyLengthOp(
   path: string,
   base: readonly string[],
   { shape, key }: CatalogKey,
   raw: string,
+  required?: boolean,
 ): Op | null {
   const value = lengthEntry(raw, keyBounds(shape, key), keyUnits(shape, key));
-  return value === null ? null : fieldEditOp(path, base, { keys: [key], value });
+  return value === null ? null : keyEditOp({ path, base, required }, { keys: [key], value });
 }
 
 /** A strict-number field edit (e.g. lineHeight): empty clears; a non-finite

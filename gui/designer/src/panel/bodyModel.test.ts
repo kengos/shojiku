@@ -227,7 +227,7 @@ describe('toFlowOps', () => {
     ]);
   });
 
-  it('keeps the order of children at the same position, and a required box whole', () => {
+  it('keeps the order of children at the same position, and the box a rectangle needs', () => {
     const ops = toFlowOps(
       placedBody([
         { type: 'rect', box: { y: 5 } },
@@ -242,8 +242,18 @@ describe('toFlowOps', () => {
         keys: ['box'],
         value: { x: 0, y: 5, w: '100%', h: 786.89 },
       },
-      { op: 'removeKey', path: item(1), keys: ['box', 'y'] },
+      { op: 'removeKey', path: `${item(0)}.box`, keys: ['y'] },
+      { op: 'removeKey', path: `${item(1)}.box`, keys: ['y'] },
     ]);
+  });
+
+  it('leaves no y on a rectangle that moves and has nothing else in its box', () => {
+    const editor = Editor.create(
+      'sections:\n  body:\n    type: absolute\n    items:\n      - { type: rect, box: { y: 9 } }\n      - { type: text, text: a, box: { y: 5 } }\n',
+    );
+    expect(editor.applyAll(toFlowOps((p) => editor.read(p)) as Op[]).ok).toBe(true);
+    expect(editor.read(item(0))).toEqual({ type: 'text', text: 'a' });
+    expect(editor.read(item(1))).toEqual({ type: 'rect', box: {} });
   });
 
   it('keeps the topmost item where it was: a region from its y to above the footer', () => {

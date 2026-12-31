@@ -13,6 +13,7 @@ import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, PANEL, SECTION_TITLE } from '../ui/chrome';
+import { boxTargetAt } from './boxTarget';
 import { EdgeFields } from './EdgeFields';
 import { FRAME_PADDING_RULES } from './edgeRules';
 import { FrameLayoutSection } from './FrameLayoutSection';
@@ -65,7 +66,7 @@ export function FrameForm({
       {hasCapability(capabilities, 'box.padding') ? (
         <EdgeFields
           controller={controller}
-          path={path}
+          box={boxTargetAt(controller.read, path)}
           edgeKey="padding"
           rules={FRAME_PADDING_RULES}
         />

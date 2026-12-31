@@ -3,6 +3,7 @@
 // `edgeRules`) and behind the engine's own capability keys.
 
 import { useI18n } from '../i18n/context';
+import type { BoxTarget } from './boxTarget';
 import { EdgeFields } from './EdgeFields';
 import { type EdgeView, readEdge } from './edgeModel';
 import { edgeRules, horizontalOnly } from './edgeRules';
@@ -12,7 +13,11 @@ import type { Placement } from './placementModel';
 import { paddingOffered } from './styleSurfaces';
 import { joinParts, lengthText } from './tableContentSummaries';
 
-type Props = ItemPanelProps & { readonly placement: Placement };
+type Props = ItemPanelProps & {
+  readonly placement: Placement;
+  /** The box of the item. */
+  readonly box: BoxTarget;
+};
 
 /** What an edge value says while its section is closed: one length, or `''`
  * when it is unset or differs per side. */
@@ -23,7 +28,7 @@ function edgeText(view: EdgeView): string {
 export function SpacingSection(props: Props) {
   const i18n = useI18n();
   const { t } = i18n;
-  const { controller, path, view, capabilities, placement } = props;
+  const { controller, path, view, capabilities, placement, box } = props;
   const node = controller.read(path);
   const hOnly = horizontalOnly(view.type, placement);
   const padding = paddingOffered(view.type, capabilities);
@@ -49,7 +54,7 @@ export function SpacingSection(props: Props) {
       {padding ? (
         <EdgeFields
           controller={controller}
-          path={path}
+          box={box}
           edgeKey="padding"
           rules={edgeRules('padding', view.type, placement)}
         />
@@ -57,7 +62,7 @@ export function SpacingSection(props: Props) {
       {margin ? (
         <EdgeFields
           controller={controller}
-          path={path}
+          box={box}
           edgeKey="margin"
           rules={edgeRules('margin', view.type, placement)}
         />

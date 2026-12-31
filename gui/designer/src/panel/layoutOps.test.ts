@@ -1,5 +1,6 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
+import { boxTarget } from './boxTarget';
 import {
   addSlotOp,
   alignItemsOp,
@@ -108,28 +109,29 @@ describe('op builders', () => {
 
   it('ratioOp authors a finite weight, clears on empty, refuses hostile numbers', () => {
     const CHILD = `${PATH}.items[0]`;
-    expect(ratioOp(CHILD, '2')).toEqual({
+    const CHILD_BOX = boxTarget(CHILD, 'text');
+    expect(ratioOp(CHILD_BOX, '2')).toEqual({
       op: 'setScalar',
       path: CHILD,
       keys: ['box', 'flexGrow'],
       value: 2,
     });
-    expect(ratioOp(CHILD, '0')).toEqual({
+    expect(ratioOp(CHILD_BOX, '0')).toEqual({
       op: 'setScalar',
       path: CHILD,
       keys: ['box', 'flexGrow'],
       value: 0,
     });
-    expect(ratioOp(CHILD, '')).toEqual({
+    expect(ratioOp(CHILD_BOX, '')).toEqual({
       op: 'removeKey',
       path: CHILD,
       keys: ['box', 'flexGrow'],
     });
-    expect(ratioOp(CHILD, '-1')).toBeNull();
-    expect(ratioOp(CHILD, 'NaN')).toBeNull();
-    expect(ratioOp(CHILD, 'Infinity')).toBeNull();
-    expect(ratioOp(CHILD, '1e300')).toBeNull();
-    expect(ratioOp(CHILD, String(MAX_FLEX_GROW + 1))).toBeNull();
+    expect(ratioOp(CHILD_BOX, '-1')).toBeNull();
+    expect(ratioOp(CHILD_BOX, 'NaN')).toBeNull();
+    expect(ratioOp(CHILD_BOX, 'Infinity')).toBeNull();
+    expect(ratioOp(CHILD_BOX, '1e300')).toBeNull();
+    expect(ratioOp(CHILD_BOX, String(MAX_FLEX_GROW + 1))).toBeNull();
   });
 
   it('addSlotOp appends a placeholder text child at the current length', () => {

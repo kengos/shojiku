@@ -6,7 +6,11 @@ import type { Op } from '@shojiku/designer-core';
 import { type FieldEdit, fieldEditOp } from './fieldEdit';
 import type { KeyTarget } from './keyTarget';
 
-export function keyEditOp({ path, base, required }: KeyTarget, edit: FieldEdit): Op {
+/** Where an object is, and whether the document needs it: a `KeyTarget` as far as an
+ * edit of one asks. */
+type EditedObject = Pick<KeyTarget, 'path' | 'base' | 'required'>;
+
+export function keyEditOp({ path, base, required }: EditedObject, edit: FieldEdit): Op {
   // A removal takes the emptied maps its keys name, never the one its path names.
   return required && edit.value === undefined
     ? fieldEditOp([path, ...base].join('.'), [], edit)

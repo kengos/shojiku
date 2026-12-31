@@ -23,6 +23,7 @@ import { IconLayoutColumn, IconLayoutGrid, IconLayoutRow, IconPlus } from '../ui
 import { Segmented } from '../ui/Segmented';
 import { AlignRow } from './AlignRow';
 import { BASIS_CAPABILITY, BasisCheck } from './BasisCheck';
+import { boxTargetAt } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
 import { GridSection } from './GridSection';
 import { hasCapability } from './itemPanelProps';
@@ -156,7 +157,9 @@ export function LayoutSection(props: LayoutSectionProps) {
         <RatioRow
           axis={layout.mode === 'row' ? 'row' : 'column'}
           slots={splitSlots}
-          onCommit={(childPath, raw) => dispatch(ratioOp(childPath, raw))}
+          onCommit={(childPath, raw) =>
+            dispatch(ratioOp(boxTargetAt(controller.read, childPath), raw))
+          }
         />
       ) : null}
       {layout.mode === 'row' &&

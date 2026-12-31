@@ -18,10 +18,10 @@
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
 import { itemsOf } from '../tree/itemsPath';
 import { record } from '../wire/record';
+import { boxTarget, boxTargetAt, removeBoxKeyOp } from './boxTarget';
 import { type ContainerNode, readContainerNode } from './containerNode';
 import { isFlexItem, trackFor } from './flexParticipants';
 import { MAX_GRID_TRACKS } from './gridTracks';
-import { requiresBox } from './itemView';
 import { inBasisPopulation, type LayoutMode } from './layoutModel';
 import { directionOp } from './layoutOps';
 
@@ -64,19 +64,14 @@ function toGrid(path: string, from: ContainerNode, options: ModeSwitchOptions): 
   return ops;
 }
 
-/** The span keys a child can shed: all it carries, unless dropping them would
- * empty the box of a type whose `box` is required (the op layer prunes an
- * emptied map, and a `rect` with no `box` does not parse) — that child keeps
- * them and the engine warns instead. */
-function droppableSpans(child: unknown): readonly string[] {
+/** The ops that take the spans off the child at `path`. */
+function spanRemovals(path: string, child: unknown): Op[] {
   const node = record(child);
   const box = record(node?.box);
-  if (box === undefined) {
-    return [];
-  }
-  const present = SPAN_KEYS.filter((key) => box[key] !== undefined);
-  const emptied = Object.keys(box).length === present.length;
-  return emptied && requiresBox(String(node?.type)) ? [] : present;
+  const target = boxTarget(path, String(node?.type));
+  return SPAN_KEYS.filter((key) => box?.[key] !== undefined).map((key) =>
+    removeBoxKeyOp(target, key),
+  );
 }
 
 function toFlex(path: string, from: ContainerNode, target: 'row' | 'column'): Op[] {
@@ -93,9 +88,7 @@ function toFlex(path: string, from: ContainerNode, target: 'row' | 'column'): Op
     ops.push({ op: 'setScalar', path, keys: ['box', 'gap'], value: carried });
   }
   from.items.forEach((child, index) => {
-    for (const key of droppableSpans(child)) {
-      ops.push({ op: 'removeKey', path: `${itemsOf(path)}[${index}]`, keys: ['box', key] });
-    }
+    ops.push(...spanRemovals(`${itemsOf(path)}[${index}]`, child));
   });
   return ops;
 }
@@ -144,7 +137,7 @@ export function basisOps(read: ReadFn, path: string, on: boolean): Op[] | null {
     const childPath = `${itemsOf(path)}[${index}]`;
     if (!on) {
       if (box?.flexBasis !== undefined) {
-        ops.push({ op: 'removeKey', path: childPath, keys: ['box', 'flexBasis'] });
+        ops.push(removeBoxKeyOp(boxTargetAt(read, childPath), 'flexBasis'));
       }
       return;
     }

@@ -2,8 +2,9 @@
 // (`KeyTarget`): the `box` of an item, or of a frame that is drawn for each entry of
 // the data, and the region the body flows in.
 
-import { itemKeyFacts, type ReadFn } from '@shojiku/designer-core';
+import { itemKeyFacts, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';
+import { keyEditOp } from './schema/keyEdit';
 import type { KeyTarget } from './schema/keyTarget';
 
 export type BoxTarget = Extract<KeyTarget, { readonly path: string }>;
@@ -27,4 +28,10 @@ export function boxTargetAt(read: ReadFn, path: string): BoxTarget {
 /** The region of the body at `path`. */
 export function regionTarget(path: string): BoxTarget {
   return { surface: { kind: 'shape', shape: 'BoxSpec' }, path, base: ['box'] };
+}
+
+/** The op that removes `keys` from a box. The box goes with its last key, but for one
+ * the engine refuses the item without. */
+export function removeBoxKeyOp(box: BoxTarget, ...keys: readonly string[]): Op {
+  return keyEditOp(box, { keys, value: undefined });
 }

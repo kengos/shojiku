@@ -236,15 +236,12 @@ describe('modeSwitchOps — back to a row or a stack', () => {
     );
   });
 
-  it('drops the children span keys — except where that would empty a required box', () => {
+  it('drops the children span keys, and leaves the box a rectangle needs', () => {
     const ops = modeSwitchOps(
       container({ type: 'grid', columns: 2 }, [
         text({ columnSpan: 2 }),
         text({ rowSpan: 2, columnSpan: 2, w: 40 }),
-        // A rect whose box holds only the span: the op layer would prune the
-        // emptied box, and a rect with no box does not parse — it keeps it.
         { type: 'rect', box: { columnSpan: 2 } },
-        // A rect with a real box sheds the span like anyone else.
         { type: 'rect', box: { w: 10, h: 10, rowSpan: 2 } },
         text(),
         'garbage',
@@ -256,8 +253,20 @@ describe('modeSwitchOps — back to a row or a stack', () => {
       { op: 'removeKey', path: child(0), keys: ['box', 'columnSpan'] },
       { op: 'removeKey', path: child(1), keys: ['box', 'columnSpan'] },
       { op: 'removeKey', path: child(1), keys: ['box', 'rowSpan'] },
-      { op: 'removeKey', path: child(3), keys: ['box', 'rowSpan'] },
+      { op: 'removeKey', path: `${child(2)}.box`, keys: ['columnSpan'] },
+      { op: 'removeKey', path: `${child(3)}.box`, keys: ['rowSpan'] },
     ]);
+  });
+
+  it('leaves no span on a rectangle that has nothing else in its box', () => {
+    const editor = Editor.create(
+      'a:\n  type: container\n  box: { type: grid, columns: 2 }\n  items:\n    - { type: rect, box: { columnSpan: 2, rowSpan: 3 } }\n',
+    );
+    const ops = modeSwitchOps((path) => editor.read(path), 'a', 'row') as Op[];
+    expect(editor.applyAll(ops).ok).toBe(true);
+    expect(editor.read('a.items[0]')).toEqual({ type: 'rect', box: {} });
+    editor.undo();
+    expect(editor.read('a.items[0].box')).toEqual({ columnSpan: 2, rowSpan: 3 });
   });
 
   it('never deletes a child, whatever it switches between', () => {

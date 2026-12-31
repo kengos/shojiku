@@ -15,6 +15,7 @@
 // as a valid op".
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
+import { unpinOps } from '../panel/placementModel';
 import { itemPosition } from '../tree/itemsPath';
 import { isOrInsideSubTemplate } from '../tree/subTemplate';
 import { readRecord, record } from '../wire/record';
@@ -69,28 +70,6 @@ function coordinateOps(
     { key: 'x', base: baseX, target: at.x - left },
     { key: 'y', base: baseY, target: at.y - top },
   ]);
-}
-
-/** The `box` keys a move into an ORDER-placed owner clears.
- *
- * The two owners differ in WHY, and only one of them ignores the keys. In the
- * flow BODY an authored `x`/`y` is the `flowPositioned` dead end — the engine
- * does not read it and the panel has to explain that. A CONTAINER honours it
- * (`layout`'s `absolute_atom`, the escape hatch every pre-flex template
- * uses), so clearing there is a deliberate choice, not a tidy-up: the numbers
- * were measured against a DIFFERENT parent's origin, so keeping them would
- * land the item somewhere the user did not drop it, and "put this inside the
- * container" is a request to let the container place it. Either way it is the
- * one value-destroying edit this move makes, which is why the canvas says so
- * before the release. */
-function clearCoordinateOps(path: string, box: Record<string, unknown>): readonly Op[] {
-  const ops: Op[] = [];
-  for (const key of ['x', 'y'] as const) {
-    if (box[key] !== undefined) {
-      ops.push({ op: 'removeKey', path, keys: ['box', key] });
-    }
-  }
-  return ops;
 }
 
 /** Where the moved item ENDS UP — which is not simply
@@ -152,10 +131,19 @@ export function reparentOps(
     return null;
   }
   const box = record(child.box) ?? {};
+  // Into an ORDER-placed owner, `x` and `y` go. The two owners differ in WHY, and
+  // only one of them ignores the keys. In the flow BODY an authored `x`/`y` is the
+  // `flowPositioned` dead end: the engine does not read it and the panel has to
+  // explain that. A CONTAINER honours it (`layout`'s `absolute_atom`), so clearing
+  // there is a deliberate choice: the numbers were measured against a DIFFERENT
+  // parent's origin, so keeping them would land the item somewhere the user did not
+  // drop it, and "put this inside the container" is a request to let the container
+  // place it. Either way it is the one value-destroying edit this move makes, which
+  // is why the canvas says so before the release.
   const placed =
     target.receiver.placement.axis === null
       ? coordinateOps(fromPath, box, target.at, margin)
-      : clearCoordinateOps(fromPath, box);
+      : unpinOps(read, fromPath);
   if (placed === null) {
     return null;
   }
