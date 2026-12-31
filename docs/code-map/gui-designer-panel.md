@@ -35,7 +35,7 @@ census in either direction: some entries are silent about it, callers outside
 `panel/` are described in the sibling maps, and nothing checks a list or a
 count. Grep `useReseedKey(` when you need the real set. Inputs whose builder authors
 the typed string VERBATIM need none — the value moves with the entry, which is
-why `ComboField`, `contentParts` and `IterableSourceSection` carry no nonce.
+why `ComboField` and `IterableSourceSection` carry no nonce.
 With ONE exception to the commit-on-blur posture itself, the static-text chip
 editor: besides reporting its in-progress edit so the canvas can render it
 before commit (which authors nothing — see `ContentSection` below), it also
@@ -796,7 +796,7 @@ presence is not a text binding.
 ## Panel model + field widgets
 
 - `panel/itemView.ts` — the READ side: `readItemView` → `ItemView`
-  (incl. `dataScope`, `pageFormat`, `hasSrc` — key presence, apart from the
+  (incl. `dataScope`, `hasSrc` — key presence, apart from the
   display `src`), the `display` narrowing,
   `registryNames`, `BOX_AXES`, `imageSourceSummary` (format + KiB — the
   raw `src` never reaches a field). Also the ONE home for the two BOXLESS
@@ -1140,25 +1140,6 @@ presence is not a text binding.
   would delete a key the document meant. The component carries BOTH its
   gates (the item type and `char_grid.markup.aozora`) so `ContentSection`
   grows by an import and a mount.
-- `panel/qrErrorCorrection.ts` + `panel/QrErrorCorrectionField.tsx` — a QR
-  code's `errorCorrection` (an item-ROOT key, never under `style`), on the
-  CONTENT tab under the content it encodes, mounted the same way. Its only
-  gate is the item type: every engine that offers `qr_code` reads the key.
-  A native select: a default row that CLEARS the key, then the four `EcLevel`
-  spellings (picking `medium` writes it, so unset and explicit read apart),
-  then a row for any other value the file carries, marked invalid — a string
-  or a number as itself, any other shape (an empty string, a boolean, a list,
-  a map) as `UNREADABLE_LEVEL` — never the default row, since every released
-  engine refuses each as a whole-document parse error. `errorCorrectionOf`
-  returns `{ shown, present }` so the default row can remove an invalid
-  value (a `~` already shows AS the default, so picking it writes nothing);
-  `errorCorrectionOp` is null for a re-pick and for the default row over no
-  key (a removal there fails on the missing key). The `?` says the level is a MINIMUM (the encoder
-  raises it while the content fits the same code size), so a pick need not
-  change the canvas. A table column of kind `qr_code` has no such key (the
-  engine rejects it as an unknown field and encodes a column QR at
-  `medium`), so the column form offers none; a `qr_code` ITEM inside a
-  column's `cell:` is an ordinary item and gets this field.
 - `panel/pickerModel.ts` — pure binding-picker model: `bindingScopeFor`
   (the enclosing row scope; unparseable → document scope),
   `pickerOptions` (rows with live sample values via `sampleValueFor`,
@@ -1523,13 +1504,15 @@ presence is not a text binding.
   `TextMarkSection.tsx` (each self-gates on `text`, keyed by path) — because `ContentSection` routes by
   early return: an `image` never reaches its bottom, and a `spans` text leaves
   at the spans editor, so a field added INSIDE it would appear for plain `text`
-  and silently not for the other carriers. `ContentSection.tsx` (per-type
+  and silently not for the other carriers. Last on that tab, or above the name on
+  a type without it, come the keys no control edits (`schema/KeyRows.tsx`).
+  `ContentSection.tsx` (per-type
   routing ONLY — the plain-text surface is `contentText.tsx`
   (`TextContentField`), split out when the rich-text route left the router
   carrying more body than routing; the image's surface is `contentImage.tsx`
   (`ImageContent`: the text pair's content-source select, `fixed` ⇄ `data`
   through `imageSourceOps.ts`, then the source's own fields, then the shared
-  `FitField` on BOTH arms — the engine fits a bound image as it fits a fixed
+  `fit` row (`KeyRows`) on BOTH arms — the engine fits a bound image as it fits a fixed
   one — and no format/placeholder on the bound arm, since an image binding
   reads only its key), the page-number surface `contentParts.tsx`, the bound-mode half in `contentBound.tsx`
   (`BoundContent` — the data-key picker plus the two options that ride a
@@ -1693,8 +1676,9 @@ presence is not a text binding.
   `Description`), `ColumnBindingFields`, the
   blank-row placeholder on a BOUND text/QR column (`binding.placeholder`; a
   placeholder without a key would be a binding the engine refuses), and
-  `FitField` on an image column. `panel/FitField.tsx` — the `fit` picker an
-  image item and an image column share: `ui/Select` options naming each
+  `FitField` on an image column. `panel/FitField.tsx` — the `fit` picker,
+  `FitSelect` alone in an image item's row (`schema/composites.tsx`) and
+  `FitField` with its label for an image column: `ui/Select` options naming each
   `ImageFit` mode by its result with a drawn glyph, the default row clearing
   the key, `cover`/`none` where `fitChoices` lists them.
 - `panel/IterableSourceSection.tsx` — `repeat_flow`/`repeat`/`list` source
@@ -1705,14 +1689,10 @@ presence is not a text binding.
   document does not carry as a map), and a kind-specific `footer` after the
   binding — a `repeat_flow`'s `CardGapField.tsx` (its own top-level `gap`, the
   `relativeGapOp` ingress: `%` allowed, a negative 0, garbage
-  refused, empty removes). `listSourceOwnedKeys()` is the list keys its own
-  field edits (`text`, the key the entry-text field writes).
-- `panel/ListMoreSettings.tsx` — under a `list`'s source section (mounted by
-  `ContentSection`): `listedFields({kind:'item', type:'list'},
-  listSourceOwnedKeys())` capability-filtered, `bindings` to
-  `BindingsDisclosure` and the rest (`overflowText`) to a LIVE
-  `SchemaDisclosure` (`unset: 'initial'`, so `+{count}` is the placeholder;
-  a footer note on what the line does; one op per edit at the list).
+  refused, empty removes).
+- `panel/ListBindings.tsx` — under a `list`'s source section (mounted by
+  `ContentSection`): the list's `bindings` to `BindingsDisclosure`, where the
+  engine has the key.
 - `panel/BindingsDisclosure.tsx` — 「差し込みの設定（{n}件）」, n = the
   declarations (existence, kept while open): the intro line, one
   `BindingCard` per declaration, and the add button / `BindingAddForm`. Data
@@ -1865,7 +1845,8 @@ columns, over a pure read model and a pure op module:
 - `panel/TableSettingsSection.tsx` — two section BODIES over one
   `TableSettingsContext` (path, controller, capabilities, `onSelectPath`), the
   context every table-settings body takes: `TableRowsBody` (the row heights
-  above, then cell padding) and `TableEmptyBody` (the empty-data select and the
+  above, then cell padding, then the keys of `row` and of `header` with no
+  control, `schema/KeyRows.tsx`) and `TableEmptyBody` (the empty-data select and the
   merge switch, `table.mergeEmptyCells`). No heading, no `?` on a switch — the
   section around each body carries both.
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
@@ -2460,17 +2441,21 @@ Controls drawn from the engine's key catalog instead of a hand table: the
 host hands `surfaceFields(surface, COMPOSITES)` (designer-core `catalog/`),
 less the keys it edits itself and the ones its capabilities lack, and gets
 one control per field. Key names are looked up only in the tables
-(`styleSections.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
+(`styleSections.ts`, `keyPlaces.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
 branches on one. Mounted by the named-style form (`StyleForm`,
-draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
+draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
+`schema/KeyRows.tsx` every item and a table's `row` and `header` (live).
 
 - `schema/fieldEdit.ts` — `FieldEdit` = `{ keys, value | undefined }`
   relative to the edited object (`undefined` removes), the one thing the
   section reports. Two host kinds consume it: a LIVE host makes one op of
   each (`fieldEditOp`: removal / `setScalar` for a scalar, which keeps the
   node's comments / `putValue` for a map), a DRAFT host keeps it until its
-  own save. Also the reads every field shares: `valueAt` (own keys only),
-  `isSet` (a `~` is unset), `setCount`, `scalarText`, and `sameValue` — the
+  own save. `partValues(node, base)` → `FieldValues | undefined`: the keys of a
+  part of a node (a table's `row`); a `~` reads as empty, any other value that is
+  no map has no part. Also the reads every field shares: `valueAt` (own keys only),
+  `isSet` (a `~` is unset), `setCount`, `scalarText`, `lineText` (`null` also for a
+  text with a line break, which a one-line input drops), and `sameValue` — the
   first changed-guard of `fieldChange`.
 - `schema/entries.ts` — what a typed numeric entry authors under
   the catalog's bounds (`inBounds` on the resolved pt): `lengthEntry` (a bare
@@ -2482,7 +2467,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `numberEntry` (both write `-0` as `0`), `countEntry` (a whole number in the
   bounds),
   `textEntry` (empty removes). `null` = refused, write nothing.
-- `schema/steps.ts` (pure) — `stepOf(key)`, how far one ▲▼ click moves a style
+- `schema/steps.ts` (pure) — `stepOf(shape, key)`, how far one ▲▼ click moves a
   key (1 for a key not listed): the one table for the catalog-driven rows, the
   border pen and the letter spacing, size and line height rows. `opacity` has
   its own (`textLookOps.OPACITY_STEP`).
@@ -2494,20 +2479,21 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   grids. Through the panel: `outsideRange.test.tsx`.
 - `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
   number: `measureStep` (where it starts and what it leaves in the field) over
-  `steppedMeasure` (moved by `stepOf` the key, unit kept, not past a bound,
+  `steppedMeasure` (moved by `stepOf` the shape's key, unit kept, not past a bound,
   `null` over a text it cannot read; a bare number and a `pt` length keep every
   decimal through `stepNumeral`, another unit is rounded by `stepLength`).
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
-  section: `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
+  section: `shape`, the shape the keys are of, for their labels, words and steps;
+  `unset` `blank` | `initial` | `ItemValues` — a named style shows no initials, a
   select's unset row is 「（既定）」; `initial` puts the catalog initial in
   placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
-  picker options, `help(key)`, the title and body of a row's `?`, and `emptyWord(key)`) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
+  picker options, `help(key)`, the title and body of a row's `?`, `wide(key)`, a row at full width whatever its widget, and `emptyWord(key)`) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
-  label at full width, for the data-key and format pickers only (their open
-  list is as wide as the input). A widget is a CODEC between the wire value and what its control draws
+  label at full width, for the data-key and format pickers and an image's fit (their
+  open list is as wide as the input). A widget is a CODEC between the wire value and what its control draws
   (`Shown`, always a primitive). `decode` is the display a present value draws
   as (`null` = none); `encode` the wire value a display authors (`undefined` =
   the unset display, removes; `null` = refused). `drawsUnsetAs` marks a control
@@ -2537,8 +2523,8 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its
   initial. `schema/scalarControls.tsx` holds the select
   (the values the engine takes: `offeredValues` of the spec's `choice`;
-  `withAuthored`, `styleOptionLabel`; any string decodes), text and
-  the data-key and format pickers (`scalarText` / `textEntry`; `widgetFor`
+  `withAuthored`, `choiceWord`; any string decodes), text and
+  the data-key and format pickers (`lineText` / `textEntry`; `widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
   kind, else text), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
@@ -2557,17 +2543,39 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   and the live surfaces): `TextDecoration` (two checkboxes over the one
   value, either two-line order reads as both; the next value is the
   decoration tab's own `toggledDecoration`, so without
-  `style.textDecoration.combined` ticking one clears the other) and
+  `style.textDecoration.combined` ticking one clears the other), `ImageFit`
+  (`FitSelect`; any string decodes) and
   `TextCombineUpright` (the `combineToken` / `combineValue` select; an
   unparseable shape is its own removable `invalid` row). The same map is the
   `composites` argument `surfaceFields` takes.
+- `schema/fieldOffer.ts` (pure) — `offeredFields({ fields, own, capabilities,
+  special, notOffered })` → the `OfferedField`s (`CatalogField` + `editable`): the
+  ONE answer to which keys of an object get a row. A field where the engine has
+  the key and the place offers it; else, only while the document sets it, a row
+  with `editable: false`. `special` = the keys another part of the panel edits,
+  never listed. `styleFields` and `KeyRows` ask it.
 - `schema/styleFields.ts` (pure) — `styleFields({ surface, own, capabilities,
-  vertical, special })` → the `StyleField`s (`CatalogField` + `editable`) that get
-  a row where a style is written: a key the place takes and the engine has, when
-  the text direction meets its `condition` (`conditionHolds`; `vertical:
-  undefined` meets all) or the document sets it; any other `Style` key only while
-  the document sets it, with `editable: false`. `special` = the keys another part
-  of the panel edits, never listed. Drawn by `StyleSections` so far.
+  vertical, special })`: `offeredFields` for a place a style is written in. Every
+  `Style` key goes in, except one that is unset and whose `condition` the text
+  direction does not meet (`conditionHolds`; `vertical: undefined` meets all); not
+  offered are the ones the place does not take. Drawn by `StyleSections` so far.
+- `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item or of
+  a part of one: `ownEditorKeys(shape)`, the keys an editor made for them edits,
+  and `sectionKeys(shape)`, the rows of each section in order. A key is in one of
+  the two at most (`keyPlaces.test.ts`, over the real catalog); one in neither is
+  shown in 「その他の設定」. A key that becomes a row moves from the first table to
+  the second. `wideRow(shape, key)`: the rows whose control goes below the label
+  whatever its kind (a QR code's `errorCorrection`), handed on as the context's
+  `wide`.
+- `schema/KeyRows.tsx` — the rows of one object that is no style: `target` =
+  `{ surface, path, base }`, `base` the keys from the node down to the object
+  (`['row']` under a table). With `section`, the rows of that section; without
+  it, the keys in neither table of `keyPlaces`, in a `SchemaDisclosure`. One op
+  per edit (`fieldEditOp`); no row where the object is written as something other
+  than a map or `~`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
+  `TableSettingsSection` for `row` and `header`, and with `section="content"` by
+  the content tab of an image (`fit`), a QR code (`errorCorrection`) and a page
+  number (`format`).
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
   written (or the "can't be shown" sentence, for `text: null`), `panel.schema.readOnly.noEffect` as
   the row's note, and the ×.
@@ -2583,12 +2591,15 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   where no layer sets a value and the catalog states none (`0` for
   `Style.borderRadius`). A placeholder only: nothing writes it, no note names it
   and the ▲▼ do not start from it. `StyleSections` and `StyleForm` ask it.
-- `schema/fieldLabel.ts` (pure) — `fieldLabel(t, key)`: the label of a key
+  `helpOf`, the title and body of a row's `?`; `noteOf`, the note under the rows
+  (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
+  (`styleOptionLabel`) where the shape has none of its own.
+- `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`), or the key itself where no catalog has one. `FieldRow`
   names the row, its buttons and its × with it.
 - `schema/unworded.ts` (pure) — `unwordedKeys(fields, hasWord)` →
   `{ key, value }[]`: the keys (`value` `null`) and choices that have no word yet,
-  a map's entries included, each once; `hasWordIn(chrome)` answers whether a
+  a map's entries included, each once; `hasWordIn(chrome, shape)` answers whether a
   string table holds the label's or the choice's string. Only the gallery page
   lists them; `catalogLabels.test.ts` asks `hasWordIn` too.
 - `schema/ReadOnlyRow.tsx` — a value the control cannot show (`shows` is
@@ -2628,8 +2639,10 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   capability; `undefined` keeps all).
 - `schema/SchemaDisclosure.tsx` — 「その他の設定」, closed by default; closed
   with values it says 「（{n}件設定済み）」 (n = listed keys the target sets),
-  open it drops the count; the open state is never written; no fields → no
-  disclosure; an optional `footer` sits under the fields. Open, it lays them
+  open it drops the count; the open state is never written; no field that has a
+  row → no disclosure; an optional `footer` sits under the fields; `titleKeys`
+  replaces the title's two strings where two stand side by side (a table's `row`
+  and `header`). Open, it lays them
   out by `sectionsOf`: each section headed, `rest` last under a rule.
 - `gallery/` (subpath `@shojiku/designer/gallery` via `gallery/index.ts`; NOT in
   the package barrel, so hosts never see it) — what the
@@ -2673,6 +2686,11 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `styleFields.test.ts` (pure): which keys get a row, per place, engine, document
   and direction; `panel/StyleSections.test.tsx` drives the decoration tab through
   `PropertyPanel` with a key `textGlow` added to the catalog.
+  `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
+  `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
+  `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`
+  and `header`: one row, one line, × back to the same bytes) and
+  `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`).
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each
   list are on it.
@@ -2682,7 +2700,7 @@ draft) and the `defaults.style` section (`DefaultsStyleSection`, live).
   `panel/DefaultsStyleMore.test.tsx` (placement, 「…（未設定）」, one
   key per edit, clear removes, undo, capabilities);
   `panel/DocumentSettingsPage.test.tsx` holds the capability wiring from
-  the page down to both disclosures. `panel/ListMoreSettings.test.tsx`
+  the page down to both disclosures. `panel/ListBindings.test.tsx`
   drives a list's two disclosures through `PropertyPanel` (closed + counts,
   overflowText's initial / one line / undo, each card field as one op, the
   required key kept, the unused chip, each delete-confirm arm, add with the

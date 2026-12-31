@@ -7,7 +7,6 @@
 import { type CatalogSurface, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { defaultsStyleOwnedKeys } from '../DefaultsStyleFields';
-import { listSourceOwnedKeys } from '../IterableSourceSection';
 import { styleFormOwnedKeys } from '../StyleFormFields';
 import { capableFields, listedFields } from './listedFields';
 
@@ -54,12 +53,6 @@ const SURFACES: readonly {
       'textOrientation',
       'textCombineUpright',
     ],
-  },
-  {
-    name: 'the list content tab',
-    surface: { kind: 'item', type: 'list' },
-    owned: listSourceOwnedKeys(),
-    listed: ['bindings', 'overflowText'],
   },
 ];
 

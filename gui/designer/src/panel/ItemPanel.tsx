@@ -13,7 +13,7 @@
 // catalog primitive (that extraction is still pending).
 
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { BoxSection } from './BoxSection';
 import { ContentSection } from './ContentSection';
@@ -28,6 +28,7 @@ import { bindingScopeFor, pickerOptions, scopeAuthorable } from './pickerModel';
 import { RepeatSection } from './RepeatSection';
 import { RubySection } from './RubySection';
 import { StyleSection } from './StyleSection';
+import { KeyRows } from './schema/KeyRows';
 import { TextMarkSection } from './TextMarkSection';
 import { VisibilitySection } from './VisibilitySection';
 
@@ -47,6 +48,19 @@ export function ItemPanel(props: ItemPanelProps) {
   const [active, setActive] = useState<PanelTab>('content');
   const index = tabs.indexOf(active);
   const selected = index === -1 ? 0 : index;
+  const nameBlock = useRef<HTMLDivElement>(null);
+
+  // The keys no control above edits: last on the content tab, or above the name
+  // on a type without that tab.
+  const more = (
+    <KeyRows
+      target={{ surface: { kind: 'item', type: view.type }, path: props.path, base: [] }}
+      controller={props.controller}
+      capabilities={props.capabilities}
+      // The next control below, once a cleared value takes the last row away.
+      fallbackFocus={() => nameBlock.current?.querySelector('input')}
+    />
+  );
 
   const panelFor = (tab: PanelTab) =>
     tab === 'content' ? (
@@ -61,6 +75,7 @@ export function ItemPanel(props: ItemPanelProps) {
         <RubySection key={props.path} {...props} />
         {/* Keyed by path: its refused-clearance note belongs to ONE item. */}
         <TextMarkSection key={`${props.path}#mark`} {...props} />
+        {more}
       </>
     ) : tab === 'style' ? (
       <StyleSection {...props} />
@@ -116,7 +131,14 @@ export function ItemPanel(props: ItemPanelProps) {
   // Every type has a NAME (`id:`), which no tab owns either: it is what an
   // anchor points at, so it sits with the item-wide keys below the tabs.
   // `key` resets the field's refusal and draft when the selection moves.
-  const naming = <ItemIdField key={props.path} controller={props.controller} path={props.path} />;
+  const naming = (
+    <>
+      {tabs.includes('content') ? null : more}
+      <div ref={nameBlock}>
+        <ItemIdField key={props.path} controller={props.controller} path={props.path} />
+      </div>
+    </>
+  );
 
   // A type with no applicable TAB still has its name and the presence binding
   // to edit. For `page_break` that is the WHOLE item — nothing but `id` and

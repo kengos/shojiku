@@ -2,11 +2,11 @@
 // owns the text/data pair the rest share (`text`/`qr_code`). The per-type
 // surfaces live in `contentImage.tsx` (image) and `contentParts.tsx` (page
 // number), the iterable section in `IterableSourceSection.tsx` (a list's
-// declarations and 「その他の設定」 under it in `ListMoreSettings.tsx`), and a table's
+// declarations under it in `ListBindings.tsx`), and a table's
 // collapsible sections (columns, rows, pages, empty data, header groups) in
-// `TableContentSections.tsx`. Under the pair sit two leaves that carry their own
-// gates: `CharGridMarkupField.tsx` (the item type and an engine capability) and
-// `QrErrorCorrectionField.tsx` (the item type).
+// `TableContentSections.tsx`. Under the pair sit `CharGridMarkupField.tsx`,
+// which carries its own gate (the item type and an engine capability), and the
+// rows of a QR code (`schema/KeyRows.tsx`).
 
 import type { Op } from '@shojiku/designer-core';
 import { useEffect, useRef, useState } from 'react';
@@ -26,12 +26,12 @@ import { IterableSourceSection } from './IterableSourceSection';
 import { type ImageMemory, keepsItemPaths } from './imageSourceOps';
 import type { ItemPanelProps } from './itemPanelProps';
 import { type ContentMode, MARK_TYPES } from './itemView';
-import { ListMoreSettings } from './ListMoreSettings';
+import { ListBindings } from './ListBindings';
 import { MarkSection } from './MarkSection';
 import { applyPanelOp } from './model';
 import { chipsFor, HelpfulHeading, itemBindingTarget } from './panelHelpers';
-import { QrErrorCorrectionField } from './QrErrorCorrectionField';
 import { SpansSection } from './SpansSection';
+import { KeyRows } from './schema/KeyRows';
 import { TableContentSections } from './TableContentSections';
 
 export function ContentSection(props: ItemPanelProps) {
@@ -100,7 +100,7 @@ export function ContentSection(props: ItemPanelProps) {
       <>
         {source}
         {/* Keyed by path: an open form or confirm belongs to one list. */}
-        <ListMoreSettings key={path} {...props} />
+        <ListBindings key={path} {...props} />
       </>
     ) : (
       source
@@ -179,7 +179,14 @@ export function ContentSection(props: ItemPanelProps) {
           grid geometry on the placement tab. */}
       <CharGridMarkupField {...props} />
       {/* qr_code only: how the content above is encoded. */}
-      <QrErrorCorrectionField {...props} />
+      {view.type === 'qr_code' ? (
+        <KeyRows
+          target={{ surface: { kind: 'item', type: 'qr_code' }, path, base: [] }}
+          section="content"
+          controller={controller}
+          capabilities={capabilities}
+        />
+      ) : null}
     </section>
   );
 }

@@ -363,20 +363,30 @@ definitions
   its value, a line that says so, and the × (`panel/schema/styleFields.ts`). The
   other types still have controls made by
   hand, and what those have no control for they do not show.
+  An item's own keys, and those of a table's `row` and `header`, each have one
+  place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
+  (an image's fit, a QR code's error correction, a page number's pattern), or, for
+  every other key, a row in "More settings". A key the engine adds to any item type
+  is so shown and can be removed without a change to the Designer. An editor made
+  for a key is still left out, with the key, on an engine without its capability
+  (`link`, `ruby`, `mark`, `anchor`, a list's `bindings`).
   The keys a hand-made surface has no control for are drawn from the catalog
-  too, in a closed 「その他の設定」 / "More settings" disclosure under the
-  surface's own rows (the named-style form, `defaults.style` and a list's
-  content tab, where the `bindings:` declarations get a disclosure of their
-  own), under the section names the decoration tab uses, a key in no section
-  last, one row per key: the label left, the control right, and only the
-  data-key and format pickers and a value that cannot be changed there below
-  their label. A row whose key is set has an × that removes the key, a value that
-  cannot be changed there included; a required key has none. The focus then goes
-  to the row's first control, to the next row's where the row went away with its
-  value, and to the disclosure's or the section's heading after the last row. An
-  unset row shows what the surface can say: nothing on a named style, which is a
+  too, in a closed 「その他の設定」 / "More settings" disclosure under the surface's own
+  rows (the named-style form, `defaults.style`, the content tab of an item,
+  above the name of an item without that tab, and the row settings of a table;
+  it is left out while it has no row), under the section names the decoration
+  tab uses, a key in no section last, one row per key: the label left, the
+  control right, and only the data-key and format pickers, an image's fit, a QR
+  code's error correction and a value that cannot be changed there below their
+  label. A row whose key is set has an ×
+  that removes the key, a value that cannot be changed there included; a
+  required key has none. The focus then goes to the row's first control, to the
+  next row's where the row went away with its value, and to the disclosure's or
+  the section's heading after the last row.
+  An unset row shows what the surface can say: nothing on a named style, which is a
   fragment, but for the 0 of a corner radius; the engine's initial value on the
-  document defaults and a list; and, for a surface that edits an item's `style`,
+  document defaults and for an item's own keys and those of a table's `row` and
+  `header`; and, for a surface that edits an item's `style`,
   the value the item renders with, over a line that names the style, the
   container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.

@@ -4,8 +4,15 @@
 
 import type { Translate } from '../styleLabels';
 
-export function fieldLabel(t: Translate, key: string): string {
-  const id = `panel.field.${key}`;
+/** The label of a key whose name means something else in another shape, by
+ * `shape.key`. */
+const SHAPE_LABELS: ReadonlyMap<string, string> = new Map([
+  // A binding's `format` says how to write a value; this one is a line of text.
+  ['Item.page_number.format', 'panel.pageFormat'],
+]);
+
+export function fieldLabel(t: Translate, shape: string, key: string): string {
+  const id = SHAPE_LABELS.get(`${shape}.${key}`) ?? `panel.field.${key}`;
   const label = t(id);
   // A string no catalog has reads as its own id.
   return label === id ? key : label;

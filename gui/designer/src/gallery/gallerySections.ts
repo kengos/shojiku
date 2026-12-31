@@ -63,6 +63,7 @@ const SAMPLES: Readonly<Record<string, Sample>> = {
   ref: { set: 'Noto Sans JP', unshowable: ['Noto Sans JP'] },
   map: { set: { name: { key: 'customer_name' } } },
   opaque: { set: { href: 'https://example.com' } },
+  'composite: ImageFit': { set: 'stretch', unshowable: 5 },
   'composite: TextCombineUpright': { set: 'all' },
   'composite: TextDecoration': { set: 'underline', unshowable: 'overline' },
 };

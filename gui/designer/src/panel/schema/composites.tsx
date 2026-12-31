@@ -12,11 +12,12 @@ import { useI18n } from '../../i18n/context';
 import { type Decoration, decorationOf } from '../../text/spanRuns';
 import { SelectInput, withAuthored } from '../choiceFields';
 import { DecorationBoxes } from '../DecorationBoxes';
+import { FitSelect } from '../FitField';
 import { styleOptionLabel } from '../styleLabels';
 import { toggledDecoration } from '../textLookOps';
 import { combineToken, combineValue, typesettingOptions } from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';
-import { noneLabelOf } from './scalarControls';
+import { ENUM, noneLabelOf } from './scalarControls';
 import type { Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** `TextDecoration`: an underline box and a strikethrough box over the one
@@ -64,6 +65,18 @@ function TextCombineUprightControl(props: WidgetProps) {
   );
 }
 
+/** `ImageFit`: a list that draws what each way of filling the box does. */
+function ImageFitControl({ label, shown = '', context, onShown }: WidgetProps) {
+  return (
+    <FitSelect
+      label={label}
+      value={shown as string}
+      capabilities={context.capabilities}
+      onCommit={onShown}
+    />
+  );
+}
+
 export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
   [
     'TextDecoration',
@@ -84,4 +97,6 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
       Control: TextCombineUprightControl,
     },
   ],
+  // The codec of any other choice, with room for the pictures and long words.
+  ['ImageFit', { ...ENUM, row: 'group', wide: true, Control: ImageFitControl }],
 ]);

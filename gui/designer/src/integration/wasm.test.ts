@@ -87,7 +87,6 @@ import { PAGE_SIZES } from '../panel/pageSizes';
 import { pickerOptions } from '../panel/pickerModel';
 import { type PlacementGeometry, resolvePlacement } from '../panel/placementGeometry';
 import { pinOps, placementFor, unpinOps } from '../panel/placementModel';
-import { errorCorrectionOf, errorCorrectionOp } from '../panel/qrErrorCorrection';
 import { RUBY_TEXT_SIZE_PRESETS } from '../panel/RubySection';
 import { fillOrderOp, gridCountOp, gridGapOp, newPageOp, relativeGapOp } from '../panel/repeatGrid';
 import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
@@ -5410,6 +5409,9 @@ describe('a QR code’s error correction, from the panel’s op to the engine’
   const P = 'sections.body.items[0]';
   const LONG = 'https://shojiku.example/receipt/2026-10-13/000123';
   const SCALE = 10;
+  /** What the row of the level writes: `undefined` removes the key. */
+  const levelOp = (path: string, level: string | undefined) =>
+    fieldEditOp(path, [], { keys: ['errorCorrection'], value: level });
   const doc = (text: string, side = 60, extra = '') =>
     [
       'page: { margin: 0 }',
@@ -5449,15 +5451,11 @@ describe('a QR code’s error correction, from the panel’s op to the engine’
   it('draws the level the select writes, and the default again once it is cleared', async () => {
     const editor = Editor.create(doc(LONG));
     expect((await drawn(editor.text())).modules).toBe(33);
-    const own = (path: string) => errorCorrectionOf((p) => editor.read(p), path);
-    const high = errorCorrectionOp(P, own(P), 'high');
-    expect(high).not.toBeNull();
-    expect(editor.apply(high as Op).ok).toBe(true);
+    expect(editor.apply(levelOp(P, 'high')).ok).toBe(true);
     const raised = await drawn(editor.text());
     expect(raised.modules).toBe(41);
     expect(raised.diagnostics).toEqual([]);
-    expect(own(P)).toEqual({ shown: 'high', present: true });
-    expect(editor.apply(errorCorrectionOp(P, own(P), '') as Op).ok).toBe(true);
+    expect(editor.apply(levelOp(P, undefined)).ok).toBe(true);
     expect(editor.text()).not.toContain('errorCorrection');
     expect((await drawn(editor.text())).modules).toBe(33);
   });
@@ -5479,8 +5477,7 @@ describe('a QR code’s error correction, from the panel’s op to the engine’
     // are under 1pt, which the engine still draws.
     const editor = Editor.create(doc(LONG, 45));
     expect((await drawn(editor.text(), 45)).diagnostics).toEqual([]);
-    const own = errorCorrectionOf((p) => editor.read(p), P);
-    expect(editor.apply(errorCorrectionOp(P, own, 'high') as Op).ok).toBe(true);
+    expect(editor.apply(levelOp(P, 'high')).ok).toBe(true);
     const small = await drawn(editor.text(), 45);
     expect(small.modules).toBe(41);
     expect(small.diagnostics.map(([code, path]) => [code, path])).toEqual([
@@ -5508,8 +5505,7 @@ describe('a QR code’s error correction, from the panel’s op to the engine’
         '          - { label: Code, cell: { items: [ { type: qr_code, box: { x: 0, y: 0, w: 40, h: 40 }, data: { key: u } } ] } }',
       ),
     );
-    const own = errorCorrectionOf((p) => editor.read(p), cellQr);
-    expect(editor.apply(errorCorrectionOp(cellQr, own, 'high') as Op).ok).toBe(true);
+    expect(editor.apply(levelOp(cellQr, 'high')).ok).toBe(true);
     expect(editor.text()).toContain('errorCorrection: high');
     expect((await transport.validate(editor.text(), rows)).items).toEqual([]);
     // The control: a QR COLUMN has no such key, which is why the column form offers none.

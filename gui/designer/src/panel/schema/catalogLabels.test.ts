@@ -53,7 +53,7 @@ describe('labels', () => {
       kind: 'enum',
       values: expect.arrayContaining([...values]),
     });
-    const has = hasWordIn(en);
+    const has = hasWordIn(en, 'Style');
     expect(values.filter((value) => !has(key, value))).toEqual([]);
   });
 
@@ -66,7 +66,7 @@ describe('labels', () => {
           .concat(['overflowText', 'bindings'])
           .some((field) => key === `panel.field.${field}`),
     );
-    expect(added).toHaveLength(17);
+    expect(added).toHaveLength(21);
     for (const [language, catalog] of Object.entries(CATALOG)) {
       expect([language, added.filter((key) => !Object.hasOwn(catalog.chrome, key))]).toEqual([
         language,

@@ -8,6 +8,7 @@
 // a control the engine would reject the key for is absent rather than disabled.
 
 import { enumValues, type Op } from '@shojiku/designer-core';
+import { useRef } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
@@ -15,6 +16,8 @@ import { Field } from './fields';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
+import { KeyRows } from './schema/KeyRows';
+import { firstControl } from './schema/rowFocus';
 import { TableRowHeights } from './TableRowHeights';
 import { defaultCellPadding, readTableSettings } from './tableSettingsModel';
 import {
@@ -35,14 +38,31 @@ export interface TableSettingsContext {
   readonly onSelectPath?: (path: string) => void;
 }
 
+/** The parts of a table whose further keys go under its row heights, each with the
+ * title that tells its settings from the other's. */
+const PARTS = [
+  {
+    part: 'row',
+    shape: 'RowSpec',
+    titleKeys: { plain: 'panel.schema.more.row', set: 'panel.schema.moreSet.row' },
+  },
+  {
+    part: 'header',
+    shape: 'TableHeaderSpec',
+    titleKeys: { plain: 'panel.schema.more.header', set: 'panel.schema.moreSet.header' },
+  },
+] as const;
+
 /** The 「Rows and cells」 section's body: the row heights (behind
- * `table.row.height`), then the cell padding. */
+ * `table.row.height`), the cell padding, then the keys of the body rows and of
+ * the header row that nothing else edits. */
 export function TableRowsBody({ context }: { readonly context: TableSettingsContext }) {
   const { t } = useI18n();
   const { path, controller, capabilities } = context;
   const view = readTableSettings(controller.read(path));
+  const body = useRef<HTMLDivElement>(null);
   return (
-    <>
+    <div ref={body}>
       {hasCapability(capabilities, 'table.row.height') ? (
         <TableRowHeights context={context} view={view} />
       ) : null}
@@ -56,7 +76,18 @@ export function TableRowsBody({ context }: { readonly context: TableSettingsCont
         onCommit={(raw) => applyPanelOp(controller, cellPaddingOp(path, view.cellPadding, raw))}
         onStep={(dir) => applyPanelOp(controller, cellPaddingStepOp(path, view.cellPadding, dir))}
       />
-    </>
+      {PARTS.map(({ part, shape, titleKeys }) => (
+        <KeyRows
+          key={part}
+          target={{ surface: { kind: 'shape', shape }, path, base: [part] }}
+          controller={controller}
+          capabilities={capabilities}
+          titleKeys={titleKeys}
+          // Asked after a click on a row, so the section is mounted.
+          fallbackFocus={() => firstControl(body.current as HTMLDivElement)}
+        />
+      ))}
+    </div>
   );
 }
 

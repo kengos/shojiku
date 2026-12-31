@@ -35,6 +35,9 @@ export interface RowHelp {
 
 /** What the host knows about the surface, for every field in it. */
 export interface SchemaContext {
+  /** The catalog shape whose keys the fields are (`Style`, `Item.list`): the same
+   * key can have another name and another step in another shape. */
+  readonly shape: string;
   /** What an unset field shows. `blank`: nothing, and a select's unset row
    * reads 「（既定）」 — a named style is a fragment, so a value shown there
    * would read as "becomes this". `initial`: the catalog's initial value, as
@@ -46,6 +49,9 @@ export interface SchemaContext {
   readonly refs?: RefOptions;
   /** The `?` of a key's row; `undefined` for a row without one. */
   readonly help?: (key: string) => RowHelp | undefined;
+  /** Whether the row of `key` has its control below the label at full width, where
+   * its widget does not ask for that itself (`keyPlaces.ts`). */
+  readonly wide?: (key: string) => boolean;
   /** What an empty length or number of `key` shows where there is no value to
    * show (`keyWords.ts`). It is not a value: no note says it, and the ▲▼ do not
    * start from it. */

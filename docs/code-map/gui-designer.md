@@ -772,7 +772,8 @@ services/props; nothing in the component reads the singleton.
   one or the other, `schemaKeys.ts` walking the catalog for the keys that take
   a number, typed so or not typed at all.
   `catalogRelease.ts` changes what one keyword of the key catalog says, the way
-  an engine release would (`releaseCatalog`), and puts it back
+  an engine release would (`releaseCatalog`; `addCatalogKey` adds a key to a
+  shape), and puts it back
   (`restoreCatalog`), so a suite sees which controls follow it.
   `cascade.ts` gives a test the cascade of a style in a document (`cascadeAt`).
   `schemaHost.tsx` is

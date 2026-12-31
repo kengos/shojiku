@@ -3,9 +3,12 @@
 
 import { type CatalogField, surfaceFields } from '@shojiku/designer-core';
 import { render, screen, within } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
 import { COMPOSITES } from '../panel/schema/composites';
+import { addCatalogKey, restoreCatalog } from '../testkit/catalogRelease';
 import { UnwordedKeys } from './UnwordedKeys';
+
+afterEach(restoreCatalog);
 
 const LINE_BREAK = surfaceFields({ kind: 'style' }, COMPOSITES).filter(
   ({ key }) => key === 'lineBreak',
@@ -29,10 +32,19 @@ const region = () => within(screen.getByRole('region', { name: 'Keys without a w
 it('lists the keys and the choices the English text has no word for', () => {
   render(
     <UnwordedKeys
-      fields={[
-        ...LINE_BREAK,
-        made('textGlow', { kind: 'enum', values: ['soft'] }),
-        made('lineBreak', { kind: 'enum', values: ['strict', 'extra'] }),
+      drawn={[
+        {
+          shape: 'Style',
+          fields: [
+            ...LINE_BREAK,
+            made('textGlow', { kind: 'enum', values: ['soft'] }),
+            made('lineBreak', { kind: 'enum', values: ['strict', 'extra'] }),
+          ],
+        },
+        {
+          shape: 'Item.qr_code',
+          fields: [made('errorCorrection', { kind: 'enum', values: ['low', 'top'] })],
+        },
       ]}
     />,
   );
@@ -40,20 +52,45 @@ it('lists the keys and the choices the English text has no word for', () => {
     region()
       .getAllByRole('listitem')
       .map((item) => item.textContent),
-  ).toEqual(['textGlow', 'textGlow: soft', 'lineBreak: extra']);
+  ).toEqual([
+    'Style.textGlow',
+    'Style.textGlow: soft',
+    'Style.lineBreak: extra',
+    'Item.qr_code.errorCorrection: top',
+  ]);
 });
 
-it('asks about the keys of a style and of a list, and about those of a list declaration', () => {
-  render(<UnwordedKeys hasWord={() => false} />);
+it('asks about the keys of a style and the rows of an item, and not about a key with an editor', () => {
+  render(<UnwordedKeys wordsOf={() => () => false} />);
+  const names = region()
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
+  expect(names).toEqual(
+    expect.arrayContaining([
+      'Style.fontSize',
+      'Style.lineBreak: strict',
+      'Item.list.overflowText',
+      'Item.qr_code.errorCorrection: low',
+    ]),
+  );
+  expect(names).not.toContain('Item.text.text');
+  expect(names).not.toContain('Item.image.bindings');
+});
+
+it('asks about a key the engine adds to the rows and the header row of a table', () => {
+  for (const shape of ['RowSpec', 'TableHeaderSpec']) {
+    addCatalogKey([shape], 'shade', { type: 'boolean' });
+  }
+  render(<UnwordedKeys />);
   expect(
     region()
       .getAllByRole('listitem')
       .map((item) => item.textContent),
-  ).toEqual(expect.arrayContaining(['fontSize', 'lineBreak: strict', 'overflowText', 'scope']));
+  ).toEqual(['RowSpec.shade', 'TableHeaderSpec.shade']);
 });
 
 it('says so where every key has a word', () => {
-  render(<UnwordedKeys fields={LINE_BREAK} />);
+  render(<UnwordedKeys drawn={[{ shape: 'Style', fields: LINE_BREAK }]} />);
   expect(region().queryAllByRole('listitem')).toEqual([]);
   expect(region().getByText('Every key and choice has a word.')).toBeTruthy();
 });

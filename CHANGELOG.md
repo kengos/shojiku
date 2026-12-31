@@ -809,6 +809,19 @@ platform binaries.
   `pt`, `mm`, `cm` or `in`. A radius of 0.5, or an empty field, no longer steps down to 0 (type
   it). Emptying the field removes the item's own radius, so the one of its style
   shows again; type 0 for square corners.
+- **A setting the engine adds to an item gets a row in the Designer built with
+  that engine,** for every item type and for the rows and the header row of a
+  table, in "More settings" until the Designer has a place of its own for it.
+  Where the Designer cannot edit such a setting, it has a row only while the
+  file sets it: the row says so, or shows its value, and × removes it.
+- **The fit of an image, the error correction of a QR code and the pattern of a
+  page number in the Designer are one row each,** like the settings of the Style
+  tab, and × removes the setting. A value the engine cannot read is shown: a
+  word, such as an error correction of `LOW`, as it is written, and an empty or
+  other value with a note that it can't be changed here. The words "(invalid
+  value)" are gone. An unset error correction reads "M: medium (about 15%) (not
+  set)". A pattern can be longer than 80 characters, and one of spaces only
+  removes the setting.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under
@@ -931,6 +944,12 @@ platform binaries.
   key was not ASCII, such as `合計`. The row now only shows the message. So
   does an error in reading the params, which has a path from this version on,
   and one whose place in the template cannot be selected.
+- **In the Designer, leaving the pattern of a page number, or the text a list
+  shows when its rows do not fit, no longer joins the lines of it.** A text of
+  several lines in the file was written back as one line when the field lost the
+  focus with nothing typed. The row now says that the value cannot be changed
+  there. So do the other text settings that are drawn from the engine's list of
+  settings.
 - **The Designer no longer fails to draw the diagnostics when an item nested
   very deep in the template has an unknown key.** The row shows the message,
   without a button that removes the key.

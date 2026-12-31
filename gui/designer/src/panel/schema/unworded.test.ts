@@ -61,10 +61,13 @@ describe('unwordedKeys', () => {
 });
 
 describe('hasWordIn', () => {
-  const has = hasWordIn({
-    'panel.field.lineBreak': 'Line-break rules',
-    'style.value.lineBreak.normal': 'normal',
-  });
+  const has = hasWordIn(
+    {
+      'panel.field.lineBreak': 'Line-break rules',
+      'style.value.lineBreak.normal': 'normal',
+    },
+    'Style',
+  );
 
   it('has a label where the table has its string', () => {
     expect([has('lineBreak', null), has('textGlow', null)]).toEqual([true, false]);

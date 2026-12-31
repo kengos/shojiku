@@ -52,9 +52,10 @@ export function steppedMeasure(
 }
 
 /** The display one ▲▼ click leaves in the field, or `null` where it cannot step.
- * `text` is the field's own value (`''` = unset) and `placeholder` the one it
- * shows while unset. */
+ * `shape` is the one `field` is a key of, `text` the field's own value (`''` =
+ * unset) and `placeholder` the one it shows while unset. */
 export function measureStep(
+  shape: string,
   field: CatalogField,
   text: string,
   placeholder: string | undefined,
@@ -62,6 +63,6 @@ export function measureStep(
 ): string | null {
   const { bounds } = field.spec as SpecOf<'length' | 'number'>;
   const start = stepStart(text === '' ? placeholder : text, field, bounds);
-  const next = steppedMeasure(start, dir, bounds, stepOf(field.key));
+  const next = steppedMeasure(start, dir, bounds, stepOf(shape, field.key));
   return next === null ? null : String(next);
 }

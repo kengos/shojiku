@@ -1,7 +1,10 @@
 // What the panel says about one key of one shape, where the key catalog has no
 // word of its own for it.
 
-import type { Translate } from '../styleLabels';
+import { choiceLabel } from '../../i18n/choiceLabel';
+import { styleOptionLabel, type Translate } from '../styleLabels';
+import { fieldLabel } from './fieldLabel';
+import type { RowHelp } from './widgetTypes';
 
 /** What an empty field shows, by `shape.key`, for a key the catalog states no
  * initial value for. */
@@ -16,4 +19,54 @@ const EMPTY: ReadonlyMap<string, (t: Translate) => string> = new Map([
  * in effect. */
 export function emptyWord(t: Translate, shape: string, key: string): string | undefined {
   return EMPTY.get(`${shape}.${key}`)?.(t);
+}
+
+/** What is said under the rows about a key whose label alone does not say what it
+ * does, by `shape.key`. */
+const NOTES: ReadonlyMap<string, string> = new Map([
+  ['Item.list.overflowText', 'panel.overflowText.note'],
+]);
+
+/** The note on `key` of `shape`, for the end of the block its row is in;
+ * `undefined` for a key without one. */
+export function noteOf(t: Translate, shape: string, key: string): string | undefined {
+  const id = NOTES.get(`${shape}.${key}`);
+  return id === undefined ? undefined : t(id);
+}
+
+/** What the `?` of a row says, by `shape.key`: the string of its text, and of its
+ * title where that is more than the row's own label. */
+const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string }> = new Map([
+  [
+    'Item.qr_code.errorCorrection',
+    { title: 'help.errorCorrection.title', body: 'help.errorCorrection.body' },
+  ],
+  ['Item.page_number.format', { body: 'panel.pageFormat.hint' }],
+]);
+
+/** The `?` of the row of `key` of `shape`; `undefined` for a row without one. */
+export function helpOf(t: Translate, shape: string, key: string): RowHelp | undefined {
+  const help = HELP.get(`${shape}.${key}`);
+  if (help === undefined) {
+    return undefined;
+  }
+  // Not the label alone: the row's input already has that name.
+  const title =
+    help.title === undefined
+      ? t('panel.section.helpLabel', { title: fieldLabel(t, shape, key) })
+      : t(help.title);
+  return { title, body: t(help.body) };
+}
+
+/** Where the words of a choice are, by `shape.key`, for one that is no choice of
+ * a style. */
+const CHOICES: ReadonlyMap<string, string> = new Map([
+  ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
+]);
+
+/** The word for one value of the choice `key` of `shape`; its own spelling where
+ * there is none. */
+export function choiceWord(t: Translate, shape: string, key: string, value: string): string {
+  const prefix = CHOICES.get(`${shape}.${key}`);
+  return prefix === undefined ? styleOptionLabel(t, key, value) : choiceLabel(t, prefix, value);
 }

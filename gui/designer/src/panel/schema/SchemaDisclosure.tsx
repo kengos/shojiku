@@ -3,22 +3,27 @@
 // many of them the target sets — a value in effect behind a closed door is
 // the "why does it look like this?" a non-engineer cannot answer — and the
 // count leaves the title once it is open and the values are in view. The open
-// state is component state and never reaches the template; a surface with no
-// field to list draws nothing.
+// state is component state and never reaches the template. Where no key has a row
+// it draws nothing, so an open disclosure is never empty.
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { type ReactNode, useId, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/context';
 import { DisclosureToggle } from '../DisclosureToggle';
 import { setCount } from './fieldEdit';
-import { type FieldBlock, SchemaFields, type SchemaFieldsProps } from './SchemaFields';
+import { type FieldBlock, place, SchemaFields, type SchemaFieldsProps } from './SchemaFields';
 import { sectionsOf } from './styleSections';
 
 export interface SchemaDisclosureProps extends Omit<SchemaFieldsProps, 'layout'> {
   /** A note under the fields, shown while open (what a listed key does when
    * the label alone cannot say it). */
   readonly footer?: ReactNode;
+  /** The strings of the title, where another disclosure stands beside this one:
+   * `plain`, and `set` with the number of values set (`n`). */
+  readonly titleKeys?: { readonly plain: string; readonly set: string };
 }
+
+const MORE = { plain: 'panel.schema.more', set: 'panel.schema.moreSet' };
 
 /** The style sections under their headings, then the keys in none, set apart by a
  * rule: they are not of the section above them. */
@@ -29,6 +34,7 @@ function sectionBlocks(fields: readonly CatalogField[]): readonly FieldBlock[] {
 
 export function SchemaDisclosure({
   footer = null,
+  titleKeys = MORE,
   fallbackFocus,
   ...props
 }: SchemaDisclosureProps) {
@@ -36,8 +42,8 @@ export function SchemaDisclosure({
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const heading = useRef<HTMLButtonElement>(null);
-  const { fields, values } = props;
-  if (fields.length === 0) {
+  const { fields, values, context } = props;
+  if (fields.every((field) => place(field, values, context) === null)) {
     return null;
   }
   const count = setCount(
@@ -50,9 +56,7 @@ export function SchemaDisclosure({
         buttonRef={heading}
         open={open}
         bodyId={bodyId}
-        title={
-          open || count === 0 ? t('panel.schema.more') : t('panel.schema.moreSet', { n: count })
-        }
+        title={open || count === 0 ? t(titleKeys.plain) : t(titleKeys.set, { n: count })}
         onToggle={() => setOpen(!open)}
       />
       {open ? (

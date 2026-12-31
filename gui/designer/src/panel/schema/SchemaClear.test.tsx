@@ -142,7 +142,7 @@ describe('the clear button', () => {
 });
 
 describe('the focus after clearing', () => {
-  const PICKERS: SchemaContext = { unset: 'blank', refs: { dataKey: [] } };
+  const PICKERS: Pick<SchemaContext, 'unset' | 'refs'> = { unset: 'blank', refs: { dataKey: [] } };
 
   it('is on the first control of the same row', () => {
     const cases: readonly [CatalogField, string, string, () => HTMLElement][] = [

@@ -119,6 +119,25 @@ describe('the disclosure', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Opacity'));
   });
 
+  it('draws nothing while the only key it lists has no row, and a row once it is set', () => {
+    // A map has no control, so there is a row for its value alone.
+    const map: CatalogField = {
+      ...fields('opacity')[0],
+      key: 'bindings',
+      spec: { kind: 'map', entry: [] },
+    };
+    const { unmount } = render(
+      <LiveHost source={source()} fields={[map]} section={SchemaDisclosure} />,
+    );
+    expect(screen.queryByRole('button', { name: /More settings/ })).toBeNull();
+    unmount();
+    render(
+      <LiveHost source={source('bindings: { a: b }')} fields={[map]} section={SchemaDisclosure} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'More settings (1 set)' }));
+    expect(screen.getByRole('button', { name: 'Clear Merge fields' })).toBeTruthy();
+  });
+
   it('draws nothing when the surface lists no field', () => {
     render(<LiveHost source={source()} fields={[]} section={SchemaDisclosure} />);
     expect(screen.queryByRole('button', { name: /More settings/ })).toBeNull();

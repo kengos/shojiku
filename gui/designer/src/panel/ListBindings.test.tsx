@@ -1,7 +1,7 @@
-// A list's two catalog disclosures on the content tab, over a REAL editor
+// A list's two disclosures on the content tab, over a REAL editor
 // through PropertyPanel, so each assertion reads what the file becomes:
 // 「差し込みの設定」 (the declaration cards: use count, fields, delete arms, add
-// with the suggested name) and 「その他の設定」 (`overflowText`). Both are
+// with the suggested name) and 「その他の設定」 (`overflowText`, a row of `schema/KeyRows.tsx`). Both are
 // closed by default and opening them authors nothing; every edit is one op
 // and undo returns the bytes; the engine's capabilities decide what is drawn.
 

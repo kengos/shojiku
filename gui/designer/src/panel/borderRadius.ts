@@ -96,6 +96,6 @@ export function isRadiusSteppable(text: string): boolean {
  * authors `1`. */
 export function radiusStepOps(path: string, radius: RadiusView, dir: 1 | -1): Op[] {
   // `stepNumeral` reads an empty text as 0.
-  const next = stepNumeral(radius.effective, dir * stepOf(BORDER_RADIUS_KEY));
+  const next = stepNumeral(radius.effective, dir * stepOf('Style', BORDER_RADIUS_KEY));
   return next === null ? [] : radiusOps(path, radius, String(Math.max(0, Number(next))));
 }

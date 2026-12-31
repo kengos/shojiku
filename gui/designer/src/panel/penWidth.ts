@@ -20,6 +20,6 @@ export function typedPenWidth(raw: string): number | null {
 
 /** The width one ▲▼ click sets; `null` where the step cannot move it. */
 export function steppedPenWidth(current: number, dir: 1 | -1): number | null {
-  const next = stepNumeral(String(current), dir * stepOf('borderWidth'));
+  const next = stepNumeral(String(current), dir * stepOf('Style', 'borderWidth'));
   return next === null ? null : penWidth(Number(next));
 }

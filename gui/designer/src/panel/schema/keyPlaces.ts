@@ -1,0 +1,80 @@
+// Where the panel shows each key of an item, or of a part of one: in an editor
+// made for it, or as a row of a section. The engine's catalog says which keys
+// there are; what stands where is a matter of editing comfort, so it is written
+// here. A key in neither table, such as one the engine has added since, is shown
+// in 「その他の設定」.
+
+/** The keys an editor made for them edits, by the shape the keys are of. */
+const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
+  ['Item.text', ['text', 'data', 'bindings', 'spans', 'ruby', 'rubySize', 'mark', 'link']],
+  ['Item.image', ['src', 'data', 'bindings', 'link']],
+  ['Item.qr_code', ['text', 'data', 'bindings']],
+  ['Item.list', ['data', 'text', 'bindings']],
+  ['Item.line', ['from', 'to']],
+  ['Item.ellipse', ['anchor', 'data']],
+  ['Item.checkbox', ['checked', 'data']],
+  ['Item.container', ['items']],
+  ['Item.repeat', ['data', 'cell', 'grid', 'breakBefore', 'cutMarks']],
+  ['Item.repeat_flow', ['data', 'item', 'gap']],
+  [
+    'Item.char_grid',
+    ['text', 'data', 'bindings', 'grid', 'writingMode', 'kinsoku', 'markup', 'rubySize'],
+  ],
+  [
+    'Item.table',
+    [
+      'data',
+      'columns',
+      'headerGroups',
+      'header',
+      'row',
+      'autoPageBreak',
+      'repeatHeader',
+      'keepTogether',
+      'emptyBehavior',
+      'mergeEmptyCells',
+      'cellPadding',
+    ],
+  ],
+  [
+    'RowSpec',
+    [
+      'height',
+      'minHeight',
+      'style',
+      'styleNames',
+      'alternateStyle',
+      'alternateStyleNames',
+      'conditionalStyles',
+    ],
+  ],
+  ['TableHeaderSpec', ['height', 'visuallyHidden', 'style', 'styleNames']],
+]);
+
+/** The rows that stand in a section of the panel, by shape and section, in the
+ * order they are shown. */
+const SECTION_ROWS: ReadonlyMap<string, Readonly<Record<string, readonly string[]>>> = new Map([
+  ['Item.image', { content: ['fit'] }],
+  ['Item.qr_code', { content: ['errorCorrection'] }],
+  ['Item.page_number', { content: ['format'] }],
+]);
+
+/** The rows whose control needs the full width, by `shape.key`: a select cuts the
+ * words of the choice it shows. */
+const WIDE_ROWS: ReadonlySet<string> = new Set(['Item.qr_code.errorCorrection']);
+
+/** The keys of `shape` that an editor made for them edits. */
+export function ownEditorKeys(shape: string): readonly string[] {
+  return OWN_EDITORS.get(shape) ?? [];
+}
+
+/** The keys of `shape` shown as rows in each section. */
+export function sectionKeys(shape: string): Readonly<Record<string, readonly string[]>> {
+  return SECTION_ROWS.get(shape) ?? {};
+}
+
+/** Whether the row of `key` of `shape` has its control below the label, at full
+ * width, whatever its kind. */
+export function wideRow(shape: string, key: string): boolean {
+  return WIDE_ROWS.has(`${shape}.${key}`);
+}

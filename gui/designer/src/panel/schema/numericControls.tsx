@@ -30,7 +30,7 @@ function MeasureControl({
   const length = spec.kind === 'length';
   const text = shown as string;
   const placeholder = unset as string | undefined;
-  const stepped = (dir: 1 | -1) => measureStep(field, text, placeholder, dir);
+  const stepped = (dir: 1 | -1) => measureStep(context.shape, field, text, placeholder, dir);
   return (
     <StepperInput
       id={controlId}

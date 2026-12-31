@@ -176,7 +176,6 @@ describe('a field left empty, at another engine value', () => {
     ['OptBox.margin', TEXT, 'Layout', 'Margin: Left'],
     ['CharGridSpec.lineGap', PAPER, 'Layout', 'Line gap'],
     ['CharGridSpec.charGap', PAPER, 'Layout', 'Cell gap'],
-    ['Item.page_number.format', '{ type: page_number }', '', 'Pattern'],
     ['TextMark.padding', '{ type: text, text: a, mark: {} }', '', 'Space between text and circle'],
   ])('states %s', (key, item, tab, label) => {
     release.initial = { [key]: '7pt' };

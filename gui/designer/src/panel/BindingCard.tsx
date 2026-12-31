@@ -22,7 +22,7 @@ export interface BindingCardProps {
   readonly uses: number;
   /** The declaration's fields the engine can read, in catalog order. */
   readonly fields: readonly CatalogField[];
-  readonly context: SchemaContext;
+  readonly context: Omit<SchemaContext, 'shape'>;
   readonly onApply: (op: Op) => void;
   readonly onDelete: () => void;
 }
@@ -107,7 +107,7 @@ export function BindingCard({
         <SchemaFields
           fields={fields}
           values={values}
-          context={context}
+          context={{ ...context, shape: 'Binding' }}
           fallbackFocus={() => remove.current}
           onEdit={(edit) => onApply(fieldEditOp(path, ['bindings', name], edit))}
         />

@@ -24,13 +24,16 @@ import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { record } from '../wire/record';
 
+/** The context a suite gives a host, which adds the shape: a named style. */
+type HostContext = Omit<SchemaContext, 'shape'>;
+
 /** Where the live and draft hosts edit. */
 export const STYLE_BASE = ['styles', 's'];
 
 export interface SchemaHostProps {
   readonly source: string;
   readonly fields: readonly CatalogField[];
-  readonly context?: SchemaContext;
+  readonly context?: HostContext;
   /** Every edit the section reported, in order. */
   readonly edits?: FieldEdit[];
   /** The section to mount; `SchemaFields` unless a suite wraps it. */
@@ -42,7 +45,7 @@ export interface SchemaHostProps {
   }) => ReactNode;
 }
 
-const BLANK: SchemaContext = { unset: 'blank' };
+const BLANK: HostContext = { unset: 'blank' };
 
 function own(value: unknown): FieldValues {
   return record(value) ?? {};
@@ -62,7 +65,7 @@ export function LiveHost({
       <Section
         fields={fields}
         values={values}
-        context={context}
+        context={{ ...context, shape: 'Style' }}
         onEdit={(edit) => {
           edits.push(edit);
           editor.apply(fieldEditOp(undefined, STYLE_BASE, edit));
@@ -98,7 +101,7 @@ export function ItemHost({
       <SchemaFields
         fields={fields}
         values={own(own(editor.read(ITEM_PATH)).style)}
-        context={{ unset: { effective, onSource } }}
+        context={{ shape: 'Style', unset: { effective, onSource } }}
         onEdit={(edit) => {
           edits.push(edit);
           editor.apply(fieldEditOp(ITEM_PATH, ['style'], edit));
@@ -131,7 +134,7 @@ export function DraftHost({ source, fields, context = BLANK, edits = [] }: Schem
       <SchemaFields
         fields={fields}
         values={draft}
-        context={context}
+        context={{ ...context, shape: 'Style' }}
         onEdit={(edit) => {
           edits.push(edit);
           const next: Record<string, unknown> = { ...draft };

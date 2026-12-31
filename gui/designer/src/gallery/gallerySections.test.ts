@@ -49,6 +49,10 @@ describe('schemaGallery', () => {
         cases: [unset, ['set', 1.5], ['unshowable', { value: 1.5 }]],
       },
       percent: { ...style, cases: [unset, ['set', 0.5], ['unshowable', { value: 0.5 }]] },
+      'composite: ImageFit': {
+        surface: 'item:image',
+        cases: [unset, ['set', 'stretch'], ['unshowable', 5]],
+      },
       'composite: TextCombineUpright': { ...style, cases: [unset, ['set', 'all']] },
       'composite: TextDecoration': {
         ...style,

@@ -27,7 +27,7 @@ export function typographyStepOp(
   dir: number,
 ): Op | null {
   const bounds = keyBounds('Style', key);
-  return stepValueOp(path, ['style', key], shown, dir, stepOf(key), kind, bounds);
+  return stepValueOp(path, ['style', key], shown, dir, stepOf('Style', key), kind, bounds);
 }
 
 /** One ▲▼ click on the font size at `keys`, a band's own style. */
@@ -38,7 +38,7 @@ export function bandSizeStepOp(
   dir: number,
 ): Op | null {
   const bounds = keyBounds('Style', 'fontSize');
-  return stepValueOp(path, keys, shown, dir, stepOf('fontSize'), 'length', bounds);
+  return stepValueOp(path, keys, shown, dir, stepOf('Style', 'fontSize'), 'length', bounds);
 }
 
 /** A typed size or family of one text fragment; `null` where it is the value the

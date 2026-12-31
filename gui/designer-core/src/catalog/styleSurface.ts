@@ -27,9 +27,14 @@ export type StyleSurface =
     }
   | { readonly kind: 'columnStyle'; readonly content: string };
 
+/** The name of the shape that defines the keys of a `style:` on `surface`. */
+export function styleShapeName(surface: StyleSurface): 'LineStyle' | 'Style' {
+  return surface.kind === 'lineStyle' ? 'LineStyle' : 'Style';
+}
+
 /** The shape that defines the keys of a `style:` on `surface`. */
 export function styleShape(surface: StyleSurface): ObjectNode {
-  return surface.kind === 'lineStyle' ? defs().LineStyle : defs().Style;
+  return defs()[styleShapeName(surface)];
 }
 
 /** The nodes whose keywords narrow the keys of `styleShape` on `surface`. A text
