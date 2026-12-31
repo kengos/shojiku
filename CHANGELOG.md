@@ -1168,6 +1168,18 @@ platform binaries.
 - **The page margin in the Designer takes only what the engine can read, in every
   unit it can.** A margin over 1,000,000 pt is refused. A side can be in `em` or
   `rem`.
+- **The name and the version of a template, and the title, the description, the
+  language, the locale and the currency of the document, are one row each in the
+  Designer's document settings,** and × removes the setting. A value the row has no
+  way to show, such as a list or a text of more than one line, has a note that says
+  so; leaving the field of such a text used to join its lines. Typing only spaces
+  removes the setting; the spaces used to be written. A setting the connected engine
+  does not have is shown while the file has it, so it can be removed; it used to be
+  invisible. The locale and the currency now need an engine with `template.defaults`
+  as well as `template.defaults.document`. The explanations of the name, the
+  version, the title, the language and the locale are behind a `?`. A setting the
+  engine adds to the template, to its `document` or to its `defaults` gets a row in
+  "More template settings" or "More settings".
 - **Clearing the last layout setting of a rectangle in the Designer leaves an empty
   `box`,** whichever field, button or move does it. The `box` used to be removed too,
   and the engine refuses a rectangle without one. The switch of a grid to a row or a

@@ -383,15 +383,17 @@ definitions
   header groups and the conditional rules still have controls made by hand, and what
   those have no control for they do not show.
   An item's own keys, and those of its `box`, of a table's `row` and `header`, of a header or
-  footer band, of the body and of the `page`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
+  footer band, of the body, of the `page`, of the template itself, of its `document` and of its
+  `defaults`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
   (an image's fit, a QR code's error correction, a page number's pattern, a table's
   cell padding, what it does at the end of a page and with blanks, and the switch
   that hides its header row, where a repeat grid starts and its cut marks, the
   space between cards, the writing direction, ruby notation, ruby size and
   line-break rules of manuscript paper, the ruby size of a text, the least and the
   greatest size of an item, the pages a band
-  is on and its height, the space between the items of a flowing body, and the
-  orientation of the page), or, for
+  is on and its height, the space between the items of a flowing body, the
+  orientation of the page, the name and version of the template, the title,
+  description and language of its document info, and its locale and currency), or, for
   every other key, a row in "More settings". A key the engine adds to any of them
   is so shown and can be removed without a change to the Designer. An editor made
   for a key is still left out, with the key, on an engine without its capability
@@ -401,11 +403,13 @@ definitions
   rows (the named-style form, `defaults.style`, the content tab of an item,
   above the name of an item without that tab, the end of the placement tab, under a
   title of its own, the row settings of a table, and the
-  end of the form of a band, of the body and of the page setup;
+  end of the form of a band, of the body, of the page setup, of the document
+  properties and of the locale and currency, and, under a title of its own, below the
+  name and version of the template;
   it is left out while it has no row), under the section names the decoration
   tab uses, a key in no section last, one row per key: the label left, the
   control right, and only the data-key and format pickers, a font, an image's fit, the
-  choices whose words a narrow select would cut, a field with a long label
+  choices whose words a narrow select would cut, a field with a long label or text
   (`WIDE_ROWS` in `keyPlaces.ts`) and a value that cannot be changed there below
   their label. A row whose key is set has an ×
   that removes the key, a value that cannot be changed there included; a
@@ -430,7 +434,16 @@ definitions
   a key are made from that key's value alone; a key without such words is named as its
   row names it. What no row says (the picture of a border, a named style's value) may be added. Where a
   row says that its value cannot be shown, so does the section. A section made by hand
-  (a table's header row and body rows) has no rows, and says nothing of what has no field in it while it is open.
+  (a table's header row and body rows) has no rows, and says nothing of what has no
+  field in it while it is open. The list of parts beside the document settings is no
+  closed section: it names each part by one or two of its values, read by hand
+  (`panel/docSections.ts`), and does not say all that is set there.
+  A row shows a text as that very text, and not at all where its input cannot hold it,
+  such as one with a line break. A number is shown in its shortest spelling. In a key
+  that takes a number the engine reads both spellings the same; in a key that takes a
+  text it reads the one in the file (`name: 2026.10` is shown as 2026.1). What the
+  engine does with the text of one key is not written into the Designer until the key
+  catalog says it.
   An unset row shows what the surface can say: nothing on a named style, which is a
   fragment, but for the 0 of a corner radius; the engine's initial value on the
   document defaults and for the keys of an item and of the other objects above; and, for a surface that edits an item's `style`,
@@ -585,14 +598,15 @@ samples.
 The **document-defaults & styles-registry surface** shipped in the
 document-settings view (below page setup): a
 **document-defaults** surface editing `defaults:` — a `defaults.locale`
-picker (the endonym registry's tags as a datalist) carrying a hint that
+row (a text box that suggests the locales an engine resolves) whose `?` says that
 the preview does NOT follow it (the WASM host sets the engine locale
 explicitly at preset-open, so the key is only the CLI/MCP render
-fallback), a `defaults.currency` picker (curated ISO 4217 codes), and a
+fallback), a `defaults.currency` row (it suggests curated ISO 4217 codes), and a
 `defaults.style` editor over the INHERITED subset of the style fields
 (the cascade root only makes sense for inherited properties;
-`backgroundColor` is excluded). Locale/currency gate on
-`template.defaults.document`, the style editor on `template.defaults`. A
+`backgroundColor` is excluded). Locale/currency need `template.defaults` and
+`template.defaults.document`, the style editor `template.defaults`; without them
+a locale or a currency the file sets is shown to be removed. A
 **styles-registry** surface does full `styles:` CRUD — a unified Create/Update form (a modal
 carrying the name AND the style fields together, one `applyAll` = one
 undo step; an existing style's name is read-only there, since rename
