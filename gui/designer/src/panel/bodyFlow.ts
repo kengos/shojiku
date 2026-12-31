@@ -26,7 +26,8 @@ function coordinate(child: unknown, key: 'x' | 'y'): number {
 
 /** The absolute → flow batch: the keys a flow does not have removed, `type: flow`,
  * the children reordered top to bottom (stable), then each authored `y` dropped and
- * each line rebased to its top. `null` when the body is not absolute, `'tooMany'` past the op cap. */
+ * each line rebased to its top. `null` when the body is not absolute, `'tooMany'`
+ * past the op cap. */
 export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
   if (bodyMode(read) !== 'absolute') {
     return null;

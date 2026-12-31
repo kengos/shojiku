@@ -42,9 +42,10 @@ function sideValue(
 
 /** The ops for a committed entry on one side. A map gets a leaf op; an
  * all-sides number is expanded into a map holding its value on the other
- * sides that do something here; an unset key (or an unreadable one) becomes a one-side map, the other
- * sides left unset — which the wire reads as 0, the value they already had.
- * Clearing the last authored side removes the key. `null` = no edit. */
+ * sides that do something here; an unset key (or an unreadable one) becomes a
+ * one-side map, the other sides left unset — which the wire reads as 0, the
+ * value they already had. Clearing the last authored side removes the key.
+ * `null` = no edit. */
 export function edgeSideOps(
   box: BoxTarget,
   key: EdgeKey,

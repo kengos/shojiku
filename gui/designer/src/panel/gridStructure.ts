@@ -77,8 +77,9 @@ export function gridColumnsPlan(
 }
 
 /** What a row-count change does to an authored `box.rows`: a COUNT follows the
- * new count (equal rows, as before), up to the most it can be; a LIST is trimmed when it is longer (rows
- * past a list are implicit, so a shorter one needs nothing); absent stays absent. */
+ * new count (equal rows, as before), up to the most it can be; a LIST is trimmed
+ * when it is longer (rows past a list are implicit, so a shorter one needs
+ * nothing); absent stays absent. */
 function rowsKeyOps(path: string, rows: unknown, target: number): Op[] {
   if (typeof rows === 'number') {
     const value = Math.min(target, mostTracks('rows', 'count'));
@@ -94,8 +95,8 @@ function rowsKeyOps(path: string, rows: unknown, target: number): Op[] {
  * most a row count can be, or the rows there are where they are more), keeping the
  * column count: across-then-down whole rows are appended or dropped (a ragged last
  * row fills up on the way); down-then-across every column is padded or trimmed. An
- * authored `box.rows` follows (`rowsKeyOps`): the engine keeps every listed row, so a longer list
- * would leave empty rows behind. */
+ * authored `box.rows` follows (`rowsKeyOps`): the engine keeps every listed row, so
+ * a longer list would leave empty rows behind. */
 export function gridRowsPlan(
   read: ReadFn,
   path: string,

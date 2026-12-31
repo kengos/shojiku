@@ -1130,7 +1130,8 @@ platform binaries.
   `box`,** whichever field, button or move does it. The `box` used to be removed too,
   and the engine refuses a rectangle without one. The switch of a grid to a row or a
   stack, and of the body to flowing, removes the span or the Y of such a rectangle,
-  which it used to leave in the file.
+  which it used to leave in the file. "Fix" in the diagnostics leaves the `box`, too,
+  and the `cell` or `item` of a repeat that held only the keys it removes.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

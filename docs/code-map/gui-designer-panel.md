@@ -773,16 +773,17 @@ presence is not a text binding.
   `flat` case (authored-only, no resolved seeding).
 
 - `panel/boxTarget.ts` (pure) — the boxes as the rows and the fields made by hand
-  address them (`BoxTarget`, a `KeyTarget`): `boxTarget(path, type)` with
-  `itemKeyFacts` of the key: it stays, empty, on a type that is none without it, and
-  its keys ask for the capability of the `box` too; `boxTargetAt(read, path)` for an
-  item whose type is in the document or a frame; `regionTarget(path)`, the body's.
-  `takesBox` / `takesBoxKey` ask the capabilities. Every removal of a key of a `box`
-  made by hand goes through `removeBoxKeyOp`.
+  address them (`BoxTarget`, a `KeyTarget`): `boxTarget(path, type)` with the `needs`
+  of `itemKeyFacts`, so its keys ask for the capability of the `box` too;
+  `boxTargetAt(read, path)` for an item whose type is in the document or a frame;
+  `regionTarget(path)`, the body's. `takesBox` / `takesBoxKey` ask the capabilities.
+  `removeBoxKeyOp(box, ...keys)` removes a key; whether the emptied `box` goes too is
+  designer-core's rule (`removeKey`, `keyOps.ts`), the same for every op.
 - `panel/noEffectValues.ts` (pure) + `panel/NoEffectValues.tsx` — the values of a
   `box` that have no field where the item stands: `noEffectKeys` (a key the engine
   lacks, those of the child layout included, or a padding with nothing to inset) and
-  `noEffectSides` (the sides a table directly in a flowing body does not use), one `NoEffectRow` each with its ×.
+  `noEffectSides` (the sides a table directly in a flowing body does not use), one
+  `NoEffectRow` each with its ×.
 
 ## Panel model + field widgets
 
@@ -2611,9 +2612,9 @@ the page (live).
 - `schema/keyTarget.ts` (types) — `KeyTarget`, the `choice.target` above: apart from
   `keyRowList`, which reaches the panel's components, since the canvas names a box
   this way (`canvas/paperInkConvention.test.ts` refuses the import).
-- `schema/keyEdit.ts` (pure) — `keyEditOp(target, edit)`: `fieldEditOp`, but
-  the removal of the last key leaves a `target` that is `required` as `{}`
-  (a `removeKey` whose `path` is the object: only maps its `keys` name are pruned).
+- `schema/keyEdit.ts` (pure) — `keyEditOp(target, edit)`: `fieldEditOp` of the object
+  a `KeyTarget` names. An object its item needs stays as `{}` when its last key goes:
+  designer-core's `removeKey` does that.
 - `schema/KeyRows.tsx` — draws that list, one op per edit (`keyEditOp`): a
   section's rows as they are, the others in a `SchemaDisclosure`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by

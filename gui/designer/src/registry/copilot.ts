@@ -91,7 +91,8 @@ there, a key whose value is null counts as missing.
 Operations:
 - {"op":"setScalar","path"?,"keys":[…],"value":string|number|boolean} — set one leaf.
 - {"op":"setStrings","path"?,"keys":[…],"values":[string,…]} — set a string list (e.g. styleNames).
-- {"op":"removeKey","path"?,"keys":[…]} — remove a key (empty parent maps are pruned).
+- {"op":"removeKey","path"?,"keys":[…]} — remove a key (empty parent maps are pruned,
+  but one its item requires, such as a rect's "box", stays as {}).
 - {"op":"renameKey","path"?,"keys":[…],"to":string} — rename the addressed map key in place.
 - {"op":"putValue","path"?,"keys":[…],"value":object} — set a JSON-shaped subtree at the key.
 - {"op":"insertItem","path":"…items","index":n,"value":object} — insert one item (JSON shape,

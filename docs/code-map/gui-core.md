@@ -69,7 +69,9 @@ files and `e2e/` excluded, with NO waiver list.
 - `keyOps.ts` — the five map-key ops. `setScalar`/`setStrings`/`putValue`
   auto-create missing intermediate maps (a key whose value is null
   counts as missing: `opCreate.ts`); `removeKey` prunes maps left
-  empty, except one an alias elsewhere uses, which stays as `{}`.
+  empty, except one an alias elsewhere uses and one the item needs (`needsKey`:
+  `itemKeyFacts` of the type the item states, such as the `box` of a `rect`),
+  which stay as `{}`; a map its `keys` name goes all the same.
   `removeKey` with `unlessAliased: true` succeeds without removing when an
   alias elsewhere uses the value, a part of it or what contains it, or when
   `keys` go through an alias: for an automatic clean-up only (the designer's
@@ -237,7 +239,7 @@ files and `e2e/` excluded, with NO waiver list.
     `tsconfig.base.json`; the gui container mounts the whole repo, and
     `gui/designer-app/Dockerfile` COPYs the one file into its app stage),
     read lazily inside each function so a bundle calling none of them drops
-    the JSON; the typed `$defs` view (`defs`, `CatalogNode` = the JSON
+    the JSON (one that applies ops has it: `needsKey` in `keyOps.ts`); the typed `$defs` view (`defs`, `CatalogNode` = the JSON
     Schema + `x-shojiku-*` keywords the reads look at, `ObjectNode`) and its
     lookups: `itemBranch`, `itemTypes()` (the item `type:` values in
     `Item.oneOf` order; the designer's `gallery/` reads it), `refName`, `defNode` (a `$ref` → its `$defs`
