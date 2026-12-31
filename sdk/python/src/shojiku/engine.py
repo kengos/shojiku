@@ -9,9 +9,12 @@ declaration.
 from __future__ import annotations
 
 import ctypes
+import json
 from ctypes import POINTER, byref, c_char_p, c_int32, c_size_t, c_uint32, c_void_p
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
+
+from shojiku.errors import AbiMismatchError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -69,6 +72,11 @@ _SIGNATURES: dict[str, list[Any]] = {
     "shojiku_verify": _PAIR * 2 + _OUT,
 }
 
+# The render that takes options before the request. Not in the table above:
+# those are looked up when a client is built, and a library from before this
+# function still renders for a client that sets no limits.
+_RENDER_WITH: list[Any] = _PAIR + _PAIR + _OUT
+
 
 class Engine:
     """The bound lifecycle, and the copy-then-free discipline around it.
@@ -95,12 +103,22 @@ class Engine:
             "shojiku_result_success", [ResultPtr, POINTER(c_int32)], c_int32
         )
         self._free = library.function("shojiku_result_free", [ResultPtr], None)
+        self._limits_supported = False
 
     def engine_info(self) -> Snapshot:
         return self._invoke(lambda out: self._calls["shojiku_engine_info"](out))
 
-    def render(self, request: bytes) -> Snapshot:
-        return self._invoke(lambda out: self._calls["shojiku_render"](request, len(request), out))
+    def render(self, request: bytes, options: bytes | None = None) -> Snapshot:
+        """``options`` is what :mod:`shojiku.limits` wrote, None when nothing is set."""
+        if options is None:
+            return self._invoke(
+                lambda out: self._calls["shojiku_render"](request, len(request), out)
+            )
+
+        self._check_limits_supported()
+        # Looked up here for the reason beside its declaration.
+        function = self._library.function("shojiku_render_with", _RENDER_WITH, c_int32)
+        return self._invoke(lambda out: function(options, len(options), request, len(request), out))
 
     def sign(
         self, pdf: bytes, key: bytes, certificate: bytes, passphrase: bytes | None = None
@@ -164,6 +182,24 @@ class Engine:
     def verify(self, pdf: bytes, anchors: bytes) -> Snapshot:
         return self._invoke(
             lambda out: self._calls["shojiku_verify"](pdf, len(pdf), anchors, len(anchors), out)
+        )
+
+    def _check_limits_supported(self) -> None:
+        """The capability is what tells an older library: the ABI revision is
+        the same with the function and without it.
+
+        A yes is remembered, because an open library cannot change it; threads
+        that ask at the same time all get it.
+        """
+        if self._limits_supported:
+            return
+        if "capi.limits" in json.loads(self.engine_info().json)["capabilities"]:
+            self._limits_supported = True
+            return
+
+        raise AbiMismatchError(
+            f"{self._library.path} does not advertise `capi.limits`, so it cannot take `limits`. "
+            "Use an engine library of the same version as this package, or a newer one."
         )
 
     def _invoke(self, call: Callable[[Any], int]) -> Snapshot:

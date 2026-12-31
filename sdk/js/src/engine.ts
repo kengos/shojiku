@@ -13,23 +13,55 @@
  * granted an async surface at all.
  */
 
+import { AbiMismatchError } from './errors.js';
 import type { Addon, Library, Snapshot } from './library.js';
 
 /** One opened engine, per client. */
 export class Engine {
   private readonly addon: Addon;
+  private readonly path: string;
+  private limitsSupported = false;
 
   constructor(library: Library) {
     this.addon = library.addon;
+    this.path = library.path;
   }
 
   engineInfo(): Promise<Snapshot> {
     return this.addon.engineInfo();
   }
 
-  /** `request` is the serialized envelope; this package never re-reads it. */
-  render(request: Buffer): Promise<Snapshot> {
-    return this.addon.render(request);
+  /**
+   * `request` is the serialized envelope; this package never re-reads it.
+   * `options` is what `limits.ts` wrote, null when nothing is set.
+   */
+  async render(request: Buffer, options: Buffer | null = null): Promise<Snapshot> {
+    if (options === null) {
+      return this.addon.render(request);
+    }
+
+    await this.requireLimits();
+    return (this.addon as Required<Addon>).renderWith(options, request);
+  }
+
+  /**
+   * The capability is what tells an older addon: the ABI revision is the same
+   * with the function and without it. A yes is remembered, because an open
+   * addon cannot change it; renders that ask at the same time all get it.
+   */
+  private async requireLimits(): Promise<void> {
+    if (this.limitsSupported) {
+      return;
+    }
+
+    const { capabilities } = JSON.parse((await this.engineInfo()).json);
+    if (!capabilities.includes('capi.limits')) {
+      throw new AbiMismatchError(
+        `${this.path} does not advertise \`capi.limits\`, so it cannot take \`limits\`. ` +
+          'Use an engine addon of the same version as this package, or a newer one.',
+      );
+    }
+    this.limitsSupported = true;
   }
 
   sign(

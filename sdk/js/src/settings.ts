@@ -9,9 +9,9 @@
  *
  * The collaborators are built lazily and memoized: a bytes-first application
  * never configures a template root, and demanding one at construction would
- * refuse a legitimate client. `DefinitionsFile` is the exception, built at once:
- * it needs nothing but the setting, and a name no template could use is reported
- * when the client is built, template root or not.
+ * refuse a legitimate client. `DefinitionsFile` and the options of `limits.ts`
+ * are the exceptions, built at once: they need nothing but the setting, and a
+ * value they cannot use is reported when the client is built.
  */
 
 import type { ClientOptions, Config } from './config.js';
@@ -19,6 +19,7 @@ import { config } from './config.js';
 import { DefinitionsFile } from './definitionsFile.js';
 import { Env } from './env.js';
 import { Library } from './library.js';
+import { renderOptions } from './limits.js';
 import { Lockdown } from './lockdown.js';
 import { Log } from './log.js';
 import { TemplateRoot } from './templateRoot.js';
@@ -26,6 +27,8 @@ import { TemplateRoot } from './templateRoot.js';
 /** The resolved settings of one client, and what they build. */
 export class Settings {
   readonly lang: string | null;
+  /** What a render hands the engine beside the request, null for nothing. */
+  readonly renderOptions: Buffer | null;
   private readonly resolved: Config;
   private readonly definitionsFile: DefinitionsFile;
   private cachedEnv: Env | null = null;
@@ -38,6 +41,7 @@ export class Settings {
     this.resolved = config().merge(overrides);
     this.lang = this.resolved.lang;
     this.definitionsFile = new DefinitionsFile(this.resolved.definitionsFile);
+    this.renderOptions = renderOptions(this.resolved.limits);
   }
 
   get env(): Env {

@@ -23,6 +23,7 @@
 // rather than a contract.
 
 using System.Runtime.InteropServices;
+using System.Text.Json;
 
 namespace Shojiku;
 
@@ -107,6 +108,7 @@ internal sealed unsafe class Engine
     private readonly delegate* unmanaged[Cdecl]<IntPtr, int*, int> success;
     private readonly IntPtr free;
     private readonly Dictionary<string, IntPtr> accessors;
+    private volatile bool limitsSupported;
 
     internal Engine(Library library)
     {
@@ -138,14 +140,65 @@ internal sealed unsafe class Engine
         return Read(status, handle);
     }
 
-    internal Snapshot Render(byte[] request)
+    /// <param name="request">The envelope of <see cref="Request"/>.</param>
+    /// <param name="options">What <see cref="Limits"/> wrote, null when nothing is set.</param>
+    internal Snapshot Render(byte[] request, byte[]? options = null)
     {
+        if (options is not null)
+        {
+            return RenderWith(options, request);
+        }
+
         fixed (byte* requestPtr = request)
         {
             IntPtr handle;
             var status = render(requestPtr, (nuint)request.Length, &handle);
             return Read(status, handle);
         }
+    }
+
+    /// <remarks>
+    /// The function is looked up here and not in the constructor: a library from
+    /// before it still renders for a client that sets no limits.
+    /// </remarks>
+    private Snapshot RenderWith(byte[] options, byte[] request)
+    {
+        RequireLimits();
+        var renderWith = (delegate* unmanaged[Cdecl]<byte*, nuint, byte*, nuint, IntPtr*, int>)
+            library.Export("shojiku_render_with");
+        fixed (byte* optionsPtr = options)
+        fixed (byte* requestPtr = request)
+        {
+            IntPtr handle;
+            var status = renderWith(optionsPtr, (nuint)options.Length, requestPtr, (nuint)request.Length, &handle);
+            return Read(status, handle);
+        }
+    }
+
+    /// <summary>
+    /// The capability is what tells an older library: the ABI revision is the
+    /// same with the function and without it.
+    /// </summary>
+    /// <remarks>
+    /// A yes is remembered, because an open library cannot change it; threads
+    /// that ask at the same time all get it.
+    /// </remarks>
+    private void RequireLimits()
+    {
+        if (limitsSupported)
+        {
+            return;
+        }
+
+        using var described = JsonDocument.Parse(EngineInfo().Json);
+        if (!Wire.Strings(described.RootElement, "capabilities").Contains("capi.limits"))
+        {
+            throw new AbiMismatchException(
+                $"{library.Path} does not advertise `capi.limits`, so it cannot take `limits`. "
+                + "Use an engine library of the same version as this package, or a newer one.");
+        }
+
+        limitsSupported = true;
     }
 
     internal Snapshot Sign(byte[] pdf, byte[] key, byte[] certificate, byte[]? passphrase)

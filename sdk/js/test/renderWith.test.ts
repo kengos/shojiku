@@ -1,7 +1,7 @@
 /**
  * The addon's `renderWith`: the limits of a render cross apart from the
- * request, as JSON bytes. This package has no setting for them yet, so the
- * suite calls the addon itself.
+ * request, as JSON bytes. The suite calls the addon itself; `limits.test.ts`
+ * covers the setting of this package that uses it.
  */
 
 import { join } from 'node:path';

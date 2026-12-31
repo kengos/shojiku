@@ -4,6 +4,9 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Shojiku.Tests</RootNamespace>
 
+    <!-- LimitsTests counts the calls that cross, which takes a function pointer. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
     <!--
       Analyzer rules that argue against how a TEST assembly is written. It is
       not a public API, and xUnit's own conventions (public fixture classes, a

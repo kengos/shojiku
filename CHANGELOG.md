@@ -94,9 +94,9 @@ platform binaries.
   same limits for a caller of `parse_template_with`,
   `parse_definitions_with`, `parse_params_with`, `layout`, `prepare_assets` and `render_png`. A
   largest value is a range, not a promise that a document of that size fits in
-  memory: the host that raises a limit answers for the memory. No SDK option
-  sets it yet; the CLI and the MCP server have flags, the C ABI has an
-  argument, and the browser engine has a method (next entries).
+  memory: the host that raises a limit answers for the memory. The CLI and the
+  MCP server have flags, the C ABI has an argument, the browser engine has a
+  method, and five SDKs have a setting (next entries).
 - **CLI: a flag for each limit.** `validate`, `formats`, `inspect`, `render` and
   `preview` take `--max-pages=1000` and a flag like it for every key of the
   table above, and `--limit KEY=VALUE` (repeatable), which names the key itself:
@@ -142,7 +142,25 @@ platform binaries.
   refused, as before. The other functions and `shojiku_abi_version` are as
   before (capability `capi.limits`).
   - Node.js addon: `renderWith(options, request)` does the same for a render.
-    The `shojiku` package does not use it yet.
+- **Ruby, Python, .NET, Java and JS: a `limits` setting.** It sets the limits
+  of every render of a client, with every key of the table above and
+  `maxRequestBytes`. A client's own set replaces the configured one as a whole.
+  A wrong key or value is a usage error at the first render, with the engine's
+  message. In Ruby, Python and JS, a `limits` that is not a map, or that JSON
+  cannot hold, is one when the client is built. A client that sets `limits`
+  needs an engine library of this release or a newer one (`capi.limits`): with
+  an older one its renders raise the ABI mismatch error.
+  - Ruby: `limits: { max_pages: 1000 }` in `Client.new`, `config.limits` in
+    `Shojiku.configure`.
+  - Python: `limits={"max_pages": 1000}` in `Client` and `shojiku.configure`.
+  - JS: `limits: { maxPages: 1000 }` in `new Client` and `configure`.
+  - .NET: `limits:` in `new ShojikuClient`, a dictionary of `string` to `long`,
+    and `config.Limits` in `Configuration.Configure`. Applications need
+    recompiling, because the constructor has a new last parameter.
+  - Java: `limits(Map.of("maxPages", 1000L))` on the client builder,
+    `config.withLimits(…)` in `Configuration.configure`. The public record
+    `Config` has a new last component, so code that calls `new Config(…)` must
+    be changed; use the `withXxx` methods.
 - **Browser engine: `setLimits`.** `engine.setLimits({ maxPages: 1000 })` sets
   the limits for the calls that follow, with every key of the table above. It
   replaces the whole set, and `setLimits({})` is the defaults. A wrong limit

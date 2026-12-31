@@ -38,8 +38,8 @@ contract behind it.
   the trailing-hash `params` breaks `generate(name, key: value)`).
 - `lib/shojiku/settings.rb` — one client's RESOLVED configuration
   (`Config` defaults merged with the constructor's arguments) and the
-  collaborators built lazily from it, `DefinitionsFile` excepted (built at
-  once, so a bad name raises before the engine is opened); where the
+  collaborators built lazily from it, `DefinitionsFile` and `Limits` excepted
+  (built at once, so a bad value raises before the engine is opened); where the
   precedence rules read as one piece. `lib/shojiku/config.rb` — `Shojiku.configure` / `.config` /
   `.reset_configuration!`; `merge` is nil-means-unset plus the ONE inversion
   (`strict` is OR-ed, so a declared lockdown cannot be lifted by a call site).
@@ -58,16 +58,21 @@ contract behind it.
   results. `lib/shojiku/log.rb` — the optional duck-typed logger; host events
   only (library discovery + which position won, ABI, step/duration/verdict),
   never params, diagnostics or key material.
-- `lib/shojiku/engine.rb` — the declared C surface and the ONE place a call
-  crosses. `SIGNATURES` is the surface as a TABLE (`PAIR` = the
+- `lib/shojiku/surface.rb` — the C functions as the header declares them.
+  `SIGNATURES` is the surface as a TABLE (`PAIR` = the
   (pointer, length) every data argument crosses as, `OUT` = the result slot),
   so an operation's arity is the count of its arguments and cannot drift from
-  the header by a hand-typed list. `Snapshot` (a Data value) is copied out of
-  the handle and the
-  handle is freed in an `ensure`, so no Ruby object ever holds an engine
-  pointer. `INT32`/`SIZE` unpack directives are picked to match the C types
-  EXACTLY — `unpack1` returns nil rather than raising when the directive is
-  wider than the slot, which silently made every flag false once.
+  the header by a hand-typed list. `INT32`/`SIZE` unpack directives are picked
+  to match the C types EXACTLY — `unpack1` returns nil rather than raising when
+  the directive is wider than the slot, which silently made every flag false
+  once. `RENDER_WITH` is apart from the table, which is resolved when a client is
+  built: a library from before it must still open.
+- `lib/shojiku/engine.rb` — the ONE place a call crosses. `render(request,
+  options)`: nil options = `shojiku_render`; else it asks for the capability
+  `capi.limits` (`AbiMismatch` without it; a yes is remembered) and then looks up
+  `shojiku_render_with`. `Snapshot` (a Data
+  value) is copied out of the handle and the handle is freed in an `ensure`, so
+  no Ruby object ever holds an engine pointer.
 - `lib/shojiku/library.rb` — discovery (`SHOJIKU_LIBRARY` → explicit config →
   the copy in a platform gem) + the ABI check at load. Deliberately the
   REVERSE precedence from the template root; both reasons are in the file.
@@ -86,6 +91,10 @@ contract behind it.
   `required?` out. Unset = `definitions.yml`, optional; set = required. An
   unusable name is `UsageError` (`docs/agents/sdk.md` § Naming the definitions
   file).
+- `lib/shojiku/limits.rb` — pure: the configured `limits` in, the options JSON
+  of `shojiku_render_with` (nil = nothing set) out. Snake case → camelCase, pair
+  by pair so a limit given twice reaches the engine; no key or range is known
+  here (`docs/agents/sdk.md` § Limits).
 - `lib/shojiku/env.rb` — the ONE place the environment is read; one
   `enabled:` flag governs every `SHOJIKU_*` lookup.
 - `lib/shojiku/result.rb`, `failure.rb`, `diagnostic.rb` — the result/trace
@@ -171,7 +180,7 @@ where python differs.
 - `src/` layout (so the packaging test imports the INSTALLED wheel, not the
   source tree) + `py.typed`. Module names match ruby's file-for-file:
   `client/settings/config/outcome/request/sources/lockdown/log/engine/library/
-  template_root/name_rules/definitions_file/env/result/failure/diagnostic/
+  template_root/name_rules/definitions_file/limits/env/result/failure/diagnostic/
   artifact/verification_report/local_pem/errors/version`.
 - **Two recorded deviations, both spelling** (the contract is the
   PRECEDENCE, not the name — `docs/agents/sdk.md` § Per-language idiom): a per-call `lang=` argument replaces ruby's
@@ -201,8 +210,8 @@ where python differs.
   where a name from outside is in it, `ValueError` (a name the file system
   cannot spell). A named definitions file is read by the same `read_text` as an
   unnamed one.
-- `tests/` — pytest against the REAL library, 22 modules mirroring ruby's
-  spec files (349 examples, 100% line coverage). `conftest.py` is the
+- `tests/` — pytest against the REAL library, 23 modules mirroring ruby's
+  spec files (382 examples, 100% line coverage). `conftest.py` is the
   `spec_helper` + `engine_fixtures` equivalent; `keys` is session-scoped so the
   shared generator runs ONCE. Fixture templates are copies of ruby's
   (`receipt` clean / `warns` a box one line-height short / `broken` an image
@@ -232,7 +241,7 @@ map above for what each MEANS.
 
 - `Shojiku/` — the library. One file per reference module, PascalCased:
   `ShojikuClient/Settings/Configuration/Outcome/Request/Sources/Lockdown/Log/
-  Engine/Library/TemplateRoot/Env/Result/Failure/Diagnostic/DocumentArtifact/
+  Engine/Library/TemplateRoot/Limits/Env/Result/Failure/Diagnostic/DocumentArtifact/
   VerificationReport/LocalPem/Errors/Wire`. `Wire.cs` has no ruby counterpart:
   it is the one place a `JsonElement` is CLONED out of the `JsonDocument` that
   owns it, since an element outliving its document throws far from the mistake.
@@ -275,7 +284,7 @@ map above for what each MEANS.
   before it are followed, and refused after what is not a directory. It drops
   the trailing separator, so `templates/` is the same root as `templates`; a
   missing path is not an error here.
-- `Shojiku.Tests/` — xunit against the REAL library, 22 suites / **359 tests**,
+- `Shojiku.Tests/` — xunit against the REAL library, 23 suites / **380 tests**,
   100% line coverage. One xunit COLLECTION, so the process-wide `Configuration`
   cannot leak between tests and the key generator runs once. Generated code is
   excluded from coverage by attribute (the regex generator's state machine is
@@ -308,7 +317,7 @@ bound lifecycle and module split as ruby.
   surface), and `ShojikuLogger` (a one-method interface, so no logging
   dependency).
 - **A BUILDER, not keywords.** `ShojikuClient.builder().templates(…).build()`
-  and `LocalPem.builder()` — the ecosystem's answer to ten optional settings in
+  and `LocalPem.builder()` — the ecosystem's answer to eleven optional settings in
   a language with no keyword arguments. `Config` is a record with `with*`
   derivations, and it is both the defaults and the per-client overrides.
 - **Synchronous**, with the five: rendering is CPU work with no I/O to overlap,
@@ -338,8 +347,10 @@ bound lifecycle and module split as ruby.
   since a file-system exception's message may be only a path.
 - `NameRules.java` — pure: the union-of-platforms rules. `DefinitionsFile.java`
   — pure: the configured value in, `name` + `required` out, built eagerly by
-  `Settings`; an unusable name is `UsageException`.
-- `src/test/java/` — JUnit 5 against the REAL library, 22 suites / **351
+  `Settings`; an unusable name is `UsageException`. `Limits.java` — pure: the
+  `limits` map in, the options JSON or null out. JNA binds a function at its
+  first call, so `ShojikuLibrary` declares `shojiku_render_with` like the rest.
+- `src/test/java/` — JUnit 5 against the REAL library, 23 suites / **371
   tests**, 100% line coverage via jacoco. One surefire fork, tests serial, so
   process-wide `Configuration` cannot leak. Fixture templates are copies of
   ruby's; hostile control characters are written as Java ESCAPES
@@ -385,7 +396,7 @@ are only where node differs.
   the built output and nothing else). Module names match ruby's file-for-file,
   camelCased: `artifact/client/config/diagnostic/engine/env/errors/failure/
   library/localPem/lockdown/log/outcome/request/result/settings/sources/
-  templateRoot/nameRules/definitionsFile/verificationReport/version` + `index.ts`.
+  templateRoot/nameRules/definitionsFile/limits/verificationReport/version` + `index.ts`.
 - **Async-only, and that is contract rather than idiom.** Every lifecycle call
   returns a Promise (the addon runs the work on the libuv threadpool); there
   are deliberately no `*Sync` twins, because blocking node's single event loop
@@ -446,10 +457,10 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 21 suites / **325 tests**, 100% on
+- `test/` — vitest against the REAL addon, 22 suites / **360 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's spec
-  files; `renderWith.test.ts` calls the addon itself, which has limits the
-  package has no setting for yet. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
+  files; `renderWith.test.ts` calls the addon itself, `limits.test.ts` the
+  setting over it. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates
   are copies of ruby's (`receipt` clean / `warns` a box one line-height short
   / `broken` an image with no `src`). `fileParallelism: false` — the

@@ -31,6 +31,8 @@ import java.util.Map;
  * @param env whether SHOJIKU_* lookups happen at all
  * @param definitionsFile the file of a template that holds its definitions, in place of {@code
  *     definitions.yml}; once set, every template must have it
+ * @param limits how large a document may be: the engine's limits by key, such as {@code maxPages};
+ *     a limit left out keeps its default
  */
 public record Config(
     String templates,
@@ -42,7 +44,8 @@ public record Config(
     Boolean strict,
     Map<String, SigningProvider> providers,
     Boolean env,
-    String definitionsFile) {
+    String definitionsFile,
+    Map<String, Long> limits) {
 
   /**
    * The same configuration with a different template root.
@@ -61,7 +64,8 @@ public record Config(
         strict,
         providers,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -81,7 +85,8 @@ public record Config(
         strict,
         providers,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -92,7 +97,17 @@ public record Config(
    */
   public Config withLocaleDirs(List<String> value) {
     return new Config(
-        templates, fontDirs, value, lang, library, logger, strict, providers, env, definitionsFile);
+        templates,
+        fontDirs,
+        value,
+        lang,
+        library,
+        logger,
+        strict,
+        providers,
+        env,
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -112,7 +127,8 @@ public record Config(
         strict,
         providers,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -132,7 +148,8 @@ public record Config(
         strict,
         providers,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -152,7 +169,8 @@ public record Config(
         strict,
         providers,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -172,7 +190,8 @@ public record Config(
         value,
         providers,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -192,7 +211,8 @@ public record Config(
         strict,
         value,
         env,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -212,7 +232,8 @@ public record Config(
         strict,
         providers,
         value,
-        definitionsFile);
+        definitionsFile,
+        limits);
   }
 
   /**
@@ -223,12 +244,43 @@ public record Config(
    */
   public Config withDefinitionsFile(String value) {
     return new Config(
-        templates, fontDirs, localeDirs, lang, library, logger, strict, providers, env, value);
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        strict,
+        providers,
+        env,
+        value,
+        limits);
+  }
+
+  /**
+   * The same configuration with different limits.
+   *
+   * @param value the whole set, by the engine's keys; empty for the defaults
+   * @return the derived configuration
+   */
+  public Config withLimits(Map<String, Long> value) {
+    return new Config(
+        templates,
+        fontDirs,
+        localeDirs,
+        lang,
+        library,
+        logger,
+        strict,
+        providers,
+        env,
+        definitionsFile,
+        value);
   }
 
   /** The empty defaults every process starts with. */
   static Config empty() {
-    return new Config(null, null, null, null, null, null, null, null, null, null);
+    return new Config(null, null, null, null, null, null, null, null, null, null, null);
   }
 
   /** Whether SHOJIKU_* lookups happen, defaulting to yes. */
@@ -250,7 +302,8 @@ public record Config(
    *
    * <p>{@code providers} REPLACES rather than merges. A client that declares its own registry is
    * stating the whole set it may sign with, and quietly adding globally-registered keys to that set
-   * would defeat the point.
+   * would defeat the point. {@code limits} replaces too, so an empty map gives one client the
+   * engine's defaults.
    */
   Config merge(Config overrides) {
     return new Config(
@@ -263,6 +316,7 @@ public record Config(
         isStrict() || overrides.isStrict(),
         overrides.providers == null ? providers : overrides.providers,
         overrides.env == null ? env : overrides.env,
-        overrides.definitionsFile == null ? definitionsFile : overrides.definitionsFile);
+        overrides.definitionsFile == null ? definitionsFile : overrides.definitionsFile,
+        overrides.limits == null ? limits : overrides.limits);
   }
 }

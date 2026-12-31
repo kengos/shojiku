@@ -81,8 +81,10 @@ export class Client {
   }
 
   /**
-   * What this build of the engine can do — its version, capability keys and
-   * builtin locales. Gate a feature on this rather than on a package version.
+   * What this build of the engine can do — its version, capability keys,
+   * builtin locales and `limits`: the `key`, the `default`, the largest value
+   * (`most`) and the `hosts` of each limit (`capi` is the host of this
+   * package). Gate a feature on this rather than on a package version.
    *
    * A plain object, deliberately. The payload is an append-only wire this SDK
    * does not model, exactly as a diagnostic's typed `args` pass through
@@ -237,7 +239,10 @@ export class Client {
     const encoded = request.encoded();
     return this.settings.log.timed(
       'generate',
-      async () => outcome.document(await this.engine.render(encoded), 'generate', this, origin),
+      async () => {
+        const snapshot = await this.engine.render(encoded, this.settings.renderOptions);
+        return outcome.document(snapshot, 'generate', this, origin);
+      },
       fields,
     );
   }

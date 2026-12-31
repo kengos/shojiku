@@ -11,16 +11,17 @@ module Shojiku
   #
   # The collaborators are built lazily and memoized: a bytes-first application
   # never configures a template root, and demanding one at construction would
-  # refuse a legitimate client. {DefinitionsFile} is the exception, built at
-  # once: it needs nothing but the setting, and a name no template could use
-  # is reported when the client is built, template root or not.
+  # refuse a legitimate client. {DefinitionsFile} and {Limits} are the
+  # exceptions, built at once: they need nothing but the setting, and a value
+  # they cannot use is reported when the client is built.
   class Settings
-    attr_reader :lang
+    attr_reader :lang, :limits
 
     def initialize(**overrides)
       @config = Shojiku.config.merge(overrides)
       @lang = @config.lang
       @definitions_file = DefinitionsFile.new(@config.definitions_file)
+      @limits = Limits.new(@config.limits)
     end
 
     # A copy that renders in `lang`, for {Client#with_lang}. Everything

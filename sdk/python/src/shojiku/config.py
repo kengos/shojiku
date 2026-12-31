@@ -23,9 +23,12 @@ the same constructor and never adds a precedence level of its own.
 from __future__ import annotations
 
 import copy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from shojiku.errors import UsageError, bounded
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 # Every setting a client can take, which is also what `merge` accepts — so a
 # misspelled key is a named error rather than a silently ignored one.
@@ -40,6 +43,7 @@ ATTRIBUTES = (
     "providers",
     "env",
     "definitions_file",
+    "limits",
 )
 
 
@@ -57,6 +61,7 @@ class Config:
         self.providers: dict[str, Any] = {}
         self.env: bool = True
         self.definitions_file: str | None = None
+        self.limits: Mapping[str, int] | None = None
 
     def merge(self, overrides: dict[str, Any]) -> Config:
         """A copy with ``overrides`` applied — one client's resolution step.
@@ -67,7 +72,8 @@ class Config:
 
         ``providers`` replaces rather than merges. A client that declares its own
         registry is stating the whole set it may sign with, and quietly adding
-        globally-registered keys to that set would defeat the point.
+        globally-registered keys to that set would defeat the point. ``limits``
+        replaces too, so ``limits={}`` gives one client the engine's defaults.
         """
         merged = copy.copy(self)
         for key, value in overrides.items():

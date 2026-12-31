@@ -30,7 +30,7 @@ wins outright.
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from shojiku import outcome
 from shojiku.artifact import DocumentArtifact, Origin
@@ -44,13 +44,16 @@ from shojiku.sources import Sources
 from shojiku.template_root import RejectedError, TemplateRoot
 from shojiku.verification_report import VerificationReport
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 ANCHOR_FORMS = "`anchors` (paths) or `anchors_pem` (bytes)"
 
 
 class Client:
     """A configured engine and the sources to render with it."""
 
-    # Ten settings, and every one of them is the cross-language contract's —
+    # Eleven settings, and every one of them is the cross-language contract's —
     # collapsing them into an options object would be this SDK inventing a shape
     # the other six do not have.
     def __init__(  # noqa: PLR0913
@@ -65,10 +68,18 @@ class Client:
         providers: dict[str, Any] | None = None,
         env: bool | None = None,
         definitions_file: str | None = None,
+        limits: Mapping[str, int] | None = None,
     ) -> None:
         """``definitions_file`` names the file each template's definitions are
         in, in place of ``definitions.yml``, for the whole template root. Once it
         is given, every template must have that file.
+
+        ``limits`` sets how large a document may be, such as
+        ``{"max_pages": 1000}``. The keys are the engine's, in snake case;
+        :meth:`engine_info` lists them. The engine checks them, so a wrong one
+        raises :class:`~shojiku.errors.UsageError` at the first render; what is
+        not a mapping, or JSON cannot hold, raises it here. Never take them from
+        what comes with a document.
         """
         self._settings = Settings(
             templates=templates,
@@ -81,6 +92,7 @@ class Client:
             providers=providers,
             env=env,
             definitions_file=definitions_file,
+            limits=limits,
         )
         self._engine = Engine(self._settings.library)
 
@@ -91,8 +103,10 @@ class Client:
     def engine_info(self) -> dict[str, Any]:
         """What this build of the engine can do.
 
-        Its version, capability keys and builtin locales. Gate a feature on this
-        rather than on a package version.
+        Its version, capability keys, builtin locales and ``limits``: the
+        ``key``, the ``default``, the largest value (``most``) and the ``hosts``
+        of each limit (``capi`` is the host of this package). Gate a feature on
+        this rather than on a package version.
 
         A plain dict, deliberately. The payload is an append-only wire this SDK
         does not model, exactly as a diagnostic's typed ``args`` pass through
@@ -233,7 +247,10 @@ class Client:
         return self._settings.log.timed(
             "generate",
             lambda: outcome.document(
-                self._engine.render(encoded), step=Step.GENERATE, client=self, origin=origin
+                self._engine.render(encoded, self._settings.render_options),
+                step=Step.GENERATE,
+                client=self,
+                origin=origin,
             ),
             **fields,
         )

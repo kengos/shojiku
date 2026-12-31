@@ -40,6 +40,13 @@ export interface ClientOptions {
    * for the whole template root. Once it is given, every template must have it.
    */
   definitionsFile?: string | null;
+  /**
+   * How large a document may be: the engine's limits by key, such as
+   * `{ maxPages: 1000 }`. A limit left out keeps its default. `engineInfo()`
+   * lists them. The engine checks them, so a wrong one rejects the first render
+   * with a `UsageError`. Never take them from what comes with a document.
+   */
+  limits?: Record<string, number> | null;
 }
 
 /**
@@ -57,6 +64,7 @@ export const ATTRIBUTES: ReadonlySet<string> = new Set([
   'providers',
   'env',
   'definitionsFile',
+  'limits',
 ]);
 
 /** Process-wide defaults for every client built after it is set. */
@@ -71,6 +79,7 @@ export class Config {
   providers: Record<string, unknown> = {};
   env = true;
   definitionsFile: string | null = null;
+  limits: Record<string, number> | null = null;
 
   /**
    * A copy with `overrides` applied — one client's resolution step.
@@ -81,7 +90,8 @@ export class Config {
    *
    * `providers` replaces rather than merges. A client that declares its own
    * registry is stating the whole set it may sign with, and quietly adding
-   * globally-registered keys to that set would defeat the point.
+   * globally-registered keys to that set would defeat the point. `limits`
+   * replaces too, so `limits: {}` gives one client the engine's defaults.
    */
   merge(overrides: ClientOptions): Config {
     const merged = Object.assign(new Config(), this);

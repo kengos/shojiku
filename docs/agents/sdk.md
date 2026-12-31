@@ -96,12 +96,13 @@ wrapper the caller queries:
 
 Exceptions remain what each language reserves for programmer misuse
 (nil where a value is required, a template name that is not a string, a
-definitions file name no template could use, a client used after close),
-following that ecosystem's norms. Two more things count as misuse rather
-than as outcomes, and both are deliberate: passing an entrance a `strict:`
-client disables (see below), and unwrapping a result that failed — an SDK
-may offer a raising accessor for scripts, but calling it without checking
-success is asserting the operation worked.
+definitions file name no template could use, a wrong limit, a client
+used after close), following that ecosystem's norms. Two more things
+count as misuse rather than as outcomes, and both are deliberate:
+passing an entrance a `strict:` client disables (see below), and
+unwrapping a result that failed — an SDK may offer a raising accessor
+for scripts, but calling it without checking success is asserting the
+operation worked.
 
 ### Locking input down (`strict:`)
 
@@ -327,6 +328,43 @@ seven SDKs, and each SDK's README describes the option.
   not a definitions file name: <reason>``, with the name bounded and
   stripped like every echoed value. A name that is not a string is the
   same exception.
+
+### Limits
+
+An SDK takes `limits`, how large a document may be
+([docs/engine/limits.md](../engine/limits.md)), as a client argument and in the
+`configure` idiom. Ruby, Python, .NET, Java and JS have it; PHP and Go do not
+yet.
+
+- **The engine has the keys and the ranges**, and an SDK has no copy of them. A
+  wrong limit is therefore the engine's message, raised as the usage error at
+  the first render.
+- **A client's set replaces the configured one as a whole**, as `providers`
+  does. An empty set is the defaults. No call has limits of its own, and there
+  is no `SHOJIKU_*` variable.
+- **The set is copied when the client is built**, and no value is dropped or
+  rounded on its way to the engine.
+- **An engine too old for limits is told by a capability**, asked before a
+  render that has limits. A yes is remembered with the opened engine, and a no
+  is asked again. Without limits nothing is asked and the call is as before, so
+  an older engine keeps working.
+- **The refusal is the error the SDK has for an engine that cannot serve this
+  package**, not the usage error: the setting is right, and the installed engine
+  is what must change.
+- **The limits are the application's**, and never built from what comes with a
+  document.
+
+In the SDKs that load the engine library:
+
+- The set crosses as the options of `shojiku_render_with`. Ruby and Python turn
+  snake case into the engine's spelling first. What is not a mapping, or cannot
+  be written as JSON, is a usage error when the client is built. A limit given
+  twice (`max_pages` and `maxPages`) and a value of a wrong type go to the engine
+  as they are, which refuses them.
+- The capability is `capi.limits`, because the ABI revision is the same with the
+  function and without it, and the refusal is the ABI mismatch error.
+  `shojiku_render_with` is looked up only by a render that needs it, never when
+  the client is built.
 
 ## The decisions the reference froze
 

@@ -35,11 +35,18 @@ module Shojiku
     # `definitions_file:` names the file each template's definitions are in,
     # in place of `definitions.yml`, for the whole template root. Once it is
     # given, every template must have that file.
+    #
+    # `limits:` sets how large a document may be, such as `{ max_pages: 1000 }`.
+    # The keys are the engine's, in snake case; {#engine_info} lists them. The
+    # engine checks them, so a wrong one raises {UsageError} at the first
+    # render; what is not a Hash, or JSON cannot hold, raises it here. Never
+    # take them from what comes with a document.
     def initialize(templates: nil, definitions_file: nil, font_dirs: nil, locale_dirs: nil,
-                   lang: nil, library: nil, logger: nil, strict: nil, providers: nil, env: nil)
+                   lang: nil, library: nil, logger: nil, strict: nil, providers: nil,
+                   limits: nil, env: nil)
       @settings = Settings.new(
         templates:, definitions_file:, font_dirs:, locale_dirs:, lang:, library:, logger:,
-        strict:, providers:, env:
+        strict:, providers:, limits:, env:
       )
       @engine = Engine.new(@settings.library)
     end
@@ -71,8 +78,10 @@ module Shojiku
       copy
     end
 
-    # What this build of the engine can do — its version, capability keys and
-    # builtin locales. Gate a feature on this rather than on a gem version.
+    # What this build of the engine can do — its version, capability keys,
+    # builtin locales and `limits`: the `key`, the `default`, the largest value
+    # (`most`) and the `hosts` of each limit (`capi` is the host of this gem).
+    # Gate a feature on this rather than on a gem version.
     #
     # A plain Hash, deliberately. The payload is an append-only wire this SDK
     # does not model, exactly as a diagnostic's typed `args` pass through
@@ -176,7 +185,7 @@ module Shojiku
       request = Request.new(sources: sources, params: params, lang: @settings.lang,
                             font_dirs: @settings.font_dirs, locale_dirs: @settings.locale_dirs)
       @settings.log.timed(:generate, **fields) do
-        snapshot = @engine.render(request.json)
+        snapshot = @engine.render(request.json, @settings.limits.options)
         Outcome.document(snapshot, step: :generate, client: self, origin: origin)
       end
     end

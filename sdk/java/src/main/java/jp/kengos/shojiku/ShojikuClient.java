@@ -50,7 +50,7 @@ public final class ShojikuClient {
   }
 
   /**
-   * A builder, which is how a language without keyword arguments spells ten optional settings.
+   * A builder, which is how a language without keyword arguments spells eleven optional settings.
    *
    * @return a new builder
    */
@@ -59,7 +59,9 @@ public final class ShojikuClient {
   }
 
   /**
-   * What this build of the engine can do — its version, capability keys and builtin locales.
+   * What this build of the engine can do — its version, capability keys, builtin locales and {@code
+   * limits}: the {@code key}, the {@code default}, the largest value ({@code most}) and the {@code
+   * hosts} of each limit ({@code capi} is the host of this package).
    *
    * <p>Gate a feature on this rather than on a package version.
    *
@@ -249,7 +251,9 @@ public final class ShojikuClient {
         .log()
         .timed(
             "generate",
-            () -> Outcome.document(engine.render(encoded), Step.GENERATE, this, origin),
+            () ->
+                Outcome.document(
+                    engine.render(encoded, settings.renderOptions()), Step.GENERATE, this, origin),
             fields);
   }
 
@@ -411,6 +415,20 @@ public final class ShojikuClient {
      */
     public Builder definitionsFile(String name) {
       config = config.withDefinitionsFile(name);
+      return this;
+    }
+
+    /**
+     * How large a document may be: the engine's limits by key, such as {@code maxPages}.
+     *
+     * <p>{@link ShojikuClient#engineInfo} lists them. The engine checks them, so a wrong one throws
+     * {@link UsageException} at the first render. Never take them from what comes with a document.
+     *
+     * @param limits the whole set; a limit left out keeps its default
+     * @return this builder
+     */
+    public Builder limits(Map<String, Long> limits) {
+      config = config.withLimits(limits);
       return this;
     }
 

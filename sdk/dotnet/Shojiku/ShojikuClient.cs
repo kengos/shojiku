@@ -52,6 +52,11 @@ public sealed class ShojikuClient : IDisposable
     /// The file each template's definitions are in, in place of <c>definitions.yml</c>, for the whole
     /// template root. Once it is given, every template must have that file.
     /// </param>
+    /// <param name="limits">
+    /// How large a document may be: the engine's limits by key, such as <c>maxPages</c>.
+    /// <see cref="EngineInfo"/> lists them. The engine checks them, so a wrong one throws
+    /// <see cref="UsageException"/> at the first render. Never take them from what comes with a document.
+    /// </param>
     /// <exception cref="UsageException">No template could use <paramref name="definitionsFile"/>.</exception>
     public ShojikuClient(
         string? templates = null,
@@ -63,7 +68,8 @@ public sealed class ShojikuClient : IDisposable
         bool? strict = null,
         IReadOnlyDictionary<string, object>? providers = null,
         bool? env = null,
-        string? definitionsFile = null)
+        string? definitionsFile = null,
+        IReadOnlyDictionary<string, long>? limits = null)
     {
         settings = new Settings(new ClientOptions(
             templates,
@@ -75,7 +81,8 @@ public sealed class ShojikuClient : IDisposable
             strict,
             providers,
             env,
-            definitionsFile));
+            definitionsFile,
+            limits));
         engine = new Engine(settings.Library);
     }
 
@@ -83,7 +90,9 @@ public sealed class ShojikuClient : IDisposable
     internal TemplateRoot? TemplateRootOrNull => settings.TemplateRoot;
 
     /// <summary>
-    /// What this build of the engine can do — its version, capability keys and builtin locales.
+    /// What this build of the engine can do — its version, capability keys, builtin locales and
+    /// <c>limits</c>: the <c>key</c>, the <c>default</c>, the largest value (<c>most</c>) and the
+    /// <c>hosts</c> of each limit (<c>capi</c> is the host of this package).
     /// </summary>
     /// <remarks>
     /// Gate a feature on this rather than on a package version.
@@ -369,7 +378,7 @@ public sealed class ShojikuClient : IDisposable
         var encoded = request.Encoded();
         return settings.Log.Timed(
             "generate",
-            () => Outcome.Document(engine.Render(encoded), Step.Generate, this, origin),
+            () => Outcome.Document(engine.Render(encoded, settings.RenderOptions), Step.Generate, this, origin),
             fields);
     }
 

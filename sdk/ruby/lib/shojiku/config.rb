@@ -28,7 +28,8 @@ module Shojiku
     # Every setting a client can take, which is also what {#merge} accepts —
     # so a misspelled key is a named error rather than a silently ignored one.
     ATTRIBUTES = %i[
-      templates definitions_file font_dirs locale_dirs lang library logger strict providers env
+      templates definitions_file font_dirs locale_dirs lang library logger strict providers
+      limits env
     ].freeze
 
     attr_accessor(*ATTRIBUTES)
@@ -47,7 +48,8 @@ module Shojiku
     #
     # `providers` replaces rather than merges. A client that declares its own
     # registry is stating the whole set it may sign with, and quietly adding
-    # globally-registered keys to that set would defeat the point.
+    # globally-registered keys to that set would defeat the point. `limits`
+    # replaces too, so `limits: {}` gives one client the engine's defaults.
     def merge(overrides)
       merged = dup
       overrides.each do |key, value|

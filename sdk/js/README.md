@@ -65,9 +65,9 @@ engine's diagnostics (an overflowing box, an unknown field). A failure
 carries a trace: which step failed, and its structured cause, so it is
 data you log and inspect rather than an exception you catch. What *does*
 throw is programmer misuse — a template name that is not a string, a
-definitions file name no template could use, both forms of the same
-material at once, unwrapping a result you have not checked — and an
-environment with no engine in it.
+definitions file name no template could use, a wrong key or value in
+`limits`, both forms of the same material at once, unwrapping a result you
+have not checked — and an environment with no engine in it.
 
 **Everything is async.** Rendering is CPU work, and the addon runs it on
 the libuv threadpool so your event loop stays free. There are
@@ -162,6 +162,46 @@ await client.sign(artifact, 'billing'); // by NAME; a provider object is refused
 Verification is never restricted by `strict` — checking an archived
 document you did not produce is precisely what a locked-down deployment
 needs to do.
+
+## Limits
+
+A document may be as large as the engine's
+[limits](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md)
+allow. `limits` sets them:
+
+```js
+const client = new Client({
+  templates: 'app/templates',
+  limits: { maxPages: 1000, maxRequestBytes: 8_388_608 },
+});
+```
+
+- A limit you leave out keeps its default.
+  `(await client.engineInfo()).limits` lists the `key`, the `default` and the
+  largest value (`most`) of each; the ones whose `hosts` has `capi` are for
+  this package.
+- `configure({ limits: … })` sets them for every client. A client's own
+  `limits` replaces that set as a whole, and `limits: {}` is the defaults.
+- `maxRequestBytes`, 4 MiB by default, is for the template, definitions and
+  params together, as JSON text. It is reached before the limit of a source
+  (16 MiB), so raise it first.
+- A document over most limits is a failed result. The key, such as `maxPages`,
+  is in `args.setting` of a diagnostic or at the end of the failure's message.
+  Three cases are different:
+  - Sources over `maxRequestBytes` reject with a `UsageError`, also when you
+    set no limits.
+  - List entries over `maxListEntries` are left out of a successful document,
+    with no diagnostic.
+  - Images left out of the cells, or an image of the params over its limit,
+    are warnings on a successful document.
+- A wrong key or value rejects the first render with a `UsageError`; a
+  `limits` that is not a plain object, or that JSON cannot hold, throws it
+  from `new Client`. An engine addon too old for limits rejects the first
+  render with an `AbiMismatchError`; a client without `limits` still works
+  with it.
+- The limits are your application's setting. **Never take a limit from a
+  request or from what comes with a document.** Before you raise one, read
+  [what to consider](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md#limits-a-host-can-set).
 
 ## Signing with a key this process never holds
 

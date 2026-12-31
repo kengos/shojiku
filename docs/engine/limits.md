@@ -22,9 +22,10 @@ The command line sets them with a flag for each
 starts ([below](#in-the-mcp-server)), a program that calls the C ABI passes them
 with each call ([below](#in-the-c-abi)), a web page gives them to the browser
 engine ([below](#in-the-browser)), and a Rust program uses
-`shojiku_authoring::Limits`. The Designer and the SDKs use the defaults: with
-those, make the document smaller, for example by splitting it or using smaller
-images.
+`shojiku_authoring::Limits`. The Ruby, Python, .NET, Java and JS SDKs have a
+setting ([below](#in-the-sdks)). The Designer and the PHP and Go SDKs use the
+defaults: with those, make the document smaller, for example by splitting it or
+using smaller images.
 
 <!-- rf:table:start limits#settable (generated from the `limits.rs` of each crate — edit it, then `make reference:generate`) -->
 | Key | Default | Largest value | Hosts | What it limits |
@@ -56,7 +57,7 @@ The same list is in the output of `shojiku capabilities`, as `limits`
 (capability key `capabilities.limits`): `key`, `default`, `most` (the largest
 value), `description` and `hosts`, the hosts that accept the key. `hosts` holds
 `cli`, `mcp`, `capi` or `wasm`. The Ruby, Python, .NET, Java and JS SDKs use
-`capi`; the PHP and Go SDKs use `cli`. No SDK has an option for a limit yet. A
+`capi`; the PHP and Go SDKs use `cli`, and have no option for a limit yet. A
 reader ignores a word it does not know.
 
 Before you raise one:
@@ -159,10 +160,44 @@ shojiku_render_with((const uint8_t *)options, strlen(options),
   `invalid_limit` whose message lists the mistakes in the order given, cut at
   400 characters. The request is not read then.
 - The Node.js addon has `renderWith(options, request)` with the same two
-  arguments. The npm package has no option for it yet.
+  arguments.
 
 The header, `shojiku.h`, has the details. Capability key: `capi.limits`. A
 library without that key does not have these functions.
+
+## In the SDKs
+
+A client takes the limits when it is built, and keeps them for every document it
+makes. The Ruby, Python, .NET, Java and JS SDKs have the setting:
+
+```ruby
+Shojiku::Client.new(templates: "app/templates", limits: { max_pages: 1000 })
+```
+
+| SDK | For one client | For every client |
+| --- | --- | --- |
+| Ruby | `limits: { max_pages: 1000 }` | `config.limits = …` |
+| Python | `limits={"max_pages": 1000}` | `configure(limits=…)` |
+| .NET | `limits: new Dictionary<string, long> { ["maxPages"] = 1000 }` | `config.Limits = …` |
+| Java | `.limits(Map.of("maxPages", 1000L))` | `config.withLimits(…)` |
+| JS | `limits: { maxPages: 1000 }` | `configure({ limits: … })` |
+
+- The limits are the application's. Do not take them from what comes with a
+  document.
+- The limits of a client replace the configured ones as a whole set, so a limit
+  left out is at its default and an empty set resets them all.
+- A wrong key or value is the SDK's usage error at the first document, with
+  every mistake in its message, cut at 400 characters. In Ruby, Python and JS, a
+  `limits` that is not a map, or that JSON cannot hold, is one when the client is
+  built.
+- Signing and verifying do not use the limits.
+- Not every limit makes the result a failure: see
+  [what happens past a limit](#what-happens-past-a-limit).
+- These SDKs take the keys whose `hosts` has `capi`; Ruby and Python spell them
+  in snake case. Sources over `maxRequestBytes` are a usage error, also in a
+  client that sets no limits. With an engine library that lacks `capi.limits`, a
+  client that sets limits gets the ABI mismatch error at the first document. A
+  client that sets none works as before.
 
 ## In the browser
 
@@ -232,8 +267,7 @@ change. Capability key: `diagnostics.args.setting`.
   `maxInputAliasEvents` values may be under anchors.
 - A document inside a request is held to the size limit of the host too: for
   the MCP server `maxInlineBytes` and `maxLineBytes`, for the C ABI
-  `maxRequestBytes`. An SDK that uses the C ABI has the default of
-  `maxRequestBytes`, 4 MiB.
+  `maxRequestBytes`, also in an SDK that uses it.
 - `maxInputDepth` counts the lists and mappings of the file itself, so when it
   is lowered, deep definitions can go over it before they go over
   `maxSchemaDepth`.
