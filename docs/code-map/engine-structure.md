@@ -647,12 +647,12 @@ first sentence of its `//!` header.
 - `src/status.rs` 171 — Status codes, the panic shield, and the failure type every operation funnels into.
 - `src/status/wire.rs` 93 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
-### `cli` (L6) — 16 files / 2146 lines; tests 34 files / 5385 lines
+### `cli` (L6) — 16 files / 2149 lines; tests 34 files / 5385 lines
 
 - `src/args.rs` 203 — The flags each command takes, as clap types.
 - `src/args/font.rs` 108 — Flags for the `font` command — creating a user font pack on disk.
 - `src/args/signing.rs` 97 — Flags for the commands that sign a document or check a signature.
-- `src/commands.rs` 274 ▲ — Command implementations: input loading, the validate/inspect/render/ preview pipelines, and output writing.
+- `src/commands.rs` 277 ▲ — Command implementations: input loading, the validate/inspect/render/ preview pipelines, and output writing.
 - `src/error.rs` 202 — `CliError` and its machine-readable classification.
 - `src/external.rs` 132 — The `sign-prepare` / `sign-complete` pair: signing without a private key.
 - `src/font.rs` 193 — `shojiku font add` — creating a user font pack on disk.

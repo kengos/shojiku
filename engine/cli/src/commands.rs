@@ -36,7 +36,8 @@ pub fn resolve_preview_output(
 /// renders it inline. So is a file over its size limit, which is not read to
 /// its end. I/O failures (a missing file) stay `CliError`.
 pub fn run_validate(args: &ValidateArgs) -> Result<Diagnostics, CliError> {
-    match validate_files(args, &InputLimits::default()) {
+    let limits = Limits::default();
+    match validate_files(args, &limits.input) {
         Err(CliError::Core(err)) => Ok(parse_failure(&err)),
         answer => answer,
     }
@@ -70,10 +71,9 @@ struct CliPrepared {
 }
 
 /// Reads the source files, resolves the locale + fonts from the filesystem,
-/// and runs the authoring pipeline. Validation/asset/layout errors are
-/// printed and collapsed to `ValidationFailed`.
-fn prepare_layout(common: &RenderishArgs) -> Result<CliPrepared, CliError> {
-    let limits = Limits::default();
+/// and runs the authoring pipeline, all under `limits`. Validation/asset/
+/// layout errors are printed and collapsed to `ValidationFailed`.
+fn prepare_layout(common: &RenderishArgs, limits: &Limits) -> Result<CliPrepared, CliError> {
     let defs = common.definitions.as_deref();
     let defs = defs
         .map(|path| read(path, Input::Definitions, &limits.input))
@@ -106,7 +106,7 @@ fn prepare_layout(common: &RenderishArgs) -> Result<CliPrepared, CliError> {
                 policy: &policy,
                 root: Some(&root),
             },
-            limits: &limits,
+            limits,
         },
     )
     .map_err(report_and_fail)?;
@@ -181,7 +181,8 @@ pub fn report_diagnostics(diags: &Diagnostics) {
 /// `shojiku inspect`: the layout envelope (engine info + tree + boxes) as
 /// JSON to stdout.
 pub fn run_inspect(common: &RenderishArgs) -> Result<String, CliError> {
-    let cli = prepare_layout(common)?;
+    let limits = Limits::default();
+    let cli = prepare_layout(common, &limits)?;
     report_diagnostics(&cli.prepared.diagnostics);
     Ok(inspect_json(&cli.prepared)?)
 }
@@ -205,7 +206,8 @@ pub struct Rendered {
 
 /// `shojiku render`: PDF bytes to `--output` (or stdout for `-`).
 pub fn run_render(args: &RenderArgs) -> Result<Rendered, CliError> {
-    let cli = prepare_layout(&args.common)?;
+    let limits = Limits::default();
+    let cli = prepare_layout(&args.common, &limits)?;
     report_diagnostics(&cli.prepared.diagnostics);
     let page_count = cli.prepared.document.pages.len();
     let rendered =
@@ -227,7 +229,8 @@ pub fn run_render(args: &RenderArgs) -> Result<Rendered, CliError> {
 /// pairs for the caller to write, so the page-selection/naming logic stays
 /// unit-testable and out of `main.rs`.
 pub fn run_preview(args: &PreviewArgs) -> Result<Vec<(String, Vec<u8>)>, CliError> {
-    let cli = prepare_layout(&args.common)?;
+    let limits = Limits::default();
+    let cli = prepare_layout(&args.common, &limits)?;
     report_diagnostics(&cli.prepared.diagnostics);
     let total = cli.prepared.document.pages.len();
 

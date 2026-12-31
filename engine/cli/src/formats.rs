@@ -14,20 +14,19 @@ use crate::error::CliError;
 use crate::source::read;
 use shojiku_authoring::fs::{load_locale_pack, resolve_locale_dir};
 use shojiku_authoring::{
-    Input, InputLimits, PatternProbe, check_probe_count, format_catalog, load_template,
+    Input, InputLimits, Limits, PatternProbe, check_probe_count, format_catalog, load_template,
     resolve_locale_id,
 };
 use shojiku_core::Template;
 
 /// Reads `--templates` when given. A missing file is an error (the caller
 /// named it); NO `--templates` at all is the locale-only catalog.
-fn read_template(args: &FormatsArgs) -> Result<Option<Template>, CliError> {
+fn read_template(args: &FormatsArgs, limits: &InputLimits) -> Result<Option<Template>, CliError> {
     let Some(path) = args.templates.as_ref() else {
         return Ok(None);
     };
-    let limits = InputLimits::default();
-    let src = read(path, Input::Template, &limits)?;
-    Ok(Some(load_template(&src, &limits)?))
+    let src = read(path, Input::Template, limits)?;
+    Ok(Some(load_template(&src, limits)?))
 }
 
 /// Parses one `--probe` value: `<type>:<pattern>`.
@@ -44,7 +43,8 @@ fn parse_probe(spec: &str) -> Result<PatternProbe, CliError> {
 
 /// `shojiku formats`: the catalog as pretty JSON on stdout.
 pub fn run_formats(args: &FormatsArgs) -> Result<String, CliError> {
-    let template = read_template(args)?;
+    let limits = Limits::default();
+    let template = read_template(args, &limits.input)?;
     let locale = resolve_locale_id(
         args.lang.as_deref(),
         template.as_ref().and_then(|t| t.defaults.locale.as_deref()),
