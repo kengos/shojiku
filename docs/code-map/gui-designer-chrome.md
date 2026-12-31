@@ -138,7 +138,9 @@ style.
   (the same keys as the panel's 「文字（表全体）」 section) and a table fill is never
   painted; the other boxed types get a fill) + the op
   builders, which are `toolbar/wire`'s decisions aimed at `style.*`
-  (`isSizeSteppable` / `fontSizeStepOp`: by `stepOf`, never below 1, keeping the typed
+  (`fontSizeOp`: a size the key catalog rules out writes nothing, through
+  `panel/model.keyLengthOp`; `isSizeSteppable` / `fontSizeStepOp`: by `stepOf`,
+  never below 1 or past the catalog's largest, keeping the typed
   decimals through `panel/model.stepNumeral`);
   `formatContext(…)` — the toolbar's derived-value context built once
   at the root; enum values drift-guarded against `STYLE_FIELDS`.

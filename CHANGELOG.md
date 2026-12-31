@@ -804,8 +804,7 @@ platform binaries.
   field: the row says that it cannot be changed there, and × removes it. The
   closed section says so too, where an opacity of 4 used to read "400%".
 - **The corner radius row on the Style tab of a rectangle, an image and a QR
-  code in the Designer checks what you type.** The corner radius in the border
-  menu of the toolbar and of the right-click menu works as before. Text that is
+  code in the Designer checks what you type.** Text that is
   no length, a negative radius and one over 1,000,000 pt used to be written to
   the file; now the field goes back to its last value. ▲▼ also move a radius in
   `pt`, `mm`, `cm` or `in`. A radius of 0.5, or an empty field, no longer steps down to 0 (type
@@ -846,6 +845,14 @@ platform binaries.
   With an engine that does not list `style.fontWeight` or `style.fontStyle`, the
   weight or the style has no row. The closed "Text" section also names the line
   height, and says so where underline and strikethrough are set to none.
+- **The size box of the Designer's toolbar, and the corner radius below the border
+  picture, check what you type.** The picture is in the border menu of the toolbar
+  and of the right-click menu, and in the settings of a container, a table, a card,
+  and a cell of a grid or of a table column. A size that is no length, 0, negative
+  or over 1000 pt, and a radius that is no length, negative or over 1,000,000 pt,
+  used to be written to the file; now the field goes back to its last value. − of
+  the size and ▼ of the radius bring a larger value in the file back into the range,
+  and no step leaves it.
 - **A closed "Fill and border" section in the Designer names the corner radius,**
   and a length row says why its ▲▼ are off over a value such as `2em` or `50%`.
 - **An unreadable "Horizontal in vertical" of a text, a page number, a list, a

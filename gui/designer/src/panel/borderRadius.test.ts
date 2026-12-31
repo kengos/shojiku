@@ -78,6 +78,11 @@ describe('borderRadius: cascade, authored form, and minimal writes', () => {
     ]);
   });
 
+  it.each(['abc', '-1', '-5%', '1000001', '4px'])('writes nothing for %s', (typed) => {
+    const own = readRadius(read({ item: { style: { borderRadius: 8 } } }), 'x');
+    expect(radiusOps('x', own, typed)).toEqual([]);
+  });
+
   it('clearing a style-supplied radius authors an explicit 0 to override it', () => {
     // removeKey would revert to the style's rounding, so the field would
     // snap back to the value the user just cleared.
@@ -145,8 +150,15 @@ describe('borderRadius: what one ▲▼ click writes', () => {
     expect(step(1.000001, -1)).toEqual(written(0.000001));
   });
 
+  it('starts a value past the range at its end', () => {
+    expect(step(2000000, -1)).toEqual(written(999999));
+    expect(step(1000000, 1)).toEqual([]);
+    expect(step(-5, 1)).toEqual(written(1));
+  });
+
   it('writes nothing where the step cannot move the value', () => {
     expect(step(1e17, 1)).toEqual([]);
     expect(step('1000000000000000000000', 1)).toEqual([]);
+    expect(step('4mm', 1)).toEqual([]);
   });
 });

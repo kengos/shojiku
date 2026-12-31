@@ -507,7 +507,7 @@ describe('FormatToolbar — font size', () => {
     }
   });
 
-  it('writes nothing when the step cannot move the size', () => {
+  it('writes nothing when a step up starts past the largest size', () => {
     const applied = vi.fn();
     function Spied() {
       const editor = useEditor(sized('100000000000000000'));
@@ -523,7 +523,6 @@ describe('FormatToolbar — font size', () => {
     }
     render(<Spied />);
     fireEvent.click(screen.getByRole('button', { name: 'Increase font size' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
     expect(applied).not.toHaveBeenCalled();
   });
 
@@ -1219,6 +1218,17 @@ describe('FormatToolbar — font size refusal snap-back', () => {
     expect(doc()).toBe(before);
     expect(size().value).toBe('10');
   });
+
+  it.each(['abc', '0', '-1', '1001'])(
+    'takes back a size of %s, which the engine refuses',
+    (raw) => {
+      render(<Harness source={TEXT_SRC} />);
+      const before = doc();
+      fireEvent.blur(size(), { target: { value: raw } });
+      expect(doc()).toBe(before);
+      expect(size().value).toBe('20');
+    },
+  );
 
   it('leaves the box alone on a tab-through that changes nothing', () => {
     render(<Harness source={TEXT_SRC} />);

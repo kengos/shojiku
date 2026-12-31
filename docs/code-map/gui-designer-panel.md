@@ -323,8 +323,10 @@ read side, never the reverse.
 - `panel/borderRadius.ts` — the `borderRadius` property end to end: one
   authored length through the same cascade (`readRadius`), and
   `radiusOps` keeping the authored form (`50%` round-trips; clearing a
-  style-supplied radius authors an explicit `0`), `isRadiusSteppable` /
-  `radiusStepOps` its ▲▼ (the typed decimals kept, down to 0).
+  style-supplied radius authors an explicit `0`; one the key catalog's range or
+  units rule out writes nothing: `keyLengthOp`), `isRadiusSteppable` /
+  `radiusStepOps` its ▲▼ (the typed decimals kept, down to 0, a value past the
+  range from its end).
 - `panel/linePoints.ts` + `panel/LinePointsEditor.tsx` + `panel/PointField.tsx`
   — the line's
   GEOMETRY, which is its `from`/`to` endpoints rather than a box (a

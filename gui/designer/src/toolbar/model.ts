@@ -1,17 +1,18 @@
 // Pure model for the format toolbar: it decides which selection-context
 // controls apply to the selected item and constructs the named ops each
 // control dispatches. Every op is built through the EXISTING panel op builders
-// (`plainTextOp`/`lengthOp`) — one wire grammar, no parallel knowledge of the
+// (`plainTextOp`/`keyLengthOp`) — one wire grammar, no parallel knowledge of the
 // template model. Keeping this framework-free makes applicability + op
 // construction exhaustively unit-testable; the component stays thin over it.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readBorder } from '../panel/borderModel';
 import { readRadius } from '../panel/borderRadius';
 import { type BorderView, hasBorderBox, type RadiusView } from '../panel/borderTypes';
 import { hasCapability } from '../panel/itemPanelProps';
 import { type ItemView, registryNames } from '../panel/itemView';
-import { stepNumeral } from '../panel/model';
+import { keyLengthOp, stepNumeral } from '../panel/model';
+import { boundedStart } from '../panel/schema/boundedStep';
 import { stepOf } from '../panel/schema/steps';
 import { STYLE_FIELDS } from '../panel/styleFieldSpecs';
 import { capturableStyleProps, updateTargetName } from '../styles/captureModel';
@@ -163,10 +164,13 @@ export function fontFamilyOp(path: string, eff: EffectiveValue, raw: string): Op
   return comboWire(path, styleKeys('fontFamily'), eff, raw, false);
 }
 
-/** Set `fontSize` (a bare number authors a number, a unit string a string,
- * empty clears — the panel's length policy, reused verbatim). */
+/** The font size in the engine's key catalog. */
+const FONT_SIZE = { shape: 'Style', key: 'fontSize' } as const;
+
+/** Set `fontSize` (a bare number authors a number, a unit string a string); empty
+ * clears it, and a size the engine refuses writes nothing. */
 export function fontSizeOp(path: string, eff: EffectiveValue, raw: string): Op | null {
-  return comboWire(path, styleKeys('fontSize'), eff, raw, true);
+  return raw.trim() === '' && eff.own === '' ? null : keyLengthOp(path, ['style'], FONT_SIZE, raw);
 }
 
 /** Whether the −/+ can act on the size: a plain number, never a unit string. */
@@ -175,9 +179,10 @@ export function isSizeSteppable({ value }: EffectiveValue): boolean {
 }
 
 /** One −/+ click on the size, floored at 1pt, keeping the decimals the size
- * was typed with. */
+ * was typed with. A size past the engine's largest starts there. */
 export function fontSizeStepOp(path: string, eff: EffectiveValue, dir: 1 | -1): Op | null {
-  const next = stepNumeral(eff.value, dir * stepOf('Style', 'fontSize'));
+  const start = boundedStart(eff.value, keyBounds('Style', 'fontSize'));
+  const next = stepNumeral(start, dir * stepOf('Style', 'fontSize'));
   return next === null ? null : fontSizeOp(path, eff, String(Math.max(1, Number(next))));
 }
 

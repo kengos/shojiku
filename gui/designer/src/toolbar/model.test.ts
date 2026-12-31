@@ -7,6 +7,7 @@ import {
   colorOp,
   fontFamilyOp,
   fontSizeOp,
+  fontSizeStepOp,
   fontStyleOp,
   fontWeightOp,
   formatContext,
@@ -310,7 +311,7 @@ describe('combo commit ops', () => {
     });
   });
 
-  it('authors fontSize as a number, a unit string, or a key clear (via lengthOp)', () => {
+  it('authors fontSize as a number, a unit string, or a key clear', () => {
     expect(fontSizeOp(P, ev(), '12')).toEqual({
       op: 'setScalar',
       path: P,
@@ -323,11 +324,30 @@ describe('combo commit ops', () => {
       keys: ['style', 'fontSize'],
       value: '8mm',
     });
+    expect(fontSizeOp(P, own('12'), '   ')).toEqual(fontSizeOp(P, own('12'), ''));
     expect(fontSizeOp(P, own('12'), '')).toEqual({
       op: 'removeKey',
       path: P,
       keys: ['style', 'fontSize'],
     });
+  });
+});
+
+describe('a font size the engine refuses', () => {
+  it.each(['abc', '0', '-1', '1001', '400mm', '-2em', 'auto'])('writes nothing for %s', (raw) => {
+    expect(fontSizeOp(P, own('12'), raw)).toBeNull();
+  });
+
+  it.each([
+    ['1000', 1, null],
+    ['999', 1, 1000],
+    ['2000', 1, null],
+    ['2000', -1, 999],
+    ['8mm', 1, null],
+  ] as const)('is not stepped to: from %s by %d', (from, dir, value) => {
+    expect(fontSizeStepOp(P, own(from), dir)).toEqual(
+      value === null ? null : { op: 'setScalar', path: P, keys: ['style', 'fontSize'], value },
+    );
   });
 });
 

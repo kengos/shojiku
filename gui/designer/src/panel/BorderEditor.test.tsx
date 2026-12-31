@@ -359,6 +359,14 @@ describe('BorderEditor — patterned styles and corner radius', () => {
     expect(doc()).not.toMatch(/borderRadius: 40\b(?!%)/);
   });
 
+  it.each(['abc', '-1'])('takes back a radius of %s, which the engine refuses', (typed) => {
+    render(<Harness source={RECT} capabilities={['style.border', 'style.borderRadius']} />);
+    const field = () => screen.getByLabelText('Corner radius') as HTMLInputElement;
+    fireEvent.blur(field(), { target: { value: typed } });
+    expect(field().value).toBe('');
+    expect(doc()).toBe(RECT);
+  });
+
   it('reverts a radius in one undo step', () => {
     render(<Harness source={RECT} capabilities={['style.border', 'style.borderRadius']} />);
     const field = screen.getByLabelText('Corner radius');
