@@ -4,11 +4,12 @@
 // type is offered (only where the engine honours the key), each control's
 // write, the capability gates, and the closed-section summaries.
 
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { swatchLabel } from '../testkit/swatchLabel';
+import { unitHintsFor } from '../testkit/unitHint';
 import { engineStyleDefaults } from './engineDefaults';
 import { PropertyPanel } from './PropertyPanel';
 
@@ -176,6 +177,10 @@ describe('which sections a type gets', () => {
     expect(screen.getByLabelText('Text alignment')).not.toBeNull();
     expect(screen.queryByLabelText('Line height')).toBeNull();
     expect(screen.queryByLabelText('Letter spacing')).toBeNull();
+    // Only a length has ▲▼.
+    expect(screen.getAllByRole('button', { name: /^Increase / })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'About Text' }));
+    expect(screen.getByText(/Leave the size blank to match the cell size/)).not.toBeNull();
     openSection('Fill');
     expect(screen.getByRole('button', { name: 'Background' })).not.toBeNull();
     expect(screen.queryByText('Border')).toBeNull();
@@ -582,6 +587,24 @@ describe('closed-section summaries', () => {
     open(doc('{ type: text, text: hi }'));
     expect(screen.getAllByText('Not set').length).toBeGreaterThanOrEqual(3);
   });
+});
+
+it('names the units of a char_grid’s size', () => {
+  open(doc('{ type: char_grid, grid: { charsPerLine: 20, lines: 10 }, style: { fontSize: 9 } }'));
+  expect(unitHintsFor('Font size').length).toBeGreaterThan(0);
+});
+
+it('names a char_grid’s fill while closed, and has none on an engine without it', () => {
+  const grid = 'grid: { charsPerLine: 20, lines: 10 }';
+  const item = doc(`{ type: char_grid, ${grid}, style: { backgroundColor: '#b91c1c' } }`);
+  open(item);
+  expect(screen.getByRole('button', { name: /^Fill/ }).textContent).toContain('#b91c1c');
+  cleanup();
+  open(item, ['char_grid', 'style.backgroundColor']);
+  expect(screen.getByRole('button', { name: /^Fill/ })).not.toBeNull();
+  cleanup();
+  open(item, ['char_grid']);
+  expect(screen.queryByRole('button', { name: /^Fill/ })).toBeNull();
 });
 
 describe('a char_grid’s own alignment', () => {
