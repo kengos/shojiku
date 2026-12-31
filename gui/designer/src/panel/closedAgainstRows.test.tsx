@@ -29,7 +29,7 @@ import { closedSummary } from './closedSummary';
 import { PropertyPanel } from './PropertyPanel';
 import { COMPOSITES } from './schema/composites';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
-import { SchemaFields, setRows } from './schema/SchemaFields';
+import { SchemaFields } from './schema/SchemaFields';
 import { styleTab } from './styleTab';
 import {
   type ClosedTable,
@@ -220,9 +220,9 @@ describe('a section of the decoration tab', () => {
         for (const capabilities of engines(field, EVERY)) {
           const { rows, sections } = tab(type, { [field.key]: value }, capabilities);
           for (const { fields, summary } of sections) {
-            const set = setRows(fields, rows.values, rows.context);
             const mine = fields.filter(({ key }) => key === field.key);
-            if (set.length === 0) {
+            // Not asked of `setRows`: the summary is made from what that answers.
+            if (mine.length === 0) {
               continue;
             }
             tried += 1;
@@ -276,6 +276,14 @@ describe('a section of a table', () => {
     mergeEmptyCells: { true: '空のセル：左と結合', false: '空のセル：結合しない' },
     visuallyHidden: { true: '見出し行を表示しない' },
   };
+  /** What a section says of a key that is not set. */
+  const UNSET_WORDS: Readonly<Record<string, string>> = {
+    cellPadding: '余白 4pt',
+    autoPageBreak: '行を次のページに続ける',
+    repeatHeader: '見出し行をくり返す',
+    emptyBehavior: '0件：表ごと表示しない',
+    mergeEmptyCells: '空のセル：結合しない',
+  };
   /** The words the section has where the engine or the place takes the key; elsewhere it
    * says what the row says. */
   const offered = (key: string, where: string, capabilities: readonly string[] | undefined) => {
@@ -314,10 +322,14 @@ describe('a section of a table', () => {
           const row = drawnRow({ ...list, fields: list.fields.filter((one) => one === field) });
           const own = offered(key, where, capabilities) ? WORDS : {};
           const said = expected(row, field, value, own);
-          const summary = closed({ i18n, read, path: ITEM, capabilities });
-          const holds =
-            row.unshown === undefined ? summary.split('・').includes(said) : summary === said;
-          if (!holds) {
+          const table = { i18n, path: ITEM, capabilities };
+          const summary = closed({ ...table, read });
+          // Beside it, what the section says of the other keys, and nothing more.
+          const others = closed({ ...table, read: readOf({}) })
+            .split('・')
+            .filter((words) => words !== UNSET_WORDS[key]);
+          const all = row.unshown === undefined ? [...others, said].sort() : [said];
+          if (summary.split('・').sort().join('・') !== all.join('・')) {
             wrong.push({ key, value, capabilities, summary, said });
           }
         }
