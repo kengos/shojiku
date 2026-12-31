@@ -1431,24 +1431,30 @@ describe('PropertyPanel — 塗り・枠線 cluster', () => {
     expect(screen.getByText('Border')).not.toBeNull();
   });
 
-  it('offers a table no fill swatch — the engine paints none on a table', () => {
-    // `style.backgroundColor` on a table is authorable and inert: the layout
-    // crate asserts no fill is drawn. Offering the swatch would author a key
-    // nothing renders, so the decoration tab withholds it and the table-style
-    // section owns the fills that DO paint.
-    const controller = makeController({
-      [PATH]: { type: 'table', data: { key: 'rows' }, columns: [{ data: { key: 'a' } }] },
-    });
-    draw(
-      <PropertyPanel
-        controller={controller}
-        path={PATH}
-        capabilities={['style.backgroundColor', 'style.border']}
-      />,
-    );
-    openTab('Style');
-    expect(screen.queryByRole('button', { name: 'Background' })).toBeNull();
-  });
+  it.each([
+    ['with', ['table.style']],
+    ['without', []],
+  ])(
+    'offers a table no fill swatch — the engine paints none on a table (%s the table styles)',
+    (_, styles) => {
+      // `style.backgroundColor` on a table is authorable and inert: the layout
+      // crate asserts no fill is drawn. Offering the swatch would author a key
+      // nothing renders, so the decoration tab withholds it and the table-style
+      // section owns the fills that DO paint.
+      const controller = makeController({
+        [PATH]: { type: 'table', data: { key: 'rows' }, columns: [{ data: { key: 'a' } }] },
+      });
+      draw(
+        <PropertyPanel
+          controller={controller}
+          path={PATH}
+          capabilities={['style.backgroundColor', 'style.border', ...styles]}
+        />,
+      );
+      openTab('Style');
+      expect(screen.queryByRole('button', { name: 'Background' })).toBeNull();
+    },
+  );
 
   it('still offers the fill swatch on a non-table boxed item', () => {
     const controller = makeController({ [PATH]: { type: 'rect', box: { w: 10, h: 10 } } });
