@@ -1,8 +1,8 @@
-// Where the panel shows each key of an object: of an item, of a part of one, of a
-// band, of the body or of the page. Each is in an editor made for it, or a row of a section.
-// The engine's catalog says which keys there are; what stands where is a matter of
-// editing comfort, so it is written here. A key in neither table, such as one the
-// engine has added since, is shown in 「その他の設定」.
+// Where the panel shows each key of an object: of an item, of a part of one, such as
+// its `box`, of a band, of the body or of the page. Each is in an editor made for it,
+// or a row of a section. The engine's catalog says which keys there are; what stands
+// where is a matter of editing comfort, so it is written here. A key in neither table,
+// such as one the engine has added since, is shown in 「その他の設定」.
 
 /** The keys an editor made for them edits, by the shape the keys are of. */
 const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -31,6 +31,30 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
     ],
   ],
   ['TableHeaderSpec', ['height', 'style', 'styleNames']],
+  [
+    'OptBox',
+    [
+      'x',
+      'y',
+      'w',
+      'h',
+      'margin',
+      'padding',
+      'type',
+      'direction',
+      'gap',
+      'columnGap',
+      'rowGap',
+      'alignItems',
+      'justifyContent',
+      'columns',
+      'rows',
+      'columnSpan',
+      'rowSpan',
+      'flexGrow',
+      'flexBasis',
+    ],
+  ],
   ['Band', ['items']],
   ['Body.flow', ['type', 'box', 'items']],
   ['Body.absolute', ['type', 'items']],
@@ -56,6 +80,7 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
     },
   ],
   ['TableHeaderSpec', { style: ['visuallyHidden'] }],
+  ['OptBox', { limits: ['minWidth', 'maxWidth', 'minHeight', 'maxHeight'] }],
   ['Band', { band: ['repeat', 'height'] }],
   ['Body.flow', { flow: ['gap'] }],
   ['PageSpec', { paper: ['orientation'] }],

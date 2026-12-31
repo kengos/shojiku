@@ -93,7 +93,6 @@ import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
 import { addRubyOp, editRubyOp, readRuby, removeRubyOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
 import { fieldEditOp } from '../panel/schema/fieldEdit';
-import { sizeLimitOp } from '../panel/sizeLimits';
 import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
 import { styleNamesOp } from '../panel/styleNamesOps';
@@ -4304,15 +4303,17 @@ describe('text and box style edits against the real engine', () => {
 
   it('grows an automatic height to minHeight', async () => {
     const auto = flow(['      - type: text', '        text: Hello', '        box: { w: 200 }']);
-    const text = edit(auto, () => [sizeLimitOp(P, 'minHeight', '', '30mm')]);
+    const text = edit(auto, () => [
+      fieldEditOp(P, ['box'], { keys: ['minHeight'], value: '30mm' }),
+    ]);
     const after = await draw(text);
     expect(after?.border.h ?? 0).toBeCloseTo(85.04, 1);
     // A maximum below the minimum loses (CSS order: min wins), and a max width
     // narrows an authored one.
     const bounded = edit(text, () => [
-      sizeLimitOp(P, 'maxHeight', '', '10mm'),
-      sizeLimitOp(P, 'maxWidth', '', '100'),
-      sizeLimitOp(P, 'minWidth', '', '20'),
+      fieldEditOp(P, ['box'], { keys: ['maxHeight'], value: '10mm' }),
+      fieldEditOp(P, ['box'], { keys: ['maxWidth'], value: 100 }),
+      fieldEditOp(P, ['box'], { keys: ['minWidth'], value: 20 }),
     ]);
     const clamped = await draw(bounded);
     expect(clamped?.border.h ?? 0).toBeCloseTo(85.04, 1);

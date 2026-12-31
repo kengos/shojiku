@@ -17,6 +17,15 @@ describe('stepOf', () => {
     expect(stepOf('Band', 'height')).toBe(4);
   });
 
+  it('moves a least or a greatest size by the grid of the canvas, and by one without it', () => {
+    for (const key of ['minWidth', 'maxWidth', 'minHeight', 'maxHeight']) {
+      expect(stepOf('OptBox', key, 5)).toBe(5);
+      expect(stepOf('OptBox', key)).toBe(1);
+    }
+    expect(stepOf('RowSpec', 'minHeight', 5)).toBe(1);
+    expect(stepOf('Band', 'height', 5)).toBe(4);
+  });
+
   it('moves every other key by one, one the Designer does not know included', () => {
     expect(stepOf('Style', 'fontSize')).toBe(1);
     expect(stepOf('Style', 'borderRadius')).toBe(1);

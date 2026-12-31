@@ -3,6 +3,7 @@
 // then — for a container — its own child-layout section. Exactly one parent level
 // (the card's select-parent jumps further up).
 
+import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, SECTION_TITLE } from '../ui/chrome';
 import { CharGridSection } from './CharGridSection';
@@ -24,6 +25,7 @@ const FALLBACK_STEP_PT = 1;
 
 export function BoxSection(props: ItemPanelProps) {
   const { t } = useI18n();
+  const ownBox = useRef<HTMLElement>(null);
   const { controller, path, view, gridStep } = props;
   const step = gridStep > 0 ? gridStep : FALLBACK_STEP_PT;
   const placement = placementFor(controller.read, path);
@@ -79,6 +81,12 @@ export function BoxSection(props: ItemPanelProps) {
       </button>
     ) : null;
 
+  // Asked after a click on a row, so the section is mounted. Its fields of the width
+  // and the height are always there.
+  const firstField = () =>
+    (ownBox.current as HTMLElement).querySelector<HTMLElement>(
+      'input:not([type="radio"]):not(:disabled)',
+    );
   // Spacing and size limits, as collapsible sections under the box fields.
   const spacing = (
     <>
@@ -89,6 +97,7 @@ export function BoxSection(props: ItemPanelProps) {
         controller={controller}
         capabilities={props.capabilities}
         gridStep={step}
+        whenSectionGoes={firstField}
       />
     </>
   );
@@ -98,6 +107,7 @@ export function BoxSection(props: ItemPanelProps) {
       {parentCard}
       <OwnPlacement
         {...props}
+        sectionRef={ownBox}
         placement={placement}
         step={step}
         isContainer={ownLayout !== null}

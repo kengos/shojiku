@@ -50,6 +50,9 @@ export interface SchemaContext {
   /** The engine's capability keys; `undefined` = all (see `hasCapability`). */
   readonly capabilities?: readonly string[];
   readonly refs?: RefOptions;
+  /** The step of the canvas grid in pt, for the ▲▼ of the keys that move by it
+   * (`steps.ts`). */
+  readonly gridStep?: number;
   /** The `?` of a key's row; `undefined` for a row without one. */
   readonly help?: (key: string) => RowHelp | undefined;
   /** What an empty length or number of `key` shows where there is no value to

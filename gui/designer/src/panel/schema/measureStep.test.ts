@@ -59,13 +59,13 @@ describe('where a step starts over an empty field', () => {
     ({ key: 'fontSize', initial, spec: { kind: 'length', bounds: {}, units: [] } }) as never;
 
   it('is the initial value, or 0 where the catalog is silent', () => {
-    expect(measureStep('Style', size(10), '', undefined, 1)).toBe('11');
-    expect(measureStep('Style', size(undefined), '', undefined, 1)).toBe('1');
+    expect(measureStep({ shape: 'Style' }, size(10), '', undefined, 1)).toBe('11');
+    expect(measureStep({ shape: 'Style' }, size(undefined), '', undefined, 1)).toBe('1');
   });
 
   it('is nowhere where the catalog says that there is no initial value, until one is shown', () => {
-    expect(measureStep('Style', size(null), '', undefined, 1)).toBeNull();
-    expect(measureStep('Style', size(null), '', '18', 1)).toBe('19');
-    expect(measureStep('Style', size(null), '9', undefined, 1)).toBe('10');
+    expect(measureStep({ shape: 'Style' }, size(null), '', undefined, 1)).toBeNull();
+    expect(measureStep({ shape: 'Style' }, size(null), '', '18', 1)).toBe('19');
+    expect(measureStep({ shape: 'Style' }, size(null), '9', undefined, 1)).toBe('10');
   });
 });

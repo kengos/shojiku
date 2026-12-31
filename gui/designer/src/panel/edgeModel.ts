@@ -127,30 +127,19 @@ export function edgeSteppable(text: string): boolean {
   return text === '' || readLength(text) !== null;
 }
 
-/** One ▲▼ click on a length field: `text` (unset = 0) moved by `step` pt in
- * its OWN unit (`canvas/lengths.stepLength`), floored at 0 when `floorZero`.
- * `null` when the value cannot be stepped or the click would not move it. */
-export function steppedLength(
-  text: string,
-  dir: number,
-  step: number,
-  floorZero: boolean,
-): string | null {
+/** The entry one ▲▼ click produces from `text` (unset = 0): a point, in the value's
+ * own unit; a padding stops at 0. `null` when the value cannot be stepped or the
+ * click would not move it. */
+export function steppedEdge(text: string, dir: number, rules: EdgeRules): string | null {
   const base = text === '' ? '0' : text;
   const current = readLength(base);
-  const next = stepLength(base, dir, step);
+  const next = stepLength(base, dir, 1);
   if (current === null || next === null) {
     return null;
   }
-  if (floorZero && current.pt + dir * step < 0) {
+  if (!rules.negative && current.pt + dir < 0) {
     return current.pt === 0 ? null : '0';
   }
   const nextText = String(next);
   return nextText === base ? null : nextText;
-}
-
-/** The entry one ▲▼ click produces from `text`: a point, in the value's own
- * unit; a padding stops at 0. */
-export function steppedEdge(text: string, dir: number, rules: EdgeRules): string | null {
-  return steppedLength(text, dir, 1, !rules.negative);
 }

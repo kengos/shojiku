@@ -3,6 +3,7 @@
 // and the four box fields. The per-axis widgets and the segment live in
 // `boxFields.tsx`, and which fields are read-only in `BoxAxisGrid.tsx`.
 
+import type { RefObject } from 'react';
 import { useI18n } from '../i18n/context';
 import { BoxAxisGrid } from './BoxAxisGrid';
 import { BoxHint, PlacementSegment } from './boxFields';
@@ -14,6 +15,8 @@ import { resolvePlacement } from './placementGeometry';
 import type { Placement } from './placementModel';
 
 export interface OwnPlacementProps extends ItemPanelProps {
+  /** The section, for its owner to find a field in. */
+  readonly sectionRef: RefObject<HTMLElement | null>;
   readonly placement: Placement;
   /** What one press of ▲▼ moves a field by. */
   readonly step: number;
@@ -61,7 +64,7 @@ export function OwnPlacement(props: OwnPlacementProps) {
   const resolved = resolvePlacement(geometry ?? null, controller.read, path, placement);
 
   return (
-    <section>
+    <section ref={props.sectionRef}>
       {heading}
       {placement.kind === 'pinnable' ? (
         <PlacementSegment

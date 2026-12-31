@@ -19,6 +19,10 @@ const SHAPE_LABELS: ReadonlyMap<string, string> = new Map([
   ['Band.repeat', 'panel.band.repeat'],
   ['Band.height', 'panel.band.height'],
   ['PageSpec.orientation', 'pageSetup.orientation'],
+  ['OptBox.minWidth', 'panel.box.minWidth'],
+  ['OptBox.maxWidth', 'panel.box.maxWidth'],
+  ['OptBox.minHeight', 'panel.box.minHeight'],
+  ['OptBox.maxHeight', 'panel.box.maxHeight'],
   // The name its field has while the rows are auto.
   ['RowSpec.minHeight', 'panel.tableSettings.minHeight'],
 ]);
