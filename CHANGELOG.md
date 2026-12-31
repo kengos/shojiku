@@ -827,6 +827,28 @@ platform binaries.
   and × removes it. The closed "Line" section also names the line type, and the
   "?" on "Fill and border" of a check mark says that the border color is the
   color of the mark too.
+- **The Style tab of a text, a page number and a list in the Designer has one
+  row per setting too,** with the same names, × and ▲▼. The font is one of them,
+  below its name at full width, and still suggests the fonts the app has. A
+  setting the engine adds gets a row. One in the file that has no effect there,
+  such as a vertical alignment on a list, shows its value, and × removes it.
+  A font size that is no length, 0, negative or over 1000 pt, a line height of 0,
+  negative or over 1000, and a corner radius the engine would refuse used to be
+  written to the file; now the field goes back to its last value. A value like
+  that in the file, an opacity of 4 or a color such as `red`, is no longer in a
+  field: the row says that it cannot be changed there, and × removes it. ▲▼ keep every decimal of a size, a
+  line height and a letter spacing, so 4.0625 steps to 5.0625 instead of 5.06.
+  The overflow of a text made of fragments no longer offers "Shrink to
+  fit" and "Shorten with "…"", which do nothing there, unless the file has one.
+  With an engine that does not list `style.fontWeight` or `style.fontStyle`, the
+  weight or the style has no row. The closed "Text" section also names the line
+  height.
+- **A closed "Fill and border" section in the Designer names the corner radius,**
+  and a length row says why its ▲▼ are off over a value such as `2em` or `50%`.
+- **An unreadable "Horizontal in vertical" of a text, a page number, a list, a
+  named style or the document defaults is shown like any other value the Designer
+  cannot edit in a row:** a note says so, and × removes it. The choice "Invalid
+  value" is gone from their lists.
 - **The circle around a text can be faded in the Designer.** Its style has an
   opacity, which only the template file could set.
 - **A setting the engine adds to an item gets a row in the Designer built with

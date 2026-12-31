@@ -354,8 +354,8 @@ definitions
   item type takes does nothing or less is read from the catalog as well: a key
   that acts in vertical text only, a value a character grid ignores, padding
   that moves nothing, and an `opacity` that fades only the fill and border.
-  The decoration tab of a rectangle, an image, a QR code, an ellipse, a check mark
-  and a line, and the style of the circle around a text, are drawn from the
+  The decoration tab of every item but a container, a character grid and a table,
+  and the style of the circle around a text, are drawn from the
   catalog itself: one row per style key the place takes, in the tab's sections, so
   a key the engine adds gets a row there without a change to the Designer, in
   「その他の設定」 / "More settings" when no section has it; a line has every key of
@@ -364,7 +364,9 @@ definitions
   document that the border picture does not edit always has a row, so it can be
   removed: one that does nothing there, because the place does not take it or the
   engine lacks it, shows its value, a line that says so, and the ×
-  (`panel/schema/styleFields.ts`). The other types still have controls made by
+  (`panel/schema/styleFields.ts`). A key that acts in vertical text only has a row
+  while the text is vertical or the item sets it, and a value that does nothing on
+  the item is offered only while the document has it. The other types still have controls made by
   hand, and what those have no control for they do not show.
   An item's own keys, and those of a table's `row` and `header`, each have one
   place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
@@ -383,7 +385,7 @@ definitions
   above the name of an item without that tab, and the row settings of a table;
   it is left out while it has no row), under the section names the decoration
   tab uses, a key in no section last, one row per key: the label left, the
-  control right, and only the data-key and format pickers, an image's fit, the
+  control right, and only the data-key and format pickers, a font, an image's fit, the
   choices whose words a narrow select would cut, a field with a long label
   (`WIDE_ROWS` in `keyPlaces.ts`) and a value that cannot be changed there below
   their label. A row whose key is set has an ×

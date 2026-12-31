@@ -562,8 +562,9 @@ that answers it per FRAGMENT.
   `keys: ['mark', …]` from the item: unticking the last named style that way
   would prune `mark: {}` — the always-drawn circle — with it. A vertical block
   draws no circle (`vertical_text_unsupported`), so while the mark is present
-  and the effective `writingMode` is `vertical_rl` it shows the same sentence the
-  vertical-text section does.
+  and the effective `writingMode` is `vertical_rl` it shows
+  `panel/MarkVerticalNote.tsx`, the sentence the vertical-text section of a text
+  shows too.
 - `panel/MarkBindingFields.tsx` — the BOUND arm of any `MarkBinding`
   (`FieldPicker` + `ValueControl` + the document-scope note, with the stale-
   `equals` and scope reconciliation of `repointMarkOps`), taking the map that
@@ -629,7 +630,7 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   fifth mark and is compared as a TOKEN (`combineOps`): an untouched
   `{digits: N}` or unreadable value is never rewritten; `all` is a scalar, a
   digits token a `{digits: N}` map (`putValue`), an unreadable token writes
-  nothing.
+  nothing (`typesettingModel.combineWire`).
 - `panel/spanOps.ts` — a run plan → ONE batch, and the ORDER is the whole
   subtlety: updates first (they address original indices), then removals
   DESCENDING, then inserts ASCENDING against a SIMULATED sequence. The
@@ -1168,24 +1169,22 @@ presence is not a text binding.
   table sizes it).
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
-  answer (`itemTakesStyle`), read by the control itself (`TextLookFields`) or by
+  answer (`surfaceFields` for the types drawn as rows, else `itemTakesStyle`), read by the control itself (`TextLookFields`) or by
   `overflowKeyOf` / `opacityOffered` / `charGridTextKeys` here. The catalog also
   answers `opacityDecorationOnly(type)` (`decorationOnly`: a QR code and a
   container fade only their own fill and border) and
   `paddingOffered(type, capabilities)` (the type has a `box` and not
-  `ignoresPadding`, which rect and the marks have; with `box.padding`). Which types
-  get the text section is the Designer's choice, kept here as two sets:
-  `TEXT_SURFACE_TYPES` (text/page_number/list) and `TEXT_INHERIT_TYPES` (container — its text keys
-  only reach its children). `opacityOffered` names `line` itself, whose `style:` is a shape of its
+  `ignoresPadding`, which rect and the marks have; with `box.padding`). `TEXT_INHERIT_TYPES`
+  (container) is the types whose text keys only reach what they hold. `opacityOffered` names `line` itself, whose `style:` is a shape of its
   own; what the key needs on a type is `styleKeyNeeds`'s answer.
   `charGridTextKeys` withholds a key by `surfaceNeeds` alone (the alignment
   without `char_grid.textAlign`), not by the key's own capability. Plus `textHelpKey`/`fillTitleKey`/`openingSection`, and
-  `sectionHelpKey(id, type)`, the `?` of a section of `StyleSections` (the opacity's,
-  and that a check mark is painted in the border color).
+  `sectionHelpKey(id, type)`, the `?` of a section of `StyleSections` (a list's
+  text, the overflow of the type's key, the opacity's, and that a check mark is painted in the border color).
   `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
   the twelve item types that have one (colour rows aside; of a table, its text
   section), so a key the engine adds to a type changes that list;
-  `keyCatalog.test.ts` holds the two text-section sets against the catalog.
+  `keyCatalog.test.ts` holds that set against the catalog.
 - `panel/engineDefaults.ts` (pure) — what an unset style key means, read from
   the key catalog: `engineDefault(key, type?)` (the root initial value, or the
   item type's own: a table's middle-aligned cells, a form mark's 1 pt outline, a
@@ -1211,10 +1210,9 @@ presence is not a text binding.
   (`hasCapability`).
 - `panel/valueChoices.ts` (pure) — which values of a choice the engine takes,
   for the values that came later than their key; the capability of each is the
-  catalog's (`valueNeeds`): `textOverflowChoices` (`clip`), `fitChoices`
+  catalog's (`valueNeeds`): `fitChoices`
   (`cover`/`none`), `combinedDecorationOffered` (an underline and a
-  strikethrough at once; the decoration tab, the catalog section and the inline
-  editor all ask it) and `baselineOffered` (`alignItems: baseline`; that only a
+  strikethrough at once; the catalog section and the inline editor ask it) and `baselineOffered` (`alignItems: baseline`; that only a
   row offers it is `AlignRow`'s). The line styles are `borderStyleChoices.ts`, the
   typesetting keys' options `typesettingOptions`.
   `engineSupport.test.ts` spells out, for each item type, a text with spans, a
@@ -1237,18 +1235,19 @@ presence is not a text binding.
   table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
   or family).
 - `panel/StyleSections.tsx` — the decoration tab of the types in
-  `StyleSection`'s `ROW_TYPES` (`rect`, `image`, `qr_code`, `ellipse`, `checkbox`,
-  `line`): one section per style section of the surface (`sectionsFor`) with a
+  `StyleSection`'s `ROW_TYPES` (every type but a container, a char_grid and a table): one section per style section of the surface (`sectionsFor`) with a
   row, each a `SchemaFields` over what `styleRows` answers, then the named styles, then `SchemaDisclosure` for a key in no section. The fill section of a
   border box (`hasBorderBox`) has the fill, `ItemBorder` with `corners={false}` (`borderEditorKeys` are its
   keys, so they get no row), then the corners. After the × of the fill
   the focus goes to the first row under the picture; after that of a last row, to
   the heading of the section, of the one that took its place, or of the last one
-  where none follows (a line has no named styles).
+  where none follows (a line has no named styles). A text's typesetting section ends
+  with `MarkVerticalNote`.
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
   summaries `ItemDecorationSections` uses too, and `strokeSummary` for the one
   outline of a line or a form mark, a named style's included (of a line, every
-  key it sets: `settingWord`; a value by side as its source line says it); where a row of the section says
+  key it sets, and of a text or a box the line height, a decoration of `none` and
+  the corner radius: `settingWord`; a value by side as its source line says it); where a row of the section says
   that its value cannot be shown (`hasUnshown`), so does the closed section.
 - `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
@@ -1256,12 +1255,12 @@ presence is not a text binding.
   decoration tab use them.
 - `panel/ItemBorder.tsx` — `BorderEditor` under the word 「枠線」 over an item's own
   keys, with the corners unless `corners={false}`.
-- `panel/ItemDecorationSections.tsx` — builds the section list of every other type; bodies are
+- `panel/ItemDecorationSections.tsx` — builds the section list of a container and a char_grid; bodies are
   `ItemTextFields` (`TypographyFields.tsx` — restricted by `only` for a
   char_grid, whose `rows` give its own-layer contexts and vertical labels; an
   enum row's hint names its value in the option's words —
   + text colour + `TextLookFields`), `OverflowField` (`OverflowFields.tsx`:
-  `textOverflow` on a text surface, `overflow` on a container or frame), `FillBorderFields` (+`hasFillBorder`: a
+  `overflow` on a container or frame), `FillBorderFields` (+`hasFillBorder`: a
   char_grid takes the fill alone), `OpacityField`, `StyleNamesPicker`.
 - `panel/itemTextSections.tsx` — the text half of that list, split out:
   `textSections(props, ctx, i18n)` → the 「Text」 section and, after it,
@@ -1274,11 +1273,11 @@ presence is not a text binding.
   (`writingMode`, `textOrientation`, `textCombineUpright`, `lineBreak`,
   `textSpacingTrim`, `hangingPunctuation`) as data: which types take
   which key, from the key catalog (text/page_number/table/container all six, a
-  list the vertical three, horizontal `spans` no `hangingPunctuation`; a char_grid only
+  list the vertical three; a char_grid only
   `textCombineUpright`, while its own `writingMode` field is vertical; shapes
   and media none), `keyActs(subject, key)` (whether the catalog's
-  `styleKeyCondition` holds in the direction the text runs; `typesettingKeys`
-  leaves out a key that only the spans stop, the section hides the others), the
+  `styleKeyCondition` holds in the direction the text runs; the section hides the
+  others), the
   per-key and
   per-option capability gates (the catalog's `styleKeyNeeds` for the item type,
   with spans or without, and `valueNeeds` for an option; an option in the type's
@@ -1288,35 +1287,27 @@ presence is not a text binding.
   `UNREADABLE_COMBINE`, so the row stays visible and its 「not set」 row can
   remove it) and `typesettingOp` (one
   `putValue` per pick, so the map ↔ keyword switch is one op; `''` removes;
-  unchanged is `null`). `combineValue` is the codec's other direction (a
-  non-empty token → the wire value), shared with the catalog section's
+  unchanged is `null`). `combineWire` is the codec's other direction (a
+  token → the wire value, `null` for the unset and the unreadable one), shared
+  with a fragment's marks (`spanWire`) and the catalog section's
   `TextCombineUpright` editor.
 - `panel/TypesettingSection.tsx` — `typesettingParts(props, i18n)` → the
   section's summary, `?` and body (or `null` when the type gets no key): one
   inherited-select per key (`panel/StyleSelect.tsx`, with the item's `type` for
   the engine's initial value), ONE visibility predicate — a key shows
   when the item authors it, or when it is offered and honoured in the mode the
-  item reads now (so the vertical-only pair while horizontal, and hanging
-  punctuation in horizontal spans, never hide an authored value) — and a note
-  when a
-  circled (`mark:`) text is vertical — the engine skips the circle there. The
+  item reads now (so the vertical-only pair while horizontal never hides an
+  authored value). It is the section of a container, a char_grid and a table; the other types have rows. The
   unreadable 縦中横 row's own label quotes the text of the unset row, which is
   how to remove it. A `char_grid` ignores an inherited 縦中横, so its unset row
-  is then plain 「not set」. Both
-  decoration tabs wrap it in their own `PanelSection` (`item.typesetting`,
+  is then plain 「not set」. The
+  two hosts wrap it in their own `PanelSection` (`item.typesetting`,
   `table.typesetting`).
-- `panel/TextLookFields.tsx` — letter spacing (stepper, `letterSpacingOp`),
-  the decoration lines (`DecorationChecks.tsx`: an Underline and a
-  Strikethrough checkbox over the one `textDecoration` key, read from the
-  EFFECTIVE value; `decorationToggleOp` removes an own key the cascade makes
-  redundant and writes `none` to switch off a named style's line; exclusive
-  without `style.textDecoration.combined`; the two boxes themselves are
-  `DecorationBoxes.tsx`, value in / value out, shared with the catalog
-  section's `TextDecoration` composite) and vertical alignment (select),
-  each gated by type AND
+- `panel/TextLookFields.tsx` — the letter spacing (stepper, `letterSpacingOp`) of a
+  container and a table, gated by type AND
   capability; `withAuthored` (`panel/choiceFields.tsx`) keeps a legal out-of-set authored value visible as
-  itself (the closed-control-over-open-vocabulary rule), shared by the overflow
-  selects. `letterSpacing` and the six typesetting keys are resolved through
+  itself (the closed-control-over-open-vocabulary rule), which the
+  selects share. `letterSpacing` and the six typesetting keys are resolved through
   the cascade as INHERITED keys (`toolbar/effective` asks the key catalog which keys
   inherit; the defaults editor does not offer these).
 - `panel/textLookOps.ts` (pure) — `letterSpacingOp` (signed, units but no `%`,
@@ -2509,15 +2500,18 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its
   initial. `schema/noneLabel.ts` is what a select's unset row reads.
   `schema/scalarControls.tsx` holds the select
-  (the values the engine takes: `offeredValues` of the spec's `choice`;
+  (`optionsHere`: the values the engine takes, `offeredValues` of the spec's
+  `choice`, without the key's `inert` ones unless the file has one;
   `withAuthored`, `choiceWord`; any string decodes), text and
   the data-key and format pickers (`lineText` / `textEntry`; `widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
-  kind, else text), colour (`ColorValue`; decodes only what the chip's
+  kind, else text; a font is `schema/fontControl.tsx` in either case, a text box
+  below its label that suggests the names in `refs.font`), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
   checkbox (`CheckInput`);
   `schema/numericControls.tsx` the `StepperInput` ones (length with the
-  `pt` badge + `stepper.unitHint` and number, with the `pt` badge and no
+  `pt` badge + a hint of the other units, by whether the key takes `%` or `em`, and why ▲▼ are off over a
+  relative length, and number, with the `pt` badge and no
   hint where its `unit` is `pt`, both encoded under the
   catalog's bounds, an unset one stepping from its placeholder, else the
   catalog initial, else 0, and from the bound that value is past
@@ -2528,12 +2522,12 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/composites.tsx` — `COMPOSITES`, keyed by `$defs` name, VALUE-IN /
   VALUE-OUT (no controller: one section serves the named-style form's draft
   and the live surfaces): `TextDecoration` (two checkboxes over the one
-  value, either two-line order reads as both; the next value is the
-  decoration tab's own `toggledDecoration`, so without
+  value, `panel/DecorationBoxes.tsx`; either two-line order reads as both; the
+  next value is `textLookOps.toggledDecoration`, so without
   `style.textDecoration.combined` ticking one clears the other), `ImageFit`
   (`FitSelect`; any string decodes) and
-  `TextCombineUpright` (the `combineToken` / `combineValue` select; an
-  unparseable shape is its own removable `invalid` row). The same map is the
+  `TextCombineUpright` (the `combineToken` / `combineWire` select; an
+  unparseable shape is on the read-only row). The same map is the
   `composites` argument `surfaceFields` takes.
 - `schema/fieldOffer.ts` (pure) — `offeredFields({ fields, own, capabilities,
   special, notOffered })` → the `OfferedField`s (`CatalogField` + `editable`): the
@@ -2550,7 +2544,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
   of one place's style are drawn from: `surface`, `cascade`, `fields`
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
-  the circle around a text. The host lays the rows out and applies the edits:
+  the circle around a text. The direction that decides which keys act is the
+  cascade's `writingMode`, not known where a layer this Designer does not know may
+  give it. The host lays the rows out and applies the edits:
   `StyleSections` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item or of
   a part of one: `ownEditorKeys(shape)`, the keys an editor made for them edits,
@@ -2698,7 +2694,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `styleFields.test.ts` (pure): which keys get a row, per place, engine, document
   and direction; `panel/StyleSections.test.tsx` drives the decoration tab through
   `PropertyPanel` with a key `textGlow` added to the catalog,
-  `panel/shapeRows.test.tsx` that of the form marks and of a line, and
+  `panel/shapeRows.test.tsx` that of the form marks and of a line,
+  `panel/textRows.test.tsx` that of a text, a page number and a list, and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
