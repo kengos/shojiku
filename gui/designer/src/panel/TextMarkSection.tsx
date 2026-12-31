@@ -24,12 +24,12 @@ import { Field } from './fields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { hasCapability } from './itemPanelProps';
 import { MarkBindingFields } from './MarkBindingFields';
+import { MarkVerticalNote } from './MarkVerticalNote';
 import { readMark } from './markModel';
 import { applyPanelOp } from './model';
 import { NumericComboField } from './NumericComboField';
 import { chipsFor, FieldHelp, HelpfulHeading, scopePickerProps } from './panelHelpers';
 import { StyleNamesPicker } from './StyleNamesPicker';
-import { verticalBlock } from './spanConversion';
 import { TextMarkRows } from './TextMarkRows';
 import {
   clearTextMarkOp,
@@ -50,9 +50,6 @@ export function TextMarkSection(props: ItemPanelProps) {
     return null;
   }
   const view = readTextMark(controller.read, path);
-  // The engine skips the circle on a vertical block (`vertical_text_unsupported`)
-  // — the same sentence the vertical-text section shows beside its switch.
-  const vertical = verticalBlock(controller.read, path);
   return (
     <section className="mt-4">
       <HelpfulHeading
@@ -74,11 +71,7 @@ export function TextMarkSection(props: ItemPanelProps) {
       ) : (
         <TextMarkFields props={props} view={view} />
       )}
-      {vertical && view.state !== 'absent' ? (
-        <p className="mt-1 text-[11px] leading-relaxed text-muted">
-          {t('panel.itemSection.typesetting.markVertical')}
-        </p>
-      ) : null}
+      <MarkVerticalNote read={controller.read} path={path} />
     </section>
   );
 }
