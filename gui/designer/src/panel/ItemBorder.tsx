@@ -1,6 +1,7 @@
-// The border editor as it sits in an item's fill-and-border section: under the
-// word "Border", over the item's own keys. A host that edits the corners in a
-// row of its own says so with `corners={false}`.
+// The border editor as it sits in an item's fill-and-border section and in the
+// panel of a frame: under the word "Border", over the own keys of the node at
+// `path`. A host that edits the corners in a row of its own says so with
+// `corners={false}`.
 
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';

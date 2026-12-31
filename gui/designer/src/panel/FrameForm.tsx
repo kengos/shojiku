@@ -7,7 +7,7 @@
 // inner padding, the fill, the border,
 // whether content sticking out of it is hidden, and its opacity. The fields are
 // the ordinary path-generic ones (`EdgeFields`, `PanelColorField`,
-// `BorderEditor`, `OverflowField`, `OpacityField`) pointed at the frame's path,
+// `ItemBorder`, `OverflowField`, `OpacityField`) pointed at the frame's path,
 // so a frame edits exactly as any boxed item's decoration does. A way back out
 // to the owner sits at the foot, because the tree places the frame between the
 // owner and its fields.
@@ -16,14 +16,12 @@ import type { EditorController } from '../editor/useEditor';
 import { HelpHint } from '../help/HelpHint';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
-import { BTN_SM, FIELD_LABEL, PANEL, SECTION_TITLE } from '../ui/chrome';
-import { BorderEditor } from './BorderEditor';
-import { readBorder } from './borderModel';
-import { readRadius } from './borderRadius';
+import { BTN_SM, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { EdgeFields } from './EdgeFields';
 import { FRAME_PADDING_RULES } from './edgeRules';
 import { FrameLayoutSection } from './FrameLayoutSection';
 import type { Frame } from './frameModel';
+import { ItemBorder } from './ItemBorder';
 import { ItemIdField } from './ItemIdField';
 import { hasCapability } from './itemPanelProps';
 import { OpacityField } from './OpacityField';
@@ -88,18 +86,7 @@ export function FrameForm({
         />
       ) : null}
       {hasCapability(capabilities, 'style.border') ? (
-        <div className="mb-2">
-          <span className={FIELD_LABEL}>{t('panel.field.border')}</span>
-          <BorderEditor
-            key={path}
-            view={readBorder(controller.read, path)}
-            radius={readRadius(controller.read, path)}
-            path={path}
-            controller={controller}
-            capabilities={capabilities}
-            isTable={false}
-          />
-        </div>
+        <ItemBorder controller={controller} path={path} capabilities={capabilities} />
       ) : null}
       {overflowOffered(capabilities) ? (
         <OverflowField path={path} controller={controller} ctx={ctx} />
