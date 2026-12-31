@@ -377,6 +377,15 @@ describe.each(FRAMES)('%s', (_, item, path) => {
     expect(document.activeElement).toBe(select('Weight'));
   });
 
+  it('opens the settings that own a value from the name of its source', () => {
+    const onNavigateDefaults = vi.fn();
+    draw('', { onNavigateDefaults }, 'styleNames: [ title ]');
+    fireEvent.click(screen.getAllByRole('button', { name: /^From document defaults/ })[0]);
+    expect(onNavigateDefaults).toHaveBeenLastCalledWith('defaults');
+    fireEvent.click(screen.getAllByRole('button', { name: /^From style "title"/ })[0]);
+    expect(onNavigateDefaults).toHaveBeenLastCalledWith('styles');
+  });
+
   it('refuses a size and a line height the engine cannot draw, and steps in one undo step', () => {
     draw('lineHeight: 1.25');
     for (const typed of ['abc', '0', '1001']) {

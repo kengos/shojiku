@@ -19,7 +19,10 @@ import { usualFirst } from './schema/styleSections';
 import { opacityHelpAt } from './styleSurfaces';
 
 export function FrameStyleFields(
-  props: Pick<ItemPanelProps, 'controller' | 'path' | 'capabilities' | 'floor' | 'fontFamilies'>,
+  props: Pick<
+    ItemPanelProps,
+    'controller' | 'path' | 'capabilities' | 'floor' | 'fontFamilies' | 'onNavigateDefaults'
+  >,
 ) {
   const { t } = useI18n();
   const { controller, path, capabilities } = props;

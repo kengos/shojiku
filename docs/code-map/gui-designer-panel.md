@@ -1169,7 +1169,8 @@ presence is not a text binding.
   the others in `SchemaDisclosure`. The `?` of the opacity row says that it fades
   the frame's own fill and border (`opacityHelpAt`). After the × of a last
   usual row the focus goes to the first control under it, and to the first row
-  where there is none.
+  where there is none. A source below a row opens the document settings
+  (`onNavigateDefaults`, handed down from `PropertyPanel`).
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
   answer (`surfaceFields` for the types drawn as rows, else `itemTakesStyle`), read by

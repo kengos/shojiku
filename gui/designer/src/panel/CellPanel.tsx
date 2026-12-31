@@ -11,6 +11,7 @@
 
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { bandFromPath } from '../insert/bandCreate';
 import type { PaletteGroup } from '../palette/model';
@@ -34,6 +35,8 @@ export interface CellPanelProps {
   readonly floor?: Readonly<Record<string, unknown>>;
   /** Select another node (a frame's way back to its owner). */
   readonly onSelectPath?: (path: string) => void;
+  /** Open the document settings that own a value of a frame's style. */
+  readonly onNavigateDefaults?: (section: DefaultsSection) => void;
   /** The host's font families (a frame's style, and a column's and a
    * group's format fields). */
   readonly fontFamilies: readonly string[];
@@ -48,6 +51,7 @@ export function CellPanel({
   formatCatalog,
   floor,
   onSelectPath,
+  onNavigateDefaults,
   fontFamilies,
 }: CellPanelProps) {
   const { t } = useI18n();
@@ -108,6 +112,7 @@ export function CellPanel({
         capabilities={capabilities}
         floor={floor}
         onSelectPath={onSelectPath}
+        onNavigateDefaults={onNavigateDefaults}
         fontFamilies={fontFamilies}
       />
     );

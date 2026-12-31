@@ -142,6 +142,7 @@ export function PropertyPanel({
         formatCatalog={formatCatalog}
         floor={floor}
         onSelectPath={onSelectPath}
+        onNavigateDefaults={onNavigateDefaults}
         fontFamilies={fontFamilies}
       />
     );

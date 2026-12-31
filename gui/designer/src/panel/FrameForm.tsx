@@ -10,6 +10,7 @@
 // between the owner and its fields.
 
 import type { EditorController } from '../editor/useEditor';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { EdgeFields } from './EdgeFields';
@@ -27,6 +28,8 @@ export interface FrameFormProps {
   readonly capabilities?: readonly string[];
   readonly floor?: Readonly<Record<string, unknown>>;
   readonly onSelectPath?: (path: string) => void;
+  /** Open the document settings that own a value of the style. */
+  readonly onNavigateDefaults?: (section: DefaultsSection) => void;
   /** The host's font families. */
   readonly fontFamilies: readonly string[];
 }
@@ -38,6 +41,7 @@ export function FrameForm({
   capabilities,
   floor,
   onSelectPath,
+  onNavigateDefaults,
   fontFamilies,
 }: FrameFormProps) {
   const { t } = useI18n();
@@ -72,6 +76,7 @@ export function FrameForm({
         capabilities={capabilities}
         floor={floor}
         fontFamilies={fontFamilies}
+        onNavigateDefaults={onNavigateDefaults}
       />
       {onSelectPath === undefined ? null : (
         <button type="button" className={BTN_SM} onClick={() => onSelectPath(frame.ownerPath)}>
