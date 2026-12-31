@@ -54,6 +54,25 @@ describe('fieldSpec — one kind per catalog shape', () => {
     });
   });
 
+  it('reads a value that is a number or any text as text', () => {
+    expect(spec(def('Template').properties.version)).toEqual({ kind: 'text' });
+    expect(spec({ $ref: '#/$defs/Version' })).toEqual({ kind: 'text' });
+    const either = (...anyOf: readonly CatalogNode[]) => spec({ anyOf });
+    expect(either({ type: 'string' }, { type: 'number' })).toEqual({ kind: 'text' });
+    // Any other pair has values the text of an input would not write.
+    for (const other of [
+      { enum: ['auto'] },
+      { type: 'boolean' },
+      { type: 'string', 'x-shojiku-value-kind': 'color' } as const,
+    ]) {
+      expect(either({ type: 'number' }, other)).toEqual({ kind: 'opaque' });
+    }
+    expect(either({ type: 'number' }, { type: 'number' })).toEqual({ kind: 'opaque' });
+    expect(either({ type: 'number' }, { type: 'string' }, { type: 'boolean' })).toEqual({
+      kind: 'opaque',
+    });
+  });
+
   it('reads a union with a number or a map among its arms as opaque', () => {
     expect(spec({ $ref: '#/$defs/PageSize' })).toEqual({ kind: 'opaque' });
     expect(spec({ $ref: '#/$defs/FlexBasis' })).toEqual({ kind: 'opaque' });
@@ -303,6 +322,10 @@ describe('fieldSpec — one kind per catalog shape', () => {
       count === 0 ? node : nullable({ anyOf: [node, { type: 'null' }] }, count - 1);
     expect(spec(nullable({ type: 'string' }, MAX_SPEC_DEPTH))).toEqual({ kind: 'text' });
     expect(spec(nullable({ type: 'string' }, MAX_SPEC_DEPTH + 1))).toEqual({ kind: 'opaque' });
+    // So does the choice of a number and a text.
+    const either: CatalogNode = { anyOf: [{ type: 'number' }, { type: 'string' }] };
+    expect(spec(nullable(either, MAX_SPEC_DEPTH - 1))).toEqual({ kind: 'text' });
+    expect(spec(nullable(either, MAX_SPEC_DEPTH))).toEqual({ kind: 'opaque' });
     // A $ref target sits one deeper than the $ref.
     const kind = { $ref: '#/$defs/BorderStyleKind' };
     expect(spec(nullable(kind, MAX_SPEC_DEPTH - 1)).kind).toBe('enum');

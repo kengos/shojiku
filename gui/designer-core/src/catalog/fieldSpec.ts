@@ -99,7 +99,19 @@ function refSpec(
   return spec.kind === 'enum' ? { choice: name, ...spec } : spec;
 }
 
-/** `anyOf: [X, null]` is a nullable X; any other `anyOf` is opaque. */
+/** Whether a value of any of `arms` is a number or any text: an input shows both as
+ * they are, and what it writes is a text. */
+function isNumberOrText(
+  arms: readonly CatalogNode[],
+  composites: CompositeNames,
+  depth: number,
+): boolean {
+  const kinds = arms.map((arm) => specAt(arm, composites, depth).kind);
+  return kinds.sort().join() === 'number,text';
+}
+
+/** `anyOf: [X, null]` is a nullable X, and `anyOf: [number, string]` a text; any
+ * other `anyOf` is opaque. */
 function nullableSpec(
   node: CatalogNode,
   anyOf: readonly CatalogNode[],
@@ -108,7 +120,7 @@ function nullableSpec(
 ): FieldSpec {
   const arms = anyOf.filter((arm) => arm.type !== 'null');
   if (arms.length !== 1) {
-    return OPAQUE;
+    return isNumberOrText(arms, composites, depth + 1) ? { kind: 'text' } : OPAQUE;
   }
   const { anyOf: _, ...own } = node;
   return specAt({ ...arms[0], ...own }, composites, depth + 1);

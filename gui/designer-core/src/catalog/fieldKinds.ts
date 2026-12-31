@@ -35,7 +35,8 @@ export type FieldSpec =
    * (`dataKey`, `format`, `style`, `item`, `font`, `locale`, `currency`,
    * `language`). A value that is none of the candidates can still be written. */
   | { readonly kind: 'ref'; readonly ref: string }
-  /** Any other string. */
+  /** Any other string, or a value that is a number or any string, such as the
+   * `version` of a template: what is typed is written as a string. */
   | { readonly kind: 'text' }
   /** One value for all four sides, or a `top`/`right`/`bottom`/`left` map;
    * `scalar` is the one-value arm's kind. */

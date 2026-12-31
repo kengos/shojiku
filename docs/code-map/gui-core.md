@@ -333,7 +333,7 @@ files and `e2e/` excluded, with NO waiver list.
     registry `Map` is the one table), `map` from an object whose
     `additionalProperties` entry is an object with listed keys (its `entry`
     = those keys' `CatalogField`s). `anyOf [X, null]` / `type [T, null]`
-    read as X / T; a `$ref`'s own keywords (bounds, markers) lay over its
+    read as X / T, and `anyOf [number, string]` (`Version`) as `text`; a `$ref`'s own keywords (bounds, markers) lay over its
     target. `MAX_SPEC_DEPTH` ends the catalog's
     recursive shapes (a data definition's `properties` map) as `opaque`; an
     empty enum is `opaque` too, and an `integer` reads as `number`. An `enum`
