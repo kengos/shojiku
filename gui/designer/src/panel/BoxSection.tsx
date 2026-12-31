@@ -12,6 +12,7 @@ import { CharGridSection } from './CharGridSection';
 import { CHAR_GRID_CAPABILITY, CHAR_GRID_TYPE, readCharGrid } from './charGrid';
 import { readCharGridInk } from './charGridInk';
 import { EllipseAnchorField } from './EllipseAnchorField';
+import { horizontalOnly } from './edgeRules';
 import { anchorHidesCoords } from './ellipseAnchor';
 import type { ItemPanelProps } from './itemPanelProps';
 import { hasCapability } from './itemPanelProps';
@@ -21,7 +22,8 @@ import { ParentContainerCard } from './ParentContainerCard';
 import { HelpfulHeading } from './panelHelpers';
 import { resolvePlacement } from './placementGeometry';
 import { placementFor } from './placementModel';
-import { SpacingSections } from './SpacingSections';
+import { SizeLimitsSection } from './SizeLimitsSection';
+import { SpacingSection } from './SpacingSection';
 
 /** The box steppers' fallback increment when the canvas grid is off. */
 const FALLBACK_STEP_PT = 1;
@@ -114,8 +116,19 @@ export function BoxSection(props: ItemPanelProps) {
   // never reads `box.x`/`box.y` — so the two coordinate fields are withheld and
   // the anchor control says where it sits instead. Its SIZE is still its own.
   const noCoords = anchorHidesCoords(controller.read, view.type, path);
-  // Spacing and size bounds, as collapsible sections under the box fields.
-  const spacing = <SpacingSections {...props} placement={placement} step={step} />;
+  // Spacing and size limits, as collapsible sections under the box fields.
+  const spacing = (
+    <>
+      <SpacingSection {...props} placement={placement} />
+      <SizeLimitsSection
+        path={path}
+        horizontalOnly={horizontalOnly(view.type, placement)}
+        controller={controller}
+        capabilities={props.capabilities}
+        gridStep={step}
+      />
+    </>
+  );
   const anchorField = <EllipseAnchorField {...props} />;
 
   // Plain items (sub-templates, `line`, section roots, hostile docs) keep the

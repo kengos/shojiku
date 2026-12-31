@@ -1330,11 +1330,12 @@ presence is not a text binding.
   be a side not shown, a flow table's top). Sides and size bounds step in their
   own absolute unit (`edgeModel.steppedLength` over `canvas/lengths.stepLength`,
   shared with `sizeLimits`); a relative one gets the `stepper.relativeUnit` hint.
-- `panel/SpacingSections.tsx` — the placement tab's **Spacing** (padding on
-  the types `styleSurfaces.paddingOffered` names, margin) and **Size limits** (`sizeLimits.ts`: four
+- `panel/SpacingSection.tsx` — the placement tab's **Spacing** (padding on
+  the types `styleSurfaces.paddingOffered` names, margin) section, gated on
+  `box.padding`/`box.margin`; `BoxSection` mounts it, and the next, in both its arms.
+- `panel/SizeLimitsSection.tsx` — its **Size limits** section (`sizeLimits.ts`: four
   non-negative lengths, empty clears, ▲▼ by the canvas grid; a flow-body table
-  gets width bounds only) sections, gated on `box.padding`/`box.margin`/
-  `box.minmax`, mounted by `BoxSection` in both its arms.
+  gets width bounds only), gated on `box.minmax`.
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
   (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
   number of points) and then the keys in no section. The ONLY surface that edits
@@ -1474,7 +1475,7 @@ presence is not a text binding.
   `TableDecorationSections`, anything else to `StyleSections`),
   `BoxSection.tsx` (+`boxFields.tsx`, whose axis writes are `boxOps.ts`,
   +`CharGridSection.tsx`,
-  +`SpacingSections.tsx`), or a type's own
+  +`SpacingSection.tsx`, +`SizeLimitsSection.tsx`), or a type's own
   placement editor (`LinePointsEditor`, `RepeatSection`); shared prop contract in
   `itemPanelProps.ts` (`ItemPanelProps` + `hasCapability`); shared
   helpers in `panelHelpers.tsx` (`HelpfulHeading` over the `HelpTopic`
