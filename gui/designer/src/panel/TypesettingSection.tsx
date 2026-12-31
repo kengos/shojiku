@@ -24,7 +24,7 @@ import { choicesSummary } from './itemSectionSummaries';
 import { applyPanelOp } from './model';
 import { StyleSelect } from './StyleSelect';
 import { styleTarget } from './schema/styleTarget';
-import { VERTICAL_RL } from './styleCondition';
+import { verticalIn } from './styleCondition';
 import { styleOptionLabel, type Translate } from './styleLabels';
 import type { SummaryI18n } from './tableContentSummaries';
 import {
@@ -63,9 +63,7 @@ export function typesettingParts(
   const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
   // A char_grid's direction is its own `writingMode` field, not a style key.
   const vertical =
-    view.type === 'char_grid'
-      ? charGridVertical(controller.read, path)
-      : effectiveValueIn(ctx, 'writingMode').value === VERTICAL_RL;
+    view.type === 'char_grid' ? charGridVertical(controller.read, path) : verticalIn(ctx) === true;
   // No type drawn here holds spans.
   const subject = { type: view.type, hasSpans: false, vertical };
   // One predicate over every key the type can take in EITHER mode: shown when

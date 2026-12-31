@@ -7,7 +7,7 @@ import { type CascadeContext, cascadeFor } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { record } from '../../wire/record';
 import type { ItemPanelProps } from '../itemPanelProps';
-import { VERTICAL_RL } from '../styleCondition';
+import { verticalIn } from '../styleCondition';
 import type { Translate } from '../styleLabels';
 import type { FieldValues } from './fieldEdit';
 import type { OfferedField } from './fieldOffer';
@@ -30,13 +30,6 @@ export interface StyleRowsPlace {
   readonly part?: StylePart;
   /** The keys a part of the panel made for them edits. */
   readonly special?: readonly string[];
-}
-
-/** Whether the text of the place is vertical; `undefined` where a layer this
- * Designer does not know may say so. */
-function verticalIn(cascade: CascadeContext): boolean | undefined {
-  const { value, origin } = effectiveValueIn(cascade, 'writingMode');
-  return origin === 'unknown' ? undefined : value === VERTICAL_RL;
 }
 
 /** The rows of a style of the item at `path`. */

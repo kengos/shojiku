@@ -18,13 +18,12 @@ import { otherSurfaceNames } from '../text/declModel';
 import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunView, sameMarks } from '../text/spanRuns';
 import { cascadeFor } from '../toolbar/cascade';
-import { effectiveValueIn } from '../toolbar/effective';
 import { readRecord } from '../wire/record';
 import { supports } from './engineSupport';
 import { styleTarget } from './schema/styleTarget';
 import { maxSpans } from './spansModel';
 import { markStyleValue, type SnippetMap } from './spanWire';
-import { VERTICAL_RL } from './styleCondition';
+import { verticalIn } from './styleCondition';
 
 /** The flow surface over a plain item: its whole text as ONE unmarked run. */
 export function plainRun(text: string): RunView {
@@ -129,11 +128,9 @@ export function combineOffered(
   );
 }
 
-/** The block's cascade-effective writing mode is vertical. */
+/** The block is known to be vertical. */
 export function verticalBlock(read: ReadFn, path: string): boolean {
-  return (
-    effectiveValueIn(cascadeFor(read, styleTarget(read, path)), 'writingMode').value === VERTICAL_RL
-  );
+  return verticalIn(cascadeFor(read, styleTarget(read, path))) === true;
 }
 
 /** What a double-click opens over a text item: the flow surface's seed and

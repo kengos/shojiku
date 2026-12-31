@@ -6,7 +6,7 @@ import { inertValues, type ReadFn } from '@shojiku/designer-core';
 import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { styleTarget } from './schema/styleTarget';
-import { VERTICAL_RL } from './styleCondition';
+import { verticalIn } from './styleCondition';
 import { keyActs } from './typesettingModel';
 
 /** What changes in the engine's hands once this item holds spans:
@@ -26,7 +26,7 @@ export function conversionCauses(read: ReadFn, path: string): readonly Conversio
   if ((overflow === 'shrink' || overflow === 'ellipsis') && inert.includes(overflow)) {
     out.push(overflow);
   }
-  const vertical = effectiveValueIn(ctx, 'writingMode').value === VERTICAL_RL;
+  const vertical = verticalIn(ctx) === true;
   const hanging = effectiveValueIn(ctx, 'hangingPunctuation').value;
   const spansText = { type: 'text', hasSpans: true, vertical };
   if (hanging !== '' && hanging !== 'none' && !keyActs(spansText, 'hangingPunctuation')) {

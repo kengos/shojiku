@@ -337,6 +337,14 @@ describe('the direction of a text', () => {
     expect(rows()).toEqual(expect.arrayContaining([...VERTICAL, 'Hanging punctuation']));
   });
 
+  it('says nothing of a circle where a place this Designer does not know may give it', () => {
+    releaseCatalog(itemShape('text'), 'x-shojiku-style-below', {
+      writingMode: [{ layers: ['later'], part: 'own' }],
+    });
+    open(item('text', '', 'mark: {}'));
+    expect(screen.queryByText(/circle/i, { selector: 'div p' })).toBeNull();
+  });
+
   it('says that a circle is not drawn while the text is vertical', () => {
     const note = () =>
       screen.queryByText(/circle/i, { selector: 'section *, div p' })?.textContent ?? null;

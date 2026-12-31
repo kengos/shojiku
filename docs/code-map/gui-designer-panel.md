@@ -1268,7 +1268,8 @@ presence is not a text binding.
   it; also the `ItemSection` shape the builder lists.
 - `panel/styleCondition.ts` (pure) — `conditionHolds(condition, vertical)`: whether
   the direction of a text meets a key's catalog condition (`vertical: undefined`
-  meets all), and `VERTICAL_RL`, the wire's word for vertical.
+  meets all), and `verticalIn(cascade)`, that direction: the cascade's
+  `writingMode`, `undefined` where a layer this Designer does not know may give it.
 - `panel/typesettingModel.ts` (pure) — the six typesetting `Style` keys
   (`writingMode`, `textOrientation`, `textCombineUpright`, `lineBreak`,
   `textSpacingTrim`, `hangingPunctuation`) as data: which types take
@@ -2544,9 +2545,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
   of one place's style are drawn from: `surface`, `cascade`, `fields`
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
-  the circle around a text. The direction that decides which keys act is the
-  cascade's `writingMode`, not known where a layer this Designer does not know may
-  give it. The host lays the rows out and applies the edits:
+  the circle around a text. The direction that decides which keys act is
+  `verticalIn`'s. The host lays the rows out and applies the edits:
   `StyleSections` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item or of
   a part of one: `ownEditorKeys(shape)`, the keys an editor made for them edits,
