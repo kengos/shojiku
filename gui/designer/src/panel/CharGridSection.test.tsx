@@ -88,8 +88,8 @@ describe('CharGridSection', () => {
     // Lengths keep the unit they were authored in.
     expect((screen.getByLabelText('Cell size') as HTMLInputElement).value).toBe('9mm');
     expect((screen.getByLabelText('Line gap') as HTMLInputElement).value).toBe('4.5mm');
-    expect((screen.getByRole('radio', { name: 'Vertical' }) as HTMLInputElement).checked).toBe(
-      true,
+    expect((screen.getByLabelText('Writing direction') as HTMLSelectElement).value).toBe(
+      'vertical_rl',
     );
   });
 
@@ -219,17 +219,6 @@ describe('CharGridSection', () => {
       path: P,
       keys: ['grid', 'charGap'],
       value: 5,
-    });
-  });
-
-  it('never authors the engine-default writing mode', () => {
-    const controller = draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('radio', { name: 'Horizontal' }));
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'removeKey',
-      path: P,
-      keys: ['writingMode'],
     });
   });
 });
@@ -410,7 +399,7 @@ describe('CharGridSection refusal snap-back', () => {
 // The INK controls (`CharGridInkFields`), driven through the same real panel. They
 // are the item's whole reason for existing: a genkoyoshi preset authors a ruling, a
 // ruby size and a markup mode, and until now none of them had a control at all.
-describe('CharGridSection — the ruling, ruby and kinsoku controls', () => {
+describe('CharGridSection — the ruling and the ruby controls', () => {
   const RULING = { ...GRID, style: { borderWidth: 1, borderColor: '#b91c1c' }, rubySize: 6 };
 
   it('seeds every ink control from the document', () => {
@@ -551,19 +540,6 @@ describe('CharGridSection — the ruling, ruby and kinsoku controls', () => {
     });
   });
 
-  it('authors a kinsoku change, and never authors the default', () => {
-    const controller = draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('button', { name: 'Line-break rules' }));
-    fireEvent.click(screen.getByRole('option', { name: 'None' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['kinsoku'],
-      value: 'none',
-    });
-  });
-
   it('authors a ruling colour picked from the shared palette', () => {
     const controller = draw(GRID);
     openLayout();
@@ -678,14 +654,11 @@ describe('CharGridSection — the ink ops over a real document', () => {
     expect(doc()).not.toContain('borderWidth: 0.5');
   });
 
-  it('authors a ruby size and a kinsoku change on the item, not inside its style', () => {
+  it('authors a ruby size on the item, not inside its style', () => {
     render(<LiveInkHarness />);
     openLayout();
     fireEvent.blur(screen.getByLabelText('Ruby size'), { target: { value: '6' } });
     expect(doc()).toContain('rubySize: 6');
-    fireEvent.click(screen.getByRole('button', { name: 'Line-break rules' }));
-    fireEvent.click(screen.getByRole('option', { name: 'None' }));
-    expect(doc()).toContain('kinsoku: none');
   });
 
   it('reads an own per-side map as the engine does, and does NOT fall through to the style', () => {

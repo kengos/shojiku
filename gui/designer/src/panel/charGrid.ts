@@ -12,11 +12,10 @@
 // container where a scalar belongs, or a read that throws all degrade to
 // UNSET — never a throw, never a partial object with holes.
 
-import { enumValues, keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
+import { keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
-import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
-import { keyLengthOp, plainTextOp, stepValueOp } from './model';
+import { keyLengthOp, stepValueOp } from './model';
 import { steppedCount } from './schema/boundedStep';
 import { countEntry } from './schema/entries';
 
@@ -26,11 +25,6 @@ export const CHAR_GRID_TYPE = 'char_grid';
 /** The engine capability the whole section is gated on. An engine without it
  * parse-rejects the item entirely, so the controls must not be offered. */
 export const CHAR_GRID_CAPABILITY = 'char_grid';
-
-/** The mode an unset `writingMode` draws in. */
-function defaultWritingMode(): string {
-  return shapeDefault('Item.char_grid', 'writingMode');
-}
 
 /** The `grid.*` length/count keys, in the order the section renders them. */
 export const GRID_COUNT_KEYS = ['charsPerLine', 'lines'] as const;
@@ -47,26 +41,19 @@ export interface CharGridView {
   readonly cellSize: string;
   readonly lineGap: string;
   readonly charGap: string;
-  /** The EFFECTIVE writing mode — the engine's default when unset, so the
-   * segment always shows a real choice rather than an empty state. */
-  readonly writingMode: string;
 }
 
-/** Read the `grid` map and `writingMode` at `path`. A hostile or absent node
- * degrades to every field unset with the default mode. */
+/** Read the `grid` map at `path`. A hostile or absent node degrades to every
+ * field unset. */
 export function readCharGrid(read: ReadFn, path: string): CharGridView {
   const item = readRecord(read, path) ?? {};
   const grid = record(item.grid) ?? {};
-  const mode = item.writingMode;
   return {
     charsPerLine: display(grid.charsPerLine),
     lines: display(grid.lines),
     cellSize: display(grid.cellSize),
     lineGap: display(grid.lineGap),
     charGap: display(grid.charGap),
-    // An unknown/garbage value is NOT echoed back into the segment: showing it
-    // as selected would misreport what the engine will do with it.
-    writingMode: enumValues('WritingMode').find((m) => m === mode) ?? defaultWritingMode(),
   };
 }
 
@@ -117,11 +104,4 @@ export function gridLengthStepOp(
 ): Op | null {
   const bounds = keyBounds('CharGridSpec', key);
   return stepValueOp(path, ['grid', key], current, dir, step, 'length', bounds);
-}
-
-/** A writing-mode pick. The engine's default is never authored — an unset key
- * already means it — so picking it REMOVES the key rather than
- * writing it (the minimal-wire rule the rest of the panel follows). */
-export function writingModeOp(path: string, mode: string): Op {
-  return plainTextOp(path, ['writingMode'], mode === defaultWritingMode() ? '' : mode);
 }

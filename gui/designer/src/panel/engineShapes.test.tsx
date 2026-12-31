@@ -14,8 +14,8 @@ import { readBorder } from './borderModel';
 import { presetOps } from './borderOps';
 import type { Pen } from './borderTypes';
 import { carriedCellFrame } from './carriedCellFrame';
-import { readCharGrid, writingModeOp } from './charGrid';
-import { kinsokuOp, readCharGridInk, rulingWidthOp } from './charGridInk';
+import { rulingWidthOp } from './charGridInk';
+import { charGridVertical } from './charGridText';
 import { capped } from './engineBounds';
 import { containerLayoutFor } from './layoutModel';
 import { readMarginView } from './marginModel';
@@ -262,17 +262,10 @@ describe('a choice left unset, at another engine value', () => {
     expect(bandRepeatOp(P, '', 'every_page')).toEqual(set('every_page', 'repeat'));
   });
 
-  it('is a manuscript grid’s direction and line-break rules, removed when picked', () => {
-    release.initial = {
-      'Item.char_grid.writingMode': 'vertical_rl',
-      'Item.char_grid.kinsoku': 'none',
-    };
-    expect(readCharGrid(at({}), P).writingMode).toBe('vertical_rl');
-    expect(writingModeOp(P, 'vertical_rl')).toEqual(remove('writingMode'));
-    expect(writingModeOp(P, 'horizontal_tb')).toEqual(set('horizontal_tb', 'writingMode'));
-    expect(readCharGridInk(at({}), P).kinsoku).toBe('none');
-    expect(kinsokuOp(P, 'none')).toEqual(remove('kinsoku'));
-    expect(kinsokuOp(P, 'school')).toEqual(set('school', 'kinsoku'));
+  it('is whether the lines of a manuscript grid run vertically', () => {
+    release.initial = { 'Item.char_grid.writingMode': 'vertical_rl' };
+    expect(charGridVertical(at({}), P)).toBe(true);
+    expect(charGridVertical(at({ writingMode: 'horizontal_tb' }), P)).toBe(false);
   });
 
   it('is how a container aligns and distributes its children', () => {

@@ -1161,9 +1161,6 @@ export const zhCn: LanguageCatalog = {
     'panel.charGrid.lineGap': '行距',
     'panel.charGrid.charGap': '字距',
     'panel.charGrid.cellSizeAuto': '自动',
-    'panel.charGrid.writingMode': '书写方向',
-    'panel.charGrid.mode.horizontal_tb': '横排',
-    'panel.charGrid.mode.vertical_rl': '竖排',
     'panel.charGrid.hint':
       '在设定了格子大小时，实际绘制的大小取决于格子，而非上方的宽度。将格子大小清空后，反过来由该项目的宽度算出格子。',
     'panel.charGrid.rulingWidth': '格线粗细',
@@ -1177,7 +1174,7 @@ export const zhCn: LanguageCatalog = {
     'panel.charGrid.rubySizeAuto': '自动',
     'panel.charGrid.rubyDefault': '格子的 0.4 倍',
     'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': '避头尾规则',
+    'panel.field.kinsoku': '避头尾规则',
     'panel.charGrid.kinsoku.school': '学校标准',
     'panel.charGrid.kinsoku.none': '无',
     'panel.spans.heading': '文字片段',

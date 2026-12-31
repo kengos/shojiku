@@ -16,10 +16,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Item.container', ['items']],
   ['Item.repeat', ['data', 'cell', 'grid']],
   ['Item.repeat_flow', ['data', 'item']],
-  [
-    'Item.char_grid',
-    ['text', 'data', 'bindings', 'grid', 'writingMode', 'kinsoku', 'markup', 'rubySize'],
-  ],
+  ['Item.char_grid', ['text', 'data', 'bindings', 'grid', 'markup', 'rubySize']],
   ['Item.table', ['data', 'columns', 'headerGroups', 'header', 'row']],
   [
     'RowSpec',
@@ -44,6 +41,7 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
   ['Item.page_number', { content: ['format'] }],
   ['Item.repeat', { grid: ['breakBefore', 'cutMarks'] }],
   ['Item.repeat_flow', { content: ['gap'] }],
+  ['Item.char_grid', { grid: ['writingMode'], ink: ['kinsoku'] }],
   [
     'Item.table',
     {
@@ -61,6 +59,7 @@ const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.qr_code.errorCorrection',
   'Item.table.emptyBehavior',
   'Item.repeat.breakBefore',
+  'Item.char_grid.kinsoku',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */

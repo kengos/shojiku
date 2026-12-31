@@ -206,3 +206,87 @@ describe('where a repeat starts and its cut marks', () => {
     expect(document.activeElement).toBe(input('Columns'));
   });
 });
+
+/** A document of one manuscript paper, with `rest` written after its grid. */
+const paper = (rest = '') =>
+  flowDocument(`{ type: char_grid, text: a, grid: { charsPerLine: 9, lines: 9 }${rest} }`);
+
+const openPaper = (rest = '', tab = 'Layout') => {
+  render(<Panel text={paper(rest)} />);
+  fireEvent.click(screen.getByRole('tab', { name: tab }));
+};
+const select = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name });
+const optionsOf = (name: string) =>
+  Array.from(select(name).options).map((option) => option.textContent);
+
+describe('the writing direction and the line-break rules of manuscript paper', () => {
+  it.each([
+    [
+      'Writing direction',
+      'writingMode',
+      ['Horizontal (not set)', 'Horizontal', 'Vertical'],
+      ['vertical_rl', 'horizontal_tb'],
+    ],
+    [
+      'Line-break rules',
+      'kinsoku',
+      ['School standard (not set)', 'School standard', 'None'],
+      ['none', 'school'],
+    ],
+  ] as const)('names the engine %s while unset, and writes the one picked', (...row) => {
+    const [name, key, words, [other, own]] = row;
+    openPaper();
+    expect(optionsOf(name)).toEqual(words);
+    fireEvent.change(select(name), { target: { value: other } });
+    expect(doc()).toBe(paper(`, ${key}: ${other}`));
+    fireEvent.change(select(name), { target: { value: own } });
+    expect(doc()).toBe(paper(`, ${key}: ${own}`));
+    press(`Clear ${name}`);
+    expect(doc()).toBe(paper());
+    expect(document.activeElement).toBe(select(name));
+  });
+
+  it('says what the line-break rules do', () => {
+    openPaper();
+    press('Characters that may not open a line');
+    expect(screen.getByText(/pulling the character back onto the line before it/)).toBeTruthy();
+  });
+
+  it('shows a rule the engine does not know as it is spelled', () => {
+    openPaper(', kinsoku: lenient');
+    expect(optionsOf('Line-break rules')).toContain('lenient');
+    expect(select('Line-break rules').value).toBe('lenient');
+  });
+
+  it.each([
+    ['Writing direction', 'writingMode', 'vertical_rl'],
+    ['Line-break rules', 'kinsoku', 'none'],
+  ] as const)('leaves out %s where the engine does not have it, unless it is set', (...row) => {
+    const [name, key, value] = row;
+    stateInCatalog(itemKey('char_grid', key), 'x-shojiku-capability', `char_grid.${key}`);
+    const open = (rest: string) => {
+      const drawn = render(<Panel text={paper(rest)} capabilities={['char_grid']} />);
+      fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
+      return drawn;
+    };
+    const { unmount } = open('');
+    expect(screen.queryByText(name)).toBeNull();
+    unmount();
+    open(`, ${key}: ${value}`);
+    expect(screen.getByRole('group', { name }).textContent).toBe(value);
+    press(`Clear ${name}`);
+    expect(doc()).toBe(paper());
+    // Its row went away, and the paper's own fields stay.
+    expect(document.activeElement).toBe(input('Cells per line'));
+  });
+
+  it('keeps each where it was: the direction above the ruling, the rules under it', () => {
+    openPaper();
+    const ruling = screen.getByLabelText('Ruling width');
+    const gap = input('Cell gap');
+    const [direction, rules] = [select('Writing direction'), select('Line-break rules')];
+    expect(gap.compareDocumentPosition(direction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(direction.compareDocumentPosition(ruling)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(ruling.compareDocumentPosition(rules)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+});

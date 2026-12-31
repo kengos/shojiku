@@ -97,6 +97,7 @@ export function BoxSection(props: ItemPanelProps) {
         controller={controller}
         path={path}
         gridStep={gridStep}
+        capabilities={props.capabilities}
       />
     ) : null;
   // The keyboard-reachable wrap-in-container (the canvas/tree right-click's

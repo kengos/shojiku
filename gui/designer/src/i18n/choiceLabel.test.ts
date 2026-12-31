@@ -21,7 +21,6 @@ const WORDED: readonly (readonly [string, string])[] = [
   ['border.style', 'BorderStyleKind'],
   ['panel.fit', 'ImageFit'],
   ['panel.band.repeat', 'Repeat'],
-  ['panel.charGrid.mode', 'WritingMode'],
   ['panel.charGrid.kinsoku', 'KinsokuMode'],
   ['panel.repeat.direction', 'GridDirection'],
   ['panel.repeat.breakBefore', 'BreakBefore'],

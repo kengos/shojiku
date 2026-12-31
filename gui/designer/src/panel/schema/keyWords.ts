@@ -45,6 +45,7 @@ const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string
     { title: 'help.errorCorrection.title', body: 'help.errorCorrection.body' },
   ],
   ['Item.page_number.format', { body: 'panel.pageFormat.hint' }],
+  ['Item.char_grid.kinsoku', { title: 'help.kinsoku.title', body: 'help.kinsoku.body' }],
   ['Item.repeat.breakBefore', { body: 'panel.repeat.breakBeforeHint' }],
   ['Item.repeat.cutMarks', { body: 'panel.repeat.cutMarksHint' }],
 ]);
@@ -70,6 +71,7 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
   ['LineStyle.style', 'border.style'],
   ['Item.table.emptyBehavior', 'panel.tableSettings.empty'],
   ['Item.repeat.breakBefore', 'panel.repeat.breakBefore'],
+  ['Item.char_grid.kinsoku', 'panel.charGrid.kinsoku'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

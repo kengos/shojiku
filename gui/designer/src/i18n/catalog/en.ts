@@ -1252,9 +1252,6 @@ export const en: LanguageCatalog = {
     'panel.charGrid.lineGap': 'Line gap',
     'panel.charGrid.charGap': 'Cell gap',
     'panel.charGrid.cellSizeAuto': 'auto',
-    'panel.charGrid.writingMode': 'Writing direction',
-    'panel.charGrid.mode.horizontal_tb': 'Horizontal',
-    'panel.charGrid.mode.vertical_rl': 'Vertical',
     'panel.charGrid.hint':
       'While a cell size is set, the drawn size comes from the cells, not from the width above. Clear the cell size and the cells are derived from this item\u2019s width instead.',
     'panel.charGrid.rulingWidth': 'Ruling width',
@@ -1268,7 +1265,7 @@ export const en: LanguageCatalog = {
     'panel.charGrid.rubySizeAuto': 'auto',
     'panel.charGrid.rubyDefault': '0.4 × the cell',
     'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': 'Line-break rules',
+    'panel.field.kinsoku': 'Line-break rules',
     'panel.charGrid.kinsoku.school': 'School standard',
     'panel.charGrid.kinsoku.none': 'None',
     'panel.spans.heading': 'Text fragments',

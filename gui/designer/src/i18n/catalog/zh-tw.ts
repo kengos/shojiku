@@ -1161,9 +1161,6 @@ export const zhTw: LanguageCatalog = {
     'panel.charGrid.lineGap': '行距',
     'panel.charGrid.charGap': '字距',
     'panel.charGrid.cellSizeAuto': '自動',
-    'panel.charGrid.writingMode': '書寫方向',
-    'panel.charGrid.mode.horizontal_tb': '橫書',
-    'panel.charGrid.mode.vertical_rl': '直書',
     'panel.charGrid.hint':
       '在設定了格子大小時，實際繪製的大小取決於格子，而非上方的寬度。將格子大小清空後，反過來由這個項目的寬度算出格子。',
     'panel.charGrid.rulingWidth': '格線粗細',
@@ -1177,7 +1174,7 @@ export const zhTw: LanguageCatalog = {
     'panel.charGrid.rubySizeAuto': '自動',
     'panel.charGrid.rubyDefault': '格子的 0.4 倍',
     'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': '避頭尾規則',
+    'panel.field.kinsoku': '避頭尾規則',
     'panel.charGrid.kinsoku.school': '學校標準',
     'panel.charGrid.kinsoku.none': '無',
     'panel.spans.heading': '文字片段',

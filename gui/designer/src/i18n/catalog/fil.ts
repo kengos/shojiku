@@ -1045,9 +1045,6 @@ export const fil: LanguageCatalog = {
     'panel.charGrid.lineGap': 'Agwat ng linya',
     'panel.charGrid.charGap': 'Agwat ng kahon',
     'panel.charGrid.cellSizeAuto': 'awto',
-    'panel.charGrid.writingMode': 'Direksyon ng pagsulat',
-    'panel.charGrid.mode.horizontal_tb': 'Pahalang',
-    'panel.charGrid.mode.vertical_rl': 'Patayo',
     'panel.charGrid.hint':
       'Habang may nakatakdang laki ng kahon, ang laking iginuguhit ay nagmumula sa mga kahon, hindi sa lapad sa itaas. Alisin ang laki ng kahon at ang mga kahon naman ang kukunin mula sa lapad ng item na ito.',
     'panel.charGrid.rulingWidth': 'Kapal ng guhit',
@@ -1061,7 +1058,7 @@ export const fil: LanguageCatalog = {
     'panel.charGrid.rubySizeAuto': 'awto',
     'panel.charGrid.rubyDefault': '0.4 ng kahon',
     'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': 'Panuntunan sa paghati',
+    'panel.field.kinsoku': 'Panuntunan sa paghati',
     'panel.charGrid.kinsoku.school': 'Pamantayan ng paaralan',
     'panel.charGrid.kinsoku.none': 'Wala',
     'panel.spans.heading': 'Mga bahagi ng teksto',

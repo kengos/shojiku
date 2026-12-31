@@ -998,9 +998,6 @@ export const hi: LanguageCatalog = {
     'panel.charGrid.lineGap': 'पंक्ति अंतर',
     'panel.charGrid.charGap': 'खाना अंतर',
     'panel.charGrid.cellSizeAuto': 'स्वतः',
-    'panel.charGrid.writingMode': 'लेखन दिशा',
-    'panel.charGrid.mode.horizontal_tb': 'क्षैतिज',
-    'panel.charGrid.mode.vertical_rl': 'ऊर्ध्वाधर',
     'panel.charGrid.hint':
       'जब तक खाने का आकार दिया गया है, खींचा गया आकार खानों से तय होता है, ऊपर दी गई चौड़ाई से नहीं। खाने का आकार खाली छोड़ने पर उलटे खाने इसी आइटम की चौड़ाई से निकाले जाते हैं।',
     'panel.charGrid.rulingWidth': 'रेखा की मोटाई',
@@ -1014,7 +1011,7 @@ export const hi: LanguageCatalog = {
     'panel.charGrid.rubySizeAuto': 'स्वतः',
     'panel.charGrid.rubyDefault': 'खाने का 0.4 गुना',
     'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': 'पंक्ति-विराम नियम',
+    'panel.field.kinsoku': 'पंक्ति-विराम नियम',
     'panel.charGrid.kinsoku.school': 'विद्यालय मानक',
     'panel.charGrid.kinsoku.none': 'कोई नहीं',
     'panel.spans.heading': 'पाठ के हिस्से',

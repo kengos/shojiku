@@ -1268,9 +1268,6 @@ export const ja: LanguageCatalog = {
     'panel.charGrid.lineGap': '行間',
     'panel.charGrid.charGap': '字間',
     'panel.charGrid.cellSizeAuto': '自動',
-    'panel.charGrid.writingMode': '書字方向',
-    'panel.charGrid.mode.horizontal_tb': '横書き',
-    'panel.charGrid.mode.vertical_rl': '縦書き',
     'panel.charGrid.hint':
       'マスの大きさが指定されている間は、描かれる大きさは上の幅ではなくマスで決まります。マスの大きさを空にすると、逆にこの項目の幅からマスが計算されます。',
     'panel.charGrid.rulingWidth': '罫線の太さ',
@@ -1284,7 +1281,7 @@ export const ja: LanguageCatalog = {
     'panel.charGrid.rubySizeAuto': '自動',
     'panel.charGrid.rubyDefault': 'マスの 0.4 倍',
     'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': '禁則処理',
+    'panel.field.kinsoku': '禁則処理',
     'panel.charGrid.kinsoku.school': '学校標準',
     'panel.charGrid.kinsoku.none': 'なし',
     'panel.spans.heading': '文字の断片',

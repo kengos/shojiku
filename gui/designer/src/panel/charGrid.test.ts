@@ -9,14 +9,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import {
-  countOp,
-  countStepOp,
-  gridLengthOp,
-  gridLengthStepOp,
-  readCharGrid,
-  writingModeOp,
-} from './charGrid';
+import { countOp, countStepOp, gridLengthOp, gridLengthStepOp, readCharGrid } from './charGrid';
 
 const P = 'sections.body.items[0]';
 
@@ -27,7 +20,6 @@ function reads(node: unknown): ReadFn {
 const FULL = {
   type: 'char_grid',
   grid: { charsPerLine: 20, lines: 10, cellSize: '9mm', lineGap: '4.5mm', charGap: 2 },
-  writingMode: 'vertical_rl',
 };
 
 describe('readCharGrid', () => {
@@ -38,18 +30,16 @@ describe('readCharGrid', () => {
       cellSize: '9mm',
       lineGap: '4.5mm',
       charGap: '2',
-      writingMode: 'vertical_rl',
     });
   });
 
-  it('reads an ABSENT grid as every field unset at the engine default mode', () => {
+  it('reads an ABSENT grid as every field unset', () => {
     expect(readCharGrid(reads({ type: 'char_grid' }), P)).toEqual({
       charsPerLine: '',
       lines: '',
       cellSize: '',
       lineGap: '',
       charGap: '',
-      writingMode: 'horizontal_tb',
     });
   });
 
@@ -80,14 +70,6 @@ describe('readCharGrid', () => {
     const hostile = JSON.parse('{"type":"char_grid","grid":{"__proto__":{"lines":99}}}');
     expect(readCharGrid(reads(hostile), P).lines).toBe('');
     expect(({} as Record<string, unknown>).lines).toBeUndefined();
-  });
-
-  it('does not echo an unknown writingMode back as the selected one', () => {
-    // Showing a garbage value as selected would misreport what the engine does.
-    expect(readCharGrid(reads({ grid: {}, writingMode: 'sideways' }), P).writingMode).toBe(
-      'horizontal_tb',
-    );
-    expect(readCharGrid(reads({ grid: {}, writingMode: 7 }), P).writingMode).toBe('horizontal_tb');
   });
 });
 
@@ -141,7 +123,7 @@ describe('countStepOp', () => {
   });
 });
 
-describe('gridLengthOp / writingModeOp', () => {
+describe('gridLengthOp / gridLengthStepOp', () => {
   it('keeps the authored unit and CLEARS on empty (the optional keys)', () => {
     expect(gridLengthOp(P, 'cellSize', '9mm')).toEqual({
       op: 'setScalar',
@@ -182,19 +164,5 @@ describe('gridLengthOp / writingModeOp', () => {
     // From outside it, the step starts at the end the length is past.
     expect(gridLengthStepOp(P, 'charGap', '-5', 1, 1)).toMatchObject({ value: 1 });
     expect(gridLengthStepOp(P, 'charGap', '2000000', -1, 1)).toMatchObject({ value: 999999 });
-  });
-
-  it('never authors the engine default writing mode', () => {
-    expect(writingModeOp(P, 'vertical_rl')).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['writingMode'],
-      value: 'vertical_rl',
-    });
-    expect(writingModeOp(P, 'horizontal_tb')).toEqual({
-      op: 'removeKey',
-      path: P,
-      keys: ['writingMode'],
-    });
   });
 });

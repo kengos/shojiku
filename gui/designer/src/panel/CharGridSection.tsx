@@ -1,5 +1,6 @@
-// The 「manuscript paper」 section: the `grid.*` geometry and `writingMode` of a
-// `char_grid` item.
+// The 「manuscript paper」 section: the `grid.*` geometry of a `char_grid` item and
+// its ruling, with the rows of the key catalog (`schema/KeyRows`) under each: the
+// writing direction, and the line-break rules.
 //
 // It renders inside the PLACEMENT tab, under the box fields, because that is
 // where an author goes to change how big the thing is — and, for a char_grid,
@@ -7,12 +8,11 @@
 // with the content because it decides which axis `charsPerLine` runs along: it
 // is geometry, not a content mode.
 
-import { enumValues, type Op } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
+import { useRef } from 'react';
 import { isRelativeLength } from '../canvas/lengths';
-import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
-import { Segmented } from '../ui/Segmented';
 import { CharGridInkFields } from './CharGridInkFields';
 import {
   type CharGridView,
@@ -22,13 +22,14 @@ import {
   GRID_LENGTH_KEYS,
   gridLengthOp,
   gridLengthStepOp,
-  writingModeOp,
 } from './charGrid';
 import type { CharGridInkView } from './charGridInk';
 import { shapeDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
+import { KeyRows } from './schema/KeyRows';
+import { firstControl } from './schema/rowFocus';
 
 /** Fallback increment for the grid lengths when the canvas grid is off. */
 const FALLBACK_STEP_PT = 1;
@@ -39,18 +40,31 @@ export function CharGridSection({
   controller,
   path,
   gridStep,
+  capabilities,
 }: {
   readonly view: CharGridView;
   readonly ink: CharGridInkView;
   readonly controller: ItemPanelProps['controller'];
   readonly path: string;
   readonly gridStep: number;
+  readonly capabilities: ItemPanelProps['capabilities'];
 }) {
   const { t } = useI18n();
+  const block = useRef<HTMLElement>(null);
   const step = gridStep > 0 ? gridStep : FALLBACK_STEP_PT;
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
+  const rows = (section: 'grid' | 'ink') => (
+    <KeyRows
+      target={{ surface: { kind: 'item', type: 'char_grid' }, path, base: [] }}
+      section={section}
+      controller={controller}
+      capabilities={capabilities}
+      // Asked after a click on a row, so the section is mounted.
+      fallbackFocus={() => firstControl(block.current as HTMLElement)}
+    />
+  );
   return (
-    <section className="mt-3">
+    <section ref={block} className="mt-3">
       <h3 className={SECTION_TITLE}>{t('panel.section.charGrid')}</h3>
       <div className="grid grid-cols-2 gap-2">
         {GRID_COUNT_KEYS.map((key) => (
@@ -94,16 +108,9 @@ export function CharGridSection({
           />
         ))}
       </div>
-      <Segmented
-        ariaLabel={t('panel.charGrid.writingMode')}
-        value={view.writingMode}
-        options={enumValues('WritingMode').map((mode) => ({
-          value: mode,
-          label: choiceLabel(t, 'panel.charGrid.mode', mode),
-        }))}
-        onChange={(next) => dispatch(writingModeOp(path, next))}
-      />
+      <div className="mt-3">{rows('grid')}</div>
       <CharGridInkFields ink={ink} dispatch={dispatch} path={path} />
+      {rows('ink')}
       <p className="mt-1 text-[11px] leading-relaxed text-muted">{t('panel.charGrid.hint')}</p>
     </section>
   );
