@@ -2528,7 +2528,7 @@ the page (live).
   `textEntry`), of whose codec are the data-key and format pickers of
   `schema/pickerControls.tsx` (`widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
-  kind, else text; a font is `schema/fontControl.tsx` in either case, a text box
+  kind, else text; a font is `schema/suggestControl.tsx` in either case, a text box
   below its label that suggests the names in `refs.font`), colour (`ColorValue`; decodes only what the chip's
   `isHexColor` draws) and
   checkbox (`CheckInput`);

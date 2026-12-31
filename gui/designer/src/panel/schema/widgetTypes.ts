@@ -11,13 +11,15 @@ import type { FormatOption } from '../formatModel';
 import type { PickerOption } from '../pickerModel';
 import type { Translate, Wording } from '../styleLabels';
 
+/** The `x-shojiku-ref` kinds whose names a text box suggests. */
+export type SuggestedRef = 'font';
+
 /** What a reference field offers, by the `x-shojiku-ref` kind it names: the
- * options of a picker, or the names a text box suggests (`font`). A kind with
- * nothing here is typed as plain text. */
-export interface RefOptions {
+ * options of a picker, or the names a text box suggests. A kind with nothing here
+ * is typed as plain text. */
+export interface RefOptions extends Readonly<Partial<Record<SuggestedRef, readonly string[]>>> {
   readonly dataKey?: readonly PickerOption[];
   readonly format?: readonly FormatOption[];
-  readonly font?: readonly string[];
 }
 
 /** The value each key renders with on the item the fields edit. The host asks
