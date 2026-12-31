@@ -26,8 +26,8 @@ class UsageError(Error):
 
     A template name that is not a string, a definitions file name no template
     could use, both forms of the same material at once, an argument past a hard
-    cap the C library documents, or an entrance this client's lockdown disables.
-    Programmer misuse, so it raises.
+    cap the C library documents, a wrong key or value in ``limits``, or an
+    entrance this client's lockdown disables. Programmer misuse, so it raises.
 
     A BLANK template name is deliberately not in that list: an empty string can
     arrive straight from a form field, so it comes back as a refused request
@@ -62,9 +62,11 @@ class LibraryNotFoundError(Error):
 
 
 class AbiMismatchError(Error):
-    """The library implements a different ABI revision than this package.
+    """The library loaded but is not one this package can use as asked.
 
-    Loading anyway would mean calling symbols whose meaning has changed.
+    It implements a different ABI revision than this package was written
+    against, so its symbols may mean something else, or it is older than the
+    ``limits`` a client sets.
     """
 
 
