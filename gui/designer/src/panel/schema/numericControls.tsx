@@ -42,7 +42,7 @@ function MeasureControl({
   const text = shown as string;
   const placeholder = unset as string | undefined;
   const stepped = (dir: 1 | -1) =>
-    bySide && text === '' ? null : measureStep(context.shape, field, text, placeholder, dir);
+    bySide && text === '' ? null : measureStep(context, field, text, placeholder, dir);
   return (
     <StepperInput
       id={controlId}

@@ -16,10 +16,20 @@ const STEPS: ReadonlyMap<string, number> = new Map([
   ['Band.height', 4],
 ]);
 
+/** By `shape.key`, the keys that move by the step of the canvas grid, as the size
+ * they hold does. */
+const GRID_STEPS: ReadonlySet<string> = new Set([
+  'OptBox.minWidth',
+  'OptBox.maxWidth',
+  'OptBox.minHeight',
+  'OptBox.maxHeight',
+]);
+
 /** The step of `key` of `shape`, in pt for a length: 1 for a key without one of
- * its own, such as a key the engine adds. */
-export function stepOf(shape: string, key: string): number {
-  return STEPS.get(`${shape}.${key}`) ?? 1;
+ * its own, such as a key the engine adds. `gridStep` is that of the canvas grid. */
+export function stepOf(shape: string, key: string, gridStep?: number): number {
+  const id = `${shape}.${key}`;
+  return (GRID_STEPS.has(id) ? gridStep : STEPS.get(id)) ?? 1;
 }
 
 /** By `shape.key`, the keys with no number to start a step from while they are

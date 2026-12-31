@@ -9,6 +9,7 @@ import { inBounds } from './entries';
 import { scalarText } from './fieldEdit';
 import type { SpecOf } from './scalarControls';
 import { stepOf, stepsFromEmpty } from './steps';
+import type { SchemaContext } from './widgetTypes';
 
 /** Where the ▲▼ start: the value the field shows, its placeholder included, else
  * the catalog's initial value, else 0; moved into the bounds (`boundedStart`). */
@@ -52,11 +53,11 @@ export function steppedMeasure(
 }
 
 /** The display one ▲▼ click leaves in the field, or `null` where it cannot step.
- * `shape` is the one `field` is a key of, `text` the field's own value (`''` =
+ * `context.shape` is the one `field` is a key of, `text` the field's own value (`''` =
  * unset) and `placeholder` the one it shows while unset. A key with no value to
  * start from while it is unset (`stepsFromEmpty`) does not step then. */
 export function measureStep(
-  shape: string,
+  { shape, gridStep }: Pick<SchemaContext, 'shape' | 'gridStep'>,
   field: CatalogField,
   text: string,
   placeholder: string | undefined,
@@ -73,6 +74,6 @@ export function measureStep(
   }
   const { bounds } = field.spec as SpecOf<'length' | 'number'>;
   const start = stepStart(shown, field, bounds);
-  const next = steppedMeasure(start, dir, bounds, stepOf(shape, field.key));
+  const next = steppedMeasure(start, dir, bounds, stepOf(shape, field.key, gridStep));
   return next === null ? null : String(next);
 }

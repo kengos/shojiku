@@ -19,6 +19,7 @@ const SURFACES: readonly CatalogSurface[] = [
   { kind: 'style' },
   { kind: 'lineStyle' },
   ...itemTypes().map((type) => ({ kind: 'item', type }) as const),
+  { kind: 'shape', shape: 'OptBox' },
   { kind: 'shape', shape: 'RowSpec' },
   { kind: 'shape', shape: 'TableHeaderSpec' },
   { kind: 'shape', shape: 'Band' },

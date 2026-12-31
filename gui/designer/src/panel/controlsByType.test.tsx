@@ -24,7 +24,9 @@ vi.mock('@shojiku/designer-core', async (original) => {
   return {
     ...core,
     itemKeyFacts: (type: string, key: string) =>
-      release.item.includes(`${type}.${key}`) ? { required: false } : core.itemKeyFacts(type, key),
+      release.item.includes(`${type}.${key}`)
+        ? { required: false, needs: [] }
+        : core.itemKeyFacts(type, key),
   };
 });
 

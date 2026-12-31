@@ -59,6 +59,7 @@ import { toAbsoluteOps } from '../panel/bodyModel';
 import { regionOps } from '../panel/bodyRegion';
 import { readBorder } from '../panel/borderModel';
 import { edgeOps, presetOps } from '../panel/borderOps';
+import { boxTarget } from '../panel/boxKeyRows';
 import { kindSwitchOps } from '../panel/columnKindOps';
 import { switchContentOps } from '../panel/contentSwitch';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
@@ -93,7 +94,7 @@ import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
 import { addRubyOp, editRubyOp, readRuby, removeRubyOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
 import { fieldEditOp } from '../panel/schema/fieldEdit';
-import { sizeLimitOp } from '../panel/sizeLimits';
+import { keyEditOp } from '../panel/schema/keyEdit';
 import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
 import { styleNamesOp } from '../panel/styleNamesOps';
@@ -4333,19 +4334,29 @@ describe('text and box style edits against the real engine', () => {
 
   it('grows an automatic height to minHeight', async () => {
     const auto = flow(['      - type: text', '        text: Hello', '        box: { w: 200 }']);
-    const text = edit(auto, () => [sizeLimitOp(P, 'minHeight', '', '30mm')]);
+    const text = edit(auto, () => [
+      fieldEditOp(P, ['box'], { keys: ['minHeight'], value: '30mm' }),
+    ]);
     const after = await draw(text);
     expect(after?.border.h ?? 0).toBeCloseTo(85.04, 1);
     // A maximum below the minimum loses (CSS order: min wins), and a max width
     // narrows an authored one.
     const bounded = edit(text, () => [
-      sizeLimitOp(P, 'maxHeight', '', '10mm'),
-      sizeLimitOp(P, 'maxWidth', '', '100'),
-      sizeLimitOp(P, 'minWidth', '', '20'),
+      fieldEditOp(P, ['box'], { keys: ['maxHeight'], value: '10mm' }),
+      fieldEditOp(P, ['box'], { keys: ['maxWidth'], value: 100 }),
+      fieldEditOp(P, ['box'], { keys: ['minWidth'], value: 20 }),
     ]);
     const clamped = await draw(bounded);
     expect(clamped?.border.h ?? 0).toBeCloseTo(85.04, 1);
     expect(clamped?.border.w ?? 0).toBeCloseTo(100, 1);
+  });
+
+  it('takes a rectangle whose box lost its last key, as the row leaves it', async () => {
+    const text = edit(flow(['      - type: rect', '        box: { minHeight: 30 }']), () => [
+      keyEditOp(boxTarget(P, 'rect'), { keys: ['minHeight'], value: undefined }),
+    ]);
+    expect(text).toContain('box: {}');
+    await draw(text);
   });
 
   it('styles a page number, a list, a container and a char_grid cleanly', async () => {

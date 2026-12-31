@@ -1,6 +1,6 @@
-// Every key the engine lists on an item, on a table's row or header, on a band, on
-// the body or on the page is shown in exactly one place: an editor made for it, a
-// row of a section, or the further settings, which take what the first two leave.
+// Every key the engine lists on an item, on its box, on a table's row or header, on a
+// band, on the body or on the page is shown in exactly one place: an editor made for
+// it, a row of a section, or the further settings, which take what the first two leave.
 
 import { itemTypes, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
@@ -60,6 +60,31 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
     'styleNames',
   ],
   TableHeaderSpec: ['height', 'style', 'styleNames', 'visuallyHidden'],
+  OptBox: [
+    'alignItems',
+    'columnGap',
+    'columnSpan',
+    'columns',
+    'direction',
+    'flexBasis',
+    'flexGrow',
+    'gap',
+    'h',
+    'justifyContent',
+    'margin',
+    'maxHeight',
+    'maxWidth',
+    'minHeight',
+    'minWidth',
+    'padding',
+    'rowGap',
+    'rowSpan',
+    'rows',
+    'type',
+    'w',
+    'x',
+    'y',
+  ],
   Band: ['height', 'items', 'repeat'],
   'Body.flow': ['box', 'gap', 'items', 'type'],
   'Body.absolute': ['items', 'type'],

@@ -728,7 +728,7 @@ presence is not a text binding.
   reading them, and `canvas/manipulate` already refuses to drag an anchored
   ellipse for that reason. Only the coordinates the document carries are
   dropped: removing an absent key refuses the whole batch. `anchorHidesCoords`
-  is what `BoxSection` consults to withhold the two coordinate fields, and it
+  is what `OwnPlacement` consults to withhold the two coordinate fields, and it
   is deliberately NOT capability-gated — `EllipseItem` is
   `deny_unknown_fields`, so an engine that does not know `anchor:` REJECTS the
   document rather than ignoring the key. The capability (`ellipse.anchor`)
@@ -757,6 +757,10 @@ presence is not a text binding.
   only for the item it was picked on — an undo, a re-pick, or selecting another
   item forgets it (reset during render on a path change), so coming back does
   not bring it back.
+- `panel/OwnPlacement.tsx` — the item's own placement at the top of the placement
+  tab: heading with its `?`, the auto⇄fixed segment or the caption, the ellipse's
+  anchor, `BoxAxisGrid`. `BoxSection` composes it with the parent's card, the
+  sections below and the item's child layout.
 - `panel/BoxAxisGrid.tsx` — the four box fields and which of them the placement
   kind makes read-only, split out of `BoxSection.tsx` when the anchor control
   pushed it past the per-file budget. Carries the `noCoords` case (withhold x
@@ -1327,14 +1331,27 @@ presence is not a text binding.
   flow-body table) and a 2×2 of sides; an `auto`-capable side is a
   `NumericComboField` with an **Auto** row, an authored `auto` the placement
   cannot use is shown with a line NAMING the side(s) that count as 0 (one may
-  be a side not shown, a flow table's top). Sides and size bounds step in their
-  own absolute unit (`edgeModel.steppedLength` over `canvas/lengths.stepLength`,
-  shared with `sizeLimits`); a relative one gets the `stepper.relativeUnit` hint.
-- `panel/SpacingSections.tsx` — the placement tab's **Spacing** (padding on
-  the types `styleSurfaces.paddingOffered` names, margin) and **Size limits** (`sizeLimits.ts`: four
-  non-negative lengths, empty clears, ▲▼ by the canvas grid; a flow-body table
-  gets width bounds only) sections, gated on `box.padding`/`box.margin`/
-  `box.minmax`, mounted by `BoxSection` in both its arms.
+  be a side not shown, a flow table's top). Sides step in their
+  own absolute unit (`edgeModel.steppedEdge` over `canvas/lengths.stepLength`);
+  a relative one gets the `stepper.relativeUnit` hint.
+- `panel/SpacingSection.tsx` — the placement tab's **Spacing** (padding on
+  the types `styleSurfaces.paddingOffered` names, margin) section, gated on
+  `box.padding`/`box.margin`; `BoxSection` mounts it, and the next.
+- `panel/SizeLimitsSection.tsx` — its **Size limits** section: the rows of the four
+  limits of the `box` (`SectionKeyRows`), ▲▼ by the canvas grid. It is there while
+  one of them has a row, so on an engine without `box.minmax` only for the ones that
+  are set.
+- `panel/boxKeyRows.ts` (pure) — which rows of the `box` stand where: `boxTarget(path,
+  type)`, the box as the rows edit it, with `itemKeyFacts` of the key: it stays, empty,
+  on a type that is none without it, and its keys ask for the capability of the `box`
+  too (a table's `table.box`); and `sizeLimitRows(target, horizontalOnly)`, which
+  does not offer the two heights to a flow-body table. The keys the engine has added
+  since are in neither: `BoxSection` draws them last, in `KeyRows` with a title of
+  its own.
+- `panel/closedSummary.ts` (pure) — what a section with rows says while closed:
+  `unlessUnshown`, the summary, or, where a row cannot show its value (`hasUnshown`),
+  the row's own words for that; and `settingsSummary`, for a section that holds
+  nothing but rows, each key that is set in words (`keyWords.settingWords`).
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
   (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
   number of points) and then the keys in no section. The ONLY surface that edits
@@ -1472,9 +1489,9 @@ presence is not a text binding.
   same `Binding` and whose content resolves through the same
   `resolve_content`)), `StyleSection.tsx` (a router: a table to
   `TableDecorationSections`, anything else to `StyleSections`),
-  `BoxSection.tsx` (+`boxFields.tsx`, whose axis writes are `boxOps.ts`,
+  `BoxSection.tsx` (+`OwnPlacement.tsx`, +`boxFields.tsx`, whose axis writes are `boxOps.ts`,
   +`CharGridSection.tsx`,
-  +`SpacingSections.tsx`), or a type's own
+  +`SpacingSection.tsx`, +`SizeLimitsSection.tsx`), or a type's own
   placement editor (`LinePointsEditor`, `RepeatSection`); shared prop contract in
   `itemPanelProps.ts` (`ItemPanelProps` + `hasCapability`); shared
   helpers in `panelHelpers.tsx` (`HelpfulHeading` over the `HelpTopic`
@@ -1768,9 +1785,8 @@ properties」 shape), not the flat tabs every other type gets:
   help and label cannot drift. The Border section is the one without a `?` of its
   own (the border editor carries one).
 - `panel/tableClosedSections.ts` (pure) — what a table's sections with rows say
-  while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`. The
-  summary, or, where a row of the section cannot show its value (`hasUnshown`
-  over `keyRowList` and `minHeightRow`), the row's own words for that. A hidden
+  while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`, each
+  `closedSummary.unlessUnshown` over `keyRowList` and `minHeightRow`. A hidden
   header row is summed up only where the engine has `header.visuallyHidden`.
 
 The table's ROW and PAGE settings are sections of the content tab, under the
@@ -1805,7 +1821,8 @@ columns, over a pure read model and a pure op module:
   section around each body carries both.
 - `panel/SectionKeyRows.tsx` — `schema/KeyRows` for one `section`, inside a
   `PanelSection`: once the last row goes away with its value, the focus goes to
-  the section's heading. The table's sections use it.
+  the section's heading, or to `whenSectionGoes` where the section went with it. The
+  table's sections and the size limits use it.
 - `panel/tableKeyRows.ts` (pure) — `TABLE_KEY_ROWS`: which rows each of those
   sections has, for its body and for its closed summary: `rows` (`cellPadding`), `pages` (none of them offered to a table
   drawn as one block), `empty`, and `style` of its `header` (`visuallyHidden`).
@@ -2414,7 +2431,7 @@ one control per field. Key names are looked up only in the tables
 (`styleSections.ts`, `keyPlaces.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
 branches on one. Mounted by the named-style form (`StyleForm`,
 draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
-`schema/KeyRows.tsx` every item, a table's `row` and `header`, a band, the body and
+`schema/KeyRows.tsx` every item and its `box`, a table's `row` and `header`, a band, the body and
 the page (live).
 
 - `schema/fieldEdit.ts` — `FieldEdit` = `{ keys, value | undefined }`
@@ -2438,8 +2455,8 @@ the page (live).
   `numberEntry` (both write `-0` as `0`), `countEntry` (a whole number in the
   bounds),
   `textEntry` (empty removes). `null` = refused, write nothing.
-- `schema/steps.ts` (pure) — `stepOf(shape, key)`, how far one ▲▼ click moves a
-  key (1 for a key not listed): the one table for the catalog-driven rows, the
+- `schema/steps.ts` (pure) — `stepOf(shape, key, gridStep)`, how far one ▲▼ click moves a
+  key (the canvas grid's step for the four limits of a `box`, 1 for a key not listed): the one table for the catalog-driven rows, the
   border pen and the letter spacing, size and line height rows. `opacity` has
   its own (`textLookOps.OPACITY_STEP`). `stepsFromEmpty(shape, key)`: false for a
   key whose unset value depends on another setting (the two `rubySize`) or that has
@@ -2465,7 +2482,7 @@ the page (live).
   placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
-  picker options, `help(key)`, the title and body of a row's `?`, `emptyWord(key)`, and `removableNote(key)`, the line under a value that can only be removed where it is more than that it has no effect) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
+  picker options, `gridStep` (the canvas grid's, for the keys that step by it), `help(key)`, the title and body of a row's `?`, `emptyWord(key)`, and `removableNote(key)`, the line under a value that can only be removed where it is more than that it has no effect) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers and an image's fit (their
@@ -2552,7 +2569,7 @@ the page (live).
   the alignment of its vertical lines. The host lays the rows out and applies the edits:
   `StyleSections`, `FrameStyleFields` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
-  part of one, of a band, of the body or of the page: `ownEditorKeys(shape)`, the keys an editor made for them edits,
+  part of one, such as its `box`, of a band, of the body or of the page: `ownEditorKeys(shape)`, the keys an editor made for them edits,
   and `sectionKeys(shape)`, the rows of each section in order. A key is in one of
   the two at most (`keyPlaces.test.ts`, over the real catalog); one in neither is
   shown in 「その他の設定」. A key that becomes a row moves from the first table to
@@ -2572,14 +2589,18 @@ the page (live).
   its `base` is `['page']`, and the first edit makes the map. With `section`, the rows of that section; without
   it, those of the keys in neither table of `keyPlaces`. `notOffered` = the keys
   that do nothing where the object stands: a row only while set, to be seen and
-  removed.
-- `schema/KeyRows.tsx` — draws that list, one op per edit (`fieldEditOp`): a
+  removed; so is a key while the engine lacks a capability it or the object
+  (`target.needs`) asks for.
+- `schema/keyEdit.ts` (pure) — `keyEditOp(target, edit)`: `fieldEditOp`, but
+  the removal of the last key leaves a `target` that is `required` as `{}`
+  (a `removeKey` whose `path` is the object: only maps its `keys` name are pruned).
+- `schema/KeyRows.tsx` — draws that list, one op per edit (`keyEditOp`): a
   section's rows as they are, the others in a `SchemaDisclosure`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by
   the content tab: of an image (`fit`), a page number (`format`), a QR code
   (`errorCorrection`), manuscript paper (`markup`) and the cards (`gap`, in the
   data-source section). `RepeatSection`,
-  `CharGridSection`, `RubySection`, `BandForm`, `BodyForm` and `PageSetup` mount it
+  `CharGridSection`, `RubySection`, `BoxSection`, `BandForm`, `BodyForm` and `PageSetup` mount it
   for their own sections; outside a
   `PanelSection` a section whose last row can go away hands over its own
   `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
@@ -2610,7 +2631,8 @@ the page (live).
   (`styleOptionLabel`) where the shape has none of its own, and `choiceWordAt`, the
   place's own word (`SchemaContext.wording`) before it; `settingWord`, what a
   summary says of a set key, a length with its unit, a boolean as On or Off and a
-  border type in the panel's word (`styleSectionSummary`).
+  border type in the panel's word, and `settingWords`, that of each of a list of keys
+  that is set (`styleSectionSummary`, `closedSummary`).
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where
@@ -2718,7 +2740,9 @@ the page (live).
   and `header`: one row, one line, × back to the same bytes) and
   `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`),
   `panel/itemRows.test.tsx` (the settings of a repeat, the cards' `gap`, the four
-  of manuscript paper and the two ruby sizes), `panel/documentRows.test.tsx` (a band,
+  of manuscript paper and the two ruby sizes), `panel/boxKeyRows.test.tsx` (the size
+  limits of every item type and in every place, and a `shade` added to the `box`),
+  `panel/documentRows.test.tsx` (a band,
   the body and the page, with a `shade` added to each) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
   `visuallyHidden`, and the `row.minHeight` of fixed rows).
   `listedFields.test.ts` is the partition gate: per surface, owned ∩

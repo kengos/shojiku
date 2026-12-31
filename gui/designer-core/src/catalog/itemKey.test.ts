@@ -4,10 +4,14 @@ import { itemKeyFacts } from './itemKey';
 
 describe('itemKeyFacts', () => {
   it('says whether an item type needs a key it takes', () => {
-    expect(itemKeyFacts('rect', 'box')).toEqual({ required: true });
-    expect(itemKeyFacts('text', 'box')).toEqual({ required: false });
+    expect(itemKeyFacts('rect', 'box')).toEqual({ required: true, needs: [] });
+    expect(itemKeyFacts('text', 'box')).toEqual({ required: false, needs: [] });
     // A branch's `type` is required on every item.
-    expect(itemKeyFacts('page_break', 'type')).toEqual({ required: true });
+    expect(itemKeyFacts('page_break', 'type')).toEqual({ required: true, needs: [] });
+  });
+
+  it('names the capability an engine must have to take the key there', () => {
+    expect(itemKeyFacts('table', 'box')).toEqual({ required: false, needs: ['table.box'] });
   });
 
   it('is undefined for a key the type does not take', () => {

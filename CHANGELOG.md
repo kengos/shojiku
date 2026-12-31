@@ -1100,6 +1100,19 @@ platform binaries.
   engine, which refuses the document past that. A larger number used to be
   written. The unit stays as it is where a side would leave that range, or become
   0, by the rounding to another unit.
+- **The minimum and maximum sizes of an item are one row each in the Designer,**
+  and × removes the setting. A value the row has no way to show has a note that
+  says so, where it used to stand in the field. One that does nothing where the
+  item is, such as a height of a table placed directly in a flowing body, and one
+  the connected engine does not have, is shown while the file has it, so it can be
+  removed; it used to be invisible. A size over 1,000,000 pt, which the engine
+  ignores, is refused. The ▲▼ buttons keep the decimals you typed, and ▼ is off where
+  the step would go below 0 (type 0). A setting the engine adds to the `box` of
+  an item gets a row in "More layout settings", below the other settings of the
+  "Layout" tab.
+- **Clearing the only size limit of a rectangle in the Designer leaves an empty
+  `box`.** The `box` used to be removed too, and the engine refuses a rectangle
+  without one.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

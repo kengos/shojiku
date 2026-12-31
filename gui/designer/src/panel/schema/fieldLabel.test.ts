@@ -31,5 +31,8 @@ describe('fieldLabel', () => {
     expect(label('en', 'height', 'Band')).toBe('Height');
     expect(label('en', 'gap', 'Body.flow')).toBe('Space between items');
     expect(label('en', 'orientation', 'PageSpec')).toBe('Orientation');
+    expect(
+      ['minWidth', 'maxWidth', 'minHeight', 'maxHeight'].map((key) => label('en', key, 'OptBox')),
+    ).toEqual(['Min width', 'Max width', 'Min height', 'Max height']);
   });
 });

@@ -1,10 +1,10 @@
-// The placement tab's spacing and size-bound sections, driven through
-// PropertyPanel over a REAL editor so each assertion reads the file: the
-// padding and margin editors (all sides, per side with units, `auto` only where
-// the owner distributes space, a flow-body table's left/right only), the size
-// bounds, the capability gates, and the round trip of a one-side edit.
+// The placement tab's spacing section, driven through PropertyPanel over a REAL
+// editor so each assertion reads the file: the padding and margin editors (all
+// sides, per side with units, `auto` only where the owner distributes space, a
+// flow-body table's left/right only), the capability gates, and the round trip of a
+// one-side edit.
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
@@ -45,6 +45,10 @@ function layout(text: string, path?: string, capabilities?: readonly string[]) {
 }
 
 const file = () => screen.getByTestId('doc').textContent ?? '';
+const summary = () =>
+  document.getElementById(
+    screen.getByRole('button', { name: 'Spacing' }).getAttribute('aria-describedby') ?? '',
+  )?.textContent;
 const openSection = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const commit = (label: string, value: string) => {
   const field = screen.getByLabelText(label);
@@ -158,9 +162,34 @@ describe('the spacing section', () => {
     expect(screen.getByText('Padding 6pt · Margin per side')).not.toBeNull();
   });
 
-  it('names a padding it cannot show without claiming a value', () => {
-    layout(flowDoc('{ type: text, text: hi, box: { padding: 4mm } }'));
-    expect(screen.getByText('Padding')).not.toBeNull();
+  it('says that there is none while neither is set', () => {
+    layout(flowDoc('{ type: text, text: hi }'));
+    expect(summary()).toBe('None');
+  });
+
+  it('names a padding and a margin it cannot show without claiming a value', () => {
+    layout(flowDoc('{ type: text, text: hi, box: { padding: 4mm, margin: 4mm } }'));
+    expect(summary()).toBe('Padding · Margin');
+  });
+
+  it('explains both on an item that takes every side', () => {
+    layout(flowDoc('{ type: text, text: hi }'));
+    fireEvent.click(screen.getByRole('button', { name: 'About Spacing' }));
+    expect(screen.getByText(/^Padding is the space between the border/)).not.toBeNull();
+  });
+
+  it('has only the one the engine has', () => {
+    const text = flowDoc('{ type: text, text: hi, box: { padding: 6, margin: 2 } }');
+    layout(text, undefined, ['box.margin']);
+    expect(summary()).toBe('Margin 2pt');
+    openSection('Spacing');
+    expect(screen.queryByLabelText('Padding (all sides)')).toBeNull();
+    expect(screen.getByLabelText('Margin (all sides)')).not.toBeNull();
+    cleanup();
+    layout(text, undefined, ['box.padding']);
+    openSection('Spacing');
+    expect(screen.getByLabelText('Padding (all sides)')).not.toBeNull();
+    expect(screen.queryByLabelText('Margin (all sides)')).toBeNull();
   });
 
   it('withholds padding and margin without their capabilities', () => {
@@ -168,38 +197,5 @@ describe('the spacing section', () => {
     expect(screen.queryByRole('button', { name: 'Spacing' })).toBeNull();
     openSection('Size limits');
     expect(screen.getByLabelText('Min width')).not.toBeNull();
-  });
-});
-
-describe('the size-limits section', () => {
-  it('sets, steps by the canvas grid and clears a bound', () => {
-    layout(flowDoc('{ type: text, text: hi }'));
-    openSection('Size limits');
-    commit('Min height', '20mm');
-    expect(file()).toContain('minHeight: 20mm');
-    fireEvent.click(screen.getByRole('button', { name: 'Increase Max width' }));
-    expect(file()).toContain('maxWidth: 5');
-    commit('Max width', '-3');
-    expect(file()).toContain('maxWidth: 5');
-    commit('Min height', '');
-    expect(file()).not.toContain('minHeight');
-  });
-
-  it('summarises the bounds while closed, and says none when unset', () => {
-    layout(flowDoc('{ type: text, text: hi, box: { maxWidth: 50% } }'));
-    expect(screen.getByText('Max width 50%')).not.toBeNull();
-  });
-
-  it('withholds the height bounds from a flow-body table', () => {
-    layout(flowDoc('{ type: table, data: { key: rows }, columns: [] }'));
-    openSection('Size limits');
-    expect(screen.getByLabelText('Min width')).not.toBeNull();
-    expect(screen.queryByLabelText('Min height')).toBeNull();
-  });
-
-  it('is withheld without its capability', () => {
-    layout(flowDoc('{ type: text, text: hi }'), undefined, ['box.padding']);
-    expect(screen.queryByRole('button', { name: 'Size limits' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Spacing' })).not.toBeNull();
   });
 });
