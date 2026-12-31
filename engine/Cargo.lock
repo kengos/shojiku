@@ -1643,6 +1643,7 @@ dependencies = [
  "shojiku-image",
  "shojiku-layout",
  "shojiku-layout-box",
+ "shojiku-render-pdf",
  "shojiku-render-png",
  "thiserror",
 ]

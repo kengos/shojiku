@@ -81,7 +81,9 @@ impl AssetStore {
         Self::default()
     }
 
-    /// Adds or replaces an asset.
+    /// Adds or replaces an asset, as it is. Loading (`prepare_assets`) refuses
+    /// an image that the decoder of its format does not read; one inserted here
+    /// is not checked, and a document that draws it can fail as a whole.
     pub fn insert(&mut self, asset: Asset) {
         self.assets.insert(asset.id.clone(), asset);
     }

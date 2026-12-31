@@ -212,13 +212,26 @@ the manifest wire's key list) lives in `docs/engine/`
 - `raster.rs` — magic-byte sniff + header-only dimension checks (a WebP's
   size is read by image-webp, the decoder both backends use, because
   imagesize keeps a lossy frame's scaling bits in its size), plus
-  `check_gif_first_frame` (the loader refuses a GIF whose first frame is
+  `check_gif_first_frame` (called by `kind_from_bytes` between the pixel limit
+  and `check_decodes`: the loader refuses a GIF whose first frame is
   not exactly its logical screen: krilla sizes the PDF image by the
   screen but takes the first frame's pixels, so any other frame embeds a
-  mismatched image; reads descriptors only, no LZW).
+  mismatched image; reads descriptors only, no LZW) and `check_decodes` (the
+  loader's one question, after the pixel limit: does the decoder of this format
+  read the image, asked by making krilla's calls; a PNG and a JPEG up to their
+  pixels, a GIF and a WebP with them. Only what a decoder does not say itself
+  is written here: the color spaces krilla takes of a JPEG, and its size
+  against the header's. The decoders' limits are never raised, because krilla
+  has no way to).
 - `decode.rs` — `decode_raster`: encoded bytes → straight-alpha RGBA8
-  (png/zune-jpeg/gif/image-webp) for pixel backends; `zeroed` makes each
-  buffer of pixels, `ImageError::Allocation` when the allocator refuses it
+  (png/zune-jpeg/gif/image-webp) for pixel backends; `try_png` (up to the
+  pixels), `try_gif` and `try_webp` (the color profile too) are krilla's calls
+  for `check_decodes` and keep no pixel; `open_png` and `open_webp` check a
+  palette and the sizes a WebP states before a frame is decoded
+  (`decode/webp_sizes.rs`: every lossy frame of the file within the canvas, and
+  an animation's first alpha frame the size of its pixels) for both uses;
+  `zeroed` makes each buffer of pixels, `ImageError::Allocation` when the
+  allocator refuses it
   (what a codec allocates inside is not covered; `tests/allocation/`, a
   binary of its own for its global allocator, refuses each); `codec_err` is the
   one bounded door for codec text (shared with `raster.rs`).
@@ -320,12 +333,13 @@ the manifest wire's key list) lives in `docs/engine/`
   table columns AND `data:`-bound `image` items inside a per-element
   cell, each loading one asset per element as `cell_asset_key` =
   `dyn:<array>[<i>].<key>`, policy id = the column/image `id`, one
-  shared `Cap` across both walks: `ImageLimits::max_cell_images` loaded
-  images (`Cap` keeps a copy, compares and reports with it)
+  shared `Cap` across both walks: `ImageLimits::max_cell_images` images
+  counted (`Cap` keeps a copy, compares and reports with it)
   and `MAX_CHECKED_ELEMENTS` elements looked at. Both walks
   describe their binding as a `CellImage` and share
   **`load_per_element`** (cap checked before each element, which counts
-  it; a successful insert counts as a loaded image). A `scope: document`
+  it; an image that was inserted, or that its decoder refused in this call,
+  counts against the limit on images). A `scope: document`
   image COLUMN instead loads ONCE off top-level params under
   `document_asset_key` (`dyn:<key>`), uncounted, matching the id layout
   asks for.
@@ -342,15 +356,18 @@ the manifest wire's key list) lives in `docs/engine/`
   whole walk): `static_asset` (template `src:`), `dynamic_asset`
   (params-bound) and `dynamic_value` (its tail, also the cell walk's) do
   the checks of ONE user of an image (deny list, `allows_inline_dynamic`),
-  then `load` asks `Loaded` and reports a failure at that user's `path`
-  through `report_inline` / `report_bundled`. Inline content is built by
+  then `load` asks `Loaded` and reports a failure at that user's `path`. Its
+  `Answer` is the asset, `Refused`, or `RefusedByDecoder` when this call ran
+  the decoder that refused, which only the cell walk tells apart, to count it.
+  Inline content is built by
   `data_uri_kind` / `svg_text_kind`; `dynamic_denied` is the one function
   that pushes `dynamic_image_denied` (also called by `cells.rs`);
-  `kind_from_bytes` (bytes → raster or SVG asset) is `pub(crate)`,
+  `kind_from_bytes` (bytes → raster or SVG asset; only a refusal by
+  `check_decodes` is `by_decoder`) is `pub(crate)`,
   re-exported by `prepare.rs` for the raster fuzz harness.
-- `prepare/loaded.rs` — **`Loaded`**: what each source loaded to, success
-  or failure, for one preparation, so the same image is read once and its
-  assets share one `Arc`. By source text (looked up first by the address of
+- `prepare/loaded.rs` — **`Loaded`**: what each source loaded to, an asset
+  or a `Refusal` (its `ImageError`, and whether the decoder said it), for one
+  preparation, so the same image is read once and its assets share one `Arc`. By source text (looked up first by the address of
   the text, which the template and params keep in place) and by bundled
   file. It knows no policy and no `path`. A path that leads to no file fails
   per TEXT, because the error quotes the path; an error of a file that was
@@ -371,7 +388,9 @@ the manifest wire's key list) lives in `docs/engine/`
   group. `raster`: bytes through `kind_from_bytes` under one of four
   `maxImagePixels` values, then `decode_raster` — the decoded size equals the
   header size (what the PDF backend embeds by), an accepted GIF's first
-  frame is its logical screen, error messages stay bounded. `svg`:
+  frame is its logical screen, an accepted GIF or WebP decodes, no accepted
+  PNG or JPEG is refused by a size limit of its decoder, error messages stay
+  bounded. `svg`:
   `parse_svg` under the default limits. `source`: one params value
   through `prepare_assets_injected` with a line of host settings
   (`fuzz/source/host.rs`: source rules, and caps given to

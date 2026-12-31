@@ -4,7 +4,9 @@
 use crate::error::ImageError;
 use crate::limits::ImageLimits;
 use crate::policy::{AssetPolicy, check_byte_cap};
-use crate::raster::{RasterFormat, check_gif_first_frame, checked_dimensions, sniff};
+use crate::raster::{
+    RasterFormat, check_decodes, check_gif_first_frame, checked_dimensions, sniff,
+};
 use crate::source::{DataUriPayload, SourceForm, decode_data_uri, form_of};
 use crate::store::AssetKind;
 use crate::svg::parse_svg;
@@ -16,7 +18,36 @@ use std::sync::Arc;
 
 use super::Origin;
 use super::bundled::{AssetsRoot, locate};
-use super::loaded::{Loaded, Refusal};
+use super::loaded::{Loaded, Outcome, Refusal};
+
+/// What one user of a source gets for it.
+pub(super) enum Answer {
+    Asset(AssetKind),
+    /// No image, and `check_decodes` was not run for this user: the source
+    /// was refused before it, or its refusal was known.
+    Refused,
+    /// No image, because the decoder of its format, asked for this user,
+    /// refused it.
+    RefusedByDecoder,
+}
+
+impl Answer {
+    /// The answer in `outcome`. `ran` is whether this user's call loaded it.
+    fn new(outcome: &Outcome, ran: bool) -> Self {
+        match &**outcome {
+            Ok(kind) => Self::Asset(kind.clone()),
+            Err(refusal) if ran && refusal.by_decoder => Self::RefusedByDecoder,
+            Err(_) => Self::Refused,
+        }
+    }
+
+    fn asset(self) -> Option<AssetKind> {
+        match self {
+            Self::Asset(kind) => Some(kind),
+            Self::Refused | Self::RefusedByDecoder => None,
+        }
+    }
+}
 
 /// Loads the images of one preparation from their source strings.
 pub(super) struct Loader<'a> {
@@ -36,7 +67,7 @@ impl<'a> Loader<'a> {
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
         let (form, text) = form_of(src);
-        self.load(form, text, Origin::Static, path, diags)
+        self.load(form, text, Origin::Static, path, diags).asset()
     }
 
     /// Resolves a params-bound image value under the policy.
@@ -72,7 +103,7 @@ impl<'a> Loader<'a> {
             );
             return None;
         };
-        self.dynamic_value(item_id, raw, path, diags)
+        self.dynamic_value(item_id, raw, path, diags).asset()
     }
 
     /// Loads one params-supplied image string (the tail of
@@ -85,7 +116,7 @@ impl<'a> Loader<'a> {
         raw: &'a str,
         path: &str,
         diags: &mut DiagnosticCollector,
-    ) -> Option<AssetKind> {
+    ) -> Answer {
         let (form, text) = form_of(raw);
         // Selecting a bundled asset stays within compile-time content, so
         // it is allowed even under BundledOnly (unless the item is denied,
@@ -93,7 +124,7 @@ impl<'a> Loader<'a> {
         let inline = matches!(form, SourceForm::DataUri | SourceForm::SvgText);
         if inline && !self.policy.allows_inline_dynamic(item_id) {
             dynamic_denied(" for this item", path, diags);
-            return None;
+            return Answer::Refused;
         }
         self.load(form, text, Origin::Dynamic, path, diags)
     }
@@ -108,19 +139,27 @@ impl<'a> Loader<'a> {
         origin: Origin,
         path: &str,
         diags: &mut DiagnosticCollector,
-    ) -> Option<AssetKind> {
+    ) -> Answer {
         let limits = self.limits;
         let load: fn(&str, &ImageLimits) -> Result<AssetKind, Refusal> = match form {
             SourceForm::Remote => {
                 remote_rejected(text, path, diags);
-                return None;
+                return Answer::Refused;
             }
             SourceForm::Bundled => return self.bundled_asset(text, origin, path, diags),
             SourceForm::DataUri => data_uri_kind,
             SourceForm::SvgText => svg_text_kind,
         };
-        let outcome = self.loaded.text(text, |_| Rc::new(load(text, limits)));
-        report_inline(&outcome, origin, path, diags)
+        let mut ran = false;
+        let outcome = self.loaded.text(text, |_| {
+            ran = true;
+            Rc::new(load(text, limits))
+        });
+        if let Err(refusal) = &*outcome {
+            let detail = format!("inline image: {}", refusal.error);
+            diags.push(origin.content_problem(detail, path));
+        }
+        Answer::new(&outcome, ran)
     }
 
     fn bundled_asset(
@@ -129,7 +168,7 @@ impl<'a> Loader<'a> {
         origin: Origin,
         path: &str,
         diags: &mut DiagnosticCollector,
-    ) -> Option<AssetKind> {
+    ) -> Answer {
         let (root, limits) = (self.assets_root, self.limits);
         // No configured root is distinct from a load failure — an author with
         // no assets directory gets the actionable `assets_root_missing`.
@@ -139,13 +178,20 @@ impl<'a> Loader<'a> {
                     .arg("path", rel)
                     .with_path(path.to_string()),
             );
-            return None;
+            return Answer::Refused;
         }
+        let mut ran = false;
         let outcome = self.loaded.text(rel, |loaded| match locate(root, rel) {
-            Ok(file) => loaded.file(file.name(), || kind_from_bytes(file.read(limits)?, limits)),
+            Ok(file) => loaded.file(file.name(), || {
+                ran = true;
+                kind_from_bytes(file.read(limits)?, limits)
+            }),
             Err(err) => Rc::new(Err(err.into())),
         });
-        report_bundled(&outcome, rel, origin, path, diags)
+        if let Err(refusal) = &*outcome {
+            diags.push(bundled_problem(&refusal.error, rel, origin, path));
+        }
+        Answer::new(&outcome, ran)
     }
 }
 
@@ -186,48 +232,16 @@ fn svg_text_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, Refusal>
     svg_kind(text, limits)
 }
 
-/// Returns the asset in `result` when loading inline content (a `data:` URI
-/// or SVG markup) succeeded. When `result` is a refusal, pushes its error as
-/// `invalid_image_asset` (template `src:`) or `invalid_image_data` (params
-/// value), chosen by `origin`, and returns `None`.
-fn report_inline(
-    result: &Result<AssetKind, Refusal>,
-    origin: Origin,
-    path: &str,
-    diags: &mut DiagnosticCollector,
-) -> Option<AssetKind> {
-    match result {
-        Ok(kind) => Some(kind.clone()),
-        Err(refusal) => {
-            let detail = format!("inline image: {}", refusal.error);
-            diags.push(origin.content_problem(detail, path));
-            None
-        }
-    }
-}
-
-/// Returns the asset in `result` when loading the bundled path `rel`
-/// succeeded, and reports the error in it otherwise.
-fn report_bundled(
-    result: &Result<AssetKind, Refusal>,
-    rel: &str,
-    origin: Origin,
-    path: &str,
-    diags: &mut DiagnosticCollector,
-) -> Option<AssetKind> {
-    let error = match result {
-        Ok(kind) => return Some(kind.clone()),
-        Err(refusal) => &refusal.error,
-    };
-    diags.push(match error {
+/// The report of the bundled path `rel`, refused with `error`.
+fn bundled_problem(error: &ImageError, rel: &str, origin: Origin, path: &str) -> Diagnostic {
+    match error {
         // Escaping the assets root is a security violation regardless of
         // who supplied the path.
         ImageError::Traversal(p) => Diagnostic::new(Code::AssetTraversal)
             .arg("path", p.as_str())
             .with_path(path.to_string()),
         err => origin.content_problem(format!("asset `{}`: {err}", Echo::inline(rel)), path),
-    });
-    None
+    }
 }
 
 /// Builds an asset from raw bytes: raster by magic bytes, else SVG if it
@@ -238,6 +252,10 @@ pub(crate) fn kind_from_bytes(bytes: Vec<u8>, limits: &ImageLimits) -> Result<As
         if format == RasterFormat::Gif {
             check_gif_first_frame(&bytes)?;
         }
+        check_decodes(format, &bytes, (width_px, height_px)).map_err(|error| Refusal {
+            error,
+            by_decoder: true,
+        })?;
         return Ok(AssetKind::Raster {
             format,
             bytes: Arc::new(bytes),

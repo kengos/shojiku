@@ -1,15 +1,19 @@
-//! Raster pixel decoding to straight-alpha RGBA8.
+//! Raster pixel decoding: to straight-alpha RGBA8 for a pixel backend, and as
+//! the PDF backend does it, to see that it will.
 //!
 //! The PDF backend hands encoded bytes straight to krilla, which decodes
-//! them itself — so this module exists only for pixel backends like
-//! `shojiku-render-png` that must rasterize onto a canvas. Keeping it here
-//! (rather than in the renderer) means the image domain owns every codec
-//! and a second raster backend reuses the same decode path. The codec
-//! crates are already in the workspace tree via krilla's raster-images, so
-//! decoding lives here unconditionally rather than behind a feature.
-//! Dimensions were already capped by `ImageLimits` before an asset reached
-//! the store, so a decode here allocates at most `max_pixels * 4` bytes —
-//! for a GIF because loading admits only a first frame that is exactly the
+//! them itself, so `decode_raster` exists only for pixel backends like
+//! `shojiku-render-png` that must rasterize onto a canvas. The `try_`
+//! functions make krilla's calls when an image is loaded, and keep nothing:
+//! the decoder then answers whether it reads the image, not a copy of its
+//! rules. Keeping both here means the image domain owns every codec. The
+//! codec crates are already in the workspace tree via krilla's
+//! raster-images, so decoding lives here unconditionally rather than behind
+//! a feature.
+//!
+//! The size of an image was already capped by `ImageLimits` before it is
+//! decoded, so a buffer made here has at most `max_pixels * 4` bytes, and so
+//! has a decoded GIF: loading admits only a first frame that is exactly the
 //! capped logical screen (`check_gif_first_frame`), and decoding refuses a
 //! frame reaching outside it. A WebP with a lossy frame larger than its capped
 //! canvas is refused before a frame is decoded. Each buffer of pixels made
@@ -34,7 +38,9 @@ pub struct RgbaImage {
     pub rgba: Vec<u8>,
 }
 
-/// Decodes encoded raster bytes of a known format to RGBA8.
+/// Decodes encoded raster bytes of a known format to RGBA8. The limits of
+/// [`ImageLimits`](crate::ImageLimits) are applied when an image is loaded,
+/// not here.
 pub fn decode_raster(format: RasterFormat, bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     match format {
         RasterFormat::Png => decode_png(bytes),
@@ -132,6 +138,13 @@ fn png_err(error: png::DecodingError) -> ImageError {
     }
 }
 
+/// Reads a PNG up to its pixels with the settings krilla uses. 16-bit pixels
+/// stay so, and need more of the memory the decoder allows than in
+/// [`decode_raster`].
+pub(crate) fn try_png(bytes: &[u8]) -> Result<(), ImageError> {
+    open_png(bytes, png::Transformations::EXPAND).map(drop)
+}
+
 fn decode_png(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     // EXPAND turns palettes and sub-8-bit depths into full samples;
     // STRIP_16 collapses 16-bit channels to 8-bit. After both, the frame
@@ -203,6 +216,11 @@ fn decode_gif(bytes: &[u8]) -> Result<RgbaImage, ImageError> {
     })
 }
 
+/// Decodes a GIF as krilla does, and drops the pixels.
+pub(crate) fn try_gif(bytes: &[u8]) -> Result<(), ImageError> {
+    decode_gif(bytes).map(drop)
+}
+
 type WebpDecoder<'a> = image_webp::WebPDecoder<Cursor<&'a [u8]>>;
 
 /// Reads the chunk headers of a WebP, and compares the sizes it states before
@@ -224,6 +242,18 @@ fn webp_samples(decoder: &mut WebpDecoder<'_>) -> Result<Vec<u8>, ImageError> {
     let mut buf = zeroed(size)?;
     decoder.read_image(&mut buf).map_err(codec_err)?;
     Ok(buf)
+}
+
+/// Decodes a WebP as krilla does, its color profile included, and drops the
+/// pixels.
+pub(crate) fn try_webp(bytes: &[u8]) -> Result<(), ImageError> {
+    let mut decoder = open_webp(bytes)?;
+    // A profile is a part of the file.
+    decoder.set_memory_limit(bytes.len());
+    decoder.icc_profile().map_err(|_| {
+        ImageError::Bad("the color profile of the WebP does not end within the file".to_string())
+    })?;
+    webp_samples(&mut decoder).map(drop)
 }
 
 fn decode_webp(bytes: &[u8]) -> Result<RgbaImage, ImageError> {

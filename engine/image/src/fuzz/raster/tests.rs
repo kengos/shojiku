@@ -2,7 +2,9 @@
 //! and that each asserted property fails on bytes or results that break it.
 
 use super::*;
-use crate::raster::test_support::{gif_with_frame, jpeg_bytes, tiny_png};
+use crate::raster::test_support::{
+    gif_start, gif_with_frame, jpeg_bytes, jpeg_of, jpeg_of_two_sizes, png_start, tiny_png,
+};
 use std::io::Cursor;
 
 /// `bytes` prefixed with the selector byte 0, which selects the default
@@ -74,6 +76,83 @@ fn a_gif_whose_first_frame_is_offset_is_refused() {
             ..RasterPaths::default()
         }
     );
+}
+
+/// An image of each format over a limit of its decoder.
+fn over_a_decoder_limit() -> [Vec<u8>; 4] {
+    [
+        png_start(16_777_217, 1, png::ColorType::Rgba),
+        jpeg_of(16_385, 1),
+        jpeg_of(1, 16_385),
+        gif_start(5_000, 2_501),
+    ]
+}
+
+#[test]
+fn a_raster_over_a_limit_of_its_decoder_is_refused() {
+    for bytes in over_a_decoder_limit() {
+        assert_eq!(
+            raster(&with_default_cap(&bytes)),
+            RasterPaths {
+                codec_refused: true,
+                ..RasterPaths::default()
+            }
+        );
+    }
+}
+
+#[test]
+fn a_jpeg_whose_decoder_reads_another_size_is_refused() {
+    assert_eq!(
+        raster(&with_default_cap(&jpeg_of_two_sizes((4, 3), (5, 3)))),
+        RasterPaths {
+            other_size_refused: true,
+            ..RasterPaths::default()
+        }
+    );
+}
+
+#[test]
+fn a_gif_or_a_webp_without_its_last_pixels_is_refused() {
+    let gif = gif_with_frame((8, 8), (0, 0, 8, 8));
+    let webp = webp();
+    for bytes in [&gif[..gif.len() - 6], &webp[..webp.len() - 6]] {
+        assert_eq!(raster(&with_default_cap(bytes)), RasterPaths::default());
+    }
+}
+
+/// What a check says of these bytes when loading had accepted them.
+fn failed_check(bytes: &[u8]) -> String {
+    let format = sniff(bytes).expect("a raster");
+    let caught = std::panic::catch_unwind(|| {
+        let _ = decode(bytes, format, (1, 1), &mut RasterPaths::default());
+    });
+    *caught
+        .expect_err("the check fails")
+        .downcast::<String>()
+        .expect("a message")
+}
+
+#[test]
+fn an_accepted_png_or_jpeg_over_a_limit_of_its_decoder_fails() {
+    let [png, wide, high, _] = over_a_decoder_limit();
+    for bytes in [png, wide, high] {
+        let message = failed_check(&bytes);
+        assert!(
+            message.contains("is over a limit of its decoder"),
+            "{message}"
+        );
+    }
+}
+
+#[test]
+fn an_accepted_gif_or_webp_that_does_not_decode_fails() {
+    let [.., gif] = over_a_decoder_limit();
+    let webp = webp();
+    for bytes in [&gif, &webp[..webp.len() - 6]] {
+        let message = failed_check(bytes);
+        assert!(message.contains("does not decode: "), "{message}");
+    }
 }
 
 #[test]

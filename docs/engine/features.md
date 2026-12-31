@@ -1563,7 +1563,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `cell_image_assets_capped` gives 1,000,000 when that many array elements
   were looked at for an image. The values are ranges: the host that raises
   one answers for the memory, and the decoder of an image format can have a
-  lower limit of its own than `maxImagePixels`. A preview page over
+  lower limit of its own than `maxImagePixels` (a JPEG side of 16,384 px, a
+  GIF of 12,500,000 px, a PNG row of 64 MiB); preparing refuses an image over
+  it as it refuses one over a limit. A preview page over
   `maxPreviewPixels` is `RenderPngError::TooManyPixels`; a canvas within it
   whose buffer the allocator refuses is `RenderPngError::CanvasAllocation`,
   not an abort, and so is the mask of a clip or the layer of a translucent

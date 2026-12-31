@@ -3,6 +3,7 @@
 
 mod cell_assets;
 mod column_cells;
+mod decoder_refusals;
 mod document_scope;
 mod dynamic_assets;
 mod injected_assets;

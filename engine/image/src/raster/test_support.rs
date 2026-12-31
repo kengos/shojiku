@@ -105,10 +105,15 @@ pub fn gif_with_frame(screen: (u16, u16), frame: (u16, u16, u16, u16)) -> Vec<u8
 /// A PNG of this size and color type, 8 bits a channel, up to the first byte
 /// of its pixels.
 pub fn png_start(width: u32, height: u32, color: png::ColorType) -> Vec<u8> {
+    png_start_of_depth(8, width, height, color)
+}
+
+/// [`png_start`] with this many bits a channel.
+pub fn png_start_of_depth(depth: u8, width: u32, height: u32, color: png::ColorType) -> Vec<u8> {
     let mut ihdr = Vec::new();
     ihdr.extend_from_slice(&width.to_be_bytes());
     ihdr.extend_from_slice(&height.to_be_bytes());
-    ihdr.extend_from_slice(&[8, color as u8, 0, 0, 0]);
+    ihdr.extend_from_slice(&[depth, color as u8, 0, 0, 0]);
     let mut out = b"\x89PNG\r\n\x1a\n".to_vec();
     push_chunk(&mut out, b"IHDR", &ihdr);
     out.extend_from_slice(b"\0\0\0\x01IDAT");
@@ -210,5 +215,50 @@ pub fn jpeg_of(width: u16, height: u16) -> Vec<u8> {
         .expect("a baseline frame header");
     out[frame + 5..frame + 7].copy_from_slice(&height.to_be_bytes());
     out[frame + 7..frame + 9].copy_from_slice(&width.to_be_bytes());
+    out
+}
+
+/// A GIF of this size up to the first byte of its first frame's pixels; the
+/// frame is the logical screen.
+pub fn gif_start(width: u16, height: u16) -> Vec<u8> {
+    let size = [width.to_le_bytes(), height.to_le_bytes()].concat();
+    let mut out = b"GIF89a".to_vec();
+    out.extend_from_slice(&size);
+    // A global palette of two colors, then the image descriptor.
+    out.extend_from_slice(&[0x80, 0, 0, 0, 0, 0, 255, 255, 255, 0x2C, 0, 0, 0, 0]);
+    out.extend_from_slice(&size);
+    out.extend_from_slice(&[0, 2, 1]);
+    out
+}
+
+/// [`jpeg_of`] `size` with a second frame header, of `other`, in a comment
+/// that only imagesize reads.
+pub fn jpeg_of_two_sizes(size: (u16, u16), other: (u16, u16)) -> Vec<u8> {
+    let mut out = vec![0xFF, 0xD8, 0xFF, 0xFF, 0, 8];
+    // A comment, whose text is the start of a frame header.
+    out.extend_from_slice(&[0xFF, 0xFE, 0, 13, 0, 0, 0xFF, 0xC0, 0, 0x11, 8]);
+    out.extend_from_slice(&other.1.to_be_bytes());
+    out.extend_from_slice(&other.0.to_be_bytes());
+    out.extend_from_slice(&jpeg_of(size.0, size.1)[2..]);
+    out
+}
+
+/// [`jpeg_bytes`] with only the first `components` of the three its frame
+/// header has, and one of them in its scan.
+pub fn jpeg_of_components(components: u8) -> Vec<u8> {
+    let jpeg = jpeg_bytes();
+    let at = |marker: u8| {
+        jpeg.windows(2)
+            .position(|w| w == [0xFF, marker])
+            .expect("the marker")
+    };
+    let (frame, scan) = (at(0xC0), at(0xDA));
+    let kept = 10 + 3 * usize::from(components);
+    let mut out = jpeg[..frame + kept].to_vec();
+    out[frame + 3] = 8 + 3 * components;
+    out[frame + 9] = components;
+    out.extend_from_slice(&jpeg[frame + 19..scan]);
+    out.extend_from_slice(&[0xFF, 0xDA, 0, 8, 1, 1, 0, 0, 0x3F, 0]);
+    out.extend_from_slice(&jpeg[scan + 14..]);
     out
 }

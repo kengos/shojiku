@@ -10,6 +10,7 @@ fn reason(outcome: &Outcome) -> String {
     match &**outcome {
         Err(Refusal {
             error: ImageError::Bad(reason),
+            ..
         }) => reason.clone(),
         other => panic!("not a failure of the test: {other:?}"),
     }

@@ -7,7 +7,7 @@
 
 use super::*;
 use crate::prepare::{AssetsInput, Prepared};
-use crate::test_support::{run_assets, run_injected, run_under, wire};
+use crate::test_support::{png_start, run_assets, run_injected, run_under, wire};
 use serde_json::json;
 use shojiku_diagnostics::Diagnostics;
 use shojiku_layout::LayoutItem;
@@ -138,19 +138,9 @@ fn a_raised_byte_limit_draws_an_image_the_default_refuses() {
     );
 }
 
-/// The start of a PNG of this size: preparing a raster reads its header and
-/// decodes no pixel.
-fn png_header(width: u32, height: u32) -> Vec<u8> {
-    let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\x0dIHDR".to_vec();
-    png.extend(width.to_be_bytes());
-    png.extend(height.to_be_bytes());
-    png.extend([8, 0, 0, 0, 0, 0, 0, 0, 0]);
-    png
-}
-
 #[test]
 fn a_raster_of_exactly_the_pixel_limit_is_drawn_and_one_pixel_more_is_refused() {
-    let png = png_header(20, 20);
+    let png = png_start(20, 20, 0);
     assert_drawn(&png, &limit("maxImagePixels", 400));
     assert_refused(
         &png,
@@ -162,7 +152,7 @@ fn a_raster_of_exactly_the_pixel_limit_is_drawn_and_one_pixel_more_is_refused() 
 #[test]
 fn a_raised_pixel_limit_draws_a_raster_the_default_refuses() {
     // 8,000 x 5,001 is 40,008,000 pixels: 8,000 over the default.
-    let png = png_header(8_000, 5_001);
+    let png = png_start(8_000, 5_001, 0);
     assert_refused(
         &png,
         &Limits::default(),
@@ -311,7 +301,7 @@ fn a_document_does_not_keep_the_image_limits_of_the_one_before() {
         assert_drawn(&svg, &Limits::default());
         assert!(in_template(&svg, &lowered).is_err());
     }
-    let png = png_header(20, 20);
+    let png = png_start(20, 20, 0);
     let one_pixel = limit("maxImagePixels", 1);
     assert!(in_template(&png, &one_pixel).is_err());
     assert_drawn(&png, &Limits::default());

@@ -294,7 +294,7 @@ inline:
 | `remote_asset_unsupported` | remote URL source; the render path has no network I/O |
 | `dynamic_image_denied` | params-bound image blocked by the asset policy |
 | `svg_unsupported` | SVG constructs outside the subset parser |
-| `cell_image_assets_capped` | per-element cell images (table columns + repeat/repeat_flow cells) over the shared caps, 1000 loaded images and 1,000,000 elements looked at; `max` is the one reached, and the rest are skipped |
+| `cell_image_assets_capped` | per-element cell images (table columns + repeat/repeat_flow cells) over the shared caps, 1000 images (loaded, or refused by their decoder) and 1,000,000 elements looked at; `max` is the one reached, and the rest are skipped |
 | `asset_findings_omitted` | preparing the images found more than 1000 errors or 1000 warnings; only the first 1000 of each are reported, and `count` is how many more were found (warning). No `path` |
 <!-- rf:table:end -->
 

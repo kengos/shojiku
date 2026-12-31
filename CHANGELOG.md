@@ -968,6 +968,20 @@ platform binaries.
 
 ### Fixed
 
+- **An image that is damaged or too large for the decoder of its format no
+  longer fails the whole document, unless it is a PNG damaged in its pixels.**
+  A JPEG over 16,384 px on a side, a GIF over 12,500,000 px, a PNG whose rows
+  are over 64 MiB, a PNG or a JPEG whose header is damaged, and a GIF or a WebP
+  whose header or first frame is damaged were accepted, and then no PDF or
+  preview could be made. Such an image is now refused like any other unusable
+  one: in a template's `src:` it is the error `invalid_image_asset`, and one
+  from the params is left out with the warning `invalid_image_data`. A WebP that
+  holds a lossy frame larger than its canvas is refused too, also when that
+  frame is only in its metadata. To know whether an image can be drawn,
+  preparing a document decodes each GIF and WebP in it once, also for `inspect`
+  and for a preview of another page. `validate` does not read images and is
+  unchanged. In a table or a repeat, such an image still counts toward
+  `maxCellImages`, now at most once however many rows name it.
 - **A `char_grid` no longer loses the end of its text without a word.** In a
   flow body, a long text could stop well before the page limit with no
   diagnostic, when several sheets fit on one page or when marks such as `。`

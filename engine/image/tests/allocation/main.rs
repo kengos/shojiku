@@ -1,13 +1,19 @@
 //! What `decode_raster` does when the allocator refuses one of its buffers of
-//! pixels: an error with the size of the buffer. The allocator of this binary
+//! pixels: an error with the size of the buffer, and what loading an image,
+//! which decodes a WebP too, does: a warning. The allocator of this binary
 //! refuses the n-th request of [`LARGE`] bytes or more on the thread that asks
 //! it to; a buffer whose refusal is not handled ends the process, and so the
 //! test. The pixels of a GIF are in the gif crate's own buffer, so there is
 //! none here.
 
-use shojiku_image::{ImageError, RasterFormat, RgbaImage, decode_raster};
+use shojiku_core::parse_template;
+use shojiku_image::{
+    AssetPolicy, ImageError, ImageLimits, RasterFormat, RgbaImage, decode_raster,
+    prepare_assets_injected,
+};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::cell::Cell;
+use std::collections::BTreeMap;
 
 /// The gray pixels of an image of 1,000 x 1,000 px.
 const LARGE: usize = 1_000_000;
@@ -53,10 +59,16 @@ fn refusing(
     bytes: &[u8],
     refused: usize,
 ) -> (Result<RgbaImage, ImageError>, usize) {
+    counting(refused, || decode_raster(format, bytes))
+}
+
+/// Runs `work` with the `refused`-th large request refused, and returns its
+/// result with the number of such requests.
+fn counting<T>(refused: usize, work: impl FnOnce() -> T) -> (T, usize) {
     MADE.set(0);
     REFUSED.set(refused);
     COUNTING.set(true);
-    let result = decode_raster(format, bytes);
+    let result = work();
     COUNTING.set(false);
     (result, MADE.get())
 }
@@ -112,13 +124,46 @@ fn a_refused_buffer_of_a_jpeg_is_an_error() {
     );
 }
 
-#[test]
-fn a_refused_buffer_of_a_webp_is_an_error() {
+/// A WebP of 1,000 x 1,000 translucent pixels.
+fn webp() -> Vec<u8> {
     let mut webp = Vec::new();
     let pixels = [10, 20, 30, 40].repeat(LARGE);
     image_webp::WebPEncoder::new(&mut webp)
         .encode(&pixels, 1_000, 1_000, image_webp::ColorType::Rgba8)
         .expect("a WebP");
+    webp
+}
+
+#[test]
+fn a_refused_buffer_of_a_webp_is_an_error() {
+    let webp = webp();
     // The pixels are RGBA already.
     assert_eq!(refused_sizes(RasterFormat::Webp, &webp), [4_000_000]);
+}
+
+#[test]
+fn a_webp_whose_buffer_is_refused_when_it_is_loaded_is_left_out() {
+    let template = parse_template(
+        "sections:\n  body:\n    type: flow\n    box: { x: 0, y: 0, w: 100, h: 100 }\n    \
+         items:\n      - type: image\n        box: { w: 50, h: 50 }\n        \
+         data: { key: pic }\n",
+    )
+    .expect("a template");
+    let params = serde_json::json!({ "pic": "image" });
+    let files = BTreeMap::from([("image".to_string(), webp())]);
+    let (policy, limits) = (AssetPolicy::default(), ImageLimits::default());
+    let load = || prepare_assets_injected(&template, &params, &policy, &limits, &files);
+    let ((store, diags), requests) = counting(0, load);
+    assert_eq!((store.is_empty(), diags.len(), requests), (false, 0, 1));
+
+    let ((store, diags), _) = counting(1, load);
+    assert!(store.is_empty());
+    let messages: Vec<_> = diags.iter().map(ToString::to_string).collect();
+    assert_eq!(
+        messages,
+        [
+            "warning[invalid_image_data] asset `image`: the decoded image (4000000 bytes) could not \
+          be allocated (at sections.body.items[0])"
+        ]
+    );
 }

@@ -13,14 +13,14 @@ use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code, DiagnosticCollecto
 mod walk;
 
 use super::assets::Assets;
-use super::load::{Loader, dynamic_denied};
+use super::load::{Answer, Loader, dynamic_denied};
 use super::{cell_asset_key, document_asset_key};
 use walk::{element_cell_images, tables};
 
 /// The most array elements looked at for an image, over all image columns
-/// and cell images of a template: an element that loads nothing does not
-/// count against the limit on loaded images. It is also the most
-/// `maxCellImages` can be (`limits.rs`).
+/// and cell images of a template: an element without an image, or with one
+/// that is refused before `check_decodes`, does not count against
+/// `maxCellImages`. It is also the most `maxCellImages` can be (`limits.rs`).
 pub(crate) const MAX_CHECKED_ELEMENTS: usize = 1_000_000;
 
 /// The shared load-fanout cap: rows × image columns (and repeat elements ×
@@ -28,19 +28,19 @@ pub(crate) const MAX_CHECKED_ELEMENTS: usize = 1_000_000;
 /// per-element asset load across tables AND repeat cells. Reaching the cap
 /// reports it and stops the whole walk, so it is reported at most once.
 struct Cap {
-    /// The most images loaded.
-    max_loaded: usize,
-    /// Images loaded.
-    loaded: usize,
+    /// The most images counted.
+    max_counted: usize,
+    /// Images inserted, or that their decoder refused when it was asked.
+    counted: usize,
     /// Elements looked at, whether or not they loaded an image.
     checked: usize,
 }
 
 impl Cap {
-    fn new(max_loaded: usize) -> Self {
+    fn new(max_counted: usize) -> Self {
         Self {
-            max_loaded,
-            loaded: 0,
+            max_counted,
+            counted: 0,
             checked: 0,
         }
     }
@@ -50,8 +50,8 @@ impl Cap {
     /// stops. The cap on the elements looked at is fixed, so the number in
     /// that warning is not the value of `maxCellImages`.
     fn take(&mut self, path: &str, diags: &mut DiagnosticCollector) -> bool {
-        let max = if self.loaded >= self.max_loaded {
-            self.max_loaded
+        let max = if self.counted >= self.max_counted {
+            self.max_counted
         } else if self.checked >= MAX_CHECKED_ELEMENTS {
             MAX_CHECKED_ELEMENTS
         } else {
@@ -67,7 +67,7 @@ impl Cap {
     }
 
     fn record(&mut self) {
-        self.loaded += 1;
+        self.counted += 1;
     }
 }
 
@@ -176,7 +176,8 @@ fn load_cell_image<'a>(
 
 /// Loads one asset per element of the array at `cell.array_key`
 /// (`dyn:<array>[<i>].<key>`) under the shared cap, which is checked
-/// before each element and counts it, and counts a successful insert.
+/// before each element and counts it, and counts an image that was inserted,
+/// or that its decoder refused in this call.
 /// Returns `true` once the cap is hit; `prepare_cell_assets` then loads no
 /// further cell asset. The caller must check the deny list before calling
 /// this function.
@@ -210,10 +211,10 @@ fn load_per_element<'a>(
     false
 }
 
-/// Loads one already-keyed element asset. Returns `true` on a successful
-/// insert (so the caller counts it against the cap); a duplicate key,
-/// missing/non-string value, or load failure loads nothing and returns
-/// `false` (uncounted, matching the pre-cap semantics).
+/// Loads one already-keyed element asset. Returns `true` when the image was
+/// inserted, or when its decoder refused it in this call (the caller counts it
+/// against the cap); a duplicate key, a missing/non-string value, a refusal
+/// without the decoder and one that was known load nothing and return `false`.
 fn load_element<'a>(
     key: &str,
     ident: Option<&str>,
@@ -229,9 +230,12 @@ fn load_element<'a>(
     let Some(raw) = value else {
         return false;
     };
-    let Some(kind) = loader.dynamic_value(ident, raw, path, diags) else {
-        return false;
-    };
-    assets.insert(key.to_string(), kind, path, diags);
-    true
+    match loader.dynamic_value(ident, raw, path, diags) {
+        Answer::Asset(kind) => {
+            assets.insert(key.to_string(), kind, path, diags);
+            true
+        }
+        Answer::RefusedByDecoder => true,
+        Answer::Refused => false,
+    }
 }

@@ -13,11 +13,16 @@ use std::rc::Rc;
 #[derive(Debug)]
 pub(crate) struct Refusal {
     pub(crate) error: ImageError,
+    /// Whether it is the answer of the decoder of the image's format.
+    pub(crate) by_decoder: bool,
 }
 
 impl From<ImageError> for Refusal {
     fn from(error: ImageError) -> Self {
-        Self { error }
+        Self {
+            error,
+            by_decoder: false,
+        }
     }
 }
 

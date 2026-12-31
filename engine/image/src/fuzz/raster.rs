@@ -11,9 +11,11 @@
 //! properties checked independently of the engine's own checks. The harness
 //! also repeats the engine's acceptance checks as regression checks (the
 //! sniffed format, a non-zero size within the pixel cap, a GIF first frame
-//! covering exactly its logical screen), and asserts that a `Bad` error
-//! message is at most `MAX_MESSAGE` characters with no control character
-//! and that the same input gives the same result twice.
+//! covering exactly its logical screen), and asserts that an accepted GIF or
+//! WebP decodes, that no accepted PNG or JPEG is refused by a size limit of
+//! its decoder, that a `Bad` error message is at most `MAX_MESSAGE` characters
+//! with no control character and that the same input gives the same result
+//! twice.
 
 use super::tree::assert_tree;
 use crate::error::ImageError;
@@ -40,6 +42,14 @@ const LONGEST_PREFIX: usize = 30;
 /// clipped to `MAX_INLINE_ECHO`, and the `…` that marks the clip.
 const MAX_MESSAGE: usize = LONGEST_PREFIX + MAX_INLINE_ECHO + 1;
 
+/// What `decode_raster` says of a PNG over the memory its decoder allows, and
+/// zune-jpeg of a side of a JPEG over its limit. Loading refuses both.
+const DECODER_LIMITS: [&str; 3] = [
+    "more memory than the PNG decoder allows",
+    "Image width",
+    "Image height",
+];
+
 /// Which branches one input ran, for the replay test's positive controls.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct RasterPaths {
@@ -53,7 +63,11 @@ pub struct RasterPaths {
     pub webp: bool,
     /// A raster was refused for exceeding the pixel cap.
     pub pixel_refused: bool,
-    /// A raster was accepted from its header but failed to decode.
+    /// A raster was refused for a limit of its decoder.
+    pub codec_refused: bool,
+    /// A JPEG was refused because its decoder reads another size.
+    pub other_size_refused: bool,
+    /// A PNG or a JPEG was accepted from its header but failed to decode.
     pub decode_failed: bool,
     /// A GIF was refused because its first frame is not its logical screen.
     pub gif_frame_refused: bool,
@@ -132,6 +146,10 @@ fn run(bytes: &[u8], limits: &ImageLimits) -> (Outcome, RasterPaths) {
         Err(err) => {
             assert_error(&err, limits.max_pixels());
             paths.pixel_refused = matches!(err, ImageError::TooManyPixels { .. });
+            paths.codec_refused = matches!(&err, ImageError::Bad(m)
+                if m.ends_with(" decoder reads") || m.ends_with(" decoder allows"));
+            paths.other_size_refused =
+                matches!(&err, ImageError::Bad(m) if m.contains("px, but the "));
             paths.gif_frame_refused =
                 matches!(&err, ImageError::Bad(m) if m.starts_with("gif first frame"));
             Outcome::Refused(format!("{err:?}"))
@@ -184,8 +202,9 @@ fn assert_accepted(bytes: &[u8], format: RasterFormat, (w, h): (u64, u64), max_p
 }
 
 /// Decodes an accepted raster and asserts the decoded image has the
-/// header's size and four bytes per pixel; a decode error is checked by
-/// [`assert_error`] (message length and control characters).
+/// header's size and four bytes per pixel; a decode error is of a PNG or a
+/// JPEG, is not one of [`DECODER_LIMITS`], and is checked by [`assert_error`]
+/// (message length and control characters).
 fn decode(
     bytes: &[u8],
     format: RasterFormat,
@@ -214,6 +233,15 @@ fn decode(
         }
         Err(err) => {
             assert_error(&err, u64::MAX);
+            let message = err.to_string();
+            assert!(
+                matches!(format, RasterFormat::Png | RasterFormat::Jpeg),
+                "an accepted {format:?} does not decode: {message}"
+            );
+            assert!(
+                !DECODER_LIMITS.iter().any(|limit| message.contains(limit)),
+                "an accepted {format:?} is over a limit of its decoder: {message}"
+            );
             paths.decode_failed = true;
             Err(format!("{err:?}"))
         }

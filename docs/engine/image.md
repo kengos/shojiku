@@ -75,6 +75,19 @@ not double-blend at their seams). Out-of-range or non-finite values warn
   (same size, placed at the top-left corner); a GIF whose first frame is
   smaller, larger or offset is refused (`invalid_image_asset`
   for a template `src:`, `invalid_image_data` for a params value).
+  - **What the decoders read**: a JPEG of at most 16,384 px on a side, a
+    GIF of at most 12,500,000 px, and a PNG each of whose rows, with its
+    color profile and text, is at most 64 MiB (a row alone: 16,777,216 px of
+    8-bit RGBA). No setting raises these. A larger image, one whose header is
+    damaged or says another size than its pixels, and a GIF or a WebP whose
+    first frame is damaged are refused with the same two codes. So is a WebP
+    that holds a lossy frame larger than its canvas, also when the frame is
+    not drawn or is in the metadata.
+  - **What is not read before the document is drawn**: the pixels of a PNG and
+    of a JPEG. A PNG damaged there is accepted, and the PDF or the preview is
+    then an error. A JPEG goes into the PDF as it is, so one that is damaged
+    there, or that has more than 100 scans, is in the PDF, but a preview of it
+    can be an error.
 - **SVG**: a deliberate subset parser (paths, basic shapes, groups,
   affine transforms, presentation attributes; node/depth caps). Text
   inside SVG is not rendered. Unsupported constructs warn
@@ -151,9 +164,13 @@ The host asset policy gates dynamic cell images by the image item's `id`.
 - SVG is a SUBSET parser; constructs outside it leave the shape unpainted
   (`svg_unsupported`).
 - Per-element cell images share a 1000-load cap across table columns and
-  `repeat`/`repeat_flow` cells, and at most 1,000,000 array elements are
-  looked at for one, whether or not they hold an image
-  (`cell_image_assets_capped`), and a
+  `repeat`/`repeat_flow` cells (`cell_image_assets_capped`). An image that
+  several rows name counts once for each. A PNG, JPEG, GIF or WebP whose size
+  could be read, but that its decoder then refuses, counts too, at most once
+  however many rows name it. A missing file, an image whose size cannot be
+  read, one over a size limit of the host, and a GIF whose first frame cannot
+  be found or does not fill its screen do not count. At most 1,000,000 array
+  elements are looked at for an image, whether or not they hold one. A
   params-bound image can be refused by the host's asset policy
   (`dynamic_image_denied`).
 
