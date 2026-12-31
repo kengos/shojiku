@@ -997,14 +997,31 @@ platform binaries.
   row does, "Top" where it used to say "Left". With an engine that does not
   list `style.fontWeight` or `style.fontStyle`, the weight or the style has no row.
   The lines of the grid stay on the Layout tab.
+- **The text of a whole table and its vertical text and line breaks in the Designer
+  have one row per setting too,** with the same names, × and ▲▼. The border stays a
+  picture. Bold, italic and the two alignments are lists; what is picked there is
+  written, also where the table has that value anyway, and × removes it. The line
+  height is new there. A font or a size that is not set is shown in gray. A font size
+  that is no length, 0, negative or over 1000 pt used to be written to the file; now
+  the field goes back to its last value. ▲▼ keep every decimal of the size and the
+  letter spacing. A setting the engine adds gets a row. The line that says which style
+  or document default a value comes from opens it. A setting in the file that has no
+  effect on a table, such as an opacity or an underline, used to be invisible; it now
+  shows its value, and × removes it. The corner radius is one of them: it had a field
+  below the picture of the border and in both border menus, which changed nothing, and
+  has none now. So is the fill, whose color could be changed there without effect;
+  "Remove the fill" is its ×. A closed "Border" section no longer names the corner
+  radius of a named style. With an engine that does not list `style.fontWeight` or
+  `style.fontStyle`, the weight or the style has no row. The rows for vertical text
+  and line breaks and the picture of the border also need `table.style`, as the others
+  do.
 - **A closed section of the Style tab in the Designer names every setting it has a
   row for.** A border type or a corner radius that has no effect on an ellipse, or a
   border type with an engine that lists `style.border` alone, was left out, and the
   section said "Not set". A value that is on or off is named as "On" or "Off", as in
   its row, no longer as `true` or `false`. The closed "Border" section of a table
-  now also names the corner radius, and the type and the color of its lines where
-  no width is set or the width is set by side; it names the radius and the type
-  only with an engine that has them, as the open section does. A setting without
+  now also names the type and the color of its lines where
+  no width is set or the width is set by side. A setting without
   effect that is an empty text says that its value can't be shown.
 - **A closed section in the Designer says what its rows say.** A closed section of a
   table names a switch that is off, "Continue on next page Off", the least height
@@ -1022,8 +1039,8 @@ platform binaries.
   place, the size and the spacing of an item, whose fields are made by hand, still show
   the text of the file.
 - **The size box of the Designer's toolbar, and the corner radius below the border
-  picture, check what you type.** The picture is in the border menu of the toolbar
-  and of the right-click menu, and in the settings of a table. A size that is no length, 0, negative
+  picture, check what you type.** The radius is there in the border menu of the toolbar
+  and of the right-click menu. A size that is no length, 0, negative
   or over 1000 pt, and a radius that is no length, negative or over 1,000,000 pt,
   used to be written to the file; now the field goes back to its last value. − of
   the size and ▼ of the radius bring a larger value in the file back into the range,
@@ -1033,7 +1050,7 @@ platform binaries.
   and a length row says why its ▲▼ are off over a value such as `2em` or `50%`.
 - **A closed section in the Designer says a negative letter spacing with its unit,**
   "Letter spacing -1pt" where it used to say "Letter spacing -1".
-- **An unreadable "Horizontal in vertical" of a text, a page number, a list, a
+- **An unreadable "Horizontal in vertical" of a text, a page number, a list, a table, a
   named style or the document defaults is shown like any other value the Designer
   cannot edit in a row:** a note says so, and × removes it. The choice "Invalid
   value" is gone from their lists.

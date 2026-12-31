@@ -143,7 +143,8 @@ style.
   never below 1 or past the catalog's largest, keeping the typed
   decimals through `panel/model.stepNumeral`; its `null` turns the button off);
   `formatContext(…)` — the toolbar's derived-value context built once
-  at the root; enum values drift-guarded against `STYLE_FIELDS`.
+  at the root; its `radius` is `undefined` for an item that takes no corner radius
+  (a table), and neither border menu then has a field for one; enum values drift-guarded against `STYLE_FIELDS`.
 - `toolbar/FormatToolbar.tsx` — the SHELL (+ `FormatToolbarProps`):
   resolves path → view → effective → `readToolbar`, renders NOTHING
   without a formattable target; holds the `StyleCaptureModal` state
@@ -509,7 +510,7 @@ style.
   - `text/spanRuns.ts` — the READ side: `spans` → runs, carrying the wire index
     and the five MARK values (`fontWeight`, `fontStyle`, `textDecoration`,
     `color`, and tate-chu-yoko — `textCombineUpright`, the one typesetting key
-    the engine honours per span — held as `typesettingModel.combineToken`'s
+    the engine honours per span — held as `textCombine.combineToken`'s
     TOKEN so an authored `{digits: N}` or unreadable shape compares equal to
     itself and is never rewritten; `combineOn` is "anything but unset/`none`"). The three METRICS are deliberately absent — the canvas editor is
     "deliberately NOT WYSIWYG", so painting one would make its line breaks a

@@ -382,8 +382,8 @@ read side, never the reverse.
   decoration tab + toolbar popover; keyed by path at each host so the pen
   resets on selection change. The SHELL only: pen state, the
   `style.border.sides` / `style.borderRadius` gates (no `radius` prop = no corner
-  field, for a host with a row for it), the all-sides/none
-  presets, and the ONE `applyAll` per action (one undo step). Its
+  field, for a host with a row for it and for a table, which draws none), the
+  all-sides/none presets, and the ONE `applyAll` per action (one undo step). Its
   clusters:
   - `panel/BorderDiagram.tsx` — the 96×64 paper diagram: per-edge SVG
     painting the effective line (real dash pattern, a second offset
@@ -606,7 +606,7 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   treats differently once an item holds spans (`shrink` / `ellipsis` — the item's one `textOverflow` value, where the
   catalog's `inertValues` of a text with spans lists it →
   `span_overflow_unsupported`; `hanging` where
-  `keyActs` says the key does nothing on a text with spans in this direction).
+  the key's `styleKeyCondition` does not hold for a text with spans in this direction).
 
 - `panel/spansModel.ts` — the READ side. `narrowSpans` degrades every hostile
   shape (non-array `spans`, a non-map entry, a non-string `text`/`url`, a
@@ -637,7 +637,7 @@ surface too, and the first mark converts it (`panel/spanConversion.ts`).
   fifth mark and is compared as a TOKEN (`combineOps`): an untouched
   `{digits: N}` or unreadable value is never rewritten; `all` is a scalar, a
   digits token a `{digits: N}` map (`putValue`), an unreadable token writes
-  nothing (`typesettingModel.combineWire`).
+  nothing (`textCombine.combineWire`).
 - `panel/spanOps.ts` — a run plan → ONE batch, and the ORDER is the whole
   subtlety: updates first (they address original indices), then removals
   DESCENDING, then inserts ASCENDING against a SIMULATED sequence. The
@@ -1066,9 +1066,7 @@ presence is not a text binding.
   value as a hidden description (not every screen reader reads a placeholder)
   and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say, `hasVisibleNote`
   whether one can see it. `panel/UnsetField.tsx` puts that note under a
-  hand-made field and describes the control with it; `panel/StyleSelect.tsx` is
-  the select over one style key (its unset row names the value, `unsetLabel`).
-  Both take the initial value from `engineDefault(key, type)`. Suite:
+  hand-made field and describes the control with it. Suite:
   `itemValueSources.test.tsx`, through the real panel.
 - **A field = a label layout + an input component that draws no label.** The
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
@@ -1077,7 +1075,7 @@ presence is not a text binding.
   its own button with `label`. All take
   `describedBy`, the id of the element that describes them (a `ui/PanelRow` group
   describes itself, so its controls leave it out). `StepperField`, `TextField`, `SelectField`,
-  `PanelColorRow`, `FieldPicker` and `FormatPicker` are those inputs with the
+  `FieldPicker` and `FormatPicker` are those inputs with the
   label above; the catalog-driven section puts the inputs in `ui/PanelRow`.
   `panel/labellessInputs.test.tsx`: what each input draws in each
   state.
@@ -1202,9 +1200,9 @@ presence is not a text binding.
   container fade only their own fill and border) and
   `paddingOffered(type, capabilities)` (the type has a `box` and not
   `ignoresPadding`, which rect and the marks have; with `box.padding`). `TEXT_INHERIT_TYPES`
-  (container) is the types whose text keys only reach what they hold. Plus `textHelpKey`/`openingSection`, and
-  `sectionHelpKey(id, type)`, the `?` of a section of `StyleSections` (the text of a
-  list and a container, a container's typesetting, the overflow of the type's key, the opacity's, that a check mark is painted in the border color, and where the
+  (container) is the types whose text keys only reach what they hold. Plus `openingSection`, and
+  `sectionHelpKey(id, type)`, the `?` of a section of the tab (the text of a
+  list, a container and a table, the typesetting of the last two, the overflow of the type's key, the opacity's, that a check mark is painted in the border color, and where the
   lines of manuscript paper are set), and `sectionHelp(t, id, type)`, its text.
   `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
   the twelve item types that have one (colour rows aside; of a table, its text
@@ -1239,15 +1237,14 @@ presence is not a text binding.
   (`cover`/`none`), `combinedDecorationOffered` (an underline and a
   strikethrough at once; the catalog section and the inline editor ask it) and `baselineOffered` (`alignItems: baseline`; that only a
   row offers it is `AlignRow`'s). The line styles are `borderStyleChoices.ts`, the
-  typesetting keys' options `typesettingOptions`.
+  tokens of `textCombineUpright` `textCombine.combineOptions`.
   `engineSupport.test.ts` spells out, for each item type, a text with spans, a
   span and an unknown type, what these functions and `styleSurfaces` /
-  `typesettingModel` / `spanConversion` offer with every capability, with none
+  `spanConversion` and the rows of the typesetting keys (`testkit/typesetting.ts`) offer with every capability, with none
   and with each one missing. It calls no table, so it holds whatever they read.
   `engineReads.test.tsx` replaces the catalog reads and checks that they follow.
-- `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
-  widths and letter spacing: `borderWidthBounds()`,
-  `letterSpacingBounds()`, and `capped(value, bounds)`; and the most a key
+- `panel/engineBounds.ts` (pure) — the range the key catalog gives stroke
+  widths, `borderWidthBounds()`, and `capped(value, bounds)`; and the most a key
   takes: `mostItems`, `mostEntries`, `mostCharacters` and `mostCells` (`Infinity` where the
   catalog states none). `engineLimits.test.tsx` changes one limit of the catalog
   at a time and types at it in every editor that holds a value to one.
@@ -1258,11 +1255,18 @@ presence is not a text binding.
 - `panel/typographyOps.ts` (pure) — what the size fields write:
   `sizeStepOp` (▲▼ of a table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
   or family).
-- `panel/styleTab.ts` (pure) — the decoration tab of every item but a table, before
+- `panel/styleTab.ts` (pure) — the decoration tab of an item, before
   it is drawn: `styleTab(i18n, props)` → the rows (`styleRows`), one section per style
   section of the surface (`sectionsFor`) that has a row or the picture of the border,
-  each with what it says while closed, and the fields in no section.
-- `panel/StyleSections.tsx` — draws `styleTab`: each section a `SchemaFields`, then
+  each with what it says while closed, and the fields in no section. Of a table that is
+  its own style, without the fill, and each key needs the capability of `style` on it too
+  (`tableKeyRows.tableStylePlace`), as the picture does (`pictureKeys`, the keys it edits,
+  which have no row).
+- `panel/StyleSectionBody.tsx` — what one section holds: the fill's row, the picture of the
+  border where the section has it, and the other rows, with where the focus goes after an ×
+  (`PanelSection.headingAt` names the heading). `StyleSections` and
+  `TableDecorationSections` draw it.
+- `panel/StyleSections.tsx` — draws `styleTab` of an item other than a table: each section, then
   the named styles, then `SchemaDisclosure` for a key in no section. The fill section of a
   border box (`hasBorderBox`) has the fill, `ItemBorder` (`borderEditorKeys` are its
   keys, so they get no row), then the corners. Of a char_grid the fill is alone
@@ -1286,57 +1290,26 @@ presence is not a text binding.
   named styles' section, for a type that takes `styleNames`.
 - `panel/ItemBorder.tsx` — `BorderEditor` under the word 「枠線」 over an item's own
   keys, or a frame's. The corners are a row beside it.
-- `panel/PanelColorRow.tsx` — label + swatch + words, value in / value out, for a
-  table's hand-made tab; its `ColorValue`, the swatch and words
-  alone, is also the catalog section's colour widget.
+- `panel/PanelColorRow.tsx` — `ColorValue`, a swatch and its words, value in / value out: the
+  catalog section's colour widget and `ruleInputs.SwatchRow`'s; `unreadColor`, a value
+  they cannot show.
 - `panel/styleCondition.ts` (pure) — `conditionHolds(condition, vertical)`: whether
   the direction of a text meets a key's catalog condition (`vertical: undefined`
   meets all), and `verticalIn(cascade)`, that direction: the cascade's
   `writingMode`, `undefined` where a layer this Designer does not know may give it.
-- `panel/typesettingModel.ts` (pure) — the six typesetting `Style` keys
-  (`writingMode`, `textOrientation`, `textCombineUpright`, `lineBreak`,
-  `textSpacingTrim`, `hangingPunctuation`) as data: which types take
-  which key, from the key catalog (text/page_number/table/container all six, a
-  list the vertical three; a char_grid only
-  `textCombineUpright`, while its own `writingMode` field is vertical; shapes
-  and media none), `keyActs(subject, key)` (whether the catalog's
-  `styleKeyCondition` holds in the direction the text runs; the section hides the
-  others), the
-  per-key and
-  per-option capability gates (the catalog's `styleKeyNeeds` for the item type,
-  with spans or without, and `valueNeeds` for an option; an option in the type's
-  `inertValues` is left out), the
-  `textCombineUpright` codec (`combineToken`: `{ digits: N }` ↔ `digitsN`;
+- `panel/textCombine.ts` (pure) — `textCombineUpright` as one token a select works in:
+  `combineOptions(capabilities)` (the tokens an engine takes, by the catalog's
+  `valueNeeds`), `combineToken` (`{ digits: N }` → `digitsN`;
   absent is unset, and any other PRESENT shape the engine cannot parse is
-  `UNREADABLE_COMBINE`, so the row stays visible and its 「not set」 row can
-  remove it) and `typesettingOp` (one
-  `putValue` per pick, so the map ↔ keyword switch is one op; `''` removes;
-  unchanged is `null`). `combineWire` is the codec's other direction (a
-  token → the wire value, `null` for the unset and the unreadable one), shared
-  with a fragment's marks (`spanWire`) and the catalog section's
-  `TextCombineUpright` editor.
-- `panel/TypesettingSection.tsx` — `typesettingParts(props, i18n)` → the
-  section's summary, `?` and body (or `null` when the type gets no key): one
-  inherited-select per key (`panel/StyleSelect.tsx`), ONE visibility predicate — a key shows
-  when the item authors it, or when it is offered and honoured in the mode the
-  item reads now (so the vertical-only pair while horizontal never hides an
-  authored value). It is the section of a table; the other types have rows. The
-  unreadable 縦中横 row's own label quotes the text of the unset row, which is
-  how to remove it. The host wraps it in its own `PanelSection`
-  (`table.typesetting`).
-- `panel/TextLookFields.tsx` — the letter spacing (stepper, `letterSpacingOp`) of a
-  table, gated by capability; `withAuthored` (`panel/choiceFields.tsx`) keeps a legal out-of-set authored value visible as
-  itself (the closed-control-over-open-vocabulary rule), which the
-  selects share. `letterSpacing` and the six typesetting keys are resolved through
-  the cascade as INHERITED keys (`toolbar/effective` asks the key catalog which keys
-  inherit; the defaults editor does not offer these).
-- `panel/textLookOps.ts` (pure) — `letterSpacingOp` (signed, units but no `%`,
-  inside `letterSpacingBounds()`, the key catalog's range),
-  `opacityPercent` (the 0..1 alpha as the percentage a field shows) and
-  `fractionFromPercent` (a typed percentage back), which the catalog section's
-  `percent` control uses, `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
-  shared with the catalog section's `TextDecoration` editor), and the ▲▼ op
-  of the letter spacing.
+  `UNREADABLE_COMBINE`) and `combineWire` (a
+  token → the wire value, `null` for the unset and the unreadable one). The catalog
+  section's `TextCombineUpright` editor and a fragment's marks (`spanWire`) use it. The
+  other typesetting keys are plain choices of the catalog; the rows of all six, on every
+  type that takes one, are `typesettingRows.test.tsx`'s.
+- `panel/textLookOps.ts` (pure) — `opacityPercent` (the 0..1 alpha as the percentage a
+  field shows) and `fractionFromPercent` (a typed percentage back), which the catalog section's
+  `percent` control uses, `steppedOpacity`, and `toggledDecoration` (one decoration
+  checkbox's next value, the catalog section's `TextDecoration` editor).
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
   `box.margin` as an all-sides number plus four verbatim sides (`readEdge` →
   none/uniform/perSide/other), and what a field authors: a leaf op on one side
@@ -1375,8 +1348,7 @@ presence is not a text binding.
   (`setRows`) that no part with words names, as the row says it
   (`valueWords.settingWord`). So a value with a row is never left out.
 - `panel/summaryPart.ts` (pure) — `SummaryPart`, the words of ONE key made from that
-  key's own value (`ownPart`), or words without a `key` for what no row says; and
-  `partsText`, parts as one line, for a section made by hand, which has no rows.
+  key's own value (`ownPart`), or words without a `key` for what no row says.
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
   (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
   number of points) and then the keys in no section. The ONLY surface that edits
@@ -1578,16 +1550,14 @@ presence is not a text binding.
     a closed summary (`itemSectionSummaries`). WHICH type gets which control is
     `styleSurfaces.ts`, read from the layout source. A **table** leaves it
     altogether: `StyleSection` routes it
-    to `TableDecorationSections` (the collapsible sections below). The fill is
-    still the exception there: the engine paints no `style.backgroundColor` on
-    a table (asserted in `engine/layout/tests/e2e/table/style.rs`), so the
-    swatch is withheld unless the document already carries one — in which case
-    it sits in the table-style section under the banner reporting it as
-    ineffective and offering to clear it (`IneffectiveFillBanner`, rendered with
-    or without `table.style`, so the section exists whenever a fill does),
-    rather than hiding a key the panel could then never remove. Each unset style field shows
+    to `TableDecorationSections` (the collapsible sections below). The engine
+    paints no `style.backgroundColor` on
+    a table (asserted in `engine/layout/tests/e2e/table/style.rs`), so the fill
+    has a row only while the document carries one, with its value, the sentence that
+    says where to shade rows instead, and the ×. It stands in the table-style section,
+    which exists whenever a fill does, with or without `table.style`. Each unset style field shows
     the value the item renders with IN the field and, under it, only the place in
-    the document that made it (`UnsetField` / `StyleSelect` above).
+    the document that made it.
 - `panel/TableColumnsSection.tsx` — the body of the 「Columns」 section for a
   selected table (no heading of its own): source rebinding via the array-group
   picker, then per-column label / ▲▼ reorder / delete / a plain-text kind
@@ -1777,21 +1747,22 @@ properties」 shape), not the flat tabs every other type gets:
   `pageMode` is `null`), 「Blanks」, 「Header groups」 (`table.headerGroups`).
 - `panel/TableDecorationSections.tsx` — the decoration tab, in the engine's
   layer order: 「Table style」 (open at first; `table.style`, or an ineffective
-  fill to show), 「文字（表全体）」/"Text (whole table)" (`panel/TableTextSection.tsx`, `table.style`-gated: the
-  band controls at the table's OWN `style.*` over `cascadeFor` — what every
-  cell inherits — minus the background and the vertical alignment, which the
-  engine ignores on a table's own style; summary `itemTextSummary`), the
-  typesetting section (`table.typesetting`, `TypesettingSection` — the six keys
-  every cell inherits), 「Border」 (`style.border`; the `BorderEditor` with `isTable`,
-  whose own `?` and table note serve the section, so its heading has none),
-  「Header row format」/「Body row format」 (`table.style`), 「Conditional
+  fill to show), then the sections of the table's own style from `styleTab`, as
+  `table.*` ids: 「文字（表全体）」/"Text (whole table)" and the
+  typesetting (what every cell inherits), 「Border」 (the `BorderEditor` with
+  `isTable` and without the corners, whose own `?` and table note serve the section, so
+  its heading has none), and an overflow or an opacity only while the document sets one, which
+  does nothing there. A section no key of which has an effect has no `?`. Then
+  「Header row format」/「Body row format」 (`TableBandSections.tsx`, `table.style`), 「Conditional
   formatting」 (`TableConditionsSection` in `RowConditions.tsx`, which owns its
-  own `PanelSection` and gate, `table.row.conditionalStyles`), 「Named styles」.
+  own `PanelSection` and gate, `table.row.conditionalStyles`), 「Named styles」, and
+  `SchemaDisclosure` for a key of the style in no section. The rows are
+  `tableStyleRows.test.tsx`'s.
   The flat tab's 「Style」 heading is not rendered for a table. The body band's
   `?` composes the 「Table style」 title key into its sentence (`{section}`)
   rather than retyping it.
 - `panel/tableContentSummaries.ts` / `panel/tableDecorationSummaries.ts` /
-  `panel/tableBorderSummary.ts` (the border's alone) (pure) —
+  `panel/tableBorderSummary.ts` (`borderParts`, what the picture of the border says) (pure) —
   the closed-section summaries, over the SAME read models the bodies render from,
   with ONE deliberate extra wire read (`borderWidthRaw`, below): lengths as `lengthText` (bare number → pt, else
   verbatim), parts joined by `panel.tableSection.sep`; bands report AUTHORED
@@ -1799,9 +1770,8 @@ properties」 shape), not the flat tabs every other type gets:
   number, default 0.5pt when unset) vs outer frame by the RAW wire FORM
   (`borderWidthRaw` — a per-side map is a frame even with four equal sides, which
   the parsed side map cannot tell; a hostile shape gets no words), then the line's type and
-  color where there is a line, and the corner radius; the type and the radius only
-  where the engine lists `style.borderStyle` and `style.borderRadius`, as
-  `BorderEditor` draws their fields.
+  color where there is a line; the type only where the picture edits it, and a key it
+  has no field for is named by its row. No picture, no words.
   `helpText` joins a section's `?` lines, dropping empty ones, so a control's line is passed only while that control is
   on screen (the column-sheet line: the host passed `onOpenColumnSheet`; row and
   header heights: `table.row.height`; keep-together: flow + capability; merge,
@@ -1812,7 +1782,7 @@ properties」 shape), not the flat tabs every other type gets:
   own (the border editor carries one).
 - `panel/tableClosedSections.ts` (pure) — what a table's sections with rows say
   while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`, each
-  `closedSummary` over `keyRowList` and `minHeightRow`, with the parts of the
+  `closedSummary` over `keyRowList`, `minHeightRow` and `tableFillRow`, with the parts of the
   first two modules above. A switch that is off, and a key the engine or the place of the table
   does not take, has no words there, so it is named as its row is.
 
@@ -1856,6 +1826,9 @@ columns, over a pure read model and a pure op module:
   The keys the engine has added since stand in "More settings" and are in none
   of these. `minHeightRow` is the one answer to whether the `row.minHeight` row
   of fixed rows stands (rows fixed, and `table.row.height`), and what it is.
+  `tableFillRow` is the row of the table's own fill (`TABLE_FILL`), with a sentence of its
+  own where the table styles are there (`table.style`), and
+  `tableStylePlace` where the rows of its other style keys are.
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
   FIXED heights, but `row.minHeight` and `header.height` shipped in the same
@@ -1894,7 +1867,7 @@ conditional rules the next section owns).
   properties — alignment, fill, colour, weight, family, size, italic, vertical
   alignment — out of whatever sits at `<owner>.style`, the table's own `style` too;
   a bare numeric size reads as its numeral; a non-map band or style degrades to
-  unset) and `readTableStyle` → `{header, row, zebra, ineffectiveFill,
+  unset) and `readTableStyle` → `{header, row, zebra,
   hiddenHeader}` (`hiddenHeader` reads `=== true`, so a document putting
   `"true"`/`1`/`{}` there cannot light the control up). Colours
   are reported VERBATIM — the render site decides what may become CSS.
@@ -1903,7 +1876,7 @@ conditional rules the next section owns).
   `row.alternateStyle.*`, over `plainTextOp` so "empty clears" has one home),
   `zebraToggleOp` (takes the CURRENT value, not a desired on/off — the
   checkbox's state is derived from that value, so a boolean would create a
-  can't-happen leg; it is therefore total) and `clearIneffectiveFillOp`. Removing
+  can't-happen leg; it is therefore total). Removing
   the last band property prunes the emptied maps, so a band edited and cleared
   round-trips byte-identical (pinned over a real `Editor`).
 - `panel/tableStylePresets.ts` — Excel's table-style gallery as six looks over
@@ -1916,8 +1889,7 @@ conditional rules the next section owns).
   `Record` lookup would answer `constructor` with an inherited function.
 - `panel/TableStyleSection.tsx` — the 「Table style」 body over a
   `TableStyleContext {path, controller, capabilities, floor, fontFamilies}` of
-  its OWN rather than `ItemPanelProps`: `IneffectiveFillBanner` (its own export,
-  since it renders whether or not `table.style` is declared) and `TableStyleBody`
+  its OWN rather than `ItemPanelProps`: `TableStyleBody`
   (miniature, gallery, the zebra switch with — only while banded — the stripe
   colour swatch at `row.alternateStyle.backgroundColor`, the row of the header's
   `visuallyHidden`).
@@ -1966,15 +1938,14 @@ conditional rules the next section owns).
   format-toolbar order: family + size (`panel/BandTypeFields.tsx`), bold, italic,
   text colour, background, horizontal alignment, vertical alignment — rendered
   for the header band, the body band, one column's cells (`ColumnForm`), one
-  row-condition rule, one header group and the table's own 「文字（表全体）」 section: the
+  row-condition rule and one header group: the
   same `Style` properties, only the caller's key path differs (`{ctx, path,
   keys}`). The HOST decides what the set includes through one `BandFieldsHost
-  {fontFamilies, verticalAlign, fill}` bundle: vertical alignment only where it
+  {fontFamilies, verticalAlign, typography}` bundle: vertical alignment only where it
   reaches the page (header band, a column and a group behind
-  `TABLE_VALIGN_CAPABILITY`; the body band, a rule and the table's own section
+  `TABLE_VALIGN_CAPABILITY`; the body band and a rule
   behind `TABLE_BODY_VALIGN_CAPABILITY` = `table.style.verticalAlign`;
-  `headerValignOffered` / `bodyValignOffered`) and no background on the table's
-  own style. A cell's vertical alignment falls back through the row band to the
+  `headerValignOffered` / `bodyValignOffered`). A cell's vertical alignment falls back through the row band to the
   table by the catalog's list, so a column over a `top` band shows `top` and
   re-picking `middle` authors it. The
   shared parts — `AlignSegment`, `VAlignSegment` (unset = `middle`, via
@@ -1990,9 +1961,9 @@ conditional rules the next section owns).
   part of the name — a name is re-read on every visit). A value the ENGINE
   starts at gets no line: the control shows it, the header band's `#ededed`
   included, whose swatch has the colour in words beside it
-  (`ruleInputs.tsx`'s `SwatchRow` over `ColorValue`). SIX hosts render it: the header band, the body band, a column's
-  cells (`ColumnForm`), one row-condition rule (`RuleControls`), one header group
-  (`GroupStyleFields`) and the table (`TableTextSection`). The column sheet's
+  (`ruleInputs.tsx`'s `SwatchRow` over `ColorValue`). FIVE hosts render it: the header band, the body band, a column's
+  cells (`ColumnForm`), one row-condition rule (`RuleControls`) and one header group
+  (`GroupStyleFields`). The column sheet's
   per-column row (`TableColumnCells`) takes `AlignSegment` alone from
   `bandFieldParts`.
 - `panel/AdvancedStyles.tsx` — the 「名前付きスタイル」 disclosure under a band /
@@ -2589,18 +2560,19 @@ the page (live).
   with `editable: false`. `special` = the keys another part of the panel edits,
   never listed. `styleFields` and `KeyRows` ask it.
 - `schema/styleFields.ts` (pure) — `styleFields({ surface, own, capabilities,
-  vertical, special })`: `offeredFields` for a place a style is written in. Every
+  vertical, special, needs })`: `offeredFields` for a place a style is written in; `needs`,
+  the capabilities the place itself needs, are asked of each key too. Every
   `Style` key goes in, except one that is unset and whose `condition` the text
   direction does not meet (`conditionHolds`; `vertical: undefined` meets all); not
   offered are the ones the place does not take. A line's style is a shape of its
   own that can hold no other key, so only the keys of that shape go in there.
-- `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
+- `schema/styleRows.ts` — `styleRows(t, props, { part, special, needs })` → what the rows
   of one place's style are drawn from: `surface`, `cascade`, `fields`
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
   the circle around a text. The direction that decides which keys act is
   `verticalIn`'s, and of a char_grid `charGridVertical`'s; `context.wording` then names
   the alignment of its vertical lines. The host lays the rows out and applies the edits:
-  `StyleSections`, `FrameStyleFields` and `TextMarkRows`.
+  `styleTab`, `tableFillRow`, `FrameStyleFields` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
   part of one, such as its `box`, of a band, of the body or of the page: `ownEditorKeys(shape)`, the keys an editor made for them edits,
   and `sectionKeys(shape)`, the rows of each section in order. A key is in one of
@@ -2775,6 +2747,7 @@ the page (live).
   `panel/textRows.test.tsx` that of a text, a page number and a list,
   `panel/boxRows.test.tsx` that of a container and the form of the three frames,
   `panel/paperRows.test.tsx` that of manuscript paper,
+  `panel/tableStyleRows.test.tsx` that of a table,
   `panel/closedSections.test.tsx` what a closed section says of each value in it,
   `panel/closedAgainstRows.test.tsx` that it names each value as its row does
   (every key, a list of values, more of them by the kind of the key, and four engines on
