@@ -1273,7 +1273,8 @@ presence is not a text binding.
   with `MarkVerticalNote`.
 - `panel/styleSectionSummary.ts` (pure) — what such a section says while closed:
   `closedSummary` over its rows and over the words it has for some of the keys
-  (`itemSectionSummaries.ts`: `textParts`, `choiceParts`, `opacityPart`). Those words
+  (`itemSectionSummaries.ts`: `textParts`, `decorationPart`, `opacityPart`; a choice
+  in the word its row has, `keyWords.valueWords`). Those words
   are made from a value that a control of the key could show; any other value is
   named as its row names it ("Color red" for a `red` that has no effect, not "Text
   red"). Words of no row: "Border on", where the picture of the border is, and for the

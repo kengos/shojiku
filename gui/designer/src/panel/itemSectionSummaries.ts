@@ -12,23 +12,18 @@ import { bandTextParts } from './tableDecorationSummaries';
 import type { BandView } from './tableStyleModel';
 import { opacityPercent } from './textLookOps';
 
-/** The choices set among `keys`, in the reader's words. `own` answers the item's own
- * value of a key, `''` for none. */
-export function choiceParts(
-  { t }: SummaryI18n,
-  keys: readonly string[],
-  own: (key: string) => string,
-): readonly SummaryPart[] {
-  return keys.map((key) => ownPart(key, own(key), (value) => styleOptionLabel(t, key, value)));
-}
-
-/** `choiceParts` in one line, for the table's section, which has no rows. */
+/** The choices set among `keys`, in the reader's words, for the table's section, which
+ * has no rows. `own` answers the item's own value of a key, `''` for none. */
 export function choicesSummary(
   i18n: SummaryI18n,
   keys: readonly string[],
   own: (key: string) => string,
 ): string {
-  return partsText(i18n, choiceParts(i18n, keys, own));
+  const words = (key: string) => (value: string) => styleOptionLabel(i18n.t, key, value);
+  return partsText(
+    i18n,
+    keys.map((key) => ownPart(key, own(key), words(key))),
+  );
 }
 
 /** The words of a fill of one colour. */
@@ -42,48 +37,39 @@ export function opacityPart(own: string): SummaryPart {
 }
 
 /** The lines a decoration draws, or that it draws none. */
-function decorationWords({ t }: SummaryI18n, value: string): readonly string[] {
-  if (value === 'none') {
-    return [labelled(t('panel.field.textDecoration'), t('panel.tableSection.none'))];
-  }
-  const decoration = decorationOf(value);
-  return [
-    hasUnderline(decoration) ? t('flow.underline') : '',
-    hasLineThrough(decoration) ? t('flow.lineThrough') : '',
-  ];
+export function decorationPart(i18n: SummaryI18n, own: string): SummaryPart {
+  const { t } = i18n;
+  return ownPart('textDecoration', own, (value) => {
+    if (value === 'none') {
+      return labelled(t('panel.field.textDecoration'), t('panel.tableSection.none'));
+    }
+    const decoration = decorationOf(value);
+    return joinParts(i18n, [
+      hasUnderline(decoration) ? t('flow.underline') : '',
+      hasLineThrough(decoration) ? t('flow.lineThrough') : '',
+    ]);
+  });
 }
 
-function spacingPart(i18n: SummaryI18n, own: string): SummaryPart {
-  return ownPart('letterSpacing', own, (value) =>
-    labelled(i18n.t('panel.field.letterSpacing'), lengthText(value)),
-  );
-}
-
-/** The text section: the parts of a table's text (face, size, weight, colour,
- * alignment, vertical alignment) plus letter spacing and the decoration lines.
- * `wording` has the words for the alignment, where the place has its own. */
+/** The parts of a text: those of a table's bands (face, size, weight, colour,
+ * alignment, vertical alignment where `verticalAlign`) and letter spacing. `wording`
+ * has the words for the alignment, where the place has its own. */
 export function textParts(
   i18n: SummaryI18n,
   band: BandView,
   letterSpacing: string,
-  textDecoration: string,
+  verticalAlign: boolean,
   wording?: Wording,
 ): readonly SummaryPart[] {
   return [
-    ...bandTextParts(i18n, band, true, wording),
-    spacingPart(i18n, letterSpacing),
-    { key: 'textDecoration', words: joinParts(i18n, decorationWords(i18n, textDecoration)) },
+    ...bandTextParts(i18n, band, verticalAlign, wording),
+    ownPart('letterSpacing', letterSpacing, (value) =>
+      labelled(i18n.t('panel.field.letterSpacing'), lengthText(value)),
+    ),
   ];
 }
 
-/** The same in one line for the table's own text section, which has no rows and takes
- * no decoration line: the vertical alignment when the host offers it. */
-export function itemTextSummary(
-  i18n: SummaryI18n,
-  band: BandView,
-  letterSpacing: string,
-  verticalAlign: boolean,
-): string {
-  const parts = bandTextParts(i18n, band, verticalAlign);
-  return partsText(i18n, [...parts, spacingPart(i18n, letterSpacing)]);
+/** `textParts` in one line, for the table's own text section, which has no rows. */
+export function itemTextSummary(...text: Parameters<typeof textParts>): string {
+  return partsText(text[0], textParts(...text));
 }

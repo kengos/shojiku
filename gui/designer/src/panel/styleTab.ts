@@ -41,7 +41,7 @@ export function styleTab(
   const { cascade, values, context } = rows;
   const specs = sectionsFor(rows.surface);
   const { sections, rest } = sectionsOf(rows.fields, specs);
-  const drawn = specs.flatMap(({ id, titleKey, keys }) => {
+  const drawn = specs.flatMap(({ id, titleKey }) => {
     const fields = sections.find((section) => section.id === id)?.fields ?? [];
     const pictured = id === 'fill' && picture.length > 0;
     if (fields.length === 0 && !pictured) {
@@ -57,7 +57,6 @@ export function styleTab(
         value: (key) => effectiveValueIn(cascade, key),
       },
       id,
-      keys,
     );
     return [{ id, titleKey, fields, pictured, summary }];
   });

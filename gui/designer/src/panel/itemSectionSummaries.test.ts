@@ -1,7 +1,7 @@
 // Tests for itemSectionSummaries.ts — the words of the closed decoration sections.
 
 import { describe, expect, it } from 'vitest';
-import { choicesSummary, itemTextSummary, textParts } from './itemSectionSummaries';
+import { choicesSummary, decorationPart, itemTextSummary, textParts } from './itemSectionSummaries';
 import { readBand } from './tableStyleModel';
 
 const i18n = {
@@ -34,16 +34,18 @@ describe('item text summaries', () => {
   const BAND = readBand({ style: { verticalAlign: 'middle' } });
 
   it('gives each key of the text its words', () => {
-    const words = (decoration: string) =>
-      textParts(i18n, BAND, '2', decoration).filter((part) => part.words !== '');
-    const both = ['flow.underline', 'flow.lineThrough'].join('panel.tableSection.sep');
-    expect(words('underline line_through')).toEqual([
+    expect(textParts(i18n, BAND, '2', true).filter(({ words }) => words !== '')).toEqual([
       { key: 'verticalAlign', words: 'style.value.verticalAlign.middle' },
       { key: 'letterSpacing', words: 'panel.field.letterSpacing 2pt' },
-      { key: 'textDecoration', words: both },
     ]);
-    expect(words('none')[2].words).toBe('panel.field.textDecoration panel.tableSection.none');
-    expect(words('').map(({ key }) => key)).toEqual(['verticalAlign', 'letterSpacing']);
+  });
+
+  it('names the lines a decoration draws, or says that it is none', () => {
+    const words = (decoration: string) => decorationPart(i18n, decoration).words;
+    const both = ['flow.underline', 'flow.lineThrough'].join('panel.tableSection.sep');
+    expect(words('underline line_through')).toBe(both);
+    expect(words('none')).toBe('panel.field.textDecoration panel.tableSection.none');
+    expect(words('')).toBe('');
   });
 
   it('joins those of a table, its vertical alignment where the engine has one, else not set', () => {

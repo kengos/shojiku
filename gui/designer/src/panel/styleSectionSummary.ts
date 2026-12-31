@@ -8,8 +8,9 @@ import type { EffectiveValue } from '../toolbar/effective';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { borderEditorKeys, hasBorderBox } from './borderTypes';
 import { closedSummary } from './closedSummary';
-import { choiceParts, fillWords, opacityPart, textParts } from './itemSectionSummaries';
+import { decorationPart, fillWords, opacityPart, textParts } from './itemSectionSummaries';
 import type { KeyRowList } from './schema/keyRowList';
+import { valueWords } from './schema/keyWords';
 import { setRows } from './schema/SchemaFields';
 import type { StyleSectionId } from './schema/styleSections';
 import { sourceText } from './sourceName';
@@ -35,21 +36,20 @@ interface OwnValues extends SummarisedItem {
   readonly shown: Readonly<Record<string, unknown>>;
   /** One of them as text, `''` for none. */
   readonly own: (key: string) => string;
+  /** Each of them in the words its row has for a value, by key. */
+  readonly said: ReadonlyMap<string, string>;
 }
 
-function ownValues(item: SummarisedItem): OwnValues {
+function ownValues({ t }: SummaryI18n, item: SummarisedItem): OwnValues {
   const { fields, values, context } = item.rows;
   const editable = fields.map((field) => ({ ...field, editable: true }));
-  const shown = Object.fromEntries(
-    setRows(editable, values, context).flatMap(({ field, widget, value }) =>
-      widget === undefined ? [] : [[field.key, value]],
-    ),
+  const held = setRows(editable, values, context).filter(({ widget }) => widget !== undefined);
+  const shown = Object.fromEntries(held.map(({ field, value }) => [field.key, value]));
+  const own = (key: string) => (Object.hasOwn(shown, key) ? item.value(key).own : '');
+  const said = held.map(
+    ({ field }) => [field.key, valueWords(t, context, field, own(field.key))] as const,
   );
-  return {
-    ...item,
-    shown,
-    own: (key) => (Object.hasOwn(shown, key) ? item.value(key).own : ''),
-  };
+  return { ...item, shown, own, said: new Map(said) };
 }
 
 /** The words of `key`, a named style's value included: that one is not the item's
@@ -100,22 +100,20 @@ function boxParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
   ];
 }
 
-function partsOf(
-  i18n: SummaryI18n,
-  item: OwnValues,
-  id: StyleSectionId,
-  keys: readonly string[],
-): readonly SummaryPart[] {
-  const { type, rows, shown, own } = item;
+function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readonly SummaryPart[] {
+  const { type, rows, shown, own, said } = item;
   switch (id) {
     case 'text':
-      return textParts(
-        i18n,
-        readBand({ style: shown }),
-        own('letterSpacing'),
-        own('textDecoration'),
-        rows.context.wording,
-      );
+      return [
+        ...textParts(
+          i18n,
+          readBand({ style: shown }),
+          own('letterSpacing'),
+          true,
+          rows.context.wording,
+        ),
+        decorationPart(i18n, own('textDecoration')),
+      ];
     case 'fill':
       if (type === 'line') {
         return lineParts(item);
@@ -127,16 +125,15 @@ function partsOf(
       return [opacityPart(own('opacity'))];
     case 'typesetting':
     case 'overflow':
-      return choiceParts(i18n, keys, own);
+      // Choices, whose word alone says which key it is of.
+      return Array.from(said, ([key, words]) => ({ key, words }));
   }
 }
 
-/** `keys` are the section's, in display order. */
 export function styleSectionSummary(
   i18n: SummaryI18n,
   item: SummarisedItem,
   id: StyleSectionId,
-  keys: readonly string[],
 ): string {
-  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(item), id, keys));
+  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(i18n, item), id));
 }
