@@ -196,6 +196,17 @@ describe('PageSetup — the size list offers each size exactly once', () => {
     expect(new Set(values).size).toBe(values.length);
   });
 
+  it('has no heading without a size under it', () => {
+    // Both sizes an older engine has are among those en-US prefers.
+    const { container } = draw(
+      <PageSetup controller={makeController(undefined)} capabilities={[]} />,
+      'en-US',
+    );
+    expect(sizeOptions(container)).toEqual(['Letter', 'A4', 'custom']);
+    expect(container.querySelector('optgroup[label="Common sizes"]')).not.toBeNull();
+    expect(container.querySelector('optgroup[label="Other sizes"]')).toBeNull();
+  });
+
   it('offers a single ungrouped list for a locale with no preferred sizes', () => {
     const { container } = draw(<PageSetup controller={makeController(undefined)} />, 'zz');
     expect(container.querySelector('optgroup[label="Common sizes"]')).toBeNull();

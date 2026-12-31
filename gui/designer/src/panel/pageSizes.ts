@@ -44,7 +44,7 @@ export const PAGE_SIZES: readonly NamedSize[] = [
   { name: 'Tabloid', w: 792, h: 1224, unit: 'in' },
 ];
 
-/** The engine size spellings, in the table's order (the "all sizes" group). */
+/** The named sizes this table knows, in its order. */
 export const PAGE_SIZE_NAMES: readonly string[] = PAGE_SIZES.map((size) => size.name);
 
 /** The `size` select's sentinel value for switching to a custom `{ w, h }`.

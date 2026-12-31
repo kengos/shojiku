@@ -24,7 +24,8 @@ import { Field } from './fields';
 import { MarginEditor } from './MarginEditor';
 import { orientedDimensions, readPageView } from './pageSetupModel';
 import { selectSizeOp } from './pageSetupOps';
-import { CUSTOM, PAGE_SIZE_NAMES } from './pageSizes';
+import { pageSizeChoices } from './pageSizeChoices';
+import { CUSTOM } from './pageSizes';
 import { KeyRows } from './schema/KeyRows';
 import { firstControl } from './schema/rowFocus';
 
@@ -37,22 +38,36 @@ export interface PageSetupProps {
   readonly capabilities?: readonly string[];
 }
 
+function SizeOption({ name }: { readonly name: string }) {
+  return <option value={name}>{name}</option>;
+}
+
+/** The sizes under one heading of the select; no heading without a size. */
+function SizeGroup({
+  label,
+  names,
+}: {
+  readonly label: string;
+  readonly names: readonly string[];
+}) {
+  return names.length === 0 ? null : (
+    <optgroup label={label}>
+      {names.map((name) => (
+        <SizeOption key={name} name={name} />
+      ))}
+    </optgroup>
+  );
+}
+
 export function PageSetup({ controller, titled = true, capabilities }: PageSetupProps) {
   const { t, locale } = useI18n();
   const view = readPageView(controller.read('page'));
 
-  const localeSizes = localeInfo(locale)?.pageSizes ?? [];
-  // The second group is the sizes the locale group does NOT already offer. The
-  // two groups used to overlap — a en-US user saw `Letter` twice, once under
-  // each heading, with nothing to tell the two entries apart — and a duplicated
-  // option is a worse answer to "which one do I pick" than a shorter list.
-  const otherSizes = PAGE_SIZE_NAMES.filter((name) => !localeSizes.includes(name));
-  // A loaded template can carry a size the GUI does not know (an invalid
-  // hand-authored value the engine reports separately); surface it as its own
-  // option so the controlled select always has a matching value to show.
-  const unknownNamed =
-    view.mode === 'named' && !PAGE_SIZE_NAMES.includes(view.sizeName) ? view.sizeName : null;
-
+  const sizes = pageSizeChoices(
+    capabilities,
+    localeInfo(locale)?.pageSizes ?? [],
+    view.mode === 'named' ? view.sizeName : null,
+  );
   const dimensions = orientedDimensions(view);
   const root = useRef<HTMLDivElement>(null);
   const rows = {
@@ -75,23 +90,9 @@ export function PageSetup({ controller, titled = true, capabilities }: PageSetup
             value={view.sizeName}
             onChange={(event) => controller.applyAll(selectSizeOp(view, event.currentTarget.value))}
           >
-            {unknownNamed !== null ? <option value={unknownNamed}>{unknownNamed}</option> : null}
-            {localeSizes.length > 0 ? (
-              <optgroup label={t('pageSetup.localeSizes')}>
-                {localeSizes.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </optgroup>
-            ) : null}
-            <optgroup label={t('pageSetup.otherSizes')}>
-              {otherSizes.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </optgroup>
+            {sizes.unoffered === null ? null : <SizeOption name={sizes.unoffered} />}
+            <SizeGroup label={t('pageSetup.localeSizes')} names={sizes.preferred} />
+            <SizeGroup label={t('pageSetup.otherSizes')} names={sizes.others} />
             <option value={CUSTOM}>{t('pageSetup.custom')}</option>
           </select>
         </Field>
