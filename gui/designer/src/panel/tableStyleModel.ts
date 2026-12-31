@@ -14,6 +14,7 @@
 // reach an inline style is `isHexColor`'s decision at the render site.
 
 import { record } from '../wire/record';
+import { display } from './itemView';
 
 /** The properties a band editor owns. Module-local: it exists to derive the
  * type, and nothing outside needs the list itself. */
@@ -62,8 +63,8 @@ function text(value: unknown): string {
 }
 
 /** One band's properties out of whatever sits at `<owner>.style` (the table's
- * own `style` too, read as `readBand(table)`). A size is shown as authored, a
- * bare number as its numeral. */
+ * own `style` too, read as `readBand(table)`). A size and a font
+ * family can be a bare number. */
 export function readBand(owner: unknown): BandView {
   const style = record(record(owner)?.style);
   if (style === undefined) {
@@ -74,8 +75,8 @@ export function readBand(owner: unknown): BandView {
     backgroundColor: text(style.backgroundColor),
     color: text(style.color),
     fontWeight: text(style.fontWeight),
-    fontFamily: text(style.fontFamily),
-    fontSize: typeof style.fontSize === 'number' ? String(style.fontSize) : text(style.fontSize),
+    fontFamily: display(style.fontFamily),
+    fontSize: display(style.fontSize),
     fontStyle: text(style.fontStyle),
     verticalAlign: text(style.verticalAlign),
   };

@@ -37,11 +37,8 @@ import {
 } from './typesettingModel';
 
 /** The section's `?`: only where it styles something other than the item's own
- * text — a container's reach its children, a table's every cell. */
+ * text — a table's reach every cell. */
 function helpKey(type: string): string | undefined {
-  if (type === 'container') {
-    return 'panel.itemSection.typesetting.inheritHelp';
-  }
   return type === 'table' ? 'panel.itemSection.typesetting.tableHelp' : undefined;
 }
 

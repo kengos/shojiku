@@ -93,8 +93,9 @@ export function choiceWord(t: Translate, shape: string, key: string, value: stri
 }
 
 /** What a summary says of a key that is set: a choice in its word; any other value
- * after the key's label, a length with its unit and a boolean as `true` or `false`;
- * and the label alone for a value that is no scalar. */
+ * after the key's label, a length with its unit, a boolean as on or off and a word
+ * of a choice (a border type) in the panel's own; and the label alone for a value
+ * that is no scalar. */
 export function settingWord(
   t: Translate,
   shape: string,
@@ -105,9 +106,12 @@ export function settingWord(
     return choiceWord(t, shape, key, value);
   }
   const label = fieldLabel(t, shape, key);
-  const text = typeof value === 'boolean' ? String(value) : scalarText(value);
+  const text =
+    typeof value === 'boolean'
+      ? t(value ? 'panel.schema.on' : 'panel.schema.off')
+      : scalarText(value);
   if (text === null) {
     return label;
   }
-  return `${label} ${spec.kind === 'length' ? lengthText(text) : text}`;
+  return `${label} ${spec.kind === 'length' ? lengthText(text) : choiceWord(t, shape, key, text)}`;
 }

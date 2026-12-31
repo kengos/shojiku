@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FieldOtherTools } from '../data/OtherToolsSection';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-import { EMPTY_CASCADE } from '../testkit/cascade';
 import { itemDocument } from '../testkit/entryTable/entry';
 import { fakeProbe } from '../testkit/formatCatalog';
 import { AlignControl } from '../toolbar/AlignControl';
@@ -26,7 +25,6 @@ import { JustifySelect } from './JustifySelect';
 import { LinePointsEditor } from './LinePointsEditor';
 import type { ContainerLayout } from './layoutModel';
 import { readLinePoints } from './linePoints';
-import { OverflowField } from './OverflowFields';
 import { PropertyPanel } from './PropertyPanel';
 import { RepeatSection } from './RepeatSection';
 import { KeyRows } from './schema/KeyRows';
@@ -74,9 +72,15 @@ const itemProps = (type: string, node: object) =>
     gridStep: 0,
   }) as unknown as ItemPanelProps;
 
-/** The panel over a document of one text. */
-function TextPanel({ capabilities }: { readonly capabilities?: readonly string[] }) {
-  const editor = useEditor(itemDocument('{ type: text, text: a }'));
+/** The panel over a document of one item, a text without another. */
+function PanelOver({
+  capabilities,
+  item = '{ type: text, text: a }',
+}: {
+  readonly capabilities?: readonly string[];
+  readonly item?: string;
+}) {
+  const editor = useEditor(itemDocument(item));
   return <PropertyPanel controller={editor} path={P} capabilities={capabilities} />;
 }
 
@@ -174,13 +178,13 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'the vertical alignment of a text',
-    () => <TextPanel />,
+    () => <PanelOver />,
     styleRow('Text', 'Vertical alignment'),
     ['Top (not set)', 'Top', 'Middle', 'Bottom'],
   ],
   [
     'what a text does past its box',
-    () => <TextPanel />,
+    () => <PanelOver />,
     styleRow('Overflow', 'Text overflow'),
     [
       'Let it stick out (not set)',
@@ -192,14 +196,14 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'what a text does past its box, before clip',
-    () => <TextPanel capabilities={['style.textOverflow']} />,
+    () => <PanelOver capabilities={['style.textOverflow']} />,
     styleRow('Overflow', 'Text overflow'),
     ['Let it stick out (not set)', 'Let it stick out', 'Shrink to fit', 'Shorten with "…"'],
   ],
   [
     'what a box does past its edge',
-    () => <OverflowField path={P} controller={controller({})} ctx={EMPTY_CASCADE} />,
-    select('Content overflow'),
+    () => <PanelOver item="{ type: container, items: [] }" />,
+    styleRow('Overflow', 'Content overflow'),
     ['Let it stick out (not set)', 'Let it stick out', 'Cut off at the edge'],
   ],
   [

@@ -132,7 +132,7 @@ describe('a border style', () => {
     release.root = { borderStyle: 'dashed' };
     const i18n = { t: (key: string) => key, locale: 'en' } as Parameters<typeof borderSummary>[0];
     const named = (borderStyle: string) =>
-      borderSummary(i18n, border({ borderWidth: 1, borderStyle }), 1);
+      borderSummary(i18n, border({ borderWidth: 1, borderStyle }), 1, '', undefined);
     expect(named('dashed')).toBe('panel.tableSection.border.grid');
     expect(named('solid')).not.toBe('panel.tableSection.border.grid');
   });
@@ -179,6 +179,12 @@ describe('a value an item type starts at on its own', () => {
     }
     open(LINE, 'Style');
     expect(stated()).toEqual(['3', 'Dashed (not set)', '30']);
+  });
+
+  it('is what the empty letter spacing of a table states', () => {
+    releaseCatalog(itemShape('table'), OVERRIDES, { letterSpacing: 2 });
+    open('{ type: table, data: { key: rows }, columns: [{ key: a, header: A }] }', 'Style');
+    expect(placeholder('Letter spacing')).toBe('2');
   });
 
   it.each([

@@ -11,8 +11,9 @@ import { formatList } from '../i18n/format';
 import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { readRecord, record } from '../wire/record';
 import { allEqual } from './borderSides';
-import type { BorderView } from './borderTypes';
+import { type BorderView, borderEditorKeys } from './borderTypes';
 import { engineDefault } from './engineDefaults';
+import { hasCapability } from './itemPanelProps';
 import { styleOptionLabel } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
@@ -57,35 +58,57 @@ export function borderWidthRaw(read: ReadFn, path: string): unknown {
   );
 }
 
-/** Grid (one width; the engine default 0.5pt while unset, `0` removes it) or
- * outer frame (a per-side map). Line style and colour ride along only when
- * every side agrees. A hostile shape gets `''` — the section then shows no
- * summary line rather than a claim. */
-export function borderSummary(i18n: SummaryI18n, view: BorderView, widthRaw: unknown): string {
-  const { t } = i18n;
-  if (widthRaw === undefined) {
-    return t('panel.tableSection.border.default');
-  }
-  if (record(widthRaw) !== undefined) {
-    return t('panel.tableSection.border.frame');
-  }
-  if (typeof widthRaw !== 'number') {
-    // A hostile shape (an array, a string) the side-map parse reads as no
-    // border: no claim either way, so no summary line.
-    return '';
-  }
-  const width = view.width.effective.top;
-  if (width === 0) {
-    return t('panel.tableSection.border.noGrid');
-  }
+/** What the width draws and, where it draws a line, the line's colour and, with
+ * `lineTypes`, its style. */
+function drawnBorder(
+  t: SummaryI18n['t'],
+  view: BorderView,
+  widthRaw: unknown,
+  lineTypes: boolean,
+): readonly string[] {
   const style = view.style.effective.top;
-  return joinParts(i18n, [
-    t('panel.tableSection.border.grid', { value: `${width}pt` }),
-    allEqual(view.style.effective) && namedLineStyle(style)
+  const line = [
+    lineTypes && allEqual(view.style.effective) && namedLineStyle(style)
       ? styleOptionLabel(t, 'borderStyle', style)
       : '',
     allEqual(view.color.effective) ? view.color.effective.top : '',
-  ]);
+  ];
+  if (widthRaw === undefined) {
+    return [t('panel.tableSection.border.default'), ...line];
+  }
+  if (record(widthRaw) !== undefined) {
+    return [t('panel.tableSection.border.frame'), ...line];
+  }
+  if (typeof widthRaw !== 'number') {
+    // A hostile shape (an array, a string) the side-map parse reads as no
+    // border: no claim either way.
+    return [];
+  }
+  const width = view.width.effective.top;
+  return width === 0
+    ? [t('panel.tableSection.border.noGrid')]
+    : [t('panel.tableSection.border.grid', { value: `${width}pt` }), ...line];
+}
+
+/** Grid (one width; the engine default 0.5pt while unset, `0` removes it) or
+ * outer frame (a per-side map), and the corner radius (`''` = none), which the
+ * section has a field for though a table draws none. Line style and colour ride
+ * along only when every side agrees. A hostile shape says nothing of the lines.
+ * The style and the radius are left out on an engine without them, where
+ * `BorderEditor` has no field for them. */
+export function borderSummary(
+  i18n: SummaryI18n,
+  view: BorderView,
+  widthRaw: unknown,
+  radius: string,
+  capabilities: readonly string[] | undefined,
+): string {
+  const lineTypes = borderEditorKeys(capabilities).includes('borderStyle');
+  const corners =
+    radius === '' || !hasCapability(capabilities, 'style.borderRadius')
+      ? ''
+      : `${i18n.t('panel.field.borderRadius')} ${lengthText(radius)}`;
+  return joinParts(i18n, [...drawnBorder(i18n.t, view, widthRaw, lineTypes), corners]);
 }
 
 /** One band's authored values — what the DOCUMENT sets on the band, not what

@@ -5,7 +5,7 @@ import { surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG as CATALOG } from '../../i18n/catalog';
 import { known, STYLE_KEY_NAMES } from '../../testkit/styleKeyNames';
-import { STYLE_SECTIONS, sectionsOf } from './styleSections';
+import { STYLE_SECTIONS, sectionsOf, usualFirst } from './styleSections';
 
 const field = (key: string) => ({ key });
 
@@ -52,5 +52,23 @@ describe('sectionsOf', () => {
     ]);
     expect(rest.map(({ key }) => key)).toEqual(['zeta', 'alpha']);
     expect(sectionsOf([])).toEqual({ sections: [], rest: [] });
+  });
+});
+
+describe('usualFirst', () => {
+  const keys = (fields: readonly { readonly key: string }[]) => fields.map(({ key }) => key);
+
+  it('takes the usual ones out in the order of the table, and leaves the others as they came', () => {
+    const { usual, others } = usualFirst(
+      ['zeta', 'backgroundColor', 'opacity', 'color', 'letterSpacing', 'fontSize'].map(field),
+    );
+    expect(keys(usual)).toEqual(['fontSize', 'color', 'backgroundColor']);
+    expect(keys(others)).toEqual(['zeta', 'opacity', 'letterSpacing']);
+  });
+
+  it('knows as usual only keys of the section that names them, in its order', () => {
+    for (const { keys: all, usual } of STYLE_SECTIONS) {
+      expect(all.filter((key) => usual.includes(key))).toEqual(usual);
+    }
   });
 });

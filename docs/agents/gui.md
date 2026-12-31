@@ -354,13 +354,16 @@ definitions
   item type takes does nothing or less is read from the catalog as well: a key
   that acts in vertical text only, a value a character grid ignores, padding
   that moves nothing, and an `opacity` that fades only the fill and border.
-  The decoration tab of every item but a container, a character grid and a table,
-  and the style of the circle around a text, are drawn from the
+  The decoration tab of every item but a character grid and a table, the style of
+  a frame (a repeat's cell, a card, a column's cell) and that of the circle around
+  a text are drawn from the
   catalog itself: one row per style key the place takes, in the tab's sections, so
   a key the engine adds gets a row there without a change to the Designer, in
   「その他の設定」 / "More settings" when no section has it; a line has every key of
-  its own style but the opacity under "Line", and the circle one list. Only the
-  border of a box keeps a control of its own, the picture. A style key in the
+  its own style but the opacity under "Line", and the circle one list. A frame has one form without tabs:
+  the common keys first (`usual` in `panel/schema/styleSections.ts`), then the
+  border, and the others in "More settings". Only the
+  border of a box or of a frame keeps a control of its own, the picture. A style key in the
   document that the border picture does not edit always has a row, so it can be
   removed: one that does nothing there, because the place does not take it or the
   engine lacks it, shows its value, a line that says so, and the ×
@@ -911,8 +914,8 @@ its SHEET on the placement tab in place of the box fields it does not have
 (columns, rows, per-axis gaps, fill order, where the grid starts, cut
 marks). The per-element frame the card and the grid scaffold (`item:` /
 `cell:`) has its own surface: selecting it — on the canvas, from its
-Structure row, or from the owner's panel — opens the frame form (padding,
-fill, border), which a table column's `cell:` shares.
+Structure row, or from the owner's panel — opens the frame form (padding
+and the frame's style), which a table column's `cell:` shares.
 
 **Every style control shows the cascade-EFFECTIVE value** (decided design
 for the toggle-state-vs-effective-style question), the toolbar first and

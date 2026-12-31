@@ -11,6 +11,7 @@ import {
   itemKeyFacts,
   itemStyleKeys,
   itemTakesStyle,
+  type StyleSurface,
   styleKeyNeeds,
   surfaceNeeds,
 } from '@shojiku/designer-core';
@@ -53,12 +54,6 @@ export function overflowKeyOf(type: string): 'textOverflow' | 'overflow' | null 
   return itemTakesStyle(type, 'overflow') ? 'overflow' : null;
 }
 
-/** The fill-and-border section's title: a `char_grid` has a fill but no border
- * control (its lines are the ruling). */
-export function fillTitleKey(type: string): string {
-  return type === 'char_grid' ? 'panel.itemSection.fill.fillOnly' : 'panel.itemSection.fill.title';
-}
-
 /** The section that starts open: the first one, except that a container
  * opens on its fill — its text keys only reach what it holds, and its fill and
  * border are what it draws itself. */
@@ -90,7 +85,12 @@ export function opacityDecorationOnly(type: string): boolean {
 
 /** The sentence behind the opacity section's `?`. */
 export function opacityHelpKey(type: string): string {
-  return opacityDecorationOnly(type)
+  return opacityHelpAt({ kind: 'itemStyle', type });
+}
+
+/** The sentence that says what the opacity of a style at `surface` fades. */
+export function opacityHelpAt(surface: StyleSurface): string {
+  return decorationOnly(surface).includes('opacity')
     ? 'panel.itemSection.opacity.decorationHelp'
     : 'panel.itemSection.opacity.help';
 }
@@ -110,7 +110,7 @@ export function sectionHelpKey(id: StyleSectionId, type: string): string | undef
     case 'fill':
       return type === 'checkbox' ? 'panel.itemSection.fill.checkboxHelp' : undefined;
     case 'typesetting':
-      return undefined;
+      return TEXT_INHERIT_TYPES.has(type) ? 'panel.itemSection.typesetting.inheritHelp' : undefined;
   }
 }
 

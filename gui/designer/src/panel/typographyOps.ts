@@ -1,37 +1,19 @@
-// What the panel's type fields write: an item's size and line height
+// What the panel's type fields write: the size of a character grid
 // (`TypographyFields`), a table band's size (`BandTypeFields`) and a text
 // fragment's size or family (`SpanInspector`).
 
 import { keyBounds, type Op } from '@shojiku/designer-core';
-import { keyLengthOp, lengthOp, numberOp, plainTextOp, stepValueOp } from './model';
+import { keyLengthOp, lengthOp, plainTextOp, stepValueOp } from './model';
 import { stepOf } from './schema/steps';
 import type { StyleFieldSpec } from './styleFieldSpecs';
 
-/** A style key the ▲▼ rows edit: a length or a plain number. */
-export interface MeasureSpec {
-  readonly key: string;
-  readonly kind: 'length' | 'number';
+/** A typed length of the style of the item at `path`. */
+export function typographyOp(path: string, key: string, raw: string): Op | null {
+  return lengthOp(path, ['style', key], raw);
 }
 
-/** A typed size or line height of the item at `path`. */
-export function typographyOp(path: string, { key, kind }: MeasureSpec, raw: string): Op | null {
-  const keys = ['style', key];
-  return kind === 'number' ? numberOp(path, keys, raw) : lengthOp(path, keys, raw);
-}
-
-/** One ▲▼ click on a size or line height, from the value the row shows. */
-export function typographyStepOp(
-  path: string,
-  { key, kind }: MeasureSpec,
-  shown: string,
-  dir: number,
-): Op | null {
-  const bounds = keyBounds('Style', key);
-  return stepValueOp(path, ['style', key], shown, dir, stepOf('Style', key), kind, bounds);
-}
-
-/** One ▲▼ click on the font size at `keys`, a band's own style. */
-export function bandSizeStepOp(
+/** One ▲▼ click on the font size at `keys`, from the value the row shows. */
+export function sizeStepOp(
   path: string,
   keys: readonly string[],
   shown: string,

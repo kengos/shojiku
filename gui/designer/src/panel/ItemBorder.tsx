@@ -1,20 +1,18 @@
-// The border editor as it sits in an item's fill-and-border section: under the
-// word "Border", over the item's own keys. A host that edits the corners in a
-// row of its own says so with `corners={false}`.
+// The border editor as it sits in an item's fill-and-border section and in the
+// panel of a frame: under the word "Border", over the own keys of the node at
+// `path`. The corners have a row of their own beside it.
 
 import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
-import { readRadius } from './borderRadius';
 import type { ItemPanelProps } from './itemPanelProps';
 
 export function ItemBorder({
   controller,
   path,
   capabilities,
-  corners = true,
-}: Pick<ItemPanelProps, 'controller' | 'path' | 'capabilities'> & { readonly corners?: boolean }) {
+}: Pick<ItemPanelProps, 'controller' | 'path' | 'capabilities'>) {
   const { t } = useI18n();
   return (
     <div className="mb-2">
@@ -22,7 +20,6 @@ export function ItemBorder({
       <BorderEditor
         key={path}
         view={readBorder(controller.read, path)}
-        radius={corners ? readRadius(controller.read, path) : undefined}
         path={path}
         controller={controller}
         capabilities={capabilities}

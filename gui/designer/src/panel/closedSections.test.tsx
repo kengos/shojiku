@@ -1,0 +1,164 @@
+// What a section of the decoration tab says while it is closed, against what is in
+// it, driven through PropertyPanel over a real editor. A value in the file is named
+// closed wherever it has a row, with no effect there or not.
+
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { useEditor } from '../editor/useEditor';
+import { I18nProvider } from '../i18n/context';
+import { flowDocument, ITEM } from '../testkit/entryTable/entry';
+import { PropertyPanel } from './PropertyPanel';
+
+const ITEMS = {
+  text: 'type: text, text: a',
+  container: 'type: container, items: []',
+  ellipse: 'type: ellipse',
+  table: 'type: table, data: { key: rows }, columns: [ { header: a } ]',
+} as const;
+
+interface PanelProps {
+  readonly text: string;
+  readonly capabilities?: readonly string[];
+}
+
+function Harness({ text, capabilities }: PanelProps) {
+  const editor = useEditor(text);
+  return (
+    <I18nProvider locale="en">
+      <PropertyPanel controller={editor} path={ITEM} capabilities={capabilities} />
+    </I18nProvider>
+  );
+}
+
+const toggles = (expanded: boolean) =>
+  document.querySelectorAll(`h3 button[aria-expanded="${expanded}"]`);
+
+/** What the section `title` says while closed, for an item with `style`. */
+function closed(
+  title: string,
+  type: keyof typeof ITEMS,
+  style: string,
+  capabilities?: readonly string[],
+) {
+  const named = 'styles: { s: { borderWidth: 3 } }\n';
+  const text = named + flowDocument(`{ ${ITEMS[type]}, style: { ${style} } }`);
+  render(<Harness text={text} capabilities={capabilities} />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+  for (const toggle of toggles(true)) {
+    fireEvent.click(toggle);
+  }
+  const said = Array.from(toggles(false), (toggle) =>
+    Array.from(toggle.querySelectorAll('span'), (part) => part.textContent),
+  );
+  return said.find(([name]) => name === title)?.[1];
+}
+
+describe('a closed section', () => {
+  const BORDER = ['style.border'];
+
+  it.each([
+    // An engine with a border and no line types: the picture leaves the key out.
+    ['container', 'borderStyle: dashed', BORDER, 'Border type Dashed'],
+    ['container', 'borderWidth: 1, borderStyle: dashed', BORDER, 'Border on · Border type Dashed'],
+    // An engine without a border: each of its keys has a row.
+    ['container', 'borderWidth: 0', [], 'Border width 0'],
+    ['container', 'borderWidth: 1', [], 'Border on'],
+    ['container', 'borderColor: "#ff0000"', [], 'Border color #ff0000'],
+    ['container', 'backgroundColor: true', [], 'Background On'],
+    [
+      'container',
+      'backgroundColor: "#ffffff", borderRadius: 4',
+      undefined,
+      'Fill #ffffff · Corner radius 4pt',
+    ],
+    // The one outline of a mark takes neither key.
+    ['ellipse', 'borderStyle: dashed', undefined, 'Border type Dashed'],
+    [
+      'ellipse',
+      'borderWidth: 2, borderColor: "#ff0000", borderRadius: 4, backgroundColor: "#ffffff"',
+      undefined,
+      '2pt · #ff0000 · Corner radius 4pt · Fill #ffffff',
+    ],
+    ['ellipse', 'backgroundColor: true', [], 'Background On'],
+  ] as const)('of the fill of a %s with %s names it', (type, style, capabilities, said) => {
+    expect(closed('Fill and border', type, style, capabilities)).toBe(said);
+  });
+
+  it.each([
+    ['text', 'fontFamily: 2', undefined, '2'],
+    ['text', 'fontWeight: 700', [], 'Weight 700'],
+    ['text', 'letterSpacing: true, fontSize: 9', [], '9pt · Letter spacing On'],
+    ['text', 'letterSpacing: 2', [], 'Letter spacing 2pt'],
+    ['container', 'verticalAlign: true', undefined, 'Vertical alignment On'],
+    ['container', 'verticalAlign: middle', undefined, 'Middle'],
+    ['container', 'textDecoration: underline', undefined, 'Underline'],
+    ['container', 'textDecoration: none', undefined, 'Underline & strikethrough None'],
+    ['container', 'textDecoration: wavy', undefined, 'Underline & strikethrough wavy'],
+  ] as const)('of the text of a %s with %s names it', (type, style, capabilities, said) => {
+    expect(closed('Text', type, style, capabilities)).toBe(said);
+  });
+
+  it.each([
+    ['Vertical text & line breaks', 'writingMode: true', 'Writing direction On'],
+    [
+      'Vertical text & line breaks',
+      'lineBreak: true, writingMode: vertical_rl',
+      'Vertical · Line-break rules On',
+    ],
+    ['Overflow', 'overflow: true', 'Content overflow On'],
+    ['Overflow', 'overflow: hidden, lineHeight: 2', 'Cut off at the edge'],
+    ['Opacity', 'opacity: true', 'Opacity On'],
+    ['Opacity', 'opacity: false', 'Opacity Off'],
+    ['Opacity', 'opacity: 0.5', '50%'],
+  ])('%s names %s, which the engine does not take', (title, style, said) => {
+    expect(closed(title, 'text', style, [])).toBe(said);
+  });
+
+  // The row of an empty text has no value to show either, and says so.
+  it.each([
+    ['ellipse', 'Text', 'textAlign: ""', undefined],
+    ['ellipse', 'Text', 'fontSize: ""', undefined],
+    ['container', 'Fill and border', 'borderColor: ""', []],
+  ] as const)(
+    'of a %s says of %s with %s that the value cannot be shown',
+    (type, title, style, capabilities) => {
+      const unshown = "This setting has a value that can't be shown or changed here.";
+      expect(closed(title, type, style, capabilities)).toBe(unshown);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${title}`) }));
+      expect(screen.getAllByText(unshown)).toHaveLength(1);
+    },
+  );
+
+  it.each([
+    ['Text (whole table)', 'fontFamily: 2', '2'],
+    ['Border', 'borderRadius: 4', 'Grid 0.5pt (default) · Corner radius 4pt'],
+    ['Border', 'borderWidth: 0, borderColor: "#ff0000"', 'No grid'],
+    ['Border', 'borderWidth: 0, borderRadius: 4', 'No grid · Corner radius 4pt'],
+    [
+      'Border',
+      'borderWidth: { top: 1 }, borderRadius: 50%',
+      'Outer frame (per side) · Corner radius 50%',
+    ],
+    [
+      'Border',
+      'borderColor: "#ff0000", borderStyle: dashed',
+      'Grid 0.5pt (default) · Dashed · #ff0000',
+    ],
+  ])('%s of a table names %s', (title, style, said) => {
+    expect(closed(title, 'table', style)).toBe(said);
+  });
+
+  it.each([
+    ['borderRadius: 4', BORDER, 'Grid 0.5pt (default)'],
+    [
+      'borderRadius: 4',
+      [...BORDER, 'style.borderRadius'],
+      'Grid 0.5pt (default) · Corner radius 4pt',
+    ],
+    ['borderStyle: dashed', BORDER, 'Grid 0.5pt (default)'],
+    ['borderWidth: 1, borderStyle: dashed', BORDER, 'Grid 1pt'],
+    ['borderStyle: dashed', [...BORDER, 'style.borderStyle'], 'Grid 0.5pt (default) · Dashed'],
+  ])('Border of a table with %s on an engine with %j says %s', (style, capabilities, said) => {
+    expect(closed('Border', 'table', style, capabilities)).toBe(said);
+  });
+});

@@ -181,7 +181,7 @@ describe('decoration-tab summaries', () => {
   function border(table: Record<string, unknown>, styles: Record<string, unknown> = {}) {
     const reads: Record<string, unknown> = { t: table, styles };
     const read = (p: string) => reads[p];
-    return borderSummary(en, readBorder(read, 't'), borderWidthRaw(read, 't'));
+    return borderSummary(en, readBorder(read, 't'), borderWidthRaw(read, 't'), '', undefined);
   }
 
   it('border: the engine default grid while nothing is authored', () => {

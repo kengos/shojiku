@@ -84,9 +84,30 @@ const sizes: readonly Entry[] = [
   },
 ];
 
+const CONTAINER = itemDocument('{ type: container, items: [] }');
+const REPEAT = itemDocument('{ type: repeat, data: { key: rows }, cell: { items: [] } }');
+
+/** The fields of a box: what is inside it is drawn with these. */
+const box = (entry: Pick<Entry, 'field' | 'document' | 'open'>, path: string): readonly Entry[] =>
+  (
+    [
+      ['fontSize', 'Font size'],
+      ['lineHeight', 'Line height'],
+    ] as const
+  ).map(([key, input]) => ({
+    ...entry,
+    key: `Style.${key}`,
+    screen: 'panel',
+    select: path,
+    input,
+    at: { path, keys: ['style', key] },
+  }));
+
 /** `both` in the table's order: the item first, the two forms last. */
 export const TYPE_ENTRIES: readonly Entry[] = [
   ...both.filter(({ field }) => field === 'item text'),
+  ...box({ field: 'container text', document: CONTAINER, open: ['Style', 'Text'] }, ITEM),
+  ...box({ field: 'cell frame text', document: REPEAT }, `${ITEM}.cell`),
   ...sizes,
   ...both.filter(({ field }) => field !== 'item text'),
 ];

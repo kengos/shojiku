@@ -96,12 +96,7 @@ export function StyleSections(props: ItemPanelProps) {
             above,
             () => firstControl(underPicture.current as HTMLDivElement) ?? heading(index)(),
           )}
-          <ItemBorder
-            controller={controller}
-            path={path}
-            capabilities={capabilities}
-            corners={false}
-          />
+          <ItemBorder controller={controller} path={path} capabilities={capabilities} />
           <div ref={underPicture}>
             {rows(
               fields.filter((field) => !above.includes(field)),

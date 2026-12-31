@@ -225,7 +225,7 @@ describe('a field beside an unset one', () => {
     `{ type: container, box: { type: grid, columns: 2, gap: ${gap} }, items: [] }`,
   ];
   const opaque = (value: string) => [
-    `{ type: container, items: [], style: { opacity: ${value} } }`,
+    `{ type: char_grid, text: a, grid: { charsPerLine: 5, lines: 2 }, style: { opacity: ${value} } }`,
   ];
 
   const row = (gap: string) => [`{ type: container, box: { direction: row, gap: ${gap} } }`];

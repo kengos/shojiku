@@ -57,7 +57,6 @@ export function TableTextSection(props: ItemPanelProps) {
       {/* Letter spacing is inherited by every cell like the keys above. A table
           takes no decoration line, and its alignment is among the fields above. */}
       <TextLookFields
-        type="table"
         path={path}
         controller={controller}
         ctx={ctx}

@@ -17,7 +17,7 @@ import { comboWire } from '../toolbar/wire';
 import { BandField } from './bandFieldParts';
 import { ComboField } from './choiceFields';
 import { StepperField } from './StepperField';
-import { bandSizeStepOp } from './typographyOps';
+import { sizeStepOp } from './typographyOps';
 
 export function BandTypeFields({
   ctx,
@@ -65,11 +65,11 @@ export function BandTypeFields({
             label={t('panel.field.fontSize')}
             describedBy={describedBy}
             value={size.value}
-            canStep={(dir) => bandSizeStepOp(path, sizeKeys, size.value, dir) !== null}
+            canStep={(dir) => sizeStepOp(path, sizeKeys, size.value, dir) !== null}
             unit="pt"
             unitHint={t('stepper.unitHint')}
             onCommit={(raw) => onOp(comboWire(path, sizeKeys, size, raw, true))}
-            onStep={(dir) => onOp(bandSizeStepOp(path, sizeKeys, size.value, dir))}
+            onStep={(dir) => onOp(sizeStepOp(path, sizeKeys, size.value, dir))}
           />
         )}
       </BandField>

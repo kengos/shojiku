@@ -1,9 +1,8 @@
-// The TEXT half of an item's decoration tab: the 「Text」 section (typography,
-// colour, the letter spacing) and, after it, the vertical-writing and
-// line-breaking section (`TypesettingSection`). Split from
-// `ItemDecorationSections`, which lists every section in order and owns the
-// opening rule; this file answers only which of these two the type gets and
-// what each says while closed.
+// The TEXT half of a character grid's decoration tab: the 「Text」 section
+// (typography and colour) and, after it, the vertical-writing section
+// (`TypesettingSection`). Split from `ItemDecorationSections`, which lists every
+// section in order; this file answers only what these two hold and say while
+// closed.
 
 import type { ReactNode } from 'react';
 import type { CascadeContext } from '../toolbar/cascade';
@@ -12,7 +11,6 @@ import { ItemTextFields } from './ItemTextFields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { itemTextSummary } from './itemSectionSummaries';
 import type { SectionId } from './sectionOpenState';
-import { TEXT_INHERIT_TYPES, textHelpKey } from './styleSurfaces';
 import { typesettingParts } from './TypesettingSection';
 import type { SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
@@ -26,18 +24,16 @@ export interface ItemSection {
   readonly body: ReactNode;
 }
 
-/** The text sections the item's type gets, in tab order (possibly none). */
+/** The grid's text sections, in tab order. */
 export function textSections(
   props: ItemPanelProps,
   ctx: CascadeContext,
   i18n: SummaryI18n,
 ): ItemSection[] {
   const { t } = i18n;
-  const { type } = props.view;
   const own = (key: string) => effectiveValueIn(ctx, key).own;
-  const sections: ItemSection[] = [];
-  if (TEXT_INHERIT_TYPES.has(type) || type === 'char_grid') {
-    sections.push({
+  const sections: ItemSection[] = [
+    {
       id: 'item.text',
       title: t('panel.itemSection.text.title'),
       summary: itemTextSummary(
@@ -46,11 +42,10 @@ export function textSections(
         own('letterSpacing'),
         own('textDecoration'),
       ),
-      // Both types have a sentence.
-      help: t(textHelpKey(type) as string),
+      help: t('panel.itemSection.text.charGridHelp'),
       body: <ItemTextFields props={props} ctx={ctx} />,
-    });
-  }
+    },
+  ];
   const typesetting = typesettingParts(props, i18n);
   if (typesetting !== null) {
     sections.push({

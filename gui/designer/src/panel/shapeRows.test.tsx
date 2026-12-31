@@ -295,8 +295,8 @@ describe('a line', () => {
     ['cap: round', 'round'],
     ['taper: 2', 'taper 2'],
     ['gap: 2mm', 'gap 2mm'],
-    ['mirrored: true', 'mirrored true'],
-    ['mirrored: false', 'mirrored false'],
+    ['mirrored: true', 'mirrored On'],
+    ['mirrored: false', 'mirrored Off'],
   ])('says every key its rows show as set while closed: %s', (style, summary) => {
     addCatalogKey(['LineStyle'], 'cap', { enum: ['butt', 'round'] });
     addCatalogKey(['LineStyle'], 'taper', { type: 'number' });
