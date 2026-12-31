@@ -8,7 +8,8 @@
 // null op, or a dimension dropped from a batch, means "nothing is dispatched"
 // rather than an op the document model would refuse.
 
-import type { Op } from '@shojiku/designer-core';
+import { keyBounds, type Op } from '@shojiku/designer-core';
+import { capped } from './engineBounds';
 import { stepNumeral } from './model';
 import {
   type CustomDims,
@@ -24,7 +25,9 @@ import {
   type NamedSize,
   namedSize,
   type SizeUnit,
+  unitToPt,
 } from './pageSizes';
+import { inBounds } from './schema/entries';
 
 /** The batch that switches a named size to a custom `{ w, h }`: clear the
  * orientation and size keys that exist (so no `orientation_ignored` warning is
@@ -78,53 +81,61 @@ export function orientationOp(view: PageView, next: Orientation): Op | null {
   return view.hasOrientation ? { op: 'removeKey', keys: ['page', 'orientation'] } : null;
 }
 
-/** The op for one custom dimension input commit: compose its wire length, or
- * null (nothing dispatched) when the value is not a positive numeral. */
-export function customDimOp(field: 'w' | 'h', value: string, unit: SizeUnit): Op | null {
-  const wire = composeDimension(value, unit);
-  return wire === null ? null : { op: 'setScalar', keys: ['page', 'size', field], value: wire };
+/** Whether the engine takes `value` of `unit` for a side of the paper: it refuses
+ * a template with one outside the range the key catalog states. */
+function fits(field: 'w' | 'h', value: string, unit: SizeUnit): boolean {
+  return inBounds(unitToPt(Number(value), unit), keyBounds('PageSize', field));
 }
 
-/** Whether the ▲▼ can move this dimension: the SAME test the typed commit
- * passes through, so the buttons are offered exactly where a keyboard entry of
- * the shown value would be accepted. The unit is irrelevant to the test — only
- * the numeral is — so the check composes against `pt`. */
-export function canStepDimension(value: string): boolean {
-  return composeDimension(value, 'pt') !== null;
+/** The op for one custom dimension input commit: compose its wire length, or
+ * null (nothing dispatched) when the value is not a positive numeral or the
+ * engine does not take a paper of that size. */
+export function customDimOp(field: 'w' | 'h', value: string, unit: SizeUnit): Op | null {
+  const wire = composeDimension(value, unit);
+  return wire === null || !fits(field, value, unit)
+    ? null
+    : { op: 'setScalar', keys: ['page', 'size', field], value: wire };
 }
 
 /** The op for one ▲▼ click on a custom dimension: step the DISPLAYED numeral by
  * one of its own unit (the inputs and the unit select share that unit, so a
  * point-sized step would be invisible under `mm` and enormous under `in`), then
- * re-author through `customDimOp`.
+ * re-author through `customDimOp`. One past the largest paper starts from that.
  *
  * Going back through that builder is the point: the buttons then cannot reach a
  * value typing the same thing would be refused for. Stepping the last unit off
  * a `1` yields `0`, which `composeDimension` refuses. A dimension is a strictly
  * positive length, so the floor DECLINES rather than clamping — unlike the
  * all-sides margin, whose `0` is legal. `stepNumeral` declines separately when
- * the numeral is too large for the step to move it. */
+ * the numeral is too large for the step to move it, which takes an engine without
+ * a largest paper. */
 export function stepCustomDimOp(field: 'w' | 'h', custom: CustomDims, dir: number): Op | null {
-  const current = custom[field];
-  if (!canStepDimension(current)) {
+  const { [field]: current, unit } = custom;
+  if (composeDimension(current, unit) === null) {
     return null;
   }
-  const next = stepNumeral(current, dir);
-  return next === null ? null : customDimOp(field, next, custom.unit);
+  const pt = unitToPt(Number(current), unit);
+  const most = capped(pt, keyBounds('PageSize', field));
+  const next = stepNumeral(most === pt ? current : formatDimension(most, unit), dir);
+  return next === null ? null : customDimOp(field, next, unit);
 }
 
 /** The batch for a unit-select change: reinterpret both dimensions into the new
  * unit, preserving their physical size. A dimension that fails to convert is
- * dropped from the batch (its wire value is left as-is). */
+ * dropped from the batch (its wire value is left as-is). None is written where the
+ * rounding to the new unit makes a side one the engine does not take. */
 export function customUnitOps(custom: CustomDims, next: SizeUnit): Op[] {
   const ops: Op[] = [];
-  const w = convertDimension(custom.w, custom.unit, next);
-  if (w !== null) {
-    ops.push({ op: 'setScalar', keys: ['page', 'size', 'w'], value: `${w}${next}` });
-  }
-  const h = convertDimension(custom.h, custom.unit, next);
-  if (h !== null) {
-    ops.push({ op: 'setScalar', keys: ['page', 'size', 'h'], value: `${h}${next}` });
+  for (const field of ['w', 'h'] as const) {
+    const value = convertDimension(custom[field], custom.unit, next);
+    if (value === null) {
+      continue;
+    }
+    const op = customDimOp(field, value, next);
+    if (op === null) {
+      return [];
+    }
+    ops.push(op);
   }
   return ops;
 }

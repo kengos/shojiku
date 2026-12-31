@@ -125,6 +125,17 @@ describe('PageSetup', () => {
     });
   });
 
+  it('writes no paper larger than the engine takes, by an entry or by another unit', () => {
+    const controller = makeController({ size: { w: '100pt', h: '14400pt' } });
+    draw(<PageSetup controller={controller} />);
+    fireEvent.blur(screen.getByLabelText('Width'), { target: { value: '20000' } });
+    expect(controller.apply).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Width') as HTMLInputElement).value).toBe('100');
+    fireEvent.change(screen.getByLabelText('Unit'), { target: { value: 'mm' } });
+    expect(controller.applyAll).toHaveBeenCalledWith([]);
+    expect((screen.getByLabelText('Unit') as HTMLSelectElement).value).toBe('pt');
+  });
+
   it('commits the height dimension on blur', () => {
     const controller = makeController({ size: { w: '8.5in', h: '13in' } });
     draw(<PageSetup controller={controller} />);
@@ -303,6 +314,14 @@ describe('PageSetup custom dimension steppers', () => {
       keys: ['page', 'size', 'h'],
       value: '296mm',
     });
+  });
+
+  it('withholds a button that would leave the range of the engine', () => {
+    draw(<PageSetup controller={makeController({ size: { w: '14400pt', h: '1pt' } })} />);
+    const disabled = (label: string, direction: 'Increase' | 'Decrease') =>
+      (step(label, direction) as HTMLButtonElement).disabled;
+    expect([disabled('Width', 'Increase'), disabled('Width', 'Decrease')]).toEqual([true, false]);
+    expect([disabled('Height', 'Increase'), disabled('Height', 'Decrease')]).toEqual([false, true]);
   });
 
   it('withholds the buttons on a dimension the wire left unreadable', () => {

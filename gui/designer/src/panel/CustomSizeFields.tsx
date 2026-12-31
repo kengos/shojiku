@@ -16,7 +16,7 @@ import { INPUT } from '../ui/chrome';
 import { Field } from './fields';
 import { applyPanelOp } from './model';
 import type { CustomDims } from './pageSetupModel';
-import { canStepDimension, customDimOp, customUnitOps, stepCustomDimOp } from './pageSetupOps';
+import { customDimOp, customUnitOps, stepCustomDimOp } from './pageSetupOps';
 import { SIZE_UNITS, type SizeUnit } from './pageSizes';
 import { StepperField } from './StepperField';
 
@@ -34,7 +34,7 @@ export function CustomSizeFields({ controller, custom }: CustomSizeFieldsProps) 
       <StepperField
         label={label}
         value={custom[field]}
-        canStep={canStepDimension(custom[field])}
+        canStep={(dir) => stepCustomDimOp(field, custom, dir) !== null}
         // The unit lives in the select beside these two, so `composeDimension`
         // takes a BARE numeral and refuses `12mm` outright — which is exactly
         // the case `StepperField` withholds `inputMode` for by default. Opting
