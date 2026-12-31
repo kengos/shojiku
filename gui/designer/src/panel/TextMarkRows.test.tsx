@@ -114,7 +114,7 @@ it('shows a key the circle does not take with its value, and × removes it', () 
     name: 'Font size',
     description: 'This setting has no effect here.',
   });
-  expect(within(row).getByText('12')).toBeTruthy();
+  expect(within(row).getByText('12pt')).toBeTruthy();
   press('Clear Font size');
   expect(doc()).toBe(source('{}'));
 });

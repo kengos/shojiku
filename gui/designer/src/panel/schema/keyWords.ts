@@ -103,8 +103,8 @@ export function choiceWordAt(
   return wording === undefined ? choiceWord(t, shape, key, value) : wording(t, key, value);
 }
 
-/** A value in the panel's words: a switch as on or off, a length with its unit, a
- * choice in its word, any other text as it is. */
+/** A value in the panel's words: a switch as on or off, a length or a number of
+ * points with its unit, a choice in its word, any other text as it is. */
 export function valueWords(
   t: Translate,
   context: Pick<SchemaContext, 'shape' | 'wording'>,
@@ -114,7 +114,10 @@ export function valueWords(
   if (typeof value === 'boolean') {
     return t(value ? 'panel.schema.on' : 'panel.schema.off');
   }
-  return spec.kind === 'length' ? lengthText(value) : choiceWordAt(t, context, key, value);
+  const scalar = spec.kind === 'sides' ? spec.scalar : spec;
+  return scalar.kind === 'length' || (scalar.kind === 'number' && scalar.unit === 'pt')
+    ? lengthText(value)
+    : choiceWordAt(t, context, key, value);
 }
 
 /** `label` and `words` as a summary joins them. */

@@ -26,7 +26,7 @@ export function NoEffectValues({
         <div key={label} data-field-row>
           <NoEffectRow
             label={label}
-            value={said}
+            words={said}
             action={
               <ClearButton
                 field={label}

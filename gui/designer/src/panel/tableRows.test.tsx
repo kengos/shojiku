@@ -52,7 +52,7 @@ describe('the minimum height of a table whose rows are fixed', () => {
     rows('{ minHeight: 40 }');
     fixed();
     expect(doc()).toBe(table(', row: { minHeight: 40, height: 40 }'));
-    expect(minimum().textContent).toBe('40');
+    expect(minimum().textContent).toBe('40pt');
     expect(screen.getByText(NOTE)).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Minimum height' })).toBeNull();
     press('Clear Minimum height');

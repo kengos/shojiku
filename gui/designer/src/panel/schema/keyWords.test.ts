@@ -4,7 +4,7 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG } from '../../i18n/catalog';
 import { translate } from '../../i18n/render';
-import { choiceWord, emptyWord, helpOf, noteOf, settingWord } from './keyWords';
+import { choiceWord, emptyWord, helpOf, noteOf, settingWord, valueWords } from './keyWords';
 
 const t = (key: string) => key;
 
@@ -47,17 +47,45 @@ describe('helpOf', () => {
   });
 });
 
-describe('settingWord', () => {
-  const field = (spec: CatalogField['spec']): CatalogField => ({
-    key: 'dashes',
-    spec,
-    needs: [],
-    required: false,
-    initial: undefined,
-    condition: undefined,
-    inert: [],
-    below: [],
+const field = (spec: CatalogField['spec']): CatalogField => ({
+  key: 'dashes',
+  spec,
+  needs: [],
+  required: false,
+  initial: undefined,
+  condition: undefined,
+  inert: [],
+  below: [],
+});
+
+describe('valueWords', () => {
+  const POINTS = { kind: 'number', bounds: {}, unit: 'pt' } as const;
+  const LENGTH = { kind: 'length', bounds: {}, units: ['mm'] } as const;
+
+  it.each([
+    [LENGTH, '3', '3pt'],
+    [LENGTH, '4mm', '4mm'],
+    [POINTS, '3', '3pt'],
+    [{ kind: 'sides', scalar: POINTS }, '3', '3pt'],
+    [{ kind: 'number', bounds: {} }, '3', '3'],
+    [{ kind: 'text' }, '3', '3'],
+    [POINTS, true, 'panel.schema.on'],
+    [POINTS, false, 'panel.schema.off'],
+  ] as const)('gives of %j the value %j as %s', (spec, value, words) => {
+    expect(valueWords(t, { shape: 'Style' }, field(spec), value)).toBe(words);
   });
+
+  it('says a choice in the words of the place, where it has its own', () => {
+    const align = { ...field({ kind: 'enum', values: ['left'] }), key: 'textAlign' };
+    const wording = (_: unknown, key: string, value: string) => `${key} of paper: ${value}`;
+    expect(valueWords(t, { shape: 'Style' }, align, 'left')).toBe('style.value.textAlign.left');
+    expect(valueWords(t, { shape: 'Style', wording }, align, 'left')).toBe(
+      'textAlign of paper: left',
+    );
+  });
+});
+
+describe('settingWord', () => {
   const length = field({ kind: 'length', bounds: {}, units: ['pt', '%'] });
 
   it('is the label alone for a value that is no scalar', () => {

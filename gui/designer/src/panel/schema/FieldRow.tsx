@@ -16,6 +16,7 @@ import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import { wideRow } from './keyPlaces';
+import { valueWords } from './keyWords';
 import { NoEffectRow } from './NoEffectRow';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
@@ -56,8 +57,15 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
       <ClearButton field={label} onClear={onClear} />
     );
   if (placed.noEffect) {
-    const line = context.removableNote?.(field.key);
-    return <NoEffectRow label={label} value={placed.noEffect.said} line={line} action={action} />;
+    const { said } = placed.noEffect;
+    return (
+      <NoEffectRow
+        label={label}
+        words={said === null ? null : valueWords(t, context, field, said)}
+        line={context.removableNote?.(field.key)}
+        action={action}
+      />
+    );
   }
   if (widget === undefined) {
     // The border copy only for what it describes: a per-side map.

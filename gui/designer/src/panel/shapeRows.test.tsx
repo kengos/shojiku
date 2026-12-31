@@ -193,7 +193,7 @@ describe.each(['ellipse', 'checkbox'])('%s', (name) => {
       name: 'Border type',
       description: 'This setting has no effect here.',
     });
-    expect(within(row).getByText('dashed')).toBeTruthy();
+    expect(within(row).getByText('Dashed')).toBeTruthy();
     press('Clear Border type');
     expect(doc()).toBe(source(item()));
     expect(rows()).not.toContain('Border type');

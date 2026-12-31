@@ -141,7 +141,7 @@ describe.each(Object.keys(TYPES) as RowType[])('%s', (name) => {
       name: 'Font size',
       description: 'This setting has no effect here.',
     });
-    expect(row.textContent).toBe('12');
+    expect(row.textContent).toBe('12pt');
     expect(within(row).queryByRole('textbox')).toBeNull();
     press('Clear Font size');
     expect(doc()).toBe(source(name, ['opacity: 0.5']));
@@ -149,6 +149,18 @@ describe.each(Object.keys(TYPES) as RowType[])('%s', (name) => {
     press('undo');
     expect(doc()).toBe(source(name, ['fontSize: 12', 'opacity: 0.5']));
   });
+});
+
+it.each([
+  ['verticalAlign: middle', 'Vertical alignment', 'Middle'],
+  ['borderStyle: dashed', 'Border type', 'Dashed'],
+  ['textOverflow: hidden', 'Text overflow', 'hidden'],
+])('says %s, which has no effect on an ellipse, in the words of the panel', (set, name, said) => {
+  open(source('ellipse', [set]));
+  for (const closed of screen.queryAllByRole('button', { expanded: false })) {
+    fireEvent.click(closed);
+  }
+  expect(screen.getByRole('group', { name }).textContent).toBe(said);
 });
 
 describe('the fill and border section', () => {

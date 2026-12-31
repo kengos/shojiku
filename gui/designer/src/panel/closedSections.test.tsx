@@ -61,7 +61,7 @@ describe('a closed section', () => {
     ['container', 'borderStyle: dashed', BORDER, 'Border type Dashed'],
     ['container', 'borderWidth: 1, borderStyle: dashed', BORDER, 'Border on · Border type Dashed'],
     // An engine without a border: each of its keys has a row.
-    ['container', 'borderWidth: 0', [], 'Border width 0'],
+    ['container', 'borderWidth: 0', [], 'Border width 0pt'],
     ['container', 'borderWidth: 1', [], 'Border on'],
     ['container', 'borderColor: "#ff0000"', [], 'Border color #ff0000'],
     ['container', 'backgroundColor: true', [], 'Background On'],
