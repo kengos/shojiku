@@ -135,6 +135,17 @@ export function applyPanelOp(controller: { apply(op: Op): unknown }, op: Op | nu
   }
 }
 
+/** Applies a multi-key edit as ONE batch (one undo step); a refused (`null`) or
+ * empty batch authors nothing. */
+export function applyPanelBatch(
+  controller: { applyAll(ops: readonly Op[]): unknown },
+  ops: readonly Op[] | null,
+): void {
+  if (ops !== null && ops.length > 0) {
+    controller.applyAll(ops);
+  }
+}
+
 /** A string-valued field edit (static text, an enum select, a color): empty
  * clears the key, otherwise the value is authored verbatim as a string (never
  * coerced to a number — `"12"` static text stays a string). */

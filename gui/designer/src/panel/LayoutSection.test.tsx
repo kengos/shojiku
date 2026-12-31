@@ -558,6 +558,11 @@ describe('LayoutSection arrangement switch', () => {
     expect(without.applyAll).not.toHaveBeenCalled();
   });
 
+  it('names the choices as a group', () => {
+    drawSection(rowController());
+    expect(screen.getByRole('group', { name: 'Arrangement' })).toBeTruthy();
+  });
+
   it('enables it when the engine lists the capability', () => {
     drawSection(rowController(), capsWithout());
     expect((screen.getByLabelText('Table grid') as HTMLInputElement).disabled).toBe(false);

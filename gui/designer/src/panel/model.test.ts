@@ -1,6 +1,7 @@
 import { Editor, type FieldBounds } from '@shojiku/designer-core';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  applyPanelBatch,
   applyPanelOp,
   bindingKeyOp,
   bindingPickOps,
@@ -239,6 +240,18 @@ describe('applyPanelOp', () => {
     expect(apply).toHaveBeenCalledWith(op);
     applyPanelOp({ apply }, null);
     expect(apply).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('applyPanelBatch', () => {
+  it('applies the ops as one batch and drops a null and an empty one', () => {
+    const applyAll = vi.fn();
+    const ops = [{ op: 'removeKey', path: 'a', keys: ['k'] }] as const;
+    applyPanelBatch({ applyAll }, null);
+    applyPanelBatch({ applyAll }, []);
+    expect(applyAll).not.toHaveBeenCalled();
+    applyPanelBatch({ applyAll }, ops);
+    expect(applyAll.mock.calls).toEqual([[ops]]);
   });
 });
 

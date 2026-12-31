@@ -1,5 +1,5 @@
-// The child-layout shell for a container: the arrangement segment (side by side /
-// stacked / grid) every mode shows, then the per-mode cluster — for a row or a
+// The child-layout shell for a container: the arrangement segment (`ModeSegment`:
+// side by side / stacked / grid) every mode shows, then the per-mode cluster — for a row or a
 // stack the gap stepper, for a grid `GridSection` (count steppers, column widths
 // and row heights, per-axis spacing, fill order) — the distribution dropdown
 // (`JustifySelect`) where the arrangement has leftover space to share, the
@@ -13,14 +13,12 @@
 // CSS jargon. Every edit dispatches named ops from the pure models (AI parity); a
 // multi-key edit is one batch, so one undo reverts it.
 
-import { keyNeeds, type Op, valueNeeds } from '@shojiku/designer-core';
-import type { ReactNode } from 'react';
+import { keyNeeds, type Op } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { BTN_SM } from '../ui/chrome';
-import { IconLayoutColumn, IconLayoutGrid, IconLayoutRow, IconPlus } from '../ui/icons';
-import { Segmented } from '../ui/Segmented';
+import { IconPlus } from '../ui/icons';
 import { AlignRow } from './AlignRow';
 import { BasisCheck } from './BasisCheck';
 import { boxTargetAt } from './boxTarget';
@@ -29,8 +27,8 @@ import { supports } from './engineSupport';
 import { GridSection } from './GridSection';
 import { trackSupport } from './gridTracks';
 import { JustifySelect, offersJustify } from './JustifySelect';
-import type { ContainerLayout, LayoutMode } from './layoutModel';
-import { basisOps, modeSwitchOps } from './layoutModeOps';
+import type { ContainerLayout } from './layoutModel';
+import { basisOps } from './layoutModeOps';
 import {
   addSlotOp,
   alignItemsOp,
@@ -40,7 +38,8 @@ import {
   justifyContentOp,
   ratioOp,
 } from './layoutOps';
-import { applyPanelOp } from './model';
+import { ModeSegment } from './ModeSegment';
+import { applyPanelBatch, applyPanelOp } from './model';
 import { RatioRow } from './RatioRow';
 import { StepperField } from './StepperField';
 import { baselineOffered } from './valueChoices';
@@ -53,50 +52,6 @@ export interface LayoutSectionProps {
   readonly layout: ContainerLayout;
   /** The engine's capability keys; absent = the bundled engine (has them all). */
   readonly capabilities?: readonly string[];
-}
-
-/** Applies a multi-key edit as ONE batch (one undo step); a refused (`null`) or
- * empty batch authors nothing. */
-function applyBatch(controller: EditorController, ops: Op[] | null) {
-  if (ops !== null && ops.length > 0) {
-    controller.applyAll(ops);
-  }
-}
-
-/** The arrangement segment: each option carries the batch that switches to it,
- * and an option is disabled — with the reason as its tip — when the engine
- * cannot lay it out or the batch was refused. */
-function ModeSegment({ controller, path, layout, capabilities }: LayoutSectionProps) {
-  const { t } = useI18n();
-  const gridSupported = supports(capabilities, valueNeeds('BoxType', 'grid'));
-  // A row keeps its look as a grid only through a column-track LIST (`fr`
-  // shares and `auto` content widths); an engine without both gets the count.
-  const tracks = trackSupport(capabilities);
-  const options = { trackList: tracks.fr && tracks.auto };
-  const option = (mode: LayoutMode, label: string, icon: ReactNode) => {
-    const ops = modeSwitchOps(controller.read, path, mode, options);
-    const unsupported = mode === 'grid' && !gridSupported;
-    const tip = unsupported
-      ? t('panel.layout.mode.gridUnsupported')
-      : ops === null
-        ? t('panel.layout.mode.refused')
-        : undefined;
-    return { value: mode, label, icon, tip, disabled: tip !== undefined };
-  };
-  return (
-    <Segmented
-      ariaLabel={t('panel.layout.mode')}
-      value={layout.mode}
-      options={[
-        option('row', t('panel.layout.direction.row'), <IconLayoutRow size={15} />),
-        option('column', t('panel.layout.direction.column'), <IconLayoutColumn size={15} />),
-        option('grid', t('panel.layout.mode.grid'), <IconLayoutGrid size={15} />),
-      ]}
-      onChange={(value) =>
-        applyBatch(controller, modeSwitchOps(controller.read, path, value as LayoutMode, options))
-      }
-    />
-  );
 }
 
 export function LayoutSection(props: LayoutSectionProps) {
@@ -157,7 +112,7 @@ export function LayoutSection(props: LayoutSectionProps) {
       supports(capabilities, keyNeeds('OptBox', 'flexBasis')) ? (
         <BasisCheck
           basis={layout.basis}
-          onToggle={(on) => applyBatch(controller, basisOps(controller.read, path, on))}
+          onToggle={(on) => applyPanelBatch(controller, basisOps(controller.read, path, on))}
         />
       ) : null}
       {!grid ? (

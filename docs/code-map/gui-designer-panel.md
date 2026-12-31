@@ -121,8 +121,8 @@ the read side, never the reverse.
 
 The child-layout surface is a shell + one module per control cluster.
 
-- `panel/LayoutSection.tsx` — the shell: the arrangement `Segmented`
-  (row / stack / grid, every mode; an option disabled with its reason as the
+- `panel/LayoutSection.tsx` — the shell: the arrangement (`ModeSegment.tsx`, a `Segmented`:
+  row / stack / grid, every mode; an option disabled with its reason as the
   tip when the engine lacks `box.grid` or the batch is refused), then a row's
   or a stack's gap stepper or a grid's `GridSection`, the per-mode clusters,
   and the add-slot only a NON-grid container shows. Takes the host
