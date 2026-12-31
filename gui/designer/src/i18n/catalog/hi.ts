@@ -1240,7 +1240,7 @@ export const hi: LanguageCatalog = {
     'styles.rowMenu': '{name} की क्रियाएँ',
     'styles.error.emptyName': 'शैली का नाम दर्ज करें।',
     'styles.error.duplicateName': 'यह नाम पहले से उपयोग में है।',
-    'styles.error.tooMany': 'शैली सीमा (256) पहुँच गई है।',
+    'styles.error.tooMany': 'शैली सीमा ({max}) पहुँच गई है।',
     'styles.error.truncated': 'दस्तावेज़ इतना बड़ा है कि संदर्भ सुरक्षित रूप से नहीं बदले जा सकते।',
     'styles.error.unaddressable': 'एक संदर्भ नहीं मिला — कुछ नहीं बदला गया।',
     'styles.error.batchTooLarge': 'एक ही चरण में बदलने के लिए बहुत सारे संदर्भ हैं।',
@@ -1314,7 +1314,7 @@ export const hi: LanguageCatalog = {
       'यह शब्द किसी अन्य फ़ील्ड-प्रकार के अंतर्निहित प्रारूप का नाम है, इसलिए यहाँ अस्पष्ट होगा।',
     'formats.error.unwritableInText':
       'कोई पाठ इस प्रारूप का उपयोग करता है, इसलिए नाम में केवल ASCII अक्षर, अंक, _ और - हो सकते हैं।',
-    'formats.error.tooMany': 'प्रारूपों की सीमा (256) पूरी हो गई है।',
+    'formats.error.tooMany': 'प्रारूपों की सीमा ({max}) पूरी हो गई है।',
     'formats.error.documentTooLarge': 'उस नाम में बदलने पर दस्तावेज़ अपनी आकार-सीमा पार कर जाएगा।',
     'formats.error.emptyPattern': 'पैटर्न दर्ज करें — इसके बिना प्रारूप सहेजा नहीं जा सकता।',
     'stepper.increment': '{field} बढ़ाएँ',

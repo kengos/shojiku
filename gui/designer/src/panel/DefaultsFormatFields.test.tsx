@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { addCatalogKey, restoreCatalog } from '../testkit/catalogRelease';
 import { FORMAT_CATALOG, fakeProbe } from '../testkit/formatCatalog';
 import { DefaultsFormatFields } from './DefaultsFormatFields';
 
@@ -38,6 +39,7 @@ const openPicker = (type: string) =>
 describe('DefaultsFormatFields', () => {
   it('shows a row per type, unset ones reading as the locale default with its sample', () => {
     render(<Harness source={BARE} />);
+    expect(screen.getByText(/^How each kind of value looks throughout the document/)).toBeTruthy();
     expect(screen.getAllByText('Locale default')).toHaveLength(6);
     expect(screen.getByText('2026年11月3日')).toBeTruthy();
     // The plural-aware type shows BOTH arms — one exemplar cannot.
@@ -203,5 +205,17 @@ describe('the row ▼ is not part of a control', () => {
     expect(toggle.className).toContain('rounded-md');
     // …and it stands apart, the way the list row's trash does.
     expect(toggle.parentElement?.className).toMatch(/\bgap-2\b/);
+  });
+});
+
+describe('DefaultsFormatFields and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('shows a slot a release adds, under its own name', () => {
+    addCatalogKey(['FormatDefaults'], 'duration', { $ref: '#/$defs/FormatRef' });
+    render(<Harness source={'defaults:\n  formats:\n    duration: short\n'} />);
+    expect(screen.getAllByText('Locale default')).toHaveLength(6);
+    expect(screen.getByText('duration')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Choose the duration format' })).toBeTruthy();
   });
 });

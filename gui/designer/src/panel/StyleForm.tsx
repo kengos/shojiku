@@ -40,6 +40,7 @@ import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { createStyleWithFieldsOps, updateStyleFieldsOps, type WireEdits } from './styleFieldOps';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { REFUSAL_MESSAGE_KEY, type StyleOpPlan } from './stylePlan';
+import { mostStyles } from './stylesModel';
 
 /** The `Style` keys no row of the form edits, before the capability filter. */
 const LISTED = listedFields({ kind: 'style' }, styleFormOwnedKeys());
@@ -141,7 +142,7 @@ export function StyleForm(props: StyleFormProps) {
     >
       {notice !== null ? (
         <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-          {t(notice)}
+          {t(notice, { max: mostStyles() })}
         </output>
       ) : null}
 

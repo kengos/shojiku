@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  editableKind,
-  FORMAT_DEFAULT_TYPES,
-  MAX_FORMATS,
-  RESERVED_FORMAT_NAMES,
-  readFormatsView,
-} from './model';
+import { formatDefaultTypes } from '../panel/formatDefaultsModel';
+import { editableKind, mostFormats, RESERVED_FORMAT_NAMES, readFormatsView } from './model';
 
 describe('readFormatsView', () => {
   it('reads name, wire kind and pattern in document order', () => {
@@ -70,22 +65,14 @@ describe('the wire constants this model mirrors', () => {
     ]);
   });
 
-  it('carries the six default slots', () => {
-    expect(FORMAT_DEFAULT_TYPES).toEqual([
-      'date',
-      'datetime',
-      'currency',
-      'number',
-      'percentage',
-      'quantity',
-    ]);
-    expect(MAX_FORMATS).toBe(256);
+  it('has room for as many formats as the engine reads', () => {
+    expect(mostFormats()).toBe(256);
   });
 
   it('every reserved name that is a default slot is spelled identically', () => {
     // The two lists come from different engine sources; a slot spelled
     // differently in one would make a picker offer a name the engine reserves.
-    for (const type of FORMAT_DEFAULT_TYPES) {
+    for (const type of formatDefaultTypes()) {
       expect(RESERVED_FORMAT_NAMES).toContain(type);
     }
   });

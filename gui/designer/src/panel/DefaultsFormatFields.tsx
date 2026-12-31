@@ -15,12 +15,12 @@
 
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog, PatternProbe, ProbeResult } from '../engine/types';
-import { FORMAT_DEFAULT_TYPES } from '../formats/model';
 import { useI18n } from '../i18n/context';
 import { FormatDefaultRow } from './FormatDefaultRow';
 import {
   formatDefaultNameOp,
   formatDefaultPatternOp,
+  formatDefaultTypes,
   readFormatDefaultsView,
 } from './formatDefaultsModel';
 import { applyPanelOp } from './model';
@@ -38,7 +38,7 @@ export function DefaultsFormatFields({ controller, catalog, probe }: DefaultsFor
   return (
     <div>
       <p className="mt-0 mb-2 text-sm text-muted">{t('formats.defaultsIntro')}</p>
-      {FORMAT_DEFAULT_TYPES.map((type) => {
+      {formatDefaultTypes().map((type) => {
         const value = view[type];
         return (
           <FormatDefaultRow

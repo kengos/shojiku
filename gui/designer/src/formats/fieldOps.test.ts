@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFormatOps, updateFormatOps } from './fieldOps';
-import { MAX_FORMATS } from './model';
+import { mostFormats } from './model';
 
 describe('createFormatOps', () => {
   it('authors the whole entry as ONE putValue', () => {
@@ -37,7 +37,7 @@ describe('createFormatOps', () => {
       ok: false,
       reason: 'reserved_name',
     });
-    const full = Array.from({ length: MAX_FORMATS }, (_, n) => `f${n}`);
+    const full = Array.from({ length: mostFormats() }, (_, n) => `f${n}`);
     expect(createFormatOps('a', 'date', 'y', full)).toEqual({
       ok: false,
       reason: 'too_many_formats',

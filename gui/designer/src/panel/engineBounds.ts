@@ -21,6 +21,11 @@ export function mostItems(shape: string, key: string): number {
   return keyLimit(shape, key).maxItems ?? Number.POSITIVE_INFINITY;
 }
 
+/** The most entries of the map at `key` of `shape`. */
+export function mostEntries(shape: string, key: string): number {
+  return keyLimit(shape, key).maxProperties ?? Number.POSITIVE_INFINITY;
+}
+
 /** The most characters of the string at `key` of `shape`, counted in code
  * points, as the engine counts them. */
 export function mostCharacters(shape: string, key: string): number {

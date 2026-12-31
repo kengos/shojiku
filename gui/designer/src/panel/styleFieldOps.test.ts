@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createStyleWithFieldsOps, styleFieldOp, updateStyleFieldsOps } from './styleFieldOps';
 import type { StyleFieldSpec } from './styleFieldSpecs';
-import { MAX_STYLES } from './stylesModel';
+import { mostStyles } from './stylesModel';
 
 /** A minimal spec for the kind-dispatch test (styleFieldOp reads only
  * `key`/`kind`), avoiding a `.find(...)!` non-null assertion. */
@@ -52,7 +52,7 @@ describe('createStyleWithFieldsOps', () => {
       ok: false,
       reason: 'duplicate_name',
     });
-    const full = Array.from({ length: MAX_STYLES }, (_, i) => `s${i}`);
+    const full = Array.from({ length: mostStyles() }, (_, i) => `s${i}`);
     expect(createStyleWithFieldsOps('one-more', {}, full)).toEqual({
       ok: false,
       reason: 'too_many_styles',

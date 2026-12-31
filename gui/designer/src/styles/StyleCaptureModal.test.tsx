@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EditorController } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { StyleCaptureModal } from './StyleCaptureModal';
 import type { StyleRef, StyleUsage } from './usage';
 
@@ -285,5 +286,18 @@ describe('StyleCaptureModal — emphasis (Material 3: one primary per screen)', 
     expect(screen.getByRole('button', { name: 'Save as new style' }).dataset.variant).toBe(
       'default',
     );
+  });
+});
+
+describe('StyleCaptureModal and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('refuses a style past the number the engine reads, and says the number', () => {
+    releaseCatalog(shapeKey('Template', 'styles'), 'maxProperties', 1);
+    const { controller } = renderCreate({ existingNames: ['Title'] });
+    fireEvent.change(screen.getByLabelText('Style name'), { target: { value: 'Total' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Register' }));
+    expect(screen.getByText('The style limit (1) is reached.')).toBeTruthy();
+    expect(controller.applyAll).not.toHaveBeenCalled();
   });
 });

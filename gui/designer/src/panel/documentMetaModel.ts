@@ -22,11 +22,6 @@ export type MetaTextKey = 'title' | 'description' | 'language';
 export const META_LIST_KEYS = ['keywords', 'authors'] as const;
 export type MetaListKey = (typeof META_LIST_KEYS)[number];
 
-/** The engine's per-list cap (`MAX_DOCUMENT_ENTRIES`) — the surface stops
- * offering "add" at it rather than authoring entries the engine would warn
- * about and drop. */
-export const MAX_META_ENTRIES = 64;
-
 /** The document-metadata display view: bare wire strings (empty when unset)
  * and the two lists (empty when unset). */
 export interface DocumentMetaView {

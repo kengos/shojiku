@@ -18,7 +18,7 @@ import { EDIT_REFUSAL_KEY } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import type { PatternProbe, ProbeResult } from '../engine/types';
 import { createFormatOps, updateFormatOps } from '../formats/fieldOps';
-import { editableKind } from '../formats/model';
+import { editableKind, mostFormats } from '../formats/model';
 import { REFUSAL_MESSAGE_KEY } from '../formats/plan';
 import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
@@ -95,7 +95,7 @@ export function FormatForm(props: FormatFormProps) {
     >
       {notice !== null ? (
         <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-          {t(notice)}
+          {t(notice, { max: mostFormats() })}
         </output>
       ) : null}
 

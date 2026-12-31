@@ -11,24 +11,14 @@
 // registry surface should not have to learn a second.
 
 import { enumValues } from '@shojiku/designer-core';
+import { mostEntries } from '../panel/engineBounds';
 import { record } from '../wire/record';
 
-/** The engine's `formats:` registry cap (`MAX_FORMATS`) — creating past it
+/** The most entries the engine reads of the `formats:` registry — creating past it
  * would author a `too_many_formats`-warning template, so the model refuses. */
-export const MAX_FORMATS = 256;
-
-/** The `defaults.formats` type slots, in the order every surface lists them.
- * Mirrors `FormatDefaults`, a typed struct where an unknown key is a parse
- * error — so this is the COMPLETE set a document can hold. The dated pair
- * leads because they are the two that carry a pattern form. */
-export const FORMAT_DEFAULT_TYPES: readonly string[] = [
-  'date',
-  'datetime',
-  'currency',
-  'number',
-  'percentage',
-  'quantity',
-];
+export function mostFormats(): number {
+  return mostEntries('Template', 'formats');
+}
 
 /** Names the engine REFUSES as registry entries (`reserved_format_name`): a
  * field-type name is a type OVERRIDE in format dispatch.

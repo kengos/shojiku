@@ -30,7 +30,6 @@ import { ComboField } from './choiceFields';
 import {
   type IdentityKey,
   identityOp,
-  MAX_META_ENTRIES,
   META_LIST_KEYS,
   type MetaListKey,
   metaListOp,
@@ -40,6 +39,7 @@ import {
   removeEntry,
   replaceEntry,
 } from './documentMetaModel';
+import { mostItems } from './engineBounds';
 import { TextField } from './fields';
 import { applyPanelOp } from './model';
 import { StringListField } from './StringListField';
@@ -115,7 +115,7 @@ function DocumentFields({ controller }: { readonly controller: EditorController 
           entries={list(key)}
           removeLabel={t('docMeta.remove')}
           addPlaceholder={t('docMeta.addEntry')}
-          max={MAX_META_ENTRIES}
+          max={mostItems('DocumentMeta', key)}
           onCommit={(index, value) =>
             dispatch(metaListOp(key, replaceEntry(list(key), index, value)))
           }

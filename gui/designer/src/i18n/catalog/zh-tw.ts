@@ -1398,7 +1398,7 @@ export const zhTw: LanguageCatalog = {
     'styles.rowMenu': '「{name}」的操作',
     'styles.error.emptyName': '請輸入樣式名稱。',
     'styles.error.duplicateName': '該名稱已被使用。',
-    'styles.error.tooMany': '已達樣式上限（256）。',
+    'styles.error.tooMany': '已達樣式上限（{max}）。',
     'styles.error.truncated': '文件太大，無法安全地改寫參照。',
     'styles.error.unaddressable': '找不到某個參照——未做任何變更。',
     'styles.error.batchTooLarge': '一次要改寫的參照太多。',
@@ -1469,7 +1469,7 @@ export const zhTw: LanguageCatalog = {
     'formats.error.ambiguousName': '該名稱已是其他資料型別的內建格式名稱，用作格式名稱會產生歧義。',
     'formats.error.unwritableInText':
       '有文字正在使用該格式，因此名稱只能包含半形英文字母、數字、_ 和 -。',
-    'formats.error.tooMany': '已達格式數量上限（256 個）。',
+    'formats.error.tooMany': '已達格式數量上限（{max} 個）。',
     'formats.error.documentTooLarge': '改用該名稱會使文件超出大小上限。',
     'formats.error.emptyPattern': '請輸入格式字串——內容為空時無法儲存。',
     'stepper.increment': '增加{field}',

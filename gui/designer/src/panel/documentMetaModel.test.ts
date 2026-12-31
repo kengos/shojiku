@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   identityOp,
-  MAX_META_ENTRIES,
   metaListOp,
   metaTextOp,
   readDocumentMetaView,
@@ -201,13 +200,5 @@ describe('replaceEntry / removeEntry', () => {
   it('removes by index and leaves an out-of-range index alone', () => {
     expect(removeEntry(['a', 'b', 'c'], 0)).toEqual(['b', 'c']);
     expect(removeEntry(['a'], 3)).toEqual(['a']);
-  });
-});
-
-describe('MAX_META_ENTRIES', () => {
-  it('matches the engine cap it stands in for', () => {
-    // `MAX_DOCUMENT_ENTRIES` in engine/core/src/template/document.rs — the
-    // surface stops offering "add" where the engine stops accepting.
-    expect(MAX_META_ENTRIES).toBe(64);
   });
 });
