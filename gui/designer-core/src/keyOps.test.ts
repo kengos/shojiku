@@ -4,6 +4,7 @@
 // not_a_map / key_not_found) and the opCreate.ts intermediate-map
 // auto-creation legs these ops take are pinned here too.
 import { describe, expect, it } from 'vitest';
+import { itemTypes } from './catalog/defs';
 import { parseTemplate } from './document';
 import {
   applyOp,
@@ -274,6 +275,130 @@ describe('removeKey', () => {
     const result = applyOp(doc, { op: 'removeKey', path: 'defaults', keys: [] });
     expect(result.ok === false && result.error.code).toBe('invalid_value');
   });
+});
+
+describe('removeKey and a map its item needs', () => {
+  const lines = (...text: string[]) => [...text, ''].join('\n');
+  /** What is left after `keys` go from the map the whole document is. */
+  const without = (source: string, ...keys: string[]) => {
+    const out = apply(source, { op: 'removeKey', keys });
+    expect(String(parseTemplate(out))).toBe(out);
+    return out;
+  };
+
+  it.each<[string, string, string]>([
+    ['flow', '{ type: rect, box: { gap: 4 } }\n', '{ type: rect, box: {} }\n'],
+    ['block', lines('type: rect', 'box:', '  gap: 4'), lines('type: rect', 'box: {}')],
+    [
+      'anchored, and used elsewhere',
+      lines('type: rect', 'box: &b', '  gap: 4', 'z: *b'),
+      lines('type: rect', 'box: &b {}', 'z: *b'),
+    ],
+    [
+      'anchored, and used nowhere',
+      lines('type: rect', 'box: &b { gap: 4 }'),
+      lines('type: rect', 'box: &b {}'),
+    ],
+    [
+      'with comments',
+      lines('type: rect', '# the frame', 'box: { gap: 4 } # beside', 'z: 1'),
+      lines('type: rect', '# the frame', 'box: {} # beside', 'z: 1'),
+    ],
+    [
+      'the type after the box',
+      lines('box: { gap: 4 }', 'type: rect'),
+      lines('box: {}', 'type: rect'),
+    ],
+    [
+      'the type an alias of a text',
+      lines('z: &t rect', 'type: *t', 'box: { gap: 4 }'),
+      lines('z: &t rect', 'type: *t', 'box: {}'),
+    ],
+  ])('leaves the box of a rectangle empty: %s', (_name, source, expected) => {
+    expect(without(source, 'box', 'gap')).toBe(expected);
+  });
+
+  it('takes the maps below it that the removal emptied', () => {
+    const source = '{ type: rect, box: { padding: { top: 1 } } }\n';
+    expect(without(source, 'box', 'padding', 'top')).toBe('{ type: rect, box: {} }\n');
+  });
+
+  it('takes the maps it is in no more than before', () => {
+    const source = '{ a: { type: rect, box: { gap: 4 } } }\n';
+    expect(without(source, 'a', 'box', 'gap')).toBe('{ a: { type: rect, box: {} } }\n');
+  });
+
+  it('removes the map itself when the op names it', () => {
+    expect(without('{ type: rect, box: { gap: 4 } }\n', 'box')).toBe('{ type: rect }\n');
+  });
+
+  it.each<[string, string, string]>([
+    ['aliased', 'an alias', lines('z: &b { gap: 4 }', 'type: rect', 'box: *b')],
+    ['not_a_map', '`~`', lines('type: rect', 'box: ~')],
+    ['key_not_found', 'already empty', lines('type: rect', 'box: {}')],
+  ])('refuses with %s a box that is %s, changing nothing', (code, _name, source) => {
+    const doc = parseTemplate(source);
+    const result = applyOp(doc, { op: 'removeKey', keys: ['box', 'gap'] });
+    expect(result.ok === false && result.error.code).toBe(code);
+    expect(String(doc)).toBe(source);
+  });
+
+  it('leaves the box of no other type of item', () => {
+    const kept = itemTypes().filter((type) =>
+      without(`{ type: ${type}, box: { gap: 4 } }\n`, 'box', 'gap').includes('box:'),
+    );
+    expect(kept).toEqual(['rect']);
+  });
+
+  it.each<[string, readonly string[]]>([
+    ['line', ['from', 'to']],
+    ['table', ['data']],
+    ['repeat', ['data', 'cell']],
+    ['repeat_flow', ['data', 'item']],
+    ['list', ['data']],
+    ['char_grid', ['grid']],
+    ['text', []],
+    ['image', []],
+    ['qr_code', []],
+  ])('leaves the other maps an item of type %s needs: %j', (type, expected) => {
+    const maps = ['from', 'to', 'data', 'cell', 'item', 'grid', 'style', 'link'];
+    const kept = maps.filter((key) =>
+      without(`{ type: ${type}, ${key}: { a: 1 } }\n`, key, 'a').includes(`${key}:`),
+    );
+    expect(kept).toEqual(expected);
+  });
+
+  it.each<[string, string]>([
+    ['no type, as a frame has', '{ z: 1, box: { gap: 4 } }\n'],
+    ['a type the engine does not know', '{ type: nope, box: { gap: 4 } }\n'],
+    ['the name of an object prototype', '{ type: constructor, box: { gap: 4 } }\n'],
+    ['a number', '{ type: 5, box: { gap: 4 } }\n'],
+    ['nothing', '{ type: ~, box: { gap: 4 } }\n'],
+    ['a map', '{ type: { rect: 1 }, box: { gap: 4 } }\n'],
+    ['a list', '{ type: [ rect ], box: { gap: 4 } }\n'],
+    ['an alias of a map', '{ z: &t { rect: 1 }, type: *t, box: { gap: 4 } }\n'],
+  ])('takes the emptied box where the type is %s', (_name, source) => {
+    expect(without(source, 'box', 'gap')).toBe(source.replace(', box: { gap: 4 }', ''));
+  });
+
+  it('reads a type an op wrote', () => {
+    const doc = parseTemplate('{ box: { gap: 4 } }\n');
+    expect(applyOp(doc, { op: 'setScalar', keys: ['type'], value: 'rect' }).ok).toBe(true);
+    expect(applyOp(doc, { op: 'removeKey', keys: ['box', 'gap'] }).ok).toBe(true);
+    expect(parseTemplate(String(doc)).toJS()).toEqual({ box: {}, type: 'rect' });
+  });
+
+  it.each(['string', 'number', 'integer', 'boolean', 'array', 'object'])(
+    'takes an emptied map of a definition of type %s, as before',
+    (type) => {
+      const doc = `{ properties: { box: { type: ${type}, title: t, data: { a: 1 }, box: { a: 1 } } } }\n`;
+      const at = ['properties', 'box'];
+      const out = without(doc, ...at, 'data', 'a');
+      expect(without(out, ...at, 'box', 'a')).toBe(
+        `{ properties: { box: { type: ${type}, title: t } } }\n`,
+      );
+    },
+  );
 });
 
 describe('renameKey', () => {

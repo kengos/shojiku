@@ -253,8 +253,8 @@ describe('modeSwitchOps — back to a row or a stack', () => {
       { op: 'removeKey', path: child(0), keys: ['box', 'columnSpan'] },
       { op: 'removeKey', path: child(1), keys: ['box', 'columnSpan'] },
       { op: 'removeKey', path: child(1), keys: ['box', 'rowSpan'] },
-      { op: 'removeKey', path: `${child(2)}.box`, keys: ['columnSpan'] },
-      { op: 'removeKey', path: `${child(3)}.box`, keys: ['rowSpan'] },
+      { op: 'removeKey', path: child(2), keys: ['box', 'columnSpan'] },
+      { op: 'removeKey', path: child(3), keys: ['box', 'rowSpan'] },
     ]);
   });
 

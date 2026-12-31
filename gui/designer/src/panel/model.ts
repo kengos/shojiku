@@ -43,17 +43,15 @@ export interface CatalogKey {
 
 /** A typed length held to the range and the units the key catalog states for
  * the key; `null` for one it refuses. An empty value clears the key. `base` is
- * where the map with the key sits under `path`; a `required` one stays when its last
- * key goes (`keyEditOp`). */
+ * where the map with the key sits under `path`. */
 export function keyLengthOp(
   path: string,
   base: readonly string[],
   { shape, key }: CatalogKey,
   raw: string,
-  required?: boolean,
 ): Op | null {
   const value = lengthEntry(raw, keyBounds(shape, key), keyUnits(shape, key));
-  return value === null ? null : keyEditOp({ path, base, required }, { keys: [key], value });
+  return value === null ? null : keyEditOp({ path, base }, { keys: [key], value });
 }
 
 /** A strict-number field edit (e.g. lineHeight): empty clears; a non-finite

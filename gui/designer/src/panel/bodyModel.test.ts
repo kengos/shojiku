@@ -242,8 +242,8 @@ describe('toFlowOps', () => {
         keys: ['box'],
         value: { x: 0, y: 5, w: '100%', h: 786.89 },
       },
-      { op: 'removeKey', path: `${item(0)}.box`, keys: ['y'] },
-      { op: 'removeKey', path: `${item(1)}.box`, keys: ['y'] },
+      { op: 'removeKey', path: item(0), keys: ['box', 'y'] },
+      { op: 'removeKey', path: item(1), keys: ['box', 'y'] },
     ]);
   });
 

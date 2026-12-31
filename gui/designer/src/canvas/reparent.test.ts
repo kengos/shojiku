@@ -92,7 +92,7 @@ describe('reparentOps — into an ORDER-placed owner', () => {
       null,
     );
     expect(ops?.filter((op) => op.op === 'removeKey')).toEqual([
-      { op: 'removeKey', path: 'sections.body.items[0].box', keys: ['x'] },
+      { op: 'removeKey', path: 'sections.body.items[0]', keys: ['box', 'x'] },
     ]);
   });
 });

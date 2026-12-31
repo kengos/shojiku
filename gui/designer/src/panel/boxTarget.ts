@@ -16,14 +16,14 @@ type AskedBox = Pick<BoxTarget, 'surface' | 'needs'>;
 /** The keys the `box` of an item can hold. */
 export const ITEM_BOX: AskedBox['surface'] = { kind: 'shape', shape: 'OptBox' };
 
-/** The `box` of the item of `type` at `path`, with what the engine says about the key
- * on that type; the first edit makes the map. */
+/** The `box` of the item of `type` at `path`, with the capabilities the engine must
+ * have to take one on that type; the first edit makes the map. */
 export function boxTarget(path: string, type: string): BoxTarget {
   return {
     surface: ITEM_BOX,
     path,
     base: ['box'],
-    ...itemKeyFacts(type, 'box'),
+    needs: itemKeyFacts(type, 'box')?.needs,
   };
 }
 
@@ -37,8 +37,8 @@ export function regionTarget(path: string): BoxTarget {
   return { surface: { kind: 'shape', shape: 'BoxSpec' }, path, base: ['box'] };
 }
 
-/** The op that removes `keys` from a box. The box goes with its last key, but for one
- * the engine refuses the item without. */
+/** The op that removes `keys` from a box. Whether the emptied box goes too is
+ * designer-core's to say (`removeKey`). */
 export function removeBoxKeyOp(box: BoxTarget, ...keys: readonly string[]): Op {
   return keyEditOp(box, { keys, value: undefined });
 }

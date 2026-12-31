@@ -4357,6 +4357,26 @@ describe('text and box style edits against the real engine', () => {
     await draw(text);
   });
 
+  it.each([
+    ['repeat', 'cell'],
+    ['repeat_flow', 'item'],
+  ])('reads a %s whose %s lost its last key, and none without it', async (type, frame) => {
+    const refusals = async (text: string) =>
+      (await transport.validate(text, '{ "rows": [] }', undefined)).items.filter(
+        (diag) => diag.code === 'parse_error',
+      );
+    const source = flow([
+      `      - type: ${type}`,
+      '        data: { key: rows }',
+      `        ${frame}: { box: { rowGap: 3 } }`,
+    ]);
+    const text = edit(source, () => [{ op: 'removeKey', path: P, keys: [frame, 'box', 'rowGap'] }]);
+    expect(text).toContain(`${frame}: {}`);
+    expect(await refusals(text)).toEqual([]);
+    const bare = edit(text, () => [{ op: 'removeKey', path: P, keys: [frame] }]);
+    expect(await refusals(bare)).toHaveLength(1);
+  });
+
   it('styles a page number, a list, a container and a char_grid cleanly', async () => {
     await draw(
       edit(

@@ -14,15 +14,6 @@ export type KeyTarget = {
    * needs them too. */
   readonly needs?: readonly string[];
 } & (
-  | {
-      readonly path: string;
-      readonly base: readonly string[];
-      /** The document does not parse without the object. */
-      readonly required?: boolean;
-    }
-  | {
-      readonly path?: undefined;
-      readonly base: readonly [string, ...string[]];
-      readonly required?: undefined;
-    }
+  | { readonly path: string; readonly base: readonly string[] }
+  | { readonly path?: undefined; readonly base: readonly [string, ...string[]] }
 );
