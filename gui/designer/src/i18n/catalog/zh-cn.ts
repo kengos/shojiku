@@ -1048,6 +1048,8 @@ export const zhCn: LanguageCatalog = {
     'panel.schema.moreSet.row': '正文行的其他设置（已设置 {n, number} 项）',
     'panel.schema.more.header': '表头行的其他设置',
     'panel.schema.moreSet.header': '表头行的其他设置（已设置 {n, number} 项）',
+    'panel.schema.more.box': '版面的其他设置',
+    'panel.schema.moreSet.box': '版面的其他设置（已设置 {n, number} 项）',
     'panel.schema.on': '开',
     'panel.schema.off': '关',
     'panel.schema.readOnly.sides': '四条边分别设置了边框。无法在此处更改。',

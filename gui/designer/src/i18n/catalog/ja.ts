@@ -1149,6 +1149,8 @@ export const ja: LanguageCatalog = {
     'panel.schema.moreSet.row': '本文行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.header': '見出し行のその他の設定',
     'panel.schema.moreSet.header': '見出し行のその他の設定（{n, number}件設定済み）',
+    'panel.schema.more.box': '配置のその他の設定',
+    'panel.schema.moreSet.box': '配置のその他の設定（{n, number}件設定済み）',
     'panel.schema.on': 'オン',
     'panel.schema.off': 'オフ',
     'panel.schema.readOnly.sides':

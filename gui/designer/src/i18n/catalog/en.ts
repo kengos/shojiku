@@ -1131,6 +1131,8 @@ export const en: LanguageCatalog = {
     'panel.schema.moreSet.row': 'More settings for body rows ({n, number} set)',
     'panel.schema.more.header': 'More settings for the header row',
     'panel.schema.moreSet.header': 'More settings for the header row ({n, number} set)',
+    'panel.schema.more.box': 'More layout settings',
+    'panel.schema.moreSet.box': 'More layout settings ({n, number} set)',
     'panel.schema.on': 'On',
     'panel.schema.off': 'Off',
     'panel.schema.readOnly.sides': "Each side has its own border. This can't be changed here.",

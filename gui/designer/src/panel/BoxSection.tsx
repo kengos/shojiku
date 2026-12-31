@@ -1,11 +1,13 @@
 // The placement tab, composed PARENT-FIRST: the parent-container card (when the
 // DIRECT parent is a container), then the item's own placement (`OwnPlacement.tsx`),
-// then — for a container — its own child-layout section. Exactly one parent level
+// then — for a container — its own child-layout section, and last the keys
+// of the box that have no control of their own (`KeyRows`). Exactly one parent level
 // (the card's select-parent jumps further up).
 
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, SECTION_TITLE } from '../ui/chrome';
+import { boxTarget } from './boxKeyRows';
 import { CharGridSection } from './CharGridSection';
 import { CHAR_GRID_CAPABILITY, CHAR_GRID_TYPE, readCharGrid } from './charGrid';
 import { readCharGridInk } from './charGridInk';
@@ -19,6 +21,7 @@ import { ParentContainerCard } from './ParentContainerCard';
 import { placementFor } from './placementModel';
 import { SizeLimitsSection } from './SizeLimitsSection';
 import { SpacingSection } from './SpacingSection';
+import { KeyRows } from './schema/KeyRows';
 
 /** The box steppers' fallback increment when the canvas grid is off. */
 const FALLBACK_STEP_PT = 1;
@@ -101,6 +104,17 @@ export function BoxSection(props: ItemPanelProps) {
       />
     </>
   );
+  // The keys of the box no control above edits, under a title that tells them from
+  // those of the item, which can stand right below.
+  const more = (
+    <KeyRows
+      target={boxTarget(path)}
+      controller={controller}
+      capabilities={props.capabilities}
+      titleKeys={{ plain: 'panel.schema.more.box', set: 'panel.schema.moreSet.box' }}
+      fallbackFocus={firstField}
+    />
+  );
 
   return (
     <div>
@@ -116,6 +130,7 @@ export function BoxSection(props: ItemPanelProps) {
       {charGrid}
       {spacing}
       {childLayout}
+      {more}
       {wrapAction}
     </div>
   );

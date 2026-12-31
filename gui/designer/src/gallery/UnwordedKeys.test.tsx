@@ -83,8 +83,9 @@ it('asks about the keys of a style and of a line and the rows of an item, and no
   expect(names).not.toContain('Item.image.bindings');
 });
 
-it('asks about a key the engine adds to a part of a table, to a band, to the body and to the page', () => {
+it('asks about a key the engine adds to a box, to a part of a table, to a band, to the body and to the page', () => {
   for (const place of [
+    ['OptBox'],
     ['RowSpec'],
     ['TableHeaderSpec'],
     ['Band'],
@@ -100,6 +101,7 @@ it('asks about a key the engine adds to a part of a table, to a band, to the bod
       .getAllByRole('listitem')
       .map((item) => item.textContent),
   ).toEqual([
+    'OptBox.shade',
     'RowSpec.shade',
     'TableHeaderSpec.shade',
     'Band.shade',

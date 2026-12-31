@@ -1,5 +1,5 @@
 // The keys of an item's `box` that are rows of the key catalog: the least and the
-// greatest size. Driven through PropertyPanel over a
+// greatest size, and the keys the engine adds. Driven through PropertyPanel over a
 // REAL editor: what each shows on each type of item and in each place, the bytes an
 // edit leaves, and what a value the row cannot edit looks like.
 
@@ -7,7 +7,13 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
+import {
+  addCatalogKey,
+  itemShape,
+  releaseCatalog,
+  restoreCatalog,
+  shapeKey,
+} from '../testkit/catalogRelease';
 import { flowDocument, ITEM, itemDocument } from '../testkit/entryTable/entry';
 import { UNIT_HINT_EN } from '../testkit/unitHint';
 import { PropertyPanel } from './PropertyPanel';
@@ -44,6 +50,7 @@ function Panel({
 
 const UNSHOWN = "This setting has a value that can't be shown or changed here.";
 const NO_EFFECT = 'This setting has no effect here.';
+const SHADE = { enum: ['light', 'dark'] };
 const LIMITS = ['Min width', 'Max width', 'Min height', 'Max height'];
 
 const doc = () => screen.getByTestId('doc').textContent;
@@ -51,6 +58,7 @@ const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', {
 const press = (name: string) => fireEvent.click(button(name));
 const input = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { name });
 const type = (name: string, value: string) => fireEvent.blur(input(name), { target: { value } });
+const select = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name });
 const group = (name: string) => screen.getByRole('group', { name });
 /** The limits that have a field, in the order they are shown. */
 const fields = () =>
@@ -83,6 +91,23 @@ const TABLE = ITEMS.table;
 const TEXT = ITEMS.text;
 
 describe.each(Object.entries(ITEMS))('the box of a %s', (_, item) => {
+  it('has a row for a key the engine added, which is written and removed', () => {
+    addCatalogKey(['OptBox'], 'shade', SHADE);
+    layout({ text: itemDocument(item('')) });
+    press('More layout settings');
+    fireEvent.change(select('shade'), { target: { value: 'dark' } });
+    expect(doc()).toContain('shade: dark');
+    press('Clear shade');
+    // The map went with its last key.
+    expect(doc()).toBe(itemDocument(item('')));
+    expect(document.activeElement).toBe(select('shade'));
+  });
+
+  it('has no such row while the engine has no key without a place', () => {
+    layout({ text: itemDocument(item(', box: { w: 50, h: 50 }')) });
+    expect(screen.queryByText(/More layout settings/)).toBeNull();
+  });
+
   it('has a least and a greatest size, each once', () => {
     layout({ text: itemDocument(item(', box: { w: 50, h: 50, minWidth: 20 }')) });
     press('Size limits');
@@ -249,6 +274,7 @@ describe('the least and the greatest size', () => {
   it('has no row where the box is no map', () => {
     layout({ text: itemDocument(TEXT(', box: 3')) });
     expect(screen.queryByText('Size limits')).toBeNull();
+    expect(screen.queryByText(/More layout settings/)).toBeNull();
   });
 });
 
@@ -327,5 +353,40 @@ describe('where an item takes all four', () => {
     expect(fields()).toEqual(LIMITS);
     type('Min height', '50');
     expect(doc()).toContain('minHeight: 50');
+  });
+});
+
+describe('the further settings of a box', () => {
+  it('have a title of their own beside those of the item', () => {
+    addCatalogKey(['OptBox'], 'shade', SHADE);
+    addCatalogKey(itemShape('rect'), 'tint', SHADE);
+    layout({ text: itemDocument(ITEMS.rect(', box: { shade: dark }, tint: light')) });
+    press('More layout settings (1 set)');
+    press('More settings (1 set)');
+    expect(select('shade').value).toBe('dark');
+    expect(select('tint').value).toBe('light');
+  });
+
+  it('give the focus to the first field of the box when the last one goes', () => {
+    addCatalogKey(['OptBox'], 'shade', { ...SHADE, 'x-shojiku-capability': 'box.shade' });
+    layout({ text: itemDocument(TEXT(', box: { w: 50, shade: dark }')), capabilities: [] });
+    press('More layout settings (1 set)');
+    expect(group('shade').textContent).toBe('dark');
+    press('Clear shade');
+    expect(doc()).toBe(itemDocument(TEXT(', box: { w: 50 }')));
+    expect(screen.queryByText(/More layout settings/)).toBeNull();
+    expect(document.activeElement).toBe(screen.getByLabelText('X'));
+  });
+
+  it('stand under the arrangement of a container’s items', () => {
+    addCatalogKey(['OptBox'], 'shade', SHADE);
+    layout({ text: itemDocument(ITEMS.container('')) });
+    const more = button('More layout settings');
+    expect(
+      button('Size limits').compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(screen.getAllByRole('radio').at(-1)?.compareDocumentPosition(more)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
   });
 });

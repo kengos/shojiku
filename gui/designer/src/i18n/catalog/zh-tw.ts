@@ -1048,6 +1048,8 @@ export const zhTw: LanguageCatalog = {
     'panel.schema.moreSet.row': '內文列的其他設定（已設定 {n, number} 項）',
     'panel.schema.more.header': '表頭列的其他設定',
     'panel.schema.moreSet.header': '表頭列的其他設定（已設定 {n, number} 項）',
+    'panel.schema.more.box': '版面的其他設定',
+    'panel.schema.moreSet.box': '版面的其他設定（已設定 {n, number} 項）',
     'panel.schema.on': '開',
     'panel.schema.off': '關',
     'panel.schema.readOnly.sides': '四個邊分別設定了框線。無法在此處變更。',
