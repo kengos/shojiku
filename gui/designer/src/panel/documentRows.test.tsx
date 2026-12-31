@@ -86,6 +86,11 @@ describe.each(['header', 'footer'])('the settings of a %s band', (band) => {
     expect(document.activeElement).toBe(select('Prints on'));
   });
 
+  it('is in the panel of properties', () => {
+    open();
+    expect(screen.getByRole('complementary', { name: 'Properties' })).toBeTruthy();
+  });
+
   it('names the pages it is on while unset, and writes the ones picked', () => {
     open();
     expect(optionsOf('Prints on')).toEqual([
@@ -307,6 +312,11 @@ describe.each(['flow', 'absolute'])('a body whose type is %s', (type) => {
     expect(screen.getByRole('group', { name: 'Placement' }).contains(document.activeElement)).toBe(
       true,
     );
+  });
+
+  it('is in the panel of properties', () => {
+    render(<Panel text={text()} path="sections.body" />);
+    expect(screen.getByRole('complementary', { name: 'Properties' })).toBeTruthy();
   });
 
   it('has no such rows while the engine has no key without a place', () => {

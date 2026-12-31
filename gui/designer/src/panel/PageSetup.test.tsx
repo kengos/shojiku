@@ -54,6 +54,15 @@ describe('PageSetup', () => {
       <PageSetup controller={makeController({ size: { w: '80mm', h: '220mm' } })} />,
     );
     expect(container.textContent).not.toContain('×');
+    expect(container.querySelector('p')).toBeNull();
+  });
+
+  it('has its heading unless the host shows one of its own', () => {
+    const { unmount } = draw(<PageSetup controller={makeController(undefined)} />);
+    expect(screen.getByRole('heading', { name: 'Page setup' })).toBeTruthy();
+    unmount();
+    draw(<PageSetup controller={makeController(undefined)} titled={false} />);
+    expect(screen.queryByRole('heading', { name: 'Page setup' })).toBeNull();
   });
 
   it('defaults to A4 portrait with the locale-preferred size group', () => {
@@ -205,6 +214,13 @@ describe('PageSetup — the size list offers each size exactly once', () => {
       expect(values, name).toContain(name);
     }
     expect(new Set(values).size).toBe(values.length);
+  });
+
+  it('lists the custom size once while the paper is one', () => {
+    const { container } = draw(
+      <PageSetup controller={makeController({ size: { w: '80mm', h: '220mm' } })} />,
+    );
+    expect(sizeOptions(container).filter((value) => value === 'custom')).toEqual(['custom']);
   });
 
   it('has no heading without a size under it', () => {
