@@ -274,6 +274,12 @@ describe('the least and the greatest size', () => {
     expect(summary()).toBe('None');
   });
 
+  it('explains the bounds behind its `?`', () => {
+    layout({ text: text() });
+    press('About Size limits');
+    expect(screen.getByText(/^Keeps the size within these bounds/)).not.toBeNull();
+  });
+
   it('is left out where the engine does not have it, but for the ones that are set', () => {
     const { unmount } = layout({ text: text('w: 50'), capabilities: ['box.margin'] });
     expect(screen.queryByText('Size limits')).toBeNull();

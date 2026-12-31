@@ -195,6 +195,7 @@ describe('stepping', () => {
 
   it('steps an absolute unit in its own unit, and floors a padding at 0', () => {
     expect(steppedEdge('4mm', 1, PADDING)).toMatch(/^4\.\d+mm$/);
+    expect(steppedEdge('1pt', -1, PADDING)).toBe('0pt');
     expect(steppedEdge('0.2mm', -1, PADDING)).toBe('0');
     expect(steppedEdge('0mm', -1, PADDING)).toBeNull();
     expect(steppedEdge('0mm', -1, MARGIN)).toMatch(/^-0\.\d+mm$/);

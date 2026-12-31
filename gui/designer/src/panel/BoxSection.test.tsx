@@ -430,6 +430,24 @@ describe('BoxSection — the placement `?` help', () => {
     expect(screen.queryByText(/container this element sits in/)).toBeNull();
   });
 
+  it('names the page frame for an item directly in a flowing body', () => {
+    const path = 'sections.body.items[0]';
+    draw(
+      <PropertyPanel
+        controller={makeController({
+          'sections.body': { type: 'flow' },
+          [path]: { type: 'text', text: 'hi', style: {}, box: {} },
+        })}
+        path={path}
+        geometry={geo([])}
+      />,
+    );
+    openLayout();
+    fireEvent.click(screen.getByRole('button', { name: 'Where coordinates start' }));
+    expect(screen.getByText(/the outlined rectangle on the page/)).toBeTruthy();
+    expect(screen.queryByText(/container this element sits in/)).toBeNull();
+  });
+
   it('names the CONTAINER frame — not the page — on the plain arm', () => {
     // `x`/`y` are an offset from the PARENT BOX ORIGIN (docs/engine/box.md).
     // A sub-template item measures from its cell, so telling it the margin
