@@ -37,15 +37,25 @@ export interface SummarisedItem {
   readonly unshown: boolean;
 }
 
+/** The keys of the section that are set and that `said` picks, each in words. */
+function settings(
+  { t }: SummaryI18n,
+  { shape, fields, values }: SummarisedItem,
+  said: (key: string) => boolean,
+): readonly string[] {
+  return fields
+    .filter(({ key }) => said(key) && isSet(values, key))
+    .map((field) => settingWord(t, shape, field, valueAt(values, field.key)));
+}
+
 /** The stroke of a line: every key of the section it sets, since a key the engine
  * adds to a line is one of them. */
-function lineOf({ t }: SummaryI18n, { shape, fields, values, value }: SummarisedItem): Stroke {
+function lineOf(i18n: SummaryI18n, item: SummarisedItem): Stroke {
+  const { value } = item;
   return {
     width: value('width').value,
     color: value('color').value,
-    others: fields
-      .filter(({ key }) => key !== 'width' && key !== 'color' && isSet(values, key))
-      .map((field) => settingWord(t, shape, field, valueAt(values, field.key))),
+    others: settings(i18n, item, (key) => key !== 'width' && key !== 'color'),
     fill: '',
   };
 }
@@ -82,13 +92,17 @@ export function styleSectionSummary(
   }
   const own = (key: string) => value(key).own;
   switch (id) {
-    case 'text':
-      return itemTextSummary(
-        i18n,
-        readBand(read(path)),
-        own('letterSpacing'),
-        own('textDecoration'),
-      );
+    case 'text': {
+      const decoration = own('textDecoration');
+      return itemTextSummary(i18n, readBand(read(path)), own('letterSpacing'), decoration, {
+        // A decoration of `none` draws no line to name.
+        others: settings(
+          i18n,
+          item,
+          (key) => key === 'lineHeight' || (key === 'textDecoration' && decoration === 'none'),
+        ),
+      });
+    }
     case 'fill':
       return hasBorderBox(type)
         ? fillSectionSummary(i18n, read, path, type, own('backgroundColor'))

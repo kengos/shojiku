@@ -50,16 +50,21 @@ export function opacitySummary(i18n: SummaryI18n, own: string): string {
   return unsetOr(i18n, own === '' ? '' : `${opacityPercent(own)}%`);
 }
 
+export interface ItemTextOptions {
+  readonly verticalAlign?: boolean;
+  readonly others?: readonly string[];
+}
+
 /** The text section: the table text summary's parts (face, size, weight,
  * colour, alignment, vertical alignment when the host offers it) plus letter
- * spacing and the decoration lines. The table's own text section reads it too,
- * for the letter spacing its cells inherit. */
+ * spacing, the decoration lines and what else is set, in words. The table's own
+ * text section reads it too, for the letter spacing its cells inherit. */
 export function itemTextSummary(
   i18n: SummaryI18n,
   band: BandView,
   letterSpacing: string,
   textDecoration: string,
-  verticalAlign = true,
+  { verticalAlign = true, others = [] }: ItemTextOptions = {},
 ): string {
   const { t } = i18n;
   const decoration = decorationOf(textDecoration);
@@ -71,6 +76,7 @@ export function itemTextSummary(
       letterSpacing === '' ? '' : `${t('panel.field.letterSpacing')} ${lengthText(letterSpacing)}`,
       hasUnderline(decoration) ? t('flow.underline') : '',
       hasLineThrough(decoration) ? t('flow.lineThrough') : '',
+      ...others,
     ]),
   );
 }

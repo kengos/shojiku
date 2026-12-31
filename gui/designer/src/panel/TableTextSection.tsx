@@ -40,7 +40,7 @@ export function TableTextSection(props: ItemPanelProps) {
         readBand(controller.read(path)),
         effectiveValueIn(ctx, 'letterSpacing').own,
         '',
-        valign,
+        { verticalAlign: valign },
       )}
       // The section it points at is named by ITS title key, not retyped.
       help={i18n.t('panel.tableSection.text.help', {

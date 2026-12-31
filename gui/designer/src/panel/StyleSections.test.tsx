@@ -273,6 +273,12 @@ describe('a closed section', () => {
 });
 
 describe('a section with a value that cannot be shown', () => {
+  it('says a line height, and a decoration that draws no line', () => {
+    open(source('image', ['lineHeight: 1.5', 'textDecoration: none']));
+    press('Text');
+    expect(sections()[0]).toEqual(['Text', 'Line height 1.5 · Underline & strikethrough none']);
+  });
+
   /** What the section `title` says while closed, and what its row `label` says. */
   const both = (title: string, label: string) => {
     const said = () => sections().find(([shown]) => shown === title)?.[1];
