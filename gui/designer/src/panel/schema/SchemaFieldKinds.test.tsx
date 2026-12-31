@@ -235,11 +235,47 @@ describe('a choice with values that do nothing here', () => {
   });
 });
 
+describe('a font', () => {
+  const FONT = field('fontFamily', { kind: 'ref', ref: 'font' });
+  const input = () => screen.getByLabelText('Font family') as HTMLInputElement;
+
+  it('suggests the names the host offers, takes any other, and ignores spaces alone', () => {
+    const src = source();
+    render(
+      <LiveHost
+        source={src}
+        fields={[FONT]}
+        context={{ unset: 'blank', refs: { font: ['Noto Sans JP', 'BIZ UDMincho'] } }}
+      />,
+    );
+    expect(Array.from(input().list?.options ?? [], (option) => option.value)).toEqual([
+      'Noto Sans JP',
+      'BIZ UDMincho',
+    ]);
+    fireEvent.blur(input(), { target: { value: 'gf-lato' } });
+    expect(doc()).toBe(source('fontFamily: gf-lato'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Font family' }));
+    expect(doc()).toBe(src);
+    fireEvent.blur(input(), { target: { value: '  ' } });
+    expect([doc(), input().value]).toEqual([src, '']);
+  });
+
+  it.each([undefined, []])('is a text box where the host offers %j', (font) => {
+    render(
+      <LiveHost source={source()} fields={[FONT]} context={{ unset: 'blank', refs: { font } }} />,
+    );
+    expect(input().list).toBeNull();
+    fireEvent.blur(input(), { target: { value: 'gf-lato' } });
+    expect(doc()).toBe(source('fontFamily: gf-lato'));
+  });
+});
+
 describe('the place of the control', () => {
-  it('is below the label for the two pickers, and beside it for everything else', () => {
+  it('is below the label for the two pickers and a font, and beside it for everything else', () => {
     const kinds: readonly CatalogField['spec'][] = [
       { kind: 'ref', ref: 'dataKey' },
       { kind: 'ref', ref: 'format' },
+      { kind: 'ref', ref: 'font' },
       { kind: 'ref', ref: 'style' },
       { kind: 'text' },
       { kind: 'enum', values: ['a'] },
@@ -267,10 +303,11 @@ describe('the place of the control', () => {
     expect(kinds.map((spec) => place(spec, pickers))).toEqual([
       'below',
       'below',
+      'below',
       ...Array.from({ length: 10 }, () => 'beside'),
     ]);
-    // Without the host's names, a reference is a text box like any other.
-    expect(kinds.slice(0, 2).map((spec) => place(spec))).toEqual(['beside', 'beside']);
+    // Without the host's names, a reference is a text box, a font's as wide as with them.
+    expect(kinds.slice(0, 3).map((spec) => place(spec))).toEqual(['beside', 'beside', 'below']);
   });
 
   it('ties the label to the checkbox beside it', () => {

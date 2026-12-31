@@ -7,13 +7,17 @@
 
 import type { CatalogField, FieldSpec } from '@shojiku/designer-core';
 import { COMPOSITES } from './composites';
+import { FONT } from './fontControl';
 import { MEASURE, PERCENT } from './numericControls';
 import { BOOLEAN, COLOR, DATA_KEY, ENUM, FORMAT, TEXT } from './scalarControls';
 import type { RefOptions, Widget } from './widgetTypes';
 
-/** The control for a name defined elsewhere: the picker of its kind where the
- * host offers one, else plain text. */
+/** The control for a name defined elsewhere: a font's own, the picker of its kind
+ * where the host offers one, else plain text. */
 function refWidget(ref: string, refs: RefOptions): Widget {
+  if (ref === 'font') {
+    return FONT;
+  }
   if (ref === 'dataKey' && refs.dataKey !== undefined) {
     return DATA_KEY;
   }

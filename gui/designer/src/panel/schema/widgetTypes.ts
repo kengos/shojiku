@@ -10,11 +10,13 @@ import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
 import type { PickerOption } from '../pickerModel';
 
-/** The pickers a reference field offers, by the `x-shojiku-ref` kind it
- * names. A kind with no options here is typed as plain text. */
+/** What a reference field offers, by the `x-shojiku-ref` kind it names: the
+ * options of a picker, or the names a text box suggests (`font`). A kind with
+ * nothing here is typed as plain text. */
 export interface RefOptions {
   readonly dataKey?: readonly PickerOption[];
   readonly format?: readonly FormatOption[];
+  readonly font?: readonly string[];
 }
 
 /** The value each key renders with on the item the fields edit. The host asks
