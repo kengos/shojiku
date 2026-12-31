@@ -40,7 +40,7 @@ final class Configuration
      */
     public const SETTINGS = [
         'templates', 'fontDirs', 'localeDirs', 'lang', 'binary', 'logger', 'strict', 'providers', 'env',
-        'definitionsFile',
+        'definitionsFile', 'limits',
     ];
 
     private static ?self $global = null;
@@ -49,6 +49,7 @@ final class Configuration
      * @param list<string>|null $fontDirs
      * @param list<string>|null $localeDirs
      * @param array<string, SigningProvider>|null $providers
+     * @param array<int|string, int>|null $limits
      */
     public function __construct(
         public readonly ?string $templates = null,
@@ -61,6 +62,7 @@ final class Configuration
         public readonly ?array $providers = null,
         public readonly bool $env = true,
         public readonly ?string $definitionsFile = null,
+        public readonly ?array $limits = null,
     ) {
     }
 
@@ -81,7 +83,7 @@ final class Configuration
      *
      * @param array<string, mixed> $options
      *
-     * @throws UsageException on an unknown setting name
+     * @throws UsageException on an unknown setting name, or a wrong value
      */
     public static function configure(array $options): self
     {
@@ -109,11 +111,12 @@ final class Configuration
      *
      * `providers` REPLACES rather than merges. A client that declares its own
      * registry is stating the whole set it may sign with, and quietly adding
-     * globally-registered keys to that set would defeat the point.
+     * globally-registered keys to that set would defeat the point. `limits`
+     * replaces too: a key the client leaves out is at the engine's default.
      *
      * @param array<string, mixed> $overrides
      *
-     * @throws UsageException on an unknown setting name
+     * @throws UsageException on an unknown setting name, or a wrong value
      */
     public function merge(array $overrides): self
     {
@@ -135,6 +138,7 @@ final class Configuration
             providers: self::asProviders($overrides) ?? $this->providers,
             env: self::asBool($overrides, 'env') ?? $this->env,
             definitionsFile: self::asString($overrides, 'definitionsFile') ?? $this->definitionsFile,
+            limits: self::asLimits($overrides) ?? $this->limits,
         );
     }
 
@@ -242,5 +246,23 @@ final class Configuration
         }
 
         return $providers;
+    }
+
+    /**
+     * @param array<string, mixed> $overrides
+     *
+     * @return array<int|string, int>|null
+     */
+    private static function asLimits(array $overrides): ?array
+    {
+        $value = $overrides['limits'] ?? null;
+        if ($value === null) {
+            return null;
+        }
+        if (!is_array($value)) {
+            throw new UsageException('`limits` takes a map of key to whole number');
+        }
+
+        return Limits::checked($value);
     }
 }

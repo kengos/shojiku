@@ -41,6 +41,9 @@ final class Engine
     /** The key the two-step signing verbs advertise. */
     public const EXTERNAL_CAPABILITY = 'cli.sign.external';
 
+    /** The key of the `--limit` flag. */
+    public const LIMITS_CAPABILITY = 'cli.limits';
+
     /**
      * Which capabilities have been asked for, and answered.
      *
@@ -57,8 +60,9 @@ final class Engine
     }
 
     /**
-     * What this build of the engine can do — its version, capability keys and
-     * builtin locales, exactly as the engine emitted them.
+     * What this build of the engine can do — its version, capability keys,
+     * builtin locales and the limits a host can set, exactly as the engine
+     * emitted them.
      *
      * @return array<string, mixed>
      *
@@ -113,6 +117,17 @@ final class Engine
     public function requireExternal(): void
     {
         $this->require(self::EXTERNAL_CAPABILITY, 'sign with a key it never sees');
+    }
+
+    /**
+     * Refuses a binary without `--limit`. It would refuse the flag itself, with
+     * no report to say why.
+     *
+     * @throws IncompatibleEngineException
+     */
+    public function requireLimits(): void
+    {
+        $this->require(self::LIMITS_CAPABILITY, 'run with the limits this client sets');
     }
 
     /**

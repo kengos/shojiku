@@ -106,6 +106,16 @@ final class Settings
     }
 
     /**
+     * The limits a render runs with; none are the engine's defaults.
+     *
+     * @return array<int|string, int>
+     */
+    public function limits(): array
+    {
+        return $this->config->limits ?? [];
+    }
+
+    /**
      * The template root, or null when nothing configured one.
      *
      * A separate `rootResolved` flag rather than a null check, because null is

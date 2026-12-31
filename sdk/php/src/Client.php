@@ -51,13 +51,25 @@ final class Client
      * place of `definitions.yml`, for the whole template root. Once it is
      * given, every template must have that file.
      *
+     * `$limits` sets how large a document may be, such as
+     * `['maxPages' => 1000]`, for every document this client generates.
+     * The keys are in `engineInfo()['limits']`, those with `cli` in their
+     * `hosts`; a key left out keeps its default. Never take a limit from what
+     * comes with a document: the limits guard against whoever sent it.
+     * The engine checks the keys and the ranges, so a wrong one throws from
+     * the first `generate`; a value that is not an integer, and a key a
+     * command line cannot carry, throw here.
+     *
      * @param list<string>|null $fontDirs
      * @param list<string>|null $localeDirs
      * @param array<string, SigningProvider>|null $providers
      * @param string|null $definitionsFile
+     * @param array<string, int>|null $limits
      *
      * @throws UsageException on a definitions file name that is not a string,
-     *                        or that no template could use
+     *                        or that no template could use, and on a limit
+     *                        that is not an integer or whose key a command
+     *                        line cannot carry
      */
     public function __construct(
         ?string $templates = null,
@@ -74,6 +86,7 @@ final class Client
         // differently by caller: a file without `strict_types` has 7 turned
         // into the name "7", any other gets a TypeError.
         mixed $definitionsFile = null,
+        ?array $limits = null,
     ) {
         $this->settings = new Settings([
             'templates' => $templates,
@@ -86,6 +99,7 @@ final class Client
             'providers' => $providers,
             'env' => $env,
             'definitionsFile' => $definitionsFile,
+            'limits' => $limits,
         ]);
     }
 
@@ -95,9 +109,11 @@ final class Client
     }
 
     /**
-     * What this build of the engine can do — its version, capability keys and
-     * builtin locales. Gate a feature on this rather than on a package
-     * version.
+     * What this build of the engine can do — its version, capability keys,
+     * builtin locales, and `limits`, the limits that can be set (each with its
+     * `key`, its `default`, `most`, the largest value, and `hosts`; this
+     * package sets those of the host `cli`). Gate a feature on this rather than
+     * on a package version.
      *
      * A plain array, deliberately. The payload is an append-only wire this
      * SDK does not model, exactly as a diagnostic's typed `args` pass through
@@ -271,14 +287,19 @@ final class Client
         // encoded are programmer misuse, and there is no reason to create a
         // directory to find that out.
         $source = Request::params($params);
+        $limits = $this->settings->limits();
+        if ($limits !== []) {
+            $this->settings->engine()->requireLimits();
+        }
 
-        return Workspace::in(function (Workspace $workspace) use ($sources, $source, $lang, $origin) {
+        return Workspace::in(function (Workspace $workspace) use ($sources, $source, $lang, $limits, $origin) {
             $argv = Request::render(
                 $sources($workspace),
                 $workspace->write('params.json', $source),
                 $lang ?? $this->settings->lang(),
                 $this->settings->fontDirs(),
                 $this->settings->localeDirs(),
+                $limits,
             );
             [$report, $bytes] = $this->settings->engine()->execute($argv, $workspace);
 
