@@ -4,7 +4,8 @@
 
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
-import { boxTargetAt, takesBoxKey } from './boxTarget';
+import { boxTargetAt } from './boxTarget';
+import { takesKey } from './engineSupport';
 import type { ChildSlot } from './layoutModel';
 import { NoEffectValues } from './NoEffectValues';
 import { type NamedBoxKey, noEffectKeys } from './noEffectValues';
@@ -32,7 +33,7 @@ export function UntakenFlow({
   const { read } = controller;
   const untaken = (at: string, keys: readonly NamedBoxKey[]) => {
     const box = boxTargetAt(read, at);
-    const lacked = keys.filter((key) => !takesBoxKey(box, key, capabilities));
+    const lacked = keys.filter((key) => !takesKey(box, key, capabilities));
     return noEffectKeys(t, read, box, lacked);
   };
   // A ratio is named by its place in the row, as its field is.

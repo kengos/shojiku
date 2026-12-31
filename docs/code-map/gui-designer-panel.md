@@ -776,7 +776,8 @@ presence is not a text binding.
   address them (`BoxTarget`, a `KeyTarget`): `boxTarget(path, type)` with the `needs`
   of `itemKeyFacts`, so its keys ask for the capability of the `box` too;
   `boxTargetAt(read, path)` for an item whose type is in the document or a frame;
-  `regionTarget(path)`, the body's. `takesBox` / `takesBoxKey` ask the capabilities.
+  `regionTarget(path)`, the body's. `takesObject` / `takesKey` (`engineSupport.ts`) ask
+  the capabilities.
   `removeBoxKeyOp(box, ...keys)` removes a key; whether the emptied `box` goes too is
   designer-core's rule (`removeKey`, `keyOps.ts`), the same for every op.
 - `panel/noEffectValues.ts` (pure) + `panel/NoEffectValues.tsx` — the values of a
@@ -1226,7 +1227,10 @@ presence is not a text binding.
   that the fields follow.
 - `panel/engineSupport.ts` (pure) — `supports(capabilities, needs)`: whether
   the engine declares every capability in a list that designer-core's
-  `styleKeyNeeds` / `surfaceNeeds` / `keyNeeds` / `valueNeeds` read from the key catalog, and
+  `styleKeyNeeds` / `surfaceNeeds` / `keyNeeds` / `valueNeeds` read from the key catalog;
+  `takesObject(target, capabilities)` and `takesKey(target, key, capabilities)`: whether it
+  takes the object of a `KeyTarget` (a `box`), and a key in it, which needs what the
+  object needs too; and
   `offeredValues(capabilities, choice)`: the values of a named choice that the
   engine takes, which the pickers below are made from. A
   gate on one whole control still names its capability itself
