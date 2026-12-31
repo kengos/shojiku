@@ -372,13 +372,14 @@ definitions
   while the text is vertical or the item sets it, and a value that does nothing on
   the item is offered only while the document has it. A table still has controls made by
   hand, and what those have no control for it does not show.
-  An item's own keys, and those of a table's `row` and `header`, of a header or
+  An item's own keys, and those of its `box`, of a table's `row` and `header`, of a header or
   footer band, of the body and of the `page`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
   (an image's fit, a QR code's error correction, a page number's pattern, a table's
   cell padding, what it does at the end of a page and with blanks, and the switch
   that hides its header row, where a repeat grid starts and its cut marks, the
   space between cards, the writing direction, ruby notation, ruby size and
-  line-break rules of manuscript paper, the ruby size of a text, the pages a band
+  line-break rules of manuscript paper, the ruby size of a text, the least and the
+  greatest size of an item, the pages a band
   is on and its height, the space between the items of a flowing body, and the
   orientation of the page), or, for
   every other key, a row in "More settings". A key the engine adds to any of them
@@ -388,7 +389,8 @@ definitions
   The keys a hand-made surface has no control for are drawn from the catalog
   too, in a closed 「その他の設定」 / "More settings" disclosure under the surface's own
   rows (the named-style form, `defaults.style`, the content tab of an item,
-  above the name of an item without that tab, the row settings of a table, and the
+  above the name of an item without that tab, the end of the placement tab, under a
+  title of its own, the row settings of a table, and the
   end of the form of a band, of the body and of the page setup;
   it is left out while it has no row), under the section names the decoration
   tab uses, a key in no section last, one row per key: the label left, the
@@ -398,8 +400,12 @@ definitions
   their label. A row whose key is set has an ×
   that removes the key, a value that cannot be changed there included; a
   required key has none. The focus then goes to the row's first control, to the
-  next row's where the row went away with its value, and to the disclosure's or
-  the section's heading after the last row.
+  next row's where the row went away with its value, to the disclosure's or
+  the section's heading after the last row, and to a field of the same form where
+  that heading went away too. An object goes with its last key, but for the `box` of
+  a rectangle, which the engine refuses without one. A key asks for the capability of
+  its object, too, such as that of a table's `box`. A closed section says what its
+  rows set, a value that does nothing there included.
   An unset row shows what the surface can say: nothing on a named style, which is a
   fragment, but for the 0 of a corner radius; the engine's initial value on the
   document defaults and for the keys of an item and of the other objects above; and, for a surface that edits an item's `style`,
@@ -409,7 +415,8 @@ definitions
   The ▲▼ of a length or a number start at the value the row shows, else at the
   engine's initial value, else at 0; those of a ruby size, which follows the size of
   the text or of the cell while it is unset, and of the height of a band, which
-  then has none, wait for a value. A number the catalog marks as points shows
+  then has none, wait for a value. The least and the greatest size move by the
+  canvas grid, as the position and the size do. A number the catalog marks as points shows
   `pt` as a length does, without the hint that offers another unit, since it
   takes none. A choice the engine does not support, a paper size included, is left
   out, unless the file already has it. A key without a label shows its own name,
