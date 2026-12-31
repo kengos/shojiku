@@ -1,8 +1,8 @@
 // The content tab: it routes each content-bearing item type to its surface and
 // owns the text/data pair the rest share (`text`/`qr_code`). The per-type
 // surfaces live in `contentImage.tsx` (image) and `contentParts.tsx` (page
-// number), the iterable section in `IterableSourceSection.tsx` (a list's
-// declarations under it in `ListBindings.tsx`), and a table's
+// number), the data source of a repeat, of cards and of a list in
+// `IterableContent.tsx`, and a table's
 // collapsible sections (columns, rows, pages, empty data, header groups) in
 // `TableContentSections.tsx`. Under the pair sit `CharGridMarkupField.tsx`,
 // which carries its own gate (the item type and an engine capability), and the
@@ -13,7 +13,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { readRecord } from '../wire/record';
-import { CardGapField } from './CardGapField';
 import { CharGridMarkupField } from './CharGridMarkupField';
 import { BoundContent } from './contentBound';
 import { ImageContent } from './contentImage';
@@ -21,12 +20,10 @@ import { PageNumberContent } from './contentParts';
 import { loneExpression, switchContentOps } from './contentSwitch';
 import { TextContentField } from './contentText';
 import { Field } from './fields';
-import { frameOf } from './frameModel';
-import { IterableSourceSection } from './IterableSourceSection';
+import { IterableContent } from './IterableContent';
 import { type ImageMemory, keepsItemPaths } from './imageSourceOps';
 import type { ItemPanelProps } from './itemPanelProps';
 import { type ContentMode, MARK_TYPES } from './itemView';
-import { ListBindings } from './ListBindings';
 import { MarkSection } from './MarkSection';
 import { applyPanelOp } from './model';
 import { chipsFor, HelpfulHeading, itemBindingTarget } from './panelHelpers';
@@ -75,36 +72,7 @@ export function ContentSection(props: ItemPanelProps) {
     return <TableContentSections {...props} />;
   }
   if (view.type === 'repeat_flow' || view.type === 'repeat' || view.type === 'list') {
-    // The grid's `cell:` and the cards' `item:` are frames with a form of their
-    // own; a `list` has none.
-    const framePath = `${path}.${view.type === 'repeat' ? 'cell' : 'item'}`;
-    const frame = view.type === 'list' ? null : frameOf(controller.read, framePath);
-    const source = (
-      <IterableSourceSection
-        controller={controller}
-        path={path}
-        dataKey={view.dataKey}
-        dataScope={view.dataScope}
-        entryText={view.type === 'list' ? view.text : null}
-        groups={props.paletteGroups}
-        capabilities={capabilities}
-        frame={frame === null ? null : { path: framePath, kind: frame.kind }}
-        onSelectPath={props.onSelectPath}
-        footer={
-          view.type === 'repeat_flow' ? <CardGapField controller={controller} path={path} /> : null
-        }
-      />
-    );
-    // A list's catalog keys the section does not edit sit under it.
-    return view.type === 'list' ? (
-      <>
-        {source}
-        {/* Keyed by path: an open form or confirm belongs to one list. */}
-        <ListBindings key={path} {...props} />
-      </>
-    ) : (
-      source
-    );
+    return <IterableContent {...props} />;
   }
   if (view.type === 'image') {
     return <ImageContent props={props} chips={chips} memory={droppedImage} />;

@@ -1666,17 +1666,20 @@ presence is not a text binding.
   `FitField` with its label for an image column: `ui/Select` options naming each
   `ImageFit` mode by its result with a drawn glyph, the default row clearing
   the key, `cover`/`none` where `fitChoices` lists them.
+- `panel/IterableContent.tsx` — the content tab of `repeat_flow`, `repeat` and
+  `list`: the section below with what the type has beside its data source (the
+  frame to open, the gap between the cards), and a list's `ListBindings` under it.
 - `panel/IterableSourceSection.tsx` — `repeat_flow`/`repeat`/`list` source
   rebinding (+ a list's per-entry `text:` template): every scaffolded
   kind stays editable. For the cards and the grid it also offers the jump
   INTO the per-element frame (`frame` + `onSelectPath`, computed by
-  `ContentSection` through `frameOf`; none for a `list` or a frame the
+  `IterableContent` through `frameOf`; none for a `list` or a frame the
   document does not carry as a map), and a kind-specific `footer` after the
   binding — a `repeat_flow`'s `CardGapField.tsx` (its own top-level `gap`, the
   `relativeGapOp` ingress: `%` allowed, a negative 0, garbage
   refused, empty removes).
 - `panel/ListBindings.tsx` — under a `list`'s source section (mounted by
-  `ContentSection`): the list's `bindings` to `BindingsDisclosure`, where the
+  `IterableContent`): the list's `bindings` to `BindingsDisclosure`, where the
   engine has the key.
 - `panel/BindingsDisclosure.tsx` — 「差し込みの設定（{n}件）」, n = the
   declarations (existence, kept while open): the intro line, one
