@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 96 files / 12131 lines; tests 112 files / 17374 lines
+### `core` (L1) — 97 files / 12137 lines; tests 112 files / 17374 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -194,7 +194,8 @@ first sentence of its `//!` header.
 - `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
 - `src/facts/paint.rs` 266 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
-- `src/fuzz.rs` 124 — The fuzz harness of the template door, which the `core_template` fuzz target and its corpus replay test both call, so CI runs the assertions the fuzzer does.
+- `src/fuzz.rs` 12 — The fuzz harnesses of the core crate: a template through the parse and the validation (`template`).
+- `src/fuzz/template.rs` 118 — The harness of the template door, which the `core_template` fuzz target and the corpus replay test both run.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
 - `src/geometry/box_model.rs` 218 — Box geometry: the rectangles items occupy.
 - `src/geometry/flex.rs` 142 — Flex layout keys on item boxes (box-model Phase 2): the layout-mode key and the content-alignment enums.

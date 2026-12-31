@@ -356,8 +356,9 @@ injected at parse). The template model splits along CSS lines.
   `MAX_TEMPLATE_FINDINGS` per severity, and `template_findings_omitted`
   counts the rest. Every check file below but `schema.rs` pushes into the
   collector.
-- `fuzz.rs` (+ `fuzz/tests.rs`, replayed by `tests/fuzz_corpus/`) — the
-  doc-hidden harness of `core_template`: validates a template alone and
+- `fuzz.rs` — the doc-hidden fuzz harnesses, one file for each target,
+  replayed by `tests/fuzz_corpus/`. `fuzz/template.rs` (`core_template`):
+  validates a template alone and
   against fixed definitions with empty params, and asserts that limit and
   that the keys, ids, anchors, bindings' `format:` names, patterns, font
   families and registry names of a template that parsed are within
