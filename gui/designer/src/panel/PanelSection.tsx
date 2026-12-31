@@ -32,6 +32,12 @@ export interface PanelSectionProps {
   readonly children: ReactNode;
 }
 
+/** The button that opens and closes the section `inside` is in: where the focus
+ * goes when a section loses its last row. */
+export function sectionToggle(inside: Element): HTMLElement | null | undefined {
+  return inside.closest('section')?.querySelector<HTMLElement>('h3 > button');
+}
+
 export function PanelSection({
   id,
   title,

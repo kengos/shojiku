@@ -8,12 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { readTableSettings, type TableSettingsView } from './tableSettingsModel';
 import {
   addHeaderGroupOp,
-  canStepCellPadding,
-  cellPaddingOp,
-  cellPaddingStepOp,
-  emptyBehaviorOp,
-  flagToggleOp,
-  MAX_CELL_PADDING_PT,
   removeHeaderGroupOp,
   rowLengthOp,
   rowLengthStepOp,
@@ -35,7 +29,6 @@ describe('readTableSettings', () => {
       rowMode: 'auto',
       rowHeight: '',
       minHeight: '',
-      minHeightAuthored: false,
       headerHeight: '',
       cellPadding: '',
       emptyBehavior: 'collapse',
@@ -83,6 +76,11 @@ describe('readTableSettings', () => {
     expect(read.cellPadding).toBe('6');
   });
 
+  it('reads a height written as `~` as unset, so the rows are auto', () => {
+    const read = readTableSettings({ row: { height: null, minHeight: 40 } });
+    expect(read).toEqual(readTableSettings({ row: { minHeight: 40 } }));
+  });
+
   it('shows a relative fixed row height verbatim too', () => {
     const read = readTableSettings({ row: { height: '50%' } });
     expect(read.rowMode).toBe('fixed');
@@ -101,7 +99,10 @@ describe('readTableSettings', () => {
     expect(strings.mergeEmptyCells).toBe(false);
     expect(strings.autoPageBreak).toBe(true);
     expect(strings.repeatHeader).toBe(true);
-    expect(strings.emptyBehavior).toBe('collapse');
+    // A word is what the row of the open section shows.
+    expect(strings.emptyBehavior).toBe('bogus');
+    expect(readTableSettings({ emptyBehavior: '' }).emptyBehavior).toBe('collapse');
+    expect(readTableSettings({ emptyBehavior: 5 }).emptyBehavior).toBe('collapse');
     const real = readTableSettings({
       keepTogether: true,
       mergeEmptyCells: true,
@@ -126,19 +127,13 @@ describe('rowModeOps', () => {
     ]);
   });
 
-  it('fixes the rows at the authored minimum and drops it in the same batch', () => {
-    expect(rowModeOps(P, view({ minHeight: '10mm', minHeightAuthored: true }), 'fixed')).toEqual([
+  it('fixes the rows at the authored minimum, and leaves it', () => {
+    expect(rowModeOps(P, view({ minHeight: '10mm' }), 'fixed')).toEqual([
       { op: 'setScalar', path: P, keys: ROW_H, value: '10mm' },
-      { op: 'removeKey', path: P, keys: MIN_H },
     ]);
-    expect(rowModeOps(P, view({ minHeight: '30', minHeightAuthored: true }), 'fixed')?.[0]).toEqual(
-      {
-        op: 'setScalar',
-        path: P,
-        keys: ROW_H,
-        value: 30,
-      },
-    );
+    expect(rowModeOps(P, view({ minHeight: '30' }), 'fixed')).toEqual([
+      { op: 'setScalar', path: P, keys: ROW_H, value: 30 },
+    ]);
   });
 
   it('fixes the rows at a minimum as tall as a row can be', () => {
@@ -147,20 +142,18 @@ describe('rowModeOps', () => {
     ]);
   });
 
-  it('seeds from the engine floor when the minimum is unusable, and still drops it', () => {
+  it('seeds from the engine floor when the minimum is unusable, and leaves it', () => {
     for (const minHeight of ['50%', '0', 'abc', '1000001']) {
-      expect(rowModeOps(P, view({ minHeight, minHeightAuthored: true }), 'fixed')).toEqual([
+      expect(rowModeOps(P, view({ minHeight }), 'fixed')).toEqual([
         { op: 'setScalar', path: P, keys: ROW_H, value: 24 },
-        { op: 'removeKey', path: P, keys: MIN_H },
       ]);
     }
   });
 
-  it('drops a minimum the field cannot show, rather than leaving it behind', () => {
+  it('leaves a minimum the field cannot show', () => {
     for (const minHeight of [{}, [], true, null]) {
       expect(rowModeOps(P, readTableSettings({ row: { minHeight } }), 'fixed')).toEqual([
         { op: 'setScalar', path: P, keys: ROW_H, value: 24 },
-        { op: 'removeKey', path: P, keys: MIN_H },
       ]);
     }
   });
@@ -239,95 +232,6 @@ describe('rowLengthStepOp', () => {
   });
 });
 
-describe('cellPadding', () => {
-  it('sets a bare numeral and refuses anything else', () => {
-    expect(cellPaddingOp(P, '', '6')).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['cellPadding'],
-      value: 6,
-    });
-    for (const raw of [
-      '-1',
-      '2mm',
-      'abc',
-      '+3',
-      String(MAX_CELL_PADDING_PT + 1),
-      '9'.repeat(400),
-    ]) {
-      expect(cellPaddingOp(P, '', raw)).toBeNull();
-    }
-    expect(cellPaddingOp(P, '', String(MAX_CELL_PADDING_PT))).not.toBeNull();
-  });
-
-  it('clears an authored padding and makes no edit when there is none', () => {
-    expect(cellPaddingOp(P, '6', '')).toEqual({ op: 'removeKey', path: P, keys: ['cellPadding'] });
-    expect(cellPaddingOp(P, '', ' ')).toBeNull();
-  });
-
-  it('steps from the engine default when unset, clamped at 0', () => {
-    expect(cellPaddingStepOp(P, '', 1)).toMatchObject({ value: 5 });
-    expect(cellPaddingStepOp(P, '', -1)).toMatchObject({ value: 3 });
-    expect(cellPaddingStepOp(P, '0.5', -1)).toMatchObject({ value: 0 });
-    expect(cellPaddingStepOp(P, '0', -1)).toBeNull();
-  });
-
-  it('cannot step a value that is not a bare numeral', () => {
-    expect(canStepCellPadding('')).toBe(true);
-    expect(canStepCellPadding('4')).toBe(true);
-    expect(canStepCellPadding('4mm')).toBe(false);
-    expect(cellPaddingStepOp(P, '4mm', 1)).toBeNull();
-    expect(cellPaddingStepOp(P, '-1', 1)).toBeNull();
-  });
-});
-
-describe('emptyBehaviorOp', () => {
-  it('writes reserve, and removes it when the default is picked back', () => {
-    expect(emptyBehaviorOp(P, 'collapse', 'reserve')).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['emptyBehavior'],
-      value: 'reserve',
-    });
-    expect(emptyBehaviorOp(P, 'reserve', 'collapse')).toEqual({
-      op: 'removeKey',
-      path: P,
-      keys: ['emptyBehavior'],
-    });
-  });
-
-  it('makes no edit for a re-pick or a value outside the engine set', () => {
-    expect(emptyBehaviorOp(P, 'collapse', 'collapse')).toBeNull();
-    expect(emptyBehaviorOp(P, 'collapse', 'bogus')).toBeNull();
-  });
-});
-
-describe('flagToggleOp', () => {
-  it('writes a default-on flag off, and removes it when turned back on', () => {
-    for (const flag of ['autoPageBreak', 'repeatHeader'] as const) {
-      expect(flagToggleOp(P, flag, true)).toEqual({
-        op: 'setScalar',
-        path: P,
-        keys: [flag],
-        value: false,
-      });
-      expect(flagToggleOp(P, flag, false)).toEqual({ op: 'removeKey', path: P, keys: [flag] });
-    }
-  });
-
-  it('writes a default-off flag on, and removes it when turned back off', () => {
-    for (const flag of ['keepTogether', 'mergeEmptyCells'] as const) {
-      expect(flagToggleOp(P, flag, false)).toEqual({
-        op: 'setScalar',
-        path: P,
-        keys: [flag],
-        value: true,
-      });
-      expect(flagToggleOp(P, flag, true)).toEqual({ op: 'removeKey', path: P, keys: [flag] });
-    }
-  });
-});
-
 describe('header groups', () => {
   it('adds the first group over every column', () => {
     expect(addHeaderGroupOp(P, [], 3, 'Group')).toEqual({
@@ -399,8 +303,8 @@ function roundTrip(ops: readonly Op[], undo = true): string {
 
 describe('the settings edits against a real document', () => {
   it('each edit is one undo step, and touches only its own keys', () => {
-    const edited = roundTrip([cellPaddingOp(P, '', '6') as Op]);
-    expect(edited).toContain('cellPadding: 6');
+    const edited = roundTrip([rowLengthOp(P, ['header', 'height'], '28', 'positive') as Op]);
+    expect(edited).toContain('height: 28');
     expect(edited).toContain('minHeight: 20 # a comment that must survive');
     expect(edited).toContain('# the invoice lines');
   });
@@ -409,11 +313,6 @@ describe('the settings edits against a real document', () => {
     const single: readonly Op[] = [
       rowLengthOp(P, MIN_H, '30', 'zero') as Op,
       rowLengthOp(P, ['header', 'height'], '28', 'positive') as Op,
-      emptyBehaviorOp(P, 'collapse', 'reserve') as Op,
-      flagToggleOp(P, 'autoPageBreak', true),
-      flagToggleOp(P, 'repeatHeader', true),
-      flagToggleOp(P, 'keepTogether', false),
-      flagToggleOp(P, 'mergeEmptyCells', false),
       addHeaderGroupOp(P, [], 2, 'Group') as Op,
     ];
     for (const op of single) {
@@ -421,12 +320,10 @@ describe('the settings edits against a real document', () => {
     }
   });
 
-  it('switches the rows to fixed and back as single steps', () => {
-    const fixed = roundTrip(
-      rowModeOps(P, view({ minHeight: '20', minHeightAuthored: true }), 'fixed') as Op[],
-    );
-    expect(fixed).toContain('height: 20');
-    expect(fixed).not.toContain('minHeight');
+  it('switches the rows to fixed by one added line, in one step', () => {
+    const fixed = roundTrip(rowModeOps(P, view({ minHeight: '20' }), 'fixed') as Op[]);
+    const minimum = 'minHeight: 20 # a comment that must survive\n';
+    expect(fixed).toBe(SOURCE.replace(minimum, `${minimum}          height: 20\n`));
   });
 
   it('returns byte-identical after adding and removing the only header group', () => {
@@ -434,14 +331,6 @@ describe('the settings edits against a real document', () => {
     expect(editor.apply(addHeaderGroupOp(P, [], 2, 'Group') as Op).ok).toBe(true);
     expect(editor.text()).toContain('headerGroups:');
     expect(editor.apply(removeHeaderGroupOp(P, 0, 1)).ok).toBe(true);
-    expect(editor.text()).toBe(SOURCE);
-  });
-
-  it('returns byte-identical after a switch goes off and back on', () => {
-    const editor = Editor.create(SOURCE);
-    editor.apply(flagToggleOp(P, 'repeatHeader', true));
-    expect(editor.text()).toContain('repeatHeader: false');
-    editor.apply(flagToggleOp(P, 'repeatHeader', false));
     expect(editor.text()).toBe(SOURCE);
   });
 });

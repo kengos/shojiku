@@ -37,7 +37,6 @@ import { KeyRows } from './schema/KeyRows';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { TableEmptyBody } from './TableSettingsSection';
 import { TextLookFields } from './TextLookFields';
-import { emptyBehaviorOp } from './tableSettingsOps';
 import { TYPESETTING_KEYS, typesettingOptions } from './typesettingModel';
 
 /** What an engine release adds to every choice, and takes out of it; both empty
@@ -342,7 +341,7 @@ const CONTROLS: readonly (readonly [
       <TableEmptyBody context={{ path: P, controller: controller({}), capabilities: undefined }} />
     ),
     select('When there are 0 rows'),
-    ['Hide the whole table', 'Show the header row only'],
+    ['Hide the table (not set)', 'Hide the table', 'Show the header row only'],
   ],
   [
     'the leftover space of a row',
@@ -443,16 +442,6 @@ describe('picking a value a release adds', () => {
       op: 'setScalar',
       path: 'sections.body.items[0]',
       keys: ['box', 'direction'],
-      value: 'added_value',
-    });
-  });
-
-  it('writes that value as what an empty table shows', () => {
-    release.adds = ['added_value'];
-    expect(emptyBehaviorOp(P, 'collapse', 'added_value')).toEqual({
-      op: 'setScalar',
-      path: 'sections.body.items[0]',
-      keys: ['emptyBehavior'],
       value: 'added_value',
     });
   });

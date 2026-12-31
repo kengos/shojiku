@@ -513,21 +513,22 @@ export const fil: LanguageCatalog = {
     'panel.tableSettings.rowHeight': 'Taas ng hanay',
     'panel.tableSettings.rowAuto': 'Awtomatiko',
     'panel.tableSettings.rowFixed': 'Nakapirmi',
-    'panel.tableSettings.minHeight': 'Pinakamababang taas',
+    'panel.tableSettings.minHeight': 'Minimum na taas',
+    'panel.tableSettings.minHeightFixed':
+      'Hindi ito ginagamit ng mga hanay na nakapirmi ang taas. Hindi pa rin bababa rito ang header na hanay na awtomatiko ang taas.',
     'panel.tableSettings.fixedHeight': 'Taas ng hanay',
     'panel.tableSettings.headerHeight': 'Taas ng header na hanay',
     'panel.tableSettings.auto': 'Awto',
     'panel.tableSettings.relativeHeight':
       'Hindi maaaring i-step ang taas na nasa porsiyento o em, at pt, mm, cm o in ang tinatanggap ng field na ito. Burahin ito para alisin ang halaga.',
-    'panel.tableSettings.cellPadding': 'Padding ng cell',
-    'panel.tableSettings.empty': 'Kapag 0 ang hanay',
-    'panel.tableSettings.empty.collapse': 'Itago ang buong talahanayan',
-    'panel.tableSettings.empty.reserve': 'Ipakita lang ang header na hanay',
-    'panel.tableSettings.mergeEmptyCells':
-      'Pagsamahin ang walang lamang cell sa cell sa kaliwa nito',
-    'panel.tableSettings.autoPageBreak': 'Ituloy sa susunod na pahina ang mga hanay na hindi kasya',
-    'panel.tableSettings.repeatHeader': 'Ulitin din ang header row sa susunod na pahina',
-    'panel.tableSettings.keepTogether': 'Huwag hatiin ang talahanayan',
+    'panel.field.cellPadding': 'Padding ng cell',
+    'panel.field.emptyBehavior': 'Kapag 0 ang hanay',
+    'panel.tableSettings.empty.collapse': 'Itago ang talahanayan',
+    'panel.tableSettings.empty.reserve': 'Header row lang',
+    'panel.field.mergeEmptyCells': 'Pagsamahin ang walang lamang cell',
+    'panel.field.autoPageBreak': 'Ituloy sa susunod na pahina',
+    'panel.field.repeatHeader': 'Ulitin ang header row',
+    'panel.field.keepTogether': 'Huwag hatiin',
     'panel.tableSettings.boundedNote':
       'Dito, iginuguhit ang talahanayan bilang iisang bloke, kaya hindi ito nagpapatuloy sa susunod na pahina.',
     'panel.tableSettings.addGroup': 'Magdagdag ng header group',
@@ -563,14 +564,17 @@ export const fil: LanguageCatalog = {
     'panel.tableSection.pages.bounded': 'Hindi tumatawid ng pahina (iginuguhit bilang isang bloke)',
     'panel.tableSection.pages.help':
       'Ang ginagawa ng talahanayan kapag hindi ito kasya sa isang pahina.',
+    'panel.tableSection.pages.helpContinue':
+      'Itinutuloy sa susunod na pahina ang mga hanay na hindi kasya.',
+    'panel.tableSection.pages.helpRepeat':
+      'Iginuguhit muli ang header row sa bawat susunod na pahina.',
     'panel.tableSection.pages.helpKeep':
       'Kung mahahati ang talahanayan sa mga pahina pero kasya sa isa, magsisimula ito sa bagong pahina. Ang talahanayang mas mahaba sa isang pahina ay magpapatuloy gaya ng dati.',
     'panel.tableSection.empty.title': 'Mga blangko',
     'panel.tableSection.empty.zero': '0 hanay: {value}',
     'panel.tableSection.empty.merge': 'Walang lamang cell: pinagsama sa kaliwa',
     'panel.tableSection.empty.noMerge': 'Walang lamang cell: hindi pinagsasama',
-    'panel.tableSection.empty.helpZero':
-      'Itago ang buong talahanayan, o iwan lamang ang header row.',
+    'panel.tableSection.empty.helpZero': 'Itago ang talahanayan, o iwan lamang ang header row.',
     'panel.tableSection.empty.helpMerge':
       'Sa isang hanay ng data, ang walang lamang cell ay sumasama sa pinakamalapit na cell na may value sa kaliwa nito, na lumalapad para sakupin ito, gaya ng pinagsamang mga cell sa spreadsheet. Nananatili ang walang lamang cell na walang value sa kaliwa nito, kaya ilagay ang pamagat sa unang column at iwanang walang laman ang iba para maging iisang malapad na cell.',
     'panel.tableSection.groups.title': 'Mga header group',
@@ -726,7 +730,7 @@ export const fil: LanguageCatalog = {
     'panel.tableStyle.title': 'Estilo ng talahanayan',
     'panel.tableStyle.preview': 'Preview ng mga banda ng talahanayan',
     'panel.tableStyle.zebra': 'Salit-salit na kulay ng hanay',
-    'panel.tableStyle.hiddenHeader': 'Huwag ipakita ang hilera ng pamagat sa pahina',
+    'panel.field.visuallyHidden': 'Itago ang header row',
     'panel.tableStyle.fillIgnored':
       'Hindi iginuguhit ang fill na ito sa talahanayan. Gamitin ang estilo ng talahanayan sa ibaba para kulayan ang mga hanay.',
     'panel.tableStyle.fillClear': 'Alisin ang fill',
@@ -914,6 +918,8 @@ export const fil: LanguageCatalog = {
     'panel.schema.moreSet.row': 'Iba pang setting ng mga hanay ng katawan ({n, number} nakatakda)',
     'panel.schema.more.header': 'Iba pang setting ng header na hanay',
     'panel.schema.moreSet.header': 'Iba pang setting ng header na hanay ({n, number} nakatakda)',
+    'panel.schema.on': 'Naka-on',
+    'panel.schema.off': 'Naka-off',
     'panel.schema.readOnly.sides': 'May sariling border ang bawat gilid. Hindi ito mababago rito.',
     'panel.schema.readOnly.value':
       'May value ang setting na ito na hindi maipapakita o mababago rito.',

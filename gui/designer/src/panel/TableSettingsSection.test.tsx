@@ -19,12 +19,11 @@ import { readTableSettings } from './tableSettingsModel';
  * around them. The header-group gate below mirrors `TableContentSections`'. */
 function TableSettingsSection({ context }: { readonly context: TableSettingsContext }) {
   const mode = pageMode(context.controller.read, context.path);
-  const view = readTableSettings(context.controller.read(context.path));
   return (
     <>
       <TableRowsBody context={context} />
       <TableEmptyBody context={context} />
-      {mode === null ? null : <TablePageFields context={context} view={view} mode={mode} />}
+      {mode === null ? null : <TablePageFields context={context} mode={mode} />}
       {context.capabilities === undefined || context.capabilities.includes('table.headerGroups') ? (
         <TableGroupList context={context} />
       ) : null}
@@ -118,19 +117,19 @@ describe('TableSettingsSection — a table in the flow body', () => {
     expect(field('Header row height').placeholder).toBe('Auto');
     expect(field('Cell padding').placeholder).toBe('4');
     expect(screen.getByRole('combobox', { name: 'When there are 0 rows' })).toBeTruthy();
-    expect(box('Merge empty cells into the cell on their left').checked).toBe(false);
-    expect(box('Continue rows that do not fit on the next page').checked).toBe(true);
-    expect(box('Repeat the header row on the next page too').checked).toBe(true);
-    expect(box('Do not split the table').checked).toBe(false);
+    expect(box('Merge empty cells').checked).toBe(false);
+    expect(box('Continue on next page').checked).toBe(true);
+    expect(box('Repeat header row').checked).toBe(true);
+    expect(box('Do not split').checked).toBe(false);
     expect(screen.queryByText(/drawn as one block/)).toBeNull();
   });
 
   it('commits each switch as one edit', () => {
     const controller = section();
-    fireEvent.click(box('Continue rows that do not fit on the next page'));
-    fireEvent.click(box('Repeat the header row on the next page too'));
-    fireEvent.click(box('Do not split the table'));
-    fireEvent.click(box('Merge empty cells into the cell on their left'));
+    fireEvent.click(box('Continue on next page'));
+    fireEvent.click(box('Repeat header row'));
+    fireEvent.click(box('Do not split'));
+    fireEvent.click(box('Merge empty cells'));
     expect(vi.mocked(controller.apply).mock.calls.map(([op]) => op)).toEqual([
       { op: 'setScalar', path: FLOW, keys: ['autoPageBreak'], value: false },
       { op: 'setScalar', path: FLOW, keys: ['repeatHeader'], value: false },
@@ -145,7 +144,6 @@ describe('TableSettingsSection — a table in the flow body', () => {
     expect(controller.applyAll).toHaveBeenCalledTimes(1);
     expect(controller.applyAll).toHaveBeenCalledWith([
       { op: 'setScalar', path: FLOW, keys: ['row', 'height'], value: 30 },
-      { op: 'removeKey', path: FLOW, keys: ['row', 'minHeight'] },
     ]);
   });
 
@@ -212,7 +210,7 @@ describe('TableSettingsSection — a table in the flow body', () => {
     ).toBe(true);
   });
 
-  it('picks what an empty array draws, and clears it back to the default', () => {
+  it('picks what an empty array draws', () => {
     const controller = section();
     fireEvent.change(screen.getByRole('combobox', { name: 'When there are 0 rows' }), {
       target: { value: 'reserve' },
@@ -224,55 +222,35 @@ describe('TableSettingsSection — a table in the flow body', () => {
       value: 'reserve',
     });
   });
-
-  it('shows an authored reserve and removes it when the default is picked', () => {
-    const controller = section({ ...TABLE, emptyBehavior: 'reserve' });
-    fireEvent.change(screen.getByRole('combobox', { name: 'When there are 0 rows' }), {
-      target: { value: 'collapse' },
-    });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'removeKey',
-      path: FLOW,
-      keys: ['emptyBehavior'],
-    });
-  });
 });
 
 describe('TableSettingsSection — a table the engine draws as one block', () => {
   it('says the table does not continue, and offers no page switches', () => {
     section(TABLE, { path: NESTED });
     expect(screen.getByText(/drawn as one block/)).toBeTruthy();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Continue rows that do not fit on the next page' }),
-    ).toBeNull();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Repeat the header row on the next page too' }),
-    ).toBeNull();
-    expect(screen.queryByRole('checkbox', { name: 'Do not split the table' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Continue on next page' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Repeat header row' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Do not split' })).toBeNull();
     expect(field('Cell padding')).toBeTruthy();
-    expect(box('Merge empty cells into the cell on their left')).toBeTruthy();
+    expect(box('Merge empty cells')).toBeTruthy();
   });
 
   it('says so for a table directly in an absolute body', () => {
     section(TABLE, { bodyType: 'absolute' });
     expect(screen.getByText(/drawn as one block/)).toBeTruthy();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Continue rows that do not fit on the next page' }),
-    ).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Continue on next page' })).toBeNull();
   });
 
   it('says so for a table in a header or footer band', () => {
     section(TABLE, { path: 'sections.footer.items[0]' });
     expect(screen.getByText(/drawn as one block/)).toBeTruthy();
-    expect(screen.queryByRole('checkbox', { name: 'Do not split the table' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Do not split' })).toBeNull();
   });
 
   it('says nothing about pages for a path that is no list entry', () => {
     section(TABLE, { path: 'sections.body' });
     expect(screen.queryByText(/drawn as one block/)).toBeNull();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Continue rows that do not fit on the next page' }),
-    ).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Continue on next page' })).toBeNull();
     expect(field('Cell padding')).toBeTruthy();
   });
 
@@ -291,9 +269,7 @@ describe('TableSettingsSection — a table the engine draws as one block', () =>
       </I18nProvider>,
     );
     expect(screen.queryByText(/drawn as one block/)).toBeNull();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Continue rows that do not fit on the next page' }),
-    ).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Continue on next page' })).toBeNull();
   });
 });
 
@@ -302,14 +278,12 @@ describe('TableSettingsSection — engine capabilities', () => {
     section(TABLE, { capabilities: ['table'] });
     expect(screen.queryByRole('radio', { name: 'Fixed' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Header row height' })).toBeNull();
-    expect(screen.queryByRole('checkbox', { name: 'Do not split the table' })).toBeNull();
-    expect(
-      screen.queryByRole('checkbox', { name: 'Merge empty cells into the cell on their left' }),
-    ).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Do not split' })).toBeNull();
+    expect(screen.queryByRole('checkbox', { name: 'Merge empty cells' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add header group' })).toBeNull();
     // Ungated: they ride on the table itself.
     expect(field('Cell padding')).toBeTruthy();
-    expect(box('Continue rows that do not fit on the next page')).toBeTruthy();
+    expect(box('Continue on next page')).toBeTruthy();
   });
 
   it('offers each gated control against an engine that declares it', () => {
@@ -322,8 +296,8 @@ describe('TableSettingsSection — engine capabilities', () => {
       ],
     });
     expect(screen.getByRole('radio', { name: 'Fixed' })).toBeTruthy();
-    expect(box('Do not split the table')).toBeTruthy();
-    expect(box('Merge empty cells into the cell on their left')).toBeTruthy();
+    expect(box('Do not split')).toBeTruthy();
+    expect(box('Merge empty cells')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Add header group' })).toBeTruthy();
   });
 });

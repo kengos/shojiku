@@ -25,7 +25,7 @@ import { orientationOp } from './pageSetupOps';
 import { cutMarksOp, fillOrderOp, gridCountOp, newPageOp, readRepeatGrid } from './repeatGrid';
 import { rowsSummary } from './tableContentSummaries';
 import { readTableSettings } from './tableSettingsModel';
-import { emptyBehaviorOp, flagToggleOp, rowModeOps } from './tableSettingsOps';
+import { rowModeOps } from './tableSettingsOps';
 import { letterSpacingOp } from './textLookOps';
 
 /** What an engine release changes, by catalog place (`RowSpec.minHeight`); both
@@ -99,7 +99,6 @@ const LINE = '{ type: line, from: { x: 0, y: 0 }, to: { item: a, edge: left } }'
 
 describe('a field left empty, at another engine value', () => {
   it.each([
-    ['Item.table.cellPadding', 'Cell padding', '', TABLE, 'cellPadding: 8'],
     ['RowSpec.minHeight', 'Minimum height', '', TABLE, 'minHeight: 8'],
     ['GridSpec.columns', 'Columns', 'Layout', REPEAT, 'columns: 8'],
     ['GridSpec.rows', 'Rows', 'Layout', REPEAT, 'rows: 8'],
@@ -222,11 +221,9 @@ describe('a table, at other engine values', () => {
     });
   });
 
-  it('reads the empty-table choice, and writes nothing for the engine’s own', () => {
+  it('reads the empty-table choice', () => {
     release.initial = { 'Item.table.emptyBehavior': 'reserve' };
     expect(readTableSettings({}).emptyBehavior).toBe('reserve');
-    expect(emptyBehaviorOp(P, 'collapse', 'reserve')).toEqual(remove('emptyBehavior'));
-    expect(emptyBehaviorOp(P, 'reserve', 'collapse')).toEqual(set('collapse', 'emptyBehavior'));
   });
 
   it.each([
@@ -234,12 +231,10 @@ describe('a table, at other engine values', () => {
     ['repeatHeader', false],
     ['keepTogether', true],
     ['mergeEmptyCells', true],
-  ] as const)('starts %s at the engine’s state, which removes the key', (flag, state) => {
+  ] as const)('starts %s at the engine’s state', (flag, state) => {
     release.initial = { [`Item.table.${flag}`]: state };
     expect(readTableSettings({})[flag]).toBe(state);
     expect(readTableSettings({ [flag]: !state })[flag]).toBe(!state);
-    expect(flagToggleOp(P, flag, !state)).toEqual(remove(flag));
-    expect(flagToggleOp(P, flag, state)).toEqual(set(!state, flag));
   });
 });
 

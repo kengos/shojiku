@@ -66,6 +66,7 @@ export function helpOf(t: Translate, shape: string, key: string): RowHelp | unde
 const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
   ['LineStyle.style', 'border.style'],
+  ['Item.table.emptyBehavior', 'panel.tableSettings.empty'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

@@ -405,7 +405,7 @@ describe('TableStyleSection — the miniature draws the PAGE, the gallery reads 
 });
 
 describe('TableStyleSection — the invisible header row', () => {
-  const NAME = 'Hide the header row on the page';
+  const NAME = 'Hide header row';
   const NOTE = 'The header row is hidden on the page, so none of the settings below are drawn';
 
   // This switch once lived beside the header band's fields, one disclosure
@@ -502,16 +502,14 @@ describe('TableStyleSection — the invisible header row', () => {
     expect((screen.getByRole('checkbox', { name: NAME }) as HTMLInputElement).checked).toBe(true);
   });
 
-  it('stays OFF for a hostile non-boolean value', () => {
-    // Only the boolean the engine acts on may light the control up.
+  it('has no switch over a value that is not a boolean, only a way to remove it', () => {
     for (const hostile of ['true', 1, {}, []]) {
       section({ ...TABLE, header: { visuallyHidden: hostile } }, [
         'table.style',
         'table.header.visuallyHidden',
       ]);
-      expect((screen.getByRole('checkbox', { name: NAME }) as HTMLInputElement).checked).toBe(
-        false,
-      );
+      expect(screen.queryByRole('checkbox', { name: NAME })).toBeNull();
+      expect(screen.getByRole('button', { name: `Clear ${NAME}` })).not.toBeNull();
       cleanup();
     }
   });

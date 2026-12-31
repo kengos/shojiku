@@ -17,23 +17,15 @@ import { TableColumnsSection } from './TableColumnsSection';
 import { TableGroupList } from './TableGroupList';
 import { pageMode, TablePageFields } from './TablePageFields';
 import { TableEmptyBody, TableRowsBody } from './TableSettingsSection';
-import {
-  columnsSummary,
-  controlHelp,
-  emptySummary,
-  groupsSummary,
-  helpText,
-  pagesSummary,
-  rowsSummary,
-} from './tableContentSummaries';
-import { readTableSettings } from './tableSettingsModel';
+import { closedEmpty, closedPages, closedRows } from './tableClosedSections';
+import { columnsSummary, controlHelp, groupsSummary, helpText } from './tableContentSummaries';
 
 export function TableContentSections(props: ItemPanelProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
   const raw = controller.read(path);
-  const settings = readTableSettings(raw);
+  const table = { i18n, read: controller.read, path, capabilities };
   const context = { path, controller, capabilities, onSelectPath: props.onSelectPath };
   const mode = pageMode(controller.read, path);
   const has = (key: string) => hasCapability(capabilities, key);
@@ -66,7 +58,7 @@ export function TableContentSections(props: ItemPanelProps) {
       <PanelSection
         id="table.rows"
         title={t('panel.tableSection.rows.title')}
-        summary={rowsSummary(i18n, settings, has('table.row.height'))}
+        summary={closedRows(table)}
         help={helpText(
           has('table.row.height')
             ? controlHelp(
@@ -82,11 +74,7 @@ export function TableContentSections(props: ItemPanelProps) {
                 'panel.tableSection.rows.helpHeaderHeight',
               )
             : '',
-          controlHelp(
-            i18n,
-            'panel.tableSettings.cellPadding',
-            'panel.tableSection.rows.helpPadding',
-          ),
+          controlHelp(i18n, 'panel.field.cellPadding', 'panel.tableSection.rows.helpPadding'),
         )}
       >
         <TableRowsBody context={context} />
@@ -95,33 +83,39 @@ export function TableContentSections(props: ItemPanelProps) {
         <PanelSection
           id="table.pages"
           title={t('panel.tableSection.pages.title')}
-          summary={pagesSummary(i18n, settings, mode, has('table.keepTogether'))}
+          summary={closedPages(table, mode)}
           help={helpText(
             t('panel.tableSection.pages.help'),
+            ...(mode === 'flow'
+              ? [
+                  controlHelp(
+                    i18n,
+                    'panel.field.autoPageBreak',
+                    'panel.tableSection.pages.helpContinue',
+                  ),
+                  controlHelp(
+                    i18n,
+                    'panel.field.repeatHeader',
+                    'panel.tableSection.pages.helpRepeat',
+                  ),
+                ]
+              : []),
             mode === 'flow' && has('table.keepTogether')
-              ? controlHelp(
-                  i18n,
-                  'panel.tableSettings.keepTogether',
-                  'panel.tableSection.pages.helpKeep',
-                )
+              ? controlHelp(i18n, 'panel.field.keepTogether', 'panel.tableSection.pages.helpKeep')
               : '',
           )}
         >
-          <TablePageFields context={context} view={settings} mode={mode} />
+          <TablePageFields context={context} mode={mode} />
         </PanelSection>
       )}
       <PanelSection
         id="table.empty"
         title={t('panel.tableSection.empty.title')}
-        summary={emptySummary(i18n, settings, has('table.mergeEmptyCells'))}
+        summary={closedEmpty(table)}
         help={helpText(
-          controlHelp(i18n, 'panel.tableSettings.empty', 'panel.tableSection.empty.helpZero'),
+          controlHelp(i18n, 'panel.field.emptyBehavior', 'panel.tableSection.empty.helpZero'),
           has('table.mergeEmptyCells')
-            ? controlHelp(
-                i18n,
-                'panel.tableSettings.mergeEmptyCells',
-                'panel.tableSection.empty.helpMerge',
-              )
+            ? controlHelp(i18n, 'panel.field.mergeEmptyCells', 'panel.tableSection.empty.helpMerge')
             : '',
         )}
       >

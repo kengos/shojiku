@@ -1,20 +1,18 @@
 // The body of the table's 「When the table crosses a page」 section, and the
 // `pageMode` answer that decides whether the section exists at all.
 //
-// The three page switches exist only for a table DIRECTLY in the flow body —
+// The page switches are offered only for a table DIRECTLY in the flow body —
 // anywhere else (a container, an absolute body, a band) the engine draws the
 // table as one bounded block and ignores them (`table_pagination_key_ignored`),
-// so the panel says that instead of offering switches that would do nothing.
-// A document that authored them there anyway is the diagnostic's business, and
-// its quick-fix removes them.
+// so the panel says that instead, over the value of each one the document sets,
+// which can only be removed.
 
 import { useI18n } from '../i18n/context';
 import { insertTargetOwner } from '../insert/flowPlacement';
 import { seqPosition } from '../tree/reorder';
-import { hasCapability } from './itemPanelProps';
+import { SectionKeyRows } from './SectionKeyRows';
 import type { TableSettingsContext } from './TableSettingsSection';
-import type { TableFlag, TableSettingsView } from './tableSettingsModel';
-import { flagToggleOp } from './tableSettingsOps';
+import { TABLE_KEY_ROWS } from './tableKeyRows';
 
 /** Where the table at `path` sits: directly in the flow body (`flow`, where it
  * paginates), somewhere the engine draws it as one block (`bounded`), or `null`
@@ -38,62 +36,26 @@ export function pageMode(
   return insertTargetOwner(read, pos.parent) === 'flow' ? 'flow' : 'bounded';
 }
 
-function FlagBox(props: {
-  readonly flag: TableFlag;
-  readonly checked: boolean;
-  readonly label: string;
-  readonly context: TableSettingsContext;
-}) {
-  const { path, controller } = props.context;
-  return (
-    <label className="mb-1.5 flex items-center gap-1.5 text-sm text-text">
-      <input
-        type="checkbox"
-        checked={props.checked}
-        onChange={() => controller.apply(flagToggleOp(path, props.flag, props.checked))}
-      />
-      {props.label}
-    </label>
-  );
-}
-
 /** The 「When the table crosses a page」 section's body. The caller renders the
  * section only when `pageMode` answered, and passes that answer in. */
 export function TablePageFields({
-  context,
-  view,
+  context: { path, controller, capabilities },
   mode,
 }: {
   readonly context: TableSettingsContext;
-  readonly view: TableSettingsView;
   readonly mode: 'flow' | 'bounded';
 }) {
   const { t } = useI18n();
-  if (mode === 'bounded') {
-    return <p className="m-0 text-sm text-muted">{t('panel.tableSettings.boundedNote')}</p>;
-  }
   return (
     <>
-      <FlagBox
-        flag="autoPageBreak"
-        checked={view.autoPageBreak}
-        label={t('panel.tableSettings.autoPageBreak')}
-        context={context}
-      />
-      <FlagBox
-        flag="repeatHeader"
-        checked={view.repeatHeader}
-        label={t('panel.tableSettings.repeatHeader')}
-        context={context}
-      />
-      {hasCapability(context.capabilities, 'table.keepTogether') ? (
-        <FlagBox
-          flag="keepTogether"
-          checked={view.keepTogether}
-          label={t('panel.tableSettings.keepTogether')}
-          context={context}
-        />
+      {mode === 'bounded' ? (
+        <p className="m-0 mb-2 text-sm text-muted">{t('panel.tableSettings.boundedNote')}</p>
       ) : null}
+      <SectionKeyRows
+        {...TABLE_KEY_ROWS.pages(path, mode)}
+        controller={controller}
+        capabilities={capabilities}
+      />
     </>
   );
 }

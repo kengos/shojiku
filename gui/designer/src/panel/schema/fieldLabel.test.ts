@@ -25,5 +25,6 @@ describe('fieldLabel', () => {
       'Line type',
       'Line width',
     ]);
+    expect(label('en', 'minHeight', 'RowSpec')).toBe('Minimum height');
   });
 });

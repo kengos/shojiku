@@ -1,8 +1,9 @@
-// Pure model for a table's ROW and PAGE settings as the wire carries them: the
-// body-row height (auto with a floor, or fixed), the header row's height, the
-// cell padding, what an empty array draws, empty-cell merging and the three
-// pagination flags. Authored values only, read off the materialized table node;
-// the write side is `tableSettingsOps`.
+// Pure model for a table's ROW and PAGE settings as the wire carries them, for the
+// row-height fields and the summaries of the closed sections: the body-row height
+// (auto with a floor, or fixed), the header row's height, the cell padding, what
+// an empty array draws, empty-cell merging and the three pagination flags.
+// Authored values only, read off the materialized table node; the heights' write
+// side is `tableSettingsOps`.
 //
 // The document is untrusted: a `row` that is a list, a `header` that is a
 // string or a table that is not a map at all degrade to the engine defaults
@@ -11,10 +12,10 @@
 // displayed it. The booleans are read STRICTLY: only a real `true` or `false`
 // moves a flag off the engine's own default.
 
-import { enumValues } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
 import { record } from '../wire/record';
 import { shapeDefault, shapeFlag } from './engineDefaults';
+import { isSet } from './schema/fieldEdit';
 
 /** The auto-row floor when `row.minHeight` is unset (pt). The height steppers
  * start from it. */
@@ -48,14 +49,11 @@ export function defaultFlag(flag: TableFlag): boolean {
 }
 
 export interface TableSettingsView {
-  /** `fixed` exactly when `row.height` is authored — the engine lets it win
-   * over `row.minHeight`, so its presence is what the mode IS. */
+  /** `fixed` exactly when `row.height` is set (a `~` is not) — the engine lets
+   * it win over `row.minHeight`, so its presence is what the mode IS. */
   readonly rowMode: 'auto' | 'fixed';
   readonly rowHeight: string;
   readonly minHeight: string;
-  /** Whether `row.minHeight` is present at all — a value the text cannot show
-   * (a map, a boolean) still has to leave with the fixed switch. */
-  readonly minHeightAuthored: boolean;
   readonly headerHeight: string;
   readonly cellPadding: string;
   readonly emptyBehavior: string;
@@ -92,15 +90,16 @@ export function readTableSettings(raw: unknown): TableSettingsView {
   const rowHeight = own(row, 'height');
   const emptyBehavior = own(table, 'emptyBehavior');
   return {
-    rowMode: rowHeight === undefined ? 'auto' : 'fixed',
+    rowMode: isSet(row ?? {}, 'height') ? 'fixed' : 'auto',
     rowHeight: lengthText(rowHeight),
     minHeight: lengthText(own(row, 'minHeight')),
-    minHeightAuthored: own(row, 'minHeight') !== undefined,
     headerHeight: lengthText(own(header, 'height')),
     cellPadding: lengthText(own(table, 'cellPadding')),
+    // As spelled, like the row of the open section.
     emptyBehavior:
-      enumValues('EmptyBehavior').find((value) => value === emptyBehavior) ??
-      defaultEmptyBehavior(),
+      typeof emptyBehavior === 'string' && emptyBehavior !== ''
+        ? emptyBehavior
+        : defaultEmptyBehavior(),
     mergeEmptyCells: flagState(table, 'mergeEmptyCells'),
     autoPageBreak: flagState(table, 'autoPageBreak'),
     repeatHeader: flagState(table, 'repeatHeader'),

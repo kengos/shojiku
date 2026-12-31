@@ -9,7 +9,7 @@ import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
 import { AdvancedStyles, namesAt } from './AdvancedStyles';
-import { HiddenHeaderNote } from './HiddenHeaderField';
+import { HiddenHeaderNote } from './HiddenHeaderNote';
 import { applyPanelOp } from './model';
 import { styleTarget } from './schema/styleTarget';
 import { bodyValignOffered, headerValignOffered, TableBandFields } from './TableBandFields';
