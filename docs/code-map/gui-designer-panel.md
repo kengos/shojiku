@@ -222,7 +222,8 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
 for it (it takes no `borderStyle`): its `borderWidth` is the GRID RULING width (`0`
 turns the ruling off), a different property under the same spelling, so the
 border cluster's per-side model must not reach it. Its decoration tab carries
-the glyphs' text keys, the fill and the opacity (`ItemDecorationSections`);
+the glyphs' text keys, the fill and the opacity (`StyleSections`, which gets no
+row for the two keys in `charGridInk.RULING_KEYS`);
 the ruling stays here with the grid.
 
 - `panel/charGrid.ts` — the pure read/write model. `readCharGrid` (a
@@ -275,7 +276,7 @@ the ruling stays here with the grid.
   which is what says WHICH colour is set while the popover is closed.
   The CHARACTERS' ink (`style.color`, a different property from the ruling
   colour here) and their face/weight/size are on the decoration tab's Text
-  section (`charGridTextKeys`), not in this cluster. The format toolbar
+  section, not in this cluster. The format toolbar
   still offers nothing for this type (`readToolbar` keys off
   `hasBorderBox`).
 - `panel/NumericComboField.tsx` — type a value, or open the ▼ and pick a
@@ -1174,17 +1175,15 @@ presence is not a text binding.
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
   answer (`surfaceFields` for the types drawn as rows, else `itemTakesStyle`), read by
-  `overflowKeyOf` / `opacityOffered` / `charGridTextKeys` here. The catalog also
+  `overflowKeyOf` here. The catalog also
   answers `opacityDecorationOnly(type)` (`decorationOnly`: a QR code and a
   container fade only their own fill and border) and
   `paddingOffered(type, capabilities)` (the type has a `box` and not
   `ignoresPadding`, which rect and the marks have; with `box.padding`). `TEXT_INHERIT_TYPES`
-  (container) is the types whose text keys only reach what they hold. `opacityOffered` names `line` itself, whose `style:` is a shape of its
-  own; what the key needs on a type is `styleKeyNeeds`'s answer.
-  `charGridTextKeys` withholds a key by `surfaceNeeds` alone (the alignment
-  without `char_grid.textAlign`), not by the key's own capability. Plus `textHelpKey`/`openingSection`, and
+  (container) is the types whose text keys only reach what they hold. Plus `textHelpKey`/`openingSection`, and
   `sectionHelpKey(id, type)`, the `?` of a section of `StyleSections` (the text of a
-  list and a container, a container's typesetting, the overflow of the type's key, the opacity's, and that a check mark is painted in the border color).
+  list and a container, a container's typesetting, the overflow of the type's key, the opacity's, that a check mark is painted in the border color, and where the
+  lines of manuscript paper are set), and `sectionHelp(t, id, type)`, its text.
   `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
   the twelve item types that have one (colour rows aside; of a table, its text
   section), so a key the engine adds to a type changes that list;
@@ -1235,20 +1234,20 @@ presence is not a text binding.
   top/middle/bottom for a vertical grid. What a grid inherits is the catalog's
   order alone.
 - `panel/typographyOps.ts` (pure) — what the size fields write:
-  `typographyOp` (a char_grid's), `sizeStepOp` (▲▼ of it and of a
-  table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
+  `sizeStepOp` (▲▼ of a table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
   or family).
 - `panel/StyleSections.tsx` — the decoration tab of
-  every item but a char_grid and a table: one section per style section of the surface (`sectionsFor`) with a
+  every item but a table: one section per style section of the surface (`sectionsFor`) with a
   row, each a `SchemaFields` over what `styleRows` answers, then the named styles, then `SchemaDisclosure` for a key in no section. The fill section of a
   border box (`hasBorderBox`) has the fill, `ItemBorder` (`borderEditorKeys` are its
-  keys, so they get no row), then the corners. After the × of the fill
+  keys, so they get no row), then the corners. Of a char_grid the fill is alone
+  there. After the × of the fill
   the focus goes to the first row under the picture; after that of a last row, to
   the heading of the section, of the one that took its place, or of the last one
   where none follows (a line has no named styles). A text's typesetting section ends
   with `MarkVerticalNote`.
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
-  summaries `ItemDecorationSections` uses too, and `strokeSummary` for the one
+  summaries of `itemSectionSummaries.ts`, and `strokeSummary` for the one
   outline of a line or a form mark, a named style's included (of a line, every
   key it sets); a decoration of `none` in the panel's own word for none, and a value by
   side as its source line says it. A key set in the section that those have no words
@@ -1256,24 +1255,15 @@ presence is not a text binding.
   (`settings`, `settingWord`), so a closed section never says "Not set" over a row with
   a value. Where a row of the section says
   that its value cannot be shown (`hasUnshown`), so does the closed section.
-- `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
+- `panel/ItemSectionList.tsx` — `ItemSection`, one section as data, and a list of
+  them drawn as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
-  named styles' section, for a type that takes `styleNames`. Both hosts of the
-  decoration tab use them.
+  named styles' section, for a type that takes `styleNames`.
 - `panel/ItemBorder.tsx` — `BorderEditor` under the word 「枠線」 over an item's own
   keys, or a frame's. The corners are a row beside it.
-- `panel/ItemDecorationSections.tsx` — builds the section list of a char_grid; bodies are
-  `ItemTextFields` (`TypographyFields.tsx` — restricted by `only` to the keys the
-  grid takes, whose `rows` give its own-layer contexts and vertical labels; an
-  enum row's hint names its value in the option's words —
-  + text colour), the fill's `PanelColorField` (label + swatch + words, the row
-  `PanelColorRow.tsx`, value in / value out; its `ColorValue`, the swatch and words
-  alone, is also the catalog section's colour widget), `OpacityField`,
-  `StyleNamesPicker`.
-- `panel/itemTextSections.tsx` — the text half of that list, split out:
-  `textSections(props, ctx, i18n)` → the 「Text」 section and, after it,
-  `item.typesetting` (from `TypesettingSection`) while the grid gets
-  it; also the `ItemSection` shape both builders list.
+- `panel/PanelColorRow.tsx` — label + swatch + words, value in / value out, for a
+  table's hand-made tab; its `ColorValue`, the swatch and words
+  alone, is also the catalog section's colour widget.
 - `panel/styleCondition.ts` (pure) — `conditionHolds(condition, vertical)`: whether
   the direction of a text meets a key's catalog condition (`vertical: undefined`
   meets all), and `verticalIn(cascade)`, that direction: the cascade's
@@ -1302,16 +1292,13 @@ presence is not a text binding.
   `TextCombineUpright` editor.
 - `panel/TypesettingSection.tsx` — `typesettingParts(props, i18n)` → the
   section's summary, `?` and body (or `null` when the type gets no key): one
-  inherited-select per key (`panel/StyleSelect.tsx`, with the item's `type` for
-  the engine's initial value), ONE visibility predicate — a key shows
+  inherited-select per key (`panel/StyleSelect.tsx`), ONE visibility predicate — a key shows
   when the item authors it, or when it is offered and honoured in the mode the
   item reads now (so the vertical-only pair while horizontal never hides an
-  authored value). It is the section of a char_grid and a table; the other types have rows. The
+  authored value). It is the section of a table; the other types have rows. The
   unreadable 縦中横 row's own label quotes the text of the unset row, which is
-  how to remove it. A `char_grid` ignores an inherited 縦中横, so its unset row
-  is then plain 「not set」. The
-  two hosts wrap it in their own `PanelSection` (`item.typesetting`,
-  `table.typesetting`).
+  how to remove it. The host wraps it in its own `PanelSection`
+  (`table.typesetting`).
 - `panel/TextLookFields.tsx` — the letter spacing (stepper, `letterSpacingOp`) of a
   table, gated by capability; `withAuthored` (`panel/choiceFields.tsx`) keeps a legal out-of-set authored value visible as
   itself (the closed-control-over-open-vocabulary rule), which the
@@ -1320,14 +1307,12 @@ presence is not a text binding.
   inherit; the defaults editor does not offer these).
 - `panel/textLookOps.ts` (pure) — `letterSpacingOp` (signed, units but no `%`,
   inside `letterSpacingBounds()`, the key catalog's range),
-  `opacityPercent`/`opacityOp` (the field shows a
-  percentage of the 0..1 alpha; a commit that would author the value already
-  carried is `null`, so a converted view is never written back untouched;
-  `fractionFromPercent` is the typed-percent → fraction rule both it and the
-  catalog section's `percent` control use),
+  `opacityPercent` (the 0..1 alpha as the percentage a field shows) and
+  `fractionFromPercent` (a typed percentage back), which the catalog section's
+  `percent` control uses,
   `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
   shared with the catalog section's `TextDecoration` editor), and the ▲▼ op
-  builders.
+  of the letter spacing.
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
   `box.margin` as an all-sides number plus four verbatim sides (`readEdge` →
   none/uniform/perSide/other), and what a field authors: a leaf op on one side
@@ -1486,8 +1471,7 @@ presence is not a text binding.
   data-bound type takes them — a `char_grid` included, whose `data:` is the
   same `Binding` and whose content resolves through the same
   `resolve_content`)), `StyleSection.tsx` (a router: a table to
-  `TableDecorationSections`, a `char_grid` to `ItemDecorationSections`, anything
-  else to `StyleSections`),
+  `TableDecorationSections`, anything else to `StyleSections`),
   `BoxSection.tsx` (+`boxFields.tsx`, whose axis writes are `boxOps.ts`,
   +`CharGridSection.tsx`,
   +`SpacingSections.tsx`), or a type's own
@@ -1545,7 +1529,7 @@ presence is not a text binding.
     child gets the auto⇄fixed `ui/Segmented` (native-radio segmented
     control); unset w/h seed resolved sizes into dimmed steppers.
   - The decoration tab of a non-table item is collapsible sections
-    (`StyleSections` or `ItemDecorationSections`, `PanelSection` + the `item.*` `SectionId`s): Text,
+    (`StyleSections`, `PanelSection` + the `item.*` `SectionId`s): Text,
     Overflow, Fill and border (a `line`'s is its stroke, titled "Line"), Opacity, Styles; the first section starts open, except that a
     container opens on its fill, not on the text it only hands down, a
     section with no control this type honours is not rendered, and each shows
@@ -2459,7 +2443,9 @@ the page (live).
   border pen and the letter spacing, size and line height rows. `opacity` has
   its own (`textLookOps.OPACITY_STEP`). `stepsFromEmpty(shape, key)`: false for a
   key whose unset value depends on another setting (the two `rubySize`) or that has
-  none (a band's `height`), so its ▲▼ are disabled until a value is typed.
+  none (a band's `height`), so its ▲▼ are disabled until a value is typed. So are
+  those of a style key whose initial value is `null` where it is (`measureStep`):
+  the size of manuscript paper.
 - `schema/boundedStep.ts` (pure) — the one rule for a ▲▼ click on a value outside
   its range: it begins at the bound the value is past. `boundedStart(start,
   bounds)` for a length or a number (a bound of 0 keeps the start's unit), which
@@ -2562,7 +2548,8 @@ the page (live).
   of one place's style are drawn from: `surface`, `cascade`, `fields`
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
   the circle around a text. The direction that decides which keys act is
-  `verticalIn`'s. The host lays the rows out and applies the edits:
+  `verticalIn`'s, and of a char_grid `charGridVertical`'s; `context.wording` then names
+  the alignment of its vertical lines. The host lays the rows out and applies the edits:
   `StyleSections`, `FrameStyleFields` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
   part of one, of a band, of the body or of the page: `ownEditorKeys(shape)`, the keys an editor made for them edits,
@@ -2603,7 +2590,7 @@ the page (live).
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line
   breaks / Overflow / Fill and border / Opacity, titled with the decoration
-  tab's own strings); `sectionsFor(surface)`, that table or a line's two sections
+  tab's own strings); `sectionsFor(surface)`, that table or a line's two sections, or the table with a char_grid's fill named alone
   (every key of `LineStyle` but the opacity in the first, in catalog order);
   `sectionsOf(fields, specs)` → `{ sections, rest }`, `rest` for a
   key in no section, an empty section left out; `usualFirst(fields)` →
@@ -2620,7 +2607,8 @@ the page (live).
   `helpOf`, the title and body of a row's `?` (`styleRows` and `KeyRows` ask it);
   `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
-  (`styleOptionLabel`) where the shape has none of its own; `settingWord`, what a
+  (`styleOptionLabel`) where the shape has none of its own, and `choiceWordAt`, the
+  place's own word (`SchemaContext.wording`) before it; `settingWord`, what a
   summary says of a set key, a length with its unit, a boolean as On or Off and a
   border type in the panel's word (`styleSectionSummary`).
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
@@ -2720,6 +2708,7 @@ the page (live).
   `panel/shapeRows.test.tsx` that of the form marks and of a line,
   `panel/textRows.test.tsx` that of a text, a page number and a list,
   `panel/boxRows.test.tsx` that of a container and the form of the three frames,
+  `panel/paperRows.test.tsx` that of manuscript paper,
   `panel/closedSections.test.tsx` what a closed section says of each value in it, and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);

@@ -982,6 +982,13 @@ platform binaries.
   such as a vertical alignment, shows its value, and × removes it. With an engine
   that does not list `style.backgroundColor.box`, `style.fontWeight` or
   `style.fontStyle`, the fill, the weight or the style has no row.
+- **The Style tab of manuscript paper in the Designer has one row per setting
+  too,** with the same names, × and ▲▼, and the same check of a font size. A setting in the
+  file that has no effect there, such as a letter spacing, shows its value, and ×
+  removes it. The closed "Text" section names an alignment of vertical lines as its
+  row does, "Top" where it used to say "Left". With an engine that does not
+  list `style.fontWeight` or `style.fontStyle`, the weight or the style has no row.
+  The lines of the grid stay on the Layout tab.
 - **A closed section of the Style tab in the Designer names every setting it has a
   row for.** A border type or a corner radius that has no effect on an ellipse, or a
   border type with an engine that lists `style.border` alone, was left out, and the
