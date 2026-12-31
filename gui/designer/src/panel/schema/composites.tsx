@@ -15,12 +15,7 @@ import { DecorationBoxes } from '../DecorationBoxes';
 import { FitSelect } from '../FitField';
 import { styleOptionLabel } from '../styleLabels';
 import { toggledDecoration } from '../textLookOps';
-import {
-  combineToken,
-  combineWire,
-  typesettingOptions,
-  UNREADABLE_COMBINE,
-} from '../typesettingModel';
+import { combineToken, combineWire, typesettingOptions } from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';
 import { noneLabelOf } from './noneLabel';
 import { ENUM } from './scalarControls';
@@ -52,8 +47,7 @@ function readDecoration(value: unknown): Decoration | null {
 }
 
 /** `TextCombineUpright`: the tate-chu-yoko select over the token codec the
- * typesetting section uses (`{ digits: N }` is the `digitsN` row; a shape the
- * engine cannot parse is its own row, so the unset row can remove it). */
+ * typesetting section uses (`{ digits: N }` is the `digitsN` option). */
 function TextCombineUprightControl(props: WidgetProps) {
   const { field, controlId, describedBy, shown = '', context, onShown } = props;
   const { t } = useI18n();
@@ -99,8 +93,9 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
     {
       row: 'input',
       decode: combineToken,
-      encode: (shown: Shown) =>
-        shown === UNREADABLE_COMBINE ? shown : (combineWire(shown as string) ?? undefined),
+      // The token of a shape the engine cannot parse is refused, so the row says that
+      // its value cannot be shown.
+      encode: (shown: Shown) => (shown === '' ? undefined : combineWire(shown as string)),
       Control: TextCombineUprightControl,
     },
   ],

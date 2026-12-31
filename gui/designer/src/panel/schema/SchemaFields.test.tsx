@@ -519,16 +519,19 @@ describe('the composites', () => {
     expect(doc()).toBe(src);
   });
 
-  it('gives an unparseable tate-chu-yoko value its own row', () => {
+  it('says that an unparseable tate-chu-yoko value cannot be shown, and × removes it', () => {
+    const src = source();
     render(
       <LiveHost
         source={source('textCombineUpright: { digits: x }')}
         fields={fields('textCombineUpright')}
       />,
     );
-    expect((screen.getByLabelText('Horizontal in vertical') as HTMLSelectElement).value).toBe(
-      'invalid',
-    );
+    const row = screen.getByRole('group', { name: 'Horizontal in vertical' });
+    expect(row.textContent).toContain("can't be shown or changed here");
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Horizontal in vertical' }));
+    expect(doc()).toBe(src);
+    expect((screen.getByLabelText('Horizontal in vertical') as HTMLSelectElement).value).toBe('');
   });
 });
 
