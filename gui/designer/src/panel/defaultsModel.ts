@@ -86,16 +86,6 @@ export function readDefaultsView(raw: unknown): DefaultsView {
   };
 }
 
-/** The op for a `defaults.locale` edit (empty clears the key). */
-export function localeOp(raw: string): Op {
-  return plainTextOp(undefined, ['defaults', 'locale'], raw);
-}
-
-/** The op for a `defaults.currency` edit (empty clears the key). */
-export function currencyOp(raw: string): Op {
-  return plainTextOp(undefined, ['defaults', 'currency'], raw);
-}
-
 /** The op for one `defaults.style.<prop>` edit, dispatched by the field kind
  * (the panel's per-kind policy, reused): `number` may return `null` for a
  * non-finite value; the others always produce an op (empty clears). */

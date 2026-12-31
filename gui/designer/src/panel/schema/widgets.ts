@@ -16,6 +16,8 @@ import type { RefOptions, SuggestedRef, Widget } from './widgetTypes';
 /** The control of each kind of name that a text box suggests. */
 const SUGGESTED: Readonly<Record<SuggestedRef, Widget>> = {
   font: FONT,
+  locale: SUGGEST,
+  currency: SUGGEST,
   language: SUGGEST,
 };
 

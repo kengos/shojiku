@@ -38,6 +38,10 @@ describe('fieldLabel', () => {
     expect(
       ['title', 'description', 'language'].map((key) => label('en', key, 'DocumentMeta')),
     ).toEqual(['Title', 'Description', 'Language']);
+    expect(['locale', 'currency'].map((key) => label('en', key, 'TemplateDefaults'))).toEqual([
+      'Locale',
+      'Currency',
+    ]);
     expect(
       ['minWidth', 'maxWidth', 'minHeight', 'maxHeight'].map((key) => label('en', key, 'OptBox')),
     ).toEqual(['Min width', 'Max width', 'Min height', 'Max height']);

@@ -12,7 +12,7 @@ import type { PickerOption } from '../pickerModel';
 import type { Translate, Wording } from '../styleLabels';
 
 /** The `x-shojiku-ref` kinds whose names a text box suggests. */
-export type SuggestedRef = 'font' | 'language';
+export type SuggestedRef = 'font' | 'locale' | 'currency' | 'language';
 
 /** What a reference field offers, by the `x-shojiku-ref` kind it names: the
  * options of a picker, or the names a text box suggests. A kind with nothing here

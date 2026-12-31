@@ -9,7 +9,7 @@
 // its own external change and not on a sibling's commit. It does NOT carry
 // `TextField`'s reseed nonce, and does not need one — every `ComboField`
 // consumer stores the typed string VERBATIM, whether as an op (`plainTextOp`,
-// via the locale/currency/metadata/style-tab callers) or into a local draft
+// via the style callers) or into a local draft
 // (`StyleFormFields` builds no op at all). Nothing here normalises, so the
 // value in the key always moves with the entry.
 

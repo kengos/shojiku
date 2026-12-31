@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import type { LocaleFacts } from '../engine/types';
 import { I18nProvider } from '../i18n/context';
-import { ENGINE_ONLY_LOCALES, LOCALES } from '../i18n/locales';
+import { LOCALES } from '../i18n/locales';
 import { swatchLabel } from '../testkit/swatchLabel';
 import { unitHintsFor } from '../testkit/unitHint';
 import { DocumentDefaults } from './DocumentDefaults';
@@ -61,22 +61,17 @@ function doc(): string {
 }
 
 describe('DocumentDefaults', () => {
-  it('renders locale + currency combos, the preview hint, and style fields', () => {
+  it('renders locale + currency text boxes that suggest, and style fields', () => {
     render(<Harness source={`defaults:\n  locale: ja-JP\n  currency: JPY\n${BASE}`} />);
     expect((screen.getByLabelText('Locale') as HTMLInputElement).value).toBe('ja-JP');
     expect((screen.getByLabelText('Currency') as HTMLInputElement).value).toBe('JPY');
-    // The locale datalist is the ENGINE-resolvable set, not the chrome tags:
+    // The suggested locales are the ENGINE-resolvable set, not the chrome tags:
     // this key is the CLI/MCP render fallback, so every option must be one a
     // host can actually resolve. Five regional Englishes collapse onto en-US,
     // and th-TH — a shipped pack with no Thai chrome — is the case that
     // separates the two axes in the other direction.
-    const options = Array.from(document.querySelectorAll('#sj-defaults-locale option'), (o) =>
-      o.getAttribute('value'),
-    );
-    expect(options).toEqual([
-      ...new Set(LOCALES.map((l) => l.engineLocale)),
-      ...ENGINE_ONLY_LOCALES,
-    ]);
+    const list = (screen.getByLabelText('Locale') as HTMLInputElement).list;
+    const options = Array.from(list?.options ?? [], (option) => option.value);
     expect(options).toContain('th-TH');
     expect(LOCALES.map((l) => l.tag)).not.toContain('th-TH');
     // The trap this replaced: en-GB is a chrome language and NOT an engine
@@ -85,8 +80,6 @@ describe('DocumentDefaults', () => {
     expect(options).not.toContain('en-GB');
     // …and no option is a duplicate, since five entries share en-US.
     expect(new Set(options).size).toBe(options.length);
-    // The hint says the preview does not follow the locale.
-    expect(screen.getByText(/preview doesn't follow/i)).toBeTruthy();
     // The inherited-subset style editor is present, backgroundColor is not.
     expect(screen.getByLabelText('Line height')).toBeTruthy();
     expect(screen.queryByLabelText('Background')).toBeNull();
@@ -115,12 +108,12 @@ describe('DocumentDefaults', () => {
   });
 
   it('gates locale/currency and default style on their capability keys', () => {
-    // Only the document capability: locale/currency show, the style editor hides.
+    // An engine takes the two under `defaults:`, so it needs that key as well.
     const { unmount } = render(
-      <Harness source={BASE} capabilities={['template.defaults.document']} />,
+      <Harness source={BASE} capabilities={['template.defaults', 'template.defaults.document']} />,
     );
     expect(screen.getByLabelText('Locale')).toBeTruthy();
-    expect(screen.queryByLabelText('Line height')).toBeNull();
+    expect(screen.getByLabelText('Line height')).toBeTruthy();
     unmount();
     // Only the defaults capability: the style editor shows, locale/currency hide.
     render(<Harness source={BASE} capabilities={['template.defaults']} />);

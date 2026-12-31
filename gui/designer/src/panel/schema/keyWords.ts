@@ -65,6 +65,7 @@ const HELP = new Map<string, HelpStrings>([
   ['Template.name', { body: 'docMeta.nameHint', names: 'docMeta.docTitle' }],
   ['Template.version', { body: 'docMeta.versionHint' }],
   ['DocumentMeta.title', { body: 'docMeta.titleHint' }],
+  ['TemplateDefaults.locale', { body: 'defaults.localeHint' }],
   ['DocumentMeta.language', { body: 'docMeta.languageHint' }],
 ]);
 

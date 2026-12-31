@@ -1,7 +1,7 @@
 // The document-settings half of `defaults:`: the locale and currency the
-// document declares. A live view — it re-reads `controller.read('defaults')`
-// each render and dispatches a root-addressed named op per edit (AI parity, no
-// direct mutation).
+// document declares, and the keys the engine has added to `defaults:` since, as rows
+// of the key catalog (`KeyRows`). An engine without a key is offered none, and what
+// the document sets of it is shown to be removed, without the lines below.
 //
 // Each pick carries a what-this-DOES line, and every value in it is the
 // ENGINE's own rendered output, arriving as `facts`. Nothing here formats: a
@@ -23,18 +23,21 @@
 //
 // The preview does NOT follow `defaults.locale`: the WASM host sets the engine
 // locale explicitly at preset-open, so the key is only the CLI/MCP render
-// fallback — the hint line says so, rather than implying a live effect the GUI
+// fallback — the `?` of its row says so, rather than implying a live effect the GUI
 // cannot deliver in v1. That is also why the facts are asked for by TAG rather
 // than read off the session: the two are routinely different locales.
 
-import type { Op } from '@shojiku/designer-core';
+import { useRef } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import type { LocaleFacts } from '../engine/types';
 import { useI18n } from '../i18n/context';
 import { ENGINE_ONLY_LOCALES, LOCALES } from '../i18n/locales';
-import { ComboField } from './choiceFields';
-import { CURRENCY_SUGGESTIONS, currencyOp, localeOp, readDefaultsView } from './defaultsModel';
-import { applyPanelOp } from './model';
+import { CURRENCY_SUGGESTIONS, readDefaultsView } from './defaultsModel';
+import { takesKey } from './engineSupport';
+import { rootMapTarget } from './rootTargets';
+import { KeyRows } from './schema/KeyRows';
+import { isWritable } from './schema/keyRowList';
+import { firstControl } from './schema/rowFocus';
 
 /** What the `defaults.locale` picker offers: every locale the ENGINE can
  * resolve, which is what this key is for — it is the render fallback the CLI
@@ -46,7 +49,7 @@ import { applyPanelOp } from './model';
  * list the chrome TAGS: offering `en-GB` authored a document the engine
  * refuses outright (`canonical_id` widens a bare language only, and no
  * `en-gb.yml` ships), while this panel explained it through the `en-US` pack
- * as though it were fine. Free entry through `ComboField` still preserves
+ * as though it were fine. Free entry still preserves
  * such a value if a document already carries one — the list narrowed, the
  * wire did not. */
 const LOCALE_TAGS: readonly string[] = [
@@ -54,56 +57,73 @@ const LOCALE_TAGS: readonly string[] = [
   ...ENGINE_ONLY_LOCALES,
 ];
 
+const REFS = { locale: LOCALE_TAGS, currency: CURRENCY_SUGGESTIONS };
+
 export interface DefaultsLocaleFieldsProps {
   readonly controller: EditorController;
+  /** The engine's `capabilities()`; without it every key is offered. */
+  readonly capabilities?: readonly string[];
   /** The engine's answer for the picked locale, or `null` to claim nothing. */
   readonly facts: LocaleFacts | null;
 }
 
-export function DefaultsLocaleFields({ controller, facts }: DefaultsLocaleFieldsProps) {
+export function DefaultsLocaleFields({
+  controller,
+  capabilities,
+  facts,
+}: DefaultsLocaleFieldsProps) {
   const { t } = useI18n();
-  const view = readDefaultsView(controller.read('defaults'));
-  const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  // Each line is gated on what IT needs, not on the answer as a whole. The
-  // locale line NAMES the default currency code, so a pack that declares none
-  // (reported as an empty code — the engine invents nothing) has no such
-  // sentence to offer; the amount line needs only the amount, and stays.
-  const explained = facts !== null && facts.currencyDefault !== '' ? facts : null;
+  const root = useRef<HTMLDivElement>(null);
+  const target = rootMapTarget('defaults', 'TemplateDefaults');
+  const rows = {
+    controller,
+    capabilities,
+    target,
+    refs: REFS,
+    // Asked after a click on a row, so the form is mounted.
+    fallbackFocus: () => firstControl(root.current as HTMLElement),
+  };
+  const writable = isWritable(controller.read, target);
+  const taken = (key: string) => writable && takesKey(target, key, capabilities);
 
   return (
-    <>
-      <ComboField
-        label={t('defaults.locale')}
-        value={view.locale}
-        options={LOCALE_TAGS}
-        listId="sj-defaults-locale"
-        onCommit={(v) => dispatch(localeOp(v))}
-      />
-      {explained === null ? null : (
-        <p className="-mt-0.5 mb-2 text-sm text-muted">
-          {t('defaults.localeFacts', {
-            date: explained.date,
-            number: explained.number,
-            currency: explained.currencyDefault,
-          })}
-          {explained.id === view.locale
-            ? null
-            : ` ${t('defaults.localePack', { pack: explained.id })}`}
+    <div ref={root}>
+      <KeyRows {...rows} section="locale" />
+      {taken('locale') ? (
+        <LocaleLine facts={facts} locale={readDefaultsView(controller.read('defaults')).locale} />
+      ) : null}
+      <KeyRows {...rows} section="currency" />
+      {taken('currency') ? (
+        <p className="mt-1 mb-2 text-sm text-muted">
+          {facts === null
+            ? t('defaults.currencyHint')
+            : t('defaults.currencyFacts', { amount: facts.amount })}
         </p>
-      )}
-      <p className="-mt-0.5 mb-2 text-sm text-muted">{t('defaults.localeHint')}</p>
-      <ComboField
-        label={t('defaults.currency')}
-        value={view.currency}
-        options={CURRENCY_SUGGESTIONS}
-        listId="sj-defaults-currency"
-        onCommit={(v) => dispatch(currencyOp(v))}
-      />
-      <p className="-mt-0.5 mb-2 text-sm text-muted">
-        {facts === null
-          ? t('defaults.currencyHint')
-          : t('defaults.currencyFacts', { amount: facts.amount })}
-      </p>
-    </>
+      ) : null}
+      <KeyRows {...rows} />
+    </div>
+  );
+}
+
+/** What the locale does. It NAMES the default currency code, so a pack that declares
+ * none (reported as an empty code — the engine invents nothing) has no such sentence
+ * to offer; the line of the currency needs only the amount, and stays. */
+function LocaleLine({
+  facts,
+  locale,
+}: {
+  readonly facts: LocaleFacts | null;
+  readonly locale: string;
+}) {
+  const { t } = useI18n();
+  if (facts === null || facts.currencyDefault === '') {
+    return null;
+  }
+  const { id, date, number, currencyDefault: currency } = facts;
+  return (
+    <p className="mt-1 mb-2 text-sm text-muted">
+      {t('defaults.localeFacts', { date, number, currency })}
+      {id === locale ? null : ` ${t('defaults.localePack', { pack: id })}`}
+    </p>
   );
 }

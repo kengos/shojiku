@@ -3,10 +3,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   CURRENCY_SUGGESTIONS,
-  currencyOp,
   defaultStyleOp,
   INHERITED_STYLE_FIELDS,
-  localeOp,
   readDefaultsView,
 } from './defaultsModel';
 import type { StyleFieldSpec } from './styleFieldSpecs';
@@ -54,25 +52,6 @@ describe('readDefaultsView', () => {
 });
 
 describe('defaults op builders', () => {
-  it('localeOp sets a value and clears on empty (root-addressed)', () => {
-    expect(localeOp('en-US')).toEqual({
-      op: 'setScalar',
-      path: undefined,
-      keys: ['defaults', 'locale'],
-      value: 'en-US',
-    });
-    expect(localeOp('')).toEqual({
-      op: 'removeKey',
-      path: undefined,
-      keys: ['defaults', 'locale'],
-    });
-  });
-
-  it('currencyOp sets a value and clears on empty', () => {
-    expect(currencyOp('USD')).toMatchObject({ op: 'setScalar', value: 'USD' });
-    expect(currencyOp('')).toMatchObject({ op: 'removeKey' });
-  });
-
   it('defaultStyleOp dispatches by field kind, both directions', () => {
     // length: bare number authored as a number, empty clears.
     expect(defaultStyleOp(spec('fontSize', 'length'), '12')).toMatchObject({
@@ -104,13 +83,6 @@ describe('defaults op builders', () => {
     expect(defaultStyleOp(spec('fontSize', 'length'), '10')).toMatchObject({
       keys: ['defaults', 'style', 'fontSize'],
     });
-  });
-
-  it('authors a hostile locale/currency value verbatim as a scalar (never code)', () => {
-    // A document-hostile value is inert data on the wire — the op carries it as
-    // a plain string; it is never interpreted as a URL/RegExp/pattern.
-    const op = localeOp('javascript:alert(1)');
-    expect(op).toMatchObject({ op: 'setScalar', value: 'javascript:alert(1)' });
   });
 });
 

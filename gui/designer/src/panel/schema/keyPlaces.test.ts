@@ -1,6 +1,7 @@
 // Every key the engine lists on an item, on its box, on a table's row or header, on a
-// band, on the body, on the page, on the template or on its document info is shown in exactly one place: an editor made for
-// it, a row of a section, or the further settings, which take what the first two leave.
+// band, on the body, on the page, on the template or on its document info or defaults
+// is shown in exactly one place: an editor made for it, a row of a section, or the
+// further settings, which take what the first two leave.
 
 import { itemTypes, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
@@ -90,6 +91,7 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
   'Body.absolute': ['items', 'type'],
   PageSpec: ['margin', 'orientation', 'size'],
   Template: ['defaults', 'document', 'formats', 'name', 'page', 'sections', 'styles', 'version'],
+  TemplateDefaults: ['currency', 'formats', 'locale', 'style'],
   DocumentMeta: ['authors', 'description', 'keywords', 'language', 'title'],
 };
 

@@ -24,6 +24,8 @@ const SHAPE_LABELS: ReadonlyMap<string, string> = new Map([
   ['DocumentMeta.title', 'docMeta.docTitle'],
   ['DocumentMeta.description', 'docMeta.description'],
   ['DocumentMeta.language', 'docMeta.language'],
+  ['TemplateDefaults.locale', 'defaults.locale'],
+  ['TemplateDefaults.currency', 'defaults.currency'],
   ['OptBox.minWidth', 'panel.box.minWidth'],
   ['OptBox.maxWidth', 'panel.box.maxWidth'],
   ['OptBox.minHeight', 'panel.box.minHeight'],
