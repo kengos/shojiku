@@ -5,7 +5,8 @@
 import type { EditorController } from '../../editor/useEditor';
 import { useI18n } from '../../i18n/context';
 import { applyPanelOp } from '../model';
-import { type FieldEdit, fieldEditOp } from './fieldEdit';
+import type { FieldEdit } from './fieldEdit';
+import { keyEditOp } from './keyEdit';
 import { type KeyRowChoice, keyRowList } from './keyRowList';
 import { noteOf } from './keyWords';
 import { SchemaDisclosure, type SchemaDisclosureProps } from './SchemaDisclosure';
@@ -30,13 +31,12 @@ export function KeyRows({
   ...choice
 }: KeyRowsProps) {
   const { t } = useI18n();
-  const { path, base } = choice.target;
   const rows = keyRowList(t, controller.read, capabilities, choice);
   if (rows === undefined) {
     return null;
   }
   const context = { ...rows.context, gridStep };
-  const onEdit = (edit: FieldEdit) => applyPanelOp(controller, fieldEditOp(path, base, edit));
+  const onEdit = (edit: FieldEdit) => applyPanelOp(controller, keyEditOp(choice.target, edit));
   if (choice.section !== undefined) {
     return (
       <SchemaFields {...rows} context={context} onEdit={onEdit} fallbackFocus={fallbackFocus} />
@@ -46,7 +46,7 @@ export function KeyRows({
   return (
     <SchemaDisclosure
       // Closed again on another item.
-      key={path}
+      key={choice.target.path}
       {...rows}
       context={context}
       onEdit={onEdit}

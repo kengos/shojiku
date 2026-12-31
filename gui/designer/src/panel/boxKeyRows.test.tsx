@@ -90,7 +90,7 @@ const ITEMS: Readonly<Record<string, (box: string) => string>> = {
 const TABLE = ITEMS.table;
 const TEXT = ITEMS.text;
 
-describe.each(Object.entries(ITEMS))('the box of a %s', (_, item) => {
+describe.each(Object.entries(ITEMS))('the box of a %s', (kind, item) => {
   it('has a row for a key the engine added, which is written and removed', () => {
     addCatalogKey(['OptBox'], 'shade', SHADE);
     layout({ text: itemDocument(item('')) });
@@ -98,8 +98,8 @@ describe.each(Object.entries(ITEMS))('the box of a %s', (_, item) => {
     fireEvent.change(select('shade'), { target: { value: 'dark' } });
     expect(doc()).toContain('shade: dark');
     press('Clear shade');
-    // The map went with its last key.
-    expect(doc()).toBe(itemDocument(item('')));
+    // The map goes with its last key, but for the item that is none without it.
+    expect(doc()).toBe(itemDocument(item(kind === 'rect' ? ', box: {}' : '')));
     expect(document.activeElement).toBe(select('shade'));
   });
 
@@ -161,6 +161,41 @@ describe('the least and the greatest size', () => {
     press('undo');
     press('undo');
     expect(doc()).toBe(text());
+  });
+
+  it.each(['press', 'type'])(
+    'leaves the box of a rectangle, which is none without it: %s',
+    (how) => {
+      layout({ text: itemDocument(ITEMS.rect(', box: { minWidth: 40 }')) });
+      press('Size limits');
+      if (how === 'press') {
+        press('Clear Min width');
+      } else {
+        type('Min width', '');
+      }
+      expect(doc()).toBe(itemDocument(ITEMS.rect(', box: {}')));
+      press('undo');
+      expect(doc()).toBe(itemDocument(ITEMS.rect(', box: { minWidth: 40 }')));
+      type('Max width', '50');
+      press('Clear Min width');
+      expect(doc()).toBe(itemDocument(ITEMS.rect(', box: { maxWidth: 50 }')));
+    },
+  );
+
+  it('leaves an emptied box that another rectangle shares, and does not write through the alias', () => {
+    const shared = (box: string) =>
+      `sections:\n  body:\n    type: absolute\n    items:\n      - { type: rect, box: &b ${box} }\n      - { type: rect, box: *b }\n`;
+    const { unmount } = layout({ text: shared('{ minWidth: 40 }') });
+    press('Size limits');
+    press('Clear Min width');
+    expect(doc()).toBe(shared('{}'));
+    press('undo');
+    expect(doc()).toBe(shared('{ minWidth: 40 }'));
+    unmount();
+    layout({ text: shared('{ minWidth: 40 }'), path: 'sections.body.items[1]' });
+    press('Size limits');
+    press('Clear Min width');
+    expect(doc()).toBe(shared('{ minWidth: 40 }'));
   });
 
   it('writes under a box and over a limit written as `~`', () => {

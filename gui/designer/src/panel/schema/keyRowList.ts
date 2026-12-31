@@ -26,8 +26,17 @@ import type { SchemaContext } from './widgetTypes';
 export type KeyTarget = {
   readonly surface: Exclude<CatalogSurface, StyleSurface>;
 } & (
-  | { readonly path: string; readonly base: readonly string[] }
-  | { readonly path?: undefined; readonly base: readonly [string, ...string[]] }
+  | {
+      readonly path: string;
+      readonly base: readonly string[];
+      /** The document does not parse without the object. */
+      readonly required?: boolean;
+    }
+  | {
+      readonly path?: undefined;
+      readonly base: readonly [string, ...string[]];
+      readonly required?: undefined;
+    }
 );
 
 /** Which rows of which object. */

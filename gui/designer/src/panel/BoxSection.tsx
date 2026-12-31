@@ -90,12 +90,13 @@ export function BoxSection(props: ItemPanelProps) {
     (ownBox.current as HTMLElement).querySelector<HTMLElement>(
       'input:not([type="radio"]):not(:disabled)',
     );
+  const box = boxTarget(path, view.type);
   // Spacing and size limits, as collapsible sections under the box fields.
   const spacing = (
     <>
       <SpacingSection {...props} placement={placement} />
       <SizeLimitsSection
-        path={path}
+        target={box}
         horizontalOnly={horizontalOnly(view.type, placement)}
         controller={controller}
         capabilities={props.capabilities}
@@ -108,7 +109,7 @@ export function BoxSection(props: ItemPanelProps) {
   // those of the item, which can stand right below.
   const more = (
     <KeyRows
-      target={boxTarget(path)}
+      target={box}
       controller={controller}
       capabilities={props.capabilities}
       titleKeys={{ plain: 'panel.schema.more.box', set: 'panel.schema.moreSet.box' }}

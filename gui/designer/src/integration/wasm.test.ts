@@ -59,6 +59,7 @@ import { toAbsoluteOps } from '../panel/bodyModel';
 import { regionOps } from '../panel/bodyRegion';
 import { readBorder } from '../panel/borderModel';
 import { edgeOps, presetOps } from '../panel/borderOps';
+import { boxTarget } from '../panel/boxKeyRows';
 import { kindSwitchOps } from '../panel/columnKindOps';
 import { switchContentOps } from '../panel/contentSwitch';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
@@ -93,6 +94,7 @@ import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
 import { addRubyOp, editRubyOp, readRuby, removeRubyOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
 import { fieldEditOp } from '../panel/schema/fieldEdit';
+import { keyEditOp } from '../panel/schema/keyEdit';
 import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
 import { styleNamesOp } from '../panel/styleNamesOps';
@@ -4318,6 +4320,14 @@ describe('text and box style edits against the real engine', () => {
     const clamped = await draw(bounded);
     expect(clamped?.border.h ?? 0).toBeCloseTo(85.04, 1);
     expect(clamped?.border.w ?? 0).toBeCloseTo(100, 1);
+  });
+
+  it('takes a rectangle whose box lost its last key, as the row leaves it', async () => {
+    const text = edit(flow(['      - type: rect', '        box: { minHeight: 30 }']), () => [
+      keyEditOp(boxTarget(P, 'rect'), { keys: ['minHeight'], value: undefined }),
+    ]);
+    expect(text).toContain('box: {}');
+    await draw(text);
   });
 
   it('styles a page number, a list, a container and a char_grid cleanly', async () => {

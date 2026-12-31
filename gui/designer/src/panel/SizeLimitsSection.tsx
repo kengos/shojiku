@@ -7,20 +7,21 @@ import { sizeLimitRows } from './boxKeyRows';
 import { settingsSummary } from './closedSummary';
 import { PanelSection } from './PanelSection';
 import { SectionKeyRows, type SectionKeyRowsProps } from './SectionKeyRows';
-import { keyRowList } from './schema/keyRowList';
+import { type KeyTarget, keyRowList } from './schema/keyRowList';
 
 export function SizeLimitsSection({
-  path,
+  target,
   horizontalOnly,
   ...rows
 }: Pick<SectionKeyRowsProps, 'controller' | 'capabilities' | 'whenSectionGoes'> & {
-  readonly path: string;
+  /** The box of the item. */
+  readonly target: KeyTarget;
   readonly horizontalOnly: boolean;
   readonly gridStep: number;
 }) {
   const i18n = useI18n();
   const { t } = i18n;
-  const choice = sizeLimitRows(path, horizontalOnly);
+  const choice = sizeLimitRows(target, horizontalOnly);
   const list = keyRowList(t, rows.controller.read, rows.capabilities, choice);
   if (list === undefined || list.fields.length === 0) {
     return null;
