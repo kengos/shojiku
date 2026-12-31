@@ -17,6 +17,7 @@ import {
 import { UNIT_HINT_EN } from '../testkit/unitHint';
 import { PageSetup } from './PageSetup';
 import { PropertyPanel } from './PropertyPanel';
+import type { PlacementGeometry } from './placementGeometry';
 
 afterEach(restoreCatalog);
 
@@ -25,10 +26,12 @@ function Panel({
   text,
   path,
   capabilities,
+  geometry,
 }: {
   readonly text: string;
   readonly path?: string;
   readonly capabilities?: readonly string[];
+  readonly geometry?: PlacementGeometry;
 }) {
   const editor = useEditor(text);
   return (
@@ -36,7 +39,12 @@ function Panel({
       {path === undefined ? (
         <PageSetup controller={editor} capabilities={capabilities} />
       ) : (
-        <PropertyPanel controller={editor} path={path} capabilities={capabilities} />
+        <PropertyPanel
+          controller={editor}
+          path={path}
+          capabilities={capabilities}
+          geometry={geometry}
+        />
       )}
       <button type="button" onClick={editor.undo}>
         undo
@@ -288,9 +296,9 @@ describe('the space between the items of a flowing body', () => {
 });
 
 describe.each([
-  ['flow', 'Flow'],
-  ['absolute', 'Fixed position'],
-])('a body whose type is %s', (type, placement) => {
+  ['flow', 'Flow', 'absolute', 'Fixed position'],
+  ['absolute', 'Fixed position', 'flow', 'Flow'],
+])('a body whose type is %s', (type, placement, otherType, otherPlacement) => {
   const text = (keys = '') => `sections:\n  body: { type: ${type}, items: []${keys} }\n`;
 
   it('has a row for a key the engine added, which is written and removed', () => {
@@ -316,6 +324,24 @@ describe.each([
     expect(screen.queryByText('More settings')).toBeNull();
     expect(document.activeElement).toBe(radio(placement));
     expect(radio(placement).checked).toBe(true);
+  });
+
+  it('leaves behind the keys the other kind does not have when it is switched', () => {
+    addCatalogKey(['Body', 'oneOf', type], 'shade', SHADE);
+    addCatalogKey(['Body', 'oneOf', type], 'tint', SHADE);
+    addCatalogKey(['Body', 'oneOf', otherType], 'tint', SHADE);
+    const before = text(', shade: dark, tint: light');
+    render(
+      <Panel
+        text={before}
+        path="sections.body"
+        geometry={{ boxes: { pages: [[]] }, margin: [0, 0, 0, 0], fresh: true }}
+      />,
+    );
+    fireEvent.click(radio(otherPlacement));
+    expect(doc()).toBe(`sections:\n  body: { type: ${otherType}, items: [], tint: light }\n`);
+    press('undo');
+    expect(doc()).toBe(before);
   });
 
   it('is in the panel of properties', () => {

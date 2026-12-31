@@ -1,4 +1,5 @@
-// The body switch back to flowing (absolute → flow): the children reordered
+// The body switch back to flowing (absolute → flow): the keys only an absolute
+// body has removed (`bodyModel.leftBehindOps`), the children reordered
 // top to bottom (y, then x — the order the eye reads them in, which a flow
 // stacks by), the `y` a flow ignores dropped (`x` stays, a flow honours it as
 // a horizontal offset), each line rebased to its top endpoint (`bodyLines`),
@@ -6,9 +7,9 @@
 // other direction, and the wire it switches between, is `bodyModel`.
 
 import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
-import { record } from '../wire/record';
+import { readRecord, record } from '../wire/record';
 import { lineFlowOps, lineTop } from './bodyLines';
-import { BODY_PATH, bodyMode, children, ITEMS } from './bodyModel';
+import { BODY_PATH, bodyMode, children, ITEMS, leftBehindOps } from './bodyModel';
 import { topRegion } from './bodyRegion';
 import { requiresBox } from './itemView';
 
@@ -23,14 +24,16 @@ function coordinate(child: unknown, key: 'x' | 'y'): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
-/** The absolute → flow batch: `type: flow`, the children reordered top to
- * bottom (stable), then each authored `y` dropped — unless that would empty a
- * box the type requires — and each line rebased to its top. `null` when the
- * body is not absolute, `'tooMany'` past the op cap. */
+/** The absolute → flow batch: the keys a flow does not have removed, `type: flow`,
+ * the children reordered top to bottom (stable), then each authored `y` dropped —
+ * unless that would empty a box the type requires — and each line rebased to its
+ * top. `null` when the body is not absolute, `'tooMany'` past the op cap. */
 export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
   if (bodyMode(read) !== 'absolute') {
     return null;
   }
+  // `bodyMode` just read it as an absolute body, so the map is there.
+  const body = readRecord(read, BODY_PATH) as Record<string, unknown>;
   const items = children(read);
   const order = items
     .map((child, index) => ({ child, index }))
@@ -40,7 +43,8 @@ export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
         coordinate(a.child, 'x') - coordinate(b.child, 'x') ||
         a.index - b.index,
     );
-  const ops: Op[] = [{ op: 'setScalar', path: BODY_PATH, keys: ['type'], value: 'flow' }];
+  const ops = leftBehindOps(body, 'absolute', 'flow');
+  ops.push({ op: 'setScalar', path: BODY_PATH, keys: ['type'], value: 'flow' });
   const region = topRegion(
     read,
     items.map((child) => coordinate(child, 'y')),

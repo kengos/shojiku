@@ -1355,8 +1355,10 @@ presence is not a text binding.
   behind a Modal stating the item count otherwise. The band's own button, not
   the Delete key: every list-entry delete path is unchanged.
 - `panel/bodyModel.ts` (pure) — the flowing body: `bodyMode`,
-  `toAbsoluteOps` (fresh geometry required; drops the flow-only `gap`/`box`
-  an absolute body refuses, pins each boxed child at its page-1 border rect
+  `leftBehindOps` (the keys of the body that only the kind it leaves has, by the
+  key catalog's shapes `Body.flow` and `Body.absolute`; the engine refuses them in
+  the other kind, so both switches remove them),
+  `toAbsoluteOps` (fresh geometry required; pins each boxed child at its page-1 border rect
   − margin origin − its own margin, rebases each unanchored line, and
   DELETES the children that start after page 1 — an absolute body draws
   every item on its one page, so they would land on top of page 1; it
@@ -1368,8 +1370,8 @@ presence is not a text binding.
   `TABLE_PAGINATION_KEYS` it removes — they act only on a table directly in
   a flowing body). `'tooMany'` over `MAX_BATCH_OPS`, `null` without fresh
   geometry.
-- `panel/bodyFlow.ts` (pure) — `toFlowOps`, the way back: stable
-  top-to-bottom reorder by y then x via `moveItem`, each `y` dropped unless
+- `panel/bodyFlow.ts` (pure) — `toFlowOps`, the way back: the keys
+  only an absolute body has removed (`leftBehindOps`), stable top-to-bottom reorder by y then x via `moveItem`, each `y` dropped unless
   it would empty a required box, each line rebased to its top endpoint, and
   a region from `bodyRegion.topRegion` so the topmost child keeps its `y`
   instead of landing under a header band. `'tooMany'` over the cap.
