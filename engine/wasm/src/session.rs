@@ -5,6 +5,7 @@
 
 use crate::error::WasmError;
 use serde::Serialize;
+use shojiku_authoring::Limits;
 use shojiku_formatter::{InjectedPack, LangPack, PackManifest};
 use shojiku_layout::FontStore;
 use std::collections::BTreeMap;
@@ -30,6 +31,8 @@ pub struct Session {
     pub(crate) font_packs: Vec<InjectedPack>,
     pub(crate) fonts: Option<FontStore>,
     pub(crate) assets: BTreeMap<String, Vec<u8>>,
+    /// The limits every document of the session is read and rendered under.
+    pub(crate) limits: Limits,
 }
 
 impl Session {

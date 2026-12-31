@@ -799,7 +799,8 @@ target-gated).
   preview load returning absent `uses` pack ids the host lazily
   fetches + re-injects on `missing_glyph`, `unknown_font_family` OR
   `layout_findings_omitted`),
-  injected asset byte map.
+  injected asset byte map, and the `Limits` every operation over a document
+  reads (`render.rs`, `formats.rs`).
 - `formats.rs` — the format catalog's pure core, INCLUDING the probe-list
   parser, plus `Session::locale_facts(template_src, locale_id, overlay)`.
   That one takes `&self` and touches NO session state: it `load_pack`s the

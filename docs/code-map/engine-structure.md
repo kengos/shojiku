@@ -710,13 +710,13 @@ first sentence of its `//!` header.
 - `src/tools/sources.rs` 122 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
 - `src/tools/validate.rs` 58 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
-### `wasm` (L6) — 7 files / 1070 lines; tests 7 files / 1323 lines
+### `wasm` (L6) — 7 files / 1073 lines; tests 7 files / 1323 lines
 
 - `src/error.rs` 112 — The wasm-surface host-misuse error type plus its stable `code`/`args` registry.
 - `src/formats.rs` 95 — The format-catalog op over an injected [`Session`]: which display variants the document can pick per field type, what each renders, and a preview of a pattern that is not authored yet.
 - `src/lib.rs` 44 — `shojiku-wasm` — the browser/Workers WASM host over the shared `shojiku-authoring` surface.
 - `src/render.rs` 277 ▲ — Validate + render over the injected [`Session`].
-- `src/session.rs` 166 — The pure session core: injected fonts/assets/locale accumulated ONCE and retained across renders (bytes cross the boundary a single time; the `FontStore` is built once).
+- `src/session.rs` 169 — The pure session core: injected fonts/assets/locale accumulated ONCE and retained across renders (bytes cross the boundary a single time; the `FontStore` is built once).
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
