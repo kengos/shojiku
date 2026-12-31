@@ -88,7 +88,7 @@ import { pickerOptions } from '../panel/pickerModel';
 import { type PlacementGeometry, resolvePlacement } from '../panel/placementGeometry';
 import { pinOps, placementFor, unpinOps } from '../panel/placementModel';
 import { RUBY_TEXT_SIZE_PRESETS } from '../panel/RubySection';
-import { fillOrderOp, gridCountOp, gridGapOp, newPageOp } from '../panel/repeatGrid';
+import { fillOrderOp, gridCountOp, gridGapOp } from '../panel/repeatGrid';
 import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
 import { addRubyOp, editRubyOp, readRuby, removeRubyOp, rubySizeOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
@@ -2824,11 +2824,11 @@ describe('iterable scaffolds against the real engine', () => {
         value: scaffoldSnippet(scaffoldFromGroup(itemsGroup), 'repeat'),
       }).ok,
     ).toBe(true);
-    const ops = [
+    const ops: (Op | null)[] = [
       gridCountOp(path, 'columns', '3', '2'),
       gridGapOp(path, 'columnGap', '12'),
       fillOrderOp(path, 'column'),
-      newPageOp(path, false),
+      { op: 'setScalar', path, keys: ['breakBefore'], value: 'auto' },
     ];
     for (const op of ops) {
       if (op === null) throw new Error('a panel op refused a legal value');

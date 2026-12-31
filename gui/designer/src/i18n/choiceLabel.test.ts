@@ -24,6 +24,7 @@ const WORDED: readonly (readonly [string, string])[] = [
   ['panel.charGrid.mode', 'WritingMode'],
   ['panel.charGrid.kinsoku', 'KinsokuMode'],
   ['panel.repeat.direction', 'GridDirection'],
+  ['panel.repeat.breakBefore', 'BreakBefore'],
   ['panel.layout.fill', 'GridDirection'],
   ['panel.qr.ec', 'EcLevel'],
   ['panel.tableSettings.empty', 'EmptyBehavior'],

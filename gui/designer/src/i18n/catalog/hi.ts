@@ -982,8 +982,14 @@ export const hi: LanguageCatalog = {
     'panel.repeat.direction': 'भरने का क्रम',
     'panel.repeat.direction.row': 'आड़ा भरें',
     'panel.repeat.direction.column': 'खड़ा भरें',
-    'panel.repeat.newPage': 'नए पृष्ठ से शुरू करें',
-    'panel.repeat.cutMarks': 'काटने के निशान बनाएँ',
+    'panel.field.breakBefore': 'ग्रिड कहाँ से शुरू हो',
+    'panel.repeat.breakBefore.page': 'नए पृष्ठ से',
+    'panel.repeat.breakBefore.auto': 'ऊपर की सामग्री के ठीक बाद',
+    'panel.repeat.breakBeforeHint':
+      'ग्रिड ऊपर की सामग्री के ठीक बाद तभी शुरू होता है जब पृष्ठ की बची जगह में ग्रिड की एक पूरी पंक्ति आ जाए। नहीं तो वह नए पृष्ठ से शुरू होता है। एक पंक्ति वाला ग्रिड सामग्री क्षेत्र जितना ऊँचा होता है, इसलिए ऊपर कुछ हो तो वह हमेशा नए पृष्ठ से शुरू होता है।',
+    'panel.field.cutMarks': 'काटने के निशान',
+    'panel.repeat.cutMarksHint':
+      'ग्रिड के बाहर की छोटी रेखाएँ, जो दिखाती हैं कि छपा हुआ काग़ज़ कहाँ से काटना है।',
     'panel.repeat.hint':
       'डेटा की हर पंक्ति के लिए एक खाना, एक पृष्ठ पर कॉलम × पंक्तियाँ (अधिकतम {max})। खाने में वही दिखता है जो संरचना में इस ग्रिड के नीचे सूचीबद्ध है।',
     'panel.charGrid.charsPerLine': 'प्रति पंक्ति खाने',

@@ -117,3 +117,92 @@ describe('the space between cards', () => {
     expect(document.activeElement).toBe(screen.getByLabelText('Data key'));
   });
 });
+
+describe('where a repeat starts and its cut marks', () => {
+  const START = 'Where the grid starts';
+  const MARKS = 'Cut marks';
+  const repeat = (rest = '') =>
+    flowDocument(`{ type: repeat, data: { key: rows }, cell: { items: [] }${rest} }`);
+  const open = (rest = '', capabilities?: readonly string[]) => {
+    render(<Panel text={repeat(rest)} capabilities={capabilities} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Layout' }));
+  };
+  const start = () => screen.getByRole<HTMLSelectElement>('combobox', { name: START });
+  const marks = () => screen.getByRole<HTMLInputElement>('checkbox', { name: MARKS });
+  const options = (select: HTMLSelectElement) =>
+    Array.from(select.options).map((option) => option.textContent);
+
+  it('names the start of the engine while unset, and writes the one picked', () => {
+    open();
+    expect(options(start())).toEqual([
+      'On a new page (not set)',
+      'Right after the content above',
+      'On a new page',
+    ]);
+    fireEvent.change(start(), { target: { value: 'auto' } });
+    expect(doc()).toBe(repeat(', breakBefore: auto'));
+    // The engine's own is written too, and × is what takes the key away.
+    fireEvent.change(start(), { target: { value: 'page' } });
+    expect(doc()).toBe(repeat(', breakBefore: page'));
+    press(`Clear ${START}`);
+    expect(doc()).toBe(repeat());
+    expect(document.activeElement).toBe(start());
+  });
+
+  it('draws cut marks, and removes the key when it no longer does', () => {
+    open();
+    expect(marks().checked).toBe(false);
+    fireEvent.click(marks());
+    expect(doc()).toBe(repeat(', cutMarks: true'));
+    fireEvent.click(marks());
+    expect(doc()).toBe(repeat());
+  });
+
+  it('says when the grid starts on a new page all the same', () => {
+    open();
+    press(`About ${START}`);
+    expect(screen.getByText(/only where a whole row of the grid fits/)).toBeTruthy();
+    expect(screen.getByText(/A grid of one row is as tall as the page area/)).toBeTruthy();
+  });
+
+  it('says what cut marks are', () => {
+    open();
+    press(`About ${MARKS}`);
+    expect(screen.getByText(/show where to cut the printed sheet/)).toBeTruthy();
+  });
+
+  it('stands under the grid and above the note on it', () => {
+    open();
+    const order = screen.getByRole('radio', { name: 'Fill down' });
+    const note = screen.getByText(/One cell per data row/);
+    expect(order.compareDocumentPosition(start())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(marks().compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('says so of values it cannot show, and × removes them', () => {
+    open(', breakBefore: [ page ], cutMarks: "yes"');
+    expect(screen.getAllByText(UNSHOWN)).toHaveLength(2);
+    press(`Clear ${START}`);
+    press(`Clear ${MARKS}`);
+    expect(doc()).toBe(repeat());
+  });
+
+  it('leaves out what the engine does not have', () => {
+    open('', ['repeat', 'repeat.breakBefore']);
+    expect(start()).toBeTruthy();
+    expect(screen.queryByText(MARKS)).toBeNull();
+    // The grid itself is read by any engine with a repeat.
+    expect(input('Columns')).toBeTruthy();
+  });
+
+  it('shows what the engine does not have where it is set, and gives the focus to the grid', () => {
+    open(', breakBefore: auto, cutMarks: true', ['repeat']);
+    expect(screen.getByRole('group', { name: START }).textContent).toBe('auto');
+    expect(screen.getByRole('group', { name: MARKS }).textContent).toBe('On');
+    press(`Clear ${START}`);
+    expect(document.activeElement).toBe(button(`Clear ${MARKS}`));
+    press(`Clear ${MARKS}`);
+    expect(doc()).toBe(repeat());
+    expect(document.activeElement).toBe(input('Columns'));
+  });
+});

@@ -1253,8 +1253,13 @@ export const ja: LanguageCatalog = {
     'panel.repeat.direction': '並べる順',
     'panel.repeat.direction.row': '横に並べる',
     'panel.repeat.direction.column': '縦に並べる',
-    'panel.repeat.newPage': '新しいページから始める',
-    'panel.repeat.cutMarks': 'トンボ（裁断の目印）を付ける',
+    'panel.field.breakBefore': 'グリッドの開始位置',
+    'panel.repeat.breakBefore.page': '新しいページから',
+    'panel.repeat.breakBefore.auto': '上の内容のすぐ下から',
+    'panel.repeat.breakBeforeHint':
+      '「上の内容のすぐ下から」は、ページの残りにグリッドの1行が丸ごと入るときだけ働きます。入らなければ新しいページから始まります。1行だけのグリッドは本文の領域と同じ高さなので、上に内容があれば必ず新しいページからになります。',
+    'panel.field.cutMarks': 'トンボ',
+    'panel.repeat.cutMarksHint': '印刷した紙を裁断する位置を示す、グリッドの外側の短い線です。',
     'panel.repeat.hint':
       'データ1行につき1マス、1ページに列数 × 行数まで（最大{max}）並びます。マスに表示されるのは、構成でこのグリッドの下に並ぶ項目です。',
     'panel.charGrid.charsPerLine': '1行の字数',

@@ -45,6 +45,8 @@ const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string
     { title: 'help.errorCorrection.title', body: 'help.errorCorrection.body' },
   ],
   ['Item.page_number.format', { body: 'panel.pageFormat.hint' }],
+  ['Item.repeat.breakBefore', { body: 'panel.repeat.breakBeforeHint' }],
+  ['Item.repeat.cutMarks', { body: 'panel.repeat.cutMarksHint' }],
 ]);
 
 /** The `?` of the row of `key` of `shape`; `undefined` for a row without one. */
@@ -67,6 +69,7 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
   ['LineStyle.style', 'border.style'],
   ['Item.table.emptyBehavior', 'panel.tableSettings.empty'],
+  ['Item.repeat.breakBefore', 'panel.repeat.breakBefore'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

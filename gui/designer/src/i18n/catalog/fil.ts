@@ -1029,8 +1029,14 @@ export const fil: LanguageCatalog = {
     'panel.repeat.direction': 'Pagkakasunod ng pagpuno',
     'panel.repeat.direction.row': 'Punan pahalang',
     'panel.repeat.direction.column': 'Punan pababa',
-    'panel.repeat.newPage': 'Magsimula sa bagong pahina',
-    'panel.repeat.cutMarks': 'Gumuhit ng mga marka ng pagputol',
+    'panel.field.breakBefore': 'Simula ng grid',
+    'panel.repeat.breakBefore.page': 'Sa bagong pahina',
+    'panel.repeat.breakBefore.auto': 'Kasunod ng nasa itaas',
+    'panel.repeat.breakBeforeHint':
+      'Kasunod ng nasa itaas lang ito kung kasya ang isang buong row ng grid sa natitirang bahagi ng pahina. Kung hindi, magsisimula ang grid sa bagong pahina. Kasintaas ng lugar ng nilalaman ang grid na iisa ang row, kaya lagi itong nasa bagong pahina kapag may nasa itaas.',
+    'panel.field.cutMarks': 'Marka ng paggupit',
+    'panel.repeat.cutMarksHint':
+      'Maiikling linya sa paligid ng grid na nagpapakita kung saan gugupitin ang nailimbag na papel.',
     'panel.repeat.hint':
       'Isang cell para sa bawat row ng data, column × row sa isang pahina (hanggang {max}). Ang ipinapakita ng cell ay ang mga item na nakalista sa ilalim ng grid na ito sa Istruktura.',
     'panel.charGrid.charsPerLine': 'Kahon bawat linya',

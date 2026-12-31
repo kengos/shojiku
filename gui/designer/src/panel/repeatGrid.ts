@@ -1,12 +1,11 @@
-// What the DOCUMENT says about an n-up `repeat`'s sheet — its grid, where the
-// grid starts, whether it is marked for cutting — and the named ops the
-// placement tab's controls dispatch. Framework-free so both halves are
-// exhaustively unit testable; `RepeatSection.tsx` stays thin over it.
+// What the DOCUMENT says about the grid of an n-up `repeat`, and the named ops the
+// placement tab's own controls dispatch. Framework-free so both halves are
+// exhaustively unit testable; `RepeatSection.tsx` stays thin over it. Where the
+// grid starts and whether it is marked for cutting are rows of the key catalog.
 //
 // The wire (docs/engine/repeat.md): `grid.columns`/`grid.rows` are OPTIONAL
-// counts, `grid.direction` is `row | column`, the gaps are
-// lengths where an axis key wins over the `gap` shorthand, `breakBefore` is
-// `page | auto` and `cutMarks` a boolean. Every default is expressed by leaving
+// counts, `grid.direction` is `row | column`, and the gaps are lengths where an
+// axis key wins over the `gap` shorthand. Every default is expressed by leaving
 // the key out, so each control that picks a default REMOVES its key (the
 // minimal-wire rule the rest of the panel follows).
 //
@@ -24,16 +23,11 @@ import {
 import { isNegativeLength, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { capped, mostCells } from './engineBounds';
-import { shapeDefault, shapeFlag } from './engineDefaults';
+import { shapeDefault } from './engineDefaults';
 import { display } from './itemView';
 import { keyLengthOp, plainTextOp } from './model';
 import { boundedStart, steppedCount } from './schema/boundedStep';
 import { countEntry } from './schema/entries';
-
-/** The engine capability keys the two newer controls are gated on: an engine
- * without them parse-rejects the key. */
-export const BREAK_BEFORE_CAPABILITY = 'repeat.breakBefore';
-export const CUT_MARKS_CAPABILITY = 'repeat.cutMarks';
 
 /** Cells one sheet may hold. The engine clamps a larger grid
  * (`imposition_grid_clamped`), so a count it would clamp is a count the panel
@@ -47,8 +41,8 @@ export const GRID_GAP_KEYS = ['columnGap', 'rowGap'] as const;
 export type GridCountKey = (typeof GRID_COUNT_KEYS)[number];
 export type GridGapKey = (typeof GRID_GAP_KEYS)[number];
 
-/** The authored sheet, as display strings ('' = unset) plus the EFFECTIVE
- * choices, so a segment or a checkbox always shows what the engine will do. */
+/** The authored sheet, as display strings ('' = unset) plus the EFFECTIVE fill
+ * order, so its segment always shows what the engine will do. */
 export interface RepeatGridView {
   readonly columns: string;
   readonly rows: string;
@@ -57,9 +51,6 @@ export interface RepeatGridView {
   /** The `gap` shorthand both axis gaps fall back to ('' = unset). */
   readonly gap: string;
   readonly direction: string;
-  /** `breakBefore` is `page` (or unset) — the grid aligns to a fresh sheet. */
-  readonly startsOnNewPage: boolean;
-  readonly cutMarks: boolean;
 }
 
 /** The cells an unset count puts on the sheet along its axis. */
@@ -76,14 +67,6 @@ function defaultFillOrder(): string {
   return shapeDefault('GridSpec', 'direction');
 }
 
-function defaultBreakBefore(): string {
-  return shapeDefault('Item.repeat', 'breakBefore');
-}
-
-function defaultCutMarks(): boolean {
-  return shapeFlag('Item.repeat', 'cutMarks');
-}
-
 /** Read the repeat at `path`. A hostile or absent node reads as the defaults. */
 export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
   const item = readRecord(read, path) ?? {};
@@ -98,10 +81,6 @@ export function readRepeatGrid(read: ReadFn, path: string): RepeatGridView {
     // misreport what the engine does with it (it refuses to parse it).
     direction:
       enumValues('GridDirection').find((order) => order === grid.direction) ?? defaultFillOrder(),
-    startsOnNewPage:
-      (enumValues('BreakBefore').find((value) => value === item.breakBefore) ??
-        defaultBreakBefore()) !== 'auto',
-    cutMarks: typeof item.cutMarks === 'boolean' ? item.cutMarks : defaultCutMarks(),
   };
 }
 
@@ -186,18 +165,4 @@ export function gridGapStepOp(
 /** A fill-order pick; the default removes the key. */
 export function fillOrderOp(path: string, order: string): Op {
   return plainTextOp(path, ['grid', 'direction'], order === defaultFillOrder() ? '' : order);
-}
-
-/** "Start on a new page": `page` when on, `auto` when off (the grid starts
- * under whatever precedes it); the default one removes the key. */
-export function newPageOp(path: string, on: boolean): Op {
-  const value = on ? 'page' : 'auto';
-  return plainTextOp(path, ['breakBefore'], value === defaultBreakBefore() ? '' : value);
-}
-
-/** "Draw cut marks": the default removes the key, the other state is written. */
-export function cutMarksOp(path: string, on: boolean): Op {
-  return on === defaultCutMarks()
-    ? { op: 'removeKey', path, keys: ['cutMarks'] }
-    : { op: 'setScalar', path, keys: ['cutMarks'], value: on };
 }

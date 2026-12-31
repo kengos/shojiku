@@ -1146,8 +1146,13 @@ export const zhCn: LanguageCatalog = {
     'panel.repeat.direction': '填充顺序',
     'panel.repeat.direction.row': '横向填充',
     'panel.repeat.direction.column': '纵向填充',
-    'panel.repeat.newPage': '从新页面开始',
-    'panel.repeat.cutMarks': '添加裁切标记',
+    'panel.field.breakBefore': '网格的起始位置',
+    'panel.repeat.breakBefore.page': '从新页面开始',
+    'panel.repeat.breakBefore.auto': '紧接上方内容之后',
+    'panel.repeat.breakBeforeHint':
+      '只有当页面剩余部分能放下网格的一整行时，才会紧接上方内容之后开始，否则从新页面开始。只有一行的网格与正文区域同高，因此上方有内容时总是从新页面开始。',
+    'panel.field.cutMarks': '裁切标记',
+    'panel.repeat.cutMarksHint': '网格外侧的短线，标出打印后裁切纸张的位置。',
     'panel.repeat.hint':
       '每行数据一个单元格，每页最多列数 × 行数个（上限 {max}）。单元格显示的内容，是结构中列在此网格下的项目。',
     'panel.charGrid.charsPerLine': '每行字数',

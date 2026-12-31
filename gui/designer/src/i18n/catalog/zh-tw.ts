@@ -1146,8 +1146,13 @@ export const zhTw: LanguageCatalog = {
     'panel.repeat.direction': '填入順序',
     'panel.repeat.direction.row': '橫向填入',
     'panel.repeat.direction.column': '縱向填入',
-    'panel.repeat.newPage': '從新頁面開始',
-    'panel.repeat.cutMarks': '加上裁切標記',
+    'panel.field.breakBefore': '網格的起始位置',
+    'panel.repeat.breakBefore.page': '從新頁面開始',
+    'panel.repeat.breakBefore.auto': '緊接上方內容之後',
+    'panel.repeat.breakBeforeHint':
+      '只有當頁面剩餘部分放得下網格的一整列時，才會緊接上方內容之後開始，否則從新頁面開始。只有一列的網格與內文區域同高，因此上方有內容時總是從新頁面開始。',
+    'panel.field.cutMarks': '裁切標記',
+    'panel.repeat.cutMarksHint': '網格外側的短線，標出列印後裁切紙張的位置。',
     'panel.repeat.hint':
       '每列資料一個儲存格，每頁最多欄數 × 列數個（上限 {max}）。儲存格顯示的內容，是結構中列在此網格下的項目。',
     'panel.charGrid.charsPerLine': '每行字數',

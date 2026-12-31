@@ -1236,8 +1236,14 @@ export const en: LanguageCatalog = {
     'panel.repeat.direction': 'Fill order',
     'panel.repeat.direction.row': 'Fill across',
     'panel.repeat.direction.column': 'Fill down',
-    'panel.repeat.newPage': 'Start on a new page',
-    'panel.repeat.cutMarks': 'Draw cut marks',
+    'panel.field.breakBefore': 'Where the grid starts',
+    'panel.repeat.breakBefore.page': 'On a new page',
+    'panel.repeat.breakBefore.auto': 'Right after the content above',
+    'panel.repeat.breakBeforeHint':
+      '“Right after the content above” works only where a whole row of the grid fits in the rest of the page. Otherwise the grid starts on a new page. A grid of one row is as tall as the page area, so with anything above it, it always does.',
+    'panel.field.cutMarks': 'Cut marks',
+    'panel.repeat.cutMarksHint':
+      'Short lines around the grid that show where to cut the printed sheet.',
     'panel.repeat.hint':
       'One cell per data row, columns × rows to a page ({max} at most). What a cell shows is the items listed under this grid in Structure.',
     'panel.charGrid.charsPerLine': 'Cells per line',

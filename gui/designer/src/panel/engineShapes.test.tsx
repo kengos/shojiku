@@ -22,7 +22,7 @@ import { readMarginView } from './marginModel';
 import { PropertyPanel } from './PropertyPanel';
 import { readPageView } from './pageSetupModel';
 import { orientationOp } from './pageSetupOps';
-import { cutMarksOp, fillOrderOp, gridCountOp, newPageOp, readRepeatGrid } from './repeatGrid';
+import { fillOrderOp, gridCountOp, readRepeatGrid } from './repeatGrid';
 import { rowsSummary } from './tableContentSummaries';
 import { readTableSettings } from './tableSettingsModel';
 import { rowModeOps } from './tableSettingsOps';
@@ -242,22 +242,6 @@ describe('a repeat’s sheet, at other engine values', () => {
     expect(readRepeatGrid(at({}), P).direction).toBe('column');
     expect(fillOrderOp(P, 'column')).toEqual(remove('grid', 'direction'));
     expect(fillOrderOp(P, 'row')).toEqual(set('row', 'grid', 'direction'));
-  });
-
-  it('starts where the engine starts it', () => {
-    release.initial = { 'Item.repeat.breakBefore': 'auto' };
-    expect(readRepeatGrid(at({}), P).startsOnNewPage).toBe(false);
-    expect(readRepeatGrid(at({ breakBefore: 'page' }), P).startsOnNewPage).toBe(true);
-    expect(newPageOp(P, false)).toEqual(remove('breakBefore'));
-    expect(newPageOp(P, true)).toEqual(set('page', 'breakBefore'));
-  });
-
-  it('draws cut marks as the engine does', () => {
-    release.initial = { 'Item.repeat.cutMarks': true };
-    expect(readRepeatGrid(at({}), P).cutMarks).toBe(true);
-    expect(readRepeatGrid(at({ cutMarks: false }), P).cutMarks).toBe(false);
-    expect(cutMarksOp(P, true)).toEqual(remove('cutMarks'));
-    expect(cutMarksOp(P, false)).toEqual(set(false, 'cutMarks'));
   });
 
   it('counts an unset axis at the engine’s own when it holds the sheet to 64 cells', () => {

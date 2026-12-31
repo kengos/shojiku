@@ -14,7 +14,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Item.ellipse', ['anchor', 'data']],
   ['Item.checkbox', ['checked', 'data']],
   ['Item.container', ['items']],
-  ['Item.repeat', ['data', 'cell', 'grid', 'breakBefore', 'cutMarks']],
+  ['Item.repeat', ['data', 'cell', 'grid']],
   ['Item.repeat_flow', ['data', 'item']],
   [
     'Item.char_grid',
@@ -42,6 +42,7 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
   ['Item.image', { content: ['fit'] }],
   ['Item.qr_code', { content: ['errorCorrection'] }],
   ['Item.page_number', { content: ['format'] }],
+  ['Item.repeat', { grid: ['breakBefore', 'cutMarks'] }],
   ['Item.repeat_flow', { content: ['gap'] }],
   [
     'Item.table',
@@ -59,6 +60,7 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
 const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.qr_code.errorCorrection',
   'Item.table.emptyBehavior',
+  'Item.repeat.breakBefore',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */
