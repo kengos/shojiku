@@ -56,14 +56,14 @@ export function place(
   const field = editedField(catalogField);
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
+  const widget = widgetFor(catalogField.spec, context.refs);
+  const held = widget !== undefined && shows(widget, field, value);
   if (catalogField.editable === false) {
     // A text with nothing in it has nothing to show, as a list has not.
-    const text = scalarText(value) ?? '';
-    const said = typeof value === 'boolean' ? value : text.trim() === '' ? null : text;
+    const said = held || typeof value === 'boolean' || (scalarText(value) ?? '').trim() !== '';
     return set ? { field: catalogField, widget: undefined, value, noEffect: { said } } : null;
   }
-  const widget = widgetFor(catalogField.spec, context.refs);
-  if (widget === undefined || (set && !shows(widget, field, value))) {
+  if (widget === undefined || (set && !held)) {
     return set ? { field: catalogField, widget: undefined, value } : null;
   }
   return { field, widget, value };

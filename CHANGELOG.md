@@ -1017,8 +1017,10 @@ platform binaries.
   in its row and in the closed section: "Middle" where it used to say `middle`,
   "12pt" for a font size of 12, "33.3%" for an opacity of 0.3333, as in its field, and
   "Underline" for `underline`. A value that its field could not hold, such as an opacity
-  of 2, stays as the file has it. A text of spaces alone says that its value can't be shown, there and in
-  "Horizontal in vertical".
+  of 2, stays as the file has it. A text of spaces alone says that its value can't be
+  shown. "Horizontal in vertical" written as a map of digits is now said as well. The
+  place, the size and the spacing of an item, whose fields are made by hand, still show
+  the text of the file.
 - **The size box of the Designer's toolbar, and the corner radius below the border
   picture, check what you type.** The picture is in the border menu of the toolbar
   and of the right-click menu, and in the settings of a table. A size that is no length, 0, negative

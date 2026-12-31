@@ -74,6 +74,7 @@ export function helpOf(t: Translate, shape: string, key: string): RowHelp | unde
 const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
   ['LineStyle.style', 'border.style'],
+  ['Item.image.fit', 'panel.fit'],
   ['Item.table.emptyBehavior', 'panel.tableSettings.empty'],
   ['Item.repeat.breakBefore', 'panel.repeat.breakBefore'],
   ['Item.char_grid.kinsoku', 'panel.charGrid.kinsoku'],

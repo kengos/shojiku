@@ -263,8 +263,8 @@ function drawnRow({ fields, values, context }: KeyRowList): RowSays {
  * own field, or the one it would have. `''` where the row or that field cannot show the
  * value. */
 function heldBy({ fields, ...list }: KeyRowList, row: RowSays): string {
-  if (row.unshown !== undefined || !row.inWords) {
-    return row.unshown === undefined ? row.said : '';
+  if (row.unshown === undefined && !row.inWords) {
+    return row.said;
   }
   const held = drawnRow({ ...list, fields: fields.map((one) => ({ ...one, editable: true })) });
   return held.unshown === undefined ? held.said : '';

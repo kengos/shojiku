@@ -420,10 +420,10 @@ definitions
   A row whose key has no effect shows its value in the panel's words, "Middle" for
   `middle`; a value that its field could not hold is shown as it is written. The words
   of a value belong to the widget of its key, are made from what the widget shows, and
-  are in no other table by kind. A closed section with rows is made from them. It says every value that has a
-  row, and none that has not. Words a section has of its own for a key are made from
-  that key's value alone; a key without such words is named as its row names it. What
-  no row says (the picture of a border, a named style's value) may be added. Where a
+  are in no other table by kind. A closed section with rows is made from them. It says
+  every value that has a row, and none that has not. Words a section has of its own for
+  a key are made from that key's value alone; a key without such words is named as its
+  row names it. What no row says (the picture of a border, a named style's value) may be added. Where a
   row says that its value cannot be shown, so does the section. A section made by hand
   has no rows, and says nothing of what has no field in it while it is open.
   An unset row shows what the surface can say: nothing on a named style, which is a

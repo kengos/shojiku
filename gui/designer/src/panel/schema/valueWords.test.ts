@@ -68,6 +68,15 @@ describe('valueWords', () => {
     expect(valueWords(t, { shape: 'Style' }, field(spec), value)).toBe(words);
   });
 
+  it('says how an image fits in the words of its own field', () => {
+    const fit = { ...field({ kind: 'composite', name: 'ImageFit' }), key: 'fit' };
+    const english = (key: string) => translate(DEFAULT_CATALOG, ['en'], key, 'en');
+    expect(valueWords(english, { shape: 'Item.image' }, fit, 'cover')).toBe(
+      english('panel.fit.cover'),
+    );
+    expect(english('panel.fit.cover')).toContain('Fill the box');
+  });
+
   it('says a choice in the words of the place, where it has its own', () => {
     const align = { ...field({ kind: 'enum', values: ['left'] }), key: 'textAlign' };
     const wording = (_: unknown, key: string, value: string) => `${key} of paper: ${value}`;

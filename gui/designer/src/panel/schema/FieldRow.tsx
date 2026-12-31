@@ -29,9 +29,9 @@ export interface Placed {
   readonly widget: Widget | undefined;
   /** The object's own value; `undefined` when unset. */
   readonly value: unknown;
-  /** For a key that does nothing here, whose value can only be removed: that value
-   * as text or as on or off, `null` for one with nothing to show. */
-  readonly noEffect?: { readonly said: string | boolean | null };
+  /** For a key that does nothing here, whose value can only be removed: whether its
+   * row says that value (`valueWords`), or that it cannot be shown. */
+  readonly noEffect?: { readonly said: boolean };
 }
 
 /** The string for a value no control here can show. The border's is only for what it
@@ -46,7 +46,7 @@ function unreadKey(field: CatalogField, value: unknown): string {
  * the value. */
 export function unshownKey({ field, widget, value, noEffect }: Placed): string | null {
   if (noEffect !== undefined) {
-    return noEffect.said === null ? 'panel.schema.readOnly.value' : null;
+    return noEffect.said ? null : 'panel.schema.readOnly.value';
   }
   return widget === undefined ? unreadKey(field, value) : null;
 }
@@ -73,7 +73,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     return (
       <NoEffectRow
         label={label}
-        words={said === null ? null : valueWords(t, context, field, value)}
+        words={said ? valueWords(t, context, field, value) : null}
         line={context.removableNote?.(field.key)}
         action={action}
       />
