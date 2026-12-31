@@ -8,9 +8,10 @@
 //
 // The collaborators are built lazily and memoized: a bytes-first application
 // never configures a template root, and demanding one at construction would
-// refuse a legitimate client. DefinitionsFile is the exception, built at once:
-// it needs nothing but the setting, and a name no template could use is reported
-// when the client is built, template root or not.
+// refuse a legitimate client. DefinitionsFile and the options of Limits are the
+// exceptions, built at once: they need nothing but the setting. A name no
+// template could use is reported when the client is built, and a dictionary
+// changed after that changes no client.
 
 namespace Shojiku;
 
@@ -31,6 +32,7 @@ internal sealed class Settings : IDisposable
         config = Configuration.Current.Merge(overrides);
         Lang = config.Lang;
         var definitions = new DefinitionsFile(config.DefinitionsFile);
+        RenderOptions = Limits.Options(config.Limits);
 
         env = new Lazy<Env>(() => new Env(config.Env));
         log = new Lazy<Log>(() => new Log(config.Logger));
@@ -47,6 +49,9 @@ internal sealed class Settings : IDisposable
 
     /// <summary>This client's default locale, which a per-call one beats.</summary>
     internal string? Lang { get; }
+
+    /// <summary>What a render hands the engine beside the request, null for nothing.</summary>
+    internal byte[]? RenderOptions { get; }
 
     internal Env Env => env.Value;
 

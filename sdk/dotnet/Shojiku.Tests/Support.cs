@@ -107,7 +107,8 @@ public sealed class EngineFixture : IDisposable
         IShojikuLogger? logger = null,
         bool? strict = null,
         IReadOnlyDictionary<string, object>? providers = null,
-        bool? env = null)
+        bool? env = null,
+        IReadOnlyDictionary<string, long>? limits = null)
     {
         var client = new ShojikuClient(
             templates: useTemplates ? templates ?? Templates : null,
@@ -118,7 +119,8 @@ public sealed class EngineFixture : IDisposable
             logger: logger,
             strict: strict,
             providers: providers,
-            env: env ?? false);
+            env: env ?? false,
+            limits: limits);
         opened.Add(client);
         return client;
     }

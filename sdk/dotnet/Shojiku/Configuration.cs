@@ -58,6 +58,12 @@ public sealed class Config
     public string? DefinitionsFile { get; set; }
 
     /// <summary>
+    /// How large a document may be: the engine's limits by key, such as
+    /// <c>maxPages</c>. A limit left out keeps its default.
+    /// </summary>
+    public IReadOnlyDictionary<string, long>? Limits { get; set; }
+
+    /// <summary>
     /// A copy with <paramref name="overrides"/> applied — one client's resolution step.
     /// </summary>
     /// <remarks>
@@ -69,7 +75,8 @@ public sealed class Config
     /// <see cref="Providers"/> REPLACES rather than merges. A client that
     /// declares its own registry is stating the whole set it may sign with, and
     /// quietly adding globally-registered keys to that set would defeat the
-    /// point.
+    /// point. <see cref="Limits"/> replaces too, so an empty dictionary gives one
+    /// client the engine's defaults.
     /// </para>
     /// </remarks>
     internal Config Merge(ClientOptions overrides) => new()
@@ -83,6 +90,7 @@ public sealed class Config
         Providers = overrides.Providers ?? Providers,
         Env = overrides.Env ?? Env,
         DefinitionsFile = overrides.DefinitionsFile ?? DefinitionsFile,
+        Limits = overrides.Limits ?? Limits,
         Strict = Strict || (overrides.Strict ?? false),
     };
 }
@@ -98,7 +106,8 @@ internal sealed record ClientOptions(
     bool? Strict = null,
     IReadOnlyDictionary<string, object>? Providers = null,
     bool? Env = null,
-    string? DefinitionsFile = null);
+    string? DefinitionsFile = null,
+    IReadOnlyDictionary<string, long>? Limits = null);
 
 /// <summary>The process-wide defaults, and the entry points that set them.</summary>
 public static class Configuration

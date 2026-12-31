@@ -113,6 +113,47 @@ in `Shojiku.Configuration.Configure`; the constructor argument wins.
   setting rather than part of a request, so a bad one throws
   `UsageException` from the constructor.
 
+## Limits
+
+A document may be as large as the engine's
+[limits](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md)
+allow. `limits` sets them:
+
+```csharp
+using var client = new ShojikuClient(
+    templates: "App/Templates",
+    limits: new Dictionary<string, long>
+    {
+        ["maxPages"] = 1000,
+        ["maxRequestBytes"] = 8_388_608,
+    });
+```
+
+- A limit you leave out keeps its default. `client.EngineInfo()["limits"]`
+  lists the `key`, the `default` and the largest value (`most`) of each; the
+  ones whose `hosts` has `capi` are for this package.
+- `config.Limits` in `Shojiku.Configuration.Configure` sets them for every
+  client. A client's own `limits` replaces that set as a whole, and an empty
+  dictionary is the defaults.
+- `maxRequestBytes`, 4 MiB by default, is for the template, definitions and
+  params together, as JSON text. It is reached before the limit of a source
+  (16 MiB), so raise it first.
+- A document over most limits is a failed result. The key, such as `maxPages`,
+  is in `Args["setting"]` of a diagnostic or at the end of the failure's
+  message. Three cases are different:
+  - Sources over `maxRequestBytes` throw `UsageException`, also when you set
+    no limits.
+  - List entries over `maxListEntries` are left out of a successful document,
+    with no diagnostic.
+  - Images left out of the cells, or an image of the params over its limit,
+    are warnings on a successful document.
+- A wrong key or value throws `UsageException` at the first render. An engine
+  library too old for limits throws `AbiMismatchException` there; a client
+  without `limits` still works with it.
+- The limits are your application's setting. **Never take a limit from a
+  request or from what comes with a document.** Before you raise one, read
+  [what to consider](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md#limits-a-host-can-set).
+
 ## Signing with a key this process never holds
 
 When the private key lives in a cloud KMS, an HSM or a smartcard, use

@@ -24,8 +24,9 @@ public class ShojikuException : Exception
 /// The caller passed something this API cannot accept.
 /// </summary>
 /// <remarks>
-/// Both forms of the same material at once, or an entrance this client's
-/// lockdown disables. Programmer misuse, so it throws.
+/// Both forms of the same material at once, a wrong key or value in the limits,
+/// or an entrance this client's lockdown disables. Programmer misuse, so it
+/// throws.
 /// <para>
 /// A BLANK template name is deliberately not in that list: an empty string can
 /// arrive straight from a form field, so it comes back as a refused request
@@ -84,9 +85,13 @@ public class LibraryNotFoundException : ShojikuException
 }
 
 /// <summary>
-/// The library implements a different ABI revision than this package.
-/// Loading anyway would mean calling symbols whose meaning has changed.
+/// The library loaded but is not one this package can use as asked.
 /// </summary>
+/// <remarks>
+/// It implements a different ABI revision than this package was written against,
+/// so its symbols may mean something else, or it is older than the limits a
+/// client sets.
+/// </remarks>
 public class AbiMismatchException : ShojikuException
 {
     /// <summary>Creates the exception with <paramref name="message"/>.</summary>
