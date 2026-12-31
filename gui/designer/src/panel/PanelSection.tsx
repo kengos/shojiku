@@ -38,6 +38,13 @@ export function sectionToggle(inside: Element): HTMLElement | null | undefined {
   return inside.closest('section')?.querySelector<HTMLElement>('h3 > button');
 }
 
+/** The heading of the section at `index` among those of `tab`, or of the one that
+ * took its place; of the last one where none follows. */
+export function headingAt(tab: Element, index: number): HTMLElement | undefined {
+  const headings = Array.from(tab.querySelectorAll<HTMLElement>('h3 > button'));
+  return headings[index] ?? headings.at(-1);
+}
+
 export function PanelSection({
   id,
   title,
