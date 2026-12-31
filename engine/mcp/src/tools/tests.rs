@@ -9,7 +9,7 @@ use serde_json::json;
 
 #[test]
 fn tools_list_pins_the_descriptor_contract() {
-    let list = list();
+    let list = list(&ServerLimits::default());
     let tools = list["tools"].as_array().expect("tools");
     let names: Vec<&str> = tools
         .iter()

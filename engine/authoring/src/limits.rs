@@ -113,6 +113,21 @@ impl Limits {
             .chain(rows(ImageLimits::SPECS, image))
             .chain(rows(PngLimits::SPECS, png))
     }
+
+    /// Every limit a host can set with its value in these limits, in the
+    /// order of [`specs`](Self::specs).
+    pub fn values(&self) -> impl Iterator<Item = (&'static str, u64)> {
+        let Self {
+            input,
+            layout,
+            image,
+            png,
+        } = *self;
+        values(InputLimits::SPECS, input)
+            .chain(values(LayoutLimits::SPECS, layout))
+            .chain(values(ImageLimits::SPECS, image))
+            .chain(values(PngLimits::SPECS, png))
+    }
 }
 
 /// The engine's limits as one table: the pair is offered to each owner in
@@ -140,14 +155,29 @@ impl Table for Limits {
     }
 }
 
-/// The rows of one owner's table, with the defaults read from `defaults`.
-fn rows<T: 'static>(specs: &'static [LimitSpec<T>], defaults: T) -> impl Iterator<Item = LimitRow> {
+/// The rows of one table, with the defaults read from `defaults`. A host with
+/// a table of its own lists its rows with this, after [`Limits::specs`].
+pub fn rows<T: 'static>(
+    specs: &'static [LimitSpec<T>],
+    defaults: T,
+) -> impl Iterator<Item = LimitRow> {
     specs.iter().map(move |spec| LimitRow {
         key: spec.key,
         default: spec.value(&defaults),
         most: spec.most,
         doc: spec.doc,
     })
+}
+
+/// The keys of one table, each with its value in `limits`: what a host with a
+/// table of its own puts after [`Limits::values`].
+pub fn values<T: 'static>(
+    specs: &'static [LimitSpec<T>],
+    limits: T,
+) -> impl Iterator<Item = (&'static str, u64)> {
+    specs
+        .iter()
+        .map(move |spec| (spec.key, spec.value(&limits)))
 }
 
 #[cfg(test)]

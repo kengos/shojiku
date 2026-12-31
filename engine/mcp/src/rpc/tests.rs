@@ -3,59 +3,84 @@
 use super::*;
 use std::io::Cursor;
 
+/// The default of the server.
+const MAX_LINE: u64 = 1_048_576;
+
 #[test]
 fn reads_lines_stripping_newlines_then_eof() {
     let mut input = Cursor::new(b"one\ntwo\r\n".to_vec());
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Line(l) if l == "one"));
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Line(l) if l == "two"));
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Eof));
+    assert!(matches!(read_frame(&mut input, MAX_LINE).unwrap(), Frame::Line(l) if l == "one"));
+    assert!(matches!(read_frame(&mut input, MAX_LINE).unwrap(), Frame::Line(l) if l == "two"));
+    assert!(matches!(
+        read_frame(&mut input, MAX_LINE).unwrap(),
+        Frame::Eof
+    ));
 }
 
 #[test]
 fn final_line_without_newline_is_still_a_line() {
     let mut input = Cursor::new(b"tail".to_vec());
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Line(l) if l == "tail"));
+    assert!(matches!(read_frame(&mut input, MAX_LINE).unwrap(), Frame::Line(l) if l == "tail"));
 }
 
 #[test]
 fn exactly_max_line_is_accepted() {
-    let mut data = vec![b'x'; MAX_LINE];
+    let mut data = vec![b'x'; 1_048_576];
     data.push(b'\n');
     let mut input = Cursor::new(data);
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Line(l) if l.len() == MAX_LINE));
+    assert!(
+        matches!(read_frame(&mut input, MAX_LINE).unwrap(), Frame::Line(l) if l.len() == 1_048_576)
+    );
 }
 
 #[test]
 fn oversized_line_is_drained_and_the_next_line_survives() {
-    // Long enough that the drain loop needs more than one bounded chunk.
-    let mut data = vec![b'x'; MAX_LINE * 2 + 100];
+    // More than twice the cap, so what is dropped is itself over it.
+    let mut data = vec![b'x'; 2_097_252];
     data.push(b'\n');
     data.extend_from_slice(b"next\n");
     let mut input = Cursor::new(data);
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Oversized));
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Line(l) if l == "next"));
+    assert!(matches!(
+        read_frame(&mut input, MAX_LINE).unwrap(),
+        Frame::Oversized
+    ));
+    assert!(matches!(read_frame(&mut input, MAX_LINE).unwrap(), Frame::Line(l) if l == "next"));
 }
 
 #[test]
 fn oversized_line_at_eof_drains_cleanly() {
-    let mut input = Cursor::new(vec![b'x'; MAX_LINE + 5]);
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Oversized));
-    assert!(matches!(read_frame(&mut input).unwrap(), Frame::Eof));
+    let mut input = Cursor::new(vec![b'x'; 1_048_581]);
+    assert!(matches!(
+        read_frame(&mut input, MAX_LINE).unwrap(),
+        Frame::Oversized
+    ));
+    assert!(matches!(
+        read_frame(&mut input, MAX_LINE).unwrap(),
+        Frame::Eof
+    ));
 }
 
 #[test]
 fn a_smaller_cap_bounds_the_line_the_same_way() {
-    // `abcd` is one byte over a cap of 3, so it is drained in chunks of 3
+    // `abcd` is one byte over a cap of 3, so it is dropped
     // and the next line is read whole; `abc` fits the cap exactly.
     let mut input = Cursor::new(b"abcd\nabc\n".to_vec());
     assert!(matches!(
-        read_frame_capped(&mut input, 3).unwrap(),
+        read_frame(&mut input, 3).unwrap(),
         Frame::Oversized
     ));
-    assert!(matches!(read_frame_capped(&mut input, 3).unwrap(), Frame::Line(l) if l == "abc"));
+    assert!(matches!(read_frame(&mut input, 3).unwrap(), Frame::Line(l) if l == "abc"));
+    assert!(matches!(read_frame(&mut input, 3).unwrap(), Frame::Eof));
+}
+
+#[test]
+fn a_final_line_without_a_newline_may_be_as_long_as_the_cap() {
+    let mut input = Cursor::new(b"abc".to_vec());
+    assert!(matches!(read_frame(&mut input, 3).unwrap(), Frame::Line(l) if l == "abc"));
+    let mut input = Cursor::new(b"abcd".to_vec());
     assert!(matches!(
-        read_frame_capped(&mut input, 3).unwrap(),
-        Frame::Eof
+        read_frame(&mut input, 3).unwrap(),
+        Frame::Oversized
     ));
 }
 

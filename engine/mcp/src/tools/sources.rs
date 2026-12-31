@@ -5,16 +5,12 @@
 //! reading resolves the chosen form to text.
 
 use super::pipeline::{ToolFailure, opt_string};
+use crate::ServerLimits;
 use crate::rpc::{INVALID_PARAMS, clip};
 use serde_json::Value;
 use shojiku_authoring::fs::{Pipes, SourceError, read_source};
 use shojiku_authoring::{Input, InputLimits, parse_failure};
 use std::path::{Path, PathBuf};
-
-/// Longest accepted inline source, per argument. Explicit and transport
-/// independent: the stdio frame cap bounds a whole request only incidentally,
-/// and a future transport would not bound it at all.
-pub(crate) const MAX_INLINE_BYTES: usize = 512 * 1024;
 
 /// Where one source's text comes from.
 pub(crate) enum Source {
@@ -67,7 +63,11 @@ fn clip_path(path: &Path) -> String {
 
 /// Parses one optional source: the inline `<key>` XOR the `<key>Path` file
 /// reference. Both present is invalid params; neither is `None`.
-pub(crate) fn opt_source(arguments: &Value, key: &str) -> Result<Option<Source>, (i64, String)> {
+pub(crate) fn opt_source(
+    arguments: &Value,
+    key: &str,
+    limits: &ServerLimits,
+) -> Result<Option<Source>, (i64, String)> {
     let path_key = format!("{key}Path");
     let inline = opt_string(arguments, key)?;
     let path = opt_string(arguments, &path_key)?;
@@ -76,15 +76,19 @@ pub(crate) fn opt_source(arguments: &Value, key: &str) -> Result<Option<Source>,
             INVALID_PARAMS,
             format!("`{key}` and `{path_key}` are mutually exclusive"),
         )),
-        (Some(text), None) => Ok(Some(inline_source(key, &path_key, text)?)),
+        (Some(text), None) => Ok(Some(inline_source(key, &path_key, text, limits)?)),
         (None, Some(path)) => Ok(Some(Source::Path(PathBuf::from(path)))),
         (None, None) => Ok(None),
     }
 }
 
 /// Parses one required source; absent in BOTH forms names both spellings.
-pub(crate) fn req_source(arguments: &Value, key: &str) -> Result<Source, (i64, String)> {
-    opt_source(arguments, key)?.ok_or_else(|| {
+pub(crate) fn req_source(
+    arguments: &Value,
+    key: &str,
+    limits: &ServerLimits,
+) -> Result<Source, (i64, String)> {
+    opt_source(arguments, key, limits)?.ok_or_else(|| {
         (
             INVALID_PARAMS,
             format!("`{key}` or `{key}Path` is required"),
@@ -94,13 +98,20 @@ pub(crate) fn req_source(arguments: &Value, key: &str) -> Result<Source, (i64, S
 
 /// Accepts an inline payload under the cap. The refusal names the size and
 /// the path form to fall back to — never the payload itself.
-fn inline_source(key: &str, path_key: &str, text: String) -> Result<Source, (i64, String)> {
-    if text.len() > MAX_INLINE_BYTES {
+fn inline_source(
+    key: &str,
+    path_key: &str,
+    text: String,
+    limits: &ServerLimits,
+) -> Result<Source, (i64, String)> {
+    let cap = limits.max_inline_bytes();
+    if text.len() as u64 > cap {
         return Err((
             INVALID_PARAMS,
             format!(
-                "`{key}` is {} bytes, over the {MAX_INLINE_BYTES}-byte inline cap; pass `{path_key}` instead",
-                text.len()
+                "`{key}` is {} bytes, over the {cap}-byte inline cap; pass `{path_key}` instead{}",
+                text.len(),
+                limits.raises_inline()
             ),
         ));
     }

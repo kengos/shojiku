@@ -18,7 +18,7 @@ pub(crate) const DEFAULT_SCALE: f64 = 2.0;
 
 /// Runs `render_preview` over the path + selection arguments.
 pub(crate) fn run(server: &ServerArgs, arguments: &Value) -> ToolOutcome {
-    let call = CallArgs::parse(arguments)?;
+    let call = CallArgs::parse(arguments, &server.limits.server)?;
     let scale = parse_scale(arguments)?;
     let page = parse_page(arguments)?;
     Ok(match run_inner(server, &call, scale, page) {

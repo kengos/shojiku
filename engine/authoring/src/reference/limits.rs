@@ -1,5 +1,5 @@
 //! The table of `docs/engine/limits.md`: every limit a host can set, with its
-//! key, default, largest value and description, from the list `capabilities`
+//! key, default, largest value, hosts and description, from the list `capabilities`
 //! answers, so the page and that list cannot differ.
 //!
 //! The rest of the page is written by hand: the limits that cannot be set have
@@ -23,13 +23,17 @@ pub fn page(text: &str) -> Result<String, SpliceError> {
 }
 
 fn table() -> String {
-    let head = "| Key | Default | Largest value | What it limits |\n| --- | --- | --- | --- |";
+    let head = "| Key | Default | Largest value | Hosts | What it limits |\n\
+                | --- | --- | --- | --- | --- |";
     let limits = capabilities().limits;
     limits.iter().fold(head.to_owned(), |table, row| {
         let (default, most) = (grouped(row.default), grouped(row.most));
+        let hosts: Vec<String> = row.hosts.iter().map(|host| format!("`{host}`")).collect();
         format!(
-            "{table}\n| `{}` | {default} | {most} | {} |",
-            row.key, row.description
+            "{table}\n| `{}` | {default} | {most} | {} | {} |",
+            row.key,
+            hosts.join(", "),
+            row.description
         )
     })
 }

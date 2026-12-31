@@ -6,12 +6,12 @@
 
 use super::assets::AssetArgs;
 use super::sources::{Source, opt_source, req_source};
-use crate::ServerArgs;
 use crate::rpc::INVALID_PARAMS;
+use crate::{ServerArgs, ServerLimits};
 use serde_json::Value;
 use shojiku_authoring::fs::{load_locale_pack, resolve_font_dirs, resolve_locale_dir};
 use shojiku_authoring::{
-    AssetsInput, Input, Limits, PrepareCtx, Prepared, load_sources, parse_failure, prepare,
+    AssetsInput, Input, PrepareCtx, Prepared, load_sources, parse_failure, prepare,
     resolve_locale_id,
 };
 use shojiku_diagnostics::Diagnostics;
@@ -42,12 +42,13 @@ pub(crate) struct CallArgs {
 
 impl CallArgs {
     /// Parses the shared arguments; a missing or wrong-typed key is a
-    /// protocol-level invalid-params error.
-    pub(crate) fn parse(arguments: &Value) -> Result<Self, (i64, String)> {
+    /// protocol-level invalid-params error, and so is an inline source over
+    /// the limit of `limits`.
+    pub(crate) fn parse(arguments: &Value, limits: &ServerLimits) -> Result<Self, (i64, String)> {
         Ok(CallArgs {
-            definitions: opt_source(arguments, "definitions")?,
-            template: req_source(arguments, "template")?,
-            params: req_source(arguments, "params")?,
+            definitions: opt_source(arguments, "definitions", limits)?,
+            template: req_source(arguments, "template", limits)?,
+            params: req_source(arguments, "params", limits)?,
             lang: opt_string(arguments, "lang")?,
             assets: AssetArgs::parse(arguments)?,
         })
@@ -75,7 +76,7 @@ pub(crate) fn prepare_from(
     server: &ServerArgs,
     call: &CallArgs,
 ) -> Result<PreparedDoc, ToolFailure> {
-    let limits = Limits::default();
+    let limits = &server.limits.engine;
     let defs = match &call.definitions {
         Some(source) => Some(source.read(Input::Definitions, &limits.input)?),
         None => None,
@@ -108,7 +109,7 @@ pub(crate) fn prepare_from(
                 policy: &policy,
                 root: root.as_deref(),
             },
-            limits: &limits,
+            limits,
         },
     )
     .map_err(ToolFailure::Diagnostics)?;

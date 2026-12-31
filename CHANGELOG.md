@@ -95,7 +95,7 @@ platform binaries.
   `parse_definitions_with`, `parse_params_with`, `layout`, `prepare_assets` and `render_png`. A
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. No request key or
-  SDK option sets it yet; the CLI has flags (next entry).
+  SDK option sets it yet; the CLI and the MCP server have flags (next entries).
 - **CLI: a flag for each limit.** `validate`, `formats`, `inspect`, `render` and
   `preview` take `--max-pages=1000` and a flag like it for every key of the
   table above, and `--limit KEY=VALUE` (repeatable), which names the key itself:
@@ -116,6 +116,19 @@ platform binaries.
     gave them. Without it, `LimitRow::flag` and `LimitRow::flag_help` give the
     flag of a limit and its help text, and `limits::refusals` puts a list of
     `LimitError` on one line.
+- **MCP server: a flag for each limit, given when it starts.** `shojiku-mcp
+  --max-pages=1000` and a flag like it for every key of the table above, and two
+  for what a client sends, which were fixed before: `--max-inline-bytes` for one
+  source passed as text (`maxInlineBytes`, default 524,288) and
+  `--max-line-bytes` for one request (`maxLineBytes`, default 1,048,576), each at
+  most 4,294,967,295. Raise the second together with the first, because a
+  request holds the inline sources. No tool argument sets a limit. A wrong flag
+  stops the server from starting, with exit code 2. The `capabilities` tool has a
+  new `effective`, the value in effect of each of these limits, and `limits` lists
+  the two new keys on every host (capability `mcp.limits`). The descriptions of
+  the inline arguments in `tools/list` have the values in effect of the two.
+  - Rust: `Limits::values` gives each limit with its value in effect, and
+    `limits::rows` and `limits::values` do the same for a table of a host's own.
 - **A diagnostic about a limit says which setting raises it.** `page_overflow`,
   `cell_image_assets_capped`, the `parse_error` of a document over a limit,
   and the `invalid_image_asset` or `invalid_image_data` of an image over one
@@ -130,7 +143,7 @@ platform binaries.
 - **`capabilities` lists the limits a host can set.** Its JSON has a new
   `limits`: for each, the `key`, the `default`, the largest value (`most`), a
   `description` and the `hosts` that accept it (`cli`, `mcp`, `capi` or
-  `wasm`; so far `cli` alone) (capability `capabilities.limits`).
+  `wasm`; so far `cli` and `mcp`) (capability `capabilities.limits`).
   It is the same from the CLI, the MCP tool, the C ABI, Node.js and the
   browser. The `engine` block of `inspect` does not have it.
 - **Rust: `shojiku_authoring::capabilities` is what `run_capabilities` writes
@@ -295,6 +308,12 @@ platform binaries.
 
 ### Changed
 
+- **MCP server: the errors for a request or an inline source that is too large
+  name the setting.** A line over the limit is now ``request line exceeds the
+  1048576-byte cap (`maxLineBytes`)`` (before: `request line exceeds the 1 MiB
+  cap`), and the error for an inline source ends with `` (`maxInlineBytes`) ``.
+  The codes are as before. The number is the one in effect, and at its largest
+  value the setting is not named.
 - **The CLI and the MCP server read a template, definitions or params file
   only up to its size limit (16 MiB).** A larger file is refused by the size
   the file system records, without being read, with the text the CLI gave before. A

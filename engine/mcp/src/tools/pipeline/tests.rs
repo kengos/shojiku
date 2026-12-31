@@ -11,7 +11,7 @@ use shojiku_diagnostics::{Diagnostics, Severity};
 use std::path::PathBuf;
 
 fn parse_err(arguments: &Value) -> String {
-    let Err((code, message)) = CallArgs::parse(arguments) else {
+    let Err((code, message)) = CallArgs::parse(arguments, &ServerLimits::default()) else {
         panic!("expected invalid params");
     };
     assert_eq!(code, INVALID_PARAMS);
@@ -19,7 +19,7 @@ fn parse_err(arguments: &Value) -> String {
 }
 
 fn prepare_failure(server: &ServerArgs, arguments: &Value) -> ToolFailure {
-    let Ok(call) = CallArgs::parse(arguments) else {
+    let Ok(call) = CallArgs::parse(arguments, &ServerLimits::default()) else {
         panic!("expected parsable args");
     };
     let Err(failure) = prepare_from(server, &call) else {
@@ -36,7 +36,7 @@ fn diagnostics_of(failure: ToolFailure) -> Diagnostics {
 }
 
 fn prepare_ok(arguments: &Value) -> PreparedDoc {
-    let Ok(call) = CallArgs::parse(arguments) else {
+    let Ok(call) = CallArgs::parse(arguments, &ServerLimits::default()) else {
         panic!("expected parsable args");
     };
     let Ok(doc) = prepare_from(&server_args(), &call) else {
@@ -89,7 +89,9 @@ fn call_args_require_a_template_and_params_source() {
     );
 
     let args = json!({ "templatePath": "t.yml", "paramsPath": "p.json", "lang": null });
-    let Ok(call) = CallArgs::parse(&args) else { panic!("expected parse") };
+    let Ok(call) = CallArgs::parse(&args, &ServerLimits::default()) else {
+        panic!("expected parse")
+    };
     assert_eq!(call.template.dir(), Some(PathBuf::from(".")));
     assert!(call.lang.is_none() && call.definitions.is_none());
 }
@@ -106,6 +108,7 @@ fn validation_errors_win_over_missing_font_packs() {
     let server = ServerArgs {
         font_dir: vec![PathBuf::from("/no/such/fonts")],
         locale_dir: vec![PathBuf::from("/no/such/locale")],
+        ..server_args()
     };
     let arguments = json!({ "templatePath": template, "paramsPath": params });
     let diags = diagnostics_of(prepare_failure(&server, &arguments));
@@ -144,6 +147,7 @@ fn locale_and_font_environment_failures_are_messages() {
     let server = ServerArgs {
         font_dir: vec![PathBuf::from("/no/such/fonts")],
         locale_dir: vec![crate::test_support::locale_dir()],
+        ..server_args()
     };
     let no_lang = json!({ "templatePath": template, "paramsPath": params });
     let failure = prepare_failure(&server, &no_lang);

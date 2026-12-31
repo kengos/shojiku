@@ -11,7 +11,7 @@ fn read(source: &Source) -> Result<String, ToolFailure> {
 }
 
 fn err(arguments: &Value, key: &str) -> String {
-    let Err((code, message)) = opt_source(arguments, key) else {
+    let Err((code, message)) = opt_source(arguments, key, &ServerLimits::default()) else {
         panic!("expected invalid params");
     };
     assert_eq!(code, INVALID_PARAMS);
@@ -19,7 +19,7 @@ fn err(arguments: &Value, key: &str) -> String {
 }
 
 fn some_source(arguments: &Value, key: &str) -> Source {
-    let Ok(Some(source)) = opt_source(arguments, key) else {
+    let Ok(Some(source)) = opt_source(arguments, key, &ServerLimits::default()) else {
         panic!("expected a source");
     };
     source
@@ -44,17 +44,21 @@ fn each_source_takes_a_path_or_inline_text_but_never_both() {
 #[test]
 fn an_absent_source_is_none_and_a_required_one_names_both_spellings() {
     assert!(
-        opt_source(&json!({}), "params")
+        opt_source(&json!({}), "params", &ServerLimits::default())
             .expect("absent is fine")
             .is_none()
     );
     assert!(
-        opt_source(&json!({ "params": null }), "params")
-            .expect("null is absent")
-            .is_none()
+        opt_source(
+            &json!({ "params": null }),
+            "params",
+            &ServerLimits::default()
+        )
+        .expect("null is absent")
+        .is_none()
     );
 
-    let Err((code, message)) = req_source(&json!({}), "template") else {
+    let Err((code, message)) = req_source(&json!({}), "template", &ServerLimits::default()) else {
         panic!("expected invalid params");
     };
     assert_eq!(code, INVALID_PARAMS);
@@ -78,23 +82,23 @@ fn a_non_string_source_is_invalid_params() {
 #[test]
 fn an_inline_source_is_accepted_up_to_the_cap_and_refused_past_it() {
     // The admitted maximum still parses...
-    let at_cap = "x".repeat(MAX_INLINE_BYTES);
+    let at_cap = "x".repeat(524_288);
     let source = some_source(&json!({ "template": at_cap }), "template");
     let Ok(text) = read(&source) else { panic!("expected inline text") };
-    assert_eq!(text.len(), MAX_INLINE_BYTES);
+    assert_eq!(text.len(), 524_288);
 
     // ...one byte more is refused, naming the cap and the fallback form.
-    let over = "x".repeat(MAX_INLINE_BYTES + 1);
+    let over = "x".repeat(524_288 + 1);
     let message = err(&json!({ "template": over }), "template");
     assert!(
-        message.contains(&MAX_INLINE_BYTES.to_string()) && message.contains("`templatePath`"),
+        message.contains("524288") && message.contains("`templatePath`"),
         "{message}"
     );
 }
 
 #[test]
 fn the_oversize_refusal_never_echoes_the_payload() {
-    let payload = "SECRET".repeat(MAX_INLINE_BYTES / 6 + 1);
+    let payload = "SECRET".repeat(524_288 / 6 + 1);
     let message = err(&json!({ "params": payload }), "params");
     assert!(!message.contains("SECRET"), "{message}");
     assert!(message.len() < 250, "{}", message.len());

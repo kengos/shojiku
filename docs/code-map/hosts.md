@@ -10,8 +10,9 @@
 ONE contract, bytes-first (source strings + injectable font/asset bytes),
 wrapped by every host (CLI / MCP / WASM); the only filesystem code is the
 feature-gated `fs` module (default-on; WASM builds `default-features =
-false`). clap only behind the feature `clap` (off by default; the CLI turns it
-on), for the one module `limits/flags.rs`: WASM, capi and napi link none.
+false`). clap only behind the feature `clap` (off by default; the CLI and
+the MCP server turn it on), for the one module `limits/flags.rs`: WASM, capi and
+napi link none.
 
 - `lib.rs` — module root + `InjectedPack`/`RawPage` re-export, and core's
   `limit` module (`Table`, `Set`, the check), `LimitSpec` and `OutOfRange` (a
@@ -25,7 +26,8 @@ on), for the one module `limits/flags.rs`: WASM, capi and napi link none.
   `from_json_pairs` call the generic check. `specs()` → `LimitRow` (key,
   default, most, doc; `#[non_exhaustive]`), from which a list of limits for a
   reader is made; `flag()` and `flag_help()` are the row on a command line,
-  with no clap here. Pure. `limits/tests.rs`: the pairs and the table as
+  with no clap here. `values()` → each key with its value in effect. The free
+  functions `rows` and `values` do both for a host's own table. Pure. `limits/tests.rs`: the pairs and the table as
   literal numbers; `limits/layout_tests.rs` and `limits/image_tests.rs`: each
   key through `prepare` (`limits/input_tests.rs`: through `load_sources` +
   `prepare` and through `validate_strings`), exactly the limit and one over it, with the whole
@@ -92,7 +94,7 @@ on), for the one module `limits/flags.rs`: WASM, capi and napi link none.
   returns `Prepared { document, boxes, margin, diagnostics, assets,
   limits }` or the full `Diagnostics` on any errors. `PrepareCtx.limits`
   (`&Limits`; the context has no `Default`, so a host that sets none passes
-  `&Limits::default()`; the CLI passes its flags') goes to the asset walk
+  `&Limits::default()`; the CLI and the MCP server pass their flags') goes to the asset walk
   (`.image`; not applied to a `Prebuilt` store) and to `LayoutInput.limits`
   (`.layout`), and is copied to `Prepared.limits`. (No `title`: the PDF title —
   and the rest of the document metadata — resolves in LAYOUT and rides
@@ -162,7 +164,9 @@ on), for the one module `limits/flags.rs`: WASM, capi and napi link none.
   (what the `capabilities` op answers on every host: that block + `limits`,
   one `LimitEntry` for each row of `Limits::specs()`; its `hosts` is
   `ENGINE_HOSTS`, the hosts that take these keys from their caller — add a host
-  there in the change that gives it an entry for them);
+  there in the change that gives it an entry for them; then `OF_ONE_HOST`, the
+  limits one host has of its own, a copy that a test of that host holds equal to
+  its table);
   the `CAPABILITIES` key array lives under `capabilities/list.rs`
   composing per-concern slices `list/{items,boxes,style,hosts}.rs`
   (const-concat, wire order preserved) — **append a key to the matching
@@ -620,10 +624,19 @@ Hand-rolled newline-delimited JSON-RPC 2.0 (zero new deps, no async
 runtime — user decision, features.md § Decision log). The second thin
 host over authoring.
 
-- `lib.rs` — `ServerArgs` (pack flags like the CLI), `McpError` (only
-  transport I/O aborts), `run_stdio`.
-- `rpc.rs` — framing (`read_frame` bounded 1 MiB with drain-resync;
-  `read_frame_capped` takes the cap, so the fuzz harness can pass a few bytes;
+- `lib.rs` — `ServerArgs` (pack flags like the CLI, and the `HostLimits` of
+  the server), `McpError` (only transport I/O aborts), `run_stdio`.
+- `limits.rs` — `HostLimits` (`engine: Limits`, `server: ServerLimits`): what
+  every tool that reads a source takes from `ServerArgs`, never from its
+  arguments. `ServerLimits` is the server's own table, with its `SPECS`:
+  `maxInlineBytes` and `maxLineBytes`. `HostLimits` is a `Table` over both, so
+  authoring's one check reads them together. `limits/args.rs` — its
+  `clap::Args`: authoring's `limits::flags` over the rows of both tables,
+  checked while the flags are parsed, so a wrong one is clap's error (exit code
+  2) and the server does not start.
+  `tests/bin/limits/`: calls, listings and refusals from the binary.
+- `rpc.rs` — framing (`read_frame` holds at most the cap of a line and skips
+  the rest of a longer one; the fuzz harness passes a cap of a few bytes;
   `write_frame`, error codes incl. MCP's `RESOURCE_NOT_FOUND` -32002,
   `RpcError { code, message, data }` — the tool surface's `(code,
   message)` pair converts into it — and the clip echo guard).
@@ -633,7 +646,7 @@ host over authoring.
   notifications never answered).
 - `fuzz.rs` (+ `fuzz/frames.rs`, `fuzz/uri.rs`, each with a `tests.rs`;
   replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses for the `host`
-  fuzz group. `frames` reads a byte stream with `read_frame_capped` and
+  fuzz group. `frames` reads a byte stream with `read_frame` and
   answers each line through `server.rs`'s `handle_line`, skipping
   `tools/call` (its tools read the fuzzing machine's files); `uri` reads
   reference and example URIs through `resources::read` and the read tool.
@@ -737,7 +750,7 @@ host over authoring.
   also answers the other family's URI — kept deliberately (the URI is
   unambiguous), said in both descriptors, pinned in both directions by
   `tools/reference/tests.rs`. `tools/sources.rs` — `Source` Path|Inline (`<name>`
-  XOR `<name>Path`, `MAX_INLINE_BYTES` per-argument cap). A path source is
+  XOR `<name>Path`, `ServerLimits::max_inline_bytes` per argument). A path source is
   read through `authoring::fs::read_source` with `Pipes::Refuse`, never
   `read_to_string`: `/dev/zero` or a FIFO is refused in-band as a
   `ToolFailure::Message` naming the clipped path, not read without end or left

@@ -3,6 +3,8 @@
 //! Spawning via `CARGO_BIN_EXE_shojiku-mcp` keeps `main.rs` inside the
 //! coverage measurement (cargo-llvm-cov instruments child processes).
 
+mod limits;
+
 use std::io::Write;
 use std::process::{Command, Stdio};
 

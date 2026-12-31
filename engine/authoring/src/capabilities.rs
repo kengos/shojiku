@@ -62,14 +62,35 @@ pub struct LimitEntry {
     pub most: u64,
     /// One sentence: what the limit bounds.
     pub description: &'static str,
-    /// The hosts that accept the key: `cli`, `mcp`, `capi` or `wasm`. Only
-    /// `cli` does so far. The Ruby, Python, .NET, Java and JS SDKs use `capi`,
+    /// The hosts that accept the key: `cli`, `mcp`, `capi` or `wasm`. So far
+    /// `cli` and `mcp` do. The Ruby, Python, .NET, Java and JS SDKs use `capi`,
     /// the PHP and Go SDKs `cli`. A reader ignores a word it does not know.
     pub hosts: &'static [&'static str],
 }
 
 /// The hosts that take the engine's limits from their caller.
-const ENGINE_HOSTS: &[&str] = &["cli"];
+const ENGINE_HOSTS: &[&str] = &["cli", "mcp"];
+
+/// The limits one host has of its own, on what is sent to it. `capabilities`
+/// is the same answer on every host, so they are listed here; the table a value
+/// is checked against is the host's, and a test there holds the two equal.
+const OF_ONE_HOST: [LimitEntry; 2] = [
+    LimitEntry {
+        key: "maxInlineBytes",
+        default: 524_288,
+        most: 4_294_967_295,
+        description: "The most bytes one source passed inline in a tool call may have. The request that \
+             carries it is held to `maxLineBytes`, so raise both.",
+        hosts: &["mcp"],
+    },
+    LimitEntry {
+        key: "maxLineBytes",
+        default: 1_048_576,
+        most: 4_294_967_295,
+        description: "The most bytes one request may have, as the line of JSON that carries it.",
+        hosts: &["mcp"],
+    },
+];
 
 /// This build's `capabilities`. Needs no inputs, so a GUI can gate features
 /// before any template exists.
@@ -85,6 +106,7 @@ pub fn capabilities() -> Capabilities {
                 description: row.doc,
                 hosts: ENGINE_HOSTS,
             })
+            .chain(OF_ONE_HOST)
             .collect(),
     }
 }

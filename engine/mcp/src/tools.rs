@@ -19,13 +19,15 @@ pub(crate) mod schema;
 pub(crate) mod sources;
 pub(crate) mod validate;
 
-use crate::ServerArgs;
 use crate::rpc::{INVALID_PARAMS, clip};
+use crate::{ServerArgs, ServerLimits};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use pipeline::ToolFailure;
 use serde::Serialize;
 use serde_json::{Value, json};
+use shojiku_authoring::Capabilities;
+use std::collections::BTreeMap;
 
 /// A tool call's outcome: a result value (which may carry `isError`), or a
 /// protocol-level `(code, message)` error for a malformed request.
@@ -33,8 +35,8 @@ pub(crate) type ToolOutcome = Result<Value, (i64, String)>;
 
 /// `tools/list` result: the five authoring tools plus the two that read
 /// the bundled examples and the two that read the authoring reference.
-pub(crate) fn list() -> Value {
-    json!({ "tools": schema::descriptors() })
+pub(crate) fn list(limits: &ServerLimits) -> Value {
+    json!({ "tools": schema::descriptors(limits) })
 }
 
 /// `tools/call`: routes `name` to its tool over the parsed `arguments`.
@@ -50,10 +52,10 @@ pub(crate) fn call(args: &ServerArgs, params: &Value) -> ToolOutcome {
         return Err((INVALID_PARAMS, "`arguments` must be an object".into()));
     }
     match name {
-        "validate" => validate::run(&arguments),
+        "validate" => validate::run(args, &arguments),
         "render_preview" => preview::run(args, &arguments),
         "inspect_layout" => inspect::run(args, &arguments),
-        "capabilities" => Ok(capabilities_result()),
+        "capabilities" => Ok(capabilities_result(args)),
         "list_examples" => examples::list(&arguments),
         "get_example" => examples::get(&arguments),
         "format_catalog" => formats::run(args, &arguments),
@@ -63,11 +65,24 @@ pub(crate) fn call(args: &ServerArgs, params: &Value) -> ToolOutcome {
     }
 }
 
+/// What `capabilities` answers: what it answers on every host, and what is
+/// this server's alone, the value in effect of each limit it takes.
+#[derive(Serialize)]
+struct ServerCapabilities {
+    #[serde(flatten)]
+    build: Capabilities,
+    effective: BTreeMap<&'static str, u64>,
+}
+
 /// The `capabilities` tool: this build's engine info (version, capability
-/// keys, builtin locales) and the limits a host can set — needs no inputs.
-fn capabilities_result() -> Value {
-    let info = shojiku_authoring::run_capabilities().unwrap_or_default();
-    tool_result(vec![text_part(info)], false)
+/// keys, builtin locales), the limits a host can set and their values here —
+/// needs no inputs.
+fn capabilities_result(args: &ServerArgs) -> Value {
+    let info = ServerCapabilities {
+        build: shojiku_authoring::capabilities(),
+        effective: args.limits.values().collect(),
+    };
+    tool_result(vec![text_part(json_text(&info))], false)
 }
 
 /// A text content part.

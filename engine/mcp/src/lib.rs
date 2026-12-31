@@ -18,6 +18,7 @@ mod examples;
 #[doc(hidden)]
 pub mod fuzz;
 mod instructions;
+mod limits;
 mod reference;
 mod resources;
 mod rpc;
@@ -29,9 +30,11 @@ mod test_support;
 #[cfg(test)]
 mod tests;
 
+pub use limits::{HostLimits, ServerLimits};
 pub use server::serve;
 
-/// `shojiku-mcp` server flags: the pack search dirs, mirroring the CLI's.
+/// `shojiku-mcp` server flags: the pack search dirs, mirroring the CLI's, and
+/// the limits every call is held to.
 /// Template/definitions/params arrive per tool call as paths.
 #[derive(Debug, Parser)]
 #[command(
@@ -48,6 +51,8 @@ pub struct ServerArgs {
     /// $SHOJIKU_LOCALE_DIR then ./packs/locale.
     #[arg(long)]
     pub locale_dir: Vec<PathBuf>,
+    #[command(flatten)]
+    pub limits: HostLimits,
 }
 
 /// Server failure. Only transport-level I/O aborts the loop; protocol and

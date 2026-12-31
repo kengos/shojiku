@@ -60,7 +60,7 @@ fn date_sample(catalog: &Value) -> String {
 
 /// The tool's own descriptor, found by NAME the way a client finds it.
 fn descriptor() -> Value {
-    crate::tools::schema::descriptors()
+    crate::tools::schema::descriptors(&crate::ServerLimits::default())
         .as_array()
         .expect("descriptors")
         .iter()

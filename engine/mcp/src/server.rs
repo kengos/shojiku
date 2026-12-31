@@ -23,11 +23,13 @@ pub fn serve<R: BufRead, W: Write>(
     writer: &mut W,
 ) -> Result<(), McpError> {
     loop {
-        match read_frame(reader)? {
+        match read_frame(reader, args.limits.server.max_line_bytes())? {
             Frame::Eof => return Ok(()),
             Frame::Oversized => {
-                let message = "request line exceeds the 1 MiB cap";
-                write_frame(writer, &error_response(Value::Null, PARSE_ERROR, message))?;
+                let limits = &args.limits.server;
+                let (cap, setting) = (limits.max_line_bytes(), limits.raises_line());
+                let message = format!("request line exceeds the {cap}-byte cap{setting}");
+                write_frame(writer, &error_response(Value::Null, PARSE_ERROR, &message))?;
             }
             Frame::Line(line) => {
                 if line.trim().is_empty() {
@@ -80,7 +82,7 @@ fn dispatch(args: &ServerArgs, method: &str, params: &Value) -> Option<Result<Va
     match method {
         "initialize" => Some(Ok(initialize_result(params))),
         "ping" => Some(Ok(json!({}))),
-        "tools/list" => Some(Ok(tools::list())),
+        "tools/list" => Some(Ok(tools::list(&args.limits.server))),
         "tools/call" => Some(tools::call(args, params).map_err(RpcError::from)),
         "resources/list" => Some(Ok(resources::list())),
         "resources/read" => Some(resources::read(params)),

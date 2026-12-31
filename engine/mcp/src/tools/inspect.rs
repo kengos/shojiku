@@ -11,7 +11,7 @@ use shojiku_authoring::inspect_json;
 
 /// Runs `inspect_layout` over the path arguments.
 pub(crate) fn run(server: &ServerArgs, arguments: &Value) -> ToolOutcome {
-    let call = CallArgs::parse(arguments)?;
+    let call = CallArgs::parse(arguments, &server.limits.server)?;
     Ok(match run_inner(server, &call) {
         Ok(result) => result,
         Err(failure) => failure_result(failure),

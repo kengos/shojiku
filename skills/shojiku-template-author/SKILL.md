@@ -378,7 +378,7 @@ migrator/debugger skills reference this section, they never restate it.
   | `validate` | `templatePath` | `definitionsPath`, `paramsPath` | diagnostics JSON `{items:[…]}` |
   | `render_preview` | `templatePath`, `paramsPath` | `definitionsPath`, `lang`, `scale` (default 2.0), `page` (1-based), the asset knobs | one PNG per page, then diagnostics JSON |
   | `inspect_layout` | `templatePath`, `paramsPath` | `definitionsPath`, `lang`, the asset knobs | inspect envelope (engine info + layout tree + path-addressed boxes + margins), then diagnostics JSON |
-  | `capabilities` | — | — | engine version + capability-key list + the limits a host can set |
+  | `capabilities` | — | — | engine version + capability-key list + the limits a host can set + `effective`, their values on this server |
   | `format_catalog` | — | `templatePath` (or inline `template`), `lang`, `probes` (`[{fieldType, pattern}]`, ≤16) | the pickable spellings per field type with a rendered sample of each, then diagnostics JSON |
   | `list_examples` | — | — | the bundled catalog: each entry's `shojiku://example/...` URI, title, what it exercises, file names, size |
   | `get_example` | `uri` | — | that entry's source files together, one embedded `resource` part per file (append `/<file>` to the URI for one file) |
@@ -408,9 +408,9 @@ migrator/debugger skills reference this section, they never restate it.
   `template` / `params` carrying the source TEXT — for a client that
   shares no filesystem with the server. Pass one spelling per source
   (both is an invalid-params error) and keep an inline payload under
-  512 KiB; prefer the path form when you have files, since an inline
-  template resolves no bundled image `src:` unless the call also passes
-  `assetsDir`. The **asset knobs** (`render_preview` / `inspect_layout`)
+  512 KiB (`maxInlineBytes` in `effective` has this server's number); prefer
+  the path form when you have files, since an inline template resolves no
+  bundled image `src:` unless the call also passes `assetsDir`. The **asset knobs** (`render_preview` / `inspect_layout`)
   mirror the CLI's asset flags: `assetsDir` (bundled-asset root),
   `assetMode` (`open` | `bundled-only`), `allowDynamicImage` /
   `denyDynamicImage` (item-id arrays, ≤256 entries).
@@ -452,8 +452,9 @@ migrator/debugger skills reference this section, they never restate it.
   from a wrong binding or size. When the document is meant to be that large,
   each command above takes a flag for the limit (`--max-pages=1000`, or
   `--limit maxPages=1000`); tell the user which one you raised, because the
-  program that renders the document later needs it too. The keys and their
-  largest values: `docs/engine/limits.md`.
+  program that renders the document later needs it too. Over MCP you cannot
+  raise one: ask the user to start `shojiku-mcp` with the flag. The keys and
+  their largest values: `docs/engine/limits.md`.
 
 Both transports **bundle diagnostics into every response** — there is no
 separate "get errors" call. A `render_preview`/`preview` that emits

@@ -37,7 +37,7 @@ use shojiku_diagnostics::Diagnostics;
 /// the answer is the locale's own vocabulary, which is what an author who has
 /// not written a document yet needs.
 pub(crate) fn run(server: &ServerArgs, arguments: &Value) -> ToolOutcome {
-    let template = opt_source(arguments, "template")?;
+    let template = opt_source(arguments, "template", &server.limits.server)?;
     let lang = opt_string(arguments, "lang")?;
     let probes = parse_probes(arguments)?;
     Ok(
@@ -56,7 +56,7 @@ fn run_inner(
     lang: Option<&str>,
     probes: &[PatternProbe],
 ) -> Result<Value, ToolFailure> {
-    let (template, diagnostics) = read_template(template, &InputLimits::default())?;
+    let (template, diagnostics) = read_template(template, &server.limits.engine.input)?;
     let locale = resolve_locale_id(
         lang,
         template.as_ref().and_then(|t| t.defaults.locale.as_deref()),

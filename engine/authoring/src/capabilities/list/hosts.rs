@@ -69,6 +69,11 @@ pub(super) const KEYS: &[&str] = &[
     // checkout, so absent this key the reference is unreachable to it and
     // the syntax has to be inferred from the examples and `validate`.
     "mcp.reference",
+    // The limits of the MCP server as flags given when it starts
+    // (`shojiku-mcp --max-pages=1000`): the engine's, and `maxInlineBytes` and
+    // `maxLineBytes`, the server's own. The `capabilities` tool then answers
+    // `effective`, the value of each one. No tool argument sets a limit.
+    "mcp.limits",
     // The browser/Workers WASM bindings (`shojiku-wasm`): the same authoring
     // ops (validate / render / inspect / capabilities) wrapped for JS, with
     // bytes-first injected fonts/assets/locale packs and a three-part render

@@ -43,7 +43,7 @@ always riding along; `assets?` = the `assetsDir` / `assetMode` /
   -> inspect envelope (engine info / layout tree / boxes / margins)
   + diagnostics`
 - `capabilities() -> engine version + capability keys + builtin locales +
-  the limits a host can set`
+  the limits a host can set + effective, the values this server runs under`
 - `format_catalog(template?, lang?, probes?) -> the pickable display
   variants per field type with an engine-rendered sample of each, plus one
   result per probed pattern + diagnostics`. Every argument is optional —
@@ -61,6 +61,17 @@ always riding along; `assets?` = the `assetsDir` / `assetMode` /
   fragment` (two embedded `resource` parts, the schema as compact JSON) — or
   the matching catalog node(s), for a `<page>#<key>` URI; an item page
   (`image`, `qr_code`, …) also answers for its own item type's keys
+
+## Limits are the server's, never a call's
+
+The limits (every `Limits` key of the engine, and the server's own
+`maxInlineBytes` and `maxLineBytes`) are flags of `shojiku-mcp`, read once when
+it starts (decided). The client that calls the tools is what they guard against,
+so no tool takes one, and a new tool that reads a source takes them from
+`ServerArgs`. A wrong flag stops the server from starting: a server that ran
+under other limits than it was told would be found out only by a document. The
+`capabilities` tool answers the values as `effective`, so that an agent can
+choose the path form or a smaller document before a refusal tells it to.
 
 ## The read surface (`instructions` + resources)
 

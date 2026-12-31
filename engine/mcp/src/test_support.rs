@@ -2,7 +2,7 @@
 //! example, the repo pack dirs, temp source files, and a one-shot
 //! tool-call helper.
 
-use crate::ServerArgs;
+use crate::{HostLimits, ServerArgs};
 use serde_json::{Value, json};
 use std::path::PathBuf;
 
@@ -28,6 +28,7 @@ pub(crate) fn server_args() -> ServerArgs {
     ServerArgs {
         font_dir: vec![font_dir()],
         locale_dir: vec![locale_dir()],
+        limits: HostLimits::default(),
     }
 }
 
