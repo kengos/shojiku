@@ -728,7 +728,7 @@ presence is not a text binding.
   reading them, and `canvas/manipulate` already refuses to drag an anchored
   ellipse for that reason. Only the coordinates the document carries are
   dropped: removing an absent key refuses the whole batch. `anchorHidesCoords`
-  is what `BoxSection` consults to withhold the two coordinate fields, and it
+  is what `OwnPlacement` consults to withhold the two coordinate fields, and it
   is deliberately NOT capability-gated — `EllipseItem` is
   `deny_unknown_fields`, so an engine that does not know `anchor:` REJECTS the
   document rather than ignoring the key. The capability (`ellipse.anchor`)
@@ -757,6 +757,10 @@ presence is not a text binding.
   only for the item it was picked on — an undo, a re-pick, or selecting another
   item forgets it (reset during render on a path change), so coming back does
   not bring it back.
+- `panel/OwnPlacement.tsx` — the item's own placement at the top of the placement
+  tab: heading with its `?`, the auto⇄fixed segment or the caption, the ellipse's
+  anchor, `BoxAxisGrid`. `BoxSection` composes it with the parent's card, the
+  sections below and the item's child layout.
 - `panel/BoxAxisGrid.tsx` — the four box fields and which of them the placement
   kind makes read-only, split out of `BoxSection.tsx` when the anchor control
   pushed it past the per-file budget. Carries the `noCoords` case (withhold x
@@ -1332,7 +1336,7 @@ presence is not a text binding.
   shared with `sizeLimits`); a relative one gets the `stepper.relativeUnit` hint.
 - `panel/SpacingSection.tsx` — the placement tab's **Spacing** (padding on
   the types `styleSurfaces.paddingOffered` names, margin) section, gated on
-  `box.padding`/`box.margin`; `BoxSection` mounts it, and the next, in both its arms.
+  `box.padding`/`box.margin`; `BoxSection` mounts it, and the next.
 - `panel/SizeLimitsSection.tsx` — its **Size limits** section (`sizeLimits.ts`: four
   non-negative lengths, empty clears, ▲▼ by the canvas grid; a flow-body table
   gets width bounds only), gated on `box.minmax`.
@@ -1473,7 +1477,7 @@ presence is not a text binding.
   same `Binding` and whose content resolves through the same
   `resolve_content`)), `StyleSection.tsx` (a router: a table to
   `TableDecorationSections`, anything else to `StyleSections`),
-  `BoxSection.tsx` (+`boxFields.tsx`, whose axis writes are `boxOps.ts`,
+  `BoxSection.tsx` (+`OwnPlacement.tsx`, +`boxFields.tsx`, whose axis writes are `boxOps.ts`,
   +`CharGridSection.tsx`,
   +`SpacingSection.tsx`, +`SizeLimitsSection.tsx`), or a type's own
   placement editor (`LinePointsEditor`, `RepeatSection`); shared prop contract in
