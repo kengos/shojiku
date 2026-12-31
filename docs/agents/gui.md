@@ -334,13 +334,16 @@ definitions
   letter spacing are read there as well, and so are the limits of the editors made
   for one item type: how many ruby entries, fragments, row conditions, grid
   cells and lines they take, and how long a column's width, a row's height or a
-  repeat grid's gap may be. A text that names such a limit shows the same
+  repeat grid's gap may be; and those of the fields of a `box` made by hand, its
+  place, size, padding, margin, gaps, tracks, spans and ratio, with the capabilities
+  they need (the switch between a row and a stack, and the counts and the gaps of a
+  grid, are offered without asking). A text that names such a limit shows the same
   number. An entry outside the range, or one that is no value for the key, is not
-  written, and the field shows the document's value again; only a negative gap
-  that an editor made by hand takes (between the cells of a repeat grid or the
-  children of a container) is written, as 0. The placeholders of corner radius, of a
-  box's `x` and `y`, and of a stack's height shares are written by hand,
-  because the catalog states no value for them. How far one press of a step
+  written, and the field shows the document's value again; only a negative gap that
+  an editor made by hand takes (between the cells of a repeat grid or the children of
+  a container) is written, as 0. The placeholders of corner radius, of a box's `x`
+  and `y`, and of a stack's height shares are written by hand, because the catalog
+  states no value for them. How far one press of a step
   button moves a number stays in the Designer: it is a matter of editing
   comfort, and the engine takes any number in the range (whole numbers only
   for a count, such as a grid's columns).
@@ -403,7 +406,12 @@ definitions
   next row's where the row went away with its value, to the disclosure's or
   the section's heading after the last row, and to a field of the same form where
   that heading went away too. An object goes with its last key, but for the `box` of
-  a rectangle, which the engine refuses without one. A key asks for the capability of
+  a rectangle, which the engine refuses without one, whether a row or a field made by
+  hand removes it. What a field made by hand cannot edit where the item is (a top or
+  bottom margin of a table directly in a flowing body; the place, size, spacing and
+  size limits of a table without `table.box`, and its span in a grid; a padding,
+  margin, span, gap, alignment or ratio the engine lacks) shows its value and
+  ×, as a row does. A key asks for the capability of
   its object, too, such as that of a table's `box`. A closed section says what its
   rows set, a value that does nothing there included.
   An unset row shows what the surface can say: nothing on a named style, which is a

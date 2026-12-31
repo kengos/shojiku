@@ -67,9 +67,11 @@ mechanism); capability gates are "undefined = show"
   hostile value), `trackFormOp` (count ↔ list ↔ absent; a count becomes equal
   `1fr` columns or `auto` rows), `trackKindOps`/`trackValueOps` (ONE entry
   replaced in place by removeItem+insertItem — never a whole-list rewrite;
-  ingress: an fr weight in [0, `MAX_FLEX_GROW`], a fixed length non-negative
-  and ≤ `MAX_TRACK_PT` when absolute, a relative `%`/`em`/`rem` passed
-  through), `trackListResizeOps`, `trackCount`, `shownCounts` (the column and
+  ingress, `trackEntry`: a fixed length in the range and units of the catalog's
+  `GridTrack`, an fr weight held to its lower end alone), `trackListResizeOps`,
+  `mostTracks(axis, form)` (the most tracks the catalog states for a count or for a
+  list), `trackSupport` (whether the engine has `fr` and `auto`), `trackCount`,
+  `columnCount`, `shownCounts` (the column and
   row counts the panel shows for a number of cells).
 
 The container-layout model is a READ/WRITE pair; the write side depends on
@@ -90,13 +92,13 @@ the read side, never the reverse.
   depends on whether it can measure the child), `inBasisPopulation` (the flex
   items without a `w` — the children the split-by-ratio checkbox reads and
   writes), `parentContainerOf`
-  (direct parent only), `containerKindLabel` and `MAX_GRID_TRACKS`.
+  (direct parent only) and `containerKindLabel`.
 - `panel/layoutOps.ts` — what a control AUTHORS, one key at a time: the
   value-parsing `gapOp`/`gapStepOp` (one ingress rule for `gap` and a grid's
   `columnGap`/`rowGap`, `GapKey`)/`ratioOp` (each refuses (null) rather than
   authoring what the engine would warn on or discard) beside
   `directionOp`/`alignItemsOp`/`justifyContentOp`/`addSlotOp`, which always
-  author (a picked value, an always-valid append); the ingress caps `MAX_FLEX_GROW`/`MAX_GAP_PT`.
+  author (a picked value, an always-valid append). The ranges are the catalog's.
 - `panel/flexParticipants.ts` — which children the engine lays out by flex/grid
   (`isFlexItem`: a `FLEX_ITEM_TYPES` type with no `x`/`y` — never a `line`,
   `page_number`, `page_break` or repeat, several of which have no `box` on the
@@ -112,8 +114,7 @@ the read side, never the reverse.
   `trackList` (`grid.fr` + `grid.auto`), else an equal column COUNT, which does
   not; a stack becomes a one-column grid and its horizontal alignment does not
   carry over; a grid going back drops the grid-only keys and the children's
-  spans and carries the main-axis per-axis gap into `gap`; a span on a `rect`
-  whose box would empty stays, since the pruned box would not parse) and
+  spans and carries the main-axis per-axis gap into `gap`) and
   `basisOps` (the split-by-ratio toggle over the flex items without a `w`:
   `flexBasis: 0` plus a weight of 1 where none is authored, because the engine
   weighs an unset grow on a zero basis as 0). Both refuse (`null`) over
@@ -121,12 +122,14 @@ the read side, never the reverse.
 
 The child-layout surface is a shell + one module per control cluster.
 
-- `panel/LayoutSection.tsx` — the shell: the arrangement (`ModeSegment.tsx`, a `Segmented`:
-  row / stack / grid, every mode; an option disabled with its reason as the
+- `panel/LayoutSection.tsx` — the shell: the arrangement (`ModeSegment.tsx`, a
+  `Segmented`: row / stack / grid, every mode; an option disabled with its reason as the
   tip when the engine lacks `box.grid` or the batch is refused), then a row's
   or a stack's gap stepper or a grid's `GridSection`, the per-mode clusters,
   and the add-slot only a NON-grid container shows. Takes the host
-  `capabilities` (absent = the bundled engine).
+  `capabilities` (absent = the bundled engine): the gap, the distribution and the
+  alignment ask for `box.flex`, the ratios for `box.flexGrow`; what is set of those
+  the engine lacks shows its value and × (`UntakenFlow.tsx`).
 - `panel/GridSection.tsx` — the grid half: count steppers, column widths and
   row heights (`GridTrackEditor` per axis, over `readTracks` of the layout
   view's `box`; an absent `columns` reads as one column, a hostile one gets no
@@ -144,10 +147,10 @@ The child-layout surface is a shell + one module per control cluster.
   as placeholder and step base, else the engine's own gap from the key catalog) and the fill-order `Segmented`
   (`gridFillOrderOp`: `column` writes `box.direction`, `row` removes it).
 - `panel/GridSpanFields.tsx` — a grid child's `columnSpan`/`rowSpan` steppers
-  (`spanOp`: clamped to the column count / 64 FIRST, then 1 removes the key and
+  (`spanOp`: clamped to the column count / the most the catalog states FIRST, then 1 removes the key and
   an unchanged value authors nothing; `spanStepOp`: one ▲▼ click through it,
-  offered while `spanSteppable`), hosted under the parent card by `GridSpanSection` only for a flex item in a grid parent
-  behind `grid.span`.
+  offered while `spanSteppable`), hosted under the parent card by `GridSpanSection` only for a flex item in a grid parent.
+  Without `grid.span`, or `table.box` for a table, a set span is in `NoEffectValues`.
 - `panel/JustifySelect.tsx` — the distribution dropdown (`justifyContent`):
   a row and a stack always, a grid only over a column-track LIST
   (`offersJustify`); the first three choices named for the main axis; an
@@ -159,7 +162,8 @@ The child-layout surface is a shell + one module per control cluster.
   a typed shrink the confirm then CANCELS — all reseed the stepper, because the
   blur reseeds unconditionally. It used to carry a partial `seed` nonce of its
   own that bumped only on the confirm path; that was the precedent the shared
-  mechanism generalized, and it is gone.
+  mechanism generalized, and it is gone. A ▲ or ▼ whose plan does nothing (at one
+  track, at the most, or past it with rows the document already has) is off.
 - `panel/AlignRow.tsx` — the alignment icon row, its words and glyphs
   following the CROSS axis (`alignChoices`: vertical for a row and a grid,
   horizontal for a stack; `baseline` in a row only, behind
@@ -759,13 +763,26 @@ presence is not a text binding.
   not bring it back.
 - `panel/OwnPlacement.tsx` — the item's own placement at the top of the placement
   tab: heading with its `?`, the auto⇄fixed segment or the caption, the ellipse's
-  anchor, `BoxAxisGrid`. `BoxSection` composes it with the parent's card, the
+  anchor, `BoxAxisGrid`; on an engine that takes no `box` on the item (a table
+  without `table.box`), `NoEffectValues` or one line in their place. `BoxSection` composes it with the parent's card, the
   sections below and the item's child layout.
 - `panel/BoxAxisGrid.tsx` — the four box fields and which of them the placement
   kind makes read-only, split out of `BoxSection.tsx` when the anchor control
   pushed it past the per-file budget. Carries the `noCoords` case (withhold x
   and y entirely — an anchored ellipse's position is not its box) and the
   `flat` case (authored-only, no resolved seeding).
+
+- `panel/boxTarget.ts` (pure) — the boxes as the rows and the fields made by hand
+  address them (`BoxTarget`, a `KeyTarget`): `boxTarget(path, type)` with
+  `itemKeyFacts` of the key: it stays, empty, on a type that is none without it, and
+  its keys ask for the capability of the `box` too; `boxTargetAt(read, path)` for an
+  item whose type is in the document or a frame; `regionTarget(path)`, the body's.
+  `takesBox` / `takesBoxKey` ask the capabilities. Every removal of a key of a `box`
+  made by hand goes through `removeBoxKeyOp`.
+- `panel/noEffectValues.ts` (pure) + `panel/NoEffectValues.tsx` — the values of a
+  `box` that have no field where the item stands: `noEffectKeys` (a key the engine
+  lacks, those of the child layout included, or a padding with nothing to inset) and
+  `noEffectSides` (the sides a table directly in a flowing body does not use), one `NoEffectRow` each with its ×.
 
 ## Panel model + field widgets
 
@@ -1161,7 +1178,7 @@ presence is not a text binding.
   container cell), then the ordinary path-generic fields pointed at the
   frame — `EdgeFields` (padding, `FRAME_PADDING_RULES`) and `FrameStyleFields` —
   and the jump back to the owner.
-  The padding is capability-gated; the frame's NAME
+  The padding is capability-gated (a set one is then in `NoEffectValues`); the frame's NAME
   (`ItemIdField`, first) is not — the engine reads a frame's `id` everywhere.
   A repeat cell or a card then gets `FrameLayoutSection.tsx`: its size
   (`BoxAxisField` w/h with an "Auto" placeholder and an always-visible line
@@ -1210,7 +1227,7 @@ presence is not a text binding.
   that the fields follow.
 - `panel/engineSupport.ts` (pure) — `supports(capabilities, needs)`: whether
   the engine declares every capability in a list that designer-core's
-  `styleKeyNeeds` / `surfaceNeeds` / `valueNeeds` read from the key catalog, and
+  `styleKeyNeeds` / `surfaceNeeds` / `keyNeeds` / `valueNeeds` read from the key catalog, and
   `offeredValues(capabilities, choice)`: the values of a named choice that the
   engine takes, which the pickers below are made from. A
   gate on one whole control still names its capability itself
@@ -1321,33 +1338,33 @@ presence is not a text binding.
   `box.margin` as an all-sides number plus four verbatim sides (`readEdge` →
   none/uniform/perSide/other), and what a field authors: a leaf op on one side
   of a map (siblings byte-exact), a ONE-batch `putValue` expanding the
-  all-sides number into a map, the all-sides number over any form; empty clears
-  a side, the last side clears the key. `EdgeRules` carries the two
-  differences: a margin may be negative, and `auto` only on the sides
-  `edgeRules.ts` offers — `autoSides(placement)`: flow body left/right, an
-  unpinned container child every side, else none; `horizontalOnly`: a
+  all-sides number into a map of the sides the engine uses there, the all-sides
+  number over any form; empty clears a side, the last side clears the key. The
+  ranges and the units of the number and of a side are the catalog's
+  (`uniformBounds`, `sideBounds`, `sideUnits`). `EdgeRules` carries what the place
+  decides: the sides the engine uses, and `auto` only on the sides `edgeRules.ts`
+  offers, on an engine with `margin.auto` — `autoSides(placement)`: flow body
+  left/right, an unpinned container child every side, else none; `horizontalOnly`: a
   flow-body table uses left/right only.
 - `panel/EdgeFields.tsx` — the editor: an all-sides stepper (withheld for a
   flow-body table) and a 2×2 of sides; an `auto`-capable side is a
   `NumericComboField` with an **Auto** row, an authored `auto` the placement
-  cannot use is shown with a line NAMING the side(s) that count as 0 (one may
-  be a side not shown, a flow table's top). Sides step in their
-  own absolute unit (`edgeModel.steppedEdge` over `canvas/lengths.stepLength`);
+  cannot use is shown with a line NAMING the side(s) that count as 0. Sides step in their
+  own absolute unit, in the range (`edgeModel.steppedEdge` over `boundedStart` and
+  `canvas/lengths.stepLength`);
   a relative one gets the `stepper.relativeUnit` hint.
 - `panel/SpacingSection.tsx` — the placement tab's **Spacing** (padding on
   the types `styleSurfaces.paddingOffered` names, margin) section, gated on
-  `box.padding`/`box.margin`; `BoxSection` mounts it, and the next.
+  `box.padding`/`box.margin`. What is set and has no field ends it (`NoEffectValues`),
+  so it is there while either is offered or set; `BoxSection` mounts it, and the next.
 - `panel/SizeLimitsSection.tsx` — its **Size limits** section: the rows of the four
   limits of the `box` (`SectionKeyRows`), ▲▼ by the canvas grid. It is there while
   one of them has a row, so on an engine without `box.minmax` only for the ones that
   are set.
-- `panel/boxKeyRows.ts` (pure) — which rows of the `box` stand where: `boxTarget(path,
-  type)`, the box as the rows edit it, with `itemKeyFacts` of the key: it stays, empty,
-  on a type that is none without it, and its keys ask for the capability of the `box`
-  too (a table's `table.box`); and `sizeLimitRows(target, horizontalOnly)`, which
-  does not offer the two heights to a flow-body table. The keys the engine has added
-  since are in neither: `BoxSection` draws them last, in `KeyRows` with a title of
-  its own.
+- `panel/boxKeyRows.ts` (pure) — which rows of the `box` stand where:
+  `sizeLimitRows(target, horizontalOnly)` does not offer the two heights to a
+  flow-body table. The keys the engine has added since are not in it: `BoxSection`
+  draws them last, in `KeyRows` with a title of its own.
 - `panel/closedSummary.ts` (pure) — what a section with rows says while closed:
   `unlessUnshown`, the summary, or, where a row cannot show its value (`hasUnshown`),
   the row's own words for that; and `settingsSummary`, for a section that holds
@@ -1378,9 +1395,9 @@ presence is not a text binding.
   a flowing body). `'tooMany'` over `MAX_BATCH_OPS`, `null` without fresh
   geometry.
 - `panel/bodyFlow.ts` (pure) — `toFlowOps`, the way back: the keys
-  only an absolute body has removed (`leftBehindOps`), stable top-to-bottom reorder by y then x via `moveItem`, each `y` dropped unless
-  it would empty a required box, each line rebased to its top endpoint, and
-  a region from `bodyRegion.topRegion` so the topmost child keeps its `y`
+  only an absolute body has removed (`leftBehindOps`), stable top-to-bottom reorder
+  by y then x via `moveItem`, each `y` dropped, each line rebased to its top
+  endpoint, and a region from `bodyRegion.topRegion` so the topmost child keeps its `y`
   instead of landing under a header band. `'tooMany'` over the cap.
 - `panel/bodyLines.ts` (pure) — a `line` in the switch: its `from`/`to` are
   cursor-relative in a flow and margin-relative in an absolute body, so the
@@ -2745,6 +2762,8 @@ the page (live).
   `panel/itemRows.test.tsx` (the settings of a repeat, the cards' `gap`, the four
   of manuscript paper and the two ruby sizes), `panel/boxKeyRows.test.tsx` (the size
   limits of every item type and in every place, and a `shade` added to the `box`),
+  `panel/boxFields.test.tsx` (the fields of a `box` made by hand: the ranges, the last
+  key of a rectangle's `box`, the capabilities),
   `panel/documentRows.test.tsx` (a band,
   the body and the page, with a `shade` added to each) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
   `visuallyHidden`, and the `row.minHeight` of fixed rows).

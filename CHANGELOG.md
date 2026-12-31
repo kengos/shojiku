@@ -1110,9 +1110,27 @@ platform binaries.
   the step would go below 0 (type 0). A setting the engine adds to the `box` of
   an item gets a row in "More layout settings", below the other settings of the
   "Layout" tab.
-- **Clearing the only size limit of a rectangle in the Designer leaves an empty
-  `box`.** The `box` used to be removed too, and the engine refuses a rectangle
-  without one.
+- **The fields of the "Layout" tab in the Designer take only what the engine can
+  read.** `abc` in the place or the size of an item used to be written, and the
+  engine then refused the document. A length over 1,000,000 pt, which the engine
+  ignores, is refused there and in the padding and the margin. A length is a plain
+  number with its unit right after it, such as `12mm`; `12 mm` is refused, as in the
+  other length fields. A gap and a fixed column or row of a grid can now be over
+  10,000 pt, and a ratio or a share over 1,000. ▲ is off at the most columns and
+  rows a grid can have, and no longer removes rows from a grid that has more than 64.
+- **A layout setting the Designer cannot edit where the item is can be seen and
+  removed.** That is a top or bottom padding or margin of a table placed directly in
+  a flowing body, a padding of a rectangle, an ellipse or a check mark, and a
+  padding, a margin, a span, a gap, an alignment or a ratio that the connected engine
+  does not have. On an engine that takes no `box` on a table, the place, the size and
+  the spacing of a table are not offered. An edit of one side of a padding or a margin
+  of a table placed directly in a flowing body no longer writes the top and the
+  bottom, which do nothing there.
+- **Clearing the last layout setting of a rectangle in the Designer leaves an empty
+  `box`,** whichever field, button or move does it. The `box` used to be removed too,
+  and the engine refuses a rectangle without one. The switch of a grid to a row or a
+  stack, and of the body to flowing, removes the span or the Y of such a rectangle,
+  which it used to leave in the file.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

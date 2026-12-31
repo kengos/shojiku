@@ -274,9 +274,11 @@ files and `e2e/` excluded, with NO waiver list.
     (`maxItems` / `maxLength` / `maxProperties`; for `OptBox.columns`, its list
     form's) and `maxCells(shape)` (`x-shojiku-max-cells`: the two keys whose
     product is held, and its maximum). What is inside a list or a map is not
-    read. An unknown shape or key has no limit, never a throw.
+    read by key; `shapeBounds(shape)` is the range of a shape that is one value,
+    such as an entry of a list (`GridTrack`). An unknown shape or key has no limit, never a throw.
   - `units.ts` — `keyUnits(shape, key)`: the units a length at a key can be
-    written in (`x-shojiku-units`), empty where it takes none.
+    written in (`x-shojiku-units`), empty where it takes none; `shapeUnits(shape)`
+    for a shape that is one value.
   - `initials.ts` — what an unset key means, for the same shapes:
     `keyInitial(shape, key)`; plus `surfaceInitial(surface, key)` (the value a style key starts at on any
     `StyleSurface`; internal to `catalog/`),
@@ -290,7 +292,8 @@ files and `e2e/` excluded, with NO waiver list.
     `surfaceNeeds(surface, key)` (`x-shojiku-style-capabilities`: what an item
     type, a text with spans or a span needs beyond the key's own),
     `styleKeyNeeds(surface, key)` (the key's own `x-shojiku-capability`, then
-    those) and `valueNeeds(choice, value)` (`x-shojiku-value-capabilities` of a
+    those), `keyNeeds(shape, key)` (the same keyword on a key of any other shape) and
+    `valueNeeds(choice, value)` (`x-shojiku-value-capabilities` of a
     `$defs` choice). Empty for an unknown name. They do not say whether the
     surface takes the key (`itemTakesStyle`), and do not look at an engine: the
     designer's `panel/engineSupport.ts` compares them with its capability list.
