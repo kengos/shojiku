@@ -22,25 +22,48 @@ const field = (spec: CatalogField['spec']): CatalogField => ({
 describe('valueWords', () => {
   const POINTS = { kind: 'number', bounds: {}, unit: 'pt' } as const;
   const DECORATION = { kind: 'composite', name: 'TextDecoration' } as const;
+  const COMBINED = { kind: 'composite', name: 'TextCombineUpright' } as const;
   const LENGTH = { kind: 'length', bounds: {}, units: ['mm'] } as const;
 
   it.each([
     [LENGTH, '3', '3pt'],
+    [LENGTH, 3, '3pt'],
     [LENGTH, '4mm', '4mm'],
+    [LENGTH, '2em', '2em'],
+    // A value the field does not hold is as it is written, without a unit.
+    [{ kind: 'length', bounds: { minimum: 0 }, units: ['mm'] }, -5, '-5'],
+    [LENGTH, '04', '04'],
+    [POINTS, '4mm', '4mm'],
     [POINTS, '3', '3pt'],
     [{ kind: 'sides', scalar: POINTS }, '3', '3pt'],
     [{ kind: 'number', bounds: {} }, '3', '3'],
     [{ kind: 'text' }, '3', '3'],
     [{ kind: 'percent' }, '0.5', '50%'],
+    [{ kind: 'percent' }, 0, '0%'],
+    [{ kind: 'percent' }, 0.3335, '33.4%'],
+    [{ kind: 'percent' }, 1, '100%'],
+    [{ kind: 'percent' }, 1.1, '1.1'],
+    [{ kind: 'percent' }, -1, '-1'],
+    [{ kind: 'percent' }, 1e-7, '1e-7'],
+    [{ kind: 'percent' }, '40%', '40%'],
+    [{ kind: 'percent' }, 'half', 'half'],
     [{ kind: 'percent' }, '4', '4'],
     [DECORATION, 'underline', 'flow.underline'],
     [DECORATION, 'line_through', 'flow.lineThrough'],
     [DECORATION, 'line_through underline', 'flow.underlinepanel.tableSection.sepflow.lineThrough'],
     [DECORATION, 'none', 'panel.tableSection.none'],
     [DECORATION, 'overline', 'overline'],
+    [DECORATION, ' none ', ' none '],
+    [COMBINED, { digits: 2 }, 'digits2'],
+    [COMBINED, { digits: 2, all: true }, ''],
     [{ kind: 'composite', name: 'ImageFit' }, 'none', 'none'],
+    [{ kind: 'boolean' }, true, 'panel.schema.on'],
+    [{ kind: 'boolean' }, false, 'panel.schema.off'],
     [POINTS, true, 'panel.schema.on'],
     [POINTS, false, 'panel.schema.off'],
+    [{ kind: 'opaque' }, true, 'panel.schema.on'],
+    [{ kind: 'opaque' }, 'a', 'a'],
+    [{ kind: 'opaque' }, [1], ''],
   ] as const)('gives of %j the value %j as %s', (spec, value, words) => {
     expect(valueWords(t, { shape: 'Style' }, field(spec), value)).toBe(words);
   });
@@ -83,7 +106,10 @@ describe('settingWord', () => {
       settingWord(
         (key, args) => translate(DEFAULT_CATALOG, [locale], key, locale, args),
         { shape: 'Style' },
-        { ...field({ kind: 'sides', scalar: { kind: 'text' } }), key: 'borderStyle' },
+        {
+          ...field({ kind: 'sides', scalar: { kind: 'enum', values: ['dashed'] } }),
+          key: 'borderStyle',
+        },
         value,
       );
     expect([word('dashed'), word(true), word(false)]).toEqual([dashed, on, off]);

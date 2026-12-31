@@ -8,6 +8,7 @@
 import { isRelativeLength } from '../../canvas/lengths';
 import { useI18n } from '../../i18n/context';
 import { StepperInput } from '../StepperInput';
+import { lengthText } from '../tableContentSummaries';
 import { fractionFromPercent, opacityPercent, steppedOpacity } from '../textLookOps';
 import { lengthEntry, numberEntry } from './entries';
 import { scalarText } from './fieldEdit';
@@ -110,6 +111,11 @@ export const MEASURE: Widget = {
       ? lengthEntry(text, spec.bounds, spec.units)
       : numberEntry(text, spec.bounds);
   },
+  words: (shown, field) => {
+    const spec = field.spec as SpecOf<'length' | 'number'>;
+    const text = shown as string;
+    return spec.kind === 'length' || spec.unit === 'pt' ? lengthText(text) : text;
+  },
   Control: MeasureControl,
 };
 
@@ -123,5 +129,6 @@ export const PERCENT: Widget = {
     return text === null ? null : opacityPercent(text);
   },
   encode: (shown) => fractionFromPercent(shown as string),
+  words: (shown) => `${shown}%`,
   Control: PercentControl,
 };

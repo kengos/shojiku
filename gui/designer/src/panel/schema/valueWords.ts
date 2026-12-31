@@ -1,66 +1,47 @@
 // A value of a key in the panel's words, where it is said without its control: in the
-// row of a key without effect, and in a closed section.
+// row of a key without effect, and in a closed section. The words are the widget's own
+// (`Widget.words`), so that no kind of key is listed here a second time.
 
 import type { CatalogField } from '@shojiku/designer-core';
-import { decorationOf, hasLineThrough, hasUnderline } from '../../text/spanRuns';
 import type { Translate } from '../styleLabels';
-import { joinParts, lengthText } from '../tableContentSummaries';
-import { percentWords } from '../textLookOps';
 import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
-import { choiceWordAt, labelled } from './keyWords';
-import type { SchemaContext } from './widgetTypes';
+import { labelled, switchWord } from './keyWords';
+import { editedField, shows, widgetFor } from './widgets';
+import type { SchemaContext, Shown } from './widgetTypes';
 
-/** The lines a decoration draws, or that it draws none; a spelling the engine does not
- * take as it is. */
-function decorationWords(t: Translate, value: string): string {
-  const decoration = decorationOf(value);
-  const lines = joinParts({ t }, [
-    hasUnderline(decoration) ? t('flow.underline') : '',
-    hasLineThrough(decoration) ? t('flow.lineThrough') : '',
-  ]);
-  return lines || (value === 'none' ? t('panel.tableSection.none') : value);
-}
+type WordsContext = Pick<SchemaContext, 'shape' | 'wording' | 'refs'>;
 
-/** A value in the panel's words: a switch as on or off, a length or a number of
- * points with its unit, a fraction as a percentage, a decoration by its lines, a choice
- * in its word, any other text as it is. The row of a key without effect and a closed
- * section both take their words from here. */
+/** A value in the panel's words: what its control shows, in that control's words; a
+ * value no control here shows, as it is written (a switch as on or off, and nothing
+ * for a map or a list). */
 export function valueWords(
   t: Translate,
-  context: Pick<SchemaContext, 'shape' | 'wording'>,
-  { key, spec }: CatalogField,
-  value: string | boolean,
-): string {
-  if (typeof value === 'boolean') {
-    return t(value ? 'panel.schema.on' : 'panel.schema.off');
-  }
-  const scalar = spec.kind === 'sides' ? spec.scalar : spec;
-  if (scalar.kind === 'percent') {
-    return percentWords(value);
-  }
-  if (scalar.kind === 'composite' && scalar.name === 'TextDecoration') {
-    return decorationWords(t, value);
-  }
-  return scalar.kind === 'length' || (scalar.kind === 'number' && scalar.unit === 'pt')
-    ? lengthText(value)
-    : choiceWordAt(t, context, key, value);
-}
-
-/** What a summary says of a key that is set: a choice in its word alone, any other
- * value after the key's label (`valueWords`), and the label alone for a value that is
- * no scalar. */
-export function settingWord(
-  t: Translate,
-  context: Pick<SchemaContext, 'shape' | 'wording'>,
+  context: WordsContext,
   field: CatalogField,
   value: unknown,
 ): string {
-  const said = typeof value === 'boolean' ? value : scalarText(value);
+  const edited = editedField(field);
+  const widget = widgetFor(field.spec, context.refs);
+  if (widget !== undefined && shows(widget, edited, value)) {
+    return widget.words(widget.decode(value) as Shown, edited, t, context);
+  }
+  return typeof value === 'boolean' ? switchWord(t, value) : (scalarText(value) ?? '');
+}
+
+/** What a summary says of a key that is set: a choice in its word alone, any other
+ * value after the key's label (`valueWords`), and the label alone for a value that has
+ * no words. */
+export function settingWord(
+  t: Translate,
+  context: WordsContext,
+  field: CatalogField,
+  value: unknown,
+): string {
+  const words = valueWords(t, context, field, value);
   const label = fieldLabel(t, context.shape, field.key);
-  if (said === null) {
+  if (words === '') {
     return label;
   }
-  const words = valueWords(t, context, field, said);
   return field.spec.kind === 'enum' && typeof value === 'string' ? words : labelled(label, words);
 }

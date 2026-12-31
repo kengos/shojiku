@@ -64,13 +64,6 @@ export function fractionFromPercent(entry: string): number | null | undefined {
   return Number((percent / 100).toFixed(3));
 }
 
-/** An `opacity` wire value in words: with its `%` where the field can show it, any
- * other text as it is. */
-export function percentWords(value: string): string {
-  const percent = opacityPercent(value);
-  return fractionFromPercent(percent) === Number(value) ? `${percent}%` : value;
-}
-
 /** ▲▼ step for the opacity field, in percentage points. */
 export const OPACITY_STEP = 10;
 

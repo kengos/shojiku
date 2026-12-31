@@ -100,6 +100,11 @@ export function choiceWordAt(
   return wording === undefined ? choiceWord(t, shape, key, value) : wording(t, key, value);
 }
 
+/** The word for a switch that is on or off. */
+export function switchWord(t: Translate, on: boolean): string {
+  return t(on ? 'panel.schema.on' : 'panel.schema.off');
+}
+
 /** `label` and `words` as a summary joins them. */
 export function labelled(label: string, words: string): string {
   return `${label} ${words}`;

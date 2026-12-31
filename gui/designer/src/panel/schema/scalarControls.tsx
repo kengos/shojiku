@@ -12,7 +12,7 @@ import { TextInput } from '../fields';
 import { ColorValue } from '../PanelColorRow';
 import { textEntry } from './entries';
 import { lineText } from './fieldEdit';
-import { choiceWordAt } from './keyWords';
+import { choiceWordAt, switchWord } from './keyWords';
 import { noneLabelOf } from './noneLabel';
 import type { Shown, Widget, WidgetProps } from './widgetTypes';
 
@@ -22,6 +22,9 @@ export type SpecOf<K extends FieldSpec['kind']> = Extract<FieldSpec, { kind: K }
 
 /** A typed or picked text: empty removes the key. */
 const encodeText = (shown: Shown) => textEntry(shown as string);
+
+/** The words of a value that is said as it is written. */
+const asShown = (shown: Shown) => shown as string;
 
 /** The options of a select over `offered`, the values the engine takes: the ones
  * that do something here, and the one the file has (`withAuthored`). */
@@ -120,6 +123,7 @@ export const ENUM: Widget = {
   row: 'input',
   decode: (value) => (typeof value === 'string' ? value : null),
   encode: encodeText,
+  words: (shown, field, t, context) => choiceWordAt(t, context, field.key, shown as string),
   Control: EnumControl,
 };
 /** A string of one line or a finite number, as the input shows it. */
@@ -128,6 +132,7 @@ export const TEXT: Widget = {
   placeholder: true,
   decode: lineText,
   encode: encodeText,
+  words: asShown,
   Control: TextControl,
 };
 /** Only the `#rrggbb` the chip and its label can draw (`isHexColor`). */
@@ -135,6 +140,7 @@ export const COLOR: Widget = {
   row: 'group',
   decode: (value) => (typeof value === 'string' && isHexColor(value) ? value : null),
   encode: encodeText,
+  words: asShown,
   Control: ColorControl,
 };
 export const BOOLEAN: Widget = {
@@ -142,5 +148,6 @@ export const BOOLEAN: Widget = {
   drawsUnsetAs: false,
   decode: (value) => (typeof value === 'boolean' ? value : null),
   encode: (shown) => shown,
+  words: (shown, _, t) => switchWord(t, shown as boolean),
   Control: BooleanControl,
 };

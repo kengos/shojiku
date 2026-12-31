@@ -1,14 +1,17 @@
 // What a closed section says, held against the rows it opens onto: a value with a row
 // is never left out, and is named by the row's own label and words, or by a word this
-// file lists. Every key, value and engine is tried on what the panel draws from: the
-// sections (`styleTab`, `tableClosedSections`, `closedSummary`) and one real row each.
-// The last block tries a few of them on the panel itself, so that both are what is on
-// the screen. The words are Japanese: a spelling of the file is then seen by its letters.
+// file lists; and what the field of a value holds is in it word for word, whether the
+// key has an effect or not. Every key, value and engine is tried on what the panel draws
+// from: the sections (`styleTab`, `tableClosedSections`, `closedSummary`) and one real
+// row each. The last block tries a few of them on the panel itself, so that both are what
+// is on the screen. The words are Japanese: a spelling of the file is then seen by its
+// letters.
 //
 // The style of a frame has no closed section, only a disclosure that counts its keys.
 
 import {
   type CatalogField,
+  type FieldSpec,
   type ReadFn,
   type StyleSurface,
   surfaceFields,
@@ -72,13 +75,21 @@ function rowSays(row: Element): RowSays {
   if (select !== null) {
     return { label, unshown, said: select.selectedOptions[0].textContent as string, list: true };
   }
+  const boxes = Array.from(row.querySelectorAll<HTMLInputElement>('label > input'));
+  if (boxes.length > 0) {
+    // The lines of a text: the names of the boxes that are ticked.
+    const ticked = boxes.filter(({ checked }) => checked);
+    const said = ticked.map((box) => box.parentElement?.textContent).join('・');
+    return { label, unshown, said, list: false };
+  }
   const input = row.querySelector('input');
   if (input === null) {
     const group = row.querySelector('[role="group"]') as Element;
     const text = group.textContent as string;
+    const inWords = group.querySelector('button') === null;
     // A colour is named too; the file has the code.
-    const said = /#[0-9a-f]{6}/.exec(text)?.[0] ?? text;
-    return { label, unshown, said, list: false, inWords: group.querySelector('button') === null };
+    const said = inWords ? text : (/#[0-9a-f]{6}/i.exec(text)?.[0] ?? text);
+    return { label, unshown, said, list: false, inWords };
   }
   if (input.type === 'checkbox') {
     return { label, unshown, said: input.checked ? 'オン' : 'オフ', list: false };
@@ -90,9 +101,24 @@ function rowSays(row: Element): RowSays {
 /** The words a section has of its own for a value, by key and value as JSON. */
 type ShortWords = Readonly<Record<string, Readonly<Record<string, string>>>>;
 
-const LENGTHS = { '0.5': '0.5pt', '9': '9pt', '"4mm"': '4mm', '"50%"': '50%' };
-const POINTS = { '0': '0pt', '0.5': '0.5pt', '9': '9pt' };
+const SIZES = {
+  '0.5': '0.5pt',
+  '4.5': '4.5pt',
+  '9': '9pt',
+  '1000': '1000pt',
+  '"4"': '4pt',
+};
+const POINTS = { ...SIZES, '0': '0pt' };
+const LENGTHS = {
+  ...SIZES,
+  '"4mm"': '4mm',
+  '"4.0mm"': '4.0mm',
+  '"5%"': '5%',
+  '"50%"': '50%',
+  '"2em"': '2em',
+};
 const RED = '"#ff0000"';
+const CAPITAL_RED = '"#FF0000"';
 
 const STYLE_WORDS: ShortWords = {
   fontSize: LENGTHS,
@@ -107,36 +133,92 @@ const STYLE_WORDS: ShortWords = {
     '"4mm"': '4mm',
     '"50%"': '50%',
     [RED]: '#ff0000',
+    '" a "': ' a ',
   },
-  color: { [RED]: '文字 #ff0000' },
-  backgroundColor: { [RED]: '背景 #ff0000' },
-  opacity: { '0': '0%', '0.5': '50%' },
+  color: { [RED]: '文字 #ff0000', [CAPITAL_RED]: '文字 #FF0000' },
+  backgroundColor: { [RED]: '背景 #ff0000', [CAPITAL_RED]: '背景 #FF0000' },
+  // By hand from what the field holds: a percentage of one decimal at most.
+  opacity: {
+    '0': '0%',
+    '0.005': '0.5%',
+    '0.0625': '6.3%',
+    '0.3333': '33.3%',
+    '0.5': '50%',
+    '"0.5"': '50%',
+    '0.6667': '66.7%',
+    '0.9999': '100%',
+    '1': '100%',
+  },
   textDecoration: {
     '"none"': '下線・取り消し線 なし',
     '"underline"': '下線',
     '"line_through"': '取り消し線',
     '"underline line_through"': '下線・取り消し線',
     '"line_through underline"': '下線・取り消し線',
+    '" underline "': '下線',
+    '"underline  line_through"': '下線・取り消し線',
   },
-  textCombineUpright: { '"none"': 'しない', '"all"': '全体を1字分に', '{"digits":2}': '2桁まで' },
+  textCombineUpright: {
+    '"none"': 'しない',
+    '"all"': '全体を1字分に',
+    '{"digits":2}': '2桁まで',
+    '"digits2"': '2桁まで',
+    '{"digits":0}': 'digits0',
+    '{"digits":99}': 'digits99',
+  },
 };
 const MARK_WORDS: ShortWords = {
   ...STYLE_WORDS,
   borderWidth: POINTS,
-  borderColor: { [RED]: '#ff0000' },
+  borderColor: { [RED]: '#ff0000', [CAPITAL_RED]: '#FF0000' },
 };
 const LINE_WORDS: ShortWords = {
   width: POINTS,
-  color: { [RED]: '#ff0000' },
+  color: { [RED]: '#ff0000', [CAPITAL_RED]: '#FF0000' },
   opacity: STYLE_WORDS.opacity,
 };
 
-/** Values no key was made for, and one of each kind. */
+/** Values no key was made for, and one of each kind, tried on every key. */
 const VALUES: readonly unknown[] = [
   ...['', ' ', 'abc', 'wavy', 'a\nb', '4mm', '50%', '#ff0000'],
   ...[true, false, 0, 0.5, 9, -5, 1e21],
   ...[{ top: 1 }, { digits: 2 }, [1]],
 ];
+
+const MEASURES = ['4.0mm', ' 4mm ', '04', '4', 4.5, '5%', '2em', 1000, 1000001];
+/** The values of the types that have an editor of their own, by its name. */
+const COMPOSITE_VALUES: Readonly<Record<string, readonly unknown[]>> = {
+  TextDecoration: [' underline ', 'underline  line_through', 'overline', ' none '],
+  TextCombineUpright: [{ digits: 0 }, { digits: 99 }, 'digits2', 'none', 'all'],
+  ImageFit: ['cover', ' cover ', 'Cover'],
+};
+/** More values for the keys of one kind: ones whose field holds another text than the
+ * file, ones the field cannot hold, and those on either side of that line. A kind that
+ * is added has to get its own here before this file compiles. */
+const KIND_VALUES: Readonly<Record<FieldSpec['kind'], readonly unknown[]>> = {
+  percent: [0.3333, 0.6667, 0.0625, 0.005, 0.9999, 1, 2, -0.5, '0.5', '40%', 1e-7],
+  length: MEASURES,
+  number: MEASURES,
+  color: ['#FF0000', '#f00', 'red'],
+  enum: [' center ', 'Center'],
+  boolean: ['true', 1],
+  text: [' a '],
+  ref: [' a '],
+  composite: Object.values(COMPOSITE_VALUES).flat(),
+  // Beside those of its one-value arm.
+  sides: [{ top: 1, left: 2 }],
+  map: [{ a: 1 }],
+  opaque: [['a']],
+};
+function valuesFor({ spec }: CatalogField): readonly unknown[] {
+  const oneValue = spec.kind === 'sides' ? KIND_VALUES[spec.scalar.kind] : [];
+  return [...VALUES, ...KIND_VALUES[spec.kind], ...oneValue];
+}
+
+it('has values for each type with an editor of its own', () => {
+  expect(Object.keys(COMPOSITE_VALUES).sort()).toEqual([...COMPOSITES.keys()].sort());
+});
+
 /** The keys of `surface` with the values each names: the choices of a list, and those
  * of the one list that also takes a map. */
 function keysOf(
@@ -177,21 +259,32 @@ function drawnRow({ fields, values, context }: KeyRowList): RowSays {
   return rowSays(holder.querySelector('[data-field-row]') as Element);
 }
 
+/** What the field of the one key of `list` holds, where the key has an effect: the row's
+ * own field, or the one it would have. `''` where the row or that field cannot show the
+ * value. */
+function heldBy({ fields, ...list }: KeyRowList, row: RowSays): string {
+  if (row.unshown !== undefined || !row.inWords) {
+    return row.unshown === undefined ? row.said : '';
+  }
+  const held = drawnRow({ ...list, fields: fields.map((one) => ({ ...one, editable: true })) });
+  return held.unshown === undefined ? held.said : '';
+}
+
 const readOf =
   (node: unknown): ReadFn =>
   (path) =>
     path === ITEM ? node : undefined;
 
-/** The engines a value of `field` is tried on. */
-function engines(
-  field: CatalogField,
-  all: readonly string[],
-): readonly (readonly string[] | undefined)[] {
-  return [undefined, [], ['style.border'], all.filter((key) => !field.needs.includes(key))];
-}
 const EVERY = Array.from(
   new Set(surfaceFields({ kind: 'style' }, new Set()).flatMap(({ needs }) => needs)),
 );
+/** The engines a value of `field` is tried on, by the keys each has. */
+const ENGINES: Readonly<Record<string, (field: CatalogField) => readonly string[] | undefined>> = {
+  'every key': () => undefined,
+  'no key': () => [],
+  'the border alone': () => ['style.border'],
+  'every key but the one': ({ needs }) => EVERY.filter((key) => !needs.includes(key)),
+};
 
 describe('a section of the decoration tab', () => {
   const surface = (type: string): StyleSurface =>
@@ -217,36 +310,66 @@ describe('a section of the decoration tab', () => {
     (type) => type !== 'table' && surfaceKeys(ofItem(type)).length > 0,
   );
 
-  it.each(TYPES)('of a %s says each value as its row does', (type) => {
+  type Keys = ReturnType<typeof keysOf>;
+  /** Every value of `keys` on an item of `type`, on one engine: what is said of one that
+   * its row does not say, and how many were tried. */
+  function compare(engine: string, type: string, keys: Keys, short: ShortWords) {
     const wrong: unknown[] = [];
     let tried = 0;
-    for (const { field, choices } of keysOf(surface(type))) {
-      for (const value of [...VALUES, ...choices]) {
-        for (const capabilities of engines(field, EVERY)) {
-          const { rows, sections } = tab(type, { [field.key]: value }, capabilities);
-          for (const { fields, summary } of sections) {
-            const mine = fields.filter(({ key }) => key === field.key);
-            // Not asked of `setRows`: the summary is made from what that answers.
-            if (mine.length === 0) {
-              continue;
-            }
-            tried += 1;
-            const row = drawnRow({ ...rows, fields: mine });
-            const said = expected(row, field, value, wordsOf(type));
-            if (summary !== said) {
-              wrong.push({ key: field.key, value, capabilities, summary, said });
-            }
-            // A choice of the panel, or on and off, is never as the file spells it.
-            const spelt = typeof value === 'boolean' || choices.includes(value as string);
-            if (summary !== summary.trim() || (spelt && /[a-z]/.test(summary))) {
-              wrong.push({ key: field.key, value, capabilities, summary });
-            }
+    for (const { field, choices } of keys) {
+      const capabilities = ENGINES[engine](field);
+      for (const value of [...valuesFor(field), ...choices]) {
+        const { rows, sections } = tab(type, { [field.key]: value }, capabilities);
+        for (const { fields, summary } of sections) {
+          const mine = fields.filter(({ key }) => key === field.key);
+          // Not asked of `setRows`: the summary is made from what that answers.
+          if (mine.length === 0) {
+            continue;
+          }
+          tried += 1;
+          const row = drawnRow({ ...rows, fields: mine });
+          const said = expected(row, field, value, short);
+          if (summary !== said) {
+            wrong.push({ key: field.key, value, capabilities, summary, said });
+          }
+          const held = heldBy({ ...rows, fields: mine }, row);
+          if (!summary.includes(held)) {
+            wrong.push({ key: field.key, value, capabilities, summary, held });
+          }
+          // A choice of the panel, or on and off, is never as the file spells it.
+          const spelt = typeof value === 'boolean' || choices.includes(value as string);
+          const spaced = typeof value === 'string' && value !== value.trim();
+          if ((!spaced && summary !== summary.trim()) || (spelt && /[a-z]/.test(summary))) {
+            wrong.push({ key: field.key, value, capabilities, summary });
           }
         }
       }
     }
+    return { wrong, tried };
+  }
+
+  // Each engine is a case of its own: all four in one take seconds.
+  const CASES = TYPES.flatMap((type) => Object.keys(ENGINES).map((engine) => [type, engine]));
+  it.each(CASES)('of a %s on an engine with %s says each value as its row does', (type, engine) => {
+    const { wrong, tried } = compare(engine, type, keysOf(surface(type)), wordsOf(type));
     expect(wrong).toEqual([]);
     expect(tried).toBeGreaterThan(surfaceKeys(surface(type)).length);
+  });
+
+  // The kinds that no key of a style has today.
+  it.each([
+    ['a number without a unit', { type: 'number' }],
+    ['a switch', { type: 'boolean' }],
+    ['a text', { type: 'string' }],
+    ['a name', { type: 'string', 'x-shojiku-ref': 'format' }],
+  ])('says %s the engine has added since as its row does', (_kind, node) => {
+    addCatalogKey(['LineStyle'], 'GLOW', { ...node, 'x-shojiku-capability': 'style.glow' });
+    const added = keysOf({ kind: 'lineStyle' }).filter(({ field }) => field.key === 'GLOW');
+    for (const engine of Object.keys(ENGINES)) {
+      const { wrong, tried } = compare(engine, 'line', added, {});
+      expect(wrong).toEqual([]);
+      expect(tried).toBeGreaterThanOrEqual(VALUES.length);
+    }
   });
 
   it.each(TYPES)('of a %s with nothing set says so', (type) => {
@@ -264,7 +387,16 @@ describe('a section of the decoration tab', () => {
 
 describe('a section of a table', () => {
   const WORDS: ShortWords = {
-    cellPadding: { '0': '余白 0pt', '0.5': '余白 0.5pt', '9': '余白 9pt', '1e+21': '余白 1e+21' },
+    cellPadding: {
+      '0': '余白 0pt',
+      '0.5': '余白 0.5pt',
+      '4.5': '余白 4.5pt',
+      '9': '余白 9pt',
+      '1000': '余白 1000pt',
+      '1000001': '余白 1000001pt',
+      '"4"': '余白 4pt',
+      '1e+21': '余白 1e+21',
+    },
     autoPageBreak: { true: '行を次のページに続ける' },
     repeatHeader: { true: '見出し行をくり返す' },
     keepTogether: { true: '途中で分けない' },
@@ -275,6 +407,8 @@ describe('a section of a table', () => {
       '"50%"': '0件：50%',
       '"a\\nb"': '0件：a\nb',
       [RED]: '0件：#ff0000',
+      '" center "': '0件： center ',
+      '"Center"': '0件：Center',
       '"collapse"': '0件：表ごと表示しない',
       '"reserve"': '0件：見出し行だけ表示する',
     },
@@ -314,17 +448,24 @@ describe('a section of a table', () => {
     ['empty', ['emptyBehavior', 'mergeEmptyCells'], closedEmpty, TABLE_KEY_ROWS.empty(ITEM)],
     ['style', ['visuallyHidden'], closedStyle, TABLE_KEY_ROWS.style(ITEM)],
   ];
-  const ENGINES = [undefined, [], ['table.keepTogether'], ['table.mergeEmptyCells']];
+  const TABLE_ENGINES = [undefined, [], ['table.keepTogether'], ['table.mergeEmptyCells']];
 
   it.each(SECTIONS)('(%s) says each value as its row does', (where, keys, closed, choice) => {
     const wrong: unknown[] = [];
     for (const key of keys) {
-      for (const value of [...VALUES, 'collapse', 'reserve']) {
-        for (const capabilities of ENGINES) {
-          const read = readOf(where === 'style' ? { header: { [key]: value } } : { [key]: value });
-          const list = keyRowList(i18n.t, read, capabilities, choice) as KeyRowList;
-          const field = list.fields.find((one) => one.key === key) as CatalogField;
-          const row = drawnRow({ ...list, fields: list.fields.filter((one) => one === field) });
+      const at = (value: unknown) =>
+        readOf(where === 'style' ? { header: { [key]: value } } : { [key]: value });
+      const rowsAt = (value: unknown, capabilities?: readonly string[]) =>
+        keyRowList(i18n.t, at(value), capabilities, choice) as KeyRowList;
+      const fieldOf = ({ fields }: KeyRowList) =>
+        fields.find((one) => one.key === key) as KeyRowList['fields'][number];
+      for (const value of [...valuesFor(fieldOf(rowsAt(true))), 'collapse', 'reserve']) {
+        for (const capabilities of TABLE_ENGINES) {
+          const read = at(value);
+          const list = rowsAt(value, capabilities);
+          const field = fieldOf(list);
+          const mine = { ...list, fields: [field] };
+          const row = drawnRow(mine);
           const own = offered(key, where, capabilities) ? WORDS : {};
           const said = expected(row, field, value, own);
           const table = { i18n, path: ITEM, capabilities };
@@ -337,36 +478,47 @@ describe('a section of a table', () => {
           if (summary.split('・').sort().join('・') !== all.join('・')) {
             wrong.push({ key, value, capabilities, summary, said });
           }
+          const held = heldBy(mine, row);
+          // A switch is said by what it does ("Header repeats"), not as on or off.
+          if (typeof value !== 'boolean' && !summary.includes(held)) {
+            wrong.push({ key, value, capabilities, summary, held });
+          }
         }
       }
     }
     expect(wrong).toEqual([]);
   });
 
-  it.each(VALUES.map((value) => [value]))('says a least height of %j under fixed rows', (value) => {
-    const read = readOf({ row: { height: 20, minHeight: value } });
-    const row = drawnRow(minHeightRow(i18n.t, read, undefined, ITEM) as KeyRowList);
-    expect(closedRows({ i18n, read, path: ITEM, capabilities: undefined })).toBe(
-      row.unshown ?? `行の高さ 固定 20pt・見出し 自動・余白 4pt・最小の高さ ${row.said}`,
-    );
-  });
+  const HEIGHTS = [...VALUES, ...MEASURES];
+  it.each(HEIGHTS.map((value) => [value]))(
+    'says a least height of %j under fixed rows',
+    (value) => {
+      const read = readOf({ row: { height: 20, minHeight: value } });
+      const row = drawnRow(minHeightRow(i18n.t, read, undefined, ITEM) as KeyRowList);
+      expect(closedRows({ i18n, read, path: ITEM, capabilities: undefined })).toBe(
+        row.unshown ?? `行の高さ 固定 20pt・見出し 自動・余白 4pt・最小の高さ ${row.said}`,
+      );
+    },
+  );
 });
 
 describe('the size limits', () => {
   it.each(['text', 'table'])('of a %s say each value as their rows do', (type) => {
     const wrong: unknown[] = [];
     for (const key of ['minWidth', 'maxWidth', 'minHeight', 'maxHeight']) {
-      for (const value of VALUES) {
+      for (const value of [...VALUES, ...MEASURES]) {
         for (const capabilities of [undefined, []]) {
           const read = readOf({ type, box: { [key]: value } });
           const choice = sizeLimitRows(boxTarget(ITEM, type), type === 'table');
           const list = keyRowList(i18n.t, read, capabilities, choice) as KeyRowList;
-          const field = list.fields.find((one) => one.key === key) as CatalogField;
-          const row = drawnRow({ ...list, fields: list.fields.filter((one) => one === field) });
+          const field = list.fields.find((one) => one.key === key) as KeyRowList['fields'][number];
+          const mine = { ...list, fields: [field] };
+          const row = drawnRow(mine);
           const said = expected(row, field, value, {});
           const summary = closedSummary(i18n, [list], [], 'なし');
-          if (summary !== said) {
-            wrong.push({ key, value, capabilities, summary, said });
+          const held = heldBy(mine, row);
+          if (summary !== said || !summary.includes(held)) {
+            wrong.push({ key, value, capabilities, summary, said, held });
           }
         }
       }
@@ -443,6 +595,8 @@ describe('on the panel', () => {
     ],
     ['line', undefined, 'width: 2, opacity: 0.5', ['2pt', '50%'], ['2pt', '50%']],
     ['text', [], 'opacity: 0.5', ['50%'], ['50%']],
+    ['text', undefined, 'opacity: 0.3333', ['33.3%'], ['33.3%']],
+    ['text', [], 'opacity: 0.3333', ['33.3%'], ['33.3%']],
     ['image', undefined, 'textDecoration: underline', ['下線'], ['下線']],
     ['ellipse', undefined, 'textDecoration: line_through', ['取り消し線'], ['取り消し線']],
     ['container', undefined, 'textDecoration: none', ['下線・取り消し線 なし'], ['なし']],

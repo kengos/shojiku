@@ -73,7 +73,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     return (
       <NoEffectRow
         label={label}
-        words={said === null ? null : valueWords(t, context, field, said)}
+        words={said === null ? null : valueWords(t, context, field, value)}
         line={context.removableNote?.(field.key)}
         action={action}
       />

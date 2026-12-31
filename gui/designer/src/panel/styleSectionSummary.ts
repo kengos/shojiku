@@ -48,7 +48,7 @@ function ownValues({ t }: SummaryI18n, item: SummarisedItem): OwnValues {
   const shown = Object.fromEntries(held.map(({ field, value }) => [field.key, value]));
   const own = (key: string) => (Object.hasOwn(shown, key) ? item.value(key).own : '');
   const said = held.map(
-    ({ field }) => [field.key, valueWords(t, context, field, own(field.key))] as const,
+    ({ field, value }) => [field.key, valueWords(t, context, field, value)] as const,
   );
   return { ...item, shown, own, said: new Map(said) };
 }
