@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { LOCALES } from '../i18n/locales';
+import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { DocumentMetaFields } from './DocumentMetaFields';
 
 /** A real-editor harness: applying an op mutates the document and re-renders,
@@ -220,5 +221,19 @@ describe('DocumentMetaFields', () => {
     expect(text).toContain('name: receipt');
     expect(text).toContain('title: A');
     expect(text).toContain('description: D');
+  });
+});
+
+describe('DocumentMetaFields and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('stops each list at the number of entries the engine reads of it', () => {
+    releaseCatalog(shapeKey('DocumentMeta', 'keywords'), 'maxItems', 2);
+    releaseCatalog(shapeKey('DocumentMeta', 'authors'), 'maxItems', 3);
+    render(<Harness source={`document:\n  keywords: [a, b]\n  authors: [c, d]\n${BASE}`} />);
+    // The blank row at the end is the one that adds.
+    expect(rows('Keywords').map((row) => row.value)).toEqual(['a', 'b']);
+    expect(rows('Authors').map((row) => row.value)).toEqual(['c', 'd', '']);
+    expect(rows('Authors')[2].placeholder).toBe('Type to add');
   });
 });

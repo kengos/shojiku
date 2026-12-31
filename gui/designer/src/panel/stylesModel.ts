@@ -9,15 +9,18 @@
 // Their shared result vocabulary is `stylePlan`.
 //
 // `dedupe` lives here rather than with the reference rewrite because the
-// selection-capture model under `styles/` needs it alongside `MAX_STYLES` —
+// selection-capture model under `styles/` needs it alongside `mostStyles` —
 // registry vocabulary a capture reuses, not something specific to renaming.
 
 import { record } from '../wire/record';
+import { mostEntries } from './engineBounds';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 
-/** The engine's `styles:` registry cap (`MAX_STYLES`) — creating past it would
+/** The most entries the engine reads of the `styles:` registry — creating past it would
  * author a `too_many_styles`-warning template, so the model refuses instead. */
-export const MAX_STYLES = 256;
+export function mostStyles(): number {
+  return mostEntries('Template', 'styles');
+}
 
 /** One registry entry: its name, the display values of the editable style
  * fields, and the entry's own map as authored (what the form's 「その他の設定」

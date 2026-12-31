@@ -299,11 +299,10 @@ style.
   depth/node caps; real `Map`.
 - `formats/` — the `formats:` registry's domain model, laid out
   deliberately parallel to the styles one above. `model.ts`
-  (`readFormatsView`, `MAX_FORMATS`, `RESERVED_FORMAT_NAMES` mirroring
+  (`readFormatsView`, `mostFormats` from the key catalog, `RESERVED_FORMAT_NAMES` mirroring
   `FieldType::from_name`, `AMBIGUOUS_FORMAT_NAMES` — the GUI's own refusal
   of `default`/`symbol`/`name`/`value`, which the engine ACCEPTS as entry
-  names but which then mean two things in one document, the ordered
-  `FORMAT_DEFAULT_TYPES`), `plan.ts`
+  names but which then mean two things in one document), `plan.ts`
   (the refusal vocabulary; four of its messages point at the
   `styles.error.*` catalog keys on purpose — they are worded about the
   DOCUMENT and the rewrite, not about styles), `fieldOps.ts`

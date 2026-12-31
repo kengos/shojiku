@@ -18,7 +18,7 @@ import { lengthOp, numberOp, plainTextOp } from './model';
 import { type FieldValues, fieldEditOp, sameValue, valueAt } from './schema/fieldEdit';
 import { STYLE_FIELDS, type StyleFieldSpec } from './styleFieldSpecs';
 import { refuse, type StyleOpPlan } from './stylePlan';
-import { MAX_STYLES } from './stylesModel';
+import { mostStyles } from './stylesModel';
 
 /** The listed keys the form edited: the wire value each was left at
  * (`undefined` = removed), keyed by style key. A key never touched is absent. */
@@ -67,7 +67,7 @@ export function createStyleWithFieldsOps(
   if (existingNames.includes(name)) {
     return refuse('duplicate_name');
   }
-  if (existingNames.length >= MAX_STYLES) {
+  if (existingNames.length >= mostStyles()) {
     return refuse('too_many_styles');
   }
   const ops: Op[] = [{ op: 'putValue', keys: ['styles', name], value: {} }];

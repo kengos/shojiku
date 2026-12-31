@@ -1,9 +1,9 @@
 import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { FORMAT_DEFAULT_TYPES } from '../formats/model';
 import {
   formatDefaultNameOp,
   formatDefaultPatternOp,
+  formatDefaultTypes,
   readFormatDefaultsView,
   takesPattern,
 } from './formatDefaultsModel';
@@ -99,10 +99,23 @@ describe('formatDefaultPatternOp', () => {
   });
 });
 
+describe('formatDefaultTypes', () => {
+  it('lists every slot, the dated pair first', () => {
+    expect(formatDefaultTypes()).toEqual([
+      'date',
+      'datetime',
+      'currency',
+      'number',
+      'percentage',
+      'quantity',
+    ]);
+  });
+});
+
 describe('takesPattern', () => {
   it('is the dated pair only — `NamedFormatKind` has no third arm', () => {
     // On the other four an inline pattern warns `format_pattern_ignored` and
     // the default form renders, so no pattern surface is offered there.
-    expect(FORMAT_DEFAULT_TYPES.filter(takesPattern)).toEqual(['date', 'datetime']);
+    expect(formatDefaultTypes().filter(takesPattern)).toEqual(['date', 'datetime']);
   });
 });

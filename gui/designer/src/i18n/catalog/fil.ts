@@ -1295,7 +1295,7 @@ export const fil: LanguageCatalog = {
     'styles.rowMenu': 'Mga aksyon para sa {name}',
     'styles.error.emptyName': 'Maglagay ng pangalan ng estilo.',
     'styles.error.duplicateName': 'Ginagamit na ang pangalang iyan.',
-    'styles.error.tooMany': 'Naabot na ang limitasyon ng estilo (256).',
+    'styles.error.tooMany': 'Naabot na ang limitasyon ng estilo ({max}).',
     'styles.error.truncated':
       'Masyadong malaki ang dokumento para ligtas na baguhin ang mga reference.',
     'styles.error.unaddressable': 'May reference na hindi matagpuan — walang binago.',
@@ -1371,7 +1371,7 @@ export const fil: LanguageCatalog = {
       'Pangalan na iyan ng built-in na pormat sa ibang uri ng field, kaya magiging malabo dito.',
     'formats.error.unwritableInText':
       'Ginagamit ng isang teksto ang pormat na ito, kaya mga letrang ASCII, numero, _ at - lang ang puwede sa pangalan.',
-    'formats.error.tooMany': 'Naabot na ang limitasyong 256 na pormat.',
+    'formats.error.tooMany': 'Naabot na ang limitasyong {max} na pormat.',
     'formats.error.documentTooLarge':
       'Lalagpas sa laki-limitasyon ang dokumento kung papalitan ng pangalang iyon.',
     'formats.error.emptyPattern':

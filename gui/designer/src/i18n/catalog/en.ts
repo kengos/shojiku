@@ -1499,7 +1499,7 @@ export const en: LanguageCatalog = {
     'styles.rowMenu': '{name} actions',
     'styles.error.emptyName': 'Enter a style name.',
     'styles.error.duplicateName': 'That name is already in use.',
-    'styles.error.tooMany': 'The style limit (256) is reached.',
+    'styles.error.tooMany': 'The style limit ({max}) is reached.',
     'styles.error.truncated': 'The document is too large to rewrite references safely.',
     'styles.error.unaddressable': 'A reference could not be located — nothing was changed.',
     'styles.error.batchTooLarge': 'Too many references to rewrite in one step.',
@@ -1574,7 +1574,7 @@ export const en: LanguageCatalog = {
       'That word already names a built-in format on another field type, so it would be ambiguous here.',
     'formats.error.unwritableInText':
       'A text uses this format, so its name can only have ASCII letters, digits, _ and -.',
-    'formats.error.tooMany': 'The format limit (256) is reached.',
+    'formats.error.tooMany': 'The format limit ({max}) is reached.',
     'formats.error.documentTooLarge':
       'Renaming to that name would push the document past its size limit.',
     'formats.error.emptyPattern': 'Enter a pattern — a format cannot be saved without one.',

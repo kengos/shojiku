@@ -13,8 +13,7 @@
 // author `{}` — a template the engine cannot parse, and a failure no gate
 // reports because the op succeeds and the YAML stays valid.
 
-import { enumValues, type Op } from '@shojiku/designer-core';
-import { FORMAT_DEFAULT_TYPES } from '../formats/model';
+import { enumValues, type Op, surfaceKeys } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 
 /** Whether a slot's value may be an inline `{ pattern }`: the kinds a named
@@ -23,6 +22,14 @@ import { record } from '../wire/record';
  * is offered there. */
 export function takesPattern(type: string): boolean {
   return enumValues('NamedFormatKind').includes(type);
+}
+
+/** The kinds of value `defaults.formats` has a slot for, in the order every surface
+ * lists them: the ones that carry a pattern form lead, the rest as the engine's
+ * catalog has them. */
+export function formatDefaultTypes(): readonly string[] {
+  const types = surfaceKeys({ kind: 'shape', shape: 'FormatDefaults' });
+  return [...types.filter(takesPattern), ...types.filter((type) => !takesPattern(type))];
 }
 
 /** What one slot currently holds. */
@@ -49,7 +56,7 @@ function readSlot(raw: unknown): FormatDefaultValue {
  * branch on a missing key. */
 export function readFormatDefaultsView(raw: unknown): Readonly<Record<string, FormatDefaultValue>> {
   const formats = record(record(raw)?.formats) ?? {};
-  return Object.fromEntries(FORMAT_DEFAULT_TYPES.map((type) => [type, readSlot(formats[type])]));
+  return Object.fromEntries(formatDefaultTypes().map((type) => [type, readSlot(formats[type])]));
 }
 
 /** The op for picking a variant NAME on one slot. An empty spelling CLEARS the

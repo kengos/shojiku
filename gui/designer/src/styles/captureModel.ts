@@ -22,7 +22,7 @@
 import type { Op } from '@shojiku/designer-core';
 import { STYLE_FIELDS } from '../panel/styleFieldSpecs';
 import { refuse, type StyleOpPlan } from '../panel/stylePlan';
-import { dedupe, MAX_STYLES } from '../panel/stylesModel';
+import { dedupe, mostStyles } from '../panel/stylesModel';
 import { record } from '../wire/record';
 
 /** The selected item's capturable inline style: exactly the `STYLE_FIELDS`
@@ -64,7 +64,7 @@ export function captureStyleOps(
   if (existingNames.includes(name)) {
     return refuse('duplicate_name');
   }
-  if (existingNames.length >= MAX_STYLES) {
+  if (existingNames.length >= mostStyles()) {
     return refuse('too_many_styles');
   }
   const props = Object.keys(captured);

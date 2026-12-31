@@ -1513,7 +1513,7 @@ export const ja: LanguageCatalog = {
     'styles.rowMenu': '「{name}」の操作',
     'styles.error.emptyName': 'スタイル名を入力してください。',
     'styles.error.duplicateName': 'その名前はすでに使われています。',
-    'styles.error.tooMany': 'スタイルの上限（256）に達しています。',
+    'styles.error.tooMany': 'スタイルの上限（{max}）に達しています。',
     'styles.error.truncated': 'ドキュメントが大きすぎて参照を安全に書き換えられません。',
     'styles.error.unaddressable': '参照を特定できませんでした。変更はありません。',
     'styles.error.batchTooLarge': '一度に書き換える参照が多すぎます。',
@@ -1587,7 +1587,7 @@ export const ja: LanguageCatalog = {
       'その名前は他のデータ型の組み込み書式名と同じなので、書式名にすると紛らわしくなります。',
     'formats.error.unwritableInText':
       'この書式は文字の中で使われているため、名前に使えるのは半角英数字と _ - だけです。',
-    'formats.error.tooMany': '書式の上限（256個）に達しています。',
+    'formats.error.tooMany': '書式の上限（{max}個）に達しています。',
     'formats.error.documentTooLarge': 'その名前に変更すると、文書がサイズ上限を超えてしまいます。',
     'formats.error.emptyPattern': 'パターンを入力してください。空のままでは保存できません。',
     'stepper.increment': '{field}を増やす',

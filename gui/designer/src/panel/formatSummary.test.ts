@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { addCatalogKey, restoreCatalog } from '../testkit/catalogRelease';
 import { formatSectionSummary } from './formatSummary';
 
 /** A translate stub that reports the key and its args, so the test asserts
@@ -43,5 +44,18 @@ describe('formatSectionSummary', () => {
     expect(
       formatSectionSummary({ formats: { date: { pattern: 'yyyy年M月d日(EEEE)' } } }, undefined, t),
     ).toContain('value=formats.customPattern()');
+  });
+});
+
+describe('formatSectionSummary and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('names a slot a release adds by its own name where no locale has one', () => {
+    addCatalogKey(['FormatDefaults'], 'duration', { $ref: '#/$defs/FormatRef' });
+    const unnamed = (key: string, args?: Record<string, unknown>) =>
+      key === 'format.label.duration' ? key : t(key, args);
+    expect(formatSectionSummary({ formats: { duration: 'short' } }, undefined, unnamed)).toContain(
+      'type=duration,',
+    );
   });
 });

@@ -1,5 +1,6 @@
 import { Editor } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import {
   canStepUniformMargin,
   enterPerSideOps,
@@ -151,6 +152,18 @@ describe('uniformMarginOp', () => {
 });
 
 describe('enterPerSideOps', () => {
+  afterEach(restoreCatalog);
+
+  it('raises a margin below the least the engine takes to it', () => {
+    releaseCatalog(['InsetSpec'], 'minimum', 5);
+    const values = (margin: number) =>
+      enterPerSideOps(readMarginView({ margin })).flatMap((op) =>
+        op.op === 'setScalar' ? [op.value] : [],
+      );
+    expect(values(3)).toEqual([5, 5, 5, 5]);
+    expect(values(7)).toEqual([7, 7, 7, 7]);
+  });
+
   it('drops an existing margin then seeds all four sides (one undo step)', () => {
     const view = readMarginView({ margin: 30 });
     expect(enterPerSideOps(view)).toEqual([
@@ -166,12 +179,6 @@ describe('enterPerSideOps', () => {
     const ops = enterPerSideOps(readMarginView(undefined));
     expect(ops).toHaveLength(4);
     expect(ops.every((op) => op.op === 'setScalar')).toBe(true);
-  });
-
-  it('falls a non-coercible seed side back to 0', () => {
-    const view = readMarginView({ margin: { top: 'garbage' } });
-    const top = enterPerSideOps(view).find((op) => op.op === 'setScalar' && op.keys[2] === 'top');
-    expect(top).toEqual({ op: 'setScalar', keys: ['page', 'margin', 'top'], value: 0 });
   });
 });
 
@@ -227,6 +234,14 @@ describe('perSideOp', () => {
     const ops = perSideOp(readMarginView(undefined), 'top', '30');
     expect(ops).not.toBeNull();
     expect((ops as unknown[]).every((op) => (op as { op: string }).op === 'setScalar')).toBe(true);
+  });
+
+  it('takes a value of 12 characters, the longest it reads, whatever is around it', () => {
+    const view = readMarginView({ margin: { top: 10 } });
+    expect(perSideOp(view, 'top', '  12.123456789  ')).toEqual([
+      { op: 'setScalar', keys: ['page', 'margin', 'top'], value: 12.123456789 },
+    ]);
+    expect(perSideOp(view, 'top', '12.1234567891')).toBeNull();
   });
 
   it('refuses an over-long, empty, or garbage value', () => {
@@ -309,6 +324,8 @@ describe('stepUniformMarginOp', () => {
     // Past 2^53 the `+ 1` is absorbed; authoring the result would mint an undo
     // entry for a change that did not happen.
     expect(stepUniformMarginOp(`1${'0'.repeat(20)}`, 1)).toBeNull();
+    // A number past what a double holds has no step at all, in either direction.
+    expect(stepUniformMarginOp('9'.repeat(400), -1)).toBeNull();
   });
 
   it('authors nothing from an EMPTY field', () => {

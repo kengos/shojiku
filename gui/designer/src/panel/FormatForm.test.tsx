@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { fakeProbe } from '../testkit/formatCatalog';
 import { FormatForm } from './FormatForm';
 
@@ -180,5 +181,19 @@ describe('FormatForm — emphasis (Material 3: one primary per screen)', () => {
     render(<Create />);
     expect(screen.getByRole('button', { name: 'Save' }).dataset.variant).toBe('primary');
     expect(screen.getByRole('button', { name: 'Cancel' }).dataset.variant).toBe('default');
+  });
+});
+
+describe('FormatForm and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('refuses a format past the number the engine reads, and says the number', () => {
+    releaseCatalog(shapeKey('Template', 'formats'), 'maxProperties', 1);
+    render(<Create existingNames={['stamp']} />);
+    fireEvent.change(screen.getByLabelText('Format name'), { target: { value: 'closing' } });
+    fireEvent.change(screen.getByLabelText('Pattern'), { target: { value: 'y' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('The format limit (1) is reached.')).toBeTruthy();
+    expect(doc()).not.toContain('formats:');
   });
 });

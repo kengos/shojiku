@@ -18,6 +18,7 @@ import { EDIT_REFUSAL_KEY } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { REFUSAL_MESSAGE_KEY, type StyleOpPlan } from '../panel/stylePlan';
+import { mostStyles } from '../panel/stylesModel';
 import { Button } from '../ui/Button';
 import { INPUT } from '../ui/chrome';
 import { Modal } from '../ui/Modal';
@@ -70,7 +71,7 @@ export function StyleCaptureModal(props: StyleCaptureModalProps) {
   const noticeEl =
     notice === null ? null : (
       <output className="mb-2 block rounded-md bg-error-bg px-2 py-0.5 text-sm text-error-text">
-        {t(notice)}
+        {t(notice, { max: mostStyles() })}
       </output>
     );
 

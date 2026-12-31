@@ -16,6 +16,7 @@
 import { useState } from 'react';
 import type { FormatCatalog, PatternProbe, ProbeResult } from '../engine/types';
 import { usePopover } from '../hooks/usePopover';
+import { choiceLabel } from '../i18n/choiceLabel';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, PICKER_POPOVER, PICKER_TOGGLE } from '../ui/chrome';
 import { IconChevronDown } from '../ui/icons';
@@ -52,6 +53,7 @@ export function FormatDefaultRow({
   // explicit choice from the picker rather than a field sitting there empty.
   const [writing, setWriting] = useState(false);
 
+  const name = choiceLabel(t, 'format.label', type);
   const fixed = isFixedType(catalog, type);
   const labelKey = value.kind === 'name' ? variantLabelKey(value.name) : undefined;
   const label =
@@ -73,7 +75,7 @@ export function FormatDefaultRow({
   return (
     <div className="mb-2">
       <div className="relative flex items-center gap-2" ref={rootRef}>
-        <span className="w-24 shrink-0 text-sm text-muted">{t(`format.label.${type}`)}</span>
+        <span className="w-24 shrink-0 text-sm text-muted">{name}</span>
         <span className={`min-w-0 flex-1 truncate ${value.kind === 'unset' ? 'text-muted' : ''}`}>
           {label}
         </span>
@@ -88,7 +90,7 @@ export function FormatDefaultRow({
             className={PICKER_TOGGLE}
             aria-haspopup="menu"
             aria-expanded={open}
-            aria-label={t('formats.choose', { type: t(`format.label.${type}`) })}
+            aria-label={t('formats.choose', { type: name })}
             onClick={() => setOpen((v) => !v)}
           >
             <IconChevronDown size={12} className="text-muted" />

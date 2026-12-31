@@ -12,7 +12,7 @@
 // the break is one layer down. So an empty pattern is a refusal, never a write.
 
 import type { Op } from '@shojiku/designer-core';
-import { AMBIGUOUS_FORMAT_NAMES, editableKind, MAX_FORMATS, RESERVED_FORMAT_NAMES } from './model';
+import { AMBIGUOUS_FORMAT_NAMES, editableKind, mostFormats, RESERVED_FORMAT_NAMES } from './model';
 import { type FormatOpPlan, refuse } from './plan';
 
 /** Plan a create: author the whole entry — name, kind and pattern — as ONE
@@ -37,7 +37,7 @@ export function createFormatOps(
   if (AMBIGUOUS_FORMAT_NAMES.includes(name)) {
     return refuse('ambiguous_name');
   }
-  if (existingNames.length >= MAX_FORMATS) {
+  if (existingNames.length >= mostFormats()) {
     return refuse('too_many_formats');
   }
   if (pattern.length === 0) {

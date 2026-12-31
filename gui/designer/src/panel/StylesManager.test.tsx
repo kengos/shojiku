@@ -1,9 +1,10 @@
 import type { OpErrorCode } from '@shojiku/designer-core';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { buildStyleUsage } from '../styles/usage';
+import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { StylesManager } from './StylesManager';
 
 /** A real-editor harness: an op mutates the document and re-renders, so tests
@@ -364,5 +365,20 @@ describe('StylesManager', () => {
     );
     expect(rows()[0].querySelector('.sj-style-confirm')).toBe(confirm);
     expect(doc()).toBe(STYLED);
+  });
+});
+
+describe('StylesManager and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('refuses a style past the number the engine reads, and says the number', () => {
+    releaseCatalog(shapeKey('Template', 'styles'), 'maxProperties', 2);
+    render(<Harness source={STYLED} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New style' }));
+    const dialog = screen.getByRole('dialog');
+    fireEvent.change(within(dialog).getByLabelText('Style name'), { target: { value: 'boxed' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    expect(within(dialog).getByText('The style limit (2) is reached.')).toBeTruthy();
+    expect(doc()).not.toContain('boxed:');
   });
 });

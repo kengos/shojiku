@@ -10,8 +10,13 @@
 // rail. With nothing set it says so — a blank summary would read as a section
 // that failed to load.
 
-import { FORMAT_DEFAULT_TYPES, readFormatsView } from '../formats/model';
-import { type FormatDefaultValue, readFormatDefaultsView } from './formatDefaultsModel';
+import { readFormatsView } from '../formats/model';
+import { choiceLabel } from '../i18n/choiceLabel';
+import {
+  type FormatDefaultValue,
+  formatDefaultTypes,
+  readFormatDefaultsView,
+} from './formatDefaultsModel';
 import { variantLabelKey } from './formatLabels';
 import type { Translate } from './styleLabels';
 
@@ -21,17 +26,19 @@ export function formatSectionSummary(defaults: unknown, formats: unknown, t: Tra
   const registry = readFormatsView(formats).length;
   // Narrowed as it is filtered, so the label below has only the two arms a SET
   // slot can actually be in.
-  const set = FORMAT_DEFAULT_TYPES.map((type) => ({ type, value: view[type] })).filter(
-    (slot): slot is { type: string; value: Exclude<FormatDefaultValue, { kind: 'unset' }> } =>
-      slot.value.kind !== 'unset',
-  );
+  const set = formatDefaultTypes()
+    .map((type) => ({ type, value: view[type] }))
+    .filter(
+      (slot): slot is { type: string; value: Exclude<FormatDefaultValue, { kind: 'unset' }> } =>
+        slot.value.kind !== 'unset',
+    );
   if (set.length === 0) {
     return t('formats.summaryUnset', { registry });
   }
   const { type, value } = set[0];
   const labelKey = value.kind === 'name' ? variantLabelKey(value.name) : undefined;
   const args = {
-    type: t(`format.label.${type}`),
+    type: choiceLabel(t, 'format.label', type),
     // A pick with no catalog entry shows its bare wire spelling, the same
     // fallback the pickers take; an inline pattern is named as one rather than
     // pasted into the rail, where it would not fit and would not read.
