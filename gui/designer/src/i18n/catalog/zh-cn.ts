@@ -410,8 +410,6 @@ export const zhCn: LanguageCatalog = {
     'panel.mark.tickValue': '值为此时勾选',
     'panel.mark.conflict': '此项同时设置了勾选和数据绑定。数据优先；请清除其中一个。',
     'panel.mark.documentScope': '读取的是顶层字段，而非本行。',
-    'panel.field.shapeStroke': '轮廓',
-    'panel.shape.widthFromStyle': '宽度来自样式「{name}」。',
     'panel.ellipse.circle': '圈住某个元素',
     'panel.ellipse.circling': '圈住',
     'panel.ellipse.pickItem': '选择元素…',
@@ -1125,6 +1123,7 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.fill.border': '有边框',
     'panel.itemSection.fill.charGridHelp':
       '填充覆盖格子区域。格线在“{tab}”选项卡的“{section}”中设置。',
+    'panel.itemSection.fill.checkboxHelp': '边框颜色也是勾选标记的颜色，边框宽度为 0 时也一样。',
     'panel.itemSection.opacity.help':
       '100% 为完全不透明，0% 为不可见。作用于该项目自身绘制的内容。',
     'panel.itemSection.opacity.decorationHelp':
@@ -1295,6 +1294,7 @@ export const zhCn: LanguageCatalog = {
       '相对于父元素。纯数字表示磅；也可以写 100% 以延伸到父元素边缘。偏移只接受磅值（不支持 mm）；Y 为正时向下移动。',
     'panel.effective.jump': '前往文档设置',
     'panel.source.unread': '{source}（{value}）',
+    'panel.source.sides': '{source}（四条边分别设置）',
     'panel.source.open': '{source}，{place}',
     'panel.doc.localeCurrency': '地区与货币',
     'pageSetup.title': '页面设置',

@@ -262,9 +262,8 @@ the ruling stays here with the grid.
   may author: `push_grid_rects` takes `grid_border.unwrap_or(0.5)` and
   returns early on `width <= 0.0`, so an ABSENT key is a 0.5pt ruling and an
   explicit `0` is none; the width is a scalar or a per-side map's TOP side and
-  own-before-named by key PRESENCE — the SAME rule a form mark's outline
-  follows, so it lives in `uniformBorder.ts` (see the form-marks section) and
-  this file only calls it; and `authored()` consults `styleNames`
+  own-before-named by key PRESENCE, which `uniformBorder.ts` (see the form-marks
+  section) works out; and `authored()` consults `styleNames`
   (later name wins) then the item's own style and NOTHING below — no
   defaults, no inheritance — so a control here must not badge an effective
   value from anywhere else. An over-cap width (the `borderWidth` range, 1000)
@@ -308,15 +307,15 @@ read side, never the reverse.
   builds on (`uniform`/`allBlank`/`allEqual`/`sameSides`/`sparseMap`/
   `withSide`). No-import leaf.
 - `panel/borderStyleChoices.ts` — `borderStyleChoices(capabilities)`: the line
-  styles the pen and the line item offer (the catalog's `BorderStyleKind`,
+  styles the pen offers (the catalog's `BorderStyleKind`,
   less the ones an older engine refuses, by `valueNeeds`).
 - `panel/borderTypes.ts` — what a border IS: `hasBorderBox(type)` (the type
   takes `borderStyle` in the key catalog; false for the THREE insertable types whose stroke is not a border box — `line` and the two form
-  marks, each with its own editor), `borderEditorKeys(capabilities)` (the style keys the
+  marks), `borderEditorKeys(capabilities)` (the style keys the
   border editor edits on this engine, the corners aside; `BorderPen` offers its
   line types by it), the editor-local `Pen`, the
   resolved `BorderProp`/`BorderView`/`RadiusView`.
-  The vocabulary the panel, the toolbar and the line editor share.
+  The vocabulary the panel and the toolbar share.
 - `panel/borderModel.ts` — what the DOCUMENT says: the non-inherited
   cascade (own > named styles; hostile registry names own-property
   guarded) + the scalar-or-per-side parse. `readBorder` (effective
@@ -334,13 +333,6 @@ read side, never the reverse.
   `radiusOps` keeping the authored form (`50%` round-trips; clearing a
   style-supplied radius authors an explicit `0`), `isRadiusSteppable` /
   `radiusStepOps` its ▲▼ (the typed decimals kept, down to 0).
-- `panel/lineModel.ts` — pure model for the `line` item's own stroke
-  (`readLineStyle`/`lineStyleOps`; removes rather than authors engine
-  defaults; non-numeric width refused, over-cap width clamped to
-  the key catalog's maximum like the border pen, `panel/engineBounds.ts`).
-- `panel/LineStyleEditor.tsx` — the line cluster for a `line` item
-  (width/colour/keyword picker, capability-gated) — reached from both
-  line inserts, the plain rule and the cut-here-line scaffold.
 - `panel/linePoints.ts` + `panel/LinePointsEditor.tsx` + `panel/PointField.tsx`
   — the line's
   GEOMETRY, which is its `from`/`to` endpoints rather than a box (a
@@ -575,16 +567,15 @@ that answers it per FRAGMENT.
   bound arm (`MarkBindingFields` at `<item>.mark`), and — only while the mark is
   a map, because every op inside it addresses `<item>.mark` and the document
   refuses an op over an absent path — the clearance (`NumericComboField`,
-  the engine's default from the key catalog named in the placeholder, refusal in its hint), the outline
-  (`ShapeStyleEditor` over `readShapeStyle(<item>.mark)` — the engine paints it
-  with the same `shape_paint`) and `StyleNamesPicker` at `<item>.mark`. Never
+  the engine's default from the key catalog named in the placeholder, refusal in its hint), the
+  rows of the circle's style (`panel/TextMarkRows.tsx`: `styleRows` with `part:
+  'mark'`, one list in the order of the decoration tab, a key of no section last)
+  and `StyleNamesPicker` at `<item>.mark`. Never
   `keys: ['mark', …]` from the item: unticking the last named style that way
   would prune `mark: {}` — the always-drawn circle — with it. A vertical block
   draws no circle (`vertical_text_unsupported`), so while the mark is present
   and the effective `writingMode` is `vertical_rl` it shows the same sentence the
-  vertical-text section does. No opacity field yet: the engine paints the
-  mark's `style.opacity` (`shape_paint`, shared with the form marks, whose
-  decoration tab offers it), but this section does not author it.
+  vertical-text section does.
 - `panel/MarkBindingFields.tsx` — the BOUND arm of any `MarkBinding`
   (`FieldPicker` + `ValueControl` + the document-scope note, with the stale-
   `equals` and scope reconciliation of `repointMarkOps`), taking the map that
@@ -723,33 +714,21 @@ presence is not a text binding.
   that a checkbox's static form can be ticked), plus `MarkBindingFields` for the
   bound arm (shared with the text circle). Takes the house `props` + `chips` shape
   (`BoundContent`/`ImageContent`), so `ContentSection`'s route is one element.
-- `panel/uniformBorder.ts` — how the ENGINE reads a UNIFORM border, shared by
-  the two surfaces that stroke one closed path instead of four bands: a form
-  mark's outline (`Ctx::shape_paint`) and a `char_grid`'s ruling
-  (`push_grid_rects`). `topSide` (a scalar outright, else a per-side map's TOP
-  side — reading through the generic cascade would flatten a map to unset and
-  report a set stroke as blank) + `resolveUniform` (own value of ANY shape wins
-  by key PRESENCE, then the named styles, later name winning; nothing below).
-  The DEFAULT an absent key means differs per surface — 0.5 pt for a ruling,
-  1 pt for a mark — so each caller states its own. Extracted from
-  `charGridInk.ts`, which now imports it.
-- `panel/shapeStyle.ts` + `panel/ShapeStyleEditor.tsx` — a mark's own paint:
-  one outline width, one outline colour, one fill. NOT the border cluster, and
-  the reason is the engine rather than taste — THREE of the four things
-  `BorderEditor` authors do not reach a shape. Two warn: a per-side map reduces
-  to its top side (`shape_border_sides_ignored`) and `borderRadius` is answered
-  with `border_radius_ignored` ("a form mark"). The third, `borderStyle`, draws
-  nothing — `shape_paint` never reads `border_styles` and `PathShape` has no
-  dash field — and validation answers it with `shape_style_ignored`, which is
-  why the editor offers no line-style picker. So the model writes SCALARS
-  only, and a negative test pins that
-  neither warning-producing key can ever be authored. Empty
-  CLEARS the width, because an absent key IS the documented 1 pt default (the
-  `charGridInk` rule, different constant); `0` stays its own value, which is
-  what turns the outline off; a refused entry authors nothing and the field
-  reseeds. The width is written as the PARSED number — `BorderWidth` has no
-  `visit_str`, so a string there is a serde type error rather than a
-  diagnostic the engine degrades past.
+- The outline is on the decoration tab: `StyleSections` draws the rows of the
+  keys a mark takes (fill, `borderWidth`, `borderColor`, opacity). It has no
+  picture of a border, since THREE of the four things `BorderEditor` authors do
+  not reach a shape: a per-side map reduces to its top side
+  (`shape_border_sides_ignored`), and `borderRadius` and `borderStyle` draw
+  nothing (`border_radius_ignored`, `shape_style_ignored`). A document that has
+  them shows a row with their value and the ×. `marks.test.tsx` and
+  `shapeRows.test.tsx` drive it.
+- `panel/uniformBorder.ts` — how the engine reads the border of a `char_grid`,
+  whose ruling is one line and not four bands (`push_grid_rects`). `topSide` (a
+  scalar outright, else a per-side map's TOP side — reading through the generic
+  cascade would flatten a map to unset and report a set ruling as blank) +
+  `resolveUniform` (own value of ANY shape wins by key PRESENCE, then the named
+  styles, later name winning; nothing below). What an absent key means is the
+  caller's, `charGridInk.ts`.
 - `panel/ellipseAnchor.ts` + `panel/EllipseAnchorField.tsx` — the `anchor:`
   that turns a free-floating oval into "circle this answer". Attaching PICKS
   its target in the same action (switching first would write `anchor: ''`,
@@ -1058,12 +1037,15 @@ presence is not a text binding.
   `t(…)`. Carries a positive control, because a sweep asserting an EMPTY list
   passes when the matcher accepts everything.
 - `panel/valueInEffect.ts` (pure) — `valueInEffect(effective, initial)` →
-  `{ value, source }`: what removing the item's own value leaves, and the place in
+  `{ value, source, bySide }`: what removing the item's own value leaves, and the place in
   the document that made it (`style` with its name / `header` / `row` / `table` /
   `container` / `document`; `null` for a value of the engine or one that cannot
   be told); `sourceOf(effective)` is the place alone; `cascadeOr` / `withInitial`
   put the engine's initial value under a resolved one. `panel/sourceName.ts` is
-  the place in words, shared with the toolbar's tooltip.
+  the place in words, shared with the toolbar's tooltip, and `sourceText`, the
+  sentence with what the field cannot show: the value as written (`unread`), or
+  that each side has its own (`bySide`); the source line and a closed section
+  (`styleSectionSummary`) say the same one.
   `panel/SourceLine.tsx` draws the source: a
   button to the document settings for a style and the defaults
   (`DefaultsSection`, `hooks/useDocViews.ts`), text for the others.
@@ -1218,7 +1200,9 @@ presence is not a text binding.
   only reach its children). `opacityOffered` names `line` itself, whose `style:` is a shape of its
   own; what the key needs on a type is `styleKeyNeeds`'s answer.
   `charGridTextKeys` withholds a key by `surfaceNeeds` alone (the alignment
-  without `char_grid.textAlign`), not by the key's own capability. Plus `textHelpKey`/`fillTitleKey`/`openingSection`.
+  without `char_grid.textAlign`), not by the key's own capability. Plus `textHelpKey`/`fillTitleKey`/`openingSection`, and
+  `sectionHelpKey(id, type)`, the `?` of a section of `StyleSections` (the opacity's,
+  and that a check mark is painted in the border color).
   `controlsByType.test.tsx` spells out the decoration tab's labelled controls for
   the twelve item types that have one (colour rows aside; of a table, its text
   section), so a key the engine adds to a type changes that list;
@@ -1231,7 +1215,7 @@ presence is not a text binding.
   `engineStyleDefaults()` (every inherited field but the
   host-derived `fontFamily`) and `buildStyleFloor`. A control that writes
   nothing for the default asks it too (`toolbar/wire`'s alignments, the border
-  pen); a `line`'s own shape is read through `lineStyleInitial`. The keys of
+  pen). The keys of
   every other shape are asked by shape and key: `shapeDefault(shape, key)` (the
   display text) and `shapeFlag(shape, key)` (a switch). Where
   a field's placeholder and its ▲▼ both need the value, they ask the same
@@ -1260,7 +1244,7 @@ presence is not a text binding.
   and with each one missing. It calls no table, so it holds whatever they read.
   `engineReads.test.tsx` replaces the catalog reads and checks that they follow.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
-  widths and letter spacing: `borderWidthBounds()`, `lineWidthBounds()`,
+  widths and letter spacing: `borderWidthBounds()`,
   `letterSpacingBounds()`, and `capped(value, bounds)`; and the most a key
   takes: `mostItems`, `mostCharacters` and `mostCells` (`Infinity` where the
   catalog states none). `engineLimits.test.tsx` changes one limit of the catalog
@@ -1274,15 +1258,18 @@ presence is not a text binding.
   table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
   or family).
 - `panel/StyleSections.tsx` — the decoration tab of the types in
-  `StyleSection`'s `ROW_TYPES` (`rect`, `image`, `qr_code`): one section per
-  style section with a row, each a `SchemaFields` over `styleFields`, then the
-  named styles, then `SchemaDisclosure` for a key in no section. The fill section
-  has the fill, `ItemBorder` with `corners={false}` (`borderEditorKeys` are its
+  `StyleSection`'s `ROW_TYPES` (`rect`, `image`, `qr_code`, `ellipse`, `checkbox`,
+  `line`): one section per style section of the surface (`sectionsFor`) with a
+  row, each a `SchemaFields` over what `styleRows` answers, then the named styles, then `SchemaDisclosure` for a key in no section. The fill section of a
+  border box (`hasBorderBox`) has the fill, `ItemBorder` with `corners={false}` (`borderEditorKeys` are its
   keys, so they get no row), then the corners. After the × of the fill
   the focus goes to the first row under the picture; after that of a last row, to
-  the heading of the section, or of the one that took its place.
+  the heading of the section, of the one that took its place, or of the last one
+  where none follows (a line has no named styles).
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
-  summaries `ItemDecorationSections` uses too; where a row of the section says
+  summaries `ItemDecorationSections` uses too, and `strokeSummary` for the one
+  outline of a line or a form mark, a named style's included (of a line, every
+  key it sets: `settingWord`; a value by side as its source line says it); where a row of the section says
   that its value cannot be shown (`hasUnshown`), so does the closed section.
 - `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
@@ -1360,8 +1347,7 @@ presence is not a text binding.
   carried is `null`, so a converted view is never written back untouched;
   `fractionFromPercent` is the typed-percent → fraction rule both it and the
   catalog section's `percent` control use),
-  `initialOpacity(type)` (the engine's, as a percentage), `steppedOpacity`,
-  `toggledDecoration` (one decoration checkbox's next value,
+  `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
   shared with the catalog section's `TextDecoration` editor), and the ▲▼ op
   builders.
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
@@ -1498,7 +1484,7 @@ presence is not a text binding.
   presence is content, and their outline is decoration — reached through
   `isStyled` (`hasBorderBox`, or one of `line`, the marks and
   `char_grid`)
-  rather than through the border set, because their editors differ. Tab
+  rather than through the border set. Tab
   bodies live beside it. The CONTENT tab is four siblings, not one — the
   section, `LinkField.tsx` (self-gates on the catalog's `link`), `RubySection.tsx` and
   `TextMarkSection.tsx` (each self-gates on `text`, keyed by path) — because `ContentSection` routes by
@@ -1585,9 +1571,7 @@ presence is not a text binding.
     control); unset w/h seed resolved sizes into dimmed steppers.
   - The decoration tab of a non-table item is collapsible sections
     (`StyleSections` or `ItemDecorationSections`, `PanelSection` + the `item.*` `SectionId`s): Text,
-    Overflow, Fill and border (or the item's own stroke editor — a `line`'s
-    `LineStyleEditor`, a form mark's `ShapeStyleEditor`, neither of which
-    strokes a border box), Opacity, Styles; the first section starts open, except that a
+    Overflow, Fill and border (a `line`'s is its stroke, titled "Line"), Opacity, Styles; the first section starts open, except that a
     container opens on its fill, not on the text it only hands down, a
     section with no control this type honours is not rendered, and each shows
     a closed summary (`itemSectionSummaries`). WHICH type gets which control is
@@ -2506,11 +2490,14 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `controlId` and `describedBy`). `placeholder` marks a control that draws
   `unset` as its placeholder.
 - `schema/unsetValue.ts` (pure) — `unsetValue(field, widget, unset)` →
-  `{ shown, placeholder, source, unread }`, worked out once per row by `FieldRow`
+  `{ shown, placeholder, source, unread, bySide }`, worked out once per row by `FieldRow`
   for the control, `fieldChange` and the note: the initial value or
   `valueInEffect`'s, through the widget's `decode` (an on/off key's `'true'` /
   `'false'` first becomes its boolean). `unread` = the text `decode` has no
   display for (a style's `color: blue`), which the source line writes out.
+  `bySide` = the value is one for each side: a control draws nothing for it (no
+  placeholder, no words beside the chip, an empty unset row), and its ▲▼ are
+  disabled until a value is typed.
 - `schema/widgets.ts` — the registry: each catalog kind (`FieldSpec`) → the panel's existing
   widget. `sides` takes its one-value arm's control (`editedField`), a
   `composite` the `COMPOSITES` editor for its `$defs` name; `map` /
@@ -2521,7 +2508,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   to the read-only row, while the reversed two-line decoration and
   `opacity: 0.12345` (shown as 12.3) stay in their controls (display-stable,
   not byte round-trip), as do `textDecoration: none` and a boolean equal to its
-  initial. `schema/scalarControls.tsx` holds the select
+  initial. `schema/noneLabel.ts` is what a select's unset row reads.
+  `schema/scalarControls.tsx` holds the select
   (the values the engine takes: `offeredValues` of the spec's `choice`;
   `withAuthored`, `choiceWord`; any string decodes), text and
   the data-key and format pickers (`lineText` / `textEntry`; `widgetFor`
@@ -2558,7 +2546,13 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   vertical, special })`: `offeredFields` for a place a style is written in. Every
   `Style` key goes in, except one that is unset and whose `condition` the text
   direction does not meet (`conditionHolds`; `vertical: undefined` meets all); not
-  offered are the ones the place does not take. Drawn by `StyleSections` so far.
+  offered are the ones the place does not take. A line's style is a shape of its
+  own that can hold no other key, so only the keys of that shape go in there.
+- `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
+  of one place's style are drawn from: `surface`, `cascade`, `fields`
+  (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
+  the circle around a text. The host lays the rows out and applies the edits:
+  `StyleSections` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item or of
   a part of one: `ownEditorKeys(shape)`, the keys an editor made for them edits,
   and `sectionKeys(shape)`, the rows of each section in order. A key is in one of
@@ -2582,7 +2576,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line
   breaks / Overflow / Fill and border / Opacity, titled with the decoration
-  tab's own strings); `sectionsOf(fields)` → `{ sections, rest }`, `rest` for a
+  tab's own strings); `sectionsFor(surface)`, that table or a line's two sections
+  (every key of `LineStyle` but the opacity in the first, in catalog order);
+  `sectionsOf(fields, specs)` → `{ sections, rest }`, `rest` for a
   key in no section, an empty section left out. It decides where a key is
   shown, never whether. `styleSections.test.ts` holds it against the known
   style keys.
@@ -2590,12 +2586,16 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `shape.key`: `emptyWord(t, shape, key)`, what an empty length or number shows
   where no layer sets a value and the catalog states none (`0` for
   `Style.borderRadius`). A placeholder only: nothing writes it, no note names it
-  and the ▲▼ do not start from it. `StyleSections` and `StyleForm` ask it.
-  `helpOf`, the title and body of a row's `?`; `noteOf`, the note under the rows
+  and the ▲▼ do not start from it. `styleRows` and `StyleForm` ask it.
+  `helpOf`, the title and body of a row's `?` (`styleRows` and `KeyRows` ask it);
+  `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
-  (`styleOptionLabel`) where the shape has none of its own.
+  (`styleOptionLabel`) where the shape has none of its own; `settingWord`, what a
+  summary says of a set key (`styleSectionSummary`).
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
-  (`panel.field.<key>`), or the key itself where no catalog has one. `FieldRow`
+  (`panel.field.<key>`, or a string of its own for a key whose name means
+  something else in that shape, such as a line's `color`), or the key itself where
+  no catalog has one. `FieldRow`
   names the row, its buttons and its × with it.
 - `schema/unworded.ts` (pure) — `unwordedKeys(fields, hasWord)` →
   `{ key, value }[]`: the keys (`value` `null`) and choices that have no word yet,
@@ -2685,7 +2685,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   undo step). The hosts are `testkit/schemaHost.tsx`.
   `styleFields.test.ts` (pure): which keys get a row, per place, engine, document
   and direction; `panel/StyleSections.test.tsx` drives the decoration tab through
-  `PropertyPanel` with a key `textGlow` added to the catalog.
+  `PropertyPanel` with a key `textGlow` added to the catalog,
+  `panel/shapeRows.test.tsx` that of the form marks and of a line, and
+  `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
   `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`

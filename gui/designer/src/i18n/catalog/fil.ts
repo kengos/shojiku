@@ -236,8 +236,6 @@ export const fil: LanguageCatalog = {
     'panel.mark.conflict':
       'May tsek AT may datos ang item na ito. Mananaig ang datos; alisin ang isa.',
     'panel.mark.documentScope': 'Nagbabasa ng field sa itaas na antas, hindi ng hilerang ito.',
-    'panel.field.shapeStroke': 'Balangkas',
-    'panel.shape.widthFromStyle': 'Ang kapal ay mula sa estilong “{name}”.',
     'panel.ellipse.circle': 'Bilugan ang isang item',
     'panel.ellipse.circling': 'Binibilugan',
     'panel.ellipse.pickItem': 'Pumili ng item…',
@@ -1007,6 +1005,8 @@ export const fil: LanguageCatalog = {
     'panel.itemSection.fill.border': 'May border',
     'panel.itemSection.fill.charGridHelp':
       'Tinatakpan ng fill ang grid ng mga cell. Itinatakda ang mga linya ng grid sa {section} sa tab na {tab}.',
+    'panel.itemSection.fill.checkboxHelp':
+      'Ang kulay ng border ay kulay din ng tsek, kahit 0 ang lapad ng border.',
     'panel.itemSection.opacity.help':
       '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa iginuguhit mismo ng item na ito.',
     'panel.itemSection.opacity.decorationHelp':
@@ -1187,6 +1187,7 @@ export const fil: LanguageCatalog = {
       'Nakabatay sa magulang. Ang purong numero ay points; maaari ring isulat ang 100% para maabot ang gilid ng magulang. Ang usog ay sa points lamang (hindi mm); pababa ang positibong Y.',
     'panel.effective.jump': 'Mga setting ng dokumento',
     'panel.source.unread': '{source} ({value})',
+    'panel.source.sides': '{source} (may sariling border ang bawat gilid)',
     'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'Lokal at pera',
     'pageSetup.title': 'Setup ng pahina',

@@ -3,13 +3,10 @@
 // (`tableDecorationSummaries`), whose band text summary and "not set" wording
 // this reuses so the two panels speak one vocabulary.
 
-import { enumValues, type ReadFn } from '@shojiku/designer-core';
+import type { ReadFn } from '@shojiku/designer-core';
 import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { type BorderView, hasBorderBox } from './borderTypes';
-import { MARK_TYPES } from './itemView';
-import { readLineStyle } from './lineModel';
-import { readShapeStyle } from './shapeStyle';
 import { styleOptionLabel } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import { textSummary } from './tableDecorationSummaries';
@@ -78,8 +75,7 @@ export function itemTextSummary(
   );
 }
 
-/** The fill-and-border section: fill + border on a border box, the stroke's
- * width and colour (and a mark's fill) where the outline is the item's own. */
+/** The fill-and-border section: the fill, and the border of a border box. */
 export function fillSectionSummary(
   i18n: SummaryI18n,
   read: ReadFn,
@@ -87,23 +83,26 @@ export function fillSectionSummary(
   type: string,
   fill: string,
 ): string {
-  if (type === 'line') {
-    const line = readLineStyle(read, path, enumValues('BorderStyleKind'));
-    return strokeSummary(i18n, line.width, line.color, '');
-  }
-  if (MARK_TYPES.has(type)) {
-    const shape = readShapeStyle(read, path);
-    return strokeSummary(i18n, shape.strokeWidth, shape.strokeColor, shape.fill);
-  }
   return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null);
 }
 
-function strokeSummary(i18n: SummaryI18n, width: string, color: string, fill: string): string {
+/** One outline that is no border box's; `''` for what is not set. */
+export interface Stroke {
+  readonly width: string;
+  readonly color: string;
+  /** What else it is set with, in words. */
+  readonly others: readonly string[];
+  readonly fill: string;
+}
+
+/** The outline's width and colour, what else it is set with, and the fill inside it. */
+export function strokeSummary(i18n: SummaryI18n, { width, color, others, fill }: Stroke): string {
   return unsetOr(
     i18n,
     joinParts(i18n, [
       width === '' ? '' : lengthText(width),
       color,
+      ...others,
       fill === '' ? '' : i18n.t('panel.tableSection.band.fill', { value: fill }),
     ]),
   );

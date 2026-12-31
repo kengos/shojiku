@@ -17,7 +17,8 @@ import { styleOptionLabel } from '../styleLabels';
 import { toggledDecoration } from '../textLookOps';
 import { combineToken, combineValue, typesettingOptions } from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';
-import { ENUM, noneLabelOf } from './scalarControls';
+import { noneLabelOf } from './noneLabel';
+import { ENUM } from './scalarControls';
 import type { Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** `TextDecoration`: an underline box and a strikethrough box over the one

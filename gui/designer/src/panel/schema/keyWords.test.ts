@@ -1,7 +1,8 @@
 // Tests for keyWords.ts: the words of one key of one shape.
 
+import type { CatalogField } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { choiceWord, emptyWord, helpOf, noteOf } from './keyWords';
+import { choiceWord, emptyWord, helpOf, noteOf, settingWord } from './keyWords';
 
 const t = (key: string) => key;
 
@@ -30,6 +31,7 @@ describe('helpOf', () => {
       title: 'help.errorCorrection.title',
       body: 'help.errorCorrection.body',
     });
+    expect(helpOf(args, 'Style', 'borderRadius')?.body).toBe('border.radiusHint');
     expect(helpOf(args, 'Item.page_number', 'format')).toEqual({
       title: 'panel.section.helpLabel {"title":"format"}',
       body: 'panel.pageFormat.hint',
@@ -41,12 +43,33 @@ describe('helpOf', () => {
   });
 });
 
+describe('settingWord', () => {
+  it('is the label alone for a value that is no scalar', () => {
+    const field: CatalogField = {
+      key: 'dashes',
+      spec: { kind: 'text' },
+      needs: [],
+      required: false,
+      initial: undefined,
+      condition: undefined,
+      inert: [],
+      below: [],
+    };
+    expect(settingWord(t, 'LineStyle', field, [2, 1])).toBe('dashes');
+  });
+});
+
 describe('choiceWord', () => {
-  const words = (key: string) => (key === 'panel.qr.ec.low' ? 'L: low' : key);
+  const text: Readonly<Record<string, string>> = {
+    'panel.qr.ec.low': 'L: low',
+    'border.style.dashed': 'Dashed',
+  };
+  const words = (key: string) => text[key] ?? key;
 
   it('words a choice of its own shape, and spells a value without a word', () => {
     expect(choiceWord(words, 'Item.qr_code', 'errorCorrection', 'low')).toBe('L: low');
     expect(choiceWord(words, 'Item.qr_code', 'errorCorrection', 'top')).toBe('top');
+    expect(choiceWord(words, 'LineStyle', 'style', 'dashed')).toBe('Dashed');
   });
 
   it('words every other key as a style is worded', () => {

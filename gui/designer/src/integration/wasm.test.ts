@@ -93,7 +93,6 @@ import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
 import { addRubyOp, editRubyOp, readRuby, removeRubyOp, rubySizeOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
 import { fieldEditOp } from '../panel/schema/fieldEdit';
-import { fillOp, readShapeStyle, strokeColorOp, strokeWidthOp } from '../panel/shapeStyle';
 import { sizeLimitOp } from '../panel/sizeLimits';
 import { plainFlowCommitOps } from '../panel/spanConversion';
 import { spanCommitOps } from '../panel/spanOps';
@@ -584,17 +583,13 @@ describe('editor edit -> engine re-render (receipt-us)', () => {
     // engine: ticking the checkbox and stroking the ellipse stay clean.
     const readFn = (path: string) => editor.read(path);
     expect(readMark(readFn, checkboxPath).mode).toBe('static');
-    expect(readShapeStyle(readFn, ellipsePath).strokeWidth).toBe('');
     expect(editor.applyAll(setCheckedOps(checkboxPath, true, false)).ok).toBe(true);
-    const widthOp = strokeWidthOp(ellipsePath, '2.5');
-    expect(widthOp).not.toBeNull();
-    expect(editor.applyAll([widthOp as NonNullable<typeof widthOp>]).ok).toBe(true);
+    const width = fieldEditOp(ellipsePath, ['style'], { keys: ['borderWidth'], value: 2.5 });
+    expect(editor.apply(width).ok).toBe(true);
     const edited = await transport.renderRaw(editor.text(), params(), definitions(), { scale: 2 });
     expect(edited.ok).toBe(true);
     expect(edited.diagnostics.items).toHaveLength(0);
-    expect(readShapeStyle((path: string) => editor.read(path), ellipsePath).strokeWidth).toBe(
-      '2.5',
-    );
+    expect(editor.read(ellipsePath)).toMatchObject({ style: { borderWidth: 2.5 } });
   });
 
   it('inserts a container-picker scaffold, renders it WARNING-clean with its slot boxes, edits its layout', async () => {
@@ -4920,10 +4915,11 @@ describe('the text circle section against the real engine', () => {
         expect((await render(editor)).codes, `${shape} padding ${preset}`).toEqual([]);
       }
       const markPath = view(editor, path).markPath;
-      apply(editor, strokeWidthOp(markPath, '2'));
-      apply(editor, strokeColorOp(markPath, '#0055aa'));
-      apply(editor, fillOp(markPath, '#eeeeee'));
-      expect(readShapeStyle((p) => editor.read(p), markPath).strokeWidth).toBe('2');
+      const style = { borderWidth: 2, borderColor: '#0055aa', backgroundColor: '#eeeeee' };
+      for (const [key, value] of Object.entries({ ...style, opacity: 0.5 })) {
+        apply(editor, fieldEditOp(markPath, ['style'], { keys: [key], value }));
+      }
+      expect(editor.read(markPath)).toMatchObject({ style });
       apply(editor, styleNamesOp(markPath, ['red']));
       expect((await render(editor)).codes, `${shape} styled`).toEqual([]);
       applyAll(editor, textMarkPresenceOps(path, view(editor, path), 'always'));
@@ -4953,7 +4949,8 @@ describe('the text circle section against the real engine', () => {
     apply(editor, markPaddingOp(view(editor, PLAIN), '1em'));
     const padded = (await render(editor)).rgba;
     expect(same(padded, circled)).toBe(false);
-    apply(editor, strokeColorOp(view(editor, PLAIN).markPath, '#0055aa'));
+    const blue = { keys: ['borderColor'], value: '#0055aa' };
+    apply(editor, fieldEditOp(view(editor, PLAIN).markPath, ['style'], blue));
     expect(same((await render(editor)).rgba, padded)).toBe(false);
   });
 

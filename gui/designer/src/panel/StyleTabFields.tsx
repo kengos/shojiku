@@ -1,7 +1,7 @@
 // The decoration tab's colour FIELD: the labeled swatch the fill/text-colour
 // cluster renders (the typography rows are `TypographyFields`).
-// `StyleSection.tsx` beside this file composes them with the border editor, the
-// line stroke editor and the row-condition rules.
+// `StyleSection.tsx` beside this file composes them with the border editor and the
+// row-condition rules.
 //
 // Unset, the swatch shows the colour the item renders with, and the line under it
 // says where that colour comes from. A colour the engine starts at comes from no

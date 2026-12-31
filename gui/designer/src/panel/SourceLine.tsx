@@ -7,13 +7,15 @@
 import type { ReactNode } from 'react';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
-import { sourceName } from './sourceName';
+import { sourceText } from './sourceName';
 import type { ValueSource } from './valueInEffect';
 
 export interface SourceLineProps {
   readonly source: ValueSource;
   /** The value as written, where the field above cannot show it. */
   readonly unread?: string;
+  /** The value is one for each side of a box, which the field cannot show either. */
+  readonly bySide?: true;
   /** Opens the part of the document settings that edits the source. Without it
    * the line is text only. */
   readonly onOpen?: (section: DefaultsSection) => void;
@@ -25,12 +27,10 @@ const SECTIONS: Readonly<Partial<Record<ValueSource['kind'], DefaultsSection>>> 
   document: 'defaults',
 };
 
-export function SourceLine({ source, unread, onOpen }: SourceLineProps) {
+export function SourceLine({ source, unread, bySide, onOpen }: SourceLineProps) {
   const { t } = useI18n();
-  const name = sourceName(t, source);
   const section = SECTIONS[source.kind];
-  const text =
-    unread === undefined ? name : t('panel.source.unread', { source: name, value: unread });
+  const text = sourceText(t, source, { unread, bySide });
   let line: ReactNode = text;
   if (section !== undefined && onOpen !== undefined) {
     line = (

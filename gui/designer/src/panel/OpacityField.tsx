@@ -4,9 +4,7 @@
 // item already carries, and the stepper's own changed-guard skips a
 // tab-through. Not inherited: a named style is the only other place a value can
 // come from. Unset, the field shows the value the item draws at as its
-// placeholder, steps from it, and says under it which style made it. A `line` has not even that — its wire
-// takes no `styleNames` — so in any document the engine accepts, the cascade
-// reduces to its own key for one.
+// placeholder, steps from it, and says under it which style made it.
 
 import type { ReactNode } from 'react';
 import type { EditorController } from '../editor/useEditor';
@@ -14,15 +12,10 @@ import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
+import { engineDefault } from './engineDefaults';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
-import {
-  initialOpacity,
-  opacityOp,
-  opacityPercent,
-  opacityStepOp,
-  steppedOpacity,
-} from './textLookOps';
+import { opacityOp, opacityPercent, opacityStepOp, steppedOpacity } from './textLookOps';
 import { UnsetField } from './UnsetField';
 import { valueInEffect } from './valueInEffect';
 
@@ -41,7 +34,7 @@ export function OpacityField({ type, path, controller, ctx, help, onNavigate }: 
   const { t } = useI18n();
   const effective = effectiveValueIn(ctx, 'opacity');
   const shown = opacityPercent(effective.own);
-  const { value, source } = valueInEffect(effective, initialOpacity(type));
+  const { value, source } = valueInEffect(effective, engineDefault('opacity', type));
   const unset = opacityPercent(value);
   return (
     <UnsetField own={effective.own} placeholder={unset} source={source} onSource={onNavigate}>

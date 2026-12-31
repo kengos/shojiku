@@ -66,7 +66,7 @@ describe('labels', () => {
           .concat(['overflowText', 'bindings'])
           .some((field) => key === `panel.field.${field}`),
     );
-    expect(added).toHaveLength(21);
+    expect(added).toHaveLength(22);
     for (const [language, catalog] of Object.entries(CATALOG)) {
       expect([language, added.filter((key) => !Object.hasOwn(catalog.chrome, key))]).toEqual([
         language,
@@ -158,15 +158,46 @@ describe('the words of an unset field', () => {
         chrome['panel.schema.unsetValue'],
         chrome['panel.source.unread'],
         chrome['panel.source.open'],
+        chrome['panel.source.sides'],
       ],
     ]);
     expect(Object.fromEntries(lines)).toEqual({
-      en: ['Value when not set: {value}', '{source} ({value})', '{source}, {place}'],
-      ja: ['未設定のときの値 {value}', '{source}（{value}）', '{source}、{place}'],
-      'zh-cn': ['未设置时的值：{value}', '{source}（{value}）', '{source}，{place}'],
-      'zh-tw': ['未設定時的值：{value}', '{source}（{value}）', '{source}，{place}'],
-      hi: ['सेट न होने पर मान: {value}', '{source} ({value})', '{source}, {place}'],
-      fil: ['Halaga kapag hindi nakatakda: {value}', '{source} ({value})', '{source}, {place}'],
+      en: [
+        'Value when not set: {value}',
+        '{source} ({value})',
+        '{source}, {place}',
+        '{source} (each side has its own border)',
+      ],
+      ja: [
+        '未設定のときの値 {value}',
+        '{source}（{value}）',
+        '{source}、{place}',
+        '{source}（上下左右で別々の枠線）',
+      ],
+      'zh-cn': [
+        '未设置时的值：{value}',
+        '{source}（{value}）',
+        '{source}，{place}',
+        '{source}（四条边分别设置）',
+      ],
+      'zh-tw': [
+        '未設定時的值：{value}',
+        '{source}（{value}）',
+        '{source}，{place}',
+        '{source}（四個邊分別設定）',
+      ],
+      hi: [
+        'सेट न होने पर मान: {value}',
+        '{source} ({value})',
+        '{source}, {place}',
+        '{source} (हर किनारे का अपना बॉर्डर है)',
+      ],
+      fil: [
+        'Halaga kapag hindi nakatakda: {value}',
+        '{source} ({value})',
+        '{source}, {place}',
+        '{source} (may sariling border ang bawat gilid)',
+      ],
     });
   });
 });

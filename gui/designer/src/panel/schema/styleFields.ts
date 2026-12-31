@@ -1,7 +1,12 @@
 // Which style keys get a row at one place a style is written: those the place
 // takes, and any other the document holds there (`offeredFields`).
 
-import { type CatalogField, type StyleSurface, surfaceFields } from '@shojiku/designer-core';
+import {
+  type CatalogField,
+  type StyleSurface,
+  surfaceFields,
+  surfaceShape,
+} from '@shojiku/designer-core';
 import { conditionHolds } from '../styleCondition';
 import { COMPOSITES } from './composites';
 import { type FieldValues, isSet } from './fieldEdit';
@@ -24,8 +29,10 @@ export function styleFields(input: StyleFieldsInput): readonly OfferedField[] {
   const { surface, own, capabilities, vertical, special } = input;
   const taken = surfaceFields(surface, COMPOSITES);
   const keys = taken.map((field) => field.key);
+  // A place with a shape of its own can hold no key of a `Style`: the engine does
+  // not read a document where it does.
   const others = surfaceFields({ kind: 'style' }, COMPOSITES).filter(
-    (field) => !keys.includes(field.key),
+    (field) => surfaceShape(surface) === 'Style' && !keys.includes(field.key),
   );
   // A key that waits for the other direction is still a field where it is set.
   const applies = (field: CatalogField) =>

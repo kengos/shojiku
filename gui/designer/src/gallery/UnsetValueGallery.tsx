@@ -20,6 +20,7 @@ const CASCADE: CascadeContext = {
       color: '#b91c1c',
       textDecoration: 'underline',
       borderColor: 'blue',
+      borderWidth: { bottom: 1 },
     },
   },
   layers: {
@@ -38,6 +39,7 @@ const KEYS = [
   'letterSpacing',
   'textDecoration',
   'borderColor',
+  'borderWidth',
   'textCombineUpright',
 ];
 const FIELDS = surfaceFields({ kind: 'style' }, COMPOSITES).filter(({ key }) => KEYS.includes(key));

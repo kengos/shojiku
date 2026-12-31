@@ -353,15 +353,17 @@ definitions
   item type takes does nothing or less is read from the catalog as well: a key
   that acts in vertical text only, a value a character grid ignores, padding
   that moves nothing, and an `opacity` that fades only the fill and border.
-  The decoration tab of a rectangle, an image and a QR code is drawn from the
-  catalog itself: one row per style key the type takes, in the tab's sections, so
+  The decoration tab of a rectangle, an image, a QR code, an ellipse, a check mark
+  and a line, and the style of the circle around a text, are drawn from the
+  catalog itself: one row per style key the place takes, in the tab's sections, so
   a key the engine adds gets a row there without a change to the Designer, in
-  「その他の設定」 / "More settings" when no section has it. Only the border keeps
-  a control of its own, the picture. A style key in the document that the border
-  picture does not edit always has a row, so it can be removed: one that does
-  nothing there, because the type does not take it or the engine lacks it, shows
-  its value, a line that says so, and the × (`panel/schema/styleFields.ts`). The
-  other types still have controls made by
+  「その他の設定」 / "More settings" when no section has it; a line has every key of
+  its own style but the opacity under "Line", and the circle one list. Only the
+  border of a box keeps a control of its own, the picture. A style key in the
+  document that the border picture does not edit always has a row, so it can be
+  removed: one that does nothing there, because the place does not take it or the
+  engine lacks it, shows its value, a line that says so, and the ×
+  (`panel/schema/styleFields.ts`). The other types still have controls made by
   hand, and what those have no control for they do not show.
   An item's own keys, and those of a table's `row` and `header`, each have one
   place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
@@ -915,7 +917,9 @@ table, `defaults` is `defaults.style`. A name it does not know stops the
 search, and the control shows no value and no source rather than a wrong one.
 Under the last layer is what the engine starts the key at.
 `toolbar/effective.ts` resolves one key over that; both go if inspect ever
-carries resolved style. Where a value comes from is said beside it — the
+carries resolved style. A border value given for each side is no one value: a
+place without a picture of a border says that each side has its own and where
+that comes from, never "not set". Where a value comes from is said beside it — the
 style "name", the header row, the body rows, the table, the level above, the
 document defaults — as a tooltip in the toolbar and a line under the control in
 the panel. `alternateStyle` (the zebra) is in no list, and a row-condition rule
@@ -953,7 +957,7 @@ an existing map → a targeted leaf op (untouched sides byte-exact), a
 0-width override to turn off a style-inherited border — resolved
 GUI-side by the dedicated map-aware `panel/borderModel` and authored by
 `panel/borderOps` (the generic
-`display()` cascade flattens a map to unset). Line style is solid/double
+`display()` cascade has no text for a map). Line style is solid/double
 (the engine's set — solid / double / dashed / dotted, the patterned
 pair gated on the engine advertising them); a `table` map
 draws the outer frame only (noted in the editor). In the same pass,

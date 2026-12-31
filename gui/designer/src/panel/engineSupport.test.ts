@@ -129,10 +129,11 @@ const ITEMS: readonly (Omit<Row, 'name' | 'ask'> & { readonly type: string })[] 
     without: { 'style.opacity': ['opacity'] },
   },
   {
+    // Its style is no `Style`; its rows say what they are offered by.
     type: 'line',
-    all: ['opacity'],
+    all: [],
     none: [],
-    without: { 'style.opacity': ['opacity'] },
+    without: {},
   },
   {
     type: 'table',

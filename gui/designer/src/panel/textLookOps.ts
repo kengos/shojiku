@@ -15,7 +15,7 @@ import {
 } from '../text/spanRuns';
 import type { EffectiveValue } from '../toolbar/effective';
 import { letterSpacingBounds } from './engineBounds';
-import { engineDefault, shapeDefault } from './engineDefaults';
+import { engineDefault } from './engineDefaults';
 import { inBounds } from './schema/entries';
 import { stepOf } from './schema/steps';
 
@@ -89,15 +89,9 @@ export function opacityOp(path: string, own: string, entry: string): Op | null {
 /** ▲▼ step for the opacity field, in percentage points. */
 export const OPACITY_STEP = 10;
 
-/** The value an item of `type` starts `opacity` at when a type is given (a
- * `line` has a style shape of its own), else the one any style does. */
-export function initialOpacity(type = ''): string {
-  return type === 'line' ? shapeDefault('LineStyle', 'opacity') : engineDefault('opacity', type);
-}
-
 /** The percentage `opacity` draws at where nothing in the document sets it. */
 function unsetOpacity(): string {
-  return opacityPercent(initialOpacity());
+  return opacityPercent(engineDefault('opacity'));
 }
 
 /** The percentage one ▲▼ click produces, clamped to 0..100; `null` at the

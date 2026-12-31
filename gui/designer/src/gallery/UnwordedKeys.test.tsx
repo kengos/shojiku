@@ -45,6 +45,10 @@ it('lists the keys and the choices the English text has no word for', () => {
           shape: 'Item.qr_code',
           fields: [made('errorCorrection', { kind: 'enum', values: ['low', 'top'] })],
         },
+        {
+          shape: 'LineStyle',
+          fields: [made('style', { kind: 'enum', values: ['dashed', 'wavy'] })],
+        },
       ]}
     />,
   );
@@ -57,10 +61,11 @@ it('lists the keys and the choices the English text has no word for', () => {
     'Style.textGlow: soft',
     'Style.lineBreak: extra',
     'Item.qr_code.errorCorrection: top',
+    'LineStyle.style: wavy',
   ]);
 });
 
-it('asks about the keys of a style and the rows of an item, and not about a key with an editor', () => {
+it('asks about the keys of a style and of a line and the rows of an item, and not about a key with an editor', () => {
   render(<UnwordedKeys wordsOf={() => () => false} />);
   const names = region()
     .getAllByRole('listitem')
@@ -69,6 +74,7 @@ it('asks about the keys of a style and the rows of an item, and not about a key 
     expect.arrayContaining([
       'Style.fontSize',
       'Style.lineBreak: strict',
+      'LineStyle.width',
       'Item.list.overflowText',
       'Item.qr_code.errorCorrection: low',
     ]),

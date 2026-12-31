@@ -88,7 +88,7 @@ const TEXT = [
   ...END,
 ];
 const BOX = [...BORDER_BOX, ...OPACITY, ...END];
-const MARK = ['# Fill and border', 'Line width', ...OPACITY, ...END];
+const MARK = ['# Fill and border', 'Border width', ...OPACITY, ...END];
 
 const TODAY: readonly (readonly [string, string, readonly string[]])[] = [
   ['text', '{ type: text, text: hi }', TEXT],
@@ -137,7 +137,7 @@ const TODAY: readonly (readonly [string, string, readonly string[]])[] = [
   [
     'line',
     '{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 0 } }',
-    ['# Line', 'Line width', 'Line type', ...OPACITY, 'Name (ID)'],
+    ['# Line', 'Line type', 'Line width', ...OPACITY, 'Name (ID)'],
   ],
 ];
 
@@ -196,6 +196,15 @@ describe('a key the engine starts to take on a type', () => {
   it.each(STYLE)('%s gets its control', (key, item, label) => {
     release.style = [key];
     expect(styleTab(item)).toContain(label);
+  });
+
+  it('an item type the engine adds gets the controls of its box, and none for a text', () => {
+    release.style = ['gauge.borderStyle', 'gauge.opacity'];
+    const shown = styleTab('{ type: gauge }');
+    expect(shown.filter((name) => name?.startsWith('# '))).toEqual([
+      '# Fill and border',
+      '# Opacity',
+    ]);
   });
 
   it('line.styleNames gets the named-style picker', () => {

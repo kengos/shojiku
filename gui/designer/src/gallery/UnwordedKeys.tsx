@@ -17,6 +17,7 @@ import { hasWordIn, unwordedKeys } from '../panel/schema/unworded';
  * `defaults.style` are all keys of a named style. */
 const SURFACES: readonly CatalogSurface[] = [
   { kind: 'style' },
+  { kind: 'lineStyle' },
   ...itemTypes().map((type) => ({ kind: 'item', type }) as const),
   { kind: 'shape', shape: 'RowSpec' },
   { kind: 'shape', shape: 'TableHeaderSpec' },

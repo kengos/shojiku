@@ -3,10 +3,11 @@
 // follow: what a field states while unset, and which pick is written as nothing.
 
 import { Editor, type StyleSurface } from '@shojiku/designer-core';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { itemShape, releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { AlignControl } from '../toolbar/AlignControl';
 import { alignedValue, alignWire } from '../toolbar/wire';
 import { BorderDiagram } from './BorderDiagram';
@@ -14,7 +15,6 @@ import { readBorder } from './borderModel';
 import { edgeOps } from './borderOps';
 import { DocumentDefaults } from './DocumentDefaults';
 import { sectionSummaries } from './docSections';
-import { lineStyleOps, readLineStyle } from './lineModel';
 import { PropertyPanel } from './PropertyPanel';
 import { borderSummary } from './tableDecorationSummaries';
 
@@ -22,8 +22,6 @@ import { borderSummary } from './tableDecorationSummaries';
 const release = vi.hoisted(() => ({
   root: {} as Record<string, unknown>,
   item: {} as Record<string, unknown>,
-  line: {} as Record<string, unknown>,
-  mark: {} as Record<string, unknown>,
 }));
 
 vi.mock('@shojiku/designer-core', async (original) => {
@@ -34,16 +32,13 @@ vi.mock('@shojiku/designer-core', async (original) => {
       release.item[key] ?? release.root[key] ?? core.itemStyleInitial(type, key),
     surfaceInitial: (surface: StyleSurface, key: string) =>
       release.item[key] ?? release.root[key] ?? core.surfaceInitial(surface, key),
-    lineStyleInitial: (key: string) => release.line[key] ?? core.lineStyleInitial(key),
-    textMarkInitialOverrides: () => ({ ...core.textMarkInitialOverrides(), ...release.mark }),
   };
 });
 
 afterEach(() => {
   release.root = {};
   release.item = {};
-  release.line = {};
-  release.mark = {};
+  restoreCatalog();
 });
 
 const P = 'sections.body.items[0]';
@@ -143,20 +138,6 @@ describe('a border style', () => {
   });
 });
 
-describe('a line’s pattern', () => {
-  it('reads as the engine’s own while unset, and picking it removes the key', () => {
-    release.line = { style: 'dashed' };
-    const view = readLineStyle(() => undefined, P, ['solid', 'dashed']);
-    expect(view.style).toBe('dashed');
-    expect(lineStyleOps(P, { ...view, style: 'solid' }, { style: 'dashed' })).toEqual([
-      { op: 'removeKey', path: P, keys: ['style', 'style'] },
-    ]);
-    expect(lineStyleOps(P, view, { style: 'solid' })).toEqual([
-      { op: 'setScalar', path: P, keys: ['style', 'style'], value: 'solid' },
-    ]);
-  });
-});
-
 describe('a value an item type starts at on its own', () => {
   /** The panel with one tab open and every section in it unfolded. */
   function open(item: string, tab: string) {
@@ -169,33 +150,35 @@ describe('a value an item type starts at on its own', () => {
   const placeholder = (label: string) =>
     (screen.getByLabelText(label) as HTMLInputElement).placeholder;
 
-  it('is what a form mark’s empty outline width states', () => {
-    open('{ type: ellipse, box: { w: 60, h: 40 } }', 'Style');
-    expect(placeholder('Line width')).toBe('1');
-  });
-
-  it('follows the engine for a form mark', () => {
-    release.item = { borderWidth: 3 };
-    open('{ type: ellipse, box: { w: 60, h: 40 } }', 'Style');
-    expect(placeholder('Line width')).toBe('3');
-  });
+  const LINE = '{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 0 } }';
+  const OVERRIDES = 'x-shojiku-initial-overrides';
 
   it.each([
-    ['1', {}],
-    ['3', { width: 3 }],
-  ])('is %s for a line’s empty width', (width, line) => {
-    release.line = line;
-    open('{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 0 } }', 'Style');
-    expect(placeholder('Line width')).toBe(width);
+    ['a form mark', '{ type: ellipse }', 'Style', itemShape('ellipse')],
+    ['the mark round a text', '{ type: text, text: hi, mark: {} }', 'Content', ['TextMark']],
+  ])('is what the empty outline width of %s states', (_name, item, tab, place) => {
+    open(item, tab);
+    expect(placeholder('Border width')).toBe('1');
+    cleanup();
+    releaseCatalog(place, OVERRIDES, { borderWidth: 3 });
+    open(item, tab);
+    expect(placeholder('Border width')).toBe('3');
   });
 
-  it.each([
-    ['1', {}],
-    ['3', { borderWidth: 3 }],
-  ])('is %s for the mark round a text', (width, mark) => {
-    release.mark = mark;
-    open('{ type: text, text: hi, mark: { type: ellipse } }', 'Content');
-    expect(placeholder('Line width')).toBe(width);
+  it('is what the empty width, type and opacity of a line state', () => {
+    const stated = () => [
+      placeholder('Line width'),
+      (screen.getByLabelText('Line type') as HTMLSelectElement).selectedOptions[0].textContent,
+      (screen.getByRole('textbox', { name: 'Opacity' }) as HTMLInputElement).placeholder,
+    ];
+    open(LINE, 'Style');
+    expect(stated()).toEqual(['1', 'Solid (not set)', '100']);
+    cleanup();
+    for (const [key, value] of Object.entries({ width: 3, style: 'dashed', opacity: 0.3 })) {
+      releaseCatalog(shapeKey('LineStyle', key), 'x-shojiku-initial', value);
+    }
+    open(LINE, 'Style');
+    expect(stated()).toEqual(['3', 'Dashed (not set)', '30']);
   });
 
   it.each([

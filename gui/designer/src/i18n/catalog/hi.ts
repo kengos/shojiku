@@ -221,8 +221,6 @@ export const hi: LanguageCatalog = {
     'panel.mark.tickValue': 'इस मान पर निशान लगेगा',
     'panel.mark.conflict': 'इस आइटम में निशान और डेटा दोनों सेट हैं। डेटा प्रभावी होगा; किसी एक को हटाएँ।',
     'panel.mark.documentScope': 'यह इस पंक्ति का नहीं, शीर्ष-स्तर का फ़ील्ड पढ़ता है।',
-    'panel.field.shapeStroke': 'रूपरेखा',
-    'panel.shape.widthFromStyle': 'चौड़ाई शैली “{name}” से आ रही है।',
     'panel.ellipse.circle': 'किसी आइटम को घेरें',
     'panel.ellipse.circling': 'घेर रहा है',
     'panel.ellipse.pickItem': 'आइटम चुनें…',
@@ -961,6 +959,7 @@ export const hi: LanguageCatalog = {
     'panel.itemSection.fill.border': 'बॉर्डर चालू',
     'panel.itemSection.fill.charGridHelp':
       'भराई खानों के ग्रिड पर लगती है। ग्रिड रेखाएँ {tab} टैब के {section} में सेट होती हैं।',
+    'panel.itemSection.fill.checkboxHelp': 'बॉर्डर रंग ही निशान का रंग भी है, बॉर्डर चौड़ाई 0 होने पर भी।',
     'panel.itemSection.opacity.help':
       '100% पूरी तरह अपारदर्शी, 0% अदृश्य। यह आइटम स्वयं जो बनाता है उस पर लागू होता है।',
     'panel.itemSection.opacity.decorationHelp':
@@ -1135,6 +1134,7 @@ export const hi: LanguageCatalog = {
       'मूल तत्व के सापेक्ष। केवल संख्या का अर्थ पॉइंट है; मूल तत्व के किनारे तक पहुँचने के लिए 100% भी लिख सकते हैं। ऑफ़सेट केवल पॉइंट में दें (mm नहीं); धनात्मक Y नीचे ले जाता है।',
     'panel.effective.jump': 'दस्तावेज़ सेटिंग्स',
     'panel.source.unread': '{source} ({value})',
+    'panel.source.sides': '{source} (हर किनारे का अपना बॉर्डर है)',
     'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'लोकेल और मुद्रा',
     'pageSetup.title': 'पृष्ठ सेटअप',

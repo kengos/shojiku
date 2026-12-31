@@ -1,28 +1,16 @@
-// The fill-and-border section's body: the fill swatch and the border editor on
-// a border box, or the item's own stroke editor where its outline is not one —
-// a `line` (`LineStyleEditor`) and the two form marks (`ShapeStyleEditor`,
-// one closed path). A `char_grid` takes the fill alone: its `borderWidth` is the
-// grid ruling, edited on the placement tab.
+// The fill-and-border section's body on a type whose keys are not drawn from the
+// key catalog yet: the fill swatch and the border editor. A `char_grid` takes the
+// fill alone: its `borderWidth` is the grid ruling, edited on the placement tab.
 
-import { enumValues } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
 import { hasBorderBox } from './borderTypes';
-import { engineDefault } from './engineDefaults';
 import { ItemBorder } from './ItemBorder';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
-import { MARK_TYPES } from './itemView';
-import { LineStyleEditor } from './LineStyleEditor';
-import { readLineStyle } from './lineModel';
-import { ShapeStyleEditor } from './ShapeStyleEditor';
 import { PanelColorField } from './StyleTabFields';
-import { readShapeStyle } from './shapeStyle';
 
 /** Whether the type gets a fill-and-border section at all against this engine. */
 export function hasFillBorder(type: string, capabilities: readonly string[] | undefined): boolean {
-  if (type === 'line' || MARK_TYPES.has(type)) {
-    return true;
-  }
   const fill = hasCapability(capabilities, 'style.backgroundColor');
   if (type === 'char_grid') {
     return fill;
@@ -39,28 +27,6 @@ export function FillBorderFields({
 }) {
   const { t } = useI18n();
   const { controller, path, view, capabilities } = props;
-  if (view.type === 'line') {
-    return (
-      <LineStyleEditor
-        key={path}
-        view={readLineStyle(controller.read, path, enumValues('BorderStyleKind'))}
-        path={path}
-        controller={controller}
-        capabilities={capabilities}
-      />
-    );
-  }
-  if (MARK_TYPES.has(view.type)) {
-    return (
-      <ShapeStyleEditor
-        key={path}
-        defaultWidth={engineDefault('borderWidth', view.type)}
-        view={readShapeStyle(controller.read, path)}
-        path={path}
-        controller={controller}
-      />
-    );
-  }
   const border = hasBorderBox(view.type) && hasCapability(capabilities, 'style.border');
   return (
     <>

@@ -9,6 +9,7 @@ import {
   fillSummary,
   itemTextSummary,
   opacitySummary,
+  strokeSummary,
 } from './itemSectionSummaries';
 import { readBand } from './tableStyleModel';
 
@@ -70,22 +71,21 @@ describe('item text and stroke summaries', () => {
     expect(itemTextSummary(i18n, readBand({}), '', '')).toBe('panel.tableSection.band.unset');
   });
 
-  it('summarises a line and a form mark by their own stroke', () => {
-    const read = (p: string) =>
-      ({
-        l: { type: 'line', style: { width: 2, color: '#112233' } },
-        m: { type: 'checkbox', style: { borderWidth: 1, backgroundColor: '#eeeeee' } },
-        r: { type: 'rect' },
-        g: { type: 'char_grid', style: { borderWidth: 2 } },
-      })[p];
-    expect(fillSectionSummary(i18n, read, 'l', 'line', '')).toBe(
-      ['2pt', '#112233'].join('panel.tableSection.sep'),
+  it('summarises an outline by its width, its colour and the fill inside it', () => {
+    expect(
+      strokeSummary(i18n, { width: '2', color: '#112233', others: ['Dashed', 'cap'], fill: '' }),
+    ).toBe(['2pt', '#112233', 'Dashed', 'cap'].join('panel.tableSection.sep'));
+    expect(strokeSummary(i18n, { width: '', color: '', others: [], fill: '#eeeeee' })).toBe(
+      'panel.tableSection.band.fill(#eeeeee)',
     );
-    expect(fillSectionSummary(i18n, read, 'm', 'checkbox', '')).toBe(
-      ['1pt', 'panel.tableSection.band.fill(#eeeeee)'].join('panel.tableSection.sep'),
+    expect(strokeSummary(i18n, { width: '', color: '', others: [], fill: '' })).toBe(
+      'panel.tableSection.band.unset',
     );
-    expect(fillSectionSummary(i18n, read, 'r', 'rect', '')).toBe('panel.tableSection.band.unset');
-    // A char_grid's `borderWidth` is its ruling, which has a section of its own.
+  });
+
+  it('leaves the ruling of a char_grid, which has a section of its own, out of its fill', () => {
+    const read = () => ({ type: 'char_grid', style: { borderWidth: 2 } });
+    expect(fillSectionSummary(i18n, read, 'g', 'rect', '')).toBe('panel.itemSection.fill.border');
     expect(fillSectionSummary(i18n, read, 'g', 'char_grid', '')).toBe(
       'panel.tableSection.band.unset',
     );

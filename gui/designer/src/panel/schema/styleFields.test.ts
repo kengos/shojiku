@@ -69,6 +69,12 @@ describe('styleFields', () => {
     ).toEqual(['fontSize']);
   });
 
+  it('lists no key of a `Style` in the style of a line, which is a shape of its own', () => {
+    const listed = split({ surface: { kind: 'lineStyle' }, own: { width: 2, borderWidth: 1 } });
+    expect(listed.fields).toContain('opacity');
+    expect(listed.without).toEqual([]);
+  });
+
   it('lists a key the engine lacks only for its value', () => {
     const capabilities = ['style.opacity', 'style.borderRadius'];
     expect(split({ surface: rect, capabilities })).toEqual({

@@ -1,4 +1,4 @@
-// The line styles a picker offers — the border pen's and the line item's.
+// The line styles the border pen offers.
 
 import { offeredValues } from './engineSupport';
 

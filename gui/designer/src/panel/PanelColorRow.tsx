@@ -21,6 +21,7 @@ export function ColorValue({
   label,
   describedBy,
   value,
+  bySide,
   onCommit,
 }: {
   /** The swatch button's accessible name. */
@@ -29,6 +30,9 @@ export function ColorValue({
    * whole group leaves it out. */
   readonly describedBy?: string;
   readonly value: string;
+  /** An empty `value` stands for one for each side of a box, not for none: the
+   * chip has no words, and the caller says what the color is. */
+  readonly bySide?: true;
   readonly onCommit: (value: string) => void;
 }) {
   const { t } = useI18n();
@@ -43,7 +47,7 @@ export function ColorValue({
         customLabel={t('toolbar.color.custom')}
         clearLabel={t('toolbar.color.clear')}
       />
-      <SwatchValueLabel value={value} />
+      {bySide && value === '' ? null : <SwatchValueLabel value={value} />}
     </div>
   );
 }

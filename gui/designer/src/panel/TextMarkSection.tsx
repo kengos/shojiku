@@ -7,32 +7,30 @@
 //
 // Two gates, like ruby: the TYPE (`TextItem` is the only struct with `mark`) and
 // the CAPABILITY (an older engine rejects `mark` at parse). The model is
-// `textMarkModel.ts`; the binding fields and the outline editor are the ones the
-// `ellipse` uses, pointed at `<item>.mark`, because the wire is the same
-// `MarkBinding` and the same `shape_paint`.
+// `textMarkModel.ts`; the binding fields are the ones the `ellipse` uses,
+// pointed at `<item>.mark`, because the wire is the same `MarkBinding`, and the
+// outline and fill are the rows of the keys the circle takes
+// (`TextMarkRows`).
 //
 // Every control inside the mark writes at `<item>.mark`, never at the item with a
 // `mark.` prefix: `removeKey` prunes the maps its `keys` name when they empty, so
 // unticking the last named style through `keys: ['mark', 'styleNames']` would
 // take an otherwise-empty `mark: {}` — the always-drawn circle — with it.
 
-import { textMarkInitialOverrides } from '@shojiku/designer-core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, INPUT } from '../ui/chrome';
 import { Field } from './fields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { hasCapability } from './itemPanelProps';
-import { display } from './itemView';
 import { MarkBindingFields } from './MarkBindingFields';
 import { readMark } from './markModel';
 import { applyPanelOp } from './model';
 import { NumericComboField } from './NumericComboField';
 import { chipsFor, FieldHelp, HelpfulHeading, scopePickerProps } from './panelHelpers';
-import { ShapeStyleEditor } from './ShapeStyleEditor';
 import { StyleNamesPicker } from './StyleNamesPicker';
-import { readShapeStyle } from './shapeStyle';
 import { verticalBlock } from './spanConversion';
+import { TextMarkRows } from './TextMarkRows';
 import {
   clearTextMarkOp,
   defaultMarkPadding,
@@ -90,11 +88,13 @@ function TextMarkFields({ props, view }: { props: ItemPanelProps; view: TextMark
   const { controller, path } = props;
   const chips = chipsFor(props);
   const { documentOptions } = scopePickerProps(props, chips);
+  const presence = useRef<HTMLSelectElement>(null);
   const [paddingRefused, setPaddingRefused] = useState(false);
   return (
     <>
       <Field label={t('panel.textMark.state')}>
         <select
+          ref={presence}
           className={INPUT}
           value={view.presence}
           // One batch per switch — one undo step — and an unchanged pick is an
@@ -145,11 +145,10 @@ function TextMarkFields({ props, view }: { props: ItemPanelProps; view: TextMark
               }}
             />
           </div>
-          <ShapeStyleEditor
-            defaultWidth={display(textMarkInitialOverrides().borderWidth)}
-            view={readShapeStyle(controller.read, view.markPath)}
-            path={view.markPath}
-            controller={controller}
+          <TextMarkRows
+            props={props}
+            markPath={view.markPath}
+            fallbackFocus={() => presence.current}
           />
           <StyleNamesPicker
             controller={controller}

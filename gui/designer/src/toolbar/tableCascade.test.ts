@@ -355,6 +355,10 @@ describe('what a rule takes of the body row’s own look', () => {
     const row = { style: { borderWidth: { bottom: 1 } }, conditionalStyles };
     const width = rule({ row }, 'borderWidth');
     expect(width).toMatchObject({ value: '', origin: 'row' });
-    expect(valueInEffect(width, '0')).toEqual({ value: '', source: { kind: 'row' } });
+    expect(valueInEffect(width, '0')).toEqual({
+      value: '',
+      source: { kind: 'row' },
+      bySide: true,
+    });
   });
 });

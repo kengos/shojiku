@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_CASCADE } from '../testkit/cascade';
 import type { CascadeContext } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { type ValueInEffect, valueInEffect } from './valueInEffect';
+import { type ValueInEffect, valueInEffect, withInitial } from './valueInEffect';
 
 /** The layers of a text in something with `outer`, in a document with `defaults`. */
 const layers = (outer: object, defaults: object = {}): Partial<CascadeContext> => ({
@@ -80,5 +80,20 @@ describe('valueInEffect', () => {
     expect(valueInEffect(effectiveValueIn({ ...EMPTY_CASCADE, ...context }, key), initial)).toEqual(
       expected,
     );
+  });
+});
+
+describe('withInitial', () => {
+  it('keeps a value by side of the place’s own, over one of a named style', () => {
+    const ctx: CascadeContext = {
+      ...EMPTY_CASCADE,
+      own: { style: { borderWidth: { top: 3 } }, styleNames: ['s'] },
+      registry: { s: { borderWidth: 5 } },
+    };
+    expect(withInitial(effectiveValueIn(ctx, 'borderWidth'), '0')).toMatchObject({
+      value: '',
+      origin: 'own',
+      bySide: true,
+    });
   });
 });

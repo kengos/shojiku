@@ -61,10 +61,8 @@ export interface CharGridInkView {
   readonly rubySize: string;
 }
 
-// How a uniform border resolves — a scalar or a per-side map's TOP side, own value
-// before named styles, by key presence — is the SAME rule the two form marks'
-// outlines follow (`Ctx::shape_paint`), so it lives in `uniformBorder.ts` rather
-// than here. This file keeps only what is specific to a GRID's ruling.
+// How the ruling's width and colour resolve — a scalar or a per-side map's TOP
+// side, own value before named styles, by key presence — is in `uniformBorder.ts`.
 
 /** The line-breaking rule set an unset `kinsoku` uses. */
 function defaultKinsoku(): string {

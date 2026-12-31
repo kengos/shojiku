@@ -646,3 +646,59 @@ describe('partsBelow', () => {
     ]);
   });
 });
+
+describe('a value by side', () => {
+  const TOP = { top: 3 };
+  const at = (node: object, part?: 'alternateRow') =>
+    cascadeAt(
+      readOf({ [P]: node, styles: { sides: { borderWidth: TOP }, thick: { borderWidth: 5 } } }),
+      P,
+      {},
+      part,
+    );
+  const width = (node: object, part?: 'alternateRow') =>
+    effectiveValueIn(at(node, part), 'borderWidth');
+
+  it('is no text, and says so, from a named style', () => {
+    expect(width({ type: 'ellipse', styleNames: ['sides'] })).toEqual({
+      value: '',
+      cascade: '',
+      own: '',
+      origin: 'style',
+      styleName: 'sides',
+      bySide: true,
+      cascadeOrigin: 'style',
+      cascadeStyleName: 'sides',
+      cascadeBySide: true,
+    });
+  });
+
+  it('is one from a layer too', () => {
+    const table = { type: 'table', row: { style: { borderWidth: { bottom: 1 } } } };
+    expect(width(table, 'alternateRow')).toMatchObject({ value: '', origin: 'row', bySide: true });
+  });
+
+  it('is the place’s own over one value of a style', () => {
+    const own = width({ type: 'ellipse', style: { borderWidth: TOP }, styleNames: ['thick'] });
+    expect(own).toMatchObject({ value: '', own: '', origin: 'own', styleName: '', bySide: true });
+    expect([own.cascade, own.cascadeBySide]).toEqual(['5', undefined]);
+  });
+
+  it('is hidden by one value of the place’s own', () => {
+    const over = width({ type: 'ellipse', style: { borderWidth: 2 }, styleNames: ['sides'] });
+    expect(over).toMatchObject({ value: '2', origin: 'own', cascade: '', cascadeBySide: true });
+    expect(over.bySide).toBeUndefined();
+  });
+
+  it('is not one on a key that takes no side, nor in a list', () => {
+    const node = { type: 'text', style: { fontSize: TOP }, styleNames: ['s'] };
+    const ctx = cascadeAt(
+      readOf({ [P]: node, styles: { s: { lineHeight: TOP, borderWidth: [3] } } }),
+      P,
+    );
+    for (const key of ['fontSize', 'lineHeight', 'borderWidth']) {
+      const { bySide, cascadeBySide } = effectiveValueIn(ctx, key);
+      expect([key, bySide, cascadeBySide]).toEqual([key, undefined, undefined]);
+    }
+  });
+});

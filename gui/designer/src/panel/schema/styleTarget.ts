@@ -15,7 +15,8 @@ import { ruleTablePath } from '../rowConditionOps';
 
 /** A place that writes a `style:`. */
 export interface StyleTarget {
-  /** The structural path an edit names. */
+  /** The structural path of the node that is read. An edit names it too, except for
+   * `mark`: see `TextMarkRows`. */
   readonly path: string;
   /** The keys under `path` that hold the style. */
   readonly base: readonly string[];

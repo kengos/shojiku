@@ -1,5 +1,5 @@
-// The uniform-border rule shared by a `char_grid`'s ruling and the two form
-// marks' outlines. Its whole job is to read the way the ENGINE reads: a
+// The rule a `char_grid`'s ruling is read by. Its whole job is to read the way the
+// ENGINE reads: a
 // per-side map collapses to its top side, and the item's own key wins by
 // PRESENCE rather than by displaying as something.
 

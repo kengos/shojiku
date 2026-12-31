@@ -12,28 +12,15 @@ import { FieldPickerInput } from '../FieldPicker';
 import { FormatPickerInput } from '../FormatPicker';
 import { TextInput } from '../fields';
 import { ColorValue } from '../PanelColorRow';
-import { type Translate, unsetLabel } from '../styleLabels';
 import { textEntry } from './entries';
 import { lineText } from './fieldEdit';
 import { choiceWord } from './keyWords';
+import { noneLabelOf } from './noneLabel';
 import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
 
 /** The spec of one kind. A control is only ever handed the kind the registry
  * routes to it, so the casts below name a fact, not a hope. */
 export type SpecOf<K extends FieldSpec['kind']> = Extract<FieldSpec, { kind: K }>;
-
-/** A select's unset row: 「…（未設定）」 naming the value `unset`, or
- * 「（既定）」 where the surface shows none. */
-export function noneLabelOf(
-  t: Translate,
-  { field, context, unset }: Pick<WidgetProps, 'field' | 'context' | 'unset'>,
-): string {
-  return context.unset === 'blank'
-    ? t('panel.field.formatNone')
-    : unsetLabel(t, field.key, unset as string | undefined, (_, key, value) =>
-        choiceWord(t, context.shape, key, value),
-      );
-}
 
 /** A typed or picked text: empty removes the key. */
 const encodeText = (shown: Shown) => textEntry(shown as string);
@@ -74,8 +61,8 @@ function TextControl({ controlId, describedBy, shown = '', unset, onShown }: Wid
 
 /** A colour from the swatch picker, named in words beside the chip; unset, the one it
  * renders with. `label` names the swatch button. */
-function ColorControl({ label, unset = '', shown = unset, onShown }: WidgetProps) {
-  return <ColorValue label={label} value={shown as string} onCommit={onShown} />;
+function ColorControl({ label, unset = '', shown = unset, bySide, onShown }: WidgetProps) {
+  return <ColorValue label={label} value={shown as string} bySide={bySide} onCommit={onShown} />;
 }
 
 /** The checkbox alone, without its label. */

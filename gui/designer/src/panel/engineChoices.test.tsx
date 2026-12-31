@@ -28,7 +28,6 @@ import { GridGapFields, gridFillOrderOp } from './GridGapFields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { JustifySelect } from './JustifySelect';
 import { LinePointsEditor } from './LinePointsEditor';
-import { LineStyleEditor } from './LineStyleEditor';
 import type { ContainerLayout } from './layoutModel';
 import { readLinePoints } from './linePoints';
 import { OverflowField } from './OverflowFields';
@@ -266,18 +265,6 @@ const CONTROLS: readonly (readonly [
     ),
     select('Line type'),
     ['Solid', 'Double'],
-  ],
-  [
-    'a line item stroke',
-    () => (
-      <LineStyleEditor
-        view={{ width: '', color: '', style: 'solid' }}
-        path={P}
-        controller={controller({})}
-      />
-    ),
-    select('Line type'),
-    ['Solid', 'Double', 'Dashed', 'Dotted'],
   ],
   [
     'a character grid direction',

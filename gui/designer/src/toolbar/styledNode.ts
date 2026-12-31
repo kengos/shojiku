@@ -5,6 +5,7 @@
 // Named styles are looked up by strings of an untrusted document, so the lookup
 // reads a registry's own properties only, never a prototype's.
 
+import type { FieldSpec } from '@shojiku/designer-core';
 import { display } from '../panel/itemView';
 import { combineToken } from '../panel/typesettingModel';
 import { record } from '../wire/record';
@@ -28,6 +29,15 @@ export function styledNode(node: Readonly<Record<string, unknown>> | undefined):
  * panel shows). */
 export function styleValue(key: string, raw: unknown): string {
   return key === 'textCombineUpright' ? combineToken(raw) : display(raw);
+}
+
+/** Whether a value of a key is one for each side of a box: a map, on a key that
+ * also takes one value for all four. No control for the one value can show it, and
+ * it is no text (`styleValue`), so it is a state of its own and not "unset". `spec`
+ * is what the key catalog says of the key, asked only over a map: few values are
+ * one. */
+export function isBySide(raw: unknown, spec: () => FieldSpec | undefined): boolean {
+  return record(raw) !== undefined && spec()?.kind === 'sides';
 }
 
 function stringList(value: unknown): string[] {

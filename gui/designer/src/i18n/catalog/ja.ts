@@ -484,8 +484,6 @@ export const ja: LanguageCatalog = {
     'panel.mark.conflict':
       'チェックとデータの両方が設定されています。データが優先されます。どちらかを消してください。',
     'panel.mark.documentScope': 'この行ではなく、最上位の項目を読みます。',
-    'panel.field.shapeStroke': '輪郭',
-    'panel.shape.widthFromStyle': '太さはスタイル「{name}」から来ています。',
     'panel.ellipse.circle': '要素を囲む',
     'panel.ellipse.circling': '囲む要素',
     'panel.ellipse.pickItem': '要素を選ぶ…',
@@ -1231,6 +1229,8 @@ export const ja: LanguageCatalog = {
     'panel.itemSection.fill.border': '枠線あり',
     'panel.itemSection.fill.charGridHelp':
       '塗りはマス目の範囲にかかります。罫線は「{tab}」タブの「{section}」で変えます。',
+    'panel.itemSection.fill.checkboxHelp':
+      '枠線の色は、チェックの印の色にもなります。枠線の太さが 0 のときも同じです。',
     'panel.itemSection.opacity.help':
       '100% で不透明、0% で見えなくなります。この項目自身が描くものに効きます。',
     'panel.itemSection.opacity.decorationHelp':
@@ -1407,6 +1407,7 @@ export const ja: LanguageCatalog = {
       '親からの相対位置です。数値だけならポイント、100% と書けば親の端まで届きます。ずらしは pt の数値のみで指定します（mm 不可）。Y はプラスで下へ動きます。',
     'panel.effective.jump': '文書設定へ',
     'panel.source.unread': '{source}（{value}）',
+    'panel.source.sides': '{source}（上下左右で別々の枠線）',
     'panel.source.open': '{source}、{place}',
     'panel.doc.localeCurrency': 'ロケール・通貨',
     'pageSetup.title': 'ページ設定',

@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  itemInitialOverrides,
-  itemStyleInitial,
-  keyInitial,
-  lineStyleInitial,
-  textMarkInitialOverrides,
-} from './initials';
+import { itemInitialOverrides, itemStyleInitial, keyInitial } from './initials';
 
 // Over the REAL committed catalog: each value below is one the engine states.
 describe('itemInitialOverrides', () => {
@@ -44,24 +38,6 @@ describe('itemStyleInitial', () => {
     expect(itemStyleInitial('table', 'constructor')).toBeUndefined();
     expect(itemStyleInitial('', 'constructor')).toBeUndefined();
     expect(itemStyleInitial('table', 'nope')).toBeUndefined();
-  });
-});
-
-describe('lineStyleInitial', () => {
-  it('gives the value a line starts each stroke key at', () => {
-    expect(lineStyleInitial('style')).toBe('solid');
-    expect(lineStyleInitial('width')).toBe(1);
-  });
-
-  it('is undefined for a key the shape does not have', () => {
-    expect(lineStyleInitial('fontSize')).toBeUndefined();
-    expect(lineStyleInitial('constructor')).toBeUndefined();
-  });
-});
-
-describe('textMarkInitialOverrides', () => {
-  it('starts the outline at 1 pt', () => {
-    expect(textMarkInitialOverrides()).toEqual({ borderWidth: 1 });
   });
 });
 

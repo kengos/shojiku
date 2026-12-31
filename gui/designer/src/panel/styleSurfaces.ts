@@ -58,12 +58,9 @@ export function overflowKeyOf(type: string): 'textOverflow' | 'overflow' | null 
   return itemTakesStyle(type, 'overflow') ? 'overflow' : null;
 }
 
-/** The fill-and-border section's title: a `line`'s is its stroke, and a
- * `char_grid` has a fill but no border control (its lines are the ruling). */
+/** The fill-and-border section's title: a `char_grid` has a fill but no border
+ * control (its lines are the ruling). */
 export function fillTitleKey(type: string): string {
-  if (type === 'line') {
-    return 'panel.field.line';
-  }
   return type === 'char_grid' ? 'panel.itemSection.fill.fillOnly' : 'panel.itemSection.fill.title';
 }
 
@@ -81,12 +78,10 @@ export function openingSection(
 }
 
 /** Whether the type's opacity field is offered against this engine: the type
- * takes the key, and the engine declares what the key needs there. A `line` is
- * named here because its `style:` is a shape of its own (`LineStyle`), whose
- * `opacity` the catalog does not list among the item's style keys. */
+ * takes the key, and the engine declares what the key needs there. */
 export function opacityOffered(type: string, capabilities: readonly string[] | undefined): boolean {
   return (
-    (type === 'line' || itemTakesStyle(type, 'opacity')) &&
+    itemTakesStyle(type, 'opacity') &&
     supports(capabilities, styleKeyNeeds({ kind: 'itemStyle', type }, 'opacity'))
   );
 }
@@ -103,6 +98,15 @@ export function opacityHelpKey(type: string): string {
   return opacityDecorationOnly(type)
     ? 'panel.itemSection.opacity.decorationHelp'
     : 'panel.itemSection.opacity.help';
+}
+
+/** The sentence behind the `?` of the section `id`, where it has one. A check
+ * mark is painted in the border color, which the name of the row does not say. */
+export function sectionHelpKey(id: string, type: string): string | undefined {
+  if (id === 'opacity') {
+    return opacityHelpKey(type);
+  }
+  return id === 'fill' && type === 'checkbox' ? 'panel.itemSection.fill.checkboxHelp' : undefined;
 }
 
 /** Whether the type's padding field is offered against this engine: the type

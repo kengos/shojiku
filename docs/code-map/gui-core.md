@@ -282,9 +282,8 @@ files and `e2e/` excluded, with NO waiver list.
     `StyleSurface`; internal to `catalog/`),
     `itemStyleInitial(type, key)` (the value an item type starts a style key at:
     its own override, `undefined` where that is `null`, else the `Style` value),
-    `itemInitialOverrides`, `textMarkInitialOverrides` (the style keys an item
-    type or a text's circle starts at a value of its own) and
-    `lineStyleInitial(key)` (a `line`'s own shape). An unknown shape or key
+    `itemInitialOverrides` (the style keys an item type starts at a value of its
+    own). An unknown shape or key
     answers `undefined` or an empty object, never a throw.
   - `support.ts` — the capabilities an engine must declare for a style key or
     a value to have its effect, as lists of names of which all are needed:

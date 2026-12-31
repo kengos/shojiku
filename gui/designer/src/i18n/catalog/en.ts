@@ -464,8 +464,6 @@ export const en: LanguageCatalog = {
     'panel.mark.tickValue': 'Ticked when the value is',
     'panel.mark.conflict': 'This item sets a tick AND binds one. The data wins; clear one of them.',
     'panel.mark.documentScope': 'Reads a top-level field, not this row.',
-    'panel.field.shapeStroke': 'Outline',
-    'panel.shape.widthFromStyle': 'Width comes from the style “{name}”.',
     'panel.ellipse.circle': 'Circle an item',
     'panel.ellipse.circling': 'Circling',
     'panel.ellipse.pickItem': 'Choose an item…',
@@ -1214,6 +1212,8 @@ export const en: LanguageCatalog = {
     'panel.itemSection.fill.border': 'Border on',
     'panel.itemSection.fill.charGridHelp':
       'The fill covers the grid of cells. The grid lines are set in {section} on the {tab} tab.',
+    'panel.itemSection.fill.checkboxHelp':
+      'The border color is also the color of the check mark, even with a border width of 0.',
     'panel.itemSection.opacity.help':
       '100% is fully opaque, 0% invisible. Applies to what this item draws itself.',
     'panel.itemSection.opacity.decorationHelp':
@@ -1392,6 +1392,7 @@ export const en: LanguageCatalog = {
       'Relative to the parent. A plain number is points; you can also write 100% to reach the parent’s edge. Offsets move an attached end in points only (not mm); positive Y moves down.',
     'panel.effective.jump': 'Document settings',
     'panel.source.unread': '{source} ({value})',
+    'panel.source.sides': '{source} (each side has its own border)',
     'panel.source.open': '{source}, {place}',
     'panel.doc.localeCurrency': 'Locale & currency',
     'pageSetup.title': 'Page setup',

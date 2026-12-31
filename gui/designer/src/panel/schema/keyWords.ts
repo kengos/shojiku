@@ -1,8 +1,10 @@
 // What the panel says about one key of one shape, where the key catalog has no
 // word of its own for it.
 
+import type { CatalogField } from '@shojiku/designer-core';
 import { choiceLabel } from '../../i18n/choiceLabel';
 import { styleOptionLabel, type Translate } from '../styleLabels';
+import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import type { RowHelp } from './widgetTypes';
 
@@ -37,6 +39,7 @@ export function noteOf(t: Translate, shape: string, key: string): string | undef
 /** What the `?` of a row says, by `shape.key`: the string of its text, and of its
  * title where that is more than the row's own label. */
 const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string }> = new Map([
+  ['Style.borderRadius', { title: 'help.borderRadius.title', body: 'border.radiusHint' }],
   [
     'Item.qr_code.errorCorrection',
     { title: 'help.errorCorrection.title', body: 'help.errorCorrection.body' },
@@ -59,9 +62,10 @@ export function helpOf(t: Translate, shape: string, key: string): RowHelp | unde
 }
 
 /** Where the words of a choice are, by `shape.key`, for one that is no choice of
- * a style. */
+ * a `Style`. */
 const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
+  ['LineStyle.style', 'border.style'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where
@@ -69,4 +73,20 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
 export function choiceWord(t: Translate, shape: string, key: string, value: string): string {
   const prefix = CHOICES.get(`${shape}.${key}`);
   return prefix === undefined ? styleOptionLabel(t, key, value) : choiceLabel(t, prefix, value);
+}
+
+/** What a summary says of a key that is set: a choice in its word; any other value
+ * after the key's label, a boolean as `true` or `false`; and the label alone for a
+ * value that is no scalar. */
+export function settingWord(
+  t: Translate,
+  shape: string,
+  { key, spec }: CatalogField,
+  value: unknown,
+): string {
+  if (spec.kind === 'enum' && typeof value === 'string') {
+    return choiceWord(t, shape, key, value);
+  }
+  const text = typeof value === 'boolean' ? String(value) : (scalarText(value) ?? '');
+  return `${fieldLabel(t, shape, key)} ${text}`.trim();
 }
