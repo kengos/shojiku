@@ -277,7 +277,7 @@ const readOf =
 
 const TABLE_STYLE: StyleSurface = { kind: 'itemStyle', type: 'table' };
 /** The keys an engine needs to take a style on an item at all. */
-const PLACES = ['table.style'];
+const PLACES = ['table.style', 'style.shapes.unified'];
 const EVERY = Array.from(
   new Set([
     ...PLACES,

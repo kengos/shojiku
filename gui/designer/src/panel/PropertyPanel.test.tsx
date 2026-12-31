@@ -1462,7 +1462,7 @@ describe('PropertyPanel — 塗り・枠線 cluster', () => {
       <PropertyPanel
         controller={controller}
         path={PATH}
-        capabilities={['style.backgroundColor', 'style.border']}
+        capabilities={['style.shapes.unified', 'style.backgroundColor', 'style.border']}
       />,
     );
     openTab('Style');

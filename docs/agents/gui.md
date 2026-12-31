@@ -375,10 +375,11 @@ definitions
   engine lacks it, shows its value, a line that says so, and the ×
   (`panel/schema/styleFields.ts`). A key that acts in vertical text only has a row
   while the text is vertical or the item sets it, and a value that does nothing on
-  the item is offered only while the document has it. The style of a table is what its
-  cells start from: a key asks for the capability of that style (`table.style`) too, as
-  the picture of its border does, and the fill, which a table does not draw, has its row
-  with the table styles, where one goes to shade its rows. The header row, the body rows, the columns, the
+  the item is offered only while the document has it. A key, and the picture of the
+  border, ask for the capability the engine gives the style of the item too: `table.style`
+  on a table, `style.shapes.unified` on a rectangle, a form mark and the circle around a
+  text. The style of a table is what its cells start from, and the fill, which a table does
+  not draw, has its row with the table styles, where one goes to shade its rows. The header row, the body rows, the columns, the
   header groups and the conditional rules still have controls made by hand, and what
   those have no control for they do not show.
   An item's own keys, and those of its `box`, of a table's `row` and `header`, of a header or

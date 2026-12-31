@@ -2,7 +2,12 @@
 // values written there, and what the place's cascade says about a key without
 // one. A host lays the rows out and applies their edits.
 
-import { type StyleSurface, surfaceShape } from '@shojiku/designer-core';
+import {
+  itemKeyFacts,
+  type StyleSurface,
+  surfaceFields,
+  surfaceShape,
+} from '@shojiku/designer-core';
 import { type CascadeContext, cascadeFor } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { record } from '../../wire/record';
@@ -10,6 +15,7 @@ import { charGridVertical } from '../charGridText';
 import type { ItemPanelProps } from '../itemPanelProps';
 import { verticalIn } from '../styleCondition';
 import { type Translate, verticalOptionLabel } from '../styleLabels';
+import { COMPOSITES } from './composites';
 import type { FieldValues } from './fieldEdit';
 import type { OfferedField } from './fieldOffer';
 import { emptyWord, helpOf } from './keyWords';
@@ -31,9 +37,21 @@ export interface StyleRowsPlace {
   readonly part?: StylePart;
   /** The keys a part of the panel made for them edits. */
   readonly special?: readonly string[];
-  /** The capabilities an engine must have to take a style there; each of its keys
-   * needs them too. */
-  readonly needs?: readonly string[];
+}
+
+/** The capabilities an engine must have to take a style at `surface` at all, which each
+ * of its keys needs too. */
+export function placeNeeds(surface: StyleSurface): readonly string[] | undefined {
+  switch (surface.kind) {
+    case 'itemStyle':
+      return itemKeyFacts(surface.type, 'style')?.needs;
+    case 'markStyle':
+      return surfaceFields({ kind: 'shape', shape: 'TextMark' }, COMPOSITES).find(
+        ({ key }) => key === 'style',
+      )?.needs;
+    default:
+      return undefined;
+  }
 }
 
 /** The rows of a style of the item at `path`. */
@@ -43,7 +61,7 @@ export function styleRows(
     ItemPanelProps,
     'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults' | 'fontFamilies'
   >,
-  { part, special = [], needs }: StyleRowsPlace,
+  { part, special = [] }: StyleRowsPlace,
 ): StyleRows {
   const { controller, path, capabilities } = props;
   const cascade = cascadeFor(controller.read, styleTarget(controller.read, path, part), props);
@@ -63,7 +81,7 @@ export function styleRows(
       capabilities,
       vertical,
       special,
-      needs,
+      needs: placeNeeds(surface),
     }),
     values,
     context: {

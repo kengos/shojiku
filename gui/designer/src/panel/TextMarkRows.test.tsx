@@ -126,3 +126,12 @@ it('puts the focus on the switch of the circle when × takes the last row away',
   expect(rows()).toEqual([]);
   expect(document.activeElement).toBe(screen.getByLabelText('Draw a circle'));
 });
+
+it('has no row for a key of an engine that takes no style on the circle, but for a set one', () => {
+  const older = [TEXT_MARK_CAPABILITY, 'style.border'];
+  open(source('{ style: { borderColor: "#ff0000" } }'), older);
+  expect(rows()).toEqual(['Border color']);
+  press('Clear Border color');
+  expect(rows()).toEqual([]);
+  expect(doc()).toBe(source('{}'));
+});

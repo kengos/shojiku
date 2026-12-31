@@ -1015,6 +1015,11 @@ platform binaries.
   `style.fontStyle`, the weight or the style has no row. The rows for vertical text
   and line breaks and the picture of the border also need `table.style`, as the others
   do.
+- **The rows and the border picture of the Style tab in the Designer ask for
+  `style.shapes.unified` on a rectangle, an ellipse, a checkbox and the circle around a
+  text.** An engine without it takes no `style` there: a setting in the file shows its
+  value, and × removes it, and a rectangle has no picture of its border. The named
+  styles and the format toolbar do not ask for it yet.
 - **A closed section of the Style tab in the Designer names every setting it has a
   row for.** A border type or a corner radius that has no effect on an ellipse, or a
   border type with an engine that lists `style.border` alone, was left out, and the

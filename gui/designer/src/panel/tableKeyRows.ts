@@ -3,13 +3,13 @@
 // "More settings" of the row and of the header.
 // The body of the section draws them, and the closed section says what they do.
 
-import { itemKeyFacts, type ReadFn, surfaceFields } from '@shojiku/designer-core';
+import { type ReadFn, surfaceFields } from '@shojiku/designer-core';
 import { hasCapability } from './itemPanelProps';
 import { COMPOSITES } from './schema/composites';
 import { type FieldValues, partValues } from './schema/fieldEdit';
 import { sectionKeys } from './schema/keyPlaces';
 import type { KeyRowChoice, KeyRowList } from './schema/keyRowList';
-import { type StyleRowsPlace, styleRows } from './schema/styleRows';
+import { styleRows } from './schema/styleRows';
 import type { Translate } from './styleLabels';
 import { readTableSettings } from './tableSettingsModel';
 
@@ -40,17 +40,11 @@ export const TABLE_KEY_ROWS = {
  * its rows. */
 export const TABLE_FILL = 'backgroundColor';
 
-/** Where the rows of the table's own style are: `special` are the keys that have none
- * there. An engine that takes no style of a table takes none of its keys. */
-export function tableStylePlace(special: readonly string[]): StyleRowsPlace {
-  return { special, needs: itemKeyFacts('table', 'style')?.needs };
-}
-
 /** The row of the table's own fill. The engine draws none, so there is one only while
  * the document has it, and it says where to set a fill instead: with the table styles,
  * which are there on an engine that takes a style of a table. */
 export function tableFillRow(t: Translate, props: Parameters<typeof styleRows>[1]): KeyRowList {
-  const { fields, values, context } = styleRows(t, props, tableStylePlace([]));
+  const { fields, values, context } = styleRows(t, props, {});
   const note = hasCapability(props.capabilities, 'table.style')
     ? t('panel.tableStyle.fillIgnored')
     : undefined;

@@ -1259,9 +1259,8 @@ presence is not a text binding.
   it is drawn: `styleTab(i18n, props)` → the rows (`styleRows`), one section per style
   section of the surface (`sectionsFor`) that has a row or the picture of the border,
   each with what it says while closed, and the fields in no section. Of a table that is
-  its own style, without the fill, and each key needs the capability of `style` on it too
-  (`tableKeyRows.tableStylePlace`), as the picture does (`pictureKeys`, the keys it edits,
-  which have no row).
+  its own style, without the fill. The picture needs the capability of the item's `style`,
+  as each row does (`pictureKeys`, the keys it edits, which have no row).
 - `panel/StyleSectionBody.tsx` — what one section holds: the fill's row, the picture of the
   border where the section has it, and the other rows, with where the focus goes after an ×
   (`PanelSection.headingAt` names the heading). `StyleSections` and
@@ -1828,8 +1827,7 @@ columns, over a pure read model and a pure op module:
   of these. `minHeightRow` is the one answer to whether the `row.minHeight` row
   of fixed rows stands (rows fixed, and `table.row.height`), and what it is.
   `tableFillRow` is the row of the table's own fill (`TABLE_FILL`), with a sentence of its
-  own where the table styles are there (`table.style`), and
-  `tableStylePlace` where the rows of its other style keys are.
+  own where the table styles are there (`table.style`).
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
   FIXED heights, but `row.minHeight` and `header.height` shipped in the same
@@ -2567,8 +2565,9 @@ the page (live).
   direction does not meet (`conditionHolds`; `vertical: undefined` meets all); not
   offered are the ones the place does not take. A line's style is a shape of its
   own that can hold no other key, so only the keys of that shape go in there.
-- `schema/styleRows.ts` — `styleRows(t, props, { part, special, needs })` → what the rows
-  of one place's style are drawn from: `surface`, `cascade`, `fields`
+- `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
+  of one place's style are drawn from (each key also needs the capability the catalog gives
+  the `style` of the item or of the circle, `placeNeeds`): `surface`, `cascade`, `fields`
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
   the circle around a text. The direction that decides which keys act is
   `verticalIn`'s, and of a char_grid `charGridVertical`'s; `context.wording` then names
