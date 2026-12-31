@@ -7,6 +7,7 @@ import {
   letterSpacingOp,
   letterSpacingStepOp,
   opacityPercent,
+  percentWords,
   steppedOpacity,
   toggledDecoration,
 } from './textLookOps';
@@ -64,6 +65,21 @@ describe('opacity', () => {
     expect(opacityPercent('0.333')).toBe('33.3');
     expect(opacityPercent('1')).toBe('100');
     expect(opacityPercent('half')).toBe('half');
+  });
+
+  it.each([
+    ['0', '0%'],
+    ['0.5', '50%'],
+    ['0.333', '33.3%'],
+    ['1', '100%'],
+    ['9', '9'],
+    ['-1', '-1'],
+    ['0.3335', '0.3335'],
+    ['1e-7', '1e-7'],
+    ['40%', '40%'],
+    ['half', 'half'],
+  ])('says %s as %s', (value, words) => {
+    expect(percentWords(value)).toBe(words);
   });
 
   it('reads a percentage as the alpha, clamped, with or without the sign', () => {

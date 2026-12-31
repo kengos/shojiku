@@ -1273,8 +1273,8 @@ presence is not a text binding.
   with `MarkVerticalNote`.
 - `panel/styleSectionSummary.ts` (pure) — what such a section says while closed:
   `closedSummary` over its rows and over the words it has for some of the keys
-  (`itemSectionSummaries.ts`: `textParts`, `decorationPart`, `opacityPart`; a choice
-  in the word its row has, `keyWords.valueWords`). Those words
+  (`textParts` of `itemSectionSummaries.ts`; an opacity, a choice and the decoration
+  lines are in the words of their row, `keyWords.valueWords`). Those words
   are made from a value that a control of the key could show; any other value is
   named as its row names it ("Color red" for a `red` that has no effect, not "Text
   red"). Words of no row: "Border on", where the picture of the border is, and for the
@@ -1334,8 +1334,8 @@ presence is not a text binding.
   inside `letterSpacingBounds()`, the key catalog's range),
   `opacityPercent` (the 0..1 alpha as the percentage a field shows) and
   `fractionFromPercent` (a typed percentage back), which the catalog section's
-  `percent` control uses,
-  `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
+  `percent` control uses, `percentWords` (that percentage with its `%`, a value the
+  field cannot show as it is), `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
   shared with the catalog section's `TextDecoration` editor), and the ▲▼ op
   of the letter spacing.
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
@@ -2668,7 +2668,8 @@ the page (live).
   closed section says of a set key: a choice in its word alone, any other value after
   its label (`labelled`), the label alone for a value that is no scalar. The value is
   in `valueWords`, which `NoEffectRow` shows too: a boolean as On or Off, a length or a
-  number of points with its unit, a choice in its word, any other text as it is.
+  number of points with its unit, a fraction as a percentage (`textLookOps.percentWords`),
+  a `TextDecoration` by its lines, a choice in its word, any other text as it is.
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where

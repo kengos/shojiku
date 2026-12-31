@@ -3,8 +3,10 @@
 
 import type { CatalogField } from '@shojiku/designer-core';
 import { choiceLabel } from '../../i18n/choiceLabel';
+import { decorationOf, hasLineThrough, hasUnderline } from '../../text/spanRuns';
 import { styleOptionLabel, type Translate } from '../styleLabels';
-import { lengthText } from '../tableContentSummaries';
+import { joinParts, lengthText } from '../tableContentSummaries';
+import { percentWords } from '../textLookOps';
 import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import type { RowHelp, SchemaContext } from './widgetTypes';
@@ -103,8 +105,21 @@ export function choiceWordAt(
   return wording === undefined ? choiceWord(t, shape, key, value) : wording(t, key, value);
 }
 
+/** The lines a decoration draws, or that it draws none; a spelling the engine does not
+ * take as it is. */
+function decorationWords(t: Translate, value: string): string {
+  const decoration = decorationOf(value);
+  const lines = joinParts({ t }, [
+    hasUnderline(decoration) ? t('flow.underline') : '',
+    hasLineThrough(decoration) ? t('flow.lineThrough') : '',
+  ]);
+  return lines || (value === 'none' ? t('panel.tableSection.none') : value);
+}
+
 /** A value in the panel's words: a switch as on or off, a length or a number of
- * points with its unit, a choice in its word, any other text as it is. */
+ * points with its unit, a fraction as a percentage, a decoration by its lines, a choice
+ * in its word, any other text as it is. The row of a key without effect and a closed
+ * section both take their words from here. */
 export function valueWords(
   t: Translate,
   context: Pick<SchemaContext, 'shape' | 'wording'>,
@@ -115,6 +130,12 @@ export function valueWords(
     return t(value ? 'panel.schema.on' : 'panel.schema.off');
   }
   const scalar = spec.kind === 'sides' ? spec.scalar : spec;
+  if (scalar.kind === 'percent') {
+    return percentWords(value);
+  }
+  if (scalar.kind === 'composite' && scalar.name === 'TextDecoration') {
+    return decorationWords(t, value);
+  }
   return scalar.kind === 'length' || (scalar.kind === 'number' && scalar.unit === 'pt')
     ? lengthText(value)
     : choiceWordAt(t, context, key, value);

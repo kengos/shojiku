@@ -60,6 +60,7 @@ const field = (spec: CatalogField['spec']): CatalogField => ({
 
 describe('valueWords', () => {
   const POINTS = { kind: 'number', bounds: {}, unit: 'pt' } as const;
+  const DECORATION = { kind: 'composite', name: 'TextDecoration' } as const;
   const LENGTH = { kind: 'length', bounds: {}, units: ['mm'] } as const;
 
   it.each([
@@ -69,6 +70,14 @@ describe('valueWords', () => {
     [{ kind: 'sides', scalar: POINTS }, '3', '3pt'],
     [{ kind: 'number', bounds: {} }, '3', '3'],
     [{ kind: 'text' }, '3', '3'],
+    [{ kind: 'percent' }, '0.5', '50%'],
+    [{ kind: 'percent' }, '4', '4'],
+    [DECORATION, 'underline', 'flow.underline'],
+    [DECORATION, 'line_through', 'flow.lineThrough'],
+    [DECORATION, 'line_through underline', 'flow.underlinepanel.tableSection.sepflow.lineThrough'],
+    [DECORATION, 'none', 'panel.tableSection.none'],
+    [DECORATION, 'overline', 'overline'],
+    [{ kind: 'composite', name: 'ImageFit' }, 'none', 'none'],
     [POINTS, true, 'panel.schema.on'],
     [POINTS, false, 'panel.schema.off'],
   ] as const)('gives of %j the value %j as %s', (spec, value, words) => {

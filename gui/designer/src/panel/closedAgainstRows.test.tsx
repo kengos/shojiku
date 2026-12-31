@@ -60,6 +60,8 @@ interface RowSays {
   readonly said: string;
   /** It is a list of choices. */
   readonly list: boolean;
+  /** It is the value in words, in place of a field: the key has no effect here. */
+  readonly inWords?: boolean;
 }
 
 /** One drawn row (`data-field-row`), read off its elements. */
@@ -72,9 +74,11 @@ function rowSays(row: Element): RowSays {
   }
   const input = row.querySelector('input');
   if (input === null) {
-    const text = row.querySelector('[role="group"]')?.textContent as string;
+    const group = row.querySelector('[role="group"]') as Element;
+    const text = group.textContent as string;
     // A colour is named too; the file has the code.
-    return { label, unshown, said: /#[0-9a-f]{6}/.exec(text)?.[0] ?? text, list: false };
+    const said = /#[0-9a-f]{6}/.exec(text)?.[0] ?? text;
+    return { label, unshown, said, list: false, inWords: group.querySelector('button') === null };
   }
   if (input.type === 'checkbox') {
     return { label, unshown, said: input.checked ? 'オン' : 'オフ', list: false };
@@ -154,10 +158,11 @@ function expected(row: RowSays, field: CatalogField, value: unknown, words: Shor
   const choice =
     row.list ||
     (typeof value === 'string' && (kind === 'enum' || field.key === 'textCombineUpright'));
+  const short = words[field.key]?.[JSON.stringify(value)];
+  // A word of the section's own has the row's in it, where the row says its value so.
+  const agrees = !row.inWords || short?.includes(row.said);
   return (
-    row.unshown ??
-    words[field.key]?.[JSON.stringify(value)] ??
-    (choice ? row.said : `${row.label} ${row.said}`)
+    row.unshown ?? (agrees ? short : undefined) ?? (choice ? row.said : `${row.label} ${row.said}`)
   );
 }
 
@@ -437,6 +442,10 @@ describe('on the panel', () => {
       ['9pt', '縦書き', 'オン'],
     ],
     ['line', undefined, 'width: 2, opacity: 0.5', ['2pt', '50%'], ['2pt', '50%']],
+    ['text', [], 'opacity: 0.5', ['50%'], ['50%']],
+    ['image', undefined, 'textDecoration: underline', ['下線'], ['下線']],
+    ['ellipse', undefined, 'textDecoration: line_through', ['取り消し線'], ['取り消し線']],
+    ['container', undefined, 'textDecoration: none', ['下線・取り消し線 なし'], ['なし']],
     [
       'char_grid',
       undefined,

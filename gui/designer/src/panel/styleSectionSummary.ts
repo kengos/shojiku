@@ -8,9 +8,9 @@ import type { EffectiveValue } from '../toolbar/effective';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { borderEditorKeys, hasBorderBox } from './borderTypes';
 import { closedSummary } from './closedSummary';
-import { decorationPart, fillWords, opacityPart, textParts } from './itemSectionSummaries';
+import { fillWords, textParts } from './itemSectionSummaries';
 import type { KeyRowList } from './schema/keyRowList';
-import { valueWords } from './schema/keyWords';
+import { labelled, valueWords } from './schema/keyWords';
 import { setRows } from './schema/SchemaFields';
 import type { StyleSectionId } from './schema/styleSections';
 import { sourceText } from './sourceName';
@@ -100,6 +100,16 @@ function boxParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
   ];
 }
 
+/** The lines of the text, whose words say what they are but for "None". */
+function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPart {
+  const key = 'textDecoration';
+  const words = said.get(key) ?? '';
+  return {
+    key,
+    words: own(key) === 'none' ? labelled(t('panel.field.textDecoration'), words) : words,
+  };
+}
+
 function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readonly SummaryPart[] {
   const { type, rows, shown, own, said } = item;
   switch (id) {
@@ -112,7 +122,7 @@ function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readon
           true,
           rows.context.wording,
         ),
-        decorationPart(i18n, own('textDecoration')),
+        decorationPart(i18n, item),
       ];
     case 'fill':
       if (type === 'line') {
@@ -122,10 +132,9 @@ function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readon
         ? boxParts(i18n, item)
         : outlineParts(i18n, item);
     case 'opacity':
-      return [opacityPart(own('opacity'))];
     case 'typesetting':
     case 'overflow':
-      // Choices, whose word alone says which key it is of.
+      // A choice, whose word alone says which key it is of, or the one value there.
       return Array.from(said, ([key, words]) => ({ key, words }));
   }
 }

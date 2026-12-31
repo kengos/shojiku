@@ -11,6 +11,7 @@
 import { choiceLabel } from '../i18n/choiceLabel';
 import { formatList, type MessageArgs } from '../i18n/format';
 import type { GroupRow } from './groupModel';
+import type { Translate } from './styleLabels';
 import type { SummaryPart } from './summaryPart';
 import {
   defaultCellPadding,
@@ -36,8 +37,8 @@ export function lengthText(value: string): string {
 }
 
 /** Join summary parts with the catalog's separator, dropping empty ones. */
-export function joinParts(i18n: SummaryI18n, parts: readonly string[]): string {
-  return parts.filter((part) => part !== '').join(i18n.t('panel.tableSection.sep'));
+export function joinParts({ t }: { readonly t: Translate }, parts: readonly string[]): string {
+  return parts.filter((part) => part !== '').join(t('panel.tableSection.sep'));
 }
 
 /** A section's `?` text: its lines, in order, with the empty ones dropped — so

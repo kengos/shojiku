@@ -1014,9 +1014,10 @@ platform binaries.
   width 1pt", no longer "Border on". A width or a color by side on an ellipse or a
   form mark is said to be set by side, as in its row.
 - **A setting without effect in the Designer shows its value in the panel's words,**
-  in its row and in the closed section: "Middle" where it used to say `middle`, and
-  "12pt" for a font size of 12. A text of spaces alone says that its value can't be
-  shown, there and in "Horizontal in vertical".
+  in its row and in the closed section: "Middle" where it used to say `middle`,
+  "12pt" for a font size of 12, "50%" for an opacity of 0.5, and "Underline" for
+  `underline`. A text of spaces alone says that its value can't be shown, there and in
+  "Horizontal in vertical".
 - **The size box of the Designer's toolbar, and the corner radius below the border
   picture, check what you type.** The picture is in the border menu of the toolbar
   and of the right-click menu, and in the settings of a table. A size that is no length, 0, negative

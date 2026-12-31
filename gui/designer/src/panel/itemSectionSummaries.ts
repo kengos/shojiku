@@ -3,14 +3,12 @@
 // (`tableDecorationSummaries`), whose text parts and "not set" wording this reuses so
 // the two panels speak one vocabulary.
 
-import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { labelled } from './schema/keyWords';
 import { styleOptionLabel, type Wording } from './styleLabels';
 import { ownPart, partsText, type SummaryPart } from './summaryPart';
-import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
+import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { bandTextParts } from './tableDecorationSummaries';
 import type { BandView } from './tableStyleModel';
-import { opacityPercent } from './textLookOps';
 
 /** The choices set among `keys`, in the reader's words, for the table's section, which
  * has no rows. `own` answers the item's own value of a key, `''` for none. */
@@ -29,26 +27,6 @@ export function choicesSummary(
 /** The words of a fill of one colour. */
 export function fillWords({ t }: SummaryI18n): (value: string) => string {
   return (value) => t('panel.tableSection.band.fill', { value });
-}
-
-/** The item's own opacity as the percentage the field shows. */
-export function opacityPart(own: string): SummaryPart {
-  return ownPart('opacity', own, (value) => `${opacityPercent(value)}%`);
-}
-
-/** The lines a decoration draws, or that it draws none. */
-export function decorationPart(i18n: SummaryI18n, own: string): SummaryPart {
-  const { t } = i18n;
-  return ownPart('textDecoration', own, (value) => {
-    if (value === 'none') {
-      return labelled(t('panel.field.textDecoration'), t('panel.tableSection.none'));
-    }
-    const decoration = decorationOf(value);
-    return joinParts(i18n, [
-      hasUnderline(decoration) ? t('flow.underline') : '',
-      hasLineThrough(decoration) ? t('flow.lineThrough') : '',
-    ]);
-  });
 }
 
 /** The parts of a text: those of a table's bands (face, size, weight, colour,
