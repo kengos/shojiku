@@ -26,5 +26,6 @@ describe('fieldLabel', () => {
       'Line width',
     ]);
     expect(label('en', 'minHeight', 'RowSpec')).toBe('Minimum height');
+    expect(label('en', 'gap', 'Item.repeat_flow')).toBe('Space between cards');
   });
 });

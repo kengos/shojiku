@@ -55,7 +55,7 @@ import { buildUsage, fieldUsage } from '../palette/usage';
 import { addDeclarationOp } from '../panel/bindingsModel';
 import { toFlowOps } from '../panel/bodyFlow';
 import { toAbsoluteOps } from '../panel/bodyModel';
-import { regionOps, relativeGapOp } from '../panel/bodyRegion';
+import { regionOps } from '../panel/bodyRegion';
 import { readBorder } from '../panel/borderModel';
 import { edgeOps, presetOps } from '../panel/borderOps';
 import { kindSwitchOps } from '../panel/columnKindOps';
@@ -814,7 +814,7 @@ describe('editor edit -> engine re-render (receipt-us)', () => {
 
   it('arranges a repeat_flow card as a row and spaces the cards — WARNING-clean, geometry as authored', async () => {
     // A card frame is edited by the container's own layout ops pointed at the
-    // frame path, and the cards' gap by its own op; both meet the engine here.
+    // frame path, and the cards' gap by one key; both meet the engine here.
     const editor = Editor.create(template());
     const readFn = (path: string) => editor.read(path);
     const bodyLength = (editor.read('sections.body.items') as unknown[]).length;
@@ -843,7 +843,7 @@ describe('editor edit -> engine re-render (receipt-us)', () => {
       expect(editor.applyAll(ops as Op[]).ok).toBe(true);
     };
     apply(modeSwitchOps(readFn, card, 'row', { trackList: true }));
-    apply([relativeGapOp(flow, ['gap'], '12') as Op]);
+    apply([{ op: 'setScalar', path: flow, keys: ['gap'], value: 12 }]);
     expect(editor.read(`${card}.box.direction`)).toBe('row');
     const outcome = await transport.renderRaw(editor.text(), params(), definitions(), {
       scale: 2,

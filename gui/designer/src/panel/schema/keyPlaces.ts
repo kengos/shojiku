@@ -15,7 +15,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Item.checkbox', ['checked', 'data']],
   ['Item.container', ['items']],
   ['Item.repeat', ['data', 'cell', 'grid', 'breakBefore', 'cutMarks']],
-  ['Item.repeat_flow', ['data', 'item', 'gap']],
+  ['Item.repeat_flow', ['data', 'item']],
   [
     'Item.char_grid',
     ['text', 'data', 'bindings', 'grid', 'writingMode', 'kinsoku', 'markup', 'rubySize'],
@@ -42,6 +42,7 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
   ['Item.image', { content: ['fit'] }],
   ['Item.qr_code', { content: ['errorCorrection'] }],
   ['Item.page_number', { content: ['format'] }],
+  ['Item.repeat_flow', { content: ['gap'] }],
   [
     'Item.table',
     {

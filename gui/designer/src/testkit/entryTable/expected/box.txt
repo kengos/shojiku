@@ -25,7 +25,7 @@ BoxSpec.x                       body region                        0        abc 
 BoxSpec.y                       body region                        0        abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  --       5        -0.5     11       5.06      4.6mm
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
-Item.repeat_flow.gap            card gap                           del      --       0        0        4        4mm      50%      2em      0em      0        0        --       --       --       1        5        0        11       5.06      4.6mm
+Item.repeat_flow.gap            card gap                           del      --       0        --       4        4mm      50%      2em      0em      --       --       --       20000    --       1        5        --       11       5.0625    4.6mm
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
 OptBox.h                        item box, laid out at 9            del      abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  10       5        -0.5     11       5.06      4.6mm

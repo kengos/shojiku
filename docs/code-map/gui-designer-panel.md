@@ -1420,8 +1420,8 @@ presence is not a text binding.
   child's `y` down to the footer band (the engine does not keep a flow out
   of the bands), `null` when the page height is not exact or the region height is not
   finite. The body's `gap` too: `relativeGapOp` (a `%` is legal, a negative
-  authors 0, an absolute one stops at the container gap's ceiling `MAX_GAP_PT`;
-  the cards' `gap` goes through it as well) and its ▲▼ `relativeGapStepOp`, by
+  authors 0, an absolute one stops at the container gap's ceiling
+  `MAX_GAP_PT`) and its ▲▼ `relativeGapStepOp`, by
   `BODY_STEP_PT`, which is the step of the region's fields too.
 - `panel/BodyForm.tsx` — what `sections.body` opens (routed by
   `PropertyPanel` before the item arm, so the body never shows the name
@@ -1668,16 +1668,15 @@ presence is not a text binding.
   the key, `cover`/`none` where `fitChoices` lists them.
 - `panel/IterableContent.tsx` — the content tab of `repeat_flow`, `repeat` and
   `list`: the section below with what the type has beside its data source (the
-  frame to open, the gap between the cards), and a list's `ListBindings` under it.
+  frame to open, its catalog rows), and a list's `ListBindings` under it.
 - `panel/IterableSourceSection.tsx` — `repeat_flow`/`repeat`/`list` source
   rebinding (+ a list's per-entry `text:` template): every scaffolded
   kind stays editable. For the cards and the grid it also offers the jump
   INTO the per-element frame (`frame` + `onSelectPath`, computed by
   `IterableContent` through `frameOf`; none for a `list` or a frame the
   document does not carry as a map), and a kind-specific `footer` after the
-  binding — a `repeat_flow`'s `CardGapField.tsx` (its own top-level `gap`, the
-  `relativeGapOp` ingress: `%` allowed, a negative 0, garbage
-  refused, empty removes).
+  binding — a `repeat_flow`'s own `gap`, a row of the key catalog (`KeyRows`,
+  section `content`).
 - `panel/ListBindings.tsx` — under a `list`'s source section (mounted by
   `IterableContent`): the list's `bindings` to `BindingsDisclosure`, where the
   engine has the key.

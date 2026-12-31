@@ -13,6 +13,8 @@ const SHAPE_LABELS: ReadonlyMap<string, string> = new Map([
   ['LineStyle.color', 'border.penColor'],
   ['LineStyle.style', 'border.penStyle'],
   ['LineStyle.width', 'border.penWidth'],
+  // A container's `gap` is between its children.
+  ['Item.repeat_flow.gap', 'panel.cards.gap'],
   // The name its field has while the rows are auto.
   ['RowSpec.minHeight', 'panel.tableSettings.minHeight'],
 ]);

@@ -89,7 +89,6 @@ const text = () => screen.getByRole('status').textContent;
 
 const TABLE = '{ type: table, data: { key: rows }, columns: [{ label: A }] }';
 const REPEAT = '{ type: repeat, data: { key: rows }, grid: {}, items: [] }';
-const CARDS = '{ type: repeat_flow, data: { key: rows }, items: [] }';
 const ROW = '{ type: container, box: { direction: row }, items: [] }';
 const GRID =
   '{ type: container, box: { type: grid, columns: 9 }, items: [{ type: text, text: a }] }';
@@ -102,7 +101,6 @@ describe('a field left empty, at another engine value', () => {
     ['RowSpec.minHeight', 'Minimum height', '', TABLE, 'minHeight: 8'],
     ['GridSpec.columns', 'Columns', 'Layout', REPEAT, 'columns: 8'],
     ['GridSpec.rows', 'Rows', 'Layout', REPEAT, 'rows: 8'],
-    ['Item.repeat_flow.gap', 'Space between cards', '', CARDS, 'gap: 8'],
     ['OptBox.gap', 'Spacing', 'Layout', ROW, 'gap: 8'],
     ['OptBox.gap', 'Column spacing', 'Layout', GRID, 'columnGap: 8'],
     ['OptBox.padding', 'Padding (all sides)', 'Layout', TEXT, 'padding: 8'],

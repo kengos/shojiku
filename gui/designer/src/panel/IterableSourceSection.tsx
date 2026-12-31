@@ -39,7 +39,7 @@ export interface IterableSourceSectionProps {
    * `list`, or a frame the document does not carry as a map. */
   readonly frame?: { readonly path: string; readonly kind: FrameKind } | null;
   readonly onSelectPath?: (path: string) => void;
-  /** A kind-specific field placed after the binding (the cards' gap). */
+  /** The type's own rows, after the binding (the cards' gap). */
   readonly footer?: ReactNode;
 }
 
