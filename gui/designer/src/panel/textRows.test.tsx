@@ -17,6 +17,7 @@ import {
   shapeKey,
 } from '../testkit/catalogRelease';
 import { flowDocument, ITEM } from '../testkit/entryTable/entry';
+import { rowsBelow } from '../testkit/rowPlaces';
 import { PropertyPanel } from './PropertyPanel';
 
 afterEach(restoreCatalog);
@@ -122,6 +123,9 @@ const listed = (name: TextType, vertical: boolean) => [
   ...BOX,
 ];
 
+/** The rows of choices whose words need the full width. */
+const LONG_CHOICES = [...VERTICAL, ...WRAPPING, 'Text overflow'];
+
 describe.each(NAMES)('%s', (name) => {
   it('has a row for each key it takes, and no other for them', () => {
     open(item(name));
@@ -144,6 +148,12 @@ describe.each(NAMES)('%s', (name) => {
     expect(rows()).toEqual(listed(name, false));
     fireEvent.click(screen.getByRole('checkbox', { name: 'down' }));
     expect(rows()).toEqual(listed(name, true));
+  });
+
+  it('has the font and the long choices below their labels, and the rest beside', () => {
+    open(item(name, DOWN));
+    const taken = listed(name, true).filter((label) => LONG_CHOICES.includes(label));
+    expect(rowsBelow(document)).toEqual(['Font family', ...taken]);
   });
 
   it('has them inside a vertical container', () => {

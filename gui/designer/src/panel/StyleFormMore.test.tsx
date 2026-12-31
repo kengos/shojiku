@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { buildStyleUsage } from '../styles/usage';
+import { rowsBelow } from '../testkit/rowPlaces';
 import { StylesManager } from './StylesManager';
 
 function Harness({
@@ -97,6 +98,20 @@ describe('the named-style form’s More settings', () => {
     expect(within(dialog).getByRole('button', { name: 'Border color' })).toBeTruthy();
     expect((within(dialog).getByLabelText('Letter spacing') as HTMLInputElement).value).toBe('');
     expect(within(dialog).getByText('Fill and border')).toBeTruthy();
+  });
+
+  it('has the long choices below their labels, and the rest beside', () => {
+    render(<Harness source={source()} />);
+    const dialog = openForm();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));
+    expect(rowsBelow(dialog)).toEqual([
+      'Character orientation',
+      'Horizontal in vertical',
+      'Line-break rules',
+      'Punctuation spacing',
+      'Hanging punctuation',
+      'Text overflow',
+    ]);
   });
 
   it('shows 0 in gray for the corners, and saves nothing for it', () => {

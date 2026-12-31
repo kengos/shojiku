@@ -828,10 +828,13 @@ platform binaries.
   "?" on "Fill and border" of a check mark says that the border color is the
   color of the mark too.
 - **The Style tab of a text, a page number and a list in the Designer has one
-  row per setting too,** with the same names, × and ▲▼. The font is one of them,
-  below its name at full width, and still suggests the fonts the app has. A
-  setting the engine adds gets a row. One in the file that has no effect there,
-  such as a vertical alignment on a list, shows its value, and × removes it.
+  row per setting too,** with the same names, × and ▲▼. The font, the overflow and
+  the settings for vertical text and line breaks other than the direction are
+  below their names at full width; the font still suggests the fonts the app has.
+  In "More settings" of a named style and of the document defaults, those of them
+  that are there are below their names too. A setting the engine adds gets a row.
+  One in the file that has no effect there, such as a vertical alignment on a list, shows its value, and ×
+  removes it.
   A font size that is no length, 0, negative or over 1000 pt, a line height of 0,
   negative or over 1000, and a corner radius the engine would refuse used to be
   written to the file; now the field goes back to its last value. A value like

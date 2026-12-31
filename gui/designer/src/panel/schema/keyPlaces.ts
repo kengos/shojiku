@@ -56,7 +56,8 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the
  * words of the choice it shows, and a long label beside a field takes three
- * lines. */
+ * lines. By key, so that a row stays where it is in every language and with every
+ * value. */
 const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.qr_code.errorCorrection',
   'Item.table.emptyBehavior',
@@ -65,6 +66,12 @@ const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.char_grid.writingMode',
   'Item.char_grid.kinsoku',
   'Item.char_grid.markup',
+  'Style.textOverflow',
+  'Style.textOrientation',
+  'Style.textCombineUpright',
+  'Style.lineBreak',
+  'Style.textSpacingTrim',
+  'Style.hangingPunctuation',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */
