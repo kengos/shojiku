@@ -33,7 +33,8 @@ RUN cargo build --release --locked --package shojiku-cli --package shojiku-mcp \
 # The one shared library the binaries need that the runtime base below does not
 # carry: the unwinder, `libgcc_s.so.1`. Staged under its own multiarch path
 # (found, not spelled, so amd64 and arm64 both work) and copied across whole.
-# It comes from this same bookworm builder, so it matches the base's glibc.
+# It comes from this same bookworm builder. Its glibc (2.36) is older than the
+# base's (2.41), and glibc runs what was linked against an older one.
 RUN mkdir -p /runtime-libs \
  && cp --parents "$(find /lib /usr/lib -name libgcc_s.so.1 -print -quit)" /runtime-libs
 
@@ -47,7 +48,7 @@ RUN mkdir -p /runtime-libs \
 # Debugging note: there is no shell in this image — use
 # `docker run --entrypoint shojiku` variants, or build the builder stage
 # (`--target builder`) and inspect /out, where the two binaries are copied.
-FROM gcr.io/distroless/base-nossl-debian12:nonroot@sha256:be40c00dfabd86576d92666e87e406714d5618342de1a0c213ad232de255172e
+FROM gcr.io/distroless/base-nossl-debian13:nonroot@sha256:a6d287ece9070d33e24682f426e24c95f3ee30ca5a5ffc0826d6be87aba0441b
 COPY --from=builder /runtime-libs/ /
 COPY --from=builder /out/shojiku /usr/local/bin/shojiku
 # The stdio MCP server rides the same image:

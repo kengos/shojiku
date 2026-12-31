@@ -1299,6 +1299,10 @@ platform binaries.
 
 ### Security
 
+- **The Docker image is built on Debian 13** (`gcr.io/distroless/base-nossl-debian13`)
+  in place of Debian 12, which had four published flaws in glibc with a fix that
+  its base image does not carry. The engine called none of the functions they
+  are in. Nothing changes in how the image is run.
 - **A name in a template (data keys, ids, style and format names, colors and
   the like) has at most 1,000 characters.** A template with a longer one is
   refused with a `parse_error` (see Changed).
