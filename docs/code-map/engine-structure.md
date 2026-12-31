@@ -565,13 +565,13 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 59 files / 7580 lines; tests 81 files / 15003 lines
+### `authoring` (L5) — 59 files / 7596 lines; tests 81 files / 15007 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
-- `src/capabilities.rs` 120 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
+- `src/capabilities.rs` 128 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
 - `src/capabilities/list.rs` 54 — The capability key list: the stable-key registry the CLI, MCP, and WASM surfaces all advertise.
 - `src/capabilities/list/boxes.rs` 81 — Capability keys — the box model, page geometry, and length units.
-- `src/capabilities/list/hosts.rs` 218 — Capability keys — output surfaces and host bindings.
+- `src/capabilities/list/hosts.rs` 225 — Capability keys — output surfaces and host bindings.
 - `src/capabilities/list/items.rs` 169 — Capability keys — item types and item-level features.
 - `src/capabilities/list/style.rs` 282 ▲ — Capability keys — style properties and the styled wire surface.
 - `src/formats.rs` 189 — The format catalog: which display variants a document can pick per field type, what each one actually renders, and a preview of a pattern that is not in the document yet.
@@ -601,7 +601,7 @@ first sentence of its `//!` header.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
 - `src/reference/facts.rs` 173 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/below.rs` 56 — `shojiku_core::facts::below` as a keyword: for each style key, what reads a value the surface's own style does not have, and where it looks next.
-- `src/reference/facts/capabilities.rs` 224 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities.rs` 225 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
 - `src/reference/facts/capabilities/partial.rs` 262 — Capabilities that cover part of a key: one of its values, its effect on one kind of item or layer of a table, or one of the layers it is looked up on.
 - `src/reference/facts/effects.rs` 95 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 239 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
@@ -627,26 +627,31 @@ first sentence of its `//!` header.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
-### `capi` (L6) — 18 files / 2266 lines; tests 22 files / 3361 lines
+### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4754 lines
 
-- `src/api.rs` 275 ▲ — The C entry points.
-- `src/api/work.rs` 249 — What an entry point asks [`deliver`](super::deliver) to run.
-- `src/fuzz.rs` 254 — The fuzz harness of the C ABI, which the `capi_request` fuzz target of the `host` group (`make engine:fuzz FUZZ_GROUP=host`) and the corpus replay test both call.
-- `src/input.rs` 95 — Turning the caller's raw pointers into Rust slices.
-- `src/lib.rs` 60 — Shojiku C ABI: the shared library the FFI SDKs (python, ruby, c#, java) load.
-- `src/ops.rs` 95 — The operations, and the layout pipeline three of them share.
+- `src/api.rs` 229 — The C entry points.
+- `src/api/documents.rs` 127 — The entry points that read a document: `validate`, `render` and `preview`, which take one request envelope and differ in the operation they run, and the `…_with` form of each, which takes the host's `options` before it.
+- `src/api/work.rs` 275 ▲ — What an entry point asks [`deliver`](super::deliver) to run.
+- `src/fuzz.rs` 196 — The fuzz harness of the C ABI, which the `capi_request` fuzz target of the `host` group (`make engine:fuzz FUZZ_GROUP=host`) and the corpus replay test both call.
+- `src/fuzz/options.rs` 108 — The `options` part of an input, and what the harness asserts of it: options over their cap, not UTF-8, not the object they have to be, or with a wrong limit are refused with the status and the kind of that mistake; accepted ones hold exactly the limits their JSON names, each within its range, and the defaults for the rest.
+- `src/fuzz/outcome.rs` 112 — One call of the C ABI as the harness makes it: the entry point, the accessors an SDK reads the result through and the free, and the shape every failure has.
+- `src/input.rs` 110 — Turning the caller's raw pointers into Rust slices.
+- `src/lib.rs` 63 — Shojiku C ABI: the shared library the FFI SDKs (python, ruby, c#, java) load.
+- `src/limits.rs` 103 — The limits a call runs under: the engine's, and this host's own on the request that carries the document.
+- `src/ops.rs` 98 — The operations, and the layout pipeline three of them share.
 - `src/ops/info.rs` 16 — `shojiku_engine_info`: what this build can do, before any document exists.
 - `src/ops/preview.rs` 47 — `shojiku_preview`: the same document rasterized to PNG pages.
-- `src/ops/render.rs` 52 — `shojiku_render`: a template and its params in, PDF bytes out.
+- `src/ops/render.rs` 53 — `shojiku_render`: a template and its params in, PDF bytes out.
 - `src/ops/sign.rs` 64 — `shojiku_sign`: a rendered PDF in, a signed one out.
-- `src/ops/sign/external.rs` 144 — Signing in two calls, for a key this process must never hold.
+- `src/ops/sign/external.rs` 145 — Signing in two calls, for a key this process must never hold.
 - `src/ops/validate.rs` 31 — `shojiku_validate`: the document's diagnostics, without laying it out.
 - `src/ops/verify.rs` 71 — `shojiku_verify`: a signed PDF and a trust anchor in, a report out.
+- `src/options.rs` 95 — The `options` argument of the `…_with` operations: what the host sets for a call, apart from the request that carries the document, so that a request made by somebody else cannot set it.
 - `src/request.rs` 172 — The request envelope every document operation takes.
 - `src/result.rs` 158 — The one allocation that crosses the boundary, and the only destructor.
 - `src/result/access.rs` 219 — Reading a result handle from C, and freeing it.
-- `src/status.rs` 171 — Status codes, the panic shield, and the failure type every operation funnels into.
-- `src/status/wire.rs` 93 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
+- `src/status.rs` 175 — Status codes, the panic shield, and the failure type every operation funnels into.
+- `src/status/wire.rs` 98 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
 ### `cli` (L6) — 17 files / 2262 lines; tests 40 files / 6472 lines
 
@@ -715,14 +720,14 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 31 files / 690 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 31 files / 692 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
 - `fuzz_targets/authoring_limits.rs` 16 — A host's `limits` pairs through `Limits::from_json_pairs`: any key text and any JSON value.
 - `fuzz_targets/box_flex.rs` 20 — A `row`'s unsized children through the flex distribution.
 - `fuzz_targets/box_resolve.rs` 20 — Lengths through `resolve_x`, `resolve_y` and `clamp_size`, and grid tracks through `equal_track` and `track_offsets`.
-- `fuzz_targets/capi_request.rs` 18 — A request envelope through the C ABI's `shojiku_validate`, read back through the result accessors and freed.
+- `fuzz_targets/capi_request.rs` 20 — A request envelope through the C ABI's `shojiku_validate`, read back through the result accessors and freed; an input with a NUL byte is the `options` of `shojiku_validate_with`, then the envelope.
 - `fuzz_targets/cms_container.rs` 13 — The CMS `SignedData` container: arbitrary DER through the decoder.
 - `fuzz_targets/contents_window.rs` 13 — The `/Contents` window decoder: a PDF hexadecimal string back into DER.
 - `fuzz_targets/core_definitions.rs` 15 — `definitions`: the OpenAPI-shaped data dictionary, which carries its own recursive schema walk (depth and node caps) on top of the YAML parse.
@@ -749,10 +754,10 @@ first sentence of its `//!` header.
 - `fuzz_targets/verify_document.rs` 15 — The whole verifier over arbitrary bytes: parse, locate, decode, judge.
 - `src/lib.rs` 66 — Setup shared by the fuzz targets: the key material a verifier needs, and the font chain the `text` group measures with.
 
-### `napi` (L7) — 5 files / 530 lines; tests 5 files / 409 lines
+### `napi` (L7) — 5 files / 569 lines; tests 5 files / 492 lines
 
 - `build.rs` 10 — Build script: the N-API link setup, and only when the shim is built.
-- `src/call.rs` 237 — The ONE place this crate crosses into the C ABI host.
-- `src/lib.rs` 39 — Shojiku Node.js addon: the N-API host the `shojiku` npm package loads.
+- `src/call.rs` 259 — The ONE place this crate crosses into the C ABI host.
+- `src/lib.rs` 41 — Shojiku Node.js addon: the N-API host the `shojiku` npm package loads.
 - `src/outcome.rs` 50 — One operation's result, owned.
-- `src/shim.rs` 194 — The N-API surface itself — the only part of this crate JavaScript sees.
+- `src/shim.rs` 209 — The N-API surface itself — the only part of this crate JavaScript sees.

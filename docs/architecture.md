@@ -414,10 +414,10 @@ somewhere the tie-break above then decides in favour of.
    request/result envelope they carry. The constants are named
    deliberately: the FFI SDKs branch on the NUMBERS, so a renumbered
    `#define` leaves every signature identical and mistranslates a failure
-   class in several languages at once. New operations and new request keys
-   are appended without moving `shojiku_abi_version()`, which is the rule
-   the header itself states; mapping a bump of it onto 2.0 is this
-   section's addition.
+   class in several languages at once. New operations, new request keys and
+   new keys of the `options` argument are appended without moving
+   `shojiku_abi_version()`, which is the rule the header itself states;
+   mapping a bump of it onto 2.0 is this section's addition.
 5. **The CLI contract the SDKs script** — the verbs, the flags, the
    `--report` envelope and the EXIT STATUS the subprocess SDKs consume
    ([agents/sdk.md](agents/sdk.md) § Subprocess transport mechanics

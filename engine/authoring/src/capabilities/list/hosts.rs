@@ -127,6 +127,13 @@ pub(super) const KEYS: &[&str] = &[
     // KMS client of its own: the caller signs the bytes with whatever client
     // their language already has.
     "capi.sign.external",
+    // The limits of a call over the C ABI, as the `options` argument of
+    // `shojiku_validate_with`, `shojiku_render_with` and
+    // `shojiku_preview_with` (`{"limits": {"maxPages": 1000}}`): the engine's,
+    // and `maxRequestBytes`, this library's own. The Node.js addon has
+    // `renderWith`. A request cannot set one. Absent this key, the library has
+    // none of these functions.
+    "capi.limits",
     // The CLI's machine-readable operation report (`--report <path>` on
     // `render` / `sign` / `verify`): one JSON object carrying `ok`, the
     // engine's `diagnostics` on success as well as failure, a render's

@@ -12,7 +12,7 @@
 //!   of a render. That is why the npm package's surface is async-only.
 //!   `abiVersion` is the exception: it reads a constant and has nothing to
 //!   hand off.
-//! * **One task type over a [`Work`] enum**, rather than four tasks. The four
+//! * **One task type over a [`Work`] enum**, rather than one task each. The
 //!   operations differ only in which arguments they carry, and one `compute`
 //!   is one place for the boundary to be crossed.
 //!
@@ -60,6 +60,10 @@ impl From<Outcome> for JsOutcome {
 pub enum Work {
     Info,
     Render(Vec<u8>),
+    RenderWith {
+        options: Vec<u8>,
+        request: Vec<u8>,
+    },
     Sign {
         pdf: Vec<u8>,
         key: Vec<u8>,
@@ -94,6 +98,7 @@ impl Task for Call {
         Ok(match &self.0 {
             Work::Info => call::engine_info(),
             Work::Render(request) => call::render(request),
+            Work::RenderWith { options, request } => call::render_with(options, request),
             Work::Sign {
                 pdf,
                 key,
@@ -136,6 +141,16 @@ pub fn engine_info() -> AsyncTask<Call> {
 #[napi]
 pub fn render(request: Buffer) -> AsyncTask<Call> {
     AsyncTask::new(Call(Work::Render(request.to_vec())))
+}
+
+/// Renders under the limits that `options` sets: a JSON object apart from the
+/// request, such as `{"limits": {"maxPages": 1000}}`.
+#[napi]
+pub fn render_with(options: Buffer, request: Buffer) -> AsyncTask<Call> {
+    AsyncTask::new(Call(Work::RenderWith {
+        options: options.to_vec(),
+        request: request.to_vec(),
+    }))
 }
 
 /// Signs already-rendered PDF bytes.

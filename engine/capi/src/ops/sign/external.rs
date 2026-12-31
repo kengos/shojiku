@@ -22,6 +22,7 @@
 //! this process at all, which is what makes this surface different from
 //! [`super::run`].
 
+use crate::limits::Cap;
 use crate::result::ShojikuResult;
 use crate::status::{Failure, encode};
 use base64::Engine as _;
@@ -40,7 +41,7 @@ use shojiku_signing::{
 /// rather than a document outcome. A signature just UNDER it still overflows
 /// once the rest of the container is added, and that stays the signing
 /// crate's own size check.
-pub(crate) const MAX_SIGNATURE_BYTES: usize = shojiku_signing::DEFAULT_CONTENTS_CAPACITY;
+pub(crate) const MAX_SIGNATURE_BYTES: Cap = Cap::fixed(shojiku_signing::DEFAULT_CONTENTS_CAPACITY);
 
 #[cfg(test)]
 mod tests;

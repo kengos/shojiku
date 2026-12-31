@@ -36,9 +36,12 @@ pub(crate) struct Laid {
 }
 
 /// Parses the sources, resolves the locale and fonts, and lays the document
-/// out. `step` names the operation for the failure's trace.
-pub(crate) fn lay_out(request: &Request, step: &'static str) -> Result<Laid, Failure> {
-    let limits = Limits::default();
+/// out under `limits`. `step` names the operation for the failure's trace.
+pub(crate) fn lay_out(
+    request: &Request,
+    limits: &Limits,
+    step: &'static str,
+) -> Result<Laid, Failure> {
     let params = request.require_params()?;
     let sources = load_sources(
         request.definitions.as_deref(),
@@ -72,7 +75,7 @@ pub(crate) fn lay_out(request: &Request, step: &'static str) -> Result<Laid, Fai
                 policy: &policy,
                 root: request.assets_root(),
             },
-            limits: &limits,
+            limits,
         },
     )
     .map_err(|diagnostics| Failure::document(step, &diagnostics))?;

@@ -4,32 +4,71 @@
 //! produce and costs exactly one risk: the two drifting apart. This is the
 //! gate on that risk, and it runs both ways — an export the header never
 //! declares is unusable, and a declaration with no export behind it is a
-//! linker error in someone else's build.
+//! linker error in someone else's build. The two are compared as whole
+//! declarations, with the types and the names of the arguments in their order:
+//! two arguments of one type that trade places still compile in C.
 
 use super::*;
 
-/// Every symbol this crate exports, taken from the `#[unsafe(no_mangle)]` attributes
-/// themselves rather than from a list someone has to remember to update.
-fn exported_symbols() -> Vec<String> {
+/// Every function this crate exports, as its C declaration, taken from the
+/// `#[unsafe(no_mangle)]` items themselves rather than from a list someone has
+/// to remember to update.
+fn exported_functions() -> Vec<String> {
     let mut found = Vec::new();
     for file in rust_sources(&PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src")) {
         let text = std::fs::read_to_string(&file).expect("a source file");
-        let mut lines = text.lines();
-        while let Some(line) = lines.next() {
-            if line.trim() != "#[unsafe(no_mangle)]" {
-                continue;
-            }
-            // The signature may start on the next line or a few below it
-            // (attributes stack); take the first one that declares a fn.
-            let signature = lines
-                .by_ref()
-                .find(|line| line.contains("extern \"C\" fn "))
+        // What follows the attribute, when it is an attribute and not a
+        // mention in a comment.
+        for item in text.split("\n#[unsafe(no_mangle)]\n").skip(1) {
+            let (_, signature) = item
+                .split_once("extern \"C\" fn ")
                 .expect("a #[unsafe(no_mangle)] item declares an extern fn");
-            found.push(fn_name(signature));
+            let (signature, _) = signature.split_once('{').expect("a function body");
+            found.push(as_c(signature));
         }
     }
     found.sort();
     found
+}
+
+/// A Rust signature, from its name on, as the C declaration of the function.
+fn as_c(signature: &str) -> String {
+    let (name, rest) = signature.split_once('(').expect("the argument list");
+    let (args, returned) = rest.split_once(')').expect("the end of the list");
+    let args: Vec<String> = args
+        .split(',')
+        .map(str::trim)
+        .filter(|arg| !arg.is_empty())
+        .map(|arg| {
+            let (name, of) = arg.split_once(':').expect("an argument with a type");
+            c_type(of.trim(), name)
+        })
+        .collect();
+    let args = match args.is_empty() {
+        true => "void".to_owned(),
+        false => args.join(", "),
+    };
+    let returned = returned.trim().trim_start_matches("->").trim();
+    c_type(returned, &format!("{name}({args})"))
+}
+
+/// A Rust type of this ABI in C, before what has that type.
+fn c_type(of: &str, what: &str) -> String {
+    let of = match of {
+        "" => "void ",
+        "i32" => "int32_t ",
+        "u32" => "uint32_t ",
+        "usize" => "size_t ",
+        "*const u8" => "const uint8_t *",
+        "*const ShojikuResult" => "const ShojikuResult *",
+        "*mut ShojikuResult" => "ShojikuResult *",
+        "*mut i32" => "int32_t *",
+        "*mut usize" => "size_t *",
+        "*mut *const u8" => "const uint8_t **",
+        "*mut *mut ShojikuResult" => "ShojikuResult **",
+        other => panic!("no C type is known for `{other}`: add it here"),
+    };
+    format!("{of}{what}")
 }
 
 /// The header's text.
@@ -38,37 +77,26 @@ fn header_text() -> String {
         .expect("the header")
 }
 
-/// Every function the header declares. A declaration starts at column zero;
-/// comments and preprocessor lines do not.
-fn declared_symbols() -> Vec<String> {
+/// Every function the header declares, each on one line with single spaces. A
+/// declaration starts at column zero; comments and preprocessor lines do not.
+fn declared_functions() -> Vec<String> {
     let header = header_text();
-    let mut found: Vec<String> = header
-        .lines()
-        .filter(|line| {
-            line.starts_with(|c: char| c.is_ascii_alphabetic())
-                && line.contains("shojiku_")
-                && line.contains('(')
-        })
-        .map(|line| {
-            let start = line.find("shojiku_").expect("the symbol");
-            let rest = &line[start..];
-            let end = rest.find('(').expect("the argument list");
-            rest[..end].to_string()
-        })
-        .collect();
+    let mut found = Vec::new();
+    let mut lines = header.lines();
+    while let Some(line) = lines.next() {
+        let starts = line.starts_with(|c: char| c.is_ascii_alphabetic());
+        if !(starts && line.contains("shojiku_") && line.contains('(')) {
+            continue;
+        }
+        let mut declaration = line.to_owned();
+        while !declaration.ends_with(';') {
+            declaration += " ";
+            declaration += lines.next().expect("the end of a declaration").trim();
+        }
+        found.push(declaration.trim_end_matches(';').to_owned());
+    }
     found.sort();
     found
-}
-
-/// The identifier between `extern "C" fn ` and its argument list.
-fn fn_name(signature: &str) -> String {
-    let start = signature
-        .find("extern \"C\" fn ")
-        .expect("an extern declaration")
-        + "extern \"C\" fn ".len();
-    let rest = &signature[start..];
-    let end = rest.find('(').expect("the argument list");
-    rest[..end].trim().to_string()
 }
 
 /// Every `.rs` file under a directory, recursively.
@@ -87,24 +115,26 @@ fn rust_sources(dir: &PathBuf) -> Vec<PathBuf> {
 
 #[test]
 fn the_header_declares_exactly_what_the_library_exports() {
-    let exported = exported_symbols();
-    let declared = declared_symbols();
+    let exported = exported_functions();
+    let declared = declared_functions();
 
     // Print the input counts before asserting anything about them: a scan
     // that silently matched nothing would otherwise pass this test twice
     // over, once in each direction.
     println!(
-        "header parity: {} exported symbols, {} header declarations",
+        "header parity: {} exported functions, {} header declarations",
         exported.len(),
         declared.len()
     );
     assert!(
-        exported.len() >= 13,
+        exported.len() >= 20,
         "the scan found only {} exports, which cannot be right",
         exported.len()
     );
     assert!(
-        exported.iter().all(|name| name.starts_with("shojiku_")),
+        exported
+            .iter()
+            .all(|function| function.contains("shojiku_")),
         "every export is namespaced: {exported:?}"
     );
     assert_eq!(

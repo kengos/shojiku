@@ -1264,7 +1264,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   is bounded too (the
   YAML door refuses past 120 levels, which is what keeps every walk over the
   read tree safe). These numbers are the defaults: for a template, definitions
-  and params the flags of the CLI and of the MCP server, and a Rust caller, can
+  and params the flags of the CLI and of the MCP server, the options of a C ABI
+  call, and a Rust caller, can
   set them (`InputLimits`, below; the depth only lower), and the packs keep them. A document at that depth needs about 3 MiB of stack in a
   debug build (the tests read one on a 4 MiB thread,
   `shojiku_core::yaml::DEEP_DOCUMENT_STACK`); the Designer's real-wasm suite
@@ -1528,16 +1529,17 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   a Designer needs — preview-ready document + box sidecar + diagnostics
   — or the diagnostics alone on any error.
 - **Limits are an argument, checked in one place.** The CLI and the MCP
-  server read them from their flags (below); the other hosts pass the
-  defaults. `Limits::from_pairs` /
+  server read them from their flags and the C ABI from the options of a call
+  (below); the WASM bindings pass the defaults. `Limits::from_pairs` /
   `from_json_pairs` turn a host's `(key, value)` pairs into a `Limits` or
   into every refusal in the order given (unknown key, value that is not a
   whole number, key given twice, value outside 1 to the limit's largest
   value); a JSON value is a whole number only when it is written as an
   integer. `Limits::specs()` lists each key with its default and largest
   value, and `capabilities` answers that list as `limits` on every host
-  (`hosts` of a row holds the hosts that accept the key: `cli` and `mcp` so
-  far; the limits that only the MCP server has are in the list too, with `mcp` alone).
+  (`hosts` of a row holds the hosts that accept the key: `cli`, `mcp` and
+  `capi` so far; a limit that only one host has is in the list too, with that
+  host alone).
   A diagnostic or an error about a limit names the key that raises it
   (`args.setting`, or the end of the error's text), unless the limit is fixed
   or at its largest value. The check is generic (`limits::from_pairs::<T>` over a
@@ -1626,7 +1628,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   signing over a C ABI — the fourth thin host, and the binary the
   python / ruby / c# / java SDKs load. Operations:
   `shojiku_engine_info` / `validate` / `render` / `preview` / `sign` /
-  `sign_prepare` / `sign_complete` / `verify`, plus `shojiku_abi_version`
+  `sign_prepare` / `sign_complete` / `verify`, `validate_with` /
+  `render_with` / `preview_with`, plus `shojiku_abi_version`
   and the result accessors. The header
   (`engine/capi/include/shojiku.h`) is hand-written and pinned to the
   exports by a both-ways parity test that also pins the numeric status
@@ -1654,6 +1657,18 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   Shojiku ships no cloud-KMS client of its own — the caller signs with
   whatever client their language already has. Capability key
   `capi.sign.external`.
+- **The limits of a call are an argument of their own** (`capi.limits`).
+  `shojiku_validate_with`, `shojiku_render_with` and `shojiku_preview_with`
+  take `options`, a JSON object `{"limits": {"maxPages": 1000}}`, before the
+  request: every limit of the engine, and `maxRequestBytes`, the most bytes of
+  the request, 4 MiB by default. The request schema refuses a `limits` key,
+  because the request can come from whoever the limits guard against. A null
+  `options` is every default, which is what the functions without `_with` run
+  under. The options are read before the length of the request is looked at,
+  and wrong ones are the status of an invalid request with the kind
+  `invalid_limit` and the mistakes together in one message of at most 400
+  characters; nothing of the request is read then. The ABI revision is still 1.
+  See [limits.md](limits.md#in-the-c-abi).
 
 ### Node addon (`engine/napi`)
 - **`shojiku-napi`**: the N-API addon the npm package loads, and the one
@@ -1669,6 +1684,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   marshalling glue out of the workspace test/coverage surface exactly as
   `engine/wasm`'s wasm-bindgen shim is kept out by its target gate;
   `make engine:napi` builds it and loads the result under the node floor.
+  `renderWith(options, request)` is `render` with the options of
+  `shojiku_render_with`; the npm package does not call it yet.
 - **`shojiku_verify`** takes the signed PDF and required PEM trust
   anchors — there is no fallback to the machine's trust store, because
   the verifier never consults one. `success` is the VERDICT, so a caller

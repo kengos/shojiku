@@ -64,7 +64,7 @@ fn the_signature_cap_is_the_reserved_window_itself() {
     // window cannot fit a container, so the cap has a reason a later reader
     // can check.
     assert_eq!(
-        MAX_SIGNATURE_BYTES,
+        MAX_SIGNATURE_BYTES.max,
         shojiku_signing::DEFAULT_CONTENTS_CAPACITY
     );
 }

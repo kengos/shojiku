@@ -19,6 +19,7 @@ mod wire;
 
 pub(crate) use wire::{clip, encode};
 
+use crate::limits::Cap;
 use crate::result::ShojikuResult;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -28,8 +29,9 @@ pub const SHOJIKU_OK: i32 = 0;
 pub const SHOJIKU_ERR_NULL_ARG: i32 = 1;
 /// A string argument was not valid UTF-8.
 pub const SHOJIKU_ERR_INVALID_UTF8: i32 = 2;
-/// The request JSON was malformed, carried an unknown key, or omitted a
-/// required one.
+/// The request JSON was malformed, carried an unknown key or omitted a
+/// required one; or the `options` JSON was malformed, carried an unknown key
+/// or set a wrong limit.
 pub const SHOJIKU_ERR_INVALID_REQUEST: i32 = 3;
 /// An argument was larger than the cap this library accepts for it.
 pub const SHOJIKU_ERR_TOO_LARGE: i32 = 4;
@@ -48,13 +50,15 @@ pub(crate) enum Failure {
     NullArg(&'static str),
     /// A string argument was not UTF-8.
     InvalidUtf8(&'static str),
-    /// The request JSON could not be read as a request.
+    /// The request JSON could not be read as a request, or `options` as options.
     InvalidRequest(String),
+    /// `options` named an unknown limit, or gave one a value it does not take.
+    InvalidLimit(String),
     /// An argument exceeded its cap.
     TooLarge {
         what: &'static str,
         len: usize,
-        max: usize,
+        cap: Cap,
     },
     /// A page index was past the end of the document.
     OutOfRange { index: usize, total: usize },
@@ -106,7 +110,7 @@ impl Failure {
         match self {
             Failure::NullArg(_) => SHOJIKU_ERR_NULL_ARG,
             Failure::InvalidUtf8(_) => SHOJIKU_ERR_INVALID_UTF8,
-            Failure::InvalidRequest(_) => SHOJIKU_ERR_INVALID_REQUEST,
+            Failure::InvalidRequest(_) | Failure::InvalidLimit(_) => SHOJIKU_ERR_INVALID_REQUEST,
             Failure::TooLarge { .. } => SHOJIKU_ERR_TOO_LARGE,
             Failure::OutOfRange { .. } => SHOJIKU_ERR_OUT_OF_RANGE,
             Failure::Panic(_) => SHOJIKU_ERR_PANIC,

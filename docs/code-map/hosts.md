@@ -877,7 +877,8 @@ per SDK covers both.
   free in a binding's cleanup path is well defined), run under the shield,
   write the result or the failure-as-result. `deliver` is function-pointer
   taking, not generic, so one copy exists in the binary.
-  `api/tests/external_signing.rs` calls `sign_prepare`/`sign_complete`/
+  `api/tests.rs` calls the `_with` functions and `api/tests/external_signing.rs`
+  calls `sign_prepare`/`sign_complete`/
   `verify` from this crate's OWN test binary (one round trip plus the
   null-argument refusals): they are `#[unsafe(no_mangle)]`, so the unit and
   integration binaries each record them under their own hash, and a function
@@ -886,8 +887,12 @@ per SDK covers both.
   instead of the integration binary's. A new `#[unsafe(no_mangle)]` export
   therefore needs at least one call from this crate's unit tests
   (`src/**/tests.rs` or a module under one).
+- `src/api/documents.rs` — the entry points that read a document
+  (`validate`/`render`/`preview`), each also as `_with`, which takes `options`
+  first: each names its operation and hands the pointers on.
 - `src/api/work.rs` — the `Work` enum (one variant per entry point) and the
-  pointer borrowing. `on_engine_stack` runs every operation on a scoped
+  pointer borrowing. `documented` reads the options, then holds the length of
+  the request to the limit they set. `on_engine_stack` runs every operation on a scoped
   thread of `ENGINE_STACK` (8 MiB) that the caller's thread joins: the host
   picks its threads' stacks (1 MiB on a JVM or Ruby thread), and a document
   at the YAML depth bound needs ~450 KiB in release, ~3 MiB in debug. A panic
@@ -906,8 +911,17 @@ per SDK covers both.
   echo bound, and `encode` — infallible by signature, with the refused-value
   arm handled once in a non-generic helper.
 - `src/input.rs` — the ONE place raw pointers are dereferenced: null rejected
-  whatever the length says, cap checked before any read, zero length never
-  touching the pointer.
+  whatever the length says, cap checked before any read (`isize::MAX` when it is
+  higher, the most a slice may hold), zero length never touching the pointer.
+- `src/options.rs` — the `options` of a `_with` call: one JSON object with
+  `limits`, read by hand so that an array is refused and a repeated key is kept
+  for the shared check to refuse (`from_json_pairs`). A null pointer is every
+  default.
+- `src/limits.rs` — `HostLimits` (`engine: Limits`, `request: RequestLimits`),
+  the limits one call runs under, as one `Table`; `RequestLimits::SPECS` is the
+  row `maxRequestBytes`, which `capabilities` lists from a copy in
+  `engine/authoring` that a test holds equal; `Cap`, the most bytes one argument may have
+  with the setting that raises it, which a `too_large` refusal carries.
 - `src/result.rs` (+ `result/access.rs`) — the handle and its accessors.
   One shape for every operation (an operation with no pages simply has none),
   so a binding learns one calling convention. The `json` slot is per-operation:
@@ -952,6 +966,7 @@ per SDK covers both.
 - `src/ops.rs` + `ops/{info,validate,render,preview,sign,verify}.rs` — safe Rust over
   borrowed strings; by the time these run the pointers are gone. `lay_out` is
   the CLI's `prepare_layout` without the file reads and without the fetch.
+  Every operation over a document takes the limits as an argument.
   The render/preview backend refusals are `From` impls rather than per-site
   `map_err` closures, since the backends refuse only inputs the engine does
   not produce.
@@ -963,12 +978,15 @@ per SDK covers both.
   `shield_result` turns a panic into `Failure::Panic`, which
   `shojiku_validate` returns as that status; the corpus replay test
   reports it as a failure of the never-`SHOJIKU_ERR_PANIC` assertion).
-  Only `validate`: it reads no file and draws nothing. Map of the fuzz
+  Only `validate`: it reads no file and draws nothing. An input with a NUL byte
+  is `options`, then the envelope: `fuzz/options.rs` holds what it asserts of
+  them. `fuzz/outcome.rs` is the one call and the read-back. Map of the fuzz
   crate: [verify.md](verify.md).
 - `include/shojiku.h` — hand-written (cbindgen was rejected: a new toolchain
-  dependency for a 15-symbol surface, and the prose is the point). A parity
+  dependency for a small surface, and the prose is the point). A parity
   test in `tests/capi/header.rs` runs BOTH ways against the `#[unsafe(no_mangle)]`
-  attributes, so the two cannot drift.
+  functions, over the return type and each argument's type and name in order,
+  so the two cannot drift.
 - `tests/capi/` — the near-e2e suite, driven through the exported symbols and
   the real accessors only: anything an SDK cannot do, the tests do not do.
   `external_signing.rs` (+ `external_signing/refusals.rs`) drives the two-call
@@ -980,6 +998,9 @@ per SDK covers both.
   `stack.rs` reads params at the YAML depth bound from a 256 KiB caller
   thread — the header's stack paragraph. The debug test build needs ~3 MiB
   there, and the object-nested case overflowed 384 KiB in release too.
+  `limits.rs` (+ `limits/`) drives the `_with` functions: `keys.rs` a lowered
+  limit for each key, `raised.rs`, `request.rs` the length of the request,
+  `refused.rs` the options that are refused, with their whole errors.
   `threading.rs` pins the header's THREADING paragraph — four threads render
   one document and must produce the SAME BYTES as a single-threaded call, so
   both halves of the claim (no shared mutable state; determinism is not a
@@ -1016,7 +1037,8 @@ self-register`.
   because those are the two levels the SDK contract rests on.
 - `src/shim.rs` — the `#[napi]` surface. Every lifecycle call is an
   `AsyncTask` on the libuv threadpool (hence the npm package's async-only
-  surface); ONE task type over a `Work` enum rather than four. `Buffer`
+  surface); ONE task type over a `Work` enum rather than one each. `renderWith`
+  is `render` with options (no `validate` or `preview` here). `Buffer`
   borrows V8 memory and is not `Send`, so bytes are copied on the JS thread
   before the hand-off. `abiVersion` is the exception — a constant read.
 - `build.rs` — `napi_build::setup()` under the feature; an empty `main`

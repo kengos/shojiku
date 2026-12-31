@@ -35,5 +35,7 @@ mod outcome;
 #[cfg(feature = "shim")]
 pub mod shim;
 
-pub use call::{abi_version, engine_info, render, sign, sign_complete, sign_prepare, verify};
+pub use call::{
+    abi_version, engine_info, render, render_with, sign, sign_complete, sign_prepare, verify,
+};
 pub use outcome::Outcome;

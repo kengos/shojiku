@@ -78,9 +78,10 @@
  * STABILITY
  *
  *    shojiku_abi_version() returns the revision of this file. It goes up only
- *    if a symbol's meaning or signature CHANGES. New operations and new
- *    request keys are appended without moving it, so a binding built against
- *    revision 1 keeps working against a later library.
+ *    if a symbol's meaning or signature CHANGES. New operations, new request
+ *    keys, new keys of the options and new limits are appended without moving
+ *    it, so a binding built against revision 1 keeps working against a later
+ *    library.
  */
 
 #ifndef SHOJIKU_H
@@ -101,8 +102,9 @@ extern "C" {
 #define SHOJIKU_ERR_NULL_ARG 1
 /* A string argument was not valid UTF-8. */
 #define SHOJIKU_ERR_INVALID_UTF8 2
-/* The request JSON was malformed, carried an unknown key, or omitted a
- * required one. shojiku_result_error_json says which. */
+/* The request JSON was malformed, carried an unknown key or omitted a
+ * required one; or the `options` JSON was malformed, carried an unknown key or
+ * set a wrong limit. shojiku_result_error_json says which. */
 #define SHOJIKU_ERR_INVALID_REQUEST 3
 /* An argument was larger than the cap this library accepts for it. */
 #define SHOJIKU_ERR_TOO_LARGE 4
@@ -120,9 +122,10 @@ typedef struct ShojikuResult ShojikuResult;
 /* ---- the request envelope -------------------------------------------- */
 
 /*
- * shojiku_validate, shojiku_render and shojiku_preview take one UTF-8 JSON
- * object. Unknown keys are REJECTED, so a misspelling is an error you can
- * see rather than a setting that quietly did nothing.
+ * shojiku_validate, shojiku_render and shojiku_preview, and the `_with` form
+ * of each, take one UTF-8 JSON object. Unknown keys are REJECTED, so a
+ * misspelling is an error you can see rather than a setting that quietly did
+ * nothing.
  *
  *   template            (string, required)  the template source
  *   definitions         (string)            the definitions source
@@ -147,8 +150,69 @@ typedef struct ShojikuResult ShojikuResult;
  *   pageIndex           (number)            preview only: render just this
  *                                           page, 0-BASED
  *
- * scale and pageIndex are read by shojiku_preview alone; the other
- * operations accept and ignore them.
+ * scale and pageIndex are read by shojiku_preview (and its `_with` form)
+ * alone; the other operations accept and ignore them.
+ *
+ * A request is at most 4 MiB, unless the options below say otherwise.
+ */
+
+/* ---- the options ------------------------------------------------------ */
+
+/*
+ * The `_with` operations take a second UTF-8 JSON object before the request:
+ *
+ *   { "limits": { "maxPages": 1000, "maxRequestBytes": 8388608 } }
+ *
+ *   limits              (object)            a whole number for each limit to
+ *                                           set; the rest keep their defaults
+ *
+ * The keys, with the default and the largest value of each, are the entries of
+ * `limits` in shojiku_engine_info whose `hosts` holds "capi". They are the
+ * limits on a document (pages, images, the size of a source, ...), and
+ * maxRequestBytes, the most bytes of the request itself. Each `_with`
+ * operation takes every key; one it does not use changes nothing. Any of them
+ * can be lowered. Any but the depth limits can be raised, and the memory and
+ * the time a larger document then takes are yours to answer for.
+ *
+ * WHY THEY ARE NOT IN THE REQUEST: the request may come from whoever the
+ * limits guard you against. A request with a `limits` key is refused. Do not
+ * build the options from a document or from what sent it to you.
+ *
+ * The options are read first. NULL means none, whatever options_len says, and
+ * the operation then does what its form without `_with` does. An empty buffer
+ * is not a JSON object, so it is refused. What is wrong with the options is a
+ * status, and the request is not read:
+ *
+ *   over 64 KiB                 SHOJIKU_ERR_TOO_LARGE, kind "too_large"
+ *   not UTF-8                   SHOJIKU_ERR_INVALID_UTF8, kind "invalid_utf8"
+ *   not JSON, not such an       SHOJIKU_ERR_INVALID_REQUEST,
+ *   object, or an unknown key   kind "invalid_request"
+ *   beside limits
+ *   an unknown limit, a value   SHOJIKU_ERR_INVALID_REQUEST,
+ *   out of its range or not a   kind "invalid_limit"; the message lists such
+ *   whole number, or a limit    mistakes in the order given, cut at 400
+ *   given twice                 characters
+ *
+ * A request longer than maxRequestBytes is SHOJIKU_ERR_TOO_LARGE before a byte
+ * of it is read, and the message ends with the key that raises the limit, unless
+ * it is at its largest value.
+ *
+ * A document over any other limit is an outcome, not a status: zero, with
+ * success == 0, or a success with a warning. Where the key is depends on what
+ * reports it:
+ *
+ *   a diagnostic                args.setting has the key
+ *   no diagnostic, for a        the message of shojiku_result_error_json ends
+ *   source that render or       with the key
+ *   preview does not read, or
+ *   a page over
+ *   maxPreviewPixels
+ *
+ * List entries past maxListEntries are left out and nothing is reported. A
+ * limit at its largest value is not named.
+ *
+ * These functions came after the others. A library that has them lists the
+ * capability "capi.limits" in shojiku_engine_info; look them up only then.
  */
 
 /* ---- operations ------------------------------------------------------ */
@@ -173,6 +237,20 @@ int32_t shojiku_render(const uint8_t *request, size_t request_len,
  * shojiku_result_page_png. */
 int32_t shojiku_preview(const uint8_t *request, size_t request_len,
                         ShojikuResult **out);
+
+/* The same three under the limits of `options` (see "the options" above),
+ * which may be NULL. */
+int32_t shojiku_validate_with(const uint8_t *options, size_t options_len,
+                              const uint8_t *request, size_t request_len,
+                              ShojikuResult **out);
+
+int32_t shojiku_render_with(const uint8_t *options, size_t options_len,
+                            const uint8_t *request, size_t request_len,
+                            ShojikuResult **out);
+
+int32_t shojiku_preview_with(const uint8_t *options, size_t options_len,
+                             const uint8_t *request, size_t request_len,
+                             ShojikuResult **out);
 
 /*
  * Signs an already-rendered PDF. The signed bytes begin with the input byte

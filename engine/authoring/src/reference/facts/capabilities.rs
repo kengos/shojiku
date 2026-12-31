@@ -94,7 +94,7 @@ const BOX: [(&str, &str); 6] = [
 
 /// Capabilities no keyword states. The completeness test holds every declared
 /// key to being gated, named in [`partial`] or listed here.
-pub const UNGATED: [&str; 70] = [
+pub const UNGATED: [&str; 71] = [
     // A new spelling of a key that already exists: the node is older than the
     // capability, and the spelling is a pattern, a whole form or a name in an
     // open string.
@@ -159,6 +159,7 @@ pub const UNGATED: [&str; 70] = [
     "wasm.render.pdf",
     "capi.abi",
     "capi.sign.external",
+    "capi.limits",
     "cli.report",
     "cli.sign.external",
     "cli.font.add",

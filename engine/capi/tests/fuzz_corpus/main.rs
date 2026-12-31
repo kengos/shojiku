@@ -43,6 +43,22 @@ fn every_request_seed_keeps_the_c_abi_properties() {
             paths.iter().any(|p| p.refused),
             "a document refused with errors",
         ),
+        (
+            paths.iter().any(|p| p.options_refused),
+            "options that are not the object they have to be",
+        ),
+        (
+            paths.iter().any(|p| p.limit_refused),
+            "options with a wrong limit",
+        ),
+        (
+            paths.iter().any(|p| p.options_accepted && p.valid),
+            "a document that validates under options",
+        ),
+        (
+            paths.iter().any(|p| p.over_request),
+            "an envelope longer than `maxRequestBytes`",
+        ),
     ] {
         assert!(ran, "no request seed runs {what}");
     }

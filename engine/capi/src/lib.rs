@@ -40,14 +40,17 @@ mod api;
 #[doc(hidden)]
 pub mod fuzz;
 mod input;
+mod limits;
 mod ops;
+mod options;
 mod request;
 mod result;
 mod status;
 
 pub use api::{
-    shojiku_abi_version, shojiku_engine_info, shojiku_preview, shojiku_render, shojiku_sign,
-    shojiku_sign_complete, shojiku_sign_prepare, shojiku_validate, shojiku_verify,
+    shojiku_abi_version, shojiku_engine_info, shojiku_preview, shojiku_preview_with,
+    shojiku_render, shojiku_render_with, shojiku_sign, shojiku_sign_complete, shojiku_sign_prepare,
+    shojiku_validate, shojiku_validate_with, shojiku_verify,
 };
 pub use result::{
     ShojikuResult, shojiku_result_diagnostics_json, shojiku_result_error_json, shojiku_result_free,

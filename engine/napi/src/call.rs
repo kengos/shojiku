@@ -10,13 +10,13 @@
 //! * nothing is NUL-terminated — buffers cross as (pointer, length), because
 //!   PDF bytes contain NUL.
 //!
-//! The request envelope crosses as bytes without being looked at. This host
-//! has no schema of its own: the envelope is `shojiku-capi`'s, and appending
-//! a key there needs no change here.
+//! The request envelope crosses as bytes without being looked at, and so do
+//! the `options` that set the limits. This host has no schema of its own: both
+//! are `shojiku-capi`'s, and appending a key there needs no change here.
 
 use crate::outcome::Outcome;
 use shojiku_capi::{
-    ShojikuResult, shojiku_abi_version, shojiku_engine_info, shojiku_render,
+    ShojikuResult, shojiku_abi_version, shojiku_engine_info, shojiku_render, shojiku_render_with,
     shojiku_result_diagnostics_json, shojiku_result_error_json, shojiku_result_free,
     shojiku_result_json, shojiku_result_pdf, shojiku_result_success, shojiku_sign,
     shojiku_sign_complete, shojiku_sign_prepare, shojiku_verify,
@@ -55,6 +55,28 @@ pub fn render(request: &[u8]) -> Outcome {
     // SAFETY: `request` is a live slice for the duration of the call and
     // `handle` is one writable slot.
     let status = unsafe { shojiku_render(request.as_ptr(), request.len(), &mut handle) };
+    // SAFETY: as above.
+    unsafe { read(status, handle) }
+}
+
+/// [`render`] under the limits that `options` sets, a JSON object of the
+/// host's own beside the request, such as `{"limits": {"maxPages": 1000}}`.
+///
+/// There is no form for "no options": that is [`render`].
+#[must_use]
+pub fn render_with(options: &[u8], request: &[u8]) -> Outcome {
+    let mut handle = std::ptr::null_mut();
+    // SAFETY: both pairs describe live slices for the duration of the call
+    // and `handle` is one writable slot.
+    let status = unsafe {
+        shojiku_render_with(
+            options.as_ptr(),
+            options.len(),
+            request.as_ptr(),
+            request.len(),
+            &mut handle,
+        )
+    };
     // SAFETY: as above.
     unsafe { read(status, handle) }
 }

@@ -89,3 +89,86 @@ fn request_bytes_that_are_not_utf8_are_a_status_rather_than_a_panic() {
     assert_eq!(outcome.status, shojiku_capi::SHOJIKU_ERR_INVALID_UTF8);
     assert!(!outcome.success);
 }
+
+/// A template of `count` pages, with no definitions.
+fn pages_request(count: usize) -> Vec<u8> {
+    let item = "      - { type: text, text: x, box: { h: 25 } }\n";
+    envelope(json!({
+        "template": format!(
+            "page: {{ margin: 0 }}\nsections:\n  body:\n    type: flow\n    \
+             box: {{ x: 0, y: 0, w: 400, h: 30 }}\n    items:\n{}",
+            item.repeat(count)
+        ),
+        "params": "{}",
+        "lang": "en-US",
+        "fontDirs": [path_str(&repo_path("packs/fonts"))],
+        "localeDirs": [path_str(&repo_path("packs/locale"))],
+    }))
+}
+
+#[test]
+fn a_render_with_options_is_held_to_the_limits_they_set() {
+    let options = br#"{"limits":{"maxPages":2}}"#;
+    let made = render_with(options, &pages_request(2));
+    assert_eq!(made, render(&pages_request(2)));
+    assert_eq!(made.json, "{\"pageCount\":2}");
+
+    let refused = render_with(options, &pages_request(3));
+    assert_eq!(refused.status, shojiku_capi::SHOJIKU_OK);
+    assert!(!refused.success);
+    assert!(
+        refused
+            .diagnostics
+            .contains(r#""args":{"max":2.0,"setting":"maxPages"}"#),
+        "{}",
+        refused.diagnostics
+    );
+    // Without options the same document is made.
+    assert_eq!(render(&pages_request(3)).json, "{\"pageCount\":3}");
+}
+
+#[test]
+fn a_longer_request_is_read_when_its_limit_is_raised() {
+    let mut request = pages_request(1);
+    request.resize(4_194_305, b' ');
+    let refused = render_with(b"{}", &request);
+    assert_eq!(refused, render(&request));
+    assert_eq!(refused.status, shojiku_capi::SHOJIKU_ERR_TOO_LARGE);
+    let error: serde_json::Value = serde_json::from_str(&refused.error).expect("JSON");
+    assert_eq!(
+        error,
+        json!({
+            "step": "call",
+            "kind": "too_large",
+            "message": "`request` is 4194305 bytes, over the 4194304-byte cap \
+                        (`maxRequestBytes`)",
+        })
+    );
+    let made = render_with(br#"{"limits":{"maxRequestBytes":4194305}}"#, &request);
+    assert!(made.success, "error: {}", made.error);
+}
+
+#[test]
+fn options_the_library_refuses_are_a_caller_error() {
+    for (options, kind, message) in [
+        (
+            &br#"{"limits":{"maxPagez":1}}"#[..],
+            "invalid_limit",
+            "unknown limit `maxPagez`",
+        ),
+        // Empty bytes are not a JSON object, and no pointer stands for "none".
+        (
+            b"",
+            "invalid_request",
+            "`options`: EOF while parsing a value at line 1 column 0",
+        ),
+    ] {
+        let refused = render_with(options, &pages_request(1));
+        assert_eq!(refused.status, shojiku_capi::SHOJIKU_ERR_INVALID_REQUEST);
+        let error: serde_json::Value = serde_json::from_str(&refused.error).expect("JSON");
+        assert_eq!(
+            error,
+            json!({ "step": "request", "kind": kind, "message": message })
+        );
+    }
+}

@@ -16,19 +16,25 @@
 //! in [`work`], and every decision about a document is made in `ops`, over
 //! ordinary Rust references.
 
+mod documents;
 mod work;
 
-use crate::ops;
 use crate::result::ShojikuResult;
 use crate::status::{SHOJIKU_ERR_NULL_ARG, SHOJIKU_OK, shield_result};
 use work::Work;
 
+pub use documents::{
+    shojiku_preview, shojiku_preview_with, shojiku_render, shojiku_render_with, shojiku_validate,
+    shojiku_validate_with,
+};
+
 /// The revision of this ABI.
 ///
 /// It goes up only if a symbol's meaning or signature CHANGES. Adding an
-/// operation or an envelope key does not move it: the surface is append-only
-/// by design, so an SDK built against revision 1 keeps working against a
-/// later library, and this is how it checks that promise is being kept.
+/// operation, an envelope key or an `options` key does not move it: the
+/// surface is append-only by design, so an SDK built against revision 1 keeps
+/// working against a later library, and this is how it checks that promise is
+/// being kept.
 const ABI_VERSION: u32 = 1;
 
 /// The ABI revision this library implements. Call it first; everything else
@@ -49,58 +55,6 @@ pub extern "C" fn shojiku_abi_version() -> u32 {
 pub unsafe extern "C" fn shojiku_engine_info(out: *mut *mut ShojikuResult) -> i32 {
     // SAFETY: `deliver` checks `out` itself; this work borrows nothing raw.
     unsafe { deliver(out, Work::Info) }
-}
-
-/// Validates the sources in the request envelope.
-///
-/// # Safety
-///
-/// `request` must point at `request_len` readable bytes for the duration of
-/// the call, and `out` must be null or point at one writable slot.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn shojiku_validate(
-    request: *const u8,
-    request_len: usize,
-    out: *mut *mut ShojikuResult,
-) -> i32 {
-    // SAFETY: the caller's contract, as documented above and in the header.
-    unsafe {
-        deliver(
-            out,
-            Work::document(request, request_len, ops::validate::run),
-        )
-    }
-}
-
-/// Renders the document to PDF bytes, readable with `shojiku_result_pdf`.
-///
-/// # Safety
-///
-/// As [`shojiku_validate`].
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn shojiku_render(
-    request: *const u8,
-    request_len: usize,
-    out: *mut *mut ShojikuResult,
-) -> i32 {
-    // SAFETY: the caller's contract, as documented above and in the header.
-    unsafe { deliver(out, Work::document(request, request_len, ops::render::run)) }
-}
-
-/// Rasterizes the document to PNG pages, readable with
-/// `shojiku_result_page_count` and `shojiku_result_page_png`.
-///
-/// # Safety
-///
-/// As [`shojiku_validate`].
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn shojiku_preview(
-    request: *const u8,
-    request_len: usize,
-    out: *mut *mut ShojikuResult,
-) -> i32 {
-    // SAFETY: the caller's contract, as documented above and in the header.
-    unsafe { deliver(out, Work::document(request, request_len, ops::preview::run)) }
 }
 
 /// Signs an already-rendered PDF, writing the signed bytes to the result.
