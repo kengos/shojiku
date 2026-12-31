@@ -8,6 +8,7 @@ mod image;
 mod text;
 
 use crate::RenderPngError;
+use crate::canvas::new_mask;
 use shojiku_image::{Affine, AssetStore, PathCmd};
 use shojiku_layout::{
     ClipShape, Corners, Dash, FontFace, FontStore, LayoutItem, LineShape, MAX_CLIP_DEPTH,
@@ -63,9 +64,9 @@ impl Painter<'_> {
         }
     }
 
-    /// Enters a clip group: intersects the clip rect (in px, via the
-    /// same pt->px transform as drawing) into the active mask and draws
-    /// the children under it. Fail closed per the tree contract: a
+    /// Enters a clip group: makes a mask of the clip rect (in px, via the
+    /// same pt->px transform as drawing), cuts it down to the active mask
+    /// and draws the children under it. Fail closed per the tree contract: a
     /// too-deep, degenerate, or non-finite clip draws NOTHING — drawing
     /// unclipped would leak content the author hid. Cost bound: one
     /// canvas-sized mask per nesting level, ≤ [`MAX_CLIP_DEPTH`] levels
@@ -85,14 +86,11 @@ impl Painter<'_> {
         let Some(path) = box_path(clip.x, clip.y, clip.w, clip.h, clip.radius) else {
             return Ok(());
         };
-        // Start from the enclosing clip, or a full mask derived from the
-        // canvas (always filled opaque before drawing, so its alpha is a
-        // solid 255), then cut it down to this group's rect.
-        let mut next = match mask {
-            Some(parent) => parent.clone(),
-            None => Mask::from_pixmap(pixmap.as_ref(), tiny_skia::MaskType::Alpha),
-        };
-        next.intersect_path(&path, FillRule::Winding, true, self.transform);
+        let mut next = new_mask(pixmap.width().into(), pixmap.height().into())?;
+        next.fill_path(&path, FillRule::Winding, true, self.transform);
+        if let Some(parent) = mask {
+            intersect(&mut next, parent);
+        }
         for child in &clip.items {
             self.draw_item(pixmap, child, Some(&next), clip_depth + 1)?;
         }
@@ -162,6 +160,17 @@ impl Painter<'_> {
         let Some(path) = pb.finish() else { return };
         let paint = solid_paint(shape.color, shape.opacity);
         pixmap.stroke_path(&path, &paint, &stroke, self.transform, mask);
+    }
+}
+
+/// Cuts `mask` down to `parent`, of the same size. The values are those of
+/// tiny-skia's `Mask::intersect_path`, which allocates a second mask to get
+/// them and aborts when it cannot.
+fn intersect(mask: &mut Mask, parent: &Mask) {
+    for (cover, limit) in mask.data_mut().iter_mut().zip(parent.data()) {
+        // The product over 255, rounded as tiny-skia rounds it.
+        let product = u32::from(*cover) * u32::from(*limit) + 128;
+        *cover = ((product + (product >> 8)) >> 8) as u8;
     }
 }
 
@@ -249,3 +258,6 @@ pub(crate) fn rgba((r, g, b): (f32, f32, f32), opacity: f32) -> Color {
     )
     .unwrap_or(Color::BLACK)
 }
+
+#[cfg(test)]
+mod tests;

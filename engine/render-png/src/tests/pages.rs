@@ -1,4 +1,5 @@
 //! Single-page render primitives: parity with the all-pages path + bounds.
+//! And the bytes of a page's PNG file.
 
 use super::*;
 
@@ -123,4 +124,17 @@ fn single_page_paths_share_the_input_guards() {
         ),
         Err(RenderPngError::BadScale(_))
     ));
+}
+
+#[test]
+fn a_page_is_the_png_file_tiny_skia_writes() {
+    // Translucent pixels too, whose color depends on how the alpha is
+    // divided out.
+    let mut pixmap = Pixmap::new(37, 29).expect("pixmap");
+    for (i, px) in pixmap.pixels_mut().iter_mut().enumerate() {
+        let of = |step: usize| (i * step % 256) as u8;
+        *px = tiny_skia::ColorU8::from_rgba(of(7), of(13), of(29), of(3)).premultiply();
+    }
+    let expected = pixmap.encode_png().expect("tiny-skia encodes");
+    assert_eq!(encode_page(pixmap).expect("encoded"), expected);
 }

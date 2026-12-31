@@ -771,13 +771,15 @@ platform binaries.
   elements is the new `ImageError::TooManySvgNodes { cap }`, with the same
   text, where it was `ImageError::Svg`, so an exhaustive `match` on
   `ImageError` needs an arm for it.
-- **Rust: when the allocator refuses the canvas of a preview page, the
-  render is the new `RenderPngError::CanvasAllocation { width, height }`**
+- **Rust: when the allocator refuses the canvas of a preview page, the mask
+  of a clip on it or the layer of a translucent SVG, the render is the new
+  `RenderPngError::CanvasAllocation { width, height }`**
   (`canvas {width}x{height}px could not be allocated`), where the process
-  used to stop. Only the buffer of the canvas itself: the other buffers of a
-  page are allocated as before. `TooManyPixels` still means the page is over
-  the pixel cap, and only that. An exhaustive `match` on `RenderPngError`
-  needs an arm for it.
+  used to stop. A PNG file whose buffer is refused is
+  `RenderPngError::Encode`, and its bytes are the same as before. What the png
+  crate allocates while it compresses the page can still end the process.
+  `TooManyPixels` still means the page is over the pixel cap, and only that. An
+  exhaustive `match` on `RenderPngError` needs an arm for it.
 - **Rust: `shojiku_image::ImageError` and
   `shojiku_render_png::RenderPngError` are `#[non_exhaustive]`.** A `match`
   on one outside its crate needs a `_` arm, which also covers the new

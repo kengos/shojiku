@@ -59,9 +59,11 @@ pub enum RenderPngError {
         /// The pixel cap in effect.
         cap: u64,
     },
-    /// The canvas of a page within the cap could not be allocated: the
-    /// allocator refused its buffer, or no pixmap can have this size. Raising
-    /// [`PngLimits::max_pixels`] does not help.
+    /// The canvas of a page within the cap, or a buffer of the same size that
+    /// drawing it needs (the mask of a clip, the layer of a translucent SVG),
+    /// could not be allocated: the allocator refused it, or no pixmap can
+    /// have this size. Raising [`PngLimits::max_pixels`] does not help; a
+    /// smaller scale does.
     #[error("canvas {width}x{height}px could not be allocated")]
     CanvasAllocation {
         /// Scaled canvas width in px.
@@ -83,7 +85,7 @@ pub enum RenderPngError {
         /// The decoder's message.
         reason: String,
     },
-    /// PNG encoding failed.
+    /// PNG encoding failed, or the allocator refused the buffer of the file.
     #[error("failed to encode PNG: {0}")]
     Encode(String),
     /// The requested 0-based page index is past the document's last page.
@@ -123,7 +125,7 @@ pub fn render_png(
     let mut out = Vec::with_capacity(layout.pages.len());
     for page in &layout.pages {
         let pixmap = run.rasterize(page)?;
-        out.push(pixmap.encode_png().map_err(encode_error)?);
+        out.push(encode_page(pixmap)?);
     }
     Ok(out)
 }
@@ -162,7 +164,7 @@ pub fn render_png_page(
 ) -> Result<Vec<u8>, RenderPngError> {
     let mut run = RenderRun::start(layout, fonts, assets, options)?;
     let target = page_at(layout, page)?;
-    run.rasterize(target)?.encode_png().map_err(encode_error)
+    encode_page(run.rasterize(target)?)
 }
 
 /// Renders ONE page (0-based `page`) to raw un-premultiplied RGBA pixels — the
@@ -260,17 +262,14 @@ impl<'a> RenderRun<'a> {
     }
 }
 
-/// Maps a PNG-encoding failure. Named so the error path is unit-testable.
-fn encode_error<E: std::fmt::Debug>(error: E) -> RenderPngError {
-    RenderPngError::Encode(format!("{error:?}"))
-}
-
 mod canvas;
+mod encode;
 mod limits;
 mod paint;
 #[cfg(test)]
 mod tests;
 
 use canvas::new_canvas;
+use encode::encode_page;
 pub use limits::PngLimits;
 use paint::Painter;
