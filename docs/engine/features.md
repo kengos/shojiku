@@ -1669,11 +1669,12 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `invalid_limit` and the mistakes together in one message of at most 400
   characters; nothing of the request is read then. The ABI revision is still 1.
   See [limits.md](limits.md#in-the-c-abi).
-- **The Ruby, Python, .NET, Java and JS SDKs set limits on a client**
-  (`limits: { max_pages: 1000 }` in Ruby), passed as the options of
-  `shojiku_render_with` to an engine with `capi.limits`. An SDK has no list of
-  the keys or their ranges, so a new limit needs no new SDK. A wrong limit is
-  the SDK's usage error. See [limits.md](limits.md#in-the-sdks).
+- **Every SDK sets limits on a client** (`limits: { max_pages: 1000 }` in Ruby,
+  `WithLimits(map[string]int64{"maxPages": 1000})` in Go). Ruby, Python, .NET,
+  Java and JS pass them as the options of `shojiku_render_with` to an engine
+  with `capi.limits`; PHP and Go as `--limit` to one with `cli.limits`. An SDK
+  has no list of the keys or their ranges, so a new limit needs no new SDK. A
+  wrong limit is the SDK's usage error. See [limits.md](limits.md#in-the-sdks).
 
 ### Node addon (`engine/napi`)
 - **`shojiku-napi`**: the N-API addon the npm package loads, and the one

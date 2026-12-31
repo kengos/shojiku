@@ -15,7 +15,7 @@ import (
 // was given.
 
 // keyLimit is the longest key handed to the engine, in bytes. A system limits
-// the length of an argument, and a process given a longer one does not start,
+// the length of an argument, and a process given a longer one may not start,
 // which would read as an engine that is not there. No key comes near this.
 const keyLimit = 1000
 

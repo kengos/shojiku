@@ -96,7 +96,7 @@ platform binaries.
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. The CLI and the
   MCP server have flags, the C ABI has an argument, the browser engine has a
-  method, and five SDKs have a setting (next entries).
+  method, and every SDK has a setting (next entries).
 - **CLI: a flag for each limit.** `validate`, `formats`, `inspect`, `render` and
   `preview` take `--max-pages=1000` and a flag like it for every key of the
   table above, and `--limit KEY=VALUE` (repeatable), which names the key itself:
@@ -169,6 +169,17 @@ platform binaries.
   `given` and `most` for a value out of range), and the limits stay as they were.
   Anything but a plain object is refused with the same code and empty `args`
   (capability `wasm.limits`). The Designer does not use it yet.
+- **PHP and Go SDKs: limits for a client.** PHP: `limits: ['maxPages' => 1000]`
+  in `new Client` and `Configuration::configure`. Go:
+  `WithLimits(map[string]int64{"maxPages": 1000})` in `NewClient` and
+  `Configure`. They take the keys the CLI takes. The limits of a client replace
+  the configured ones as a whole. An unknown key and a value out of range are a
+  `UsageException` or an `ErrUsage` error from the first document. When the
+  client is built, so are a key that a command line cannot carry and, in PHP, a
+  value that is not an integer, such as `'1000'` or `true`. With an engine
+  without `cli.limits`, a client that sets limits gets
+  `IncompatibleEngineException` (PHP) or `ErrIncompatibleEngine` (Go) from the
+  first document. A client that sets none works as before.
 - **A diagnostic about a limit says which setting raises it.** `page_overflow`,
   `cell_image_assets_capped`, the `parse_error` of a document over a limit,
   and the `invalid_image_asset` or `invalid_image_data` of an image over one

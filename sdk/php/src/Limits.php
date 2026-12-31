@@ -20,7 +20,7 @@ final class Limits
 {
     /**
      * The longest key handed to the engine, in bytes. A system limits the
-     * length of an argument, and a process given a longer one does not start,
+     * length of an argument, and a process given a longer one may not start,
      * which would read as an engine that is not there. No key comes near this.
      */
     private const KEY_LIMIT = 1000;

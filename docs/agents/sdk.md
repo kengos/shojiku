@@ -333,12 +333,12 @@ seven SDKs, and each SDK's README describes the option.
 
 An SDK takes `limits`, how large a document may be
 ([docs/engine/limits.md](../engine/limits.md)), as a client argument and in the
-`configure` idiom. Ruby, Python, .NET, Java and JS have it; PHP and Go do not
-yet.
+`configure` idiom. All seven have it.
 
 - **The engine has the keys and the ranges**, and an SDK has no copy of them. A
   wrong limit is therefore the engine's message, raised as the usage error at
-  the first render.
+  the first render. An SDK refuses earlier, with the same error, only what it
+  cannot hand over as it was given.
 - **A client's set replaces the configured one as a whole**, as `providers`
   does. An empty set is the defaults. No call has limits of its own, and there
   is no `SHOJIKU_*` variable.
@@ -365,6 +365,8 @@ In the SDKs that load the engine library:
   function and without it, and the refusal is the ABI mismatch error.
   `shojiku_render_with` is looked up only by a render that needs it, never when
   the client is built.
+
+How they cross in PHP and Go is in § Subprocess transport mechanics.
 
 ## The decisions the reference froze
 
@@ -660,6 +662,17 @@ and never joins the WASM build.
 - Detect the flag through `capabilities`: the key is `cli.report`. An
   older binary without it cannot serve the contract, and saying so is
   better than parsing prose.
+- **The limits of a client (§ Limits) cross as `--limit=KEY=VALUE`, one
+  argument for each**, on `render` only. One argument, so that a key that looks
+  like a flag stays a key; `--limit` rather than `--max-pages`, because a wrong
+  key there is exit 2 with no report, while `--limit` reports `invalid_limit`.
+  The capability is `cli.limits`, and the refusal is the incompatible engine
+  error. What an SDK checks is what a command line would change or not carry:
+  PHP refuses a value that is not an integer (`"10"` and `10` look alike there),
+  and both refuse, as an unknown limit, a key that holds `=` or a null byte, is
+  not UTF-8 or is over 1,000 bytes (a system limits the length of an argument, so
+  a process given a longer one may not start). Go passes the keys sorted, because
+  its maps have no order.
 - The BYTES entrance materializes the caller's sources into a private
   temporary directory (0700, unique per call, removed afterwards) and
   passes paths, because the CLI reads files. That is the SDK WRITING
