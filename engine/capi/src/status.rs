@@ -19,6 +19,7 @@ mod wire;
 
 pub(crate) use wire::{clip, encode};
 
+use crate::limits::Cap;
 use crate::result::ShojikuResult;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
@@ -54,7 +55,7 @@ pub(crate) enum Failure {
     TooLarge {
         what: &'static str,
         len: usize,
-        max: usize,
+        cap: Cap,
     },
     /// A page index was past the end of the document.
     OutOfRange { index: usize, total: usize },

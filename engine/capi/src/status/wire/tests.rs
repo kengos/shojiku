@@ -1,6 +1,7 @@
 //! Tests for the failure's wire shape and the shared encoder.
 
 use super::*;
+use crate::limits::Cap;
 use serde_json::Value;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode, Diagnostics};
 
@@ -23,7 +24,7 @@ fn every_failure_renders_the_same_three_keys() {
         Failure::TooLarge {
             what: "pdf",
             len: 9,
-            max: 4,
+            cap: Cap::fixed(4),
         },
         Failure::OutOfRange { index: 7, total: 2 },
         Failure::Panic("boom".into()),
@@ -60,7 +61,7 @@ fn each_variant_names_what_went_wrong() {
         parts_of(&Failure::TooLarge {
             what: "pdf",
             len: 9,
-            max: 4
+            cap: Cap::fixed(4)
         })
         .2,
         "`pdf` is 9 bytes, over the 4-byte cap"

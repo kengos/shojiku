@@ -1,6 +1,7 @@
 //! The C ABI harness: one input per flag, and the property failures it
 //! catches.
 
+use super::outcome::Outcome;
 use super::*;
 
 /// The smallest template that parses and validates.

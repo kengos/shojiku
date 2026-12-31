@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 
 /// Longest message echoed back through `error_json` — the workspace's
 /// host-boundary cap, so this surface and the CLI report cannot drift apart.
-use shojiku_diagnostics::MAX_MESSAGE;
+use shojiku_diagnostics::{MAX_MESSAGE, setting_suffix};
 
 impl Failure {
     /// The `{step, kind, message}` object the caller reads off the handle.
@@ -43,11 +43,15 @@ impl Failure {
                 format!("`{what}` is not valid UTF-8"),
             ),
             Failure::InvalidRequest(message) => ("request", "invalid_request", message.clone()),
-            Failure::TooLarge { what, len, max } => (
-                "call",
-                "too_large",
-                format!("`{what}` is {len} bytes, over the {max}-byte cap"),
-            ),
+            Failure::TooLarge { what, len, cap } => {
+                let raised_by = setting_suffix(cap.setting);
+                let max = cap.max;
+                (
+                    "call",
+                    "too_large",
+                    format!("`{what}` is {len} bytes, over the {max}-byte cap{raised_by}"),
+                )
+            }
             Failure::OutOfRange { index, total } => (
                 "call",
                 "out_of_range",

@@ -23,7 +23,7 @@ fn caller_mistakes_report_their_own_status() {
             Failure::TooLarge {
                 what: "pdf",
                 len: 2,
-                max: 1,
+                cap: Cap::fixed(1),
             },
             SHOJIKU_ERR_TOO_LARGE,
         ),

@@ -886,6 +886,9 @@ per SDK covers both.
   instead of the integration binary's. A new `#[unsafe(no_mangle)]` export
   therefore needs at least one call from this crate's unit tests
   (`src/**/tests.rs` or a module under one).
+- `src/api/documents.rs` — the entry points that read a document
+  (`validate`/`render`/`preview`): each names its operation and hands the
+  request on.
 - `src/api/work.rs` — the `Work` enum (one variant per entry point) and the
   pointer borrowing. `on_engine_stack` runs every operation on a scoped
   thread of `ENGINE_STACK` (8 MiB) that the caller's thread joins: the host
@@ -908,6 +911,9 @@ per SDK covers both.
 - `src/input.rs` — the ONE place raw pointers are dereferenced: null rejected
   whatever the length says, cap checked before any read, zero length never
   touching the pointer.
+- `src/limits.rs` — `HostLimits` (`engine: Limits`, `request: RequestLimits`),
+  the limits one call runs under; `Cap`, the most bytes one argument may have
+  with the setting that raises it, which a `too_large` refusal carries.
 - `src/result.rs` (+ `result/access.rs`) — the handle and its accessors.
   One shape for every operation (an operation with no pages simply has none),
   so a binding learns one calling convention. The `json` slot is per-operation:
@@ -952,6 +958,7 @@ per SDK covers both.
 - `src/ops.rs` + `ops/{info,validate,render,preview,sign,verify}.rs` — safe Rust over
   borrowed strings; by the time these run the pointers are gone. `lay_out` is
   the CLI's `prepare_layout` without the file reads and without the fetch.
+  Every operation over a document takes the limits as an argument.
   The render/preview backend refusals are `From` impls rather than per-site
   `map_err` closures, since the backends refuse only inputs the engine does
   not produce.
@@ -963,7 +970,8 @@ per SDK covers both.
   `shield_result` turns a panic into `Failure::Panic`, which
   `shojiku_validate` returns as that status; the corpus replay test
   reports it as a failure of the never-`SHOJIKU_ERR_PANIC` assertion).
-  Only `validate`: it reads no file and draws nothing. Map of the fuzz
+  Only `validate`: it reads no file and draws nothing. `fuzz/outcome.rs` is
+  the one call and the read-back. Map of the fuzz
   crate: [verify.md](verify.md).
 - `include/shojiku.h` — hand-written (cbindgen was rejected: a new toolchain
   dependency for a 15-symbol surface, and the prose is the point). A parity

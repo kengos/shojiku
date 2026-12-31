@@ -627,26 +627,29 @@ first sentence of its `//!` header.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
-### `capi` (L6) — 18 files / 2266 lines; tests 22 files / 3361 lines
+### `capi` (L6) — 21 files / 2354 lines; tests 22 files / 3368 lines
 
-- `src/api.rs` 275 ▲ — The C entry points.
-- `src/api/work.rs` 249 — What an entry point asks [`deliver`](super::deliver) to run.
-- `src/fuzz.rs` 254 — The fuzz harness of the C ABI, which the `capi_request` fuzz target of the `host` group (`make engine:fuzz FUZZ_GROUP=host`) and the corpus replay test both call.
-- `src/input.rs` 95 — Turning the caller's raw pointers into Rust slices.
-- `src/lib.rs` 60 — Shojiku C ABI: the shared library the FFI SDKs (python, ruby, c#, java) load.
-- `src/ops.rs` 95 — The operations, and the layout pipeline three of them share.
+- `src/api.rs` 225 — The C entry points.
+- `src/api/documents.rs` 57 — The entry points that read a document: `validate`, `render` and `preview`, which take one request envelope and differ in the operation they run.
+- `src/api/work.rs` 258 — What an entry point asks [`deliver`](super::deliver) to run.
+- `src/fuzz.rs` 169 — The fuzz harness of the C ABI, which the `capi_request` fuzz target of the `host` group (`make engine:fuzz FUZZ_GROUP=host`) and the corpus replay test both call.
+- `src/fuzz/outcome.rs` 95 — One call of the C ABI as the harness makes it: the entry point, the accessors an SDK reads the result through and the free, and the shape every failure has.
+- `src/input.rs` 93 — Turning the caller's raw pointers into Rust slices.
+- `src/lib.rs` 61 — Shojiku C ABI: the shared library the FFI SDKs (python, ruby, c#, java) load.
+- `src/limits.rs` 53 — The limits a call runs under: the engine's, and this host's own on the request that carries the document.
+- `src/ops.rs` 98 — The operations, and the layout pipeline three of them share.
 - `src/ops/info.rs` 16 — `shojiku_engine_info`: what this build can do, before any document exists.
 - `src/ops/preview.rs` 47 — `shojiku_preview`: the same document rasterized to PNG pages.
-- `src/ops/render.rs` 52 — `shojiku_render`: a template and its params in, PDF bytes out.
+- `src/ops/render.rs` 53 — `shojiku_render`: a template and its params in, PDF bytes out.
 - `src/ops/sign.rs` 64 — `shojiku_sign`: a rendered PDF in, a signed one out.
-- `src/ops/sign/external.rs` 144 — Signing in two calls, for a key this process must never hold.
+- `src/ops/sign/external.rs` 145 — Signing in two calls, for a key this process must never hold.
 - `src/ops/validate.rs` 31 — `shojiku_validate`: the document's diagnostics, without laying it out.
 - `src/ops/verify.rs` 71 — `shojiku_verify`: a signed PDF and a trust anchor in, a report out.
 - `src/request.rs` 172 — The request envelope every document operation takes.
 - `src/result.rs` 158 — The one allocation that crosses the boundary, and the only destructor.
 - `src/result/access.rs` 219 — Reading a result handle from C, and freeing it.
-- `src/status.rs` 171 — Status codes, the panic shield, and the failure type every operation funnels into.
-- `src/status/wire.rs` 93 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
+- `src/status.rs` 172 — Status codes, the panic shield, and the failure type every operation funnels into.
+- `src/status/wire.rs` 97 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
 ### `cli` (L6) — 17 files / 2262 lines; tests 40 files / 6472 lines
 

@@ -40,6 +40,7 @@ mod api;
 #[doc(hidden)]
 pub mod fuzz;
 mod input;
+mod limits;
 mod ops;
 mod request;
 mod result;

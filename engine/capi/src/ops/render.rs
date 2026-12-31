@@ -9,6 +9,7 @@ use crate::request::Request;
 use crate::result::ShojikuResult;
 use crate::status::{Failure, encode};
 use serde_json::json;
+use shojiku_authoring::Limits;
 use shojiku_render_pdf::{RenderError, render_pdf};
 
 /// The backend's refusal, as a failure.
@@ -30,8 +31,8 @@ impl From<RenderError> for Failure {
 /// accessor cannot carry it: that one counts the PNG buffers a PREVIEW
 /// produced, and redefining it would move the ABI revision instead of
 /// appending to it.
-pub(crate) fn run(request: &Request) -> Result<ShojikuResult, Failure> {
-    let laid = lay_out(request, "render")?;
+pub(crate) fn run(request: &Request, limits: &Limits) -> Result<ShojikuResult, Failure> {
+    let laid = lay_out(request, limits, "render")?;
     let pages = laid.prepared.document.pages.len();
     let pdf = draw(&laid)?;
     let result = ShojikuResult::pdf(pdf, encode(&laid.prepared.diagnostics));

@@ -8,13 +8,13 @@
 //! from this crate's unit test binary.
 
 use super::*;
-use crate::input::MAX_REQUEST_BYTES;
 use crate::request::Request;
 use crate::result::shojiku_result_free;
 use crate::status::{
     Failure, SHOJIKU_ERR_INVALID_REQUEST, SHOJIKU_ERR_INVALID_UTF8, SHOJIKU_ERR_NULL_ARG,
     SHOJIKU_ERR_PANIC, SHOJIKU_ERR_TOO_LARGE,
 };
+use shojiku_authoring::Limits;
 
 /// The shape every envelope-taking entry point has.
 type DocumentEntry = unsafe extern "C" fn(*const u8, usize, *mut *mut ShojikuResult) -> i32;
@@ -146,7 +146,7 @@ fn every_entry_point_refuses_a_request_over_the_cap() {
     // with a huge declared length is refused rather than dereferenced.
     let small = b"{}";
     for (name, entry) in DOCUMENT_ENTRIES {
-        let (status, error) = call(entry, small.as_ptr(), MAX_REQUEST_BYTES + 1);
+        let (status, error) = call(entry, small.as_ptr(), 4 * 1024 * 1024 + 1);
         assert_eq!(status, SHOJIKU_ERR_TOO_LARGE, "{name} over the cap");
         assert!(error.contains("too_large"), "{name}: {error}");
     }
@@ -210,11 +210,11 @@ fn a_panic_inside_an_operation_becomes_a_status_not_an_unwind() {
     // Driven through the real `deliver` frame rather than the shield alone,
     // so what is proven is that the boundary a C caller crosses is shielded —
     // not merely that a helper somewhere catches panics.
-    fn panicking(_: &Request) -> Result<ShojikuResult, Failure> {
+    fn panicking(_: &Request, _: &Limits) -> Result<ShojikuResult, Failure> {
         panic!("deliberate panic inside an operation");
     }
     let request = br#"{"template":"version: 1"}"#;
-    let work = Work::document(request.as_ptr(), request.len(), panicking);
+    let work = Work::document((request.as_ptr(), request.len()), panicking);
     let mut out: *mut ShojikuResult = std::ptr::null_mut();
     // SAFETY: a live request buffer and a local out-slot.
     let status = unsafe { deliver(&mut out, work) };

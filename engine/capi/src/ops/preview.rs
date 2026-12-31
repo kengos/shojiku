@@ -13,7 +13,7 @@ use crate::ops::lay_out;
 use crate::request::Request;
 use crate::result::ShojikuResult;
 use crate::status::{Failure, encode};
-use shojiku_authoring::{preview_page, preview_pages};
+use shojiku_authoring::{Limits, preview_page, preview_pages};
 use shojiku_render_png::RenderPngError;
 
 /// The rasterizer's refusal, as a failure. A conversion rather than a
@@ -25,8 +25,8 @@ impl From<RenderPngError> for Failure {
 }
 
 /// Rasterizes the document, or one page of it.
-pub(crate) fn run(request: &Request) -> Result<ShojikuResult, Failure> {
-    let laid = lay_out(request, "preview")?;
+pub(crate) fn run(request: &Request, limits: &Limits) -> Result<ShojikuResult, Failure> {
+    let laid = lay_out(request, limits, "preview")?;
     let diagnostics = encode(&laid.prepared.diagnostics);
     let scale = request.scale();
 
