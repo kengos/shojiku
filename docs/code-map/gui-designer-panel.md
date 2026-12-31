@@ -1258,9 +1258,12 @@ presence is not a text binding.
 - `panel/typographyOps.ts` (pure) — what the size fields write:
   `sizeStepOp` (▲▼ of a table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
   or family).
-- `panel/StyleSections.tsx` — the decoration tab of
-  every item but a table: one section per style section of the surface (`sectionsFor`) with a
-  row, each a `SchemaFields` over what `styleRows` answers, then the named styles, then `SchemaDisclosure` for a key in no section. The fill section of a
+- `panel/styleTab.ts` (pure) — the decoration tab of every item but a table, before
+  it is drawn: `styleTab(i18n, props)` → the rows (`styleRows`), one section per style
+  section of the surface (`sectionsFor`) that has a row or the picture of the border,
+  each with what it says while closed, and the fields in no section.
+- `panel/StyleSections.tsx` — draws `styleTab`: each section a `SchemaFields`, then
+  the named styles, then `SchemaDisclosure` for a key in no section. The fill section of a
   border box (`hasBorderBox`) has the fill, `ItemBorder` (`borderEditorKeys` are its
   keys, so they get no row), then the corners. Of a char_grid the fill is alone
   there. After the × of the fill
@@ -1268,15 +1271,14 @@ presence is not a text binding.
   the heading of the section, of the one that took its place, or of the last one
   where none follows (a line has no named styles). A text's typesetting section ends
   with `MarkVerticalNote`.
-  `panel/styleSectionSummary.ts` is what a section says while closed, over the
-  summaries of `itemSectionSummaries.ts`, and `strokeSummary` for the one
-  outline of a line or a form mark, a named style's included (of a line, every
-  key it sets); a decoration of `none` in the panel's own word for none, and a value by
-  side as its source line says it. A key set in the section that those have no words
-  for, one without effect included, is named after them by its label and its value
-  (`settings`, `settingWord`), so a closed section never says "Not set" over a row with
-  a value. Where a row of the section says
-  that its value cannot be shown (`hasUnshown`), so does the closed section.
+- `panel/styleSectionSummary.ts` (pure) — what such a section says while closed:
+  `closedSummary` over its rows and over the words it has for some of the keys
+  (`itemSectionSummaries.ts`: `textParts`, `choiceParts`, `opacityPart`). Those words
+  are made from a value that a control of the key could show; any other value is
+  named as its row names it ("Color red" for a `red` that has no effect, not "Text
+  red"). Words of no row: "Border on", where the picture of the border is, and for the
+  one outline of a line or a form mark a named style's value and the source of a value
+  by side.
 - `panel/ItemSectionList.tsx` — `ItemSection`, one section as data, and a list of
   them drawn as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
@@ -1366,10 +1368,15 @@ presence is not a text binding.
   `sizeLimitRows(target, horizontalOnly)` does not offer the two heights to a
   flow-body table. The keys the engine has added since are not in it: `BoxSection`
   draws them last, in `KeyRows` with a title of its own.
-- `panel/closedSummary.ts` (pure) — what a section with rows says while closed:
-  `unlessUnshown`, the summary, or, where a row cannot show its value (`hasUnshown`),
-  the row's own words for that; and `settingsSummary`, for a section that holds
-  nothing but rows, each key that is set in words (`keyWords.settingWords`).
+- `panel/closedSummary.ts` (pure) — what a section with rows says while closed, made
+  from the rows: `closedSummary(i18n, rows, parts, empty)`. Where a row says that its
+  value cannot be shown (`unshownKey`), that sentence, or the general one where two
+  rows say different ones; else the words of `parts`, then each set row
+  (`setRows`) that no part with words names, as the row says it
+  (`keyWords.settingWord`). So a value with a row is never left out.
+- `panel/summaryPart.ts` (pure) — `SummaryPart`, the words of ONE key made from that
+  key's own value (`ownPart`), or words without a `key` for what no row says; and
+  `partsText`, parts as one line, for a section made by hand, which has no rows.
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
   (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
   number of points) and then the keys in no section. The ONLY surface that edits
@@ -1804,8 +1811,9 @@ properties」 shape), not the flat tabs every other type gets:
   own (the border editor carries one).
 - `panel/tableClosedSections.ts` (pure) — what a table's sections with rows say
   while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`, each
-  `closedSummary.unlessUnshown` over `keyRowList` and `minHeightRow`. A hidden
-  header row is summed up only where the engine has `header.visuallyHidden`.
+  `closedSummary` over `keyRowList` and `minHeightRow`, with the parts of the two
+  modules above. A switch that is off, and a key the engine or the place of the table
+  does not take, has no words there, so it is named as its row is.
 
 The table's ROW and PAGE settings are sections of the content tab, under the
 columns, over a pure read model and a pure op module:
@@ -2628,9 +2636,10 @@ the page (live).
   for their own sections; outside a
   `PanelSection` a section whose last row can go away hands over its own
   `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
-- `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
-  written, a boolean as On or Off (or the "can't be shown" sentence, for
-  `value: null`, which an empty text is too), its `line` or `panel.schema.readOnly.noEffect` as the row's
+- `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value in
+  the panel's words (`valueWords`; or the "can't be shown" sentence, for
+  `value: null`, which an empty text and one of spaces are too), its `line` or
+  `panel.schema.readOnly.noEffect` as the row's
   note, and the ×.
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line
@@ -2654,9 +2663,10 @@ the page (live).
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
   (`styleOptionLabel`) where the shape has none of its own, and `choiceWordAt`, the
   place's own word (`SchemaContext.wording`) before it; `settingWord`, what a
-  summary says of a set key, a length with its unit, a boolean as On or Off and a
-  border type in the panel's word, and `settingWords`, that of each of a list of keys
-  that is set (`styleSectionSummary`, `closedSummary`).
+  closed section says of a set key: a choice in its word alone, any other value after
+  its label (`labelled`), the label alone for a value that is no scalar. The value is
+  in `valueWords`, which `NoEffectRow` shows too: a boolean as On or Off, a length or a
+  number of points with its unit, a choice in its word, any other text as it is.
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where
@@ -2676,8 +2686,9 @@ the page (live).
 - `schema/SchemaFields.tsx` — the renderer: places each field (control /
   read-only / nothing), one row per field, in the order given or in the
   `FieldBlock`s its `layout` prop makes of the fields that have a row.
-  `hasUnshown(fields, values, context)`: whether one of those rows says that its
-  value cannot be shown (`isUnshown` of a placed field, in `FieldRow.tsx`).
+  `setRows(fields, values, context)`: those of the rows that hold a value, for a
+  closed section; `unshownKey` (`FieldRow.tsx`) is the sentence of one whose value
+  cannot be shown, which `ReadOnlyRow` draws.
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
   label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
   the display a control was left in, and the display without the key
@@ -2755,7 +2766,10 @@ the page (live).
   `panel/textRows.test.tsx` that of a text, a page number and a list,
   `panel/boxRows.test.tsx` that of a container and the form of the three frames,
   `panel/paperRows.test.tsx` that of manuscript paper,
-  `panel/closedSections.test.tsx` what a closed section says of each value in it, and
+  `panel/closedSections.test.tsx` what a closed section says of each value in it,
+  `panel/closedAgainstRows.test.tsx` that it names each value as its row does
+  (every key, a list of values and four engines on the pure functions, a few on the
+  panel; a word a section has of its own is listed in the file), and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
   `keyRowList.test.ts` (pure): an object at a path and one of the document itself;
