@@ -82,6 +82,7 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.char_grid.kinsoku', 'panel.charGrid.kinsoku'],
   ['Item.char_grid.markup', 'panel.charGrid.markup'],
   ['Band.repeat', 'panel.band.repeat'],
+  ['PageSpec.orientation', 'pageSetup'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

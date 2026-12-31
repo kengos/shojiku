@@ -30,5 +30,6 @@ describe('fieldLabel', () => {
     expect(label('en', 'repeat', 'Band')).toBe('Prints on');
     expect(label('en', 'height', 'Band')).toBe('Height');
     expect(label('en', 'gap', 'Body.flow')).toBe('Space between items');
+    expect(label('en', 'orientation', 'PageSpec')).toBe('Orientation');
   });
 });

@@ -1,7 +1,7 @@
 // The settings of the document outside its items that are rows of the key catalog:
-// those of a header or footer band and of the body. Driven through the panel over a REAL editor:
-// what each shows, the bytes an edit leaves, and what a value the row cannot edit
-// looks like.
+// those of a header or footer band, of the body and of the page. Driven through the
+// panel or the page setup over a REAL editor: what each shows, the bytes an edit
+// leaves, and what a value the row cannot edit looks like.
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -15,23 +15,29 @@ import {
   stateInCatalog,
 } from '../testkit/catalogRelease';
 import { UNIT_HINT_EN } from '../testkit/unitHint';
+import { PageSetup } from './PageSetup';
 import { PropertyPanel } from './PropertyPanel';
 
 afterEach(restoreCatalog);
 
+/** The panel of what `path` names, or the page setup without one. */
 function Panel({
   text,
   path,
   capabilities,
 }: {
   readonly text: string;
-  readonly path: string;
+  readonly path?: string;
   readonly capabilities?: readonly string[];
 }) {
   const editor = useEditor(text);
   return (
     <I18nProvider locale="en">
-      <PropertyPanel controller={editor} path={path} capabilities={capabilities} />
+      {path === undefined ? (
+        <PageSetup controller={editor} capabilities={capabilities} />
+      ) : (
+        <PropertyPanel controller={editor} path={path} capabilities={capabilities} />
+      )}
       <button type="button" onClick={editor.undo}>
         undo
       </button>
@@ -305,6 +311,105 @@ describe.each(['flow', 'absolute'])('a body whose type is %s', (type) => {
 
   it('has no such rows while the engine has no key without a place', () => {
     render(<Panel text={text()} path="sections.body" />);
+    expect(screen.queryByText('More settings')).toBeNull();
+  });
+});
+
+describe('the settings of the page', () => {
+  const text = (page?: string) =>
+    `${page === undefined ? '' : `page: ${page}\n`}sections:\n  body: { type: flow, items: [] }\n`;
+  const open = (page?: string, capabilities?: readonly string[]) =>
+    render(<Panel text={text(page)} capabilities={capabilities} />);
+
+  it('has a row for a key the engine added, which is written and removed', () => {
+    addCatalogKey(['PageSpec'], 'shade', SHADE);
+    open('{ size: A4 }');
+    press('More settings');
+    pick('shade', 'dark');
+    expect(doc()).toBe(text('{ size: A4, shade: dark }'));
+    press('Clear shade');
+    expect(doc()).toBe(text('{ size: A4 }'));
+    expect(document.activeElement).toBe(select('shade'));
+  });
+
+  it('gives the focus to the size when the last key it can only remove goes', () => {
+    addCatalogKey(['PageSpec'], 'shade', { ...SHADE, 'x-shojiku-capability': 'page.shade' });
+    open('{ size: A4, shade: dark }', []);
+    press('More settings (1 set)');
+    press('Clear shade');
+    expect(doc()).toBe(text('{ size: A4 }'));
+    expect(screen.queryByText('More settings')).toBeNull();
+    expect(document.activeElement).toBe(select('Size'));
+  });
+
+  it('writes the orientation picked, the engine’s own too, and × removes it', () => {
+    open('{ size: A4 }');
+    expect(optionsOf('Orientation')).toEqual(['Portrait (not set)', 'Portrait', 'Landscape']);
+    pick('Orientation', 'landscape');
+    expect(doc()).toBe(text('{ size: A4, orientation: landscape }'));
+    expect(screen.getByText('297 × 210 mm')).toBeTruthy();
+    pick('Orientation', 'portrait');
+    expect(doc()).toBe(text('{ size: A4, orientation: portrait }'));
+    expect(screen.getByText('210 × 297 mm')).toBeTruthy();
+    press('Clear Orientation');
+    expect(doc()).toBe(text('{ size: A4 }'));
+    expect(document.activeElement).toBe(select('Orientation'));
+    press('undo');
+    expect(doc()).toBe(text('{ size: A4, orientation: portrait }'));
+  });
+
+  it('follows the engine to an orientation of its own', () => {
+    releaseCatalog(shapeKey('PageSpec', 'orientation'), 'x-shojiku-initial', 'landscape');
+    open('{ size: A4 }');
+    expect(optionsOf('Orientation')[0]).toBe('Landscape (not set)');
+    expect(screen.getByText('297 × 210 mm')).toBeTruthy();
+  });
+
+  it.each([
+    [undefined, `${text()}page:\n  orientation: landscape\n`],
+    ['~', `page:\n  orientation: landscape\n${text()}`],
+  ])('makes the page map of %s on the first write', (before, written) => {
+    open(before);
+    pick('Orientation', 'landscape');
+    expect(doc()).toBe(written);
+    press('Clear Orientation');
+    expect(doc()).not.toContain('orientation');
+    expect(select('Orientation').selectedOptions[0].textContent).toBe('Portrait (not set)');
+  });
+
+  it('takes an orientation beside a size it has no dimensions for', () => {
+    open('{ size: A2 }');
+    pick('Orientation', 'landscape');
+    expect(doc()).toBe(text('{ size: A2, orientation: landscape }'));
+  });
+
+  it('has no orientation on a custom paper, where one that is set can only be removed', () => {
+    const paper = '{ size: { w: 200, h: 300 } }';
+    const { unmount } = open(paper);
+    expect(screen.queryByText('Orientation')).toBeNull();
+    unmount();
+    open('{ size: { w: 200, h: 300 }, orientation: landscape }');
+    expect(screen.queryByRole('combobox', { name: 'Orientation' })).toBeNull();
+    expect(screen.getByRole('group', { name: 'Orientation' }).textContent).toContain('landscape');
+    press('Clear Orientation');
+    expect(doc()).toBe(text(paper));
+    expect(screen.queryByText('Orientation')).toBeNull();
+    expect(document.activeElement).toBe(select('Size'));
+  });
+
+  it('shows an orientation it does not know as it is spelled, and removes one it cannot show', () => {
+    const { unmount } = open('{ orientation: diagonal }');
+    expect(select('Orientation').value).toBe('diagonal');
+    unmount();
+    open('{ size: A4, orientation: [ landscape ] }');
+    expect(screen.getByText(UNSHOWN)).toBeTruthy();
+    press('Clear Orientation');
+    expect(doc()).toBe(text('{ size: A4 }'));
+  });
+
+  it('has no row where the page is no map', () => {
+    open('A4');
+    expect(screen.queryByText('Orientation')).toBeNull();
     expect(screen.queryByText('More settings')).toBeNull();
   });
 });

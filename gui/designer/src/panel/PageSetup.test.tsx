@@ -59,7 +59,7 @@ describe('PageSetup', () => {
   it('defaults to A4 portrait with the locale-preferred size group', () => {
     const { container } = draw(<PageSetup controller={makeController(undefined)} />);
     expect((screen.getByLabelText('Size') as HTMLSelectElement).value).toBe('A4');
-    expect((screen.getByLabelText('Orientation') as HTMLSelectElement).value).toBe('portrait');
+    expect((screen.getByLabelText('Orientation') as HTMLSelectElement).value).toBe('');
     // en-US leads its group with Letter (the registry's region-preferred order).
     const group = container.querySelector('optgroup[label="Common sizes"]');
     expect(group?.querySelector('option')?.getAttribute('value')).toBe('Letter');
@@ -106,12 +106,12 @@ describe('PageSetup', () => {
     ]);
   });
 
-  it('renders the custom inputs and disables orientation in custom mode', () => {
+  it('renders the custom inputs and no orientation in custom mode', () => {
     draw(<PageSetup controller={makeController({ size: { w: '8.5in', h: '13in' } })} />);
     expect((screen.getByLabelText('Width') as HTMLInputElement).value).toBe('8.5');
     expect((screen.getByLabelText('Height') as HTMLInputElement).value).toBe('13');
     expect((screen.getByLabelText('Unit') as HTMLSelectElement).value).toBe('in');
-    expect((screen.getByLabelText('Orientation') as HTMLSelectElement).disabled).toBe(true);
+    expect(screen.queryByLabelText('Orientation')).toBeNull();
   });
 
   it('commits a custom dimension on blur', () => {
@@ -164,27 +164,6 @@ describe('PageSetup', () => {
       { op: 'setScalar', keys: ['page', 'size', 'w'], value: '72pt' },
       { op: 'setScalar', keys: ['page', 'size', 'h'], value: '144pt' },
     ]);
-  });
-
-  it('writes the orientation key when landscape is chosen', () => {
-    const controller = makeController({ size: 'A4' });
-    draw(<PageSetup controller={controller} />);
-    fireEvent.change(screen.getByLabelText('Orientation'), { target: { value: 'landscape' } });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      keys: ['page', 'orientation'],
-      value: 'landscape',
-    });
-  });
-
-  it('clears the orientation key when returning to portrait', () => {
-    const controller = makeController({ size: 'A4', orientation: 'landscape' });
-    draw(<PageSetup controller={controller} />);
-    fireEvent.change(screen.getByLabelText('Orientation'), { target: { value: 'portrait' } });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'removeKey',
-      keys: ['page', 'orientation'],
-    });
   });
 });
 

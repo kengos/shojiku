@@ -67,9 +67,10 @@ export function selectSizeOp(view: PageView, chosen: string): Op[] {
   return [{ op: 'setScalar', keys: ['page', 'size'], value: chosen }];
 }
 
-/** The op for an orientation-select change (named mode only): the engine's
- * default clears the key, the other one writes it — or does nothing when it
- * is already absent, so no `key_not_found` op is dispatched. */
+/** The op that turns a named size, for a host with an orientation control of its own
+ * (the page setup's is a row of the key catalog, which writes either one): the
+ * engine's default clears the key, the other one writes it — or does nothing when
+ * it is already absent, so no `key_not_found` op is dispatched. */
 export function orientationOp(view: PageView, next: Orientation): Op | null {
   if (next !== defaultOrientation()) {
     return { op: 'setScalar', keys: ['page', 'orientation'], value: next };

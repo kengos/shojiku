@@ -187,7 +187,7 @@ export function sizeLabel(view: PageView): string {
   return `${formatDimension(w, base.unit)} × ${formatDimension(h, base.unit)} ${base.unit}`;
 }
 
-/** The line under the page-setup orientation select: a KNOWN named size's
+/** The line under the orientation row of the page setup: a KNOWN named size's
  * oriented dimensions (`210 × 297 mm`, `297 × 210 mm` landscape). `null` for a
  * custom size — its own inputs already show the numbers — and for an
  * unrecognized name, whose label would only repeat the select. */
