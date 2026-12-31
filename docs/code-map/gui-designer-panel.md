@@ -1790,7 +1790,8 @@ properties」 shape), not the flat tabs every other type gets:
   The flat tab's 「Style」 heading is not rendered for a table. The body band's
   `?` composes the 「Table style」 title key into its sentence (`{section}`)
   rather than retyping it.
-- `panel/tableContentSummaries.ts` / `panel/tableDecorationSummaries.ts` (pure) —
+- `panel/tableContentSummaries.ts` / `panel/tableDecorationSummaries.ts` /
+  `panel/tableBorderSummary.ts` (the border's alone) (pure) —
   the closed-section summaries, over the SAME read models the bodies render from,
   with ONE deliberate extra wire read (`borderWidthRaw`, below): lengths as `lengthText` (bare number → pt, else
   verbatim), parts joined by `panel.tableSection.sep`; bands report AUTHORED
@@ -1811,8 +1812,8 @@ properties」 shape), not the flat tabs every other type gets:
   own (the border editor carries one).
 - `panel/tableClosedSections.ts` (pure) — what a table's sections with rows say
   while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`, each
-  `closedSummary` over `keyRowList` and `minHeightRow`, with the parts of the two
-  modules above. A switch that is off, and a key the engine or the place of the table
+  `closedSummary` over `keyRowList` and `minHeightRow`, with the parts of the
+  first two modules above. A switch that is off, and a key the engine or the place of the table
   does not take, has no words there, so it is named as its row is.
 
 The table's ROW and PAGE settings are sections of the content tab, under the

@@ -2,7 +2,7 @@
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { borderWidthRaw } from './tableDecorationSummaries';
+import { borderWidthRaw } from './tableBorderSummary';
 
 describe('borderWidthRaw', () => {
   it('returns undefined when the read throws', () => {

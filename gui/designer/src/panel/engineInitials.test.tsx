@@ -16,7 +16,7 @@ import { edgeOps } from './borderOps';
 import { DocumentDefaults } from './DocumentDefaults';
 import { sectionSummaries } from './docSections';
 import { PropertyPanel } from './PropertyPanel';
-import { borderSummary } from './tableDecorationSummaries';
+import { borderSummary } from './tableBorderSummary';
 
 /** The values an engine release changes; empty = the catalog as it is. */
 const release = vi.hoisted(() => ({

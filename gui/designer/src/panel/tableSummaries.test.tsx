@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { readBorder } from './borderModel';
 import { readGroupsView } from './groupModel';
+import { borderSummary, borderWidthRaw } from './tableBorderSummary';
 import {
   type ClosedTable,
   closedEmpty,
@@ -26,8 +27,6 @@ import {
 } from './tableContentSummaries';
 import {
   bandSummary,
-  borderSummary,
-  borderWidthRaw,
   conditionsSummary,
   styleNamesSummary,
   textSummary,
