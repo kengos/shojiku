@@ -1,3 +1,6 @@
+// The form of a band: its name, its way in and its removal. Its settings are rows
+// of the key catalog (`documentRows.test.tsx`).
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EditorController } from '../editor/useEditor';
@@ -35,6 +38,7 @@ function form(node: unknown, band: 'header' | 'footer' = 'footer') {
         controller={controller}
         path={band === 'footer' ? PATH : 'sections.header'}
         band={band}
+        capabilities={undefined}
       />
     </I18nProvider>,
   );
@@ -47,88 +51,6 @@ describe('BandForm', () => {
   it('names the band with the same word the layer tree uses', () => {
     form(AUTHORED, 'header');
     expect(screen.getByRole('heading', { name: 'Header' })).toBeTruthy();
-  });
-
-  it('offers the engine four repeat modes and shows the authored one', () => {
-    form({ ...AUTHORED, repeat: 'last_page' });
-    const select = screen.getByRole('combobox') as HTMLSelectElement;
-    expect([...select.options].map((option) => option.value)).toEqual([
-      'every_page',
-      'first_page',
-      'except_first_page',
-      'last_page',
-    ]);
-    expect(select.value).toBe('last_page');
-  });
-
-  it('shows the engine default for a band with no repeat key', () => {
-    form({ height: 40, items: [] });
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('every_page');
-  });
-
-  it('authors the picked mode as ONE op', () => {
-    const controller = form(AUTHORED);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'except_first_page' } });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['repeat'],
-      value: 'except_first_page',
-    });
-  });
-
-  it('authors NOTHING when the mode already on screen is re-picked', () => {
-    const controller = form(AUTHORED);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'every_page' } });
-    expect(controller.apply).not.toHaveBeenCalled();
-  });
-
-  it('keeps an UNKNOWN authored mode visible instead of silently rewriting it', () => {
-    form({ ...AUTHORED, repeat: 'odd_pages' });
-    const select = screen.getByRole('combobox') as HTMLSelectElement;
-    expect(select.value).toBe('odd_pages');
-    expect([...select.options].map((option) => option.value)).toContain('odd_pages');
-  });
-
-  it('commits a typed height as a plain number', () => {
-    const controller = form(AUTHORED);
-    const input = screen.getByLabelText('Height');
-    fireEvent.blur(input, { target: { value: '72' } });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['height'],
-      value: 72,
-    });
-  });
-
-  it('steps the height by one nudge per click', () => {
-    const controller = form(AUTHORED);
-    fireEvent.click(screen.getByRole('button', { name: 'Increase Height' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['height'],
-      value: 44,
-    });
-  });
-
-  it('cannot step a height that is not set', () => {
-    form({ repeat: 'every_page', items: [] });
-    expect(screen.getByRole('button', { name: 'Increase Height' })).toHaveProperty(
-      'disabled',
-      true,
-    );
-    expect(screen.getByRole('button', { name: 'Decrease Height' })).toHaveProperty(
-      'disabled',
-      true,
-    );
-  });
-
-  it('renders a hostile node as empty fields rather than crashing', () => {
-    form(3);
-    expect((screen.getByRole('combobox') as HTMLSelectElement).value).toBe('every_page');
-    expect((screen.getByLabelText('Height') as HTMLInputElement).value).toBe('');
   });
 });
 
@@ -178,43 +100,6 @@ describe('CellPanel routing', () => {
     // It falls through to the unsupported card — an item in a band is an item.
     cell('sections.footer.items[0]');
     expect(screen.queryByRole('combobox')).toBeNull();
-  });
-});
-
-// The band height is a `StepperField` over `numberOp`, so it refuses a
-// non-finite entry. This site did not exist when the fix was scoped — it
-// arrived with the band-insert work — and is covered here because the shared
-// widget covers it, not because anyone wired it up individually.
-
-describe('BandForm height refusal', () => {
-  // Mock controller: the fixture never moves, so the DISPLAYED value cannot
-  // tell a refusal from an acceptance here (the field reseeds to `40` either
-  // way). `apply` is the load-bearing assertion; the contrast that really
-  // fires lives in `CharGridSection.test.tsx`, over the real editor.
-  it('snaps a non-finite height back to the authored one, authoring nothing', () => {
-    const controller = form(AUTHORED);
-    const input = screen.getByLabelText('Height');
-    fireEvent.change(input, { target: { value: 'tall' } });
-    fireEvent.blur(input);
-    expect(controller.apply).not.toHaveBeenCalled();
-    expect((screen.getByLabelText('Height') as HTMLInputElement).value).toBe('40');
-  });
-
-  it('still treats an EMPTY height as a clear, not a refusal', () => {
-    // `numberOp` removes the key rather than returning null here, so an empty
-    // entry is a real edit and must reach the document. Only the op is
-    // asserted: against the mock the field reseeds to the fixture `40`
-    // whatever the commit did, so a check on the displayed value would be
-    // measuring the fixture rather than the clear.
-    const controller = form(AUTHORED);
-    const input = screen.getByLabelText('Height');
-    fireEvent.change(input, { target: { value: '' } });
-    fireEvent.blur(input);
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'removeKey',
-      path: PATH,
-      keys: ['height'],
-    });
   });
 });
 

@@ -10,6 +10,7 @@ import {
   surfaceFields,
   surfaceShape,
 } from '@shojiku/designer-core';
+import { record } from '../../wire/record';
 import type { Translate } from '../styleLabels';
 import { COMPOSITES } from './composites';
 import { type FieldValues, partValues } from './fieldEdit';
@@ -45,7 +46,8 @@ export interface KeyRowList {
 }
 
 /** The rows, or `undefined` where the object is written as something other than a
- * map: nothing can be written into it. */
+ * map: nothing can be written into it. The node at `path` has to be there, since an
+ * op names it; what `base` leads to under it is made by the first edit. */
 export function keyRowList(
   t: Translate,
   read: ReadFn,
@@ -53,8 +55,8 @@ export function keyRowList(
   { target: { surface, path, base }, section, notOffered = [] }: KeyRowChoice,
 ): KeyRowList | undefined {
   const shape = surfaceShape(surface);
-  // The panel draws only for a path that reads as a map (`readItemView`).
-  const values = partValues(read(path) as FieldValues, base);
+  const node = record(read(path));
+  const values = node && partValues(node, base);
   if (values === undefined) {
     return undefined;
   }

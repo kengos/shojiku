@@ -21,6 +21,7 @@ const SURFACES: readonly CatalogSurface[] = [
   ...itemTypes().map((type) => ({ kind: 'item', type }) as const),
   { kind: 'shape', shape: 'RowSpec' },
   { kind: 'shape', shape: 'TableHeaderSpec' },
+  { kind: 'shape', shape: 'Band' },
 ];
 
 /** The fields drawn for one shape. */

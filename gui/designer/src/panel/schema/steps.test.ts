@@ -13,6 +13,10 @@ describe('stepOf', () => {
     expect(stepOf('Item.char_grid', 'rubySize')).toBe(0.5);
   });
 
+  it('moves the height of a band by four points', () => {
+    expect(stepOf('Band', 'height')).toBe(4);
+  });
+
   it('moves every other key by one, one the Designer does not know included', () => {
     expect(stepOf('Style', 'fontSize')).toBe(1);
     expect(stepOf('Style', 'borderRadius')).toBe(1);
@@ -25,6 +29,10 @@ describe('stepsFromEmpty', () => {
   it('is false for the two ruby sizes, whose unset size depends on the text or the cell', () => {
     expect(stepsFromEmpty('Item.text', 'rubySize')).toBe(false);
     expect(stepsFromEmpty('Item.char_grid', 'rubySize')).toBe(false);
+  });
+
+  it('is false for the height of a band, which has none while it is unset', () => {
+    expect(stepsFromEmpty('Band', 'height')).toBe(false);
   });
 
   it('is true for every other key', () => {

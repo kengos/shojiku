@@ -1,5 +1,5 @@
-// Every key the engine lists on an item, or on a table's row or header, is shown
-// in exactly one place: an editor made for it, a row of a section, or the
+// Every key the engine lists on an item, on a table's row or header, or on a band
+// is shown in exactly one place: an editor made for it, a row of a section, or the
 // further settings, which take what the first two leave.
 
 import { itemTypes, surfaceKeys } from '@shojiku/designer-core';
@@ -60,6 +60,7 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
     'styleNames',
   ],
   TableHeaderSpec: ['height', 'style', 'styleNames', 'visuallyHidden'],
+  Band: ['height', 'items', 'repeat'],
 };
 
 /** What every item panel edits outside these tables. */

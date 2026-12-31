@@ -1,5 +1,5 @@
-// The rows of the keys of one object of the document: an item, or a part of one,
-// such as a table's `row`. It draws the rows `keyRowList.ts` finds for the object,
+// The rows of the keys of one object of the document: an item, a part of one, such
+// as a table's `row`, or a band. It draws the rows `keyRowList.ts` finds for the object,
 // and writes each edit as one op.
 
 import type { EditorController } from '../../editor/useEditor';
