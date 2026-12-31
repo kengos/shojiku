@@ -205,9 +205,7 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
   from the end of `countRange` where the value is past it.
   `gridGapOp`/`gridGapStepOp` (per-axis; unit-kept, empty clears; a `%` gap is
   legal on this wire, a negative authors 0, anything else goes through
-  `keyLengthOp`, and ▼ lands on 0 and stops there), `relativeGapOp` (the same rule for the
-  cards' and the flowing region's `gap`, with the container gap's ceiling
-  `MAX_GAP_PT`), `fillOrderOp` /
+  `keyLengthOp`, and ▼ lands on 0 and stops there), `fillOrderOp` /
   `newPageOp` / `cutMarksOp` never author a default (row order, `page`,
   `false` all REMOVE the key). The `gap` shorthand is read, not edited: it is
   what an unset axis gap falls back to, and an axis edit wins over it exactly
@@ -1421,13 +1419,16 @@ presence is not a text binding.
   is back at them; `topRegion` is the switch-back region — from the topmost
   child's `y` down to the footer band (the engine does not keep a flow out
   of the bands), `null` when the page height is not exact or the region height is not
-  finite.
+  finite. The body's `gap` too: `relativeGapOp` (a `%` is legal, a negative
+  authors 0, an absolute one stops at the container gap's ceiling `MAX_GAP_PT`;
+  the cards' `gap` goes through it as well) and its ▲▼ `relativeGapStepOp`, by
+  `BODY_STEP_PT`, which is the step of the region's fields too.
 - `panel/BodyForm.tsx` — what `sections.body` opens (routed by
   `PropertyPanel` before the item arm, so the body never shows the name
   field — a body takes no `id:`): the flow / fixed-position `Segmented` (the
   other option disabled with a reason — no fresh preview yet, or too many
   items for one batch; a confirm listing only the changes that happen), the mode's hint, and for a flowing
-  body `BodyRegionFields.tsx` (`gap` through `relativeGapOp`, the region's
+  body `BodyRegionFields.tsx` (`gap` through `relativeGapOp` / `relativeGapStepOp`, the region's
   x/y/w/h through `BoxAxisField` with `complete` = `regionOps`, w/h
   placeholders `100%`, a hint saying empty = inside the margins).
 - `panel/PropertyPanel.tsx` — the thin router: the body → `BodyForm`, item → `ItemPanel`,

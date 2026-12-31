@@ -1,6 +1,6 @@
 import { Editor, type Op, type ReadFn } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { regionOps } from './bodyRegion';
+import { regionOps, relativeGapOp, relativeGapStepOp } from './bodyRegion';
 
 const BODY = 'sections.body';
 const read =
@@ -64,5 +64,33 @@ describe('regionOps', () => {
       regionOps(read({}), BODY, { op: 'setScalar', path: BODY, keys: ['gap'], value: 4 }),
     ).toBeNull();
     expect(regionOps(read({}), BODY, { op: 'moveItem', path: BODY, from: 0, to: 1 })).toBeNull();
+  });
+});
+
+describe('the gap of a flowing body', () => {
+  it('holds an absolute one to a ceiling of its own', () => {
+    expect(relativeGapOp(BODY, ['gap'], '10000')).toMatchObject({ value: 10000 });
+    expect(relativeGapOp(BODY, ['gap'], '10001')).toBeNull();
+    expect(relativeGapOp(BODY, ['gap'], ' ')).toEqual({
+      op: 'removeKey',
+      path: BODY,
+      keys: ['gap'],
+    });
+  });
+
+  it('writes a negative one as 0, a share as typed, and no word', () => {
+    expect(relativeGapOp(BODY, ['gap'], '-3')).toMatchObject({ value: 0 });
+    expect(relativeGapOp(BODY, ['gap'], '-5%')).toMatchObject({ value: 0 });
+    expect(relativeGapOp(BODY, ['gap'], '5%')).toMatchObject({ value: '5%' });
+    expect(relativeGapOp(BODY, ['gap'], 'wide')).toBeNull();
+  });
+
+  it('is stepped from its own value or from the unset one, and not from a share', () => {
+    expect(relativeGapStepOp(BODY, ['gap'], '3', '0', -1)).toMatchObject({
+      keys: ['gap'],
+      value: 2,
+    });
+    expect(relativeGapStepOp(BODY, ['gap'], ' ', '7', 1)).toMatchObject({ value: 8 });
+    expect(relativeGapStepOp(BODY, ['gap'], '5%', '0', 1)).toBeNull();
   });
 });

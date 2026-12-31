@@ -21,13 +21,12 @@ import {
   type Op,
   type ReadFn,
 } from '@shojiku/designer-core';
-import { isRelativeLength, readLength, stepLength } from '../canvas/lengths';
+import { isNegativeLength, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { capped, mostCells } from './engineBounds';
 import { shapeDefault, shapeFlag } from './engineDefaults';
 import { display } from './itemView';
-import { MAX_GAP_PT } from './layoutOps';
-import { keyLengthOp, lengthOp, plainTextOp } from './model';
+import { keyLengthOp, plainTextOp } from './model';
 import { boundedStart, steppedCount } from './schema/boundedStep';
 import { countEntry } from './schema/entries';
 
@@ -160,27 +159,9 @@ export function gridCountStepOp(
  * as 0, and an engine from before the shorthand let it overlap the cells instead
  * — while garbage or a gap past the key's range authors nothing. */
 export function gridGapOp(path: string, key: GridGapKey, raw: string): Op | null {
-  return isNegativeGap(raw)
+  return isNegativeLength(raw)
     ? { op: 'setScalar', path, keys: ['grid', key], value: 0 }
     : keyLengthOp(path, ['grid'], { shape: 'GridSpec', key }, raw);
-}
-
-/** Whether a typed gap is a length below 0, relative ones included. */
-function isNegativeGap(raw: string): boolean {
-  const length = readLength(raw);
-  return length === null ? isRelativeLength(raw) && raw.trim().startsWith('-') : length.pt < 0;
-}
-
-/** The gap rule of the cards and the flowing region: `gridGapOp`'s, with the
- * container gap's ceiling (`layoutOps.gapOp`) for an absolute length. */
-export function relativeGapOp(path: string, keys: readonly string[], raw: string): Op | null {
-  if (isNegativeGap(raw)) {
-    return { op: 'setScalar', path, keys, value: 0 };
-  }
-  const length = readLength(raw);
-  const taken =
-    length === null ? raw.trim() === '' || isRelativeLength(raw) : length.pt <= MAX_GAP_PT;
-  return taken ? lengthOp(path, keys, raw) : null;
 }
 
 /** A gap ▲▼ step in the authored unit, through the same ingress rule — so ▼

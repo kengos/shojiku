@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EditorController } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-import { CardGapField, cardGapStepOp } from './CardGapField';
+import { CardGapField } from './CardGapField';
 
 const PATH = 'sections.body.items[0]';
 
@@ -96,9 +96,7 @@ describe('CardGapField', () => {
     });
   });
 
-  it('does not step a relative gap, and a hostile read shows nothing', () => {
-    expect(cardGapStepOp(PATH, '5%', 1)).toBeNull();
-    expect(cardGapStepOp(PATH, '3', -1)).toMatchObject({ value: 2 });
+  it('shows nothing for a hostile read', () => {
     drawField(undefined);
     expect(gap().value).toBe('');
   });

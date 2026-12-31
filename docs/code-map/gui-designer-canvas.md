@@ -480,8 +480,8 @@ hostile geometry degrades to null before it can reach an op.
   `null` where `plainNumeral` refuses the numeral)/`snapLength`/`stepLength`
   (unit-preserving, reversible), `plainNumeral` (the digits of a computed number
   as `readLength` reads them back: `'0'` for a rest under 1e-6, `null` from 1e21 on
-  or not finite — the one owner of both limits), `readRelativeLength` (`%` / `em` / `rem` within the length cap)
-  and `isRelativeLength`; unit constants from `panel/pageSizes` —
+  or not finite — the one owner of both limits), `readRelativeLength` (`%` / `em` / `rem` within the length cap),
+  `isRelativeLength` and `isNegativeLength` (the sign of either kind); unit constants from `panel/pageSizes` —
   never a second mapping.
 - `canvas/guides.ts` — smart-guide math (`alignPositions`/`axisGuide`/
   `guideLineFor`, which is a `lineAcross` of the moving box and the

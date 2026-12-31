@@ -9,13 +9,11 @@ import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
-import { regionOps } from './bodyRegion';
+import { BODY_STEP_PT, regionOps, relativeGapOp, relativeGapStepOp } from './bodyRegion';
 import { BoxAxisField } from './boxFields';
-import { CARD_GAP_STEP_PT, cardGapStepOp } from './CardGapField';
 import { shapeDefault } from './engineDefaults';
 import { BOX_AXES, display } from './itemView';
 import { applyPanelOp } from './model';
-import { relativeGapOp } from './repeatGrid';
 import { StepperField } from './StepperField';
 
 export function BodyRegionFields({
@@ -45,7 +43,7 @@ export function BodyRegionFields({
         unitHint={t('stepper.unitHint')}
         canStep={readLength(gap.trim() === '' ? unsetGap : gap) !== null}
         onCommit={(raw) => dispatch(relativeGapOp(path, ['gap'], raw))}
-        onStep={(dir) => dispatch(cardGapStepOp(path, gap, dir, unsetGap))}
+        onStep={(dir) => dispatch(relativeGapStepOp(path, ['gap'], gap, unsetGap, dir))}
       />
       <h3 className={`${SECTION_TITLE} mt-3`}>{t('panel.body.region')}</h3>
       <div className="grid grid-cols-2 gap-2">
@@ -55,7 +53,7 @@ export function BodyRegionFields({
             label={t(`panel.box.${axis}`)}
             authored={display(box[axis])}
             seed={null}
-            step={CARD_GAP_STEP_PT}
+            step={BODY_STEP_PT}
             axis={axis}
             path={path}
             controller={controller}
