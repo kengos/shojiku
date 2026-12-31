@@ -41,6 +41,16 @@ export const LOOK_ENTRIES: readonly Entry[] = [
     },
     ['style', 'letterSpacing'],
   ),
+  itemField(
+    {
+      key: 'Style.letterSpacing',
+      field: 'table text',
+      document: itemDocument('{ type: table, data: { key: rows }, columns: [{ label: a }] }'),
+      open: ['Style', 'Text (whole table)'],
+      input: 'Letter spacing',
+    },
+    ['style', 'letterSpacing'],
+  ),
   {
     key: 'Style.letterSpacing',
     field: 'cell frame text',

@@ -103,11 +103,23 @@ const box = (entry: Pick<Entry, 'field' | 'document' | 'open'>, path: string): r
     at: { path, keys: ['style', key] },
   }));
 
+const TABLE = itemDocument('{ type: table, data: { key: rows }, columns: [{ label: a }] }');
+
 /** `both` in the table's order: the item first, the two forms last. */
 export const TYPE_ENTRIES: readonly Entry[] = [
   ...both.filter(({ field }) => field === 'item text'),
   ...box({ field: 'container text', document: CONTAINER, open: ['Style', 'Text'] }, ITEM),
   ...box({ field: 'cell frame text', document: REPEAT }, `${ITEM}.cell`),
+  {
+    key: 'Style.fontSize',
+    field: 'table text',
+    screen: 'panel',
+    document: TABLE,
+    select: ITEM,
+    open: ['Style', 'Text (whole table)'],
+    input: 'Font size',
+    at: { path: ITEM, keys: ['style', 'fontSize'] },
+  },
   ...sizes,
   ...both.filter(({ field }) => field !== 'item text'),
 ];
