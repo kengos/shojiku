@@ -2596,7 +2596,7 @@ the page (live).
   `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
   written, a boolean as On or Off (or the "can't be shown" sentence, for
-  `value: null`), its `line` or `panel.schema.readOnly.noEffect` as the row's
+  `value: null`, which an empty text is too), its `line` or `panel.schema.readOnly.noEffect` as the row's
   note, and the ×.
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
   section a style key is shown in and in what order (Text / Vertical text & line

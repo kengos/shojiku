@@ -114,6 +114,21 @@ describe('a closed section', () => {
     expect(closed(title, 'text', style, [])).toBe(said);
   });
 
+  // The row of an empty text has no value to show either, and says so.
+  it.each([
+    ['ellipse', 'Text', 'textAlign: ""', undefined],
+    ['ellipse', 'Text', 'fontSize: ""', undefined],
+    ['container', 'Fill and border', 'borderColor: ""', []],
+  ] as const)(
+    'of a %s says of %s with %s that the value cannot be shown',
+    (type, title, style, capabilities) => {
+      const unshown = "This setting has a value that can't be shown or changed here.";
+      expect(closed(title, type, style, capabilities)).toBe(unshown);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${title}`) }));
+      expect(screen.getAllByText(unshown)).toHaveLength(1);
+    },
+  );
+
   it.each([
     ['Text (whole table)', 'fontFamily: 2', '2'],
     ['Border', 'borderRadius: 4', 'Grid 0.5pt (default) · Corner radius 4pt'],
