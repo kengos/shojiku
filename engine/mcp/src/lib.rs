@@ -33,7 +33,8 @@ mod tests;
 pub use limits::{HostLimits, ServerLimits};
 pub use server::serve;
 
-/// `shojiku-mcp` server flags: the pack search dirs, mirroring the CLI's.
+/// `shojiku-mcp` server flags: the pack search dirs, mirroring the CLI's, and
+/// the limits every call is held to.
 /// Template/definitions/params arrive per tool call as paths.
 #[derive(Debug, Parser)]
 #[command(
@@ -50,8 +51,7 @@ pub struct ServerArgs {
     /// $SHOJIKU_LOCALE_DIR then ./packs/locale.
     #[arg(long)]
     pub locale_dir: Vec<PathBuf>,
-    /// The limits every call of this server is held to.
-    #[arg(skip)]
+    #[command(flatten)]
     pub limits: HostLimits,
 }
 

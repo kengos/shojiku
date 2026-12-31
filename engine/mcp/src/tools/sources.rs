@@ -109,8 +109,9 @@ fn inline_source(
         return Err((
             INVALID_PARAMS,
             format!(
-                "`{key}` is {} bytes, over the {cap}-byte inline cap; pass `{path_key}` instead",
-                text.len()
+                "`{key}` is {} bytes, over the {cap}-byte inline cap; pass `{path_key}` instead{}",
+                text.len(),
+                limits.raises_inline()
             ),
         ));
     }

@@ -440,3 +440,23 @@ fn the_help_of_a_flag_is_its_description_with_the_two_numbers() {
         "The most pages one document may have. Default 500, at most 4294967294"
     );
 }
+
+#[test]
+fn the_values_are_the_ones_in_effect_under_every_key() {
+    let defaults: Vec<(&str, u64)> = Limits::specs().map(|row| (row.key, row.default)).collect();
+    assert_eq!(Limits::default().values().collect::<Vec<_>>(), defaults);
+
+    // One of each owner's.
+    let set = [
+        ("maxInputDepth", 9),
+        ("maxPages", 8),
+        ("maxSvgNodes", 7),
+        ("maxPreviewPixels", 6),
+    ];
+    let limits = Limits::from_pairs(set).expect("in range");
+    let changed: Vec<(&str, u64)> = limits
+        .values()
+        .filter(|value| !defaults.contains(value))
+        .collect();
+    assert_eq!(changed, set);
+}

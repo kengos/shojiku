@@ -565,13 +565,13 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 59 files / 7518 lines; tests 81 files / 14978 lines
+### `authoring` (L5) — 59 files / 7580 lines; tests 81 files / 15003 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
-- `src/capabilities.rs` 98 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
+- `src/capabilities.rs` 120 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
 - `src/capabilities/list.rs` 54 — The capability key list: the stable-key registry the CLI, MCP, and WASM surfaces all advertise.
 - `src/capabilities/list/boxes.rs` 81 — Capability keys — the box model, page geometry, and length units.
-- `src/capabilities/list/hosts.rs` 213 — Capability keys — output surfaces and host bindings.
+- `src/capabilities/list/hosts.rs` 218 — Capability keys — output surfaces and host bindings.
 - `src/capabilities/list/items.rs` 169 — Capability keys — item types and item-level features.
 - `src/capabilities/list/style.rs` 282 ▲ — Capability keys — style properties and the styled wire surface.
 - `src/formats.rs` 189 — The format catalog: which display variants a document can pick per field type, what each one actually renders, and a preview of a pattern that is not in the document yet.
@@ -588,7 +588,7 @@ first sentence of its `//!` header.
 - `src/fuzz/locale.rs` 31 — The locale-id harness the `formatter_pack_paths` fuzz target runs beside the formatter's pack-path harness, and the authoring corpus replay test runs over the same seeds.
 - `src/inspect.rs` 38 — The `inspect` envelope: engine info (version + capabilities) for GUI gating, the layout tree, the path-addressed box sidecar (one box per item, id-carrying or not), and the resolved page margins — the bundle a Designer canvas hit-tests against.
 - `src/lib.rs` 63 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
-- `src/limits.rs` 162 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
+- `src/limits.rs` 192 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
 - `src/limits/flags.rs` 54 — The limits as flags of a program that reads its command line with clap: a flag for each row, and the values a command line gave them.
 - `src/limits/pairs.rs` 140 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
@@ -601,7 +601,7 @@ first sentence of its `//!` header.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
 - `src/reference/facts.rs` 173 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/below.rs` 56 — `shojiku_core::facts::below` as a keyword: for each style key, what reads a value the surface's own style does not have, and where it looks next.
-- `src/reference/facts/capabilities.rs` 223 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities.rs` 224 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
 - `src/reference/facts/capabilities/partial.rs` 262 — Capabilities that cover part of a key: one of its values, its effect on one kind of item or layer of a table, or one of the layers it is looked up on.
 - `src/reference/facts/effects.rs` 95 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 239 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
@@ -611,7 +611,7 @@ first sentence of its `//!` header.
 - `src/reference/facts/refs.rs` 123 — Which catalog values name something defined elsewhere: another item's `id`, a named style, a named format, a key of the params data, a font, a locale, a currency or a language.
 - `src/reference/facts/surfaces.rs` 119 — The nodes of the catalog a `style:` is written on, and what each says about the style keys it takes.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.
-- `src/reference/limits.rs` 51 — The table of `docs/engine/limits.md`: every limit a host can set, with its key, default, largest value and description, from the list `capabilities` answers, so the page and that list cannot differ.
+- `src/reference/limits.rs` 55 — The table of `docs/engine/limits.md`: every limit a host can set, with its key, default, largest value, hosts and description, from the list `capabilities` answers, so the page and that list cannot differ.
 - `src/reference/pages.rs` 240 — The rule that keeps a page's HAND-WRITTEN diagnostics section honest against the engine's own registries.
 - `src/reference/pages/prose.rs` 98 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.
 - `src/reference/pages/scan.rs` 206 — The scan itself: one pass over a page's lines.
@@ -668,7 +668,7 @@ first sentence of its `//!` header.
 - `src/source.rs` 21 — Reads the file of a template, definitions or params the caller named.
 - `src/verify.rs` 58 — The `verify` command: a signed PDF and a trust anchor in, a report out.
 
-### `mcp` (L6) — 33 files / 3602 lines; tests 33 files / 4828 lines
+### `mcp` (L6) — 34 files / 3749 lines; tests 38 files / 5518 lines
 
 - `src/examples.rs` 180 — The bundled-example read surface's data model: the embedded source files (`embed`), the `shojiku://example/…` grammar (`uri`), and the catalog that gives each entry a human title and a line saying what it exercises.
 - `src/examples/embed.rs` 156 — The compile-time example table: every bundled entry's source files, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
@@ -680,7 +680,8 @@ first sentence of its `//!` header.
 - `src/fuzz/uri/answer.rs` 89 — The `mcp_uri` reading of one URI through `resources/read` and the read tool, and the assertions on the answer: contents, error code, and the resource-not-found data.
 - `src/instructions.rs` 62 — The `instructions` string returned from `initialize`.
 - `src/lib.rs` 83 — Implementation of the `shojiku-mcp` stdio MCP server.
-- `src/limits.rs` 50 — The limits the server runs under: the engine's, and its own two on what a client sends.
+- `src/limits.rs` 135 — The limits the server runs under: the engine's, and its own two on what a client sends.
+- `src/limits/args.rs` 43 — The server's flags that set a limit: one for each row of the two tables (`shojiku_authoring::limits::flags`), so a new limit is a flag without a change here.
 - `src/main.rs` 10 — `shojiku-mcp` binary entry point.
 - `src/reference.rs` 48 — The authoring-reference read surface's data model: the embedded pages (`embed`), their front matter and body (`page`), the `shojiku://reference/…` grammar (`uri`), and resolution into the key catalog (`nodes`).
 - `src/reference/embed.rs` 73 — The compile-time reference table: every page of the authoring reference, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
@@ -690,9 +691,9 @@ first sentence of its `//!` header.
 - `src/resources.rs` 155 — The MCP `resources` area: `resources/list` and `resources/read` over the two resource families — the bundled examples (served from this file) and the authoring reference (`resources/reference`).
 - `src/resources/reference.rs` 102 — The `resources` view of the authoring reference: the `resources/list` entries for the 34 pages, and the read of one page or one node.
 - `src/rpc.rs` 117 — JSON-RPC 2.0 plumbing: newline-delimited framing with a line cap, response/error builders, and the bounded echo for hostile strings.
-- `src/server.rs` 118 — The dispatch loop: initialize handshake, method routing, and the JSON-RPC error mapping.
+- `src/server.rs` 120 — The dispatch loop: initialize handshake, method routing, and the JSON-RPC error mapping.
 - `src/test_support.rs` 117 — Shared fixtures for the crate's unit tests: the bundled receipt example, the repo pack dirs, temp source files, and a one-shot tool-call helper.
-- `src/tools.rs` 136 — The MCP tool surface: the call dispatcher, the content-part builders every tool answers with, and the in-band failure mapping.
+- `src/tools.rs` 151 — The MCP tool surface: the call dispatcher, the content-part builders every tool answers with, and the in-band failure mapping.
 - `src/tools/assets.rs` 106 — Per-call asset arguments, mirroring the CLI's `--assets-dir` / `--asset-mode` / `--allow|deny-dynamic-image`: which directory bundled images resolve against, and how much params-supplied (dynamic) content an item may carry.
 - `src/tools/examples.rs` 57 — The two example-reading tools.
 - `src/tools/formats.rs` 149 — The `format_catalog` tool: which display variants a document may pick per field type, what each one renders, and previews of patterns the document does not carry yet.
@@ -700,8 +701,8 @@ first sentence of its `//!` header.
 - `src/tools/pipeline.rs` 120 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
 - `src/tools/preview.rs` 99 — The `render_preview` tool: lay out, rasterize, and answer one PNG image part per selected page followed by the diagnostics JSON — never an image alone.
 - `src/tools/reference.rs` 67 — The two reference-reading tools.
-- `src/tools/schema.rs` 234 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
-- `src/tools/sources.rs` 121 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
+- `src/tools/schema.rs` 235 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
+- `src/tools/sources.rs` 122 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
 - `src/tools/validate.rs` 58 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
 ### `wasm` (L6) — 7 files / 1070 lines; tests 7 files / 1323 lines

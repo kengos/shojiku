@@ -99,7 +99,10 @@ struct implements `shojiku_core::limit::Table`;
   generic over `Table`. A host with limits of its own implements `Table` for
   a struct that holds `Limits` and its own table; it does not write a second
   check. A host with a command line makes its flags with
-  `shojiku_authoring::limits::flags` (feature `clap`).
+  `shojiku_authoring::limits::flags` (feature `clap`). `capabilities` answers
+  the same on every host, so the host's rows are also copied into `OF_ONE_HOST`
+  in `engine/authoring/src/capabilities.rs`, and a test in the host holds the
+  two equal.
 - **A field is private and changes only through `set`**, which accepts 1 to
   the row's largest value. A row's setter is private to the row type, so
   nothing but `shojiku_core::limit::set` calls it. The largest value is the

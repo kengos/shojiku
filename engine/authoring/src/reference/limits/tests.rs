@@ -17,30 +17,29 @@ fn the_table_has_a_row_for_each_limit_between_its_markers() {
         [
             "Before.",
             "<!-- rf:table:start limits#settable (a note) -->",
-            "| Key | Default | Largest value | What it limits |",
-            "| --- | --- | --- | --- |",
-            "| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | The largest template, in bytes. \
-             Its text with aliases expanded may be as many bytes. |",
+            "| Key | Default | Largest value | Hosts | What it limits |",
+            "| --- | --- | --- | --- | --- |",
+            "| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp` | The largest template, \
+             in bytes. Its text with aliases expanded may be as many bytes. |",
         ]
     );
     assert_eq!(
         lines[lines.len() - 3..],
         [
-            "| `maxPreviewPixels` | 64,000,000 | 536,870,911 | The most pixels one page of a \
-             preview may have: its width times its height, each the page size in points times \
-             the scale, rounded up. |",
+            "| `maxLineBytes` | 1,048,576 | 4,294,967,295 | `mcp` | The most bytes one request \
+             may have, as the line of JSON that carries it. |",
             CLOSE,
             "After.",
         ]
     );
-    assert_eq!(lines.len(), 6 + 18);
+    assert_eq!(lines.len(), 6 + 20);
 }
 
 /// A `|` in a description would be a column of its own.
 #[test]
-fn every_row_has_four_cells() {
+fn every_row_has_five_cells() {
     for line in table().lines() {
-        assert_eq!(line.matches('|').count(), 5, "{line}");
+        assert_eq!(line.matches('|').count(), 6, "{line}");
     }
 }
 

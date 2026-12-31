@@ -9,7 +9,7 @@ use shojiku_authoring::{MAX_PROBE_PATTERN, MAX_PROBES};
 
 /// The `tools/list` descriptor array of a server under `limits`.
 pub(crate) fn descriptors(limits: &ServerLimits) -> Value {
-    let inline_prop = |description: &str| inline_prop(description, limits.max_inline_bytes());
+    let inline_prop = |description: &str| inline_prop(description, limits);
     json!([
         {
             "name": "validate",
@@ -73,7 +73,7 @@ pub(crate) fn descriptors(limits: &ServerLimits) -> Value {
         },
         {
             "name": "capabilities",
-            "description": "This engine build's version and machine-readable capability key list (feature gating), and the limits a host can set, each with its default and largest value; `hosts` names the hosts that accept each, and this server does not yet (needs no inputs).",
+            "description": "This engine build's version and machine-readable capability key list (feature gating), and the limits a host can set, each with its default and largest value; `hosts` names the hosts that accept each. `effective` has the value of each limit this server runs under. They are set when the server starts (`--max-pages=1000`), never by a tool call (needs no inputs).",
             "inputSchema": { "type": "object", "properties": {} },
         },
         {
@@ -177,11 +177,12 @@ fn path_prop(description: &str) -> Value {
 
 /// An inline-source property: the text itself, for clients that cannot share
 /// a filesystem with the server.
-fn inline_prop(description: &str, most: u64) -> Value {
+fn inline_prop(description: &str, limits: &ServerLimits) -> Value {
+    let (most, line) = (limits.max_inline_bytes(), limits.max_line_bytes());
     json!({
         "type": "string",
         "description": format!(
-            "{description}, passed inline instead of by path. Mutually exclusive with the matching *Path argument; at most {most} bytes."
+            "{description}, passed inline instead of by path. Mutually exclusive with the matching *Path argument; at most {most} bytes, and the whole request at most {line} bytes."
         ),
     })
 }

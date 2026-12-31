@@ -165,6 +165,10 @@ variable syntax instead, and using the wrong one passes the literal
 string to `docker -v`, which silently mounts a directory named
 `${PWD}`. An absolute path is the one spelling that works everywhere.
 
+Flags of the server go after the image name. One a long document may need is
+`--max-pages`: `"ghcr.io/kengos/shojiku:edge", "--max-pages=1000"`.
+[limits.md](engine/limits.md#in-the-mcp-server) has the others.
+
 | Client | File | Top-level key | Workspace variable |
 | --- | --- | --- | --- |
 | Claude Code | `.mcp.json` in the project | `mcpServers` | — (use the CLI above) |

@@ -26,8 +26,10 @@ pub fn serve<R: BufRead, W: Write>(
         match read_frame(reader, args.limits.server.max_line_bytes())? {
             Frame::Eof => return Ok(()),
             Frame::Oversized => {
-                let message = "request line exceeds the 1 MiB cap";
-                write_frame(writer, &error_response(Value::Null, PARSE_ERROR, message))?;
+                let limits = &args.limits.server;
+                let (cap, setting) = (limits.max_line_bytes(), limits.raises_line());
+                let message = format!("request line exceeds the {cap}-byte cap{setting}");
+                write_frame(writer, &error_response(Value::Null, PARSE_ERROR, &message))?;
             }
             Frame::Line(line) => {
                 if line.trim().is_empty() {

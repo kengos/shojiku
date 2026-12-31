@@ -82,6 +82,8 @@ fn engine_info_reports_version_capabilities_and_locales() {
     // The authoring reference as MCP resources + tools. Pinned individually
     // for the same reason.
     assert!(info.capabilities.contains(&"mcp.reference"));
+    // The flags of the MCP server that set its limits.
+    assert!(info.capabilities.contains(&"mcp.limits"));
     // The C ABI library the FFI SDKs load, and its two-call signing surface
     // for a key that lives outside the calling process.
     assert!(info.capabilities.contains(&"capi.abi"));
@@ -144,42 +146,46 @@ fn run_capabilities_emits_camelcase_json() {
 fn capabilities_lists_every_limit_a_host_can_set() {
     let value: serde_json::Value = serde_json::from_str(&run_capabilities().unwrap()).unwrap();
     let expected = json!([
-        { "key": "maxTemplateBytes", "default": 16_777_216, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxTemplateBytes", "default": 16_777_216, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The largest template, in bytes. Its text with aliases expanded may be as many bytes." },
-        { "key": "maxDefinitionsBytes", "default": 16_777_216, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxDefinitionsBytes", "default": 16_777_216, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The largest definitions, in bytes. Their text with aliases expanded may be as many bytes." },
-        { "key": "maxParamsBytes", "default": 16_777_216, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxParamsBytes", "default": 16_777_216, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The largest params, in bytes. Their text with aliases expanded may be as many bytes." },
-        { "key": "maxInputDepth", "default": 120, "most": 120, "hosts": ["cli"],
+        { "key": "maxInputDepth", "default": 120, "most": 120, "hosts": ["cli", "mcp"],
           "description": "The most lists and mappings, one inside the other, a template, definitions or params may nest. It can only be lowered." },
-        { "key": "maxInputNodes", "default": 4_000_000, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxInputNodes", "default": 4_000_000, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most keys, values, lists and mappings a template, definitions or params may hold, with aliases expanded." },
-        { "key": "maxInputAliasEvents", "default": 100_000, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxInputAliasEvents", "default": 100_000, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most events (a value, a key, the start or the end of a list or a mapping) the aliases of a template, definitions or params may repeat in all." },
-        { "key": "maxSchemaDepth", "default": 16, "most": 16, "hosts": ["cli"],
+        { "key": "maxSchemaDepth", "default": 16, "most": 16, "hosts": ["cli", "mcp"],
           "description": "The most objects and arrays, one inside the other, definitions may declare. It can only be lowered." },
-        { "key": "maxSchemaNodes", "default": 4_096, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxSchemaNodes", "default": 4_096, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most fields definitions may declare, objects, arrays and the items of arrays included." },
-        { "key": "maxSchemaEnumValues", "default": 256, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxSchemaEnumValues", "default": 256, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most values the `enum` of one field may list." },
-        { "key": "maxSchemaDisplayFormats", "default": 256, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxSchemaDisplayFormats", "default": 256, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most formats the `displayFormats` of one field may list." },
-        { "key": "maxSchemaKeyPathChars", "default": 1_000, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxSchemaKeyPathChars", "default": 1_000, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The longest key path of definitions (`order.lines.name`), in characters." },
-        { "key": "maxPages", "default": 500, "most": 4_294_967_294_u64, "hosts": ["cli"],
+        { "key": "maxPages", "default": 500, "most": 4_294_967_294_u64, "hosts": ["cli", "mcp"],
           "description": "The most pages one document may have." },
-        { "key": "maxListEntries", "default": 1_000, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxListEntries", "default": 1_000, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most entries one list draws; the entries past it are counted in the list's overflow line." },
-        { "key": "maxImageBytes", "default": 8_388_608, "most": 2_147_483_647, "hosts": ["cli"],
+        { "key": "maxImageBytes", "default": 8_388_608, "most": 2_147_483_647, "hosts": ["cli", "mcp"],
           "description": "The most bytes one image may have: a file, the decoded payload of a data URI, or SVG markup in the source string." },
-        { "key": "maxImagePixels", "default": 40_000_000, "most": 178_956_970, "hosts": ["cli"],
+        { "key": "maxImagePixels", "default": 40_000_000, "most": 178_956_970, "hosts": ["cli", "mcp"],
           "description": "The most pixels, width times height, one raster image may have. The decoder of a format can have a lower limit of its own, which this one does not raise." },
-        { "key": "maxSvgNodes", "default": 10_000, "most": 4_294_967_295_u64, "hosts": ["cli"],
+        { "key": "maxSvgNodes", "default": 10_000, "most": 4_294_967_295_u64, "hosts": ["cli", "mcp"],
           "description": "The most elements read from one SVG image, counting groups and the elements that are skipped." },
-        { "key": "maxCellImages", "default": 1_000, "most": 1_000_000, "hosts": ["cli"],
+        { "key": "maxCellImages", "default": 1_000, "most": 1_000_000, "hosts": ["cli", "mcp"],
           "description": "The most images loaded for the cells of one template, over all its tables and repeats. An image that several rows name counts once for each. One that the decoder of its format refuses counts at most once, however many rows name it." },
-        { "key": "maxPreviewPixels", "default": 64_000_000, "most": 536_870_911, "hosts": ["cli"],
+        { "key": "maxPreviewPixels", "default": 64_000_000, "most": 536_870_911, "hosts": ["cli", "mcp"],
           "description": "The most pixels one page of a preview may have: its width times its height, each the page size in points times the scale, rounded up." },
+        { "key": "maxInlineBytes", "default": 524_288, "most": 4_294_967_295_u64, "hosts": ["mcp"],
+          "description": "The most bytes one source passed inline in a tool call may have. The request that carries it is held to `maxLineBytes`, so raise both." },
+        { "key": "maxLineBytes", "default": 1_048_576, "most": 4_294_967_295_u64, "hosts": ["mcp"],
+          "description": "The most bytes one request may have, as the line of JSON that carries it." },
     ]);
     assert_eq!(value["limits"], expected);
 }

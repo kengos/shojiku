@@ -74,6 +74,17 @@ fn a_smaller_cap_bounds_the_line_the_same_way() {
 }
 
 #[test]
+fn a_final_line_without_a_newline_may_be_as_long_as_the_cap() {
+    let mut input = Cursor::new(b"abc".to_vec());
+    assert!(matches!(read_frame(&mut input, 3).unwrap(), Frame::Line(l) if l == "abc"));
+    let mut input = Cursor::new(b"abcd".to_vec());
+    assert!(matches!(
+        read_frame(&mut input, 3).unwrap(),
+        Frame::Oversized
+    ));
+}
+
+#[test]
 fn builders_shape_responses() {
     let ok = result_response(json!(1), json!({ "a": 1 }));
     assert_eq!(ok["jsonrpc"], "2.0");
