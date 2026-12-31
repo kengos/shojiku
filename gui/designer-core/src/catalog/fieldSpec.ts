@@ -4,12 +4,11 @@
 // so a key the engine adds gets a control without a GUI table naming it.
 
 import { type CatalogNode, defNode, isRequired, type ObjectNode, refName } from './defs';
-import { choiceValues } from './enumValues';
+import { enumSpec } from './enumValues';
 import {
   boundsOf,
   type CatalogField,
   type FieldSpec,
-  isString,
   nonNullType,
   OPAQUE,
   scalarSpec,
@@ -115,12 +114,6 @@ function nullableSpec(
   return specAt({ ...arms[0], ...own }, composites, depth + 1);
 }
 
-/** The select for a node whose values are all strings. */
-function enumSpec(node: CatalogNode): FieldSpec | undefined {
-  const values = choiceValues(node);
-  return isEnum(values) ? { kind: 'enum', values } : undefined;
-}
-
 /** A `oneOf` of strings only is an enum; `oneOf [scalar, per-side map]` is
  * `sides`, with the union's own keywords (bounds) laid over the scalar arm. */
 function unionSpec(
@@ -175,9 +168,4 @@ function mapSpec(
     kind: 'map',
     entry: objectFields(object, Object.keys(properties), composites, depth + 1),
   };
-}
-
-/** A non-empty list of strings: the values of a select. */
-function isEnum(values: readonly unknown[]): values is readonly string[] {
-  return values.length > 0 && values.every(isString);
 }
