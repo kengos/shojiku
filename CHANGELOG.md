@@ -855,6 +855,8 @@ platform binaries.
   and no step leaves it.
 - **A closed "Fill and border" section in the Designer names the corner radius,**
   and a length row says why its ▲▼ are off over a value such as `2em` or `50%`.
+- **A closed section in the Designer says a negative letter spacing with its unit,**
+  "Letter spacing -1pt" where it used to say "Letter spacing -1".
 - **An unreadable "Horizontal in vertical" of a text, a page number, a list, a
   named style or the document defaults is shown like any other value the Designer
   cannot edit in a row:** a note says so, and × removes it. The choice "Invalid

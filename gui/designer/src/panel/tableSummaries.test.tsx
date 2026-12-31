@@ -47,6 +47,9 @@ describe('the shared helpers', () => {
   it('prints a bare number in points and anything else verbatim', () => {
     expect(lengthText('20')).toBe('20pt');
     expect(lengthText('20.5')).toBe('20.5pt');
+    expect(lengthText('-0.5')).toBe('-0.5pt');
+    expect(lengthText('20.25')).toBe('20.25pt');
+    expect(lengthText('wide-1')).toBe('wide-1');
     expect(lengthText('20pt')).toBe('20pt');
     expect(lengthText('5%')).toBe('5%');
     // A value the text read cannot show reads as a dash, not a blank.

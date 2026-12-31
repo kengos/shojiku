@@ -31,7 +31,7 @@ export function lengthText(value: string): string {
     // A value the text read cannot show (a map, a boolean) — a dash, not a gap.
     return '—';
   }
-  return /^\d+(\.\d+)?$/.test(value) ? `${value}pt` : value;
+  return /^-?\d+(\.\d+)?$/.test(value) ? `${value}pt` : value;
 }
 
 /** Join summary parts with the catalog's separator, dropping empty ones. */
