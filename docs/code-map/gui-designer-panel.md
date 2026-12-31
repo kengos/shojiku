@@ -1233,8 +1233,8 @@ presence is not a text binding.
   `writingMode` field). `styleLabels.verticalOptionLabel` names `textAlign`
   top/middle/bottom for a vertical grid. What a grid inherits is the catalog's
   order alone.
-- `panel/typographyOps.ts` (pure) — what the size and line height fields write:
-  `typographyOp` / `typographyStepOp` (an item's own rows), `bandSizeStepOp` (a
+- `panel/typographyOps.ts` (pure) — what the size fields write:
+  `typographyOp` (a char_grid's), `sizeStepOp` (▲▼ of it and of a
   table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
   or family).
 - `panel/StyleSections.tsx` — the decoration tab of

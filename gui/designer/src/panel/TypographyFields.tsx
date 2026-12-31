@@ -1,6 +1,6 @@
 // The decoration tab's typography rows of a char_grid:
 // one row per typography key — a select for an enum, the family combo, a ▲▼
-// stepper for a length or number. Unset, each shows the value the item renders
+// stepper for the size. Unset, each shows the value the item renders
 // with, steps from it, and says under it where it comes from. Split from
 // `StyleTabFields`, which keeps the colour swatch row.
 
@@ -19,7 +19,7 @@ import { StepperField } from './StepperField';
 import { StyleSelect } from './StyleSelect';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import type { Translate } from './styleLabels';
-import { typographyOp, typographyStepOp } from './typographyOps';
+import { sizeStepOp, typographyOp } from './typographyOps';
 import { UnsetField } from './UnsetField';
 import { valueInEffect } from './valueInEffect';
 
@@ -32,7 +32,7 @@ const TEXT_STYLE_FIELDS = STYLE_FIELDS.filter(
 
 /** The typography rows, one per `TEXT_STYLE_FIELDS` spec: a select
  * for an enum, the fontFamily combo when the host supplies families, a ▲▼
- * stepper for a length/number, else a plain field. */
+ * stepper for the size, else a plain field. */
 export function TypographyFields({
   controller,
   path,
@@ -84,20 +84,17 @@ export function TypographyFields({
         // it renders with as the placeholder.
         const input = { label: t(spec.labelKey), value, placeholder: unset.value };
         let field: (describedBy: string | undefined) => ReactNode;
-        if (spec.kind === 'length' || spec.kind === 'number') {
-          // Capture the narrowed kind in a const — control-flow narrowing
-          // does not carry into the deferred onStep/onCommit closures.
-          const measure = { key: spec.key, kind: spec.kind };
+        if (spec.kind === 'length') {
           const base = value === '' ? unset.value : value;
           field = (describedBy) => (
             <StepperField
               {...input}
               describedBy={describedBy}
-              canStep={(dir) => typographyStepOp(path, measure, base, dir) !== null}
-              unit={spec.kind === 'number' ? undefined : 'pt'}
+              canStep={(dir) => sizeStepOp(path, keys, base, dir) !== null}
+              unit="pt"
               unitHint={t('stepper.unitHint')}
-              onCommit={(v) => dispatch(typographyOp(path, measure, v))}
-              onStep={(dir) => dispatch(typographyStepOp(path, measure, base, dir))}
+              onCommit={(v) => dispatch(typographyOp(path, spec.key, v))}
+              onStep={(dir) => dispatch(sizeStepOp(path, keys, base, dir))}
             />
           );
         } else if (spec.key === 'fontFamily' && fontFamilies.length > 0) {

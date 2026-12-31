@@ -179,6 +179,9 @@ describe('which sections a type gets', () => {
     openSection('Fill');
     expect(screen.getByRole('button', { name: 'Background' })).not.toBeNull();
     expect(screen.queryByText('Border')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Background' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: swatchLabel('#b91c1c') }));
+    expect(file()).toContain('style: { backgroundColor: "#b91c1c" }');
     // The section's `?` names the grid section and tab by their own labels.
     fireEvent.click(screen.getByRole('button', { name: 'About Fill' }));
     expect(screen.getByText(/set in Manuscript grid on the Layout tab/)).not.toBeNull();
