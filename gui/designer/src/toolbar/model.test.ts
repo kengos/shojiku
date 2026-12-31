@@ -344,6 +344,16 @@ describe('a font size the engine refuses', () => {
     ['2000', 1, null],
     ['2000', -1, 999],
     ['8mm', 1, null],
+    ['1', -1, null],
+    ['0.5', -1, null],
+    ['0.5', 1, 1.5],
+    ['1.5', -1, 1],
+    ['', 1, null],
+    ['-4', 1, null],
+    ['2000mm', -1, null],
+    ['1e3', -1, null],
+    ['9'.repeat(40), 1, null],
+    ['9'.repeat(40), -1, null],
   ] as const)('is not stepped to: from %s by %d', (from, dir, value) => {
     expect(fontSizeStepOp(P, own(from), dir)).toEqual(
       value === null ? null : { op: 'setScalar', path: P, keys: ['style', 'fontSize'], value },

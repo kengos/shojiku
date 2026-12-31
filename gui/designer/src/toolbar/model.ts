@@ -173,17 +173,20 @@ export function fontSizeOp(path: string, eff: EffectiveValue, raw: string): Op |
   return raw.trim() === '' && eff.own === '' ? null : keyLengthOp(path, ['style'], FONT_SIZE, raw);
 }
 
-/** Whether the −/+ can act on the size: a plain number, never a unit string. */
-export function isSizeSteppable({ value }: EffectiveValue): boolean {
-  return /^\d+(\.\d+)?$/.test(value);
-}
-
 /** One −/+ click on the size, floored at 1pt, keeping the decimals the size
- * was typed with. A size past the engine's largest starts there. */
+ * was typed with. A size past the engine's largest starts there. `null` where the
+ * click would write nothing, and its button is off: on anything but a plain
+ * number, and where the end of the range or the floor leaves no step in `dir`. */
 export function fontSizeStepOp(path: string, eff: EffectiveValue, dir: 1 | -1): Op | null {
+  if (!/^\d+(\.\d+)?$/.test(eff.value)) {
+    return null;
+  }
   const start = boundedStart(eff.value, keyBounds('Style', 'fontSize'));
   const next = stepNumeral(start, dir * stepOf('Style', 'fontSize'));
-  return next === null ? null : fontSizeOp(path, eff, String(Math.max(1, Number(next))));
+  const size = Math.max(1, Number(next));
+  return next === null || Math.sign(size - Number(start)) !== dir
+    ? null
+    : fontSizeOp(path, eff, String(size));
 }
 
 /** Set the color at `key`; `''` clears the own key (back to the cascade). */

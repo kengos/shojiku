@@ -852,7 +852,8 @@ platform binaries.
   or over 1000 pt, and a radius that is no length, negative or over 1,000,000 pt,
   used to be written to the file; now the field goes back to its last value. − of
   the size and ▼ of the radius bring a larger value in the file back into the range,
-  and no step leaves it.
+  and no step leaves it. +, −, ▲ and ▼ are each off where a click would change
+  nothing, and − no longer turns a size below 1 into 1.
 - **A closed "Fill and border" section in the Designer names the corner radius,**
   and a length row says why its ▲▼ are off over a value such as `2em` or `50%`.
 - **A closed section in the Designer says a negative letter spacing with its unit,**

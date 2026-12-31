@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { isRadiusSteppable, radiusOps, radiusStepOps, readRadius } from './borderRadius';
+import { radiusOps, radiusStepOps, readRadius } from './borderRadius';
 
 describe('borderRadius: cascade, authored form, and minimal writes', () => {
   const read = (doc: Record<string, unknown>) => (path: string) =>
@@ -105,21 +105,6 @@ describe('borderRadius: cascade, authored form, and minimal writes', () => {
   });
 });
 
-describe('borderRadius: which values the ▲▼ can move', () => {
-  it('steps an empty field and a bare numeral, spaces around it or not', () => {
-    expect(isRadiusSteppable('')).toBe(true);
-    expect(isRadiusSteppable('12')).toBe(true);
-    expect(isRadiusSteppable(' 4 ')).toBe(true);
-    expect(isRadiusSteppable('-1.5')).toBe(true);
-  });
-
-  it('leaves a value with anything else in it alone', () => {
-    expect(isRadiusSteppable('x4')).toBe(false);
-    expect(isRadiusSteppable('4mm')).toBe(false);
-    expect(isRadiusSteppable('50%')).toBe(false);
-  });
-});
-
 describe('borderRadius: what one ▲▼ click writes', () => {
   /** What the click leaves in the document over an own radius; `[]` for none. */
   const step = (own: unknown, dir: 1 | -1) => {
@@ -156,9 +141,22 @@ describe('borderRadius: what one ▲▼ click writes', () => {
     expect(step(-5, 1)).toEqual(written(1));
   });
 
+  it('steps an empty field and a bare numeral, spaces around it or not', () => {
+    expect(step('', 1)).toEqual(written(1));
+    expect(step('12', 1)).toEqual(written(13));
+    expect(step(' 4 ', 1)).toEqual(written(5));
+    expect(step('-1.5', 1)).toEqual(written(1));
+  });
+
+  it.each(['x4', '4mm', '50%', '0x10', '1e3', '4x', '2000000mm'])('leaves %s alone', (text) => {
+    expect(step(text, 1)).toEqual([]);
+    expect(step(text, -1)).toEqual([]);
+  });
+
   it('writes nothing where the step cannot move the value', () => {
     expect(step(1e17, 1)).toEqual([]);
     expect(step('1000000000000000000000', 1)).toEqual([]);
+    expect(step('9'.repeat(40), -1)).toEqual([]);
     expect(step('4mm', 1)).toEqual([]);
   });
 });

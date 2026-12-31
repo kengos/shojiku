@@ -139,9 +139,9 @@ style.
   painted; the other boxed types get a fill) + the op
   builders, which are `toolbar/wire`'s decisions aimed at `style.*`
   (`fontSizeOp`: a size the key catalog rules out writes nothing, through
-  `panel/model.keyLengthOp`; `isSizeSteppable` / `fontSizeStepOp`: by `stepOf`,
+  `panel/model.keyLengthOp`; `fontSizeStepOp`: by `stepOf`,
   never below 1 or past the catalog's largest, keeping the typed
-  decimals through `panel/model.stepNumeral`);
+  decimals through `panel/model.stepNumeral`; its `null` turns the button off);
   `formatContext(…)` — the toolbar's derived-value context built once
   at the root; enum values drift-guarded against `STYLE_FIELDS`.
 - `toolbar/FormatToolbar.tsx` — the SHELL (+ `FormatToolbarProps`):

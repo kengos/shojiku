@@ -422,6 +422,27 @@ describe('BorderEditor — patterned styles and corner radius', () => {
     expect(doc()).toBe(source.replace('1.0000000000000002', '0'));
   });
 
+  it.each([
+    ['0', { up: true, down: false }],
+    ['0.5', { up: true, down: true }],
+    ['1000000', { up: false, down: true }],
+    ['2000000', { up: false, down: true }],
+  ])('has each button on for the radius %s where its step writes one', (radius, on) => {
+    const source = `sections:
+  body:
+    type: flow
+    items:
+      - { type: rect, box: { w: 50, h: 20 }, style: { borderRadius: ${radius} } }
+`;
+    render(<Harness source={source} capabilities={['style.border', 'style.borderRadius']} />);
+    const enabled = (name: string) =>
+      !(screen.getByRole('button', { name }) as HTMLButtonElement).disabled;
+    expect({
+      up: enabled('Increase Corner radius'),
+      down: enabled('Decrease Corner radius'),
+    }).toEqual(on);
+  });
+
   it('cannot step a value carrying a unit, so the unit is never invented away', () => {
     const pill = `sections:
   body:

@@ -507,6 +507,19 @@ describe('FormatToolbar — font size', () => {
     }
   });
 
+  it.each([
+    ['1', { up: true, down: false }],
+    ['0.5', { up: true, down: false }],
+    ['1.5', { up: true, down: true }],
+    ['1000', { up: false, down: true }],
+    ['2000', { up: false, down: true }],
+  ])('has each button on for the size %s where its step writes one', (size, on) => {
+    render(<Harness source={sized(size)} />);
+    const enabled = (name: string) =>
+      !(screen.getByRole('button', { name }) as HTMLButtonElement).disabled;
+    expect({ up: enabled('Increase font size'), down: enabled('Decrease font size') }).toEqual(on);
+  });
+
   it('writes nothing when a step up starts past the largest size', () => {
     const applied = vi.fn();
     function Spied() {
@@ -1209,7 +1222,7 @@ describe('FormatToolbar — font size refusal snap-back', () => {
   const size = () => screen.getByLabelText('Font size') as HTMLInputElement;
 
   it('takes back a cleared size over an INHERITED value, which authors nothing', () => {
-    // `comboWire` refuses when the box is emptied on an item with no own
+    // `fontSizeOp` refuses when the box is emptied on an item with no own
     // fontSize: there is no key to remove, so nothing is authored — and the
     // blank used to stay on screen over a page still rendering at 10pt.
     render(<Harness source={UNSET} floor={{ fontSize: '10', fontFamily: 'biz-udp-gothic' }} />);
@@ -1239,7 +1252,7 @@ describe('FormatToolbar — font size refusal snap-back', () => {
 
   it('still clears an OWN size, which is a real edit rather than a refusal', () => {
     // An OWN `fontSize` on the item, not one inherited from a style — those
-    // are the two sides of `comboWire`'s guard, and only the inherited side
+    // are the two sides of `fontSizeOp`'s guard, and only the inherited side
     // refuses. Snapping back here would silently undo a real clear.
     const OWN = `sections:
   body:

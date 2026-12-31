@@ -81,18 +81,22 @@ export function radiusOps(path: string, radius: RadiusView, next: string): Op[] 
   return op === null ? [] : [op];
 }
 
-/** Whether the ▲▼ steppers can act: a bare numeral, or an empty field (whose
+/** Whether a ▲▼ click can move the text: a bare numeral, or an empty field (whose
  * unset meaning is the 0 its placeholder shows). A `50%` / `4mm` value stays
  * typeable but unsteppable — stepping must never rewrite the author's unit. */
-export function isRadiusSteppable(text: string): boolean {
+function isRadiusSteppable(text: string): boolean {
   const trimmed = text.trim();
   return trimmed === '' || /^-?\d+(\.\d+)?$/.test(trimmed);
 }
 
 /** Ops for one ▲▼ click on a bare-numeral radius, keeping its decimals and
  * clamped at 0. An empty field steps from 0 (its placeholder), so the first ▲
- * authors `1`; one past the engine's range steps from its end. */
+ * authors `1`; one past the engine's range steps from its end. `[]` where the
+ * click would write nothing, and its button is off. */
 export function radiusStepOps(path: string, radius: RadiusView, dir: 1 | -1): Op[] {
+  if (!isRadiusSteppable(radius.effective)) {
+    return [];
+  }
   // `stepNumeral` reads an empty text as 0.
   const start = boundedStart(radius.effective, keyBounds('Style', BORDER_RADIUS_KEY));
   const next = stepNumeral(start, dir * stepOf('Style', BORDER_RADIUS_KEY));
