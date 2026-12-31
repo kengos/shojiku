@@ -55,11 +55,14 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the
- * words of the choice it shows. */
+ * words of the choice it shows, and a long label beside a field takes three
+ * lines. */
 const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.qr_code.errorCorrection',
   'Item.table.emptyBehavior',
   'Item.repeat.breakBefore',
+  'Item.repeat_flow.gap',
+  'Item.char_grid.writingMode',
   'Item.char_grid.kinsoku',
   'Item.char_grid.markup',
 ]);

@@ -179,7 +179,7 @@ export const fil: LanguageCatalog = {
       'Kung gaano kalaki ang basa. Ang awtomatiko ay 0.4 ng kahon. Ang porsiyento ay bahagi ng lapad ng lugar na kinalalagyan ng item, hindi ng kahon. May epekto lang ito habang nakatakda ang “Ruby notation” sa tab na Nilalaman.',
     'help.kinsoku.title': 'Mga karakter na hindi puwedeng magbukas ng linya',
     'help.kinsoku.body':
-      'Pinipigilan ang linya na magsimula sa 。 o 」 sa pamamagitan ng paghila ng karakter pabalik sa naunang linya. Ang pamantayan ng paaralan ang ginagamit ng mga aklat-aralin sa Hapon; ang Wala ay pumupuno ng mga kahon nang sunod-sunod.',
+      'Pinipigilan ang linya na magsimula sa 。 o 」 sa pamamagitan ng paghila ng karakter pabalik sa naunang linya. Ang “Paaralan” ang tuntuning ginagamit ng mga aklat-aralin sa Hapon; ang “Wala” ay pumupuno ng mga kahon nang sunod-sunod.',
     'help.link.title': 'Kung saan tumutungo ang item na ito',
     'help.link.body':
       'Sa na-export na PDF, nagiging link ang item. Pinapanatili ng bahagi ng tekstong may sariling link ang sarili nito, kaya ang address dito ang sumasaklaw sa lahat ng iba pa. Hindi iginuguhit ang isang link, kaya walang nagbabago sa preview — ang address dito lang ang tanging palatandaan. Gamitin ang + button sa ibaba para maglagay ng data field sa address, para makatungo sa magkaibang lugar ang bawat dokumento mula sa iisang template.',
@@ -1057,7 +1057,7 @@ export const fil: LanguageCatalog = {
     'panel.charGrid.rulingOffHint': 'Kapag walang halaga, 0.5pt; ang 0 ay walang guhit.',
     'panel.charGrid.rulingFromStyle': 'Mula sa istilong “{name}”',
     'panel.field.kinsoku': 'Panuntunan sa paghati',
-    'panel.charGrid.kinsoku.school': 'Pamantayan ng paaralan',
+    'panel.charGrid.kinsoku.school': 'Paaralan',
     'panel.charGrid.kinsoku.none': 'Wala',
     'panel.spans.heading': 'Mga bahagi ng teksto',
     'panel.spans.bound': 'Data: {key}',
@@ -1115,7 +1115,7 @@ export const fil: LanguageCatalog = {
     'panel.textMark.unreadable': 'Hindi mabasa ang mga setting ng bilog para sa tekstong ito.',
     'panel.textMark.clear': 'Alisin ang bilog',
     'panel.field.markup': 'Ruby notation',
-    'panel.charGrid.markup.aozora': 'Basahin ang markang Aozora Bunko',
+    'panel.charGrid.markup.aozora': 'Markang Aozora Bunko',
     'panel.charGrid.markupHint':
       'Habang walang halaga ito, ang 《》 at ［＃…］ ay naililimbag bilang mismong mga karakter. Kapag itinakda, binabasa na rin bilang notation ang mga markang iyon sa naka-bind na datos.',
     'stepper.relativeUnit':
