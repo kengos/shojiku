@@ -173,11 +173,13 @@ export const fil: LanguageCatalog = {
     'help.errorCorrection.body':
       'Gaano kalaking bahagi ng naka-print na code ang puwedeng marumi, punit o matakpan at mababasa pa rin (ang % sa tabi ng bawat level). Sa mas mataas na level, puwedeng mas marami ang module (ang maliliit na itim at puting parisukat) para sa parehong nilalaman, kaya mas maliit ang bawat isa; sa maliit na kahon, puwede silang lumiit nang mas mababa sa 1pt, at may babalang baka hindi ma-scan ang code (iginuguhit pa rin ito). Minimum ang level: depende sa nilalaman, baka nakaguhit na ang code sa mas mataas na level, kaya puwedeng hindi magbago ang canvas.',
     'help.rubySize.title': 'Ang basa sa tabi ng isang kanji',
-    'help.rubySize.body':
-      'Laki ng furigana. Kapag walang halaga, iginuguhit ito ng engine sa 0.4 ng kahon.',
+    'help.rubySize.text':
+      'Kung gaano kalaki ang basa. Ang awtomatiko ay kalahati ng laki ng teksto. Ang porsiyento ay bahagi ng lapad ng lugar na kinalalagyan ng item, hindi ng laki ng teksto.',
+    'help.rubySize.charGrid':
+      'Kung gaano kalaki ang basa. Ang awtomatiko ay 0.4 ng kahon. Ang porsiyento ay bahagi ng lapad ng lugar na kinalalagyan ng item, hindi ng kahon. May epekto lang ito habang nakatakda ang “Ruby notation” sa tab na Nilalaman.',
     'help.kinsoku.title': 'Mga karakter na hindi puwedeng magbukas ng linya',
     'help.kinsoku.body':
-      'Pinipigilan ang linya na magsimula sa 。 o 」 sa pamamagitan ng paghila ng karakter pabalik sa naunang linya. Ang pamantayan ng paaralan ang ginagamit ng mga aklat-aralin sa Hapon; ang Wala ay pumupuno ng mga kahon nang sunod-sunod.',
+      'Pinipigilan ang linya na magsimula sa 。 o 」 sa pamamagitan ng paghila ng karakter pabalik sa naunang linya. Ang “Paaralan” ang tuntuning ginagamit ng mga aklat-aralin sa Hapon; ang “Wala” ay pumupuno ng mga kahon nang sunod-sunod.',
     'help.link.title': 'Kung saan tumutungo ang item na ito',
     'help.link.body':
       'Sa na-export na PDF, nagiging link ang item. Pinapanatili ng bahagi ng tekstong may sariling link ang sarili nito, kaya ang address dito ang sumasaklaw sa lahat ng iba pa. Hindi iginuguhit ang isang link, kaya walang nagbabago sa preview — ang address dito lang ang tanging palatandaan. Gamitin ang + button sa ibaba para maglagay ng data field sa address, para makatungo sa magkaibang lugar ang bawat dokumento mula sa iisang template.',
@@ -1029,8 +1031,14 @@ export const fil: LanguageCatalog = {
     'panel.repeat.direction': 'Pagkakasunod ng pagpuno',
     'panel.repeat.direction.row': 'Punan pahalang',
     'panel.repeat.direction.column': 'Punan pababa',
-    'panel.repeat.newPage': 'Magsimula sa bagong pahina',
-    'panel.repeat.cutMarks': 'Gumuhit ng mga marka ng pagputol',
+    'panel.field.breakBefore': 'Simula ng grid',
+    'panel.repeat.breakBefore.page': 'Sa bagong pahina',
+    'panel.repeat.breakBefore.auto': 'Kasunod ng nasa itaas',
+    'panel.repeat.breakBeforeHint':
+      'Kasunod ng nasa itaas lang ito kung kasya ang isang buong row ng grid sa natitirang bahagi ng pahina. Kung hindi, magsisimula ang grid sa bagong pahina. Kasintaas ng lugar ng nilalaman ang grid na iisa ang row, kaya lagi itong nasa bagong pahina kapag may nasa itaas.',
+    'panel.field.cutMarks': 'Marka ng paggupit',
+    'panel.repeat.cutMarksHint':
+      'Maiikling linya sa paligid ng grid na nagpapakita kung saan gugupitin ang nailimbag na papel.',
     'panel.repeat.hint':
       'Isang cell para sa bawat row ng data, column × row sa isang pahina (hanggang {max}). Ang ipinapakita ng cell ay ang mga item na nakalista sa ilalim ng grid na ito sa Istruktura.',
     'panel.charGrid.charsPerLine': 'Kahon bawat linya',
@@ -1039,9 +1047,6 @@ export const fil: LanguageCatalog = {
     'panel.charGrid.lineGap': 'Agwat ng linya',
     'panel.charGrid.charGap': 'Agwat ng kahon',
     'panel.charGrid.cellSizeAuto': 'awto',
-    'panel.charGrid.writingMode': 'Direksyon ng pagsulat',
-    'panel.charGrid.mode.horizontal_tb': 'Pahalang',
-    'panel.charGrid.mode.vertical_rl': 'Patayo',
     'panel.charGrid.hint':
       'Habang may nakatakdang laki ng kahon, ang laking iginuguhit ay nagmumula sa mga kahon, hindi sa lapad sa itaas. Alisin ang laki ng kahon at ang mga kahon naman ang kukunin mula sa lapad ng item na ito.',
     'panel.charGrid.rulingWidth': 'Kapal ng guhit',
@@ -1051,12 +1056,8 @@ export const fil: LanguageCatalog = {
     'panel.charGrid.rulingThick': 'makapal',
     'panel.charGrid.rulingOffHint': 'Kapag walang halaga, 0.5pt; ang 0 ay walang guhit.',
     'panel.charGrid.rulingFromStyle': 'Mula sa istilong “{name}”',
-    'panel.charGrid.rubySize': 'Laki ng ruby',
-    'panel.charGrid.rubySizeAuto': 'awto',
-    'panel.charGrid.rubyDefault': '0.4 ng kahon',
-    'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': 'Panuntunan sa paghati',
-    'panel.charGrid.kinsoku.school': 'Pamantayan ng paaralan',
+    'panel.field.kinsoku': 'Panuntunan sa paghati',
+    'panel.charGrid.kinsoku.school': 'Paaralan',
     'panel.charGrid.kinsoku.none': 'Wala',
     'panel.spans.heading': 'Mga bahagi ng teksto',
     'panel.spans.bound': 'Data: {key}',
@@ -1084,7 +1085,6 @@ export const fil: LanguageCatalog = {
     'panel.ruby.title': 'Ruby (furigana)',
     'panel.ruby.spacing':
       'Nasa pagitan ng mga linya ang mga basa, at hindi naglalayo ang mga linya para sa kanila. Kung dumikit sila sa katabing linya, palakihin ang “{lineHeight}”. Lumalabas sa kahon ang mga basa ng unang linya (sa itaas sa pahalang na teksto, sa kanan sa patayong teksto); para manatili sa loob, magdagdag ng “{padding}”.',
-    'panel.ruby.unreadable': 'Hindi mabasang halaga',
     'panel.ruby.unreadableList': 'Hindi mabasa ang mga basa sa file na ito.',
     'panel.ruby.unreadableEntry': 'Hindi mabasang entry',
     'panel.ruby.clear': 'Alisin ang lahat ng basa',
@@ -1099,11 +1099,8 @@ export const fil: LanguageCatalog = {
     'panel.ruby.full': 'Hanggang {max} basa lang ang kaya ng isang teksto.',
     'panel.ruby.tooLong':
       'Hindi inilapat: hanggang {max} character lang ang bawat batayang teksto at basa.',
-    'panel.ruby.size': 'Laki ng ruby',
+    'panel.field.rubySize': 'Laki ng ruby',
     'panel.ruby.sizeAuto': 'awtomatiko',
-    'panel.ruby.sizeDefault': 'kalahati ng laki ng teksto',
-    'panel.ruby.sizeRefused':
-      'Maglagay ng laki gaya ng 6pt o 2mm. Hindi puwede rito ang porsiyento.',
     'panel.textMark.title': 'Bilog',
     'panel.textMark.state': 'Gumuhit ng bilog',
     'panel.textMark.state.none': 'Huwag bilugan',
@@ -1117,9 +1114,10 @@ export const fil: LanguageCatalog = {
     'panel.textMark.styleNames': 'Mga style ng bilog',
     'panel.textMark.unreadable': 'Hindi mabasa ang mga setting ng bilog para sa tekstong ito.',
     'panel.textMark.clear': 'Alisin ang bilog',
-    'panel.charGrid.markup': 'Basahin ang ruby notation sa nilalaman',
-    'panel.charGrid.markupSafety':
-      'Habang naka-off, ang 《》 at ［＃…］ ay naililimbag bilang mismong mga karakter. Kapag binuksan, may kahulugan na rin ang mga markang iyon sa naka-bind na datos.',
+    'panel.field.markup': 'Ruby notation',
+    'panel.charGrid.markup.aozora': 'Markang Aozora Bunko',
+    'panel.charGrid.markupHint':
+      'Habang walang halaga ito, ang 《》 at ［＃…］ ay naililimbag bilang mismong mga karakter. Kapag itinakda, binabasa na rin bilang notation ang mga markang iyon sa naka-bind na datos.',
     'stepper.relativeUnit':
       'Hindi maaaring i-step ang mga halagang porsyento o em. I-type ang halaga nang direkta.',
     'stepper.unitHint': 'mm, cm, in din',

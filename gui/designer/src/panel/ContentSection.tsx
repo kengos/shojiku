@@ -1,32 +1,27 @@
 // The content tab: it routes each content-bearing item type to its surface and
 // owns the text/data pair the rest share (`text`/`qr_code`). The per-type
 // surfaces live in `contentImage.tsx` (image) and `contentParts.tsx` (page
-// number), the iterable section in `IterableSourceSection.tsx` (a list's
-// declarations under it in `ListBindings.tsx`), and a table's
+// number), the data source of a repeat, of cards and of a list in
+// `IterableContent.tsx`, and a table's
 // collapsible sections (columns, rows, pages, empty data, header groups) in
-// `TableContentSections.tsx`. Under the pair sit `CharGridMarkupField.tsx`,
-// which carries its own gate (the item type and an engine capability), and the
-// rows of a QR code (`schema/KeyRows.tsx`).
+// `TableContentSections.tsx`. Under the pair sit the type's own rows from the key
+// catalog (`schema/KeyRows.tsx`).
 
 import type { Op } from '@shojiku/designer-core';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { readRecord } from '../wire/record';
-import { CardGapField } from './CardGapField';
-import { CharGridMarkupField } from './CharGridMarkupField';
 import { BoundContent } from './contentBound';
 import { ImageContent } from './contentImage';
 import { PageNumberContent } from './contentParts';
 import { loneExpression, switchContentOps } from './contentSwitch';
 import { TextContentField } from './contentText';
 import { Field } from './fields';
-import { frameOf } from './frameModel';
-import { IterableSourceSection } from './IterableSourceSection';
+import { IterableContent } from './IterableContent';
 import { type ImageMemory, keepsItemPaths } from './imageSourceOps';
 import type { ItemPanelProps } from './itemPanelProps';
 import { type ContentMode, MARK_TYPES } from './itemView';
-import { ListBindings } from './ListBindings';
 import { MarkSection } from './MarkSection';
 import { applyPanelOp } from './model';
 import { chipsFor, HelpfulHeading, itemBindingTarget } from './panelHelpers';
@@ -45,6 +40,7 @@ export function ContentSection(props: ItemPanelProps) {
   // kept here rather than in `ImageContent` because selecting an item of
   // another type unmounts that component and this one stays.
   const droppedImage = useRef<ImageMemory | null>(null);
+  const section = useRef<HTMLElement>(null);
   const { controller, path, view, capabilities } = props;
   // The switch the document refused, unless a YAML alias is the cause: that one
   // is said above the page (`hooks/useEditNotice`). The reason holds for this item in this
@@ -75,36 +71,7 @@ export function ContentSection(props: ItemPanelProps) {
     return <TableContentSections {...props} />;
   }
   if (view.type === 'repeat_flow' || view.type === 'repeat' || view.type === 'list') {
-    // The grid's `cell:` and the cards' `item:` are frames with a form of their
-    // own; a `list` has none.
-    const framePath = `${path}.${view.type === 'repeat' ? 'cell' : 'item'}`;
-    const frame = view.type === 'list' ? null : frameOf(controller.read, framePath);
-    const source = (
-      <IterableSourceSection
-        controller={controller}
-        path={path}
-        dataKey={view.dataKey}
-        dataScope={view.dataScope}
-        entryText={view.type === 'list' ? view.text : null}
-        groups={props.paletteGroups}
-        capabilities={capabilities}
-        frame={frame === null ? null : { path: framePath, kind: frame.kind }}
-        onSelectPath={props.onSelectPath}
-        footer={
-          view.type === 'repeat_flow' ? <CardGapField controller={controller} path={path} /> : null
-        }
-      />
-    );
-    // A list's catalog keys the section does not edit sit under it.
-    return view.type === 'list' ? (
-      <>
-        {source}
-        {/* Keyed by path: an open form or confirm belongs to one list. */}
-        <ListBindings key={path} {...props} />
-      </>
-    ) : (
-      source
-    );
+    return <IterableContent {...props} />;
   }
   if (view.type === 'image') {
     return <ImageContent props={props} chips={chips} memory={droppedImage} />;
@@ -126,7 +93,7 @@ export function ContentSection(props: ItemPanelProps) {
   }
   // text / qr_code / char_grid: the content-mode pair.
   return (
-    <section>
+    <section ref={section}>
       <HelpfulHeading
         title={t('panel.section.content')}
         topic="content"
@@ -174,19 +141,17 @@ export function ContentSection(props: ItemPanelProps) {
           dispatch={dispatch}
         />
       )}
-      {/* char_grid only, and only against an engine that has the grammar. It
-          interprets the CONTENT above, so it sits under it rather than with the
-          grid geometry on the placement tab. */}
-      <CharGridMarkupField {...props} />
-      {/* qr_code only: how the content above is encoded. */}
-      {view.type === 'qr_code' ? (
-        <KeyRows
-          target={{ surface: { kind: 'item', type: 'qr_code' }, path, base: [] }}
-          section="content"
-          controller={controller}
-          capabilities={capabilities}
-        />
-      ) : null}
+      {/* The type's own rows interpret or encode the CONTENT above, so they sit
+          under it: the ruby notation of a char_grid, the error correction of a
+          qr_code. A text has none. */}
+      <KeyRows
+        target={{ surface: { kind: 'item', type: view.type }, path, base: [] }}
+        section="content"
+        controller={controller}
+        capabilities={capabilities}
+        // Asked after a click on a row, so the section is mounted.
+        fallbackFocus={() => (section.current as HTMLElement).querySelector('select')}
+      />
     </section>
   );
 }

@@ -160,6 +160,15 @@ describe('linePointOps', () => {
     }
   });
 
+  it('refuses a point outside the range of its key, at either end, in any absolute unit', () => {
+    for (const far of ['1000001', '-1000001', '2000000pt', '400000mm']) {
+      expect(linePointOps(PATH, view, 'from.x', far), far).toEqual([]);
+      expect(linePointOps(PATH, view, 'to.y', far), far).toEqual([]);
+    }
+    expect(linePointOps(PATH, view, 'from.x', '1000000')).toMatchObject([{ value: 1000000 }]);
+    expect(linePointOps(PATH, view, 'to.y', '-1000000')).toMatchObject([{ value: -1000000 }]);
+  });
+
   it('accepts a negative endpoint — a line may start above its origin', () => {
     expect(linePointOps(PATH, view, 'from.y', '-4')).toEqual([
       { op: 'setScalar', path: PATH, keys: ['from', 'y'], value: -4 },

@@ -6,7 +6,7 @@
 
 /** The keys an editor made for them edits, by the shape the keys are of. */
 const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
-  ['Item.text', ['text', 'data', 'bindings', 'spans', 'ruby', 'rubySize', 'mark', 'link']],
+  ['Item.text', ['text', 'data', 'bindings', 'spans', 'ruby', 'mark', 'link']],
   ['Item.image', ['src', 'data', 'bindings', 'link']],
   ['Item.qr_code', ['text', 'data', 'bindings']],
   ['Item.list', ['data', 'text', 'bindings']],
@@ -14,12 +14,9 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Item.ellipse', ['anchor', 'data']],
   ['Item.checkbox', ['checked', 'data']],
   ['Item.container', ['items']],
-  ['Item.repeat', ['data', 'cell', 'grid', 'breakBefore', 'cutMarks']],
-  ['Item.repeat_flow', ['data', 'item', 'gap']],
-  [
-    'Item.char_grid',
-    ['text', 'data', 'bindings', 'grid', 'writingMode', 'kinsoku', 'markup', 'rubySize'],
-  ],
+  ['Item.repeat', ['data', 'cell', 'grid']],
+  ['Item.repeat_flow', ['data', 'item']],
+  ['Item.char_grid', ['text', 'data', 'bindings', 'grid']],
   ['Item.table', ['data', 'columns', 'headerGroups', 'header', 'row']],
   [
     'RowSpec',
@@ -39,9 +36,13 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
 /** The rows that stand in a section of the panel, by shape and section, in the
  * order they are shown. */
 const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>>([
+  ['Item.text', { ruby: ['rubySize'] }],
   ['Item.image', { content: ['fit'] }],
   ['Item.qr_code', { content: ['errorCorrection'] }],
   ['Item.page_number', { content: ['format'] }],
+  ['Item.repeat', { grid: ['breakBefore', 'cutMarks'] }],
+  ['Item.repeat_flow', { content: ['gap'] }],
+  ['Item.char_grid', { content: ['markup'], grid: ['writingMode'], ink: ['rubySize', 'kinsoku'] }],
   [
     'Item.table',
     {
@@ -54,10 +55,16 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the
- * words of the choice it shows. */
+ * words of the choice it shows, and a long label beside a field takes three
+ * lines. */
 const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Item.qr_code.errorCorrection',
   'Item.table.emptyBehavior',
+  'Item.repeat.breakBefore',
+  'Item.repeat_flow.gap',
+  'Item.char_grid.writingMode',
+  'Item.char_grid.kinsoku',
+  'Item.char_grid.markup',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */

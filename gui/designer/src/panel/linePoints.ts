@@ -17,9 +17,10 @@
 // The view is read from the WIRE (does this endpoint carry `item`?), never
 // from a UI mode flag, so an externally-authored document displays honestly.
 
-import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
+import { enumValues, keyBounds, keyUnits, type Op, type ReadFn } from '@shojiku/designer-core';
 import { isIdText } from '../ids/idEdit';
 import { readRecord, record } from '../wire/record';
+import { lengthEntry } from './schema/entries';
 
 /** Which endpoint value a field edits. `from`/`to` × `x`/`y`. */
 export const LINE_POINT_FIELDS = ['from.x', 'from.y', 'to.x', 'to.y'] as const;
@@ -182,9 +183,11 @@ export function lineAnchorOps(
 
 /** The ops for one field's commit, or `[]` when nothing should change:
  * unchanged text, an empty entry (the key is required — there is nothing to
- * remove it to), or a value outside the engine's length grammar. Refusing
- * rather than writing keeps a typo from turning a drawable line into a
- * document that will not parse. */
+ * remove it to), or an entry every length field refuses (`lengthEntry`): no
+ * length, or one outside the range of the key. Refusing rather than writing
+ * keeps a typo from turning a drawable line into a document that will not
+ * parse. A unitless numeral commits as a NUMBER — the engine's bare-number pt
+ * form, and what every existing template carries. */
 export function linePointOps(
   path: string,
   view: LinePointsView,
@@ -192,17 +195,10 @@ export function linePointOps(
   next: string,
 ): Op[] {
   const text = next.trim();
-  if (text === view[field] || text === '') {
+  if (text === view[field]) {
     return [];
   }
-  if (text.length > MAX_LENGTH_CHARS || !LENGTH_RE.test(text)) {
-    return [];
-  }
-  // A unitless numeral commits as a NUMBER — the engine's bare-number pt form,
-  // and what every existing template carries. No finiteness re-check is
-  // needed: the regex admits only a plain decimal numeral of ≤32 chars
-  // (≤1e32), so `Number` is always finite here — the same reasoning
-  // `canvas/lengths.ts` states for its own parse.
-  const bare = /^-?\d+(?:\.\d+)?$/.test(text);
-  return [{ op: 'setScalar', path, keys: keysOf(field), value: bare ? Number(text) : text }];
+  const keys = keysOf(field);
+  const value = lengthEntry(text, keyBounds('PointSpec', keys[1]), keyUnits('PointSpec', keys[1]));
+  return value === undefined || value === null ? [] : [{ op: 'setScalar', path, keys, value }];
 }

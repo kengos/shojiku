@@ -8,7 +8,7 @@ import { boundedStart } from './boundedStep';
 import { inBounds } from './entries';
 import { scalarText } from './fieldEdit';
 import type { SpecOf } from './scalarControls';
-import { stepOf } from './steps';
+import { stepOf, stepsFromEmpty } from './steps';
 
 /** Where the ▲▼ start: the value the field shows, its placeholder included, else
  * the catalog's initial value, else 0; moved into the bounds (`boundedStart`). */
@@ -53,7 +53,8 @@ export function steppedMeasure(
 
 /** The display one ▲▼ click leaves in the field, or `null` where it cannot step.
  * `shape` is the one `field` is a key of, `text` the field's own value (`''` =
- * unset) and `placeholder` the one it shows while unset. */
+ * unset) and `placeholder` the one it shows while unset. A key with no value to
+ * start from while it is unset (`stepsFromEmpty`) does not step then. */
 export function measureStep(
   shape: string,
   field: CatalogField,
@@ -61,6 +62,9 @@ export function measureStep(
   placeholder: string | undefined,
   dir: 1 | -1,
 ): string | null {
+  if (text === '' && !stepsFromEmpty(shape, field.key)) {
+    return null;
+  }
   const { bounds } = field.spec as SpecOf<'length' | 'number'>;
   const start = stepStart(text === '' ? placeholder : text, field, bounds);
   const next = steppedMeasure(start, dir, bounds, stepOf(shape, field.key));

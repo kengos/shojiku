@@ -1,8 +1,8 @@
 // The key catalog as another engine release would write it: a suite changes what
 // a keyword says, or adds a key to a shape, and every read of the catalog
 // follows, so a control that keeps a number of its own shows. Only a value the
-// catalog already states can be changed, and only a key it does not have can be
-// added, which keeps a misspelled place from testing nothing.
+// catalog already states can be changed, and only a keyword or a key it does not
+// have can be added, which keeps a misspelled place from testing nothing.
 //
 // Suite substrate, not product code (coverage-excluded like the rest of
 // `testkit/`).
@@ -41,6 +41,19 @@ export function releaseCatalog(place: readonly string[], word: string, value: un
   const before = node[word];
   undo.push(() => {
     node[word] = before;
+  });
+  node[word] = value;
+}
+
+/** Gives the node at `place` the keyword `word`, which it does not have, until
+ * `restoreCatalog`: a key that a release puts behind a capability, say. */
+export function stateInCatalog(place: readonly string[], word: string, value: unknown): void {
+  const node = place.reduce<unknown>(child, document.$defs) as Node | undefined;
+  if (node === undefined || Object.hasOwn(node, word)) {
+    throw new Error(`the catalog has no node without ${word} at ${place.join('.')}`);
+  }
+  undo.push(() => {
+    delete node[word];
   });
   node[word] = value;
 }

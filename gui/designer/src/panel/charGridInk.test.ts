@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  kinsokuOp,
   readCharGridInk,
-  rubySizeOp,
   rulingColorOp,
   rulingWidthAcceptable,
   rulingWidthOp,
@@ -67,16 +65,6 @@ describe('readCharGridInk', () => {
     expect(view.widthFromStyle).toBe('b');
   });
 
-  it('reports the EFFECTIVE kinsoku, so the control never shows an empty choice', () => {
-    expect(readCharGridInk(reader({}), PATH).kinsoku).toBe('school');
-    expect(readCharGridInk(reader({ kinsoku: 'none' }), PATH).kinsoku).toBe('none');
-  });
-
-  it('does not echo an unknown kinsoku back as if it were selected', () => {
-    // Showing a garbage value as chosen would misreport what the engine does.
-    expect(readCharGridInk(reader({ kinsoku: 'lenient' }), PATH).kinsoku).toBe('school');
-  });
-
   it('degrades a hostile or absent node to unset rather than throwing', () => {
     const boom = () => {
       throw new Error('read failed');
@@ -85,7 +73,6 @@ describe('readCharGridInk', () => {
       const view = readCharGridInk(read as never, PATH);
       expect(view.rulingWidth).toBe('');
       expect(view.rulingColor).toBe('');
-      expect(view.kinsoku).toBe('school');
     }
   });
 
@@ -159,32 +146,5 @@ describe('the other ink ops', () => {
       keys: ['style', 'borderColor'],
       value: '#1d4ed8',
     });
-  });
-
-  it('never authors the kinsoku DEFAULT — picking it removes the key', () => {
-    expect(kinsokuOp(PATH, 'school')).toEqual({ op: 'removeKey', path: PATH, keys: ['kinsoku'] });
-    expect(kinsokuOp(PATH, 'none')).toEqual({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['kinsoku'],
-      value: 'none',
-    });
-  });
-
-  it('clears the ruby size on empty, back to 0.4 × the cell', () => {
-    expect(rubySizeOp(PATH, '')).toEqual({ op: 'removeKey', path: PATH, keys: ['rubySize'] });
-    expect(rubySizeOp(PATH, '6')).toEqual({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['rubySize'],
-      value: 6,
-    });
-  });
-
-  it('refuses a ruby size the engine cannot read or would not draw', () => {
-    for (const raw of ['abc', '0', '-1', '0em', '1000001']) {
-      expect(rubySizeOp(PATH, raw), raw).toBeNull();
-    }
-    expect(rubySizeOp(PATH, '50%')).toMatchObject({ value: '50%' });
   });
 });

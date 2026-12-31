@@ -2,7 +2,8 @@
 // Most cases run over a REAL editor so each assertion reads the file the action
 // produced; the "authors nothing" cases run over a mock controller, whose
 // `apply` / `applyAll` spies are the load-bearing half (a refused commit and an
-// accepted one look alike in a fixture that never moves).
+// accepted one look alike in a fixture that never moves). The size is a row of the
+// key catalog: `itemRows.test.tsx`.
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -80,7 +81,6 @@ const file = () => screen.getByTestId('doc').textContent ?? '';
 const heading = () => screen.queryByRole('heading', { name: 'Ruby (furigana)' });
 const input = (name: string) => screen.getByRole('textbox', { name }) as HTMLInputElement;
 const addButton = () => screen.getByRole('button', { name: 'Add reading' }) as HTMLButtonElement;
-const sizeField = () => screen.getByLabelText('Ruby size') as HTMLInputElement;
 
 describe('which selections get the ruby section', () => {
   it('offers it on a typed, a bound, a spans and a vertical text', () => {
@@ -187,7 +187,7 @@ describe('the entries', () => {
     const controller = mock({ type: 'text', text: '猫', ruby: [{ base: '猫', text: 'ねこ' }] });
     fireEvent.blur(input('Base text 1'), { target: { value: '猫' } });
     fireEvent.blur(input('Reading 1'), { target: { value: 'ねこ' } });
-    fireEvent.blur(sizeField(), { target: { value: '' } });
+    fireEvent.blur(input('Ruby size'), { target: { value: '' } });
     expect(controller.apply).not.toHaveBeenCalled();
     expect(controller.applyAll).not.toHaveBeenCalled();
   });
@@ -293,50 +293,5 @@ describe('a document the section cannot read', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove row 1' }));
     expect(file()).not.toContain('- 7');
     expect(input('Base text 1').value).toBe('猫');
-  });
-
-  it('shows an unreadable size as such, and the auto row removes it', () => {
-    open(doc('{ type: text, text: 猫, rubySize: { pt: 6 } }'));
-    expect(sizeField().value).toBe('Unreadable value');
-    fireEvent.click(screen.getByRole('button', { name: /Ruby size/ }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /auto/ }));
-    expect(file()).not.toContain('rubySize');
-  });
-});
-
-describe('the size', () => {
-  it('shows the authored size and writes a preset', () => {
-    open(RUBY);
-    expect(sizeField().value).toBe('6');
-    fireEvent.click(screen.getByRole('button', { name: /Ruby size/ }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /^8/ }));
-    expect(file()).toContain('rubySize: 8');
-  });
-
-  it('writes a typed unit length, and clears back to auto', () => {
-    open(RUBY);
-    fireEvent.blur(sizeField(), { target: { value: '2mm' } });
-    expect(file()).toContain('rubySize: 2mm');
-    fireEvent.blur(sizeField(), { target: { value: '' } });
-    expect(file()).not.toContain('rubySize');
-    expect(sizeField().placeholder).toBe('auto');
-  });
-
-  it('refuses a percentage, writes nothing, puts the value back and says why', () => {
-    open(RUBY);
-    const before = file();
-    fireEvent.blur(sizeField(), { target: { value: '50%' } });
-    expect(file()).toBe(before);
-    expect(sizeField().value).toBe('6');
-    expect(screen.getByText(/A percentage cannot be used here/)).not.toBeNull();
-    // An accepted size takes the explanation away again.
-    fireEvent.blur(sizeField(), { target: { value: '7' } });
-    expect(screen.queryByText(/A percentage cannot be used here/)).toBeNull();
-  });
-
-  it('says nothing for a value that only differs by spaces', () => {
-    open(RUBY);
-    fireEvent.blur(sizeField(), { target: { value: ' 6 ' } });
-    expect(screen.queryByText(/A percentage cannot be used here/)).toBeNull();
   });
 });

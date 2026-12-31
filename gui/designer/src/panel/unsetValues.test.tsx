@@ -228,7 +228,7 @@ describe('a field beside an unset one', () => {
   ];
   const opaque = (value: string) => [`{ type: text, text: a, style: { opacity: ${value} } }`];
 
-  /** The three places a single `gap` key sits, each authored with one. */
+  /** The places with a field made for a single `gap` key, each authored with one. */
   const spacings: readonly (readonly [string, (gap: string) => Omit<Field, 'shown'>])[] = [
     [
       'a row',
@@ -236,13 +236,6 @@ describe('a field beside an unset one', () => {
         items: [`{ type: container, box: { direction: row, gap: ${gap} } }`],
         tab: 'Layout',
         label: 'Spacing',
-      }),
-    ],
-    [
-      'the cards',
-      (gap) => ({
-        items: [`{ type: repeat_flow, data: { key: rows }, gap: ${gap}, items: [] }`],
-        label: 'Space between cards',
       }),
     ],
     [

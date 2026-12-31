@@ -336,8 +336,9 @@ definitions
   cells and lines they take, and how long a column's width, a row's height or a
   repeat grid's gap may be. A text that names such a limit shows the same
   number. An entry outside the range, or one that is no value for the key, is not
-  written, and the field shows the document's value again; only a negative gap of
-  a repeat grid is written, as 0. The placeholders of corner radius, of a
+  written, and the field shows the document's value again; only a negative gap
+  that an editor made by hand takes (between the cells of a repeat grid, the
+  items of a flowing body or the children of a container) is written, as 0. The placeholders of corner radius, of a
   box's `x` and `y`, and of a stack's height shares are written by hand,
   because the catalog states no value for them. How far one press of a step
   button moves a number stays in the Designer: it is a matter of editing
@@ -369,7 +370,9 @@ definitions
   place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
   (an image's fit, a QR code's error correction, a page number's pattern, a table's
   cell padding, what it does at the end of a page and with blanks, and the switch
-  that hides its header row), or, for
+  that hides its header row, where a repeat grid starts and its cut marks, the
+  space between cards, the writing direction, ruby notation, ruby size and
+  line-break rules of manuscript paper, and the ruby size of a text), or, for
   every other key, a row in "More settings". A key the engine adds to any item type
   is so shown and can be removed without a change to the Designer. An editor made
   for a key is still left out, with the key, on an engine without its capability
@@ -380,9 +383,10 @@ definitions
   above the name of an item without that tab, and the row settings of a table;
   it is left out while it has no row), under the section names the decoration
   tab uses, a key in no section last, one row per key: the label left, the
-  control right, and only the data-key and format pickers, an image's fit, a QR
-  code's error correction, what a table draws for zero rows and a value that
-  cannot be changed there below their label. A row whose key is set has an ×
+  control right, and only the data-key and format pickers, an image's fit, the
+  choices whose words a narrow select would cut, a field with a long label
+  (`WIDE_ROWS` in `keyPlaces.ts`) and a value that cannot be changed there below
+  their label. A row whose key is set has an ×
   that removes the key, a value that cannot be changed there included; a
   required key has none. The focus then goes to the row's first control, to the
   next row's where the row went away with its value, and to the disclosure's or
@@ -395,7 +399,8 @@ definitions
   container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.
   The ▲▼ of a length or a number start at the value the row shows, else at the
-  engine's initial value, else at 0. A number the catalog marks as points shows
+  engine's initial value, else at 0; those of a ruby size, which follows the size of
+  the text or of the cell while it is unset, wait for a value. A number the catalog marks as points shows
   `pt` as a length does, without the hint that offers another unit, since it
   takes none. A choice the engine does not support is left
   out, unless the file already has it. A key without a label shows its own name,

@@ -350,7 +350,10 @@ export const zhCn: LanguageCatalog = {
     'help.errorCorrection.body':
       '印刷出的码最多可有多大比例被弄脏、破损或遮挡而仍能识别（即各等级旁的 %）。等级越高，相同内容可能需要更多模块（黑白小方块），每个模块也就越小；在小框中模块可能小于 1pt，此时会提示可能无法扫描（码仍会绘制）。所选等级是下限：视内容而定，码可能已按更高的等级绘制，画布因此可能不变。',
     'help.rubySize.title': '汉字旁的注音',
-    'help.rubySize.body': '注音文字的大小。不设置时以格子的 0.4 倍绘制。',
+    'help.rubySize.text':
+      '注音文字的大小。自动为文字大小的一半。百分比是相对于该项目所在区域宽度的比例，而不是相对于文字大小。',
+    'help.rubySize.charGrid':
+      '注音文字的大小。自动为格子的 0.4 倍。百分比是相对于该项目所在区域宽度的比例，而不是相对于格子。仅在“内容”选项卡中设置了“注音记法”时才起作用。',
     'help.kinsoku.title': '不能出现在行首的字',
     'help.kinsoku.body':
       '避免句号或右引号落在行首，把它拉回前一行。学校标准与教科书的处理相同；选「无」则只按顺序填入格子。',
@@ -1146,8 +1149,13 @@ export const zhCn: LanguageCatalog = {
     'panel.repeat.direction': '填充顺序',
     'panel.repeat.direction.row': '横向填充',
     'panel.repeat.direction.column': '纵向填充',
-    'panel.repeat.newPage': '从新页面开始',
-    'panel.repeat.cutMarks': '添加裁切标记',
+    'panel.field.breakBefore': '网格的起始位置',
+    'panel.repeat.breakBefore.page': '从新页面开始',
+    'panel.repeat.breakBefore.auto': '紧接上方内容之后',
+    'panel.repeat.breakBeforeHint':
+      '只有当页面剩余部分能放下网格的一整行时，才会紧接上方内容之后开始，否则从新页面开始。只有一行的网格与正文区域同高，因此上方有内容时总是从新页面开始。',
+    'panel.field.cutMarks': '裁切标记',
+    'panel.repeat.cutMarksHint': '网格外侧的短线，标出打印后裁切纸张的位置。',
     'panel.repeat.hint':
       '每行数据一个单元格，每页最多列数 × 行数个（上限 {max}）。单元格显示的内容，是结构中列在此网格下的项目。',
     'panel.charGrid.charsPerLine': '每行字数',
@@ -1156,9 +1164,6 @@ export const zhCn: LanguageCatalog = {
     'panel.charGrid.lineGap': '行距',
     'panel.charGrid.charGap': '字距',
     'panel.charGrid.cellSizeAuto': '自动',
-    'panel.charGrid.writingMode': '书写方向',
-    'panel.charGrid.mode.horizontal_tb': '横排',
-    'panel.charGrid.mode.vertical_rl': '竖排',
     'panel.charGrid.hint':
       '在设定了格子大小时，实际绘制的大小取决于格子，而非上方的宽度。将格子大小清空后，反过来由该项目的宽度算出格子。',
     'panel.charGrid.rulingWidth': '格线粗细',
@@ -1168,11 +1173,7 @@ export const zhCn: LanguageCatalog = {
     'panel.charGrid.rulingThick': '粗线',
     'panel.charGrid.rulingOffHint': '未设置为 0.5pt；0 表示不绘制。',
     'panel.charGrid.rulingFromStyle': '来自命名样式“{name}”',
-    'panel.charGrid.rubySize': '注音大小',
-    'panel.charGrid.rubySizeAuto': '自动',
-    'panel.charGrid.rubyDefault': '格子的 0.4 倍',
-    'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': '避头尾规则',
+    'panel.field.kinsoku': '避头尾规则',
     'panel.charGrid.kinsoku.school': '学校标准',
     'panel.charGrid.kinsoku.none': '无',
     'panel.spans.heading': '文字片段',
@@ -1199,7 +1200,6 @@ export const zhCn: LanguageCatalog = {
     'panel.ruby.title': '注音（ruby）',
     'panel.ruby.spacing':
       '注音画在行与行之间，行距不会因此加大。注音碰到相邻的行时，请增大“{lineHeight}”。第一行的注音会超出框外（横排在上方，竖排在右侧）；要收在框内，请设置“{padding}”。',
-    'panel.ruby.unreadable': '无法读取的值',
     'panel.ruby.unreadableList': '无法读取此文件中的注音。',
     'panel.ruby.unreadableEntry': '无法读取的注音',
     'panel.ruby.clear': '删除全部注音',
@@ -1213,10 +1213,8 @@ export const zhCn: LanguageCatalog = {
     'panel.ruby.add': '添加注音',
     'panel.ruby.full': '一个文本最多可带 {max} 条注音。',
     'panel.ruby.tooLong': '未应用：基底文字和注音各自最多 {max} 个字符。',
-    'panel.ruby.size': '注音大小',
+    'panel.field.rubySize': '注音大小',
     'panel.ruby.sizeAuto': '自动',
-    'panel.ruby.sizeDefault': '文字的一半',
-    'panel.ruby.sizeRefused': '请输入 6pt 或 2mm 这样的大小。此处不能使用百分比。',
     'panel.textMark.title': '加圈',
     'panel.textMark.state': '画圈',
     'panel.textMark.state.none': '不画圈',
@@ -1230,9 +1228,10 @@ export const zhCn: LanguageCatalog = {
     'panel.textMark.styleNames': '圈的样式',
     'panel.textMark.unreadable': '无法读取此文字的加圈设置。',
     'panel.textMark.clear': '去掉圈',
-    'panel.charGrid.markup': '解读正文的注音记法',
-    'panel.charGrid.markupSafety':
-      '关闭时，《》与［＃…］会按原样作为文字排列。开启后，代入数据中的这些符号也会被当成记法读取。',
+    'panel.field.markup': '注音记法',
+    'panel.charGrid.markup.aozora': '读取青空文库的记号',
+    'panel.charGrid.markupHint':
+      '不设置时，《》与［＃…］会按原样作为文字排列。设置后，代入数据中的这些符号也会被当成记法读取。',
     'stepper.relativeUnit': '百分比或 em 的值无法逐步调整，请直接输入。',
     'stepper.unitHint': 'mm、cm、in 亦可',
     'panel.box.h': '高',

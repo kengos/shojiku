@@ -18,10 +18,6 @@ import { AlignRow } from './AlignRow';
 import { BandForm } from './BandForm';
 import { BorderPen } from './BorderPen';
 import { AlignSegment, VAlignSegment } from './bandFieldParts';
-import { CharGridInkFields } from './CharGridInkFields';
-import { CharGridSection } from './CharGridSection';
-import { readCharGrid } from './charGrid';
-import { readCharGridInk } from './charGridInk';
 import { FitField } from './FitField';
 import { FormatForm } from './FormatForm';
 import { GridGapFields, gridFillOrderOp } from './GridGapFields';
@@ -108,6 +104,16 @@ const buttons = (name: string) => () =>
   within(screen.getByRole('group', { name }))
     .getAllByRole('button')
     .map((button) => button.getAttribute('aria-label'));
+
+/** The rows of a section of an item, with none of its keys set. */
+const keyRows = (type: string, section: string) => (
+  <KeyRows
+    target={{ surface: { kind: 'item', type }, path: P, base: [] }}
+    section={section}
+    controller={controller({})}
+    capabilities={undefined}
+  />
+);
 
 const container = (mode: ContainerLayout['mode']) =>
   ({ mode, hasHeight: true, columnsIsList: false, justifyContent: 'start' }) as ContainerLayout;
@@ -267,26 +273,15 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'a character grid direction',
-    () => {
-      const editor = controller({});
-      return (
-        <CharGridSection
-          view={readCharGrid(editor.read, P)}
-          ink={readCharGridInk(editor.read, P)}
-          controller={editor}
-          path={P}
-          gridStep={0}
-        />
-      );
-    },
-    segments('Writing direction'),
-    ['Horizontal', 'Vertical'],
+    () => keyRows('char_grid', 'grid'),
+    select('Writing direction'),
+    ['Horizontal (not set)', 'Horizontal', 'Vertical'],
   ],
   [
     'a character grid line-breaking rule',
-    () => <CharGridInkFields ink={readCharGridInk(() => undefined, P)} dispatch={none} path={P} />,
-    listbox('Line-break rules'),
-    ['School standard', 'None'],
+    () => keyRows('char_grid', 'ink'),
+    select('Line-break rules'),
+    ['School standard (not set)', 'School standard', 'None'],
   ],
   [
     'the point of an item a line end is attached to',
@@ -318,14 +313,7 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'a QR code error correction',
-    () => (
-      <KeyRows
-        target={{ surface: { kind: 'item', type: 'qr_code' }, path: P, base: [] }}
-        section="content"
-        controller={controller({})}
-        capabilities={undefined}
-      />
-    ),
+    () => keyRows('qr_code', 'content'),
     select('Error correction'),
     [
       'M: medium (about 15%) (not set)',

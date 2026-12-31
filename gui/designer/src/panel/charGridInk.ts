@@ -1,6 +1,6 @@
-// The INK half of a `char_grid` item: the ruling that draws the cells, the ruby
-// size, and the line-breaking rule. `charGrid.ts` owns the geometry (how many cells
-// and how big); this owns what is drawn in and around them.
+// The INK half of a `char_grid` item: the ruling that draws the cells.
+// `charGrid.ts` owns the geometry (how many cells and how big); this owns what is
+// drawn around them.
 //
 // Split from the geometry model because the two answer different questions and read
 // different places on the wire: the geometry lives under the item's own `grid` map,
@@ -22,12 +22,10 @@
 //     document defaults, no inherited value — so a control here must not badge an
 //     effective value it did not find in those two places.
 
-import { enumValues, type Op, type ReadFn } from '@shojiku/designer-core';
+import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';
 import { borderWidthBounds } from './engineBounds';
-import { shapeDefault } from './engineDefaults';
-import { display } from './itemView';
-import { keyLengthOp, plainTextOp } from './model';
+import { plainTextOp } from './model';
 import { inBounds } from './schema/entries';
 import { resolveUniform } from './uniformBorder';
 
@@ -36,14 +34,7 @@ import { resolveUniform } from './uniformBorder';
  * discoverable if it is on the menu. */
 export const RULING_WIDTH_PRESETS = ['0', '0.25', '0.75', '1', '2'] as const;
 
-/** Ruby sizes worth offering, in points — the set the approved mock shows. `10.5` is
- * in it deliberately: it is a standard Japanese body size, and it is the value that
- * decided round 2 against a native `<datalist>`, whose Chrome indicator clips exactly
- * that many characters. */
-export const RUBY_SIZE_PRESETS = ['5', '6', '8', '10.5', '12'] as const;
-
-/** What the item says about its own ink. Display strings so an authored unit survives
- * the round trip — true of `rubySize`, which is a `Length`. The ruling WIDTH is a bare
+/** What the item says about its own ink, as display strings. The ruling WIDTH is a bare
  * pt number on the wire with no string form, so its display string is only ever
  * digits; it is authored as a number, never echoed back as text. */
 export interface CharGridInkView {
@@ -54,20 +45,10 @@ export interface CharGridInkView {
   /** Where the width came from, so the control can say it is not the item's own.
    * `null` when the item authors it or nothing does. */
   readonly widthFromStyle: string | null;
-  /** The EFFECTIVE rule set — the engine's default when unset, so the control
-   * always shows a real choice rather than an empty one. */
-  readonly kinsoku: string;
-  /** `''` = unset (0.4 × the cell size). */
-  readonly rubySize: string;
 }
 
 // How the ruling's width and colour resolve — a scalar or a per-side map's TOP
 // side, own value before named styles, by key presence — is in `uniformBorder.ts`.
-
-/** The line-breaking rule set an unset `kinsoku` uses. */
-function defaultKinsoku(): string {
-  return shapeDefault('Item.char_grid', 'kinsoku');
-}
 
 /** Read the ink the item at `path` authors, own value first and named styles below
  * it — the two places, and the only two, the engine looks. */
@@ -76,13 +57,10 @@ export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
   const registry = readRecord(read, 'styles') ?? {};
   const width = resolveUniform(item, registry, 'borderWidth');
   const colour = resolveUniform(item, registry, 'borderColor');
-  const mode = item.kinsoku;
   return {
     rulingWidth: width.value,
     rulingColor: colour.value,
     widthFromStyle: width.styleName,
-    kinsoku: enumValues('KinsokuMode').find((m) => m === mode) ?? defaultKinsoku(),
-    rubySize: display(item.rubySize),
   };
 }
 
@@ -133,15 +111,4 @@ export function rulingWidthOp(path: string, raw: string): Op | null {
  * values that cannot take effect and that no control here can show. */
 export function rulingColorOp(path: string, value: string): Op {
   return plainTextOp(path, ['style', 'borderColor'], value);
-}
-
-/** A kinsoku pick. The engine's default is never authored — an unset key already
- * means it — so choosing `school` REMOVES the key. */
-export function kinsokuOp(path: string, mode: string): Op {
-  return plainTextOp(path, ['kinsoku'], mode === defaultKinsoku() ? '' : mode);
-}
-
-/** A ruby-size edit; an optional length, so empty clears back to 0.4 × the cell. */
-export function rubySizeOp(path: string, raw: string): Op | null {
-  return keyLengthOp(path, [], { shape: 'Item.char_grid', key: 'rubySize' }, raw);
 }

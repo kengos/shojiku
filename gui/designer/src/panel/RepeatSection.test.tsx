@@ -1,7 +1,7 @@
 // The n-up grid's editing surface, driven through PropertyPanel: each control
-// on a `repeat`'s placement tab dispatches exactly its op, the two newer keys
-// follow their engine capabilities, and — against a live editor — a refused
-// count authors nothing while an accepted edit touches only its own line.
+// made for a `repeat`'s placement tab dispatches exactly its op and — against a
+// live editor — a refused count authors nothing while an accepted edit touches
+// only its own line. The rows under them are in `itemRows.test.tsx`.
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -67,7 +67,7 @@ function stepButton(label: string, name: 'Increase' | 'Decrease'): HTMLElement {
 
 describe('RepeatSection', () => {
   it('seeds every control from the document, stating what unset means', () => {
-    draw({ ...REPEAT, grid: { columns: 2 }, breakBefore: 'auto', cutMarks: true });
+    draw({ ...REPEAT, grid: { columns: 2 } });
     expect(field('Columns').value).toBe('2');
     expect(field('Rows').value).toBe('');
     expect(field('Rows').placeholder).toBe('1');
@@ -75,12 +75,6 @@ describe('RepeatSection', () => {
     expect((screen.getByRole('radio', { name: 'Fill across' }) as HTMLInputElement).checked).toBe(
       true,
     );
-    expect(
-      (screen.getByRole('checkbox', { name: 'Start on a new page' }) as HTMLInputElement).checked,
-    ).toBe(false);
-    expect(
-      (screen.getByRole('checkbox', { name: 'Draw cut marks' }) as HTMLInputElement).checked,
-    ).toBe(true);
   });
 
   it('shows the gap shorthand as what an unset axis gap falls back to', () => {
@@ -187,49 +181,6 @@ describe('RepeatSection', () => {
       path: P,
       keys: ['grid', 'direction'],
     });
-  });
-
-  it('toggles where the grid starts and its cut marks, one op each', () => {
-    const controller = draw(REPEAT);
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Start on a new page' }));
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['breakBefore'],
-      value: 'auto',
-    });
-    vi.mocked(controller.apply).mockClear();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Draw cut marks' }));
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['cutMarks'],
-      value: true,
-    });
-  });
-
-  it('turns both back to their defaults by REMOVING the keys', () => {
-    const controller = draw({ ...REPEAT, breakBefore: 'auto', cutMarks: true });
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Start on a new page' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Draw cut marks' }));
-    expect(vi.mocked(controller.apply).mock.calls.map((call) => call[0])).toEqual([
-      { op: 'removeKey', path: P, keys: ['breakBefore'] },
-      { op: 'removeKey', path: P, keys: ['cutMarks'] },
-    ]);
-  });
-
-  it('withholds each newer control from an engine without its capability', () => {
-    draw(REPEAT, ['repeat']);
-    expect(screen.queryByRole('checkbox', { name: 'Start on a new page' })).toBeNull();
-    expect(screen.queryByRole('checkbox', { name: 'Draw cut marks' })).toBeNull();
-    // The grid itself parses on any engine with `repeat`, so it stays.
-    expect(field('Columns')).toBeTruthy();
-  });
-
-  it('offers each one when the engine carries its key', () => {
-    draw(REPEAT, ['repeat', 'repeat.breakBefore']);
-    expect(screen.getByRole('checkbox', { name: 'Start on a new page' })).toBeTruthy();
-    expect(screen.queryByRole('checkbox', { name: 'Draw cut marks' })).toBeNull();
   });
 });
 

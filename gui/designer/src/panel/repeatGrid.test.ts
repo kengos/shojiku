@@ -4,15 +4,12 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  cutMarksOp,
   fillOrderOp,
   gridCountOp,
   gridCountStepOp,
   gridGapOp,
   gridGapStepOp,
-  newPageOp,
   readRepeatGrid,
-  relativeGapOp,
 } from './repeatGrid';
 
 const P = 'sections.body.items[0]';
@@ -23,8 +20,6 @@ describe('readRepeatGrid', () => {
     const view = readRepeatGrid(
       at({
         type: 'repeat',
-        breakBefore: 'auto',
-        cutMarks: true,
         grid: { columns: 3, rows: 4, direction: 'column', gap: 6, columnGap: '5mm', rowGap: 12 },
       }),
       P,
@@ -36,8 +31,6 @@ describe('readRepeatGrid', () => {
       rowGap: '12',
       gap: '6',
       direction: 'column',
-      startsOnNewPage: false,
-      cutMarks: true,
     });
   });
 
@@ -49,21 +42,12 @@ describe('readRepeatGrid', () => {
       rowGap: '',
       gap: '',
       direction: 'row',
-      startsOnNewPage: true,
-      cutMarks: false,
     });
   });
 
   it('degrades hostile shapes to the defaults, never echoing garbage as a choice', () => {
     const defaults = readRepeatGrid(at(undefined), P);
-    const hostile = readRepeatGrid(
-      at({
-        grid: ['columns', 3],
-        breakBefore: { page: true },
-        cutMarks: 'true',
-      }),
-      P,
-    );
+    const hostile = readRepeatGrid(at({ grid: ['columns', 3] }), P);
     expect(hostile).toEqual(defaults);
     expect(readRepeatGrid(at({ grid: 'wide' }), P)).toEqual(defaults);
     expect(readRepeatGrid(at({ grid: { direction: 'diagonal', columns: { n: 2 } } }), P)).toEqual(
@@ -196,12 +180,6 @@ describe('the other grid ops', () => {
     expect(gridGapOp(P, 'rowGap', '1000000')).not.toBeNull();
   });
 
-  it('holds the gap of the cards and of the flowing region to a ceiling of its own', () => {
-    expect(relativeGapOp(P, ['gap'], '10000')).toMatchObject({ value: 10000 });
-    expect(relativeGapOp(P, ['gap'], '10001')).toBeNull();
-    expect(relativeGapOp(P, ['gap'], ' ')).toEqual({ op: 'removeKey', path: P, keys: ['gap'] });
-  });
-
   it('steps a gap in its unit and never below zero', () => {
     expect(gridGapStepOp(P, 'columnGap', '2mm', 1, 1)).toEqual({
       op: 'setScalar',
@@ -230,7 +208,7 @@ describe('the other grid ops', () => {
     expect(gridGapStepOp(P, 'columnGap', '2000000', 1, 1)).toBeNull();
   });
 
-  it('never authors a default: row order, a new page, no cut marks', () => {
+  it('never authors the default order', () => {
     expect(fillOrderOp(P, 'row')).toEqual({
       op: 'removeKey',
       path: P,
@@ -242,19 +220,5 @@ describe('the other grid ops', () => {
       keys: ['grid', 'direction'],
       value: 'column',
     });
-    expect(newPageOp(P, true)).toEqual({ op: 'removeKey', path: P, keys: ['breakBefore'] });
-    expect(newPageOp(P, false)).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['breakBefore'],
-      value: 'auto',
-    });
-    expect(cutMarksOp(P, true)).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['cutMarks'],
-      value: true,
-    });
-    expect(cutMarksOp(P, false)).toEqual({ op: 'removeKey', path: P, keys: ['cutMarks'] });
   });
 });

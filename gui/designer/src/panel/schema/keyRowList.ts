@@ -15,7 +15,7 @@ import { COMPOSITES } from './composites';
 import { type FieldValues, partValues } from './fieldEdit';
 import { type OfferedField, offeredFields } from './fieldOffer';
 import { ownEditorKeys, sectionKeys, wideRow } from './keyPlaces';
-import { helpOf } from './keyWords';
+import { emptyWord, helpOf } from './keyWords';
 import type { SchemaContext } from './widgetTypes';
 
 /** The object the rows edit: `base` are the keys from the node at `path` down to
@@ -79,6 +79,7 @@ export function keyRowList(
       capabilities,
       help: (key) => helpOf(t, shape, key),
       wide: (key) => wideRow(shape, key),
+      emptyWord: (key) => emptyWord(t, shape, key),
     },
   };
 }

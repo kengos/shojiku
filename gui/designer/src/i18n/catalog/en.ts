@@ -402,8 +402,10 @@ export const en: LanguageCatalog = {
     'help.errorCorrection.body':
       'How much of the printed code can be dirty, torn or covered and still scan (the % beside each level). A higher level can need more modules (the black and white squares) for the same content, so each one is smaller; in a small box they can drop under 1pt, which warns that the code may not scan (it is still drawn). The level is a minimum: depending on the content, the code may already be drawn at a higher level, so the canvas can stay the same.',
     'help.rubySize.title': 'The reading printed beside a kanji',
-    'help.rubySize.body':
-      'How large the furigana is. Left unset, the engine draws it at 0.4 of the cell.',
+    'help.rubySize.text':
+      'How large the reading is printed. Auto is half the size of the text. A percentage is a share of the width of the area around the item, not of the size of the text.',
+    'help.rubySize.charGrid':
+      'How large the reading is printed. Auto is 0.4 of a cell. A percentage is a share of the width of the area around the item, not of the cell. It does something only while “Ruby notation” on the Content tab is set.',
     'help.kinsoku.title': 'Characters that may not open a line',
     'help.kinsoku.body':
       'Keeps a line from starting with 。 or 」 by pulling the character back onto the line before it. School standard is what Japanese schoolbooks use; None fills the cells in order and lets punctuation land anywhere.',
@@ -1236,8 +1238,14 @@ export const en: LanguageCatalog = {
     'panel.repeat.direction': 'Fill order',
     'panel.repeat.direction.row': 'Fill across',
     'panel.repeat.direction.column': 'Fill down',
-    'panel.repeat.newPage': 'Start on a new page',
-    'panel.repeat.cutMarks': 'Draw cut marks',
+    'panel.field.breakBefore': 'Where the grid starts',
+    'panel.repeat.breakBefore.page': 'On a new page',
+    'panel.repeat.breakBefore.auto': 'Right after the content above',
+    'panel.repeat.breakBeforeHint':
+      '“Right after the content above” works only where a whole row of the grid fits in the rest of the page. Otherwise the grid starts on a new page. A grid of one row is as tall as the page area, so with anything above it, it always does.',
+    'panel.field.cutMarks': 'Cut marks',
+    'panel.repeat.cutMarksHint':
+      'Short lines around the grid that show where to cut the printed sheet.',
     'panel.repeat.hint':
       'One cell per data row, columns × rows to a page ({max} at most). What a cell shows is the items listed under this grid in Structure.',
     'panel.charGrid.charsPerLine': 'Cells per line',
@@ -1246,9 +1254,6 @@ export const en: LanguageCatalog = {
     'panel.charGrid.lineGap': 'Line gap',
     'panel.charGrid.charGap': 'Cell gap',
     'panel.charGrid.cellSizeAuto': 'auto',
-    'panel.charGrid.writingMode': 'Writing direction',
-    'panel.charGrid.mode.horizontal_tb': 'Horizontal',
-    'panel.charGrid.mode.vertical_rl': 'Vertical',
     'panel.charGrid.hint':
       'While a cell size is set, the drawn size comes from the cells, not from the width above. Clear the cell size and the cells are derived from this item\u2019s width instead.',
     'panel.charGrid.rulingWidth': 'Ruling width',
@@ -1258,11 +1263,7 @@ export const en: LanguageCatalog = {
     'panel.charGrid.rulingThick': 'thick',
     'panel.charGrid.rulingOffHint': 'Unset draws a 0.5pt ruling; 0 draws none.',
     'panel.charGrid.rulingFromStyle': 'From the named style “{name}”',
-    'panel.charGrid.rubySize': 'Ruby size',
-    'panel.charGrid.rubySizeAuto': 'auto',
-    'panel.charGrid.rubyDefault': '0.4 × the cell',
-    'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': 'Line-break rules',
+    'panel.field.kinsoku': 'Line-break rules',
     'panel.charGrid.kinsoku.school': 'School standard',
     'panel.charGrid.kinsoku.none': 'None',
     'panel.spans.heading': 'Text fragments',
@@ -1291,7 +1292,6 @@ export const en: LanguageCatalog = {
     'panel.ruby.title': 'Ruby (furigana)',
     'panel.ruby.spacing':
       'Readings sit in the space between lines, and lines do not move apart for them. If they touch the neighbouring line, increase “{lineHeight}”. The first line’s readings stick out of the box (above it in horizontal text, to its right in vertical text); to keep them inside, add “{padding}”.',
-    'panel.ruby.unreadable': 'Unreadable value',
     'panel.ruby.unreadableList': 'The readings in this file cannot be read.',
     'panel.ruby.unreadableEntry': 'Unreadable entry',
     'panel.ruby.clear': 'Remove all readings',
@@ -1306,10 +1306,8 @@ export const en: LanguageCatalog = {
     'panel.ruby.full': 'This text can have up to {max} readings.',
     'panel.ruby.tooLong':
       'Not applied: base text and reading can each be at most {max} characters.',
-    'panel.ruby.size': 'Ruby size',
+    'panel.field.rubySize': 'Ruby size',
     'panel.ruby.sizeAuto': 'auto',
-    'panel.ruby.sizeDefault': 'half the text size',
-    'panel.ruby.sizeRefused': 'Enter a size such as 6pt or 2mm. A percentage cannot be used here.',
     'panel.textMark.title': 'Circle',
     'panel.textMark.state': 'Draw a circle',
     'panel.textMark.state.none': 'Never',
@@ -1323,9 +1321,10 @@ export const en: LanguageCatalog = {
     'panel.textMark.styleNames': 'Circle styles',
     'panel.textMark.unreadable': 'The circle settings for this text cannot be read.',
     'panel.textMark.clear': 'Remove the circle',
-    'panel.charGrid.markup': 'Read ruby notation in the content',
-    'panel.charGrid.markupSafety':
-      'While this is off, 《》 and ［＃…］ print as the characters they are. Turning it on makes those marks meaningful in bound data too.',
+    'panel.field.markup': 'Ruby notation',
+    'panel.charGrid.markup.aozora': 'Read Aozora Bunko marks',
+    'panel.charGrid.markupHint':
+      'While this is not set, 《》 and ［＃…］ print as the characters they are. Once it is, those marks are read as notation in the data that is filled in too.',
     'stepper.relativeUnit': 'Values in percent or em cannot be stepped. Type the value instead.',
     'stepper.unitHint': 'mm, cm, in too',
     'panel.box.h': 'Height',

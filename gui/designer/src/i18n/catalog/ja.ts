@@ -422,7 +422,10 @@ export const ja: LanguageCatalog = {
     'help.errorCorrection.body':
       '印刷したコードのどのくらいまでが汚れ・欠け・隠れても読み取れるかの目安です（各レベルの %）。レベルを上げると、同じ内容でもモジュール（白黒の四角）が増えて、一つずつが小さくなることがあります。小さな枠では 1pt を下回り、読み取れないおそれがあるという警告が出ます（コードは描かれます）。選んだレベルは下限です。内容によっては、すでに上のレベルで描かれていて、キャンバスが変わらないことがあります。',
     'help.rubySize.title': '漢字に添えるふりがな',
-    'help.rubySize.body': 'ルビの文字サイズです。未指定ならマスの 0.4 倍で描きます。',
+    'help.rubySize.text':
+      'ルビの文字の大きさです。自動は文字サイズの半分です。% は、文字サイズではなく、この項目が置かれている枠の幅に対する割合です。',
+    'help.rubySize.charGrid':
+      'ルビの文字の大きさです。自動はマスの 0.4 倍です。% は、マスではなく、この項目が置かれている枠の幅に対する割合です。「内容」タブの「ルビ記法」を設定しているときだけ働きます。',
     'help.kinsoku.title': '行頭に置けない文字',
     'help.kinsoku.body':
       '句読点や閉じ括弧が行頭に来ないよう、前の行に押し込む処理です。学校標準は教科書と同じ扱い、なしを選ぶと文字はマスの順に並ぶだけになります。',
@@ -1253,8 +1256,13 @@ export const ja: LanguageCatalog = {
     'panel.repeat.direction': '並べる順',
     'panel.repeat.direction.row': '横に並べる',
     'panel.repeat.direction.column': '縦に並べる',
-    'panel.repeat.newPage': '新しいページから始める',
-    'panel.repeat.cutMarks': 'トンボ（裁断の目印）を付ける',
+    'panel.field.breakBefore': 'グリッドの開始位置',
+    'panel.repeat.breakBefore.page': '新しいページから',
+    'panel.repeat.breakBefore.auto': '上の内容のすぐ下から',
+    'panel.repeat.breakBeforeHint':
+      '「上の内容のすぐ下から」は、ページの残りにグリッドの1行が丸ごと入るときだけ働きます。入らなければ新しいページから始まります。1行だけのグリッドは本文の領域と同じ高さなので、上に内容があれば必ず新しいページからになります。',
+    'panel.field.cutMarks': 'トンボ',
+    'panel.repeat.cutMarksHint': '印刷した紙を裁断する位置を示す、グリッドの外側の短い線です。',
     'panel.repeat.hint':
       'データ1行につき1マス、1ページに列数 × 行数まで（最大{max}）並びます。マスに表示されるのは、構成でこのグリッドの下に並ぶ項目です。',
     'panel.charGrid.charsPerLine': '1行の字数',
@@ -1263,9 +1271,6 @@ export const ja: LanguageCatalog = {
     'panel.charGrid.lineGap': '行間',
     'panel.charGrid.charGap': '字間',
     'panel.charGrid.cellSizeAuto': '自動',
-    'panel.charGrid.writingMode': '書字方向',
-    'panel.charGrid.mode.horizontal_tb': '横書き',
-    'panel.charGrid.mode.vertical_rl': '縦書き',
     'panel.charGrid.hint':
       'マスの大きさが指定されている間は、描かれる大きさは上の幅ではなくマスで決まります。マスの大きさを空にすると、逆にこの項目の幅からマスが計算されます。',
     'panel.charGrid.rulingWidth': '罫線の太さ',
@@ -1275,11 +1280,7 @@ export const ja: LanguageCatalog = {
     'panel.charGrid.rulingThick': '太罫',
     'panel.charGrid.rulingOffHint': '未指定は 0.5pt、0 で罫線を引きません。',
     'panel.charGrid.rulingFromStyle': '名前付きスタイル「{name}」から',
-    'panel.charGrid.rubySize': 'ルビの大きさ',
-    'panel.charGrid.rubySizeAuto': '自動',
-    'panel.charGrid.rubyDefault': 'マスの 0.4 倍',
-    'panel.charGrid.rubySample': 'かんじ',
-    'panel.charGrid.kinsoku': '禁則処理',
+    'panel.field.kinsoku': '禁則処理',
     'panel.charGrid.kinsoku.school': '学校標準',
     'panel.charGrid.kinsoku.none': 'なし',
     'panel.spans.heading': '文字の断片',
@@ -1308,7 +1309,6 @@ export const ja: LanguageCatalog = {
     'panel.ruby.title': 'ルビ（ふりがな）',
     'panel.ruby.spacing':
       'ルビは行と行のあいだに描かれ、そのために行の間隔は広がりません。隣の行に重なるときは「{lineHeight}」を大きくしてください。1行目のルビは枠の外（横書きは上、縦書きは右）にはみ出すので、収めるには「{padding}」を空けてください。',
-    'panel.ruby.unreadable': '読み取れない値',
     'panel.ruby.unreadableList': 'ルビの設定を読み取れません。',
     'panel.ruby.unreadableEntry': '読み取れないルビ',
     'panel.ruby.clear': 'ルビをすべて削除',
@@ -1322,10 +1322,8 @@ export const ja: LanguageCatalog = {
     'panel.ruby.add': 'ルビを追加',
     'panel.ruby.full': 'ルビは1つのテキストに {max} 件までです。',
     'panel.ruby.tooLong': '反映していません。対象の文字とルビはそれぞれ {max} 文字までです。',
-    'panel.ruby.size': 'ルビの大きさ',
+    'panel.field.rubySize': 'ルビの大きさ',
     'panel.ruby.sizeAuto': '自動',
-    'panel.ruby.sizeDefault': '文字サイズの半分',
-    'panel.ruby.sizeRefused': '6pt、2mm のように指定してください。% は使えません。',
     'panel.textMark.title': '丸囲み',
     'panel.textMark.state': '丸で囲む',
     'panel.textMark.state.none': '囲まない',
@@ -1339,9 +1337,10 @@ export const ja: LanguageCatalog = {
     'panel.textMark.styleNames': '丸囲みのスタイル',
     'panel.textMark.unreadable': 'この文字の丸囲みの設定を読み取れません。',
     'panel.textMark.clear': '丸囲みを外す',
-    'panel.charGrid.markup': '本文のルビ記法を解釈する',
-    'panel.charGrid.markupSafety':
-      'オフのあいだ《》や［＃…］はそのままの文字として並びます。オンにすると、差し込まれたデータの中の記号も記法として読まれます。',
+    'panel.field.markup': 'ルビ記法',
+    'panel.charGrid.markup.aozora': '青空文庫の記法を読み取る',
+    'panel.charGrid.markupHint':
+      '未設定のあいだ《》や［＃…］はそのままの文字として並びます。設定すると、差し込まれたデータの中の記号も記法として読まれます。',
     'stepper.relativeUnit': 'パーセントやemの値は段階調整できません。直接入力してください。',
     'stepper.unitHint': 'mm・cm・in も可',
     'panel.box.h': '高さ',

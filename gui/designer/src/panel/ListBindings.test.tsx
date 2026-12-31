@@ -121,6 +121,12 @@ describe('the two disclosures', () => {
     expect(toggle('More settings')).toBeTruthy();
   });
 
+  it.each(['repeat', 'repeat_flow'])("are a list's: a %s has no declarations to edit", (type) => {
+    render(<Harness text={source().replace('type: list', `type: ${type}`)} />);
+    expect(screen.getByLabelText('Data key')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Merge fields/ })).toBeNull();
+  });
+
   it('follow the engine: no declarations without the capability, gated fields dropped', () => {
     const { unmount } = render(<Harness text={PRICED} capabilities={[]} />);
     expect(screen.queryByRole('button', { name: /Merge fields/ })).toBeNull();

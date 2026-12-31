@@ -20,7 +20,7 @@ AnchorOffset.x                  gap to the item                    del      --  
 AnchorOffset.y                  gap to the item                    del      --       del      -1       4        --       --       --       --       --       --       --       20000    2000000  1        5        -0.5     11       5.06      --
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
-Item.line.from.x                line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    2000000
-Item.line.from.y                line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    2000000
-Item.line.to.x                  line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    2000000
-Item.line.to.y                  line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    2000000
+Item.line.from.x                line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    --
+Item.line.from.y                line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    --
+Item.line.to.x                  line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    --
+Item.line.to.y                  line end                           --       --       0        -1       4        4mm      50%      2em      0em      -2em     -5%      --       20000    --

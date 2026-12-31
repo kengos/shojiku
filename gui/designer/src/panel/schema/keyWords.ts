@@ -10,10 +10,13 @@ import type { RowHelp } from './widgetTypes';
 
 /** What an empty field shows, by `shape.key`, for a key the catalog states no
  * initial value for. */
-const EMPTY: ReadonlyMap<string, (t: Translate) => string> = new Map([
+const EMPTY = new Map<string, (t: Translate) => string>([
   // Square corners. The engine does tell 0 from unset: a radius it ignores is
   // reported only where one is written, a 0 included.
   ['Style.borderRadius', () => '0'],
+  // It follows the size of the text, or of the cell.
+  ['Item.text.rubySize', (t) => t('panel.ruby.sizeAuto')],
+  ['Item.char_grid.rubySize', (t) => t('panel.ruby.sizeAuto')],
 ]);
 
 /** What a field shows while it is empty and has no value to show; `undefined`
@@ -45,6 +48,12 @@ const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string
     { title: 'help.errorCorrection.title', body: 'help.errorCorrection.body' },
   ],
   ['Item.page_number.format', { body: 'panel.pageFormat.hint' }],
+  ['Item.text.rubySize', { title: 'help.rubySize.title', body: 'help.rubySize.text' }],
+  ['Item.char_grid.rubySize', { title: 'help.rubySize.title', body: 'help.rubySize.charGrid' }],
+  ['Item.char_grid.kinsoku', { title: 'help.kinsoku.title', body: 'help.kinsoku.body' }],
+  ['Item.char_grid.markup', { body: 'panel.charGrid.markupHint' }],
+  ['Item.repeat.breakBefore', { body: 'panel.repeat.breakBeforeHint' }],
+  ['Item.repeat.cutMarks', { body: 'panel.repeat.cutMarksHint' }],
 ]);
 
 /** The `?` of the row of `key` of `shape`; `undefined` for a row without one. */
@@ -67,6 +76,9 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
   ['LineStyle.style', 'border.style'],
   ['Item.table.emptyBehavior', 'panel.tableSettings.empty'],
+  ['Item.repeat.breakBefore', 'panel.repeat.breakBefore'],
+  ['Item.char_grid.kinsoku', 'panel.charGrid.kinsoku'],
+  ['Item.char_grid.markup', 'panel.charGrid.markup'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

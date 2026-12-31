@@ -14,15 +14,15 @@ import { readBorder } from './borderModel';
 import { presetOps } from './borderOps';
 import type { Pen } from './borderTypes';
 import { carriedCellFrame } from './carriedCellFrame';
-import { readCharGrid, writingModeOp } from './charGrid';
-import { kinsokuOp, readCharGridInk, rulingWidthOp } from './charGridInk';
+import { rulingWidthOp } from './charGridInk';
+import { charGridVertical } from './charGridText';
 import { capped } from './engineBounds';
 import { containerLayoutFor } from './layoutModel';
 import { readMarginView } from './marginModel';
 import { PropertyPanel } from './PropertyPanel';
 import { readPageView } from './pageSetupModel';
 import { orientationOp } from './pageSetupOps';
-import { cutMarksOp, fillOrderOp, gridCountOp, newPageOp, readRepeatGrid } from './repeatGrid';
+import { fillOrderOp, gridCountOp, readRepeatGrid } from './repeatGrid';
 import { rowsSummary } from './tableContentSummaries';
 import { readTableSettings } from './tableSettingsModel';
 import { rowModeOps } from './tableSettingsOps';
@@ -89,7 +89,6 @@ const text = () => screen.getByRole('status').textContent;
 
 const TABLE = '{ type: table, data: { key: rows }, columns: [{ label: A }] }';
 const REPEAT = '{ type: repeat, data: { key: rows }, grid: {}, items: [] }';
-const CARDS = '{ type: repeat_flow, data: { key: rows }, items: [] }';
 const ROW = '{ type: container, box: { direction: row }, items: [] }';
 const GRID =
   '{ type: container, box: { type: grid, columns: 9 }, items: [{ type: text, text: a }] }';
@@ -102,7 +101,6 @@ describe('a field left empty, at another engine value', () => {
     ['RowSpec.minHeight', 'Minimum height', '', TABLE, 'minHeight: 8'],
     ['GridSpec.columns', 'Columns', 'Layout', REPEAT, 'columns: 8'],
     ['GridSpec.rows', 'Rows', 'Layout', REPEAT, 'rows: 8'],
-    ['Item.repeat_flow.gap', 'Space between cards', '', CARDS, 'gap: 8'],
     ['OptBox.gap', 'Spacing', 'Layout', ROW, 'gap: 8'],
     ['OptBox.gap', 'Column spacing', 'Layout', GRID, 'columnGap: 8'],
     ['OptBox.padding', 'Padding (all sides)', 'Layout', TEXT, 'padding: 8'],
@@ -246,22 +244,6 @@ describe('a repeat’s sheet, at other engine values', () => {
     expect(fillOrderOp(P, 'row')).toEqual(set('row', 'grid', 'direction'));
   });
 
-  it('starts where the engine starts it', () => {
-    release.initial = { 'Item.repeat.breakBefore': 'auto' };
-    expect(readRepeatGrid(at({}), P).startsOnNewPage).toBe(false);
-    expect(readRepeatGrid(at({ breakBefore: 'page' }), P).startsOnNewPage).toBe(true);
-    expect(newPageOp(P, false)).toEqual(remove('breakBefore'));
-    expect(newPageOp(P, true)).toEqual(set('page', 'breakBefore'));
-  });
-
-  it('draws cut marks as the engine does', () => {
-    release.initial = { 'Item.repeat.cutMarks': true };
-    expect(readRepeatGrid(at({}), P).cutMarks).toBe(true);
-    expect(readRepeatGrid(at({ cutMarks: false }), P).cutMarks).toBe(false);
-    expect(cutMarksOp(P, true)).toEqual(remove('cutMarks'));
-    expect(cutMarksOp(P, false)).toEqual(set(false, 'cutMarks'));
-  });
-
   it('counts an unset axis at the engine’s own when it holds the sheet to 64 cells', () => {
     release.initial = { 'GridSpec.rows': 8 };
     expect(gridCountOp(P, 'columns', '8', '')).toEqual(set(8, 'grid', 'columns'));
@@ -280,17 +262,10 @@ describe('a choice left unset, at another engine value', () => {
     expect(bandRepeatOp(P, '', 'every_page')).toEqual(set('every_page', 'repeat'));
   });
 
-  it('is a manuscript grid’s direction and line-break rules, removed when picked', () => {
-    release.initial = {
-      'Item.char_grid.writingMode': 'vertical_rl',
-      'Item.char_grid.kinsoku': 'none',
-    };
-    expect(readCharGrid(at({}), P).writingMode).toBe('vertical_rl');
-    expect(writingModeOp(P, 'vertical_rl')).toEqual(remove('writingMode'));
-    expect(writingModeOp(P, 'horizontal_tb')).toEqual(set('horizontal_tb', 'writingMode'));
-    expect(readCharGridInk(at({}), P).kinsoku).toBe('none');
-    expect(kinsokuOp(P, 'none')).toEqual(remove('kinsoku'));
-    expect(kinsokuOp(P, 'school')).toEqual(set('school', 'kinsoku'));
+  it('is whether the lines of a manuscript grid run vertically', () => {
+    release.initial = { 'Item.char_grid.writingMode': 'vertical_rl' };
+    expect(charGridVertical(at({}), P)).toBe(true);
+    expect(charGridVertical(at({ writingMode: 'horizontal_tb' }), P)).toBe(false);
   });
 
   it('is how a container aligns and distributes its children', () => {

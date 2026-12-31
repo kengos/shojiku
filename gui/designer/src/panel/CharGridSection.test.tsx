@@ -88,8 +88,8 @@ describe('CharGridSection', () => {
     // Lengths keep the unit they were authored in.
     expect((screen.getByLabelText('Cell size') as HTMLInputElement).value).toBe('9mm');
     expect((screen.getByLabelText('Line gap') as HTMLInputElement).value).toBe('4.5mm');
-    expect((screen.getByRole('radio', { name: 'Vertical' }) as HTMLInputElement).checked).toBe(
-      true,
+    expect((screen.getByLabelText('Writing direction') as HTMLSelectElement).value).toBe(
+      'vertical_rl',
     );
   });
 
@@ -219,17 +219,6 @@ describe('CharGridSection', () => {
       path: P,
       keys: ['grid', 'charGap'],
       value: 5,
-    });
-  });
-
-  it('never authors the engine-default writing mode', () => {
-    const controller = draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('radio', { name: 'Horizontal' }));
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'removeKey',
-      path: P,
-      keys: ['writingMode'],
     });
   });
 });
@@ -407,17 +396,14 @@ describe('CharGridSection refusal snap-back', () => {
   });
 });
 
-// The INK controls (`CharGridInkFields`), driven through the same real panel. They
-// are the item's whole reason for existing: a genkoyoshi preset authors a ruling, a
-// ruby size and a markup mode, and until now none of them had a control at all.
-describe('CharGridSection — the ruling, ruby and kinsoku controls', () => {
-  const RULING = { ...GRID, style: { borderWidth: 1, borderColor: '#b91c1c' }, rubySize: 6 };
+// The INK controls (`CharGridInkFields`), driven through the same real panel.
+describe('CharGridSection — the ruling controls', () => {
+  const RULING = { ...GRID, style: { borderWidth: 1, borderColor: '#b91c1c' } };
 
   it('seeds every ink control from the document', () => {
     draw(RULING);
     openLayout();
     expect((screen.getByLabelText('Ruling width') as HTMLInputElement).value).toBe('1');
-    expect((screen.getByLabelText('Ruby size') as HTMLInputElement).value).toBe('6');
     expect(screen.getByRole('button', { name: 'Ruling color' })).not.toBeNull();
   });
 
@@ -497,22 +483,6 @@ describe('CharGridSection — the ruling, ruby and kinsoku controls', () => {
     });
   });
 
-  it('gives the width and the ruby rows DIFFERENT notes for their unset value', () => {
-    // Both rows remove their key, but they mean different values — an unset
-    // ruling is 0.5pt and an unset ruby size is 0.4 of the cell. One string
-    // served both and read as 「自動 既定」 on the ruby row, saying nothing about
-    // what the default is. Pinned so the reuse cannot come back.
-    draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('button', { name: /Choose a value for Ruling width/ }));
-    const widthNote = screen.getByRole('menuitem', { name: /^0\.5/ }).textContent ?? '';
-    fireEvent.click(screen.getByRole('button', { name: /Choose a value for Ruby size/ }));
-    const rubyNote = screen.getByRole('menuitem', { name: /^auto/ }).textContent ?? '';
-    expect(widthNote).toContain('leave unset');
-    expect(rubyNote).toContain('0.4 × the cell');
-    expect(widthNote).not.toBe(rubyNote);
-  });
-
   it('names the style a ruling width came from, when the item does not author it', () => {
     // The engine's `authored()` looks at `styleNames` before the item's own style,
     // so a width can be in effect that this item never wrote. Saying so is the
@@ -536,32 +506,6 @@ describe('CharGridSection — the ruling, ruby and kinsoku controls', () => {
     // and would pass even if the origin line had disappeared.
     expect(screen.getByText('From the named style “genkou”')).not.toBeNull();
     expect(screen.queryByText(/0 draws none/)).toBeNull();
-  });
-
-  it('authors a ruby size picked from the menu', () => {
-    const controller = draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('button', { name: /Choose a value for Ruby size/ }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /^6/ }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['rubySize'],
-      value: 6,
-    });
-  });
-
-  it('authors a kinsoku change, and never authors the default', () => {
-    const controller = draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('button', { name: 'Line-break rules' }));
-    fireEvent.click(screen.getByRole('option', { name: 'None' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['kinsoku'],
-      value: 'none',
-    });
   });
 
   it('authors a ruling colour picked from the shared palette', () => {
@@ -676,16 +620,6 @@ describe('CharGridSection — the ink ops over a real document', () => {
     fireEvent.blur(screen.getByLabelText('Ruling width'), { target: { value: '' } });
     expect(doc()).not.toContain('borderWidth: 2');
     expect(doc()).not.toContain('borderWidth: 0.5');
-  });
-
-  it('authors a ruby size and a kinsoku change on the item, not inside its style', () => {
-    render(<LiveInkHarness />);
-    openLayout();
-    fireEvent.blur(screen.getByLabelText('Ruby size'), { target: { value: '6' } });
-    expect(doc()).toContain('rubySize: 6');
-    fireEvent.click(screen.getByRole('button', { name: 'Line-break rules' }));
-    fireEvent.click(screen.getByRole('option', { name: 'None' }));
-    expect(doc()).toContain('kinsoku: none');
   });
 
   it('reads an own per-side map as the engine does, and does NOT fall through to the style', () => {
@@ -891,151 +825,6 @@ describe('CharGridSection origin honesty', () => {
     expect(within(ink).queryByText(/From the named style/)).toBeNull();
     expect(within(ink).queryByText(/inherited/i)).toBeNull();
     expect(within(ink).queryByText(/default/i)).toBeNull();
-  });
-});
-
-// M13 — the ruby/markup switch, on the CONTENT tab because it decides what the
-// content MEANS. Double-gated: the type carries the key, and an engine without the
-// grammar rejects the value.
-describe('char_grid markup toggle', () => {
-  const openContent = () => fireEvent.click(screen.getByRole('tab', { name: 'Content' }));
-  const LABEL = 'Read ruby notation in the content';
-
-  it('is offered on the content tab, off for a document that does not author it', () => {
-    draw(GRID, ['char_grid', 'char_grid.markup.aozora']);
-    openContent();
-    expect((screen.getByRole('checkbox', { name: LABEL }) as HTMLInputElement).checked).toBe(false);
-  });
-
-  it('is ON for the genkoyoshi shape — the preset that authors it', () => {
-    draw({ ...GRID, markup: 'aozora' }, ['char_grid', 'char_grid.markup.aozora']);
-    openContent();
-    expect((screen.getByRole('checkbox', { name: LABEL }) as HTMLInputElement).checked).toBe(true);
-  });
-
-  it('says what turning it on does to bound data', () => {
-    // The engine's posture is that user data is never interpreted by default. The
-    // one control that opts out of that says what it is opting out of.
-    draw(GRID, ['char_grid', 'char_grid.markup.aozora']);
-    openContent();
-    expect(screen.getByText(/makes those marks meaningful in bound data/)).not.toBeNull();
-  });
-
-  it('puts the safety sentence BELOW the toggle, not above it', () => {
-    // The clause M13 actually carries. A sentence rendered above the control it
-    // qualifies is read before the reader knows what it is about, and every
-    // other assertion in this block passes either way.
-    draw(GRID, ['char_grid', 'char_grid.markup.aozora']);
-    openContent();
-    const box = screen.getByRole('checkbox', { name: LABEL });
-    const label = box.closest('label') as HTMLElement;
-    const block = box.closest('div') as HTMLElement;
-    const copy = screen.getByText(/makes those marks meaningful in bound data/);
-    expect(block.contains(copy)).toBe(true);
-    // FOLLOWING, not merely "present": the sentence qualifies the control, and
-    // a reader who meets it first does not yet know what it is about.
-    expect(label.compareDocumentPosition(copy) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('authors the one legal value when switched on', () => {
-    const controller = draw(GRID, ['char_grid', 'char_grid.markup.aozora']);
-    openContent();
-    fireEvent.click(screen.getByRole('checkbox', { name: LABEL }));
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['markup'],
-      value: 'aozora',
-    });
-  });
-
-  it('REMOVES the key when switched off, never authoring a third value', () => {
-    const controller = draw({ ...GRID, markup: 'aozora' }, [
-      'char_grid',
-      'char_grid.markup.aozora',
-    ]);
-    openContent();
-    fireEvent.click(screen.getByRole('checkbox', { name: LABEL }));
-    expect(controller.apply).toHaveBeenCalledExactlyOnceWith({
-      op: 'removeKey',
-      path: P,
-      keys: ['markup'],
-    });
-  });
-
-  it('is ABSENT against an engine without the aozora grammar', () => {
-    // Present with the base capability but not the markup one — the on/off pair
-    // that proves the gate is the markup key and not the section's.
-    draw(GRID, ['char_grid']);
-    openContent();
-    expect(screen.queryByRole('checkbox', { name: LABEL })).toBeNull();
-  });
-
-  it('is ABSENT on a type that has no such key', () => {
-    draw({ type: 'text', text: 'hi' }, ['char_grid', 'char_grid.markup.aozora']);
-    fireEvent.click(screen.getByRole('tab', { name: 'Content' }));
-    expect(screen.queryByRole('checkbox', { name: LABEL })).toBeNull();
-  });
-});
-
-// The markup switch over a REAL document. A mock records the op and says nothing
-// about the bytes; `markup` is a serde enum with one variant, so the shape of what
-// is written is the thing that can break.
-const LIVE_MARKUP = `sections:
-  body:
-    type: flow
-    items:
-      - type: char_grid
-        data: { key: manuscript }
-        grid: { charsPerLine: 20, lines: 10 }
-        rubySize: 6
-`;
-
-function MarkupHarness() {
-  const editor = useEditor(LIVE_MARKUP);
-  return (
-    <I18nProvider locale="en">
-      <PropertyPanel
-        controller={editor}
-        path={P}
-        capabilities={['char_grid', 'char_grid.markup.aozora']}
-      />
-      <pre data-testid="doc">{editor.text}</pre>
-    </I18nProvider>
-  );
-}
-
-describe('char_grid markup over a live document', () => {
-  const LABEL = 'Read ruby notation in the content';
-  const toggle = () => screen.getByRole('checkbox', { name: LABEL }) as HTMLInputElement;
-
-  it('writes the bare enum spelling, not a quoted string or a map', () => {
-    render(<MarkupHarness />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Content' }));
-    fireEvent.click(toggle());
-    expect(screen.getByTestId('doc').textContent).toContain('markup: aozora');
-  });
-
-  it('round-trips to the SAME bytes when switched off and on again', () => {
-    // A non-event: two edits that cancel must leave the file byte-identical, or the
-    // author who changed their mind has a diff to explain. Nothing about coverage
-    // can see this — neither direction leaves a line uncovered.
-    render(<MarkupHarness />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Content' }));
-    const before = screen.getByTestId('doc').textContent ?? '';
-    fireEvent.click(toggle());
-    fireEvent.click(toggle());
-    expect(screen.getByTestId('doc').textContent).toBe(before);
-  });
-
-  it('leaves the item’s other keys byte-exact', () => {
-    render(<MarkupHarness />);
-    fireEvent.click(screen.getByRole('tab', { name: 'Content' }));
-    fireEvent.click(toggle());
-    const doc = screen.getByTestId('doc').textContent ?? '';
-    expect(doc).toContain('grid: { charsPerLine: 20, lines: 10 }');
-    expect(doc).toContain('rubySize: 6');
-    expect(doc).toContain('data: { key: manuscript }');
   });
 });
 

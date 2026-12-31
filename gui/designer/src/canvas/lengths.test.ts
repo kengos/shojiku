@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { unitToPt } from '../panel/pageSizes';
 import {
   formatLength,
+  isNegativeLength,
   isRelativeLength,
   plainNumeral,
   ptLength,
@@ -28,6 +29,17 @@ describe('relative lengths', () => {
     expect(isRelativeLength('2em')).toBe(true);
     expect(isRelativeLength('auto')).toBe(false);
     expect(isRelativeLength(`${'9'.repeat(40)}%`)).toBe(false);
+  });
+});
+
+describe('isNegativeLength', () => {
+  it('goes by the sign of an absolute and of a relative length', () => {
+    for (const below of ['-4', '-2mm', ' -5% ', '-1.5em']) {
+      expect(isNegativeLength(below), below).toBe(true);
+    }
+    for (const other of ['0', '-0', '0mm', '4', '5%', '', '-', '-abc', '-12px']) {
+      expect(isNegativeLength(other), other).toBe(false);
+    }
   });
 });
 

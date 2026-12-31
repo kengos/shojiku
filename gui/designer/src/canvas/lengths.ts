@@ -98,6 +98,12 @@ export function readLength(value: unknown): AuthoredLength | null {
   return unit === null ? { pt: numeral, unit: null } : { pt: unitToPt(numeral, unit), unit };
 }
 
+/** Whether a typed value is a length below 0, a relative one included. */
+export function isNegativeLength(value: string): boolean {
+  const length = readLength(value);
+  return length === null ? isRelativeLength(value) && value.trim().startsWith('-') : length.pt < 0;
+}
+
 /** Format a pt value in the authored form: a rounded plain number when
  * `unit` is null, else a `"<numeral><unit>"` string at the unit's fixed
  * precision (trailing zeros trimmed, `-0` normalized). `null` when the numeral,
