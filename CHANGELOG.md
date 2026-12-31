@@ -860,6 +860,30 @@ platform binaries.
   since the engine holds that row to the minimum as well. While the rows are
   fixed, the minimum is shown under their height, and × removes it. A row
   height written as `~` reads as auto, as the engine draws it.
+- **The settings of a repeat grid, of cards, of manuscript paper and of ruby in
+  the Designer are one row each,** and × removes the setting: where a grid starts
+  and its cut marks, the space between cards, the writing direction, the ruby
+  notation and the line-break rules of manuscript paper, and the ruby size of
+  both manuscript paper and a text. The tick box "Start on a new page", the one
+  for the ruby notation and the two buttons for the writing direction are lists
+  now. Picking the engine's own choice writes it, where it used to remove the
+  setting. A value the engine cannot read is shown: a word in one of the lists
+  as it is written, any other with a note that it can't be changed there. A
+  setting the connected engine does not have shows its value, and × removes it.
+  The `?` of where a grid starts says when it starts on a new page although it is
+  set to follow the content above: whenever a whole row of it does not fit there.
+- **The ruby size in the Designer has ▲▼ buttons, which move it by 0.5,** in
+  place of the list of sizes. While it is empty it reads "auto" and the buttons
+  are off, since it then follows the size of the text or of the cell. A ruby size
+  of a text can be a percentage, which the engine measures against the width of
+  the frame around the text.
+- **A negative space between cards is refused in the Designer** and the field
+  goes back to its last value; it used to be written as 0. The ▲▼ buttons keep
+  the decimals you typed, and one of 0.5 no longer steps down to 0 (type it). A
+  space over 10,000 pt can be typed.
+- **The end of a line in the Designer takes only a position the engine can
+  draw,** up to 1,000,000 pt on either side. A larger number used to be written
+  to the file.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

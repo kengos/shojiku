@@ -195,8 +195,7 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
 
 - `panel/repeatGrid.ts` — the pure read/write model. `readRepeatGrid` (hostile
   shapes and a throwing read degrade to the engine defaults; an unknown
-  `direction` is not echoed as selected; `breakBefore` other than `auto` reads
-  as "starts on a new page", non-`true` `cutMarks` as off). Counts are OPTIONAL
+  `direction` is not echoed as selected). Counts are OPTIONAL
   on the wire (default 1), so unlike `charGrid`'s an emptied count CLEARS its
   key; `gridCountOp`/`gridCountStepOp` refuse a non-integer or a value
   outside `countRange` (the key's range, and no more than leave the sheet at
@@ -205,17 +204,17 @@ A `repeat` has no `box:`, so its placement tab carries its SHEET instead
   from the end of `countRange` where the value is past it.
   `gridGapOp`/`gridGapStepOp` (per-axis; unit-kept, empty clears; a `%` gap is
   legal on this wire, a negative authors 0, anything else goes through
-  `keyLengthOp`, and ▼ lands on 0 and stops there), `fillOrderOp` /
-  `newPageOp` / `cutMarksOp` never author a default (row order, `page`,
-  `false` all REMOVE the key). The `gap` shorthand is read, not edited: it is
+  `keyLengthOp`, and ▼ lands on 0 and stops there); `fillOrderOp` never authors
+  the default (row order REMOVES the key). The `gap` shorthand is read, not edited: it is
   what an unset axis gap falls back to, and an axis edit wins over it exactly
   as the engine reads it.
 - `panel/RepeatSection.tsx` — the 「grid on each page」 section over
   `ItemPanelProps`: columns/rows (count steppers, placeholder `1`; at the cap
   ▲ alone is disabled; the hint names the cap), column/row gap (length steppers by the canvas grid step, placeholder = the `gap`
-  shorthand or `0`), the fill-order `Segmented`, and two checkboxes gated on
-  their capabilities — "Start on a new page" (`repeat.breakBefore`) and "Draw
-  cut marks" (`repeat.cutMarks`). The grid itself needs only `repeat`.
+  shorthand or `0`), the fill-order `Segmented`, then the rows of the key catalog
+  (`KeyRows`, section `grid`): `breakBefore` and `cutMarks`. After the last of
+  those the focus goes to the section's first control. The grid itself needs only
+  `repeat`.
 
 ## Placement tab — the char_grid grid
 
@@ -228,8 +227,7 @@ the ruling stays here with the grid.
 
 - `panel/charGrid.ts` — the pure read/write model. `readCharGrid` (a
   non-map `grid`, a container where a scalar belongs, or a throwing read
-  all degrade to unset; an unknown `writingMode` is NOT echoed back as
-  selected). `countOp`/`countStepOp` are NOT the shared
+  all degrade to unset). `countOp`/`countStepOp` are NOT the shared
   `numberOp`: `CharGridSpec.chars_per_line`/`.lines` are REQUIRED,
   non-`Option` `usize`, so "empty clears the key" would author a template
   the engine cannot parse — empty, non-integer and outside the key's range in
@@ -238,21 +236,21 @@ the ruling stays here with the grid.
   `gridLengthOp` keeps the optional keys' clear-on-empty (clearing
   `cellSize` is what returns it to the derived size) and writes the rest through
   `keyLengthOp`; `gridLengthStepOp` steps them, not past the range, and from its end where the
-  length is outside it;
-  `writingModeOp`
-  never authors the engine default.
+  length is outside it.
 - `panel/CharGridSection.tsx` — the 「manuscript grid」 section, rendered
   in the PLACEMENT tab under the box fields (that is where an author goes
   to change how big the thing is, and for a char_grid `box.w` is not the
   control that does it). Counts step by one whole cell, never by the
   canvas grid; lengths step by the canvas grid. No field is a bare empty
   box — an unset cell side shows `auto` (derived), an unset gap shows `0`
-  (the wire default). Capability-gated on `char_grid`. The INK half is a
+  (the wire default). Under the lengths and under the ruling stand rows of the key
+  catalog (`KeyRows`, sections `grid`: `writingMode`, and `ink`: `rubySize`,
+  `kinsoku`). Capability-gated on `char_grid`. The INK half is a
   sibling component, not more lines here — see below. Its named-style
   picker used to sit at this section's foot, when the type had no
   decoration tab; it now lives in the decoration tab's Styles section like
   every other type's, so the item has one picker.
-- `panel/charGridInk.ts` — the ruling / ruby / kinsoku model, split from
+- `panel/charGridInk.ts` — the ruling model, split from
   `charGrid.ts` because it reads a different place on the wire: the ruling
   is a STYLE property (`style.borderWidth` / `style.borderColor`) a named
   style can also supply, not part of the item's `grid` map. Written against
@@ -269,14 +267,10 @@ the ruling stays here with the grid.
   and ignores. **Empty CLEARS the width**: an absent key IS the documented
   default, so clearing returns the ruling to it, and without that an
   authored width could never be undone except by retyping `0.5`.
-- `panel/CharGridInkFields.tsx` — those four controls. The width and the
-  ruby size are `NumericComboField`s whose rows carry a SAMPLE (a rule at
-  that width, text at that size) and a NOTE, which is how `0` becomes a
-  labelled "no ruling" choice instead of a magic number an author has to
-  know to type. The width's `''` row and the ruby size's `auto` row carry
-  DIFFERENT notes even though both remove the key — they mean different
-  values (0.5pt vs 0.4 of the cell), and one string for both said 「既定」
-  against 「自動」 with nothing to say what the default was. The ruling
+- `panel/CharGridInkFields.tsx` — the ruling's two controls. The width is a
+  `NumericComboField` whose rows carry a SAMPLE (a rule at that width) and a
+  NOTE, which is how `0` becomes a labelled "no ruling" choice instead of a magic
+  number an author has to know to type. The ruling
   colour is the shared `ColorSwatchPicker` plus `ui/SwatchValueLabel`,
   which is what says WHICH colour is set while the popover is closed.
   The CHARACTERS' ink (`style.color`, a different property from the ruling
@@ -337,9 +331,9 @@ read side, never the reverse.
   `box:` key on a line is an engine parse error, and
   `canvas/manipulate` refuses to drag one, so these four fields are the
   ONLY way to move a line). `readLinePoints` shows a value only if it
-  could write it back; `linePointOps` mirrors the engine's own length
-  grammar (bare number = pt, else a `%`/`pt`/`mm`/`cm`/`in`/`em`/`rem`
-  suffix) and REFUSES anything outside it — a coordinate endpoint's two
+  could write it back; `linePointOps` writes what `lengthEntry` takes
+  under the units and the range of the key in the catalog (`PointSpec.x` / `.y`:
+  the last drawable position on each side) and REFUSES anything else — a coordinate endpoint's two
   axes are both required on the wire, so there is no key-removal state
   and an empty entry writes nothing — `PointField` takes that rejected entry
   back off the screen by reseeding after every committing blur, which is also
@@ -367,7 +361,8 @@ read side, never the reverse.
   takes bare pt NUMBERS only — a unit or numeric string fails the parse and
   refuses the whole document — so a commit writes a number, refuses a unit,
   exponent or sign-only entry, and the field carries no mm/cm/in hint and a
-  decimal keypad. Zero is the normal form of absence: an empty, `0` or `-0`
+  decimal keypad. The catalog states no range for a shift: the engine caps the
+  point it lands on, not the shift. Zero is the normal form of absence: an empty, `0` or `-0`
   entry removes the axis, and the last axis removes `offset` (never
   `offset: {}`). The reader keeps a present-but-unreadable value (`"2mm"`,
   `offset: 5`) apart from absent so it can be shown and replaced; a bare
@@ -503,18 +498,13 @@ that answers it per FRAGMENT.
   (cleared by `clearRubyOp`), an entry the engine cannot parse (not a map, a
   missing or non-string side, or any other key — `RubyPair` is
   `deny_unknown_fields`) is a row with `readable: false` so later indices stay
-  true, and a present `rubySize` that
-  reads as nothing is `sizeUnreadable`. WRITE returns `null` rather than author
+  true. WRITE returns `null` rather than author
   what the engine skips with a warning: an empty side, a side over
   `maxRubyChars()` (counted in code points like Rust's `chars().count()`),
   an entry past `maxRubyEntries()`; both come from the key catalog. `addRubyOp` creates the list
   (`putValue`) or appends (`insertItem` — listed order is the match order);
   `editRubyOp` is ONE targeted `setScalar` on `ruby[i]`, so siblings keep their
-  bytes and comments; `removeRubyOp` takes the key with the last entry.
-  `rubySizeOp` refuses `%` itself (the engine resolves it against the PARENT
-  WIDTH via `resolve_x`) and leaves the rest to `keyLengthOp`: zero, signs and a
-  size past the range parse, and layout silently swaps in the default; `em` is
-  the INHERITED font size. Also `RubyRowsContext`, the rows' input bundle.
+  bytes and comments; `removeRubyOp` takes the key with the last entry. Also `RubyRowsContext`, the rows' input bundle.
   `rubyWire.test.ts` (node env) reads how a side is counted, the two `TextItem` fields, the
   `text.ruby` capability and the length grammar from the engine source.
 - `panel/RubySection.tsx` — the content-tab section (see `ItemPanel` for why a
@@ -522,10 +512,10 @@ that answers it per FRAGMENT.
   `text.ruby`; a fixed sentence that readings never push lines apart and that
   the FIRST line's readings stick out of the box (naming the line-height and
   padding fields by their label keys); the rows, or an unreadable list's clear button; the length
-  refusal's message; the size as a `NumericComboField` (auto = half the text
-  size, `RUBY_TEXT_SIZE_PRESETS` 5–8pt with samples) whose refusal shows in its
-  hint. An unreadable size is SHOWN as such, so the auto row is a change and
-  removes it.
+  refusal's message; the size as a row of the key catalog (`KeyRows`, section
+  `ruby`). On an engine without `text.ruby` only that row is left, and only while
+  the document sets the size: its value and the ×, after which the focus goes to
+  the tab's first field.
 - `panel/RubyRows.tsx` — one row per entry: two uncommitted-until-blur inputs
   keyed by value + reseed nonce (a refused commit puts the value back),
   Enter blurs outside an IME composition, emptying is refused (the row's own
@@ -1111,15 +1101,6 @@ presence is not a text binding.
   the item already carries, so a name deleted from the registry still
   renders ticked and can be removed; a plain OWN-VALUE read, with no
   cascade and no source line, because `authored()` looks nowhere else.
-- `panel/charGridMarkup.ts` + `panel/CharGridMarkupField.tsx` — the
-  content-interpretation switch (`markup: aozora`), on the CONTENT tab
-  because it decides what the bound text MEANS. `Markup` has exactly one
-  variant and the item holds it as an `Option`, so "off" is key ABSENCE and
-  the control is a toggle, never a three-state select; an unrecognised
-  markup value reads as OFF rather than as a half-on toggle whose off path
-  would delete a key the document meant. The component carries BOTH its
-  gates (the item type and `char_grid.markup.aozora`) so `ContentSection`
-  grows by an import and a mount.
 - `panel/pickerModel.ts` — pure binding-picker model: `bindingScopeFor`
   (the enclosing row scope; unparseable → document scope),
   `pickerOptions` (rows with live sample values via `sampleValueFor`,
@@ -1522,8 +1503,7 @@ presence is not a text binding.
   vocabulary — `content`/`spans`/`style`/`placement`/`placementChild`/`ruby`/`textMark`, each value
   also the catalog SEGMENT `help.<topic>.title`/`.body`, so a topic is two
   strings rather than another branch; `FieldHelp` over the parallel
-  `FieldHelpTopic` vocabulary — `rulingWidth`/`rubySize`/`kinsoku`/
-  `styleNames`/`link`/`errorCorrection` — for the `?` on ONE field rather than a section heading,
+  `FieldHelpTopic` vocabulary — `rulingWidth`/`styleNames`/`link` — for the `?` on ONE field rather than a section heading,
   attached on the criterion that the field's NAME does not let a reader
   with little IT background infer what it does (`Cell size` is excluded
   by that criterion, not by oversight); `chipsFor`,
@@ -2470,7 +2450,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/steps.ts` (pure) — `stepOf(shape, key)`, how far one ▲▼ click moves a
   key (1 for a key not listed): the one table for the catalog-driven rows, the
   border pen and the letter spacing, size and line height rows. `opacity` has
-  its own (`textLookOps.OPACITY_STEP`).
+  its own (`textLookOps.OPACITY_STEP`). `stepsFromEmpty(shape, key)`: false for a
+  key whose unset value depends on another setting (the two `rubySize`), so its
+  ▲▼ are disabled until a value is typed.
 - `schema/boundedStep.ts` (pure) — the one rule for a ▲▼ click on a value outside
   its range: it begins at the bound the value is past. `boundedStart(start,
   bounds)` for a length or a number (a bound of 0 keeps the start's unit), which
@@ -2480,7 +2462,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/measureStep.ts` (pure) — one ▲▼ click on a catalog-driven length or
   number: `measureStep` (where it starts and what it leaves in the field) over
   `steppedMeasure` (moved by `stepOf` the shape's key, unit kept, not past a bound,
-  `null` over a text it cannot read; a bare number and a `pt` length keep every
+  `null` over a text it cannot read and for an empty field that `stepsFromEmpty`
+  rules out; a bare number and a `pt` length keep every
   decimal through `stepNumeral`, another unit is rounded by `stepLength`).
 - `schema/widgetTypes.ts` — `SchemaContext` (the host's facts for the whole
   section: `shape`, the shape the keys are of, for their labels, words and steps;
@@ -2575,7 +2558,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   the two at most (`keyPlaces.test.ts`, over the real catalog); one in neither is
   shown in 「その他の設定」. A key that becomes a row moves from the first table to
   the second. `wideRow(shape, key)`: the rows whose control goes below the label
-  whatever its kind (a QR code's `errorCorrection`, a table's `emptyBehavior`),
+  whatever its kind, for long choices (a QR code's `errorCorrection`, a table's
+  `emptyBehavior`, a grid's `breakBefore`, manuscript paper's `writingMode`,
+  `kinsoku` and `markup`) or a long label (the cards' `gap`),
   handed on as the context's `wide`.
 - `schema/keyRowList.ts` (pure) — which rows one object that is no style has:
   `keyRowList(t, read, capabilities, choice)` → the `fields`, `values` and
@@ -2589,8 +2574,12 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/KeyRows.tsx` — draws that list, one op per edit (`fieldEditOp`): a
   section's rows as they are, the others in a `SchemaDisclosure`. `titleKeys` as for `SchemaDisclosure`. Mounted by `ItemPanel` for every item type, by
   `TableSettingsSection` for `row` and `header`, and with `section="content"` by
-  the content tab of an image (`fit`), a QR code (`errorCorrection`) and a page
-  number (`format`). A table's sections go through `panel/SectionKeyRows.tsx`.
+  the content tab: of an image (`fit`), a page number (`format`), a QR code
+  (`errorCorrection`), manuscript paper (`markup`) and the cards (`gap`, in the
+  data-source section). `RepeatSection`,
+  `CharGridSection` and `RubySection` mount it for their own sections; outside a
+  `PanelSection` a section whose last row can go away hands over its own
+  `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
   written, a boolean as On or Off (or the "can't be shown" sentence, for
   `value: null`), its `line` or `panel.schema.readOnly.noEffect` as the row's
@@ -2607,8 +2596,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
 - `schema/keyWords.ts` (pure) — the words of one key of one shape, looked up as
   `shape.key`: `emptyWord(t, shape, key)`, what an empty length or number shows
   where no layer sets a value and the catalog states none (`0` for
-  `Style.borderRadius`). A placeholder only: nothing writes it, no note names it
-  and the ▲▼ do not start from it. `styleRows` and `StyleForm` ask it.
+  `Style.borderRadius`, "auto" for a `rubySize`). A placeholder only: nothing
+  writes it, no note names it and the ▲▼ do not start from it. `styleRows`,
+  `StyleForm` and `keyRowList` ask it.
   `helpOf`, the title and body of a row's `?` (`styleRows` and `KeyRows` ask it);
   `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
@@ -2714,8 +2704,9 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
   `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`
   and `header`: one row, one line, × back to the same bytes) and
-  `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`) and
-  `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
+  `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`),
+  `panel/itemRows.test.tsx` (the settings of a repeat, the cards' `gap`, the four
+  of manuscript paper and the two ruby sizes) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
   `visuallyHidden`, and the `row.minHeight` of fixed rows).
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each
