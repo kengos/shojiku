@@ -350,7 +350,10 @@ export const zhCn: LanguageCatalog = {
     'help.errorCorrection.body':
       '印刷出的码最多可有多大比例被弄脏、破损或遮挡而仍能识别（即各等级旁的 %）。等级越高，相同内容可能需要更多模块（黑白小方块），每个模块也就越小；在小框中模块可能小于 1pt，此时会提示可能无法扫描（码仍会绘制）。所选等级是下限：视内容而定，码可能已按更高的等级绘制，画布因此可能不变。',
     'help.rubySize.title': '汉字旁的注音',
-    'help.rubySize.body': '注音文字的大小。不设置时以格子的 0.4 倍绘制。',
+    'help.rubySize.text':
+      '注音文字的大小。自动为文字大小的一半。百分比是相对于该项目所在区域宽度的比例，而不是相对于文字大小。',
+    'help.rubySize.charGrid':
+      '注音文字的大小。自动为格子的 0.4 倍。百分比是相对于该项目所在区域宽度的比例，而不是相对于格子。仅在“内容”选项卡中设置了“注音记法”时才起作用。',
     'help.kinsoku.title': '不能出现在行首的字',
     'help.kinsoku.body':
       '避免句号或右引号落在行首，把它拉回前一行。学校标准与教科书的处理相同；选「无」则只按顺序填入格子。',
@@ -1170,10 +1173,6 @@ export const zhCn: LanguageCatalog = {
     'panel.charGrid.rulingThick': '粗线',
     'panel.charGrid.rulingOffHint': '未设置为 0.5pt；0 表示不绘制。',
     'panel.charGrid.rulingFromStyle': '来自命名样式“{name}”',
-    'panel.charGrid.rubySize': '注音大小',
-    'panel.charGrid.rubySizeAuto': '自动',
-    'panel.charGrid.rubyDefault': '格子的 0.4 倍',
-    'panel.charGrid.rubySample': 'かんじ',
     'panel.field.kinsoku': '避头尾规则',
     'panel.charGrid.kinsoku.school': '学校标准',
     'panel.charGrid.kinsoku.none': '无',
@@ -1201,7 +1200,6 @@ export const zhCn: LanguageCatalog = {
     'panel.ruby.title': '注音（ruby）',
     'panel.ruby.spacing':
       '注音画在行与行之间，行距不会因此加大。注音碰到相邻的行时，请增大“{lineHeight}”。第一行的注音会超出框外（横排在上方，竖排在右侧）；要收在框内，请设置“{padding}”。',
-    'panel.ruby.unreadable': '无法读取的值',
     'panel.ruby.unreadableList': '无法读取此文件中的注音。',
     'panel.ruby.unreadableEntry': '无法读取的注音',
     'panel.ruby.clear': '删除全部注音',
@@ -1215,10 +1213,8 @@ export const zhCn: LanguageCatalog = {
     'panel.ruby.add': '添加注音',
     'panel.ruby.full': '一个文本最多可带 {max} 条注音。',
     'panel.ruby.tooLong': '未应用：基底文字和注音各自最多 {max} 个字符。',
-    'panel.ruby.size': '注音大小',
+    'panel.field.rubySize': '注音大小',
     'panel.ruby.sizeAuto': '自动',
-    'panel.ruby.sizeDefault': '文字的一半',
-    'panel.ruby.sizeRefused': '请输入 6pt 或 2mm 这样的大小。此处不能使用百分比。',
     'panel.textMark.title': '加圈',
     'panel.textMark.state': '画圈',
     'panel.textMark.state.none': '不画圈',

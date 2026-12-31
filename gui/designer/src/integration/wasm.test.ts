@@ -87,10 +87,9 @@ import { PAGE_SIZES } from '../panel/pageSizes';
 import { pickerOptions } from '../panel/pickerModel';
 import { type PlacementGeometry, resolvePlacement } from '../panel/placementGeometry';
 import { pinOps, placementFor, unpinOps } from '../panel/placementModel';
-import { RUBY_TEXT_SIZE_PRESETS } from '../panel/RubySection';
 import { fillOrderOp, gridCountOp, gridGapOp } from '../panel/repeatGrid';
 import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
-import { addRubyOp, editRubyOp, readRuby, removeRubyOp, rubySizeOp } from '../panel/rubyModel';
+import { addRubyOp, editRubyOp, readRuby, removeRubyOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
 import { fieldEditOp } from '../panel/schema/fieldEdit';
 import { sizeLimitOp } from '../panel/sizeLimits';
@@ -4799,6 +4798,12 @@ describe('the ruby section against the real engine', () => {
     expect(editor.apply(op as Op).ok).toBe(true);
   };
   const view = (editor: Editor, path: string) => readRuby((p) => editor.read(p), path);
+  const setSize = (path: string, value: number | string): Op => ({
+    op: 'setScalar',
+    path,
+    keys: ['rubySize'],
+    value,
+  });
   const same = (a: Uint8Array, b: Uint8Array) =>
     a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -4816,9 +4821,9 @@ describe('the ruby section against the real engine', () => {
       expect((await render(editor)).codes, `${shape} edited`).toEqual([]);
     }
     for (const [path, shape] of SUBJECTS) {
-      for (const preset of [...RUBY_TEXT_SIZE_PRESETS, '2mm']) {
-        apply(editor, rubySizeOp(path, view(editor, path), preset));
-        expect((await render(editor)).codes, `${shape} size ${preset}`).toEqual([]);
+      for (const size of [5, 6.5, '2mm', '2%']) {
+        apply(editor, setSize(path, size));
+        expect((await render(editor)).codes, `${shape} size ${size}`).toEqual([]);
       }
     }
     for (const [path, shape] of SUBJECTS) {
@@ -4837,7 +4842,7 @@ describe('the ruby section against the real engine', () => {
     const ruby = (await render(editor)).rgba;
     // The readings draw: the page is not what it was without them.
     expect(same(bare, ruby)).toBe(false);
-    apply(editor, rubySizeOp(PLAIN, view(editor, PLAIN), '4'));
+    apply(editor, setSize(PLAIN, 4));
     // ...and the size reaches them.
     expect(same(ruby, (await render(editor)).rgba)).toBe(false);
     // A base the drawn text does not contain is reported by the engine, so a

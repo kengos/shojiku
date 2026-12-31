@@ -402,8 +402,10 @@ export const en: LanguageCatalog = {
     'help.errorCorrection.body':
       'How much of the printed code can be dirty, torn or covered and still scan (the % beside each level). A higher level can need more modules (the black and white squares) for the same content, so each one is smaller; in a small box they can drop under 1pt, which warns that the code may not scan (it is still drawn). The level is a minimum: depending on the content, the code may already be drawn at a higher level, so the canvas can stay the same.',
     'help.rubySize.title': 'The reading printed beside a kanji',
-    'help.rubySize.body':
-      'How large the furigana is. Left unset, the engine draws it at 0.4 of the cell.',
+    'help.rubySize.text':
+      'How large the reading is printed. Auto is half the size of the text. A percentage is a share of the width of the area around the item, not of the size of the text.',
+    'help.rubySize.charGrid':
+      'How large the reading is printed. Auto is 0.4 of a cell. A percentage is a share of the width of the area around the item, not of the cell. It does something only while “Ruby notation” on the Content tab is set.',
     'help.kinsoku.title': 'Characters that may not open a line',
     'help.kinsoku.body':
       'Keeps a line from starting with 。 or 」 by pulling the character back onto the line before it. School standard is what Japanese schoolbooks use; None fills the cells in order and lets punctuation land anywhere.',
@@ -1261,10 +1263,6 @@ export const en: LanguageCatalog = {
     'panel.charGrid.rulingThick': 'thick',
     'panel.charGrid.rulingOffHint': 'Unset draws a 0.5pt ruling; 0 draws none.',
     'panel.charGrid.rulingFromStyle': 'From the named style “{name}”',
-    'panel.charGrid.rubySize': 'Ruby size',
-    'panel.charGrid.rubySizeAuto': 'auto',
-    'panel.charGrid.rubyDefault': '0.4 × the cell',
-    'panel.charGrid.rubySample': 'かんじ',
     'panel.field.kinsoku': 'Line-break rules',
     'panel.charGrid.kinsoku.school': 'School standard',
     'panel.charGrid.kinsoku.none': 'None',
@@ -1294,7 +1292,6 @@ export const en: LanguageCatalog = {
     'panel.ruby.title': 'Ruby (furigana)',
     'panel.ruby.spacing':
       'Readings sit in the space between lines, and lines do not move apart for them. If they touch the neighbouring line, increase “{lineHeight}”. The first line’s readings stick out of the box (above it in horizontal text, to its right in vertical text); to keep them inside, add “{padding}”.',
-    'panel.ruby.unreadable': 'Unreadable value',
     'panel.ruby.unreadableList': 'The readings in this file cannot be read.',
     'panel.ruby.unreadableEntry': 'Unreadable entry',
     'panel.ruby.clear': 'Remove all readings',
@@ -1309,10 +1306,8 @@ export const en: LanguageCatalog = {
     'panel.ruby.full': 'This text can have up to {max} readings.',
     'panel.ruby.tooLong':
       'Not applied: base text and reading can each be at most {max} characters.',
-    'panel.ruby.size': 'Ruby size',
+    'panel.field.rubySize': 'Ruby size',
     'panel.ruby.sizeAuto': 'auto',
-    'panel.ruby.sizeDefault': 'half the text size',
-    'panel.ruby.sizeRefused': 'Enter a size such as 6pt or 2mm. A percentage cannot be used here.',
     'panel.textMark.title': 'Circle',
     'panel.textMark.state': 'Draw a circle',
     'panel.textMark.state.none': 'Never',

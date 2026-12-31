@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   readCharGridInk,
-  rubySizeOp,
   rulingColorOp,
   rulingWidthAcceptable,
   rulingWidthOp,
@@ -147,22 +146,5 @@ describe('the other ink ops', () => {
       keys: ['style', 'borderColor'],
       value: '#1d4ed8',
     });
-  });
-
-  it('clears the ruby size on empty, back to 0.4 × the cell', () => {
-    expect(rubySizeOp(PATH, '')).toEqual({ op: 'removeKey', path: PATH, keys: ['rubySize'] });
-    expect(rubySizeOp(PATH, '6')).toEqual({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['rubySize'],
-      value: 6,
-    });
-  });
-
-  it('refuses a ruby size the engine cannot read or would not draw', () => {
-    for (const raw of ['abc', '0', '-1', '0em', '1000001']) {
-      expect(rubySizeOp(PATH, raw), raw).toBeNull();
-    }
-    expect(rubySizeOp(PATH, '50%')).toMatchObject({ value: '50%' });
   });
 });

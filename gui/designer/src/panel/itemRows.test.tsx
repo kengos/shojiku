@@ -280,14 +280,16 @@ describe('the writing direction and the line-break rules of manuscript paper', (
     expect(document.activeElement).toBe(input('Cells per line'));
   });
 
-  it('keeps each where it was: the direction above the ruling, the rules under it', () => {
+  it('keeps each where it was: the direction above the ruling, the size of a ruby and the rules under it', () => {
     openPaper();
     const ruling = screen.getByLabelText('Ruling width');
     const gap = input('Cell gap');
     const [direction, rules] = [select('Writing direction'), select('Line-break rules')];
     expect(gap.compareDocumentPosition(direction)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(direction.compareDocumentPosition(ruling)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(ruling.compareDocumentPosition(rules)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    const size = input('Ruby size');
+    expect(ruling.compareDocumentPosition(size)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(size.compareDocumentPosition(rules)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });
 
@@ -331,4 +333,114 @@ describe('the ruby notation of manuscript paper', () => {
     render(<Panel text={flowDocument('{ type: text, text: a }')} />);
     expect(screen.queryByText(NAME)).toBeNull();
   });
+});
+
+/** A document of one text with one reading, with `rest` written after it. */
+const ruby = (rest = '') =>
+  flowDocument(`{ type: text, text: a, ruby: [ { base: a, text: b } ]${rest} }`);
+
+describe.each([
+  ['a text', ruby, 'Content', /Auto is half the size of the text\./],
+  ['manuscript paper', paper, 'Layout', /Auto is 0\.4 of a cell\./],
+] as const)('the size of the ruby of %s', (_, item, tab, auto) => {
+  const NAME = 'Ruby size';
+  const open = (rest = '') => {
+    render(<Panel text={item(rest)} />);
+    fireEvent.click(screen.getByRole('tab', { name: tab }));
+  };
+  const steps = () => [button(`Increase ${NAME}`).disabled, button(`Decrease ${NAME}`).disabled];
+
+  it('is auto while unset, takes 6.5, and goes back to auto with ×', () => {
+    open();
+    expect(input(NAME).placeholder).toBe('auto');
+    type(NAME, '6.5');
+    expect(doc()).toBe(item(', rubySize: 6.5'));
+    press(`Clear ${NAME}`);
+    expect(doc()).toBe(item());
+    expect(document.activeElement).toBe(input(NAME));
+  });
+
+  it('is not stepped while it is auto, for there is no size to start from', () => {
+    open();
+    expect(steps()).toEqual([true, true]);
+  });
+
+  it('steps by half a point, and never to 0', () => {
+    open(', rubySize: 1');
+    press(`Increase ${NAME}`);
+    expect(doc()).toBe(item(', rubySize: 1.5'));
+    press(`Decrease ${NAME}`);
+    press(`Decrease ${NAME}`);
+    expect(doc()).toBe(item(', rubySize: 0.5'));
+    expect(steps()).toEqual([false, true]);
+  });
+
+  it('takes a unit or a percentage, and no 0, no minus and no word', () => {
+    open(', rubySize: 6');
+    for (const typed of ['2mm', '0.5em', '50%', '1000000']) {
+      type(NAME, typed);
+      expect(doc()).toBe(item(`, rubySize: ${typed}`));
+    }
+    for (const typed of ['0', '-1', '0%', 'abc', '1000001']) {
+      type(NAME, typed);
+      expect(doc(), typed).toBe(item(', rubySize: 1000000'));
+      expect(input(NAME).value).toBe('1000000');
+    }
+    type(NAME, '');
+    expect(doc()).toBe(item());
+  });
+
+  it('says what auto is, and what a percentage is a share of', () => {
+    open();
+    press('The reading printed beside a kanji');
+    const help = screen.getByText(auto);
+    expect(help.textContent).toContain('of the width of the area around the item');
+  });
+
+  it('says so of a size it cannot show, and × removes it', () => {
+    open(', rubySize: { pt: 6 }');
+    expect(screen.getByText(UNSHOWN)).toBeTruthy();
+    press(`Clear ${NAME}`);
+    expect(doc()).toBe(item());
+  });
+
+  it('counts a `~` as unset', () => {
+    open(', rubySize: ~');
+    expect(input(NAME).placeholder).toBe('auto');
+    expect(screen.queryByRole('button', { name: `Clear ${NAME}` })).toBeNull();
+  });
+});
+
+it('says that the ruby size of manuscript paper waits for its ruby notation', () => {
+  openPaper();
+  press('The reading printed beside a kanji');
+  // The two names are those the panel shows.
+  const [, notation, tab] = /only while “(.+)” on the (.+) tab is set/.exec(
+    screen.getByText(/Auto is 0\.4 of a cell\./).textContent as string,
+  ) as RegExpExecArray;
+  fireEvent.click(screen.getByRole('tab', { name: tab }));
+  expect(select(notation)).toBeTruthy();
+});
+
+describe('the ruby of a text in an engine without it', () => {
+  it('is left out where it is not set', () => {
+    render(<Panel text={flowDocument('{ type: text, text: a }')} capabilities={[]} />);
+    expect(screen.queryByText('Ruby size')).toBeNull();
+    expect(screen.queryByText('Ruby (furigana)')).toBeNull();
+  });
+
+  it('has its size shown and removed, and gives the focus to the content', () => {
+    render(<Panel text={ruby(', rubySize: 6')} capabilities={[]} />);
+    expect(screen.queryByText('Ruby (furigana)')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Ruby size' }).textContent).toBe('6');
+    press('Clear Ruby size');
+    expect(doc()).toBe(ruby());
+    expect(document.activeElement).toBe(select('Content source'));
+  });
+});
+
+it('puts the size of a ruby under the readings', () => {
+  render(<Panel text={ruby()} />);
+  const add = button('Add reading');
+  expect(add.compareDocumentPosition(input('Ruby size'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 });

@@ -422,7 +422,10 @@ export const ja: LanguageCatalog = {
     'help.errorCorrection.body':
       '印刷したコードのどのくらいまでが汚れ・欠け・隠れても読み取れるかの目安です（各レベルの %）。レベルを上げると、同じ内容でもモジュール（白黒の四角）が増えて、一つずつが小さくなることがあります。小さな枠では 1pt を下回り、読み取れないおそれがあるという警告が出ます（コードは描かれます）。選んだレベルは下限です。内容によっては、すでに上のレベルで描かれていて、キャンバスが変わらないことがあります。',
     'help.rubySize.title': '漢字に添えるふりがな',
-    'help.rubySize.body': 'ルビの文字サイズです。未指定ならマスの 0.4 倍で描きます。',
+    'help.rubySize.text':
+      'ルビの文字の大きさです。自動は文字サイズの半分です。% は、文字サイズではなく、この項目が置かれている枠の幅に対する割合です。',
+    'help.rubySize.charGrid':
+      'ルビの文字の大きさです。自動はマスの 0.4 倍です。% は、マスではなく、この項目が置かれている枠の幅に対する割合です。「内容」タブの「ルビ記法」を設定しているときだけ働きます。',
     'help.kinsoku.title': '行頭に置けない文字',
     'help.kinsoku.body':
       '句読点や閉じ括弧が行頭に来ないよう、前の行に押し込む処理です。学校標準は教科書と同じ扱い、なしを選ぶと文字はマスの順に並ぶだけになります。',
@@ -1277,10 +1280,6 @@ export const ja: LanguageCatalog = {
     'panel.charGrid.rulingThick': '太罫',
     'panel.charGrid.rulingOffHint': '未指定は 0.5pt、0 で罫線を引きません。',
     'panel.charGrid.rulingFromStyle': '名前付きスタイル「{name}」から',
-    'panel.charGrid.rubySize': 'ルビの大きさ',
-    'panel.charGrid.rubySizeAuto': '自動',
-    'panel.charGrid.rubyDefault': 'マスの 0.4 倍',
-    'panel.charGrid.rubySample': 'かんじ',
     'panel.field.kinsoku': '禁則処理',
     'panel.charGrid.kinsoku.school': '学校標準',
     'panel.charGrid.kinsoku.none': 'なし',
@@ -1310,7 +1309,6 @@ export const ja: LanguageCatalog = {
     'panel.ruby.title': 'ルビ（ふりがな）',
     'panel.ruby.spacing':
       'ルビは行と行のあいだに描かれ、そのために行の間隔は広がりません。隣の行に重なるときは「{lineHeight}」を大きくしてください。1行目のルビは枠の外（横書きは上、縦書きは右）にはみ出すので、収めるには「{padding}」を空けてください。',
-    'panel.ruby.unreadable': '読み取れない値',
     'panel.ruby.unreadableList': 'ルビの設定を読み取れません。',
     'panel.ruby.unreadableEntry': '読み取れないルビ',
     'panel.ruby.clear': 'ルビをすべて削除',
@@ -1324,10 +1322,8 @@ export const ja: LanguageCatalog = {
     'panel.ruby.add': 'ルビを追加',
     'panel.ruby.full': 'ルビは1つのテキストに {max} 件までです。',
     'panel.ruby.tooLong': '反映していません。対象の文字とルビはそれぞれ {max} 文字までです。',
-    'panel.ruby.size': 'ルビの大きさ',
+    'panel.field.rubySize': 'ルビの大きさ',
     'panel.ruby.sizeAuto': '自動',
-    'panel.ruby.sizeDefault': '文字サイズの半分',
-    'panel.ruby.sizeRefused': '6pt、2mm のように指定してください。% は使えません。',
     'panel.textMark.title': '丸囲み',
     'panel.textMark.state': '丸で囲む',
     'panel.textMark.state.none': '囲まない',

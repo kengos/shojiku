@@ -396,17 +396,14 @@ describe('CharGridSection refusal snap-back', () => {
   });
 });
 
-// The INK controls (`CharGridInkFields`), driven through the same real panel. They
-// are the item's whole reason for existing: a genkoyoshi preset authors a ruling, a
-// ruby size and a markup mode, and until now none of them had a control at all.
-describe('CharGridSection — the ruling and the ruby controls', () => {
-  const RULING = { ...GRID, style: { borderWidth: 1, borderColor: '#b91c1c' }, rubySize: 6 };
+// The INK controls (`CharGridInkFields`), driven through the same real panel.
+describe('CharGridSection — the ruling controls', () => {
+  const RULING = { ...GRID, style: { borderWidth: 1, borderColor: '#b91c1c' } };
 
   it('seeds every ink control from the document', () => {
     draw(RULING);
     openLayout();
     expect((screen.getByLabelText('Ruling width') as HTMLInputElement).value).toBe('1');
-    expect((screen.getByLabelText('Ruby size') as HTMLInputElement).value).toBe('6');
     expect(screen.getByRole('button', { name: 'Ruling color' })).not.toBeNull();
   });
 
@@ -486,22 +483,6 @@ describe('CharGridSection — the ruling and the ruby controls', () => {
     });
   });
 
-  it('gives the width and the ruby rows DIFFERENT notes for their unset value', () => {
-    // Both rows remove their key, but they mean different values — an unset
-    // ruling is 0.5pt and an unset ruby size is 0.4 of the cell. One string
-    // served both and read as 「自動 既定」 on the ruby row, saying nothing about
-    // what the default is. Pinned so the reuse cannot come back.
-    draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('button', { name: /Choose a value for Ruling width/ }));
-    const widthNote = screen.getByRole('menuitem', { name: /^0\.5/ }).textContent ?? '';
-    fireEvent.click(screen.getByRole('button', { name: /Choose a value for Ruby size/ }));
-    const rubyNote = screen.getByRole('menuitem', { name: /^auto/ }).textContent ?? '';
-    expect(widthNote).toContain('leave unset');
-    expect(rubyNote).toContain('0.4 × the cell');
-    expect(widthNote).not.toBe(rubyNote);
-  });
-
   it('names the style a ruling width came from, when the item does not author it', () => {
     // The engine's `authored()` looks at `styleNames` before the item's own style,
     // so a width can be in effect that this item never wrote. Saying so is the
@@ -525,19 +506,6 @@ describe('CharGridSection — the ruling and the ruby controls', () => {
     // and would pass even if the origin line had disappeared.
     expect(screen.getByText('From the named style “genkou”')).not.toBeNull();
     expect(screen.queryByText(/0 draws none/)).toBeNull();
-  });
-
-  it('authors a ruby size picked from the menu', () => {
-    const controller = draw(GRID);
-    openLayout();
-    fireEvent.click(screen.getByRole('button', { name: /Choose a value for Ruby size/ }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /^6/ }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: P,
-      keys: ['rubySize'],
-      value: 6,
-    });
   });
 
   it('authors a ruling colour picked from the shared palette', () => {
@@ -652,13 +620,6 @@ describe('CharGridSection — the ink ops over a real document', () => {
     fireEvent.blur(screen.getByLabelText('Ruling width'), { target: { value: '' } });
     expect(doc()).not.toContain('borderWidth: 2');
     expect(doc()).not.toContain('borderWidth: 0.5');
-  });
-
-  it('authors a ruby size on the item, not inside its style', () => {
-    render(<LiveInkHarness />);
-    openLayout();
-    fireEvent.blur(screen.getByLabelText('Ruby size'), { target: { value: '6' } });
-    expect(doc()).toContain('rubySize: 6');
   });
 
   it('reads an own per-side map as the engine does, and does NOT fall through to the style', () => {

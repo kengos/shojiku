@@ -160,7 +160,10 @@ export const hi: LanguageCatalog = {
     'help.errorCorrection.body':
       'छपे कोड का कितना हिस्सा गंदा, फटा या ढका होने पर भी स्कैन हो सकता है (हर स्तर के आगे का %)। ऊँचे स्तर पर उसी सामग्री के लिए ज़्यादा मॉड्यूल (काले-सफ़ेद वर्ग) लग सकते हैं, इसलिए हर मॉड्यूल छोटा होता है; छोटे बॉक्स में वे 1pt से छोटे हो सकते हैं, तब चेतावनी आती है कि कोड शायद स्कैन न हो (कोड फिर भी बनता है)। चुना गया स्तर न्यूनतम है: सामग्री के हिसाब से कोड पहले से ऊँचे स्तर पर बन सकता है, इसलिए कैनवास वैसा ही रह सकता है।',
     'help.rubySize.title': 'कांजी के साथ छपने वाला उच्चारण',
-    'help.rubySize.body': 'फ़ुरिगाना का आकार। अनसेट रहने पर इंजन इसे खाने के 0.4 गुना पर खींचता है।',
+    'help.rubySize.text':
+      'उच्चारण कितना बड़ा छपे। स्वचालित का मतलब है पाठ के आकार का आधा। प्रतिशत उस जगह की चौड़ाई का हिस्सा है जिसमें यह आइटम रखा है, पाठ के आकार का नहीं।',
+    'help.rubySize.charGrid':
+      'उच्चारण कितना बड़ा छपे। स्वचालित का मतलब है खाने का 0.4 गुना। प्रतिशत उस जगह की चौड़ाई का हिस्सा है जिसमें यह आइटम रखा है, खाने का नहीं। यह तभी असर करता है जब सामग्री टैब में “रूबी नोटेशन” सेट हो।',
     'help.kinsoku.title': 'वे अक्षर जो पंक्ति शुरू नहीं कर सकते',
     'help.kinsoku.body':
       'पंक्ति को 。 या 」 से शुरू होने से रोकता है और उस अक्षर को पिछली पंक्ति में खींच लेता है। विद्यालय मानक वही है जो जापानी पाठ्यपुस्तकें बरतती हैं; “कोई नहीं” खाने क्रम से भरता है।',
@@ -1007,10 +1010,6 @@ export const hi: LanguageCatalog = {
     'panel.charGrid.rulingThick': 'मोटा',
     'panel.charGrid.rulingOffHint': 'अनसेट पर 0.5pt; 0 पर कोई रेखा नहीं।',
     'panel.charGrid.rulingFromStyle': 'नामित शैली “{name}” से',
-    'panel.charGrid.rubySize': 'रूबी आकार',
-    'panel.charGrid.rubySizeAuto': 'स्वतः',
-    'panel.charGrid.rubyDefault': 'खाने का 0.4 गुना',
-    'panel.charGrid.rubySample': 'かんじ',
     'panel.field.kinsoku': 'पंक्ति-विराम नियम',
     'panel.charGrid.kinsoku.school': 'विद्यालय मानक',
     'panel.charGrid.kinsoku.none': 'कोई नहीं',
@@ -1039,7 +1038,6 @@ export const hi: LanguageCatalog = {
     'panel.ruby.title': 'रूबी (फ़ुरिगाना)',
     'panel.ruby.spacing':
       'उच्चारण पंक्तियों के बीच की जगह में छपते हैं, और उनके लिए पंक्तियाँ दूर नहीं होतीं। अगर वे पास की पंक्ति को छूएँ, तो “{lineHeight}” बढ़ाएँ। पहली पंक्ति के उच्चारण बॉक्स से बाहर निकलते हैं (क्षैतिज पाठ में ऊपर, लंबवत पाठ में दाईं ओर); उन्हें अंदर रखने के लिए “{padding}” जोड़ें।',
-    'panel.ruby.unreadable': 'पढ़ा न जा सकने वाला मान',
     'panel.ruby.unreadableList': 'इस फ़ाइल के उच्चारण पढ़े नहीं जा सकते।',
     'panel.ruby.unreadableEntry': 'पढ़ी न जा सकने वाली प्रविष्टि',
     'panel.ruby.clear': 'सभी उच्चारण हटाएँ',
@@ -1053,10 +1051,8 @@ export const hi: LanguageCatalog = {
     'panel.ruby.add': 'उच्चारण जोड़ें',
     'panel.ruby.full': 'एक पाठ में अधिकतम {max} उच्चारण हो सकते हैं।',
     'panel.ruby.tooLong': 'लागू नहीं हुआ: मूल पाठ और उच्चारण, हर एक अधिकतम {max} अक्षर का हो सकता है।',
-    'panel.ruby.size': 'रूबी का आकार',
+    'panel.field.rubySize': 'रूबी का आकार',
     'panel.ruby.sizeAuto': 'स्वचालित',
-    'panel.ruby.sizeDefault': 'पाठ के आकार का आधा',
-    'panel.ruby.sizeRefused': '6pt या 2mm जैसा आकार लिखें। यहाँ प्रतिशत नहीं चलता।',
     'panel.textMark.title': 'घेरा',
     'panel.textMark.state': 'घेरा बनाएँ',
     'panel.textMark.state.none': 'कभी नहीं',

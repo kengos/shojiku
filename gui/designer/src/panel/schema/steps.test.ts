@@ -1,7 +1,7 @@
 // How far one ▲▼ click moves a style key.
 
 import { describe, expect, it } from 'vitest';
-import { stepOf } from './steps';
+import { stepOf, stepsFromEmpty } from './steps';
 
 describe('stepOf', () => {
   it('moves a ratio by a tenth, and spacing and a border by half a point', () => {
@@ -9,6 +9,8 @@ describe('stepOf', () => {
     expect(stepOf('Style', 'letterSpacing')).toBe(0.5);
     expect(stepOf('Style', 'borderWidth')).toBe(0.5);
     expect(stepOf('LineStyle', 'width')).toBe(0.5);
+    expect(stepOf('Item.text', 'rubySize')).toBe(0.5);
+    expect(stepOf('Item.char_grid', 'rubySize')).toBe(0.5);
   });
 
   it('moves every other key by one, one the Designer does not know included', () => {
@@ -16,5 +18,17 @@ describe('stepOf', () => {
     expect(stepOf('Style', 'borderRadius')).toBe(1);
     expect(stepOf('Style', 'textGlow')).toBe(1);
     expect(stepOf('Style', 'constructor')).toBe(1);
+  });
+});
+
+describe('stepsFromEmpty', () => {
+  it('is false for the two ruby sizes, whose unset size depends on the text or the cell', () => {
+    expect(stepsFromEmpty('Item.text', 'rubySize')).toBe(false);
+    expect(stepsFromEmpty('Item.char_grid', 'rubySize')).toBe(false);
+  });
+
+  it('is true for every other key', () => {
+    expect(stepsFromEmpty('Item.repeat_flow', 'gap')).toBe(true);
+    expect(stepsFromEmpty('Item.rect', 'rubySize')).toBe(true);
   });
 });

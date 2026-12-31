@@ -1,5 +1,5 @@
-// The ink controls of the manuscript-grid section: the ruling that draws the cells,
-// and the ruby size.
+// The ink controls of the manuscript-grid section: the ruling that draws the cells.
+// The ruby size and the line-break rules are rows of the key catalog, under them.
 //
 // Split from `CharGridSection` along the same seam as the model — `charGrid.ts` owns
 // how many cells and how big, `charGridInk.ts` owns what is drawn in them — rather
@@ -15,9 +15,7 @@ import { FIELD_LABEL, PANEL_SWATCH_TRIGGER } from '../ui/chrome';
 import { SwatchValueLabel } from '../ui/SwatchValueLabel';
 import {
   type CharGridInkView,
-  RUBY_SIZE_PRESETS,
   RULING_WIDTH_PRESETS,
-  rubySizeOp,
   rulingColorOp,
   rulingWidthOp,
 } from './charGridInk';
@@ -30,14 +28,6 @@ import { FieldHelp } from './panelHelpers';
  * of the popover; the value committed is untouched. Never called for `0` — the
  * no-ruling row is the one value whose sample would be an empty box, so it carries a
  * NOTE instead and is filtered out of the sampled presets by its caller. */
-/** A ruby preset rendered at its real size. The value is in POINTS and CSS wants
- * pixels: at 5–12px the sample is under-rendered by a third and too small to read,
- * which defeats the only reason the row carries one. Floored so the smallest preset
- * stays legible on a low-DPI screen. */
-export function rubyPx(pt: string): number {
-  return Math.max(Number(pt) * (96 / 72), 9);
-}
-
 function rulePreview(pt: string): ReactNode {
   const drawn = Math.min(Math.max(Number(pt) * 2, 1), 8);
   return <span className="block w-full bg-current" style={{ height: `${drawn}px` }} />;
@@ -101,34 +91,6 @@ export function CharGridInkFields({
           <SwatchValueLabel value={ink.rulingColor} />
         </div>
       </div>
-      <NumericComboField
-        label={t('panel.charGrid.rubySize')}
-        help={<FieldHelp topic="rubySize" />}
-        value={ink.rubySize}
-        placeholder={t('panel.charGrid.rubySizeAuto')}
-        unit="pt"
-        presets={[
-          {
-            value: '',
-            label: t('panel.charGrid.rubySizeAuto'),
-            // Its OWN note, not the width row's. The two rows do the same thing
-            // to the wire (they remove the key), but they mean different values:
-            // an unset width is 0.5pt and an unset ruby size is 0.4 of the cell,
-            // and reusing one string made the ruby row say 「既定」 against
-            // 「自動」 with nothing to say what the default is.
-            note: t('panel.charGrid.rubyDefault'),
-          },
-          ...RUBY_SIZE_PRESETS.map((preset) => ({
-            value: preset,
-            sample: (
-              <span className="text-muted italic" style={{ fontSize: `${rubyPx(preset)}px` }}>
-                {t('panel.charGrid.rubySample')}
-              </span>
-            ),
-          })),
-        ]}
-        onCommit={(raw) => dispatch(rubySizeOp(path, raw))}
-      />
     </div>
   );
 }

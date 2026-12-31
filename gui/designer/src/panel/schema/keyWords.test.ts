@@ -7,7 +7,9 @@ import { choiceWord, emptyWord, helpOf, noteOf, settingWord } from './keyWords';
 const t = (key: string) => key;
 
 describe('emptyWord', () => {
-  it('is 0 for the corners of a style, and nothing for any other key', () => {
+  it('is auto for the two ruby sizes, 0 for the corners of a style, and else nothing', () => {
+    expect(emptyWord(t, 'Item.text', 'rubySize')).toBe('panel.ruby.sizeAuto');
+    expect(emptyWord(t, 'Item.char_grid', 'rubySize')).toBe('panel.ruby.sizeAuto');
     expect(emptyWord(t, 'Style', 'borderRadius')).toBe('0');
     expect(emptyWord(t, 'Style', 'letterSpacing')).toBeUndefined();
     expect(emptyWord(t, 'Item.rect', 'borderRadius')).toBeUndefined();

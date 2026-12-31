@@ -155,7 +155,6 @@ const LENGTHS: readonly LengthField[] = [
       ['Cell size', shapeKey('CharGridSpec', 'cellSize')],
       ['Line gap', shapeKey('CharGridSpec', 'lineGap')],
       ['Cell gap', shapeKey('CharGridSpec', 'charGap')],
-      ['Ruby size', itemKey('char_grid', 'rubySize')],
     ] as const
   ).map(([name, key]) => ({ name, key, item: MANUSCRIPT, tabs: ['Layout'] })),
   { name: 'Column width', item: TABLE, key: shapeKey('Column', 'width'), within: '.columns[0]' },
@@ -202,14 +201,6 @@ describe('the lengths', () => {
     expect(takes(name, '50')).toBe(true);
     expect(takes(name, '2em')).toBe(false);
     expect(takes(name, '4mm')).toBe(true);
-  });
-
-  it('holds the ruby size of a text to its key, and takes no percentage', () => {
-    releaseCatalog(itemKey('text', 'rubySize'), 'maximum', 50);
-    open('{ type: text, text: a, ruby: [{ base: a, text: b }] }');
-    expect(takes('Ruby size', '51')).toBe(false);
-    expect(takes('Ruby size', '50')).toBe(true);
-    expect(takes('Ruby size', '50%')).toBe(false);
   });
 
   it('holds the space inside a circle to its key, and takes no sign', () => {

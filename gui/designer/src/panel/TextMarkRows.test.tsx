@@ -43,9 +43,12 @@ function open(text: string, capabilities?: readonly string[]) {
   return onNavigateDefaults;
 }
 
+/** The rows of the circle's section: the tab has others. */
 const rows = () =>
   Array.from(
-    document.querySelectorAll('[data-field-row] [id$="-label"]'),
+    (
+      screen.getByRole('combobox', { name: 'Draw a circle' }).closest('section') as HTMLElement
+    ).querySelectorAll('[data-field-row] [id$="-label"]'),
     (label) => label.textContent,
   );
 const doc = () => screen.getByTestId('doc').textContent;

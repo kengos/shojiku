@@ -350,7 +350,10 @@ export const zhTw: LanguageCatalog = {
     'help.errorCorrection.body':
       '印出的碼最多可有多大比例弄髒、破損或被遮住而仍可讀取（即各等級旁的 %）。等級越高，同樣的內容可能需要更多模組（黑白小方塊），每個模組也就越小；在小框中模組可能小於 1pt，此時會警告可能無法掃描（碼仍會繪製）。所選等級是下限：視內容而定，碼可能已用更高的等級繪製，因此畫布可能不變。',
     'help.rubySize.title': '漢字旁的注音',
-    'help.rubySize.body': '注音文字的大小。不設定時以格子的 0.4 倍繪製。',
+    'help.rubySize.text':
+      '注音文字的大小。自動為文字大小的一半。百分比是相對於此項目所在區域寬度的比例，而不是相對於文字大小。',
+    'help.rubySize.charGrid':
+      '注音文字的大小。自動為格子的 0.4 倍。百分比是相對於此項目所在區域寬度的比例，而不是相對於格子。僅在「內容」分頁中設定了「注音記法」時才會作用。',
     'help.kinsoku.title': '不能出現在行首的字',
     'help.kinsoku.body':
       '避免句號或右引號落在行首，把它拉回前一行。學校標準與教科書的處理相同；選「無」則只依序填入格子。',
@@ -1170,10 +1173,6 @@ export const zhTw: LanguageCatalog = {
     'panel.charGrid.rulingThick': '粗線',
     'panel.charGrid.rulingOffHint': '未設定為 0.5pt；0 表示不繪製。',
     'panel.charGrid.rulingFromStyle': '來自命名樣式「{name}」',
-    'panel.charGrid.rubySize': '注音大小',
-    'panel.charGrid.rubySizeAuto': '自動',
-    'panel.charGrid.rubyDefault': '格子的 0.4 倍',
-    'panel.charGrid.rubySample': 'かんじ',
     'panel.field.kinsoku': '避頭尾規則',
     'panel.charGrid.kinsoku.school': '學校標準',
     'panel.charGrid.kinsoku.none': '無',
@@ -1201,7 +1200,6 @@ export const zhTw: LanguageCatalog = {
     'panel.ruby.title': '注音（ruby）',
     'panel.ruby.spacing':
       '注音畫在行與行之間，行距不會因此加大。注音碰到相鄰的行時，請加大「{lineHeight}」。第一行的注音會超出框外（橫排在上方，直排在右側）；要收在框內，請設定「{padding}」。',
-    'panel.ruby.unreadable': '無法讀取的值',
     'panel.ruby.unreadableList': '無法讀取此檔案中的注音。',
     'panel.ruby.unreadableEntry': '無法讀取的注音',
     'panel.ruby.clear': '刪除全部注音',
@@ -1215,10 +1213,8 @@ export const zhTw: LanguageCatalog = {
     'panel.ruby.add': '新增注音',
     'panel.ruby.full': '一個文字最多可帶 {max} 筆注音。',
     'panel.ruby.tooLong': '未套用：基底文字與注音各自最多 {max} 個字元。',
-    'panel.ruby.size': '注音大小',
+    'panel.field.rubySize': '注音大小',
     'panel.ruby.sizeAuto': '自動',
-    'panel.ruby.sizeDefault': '文字的一半',
-    'panel.ruby.sizeRefused': '請輸入 6pt 或 2mm 這樣的大小。此處不能使用百分比。',
     'panel.textMark.title': '加圈',
     'panel.textMark.state': '畫圈',
     'panel.textMark.state.none': '不畫圈',

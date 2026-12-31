@@ -1,20 +1,18 @@
-// Ruby (furigana) on a text item: `ruby: [{ base, text }]` and `rubySize`, read
-// and written as authored. The wire is `RubyPair` in
+// Ruby (furigana) on a text item: `ruby: [{ base, text }]`, read and written as
+// authored. The wire is `RubyPair` in
 // `engine/core/src/template/ruby.rs` — both strings REQUIRED and verbatim (no
 // `{key}` interpolation), matched by layout against the DRAWN text in listed
 // order, each search starting after the previous match
 // (`engine/layout/src/engine/text/ruby.rs::match_entries`). Only `TextItem`
-// carries the two keys; `char_grid`'s `rubySize` is its own item key
-// (`charGridInk.ts`).
+// carries the key. The size of the readings, `rubySize`, is a row of the key
+// catalog (`schema/KeyRows.tsx`).
 //
 // READ degrades rather than throws, like every panel model, and keeps ABSENT
 // apart from UNREADABLE: a `ruby` that is present but not a list is
 // `unreadable` (shown, and clearable), an entry the engine could not parse — not
 // a map, a missing or non-string side, or any other key (`RubyPair` is
 // `deny_unknown_fields`) — is a row with `readable: false` (so every other row
-// keeps its true index), and a
-// present `rubySize` that is neither a string nor a number is flagged so its
-// field can still remove it.
+// keeps its true index).
 //
 // WRITE refuses — returns `null`, dispatches nothing — rather than author a value
 // the engine skips with a warning: an empty base or reading
@@ -25,8 +23,6 @@
 import type { Op, ReadFn } from '@shojiku/designer-core';
 import { readRecord, record } from '../wire/record';
 import { mostCharacters, mostItems } from './engineBounds';
-import { display } from './itemView';
-import { keyLengthOp } from './model';
 
 /** The engine capability an older build lacks — it rejects `ruby` at PARSE. */
 export const RUBY_CAPABILITY = 'text.ruby';
@@ -57,11 +53,6 @@ export interface RubyRow {
 export interface RubyView {
   readonly state: 'absent' | 'list' | 'unreadable';
   readonly rows: readonly RubyRow[];
-  /** The authored `rubySize` as written (`''` = unset or unreadable). */
-  readonly size: string;
-  /** A `rubySize` is present but reads as nothing (not a non-empty string or a
-   * number), so the field must still be able to remove it. */
-  readonly sizeUnreadable: boolean;
 }
 
 function ownString(rec: Record<string, unknown>, key: RubyField): string | null {
@@ -90,21 +81,16 @@ export interface RubyRowsContext {
   readonly onTooLong: (tooLong: boolean) => void;
 }
 
-/** The ruby list and size of the item at `path`. */
+/** The ruby list of the item at `path`. */
 export function readRuby(read: ReadFn, path: string): RubyView {
   const item = readRecord(read, path) ?? {};
-  const sizeRaw = Object.hasOwn(item, 'rubySize') ? item.rubySize : undefined;
-  const size = display(sizeRaw);
-  // Present but showing nothing: a map, a list, a null, or an empty string —
-  // none of which the engine parses as a length.
-  const sizeUnreadable = sizeRaw !== undefined && size === '';
   if (!Object.hasOwn(item, 'ruby')) {
-    return { state: 'absent', rows: [], size, sizeUnreadable };
+    return { state: 'absent', rows: [] };
   }
   const raw = item.ruby;
   return Array.isArray(raw)
-    ? { state: 'list', rows: raw.map(readRow), size, sizeUnreadable }
-    : { state: 'unreadable', rows: [], size, sizeUnreadable };
+    ? { state: 'list', rows: raw.map(readRow) }
+    : { state: 'unreadable', rows: [] };
 }
 
 /** A base or reading the engine applies: non-empty (verbatim — the engine
@@ -151,24 +137,4 @@ export function removeRubyOp(path: string, view: RubyView, index: number): Op {
 /** Clears a `ruby` that is not a list (the unreadable state). */
 export function clearRubyOp(path: string): Op {
   return { op: 'removeKey', path, keys: ['ruby'] };
-}
-
-/** A value longer than this is refused rather than written (a hostile paste). */
-const MAX_SIZE_CHARS = 16;
-
-/** A committed `rubySize` entry. Empty removes an authored (or unreadable) value
- * — the engine default is half the font size; a positive length is written
- * (a bare number as pt); anything else is refused: zero, a sign or a size past
- * the key's range (they parse, and layout silently swaps in the default), and
- * garbage (a whole-document parse error). So is a `%`, which the engine takes:
- * it resolves one against the PARENT WIDTH (`resolve_x`), never the font size,
- * so `50%` draws an enormous reading. Unchanged is no edit. */
-export function rubySizeOp(path: string, view: RubyView, entry: string): Op | null {
-  const text = entry.trim();
-  // An unreadable size shows nothing, and an empty entry is what removes it.
-  const unchanged = text === view.size && !view.sizeUnreadable;
-  if (unchanged || text.length > MAX_SIZE_CHARS || text.endsWith('%')) {
-    return null;
-  }
-  return keyLengthOp(path, [], { shape: 'Item.text', key: 'rubySize' }, text);
 }

@@ -7,9 +7,10 @@
 //
 // Two gates, like `LinkField`: the TYPE (`TextItem` is the only struct with
 // `ruby`, and every other item struct is `deny_unknown_fields`; `char_grid` has
-// a `rubySize` of its own, edited with its grid) and the CAPABILITY (an
-// older engine rejects `ruby` at parse). The entry rows are `RubyRows`; the
-// model is `rubyModel.ts`.
+// a `rubySize` of its own, shown with its grid) and the CAPABILITY (an
+// older engine rejects `ruby` at parse; only a size that is set shows there, so
+// that it can be removed). The entry rows are `RubyRows`, over the model
+// `rubyModel.ts`; the size is a row of the key catalog.
 //
 // The engine never grows a line for its readings, its default line height
 // leaves them little room, and the first line's readings stick out of the box
@@ -18,33 +19,50 @@
 // line height when they collide.
 
 import type { Op } from '@shojiku/designer-core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM } from '../ui/chrome';
-import { rubyPx } from './CharGridInkFields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { hasCapability } from './itemPanelProps';
 import { applyPanelOp } from './model';
-import { NumericComboField } from './NumericComboField';
 import { HelpfulHeading } from './panelHelpers';
 import { RubyRows } from './RubyRows';
-import { clearRubyOp, maxRubyChars, RUBY_CAPABILITY, readRuby, rubySizeOp } from './rubyModel';
+import { clearRubyOp, maxRubyChars, RUBY_CAPABILITY, readRuby } from './rubyModel';
+import { KeyRows } from './schema/KeyRows';
 
-/** Sizes worth offering, in points: around half of the common body sizes
- * (10–16pt), which is what an unset size draws at. */
-export const RUBY_TEXT_SIZE_PRESETS = ['5', '6', '7', '8'] as const;
+/** The row of the size, from the key catalog: a field, or the value alone, to be
+ * removed, in an engine without ruby. */
+function RubySize({ controller, path, capabilities }: ItemPanelProps) {
+  const block = useRef<HTMLDivElement>(null);
+  // Only the row that can be removed goes away with its value, and then nothing of
+  // this section is left: the first field of the tab takes the focus.
+  const firstField = () =>
+    (block.current as HTMLDivElement).parentElement?.querySelector<HTMLElement>('input, select');
+  return (
+    <div ref={block} className="mt-3">
+      <KeyRows
+        target={{ surface: { kind: 'item', type: 'text' }, path, base: [] }}
+        section="ruby"
+        controller={controller}
+        capabilities={capabilities}
+        fallbackFocus={firstField}
+      />
+    </div>
+  );
+}
 
 export function RubySection(props: ItemPanelProps) {
   const { t } = useI18n();
   const { controller, path, view: item, capabilities } = props;
   const [tooLong, setTooLong] = useState(false);
-  const [sizeRefused, setSizeRefused] = useState(false);
-  if (item.type !== 'text' || !hasCapability(capabilities, RUBY_CAPABILITY)) {
+  if (item.type !== 'text') {
     return null;
+  }
+  if (!hasCapability(capabilities, RUBY_CAPABILITY)) {
+    return <RubySize {...props} />;
   }
   const view = readRuby(controller.read, path);
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  const unreadable = t('panel.ruby.unreadable');
   return (
     <section className="mt-4">
       <HelpfulHeading
@@ -76,37 +94,7 @@ export function RubySection(props: ItemPanelProps) {
           {t('panel.ruby.tooLong', { max: maxRubyChars() })}
         </output>
       ) : null}
-      <div className="mt-3">
-        <NumericComboField
-          label={t('panel.ruby.size')}
-          // An unreadable size shows as such, so the 「auto」 row is a CHANGE
-          // and can remove it.
-          value={view.sizeUnreadable ? unreadable : view.size}
-          placeholder={t('panel.ruby.sizeAuto')}
-          unit="pt"
-          hint={sizeRefused ? t('panel.ruby.sizeRefused') : undefined}
-          presets={[
-            { value: '', label: t('panel.ruby.sizeAuto'), note: t('panel.ruby.sizeDefault') },
-            ...RUBY_TEXT_SIZE_PRESETS.map((preset) => ({
-              value: preset,
-              sample: (
-                <span className="text-muted italic" style={{ fontSize: `${rubyPx(preset)}px` }}>
-                  {t('panel.charGrid.rubySample')}
-                </span>
-              ),
-            })),
-          ]}
-          onCommit={(raw) => {
-            // The field never commits the label it shows for an unreadable
-            // size (an unchanged value), so `raw` is always the reader's entry.
-            const entry = raw.trim();
-            const op = rubySizeOp(path, view, entry);
-            // Refused, as opposed to unchanged: an empty or same value says nothing.
-            setSizeRefused(op === null && entry !== '' && entry !== view.size);
-            dispatch(op);
-          }}
-        />
-      </div>
+      <RubySize {...props} />
     </section>
   );
 }

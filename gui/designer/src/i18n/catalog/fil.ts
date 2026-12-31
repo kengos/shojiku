@@ -173,8 +173,10 @@ export const fil: LanguageCatalog = {
     'help.errorCorrection.body':
       'Gaano kalaking bahagi ng naka-print na code ang puwedeng marumi, punit o matakpan at mababasa pa rin (ang % sa tabi ng bawat level). Sa mas mataas na level, puwedeng mas marami ang module (ang maliliit na itim at puting parisukat) para sa parehong nilalaman, kaya mas maliit ang bawat isa; sa maliit na kahon, puwede silang lumiit nang mas mababa sa 1pt, at may babalang baka hindi ma-scan ang code (iginuguhit pa rin ito). Minimum ang level: depende sa nilalaman, baka nakaguhit na ang code sa mas mataas na level, kaya puwedeng hindi magbago ang canvas.',
     'help.rubySize.title': 'Ang basa sa tabi ng isang kanji',
-    'help.rubySize.body':
-      'Laki ng furigana. Kapag walang halaga, iginuguhit ito ng engine sa 0.4 ng kahon.',
+    'help.rubySize.text':
+      'Kung gaano kalaki ang basa. Ang awtomatiko ay kalahati ng laki ng teksto. Ang porsiyento ay bahagi ng lapad ng lugar na kinalalagyan ng item, hindi ng laki ng teksto.',
+    'help.rubySize.charGrid':
+      'Kung gaano kalaki ang basa. Ang awtomatiko ay 0.4 ng kahon. Ang porsiyento ay bahagi ng lapad ng lugar na kinalalagyan ng item, hindi ng kahon. May epekto lang ito habang nakatakda ang “Ruby notation” sa tab na Nilalaman.',
     'help.kinsoku.title': 'Mga karakter na hindi puwedeng magbukas ng linya',
     'help.kinsoku.body':
       'Pinipigilan ang linya na magsimula sa 。 o 」 sa pamamagitan ng paghila ng karakter pabalik sa naunang linya. Ang pamantayan ng paaralan ang ginagamit ng mga aklat-aralin sa Hapon; ang Wala ay pumupuno ng mga kahon nang sunod-sunod.',
@@ -1054,10 +1056,6 @@ export const fil: LanguageCatalog = {
     'panel.charGrid.rulingThick': 'makapal',
     'panel.charGrid.rulingOffHint': 'Kapag walang halaga, 0.5pt; ang 0 ay walang guhit.',
     'panel.charGrid.rulingFromStyle': 'Mula sa istilong “{name}”',
-    'panel.charGrid.rubySize': 'Laki ng ruby',
-    'panel.charGrid.rubySizeAuto': 'awto',
-    'panel.charGrid.rubyDefault': '0.4 ng kahon',
-    'panel.charGrid.rubySample': 'かんじ',
     'panel.field.kinsoku': 'Panuntunan sa paghati',
     'panel.charGrid.kinsoku.school': 'Pamantayan ng paaralan',
     'panel.charGrid.kinsoku.none': 'Wala',
@@ -1087,7 +1085,6 @@ export const fil: LanguageCatalog = {
     'panel.ruby.title': 'Ruby (furigana)',
     'panel.ruby.spacing':
       'Nasa pagitan ng mga linya ang mga basa, at hindi naglalayo ang mga linya para sa kanila. Kung dumikit sila sa katabing linya, palakihin ang “{lineHeight}”. Lumalabas sa kahon ang mga basa ng unang linya (sa itaas sa pahalang na teksto, sa kanan sa patayong teksto); para manatili sa loob, magdagdag ng “{padding}”.',
-    'panel.ruby.unreadable': 'Hindi mabasang halaga',
     'panel.ruby.unreadableList': 'Hindi mabasa ang mga basa sa file na ito.',
     'panel.ruby.unreadableEntry': 'Hindi mabasang entry',
     'panel.ruby.clear': 'Alisin ang lahat ng basa',
@@ -1102,11 +1099,8 @@ export const fil: LanguageCatalog = {
     'panel.ruby.full': 'Hanggang {max} basa lang ang kaya ng isang teksto.',
     'panel.ruby.tooLong':
       'Hindi inilapat: hanggang {max} character lang ang bawat batayang teksto at basa.',
-    'panel.ruby.size': 'Laki ng ruby',
+    'panel.field.rubySize': 'Laki ng ruby',
     'panel.ruby.sizeAuto': 'awtomatiko',
-    'panel.ruby.sizeDefault': 'kalahati ng laki ng teksto',
-    'panel.ruby.sizeRefused':
-      'Maglagay ng laki gaya ng 6pt o 2mm. Hindi puwede rito ang porsiyento.',
     'panel.textMark.title': 'Bilog',
     'panel.textMark.state': 'Gumuhit ng bilog',
     'panel.textMark.state.none': 'Huwag bilugan',

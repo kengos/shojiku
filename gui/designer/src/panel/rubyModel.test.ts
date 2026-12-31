@@ -1,4 +1,4 @@
-// The ruby model: reading `ruby` / `rubySize` off a text item (absent kept apart
+// The ruby model: reading `ruby` off a text item (absent kept apart
 // from unreadable, hostile entries keeping every other row's index) and the
 // builders that write them — refusing what the engine would skip with a warning,
 // and editing one entry without re-printing its siblings.
@@ -12,7 +12,6 @@ import {
   readRuby,
   removeRubyOp,
   rubyAddable,
-  rubySizeOp,
 } from './rubyModel';
 
 const PATH = 'sections.body.items[0]';
@@ -38,8 +37,6 @@ describe('readRuby', () => {
     expect(view({ type: 'text', text: 'x' })).toEqual({
       state: 'absent',
       rows: [],
-      size: '',
-      sizeUnreadable: false,
     });
   });
 
@@ -74,17 +71,6 @@ describe('readRuby', () => {
     }).rows;
     expect(rows.map((row) => row.readable)).toEqual([...Array(7).fill(false), true]);
     expect(rows[7]).toEqual({ index: 7, base: '日', text: 'ひ', readable: true });
-  });
-
-  it('reads the size as written, and a present size that reads as nothing as unreadable', () => {
-    expect(view({ type: 'text', rubySize: 6 })).toMatchObject({ size: '6', sizeUnreadable: false });
-    expect(view({ type: 'text', rubySize: '2mm' })).toMatchObject({ size: '2mm' });
-    for (const rubySize of [{ pt: 6 }, [6], null, '', true]) {
-      expect(view({ type: 'text', rubySize }), JSON.stringify(rubySize)).toMatchObject({
-        size: '',
-        sizeUnreadable: true,
-      });
-    }
   });
 
   it('reads an unreadable item as absent', () => {
@@ -195,64 +181,6 @@ describe('removeRubyOp / clearRubyOp', () => {
     );
     expect(removeRubyOp(PATH, view({ type: 'text', ruby: [7] }), 0)).toEqual(last);
     expect(clearRubyOp(PATH)).toEqual(last);
-  });
-});
-
-describe('rubySizeOp', () => {
-  const unset = view({ type: 'text' });
-  const six = view({ type: 'text', rubySize: 6 });
-
-  it('writes a bare number as pt and a unit length as typed', () => {
-    expect(rubySizeOp(PATH, unset, '6')).toEqual({
-      op: 'setScalar',
-      path: PATH,
-      keys: ['rubySize'],
-      value: 6,
-    });
-    expect(rubySizeOp(PATH, unset, ' 10.5 ')).toMatchObject({ value: 10.5 });
-    for (const typed of ['2mm', '0.5cm', '0.1in', '7pt', '0.5em', '0.4rem']) {
-      expect(rubySizeOp(PATH, unset, typed), typed).toMatchObject({ value: typed });
-    }
-  });
-
-  it('refuses a percentage, which the engine reads against the parent width', () => {
-    expect(rubySizeOp(PATH, unset, '50%')).toBeNull();
-  });
-
-  it('refuses zero, a sign, garbage and a hostile magnitude or paste', () => {
-    for (const typed of [
-      '0',
-      '0mm',
-      '-1',
-      '-0',
-      'abc',
-      '6 pt',
-      '1e400',
-      'Infinity',
-      '1'.repeat(17),
-    ]) {
-      expect(rubySizeOp(PATH, unset, typed), typed).toBeNull();
-    }
-  });
-
-  it('takes 16 characters and no more', () => {
-    expect(rubySizeOp(PATH, unset, '6.000000000000pt')).toMatchObject({
-      value: '6.000000000000pt',
-    });
-    expect(rubySizeOp(PATH, unset, '6.0000000000000pt')).toBeNull();
-  });
-
-  it('removes an authored or unreadable size on empty, and authors nothing when unset', () => {
-    const remove = { op: 'removeKey', path: PATH, keys: ['rubySize'] };
-    expect(rubySizeOp(PATH, six, '')).toEqual(remove);
-    expect(rubySizeOp(PATH, view({ type: 'text', rubySize: { pt: 6 } }), ' ')).toEqual(remove);
-    expect(rubySizeOp(PATH, unset, '')).toBeNull();
-  });
-
-  it('authors nothing for the unchanged value', () => {
-    expect(rubySizeOp(PATH, six, '6')).toBeNull();
-    expect(rubySizeOp(PATH, six, ' 6 ')).toBeNull();
-    expect(rubySizeOp(PATH, view({ type: 'text', rubySize: '50%' }), '50%')).toBeNull();
   });
 });
 

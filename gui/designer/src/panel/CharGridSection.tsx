@@ -1,6 +1,6 @@
 // The 「manuscript paper」 section: the `grid.*` geometry of a `char_grid` item and
 // its ruling, with the rows of the key catalog (`schema/KeyRows`) under each: the
-// writing direction, and the line-break rules.
+// writing direction, and the ruby size with the line-break rules.
 //
 // It renders inside the PLACEMENT tab, under the box fields, because that is
 // where an author goes to change how big the thing is — and, for a char_grid,
