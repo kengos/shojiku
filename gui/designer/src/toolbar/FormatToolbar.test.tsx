@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { type ReactElement, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EditorController } from '../editor/useEditor';
@@ -1042,6 +1042,16 @@ describe('FormatToolbar — border control', () => {
     expect(doc()).toContain('borderWidth: 1');
     fireEvent.click(screen.getByTestId('undo'));
     expect(doc()).not.toContain('borderWidth');
+  });
+
+  it('has a corner radius for an item that draws one, and none for a table', () => {
+    render(<Harness source={RECT_SRC} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Border' }));
+    expect(screen.getByRole('textbox', { name: 'Corner radius' })).toBeTruthy();
+    cleanup();
+    render(<Harness source={TABLE_SRC} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Border' }));
+    expect(screen.queryByRole('textbox', { name: 'Corner radius' })).toBeNull();
   });
 
   it('toggles one edge on a rect via the diagram', () => {

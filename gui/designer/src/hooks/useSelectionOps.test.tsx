@@ -3,7 +3,15 @@
 // that its border row opens (shell/BorderPopover.tsx). The wrap and save-block
 // rows are covered by useContainerInsert / useBlocks; these are the rows this
 // menu gained, plus the wrap hook's own refusal, which no rendered row reaches.
-import { act, fireEvent, renderHook, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  renderHook,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { DesignerProps } from '../Designer';
 import { useEditor } from '../editor/useEditor';
@@ -157,11 +165,9 @@ describe('Designer right-click actions', () => {
 });
 
 describe('Designer border popover', () => {
-  async function openBorders(path = PATHS[1], clientX = 50, clientY = 70) {
-    const drawn = await drawCanvas();
-    fireEvent.click(
-      within(rightClickBox(path, clientX, clientY)).getByRole('menuitem', { name: 'Borders…' }),
-    );
+  async function openBorders(path = PATHS[1], props: Partial<DesignerProps> = {}) {
+    const drawn = await drawCanvas(props);
+    fireEvent.click(within(rightClickBox(path)).getByRole('menuitem', { name: 'Borders…' }));
     return drawn;
   }
 
@@ -174,6 +180,15 @@ describe('Designer border popover', () => {
     await waitFor(() => expect(latest(onChange)).toContain('borderWidth'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Undo' })[0]);
     await waitFor(() => expect(latest(onChange)).not.toContain('borderWidth'));
+  });
+
+  it('has a corner radius for an item that draws one, and none for a table', async () => {
+    await openBorders();
+    const radius = () => within(screen.getByRole('menu')).queryByLabelText('Corner radius');
+    expect(radius()).not.toBeNull();
+    cleanup();
+    await openBorders(PATHS[0], { source: GROUPED('') });
+    expect(radius()).toBeNull();
   });
 
   it('closes on Escape without clearing the selection', async () => {

@@ -458,6 +458,6 @@ describe('formatContext', () => {
     expect(ctx.border.color.effective.left).toBe('#f00');
     expect(ctx.border.width.ownPresent).toBe(true);
     // The AUTHORED form round-trips — `50%` must never be re-expressed in pt.
-    expect(ctx.radius.effective).toBe('50%');
+    expect(ctx.radius?.effective).toBe('50%');
   });
 });
