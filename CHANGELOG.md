@@ -813,17 +813,13 @@ platform binaries.
   - Written YAML puts double quotes around a string another reader could
     take for something else (`"#ff0000"`, `"2.0"`, `"1989-01-08"`, the key
     `"y"`), where it used single quotes or none.
-- **Reading a document nested as deep as the reader allows takes more
-  stack.** At 120 levels it needs about 3 MiB in a debug build; the
-  Designer's WASM build reads 119 levels on its 1 MiB stack, and a release
-  build of the native library about 450 KiB. The C library, and through it
-  every in-process SDK and the npm package, now runs each call on a thread
-  of its own with an 8 MiB stack, so the stack of the thread you call from
-  no longer matters. A Rust program calling the engine crates directly from
-  a thread with a small stack and handing them hostile input should give
-  that thread more. The Rust crate gains
-  `shojiku_core::yaml::MAX_ALIAS_EVENTS` and `DEEP_DOCUMENT_STACK` (the
-  4 MiB the tests use), and `YamlErrorKind::OutOfRange` is gone.
+- **Each call of the C library runs on a thread of its own with an 8 MiB
+  stack.** This holds for every in-process SDK and the npm package too, so the
+  stack of the thread you call from no longer limits how deeply a document may
+  nest. A Rust program that calls the engine crates directly should read
+  documents it does not know on a thread of that size. The Rust crate gains
+  `shojiku_core::yaml::MAX_ALIAS_EVENTS` and `DEEP_DOCUMENT_STACK` (the size
+  the tests use), and `YamlErrorKind::OutOfRange` is gone.
 
 - **Undocumented constants of the Ruby `Shojiku::TemplateRoot` moved.**
   `DEVICES`, `SEPARATORS`, `DRIVE_RELATIVE`, `CONTROL` and `RULES` are now in

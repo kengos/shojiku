@@ -902,8 +902,8 @@ per SDK covers both.
   pointer borrowing. `documented` reads the options, then holds the length of
   the request to the limit they set. `on_engine_stack` runs every operation on a scoped
   thread of `ENGINE_STACK` (8 MiB) that the caller's thread joins: the host
-  picks its threads' stacks (1 MiB on a JVM or Ruby thread), and a document
-  at the YAML depth bound needs ~450 KiB in release, ~3 MiB in debug. A panic
+  picks its threads' stacks (1 MiB on a JVM or Ruby thread), and the depth a
+  document may have must not follow from that choice. A panic
   there is re-raised on the caller's thread into the same shield. Only the
   private `Lent` wrapper is `Send` — `Work` itself stays thread-bound by its
   raw pointers — and it lives inside `on_engine_stack`, whose caller waits.
@@ -1004,8 +1004,7 @@ per SDK covers both.
   two outcomes the header says are NOT caught at the boundary (a signature
   over another document; a tampered file) proven to fail verification.
   `stack.rs` reads params at the YAML depth bound from a 256 KiB caller
-  thread — the header's stack paragraph. The debug test build needs ~3 MiB
-  there, and the object-nested case overflowed 384 KiB in release too.
+  thread — the header's stack paragraph.
   `limits.rs` (+ `limits/`) drives the `_with` functions: `keys.rs` a lowered
   limit for each key, `raised.rs`, `request.rs` the length of the request,
   `refused.rs` the options that are refused, with their whole errors.

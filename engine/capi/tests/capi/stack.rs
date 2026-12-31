@@ -3,8 +3,7 @@
 //!
 //! The host decides how big its threads' stacks are, and an FFI SDK calls in
 //! from whichever thread its user is on. So the library cannot assume the
-//! caller's stack, and this suite calls it from one too small for the read: a
-//! debug build needs about 3 MiB at the bound, a release build about 450 KiB.
+//! caller's stack, and this suite calls it from one too small for the read.
 
 use super::*;
 use shojiku_core::yaml::MAX_DEPTH;
@@ -14,8 +13,7 @@ use shojiku_core::yaml::MAX_DEPTH;
 const SMALL_CALLER_STACK: usize = 256 << 10;
 
 /// Params nested to the depth bound, as arrays and as objects, validated from
-/// a thread of [`SMALL_CALLER_STACK`]. An overflow would abort the whole test
-/// binary rather than fail an assertion.
+/// a thread of [`SMALL_CALLER_STACK`].
 #[test]
 fn params_at_the_depth_bound_read_from_a_small_caller_stack() {
     for params in [

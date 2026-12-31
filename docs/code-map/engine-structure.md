@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 97 files / 12137 lines; tests 112 files / 17374 lines
+### `core` (L1) — 97 files / 12137 lines; tests 112 files / 17373 lines
 
 - `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -628,7 +628,7 @@ first sentence of its `//!` header.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
-### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4754 lines
+### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4752 lines
 
 - `src/api.rs` 229 — The C entry points.
 - `src/api/documents.rs` 127 — The entry points that read a document: `validate`, `render` and `preview`, which take one request envelope and differ in the operation they run, and the `…_with` form of each, which takes the host's `options` before it.
