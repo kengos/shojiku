@@ -140,6 +140,7 @@ trait EngineFixtures
             strict: is_bool($settings['strict'] ?? null) ? $settings['strict'] : null,
             providers: self::providers($settings),
             env: is_bool($settings['env'] ?? null) ? $settings['env'] : null,
+            limits: self::limits($settings),
         );
     }
 
@@ -288,6 +289,25 @@ trait EngineFixtures
         }
 
         return array_values(array_filter($value, static fn (mixed $dir) => is_string($dir)));
+    }
+
+    /**
+     * As they are, whatever the keys and values: what a caller gets wrong here
+     * is under test.
+     *
+     * @param array<string, mixed> $settings
+     *
+     * @return array<string, int>|null
+     */
+    private static function limits(array $settings): ?array
+    {
+        $value = $settings['limits'] ?? null;
+        if (!is_array($value)) {
+            return null;
+        }
+
+        /** @var array<string, int> $value */
+        return $value;
     }
 
     /**

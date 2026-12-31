@@ -46,6 +46,24 @@ final class OutcomeTest extends TestCase
         Outcome::verdict($report);
     }
 
+    public function testTheMessageOfACallerErrorIsNotCutShorterThanTheEngineCutIt(): void
+    {
+        // The report cuts a message at 400 characters.
+        foreach ([str_repeat('é', 400), str_repeat('é', 401)] as $message) {
+            $report = Report::parse((string) json_encode([
+                'ok' => false,
+                'failure' => ['class' => 'usage', 'kind' => 'usage', 'message' => $message],
+            ]));
+
+            try {
+                Outcome::guard($report);
+                self::fail('a caller error did not throw');
+            } catch (UsageException $e) {
+                self::assertSame('the engine refused the call: '.str_repeat('é', 400), $e->getMessage());
+            }
+        }
+    }
+
     public function testARefusedDocumentIsAFailedResultCarryingItsDiagnostics(): void
     {
         $report = Report::parse((string) json_encode([

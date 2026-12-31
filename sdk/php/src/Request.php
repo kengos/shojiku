@@ -23,6 +23,7 @@ final class Request
     /**
      * @param list<string> $fontDirs
      * @param list<string> $localeDirs
+     * @param array<int|string, int> $limits
      *
      * @return list<string>
      */
@@ -32,6 +33,7 @@ final class Request
         ?string $lang,
         array $fontDirs,
         array $localeDirs,
+        array $limits,
     ): array {
         $argv = ['render', '--templates', $sources->template, '--params', $paramsPath];
         if ($sources->definitions !== null) {
@@ -53,6 +55,12 @@ final class Request
         foreach ($localeDirs as $dir) {
             $argv[] = '--locale-dir';
             $argv[] = $dir;
+        }
+        foreach ($limits as $key => $value) {
+            // One argument, so that a key which looks like a flag is still
+            // only a key the engine does not know. And `--limit` rather than
+            // the flag of each limit: a wrong key there gets no report.
+            $argv[] = sprintf('--limit=%s=%d', $key, $value);
         }
         // `-` is the CLI's spelling of stdout, and it is what keeps a
         // rendered document out of the filesystem entirely.

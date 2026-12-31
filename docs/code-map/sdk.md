@@ -496,7 +496,7 @@ both subprocess SDKs script.
   file-for-file, PascalCased: `Client/Settings/Configuration/Outcome/Request/
   Sources/Lockdown/Log/Engine/Binary/TemplateRoot/Env/Result/Failure/
   Diagnostic/DocumentArtifact/VerificationReport/LocalPem/Version/NameRules/
-  DefinitionsFile`, with
+  DefinitionsFile/Limits`, with
   `Binary` as the `Library` analogue (it finds a BINARY, not a cdylib).
   PSR-4's one-class-per-file rule splits what ruby keeps together:
   `Exception/*` (five exceptions + the marker interface they implement),
@@ -540,6 +540,10 @@ both subprocess SDKs script.
   name, and whether every template must have it (a name somebody set). A
   calculation; refuses unusable names with `UsageException`. `Settings` builds
   it before the engine is looked for and hands it to `TemplateRoot`.
+- `Limits.php` — the configured limits, checked as far as a command line needs:
+  integers only, and a key `KEY=VALUE` can carry. No list of keys. A
+  calculation, called by `Configuration`; `Request::render` writes the flags
+  and `Engine::requireLimits()` asks for `cli.limits` first.
 - `Utf8File.php` — why a file cannot be read as strict UTF-8, or null; in
   blocks, through PCRE's `/u`, no extension. Only a REQUIRED definitions file
   is checked.
@@ -547,7 +551,7 @@ both subprocess SDKs script.
   the provider, not in properties: PHP has four dump functions and
   `__debugInfo()` covers one. Plus `__toString()` and `#[\SensitiveParameter]`
   (which is what keeps a constructor argument out of a stack trace).
-- `tests/` — phpunit against the REAL binary, 22 suites / **380 tests**
+- `tests/` — phpunit against the REAL binary, 23 suites / **422 tests**
   mirroring ruby's spec files (`Concurrency` has no meaning for a
   single-threaded subprocess SDK and is replaced by `Workspace`; `Subprocess`
   is added for the transport's own failure modes, `Utf8File` for the block
@@ -610,7 +614,7 @@ both subprocess SDKs script.
   package alone and the coverage profile has nothing else in it. File names
   match php's classes: `client / settings / config / options / outcome /
   request / sources / lockdown / log / engine / binary / templateroot / namerules /
-  definitionsfile / env /
+  definitionsfile / limits / env /
   result / failure / diagnostic / artifact / verification / localpem /
   report / workspace / errors / text / version`, plus `verify_options.go`
   (the anchor forms) and `doc.go` (the package's three-things-to-know
@@ -644,6 +648,10 @@ both subprocess SDKs script.
   included, which is refused). A calculation; `newSettings` builds it before
   the engine is looked for and hands it to `templateRoot`, which also proves
   a required file regular and `utf8.Valid`.
+- `limits.go` — the configured limits as sorted key/value pairs, less the keys
+  `KEY=VALUE` cannot carry. No list of keys. A calculation, called by
+  `newSettings`; `renderArgs` writes the flags and `engine.requireLimits` asks
+  for `cli.limits` first.
 - `workspace.go` — the per-call 0700 directory (`os.MkdirTemp`), files
   created 0600 with `O_EXCL`, removed on every path from a tracked list
   rather than recursively. Its `write` returns only a path and REMEMBERS the

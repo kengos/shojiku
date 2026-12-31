@@ -20,6 +20,19 @@ exit 1`)
 	}
 }
 
+func TestTheMessageOfACallerErrorIsNotCutShorterThanTheEngineCutIt(t *testing.T) {
+	// The report cuts a message at 400 characters.
+	for _, count := range []int{400, 401} {
+		_, err := stubGenerate(t, `printf '{"ok":false,"failure":{"class":"usage","kind":"usage",`+
+			`"message":"`+strings.Repeat("é", count)+`"}}' > "$report"`)
+
+		assertUsage(t, err, "")
+		if want := "the engine refused the call: " + strings.Repeat("é", 400); err.Error() != want {
+			t.Errorf("message = %q\nwant %q", err, want)
+		}
+	}
+}
+
 func TestADocumentClassBecomesAFailedResultWithNoError(t *testing.T) {
 	result, err := stubGenerate(t, `printf '{"ok":false,"diagnostics":{"items":[`+
 		`{"severity":"error","code":"parse","message":"unknown field"}]},`+

@@ -35,7 +35,7 @@ final class Outcome
 
         throw new UsageException(sprintf(
             'the engine refused the call: %s',
-            Text::bounded((string) ($report->failure['message'] ?? '')),
+            Text::bounded((string) ($report->failure['message'] ?? ''), Text::MESSAGE_LIMIT),
         ));
     }
 

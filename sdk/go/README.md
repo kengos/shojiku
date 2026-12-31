@@ -176,6 +176,7 @@ shojiku.Configure(
     shojiku.WithLang("ja-JP"),
     shojiku.WithStrict(true),
     shojiku.WithProviders(map[string]shojiku.Provider{"invoice": signer}),
+    shojiku.WithLimits(map[string]int64{"maxPages": 1000}), // see Limits below
 )
 ```
 
@@ -198,6 +199,41 @@ of shared state, the capability probe, is serialized. There is
 deliberately no built-in timeout — how long a render may take is a
 property of the document — but the `context.Context` you pass cancels
 one.
+
+### Limits
+
+The engine has a limit for each thing that can grow, such as 500 pages.
+`WithLimits` raises or lowers them, for every document the client generates:
+
+```go
+client, err := shojiku.NewClient(
+    shojiku.WithTemplates("app/templates"),
+    shojiku.WithLimits(map[string]int64{"maxPages": 1000}),
+)
+```
+
+- A document over most limits is a failed result. Its message, or `setting` in
+  the `Args()` of its diagnostic, names the key to raise. Two cases are
+  different:
+  - List entries over `maxListEntries` are left out of a successful document,
+    with no diagnostic.
+  - Images left out of the cells, or an image of the params over its limit, are
+    warnings on a successful document.
+- `"limits"` in the answer of `client.EngineInfo(ctx)` lists the keys, each
+  with its default (`default`) and largest value (`most`); use those with
+  `cli` in `hosts`. The
+  [limits page](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md)
+  explains them. A key you leave out keeps its default.
+- `WithLimits` in `NewClient` replaces the configured ones as a whole, so an
+  empty map is the defaults again.
+- A key the engine does not know and a value out of range are an `ErrUsage`
+  error from the first `Generate`. A key that a command line cannot carry, such
+  as one with `=` in it, is one from `NewClient`.
+- **Never take a limit from a request or from what comes with a document.**
+  Before you raise one, read
+  [what to consider](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md#limits-a-host-can-set).
+- It needs an engine with the capability `cli.limits`. An older one is an
+  `ErrIncompatibleEngine` error; without `WithLimits` it works as before.
 
 ## Signing with a key this process never holds
 

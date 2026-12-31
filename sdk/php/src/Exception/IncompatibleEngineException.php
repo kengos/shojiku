@@ -13,7 +13,8 @@ namespace Shojiku\Exception;
  * prose on stderr, which carries no diagnostic `code`, no typed `args`, no
  * page count, and no way to tell caller error from a refused document. An
  * older binary is therefore refused by NAME rather than worked around by
- * parsing prose.
+ * parsing prose. A feature that came later has a key of its own
+ * (`cli.sign.external`, `cli.limits`), asked for when the feature is used.
  */
 final class IncompatibleEngineException extends \RuntimeException implements ShojikuException
 {

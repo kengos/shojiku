@@ -22,10 +22,9 @@ The command line sets them with a flag for each
 starts ([below](#in-the-mcp-server)), a program that calls the C ABI passes them
 with each call ([below](#in-the-c-abi)), a web page gives them to the browser
 engine ([below](#in-the-browser)), and a Rust program uses
-`shojiku_authoring::Limits`. The Ruby, Python, .NET, Java and JS SDKs have a
-setting ([below](#in-the-sdks)). The Designer and the PHP and Go SDKs use the
-defaults: with those, make the document smaller, for example by splitting it or
-using smaller images.
+`shojiku_authoring::Limits`. Every SDK has a setting ([below](#in-the-sdks)).
+The Designer uses the defaults: with those, make the document smaller, for
+example by splitting it or using smaller images.
 
 <!-- rf:table:start limits#settable (generated from the `limits.rs` of each crate — edit it, then `make reference:generate`) -->
 | Key | Default | Largest value | Hosts | What it limits |
@@ -57,8 +56,7 @@ The same list is in the output of `shojiku capabilities`, as `limits`
 (capability key `capabilities.limits`): `key`, `default`, `most` (the largest
 value), `description` and `hosts`, the hosts that accept the key. `hosts` holds
 `cli`, `mcp`, `capi` or `wasm`. The Ruby, Python, .NET, Java and JS SDKs use
-`capi`; the PHP and Go SDKs use `cli`, and have no option for a limit yet. A
-reader ignores a word it does not know.
+`capi`; the PHP and Go SDKs use `cli`. A reader ignores a word it does not know.
 
 Before you raise one:
 
@@ -168,7 +166,7 @@ library without that key does not have these functions.
 ## In the SDKs
 
 A client takes the limits when it is built, and keeps them for every document it
-makes. The Ruby, Python, .NET, Java and JS SDKs have the setting:
+makes:
 
 ```ruby
 Shojiku::Client.new(templates: "app/templates", limits: { max_pages: 1000 })
@@ -181,6 +179,8 @@ Shojiku::Client.new(templates: "app/templates", limits: { max_pages: 1000 })
 | .NET | `limits: new Dictionary<string, long> { ["maxPages"] = 1000 }` | `config.Limits = …` |
 | Java | `.limits(Map.of("maxPages", 1000L))` | `config.withLimits(…)` |
 | JS | `limits: { maxPages: 1000 }` | `configure({ limits: … })` |
+| PHP | `limits: ['maxPages' => 1000]` | `Configuration::configure(['limits' => …])` |
+| Go | `WithLimits(map[string]int64{"maxPages": 1000})` | `Configure(WithLimits(…))` |
 
 - The limits are the application's. Do not take them from what comes with a
   document.
@@ -189,15 +189,23 @@ Shojiku::Client.new(templates: "app/templates", limits: { max_pages: 1000 })
 - A wrong key or value is the SDK's usage error at the first document, with
   every mistake in its message, cut at 400 characters. In Ruby, Python and JS, a
   `limits` that is not a map, or that JSON cannot hold, is one when the client is
-  built.
+  built. In PHP so is a value that is not an integer (`'1000'`, `true`), and in
+  PHP and Go a key that a command line cannot carry: one with `=` or a null byte
+  in it, one that is not UTF-8, or one over 1,000 bytes.
 - Signing and verifying do not use the limits.
 - Not every limit makes the result a failure: see
   [what happens past a limit](#what-happens-past-a-limit).
-- These SDKs take the keys whose `hosts` has `capi`; Ruby and Python spell them
-  in snake case. Sources over `maxRequestBytes` are a usage error, also in a
-  client that sets no limits. With an engine library that lacks `capi.limits`, a
-  client that sets limits gets the ABI mismatch error at the first document. A
-  client that sets none works as before.
+- Ruby, Python, .NET, Java and JS load the engine library. They take the keys
+  whose `hosts` has `capi`; Ruby and Python spell them in snake case. Sources
+  over `maxRequestBytes` are a usage error, also in a client that sets no limits.
+  With an engine library that lacks `capi.limits`, a client that sets limits gets
+  the ABI mismatch error at the first document. A client that sets none works as
+  before.
+- PHP and Go run the command line. They take the keys whose `hosts` has `cli`,
+  and need one with the capability key `cli.limits`. With an older one, a client
+  that sets limits gets `IncompatibleEngineException` (PHP) or
+  `ErrIncompatibleEngine` (Go) from the first document. A client that sets none
+  works as before.
 
 ## In the browser
 

@@ -75,11 +75,12 @@ signature that does not verify is a **failed** result, so a caller who
 checks only `success()` is never told a forgery is fine.
 
 Exceptions are reserved for programmer misuse — a template name that is
-not a string, a definitions file name no template could use, both forms
-of the same material at once, unwrapping a result you did not check —
-plus the two the environment can produce: a missing binary
+not a string, a definitions file name no template could use, a limit the
+engine does not take, both forms of the same material at once,
+unwrapping a result you did not check — plus the two the environment can
+produce: a missing binary
 (`BinaryNotFoundException`, which names the install channels) and one too
-old to report what it did (`IncompatibleEngineException`).
+old for what you ask of it (`IncompatibleEngineException`).
 
 ## Templates
 
@@ -162,6 +163,7 @@ Shojiku\Configuration::configure([
     'lang' => 'ja-JP',
     'strict' => true,
     'providers' => ['invoice' => new LocalPem(key: '/etc/shojiku/signer.key', cert: '/etc/shojiku/signer.crt')],
+    'limits' => ['maxPages' => 1000], // see Limits below
 ]);
 ```
 
@@ -177,6 +179,38 @@ beats a call site: it refuses the bytes entrance, signs only documents
 this client rendered from its own template root, and takes signing
 material only as the name of a registered provider. Verification is
 never restricted.
+
+### Limits
+
+The engine has a limit for each thing that can grow, such as 500 pages.
+`limits` raises or lowers them, for every document the client generates:
+
+```php
+$client = new Client(templates: 'app/templates', limits: ['maxPages' => 1000]);
+```
+
+- A document over most limits is a failed result. Its message, or `setting` in
+  the `args()` of its diagnostic, names the key to raise. Two cases are
+  different:
+  - List entries over `maxListEntries` are left out of a successful document,
+    with no diagnostic.
+  - Images left out of the cells, or an image of the params over its limit, are
+    warnings on a successful document.
+- `$client->engineInfo()['limits']` lists the keys, each with its default
+  (`default`) and largest value (`most`); use those with `cli` in `hosts`. The
+  [limits page](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md)
+  explains them. A key you leave out keeps its default.
+- `limits` in the constructor replaces the configured ones as a whole, so
+  `limits: []` is the defaults again.
+- A value is an integer: `'1000'` and `true` throw `UsageException` from
+  `new Client`, as does a key that a command line cannot carry, such as one with
+  `=` in it. A key the engine does not know and a value out of range throw it
+  from the first `generate`.
+- **Never take a limit from a request or from what comes with a document.**
+  Before you raise one, read
+  [what to consider](https://github.com/kengos/shojiku/blob/main/docs/engine/limits.md#limits-a-host-can-set).
+- It needs an engine with the capability `cli.limits`. An older one throws
+  `IncompatibleEngineException`; without `limits` it works as before.
 
 ## Signing with a key this process never holds
 

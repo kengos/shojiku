@@ -20,7 +20,7 @@ func guard(rep *report) error {
 	if !rep.isUsage() {
 		return nil
 	}
-	return usagef("the engine refused the call: %s", bounded(rep.failure.message))
+	return usagef("the engine refused the call: %s", boundedTo(rep.failure.message, messageLimit))
 }
 
 // documentOutcome builds the result for a rendered or signed document.
