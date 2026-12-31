@@ -17,16 +17,17 @@ function unsetOr(i18n: SummaryI18n, text: string): string {
   return text === '' ? i18n.t('panel.tableSection.band.unset') : text;
 }
 
-/** The choices set among `keys`, in the reader's words. `own` answers the item's
- * own value of a key, `''` for none. */
+/** The choices set among `keys`, in the reader's words, and what else is set.
+ * `own` answers the item's own value of a key, `''` for none. */
 export function choicesSummary(
   i18n: SummaryI18n,
   keys: readonly string[],
   own: (key: string) => string,
+  others: readonly string[] = [],
 ): string {
   // An unset key has no word, and `joinParts` leaves it out.
   const words = keys.map((key) => styleOptionLabel(i18n.t, key, own(key)));
-  return unsetOr(i18n, joinParts(i18n, words));
+  return unsetOr(i18n, joinParts(i18n, [...words, ...others]));
 }
 
 /** The fill colour, whether any border side is drawn, and what else is set, in
@@ -47,9 +48,14 @@ export function fillSummary(
   );
 }
 
-/** The item's own opacity as the percentage the field shows. */
-export function opacitySummary(i18n: SummaryI18n, own: string): string {
-  return unsetOr(i18n, own === '' ? '' : `${opacityPercent(own)}%`);
+/** The item's own opacity as the percentage the field shows, or what is set in
+ * place of one, in words. */
+export function opacitySummary(
+  i18n: SummaryI18n,
+  own: string,
+  others: readonly string[] = [],
+): string {
+  return unsetOr(i18n, joinParts(i18n, [own === '' ? '' : `${opacityPercent(own)}%`, ...others]));
 }
 
 export interface ItemTextOptions {

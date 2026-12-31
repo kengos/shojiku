@@ -132,7 +132,7 @@ describe('a border style', () => {
     release.root = { borderStyle: 'dashed' };
     const i18n = { t: (key: string) => key, locale: 'en' } as Parameters<typeof borderSummary>[0];
     const named = (borderStyle: string) =>
-      borderSummary(i18n, border({ borderWidth: 1, borderStyle }), 1);
+      borderSummary(i18n, border({ borderWidth: 1, borderStyle }), 1, '');
     expect(named('dashed')).toBe('panel.tableSection.border.grid');
     expect(named('solid')).not.toBe('panel.tableSection.border.grid');
   });

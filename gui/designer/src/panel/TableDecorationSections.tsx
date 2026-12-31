@@ -109,6 +109,7 @@ export function TableDecorationSections(props: ItemPanelProps) {
             i18n,
             readBorder(controller.read, path),
             borderWidthRaw(controller.read, path),
+            readRadius(controller.read, path).effective,
           )}
         >
           {/* No `?` on this heading: the border editor carries its own (how the

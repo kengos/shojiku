@@ -1250,8 +1250,11 @@ presence is not a text binding.
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
   summaries `ItemDecorationSections` uses too, and `strokeSummary` for the one
   outline of a line or a form mark, a named style's included (of a line, every
-  key it sets, and of a text or a box the line height and
-  the corner radius: `settingWord`, and a decoration of `none` in the panel's own word for none; a value by side as its source line says it); where a row of the section says
+  key it sets); a decoration of `none` in the panel's own word for none, and a value by
+  side as its source line says it. A key set in the section that those have no words
+  for, one without effect included, is named after them by its label and its value
+  (`settings`, `settingWord`), so a closed section never says "Not set" over a row with
+  a value. Where a row of the section says
   that its value cannot be shown (`hasUnshown`), so does the closed section.
 - `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
@@ -1768,7 +1771,8 @@ properties」 shape), not the flat tabs every other type gets:
   values (plus the band's named styles by name); the border names grid (one
   number, default 0.5pt when unset) vs outer frame by the RAW wire FORM
   (`borderWidthRaw` — a per-side map is a frame even with four equal sides, which
-  the parsed side map cannot tell; a hostile shape gets no summary line).
+  the parsed side map cannot tell; a hostile shape gets no words), then the line's type and
+  color where there is a line, and the corner radius.
   `helpText` joins a section's `?` lines, dropping empty ones, so a control's line is passed only while that control is
   on screen (the column-sheet line: the host passed `onOpenColumnSheet`; row and
   header heights: `table.row.height`; keep-together: flow + capability; merge,
@@ -2712,7 +2716,8 @@ the page (live).
   `PropertyPanel` with a key `textGlow` added to the catalog,
   `panel/shapeRows.test.tsx` that of the form marks and of a line,
   `panel/textRows.test.tsx` that of a text, a page number and a list,
-  `panel/boxRows.test.tsx` that of a container and the form of the three frames, and
+  `panel/boxRows.test.tsx` that of a container and the form of the three frames,
+  `panel/closedSections.test.tsx` what a closed section says of each value in it, and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
   `keyRowList.test.ts` (pure): an object at a path and one of the document itself;
