@@ -179,7 +179,7 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 98 files / 12189 lines; tests 114 files / 17541 lines
+### `core` (L1) — 98 files / 12188 lines; tests 114 files / 17541 lines
 
 - `src/catalog.rs` 158 — A flattened, queryable view of `definitions` for validation/formatting.
 - `src/catalog/flatten.rs` 121 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
@@ -195,7 +195,7 @@ first sentence of its `//!` header.
 - `src/facts/paint.rs` 266 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
 - `src/fuzz.rs` 15 — The fuzz harnesses of the core crate: a template through the parse and the validation (`template`), and definitions through the parse and the catalog (`definitions`).
-- `src/fuzz/definitions.rs` 43 — The harness of the definitions door, which the `core_definitions` fuzz target and the corpus replay test both run.
+- `src/fuzz/definitions.rs` 44 — The harness of the definitions door, which the `core_definitions` fuzz target and the corpus replay test both run.
 - `src/fuzz/template.rs` 118 — The harness of the template door, which the `core_template` fuzz target and the corpus replay test both run.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
 - `src/geometry/box_model.rs` 218 — Box geometry: the rectangles items occupy.
@@ -258,7 +258,7 @@ first sentence of its `//!` header.
 - `src/template/table/row.rs` 106 — Body-row sizing and styling: the base/zebra layers and the per-row conditional layers a row's own data selects.
 - `src/template/version.rs` 43 — The template's own `version:` marker: a number or a text, kept as written.
 - `src/template/visibility.rs` 78 — Params-conditional visibility: the `visible:` key every item carries.
-- `src/testing.rs` 15 — What this crate's unit tests share.
+- `src/testing.rs` 13 — What this crate's unit tests share.
 - `src/validate.rs` 266 — Binding validation: do the template's data keys exist, are formats valid, does the params tree actually contain the data?
 - `src/validate/bindings.rs` 255 — Per-item scalar binding checks: `data:` keys, interpolation segments, and their format variants.
 - `src/validate/bindings/cell.rs` 195 — Array-scoped binding checks for `repeat` cell / `repeat_flow` card / table `cell:` column contents: every `data:` key and `{{key}}` segment must be a declared field of the bound array group (table-column style) — unless the binding authors `scope: document`, which is checked against the top-level scalars instead.
