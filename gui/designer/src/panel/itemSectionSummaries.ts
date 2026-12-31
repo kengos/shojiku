@@ -7,6 +7,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { type BorderView, hasBorderBox } from './borderTypes';
+import { labelled } from './schema/keyWords';
 import { styleOptionLabel, type Wording } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import { textSummary } from './tableDecorationSummaries';
@@ -83,7 +84,9 @@ export function itemTextSummary(
     i18n,
     joinParts(i18n, [
       base === t('panel.tableSection.band.unset') ? '' : base,
-      letterSpacing === '' ? '' : `${t('panel.field.letterSpacing')} ${lengthText(letterSpacing)}`,
+      letterSpacing === ''
+        ? ''
+        : labelled(t('panel.field.letterSpacing'), lengthText(letterSpacing)),
       hasUnderline(decoration) ? t('flow.underline') : '',
       hasLineThrough(decoration) ? t('flow.lineThrough') : '',
       ...others,

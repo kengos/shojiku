@@ -14,6 +14,7 @@ import { allEqual } from './borderSides';
 import { type BorderView, borderEditorKeys } from './borderTypes';
 import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
+import { labelled } from './schema/keyWords';
 import { styleOptionLabel, type Wording } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
@@ -107,7 +108,7 @@ export function borderSummary(
   const corners =
     radius === '' || !hasCapability(capabilities, 'style.borderRadius')
       ? ''
-      : `${i18n.t('panel.field.borderRadius')} ${lengthText(radius)}`;
+      : labelled(i18n.t('panel.field.borderRadius'), lengthText(radius));
   return joinParts(i18n, [...drawnBorder(i18n.t, view, widthRaw, lineTypes), corners]);
 }
 

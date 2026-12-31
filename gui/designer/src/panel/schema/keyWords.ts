@@ -103,28 +103,41 @@ export function choiceWordAt(
   return wording === undefined ? choiceWord(t, shape, key, value) : wording(t, key, value);
 }
 
-/** What a summary says of a key that is set: a choice in its word; any other value
- * after the key's label, a length with its unit, a boolean as on or off and a word
- * of a choice (a border type) in the panel's own; and the label alone for a value
- * that is no scalar. */
+/** A value in the panel's words: a switch as on or off, a length with its unit, a
+ * choice in its word, any other text as it is. */
+export function valueWords(
+  t: Translate,
+  context: Pick<SchemaContext, 'shape' | 'wording'>,
+  { key, spec }: CatalogField,
+  value: string | boolean,
+): string {
+  if (typeof value === 'boolean') {
+    return t(value ? 'panel.schema.on' : 'panel.schema.off');
+  }
+  return spec.kind === 'length' ? lengthText(value) : choiceWordAt(t, context, key, value);
+}
+
+/** `label` and `words` as a summary joins them. */
+export function labelled(label: string, words: string): string {
+  return `${label} ${words}`;
+}
+
+/** What a summary says of a key that is set: a choice in its word alone, any other
+ * value after the key's label (`valueWords`), and the label alone for a value that is
+ * no scalar. */
 export function settingWord(
   t: Translate,
   shape: string,
-  { key, spec }: CatalogField,
+  field: CatalogField,
   value: unknown,
 ): string {
-  if (spec.kind === 'enum' && typeof value === 'string') {
-    return choiceWord(t, shape, key, value);
-  }
-  const label = fieldLabel(t, shape, key);
-  const text =
-    typeof value === 'boolean'
-      ? t(value ? 'panel.schema.on' : 'panel.schema.off')
-      : scalarText(value);
-  if (text === null) {
+  const said = typeof value === 'boolean' ? value : scalarText(value);
+  const label = fieldLabel(t, shape, field.key);
+  if (said === null) {
     return label;
   }
-  return `${label} ${spec.kind === 'length' ? lengthText(text) : choiceWord(t, shape, key, text)}`;
+  const words = valueWords(t, { shape }, field, said);
+  return field.spec.kind === 'enum' && typeof value === 'string' ? words : labelled(label, words);
 }
 
 /** What a summary says of each of `fields` that `values` sets, in their order. */
