@@ -403,3 +403,40 @@ fn each_refusal_says_what_to_correct() {
         ]
     );
 }
+
+#[test]
+fn a_limit_is_a_flag_of_a_command_line_under_its_own_key() {
+    let flags: Vec<String> = Limits::specs().map(|row| row.flag()).collect();
+    assert_eq!(
+        flags,
+        [
+            "max-template-bytes",
+            "max-definitions-bytes",
+            "max-params-bytes",
+            "max-input-depth",
+            "max-input-nodes",
+            "max-input-alias-events",
+            "max-schema-depth",
+            "max-schema-nodes",
+            "max-schema-enum-values",
+            "max-schema-display-formats",
+            "max-schema-key-path-chars",
+            "max-pages",
+            "max-list-entries",
+            "max-image-bytes",
+            "max-image-pixels",
+            "max-svg-nodes",
+            "max-cell-images",
+            "max-preview-pixels",
+        ]
+    );
+}
+
+#[test]
+fn the_help_of_a_flag_is_its_description_with_the_two_numbers() {
+    let row = Limits::specs().find(|row| row.key == "maxPages");
+    assert_eq!(
+        row.expect("a limit").flag_help(),
+        "The most pages one document may have. Default 500, at most 4294967294"
+    );
+}

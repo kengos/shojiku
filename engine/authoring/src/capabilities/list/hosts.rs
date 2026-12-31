@@ -153,6 +153,12 @@ pub(super) const KEYS: &[&str] = &[
     // refused at add time unless `--embedding-attested` asserts a separately
     // held licence.
     "cli.font.add",
+    // The limits of the engine as flags of every command that reads a
+    // document (`render`, `preview`, `inspect`, `validate`, `formats`):
+    // `--max-pages=1000`, or `--limit maxPages=1000` for a program that has
+    // the key. A wrong one is `invalid_limit` in the `--report` of `render`.
+    // An engine without this key refuses the flags themselves.
+    "cli.limits",
     // Diagnostics v2: every diagnostic carries typed `args` (String |
     // Number | Bool) + a `category` + an `origin` alongside `code` +
     // `message`, so a GUI can localize from `code` + `args` instead of the

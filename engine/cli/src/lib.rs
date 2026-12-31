@@ -66,8 +66,8 @@ mod tests;
 mod verify;
 
 pub use args::{
-    AssetModeArg, FontAddArgs, FontCommand, FontStyleArg, FontWeightArg, FormatsArgs, PreviewArgs,
-    RenderArgs, RenderishArgs, ReportArg, SignArgs, SignCompleteArgs, SignPrepareArgs,
+    AssetModeArg, FontAddArgs, FontCommand, FontStyleArg, FontWeightArg, FormatsArgs, LimitArgs,
+    PreviewArgs, RenderArgs, RenderishArgs, ReportArg, SignArgs, SignCompleteArgs, SignPrepareArgs,
     ValidateArgs, VerifyArgs,
 };
 pub use commands::{

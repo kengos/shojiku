@@ -72,7 +72,7 @@ pub(crate) fn descriptors() -> Value {
         },
         {
             "name": "capabilities",
-            "description": "This engine build's version and machine-readable capability key list (feature gating), and the limits a host can set, each with its default and largest value; `hosts` names the hosts that accept each, and none does yet (needs no inputs).",
+            "description": "This engine build's version and machine-readable capability key list (feature gating), and the limits a host can set, each with its default and largest value; `hosts` names the hosts that accept each, and this server does not yet (needs no inputs).",
             "inputSchema": { "type": "object", "properties": {} },
         },
         {

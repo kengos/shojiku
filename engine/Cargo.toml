@@ -82,7 +82,8 @@ docdefs = "0.2.0"
 serde_path_to_error = "0.1"
 thiserror = "2"
 time = { version = "0.3", features = ["parsing", "formatting", "macros"] }
-clap = { version = "4", features = ["derive"] }
+# `string`: the name of a flag that is made from the key of a limit.
+clap = { version = "4", features = ["derive", "string"] }
 # Font-pack manifest integrity (sha256 verify at load). RustCrypto,
 # pure-Rust, MIT/Apache — deny.toml clean, no ttf-parser/lopdf/MPL.
 sha2 = "0.11"

@@ -94,6 +94,9 @@ Useful defaults on `render` / `preview` / `inspect`:
 - `--assets-dir` is what image `src:` paths resolve against (default:
   **the template file's directory**). Asset policy:
   `--asset-mode open|bundled-only`, `--allow/deny-dynamic-image <id>`.
+- `--max-pages=1000`, and a flag like it for every other limit, sets how large
+  a document may be; `validate` and `formats` take them too. See
+  [limits.md](limits.md#on-the-command-line).
 - Diagnostics print to stderr; `validate` exits non-zero on errors.
 
 Try the bundled example:

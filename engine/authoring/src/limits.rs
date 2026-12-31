@@ -11,9 +11,11 @@ use shojiku_image::ImageLimits;
 use shojiku_layout::LayoutLimits;
 use shojiku_render_png::PngLimits;
 
+#[cfg(feature = "clap")]
+pub mod flags;
 mod pairs;
 
-pub use pairs::{LimitError, from_json_pairs, from_pairs};
+pub use pairs::{LimitError, from_json_pairs, from_pairs, refusals};
 
 /// Every limit a host can set, at its default unless the host gave a value.
 /// A host makes one with [`Limits::from_pairs`] or
@@ -45,6 +47,31 @@ pub struct LimitRow {
     pub most: u64,
     /// One sentence: what the limit bounds.
     pub doc: &'static str,
+}
+
+impl LimitRow {
+    /// The flag that sets the limit on a command line, without its dashes:
+    /// `maxPages` is `max-pages`.
+    #[must_use]
+    pub fn flag(&self) -> String {
+        let mut flag = String::new();
+        for letter in self.key.chars() {
+            if letter.is_ascii_uppercase() {
+                flag.push('-');
+            }
+            flag.push(letter.to_ascii_lowercase());
+        }
+        flag
+    }
+
+    /// What the `--help` of a program says of that flag.
+    #[must_use]
+    pub fn flag_help(&self) -> String {
+        format!(
+            "{} Default {}, at most {}",
+            self.doc, self.default, self.most
+        )
+    }
 }
 
 impl Limits {

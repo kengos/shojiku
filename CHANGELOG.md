@@ -94,8 +94,28 @@ platform binaries.
   same limits for a caller of `parse_template_with`,
   `parse_definitions_with`, `parse_params_with`, `layout`, `prepare_assets` and `render_png`. A
   largest value is a range, not a promise that a document of that size fits in
-  memory: the host that raises a limit answers for the memory. No CLI flag,
-  request key or SDK option sets it yet.
+  memory: the host that raises a limit answers for the memory. No request key or
+  SDK option sets it yet; the CLI has flags (next entry).
+- **CLI: a flag for each limit.** `validate`, `formats`, `inspect`, `render` and
+  `preview` take `--max-pages=1000` and a flag like it for every key of the
+  table above, and `--limit KEY=VALUE` (repeatable), which names the key itself:
+  `--limit maxPages=1000`. Every one of these commands takes every limit, and
+  one the command does not use changes nothing. An unknown key, a value out of
+  range and a limit given twice are refused before any file is read, together on
+  one line of at most 400 characters, with exit code 1; `--report` gives them as
+  class `usage`, kind `invalid_limit`. A value of a limit's own flag that is not
+  a whole number, is negative or does not fit in 64 bits is exit code 2 with no
+  report. `--help` lists each flag with its default and largest value
+  (capability `cli.limits`).
+  - Rust: `ValidateArgs`, `FormatsArgs` and `RenderishArgs` of `shojiku_cli`
+    have a new public field `limits` (`LimitArgs`), so code that builds one
+    needs it. `CliError` has a new variant `InvalidLimit`, so a `match` without a
+    `_` arm needs it.
+  - Rust: `shojiku-authoring` has a new feature `clap`, off by default, with
+    `limits::flags`: a clap flag for each limit, and the values a command line
+    gave them. Without it, `LimitRow::flag` and `LimitRow::flag_help` give the
+    flag of a limit and its help text, and `limits::refusals` puts a list of
+    `LimitError` on one line.
 - **A diagnostic about a limit says which setting raises it.** `page_overflow`,
   `cell_image_assets_capped`, the `parse_error` of a document over a limit,
   and the `invalid_image_asset` or `invalid_image_data` of an image over one
@@ -110,7 +130,7 @@ platform binaries.
 - **`capabilities` lists the limits a host can set.** Its JSON has a new
   `limits`: for each, the `key`, the `default`, the largest value (`most`), a
   `description` and the `hosts` that accept it (`cli`, `mcp`, `capi` or
-  `wasm`), which is empty until one does (capability `capabilities.limits`).
+  `wasm`; so far `cli` alone) (capability `capabilities.limits`).
   It is the same from the CLI, the MCP tool, the C ABI, Node.js and the
   browser. The `engine` block of `inspect` does not have it.
 - **Rust: `shojiku_authoring::capabilities` is what `run_capabilities` writes

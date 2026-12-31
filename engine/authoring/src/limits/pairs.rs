@@ -26,6 +26,14 @@ pub enum LimitError {
     OutOfRange(OutOfRange),
 }
 
+/// The one line a host answers with when it refuses its pairs: each refusal
+/// in its own words, in the order given.
+#[must_use]
+pub fn refusals(errors: &[LimitError]) -> String {
+    let texts: Vec<String> = errors.iter().map(ToString::to_string).collect();
+    texts.join("; ")
+}
+
 /// The table `T` with the limits a host named set, the rest at their
 /// defaults. `T` is [`Limits`](crate::Limits) for the engine's limits alone
 /// ([`Limits::from_pairs`](crate::Limits::from_pairs)); a host with limits of

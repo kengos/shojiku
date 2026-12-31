@@ -210,3 +210,19 @@ fn a_key_a_table_has_and_then_disowns_is_unknown() {
         }])
     );
 }
+
+#[test]
+fn refusals_are_one_line_in_the_order_given() {
+    let of = |pairs: &[(&str, u64)]| Limits::from_pairs(pairs.iter().copied());
+    let one = of(&[("maxPages", 0)]).expect_err("out of range");
+    assert_eq!(
+        refusals(&one),
+        "the limit `maxPages` is 0; it must be from 1 to 4294967294"
+    );
+    let two = of(&[("maxPagez", 1), ("maxPages", 1), ("maxPages", 2)]).expect_err("refused");
+    assert_eq!(
+        refusals(&two),
+        "unknown limit `maxPagez`; the limit `maxPages` is given twice"
+    );
+    assert_eq!(refusals(&[]), "");
+}

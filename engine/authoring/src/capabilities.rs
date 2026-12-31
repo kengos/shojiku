@@ -62,11 +62,14 @@ pub struct LimitEntry {
     pub most: u64,
     /// One sentence: what the limit bounds.
     pub description: &'static str,
-    /// The hosts that accept the key: `cli`, `mcp`, `capi` or `wasm`. None
-    /// does yet. The Ruby, Python, .NET, Java and JS SDKs use `capi`, the PHP
-    /// and Go SDKs `cli`. A reader ignores a word it does not know.
+    /// The hosts that accept the key: `cli`, `mcp`, `capi` or `wasm`. Only
+    /// `cli` does so far. The Ruby, Python, .NET, Java and JS SDKs use `capi`,
+    /// the PHP and Go SDKs `cli`. A reader ignores a word it does not know.
     pub hosts: &'static [&'static str],
 }
+
+/// The hosts that take the engine's limits from their caller.
+const ENGINE_HOSTS: &[&str] = &["cli"];
 
 /// This build's `capabilities`. Needs no inputs, so a GUI can gate features
 /// before any template exists.
@@ -80,7 +83,7 @@ pub fn capabilities() -> Capabilities {
                 default: row.default,
                 most: row.most,
                 description: row.doc,
-                hosts: &[],
+                hosts: ENGINE_HOSTS,
             })
             .collect(),
     }

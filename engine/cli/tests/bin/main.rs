@@ -10,6 +10,7 @@ mod external;
 mod fetch;
 mod font;
 mod formats;
+mod limits;
 mod outputs;
 mod report;
 mod sign;

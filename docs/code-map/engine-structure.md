@@ -27,7 +27,7 @@ drop the `shojiku-` prefix; a crate depends only on lower layers.
 | 3 | `layout` | core, diagnostics, formatter, image, layout-box | — |
 | 4 | `render-pdf` | image, layout | core, formatter |
 | 4 | `render-png` | core, image, layout | formatter |
-| 5 | `authoring` | core, diagnostics, formatter, image, layout, layout-box, render-png | render-pdf |
+| 5 | `authoring` | core, diagnostics, formatter, image, layout, layout-box, render-png | authoring, render-pdf |
 | 6 | `capi` | authoring, diagnostics, formatter, image, layout, render-pdf, render-png, signing, verify | core |
 | 6 | `cli` | authoring, core, diagnostics, fetch, formatter, image, layout, render-pdf, render-png, signing, verify | — |
 | 6 | `mcp` | authoring, core, diagnostics, formatter, image, layout | — |
@@ -565,13 +565,13 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 58 files / 7412 lines; tests 80 files / 14843 lines
+### `authoring` (L5) — 59 files / 7518 lines; tests 81 files / 14978 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
-- `src/capabilities.rs` 95 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
+- `src/capabilities.rs` 98 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
 - `src/capabilities/list.rs` 54 — The capability key list: the stable-key registry the CLI, MCP, and WASM surfaces all advertise.
 - `src/capabilities/list/boxes.rs` 81 — Capability keys — the box model, page geometry, and length units.
-- `src/capabilities/list/hosts.rs` 207 — Capability keys — output surfaces and host bindings.
+- `src/capabilities/list/hosts.rs` 213 — Capability keys — output surfaces and host bindings.
 - `src/capabilities/list/items.rs` 169 — Capability keys — item types and item-level features.
 - `src/capabilities/list/style.rs` 282 ▲ — Capability keys — style properties and the styled wire surface.
 - `src/formats.rs` 189 — The format catalog: which display variants a document can pick per field type, what each one actually renders, and a preview of a pattern that is not in the document yet.
@@ -587,9 +587,10 @@ first sentence of its `//!` header.
 - `src/fuzz/limits.rs` 207 — The limits harness the `authoring_limits` fuzz target and the corpus replay test both run.
 - `src/fuzz/locale.rs` 31 — The locale-id harness the `formatter_pack_paths` fuzz target runs beside the formatter's pack-path harness, and the authoring corpus replay test runs over the same seeds.
 - `src/inspect.rs` 38 — The `inspect` envelope: engine info (version + capabilities) for GUI gating, the layout tree, the path-addressed box sidecar (one box per item, id-carrying or not), and the resolved page margins — the bundle a Designer canvas hit-tests against.
-- `src/lib.rs` 61 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
-- `src/limits.rs` 135 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
-- `src/limits/pairs.rs` 132 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
+- `src/lib.rs` 63 — Authoring surface: the shared validate / prepare / preview / inspect / capabilities layer that the CLI, the browser/Workers WASM bindings, and the MCP server all wrap.
+- `src/limits.rs` 162 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
+- `src/limits/flags.rs` 54 — The limits as flags of a program that reads its command line with clap: a flag for each row, and the values a command line gave them.
+- `src/limits/pairs.rs` 140 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
 - `src/prepare.rs` 137 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
 - `src/preview.rs` 90 — Preview rasterization: every page to PNG bytes (the export/download form) or raw RGBA pixels (the canvas form, skipping the PNG encode).
@@ -600,7 +601,7 @@ first sentence of its `//!` header.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
 - `src/reference/facts.rs` 173 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/below.rs` 56 — `shojiku_core::facts::below` as a keyword: for each style key, what reads a value the surface's own style does not have, and where it looks next.
-- `src/reference/facts/capabilities.rs` 222 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities.rs` 223 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
 - `src/reference/facts/capabilities/partial.rs` 262 — Capabilities that cover part of a key: one of its values, its effect on one kind of item or layer of a table, or one of the layers it is looked up on.
 - `src/reference/facts/effects.rs` 95 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 239 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
@@ -612,7 +613,7 @@ first sentence of its `//!` header.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.
 - `src/reference/limits.rs` 51 — The table of `docs/engine/limits.md`: every limit a host can set, with its key, default, largest value and description, from the list `capabilities` answers, so the page and that list cannot differ.
 - `src/reference/pages.rs` 240 — The rule that keeps a page's HAND-WRITTEN diagnostics section honest against the engine's own registries.
-- `src/reference/pages/prose.rs` 93 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.
+- `src/reference/pages/prose.rs` 98 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.
 - `src/reference/pages/scan.rs` 206 — The scan itself: one pass over a page's lines.
 - `src/reference/pages/vocabulary.rs` 119 — What the three lookups are made of, and the one place they are assembled.
 - `src/reference/run.rs` 248 — What `reference-gen` DOES, as a function a test can drive.
@@ -647,13 +648,14 @@ first sentence of its `//!` header.
 - `src/status.rs` 171 — Status codes, the panic shield, and the failure type every operation funnels into.
 - `src/status/wire.rs` 93 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
-### `cli` (L6) — 16 files / 2146 lines; tests 34 files / 5385 lines
+### `cli` (L6) — 17 files / 2262 lines; tests 40 files / 6472 lines
 
-- `src/args.rs` 203 — The flags each command takes, as clap types.
+- `src/args.rs` 211 — The flags each command takes, as clap types.
 - `src/args/font.rs` 108 — Flags for the `font` command — creating a user font pack on disk.
+- `src/args/limits.rs` 98 — The flags that set a limit of the engine: one for each limit (`shojiku_authoring::limits::flags`), and `--limit KEY=VALUE`, which names the key itself.
 - `src/args/signing.rs` 97 — Flags for the commands that sign a document or check a signature.
-- `src/commands.rs` 274 ▲ — Command implementations: input loading, the validate/inspect/render/ preview pipelines, and output writing.
-- `src/error.rs` 202 — `CliError` and its machine-readable classification.
+- `src/commands.rs` 277 ▲ — Command implementations: input loading, the validate/inspect/render/ preview pipelines, and output writing.
+- `src/error.rs` 209 — `CliError` and its machine-readable classification.
 - `src/external.rs` 132 — The `sign-prepare` / `sign-complete` pair: signing without a private key.
 - `src/font.rs` 193 — `shojiku font add` — creating a user font pack on disk.
 - `src/font/ids.rs` 105 — The id rules `font add` applies, as pure functions.

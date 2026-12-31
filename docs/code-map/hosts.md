@@ -10,7 +10,8 @@
 ONE contract, bytes-first (source strings + injectable font/asset bytes),
 wrapped by every host (CLI / MCP / WASM); the only filesystem code is the
 feature-gated `fs` module (default-on; WASM builds `default-features =
-false`), no clap.
+false`). clap only behind the feature `clap` (off by default; the CLI turns it
+on), for the one module `limits/flags.rs`: WASM, capi and napi link none.
 
 - `lib.rs` — module root + `InjectedPack`/`RawPage` re-export, and core's
   `limit` module (`Table`, `Set`, the check), `LimitSpec` and `OutOfRange` (a
@@ -23,18 +24,26 @@ false`), no clap.
   row; rows are in the owner's `limits.rs`. `Limits::from_pairs` /
   `from_json_pairs` call the generic check. `specs()` → `LimitRow` (key,
   default, most, doc; `#[non_exhaustive]`), from which a list of limits for a
-  reader is made. Pure. `limits/tests.rs`: the pairs and the table as
+  reader is made; `flag()` and `flag_help()` are the row on a command line,
+  with no clap here. Pure. `limits/tests.rs`: the pairs and the table as
   literal numbers; `limits/layout_tests.rs` and `limits/image_tests.rs`: each
   key through `prepare` (`limits/input_tests.rs`: through `load_sources` +
   `prepare` and through `validate_strings`), exactly the limit and one over it, with the whole
   diagnostics; `limits/pipeline_tests.rs`: the preview limit from `prepare`
   to each `preview_*`.
+- `limits/flags.rs` (feature `clap`) — the rows as clap flags, for every host
+  with a command line: `flags(rows)` (one `Arg` for each row, hidden from `-h`,
+  a repeat appended to reach the check), `given(&matches, rows)` (each pair
+  after its place on the command line, in that order) and the `HEADING` of
+  `--help`. A self dev-dependency turns the feature on in this crate's own
+  tests.
 - `limits/pairs.rs` — the ONE check of a host's values, generic over
   `T: Table + Default`: `from_pairs` (`(&str, u64)`) and `from_json_pairs`
   (`(String, Value)` in written order, repeats kept; a value counts only
   when written as a JSON integer) return EVERY refusal in the order given
   (`LimitError`: `Duplicate` before `UnknownKey` before `NotAnInteger` before
-  `OutOfRange`; a key is carried as an `Echo`). A host with keys of its own
+  `OutOfRange`; a key is carried as an `Echo`); `refusals` puts them on one
+  line for a host to print. A host with keys of its own
   passes a struct of `Limits` plus its table; `pairs/tests.rs` does that with
   a test-only table.
 - `sources.rs` — `Sources`/`load_sources` (strings → parsed
@@ -83,7 +92,7 @@ false`), no clap.
   returns `Prepared { document, boxes, margin, diagnostics, assets,
   limits }` or the full `Diagnostics` on any errors. `PrepareCtx.limits`
   (`&Limits`; the context has no `Default`, so a host that sets none passes
-  `&Limits::default()`, as all four do today) goes to the asset walk
+  `&Limits::default()`; the CLI passes its flags') goes to the asset walk
   (`.image`; not applied to a `Prebuilt` store) and to `LayoutInput.limits`
   (`.layout`), and is copied to `Prepared.limits`. (No `title`: the PDF title —
   and the rest of the document metadata — resolves in LAYOUT and rides
@@ -151,8 +160,9 @@ false`), no clap.
 - `capabilities.rs` — `EngineInfo`/`engine_info` (the `engine` block, which
   `inspect` repeats) and `Capabilities`/`capabilities`/`run_capabilities`
   (what the `capabilities` op answers on every host: that block + `limits`,
-  one `LimitEntry` for each row of `Limits::specs()`; its `hosts` is empty
-  until a host accepts the key);
+  one `LimitEntry` for each row of `Limits::specs()`; its `hosts` is
+  `ENGINE_HOSTS`, the hosts that take these keys from their caller — add a host
+  there in the change that gives it an entry for them);
   the `CAPABILITIES` key array lives under `capabilities/list.rs`
   composing per-concern slices `list/{items,boxes,style,hosts}.rs`
   (const-concat, wire order preserved) — **append a key to the matching
@@ -503,6 +513,13 @@ so layout/render/sign/verify stay socket-free.
   external verbs" readable rather than something to re-derive from a flag
   list. `ReportArg` (the `--report` flag) is flattened into every command
   whose outcome an SDK consumes.
+- `args/limits.rs` — `LimitArgs`, flattened into every command that reads a
+  document: authoring's `limits::flags` over `Limits::specs()` and
+  `--limit KEY=VALUE`, so `clap::Args` is written by hand and no limit is named
+  here. It keeps the pairs in the order of the command line, and `checked()` gives the `Limits` or `CliError::InvalidLimit`; each
+  command calls it before it reads a file. `args/limits/tests.rs`: the order
+  and a second parse; `tests/bin/limits/`: every key at its value and one past
+  it, raised ones, refusals and `--help`, from the binary.
 - `external.rs` (+ `external/tests.rs`, `tests/{accept,refuse}.rs`) — the
   `sign-prepare` / `sign-complete` pair: signing with no key, no
   passphrase and no prompt in reach. `Prepared` carries the C ABI's own
@@ -588,7 +605,8 @@ so layout/render/sign/verify stay socket-free.
   `--assets-dir`/`--asset-mode`/`--allow|deny-dynamic-image`; preview
   `--output`/`--scale`/`--page`; sign
   `--input`/`--key`/`--cert`/`--output`/`--passphrase-env`; verify
-  `--input`/`--anchor`; the machine-readable `--report` on render/sign/
+  `--input`/`--anchor`; the limits (`--max-*`, `--limit`) on the commands that
+  read a document (capability `cli.limits`); the machine-readable `--report` on render/sign/
   verify (capability `cli.report`) — and deliberately NO flag carrying the passphrase
   itself, since `argv` is readable by other processes and lands in shell
   history (pinned twice: `tests/bin/sign.rs` proves it is absent from the

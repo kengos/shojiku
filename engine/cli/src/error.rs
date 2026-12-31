@@ -67,6 +67,11 @@ pub enum CliError {
     /// authoring surface's own, so every host states the cap the same way.
     #[error("{0}")]
     TooManyProbes(String),
+    /// A limit the caller named that no command takes, or not at that value:
+    /// every such mistake, in the order given. The words are the authoring
+    /// surface's, so every host says the same.
+    #[error("{}", shojiku_authoring::limits::refusals(.0))]
+    InvalidLimit(Vec<shojiku_authoring::LimitError>),
     /// The engine refused the document. The diagnostics were printed to
     /// stderr when it happened and are carried here as well, because
     /// stderr prose cannot express a diagnostic's `code` or its typed
@@ -135,6 +140,7 @@ impl CliError {
             | CliError::OutputPatternRequired(_)
             | CliError::BadProbe(_)
             | CliError::TooManyProbes(_)
+            | CliError::InvalidLimit(_)
             | CliError::Serialize(_)
             | CliError::Output { .. }
             | CliError::PassphraseVariableUnset { .. }
@@ -176,6 +182,7 @@ impl CliError {
             CliError::RenderPng(_) => "raster",
             CliError::PageOutOfRange { .. } => "out_of_range",
             CliError::OutputPatternRequired(_) => "output_pattern",
+            CliError::InvalidLimit(_) => "invalid_limit",
             CliError::ValidationFailed { .. } => "document",
             CliError::VerificationFailed => "signature",
             CliError::Serialize(_) => "serialize",

@@ -447,6 +447,14 @@ migrator/debugger skills reference this section, they never restate it.
   the CLI finds `./packs/` from the working dir; otherwise point it with
   `--font-dir`/`--locale-dir` or `$SHOJIKU_FONT_DIR`/`$SHOJIKU_LOCALE_DIR`.
 
+  A diagnostic whose `args` have a `setting` (such as `maxPages`) is about a
+  limit the host can change. Look at the document first: many pages often come
+  from a wrong binding or size. When the document is meant to be that large,
+  each command above takes a flag for the limit (`--max-pages=1000`, or
+  `--limit maxPages=1000`); tell the user which one you raised, because the
+  program that renders the document later needs it too. The keys and their
+  largest values: `docs/engine/limits.md`.
+
 Both transports **bundle diagnostics into every response** — there is no
 separate "get errors" call. A `render_preview`/`preview` that emits
 warnings still produces pages; read the diagnostics part every time.

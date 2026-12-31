@@ -9,6 +9,7 @@ fn validates_example_cleanly() {
         definitions: Some(examples_dir().join("definitions.yml")),
         templates: examples_dir().join("templates.yml"),
         params: Some(examples_dir().join("params.json")),
+        limits: LimitArgs::default(),
     };
     let diags = run_validate(&args).expect("validate");
     assert!(!diags.has_errors(), "diagnostics: {diags:?}");
