@@ -147,4 +147,18 @@ describe('a closed section', () => {
   ])('%s of a table names %s', (title, style, said) => {
     expect(closed(title, 'table', style)).toBe(said);
   });
+
+  it.each([
+    ['borderRadius: 4', BORDER, 'Grid 0.5pt (default)'],
+    [
+      'borderRadius: 4',
+      [...BORDER, 'style.borderRadius'],
+      'Grid 0.5pt (default) · Corner radius 4pt',
+    ],
+    ['borderStyle: dashed', BORDER, 'Grid 0.5pt (default)'],
+    ['borderWidth: 1, borderStyle: dashed', BORDER, 'Grid 1pt'],
+    ['borderStyle: dashed', [...BORDER, 'style.borderStyle'], 'Grid 0.5pt (default) · Dashed'],
+  ])('Border of a table with %s on an engine with %j says %s', (style, capabilities, said) => {
+    expect(closed('Border', 'table', style, capabilities)).toBe(said);
+  });
 });

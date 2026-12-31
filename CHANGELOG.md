@@ -970,7 +970,8 @@ platform binaries.
   section said "Not set". A value that is on or off is named as "On" or "Off", as in
   its row, no longer as `true` or `false`. The closed "Border" section of a table now also names the
   corner radius, and the type and the color of its lines where no width is set or
-  the width is set by side. A setting without effect that is an empty text
+  the width is set by side; it names the radius and the type only with an engine
+  that has them, as the open section does. A setting without effect that is an empty text
   says that its value can't be shown.
 - **The size box of the Designer's toolbar, and the corner radius below the border
   picture, check what you type.** The picture is in the border menu of the toolbar

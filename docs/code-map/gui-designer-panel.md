@@ -1772,7 +1772,9 @@ properties」 shape), not the flat tabs every other type gets:
   number, default 0.5pt when unset) vs outer frame by the RAW wire FORM
   (`borderWidthRaw` — a per-side map is a frame even with four equal sides, which
   the parsed side map cannot tell; a hostile shape gets no words), then the line's type and
-  color where there is a line, and the corner radius.
+  color where there is a line, and the corner radius; the type and the radius only
+  where the engine lists `style.borderStyle` and `style.borderRadius`, as
+  `BorderEditor` draws their fields.
   `helpText` joins a section's `?` lines, dropping empty ones, so a control's line is passed only while that control is
   on screen (the column-sheet line: the host passed `onOpenColumnSheet`; row and
   header heights: `table.row.height`; keep-together: flow + capability; merge,
