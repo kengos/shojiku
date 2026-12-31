@@ -49,6 +49,8 @@ export interface Addon {
   abiVersion(): number;
   engineInfo(): Promise<Snapshot>;
   render(request: Buffer): Promise<Snapshot>;
+  /** Absent from an addon without the capability `capi.limits`. */
+  renderWith?(options: Buffer, request: Buffer): Promise<Snapshot>;
   sign(
     pdf: Buffer,
     key: Buffer,

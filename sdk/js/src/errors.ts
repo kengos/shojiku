@@ -23,8 +23,9 @@ export class ShojikuError extends Error {
  * The caller passed something this API cannot accept.
  *
  * A template name that is not a string, a definitions file name no template
- * could use, both forms of the same material at once, or an entrance this
- * client's lockdown disables. Programmer misuse, so it throws.
+ * could use, both forms of the same material at once, a wrong key or value in
+ * `limits`, or an entrance this client's lockdown disables. Programmer misuse,
+ * so it throws.
  *
  * A BLANK template name is deliberately not in that list: an empty string can
  * arrive straight from a form field, so it comes back as a refused request like
@@ -61,9 +62,11 @@ export class UnwrapError extends ShojikuError {
 export class LibraryNotFoundError extends ShojikuError {}
 
 /**
- * The addon implements a different ABI revision than this package.
+ * The addon loaded but is not one this package can use as asked.
  *
- * Loading anyway would mean calling symbols whose meaning has changed.
+ * It implements a different ABI revision than this package was written against,
+ * so its functions may mean something else, or it is older than the `limits` a
+ * client sets.
  */
 export class AbiMismatchError extends ShojikuError {}
 
