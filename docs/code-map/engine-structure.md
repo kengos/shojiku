@@ -627,7 +627,7 @@ first sentence of its `//!` header.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
-### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4724 lines
+### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4754 lines
 
 - `src/api.rs` 229 — The C entry points.
 - `src/api/documents.rs` 127 — The entry points that read a document: `validate`, `render` and `preview`, which take one request envelope and differ in the operation they run, and the `…_with` form of each, which takes the host's `options` before it.

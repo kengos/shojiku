@@ -985,7 +985,8 @@ per SDK covers both.
 - `include/shojiku.h` — hand-written (cbindgen was rejected: a new toolchain
   dependency for a small surface, and the prose is the point). A parity
   test in `tests/capi/header.rs` runs BOTH ways against the `#[unsafe(no_mangle)]`
-  attributes, so the two cannot drift.
+  functions, over the return type and each argument's type and name in order,
+  so the two cannot drift.
 - `tests/capi/` — the near-e2e suite, driven through the exported symbols and
   the real accessors only: anything an SDK cannot do, the tests do not do.
   `external_signing.rs` (+ `external_signing/refusals.rs`) drives the two-call
