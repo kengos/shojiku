@@ -56,6 +56,7 @@ const input = (name: string) => screen.getByRole<HTMLInputElement>('textbox', { 
 const type = (name: string, value: string) => fireEvent.blur(input(name), { target: { value } });
 const select = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name });
 const pick = (name: string, value: string) => fireEvent.change(select(name), { target: { value } });
+const radio = (name: string) => screen.getByRole<HTMLInputElement>('radio', { name });
 const optionsOf = (name: string) =>
   Array.from(select(name).options).map((option) => option.textContent);
 
@@ -282,10 +283,14 @@ describe('the space between the items of a flowing body', () => {
     expect(screen.getByRole('group', { name: GAP }).textContent).toBe('5');
     press(`Clear ${GAP}`);
     expect(doc()).toBe(text());
+    expect(document.activeElement).toBe(radio('Flow'));
   });
 });
 
-describe.each(['flow', 'absolute'])('a body whose type is %s', (type) => {
+describe.each([
+  ['flow', 'Flow'],
+  ['absolute', 'Fixed position'],
+])('a body whose type is %s', (type, placement) => {
   const text = (keys = '') => `sections:\n  body: { type: ${type}, items: []${keys} }\n`;
 
   it('has a row for a key the engine added, which is written and removed', () => {
@@ -299,7 +304,7 @@ describe.each(['flow', 'absolute'])('a body whose type is %s', (type) => {
     expect(document.activeElement).toBe(select('shade'));
   });
 
-  it('gives the focus to the first control when the last key it can only remove goes', () => {
+  it('gives the focus to the placement in use when the last key it can only remove goes', () => {
     addCatalogKey(['Body', 'oneOf', type], 'shade', {
       ...SHADE,
       'x-shojiku-capability': 'body.shade',
@@ -309,9 +314,8 @@ describe.each(['flow', 'absolute'])('a body whose type is %s', (type) => {
     press('Clear shade');
     expect(doc()).toBe(text());
     expect(screen.queryByText('More settings')).toBeNull();
-    expect(screen.getByRole('group', { name: 'Placement' }).contains(document.activeElement)).toBe(
-      true,
-    );
+    expect(document.activeElement).toBe(radio(placement));
+    expect(radio(placement).checked).toBe(true);
   });
 
   it('is in the panel of properties', () => {
@@ -383,7 +387,7 @@ describe('the settings of the page', () => {
     pick('Orientation', 'landscape');
     expect(doc()).toBe(written);
     press('Clear Orientation');
-    expect(doc()).not.toContain('orientation');
+    expect(doc()).toBe(text());
     expect(select('Orientation').selectedOptions[0].textContent).toBe('Portrait (not set)');
   });
 
