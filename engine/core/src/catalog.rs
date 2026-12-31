@@ -10,10 +10,11 @@
 //! under the joined path (`orders.items`), so a nested source is as
 //! addressable as a top-level one.
 //!
-//! The walk is recursive and takes no depth argument: `MAX_SCHEMA_DEPTH`
-//! is enforced at parse (`definitions::shape`), which bounds every walk
-//! over a parsed schema — the same arrangement the template tree relies
-//! on. Pinned by `nesting_at_the_parse_cap_flattens`.
+//! The walk is recursive and takes no depth argument: no value of
+//! `maxSchemaDepth` ([`InputLimits`](crate::InputLimits)) is over its most,
+//! and the parse refuses a deeper schema, which bounds every walk over a
+//! parsed one — the same arrangement the template tree relies on. The
+//! deepest definitions the reader takes are pinned by `tests/deepest.rs`.
 
 use docdefs::{Definitions, FieldType};
 use std::collections::{HashMap, HashSet};

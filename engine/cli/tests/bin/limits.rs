@@ -184,6 +184,12 @@ fn field(keys: &str) -> String {
     format!("type: object\nproperties:\n  n: {{ {keys} }}\n")
 }
 
+/// `levels` lists, each in the one before, and a string in the last.
+fn arrays(levels: usize) -> String {
+    let open = "type: array, items: { ".repeat(levels);
+    field(&format!("{open}type: string{}", " }".repeat(levels)))
+}
+
 fn enumeration(values: usize) -> String {
     let values: Vec<String> = (0..values).map(|n| n.to_string()).collect();
     field(&format!("type: integer, enum: [{}]", values.join(", ")))

@@ -12,7 +12,7 @@
 //! against is a panic on a boundary, not a rejection. The template harness
 //! also asserts what `validate` may report.
 
-use shojiku_core::{Catalog, fuzz, parse_aozora_ruby, parse_definitions, parse_params};
+use shojiku_core::{fuzz, parse_aozora_ruby, parse_params};
 
 /// Every seed committed for one fuzz target, as text.
 ///
@@ -77,21 +77,31 @@ fn every_params_seed_parses_or_is_refused() {
     assert!(parsed >= 1, "no params seed parses");
 }
 
+/// On the stack a document this deep needs in a debug build.
 #[test]
 fn every_definitions_seed_parses_or_is_refused() {
-    let seeds = corpus("core_definitions");
-    assert!(
-        seeds.len() >= 3,
-        "the committed definitions seeds are missing"
-    );
-    let mut parsed = 0;
-    for (_, text) in &seeds {
-        if let Ok(defs) = parse_definitions(text) {
-            parsed += 1;
-            let _ = Catalog::from_definitions(&defs);
-        }
-    }
-    assert!(parsed >= 1, "no definitions seed parses");
+    std::thread::Builder::new()
+        .stack_size(shojiku_core::yaml::DEEP_DOCUMENT_STACK)
+        .spawn(|| {
+            let seeds = corpus("core_definitions");
+            let parsed = |name: &str| {
+                let seed = seeds.iter().find(|(seed, _)| seed == name);
+                fuzz::definitions_at_both_depths(&seed.expect("a committed seed").1)
+            };
+            for (name, _) in &seeds {
+                parsed(name);
+            }
+            assert_eq!(parsed("minimal.yml"), [true, true]);
+            assert_eq!(parsed("malformed.yml"), [false, false]);
+            // 64 levels: past the default, and the most a host can allow.
+            for name in ["objects", "row", "rows"] {
+                let name = format!("levels-64-{name}.yml");
+                assert_eq!(parsed(&name), [false, true], "{name}");
+            }
+        })
+        .expect("spawn")
+        .join()
+        .expect("no panic");
 }
 
 #[test]

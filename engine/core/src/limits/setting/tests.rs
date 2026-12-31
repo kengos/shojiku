@@ -78,7 +78,7 @@ fn a_limit_at_its_largest_value_has_no_key() {
         (Limit::Depth, 120),
         (Limit::Nodes, 4_294_967_295),
         (Limit::AliasEvents, 4_294_967_295),
-        (Limit::SchemaDepth, 16),
+        (Limit::SchemaDepth, 64),
         (Limit::SchemaNodes, 4_294_967_295),
         (Limit::EnumValues, 4_294_967_295),
         (Limit::DisplayFormats, 4_294_967_295),

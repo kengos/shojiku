@@ -30,7 +30,8 @@ napi link none.
   functions `rows` and `values` do both for a host's own table. Pure. `limits/tests.rs`: the pairs and the table as
   literal numbers; `limits/layout_tests.rs` and `limits/image_tests.rs`: each
   key through `prepare` (`limits/input_tests.rs`: through `load_sources` +
-  `prepare` and through `validate_strings`), exactly the limit and one over it, with the whole
+  `prepare` and through `validate_strings`; under it `depth_tests.rs`:
+  `maxSchemaDepth` at its default, one higher and at its largest value), exactly the limit and one over it, with the whole
   diagnostics; `limits/pipeline_tests.rs`: the preview limit from `prepare`
   to each `preview_*`.
 - `limits/flags.rs` (feature `clap`) — the rows as clap flags, for every host
@@ -1003,7 +1004,8 @@ per SDK covers both.
   byte-identity claim against the one-shot path, prepare idempotence, and the
   two outcomes the header says are NOT caught at the boundary (a signature
   over another document; a tampered file) proven to fail verification.
-  `stack.rs` reads params at the YAML depth bound from a 256 KiB caller
+  `stack.rs` reads params at the YAML depth bound, and definitions of the
+  largest `maxSchemaDepth`, from a 256 KiB caller
   thread — the header's stack paragraph.
   `limits.rs` (+ `limits/`) drives the `_with` functions: `keys.rs` a lowered
   limit for each key, `raised.rs`, `request.rs` the length of the request,

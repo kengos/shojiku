@@ -129,7 +129,8 @@ be confused with `make engine:capi-lib` and `make engine:cli-bin`, which are NOT
 on-demand: they build the single host-architecture cdylib the FFI SDKs'
 gate containers load and the host-architecture `shojiku` binary the
 SUBPROCESS ones run, and every `sdk:<lang>` target depends on one of
-them. macOS
+them. `make engine:cli-bin` also runs that binary once
+(`scripts/check-cli-stack.sh`). macOS
 artifacts need a macOS runner and are produced at release time. (The
 ordinary `make engine:test` gate still LINKS the cdylib once in dev profile —
 `cargo test` alone only builds the rlib, and the shared library is the

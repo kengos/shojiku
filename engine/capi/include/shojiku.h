@@ -171,8 +171,9 @@ typedef struct ShojikuResult ShojikuResult;
  * limits on a document (pages, images, the size of a source, ...), and
  * maxRequestBytes, the most bytes of the request itself. Each `_with`
  * operation takes every key; one it does not use changes nothing. Any of them
- * can be lowered. Any but the depth limits can be raised, and the memory and
- * the time a larger document then takes are yours to answer for.
+ * can be lowered. Any but maxInputDepth can be raised, up to its largest
+ * value, and the memory and the time a larger document then takes are yours to
+ * answer for.
  *
  * WHY THEY ARE NOT IN THE REQUEST: the request may come from whoever the
  * limits guard you against. A request with a `limits` key is refused. Do not

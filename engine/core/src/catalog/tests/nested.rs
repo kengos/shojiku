@@ -229,9 +229,9 @@ properties:
 
 #[test]
 fn nesting_at_the_parse_cap_flattens() {
-    // The walk carries no depth argument: `MAX_SCHEMA_DEPTH` is enforced
-    // at parse, and this pins that the deepest ACCEPTED schema still
-    // flattens (rather than recursing past what the parser admits).
+    // The walk carries no depth argument: the parse refuses a deeper schema,
+    // and this pins that the deepest one the DEFAULT accepts flattens. The
+    // deepest a host can set is in `deepest.rs`.
     let mut source = String::from("type: object\nproperties:\n  a:\n");
     let mut indent = String::from("    ");
     let mut path = String::from("a");

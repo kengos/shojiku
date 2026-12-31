@@ -58,7 +58,7 @@ platform binaries.
   | `maxInputDepth` | 120 | 120 |
   | `maxInputNodes` | 4,000,000 | 4,294,967,295 |
   | `maxInputAliasEvents` | 100,000 | 4,294,967,295 |
-  | `maxSchemaDepth` | 16 | 16 |
+  | `maxSchemaDepth` | 16 | 64 |
   | `maxSchemaNodes` | 4,096 | 4,294,967,295 |
   | `maxSchemaEnumValues` | 256 | 4,294,967,295 |
   | `maxSchemaDisplayFormats` | 256 | 4,294,967,295 |
@@ -71,7 +71,8 @@ platform binaries.
   | `maxCellImages` | 1,000 | 1,000,000 |
   | `maxPreviewPixels` | 64,000,000 | 536,870,911 |
 
-  `maxInputDepth` and `maxSchemaDepth` can only be lowered. Do not raise
+  `maxInputDepth` can only be lowered. Because of it, definitions made only of
+  nested objects can have 59 levels, whatever `maxSchemaDepth` is. Do not raise
   `maxInputAliasEvents` for documents you do not trust: it is what keeps a
   small document from expanding into a very large one. An image written in the
   params as a `data:` URI counts into `maxParamsBytes` too.

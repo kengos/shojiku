@@ -910,6 +910,12 @@ instead — `make engine:cli-bin` for a gate, `make engine:cli-dist` for release
   comment on the opener line, same shape as `line-budget-exempt`. It
   self-tests against a known-bad fixture before scanning, so a detector
   that stopped detecting fails instead of reporting OK)
+  `check-cli-stack.sh` — last step of `make engine:cli-bin`: the release CLI
+  lays out definitions of the largest `maxSchemaDepth` (the `levels-64-*`
+  seeds of `engine/fuzz/corpus/core_definitions`) on a main thread with a
+  1 MiB stack, the size Windows gives it, and refuses one level more. It runs
+  the Linux build, neither the Windows binary nor `shojiku-mcp`; a prebuilt
+  CLI is not checked again
   `check-php-licenses.sh` — first step of `make sdk:php:verify`: `sdk/php` keeps
   its OWN copy of the root `LICENSE-*` set, because the php package is
   published from a subtree-split repository whose root is `sdk/php` and a

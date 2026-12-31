@@ -44,7 +44,7 @@ const LIMITS: [(&str, &str, u64, u64); 20] = [
         100_000,
         4_294_967_295,
     ),
-    ("--max-schema-depth", "maxSchemaDepth", 16, 16),
+    ("--max-schema-depth", "maxSchemaDepth", 16, 64),
     ("--max-schema-nodes", "maxSchemaNodes", 4_096, 4_294_967_295),
     (
         "--max-schema-enum-values",

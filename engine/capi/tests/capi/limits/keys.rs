@@ -117,10 +117,6 @@ fn what_a_document_nests_and_holds() {
 
 #[test]
 fn what_definitions_declare() {
-    let arrays = |levels: usize| {
-        let open = "type: array, items: { ".repeat(levels);
-        field(&format!("{open}type: string{}", " }".repeat(levels)))
-    };
     for (key, value, [at, over], render) in [
         (
             "maxSchemaDepth",

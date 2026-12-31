@@ -8,7 +8,7 @@
 //! which words, is the reader's.
 
 use crate::limit::{self, LimitSpec, Set, Table};
-use docdefs::{MAX_SCHEMA_DEPTH, SchemaLimits, yaml};
+use docdefs::{SchemaLimits, yaml};
 
 mod setting;
 
@@ -28,10 +28,14 @@ const MOST: u64 = 4_294_967_295;
 /// default. A document nested deeper can overflow the stack.
 const MOST_INPUT_DEPTH: u64 = yaml::Limits::MOST_DEPTH as u64;
 
-/// The most `maxSchemaDepth` can be: its default. The walk that flattens a
-/// schema (`catalog/flatten.rs`) recurses once for each level and is held to
-/// this many.
-const MOST_SCHEMA_DEPTH: u64 = MAX_SCHEMA_DEPTH as u64;
+/// The most `maxSchemaDepth` can be: the reader's own most. The walk that
+/// flattens a schema (`catalog/flatten.rs`) recurses with its levels.
+///
+/// Definitions of this many levels are tested through the C ABI, in the
+/// browser engine, and in the Linux release build of the CLI on a main thread
+/// with the 1 MiB stack of Windows. The MCP server runs the same code on its
+/// main thread and is not run at this depth.
+const MOST_SCHEMA_DEPTH: u64 = SchemaLimits::MOST_DEPTH as u64;
 
 /// Which of the three documents is read. Each has a size limit of its own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -160,7 +164,7 @@ impl InputLimits {
             "maxSchemaDepth",
             MOST_SCHEMA_DEPTH,
             "The most objects and arrays, one inside the other, definitions \
-             may declare. It can only be lowered.",
+             may declare.",
             |limits| limits.schema.depth() as u64,
             |limits, value| {
                 let set = limits.schema.with_depth(value as usize);

@@ -23,6 +23,15 @@ fn definitions_past_a_default_are_read() {
     document.write("params.json", "{}");
     for (key, definitions, line) in [
         (
+            "maxSchemaDepth",
+            arrays(16),
+            format!(
+                "shojiku: definitions is over a limit at `properties.n{}`: \
+                 schema nests deeper than 16 levels (`maxSchemaDepth`)\n",
+                ".items".repeat(16)
+            ),
+        ),
+        (
             "maxSchemaNodes",
             fields(4_097),
             "shojiku: definitions is over a limit at `properties.f4096`: \

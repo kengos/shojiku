@@ -254,9 +254,12 @@ injected at parse). The template model splits along CSS lines.
   `ArrayElement` = `Object` | `Scalar(FieldSpec)` | `Undeclared` — the
   distinction a check needs before claiming anything about an element.
   `catalog/flatten.rs` holds the walk, which carries no depth argument:
-  the most `maxSchemaDepth` can be (`limits.rs`: `MAX_SCHEMA_DEPTH`) is
-  enforced at parse and bounds it (pinned by
-  `nesting_at_the_parse_cap_flattens`). `FieldSpec.enum_labels` = the
+  the parse refuses a schema past `maxSchemaDepth`, whose most
+  (`limits.rs`: docdefs' `SchemaLimits::MOST_DEPTH`, 64) bounds it. It does
+  not enter a list of lists. `catalog/tests/deepest.rs` pins the deepest
+  definitions the reader takes, on a small stack: 64 levels, and the 59
+  objects one document can nest; `nesting_at_the_parse_cap_flattens` pins the
+  default. `FieldSpec.enum_labels` = the
   declared `(value, label)` pairs in authored order, populated for
   plain-text fields only (other types warn
   `definitions_enum_labels_ignored` in the validate quality walk and get
@@ -293,9 +296,9 @@ injected at parse). The template model splits along CSS lines.
   rows (a size for each document; the depth, nodes and alias events all three
   share; the five of a definitions schema). It WRAPS docdefs'
   `yaml::Limits` and `SchemaLimits` rather than copying their fields.
-  `maxInputDepth` and `maxSchemaDepth` can only be lowered: a deeper document
-  can overflow the reader's stack, a deeper schema is past what
-  `catalog/flatten.rs` is held to. `Input` (Template | Definitions | Params)
+  `maxInputDepth` can only be lowered: a deeper document can overflow the
+  reader's stack. `maxSchemaDepth` goes up to the reader's own most; which
+  hosts are tested there is beside `MOST_SCHEMA_DEPTH`. `Input` (Template | Definitions | Params)
   picks the size, which `bytes(input)` gives. `limits/setting.rs` maps
   docdefs' `Limit` (which its `Limit::setting` folds: the totals of text to
   the size, values under anchors to the alias events) and the document to the
@@ -357,7 +360,10 @@ injected at parse). The template model splits along CSS lines.
   counts the rest. Every check file below but `schema.rs` pushes into the
   collector.
 - `fuzz.rs` — the doc-hidden fuzz harnesses, one file for each target,
-  replayed by `tests/fuzz_corpus/`. `fuzz/template.rs` (`core_template`):
+  replayed by `tests/fuzz_corpus/`. `fuzz/definitions.rs`
+  (`core_definitions`): reads the text under the default limits and with the
+  largest `maxSchemaDepth`, and asserts that the catalog of each finds the
+  top-level fields. `fuzz/template.rs` (`core_template`):
   validates a template alone and
   against fixed definitions with empty params, and asserts that limit and
   that the keys, ids, anchors, bindings' `format:` names, patterns, font

@@ -30,8 +30,8 @@ const WRONG: [(&[&str], &str); 19] = [
         "the limit `maxInputDepth` is 121; it must be from 1 to 120",
     ),
     (
-        &["--limit=maxSchemaDepth=17"],
-        "the limit `maxSchemaDepth` is 17; it must be from 1 to 16",
+        &["--limit=maxSchemaDepth=65"],
+        "the limit `maxSchemaDepth` is 65; it must be from 1 to 64",
     ),
     (
         &["--limit", "maxPages=ten"],

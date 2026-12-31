@@ -4,6 +4,8 @@
 //! with the whole diagnostic; each document is held to its own size; and two
 //! documents read in one thread do not affect each other.
 
+mod depth_tests;
+
 use super::*;
 use crate::prepare::{AssetsInput, PrepareCtx, prepare};
 use crate::sources::{load_sources, load_template, validate_strings};
@@ -502,45 +504,8 @@ fn a_key_path_of_exactly_the_limit_is_read() {
 }
 
 #[test]
-fn definitions_nested_exactly_as_deep_as_the_limit_are_read() {
-    let of = |arrays: usize| {
-        let open = "type: array, items: { ".repeat(arrays);
-        field(&format!("{open}type: string{}", " }".repeat(arrays)))
-    };
-    assert_schema_limit(
-        "maxSchemaDepth",
-        3,
-        &of(2),
-        &of(3),
-        &of_definitions(
-            "properties.n.items.items.items",
-            "schema nests deeper than 3 levels",
-            ("maxSchemaDepth", 3),
-        ),
-    );
-}
-
-#[test]
-fn a_depth_at_its_largest_value_names_no_setting() {
-    let arrays = "type: array, items: { ".repeat(16);
-    let definitions = field(&format!("{arrays}type: string{}", " }".repeat(16)));
-    let path = format!("properties.n{}", ".items".repeat(16));
-    assert_refused(
-        with_definitions(&definitions),
-        &Limits::default(),
-        &Refused {
-            what: "definitions",
-            path: Some(&path),
-            place: None,
-            detail: "schema nests deeper than 16 levels",
-            setting: None,
-        },
-    );
-}
-
-#[test]
-fn a_limit_that_guards_a_depth_is_only_lowered() {
-    for (key, given, most) in [("maxInputDepth", 121, 120), ("maxSchemaDepth", 17, 16)] {
+fn a_limit_that_guards_a_depth_has_a_largest_value_of_its_own() {
+    for (key, given, most) in [("maxInputDepth", 121, 120), ("maxSchemaDepth", 65, 64)] {
         assert!(Limits::from_pairs([(key, most)]).is_ok());
         assert_eq!(
             Limits::from_pairs([(key, given)]),

@@ -179,10 +179,10 @@ first sentence of its `//!` header.
 - `src/testkit/keys.rs` 52 — Test key material, generated fresh for every test process.
 - `src/xref.rs` 117 — The classic cross-reference table: subsection headers and their entries.
 
-### `core` (L1) — 97 files / 12137 lines; tests 112 files / 17373 lines
+### `core` (L1) — 98 files / 12189 lines; tests 114 files / 17541 lines
 
-- `src/catalog.rs` 157 — A flattened, queryable view of `definitions` for validation/formatting.
-- `src/catalog/flatten.rs` 120 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
+- `src/catalog.rs` 158 — A flattened, queryable view of `definitions` for validation/formatting.
+- `src/catalog/flatten.rs` 121 — The schema → lookup-table walk: one `Schema` node becomes a scalar entry, an object to descend, or an [`ArrayGroup`] under its dotted path.
 - `src/doors.rs` 63 — The parse entry points of definitions and params: the readers ([`docdefs`]) with this crate's error, and the migration hint for the retired v1 definitions.
 - `src/edges.rs` 262 — Box-edge insets: per-side `margin` / `padding` values on item boxes.
 - `src/error.rs` 225 — The crate error type for parsing untrusted input artifacts.
@@ -194,7 +194,8 @@ first sentence of its `//!` header.
 - `src/facts/keys.rs` 24 — The numbers and texts the engine uses for unset keys outside [`crate::Style`].
 - `src/facts/paint.rs` 266 — Which surfaces paint with which style keys.
 - `src/facts/ranges.rs` 135 — The bounds a numeric style key is held to where it is used, and what an out-of-range value falls back to.
-- `src/fuzz.rs` 12 — The fuzz harnesses of the core crate: a template through the parse and the validation (`template`).
+- `src/fuzz.rs` 15 — The fuzz harnesses of the core crate: a template through the parse and the validation (`template`), and definitions through the parse and the catalog (`definitions`).
+- `src/fuzz/definitions.rs` 43 — The harness of the definitions door, which the `core_definitions` fuzz target and the corpus replay test both run.
 - `src/fuzz/template.rs` 118 — The harness of the template door, which the `core_template` fuzz target and the corpus replay test both run.
 - `src/geometry.rs` 225 — Positioning core — page geometry and box model.
 - `src/geometry/box_model.rs` 218 — Box geometry: the rectangles items occupy.
@@ -207,7 +208,7 @@ first sentence of its `//!` header.
 - `src/length.rs` 229 — Template length values: absolute points/physical units, a percentage of the parent, or a font-relative `em`/`rem`.
 - `src/lib.rs` 76 — Shojiku data model.
 - `src/limit.rs` 143 — The row type of a table of limits that a host can set, and the one check every such table shares.
-- `src/limits.rs` 253 — The limits of reading a template, definitions and params that a host can set: the fields, their defaults and their table rows, in one file.
+- `src/limits.rs` 257 — The limits of reading a template, definitions and params that a host can set: the fields, their defaults and their table rows, in one file.
 - `src/limits/setting.rs` 36 — Which host setting raises the limit a document was refused over: the reader's name of the limit (docdefs' `Limit`) as a key of [`InputLimits::SPECS`].
 - `src/parse.rs` 49 — The typed parse of a template: the read every document takes ([`docdefs`]), with the two steps only a template needs.
 - `src/parse/locate.rs` 139 — Re-locates a template parse failure that the tagged-enum buffering cut short.
@@ -566,7 +567,7 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 59 files / 7601 lines; tests 81 files / 15008 lines
+### `authoring` (L5) — 59 files / 7601 lines; tests 82 files / 15189 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 127 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -628,7 +629,7 @@ first sentence of its `//!` header.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
 - `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
-### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4752 lines
+### `capi` (L6) — 23 files / 2765 lines; tests 28 files / 4813 lines
 
 - `src/api.rs` 229 — The C entry points.
 - `src/api/documents.rs` 127 — The entry points that read a document: `validate`, `render` and `preview`, which take one request envelope and differ in the operation they run, and the `…_with` form of each, which takes the host's `options` before it.
@@ -654,7 +655,7 @@ first sentence of its `//!` header.
 - `src/status.rs` 175 — Status codes, the panic shield, and the failure type every operation funnels into.
 - `src/status/wire.rs` 98 — How a [`Failure`] renders for the caller, and the JSON encoder the whole crate shares.
 
-### `cli` (L6) — 17 files / 2262 lines; tests 40 files / 6472 lines
+### `cli` (L6) — 17 files / 2262 lines; tests 40 files / 6483 lines
 
 - `src/args.rs` 211 — The flags each command takes, as clap types.
 - `src/args/font.rs` 108 — Flags for the `font` command — creating a user font pack on disk.
@@ -732,7 +733,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/capi_request.rs` 20 — A request envelope through the C ABI's `shojiku_validate`, read back through the result accessors and freed; an input with a NUL byte is the `options` of `shojiku_validate_with`, then the envelope.
 - `fuzz_targets/cms_container.rs` 13 — The CMS `SignedData` container: arbitrary DER through the decoder.
 - `fuzz_targets/contents_window.rs` 13 — The `/Contents` window decoder: a PDF hexadecimal string back into DER.
-- `fuzz_targets/core_definitions.rs` 15 — `definitions`: the OpenAPI-shaped data dictionary, which carries its own recursive schema walk (depth and node caps) on top of the YAML parse.
+- `fuzz_targets/core_definitions.rs` 15 — `definitions`: the OpenAPI-shaped data dictionary, which carries its own recursive schema walk (depth and node caps) on top of the YAML parse, read under the default limits and with the deepest schema a host can allow.
 - `fuzz_targets/core_params.rs` 18 — `params`: caller-supplied runtime data, parsed as YAML-or-JSON.
 - `fuzz_targets/core_ruby.rs` 21 — Aozora ruby (`｜base《reading》`): a hand-written scanner over authored text, so the one core door that is not serde.
 - `fuzz_targets/core_template.rs` 21 — The template wire: arbitrary text through the authored-document parser.

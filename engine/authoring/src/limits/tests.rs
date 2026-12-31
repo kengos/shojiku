@@ -37,7 +37,7 @@ fn the_list_of_limits_is_this_table() {
             ("maxInputDepth", 120, 120),
             ("maxInputNodes", 4_000_000, 4_294_967_295),
             ("maxInputAliasEvents", 100_000, 4_294_967_295),
-            ("maxSchemaDepth", 16, 16),
+            ("maxSchemaDepth", 16, 64),
             ("maxSchemaNodes", 4_096, 4_294_967_295),
             ("maxSchemaEnumValues", 256, 4_294_967_295),
             ("maxSchemaDisplayFormats", 256, 4_294_967_295),
