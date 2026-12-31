@@ -8,6 +8,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { rowsBelow } from '../testkit/rowPlaces';
 import { DocumentDefaults } from './DocumentDefaults';
 
 function Harness({
@@ -62,6 +63,18 @@ describe('the defaults.style More settings', () => {
     fireEvent.click(toggle);
     fireEvent.click(toggle);
     expect(doc()).toBe(src);
+  });
+
+  it('has the long choices below their labels, and the rest beside', () => {
+    render(<Harness source={source()} />);
+    open('More settings');
+    expect(rowsBelow(document)).toEqual([
+      'Character orientation',
+      'Horizontal in vertical',
+      'Line-break rules',
+      'Punctuation spacing',
+      'Hanging punctuation',
+    ]);
   });
 
   it('lists the keys no row edits, each unset one naming its initial value', () => {

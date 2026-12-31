@@ -15,6 +15,7 @@ import { ClearButton } from './ClearButton';
 import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
+import { wideRow } from './keyPlaces';
 import { NoEffectRow } from './NoEffectRow';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
@@ -85,7 +86,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
           <HelpHint label={help.title} title={help.title} body={help.body} />
         )
       }
-      wide={widget.wide === true || context.wide?.(field.key) === true}
+      wide={widget.wide === true || wideRow(context.shape, field.key)}
       action={action}
       note={note}
     >

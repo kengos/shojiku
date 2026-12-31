@@ -318,8 +318,8 @@ describe('upright digits (the map form)', () => {
     );
   });
 
-  it('keeps an unreadable value visible on horizontal text, labelled, and clears it', () => {
-    open(doc('{ type: text, text: hi, style: { textCombineUpright: { digits: 2.5 } } }'));
+  it('keeps an unreadable value visible on a horizontal container, labelled, and clears it', () => {
+    open(doc('{ type: container, items: [], style: { textCombineUpright: { digits: 2.5 } } }'));
     const select = field('Horizontal in vertical') as HTMLSelectElement;
     expect(select.value).toBe('invalid');
     expect(select.selectedOptions[0].textContent).toBe(

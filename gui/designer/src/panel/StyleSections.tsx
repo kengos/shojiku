@@ -12,6 +12,7 @@ import { ItemBorder } from './ItemBorder';
 import { ItemSectionList } from './ItemSectionList';
 import type { ItemPanelProps } from './itemPanelProps';
 import type { ItemSection } from './itemTextSections';
+import { MarkVerticalNote } from './MarkVerticalNote';
 import { applyPanelOp } from './model';
 import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
 import type { OfferedField } from './schema/fieldOffer';
@@ -109,7 +110,12 @@ export function StyleSections(props: ItemPanelProps) {
           </div>
         </>
       ) : (
-        rows(fields, heading(index))
+        <>
+          {rows(fields, heading(index))}
+          {id === 'typesetting' && type === 'text' ? (
+            <MarkVerticalNote read={controller.read} path={path} />
+          ) : null}
+        </>
       ),
     };
   });

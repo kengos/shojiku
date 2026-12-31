@@ -1,7 +1,7 @@
 // The two decoration-line checkboxes, like a word processor's U and S, over
 // one `Decoration`: each box shows its line, and a click reports which line was
-// toggled. Value in, value out: the decoration tab (cascade-bound) and the
-// catalog section's `TextDecoration` composite both draw through it.
+// toggled. Value in, value out: the catalog section's `TextDecoration` composite
+// draws through it.
 
 import { useI18n } from '../i18n/context';
 import { type Decoration, hasLineThrough, hasUnderline } from '../text/spanRuns';
@@ -9,13 +9,9 @@ import { type Decoration, hasLineThrough, hasUnderline } from '../text/spanRuns'
 export type DecorationLine = 'underline' | 'line_through';
 
 export function DecorationBoxes({
-  describedBy,
   current,
   onToggle,
 }: {
-  /** The id of the element that describes each box. A row that describes its
-   * whole group leaves it out. */
-  readonly describedBy?: string;
   readonly current: Decoration;
   readonly onToggle: (line: DecorationLine) => void;
 }) {
@@ -24,7 +20,6 @@ export function DecorationBoxes({
     <label className="flex items-center gap-1.5 text-sm text-text">
       <input
         type="checkbox"
-        aria-describedby={describedBy}
         className="accent-accent"
         checked={checked}
         onChange={() => onToggle(line)}

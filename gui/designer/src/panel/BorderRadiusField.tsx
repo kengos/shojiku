@@ -1,12 +1,12 @@
 // The corner-rounding field. It is the one border control whose value is an
 // authored LENGTH rather than a pen state, so it commits through `radiusOps`
-// (which preserves the authored unit) and steps only when the current text is
-// something a step can safely rewrite.
+// (which preserves the authored unit), and each of ▲▼ is on only where
+// `radiusStepOps` has something to write.
 
 import type { Op } from '@shojiku/designer-core';
 import { HelpHint } from '../help/HelpHint';
 import { useI18n } from '../i18n/context';
-import { isRadiusSteppable, radiusOps, radiusStepOps } from './borderRadius';
+import { radiusOps, radiusStepOps } from './borderRadius';
 import type { RadiusView } from './borderTypes';
 import { StepperField } from './StepperField';
 
@@ -37,7 +37,7 @@ export function BorderRadiusField({ radius, path, dispatch }: BorderRadiusFieldP
         unit="pt"
         unitHint={t('stepper.unitHint')}
         placeholder="0"
-        canStep={isRadiusSteppable(radius.effective)}
+        canStep={(dir) => radiusStepOps(path, radius, dir).length > 0}
         help={
           <HelpHint
             // The trigger names the TOPIC, not the field: the field's own label

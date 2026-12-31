@@ -6,14 +6,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { stepLength } from '../canvas/lengths';
-import {
-  composeDecoration,
-  type Decoration,
-  decorationOf,
-  hasLineThrough,
-  hasUnderline,
-} from '../text/spanRuns';
-import type { EffectiveValue } from '../toolbar/effective';
+import { composeDecoration, type Decoration, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { letterSpacingBounds } from './engineBounds';
 import { engineDefault } from './engineDefaults';
 import { inBounds } from './schema/entries';
@@ -147,27 +140,4 @@ export function toggledDecoration(
   return combined || !turnedOn
     ? composeDecoration(underline, lineThrough)
     : composeDecoration(line === 'underline', line === 'line_through');
-}
-
-/** One decoration line's checkbox: flip `line` in the EFFECTIVE decoration
- * (what the page draws), keeping the other line — or, against an engine that
- * takes only one line at a time (`combined` false), dropping it. The result is
- * authored only where the cascade would not give it anyway: a match with what
- * the item renders without its own key removes that key, and switching off a
- * line a named style supplies writes `none`. The op is never `null`: a click
- * always moves the effective value. */
-export function decorationToggleOp(
-  path: string,
-  effective: EffectiveValue,
-  line: 'underline' | 'line_through',
-  combined: boolean,
-): Op {
-  const next = toggledDecoration(decorationOf(effective.value), line, combined);
-  const keys = ['style', 'textDecoration'];
-  // A toggle always changes the effective value, so landing on what the
-  // cascade gives means the item carried an own key that is now redundant.
-  if (next === decorationOf(effective.cascade)) {
-    return { op: 'removeKey', path, keys };
-  }
-  return { op: 'setScalar', path, keys, value: next };
 }

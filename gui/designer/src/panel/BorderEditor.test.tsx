@@ -359,6 +359,14 @@ describe('BorderEditor — patterned styles and corner radius', () => {
     expect(doc()).not.toMatch(/borderRadius: 40\b(?!%)/);
   });
 
+  it.each(['abc', '-1'])('takes back a radius of %s, which the engine refuses', (typed) => {
+    render(<Harness source={RECT} capabilities={['style.border', 'style.borderRadius']} />);
+    const field = () => screen.getByLabelText('Corner radius') as HTMLInputElement;
+    fireEvent.blur(field(), { target: { value: typed } });
+    expect(field().value).toBe('');
+    expect(doc()).toBe(RECT);
+  });
+
   it('reverts a radius in one undo step', () => {
     render(<Harness source={RECT} capabilities={['style.border', 'style.borderRadius']} />);
     const field = screen.getByLabelText('Corner radius');
@@ -412,6 +420,27 @@ describe('BorderEditor — patterned styles and corner radius', () => {
     render(<Harness source={source} capabilities={['style.border', 'style.borderRadius']} />);
     fireEvent.click(screen.getByRole('button', { name: 'Decrease Corner radius' }));
     expect(doc()).toBe(source.replace('1.0000000000000002', '0'));
+  });
+
+  it.each([
+    ['0', { up: true, down: false }],
+    ['0.5', { up: true, down: true }],
+    ['1000000', { up: false, down: true }],
+    ['2000000', { up: false, down: true }],
+  ])('has each button on for the radius %s where its step writes one', (radius, on) => {
+    const source = `sections:
+  body:
+    type: flow
+    items:
+      - { type: rect, box: { w: 50, h: 20 }, style: { borderRadius: ${radius} } }
+`;
+    render(<Harness source={source} capabilities={['style.border', 'style.borderRadius']} />);
+    const enabled = (name: string) =>
+      !(screen.getByRole('button', { name }) as HTMLButtonElement).disabled;
+    expect({
+      up: enabled('Increase Corner radius'),
+      down: enabled('Decrease Corner radius'),
+    }).toEqual(on);
   });
 
   it('cannot step a value carrying a unit, so the unit is never invented away', () => {

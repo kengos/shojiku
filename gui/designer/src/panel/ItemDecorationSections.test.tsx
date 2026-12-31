@@ -8,6 +8,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { swatchLabel } from '../testkit/swatchLabel';
 import { engineStyleDefaults } from './engineDefaults';
 import { PropertyPanel } from './PropertyPanel';
 
@@ -156,6 +157,15 @@ describe('which sections a type gets', () => {
     expect(screen.getByText(/shows no text of its own/)).not.toBeNull();
     openSection('Overflow');
     expect(screen.getByLabelText('Content overflow')).not.toBeNull();
+  });
+
+  it('writes the color and the line height of what a container holds', () => {
+    open(doc('{ type: container, items: [] }'));
+    openSection('Text');
+    fireEvent.click(screen.getByRole('button', { name: 'Color' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: swatchLabel('#b91c1c') }));
+    commit('Line height', '1.5');
+    expect(file()).toContain('style: { color: "#b91c1c", lineHeight: 1.5 }');
   });
 
   it('gives a char_grid its glyph keys, a fill without the border cluster, and opacity', () => {
@@ -329,6 +339,22 @@ describe('the text-look controls write the item’s own style', () => {
 });
 
 describe('a table\u2019s letter spacing', () => {
+  it.each([
+    [['table.style', 'style.letterSpacing'], 1],
+    [['table.style'], 0],
+  ])('is there on an engine with %j: %d', (capabilities, count) => {
+    open(doc('{ type: table, data: { key: rows }, columns: [] }'), capabilities);
+    fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
+    expect(screen.queryAllByRole('textbox', { name: 'Letter spacing' })).toHaveLength(count);
+  });
+
+  it('leaves an alignment the engine does not have out of the closed section', () => {
+    const style = '{ fontSize: 12, verticalAlign: middle }';
+    const table = `{ type: table, data: { key: rows }, columns: [], style: ${style} }`;
+    open(doc(table), ['table.style']);
+    expect(screen.getByText('12pt')).not.toBeNull();
+  });
+
   it('sets the letter spacing every cell inherits from the table text section', () => {
     open(doc('{ type: table, data: { key: rows }, columns: [] }'));
     fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
@@ -339,6 +365,10 @@ describe('a table\u2019s letter spacing', () => {
     // The closed summary says so.
     fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
     expect(screen.getByText('Letter spacing 1pt')).not.toBeNull();
+    // It takes no `%`, so its hint is not the one of the other lengths.
+    fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
+    expect(screen.getByText('mm, em too; no %')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
     // A table draws no decoration line or vertical alignment of its own here.
     fireEvent.click(screen.getByRole('button', { name: 'Text (whole table)' }));
     expect(screen.queryByRole('checkbox', { name: 'Underline' })).toBeNull();
@@ -369,6 +399,18 @@ describe('overflow', () => {
       target: { value: 'hidden' },
     });
     expect(file()).toContain('overflow: hidden');
+    openSection('Overflow');
+    const toggle = screen.getByRole('button', { name: 'Overflow' });
+    expect(toggle.querySelectorAll('span')[1]?.textContent).toBe('Cut off at the edge');
+    fireEvent.click(screen.getByRole('button', { name: 'About Overflow' }));
+    expect(screen.getByText(/stick out of the container are cut off/)).not.toBeNull();
+  });
+
+  it('says which named style hides what sticks out of a container', () => {
+    const styles = 'styles:\n  cut: { overflow: hidden }\n';
+    open(doc('{ type: container, styleNames: [ cut ], items: [] }', styles));
+    openSection('Overflow');
+    expect(screen.getByText(/^From style "cut"/)).not.toBeNull();
   });
 });
 

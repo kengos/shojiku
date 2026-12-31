@@ -7,6 +7,7 @@ import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   combineToken,
+  combineWire,
   TYPESETTING_KEYS,
   type TypesettingSubject,
   typesettingKeys,
@@ -71,15 +72,6 @@ describe('which keys a type is offered', () => {
     expect(typesettingOptions('textCombineUpright', undefined, 'text')).toContain('all');
   });
 
-  it('drops hanging punctuation from horizontal spans only', () => {
-    expect(typesettingKeys(subject('text', { hasSpans: true }), undefined)).not.toContain(
-      'hangingPunctuation',
-    );
-    expect(
-      typesettingKeys(subject('text', { hasSpans: true, vertical: true }), undefined),
-    ).toContain('hangingPunctuation');
-  });
-
   it('reads an own-property table, so a hostile type name gets nothing', () => {
     expect(typesettingKeys(subject('__proto__'), undefined)).toEqual([]);
     expect(typesettingKeys(subject('constructor'), undefined)).toEqual([]);
@@ -105,19 +97,13 @@ describe('the capability gates', () => {
     for (const type of ['page_number', 'table', 'list']) {
       expect(typesettingKeys(subject(type), older)).not.toContain('writingMode');
     }
-    expect(typesettingKeys(subject('text', { hasSpans: true }), older)).not.toContain(
-      'writingMode',
-    );
     // The line-breaking keys are not vertical writing, so a page number keeps them.
     expect(typesettingKeys(subject('page_number'), older)).toContain('lineBreak');
   });
 
-  it('needs the `all` key for tate-chu-yoko in a list or spans', () => {
+  it('needs the `all` key for tate-chu-yoko in a list', () => {
     const older = without('style.textCombineUpright.all');
     expect(typesettingKeys(subject('list'), older)).not.toContain('textCombineUpright');
-    expect(typesettingKeys(subject('text', { hasSpans: true }), older)).not.toContain(
-      'textCombineUpright',
-    );
     expect(typesettingKeys(subject('text'), older)).toContain('textCombineUpright');
     expect(typesettingKeys(subject('page_number'), older)).toContain('textCombineUpright');
   });
@@ -174,6 +160,20 @@ describe('the textCombineUpright token codec', () => {
     ]) {
       expect(combineToken(hostile)).toBe(UNREADABLE_COMBINE);
     }
+  });
+});
+
+describe('what a token spells on the wire', () => {
+  it.each([
+    ['digits2', { digits: 2 }],
+    ['digits12', { digits: 12 }],
+    ['digits-1', { digits: -1 }],
+    ['all', 'all'],
+    ['digitsx', 'digitsx'],
+    ['', null],
+    ['invalid', null],
+  ])('%j is %j', (token, wire) => {
+    expect(combineWire(token)).toEqual(wire);
   });
 });
 
@@ -237,5 +237,9 @@ describe('what a pick authors', () => {
   it('authors nothing for an unchanged pick', () => {
     expect(typesettingOp(P, 'lineBreak', 'strict', 'strict')).toBeNull();
     expect(typesettingOp(P, 'lineBreak', '', '')).toBeNull();
+  });
+
+  it('authors nothing for a token that stands for no value', () => {
+    expect(typesettingOp(P, 'textCombineUpright', 'all', UNREADABLE_COMBINE)).toBeNull();
   });
 });

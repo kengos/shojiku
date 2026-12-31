@@ -186,16 +186,16 @@ describe('a field left empty, at another engine value', () => {
     expect(screen.getAllByRole('menuitem')[0].textContent).toContain('7pt');
   });
 
-  it('states a text’s letter spacing and steps from it', () => {
+  it('states a container’s letter spacing and steps from it', () => {
     release.style = { letterSpacing: 7 };
-    expect(field(TEXT, 'Style', 'Letter spacing').placeholder).toBe('7');
+    expect(field(ROW, 'Style', 'Letter spacing').placeholder).toBe('7');
     up('Letter spacing');
     expect(text()).toContain('letterSpacing: 7.5');
   });
 
-  it('states a text’s opacity in percent and steps from it', () => {
+  it('states a container’s opacity in percent and steps from it', () => {
     release.style = { opacity: 0.5 };
-    expect(field(TEXT, 'Style', 'Opacity').placeholder).toBe('50');
+    expect(field(ROW, 'Style', 'Opacity').placeholder).toBe('50');
     up('Opacity');
     expect(text()).toContain('opacity: 0.6');
   });

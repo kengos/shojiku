@@ -147,6 +147,7 @@ describe.each(['ellipse', 'checkbox'])('%s', (name) => {
             .disabled,
       );
     expect(steps()).toEqual([true, true]);
+    expect(screen.queryByText(/cannot be stepped/)).toBeNull();
     type('Border width', '2');
     expect(doc()).toBe(source(item('borderWidth: 2', 'rule')));
     expect(steps()).toEqual([false, false]);

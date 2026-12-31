@@ -139,6 +139,8 @@ export interface TextInputProps {
   /** What ELSE this field's key accepts, shown as the badge's hover bubble.
    * See `showsUnitHint` — opt-in, because the wire decides. */
   readonly unitHint?: string;
+  /** Values to suggest while typing; any other can be typed. */
+  readonly suggestions?: readonly string[];
 }
 
 /** A commit-on-blur text input with its unit badge, without its label. */
@@ -150,11 +152,13 @@ export function TextInput({
   placeholder,
   unit,
   unitHint,
+  suggestions = [],
 }: TextInputProps) {
   const shown = value === '' ? (placeholder ?? '') : value;
   const badge = badgeText(unit, shown);
   const hint = showsUnitHint(unit, shown, unitHint) ? unitHint : undefined;
   const [inputKey, reseed] = useReseedKey(value);
+  const listId = suggestions.length === 0 ? undefined : `${id}-list`;
   return (
     <span className={`relative flex min-w-0${hint === undefined ? '' : ' group/tip'}`}>
       <input
@@ -162,6 +166,7 @@ export function TextInput({
         id={id}
         aria-describedby={describedBy}
         type="text"
+        list={listId}
         className={`${INPUT} w-full min-w-0 ${badge === undefined ? '' : 'pr-9'}`}
         defaultValue={value}
         placeholder={placeholder}
@@ -177,6 +182,13 @@ export function TextInput({
           }
         }}
       />
+      {listId === undefined ? null : (
+        <datalist id={listId}>
+          {suggestions.map((suggestion) => (
+            <option key={suggestion} value={suggestion} />
+          ))}
+        </datalist>
+      )}
       {badge === undefined ? null : <UnitBadge text={badge} />}
       {hint === undefined ? null : <TipBubble text={hint} />}
     </span>

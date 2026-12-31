@@ -1,4 +1,4 @@
-// Every non-table item's decoration tab, as collapsible sections in the order
+// The decoration tab of a container and a character grid, as collapsible sections in the order
 // a presentation app's format panel uses: the text and its vertical writing
 // and line breaking (`itemTextSections`), what happens when it does not fit,
 // fill and border, opacity, and the named styles. A section is
@@ -7,6 +7,7 @@
 // heading that opens onto nothing. The first section starts open, except that
 // a container opens on its fill (`openingSection`).
 
+import { itemTakesStyle } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
@@ -19,7 +20,7 @@ import { OpacityField } from './OpacityField';
 import { OverflowField, overflowOffered } from './OverflowFields';
 import { styleTarget } from './schema/styleTarget';
 import { styleNamesSection } from './styleNamesSection';
-import { fillTitleKey, opacityHelpKey, opacityOffered, overflowKeyOf } from './styleSurfaces';
+import { fillTitleKey, opacityHelpKey, opacityOffered } from './styleSurfaces';
 
 export function ItemDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -31,21 +32,18 @@ export function ItemDecorationSections(props: ItemPanelProps) {
   const sections: ItemSection[] = [];
 
   sections.push(...textSections(props, ctx, i18n));
-  const overflowKey = overflowKeyOf(type);
-  if (overflowKey !== null && overflowOffered(overflowKey, capabilities)) {
+  if (itemTakesStyle(type, 'overflow') && overflowOffered(capabilities)) {
     sections.push({
       id: 'item.overflow',
       title: t('panel.itemSection.overflow.title'),
-      summary: enumSummary(i18n, overflowKey, own(overflowKey)),
-      help: t(`panel.itemSection.overflow.${overflowKey}Help`),
+      summary: enumSummary(i18n, 'overflow', own('overflow')),
+      help: t('panel.itemSection.overflow.overflowHelp'),
       body: (
         <OverflowField
-          styleKey={overflowKey}
           type={type}
           path={path}
           controller={controller}
           ctx={ctx}
-          capabilities={capabilities}
           onNavigate={props.onNavigateDefaults}
         />
       ),

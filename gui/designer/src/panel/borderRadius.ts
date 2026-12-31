@@ -4,15 +4,19 @@
 // scalar-or-map, so it sits outside the per-side keys and outside the pen —
 // and its AUTHORED FORM is load-bearing: `50%` must round-trip as `50%`.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { namedValue, ownValue, styledNode } from '../toolbar/styledNode';
 import { readRecord } from '../wire/record';
 import type { RadiusView } from './borderTypes';
-import { stepNumeral } from './model';
+import { keyLengthOp, stepNumeral } from './model';
+import { boundedStart } from './schema/boundedStep';
 import { stepOf } from './schema/steps';
 
 /** The wire key this module owns. */
 const BORDER_RADIUS_KEY = 'borderRadius';
+
+/** The same key in the engine's key catalog. */
+const RADIUS = { shape: 'Style', key: BORDER_RADIUS_KEY } as const;
 
 /** A `borderRadius` wire value as the author wrote it: a bare number is pt and
  * shows as the numeral, a string keeps its unit verbatim. Anything else
@@ -49,20 +53,13 @@ export function readRadius(read: ReadFn, path: string): RadiusView {
   return { effective: '', origin: 'unset', styleName: '', ownPresent: false };
 }
 
-/** The wire form of a typed radius: a bare numeral authors a NUMBER (the
- * engine's canonical pt form), anything else stays the author's string so its
- * unit survives. */
-function radiusWire(text: string): string | number {
-  const bare = /^-?\d+(\.\d+)?$/.test(text);
-  return bare ? Number(text) : text;
-}
-
 /** Ops for a new `borderRadius`, or `[]` when nothing must change.
  *
  * The comparison is against the cascade-EFFECTIVE authored text, so a
  * commit that types back what the field already showed writes nothing — the
  * commit-on-blur identity rule that keeps a tab-through from rewriting an
- * inherited `50%` as an own `50`. Clearing the field removes the own key. */
+ * inherited `50%` as an own `50`. Clearing the field removes the own key. A
+ * radius the engine refuses writes nothing. */
 export function radiusOps(path: string, radius: RadiusView, next: string): Op[] {
   const text = next.trim();
   if (text === radius.effective) {
@@ -80,22 +77,28 @@ export function radiusOps(path: string, radius: RadiusView, next: string): Op[] 
       ? [{ op: 'setScalar', path, keys, value: 0 }]
       : [{ op: 'removeKey', path, keys }];
   }
-  return [{ op: 'setScalar', path, keys, value: radiusWire(text) }];
+  const op = keyLengthOp(path, ['style'], RADIUS, text);
+  return op === null ? [] : [op];
 }
 
-/** Whether the ▲▼ steppers can act: a bare numeral, or an empty field (whose
+/** Whether a ▲▼ click can move the text: a bare numeral, or an empty field (whose
  * unset meaning is the 0 its placeholder shows). A `50%` / `4mm` value stays
  * typeable but unsteppable — stepping must never rewrite the author's unit. */
-export function isRadiusSteppable(text: string): boolean {
+function isRadiusSteppable(text: string): boolean {
   const trimmed = text.trim();
   return trimmed === '' || /^-?\d+(\.\d+)?$/.test(trimmed);
 }
 
 /** Ops for one ▲▼ click on a bare-numeral radius, keeping its decimals and
  * clamped at 0. An empty field steps from 0 (its placeholder), so the first ▲
- * authors `1`. */
+ * authors `1`; one past the engine's range steps from its end. `[]` where the
+ * click would write nothing, and its button is off. */
 export function radiusStepOps(path: string, radius: RadiusView, dir: 1 | -1): Op[] {
+  if (!isRadiusSteppable(radius.effective)) {
+    return [];
+  }
   // `stepNumeral` reads an empty text as 0.
-  const next = stepNumeral(radius.effective, dir * stepOf('Style', BORDER_RADIUS_KEY));
+  const start = boundedStart(radius.effective, keyBounds('Style', BORDER_RADIUS_KEY));
+  const next = stepNumeral(start, dir * stepOf('Style', BORDER_RADIUS_KEY));
   return next === null ? [] : radiusOps(path, radius, String(Math.max(0, Number(next))));
 }

@@ -7,6 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { known } from '../testkit/styleKeyNames';
 import { NO_MARKS } from '../text/spanRuns';
 import { borderStyleChoices } from './borderStyleChoices';
+import { offeredValues } from './engineSupport';
+import { styleFields } from './schema/styleFields';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
 import {
   charGridTextKeys,
@@ -15,12 +17,7 @@ import {
   paddingOffered,
 } from './styleSurfaces';
 import { TYPESETTING_KEYS, typesettingKeys, typesettingOptions } from './typesettingModel';
-import {
-  baselineOffered,
-  combinedDecorationOffered,
-  fitChoices,
-  textOverflowChoices,
-} from './valueChoices';
+import { baselineOffered, combinedDecorationOffered, fitChoices } from './valueChoices';
 
 type Capabilities = readonly string[] | undefined;
 
@@ -88,9 +85,9 @@ function check(rows: readonly Row[]) {
 
 /** What the panel offers for an item: the typesetting keys, then the opacity
  * and padding fields, and whether opacity fades the fill and border alone. */
-function offered(type: string, hasSpans: boolean, vertical: boolean, capabilities: Capabilities) {
+function offered(type: string, vertical: boolean, capabilities: Capabilities) {
   return [
-    ...typesettingKeys({ type, hasSpans, vertical }, capabilities),
+    ...typesettingKeys({ type, hasSpans: false, vertical }, capabilities),
     ...(opacityOffered(type, capabilities) ? ['opacity'] : []),
     ...(opacityDecorationOnly(type) ? ['opacity: fill and border only'] : []),
     ...(paddingOffered(type, capabilities) ? ['padding'] : []),
@@ -270,48 +267,47 @@ const ITEMS: readonly (Omit<Row, 'name' | 'ask'> & { readonly type: string })[] 
 describe('what an item is offered, whichever way its text runs', () => {
   check(
     ITEMS.flatMap(({ type, ...row }) => [
-      { ...row, name: `${type}, horizontal`, ask: (caps) => offered(type, false, false, caps) },
-      { ...row, name: `${type}, vertical`, ask: (caps) => offered(type, false, true, caps) },
+      { ...row, name: `${type}, horizontal`, ask: (caps) => offered(type, false, caps) },
+      { ...row, name: `${type}, vertical`, ask: (caps) => offered(type, true, caps) },
     ]),
   );
 });
+
+/** The typesetting keys and the opacity that get a row on a text with spans. */
+function offeredWithSpans(vertical: boolean, capabilities: Capabilities) {
+  const keys = styleFields({
+    surface: { kind: 'itemStyle', type: 'text', spans: true },
+    own: {},
+    capabilities,
+    vertical,
+    special: [],
+  }).map((field) => field.key);
+  return [...TYPESETTING_KEYS, 'opacity'].filter((key) => keys.includes(key));
+}
 
 describe('what a text with spans is offered', () => {
   check([
     {
       name: 'horizontal',
       ask: (caps) => [
-        ...offered('text', true, false, caps),
+        ...offeredWithSpans(false, caps),
         ...(spansAuthorable(caps, false) ? ['spans'] : []),
       ],
-      all: [
-        'writingMode',
-        'textOrientation',
-        'textCombineUpright',
-        'lineBreak',
-        'textSpacingTrim',
-        'opacity',
-        'padding',
-        'spans',
-      ],
+      all: ['writingMode', 'lineBreak', 'textSpacingTrim', 'opacity', 'spans'],
       none: [],
       without: {
         'style.writingMode': ['writingMode'],
-        'style.textOrientation': ['textOrientation'],
-        'style.textCombineUpright': ['textCombineUpright'],
         'style.lineBreak': ['lineBreak'],
         'style.textSpacingTrim': ['textSpacingTrim'],
-        'style.writingMode.surfaces': ['writingMode', 'textOrientation', 'textCombineUpright'],
-        'style.textCombineUpright.all': ['textCombineUpright'],
+        'style.writingMode.surfaces': ['writingMode'],
         'style.opacity': ['opacity'],
-        'box.padding': ['padding'],
         'text.spans': ['spans'],
       },
     },
     {
       name: 'vertical',
       ask: (caps) => [
-        ...offered('text', true, true, caps),
+        ...offeredWithSpans(true, caps),
         ...(spansAuthorable(caps, true) ? ['spans'] : []),
       ],
       all: [
@@ -322,7 +318,6 @@ describe('what a text with spans is offered', () => {
         'textSpacingTrim',
         'hangingPunctuation',
         'opacity',
-        'padding',
         'spans',
       ],
       none: [],
@@ -341,7 +336,6 @@ describe('what a text with spans is offered', () => {
         ],
         'style.textCombineUpright.all': ['textCombineUpright'],
         'style.opacity': ['opacity'],
-        'box.padding': ['padding'],
         'text.spans': ['spans'],
       },
     },
@@ -410,7 +404,7 @@ describe('the values of a choice', () => {
   check([
     {
       name: 'textOverflow',
-      ask: textOverflowChoices,
+      ask: (caps) => offeredValues(caps, 'TextOverflow'),
       all: ['visible', 'shrink', 'ellipsis', 'clip'],
       none: ['visible', 'shrink', 'ellipsis'],
       without: { 'style.textOverflow.clip': ['clip'] },

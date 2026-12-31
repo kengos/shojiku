@@ -468,21 +468,6 @@ describe('FormatToolbar — font size', () => {
     expect(doc()).toContain('fontSize: 11.5');
   });
 
-  it('floors a step-down at 1pt', () => {
-    render(
-      <Harness
-        source={`sections:
-  body:
-    type: flow
-    items:
-      - { type: text, text: hi, style: { fontSize: 1 } }
-`}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
-    expect(doc()).toContain('fontSize: 1');
-  });
-
   const sized = (size: string) => `sections:
   body:
     type: flow
@@ -507,7 +492,20 @@ describe('FormatToolbar — font size', () => {
     }
   });
 
-  it('writes nothing when the step cannot move the size', () => {
+  it.each([
+    ['1', { up: true, down: false }],
+    ['0.5', { up: true, down: false }],
+    ['1.5', { up: true, down: true }],
+    ['1000', { up: false, down: true }],
+    ['2000', { up: false, down: true }],
+  ])('has each button on for the size %s where its step writes one', (size, on) => {
+    render(<Harness source={sized(size)} />);
+    const enabled = (name: string) =>
+      !(screen.getByRole('button', { name }) as HTMLButtonElement).disabled;
+    expect({ up: enabled('Increase font size'), down: enabled('Decrease font size') }).toEqual(on);
+  });
+
+  it('writes nothing when a step up starts past the largest size', () => {
     const applied = vi.fn();
     function Spied() {
       const editor = useEditor(sized('100000000000000000'));
@@ -523,7 +521,6 @@ describe('FormatToolbar — font size', () => {
     }
     render(<Spied />);
     fireEvent.click(screen.getByRole('button', { name: 'Increase font size' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
     expect(applied).not.toHaveBeenCalled();
   });
 
@@ -1210,7 +1207,7 @@ describe('FormatToolbar — font size refusal snap-back', () => {
   const size = () => screen.getByLabelText('Font size') as HTMLInputElement;
 
   it('takes back a cleared size over an INHERITED value, which authors nothing', () => {
-    // `comboWire` refuses when the box is emptied on an item with no own
+    // `fontSizeOp` refuses when the box is emptied on an item with no own
     // fontSize: there is no key to remove, so nothing is authored — and the
     // blank used to stay on screen over a page still rendering at 10pt.
     render(<Harness source={UNSET} floor={{ fontSize: '10', fontFamily: 'biz-udp-gothic' }} />);
@@ -1219,6 +1216,17 @@ describe('FormatToolbar — font size refusal snap-back', () => {
     expect(doc()).toBe(before);
     expect(size().value).toBe('10');
   });
+
+  it.each(['abc', '0', '-1', '1001'])(
+    'takes back a size of %s, which the engine refuses',
+    (raw) => {
+      render(<Harness source={TEXT_SRC} />);
+      const before = doc();
+      fireEvent.blur(size(), { target: { value: raw } });
+      expect(doc()).toBe(before);
+      expect(size().value).toBe('20');
+    },
+  );
 
   it('leaves the box alone on a tab-through that changes nothing', () => {
     render(<Harness source={TEXT_SRC} />);
@@ -1229,7 +1237,7 @@ describe('FormatToolbar — font size refusal snap-back', () => {
 
   it('still clears an OWN size, which is a real edit rather than a refusal', () => {
     // An OWN `fontSize` on the item, not one inherited from a style — those
-    // are the two sides of `comboWire`'s guard, and only the inherited side
+    // are the two sides of `fontSizeOp`'s guard, and only the inherited side
     // refuses. Snapping back here would silently undo a real clear.
     const OWN = `sections:
   body:

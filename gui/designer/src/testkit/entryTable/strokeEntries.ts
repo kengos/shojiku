@@ -56,6 +56,12 @@ export const STROKE_ENTRIES: readonly Entry[] = [
     'Corner radius',
     ['borderRadius'],
   ),
+  {
+    ...stroke('Style.borderRadius', 'border menu corners', RECT, ['Border'], 'Corner radius', [
+      'borderRadius',
+    ]),
+    screen: 'toolbar',
+  },
   stroke('Style.borderWidth', 'shape outline', '{ type: ellipse }', ['Style'], 'Border width', [
     'borderWidth',
   ]),

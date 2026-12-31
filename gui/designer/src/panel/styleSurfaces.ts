@@ -1,9 +1,9 @@
 // Which text-and-box style controls an item TYPE is offered. A control appears
 // only on the types whose engine honours the key: on any other type it would
 // change nothing. Which style keys a type takes, and where one reaches less than
-// the whole item, is read from the engine's key catalog. The sets here are the
-// Designer's own choice of which types get the text section, and which of those
-// say that the keys style what the item holds. Framework-free.
+// the whole item, is read from the engine's key catalog. The set here is the
+// Designer's own choice of which types say that the text keys style what the item
+// holds. Framework-free.
 
 import {
   decorationOnly,
@@ -16,12 +16,7 @@ import {
 } from '@shojiku/designer-core';
 import { supports } from './engineSupport';
 import { hasCapability } from './itemPanelProps';
-
-/** Types whose OWN text the typography keys style (font, size, weight, slant,
- * alignment, line height, colour, letter spacing): the three text surfaces
- * (`engine/layout/src/engine/text/block.rs`, `band.rs` for a page number,
- * `list.rs` for list entries). */
-export const TEXT_SURFACE_TYPES: ReadonlySet<string> = new Set(['text', 'page_number', 'list']);
+import type { StyleSectionId } from './schema/styleSections';
 
 /** Types whose typography is INHERITED by what they hold and paints nothing of
  * their own — a container's text keys reach its children through the cascade. */
@@ -102,11 +97,21 @@ export function opacityHelpKey(type: string): string {
 
 /** The sentence behind the `?` of the section `id`, where it has one. A check
  * mark is painted in the border color, which the name of the row does not say. */
-export function sectionHelpKey(id: string, type: string): string | undefined {
-  if (id === 'opacity') {
-    return opacityHelpKey(type);
+export function sectionHelpKey(id: StyleSectionId, type: string): string | undefined {
+  switch (id) {
+    case 'text':
+      return textHelpKey(type);
+    case 'overflow': {
+      const key = overflowKeyOf(type);
+      return key === null ? undefined : `panel.itemSection.overflow.${key}Help`;
+    }
+    case 'opacity':
+      return opacityHelpKey(type);
+    case 'fill':
+      return type === 'checkbox' ? 'panel.itemSection.fill.checkboxHelp' : undefined;
+    case 'typesetting':
+      return undefined;
   }
-  return id === 'fill' && type === 'checkbox' ? 'panel.itemSection.fill.checkboxHelp' : undefined;
 }
 
 /** Whether the type's padding field is offered against this engine: the type

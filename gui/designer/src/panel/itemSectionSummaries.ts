@@ -34,13 +34,20 @@ export function enumSummary(i18n: SummaryI18n, key: string, own: string): string
   return choicesSummary(i18n, [key], () => own);
 }
 
-/** The fill colour and whether any border side is drawn. */
-export function fillSummary(i18n: SummaryI18n, fill: string, border: BorderView | null): string {
+/** The fill colour, whether any border side is drawn, and what else is set, in
+ * words. */
+export function fillSummary(
+  i18n: SummaryI18n,
+  fill: string,
+  border: BorderView | null,
+  others: readonly string[] = [],
+): string {
   return unsetOr(
     i18n,
     joinParts(i18n, [
       fill === '' ? '' : i18n.t('panel.tableSection.band.fill', { value: fill }),
       border !== null && hasAnyBorder(border) ? i18n.t('panel.itemSection.fill.border') : '',
+      ...others,
     ]),
   );
 }
@@ -50,16 +57,21 @@ export function opacitySummary(i18n: SummaryI18n, own: string): string {
   return unsetOr(i18n, own === '' ? '' : `${opacityPercent(own)}%`);
 }
 
+export interface ItemTextOptions {
+  readonly verticalAlign?: boolean;
+  readonly others?: readonly string[];
+}
+
 /** The text section: the table text summary's parts (face, size, weight,
  * colour, alignment, vertical alignment when the host offers it) plus letter
- * spacing and the decoration lines. The table's own text section reads it too,
- * for the letter spacing its cells inherit. */
+ * spacing, the decoration lines and what else is set, in words. The table's own
+ * text section reads it too, for the letter spacing its cells inherit. */
 export function itemTextSummary(
   i18n: SummaryI18n,
   band: BandView,
   letterSpacing: string,
   textDecoration: string,
-  verticalAlign = true,
+  { verticalAlign = true, others = [] }: ItemTextOptions = {},
 ): string {
   const { t } = i18n;
   const decoration = decorationOf(textDecoration);
@@ -71,19 +83,22 @@ export function itemTextSummary(
       letterSpacing === '' ? '' : `${t('panel.field.letterSpacing')} ${lengthText(letterSpacing)}`,
       hasUnderline(decoration) ? t('flow.underline') : '',
       hasLineThrough(decoration) ? t('flow.lineThrough') : '',
+      ...others,
     ]),
   );
 }
 
-/** The fill-and-border section: the fill, and the border of a border box. */
+/** The fill-and-border section: the fill, the border of a border box, and what
+ * else is set, in words. */
 export function fillSectionSummary(
   i18n: SummaryI18n,
   read: ReadFn,
   path: string,
   type: string,
   fill: string,
+  others: readonly string[] = [],
 ): string {
-  return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null);
+  return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null, others);
 }
 
 /** One outline that is no border box's; `''` for what is not set. */

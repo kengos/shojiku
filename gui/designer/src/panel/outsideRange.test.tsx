@@ -31,7 +31,7 @@ const sheet = (grid: string) =>
 const gapOf = (gap: string) => sheet(`columnGap: ${gap}`);
 const table = (maps: string) =>
   `{ type: table, data: { key: rows }, columns: [{ label: a }], ${maps} }`;
-const text = (style: string) => `{ type: text, text: a, style: { ${style} } }`;
+const container = (style: string) => `{ type: container, items: [], style: { ${style} } }`;
 
 type Name = 'Increase' | 'Decrease';
 
@@ -103,7 +103,7 @@ const FIELDS: readonly {
     field: 'Font size',
     open: 'Style',
     key: 'fontSize',
-    item: (value) => text(`fontSize: ${value}`),
+    item: (value) => container(`fontSize: ${value}`),
     low: ['-5', '1'],
     high: ['20000', '999'],
   },
@@ -111,19 +111,22 @@ const FIELDS: readonly {
     field: 'Line height',
     open: 'Style',
     key: 'lineHeight',
-    item: (value) => text(`lineHeight: ${value}`),
+    item: (value) => container(`lineHeight: ${value}`),
     low: ['-5', '0.1'],
     high: ['2000', '999.9'],
   },
 ];
 
-const document = () => screen.getByTestId('doc').textContent;
+const written = () => screen.getByTestId('doc').textContent;
 const button = (name: Name, field: string) =>
   screen.getByRole<HTMLButtonElement>('button', { name: `${name} ${field}` });
 
 function open(item: string, way: string) {
   render(<Panel text={itemDocument(item)} />);
   fireEvent.click(screen.getByRole(way === 'Rows and cells' ? 'button' : 'tab', { name: way }));
+  for (const toggle of document.querySelectorAll('h3 button[aria-expanded="false"]')) {
+    fireEvent.click(toggle);
+  }
 }
 
 describe('a value outside its range', () => {
@@ -137,7 +140,7 @@ describe('a value outside its range', () => {
         open(item(value), way);
         expect(button(away, field).disabled, `${away} from ${value}`).toBe(true);
         fireEvent.click(button(towards, field));
-        expect(document(), `${towards} from ${value}`).toMatch(new RegExp(`\\b${key}: ${back}\\b`));
+        expect(written(), `${towards} from ${value}`).toMatch(new RegExp(`\\b${key}: ${back}\\b`));
         cleanup();
       }
     },
@@ -146,25 +149,25 @@ describe('a value outside its range', () => {
   it('comes back in a gap of a repeat, whose negative one ▼ takes to 0', () => {
     open(gapOf('-5'), 'Layout');
     fireEvent.click(button('Decrease', 'Column gap'));
-    expect(document()).toContain('columnGap: 0 ');
+    expect(written()).toContain('columnGap: 0 ');
     expect(button('Decrease', 'Column gap').disabled).toBe(true);
     fireEvent.click(button('Increase', 'Column gap'));
-    expect(document()).toContain('columnGap: 1 ');
+    expect(written()).toContain('columnGap: 1 ');
   });
 
   it('comes back from past the largest gap of a repeat', () => {
     open(gapOf('2000000'), 'Layout');
     expect(button('Increase', 'Column gap').disabled).toBe(true);
     fireEvent.click(button('Decrease', 'Column gap'));
-    expect(document()).toContain('columnGap: 999999 ');
+    expect(written()).toContain('columnGap: 999999 ');
   });
 
   it('stays as it is when the field is left without typing', () => {
     open(gapOf('-5'), 'Layout');
-    const before = document();
+    const before = written();
     const field = screen.getByLabelText('Column gap', { selector: 'input' });
     fireEvent.focus(field);
     fireEvent.blur(field);
-    expect(document()).toBe(before);
+    expect(written()).toBe(before);
   });
 });

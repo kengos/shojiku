@@ -519,16 +519,19 @@ describe('the composites', () => {
     expect(doc()).toBe(src);
   });
 
-  it('gives an unparseable tate-chu-yoko value its own row', () => {
+  it('says that an unparseable tate-chu-yoko value cannot be shown, and × removes it', () => {
+    const src = source();
     render(
       <LiveHost
         source={source('textCombineUpright: { digits: x }')}
         fields={fields('textCombineUpright')}
       />,
     );
-    expect((screen.getByLabelText('Horizontal in vertical') as HTMLSelectElement).value).toBe(
-      'invalid',
-    );
+    const row = screen.getByRole('group', { name: 'Horizontal in vertical' });
+    expect(row.textContent).toContain("can't be shown or changed here");
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Horizontal in vertical' }));
+    expect(doc()).toBe(src);
+    expect((screen.getByLabelText('Horizontal in vertical') as HTMLSelectElement).value).toBe('');
   });
 });
 
@@ -592,15 +595,15 @@ describe('layout', () => {
   }
 
   it('puts one field per row, in the order given', () => {
-    const [letterSpacing, lineBreak, opacity] = fields('letterSpacing', 'lineBreak', 'opacity');
+    const [letterSpacing, opacity, writingMode] = fields('letterSpacing', 'opacity', 'writingMode');
     const { container } = render(
-      <LiveHost source={source()} fields={[opacity, letterSpacing, lineBreak]} />,
+      <LiveHost source={source()} fields={[opacity, letterSpacing, writingMode]} />,
     );
-    expect(rows(container)).toEqual([['Opacity'], ['Letter spacing'], ['Line-break rules']]);
+    expect(rows(container)).toEqual([['Opacity'], ['Letter spacing'], ['Writing direction']]);
     expect(
       Array.from(container.querySelectorAll('input, select'), (control) => control.id),
     ).toEqual(
-      ['Opacity', 'Letter spacing', 'Line-break rules'].map(
+      ['Opacity', 'Letter spacing', 'Writing direction'].map(
         (label) => screen.getByLabelText(label).id,
       ),
     );
@@ -616,25 +619,25 @@ describe('layout', () => {
     const asked: string[][] = [];
     const { container } = render(
       <LiveHost
-        source={source('opacity: 0.5', 'lineBreak: strict')}
-        fields={[...fields('lineBreak', 'opacity', 'letterSpacing'), bindings]}
+        source={source('opacity: 0.5', 'writingMode: vertical_rl')}
+        fields={[...fields('writingMode', 'opacity', 'letterSpacing'), bindings]}
         section={(props) => (
           <SchemaFields
             {...props}
             layout={(shown) => {
               asked.push(shown.map((field) => field.key));
-              const [letterSpacing, lineBreak, opacity] = shown;
+              const [letterSpacing, opacity, writingMode] = shown;
               return [
                 { titleKey: 'panel.itemSection.text.title', fields: [opacity, letterSpacing] },
-                { ruled: true, fields: [lineBreak] },
+                { ruled: true, fields: [writingMode] },
               ];
             }}
           />
         )}
       />,
     );
-    expect(asked[0]).toEqual(['letterSpacing', 'lineBreak', 'opacity']);
-    expect(rows(container)).toEqual([['Opacity'], ['Letter spacing'], ['Line-break rules']]);
+    expect(asked[0]).toEqual(['letterSpacing', 'opacity', 'writingMode']);
+    expect(rows(container)).toEqual([['Opacity'], ['Letter spacing'], ['Writing direction']]);
     const [first, second] = Array.from(
       container.querySelectorAll('[data-field-row]:first-of-type'),
       (row) => row.parentElement as HTMLElement,

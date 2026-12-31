@@ -10,11 +10,13 @@ import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
 import type { PickerOption } from '../pickerModel';
 
-/** The pickers a reference field offers, by the `x-shojiku-ref` kind it
- * names. A kind with no options here is typed as plain text. */
+/** What a reference field offers, by the `x-shojiku-ref` kind it names: the
+ * options of a picker, or the names a text box suggests (`font`). A kind with
+ * nothing here is typed as plain text. */
 export interface RefOptions {
   readonly dataKey?: readonly PickerOption[];
   readonly format?: readonly FormatOption[];
+  readonly font?: readonly string[];
 }
 
 /** The value each key renders with on the item the fields edit. The host asks
@@ -49,9 +51,6 @@ export interface SchemaContext {
   readonly refs?: RefOptions;
   /** The `?` of a key's row; `undefined` for a row without one. */
   readonly help?: (key: string) => RowHelp | undefined;
-  /** Whether the row of `key` has its control below the label at full width, where
-   * its widget does not ask for that itself (`keyPlaces.ts`). */
-  readonly wide?: (key: string) => boolean;
   /** What an empty length or number of `key` shows where there is no value to
    * show (`keyWords.ts`). It is not a value: no note says it, and the ▲▼ do not
    * start from it. */

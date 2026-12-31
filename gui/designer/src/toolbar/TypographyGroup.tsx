@@ -5,8 +5,9 @@
 // shows or hides.
 //
 // The size field is a change-guarded commit-on-blur input flanked by ±1pt
-// steppers; the steppers act on a PLAIN-NUMBER effective size only (a unit
-// string or an empty resolution disables them while the input stays editable).
+// steppers; each is off where its click would write nothing (`fontSizeStepOp`: a
+// unit string, an empty resolution, the end of the range) while the input stays
+// editable.
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
@@ -23,7 +24,6 @@ import {
   fontSizeStepOp,
   fontStyleOp,
   fontWeightOp,
-  isSizeSteppable,
   type ToolbarModel,
 } from './model';
 
@@ -52,9 +52,8 @@ export function TypographyGroup({
   const { t } = useI18n();
   const sizeEff = model.eff.fontSize;
   const [sizeKey, reseedSize] = useReseedKey(sizeEff.value);
-  const steppable = isSizeSteppable(sizeEff);
-  const stepSize = (dir: 1 | -1) =>
-    steppable ? () => dispatch(fontSizeStepOp(path, sizeEff, dir)) : undefined;
+  const smaller = fontSizeStepOp(path, sizeEff, -1);
+  const larger = fontSizeStepOp(path, sizeEff, 1);
 
   return (
     <>
@@ -69,8 +68,8 @@ export function TypographyGroup({
           type="button"
           className={FMT_BTN}
           aria-label={t('toolbar.sizeDown')}
-          disabled={!steppable}
-          onClick={stepSize(-1)}
+          disabled={smaller === null}
+          onClick={() => dispatch(smaller)}
         >
           <IconMinus size={14} />
         </button>
@@ -105,8 +104,8 @@ export function TypographyGroup({
           type="button"
           className={FMT_BTN}
           aria-label={t('toolbar.sizeUp')}
-          disabled={!steppable}
-          onClick={stepSize(1)}
+          disabled={larger === null}
+          onClick={() => dispatch(larger)}
         >
           <IconPlus size={14} />
         </button>

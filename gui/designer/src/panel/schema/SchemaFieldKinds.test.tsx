@@ -123,6 +123,53 @@ describe('a measure key', () => {
   });
 });
 
+describe('a length key', () => {
+  const RELATIVE = 'Values in percent or em cannot be stepped. Type the value instead.';
+  const length = (units: string[], initial?: string) =>
+    field('letterSpacing', { kind: 'length', bounds: {}, units }, initial);
+
+  it.each([
+    ['its own', source('letterSpacing: 0.1em'), undefined],
+    ['the one it is without the key', source(), '2em'],
+  ])('says why ▲▼ are off over a relative value: %s', (_, src, initial) => {
+    render(
+      <LiveHost
+        source={src}
+        fields={[length(['em', 'pt'], initial)]}
+        context={{ unset: 'initial' }}
+      />,
+    );
+    expect(screen.getByText(RELATIVE)).toBeTruthy();
+  });
+
+  it.each([
+    ['a value of its own over a relative one', source('letterSpacing: 2'), '2em'],
+    ['no value', source(), undefined],
+  ])('says nothing over %s', (_, src, initial) => {
+    render(
+      <LiveHost
+        source={src}
+        fields={[length(['em', 'pt'], initial)]}
+        context={{ unset: 'initial' }}
+      />,
+    );
+    expect(screen.queryByText(RELATIVE)).toBeNull();
+  });
+
+  it.each([
+    [['em', 'mm'], 'mm, em too; no %'],
+    [['em', 'mm', '%'], 'mm, cm, in too'],
+  ])('names the other units it takes: %j', (units, words) => {
+    render(<LiveHost source={source()} fields={[length(units)]} />);
+    expect(screen.getByText(words)).toBeTruthy();
+  });
+
+  it('names none where it takes neither em nor %', () => {
+    render(<LiveHost source={source()} fields={[length(['cm', 'in', 'mm', 'pt'])]} />);
+    expect(screen.queryByText(/ too/)).toBeNull();
+  });
+});
+
 describe('a reference key', () => {
   it('offers the data-key picker where the host gives data keys', () => {
     const edits: FieldEdit[] = [];
@@ -210,11 +257,72 @@ describe('an unset key', () => {
   });
 });
 
+describe('a choice with values that do nothing here', () => {
+  const inert = (one: CatalogField, ...values: string[]): CatalogField => ({
+    ...one,
+    inert: values,
+  });
+  const offered = (label: string) =>
+    Array.from((screen.getByLabelText(label) as HTMLSelectElement).options, (o) => o.value);
+
+  it('leaves them out, unless the file has one', () => {
+    const glow = inert(field('textGlow', { kind: 'enum', values: ['soft', 'hard'] }), 'hard');
+    const { unmount } = render(<LiveHost source={source()} fields={[glow]} />);
+    expect(offered('textGlow')).toEqual(['', 'soft']);
+    unmount();
+    render(<LiveHost source={source('textGlow: hard')} fields={[glow]} />);
+    expect(offered('textGlow')).toEqual(['', 'soft', 'hard']);
+    expect((screen.getByLabelText('textGlow') as HTMLSelectElement).value).toBe('hard');
+  });
+
+  it('leaves them out of the horizontal-in-vertical choices too', () => {
+    const combine = field('textCombineUpright', { kind: 'composite', name: 'TextCombineUpright' });
+    render(<LiveHost source={source()} fields={[inert(combine, 'all', 'digits4')]} />);
+    expect(offered('Horizontal in vertical')).toEqual(['', 'none', 'digits2', 'digits3']);
+  });
+});
+
+describe('a font', () => {
+  const FONT = field('fontFamily', { kind: 'ref', ref: 'font' });
+  const input = () => screen.getByLabelText('Font family') as HTMLInputElement;
+
+  it('suggests the names the host offers, takes any other, and ignores spaces alone', () => {
+    const src = source();
+    render(
+      <LiveHost
+        source={src}
+        fields={[FONT]}
+        context={{ unset: 'blank', refs: { font: ['Noto Sans JP', 'BIZ UDMincho'] } }}
+      />,
+    );
+    expect(Array.from(input().list?.options ?? [], (option) => option.value)).toEqual([
+      'Noto Sans JP',
+      'BIZ UDMincho',
+    ]);
+    fireEvent.blur(input(), { target: { value: 'gf-lato' } });
+    expect(doc()).toBe(source('fontFamily: gf-lato'));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Font family' }));
+    expect(doc()).toBe(src);
+    fireEvent.blur(input(), { target: { value: '  ' } });
+    expect([doc(), input().value]).toEqual([src, '']);
+  });
+
+  it.each([undefined, []])('is a text box where the host offers %j', (font) => {
+    render(
+      <LiveHost source={source()} fields={[FONT]} context={{ unset: 'blank', refs: { font } }} />,
+    );
+    expect(input().list).toBeNull();
+    fireEvent.blur(input(), { target: { value: 'gf-lato' } });
+    expect(doc()).toBe(source('fontFamily: gf-lato'));
+  });
+});
+
 describe('the place of the control', () => {
-  it('is below the label for the two pickers, and beside it for everything else', () => {
+  it('is below the label for the two pickers and a font, and beside it for everything else', () => {
     const kinds: readonly CatalogField['spec'][] = [
       { kind: 'ref', ref: 'dataKey' },
       { kind: 'ref', ref: 'format' },
+      { kind: 'ref', ref: 'font' },
       { kind: 'ref', ref: 'style' },
       { kind: 'text' },
       { kind: 'enum', values: ['a'] },
@@ -242,10 +350,11 @@ describe('the place of the control', () => {
     expect(kinds.map((spec) => place(spec, pickers))).toEqual([
       'below',
       'below',
+      'below',
       ...Array.from({ length: 10 }, () => 'beside'),
     ]);
-    // Without the host's names, a reference is a text box like any other.
-    expect(kinds.slice(0, 2).map((spec) => place(spec))).toEqual(['beside', 'beside']);
+    // Without the host's names, a reference is a text box, a font's as wide as with them.
+    expect(kinds.slice(0, 3).map((spec) => place(spec))).toEqual(['beside', 'beside', 'below']);
   });
 
   it('ties the label to the checkbox beside it', () => {

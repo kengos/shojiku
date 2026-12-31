@@ -273,6 +273,22 @@ describe('a closed section', () => {
 });
 
 describe('a section with a value that cannot be shown', () => {
+  it('says a corner radius, beside the fill and by itself', () => {
+    open(source('image', ['backgroundColor: "#eeeeee"', 'borderRadius: 3']));
+    press('Fill and border');
+    expect(sections()[0]).toEqual(['Fill and border', 'Fill #eeeeee · Corner radius 3pt']);
+    press('Fill and border');
+    press('Clear Background');
+    press('Fill and border');
+    expect(sections()[0]).toEqual(['Fill and border', 'Corner radius 3pt']);
+  });
+
+  it('says a line height, and a decoration that draws no line', () => {
+    open(source('image', ['lineHeight: 1.5', 'textDecoration: none']));
+    press('Text');
+    expect(sections()[0]).toEqual(['Text', 'Line height 1.5 · Underline & strikethrough None']);
+  });
+
   /** What the section `title` says while closed, and what its row `label` says. */
   const both = (title: string, label: string) => {
     const said = () => sections().find(([shown]) => shown === title)?.[1];

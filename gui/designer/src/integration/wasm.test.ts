@@ -106,12 +106,7 @@ import {
   rowModeOps,
 } from '../panel/tableSettingsOps';
 import { bandStyleOp } from '../panel/tableStyleOps';
-import {
-  decorationToggleOp,
-  letterSpacingOp,
-  opacityOp,
-  opacityStepOp,
-} from '../panel/textLookOps';
+import { letterSpacingOp, opacityOp, opacityStepOp, toggledDecoration } from '../panel/textLookOps';
 import {
   MARK_PADDING_PRESETS,
   markPaddingOp,
@@ -127,14 +122,12 @@ import {
 } from '../panel/typesettingModel';
 import { extendParams } from '../sample/generate';
 import { buildStyleUsage } from '../styles/usage';
-import { cascadeAt } from '../testkit/cascade';
 import { chipContextFor } from '../text/chipContext';
 import { commitOps } from '../text/declCommit';
 import { planReference } from '../text/declMint';
 import { planRuns } from '../text/runIdentity';
 import type { SerializedRun } from '../text/runSerialize';
 import { NO_MARKS, narrowRuns, type RunMarks } from '../text/spanRuns';
-import { effectiveValueIn } from '../toolbar/effective';
 import { buildTree, type TreeNode } from '../tree/model';
 import { rowDropOps } from '../tree/rowDrag';
 
@@ -4093,18 +4086,13 @@ describe('text and box style edits against the real engine', () => {
   });
 
   it('draws underline and strikethrough together, as the two checkboxes write them', async () => {
-    const tick = (editor: Editor, line: 'underline' | 'line_through') =>
-      decorationToggleOp(
+    const both = edit(textItem, () => [
+      plainTextOp(
         P,
-        effectiveValueIn(
-          cascadeAt((p) => editor.read(p), P),
-          'textDecoration',
-        ),
-        line,
-        true,
-      );
-    const once = edit(textItem, (editor) => [tick(editor, 'underline')]);
-    const both = edit(once, (editor) => [tick(editor, 'line_through')]);
+        ['style', 'textDecoration'],
+        toggledDecoration('underline', 'line_through', true),
+      ),
+    ]);
     expect(both).toContain('textDecoration: underline line_through');
     await draw(both);
   });

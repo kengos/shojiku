@@ -1,4 +1,4 @@
-// The decoration tab's typography rows (text items, and a char_grid's subset):
+// The decoration tab's typography rows (a container's, and a char_grid's subset):
 // one row per typography key — a select for an enum, the family combo, a ▲▼
 // stepper for a length or number. Unset, each shows the value the item renders
 // with, steps from it, and says under it where it comes from. Split from
@@ -30,7 +30,7 @@ const TEXT_STYLE_FIELDS = STYLE_FIELDS.filter(
   (spec) => spec.key !== 'color' && spec.key !== 'backgroundColor',
 );
 
-/** The text item's typography rows, one per `TEXT_STYLE_FIELDS` spec: a select
+/** The typography rows, one per `TEXT_STYLE_FIELDS` spec: a select
  * for an enum, the fontFamily combo when the host supplies families, a ▲▼
  * stepper for a length/number, else a plain field. */
 export function TypographyFields({

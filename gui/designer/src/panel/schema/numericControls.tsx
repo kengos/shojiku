@@ -5,6 +5,7 @@
 // over the shown text; what differs is the codec between that text and the
 // wire.
 
+import { isRelativeLength } from '../../canvas/lengths';
 import { useI18n } from '../../i18n/context';
 import { StepperInput } from '../StepperInput';
 import { fractionFromPercent, opacityPercent, steppedOpacity } from '../textLookOps';
@@ -13,6 +14,15 @@ import { scalarText } from './fieldEdit';
 import { measureStep } from './measureStep';
 import type { SpecOf } from './scalarControls';
 import type { Widget, WidgetProps } from './widgetTypes';
+
+/** The string that says which units a length takes beside points; `undefined` for
+ * a set of units no string says. */
+function unitWords(units: readonly string[]): string | undefined {
+  if (units.includes('%')) {
+    return 'stepper.unitHint';
+  }
+  return units.includes('em') ? 'panel.field.letterSpacing.units' : undefined;
+}
 
 /** A length or a number, its ▲▼ held to the catalog's bounds. */
 function MeasureControl({
@@ -28,7 +38,7 @@ function MeasureControl({
 }: WidgetProps) {
   const { t } = useI18n();
   const spec = field.spec as SpecOf<'length' | 'number'>;
-  const length = spec.kind === 'length';
+  const words = spec.kind === 'length' ? unitWords(spec.units) : undefined;
   const text = shown as string;
   const placeholder = unset as string | undefined;
   const stepped = (dir: 1 | -1) =>
@@ -42,8 +52,11 @@ function MeasureControl({
       placeholder={placeholder ?? context.emptyWord?.(field.key)}
       unit={spec.kind === 'length' ? 'pt' : spec.unit}
       unitWhenEmpty
-      unitHint={length ? t('stepper.unitHint') : undefined}
+      unitHint={words === undefined ? undefined : t(words)}
       canStep={(dir) => stepped(dir) !== null}
+      stepHint={
+        isRelativeLength(text || (placeholder ?? '')) ? t('stepper.relativeUnit') : undefined
+      }
       onCommit={onShown}
       // Never `null`: the button of such a step is disabled.
       onStep={(dir) => onShown(stepped(dir) as string)}

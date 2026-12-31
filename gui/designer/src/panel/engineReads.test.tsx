@@ -13,6 +13,7 @@ import { cascadeAt } from '../testkit/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
 import { borderStyleChoices } from './borderStyleChoices';
 import { conversionCauses } from './conversionCauses';
+import { offeredValues } from './engineSupport';
 import { PropertyPanel } from './PropertyPanel';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
 import {
@@ -27,12 +28,7 @@ import {
   typesettingKeys,
   typesettingOptions,
 } from './typesettingModel';
-import {
-  baselineOffered,
-  combinedDecorationOffered,
-  fitChoices,
-  textOverflowChoices,
-} from './valueChoices';
+import { baselineOffered, combinedDecorationOffered, fitChoices } from './valueChoices';
 
 /** What an engine release changes, by place: `LineBreak.strict` for a value,
  * `image.opacity` for a style key on an item type, `text+spans.writingMode` on a
@@ -90,10 +86,10 @@ afterEach(() => {
   release.padding = {};
 });
 
-/** The panel over a document of one horizontal text. */
-function TextPanel() {
+/** The panel over a document of one horizontal container. */
+function ContainerPanel() {
   const editor = useEditor(
-    'sections:\n  body:\n    type: flow\n    items:\n      - { type: text, text: a }\n',
+    'sections:\n  body:\n    type: flow\n    items:\n      - { type: container, items: [] }\n',
   );
   return (
     <I18nProvider locale="en">
@@ -104,7 +100,7 @@ function TextPanel() {
 
 describe('a value that needs another capability', () => {
   it.each([
-    ['TextOverflow.shrink', textOverflowChoices, ['visible']],
+    ['TextOverflow.shrink', (caps: string[]) => offeredValues(caps, 'TextOverflow'), ['visible']],
     ['ImageFit.stretch', fitChoices, ['contain']],
     ['BorderStyleKind.double', borderStyleChoices, ['solid']],
     [
@@ -132,7 +128,7 @@ describe('a value that needs another capability', () => {
       'TextDecoration.underline line_through': [],
       'AlignItems.baseline': [],
     };
-    expect(textOverflowChoices([])).toEqual(['visible', 'shrink', 'ellipsis', 'clip']);
+    expect(offeredValues([], 'TextOverflow')).toEqual(['visible', 'shrink', 'ellipsis', 'clip']);
     expect(combinedDecorationOffered([])).toBe(true);
     expect(baselineOffered([])).toBe(true);
   });
@@ -148,14 +144,14 @@ describe('a style key that needs other capabilities on one item type', () => {
     expect(opacityOffered('text', ['style.opacity'])).toBe(true);
   });
 
-  it('withholds a typesetting key, of a text with spans apart from one without', () => {
-    release.styleKey = { 'text+spans.lineBreak': ['later'], 'list.writingMode': [] };
-    const offered = (type: string, hasSpans: boolean, key: TypesettingKey, caps: string[]) =>
-      typesettingKeys({ type, hasSpans, vertical: true }, caps).includes(key);
-    expect(offered('text', true, 'lineBreak', ['style.lineBreak'])).toBe(false);
-    expect(offered('text', true, 'lineBreak', ['later'])).toBe(true);
-    expect(offered('text', false, 'lineBreak', ['style.lineBreak'])).toBe(true);
-    expect(offered('list', false, 'writingMode', [])).toBe(true);
+  it('withholds a typesetting key by what the item type needs', () => {
+    release.styleKey = { 'table.lineBreak': ['later'], 'list.writingMode': [] };
+    const offered = (type: string, key: TypesettingKey, caps: string[]) =>
+      typesettingKeys({ type, hasSpans: false, vertical: true }, caps).includes(key);
+    expect(offered('table', 'lineBreak', ['style.lineBreak'])).toBe(false);
+    expect(offered('table', 'lineBreak', ['later'])).toBe(true);
+    expect(offered('container', 'lineBreak', ['style.lineBreak'])).toBe(true);
+    expect(offered('list', 'writingMode', [])).toBe(true);
   });
 
   it('withholds a char_grid row by what the item type needs, not by the key’s own', () => {
@@ -177,46 +173,28 @@ describe('a style key that needs other capabilities on one item type', () => {
 });
 
 describe('a style key that acts in another writing mode', () => {
-  const subject = (hasSpans: boolean, vertical: boolean) => ({ type: 'text', hasSpans, vertical });
+  const subject = (vertical: boolean) => ({ type: 'text', hasSpans: false, vertical });
 
   it('acts in both directions once the engine states no condition', () => {
-    expect(keyActs(subject(false, false), 'textOrientation')).toBe(false);
+    expect(keyActs(subject(false), 'textOrientation')).toBe(false);
     release.condition = { 'text.textOrientation': undefined };
-    expect(keyActs(subject(false, false), 'textOrientation')).toBe(true);
-    expect(keyActs(subject(false, true), 'textOrientation')).toBe(true);
+    expect(keyActs(subject(false), 'textOrientation')).toBe(true);
+    expect(keyActs(subject(true), 'textOrientation')).toBe(true);
   });
 
   it('acts only in the direction the condition names', () => {
     release.condition = { 'text.lineBreak': { writingMode: 'horizontal_tb' } };
-    expect(keyActs(subject(false, false), 'lineBreak')).toBe(true);
-    expect(keyActs(subject(false, true), 'lineBreak')).toBe(false);
+    expect(keyActs(subject(false), 'lineBreak')).toBe(true);
+    expect(keyActs(subject(true), 'lineBreak')).toBe(false);
   });
 
-  it('shows on a horizontal text without a value of its own once it acts there', () => {
-    release.condition = { 'text.textOrientation': undefined };
-    render(<TextPanel />);
+  it('shows on a horizontal container without a value of its own once it acts there', () => {
+    release.condition = { 'container.textOrientation': undefined };
+    render(<ContainerPanel />);
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
     fireEvent.click(screen.getByRole('button', { name: 'Vertical text & line breaks' }));
     expect(screen.queryByRole('combobox', { name: 'Character orientation' })).not.toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Horizontal in vertical' })).toBeNull();
-  });
-
-  it('leaves the list where only the spans put a condition on it', () => {
-    release.condition = {
-      'text+spans.hangingPunctuation': undefined,
-      'text+spans.lineBreak': { writingMode: 'vertical_rl' },
-      'text.textSpacingTrim': { writingMode: 'vertical_rl' },
-      'text+spans.textSpacingTrim': { writingMode: 'vertical_rl' },
-    };
-    expect(typesettingKeys(subject(true, false), undefined)).toEqual([
-      'writingMode',
-      'textOrientation',
-      'textCombineUpright',
-      'textSpacingTrim',
-      'hangingPunctuation',
-    ]);
-    expect(typesettingKeys(subject(true, true), undefined)).toContain('lineBreak');
-    expect(typesettingKeys(subject(false, false), undefined)).toContain('lineBreak');
   });
 });
 

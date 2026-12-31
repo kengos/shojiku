@@ -4,6 +4,7 @@
 import type { CatalogField } from '@shojiku/designer-core';
 import { choiceLabel } from '../../i18n/choiceLabel';
 import { styleOptionLabel, type Translate } from '../styleLabels';
+import { lengthText } from '../tableContentSummaries';
 import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import type { RowHelp } from './widgetTypes';
@@ -89,8 +90,8 @@ export function choiceWord(t: Translate, shape: string, key: string, value: stri
 }
 
 /** What a summary says of a key that is set: a choice in its word; any other value
- * after the key's label, a boolean as `true` or `false`; and the label alone for a
- * value that is no scalar. */
+ * after the key's label, a length with its unit and a boolean as `true` or `false`;
+ * and the label alone for a value that is no scalar. */
 export function settingWord(
   t: Translate,
   shape: string,
@@ -100,6 +101,10 @@ export function settingWord(
   if (spec.kind === 'enum' && typeof value === 'string') {
     return choiceWord(t, shape, key, value);
   }
-  const text = typeof value === 'boolean' ? String(value) : (scalarText(value) ?? '');
-  return `${fieldLabel(t, shape, key)} ${text}`.trim();
+  const label = fieldLabel(t, shape, key);
+  const text = typeof value === 'boolean' ? String(value) : scalarText(value);
+  if (text === null) {
+    return label;
+  }
+  return `${label} ${spec.kind === 'length' ? lengthText(text) : text}`;
 }

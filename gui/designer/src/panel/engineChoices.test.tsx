@@ -32,7 +32,6 @@ import { RepeatSection } from './RepeatSection';
 import { KeyRows } from './schema/KeyRows';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { TableEmptyBody } from './TableSettingsSection';
-import { TextLookFields } from './TextLookFields';
 import { TYPESETTING_KEYS, typesettingOptions } from './typesettingModel';
 
 /** What an engine release adds to every choice, and takes out of it; both empty
@@ -75,6 +74,12 @@ const itemProps = (type: string, node: object) =>
     gridStep: 0,
   }) as unknown as ItemPanelProps;
 
+/** The panel over a document of one text. */
+function TextPanel({ capabilities }: { readonly capabilities?: readonly string[] }) {
+  const editor = useEditor(itemDocument('{ type: text, text: a }'));
+  return <PropertyPanel controller={editor} path={P} capabilities={capabilities} />;
+}
+
 const NO_EFFECT = {
   value: '',
   cascade: '',
@@ -89,6 +94,15 @@ const none = () => {};
 /** The words a native select offers. */
 const select = (label: string) => () =>
   [...(screen.getByLabelText(label) as HTMLSelectElement).options].map((o) => o.textContent);
+/** The words the row `label` offers in a section of the style tab. */
+const styleRow = (section: string, label: string) => () => {
+  fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+  const toggle = screen.getByRole('button', { name: section });
+  if (toggle.getAttribute('aria-expanded') === 'false') {
+    fireEvent.click(toggle);
+  }
+  return select(label)();
+};
 /** The words a segmented control offers. */
 const segments = (name: string) => () =>
   within(screen.getByRole('group', { name }))
@@ -160,41 +174,14 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'the vertical alignment of a text',
-    () => <TextLookFields type="text" path={P} controller={controller({})} ctx={EMPTY_CASCADE} />,
-    select('Vertical alignment'),
+    () => <TextPanel />,
+    styleRow('Text', 'Vertical alignment'),
     ['Top (not set)', 'Top', 'Middle', 'Bottom'],
   ],
   [
     'what a text does past its box',
-    () => (
-      <OverflowField
-        styleKey="textOverflow"
-        path={P}
-        controller={controller({})}
-        ctx={EMPTY_CASCADE}
-      />
-    ),
-    select('Text overflow'),
-    [
-      'Let it stick out (not set)',
-      'Let it stick out',
-      'Shrink to fit',
-      'Shorten with "…"',
-      'Cut off at the edge',
-    ],
-  ],
-  [
-    'what a text does past its box, with clip',
-    () => (
-      <OverflowField
-        styleKey="textOverflow"
-        path={P}
-        controller={controller({})}
-        ctx={EMPTY_CASCADE}
-        capabilities={['style.textOverflow', 'style.textOverflow.clip']}
-      />
-    ),
-    select('Text overflow'),
+    () => <TextPanel />,
+    styleRow('Overflow', 'Text overflow'),
     [
       'Let it stick out (not set)',
       'Let it stick out',
@@ -205,23 +192,13 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'what a text does past its box, before clip',
-    () => (
-      <OverflowField
-        styleKey="textOverflow"
-        path={P}
-        controller={controller({})}
-        ctx={EMPTY_CASCADE}
-        capabilities={['style.textOverflow']}
-      />
-    ),
-    select('Text overflow'),
+    () => <TextPanel capabilities={['style.textOverflow']} />,
+    styleRow('Overflow', 'Text overflow'),
     ['Let it stick out (not set)', 'Let it stick out', 'Shrink to fit', 'Shorten with "…"'],
   ],
   [
     'what a box does past its edge',
-    () => (
-      <OverflowField styleKey="overflow" path={P} controller={controller({})} ctx={EMPTY_CASCADE} />
-    ),
+    () => <OverflowField path={P} controller={controller({})} ctx={EMPTY_CASCADE} />,
     select('Content overflow'),
     ['Let it stick out (not set)', 'Let it stick out', 'Cut off at the edge'],
   ],
@@ -526,29 +503,6 @@ describe('a value the engine does not take', () => {
       'Right',
       'none',
     ]);
-  });
-});
-
-describe('the vertical alignment of a text', () => {
-  const draw = (capabilities: readonly string[]) =>
-    render(
-      <I18nProvider locale="en">
-        <TextLookFields
-          type="text"
-          path={P}
-          controller={controller({})}
-          ctx={EMPTY_CASCADE}
-          capabilities={capabilities}
-        />
-      </I18nProvider>,
-    );
-
-  it('is offered where the engine declares the key, and only there', () => {
-    const { unmount } = draw(['style.letterSpacing']);
-    expect(screen.queryByLabelText('Vertical alignment')).toBeNull();
-    unmount();
-    draw(['style.verticalAlign']);
-    expect(screen.getByLabelText('Vertical alignment')).toBeTruthy();
   });
 });
 
