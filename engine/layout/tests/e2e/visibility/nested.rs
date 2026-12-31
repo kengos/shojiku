@@ -263,3 +263,75 @@ fn a_collapsed_paginating_item_gives_its_pages_back() {
     assert_eq!(out.document.pages.len(), 1);
     assert_eq!(boxes_of(&out, "after").border.y, 0.0);
 }
+
+/// A rect on each of the first three pages, then a table of 20 rows that takes
+/// the rest of the third page and the two after it, an ellipse around the rect
+/// of the third page, and a last rect. `show` hides the table and the ellipse.
+const FROM_THE_THIRD_PAGE: &str = r#"
+page: { size: { w: 300, h: 200 }, margin: 0 }
+sections:
+  body:
+    type: flow
+    box: { x: 0, y: 0, w: 300, h: 200 }
+    items:
+      - { type: rect, id: first, style: { borderWidth: 1 }, box: { w: 50, h: 100 } }
+      - { type: page_break }
+      - { type: rect, id: second, style: { borderWidth: 1 }, box: { w: 50, h: 100 } }
+      - { type: page_break }
+      - { type: rect, id: third, style: { borderWidth: 1 }, box: { w: 50, h: 30 } }
+      - type: table
+        data: { key: rows }
+        row: { minHeight: 20 }
+        header: { visuallyHidden: true }
+        columns:
+          - { data: { key: name }, width: 200 }
+        visible: { key: show }
+      - { type: ellipse, id: ring, anchor: third, visible: { key: show } }
+      - { type: rect, id: after, style: { borderWidth: 1 }, box: { w: 50, h: 10 } }
+"#;
+
+#[test]
+fn hiding_an_item_leaves_what_the_pages_before_it_and_its_first_page_held() {
+    let rows: Vec<_> = (0..20).map(|_| json!({ "name": "row" })).collect();
+    let out = |show: bool| {
+        run_full(
+            FROM_THE_THIRD_PAGE,
+            json!({ "rows": rows.clone(), "show": show }),
+        )
+    };
+    let (shown, hidden) = (out(true), out(false));
+    assert!(hidden.diagnostics.is_empty(), "{:?}", hidden.diagnostics);
+    assert_eq!(shown.document.pages.len(), 5, "the table ends on page five");
+
+    // Only the rects outside the table are drawn, each where it was.
+    let is_rect = |item: &&LayoutItem| matches!(item, LayoutItem::Rect(rect) if rect.stroke.is_some() && rect.w == 50.0);
+    fn json<T: serde::Serialize>(tree: &T) -> serde_json::Value {
+        serde_json::to_value(tree).expect("serialize")
+    }
+    for (page, (all, left)) in shown
+        .document
+        .pages
+        .iter()
+        .zip(&hidden.document.pages)
+        .enumerate()
+    {
+        let rects: Vec<_> = all.items.iter().filter(is_rect).cloned().collect();
+        assert_eq!(json(&left.items), json(&rects), "page {page}");
+        assert_eq!(rects.len(), [1, 1, 1, 0, 1][page], "page {page}");
+    }
+
+    // The placements are the same but for the stamp on the table and the
+    // ellipse.
+    let mut stamped = shown.boxes.pages.clone();
+    for placed in stamped.iter_mut().flatten() {
+        let path = &placed.path;
+        placed.hidden = path.starts_with("sections.body.items[5]")
+            || path.starts_with("sections.body.items[6]");
+    }
+    assert!(
+        stamped[2..]
+            .iter()
+            .all(|page| page.iter().any(|b| b.hidden))
+    );
+    assert_eq!(json(&hidden.boxes.pages), json(&stamped));
+}

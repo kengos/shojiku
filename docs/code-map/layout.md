@@ -189,8 +189,9 @@ Wire types stay in core; content measurement stays in layout.
   strip an ATOM the flex/grid walks hand back AND stamp the anchored items
   deferred meanwhile, which never ride the atom, while `draw_mark`/
   `blank_since` bracket the walks whose arms push straight into the pages and
-  return nothing (a split text block, a table, a `repeat`) — pages a hidden
-  item opened stay, since it still reserves what it would have occupied. A
+  return nothing (a split text block, a table, a `repeat`), from the page that
+  was last when the item started — pages a hidden item opened stay, since it
+  still reserves what it would have occupied. A
   `page_break` whose predicate fails is always `Collapsed`: it reserves no box,
   so "reserve the box, paint nothing" has nothing to mean for it.
   Every placement walk consults the verdict — flow (whose gap accounting keys
