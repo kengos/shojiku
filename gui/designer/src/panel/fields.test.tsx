@@ -561,3 +561,18 @@ describe("a stepper's optional slots", () => {
     expect(screen.getByLabelText('X').getAttribute('inputmode')).toBe('decimal');
   });
 });
+
+describe('the suggestions of a text field', () => {
+  it.each([
+    [['a', 'b'], 1],
+    [[], 0],
+    [undefined, 0],
+  ])('are a list for %j: %d', (suggestions, count) => {
+    render(
+      <I18nProvider locale="en">
+        <TextField label="X" value="" onCommit={vi.fn()} suggestions={suggestions} />
+      </I18nProvider>,
+    );
+    expect(document.querySelectorAll('datalist')).toHaveLength(count);
+  });
+});

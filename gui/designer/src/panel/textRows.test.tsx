@@ -243,6 +243,11 @@ describe.each(NAMES)('%s', (name) => {
     ]);
   });
 
+  it('says of a decoration of none that it is set, and nothing twice', () => {
+    const [text] = open(item(name, 'fontSize: 12, textDecoration: none'));
+    expect(text).toEqual(['Text', '12pt · Underline & strikethrough none']);
+  });
+
   it('has no row for a weight or a slant on an engine that takes neither', () => {
     open(item(name), { capabilities: [] });
     expect(rows()).toEqual(['Font size', 'Font family', 'Text alignment', 'Line height', 'Color']);
@@ -335,6 +340,7 @@ describe('the direction of a text', () => {
     ['text', ''],
     ['text', 'mark: ~'],
     ['page_number', ''],
+    ['page_number', 'mark: {}'],
   ] as const)('says nothing of a circle on a %s with %j', (name, more) => {
     open(item(name, DOWN, more));
     expect(screen.queryByText(/circle/i)).toBeNull();
