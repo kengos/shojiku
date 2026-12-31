@@ -106,6 +106,10 @@ it('gives a row of long choices or a long label the full width, by its shape and
   expect(wideRow('Item.char_grid', 'writingMode')).toBe(true);
   expect(wideRow('Item.char_grid', 'kinsoku')).toBe(true);
   expect(wideRow('Item.char_grid', 'markup')).toBe(true);
+  expect(wideRow('Band', 'repeat')).toBe(true);
+  expect(wideRow('Body.flow', 'gap')).toBe(true);
+  expect(wideRow('PageSpec', 'orientation')).toBe(true);
+  expect(wideRow('Band', 'height')).toBe(false);
   expect(wideRow('Item.qr_code', 'shade')).toBe(false);
   expect(wideRow('Style', 'textOverflow')).toBe(true);
   expect(wideRow('Style', 'writingMode')).toBe(false);

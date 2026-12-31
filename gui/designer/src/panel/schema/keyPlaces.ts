@@ -79,6 +79,9 @@ const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Style.lineBreak',
   'Style.textSpacingTrim',
   'Style.hangingPunctuation',
+  'Band.repeat',
+  'Body.flow.gap',
+  'PageSpec.orientation',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */
