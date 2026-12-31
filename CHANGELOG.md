@@ -951,10 +951,22 @@ platform binaries.
   With an engine that does not list `style.fontWeight` or `style.fontStyle`, the
   weight or the style has no row. The closed "Text" section also names the line
   height, and says so where underline and strikethrough are set to none.
+- **The Style tab of a container in the Designer has one row per setting too, and
+  so do a card, a cell of a grid and a free-layout cell of a table column,** with the same names, ×
+  and ▲▼, and the same checks of what you type: a font size, a line height or a corner
+  radius the engine would refuse is no longer written to the file. The card and
+  the cells had only their fill, border, overflow and opacity; they now also have the font,
+  the alignment, the color and every other setting they hand down to the text
+  inside them. The common ones and the border are shown at once, and the letter
+  spacing, the settings for vertical text and line breaks, the overflow, the
+  corner radius and the opacity are in "More settings", which says while it is
+  closed how many of them are set. A setting in the file that has no effect there,
+  such as a vertical alignment, shows its value, and × removes it. With an engine
+  that does not list `style.backgroundColor.box`, `style.fontWeight` or
+  `style.fontStyle`, the fill, the weight or the style has no row.
 - **The size box of the Designer's toolbar, and the corner radius below the border
   picture, check what you type.** The picture is in the border menu of the toolbar
-  and of the right-click menu, and in the settings of a container, a table, a card,
-  and a cell of a grid or of a table column. A size that is no length, 0, negative
+  and of the right-click menu, and in the settings of a table. A size that is no length, 0, negative
   or over 1000 pt, and a radius that is no length, negative or over 1,000,000 pt,
   used to be written to the file; now the field goes back to its last value. − of
   the size and ▼ of the radius bring a larger value in the file back into the range,
