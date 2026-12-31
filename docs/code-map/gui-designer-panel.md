@@ -1248,7 +1248,7 @@ presence is not a text binding.
 - `panel/engineBounds.ts` (pure) — the ranges the key catalog gives stroke
   widths and letter spacing: `borderWidthBounds()`,
   `letterSpacingBounds()`, and `capped(value, bounds)`; and the most a key
-  takes: `mostItems`, `mostCharacters` and `mostCells` (`Infinity` where the
+  takes: `mostItems`, `mostEntries`, `mostCharacters` and `mostCells` (`Infinity` where the
   catalog states none). `engineLimits.test.tsx` changes one limit of the catalog
   at a time and types at it in every editor that holds a value to one.
 - `panel/charGridText.ts` (pure) — `charGridVertical` (the grid's own
@@ -2263,7 +2263,9 @@ conditional rules the next section owns).
 - `panel/marginModel.ts` — pure page-margin model (`readMarginView`
   uniform/perSide, any other node shown as the uniform default; mode-switch
   ops seed all four sides, under a null `margin` without dropping it first;
-  per-side values carried VERBATIM, no unit conversion). The uniform ▲▼ pair
+  per-side values carried VERBATIM, no unit conversion). The ranges and the units
+  are the key catalog's (`PageSpec.margin`, `PageMargin.<side>`), and a rebuilt map
+  keeps a side past the upper end, which the edit is not of. The uniform ▲▼ pair
   (`canStepUniformMargin`/`stepUniformMarginOp`) steps by a POINT and
   re-authors through `uniformMarginOp` rather than through the shared
   `stepValueOp` the item fields use: that one would author `-1` from a zero
@@ -2294,7 +2296,7 @@ conditional rules the next section owns).
     `StyleOpRefusal`, `refuse`, and the exhaustive
     `REFUSAL_MESSAGE_KEY` (refusal → chrome catalog key).
   - `panel/stylesModel.ts` — what the registry IS and how it READS:
-    `MAX_STYLES`, `StyleEntry` (display strings of the form's rows +
+    `mostStyles` (the catalog's limit of `styles:`), `StyleEntry` (display strings of the form's rows +
     `values`, the entry's own map for 「その他の設定」), `readStylesView`
     (empty-string name skipped — unaddressable), `dedupe` (the `styleNames` hygiene the
     capture model reuses).
@@ -2352,7 +2354,8 @@ conditional rules the next section owns).
   warn. Which shape a type takes is the ENGINE's answer
   (`FormatTypeEntry.fixed`), never a list kept in step here. An unset row
   reads 「ロケール既定」 with the sample the engine actually produces.
-- `panel/formatDefaultsModel.ts` — pure: `readFormatDefaultsView` (each
+- `panel/formatDefaultsModel.ts` — pure: `formatDefaultTypes` (the slots, from the
+  key catalog's `FormatDefaults`, the dated pair first), `readFormatDefaultsView` (each
   slot as `unset` | `name` | `inline`; garbage reads as UNSET),
   `formatDefaultNameOp` (empty CLEARS — an absent name IS the locale
   default) and `formatDefaultPatternOp`. The pattern op returns **`null`

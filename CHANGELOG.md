@@ -1126,6 +1126,9 @@ platform binaries.
   the spacing of a table are not offered. An edit of one side of a padding or a margin
   of a table placed directly in a flowing body no longer writes the top and the
   bottom, which do nothing there.
+- **The page margin in the Designer takes only what the engine can read, in every
+  unit it can.** A margin over 1,000,000 pt is refused. A side can be in `em` or
+  `rem`.
 - **Clearing the last layout setting of a rectangle in the Designer leaves an empty
   `box`,** whichever field, button or move does it. The `box` used to be removed too,
   and the engine refuses a rectangle without one. The switch of a grid to a row or a

@@ -337,13 +337,15 @@ definitions
   repeat grid's gap may be; and those of the fields of a `box` made by hand, its
   place, size, padding, margin, gaps, tracks, spans and ratio, with the capabilities
   they need (the switch between a row and a stack, and the counts and the gaps of a
-  grid, are offered without asking). A text that names such a limit shows the same
-  number. An entry outside the range, or one that is no value for the key, is not
-  written, and the field shows the document's value again; only a negative gap that
-  an editor made by hand takes (between the cells of a repeat grid or the children of
-  a container) is written, as 0. The placeholders of corner radius, of a box's `x`
-  and `y`, and of a stack's height shares are written by hand, because the catalog
-  states no value for them. How far one press of a step
+  grid, are offered without asking); and those of the page and the document: the page
+  margin and its sides, and how many keywords, authors, named styles and named formats
+  there may be. A text that names such a limit shows the same number. An entry outside
+  the range, or one that is no value for the key, is not written, and the field shows
+  the document's value again; only a negative gap that an editor made by hand takes
+  (between the cells of a repeat grid or the children of a container) is written, as
+  0. The placeholders of corner radius, of a box's `x` and `y`, and of a stack's
+  height shares are written by hand, because the catalog states no value for them.
+  How far one press of a step
   button moves a number stays in the Designer: it is a matter of editing
   comfort, and the engine takes any number in the range (whole numbers only
   for a count, such as a grid's columns).
@@ -539,7 +541,9 @@ named sizes the connected engine has, then a custom `{ w, h }` composed from
 NUMBER inputs + a UNIT select (the GUI composes the wire length string,
 parses none, and writes no side outside the range the key catalog states),
 the orientation as a row of the key catalog (on a custom size only while it
-is set, to be removed), and — for a known named size — its oriented
+is set, to be removed), the margin as one number for all four sides or a length for
+each (one past the range that the document already has stays when the form changes,
+and ▼ brings the all-sides number back into it), and — for a known named size — its oriented
 dimensions as a line of text. It draws no page outline: the page is pictured
 only by the engine-rendered preview column beside the form, on a window wide
 enough to show it (a blank outline next to that preview read as a broken
@@ -554,7 +558,8 @@ full: engine-rendered samples first, and now the MERGED variant list —
 a binding's picker unions the format catalog's own variants for the bound
 type into the curated type-override rows, so a locale pack's vocabulary
 (和暦 on a ja date field) is pickable there rather than only on the
-document-defaults picker. The union is deliberately one-sided: the
+document-defaults picker. That picker has a row for each kind of value the key
+catalog lists under `defaults.formats`. The union is deliberately one-sided: the
 catalog is a NAME source for the pack/builtin half only, and stays a pure
 FILTER over the document's own `formats:` list, so it can never put a
 registry name in a picker for a document that does not declare one.
