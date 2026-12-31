@@ -15,14 +15,22 @@ export interface StyleSectionSpec {
   readonly keys: readonly string[];
 }
 
-const OPACITY: StyleSectionSpec = {
+/** A section of a `Style`. */
+export interface StyleKeySection extends StyleSectionSpec {
+  /** The ones of `keys` that are set most often, in the same order: a form
+   * without collapsible sections shows them first. */
+  readonly usual: readonly string[];
+}
+
+const OPACITY: StyleKeySection = {
   id: 'opacity',
   titleKey: 'panel.field.opacity',
   keys: ['opacity'],
+  usual: [],
 };
 
 /** The sections of the keys of a `Style`. */
-export const STYLE_SECTIONS: readonly StyleSectionSpec[] = [
+export const STYLE_SECTIONS: readonly StyleKeySection[] = [
   {
     id: 'text',
     titleKey: 'panel.itemSection.text.title',
@@ -38,6 +46,16 @@ export const STYLE_SECTIONS: readonly StyleSectionSpec[] = [
       'textDecoration',
       'verticalAlign',
     ],
+    usual: [
+      'fontSize',
+      'fontFamily',
+      'fontWeight',
+      'fontStyle',
+      'textAlign',
+      'lineHeight',
+      'color',
+      'verticalAlign',
+    ],
   },
   {
     id: 'typesetting',
@@ -50,16 +68,19 @@ export const STYLE_SECTIONS: readonly StyleSectionSpec[] = [
       'textSpacingTrim',
       'hangingPunctuation',
     ],
+    usual: [],
   },
   {
     id: 'overflow',
     titleKey: 'panel.itemSection.overflow.title',
     keys: ['textOverflow', 'overflow'],
+    usual: [],
   },
   {
     id: 'fill',
     titleKey: 'panel.itemSection.fill.title',
     keys: ['backgroundColor', 'borderWidth', 'borderStyle', 'borderColor', 'borderRadius'],
+    usual: ['backgroundColor'],
   },
   OPACITY,
 ];
@@ -98,4 +119,15 @@ export function sectionsOf<F extends { readonly key: string }>(
       .filter((section) => section.fields.length > 0),
     rest: fields.filter((field) => !placed.has(field.key)),
   };
+}
+
+/** `fields` for a form without collapsible sections: the usual ones of all
+ * sections in display order, and the others in the order they came. */
+export function usualFirst<F extends { readonly key: string }>(
+  fields: readonly F[],
+): { readonly usual: readonly F[]; readonly others: readonly F[] } {
+  const usual = STYLE_SECTIONS.flatMap((section) => section.usual).flatMap((key) =>
+    fields.filter((field) => field.key === key),
+  );
+  return { usual, others: fields.filter((field) => !usual.includes(field)) };
 }

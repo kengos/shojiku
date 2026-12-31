@@ -36,11 +36,14 @@ const OWNER = 'sections.body.items[0]';
 const CELL = `${OWNER}.cell`;
 const ALL = [
   'style.backgroundColor',
+  'style.backgroundColor.box',
   'style.border',
   'box.padding',
   'style.overflow',
   'style.opacity',
 ];
+
+const openMore = () => fireEvent.click(screen.getByRole('button', { name: 'More settings' }));
 
 function gridDoc(cell: Record<string, unknown>) {
   return makeController({
@@ -105,6 +108,7 @@ describe('FrameForm via CellPanel', () => {
   it('offers the frame\u2019s overflow and opacity, written at the frame path', () => {
     const controller = gridDoc({ items: [] });
     draw(<PropertyPanel controller={controller} path={CELL} capabilities={ALL} />);
+    openMore();
     fireEvent.change(screen.getByLabelText('Content overflow'), {
       target: { value: 'hidden' },
     });
@@ -127,6 +131,7 @@ describe('FrameForm via CellPanel', () => {
 
   it('says a frame\u2019s opacity fades its own fill and border only', () => {
     draw(<PropertyPanel controller={gridDoc({ items: [] })} path={CELL} capabilities={ALL} />);
+    openMore();
     fireEvent.click(screen.getByRole('button', { name: 'About Opacity' }));
     expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
   });
@@ -134,6 +139,7 @@ describe('FrameForm via CellPanel', () => {
   it('withholds padding, overflow and opacity without their capabilities', () => {
     draw(<PropertyPanel controller={gridDoc({ items: [] })} path={CELL} capabilities={[]} />);
     expect(screen.queryByLabelText('Padding (all sides)')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
     expect(screen.queryByLabelText('Content overflow')).toBeNull();
     expect(screen.queryByLabelText('Opacity')).toBeNull();
   });
@@ -215,6 +221,7 @@ describe('FrameForm via CellPanel', () => {
       const { unmount } = draw(
         <PropertyPanel controller={controller} path={path} capabilities={ALL} />,
       );
+      openMore();
       fireEvent.change(screen.getByLabelText('Content overflow'), { target: { value: 'hidden' } });
       const opacity = screen.getByLabelText('Opacity');
       fireEvent.change(opacity, { target: { value: '50' } });

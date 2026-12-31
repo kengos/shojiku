@@ -70,6 +70,7 @@ export const STROKE_ENTRIES: readonly Entry[] = [
     screen: 'panel',
     document: itemDocument('{ type: repeat, data: { key: rows }, cell: { items: [] } }'),
     select: `${ITEM}.cell`,
+    open: ['More settings'],
     input: 'Corner radius',
     at: { path: `${ITEM}.cell`, keys: ['style', 'borderRadius'] },
   },

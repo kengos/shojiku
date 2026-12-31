@@ -2,7 +2,7 @@
 // real editor. Which keys it has is the catalog's answer, so the cases that depend
 // on one change the catalog as an engine release would.
 
-import { itemStyleKeys } from '@shojiku/designer-core';
+import { itemStyleKeys, surfaceKeys } from '@shojiku/designer-core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from '../editor/useEditor';
@@ -281,5 +281,152 @@ describe('a container', () => {
   it('says nothing of the fill, which does what it says', () => {
     open(container());
     expect(screen.queryByRole('button', { name: 'About Fill and border' })).toBeNull();
+  });
+});
+
+const frame = (style = '', more = '') => braced(more, 'items: []', style && `style: { ${style} }`);
+
+/** The boxes that repeat for each entry of the data: a cell of a grid, a card and
+ * the cell of a table column. */
+const FRAMES: readonly (readonly [string, (style?: string, more?: string) => string, string])[] = [
+  [
+    'a grid cell',
+    (...own) => braced('type: repeat, data: { key: rows }', `cell: ${frame(...own)}`),
+    `${ITEM}.cell`,
+  ],
+  [
+    'a card',
+    (...own) => braced('type: repeat_flow, data: { key: rows }', `item: ${frame(...own)}`),
+    `${ITEM}.item`,
+  ],
+  [
+    'a column cell',
+    (...own) =>
+      braced('type: table, data: { key: rows }', `columns: [ { cell: ${frame(...own)} } ]`),
+    `${ITEM}.columns[0].cell`,
+  ],
+];
+
+describe.each(FRAMES)('%s', (_, item, path) => {
+  const draw = (style = '', props: Omit<PanelProps, 'text' | 'path'> = {}, more = '') =>
+    render(<Harness text={source(item(style, more))} path={path} {...props} />);
+  const rest = (...vertical: readonly string[]) => [
+    'Letter spacing',
+    'Writing direction',
+    ...vertical,
+    ...WRAPPING,
+    'Content overflow',
+    'Corner radius',
+    'Opacity',
+  ];
+  const USUAL = [...TEXT, 'Background'];
+
+  it('has the common rows first, the border, then the others under their headings', () => {
+    draw();
+    expect(rows()).toEqual(USUAL);
+    press('More settings');
+    expect(rows()).toEqual([...USUAL, ...rest()]);
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+    const places = [...document.querySelectorAll('[data-field-row]')];
+    const picture = screen.getByRole('button', { name: 'All sides' });
+    expect(places[USUAL.length - 1].compareDocumentPosition(picture) & after).toBe(after);
+    expect(picture.compareDocumentPosition(places[USUAL.length]) & after).toBe(after);
+    for (const heading of ['Text', 'Vertical text & line breaks', 'Overflow', 'Fill and border']) {
+      expect(screen.getByText(heading)).toBeTruthy();
+    }
+    expect(screen.getAllByLabelText('Corner radius')).toHaveLength(1);
+    expect(screen.queryByRole('group', { name: 'Border width' })).toBeNull();
+  });
+
+  it('has a row for a key the engine added, a pick writes it and × removes it', () => {
+    addGlow(['ContainerItem'], surfaceKeys({ kind: 'frameStyle' }));
+    draw();
+    press('More settings');
+    pick('textGlow', 'soft');
+    expect(doc()).toBe(source(item('textGlow: soft')));
+    press('Clear textGlow');
+    expect(doc()).toBe(source(item()));
+  });
+
+  it('offers the fonts of the host, and writes the one typed', () => {
+    draw();
+    expect(rowsBelow(document)).toEqual(['Font family']);
+    const family = screen.getByRole('combobox', { name: 'Font family' });
+    fireEvent.change(family, { target: { value: 'biz-udp-gothic' } });
+    fireEvent.blur(family);
+    expect(doc()).toBe(source(item('fontFamily: biz-udp-gothic')));
+  });
+
+  it('has the rows for vertical text where it is vertical', () => {
+    draw('', {}, 'styleNames: [ down ]');
+    press('More settings');
+    expect(rows()).toEqual([...USUAL, ...rest(...VERTICAL)]);
+  });
+
+  it('says closed how many of the other keys are set', () => {
+    draw('overflow: hidden, opacity: 0.5, color: red');
+    expect(screen.getByRole('button', { name: 'More settings (2 set)' })).toBeTruthy();
+  });
+
+  it('shows what a style and the document give, and × uncovers it', () => {
+    draw('fontWeight: normal', {}, 'styleNames: [ title ]');
+    expect(field('Font size').placeholder).toBe('12');
+    press('Clear Weight');
+    expect(doc()).toBe(source(item('', 'styleNames: [ title ]')));
+    expect(select('Weight').selectedOptions[0].textContent).toBe('Bold (not set)');
+    expect(document.activeElement).toBe(select('Weight'));
+  });
+
+  it('refuses a size and a line height the engine cannot draw, and steps in one undo step', () => {
+    draw('lineHeight: 1.25');
+    for (const typed of ['abc', '0', '1001']) {
+      type('Font size', typed);
+      type('Line height', typed);
+    }
+    expect(doc()).toBe(source(item('lineHeight: 1.25')));
+    press('Increase Line height');
+    expect(doc()).toBe(source(item('lineHeight: 1.35')));
+    press('undo');
+    expect(doc()).toBe(source(item('lineHeight: 1.25')));
+  });
+
+  it('shows a key it does not take, and × hands the focus on to the pen of the border', () => {
+    draw('verticalAlign: middle', { capabilities: ['style.border'] });
+    expect(rows().at(-1)).toBe('Vertical alignment');
+    press('Clear Vertical alignment');
+    expect(doc()).toBe(source(item()));
+    expect(document.activeElement).toBe(field('Line width'));
+  });
+
+  it('hands the focus back to its first row where nothing is below a row × takes away', () => {
+    draw('verticalAlign: middle', { capabilities: [] });
+    press('Clear Vertical alignment');
+    expect(document.activeElement).toBe(field('Font size'));
+  });
+
+  it('hands the focus back to its first row when × takes the last of the others away', () => {
+    draw('textDecoration: { underline: true }', { capabilities: [] });
+    press('More settings (1 set)');
+    press('Clear Underline & strikethrough');
+    expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
+    expect(document.activeElement).toBe(field('Font size'));
+  });
+
+  it('has no row for what an engine does not list, and no picture without a border', () => {
+    draw('borderWidth: 1', { capabilities: [] });
+    expect(rows()).toEqual(TEXT.filter((label) => !/^(Weight|Style)$/.test(label)));
+    expect(screen.queryByRole('button', { name: 'All sides' })).toBeNull();
+    press('More settings (1 set)');
+    press('Clear Border width');
+    expect(doc()).toBe(source(item()));
+  });
+
+  it('says that its opacity fades its own fill and border only, and explains the corners', () => {
+    draw();
+    press('More settings');
+    press('About Opacity');
+    expect(screen.getByText(/only to this item's own fill and border/)).toBeTruthy();
+    press('Rounded corners');
+    expect(screen.getByText(/Rounds the corners/)).toBeTruthy();
   });
 });

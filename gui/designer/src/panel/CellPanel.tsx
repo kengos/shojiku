@@ -34,7 +34,8 @@ export interface CellPanelProps {
   readonly floor?: Readonly<Record<string, unknown>>;
   /** Select another node (a frame's way back to its owner). */
   readonly onSelectPath?: (path: string) => void;
-  /** The host's font families (a column's and a group's format fields). */
+  /** The host's font families (a frame's style, and a column's and a
+   * group's format fields). */
   readonly fontFamilies: readonly string[];
 }
 
@@ -107,6 +108,7 @@ export function CellPanel({
         capabilities={capabilities}
         floor={floor}
         onSelectPath={onSelectPath}
+        fontFamilies={fontFamilies}
       />
     );
   }

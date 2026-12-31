@@ -11,6 +11,7 @@ import {
   itemKeyFacts,
   itemStyleKeys,
   itemTakesStyle,
+  type StyleSurface,
   styleKeyNeeds,
   surfaceNeeds,
 } from '@shojiku/designer-core';
@@ -84,7 +85,12 @@ export function opacityDecorationOnly(type: string): boolean {
 
 /** The sentence behind the opacity section's `?`. */
 export function opacityHelpKey(type: string): string {
-  return opacityDecorationOnly(type)
+  return opacityHelpAt({ kind: 'itemStyle', type });
+}
+
+/** The sentence that says what the opacity of a style at `surface` fades. */
+export function opacityHelpAt(surface: StyleSurface): string {
+  return decorationOnly(surface).includes('opacity')
     ? 'panel.itemSection.opacity.decorationHelp'
     : 'panel.itemSection.opacity.help';
 }
