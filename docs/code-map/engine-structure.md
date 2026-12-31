@@ -27,7 +27,7 @@ drop the `shojiku-` prefix; a crate depends only on lower layers.
 | 3 | `layout` | core, diagnostics, formatter, image, layout-box | — |
 | 4 | `render-pdf` | image, layout | core, formatter |
 | 4 | `render-png` | core, image, layout | formatter |
-| 5 | `authoring` | core, diagnostics, formatter, image, layout, layout-box, render-png | — |
+| 5 | `authoring` | core, diagnostics, formatter, image, layout, layout-box, render-png | render-pdf |
 | 6 | `capi` | authoring, diagnostics, formatter, image, layout, render-pdf, render-png, signing, verify | core |
 | 6 | `cli` | authoring, core, diagnostics, fetch, formatter, image, layout, render-pdf, render-png, signing, verify | — |
 | 6 | `mcp` | authoring, core, diagnostics, formatter, image, layout | — |
@@ -319,31 +319,32 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 35 files / 4890 lines; tests 41 files / 6480 lines
+### `image` (L2) — 36 files / 5425 lines; tests 44 files / 7415 lines
 
-- `src/decode.rs` 165 — Raster pixel decoding to straight-alpha RGBA8.
-- `src/error.rs` 62 — Error type for asset classification, resolution, and decoding.
+- `src/decode.rs` 273 ▲ — Raster pixel decoding: to straight-alpha RGBA8 for a pixel backend, and as the PDF backend does it, to see that it will.
+- `src/decode/webp_sizes.rs` 109 — The sizes a WebP states, compared before its pixels are read: every lossy frame with the canvas, and the first frame of an animation whose alpha is in a chunk of its own with its pixels.
+- `src/error.rs` 69 — Error type for asset classification, resolution, and decoding.
 - `src/fuzz.rs` 21 — The fuzz harnesses of the image crate, which the fuzz targets of the `image` group (`make engine:fuzz FUZZ_GROUP=image`) call: raster bytes through the asset classifier and the pixel decoders (`raster`), SVG markup through the subset parser (`svg`), and one params string through the whole asset load with a host policy (`source`).
-- `src/fuzz/raster.rs` 245 — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
+- `src/fuzz/raster.rs` 273 ▲ — The raster harness the `image_raster` fuzz target and the corpus replay test both run.
 - `src/fuzz/source.rs` 290 ▲ — The asset-source harness the `image_source` fuzz target and the corpus replay test both run.
 - `src/fuzz/source/host.rs` 61 — The host's side of one asset-source fuzz input: its first line, read as the source rules and the limits the load runs under.
 - `src/fuzz/svg.rs` 141 — The SVG harness the `image_svg` fuzz target and the corpus replay test both run.
 - `src/fuzz/tree.rs` 157 — The limits every SVG tree the image crate accepts must keep, asserted by all three image harnesses: on what `parse_svg` returns (`svg`), on an SVG tree that `kind_from_bytes` accepted from image bytes (`raster`), and on an SVG asset loaded from a params value (`source`).
 - `src/geom.rs` 18 — Backend-neutral vector-path primitive shared by SVG assets, font glyph outlines, and both renderers (the drawing currency of the layout tree).
 - `src/lib.rs` 39 — `shojiku-image` — image assets for the render pipeline.
-- `src/limits.rs` 189 — The limits on the images of one document that a host can set: how large an image may be and how many a document's cells may load.
+- `src/limits.rs` 192 — The limits on the images of one document that a host can set: how large an image may be and how many a document's cells may load.
 - `src/policy.rs` 76 — Host-side policy for which image sources are acceptable.
 - `src/prepare.rs` 263 — Template + params walk: load every referenced image into an [`AssetStore`], enforcing the [`AssetPolicy`] and the [`ImageLimits`].
 - `src/prepare/assets.rs` 50 — The assets of one preparation as they are loaded, and the report of what each SVG among them leaves out.
 - `src/prepare/bundled.rs` 116 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
-- `src/prepare/cells.rs` 237 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
+- `src/prepare/cells.rs` 241 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
-- `src/prepare/load.rs` 261 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
-- `src/prepare/loaded.rs` 67 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
-- `src/raster.rs` 113 — Raster format sniffing and header-only dimension checks.
-- `src/raster/test_support.rs` 98 — Test-only fixture builders shared by the raster tests.
+- `src/prepare/load.rs` 276 ▲ — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
+- `src/prepare/loaded.rs` 84 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
+- `src/raster.rs` 189 — Raster format sniffing, header-only dimension checks, and the question whether an image can be drawn.
+- `src/raster/test_support.rs` 264 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 110 — Classification and decoding of raw image source strings.
-- `src/store.rs` 111 — Loaded, validated image assets addressable by id.
+- `src/store.rs` 113 — Loaded, validated image assets addressable by id.
 - `src/svg.rs` 179 — SVG subset parsing: markup -> flattened solid-color path list.
 - `src/svg/bound.rs` 142 — The coordinate range of a parsed SVG: the limits on the viewBox, and the range every emitted path coordinate, stroke width and gradient number is held to.
 - `src/svg/gradient.rs` 216 — `<linearGradient>` / `<radialGradient>` support: fit a gradient of the document (`gradient/table.rs`) to a path's bounding box, as a backend-neutral [`SvgPaint`].
@@ -550,7 +551,7 @@ first sentence of its `//!` header.
 - `src/text.rs` 168 — Text drawing for the PDF backend: the fallback-chain glyph runs and the krilla glyph mapping.
 - `src/text/vertical.rs` 113 — Vertical text drawing for the PDF backend.
 
-### `render-png` (L4) — 9 files / 1242 lines; tests 22 files / 3760 lines
+### `render-png` (L4) — 9 files / 1243 lines; tests 22 files / 3812 lines
 
 - `src/canvas.rs` 51 — The buffers the size of a page: its canvas, a layer over it, and the mask of a clip.
 - `src/encode.rs` 59 — The PNG file of one rasterized page: the bytes `Pixmap::encode_png` of tiny-skia gives, without its copy of the canvas, and into a buffer whose growth the allocator can refuse without ending the process.
@@ -558,11 +559,11 @@ first sentence of its `//!` header.
 - `src/limits.rs` 84 — The limits of the PNG backend that a host can set: the field, its default and its table row, in one file.
 - `src/paint.rs` 263 — The tiny-skia painter: per-page drawing of text glyph outlines, rects, lines, clip groups, and (via `paint/image.rs`) images at a uniform px/pt scale, plus the shared solid paint and `Affine` -> `Transform` conversion.
 - `src/paint/gradient.rs` 75 — SVG paint -> tiny-skia `Paint` conversion: solid colors and linear/radial gradient shaders.
-- `src/paint/image.rs` 187 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
+- `src/paint/image.rs` 188 — Image drawing for the PNG painter: raster embed (decoded RGBA) and SVG vector playback, both under the active clip mask.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 57 files / 7257 lines; tests 78 files / 13910 lines
+### `authoring` (L5) — 57 files / 7284 lines; tests 79 files / 14565 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
 - `src/capabilities.rs` 47 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
@@ -588,7 +589,7 @@ first sentence of its `//!` header.
 - `src/limits.rs` 135 — The limits a host can set, bundled: the `…Limits` of each crate that owns some, and the one check of a host's `(key, value)` pairs (`pairs`).
 - `src/limits/pairs.rs` 132 — The check of a host's `(key, value)` pairs against a table of limits, and why a pair is refused.
 - `src/locale.rs` 57 — Locale-id resolution and pack loading from an overlay STRING (not a path).
-- `src/prepare.rs` 133 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
+- `src/prepare.rs` 137 — The layout pipeline shared by `inspect` / `preview` / `render`: gate validation errors, load (or accept injected) assets, lay out, dedupe diagnostics.
 - `src/preview.rs` 90 — Preview rasterization: every page to PNG bytes (the export/download form) or raw RGBA pixels (the canvas form, skipping the PNG encode).
 - `src/reference.rs` 87 — `reference` — the key catalog: the machine-readable facts of the authorable wire, held ONCE so every surface that describes a key renders the same source.
 - `src/reference/address.rs` 92 — Node addresses: the dotted names (`Style.fontSize`, `Item.text.data`, `PointSpec.item`) the annotation layer and the engine's fact tables use to name a node of the catalog, resolved onto the subschema they name.
@@ -620,7 +621,7 @@ first sentence of its `//!` header.
 - `src/reference/tables/spec.rs` 165 — The table spec: the editorial half of a generated table.
 - `src/reference/tables/splice.rs` 103 — Putting a generated table back into its page, between markers.
 - `src/sources.rs` 97 — Parsing + validation of the three source strings.
-- `src/test_support.rs` 112 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
+- `src/test_support.rs` 135 — Shared fixtures for the crate's unit tests: the builtin ja pack, its filesystem-loaded font store (cached — sha256-verifying the ~47MB IPAmj fallback per test is far too slow), and a known-good single-page run.
 
 ### `capi` (L6) — 18 files / 2265 lines; tests 22 files / 3361 lines
 
@@ -707,7 +708,7 @@ first sentence of its `//!` header.
 - `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
 - `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
-### `fuzz` (L7) — 31 files / 688 lines; tests 0 files / 0 lines
+### `fuzz` (L7) — 31 files / 690 lines; tests 0 files / 0 lines
 
 - `examples/seed.rs` 88 — Grows the corpus with the seeds that may not be committed.
 - `fuzz_targets/authoring_format_catalog.rs` 18 — A template's `formats:` registry and pattern probes through the format catalog.
@@ -727,7 +728,7 @@ first sentence of its `//!` header.
 - `fuzz_targets/formatter_langpack.rs` 15 — A locale pack's YAML.
 - `fuzz_targets/formatter_pack_paths.rs` 22 — A locale pack's `fonts.uses` and an injected font-pack manifest, resolved by both bytes-first resolvers.
 - `fuzz_targets/formatter_pattern.rs` 17 — A date/datetime pattern from a template's `formats:` registry, rendered against the ja-JP pack with a hostile overlay of its era and name tables.
-- `fuzz_targets/image_raster.rs` 17 — Image bytes from a bundled file or a data URI, classified into an asset under one of four pixel caps and, when accepted as a raster, decoded to RGBA.
+- `fuzz_targets/image_raster.rs` 19 — Image bytes from a bundled file or a data URI, classified into an asset under one of four pixel caps and, when accepted as a raster, decoded to RGBA.
 - `fuzz_targets/image_source.rs` 21 — One params value bound to an image item, loaded under a host policy (mode, allow and deny lists, byte and pixel caps) against a fixed set of injected files.
 - `fuzz_targets/image_svg.rs` 19 — SVG markup from a template `src:` or a params value, through the subset parser.
 - `fuzz_targets/layout_overflow.rs` 18 — A definite-height text block that overflows: the `shrink` font-size search, the `ellipsis` line clamp and the single-line clamp a `list` entry uses.

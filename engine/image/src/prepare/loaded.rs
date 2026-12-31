@@ -9,8 +9,25 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+/// Why a source is not an image that can be used.
+#[derive(Debug)]
+pub(crate) struct Refusal {
+    pub(crate) error: ImageError,
+    /// Whether it is the answer of the decoder of the image's format.
+    pub(crate) by_decoder: bool,
+}
+
+impl From<ImageError> for Refusal {
+    fn from(error: ImageError) -> Self {
+        Self {
+            error,
+            by_decoder: false,
+        }
+    }
+}
+
 /// The result of loading one source, shared by everything that names it.
-pub(super) type Outcome = Rc<Result<AssetKind, ImageError>>;
+pub(super) type Outcome = Rc<Result<AssetKind, Refusal>>;
 
 /// The outcomes so far, by source text and by bundled file. `'a` is the
 /// template and the params, which hold every source text: a text is never
@@ -52,7 +69,7 @@ impl<'a> Loaded<'a> {
     pub(super) fn file(
         &mut self,
         name: &Path,
-        load: impl FnOnce() -> Result<AssetKind, ImageError>,
+        load: impl FnOnce() -> Result<AssetKind, Refusal>,
     ) -> Outcome {
         if let Some(outcome) = self.by_file.get(name) {
             return Rc::clone(outcome);

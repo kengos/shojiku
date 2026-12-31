@@ -35,6 +35,7 @@ shojiku-render-png = { workspace = true }
 
 [dev-dependencies]
 regex-lite = { workspace = true }
+shojiku-render-pdf = { workspace = true }
 
 [lints]
 workspace = true

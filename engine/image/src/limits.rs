@@ -6,8 +6,9 @@
 use shojiku_core::LimitSpec;
 use shojiku_core::limit::{self, Set, Table};
 
-/// The default of `maxCellImages`: the most per-element cell images loaded
-/// for one template when a host sets no other number. Table rows × image
+/// The default of `maxCellImages`: the most per-element cell images counted
+/// for one template (see `ImageLimits::max_cell_images`) when a host sets no
+/// other number. Table rows × image
 /// columns and repeat elements × image items are params-controlled; this one
 /// cap bounds the whole load fan-out across both.
 pub const MAX_CELL_IMAGE_ASSETS: usize = 1000;
@@ -43,7 +44,7 @@ const MOST_IMAGE_BYTES: u64 = 2_147_483_647;
 ///
 /// The decoder of a format can have a fixed limit of its own, on the decoded
 /// bytes or on the length of a side, which this one does not raise: an image
-/// past it is accepted here and fails when it is drawn.
+/// past it is refused when it is prepared.
 const MOST_IMAGE_PIXELS: u64 = 178_956_970;
 
 /// The most `maxSvgNodes` can be: `u32::MAX`, what a `usize` of 32 bits
@@ -123,7 +124,8 @@ impl ImageLimits {
             MOST_CELL_IMAGES,
             "The most images loaded for the cells of one template, over all \
              its tables and repeats. An image that several rows name counts \
-             once for each.",
+             once for each. One that the decoder of its format refuses counts \
+             at most once, however many rows name it.",
             |limits| limits.max_cell_images as u64,
             |limits, value| {
                 limits.max_cell_images = value as usize;
@@ -160,7 +162,8 @@ impl ImageLimits {
 
     /// The most images loaded for the cells of one template, over all its
     /// tables and repeats. An image that several rows name counts once for
-    /// each.
+    /// each. One that the decoder of its format refuses counts at most once,
+    /// however many rows name it.
     #[must_use]
     pub fn max_cell_images(&self) -> usize {
         self.max_cell_images

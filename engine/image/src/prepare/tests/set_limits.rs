@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::limits::with;
+use crate::raster::test_support::png_start;
 use shojiku_diagnostics::ArgValue;
 use std::collections::BTreeMap;
 
@@ -76,14 +77,8 @@ fn a_data_uri_has_at_most_the_decoded_bytes_of_the_limit() {
 
 #[test]
 fn a_raster_has_at_most_the_pixels_of_the_limit() {
-    // Preparing an image reads its size from the header alone, so the size
-    // is written over that of a 1x1 PNG.
-    let header = |width: u32, height: u32| {
-        let mut png = tiny_png(1, 1);
-        png[16..20].copy_from_slice(&width.to_be_bytes());
-        png[20..24].copy_from_slice(&height.to_be_bytes());
-        png
-    };
+    // Preparing a PNG reads it up to its pixels, so they are left out.
+    let header = |width: u32, height: u32| png_start(width, height, png::ColorType::Grayscale);
     // 12 pixels, and 40,008,000: over the default of 40,000,000.
     for (width, height, pixels) in [(4, 3, 12), (8_000, 5_001, 40_008_000)] {
         let png = header(width, height);

@@ -780,11 +780,16 @@ platform binaries.
   crate allocates while it compresses the page can still end the process.
   `TooManyPixels` still means the page is over the pixel cap, and only that. An
   exhaustive `match` on `RenderPngError` needs an arm for it.
+- **Rust: when the allocator refuses the buffer of a decoded image,
+  `shojiku_image::decode_raster` returns the new `ImageError::Allocation {
+  bytes }`**, and a preview is `RenderPngError::Decode` with its text, where
+  the process used to stop. The buffers a decoder allocates for itself, and
+  those of the PDF, are allocated as before.
 - **Rust: `shojiku_image::ImageError` and
   `shojiku_render_png::RenderPngError` are `#[non_exhaustive]`.** A `match`
   on one outside its crate needs a `_` arm, which also covers the new
-  `TooManySvgNodes` and `CanvasAllocation`; a later version can then add an
-  error without breaking it.
+  `TooManySvgNodes`, `Allocation` and `CanvasAllocation`; a later version can
+  then add an error without breaking it.
 - **The Rust crates are built as edition 2024 and use let chains, so
   depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the
@@ -963,6 +968,20 @@ platform binaries.
 
 ### Fixed
 
+- **An image that is damaged or too large for the decoder of its format no
+  longer fails the whole document, unless it is a PNG damaged in its pixels.**
+  A JPEG over 16,384 px on a side, a GIF over 12,500,000 px, a PNG whose rows
+  are over 64 MiB, a PNG or a JPEG whose header is damaged, and a GIF or a WebP
+  whose header or first frame is damaged were accepted, and then no PDF or
+  preview could be made. Such an image is now refused like any other unusable
+  one: in a template's `src:` it is the error `invalid_image_asset`, and one
+  from the params is left out with the warning `invalid_image_data`. A WebP that
+  holds a lossy frame larger than its canvas is refused too, also when that
+  frame is only in its metadata. To know whether an image can be drawn,
+  preparing a document decodes each GIF and WebP in it once, also for `inspect`
+  and for a preview of another page. `validate` does not read images and is
+  unchanged. In a table or a repeat, such an image still counts toward
+  `maxCellImages`, now at most once however many rows name it.
 - **A `char_grid` no longer loses the end of its text without a word.** In a
   flow body, a long text could stop well before the page limit with no
   diagnostic, when several sheets fit on one page or when marks such as `。`

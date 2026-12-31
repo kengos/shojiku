@@ -8,7 +8,7 @@
 //! some seed ran each one. The SVG replay also checks, seed by seed, that each
 //! geometry the parser drops is both reported and absent from the tree.
 
-use shojiku_image::fuzz::{SvgRefusal, raster, source, svg};
+use shojiku_image::fuzz::{RasterPaths, SvgRefusal, raster, source, svg};
 use shojiku_image::{ImageLimits, SvgPaint, parse_svg};
 use std::path::PathBuf;
 
@@ -55,7 +55,7 @@ fn seed(target: &str, name: &str) -> String {
 #[test]
 fn every_raster_seed_keeps_the_raster_properties() {
     let seeds = corpus("image_raster");
-    assert!(seeds.len() >= 15, "the committed raster seeds are missing");
+    assert!(seeds.len() >= 31, "the committed raster seeds are missing");
     let paths: Vec<_> = seeds.iter().map(|(_, bytes)| raster(bytes)).collect();
     // The lossy WebP whose height field carries a scaling code is accepted
     // and decodes at the size the header check reads. When the header check
@@ -71,8 +71,10 @@ fn every_raster_seed_keeps_the_raster_properties() {
         "the scaled-height WebP was not accepted and decoded"
     );
     // Positive controls: each format accepted and decoded, a pixel-cap
-    // refusal, a header that reads but data that does not decode, a GIF
-    // refused for its first frame, and markup that `parse_svg` accepts.
+    // refusal, a refusal for a limit of each decoder that has one and for a
+    // size its decoder does not read, a header that reads but data that does
+    // not decode, a GIF refused for its first frame, and markup that
+    // `parse_svg` accepts.
     assert!(paths.iter().any(|p| p.png), "no raster seed decodes as PNG");
     assert!(
         paths.iter().any(|p| p.jpeg),
@@ -87,6 +89,27 @@ fn every_raster_seed_keeps_the_raster_properties() {
         paths.iter().any(|p| p.pixel_refused),
         "no raster seed exceeds the pixel cap"
     );
+    let refused = seeds.iter().zip(&paths).filter(|(_, p)| p.codec_refused);
+    let refused: Vec<_> = refused.map(|((name, _), _)| name.as_str()).collect();
+    assert_eq!(
+        refused,
+        [
+            "gif-size-over-decoder-limit.bin",
+            "jpeg-side-over-decoder-limit.bin",
+            "png-row-over-decoder-limit.bin",
+        ],
+        "the raster seeds refused for a limit of their decoder"
+    );
+    let differ = seeds.iter().zip(&paths);
+    let differ: Vec<_> = differ
+        .filter(|(_, p)| p.other_size_refused)
+        .map(|((name, _), _)| name.as_str())
+        .collect();
+    assert_eq!(
+        differ,
+        ["jpeg-size-differs-from-decoder.bin"],
+        "the raster seeds refused because their decoder reads another size"
+    );
     assert!(
         paths.iter().any(|p| p.decode_failed),
         "no raster seed is accepted from its header and fails to decode"
@@ -99,6 +122,31 @@ fn every_raster_seed_keeps_the_raster_properties() {
         paths.iter().any(|p| p.svg),
         "no raster seed is markup that parse_svg accepts"
     );
+}
+
+#[test]
+fn a_gif_or_a_webp_seed_that_does_not_decode_is_refused() {
+    let seeds: std::collections::BTreeMap<_, _> = corpus("image_raster").into_iter().collect();
+    for name in [
+        "gif-truncated.bin",
+        "webp-alpha-in-another-chunk.bin",
+        "webp-animated-alpha-size-differs.bin",
+        "webp-frame-larger-than-canvas.bin",
+        "webp-larger-frame-in-metadata.bin",
+        "webp-pixels-shorter-than-their-header.bin",
+        "webp-profile-longer-than-file.bin",
+        "webp-size-differs-from-frame.bin",
+        "webp-truncated.bin",
+    ] {
+        assert_eq!(raster(&seeds[name]), RasterPaths::default(), "{name}");
+    }
+    for name in [
+        "webp-animated.bin",
+        "webp-animated-lossy-alpha.bin",
+        "webp-lossy-alpha.bin",
+    ] {
+        assert!(raster(&seeds[name]).webp, "{name}");
+    }
 }
 
 #[test]

@@ -201,7 +201,9 @@
   **image** — `image_raster`, `image_svg`, `image_source` — image assets,
   built the same way (one call each into `shojiku_image::fuzz`): an
   accepted raster's decoded size equals its header size and is within
-  the pixel cap, an accepted GIF's first frame is its logical screen, an
+  the pixel cap, an accepted GIF or WebP decodes, no accepted PNG or JPEG is
+  refused by a size limit of its decoder, an accepted GIF's first frame is its
+  logical screen, an
   accepted SVG keeps every limit `svg/bound.rs` sets (viewBox size,
   coordinate range, stroke and gradient limits) and has at most 1,000
   warnings, all different, with at most one path command per input

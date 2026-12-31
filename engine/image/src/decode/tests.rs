@@ -1,7 +1,10 @@
 //! Unit tests for raster decoding across all four codecs.
 
 use super::*;
-use crate::raster::test_support::jpeg_bytes;
+use crate::raster::test_support::{
+    indexed_png, jpeg_bytes, jpeg_of, png_start, webp_alpha, webp_animation, webp_chunk, webp_file,
+    webp_frame, webp_header, webp_lossless, webp_lossy,
+};
 
 /// Encodes an RGBA8 buffer as PNG with the given color type so tests
 /// exercise every channel-count path through `expand_to_rgba`.
@@ -159,11 +162,11 @@ fn codec_err_wraps_any_display() {
 #[test]
 fn expand_rejects_bad_channel_counts() {
     assert!(matches!(
-        expand_to_rgba(&[1, 2, 3, 4, 5], 0),
+        expand_to_rgba(vec![1, 2, 3, 4, 5], 0),
         Err(ImageError::Bad(_))
     ));
     assert!(matches!(
-        expand_to_rgba(&[1, 2, 3, 4, 5], 5),
+        expand_to_rgba(vec![1, 2, 3, 4, 5], 5),
         Err(ImageError::Bad(_))
     ));
 }
@@ -199,4 +202,148 @@ fn a_gif_frame_extending_beyond_the_logical_screen_is_not_decoded() {
         decode_raster(RasterFormat::Gif, &bytes),
         Err(ImageError::Bad(_))
     ));
+}
+
+#[test]
+fn a_jpeg_that_gives_its_height_after_the_pixels_is_decoded_at_that_height() {
+    let whole = decode_raster(RasterFormat::Jpeg, &jpeg_bytes()).expect("jpeg");
+    // The height in the header is 0, and a DNL marker before the end says 3.
+    let mut bytes = jpeg_of(4, 0);
+    let end = bytes.len() - 2;
+    bytes.splice(end..end, [0xFF, 0xDC, 0, 4, 0, 3]);
+    let image = decode_raster(RasterFormat::Jpeg, &bytes).expect("jpeg");
+    assert_eq!(image, whole);
+}
+
+#[test]
+fn a_buffer_of_pixels_the_allocator_refuses_is_an_error() {
+    assert_eq!(zeroed(3).expect("three bytes"), [0, 0, 0]);
+    let err = zeroed(usize::MAX).expect_err("no such buffer");
+    assert!(matches!(err, ImageError::Allocation { bytes: usize::MAX }));
+    assert_eq!(
+        err.to_string(),
+        format!(
+            "the decoded image ({} bytes) could not be allocated",
+            usize::MAX
+        )
+    );
+}
+
+/// Why `decode_raster` does not read these bytes.
+fn refusal(format: RasterFormat, bytes: &[u8]) -> String {
+    decode_raster(format, bytes)
+        .expect_err("no image")
+        .to_string()
+}
+
+#[test]
+fn an_indexed_png_has_a_palette_of_whole_colors() {
+    for colors in [1, 2, 256] {
+        let palette = [10, 20, 30].repeat(colors);
+        let image = decode_raster(RasterFormat::Png, &indexed_png(Some(&palette))).expect("png");
+        assert_eq!(image.rgba, [10, 20, 30, 255, 10, 20, 30, 255], "{colors}");
+    }
+    let refused =
+        "unsupported or malformed image data: the palette of the PNG is missing or damaged";
+    assert_eq!(refusal(RasterFormat::Png, &indexed_png(None)), refused);
+    for length in [4, 5, 767] {
+        let palette = vec![0; length];
+        let png = indexed_png(Some(&palette));
+        assert_eq!(refusal(RasterFormat::Png, &png), refused, "{length}");
+    }
+}
+
+#[test]
+fn a_png_over_the_memory_its_decoder_allows_is_refused_as_such() {
+    let png = png_start(16_777_217, 1, png::ColorType::Rgba);
+    assert_eq!(
+        refusal(RasterFormat::Png, &png),
+        "unsupported or malformed image data: the image needs more memory than the PNG decoder allows"
+    );
+}
+
+#[test]
+fn an_animated_webp_with_an_alpha_chunk_has_a_first_frame_of_the_size_of_its_pixels() {
+    let lossy = webp_chunk(b"VP8 ", &webp_lossy());
+    let file = |width, height| {
+        let frame = webp_frame((0, 0), (width, height), &[webp_alpha(), lossy.clone()]);
+        webp_animation(4, 4, frame)
+    };
+    let image = decode_raster(RasterFormat::Webp, &file(3, 2)).expect("webp");
+    assert_eq!((image.width, image.height), (4, 4));
+    for (width, height) in [(2, 2), (4, 2), (3, 1), (3, 3)] {
+        assert_eq!(
+            refusal(RasterFormat::Webp, &file(width, height)),
+            "unsupported or malformed image data: the first frame of the WebP is not the size of its pixels",
+            "{width}x{height}"
+        );
+    }
+}
+
+#[test]
+fn a_still_webp_is_read_whatever_an_animation_frame_in_it_says() {
+    let pixels = webp_chunk(b"VP8L", &webp_lossless(3, 2));
+    let lossy = webp_chunk(b"VP8 ", &webp_lossy());
+    let frame = webp_frame((0, 0), (2, 2), &[webp_alpha(), lossy]);
+    let file = webp_file(&[webp_header(0, 3, 2), pixels, frame]);
+    let image = decode_raster(RasterFormat::Webp, &file).expect("webp");
+    assert_eq!(image.rgba, [10, 20, 30, 255].repeat(6));
+}
+
+/// Why an extended WebP of this size and these chunks is not decoded.
+fn webp_refusal(flags: u8, (width, height): (u32, u32), chunks: &[Vec<u8>]) -> String {
+    let file = [&[webp_header(flags, width, height)], chunks].concat();
+    refusal(RasterFormat::Webp, &webp_file(&file))
+}
+
+const LARGER_THAN_CANVAS: &str =
+    "unsupported or malformed image data: a frame of the WebP is larger than its canvas";
+
+#[test]
+fn a_webp_with_a_lossy_frame_larger_than_its_canvas_is_refused_before_its_pixels_are_read() {
+    // A frame of 3 x 2 px that ends with its header. Read, it would be an
+    // error of the decoder.
+    let start = webp_chunk(b"VP8 ", &webp_lossy()[..10]);
+    for canvas in [(2, 2), (3, 1), (2, 40), (40, 1), (1, 1)] {
+        let still = webp_refusal(0, canvas, std::slice::from_ref(&start));
+        assert_eq!(still, LARGER_THAN_CANVAS, "{canvas:?}");
+        let animation = webp_chunk(b"ANIM", &[0; 6]);
+        let frame = webp_frame((0, 0), canvas, std::slice::from_ref(&start));
+        let animated = webp_refusal(2, canvas, &[animation, frame]);
+        assert_eq!(animated, LARGER_THAN_CANVAS, "{canvas:?}");
+    }
+    for canvas in [(3, 2), (4, 3)] {
+        assert_eq!(
+            webp_refusal(0, canvas, std::slice::from_ref(&start)),
+            "unsupported or malformed image data: IO Error: failed to fill whole buffer",
+            "{canvas:?}"
+        );
+    }
+}
+
+#[test]
+fn the_metadata_of_a_webp_holds_no_lossy_frame_larger_than_its_canvas() {
+    let file = |width, height| {
+        let pixels = webp_chunk(b"VP8L", &webp_lossless(width, height));
+        // At an odd place in the file.
+        let other = [vec![0], webp_chunk(b"VP8 ", &webp_lossy())].concat();
+        let chunks = [
+            webp_header(8, width, height),
+            pixels,
+            webp_chunk(b"EXIF", &other),
+        ];
+        webp_file(&chunks)
+    };
+    let image = decode_raster(RasterFormat::Webp, &file(3, 2)).expect("webp");
+    assert_eq!(image.rgba, [10, 20, 30, 255].repeat(6));
+    assert_eq!(refusal(RasterFormat::Webp, &file(2, 2)), LARGER_THAN_CANVAS);
+}
+
+#[test]
+fn a_lossless_frame_of_another_size_than_the_file_is_left_to_the_decoder() {
+    let pixels = webp_chunk(b"VP8L", &webp_lossless(3, 2));
+    assert_eq!(
+        webp_refusal(0, (2, 2), &[pixels]),
+        "unsupported or malformed image data: Inconsistent image sizes"
+    );
 }

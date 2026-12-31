@@ -29,7 +29,7 @@ impl Painter<'_> {
                     id: shape.asset_id.clone(),
                     reason: e.to_string(),
                 })?;
-                self.draw_raster(pixmap, &image, shape, mask);
+                self.draw_raster(pixmap, image, shape, mask);
                 Ok(())
             }
         }
@@ -94,10 +94,11 @@ impl Painter<'_> {
     pub(crate) fn draw_raster(
         &self,
         pixmap: &mut Pixmap,
-        image: &RgbaImage,
+        image: RgbaImage,
         shape: &ImageShape,
         mask: Option<&Mask>,
     ) {
+        let (width, height) = (f64::from(image.width), f64::from(image.height));
         let Some(source) = pixmap_from_rgba(image) else {
             return;
         };
@@ -106,8 +107,8 @@ impl Painter<'_> {
             .transform
             .pre_concat(Transform::from_translate(shape.x as f32, shape.y as f32))
             .pre_concat(Transform::from_scale(
-                (shape.w / f64::from(image.width)) as f32,
-                (shape.h / f64::from(image.height)) as f32,
+                (shape.w / width) as f32,
+                (shape.h / height) as f32,
             ));
         let paint = PixmapPaint {
             quality: tiny_skia::FilterQuality::Bilinear,
@@ -163,24 +164,24 @@ pub(crate) fn within_device_range(
         .all(|p| p.x.abs() <= MAX_DEVICE_PX && p.y.abs() <= MAX_DEVICE_PX)
 }
 
-/// Builds a tiny-skia [`Pixmap`] from straight-alpha RGBA8, premultiplying
-/// as tiny-skia requires. `None` if the buffer length disagrees with the
-/// dimensions (a corrupt decode) rather than panicking.
-pub(crate) fn pixmap_from_rgba(image: &RgbaImage) -> Option<Pixmap> {
+/// Turns straight-alpha RGBA8 into a tiny-skia [`Pixmap`] in the same buffer,
+/// premultiplying as tiny-skia requires. `None` if the buffer length
+/// disagrees with the dimensions (a corrupt decode) rather than panicking.
+pub(crate) fn pixmap_from_rgba(image: RgbaImage) -> Option<Pixmap> {
     let expected = (image.width as usize)
         .checked_mul(image.height as usize)?
         .checked_mul(4)?;
-    if image.rgba.len() != expected {
+    let mut data = image.rgba;
+    if data.len() != expected {
         return None;
     }
-    let mut premul = Vec::with_capacity(image.rgba.len());
-    for px in image.rgba.as_chunks::<4>().0 {
+    for px in data.as_chunks_mut::<4>().0 {
         let a = u16::from(px[3]);
         let mul = |c: u8| ((u16::from(c) * a + 127) / 255) as u8;
-        premul.extend_from_slice(&[mul(px[0]), mul(px[1]), mul(px[2]), px[3]]);
+        *px = [mul(px[0]), mul(px[1]), mul(px[2]), px[3]];
     }
     let size = tiny_skia::IntSize::from_wh(image.width, image.height)?;
-    Pixmap::from_vec(premul, size)
+    Pixmap::from_vec(data, size)
 }
 
 #[cfg(test)]

@@ -33,7 +33,9 @@ pub enum AssetsInput<'a> {
         assets: &'a BTreeMap<String, Vec<u8>>,
     },
     /// The host injected the bytes and built the store already. The image
-    /// limits of [`PrepareCtx::limits`] are not applied to it.
+    /// limits of [`PrepareCtx::limits`] are not applied to it, and an image in
+    /// it that the decoder of its format does not read is not refused: a
+    /// document that draws one can fail as a whole.
     Prebuilt(AssetStore),
 }
 
@@ -129,5 +131,7 @@ pub fn prepare(sources: Sources, ctx: PrepareCtx) -> Result<Prepared, Diagnostic
     })
 }
 
+#[cfg(test)]
+mod codec_tests;
 #[cfg(test)]
 mod tests;
