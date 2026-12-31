@@ -14,7 +14,7 @@ import { TextInput } from '../fields';
 import { ColorValue } from '../PanelColorRow';
 import { textEntry } from './entries';
 import { lineText } from './fieldEdit';
-import { choiceWord } from './keyWords';
+import { choiceWordAt } from './keyWords';
 import { noneLabelOf } from './noneLabel';
 import type { RefOptions, Shown, Widget, WidgetProps } from './widgetTypes';
 
@@ -53,7 +53,7 @@ function EnumControl(props: WidgetProps) {
       value={value}
       options={optionsHere(field, offered, value)}
       noneLabel={noneLabelOf(t, props)}
-      optionLabel={(option) => choiceWord(t, context.shape, field.key, option)}
+      optionLabel={(option) => choiceWordAt(t, context, field.key, option)}
       onCommit={onShown}
     />
   );

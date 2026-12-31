@@ -354,7 +354,7 @@ definitions
   item type takes does nothing or less is read from the catalog as well: a key
   that acts in vertical text only, a value a character grid ignores, padding
   that moves nothing, and an `opacity` that fades only the fill and border.
-  The decoration tab of every item but a character grid and a table, the style of
+  The decoration tab of every item but a table, the style of
   a frame (a repeat's cell, a card, a column's cell) and that of the circle around
   a text are drawn from the
   catalog itself: one row per style key the place takes, in the tab's sections, so
@@ -363,14 +363,15 @@ definitions
   its own style but the opacity under "Line", and the circle one list. A frame has one form without tabs:
   the common keys first (`usual` in `panel/schema/styleSections.ts`), then the
   border, and the others in "More settings". Only the
-  border of a box or of a frame keeps a control of its own, the picture. A style key in the
-  document that the border picture does not edit always has a row, so it can be
+  border of a box or of a frame keeps a control of its own, the picture, and the
+  ruling of a character grid its fields on the Layout tab. A style key in the
+  document that neither edits always has a row, so it can be
   removed: one that does nothing there, because the place does not take it or the
   engine lacks it, shows its value, a line that says so, and the ×
   (`panel/schema/styleFields.ts`). A key that acts in vertical text only has a row
   while the text is vertical or the item sets it, and a value that does nothing on
-  the item is offered only while the document has it. The other types still have controls made by
-  hand, and what those have no control for they do not show.
+  the item is offered only while the document has it. A table still has controls made by
+  hand, and what those have no control for it does not show.
   An item's own keys, and those of a table's `row` and `header`, of a header or
   footer band, of the body and of the `page`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
   (an image's fit, a QR code's error correction, a page number's pattern, a table's

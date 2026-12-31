@@ -1,5 +1,5 @@
-// What a `char_grid`'s text rows read beside the cascade: whether its lines run
-// vertically. Framework-free; the text section renders over it.
+// What a `char_grid`'s style rows read beside the cascade: whether its lines run
+// vertically. Framework-free.
 
 import type { ReadFn } from '@shojiku/designer-core';
 import { readRecord } from '../wire/record';

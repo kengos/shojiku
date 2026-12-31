@@ -594,7 +594,7 @@ it('names the units of a char_grid’s size', () => {
   expect(unitHintsFor('Font size').length).toBeGreaterThan(0);
 });
 
-it('names a char_grid’s fill while closed, and has none on an engine without it', () => {
+it('names a char_grid’s fill while closed, and can only remove it on an engine without it', () => {
   const grid = 'grid: { charsPerLine: 20, lines: 10 }';
   const item = doc(`{ type: char_grid, ${grid}, style: { backgroundColor: '#b91c1c' } }`);
   open(item);
@@ -604,6 +604,8 @@ it('names a char_grid’s fill while closed, and has none on an engine without i
   expect(screen.getByRole('button', { name: /^Fill/ })).not.toBeNull();
   cleanup();
   open(item, ['char_grid']);
+  openSection('Fill');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear Background' }));
   expect(screen.queryByRole('button', { name: /^Fill/ })).toBeNull();
 });
 

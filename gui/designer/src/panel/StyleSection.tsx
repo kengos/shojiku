@@ -1,12 +1,9 @@
 // The decoration tab. A TABLE is routed to `TableDecorationSections` (its bands,
-// grid and rules), a character grid to `ItemDecorationSections` (the text, the
-// fill, opacity and the named styles, each a collapsible section offered only
-// where the engine honours it), and every other type to `StyleSections`, which
-// draws one row per style key from the key catalog. The tab's heading and its `?`
-// on the cascade sit above the last two.
+// grid and rules), and every other type to `StyleSections`, which draws one row per
+// style key from the key catalog, under the tab's heading and its `?` on the
+// cascade.
 
 import { useI18n } from '../i18n/context';
-import { ItemDecorationSections } from './ItemDecorationSections';
 import type { ItemPanelProps } from './itemPanelProps';
 import { HelpfulHeading } from './panelHelpers';
 import { StyleSections } from './StyleSections';
@@ -24,11 +21,7 @@ export function StyleSection(props: ItemPanelProps) {
         topic="style"
         onOpenGlossary={props.onOpenGlossary}
       />
-      {props.view.type === 'char_grid' ? (
-        <ItemDecorationSections {...props} />
-      ) : (
-        <StyleSections {...props} />
-      )}
+      <StyleSections {...props} />
     </section>
   );
 }

@@ -1,12 +1,11 @@
-// The 「vertical text & line breaks」 section of a decoration tab: the six
-// typesetting keys over the item's own `style`, each a select of the item's own
+// The 「vertical text & line breaks」 section of a table's decoration tab: the six
+// typesetting keys over the table's own `style`, each a select of the item's own
 // value whose unset row names the value the item renders with (`StyleSelect`).
-// Which keys a type gets, and which options this engine takes, is
+// Which keys it gets, and which options this engine takes, is
 // `typesettingModel`'s; this file only decides what is on screen.
-// `typesettingParts` answers `null` when the type gets no key — an empty section
-// would be a heading that opens onto nothing — and the two decoration tabs
-// (`ItemDecorationSections`, `TableDecorationSections`) wrap what it returns in
-// their own `PanelSection`.
+// `typesettingParts` answers `null` when there is no key — an empty section
+// would be a heading that opens onto nothing — and `TableDecorationSections` wraps
+// what it returns in its own `PanelSection`.
 //
 // The two vertical-only keys hide while the item reads horizontal, unless the item
 // authors the key itself: a value left behind by a switch must stay visible to be
@@ -17,7 +16,6 @@ import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
 import { type CascadeContext, cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { charGridVertical } from './charGridText';
 import { engineDefault } from './engineDefaults';
 import type { ItemPanelProps } from './itemPanelProps';
 import { choicesSummary } from './itemSectionSummaries';
@@ -36,18 +34,11 @@ import {
   UNREADABLE_COMBINE,
 } from './typesettingModel';
 
-/** The section's `?`: only where it styles something other than the item's own
- * text — a table's reach every cell. */
-function helpKey(type: string): string | undefined {
-  return type === 'table' ? 'panel.itemSection.typesetting.tableHelp' : undefined;
-}
-
-/** What the section shows, or `null` when the type gets no key on this engine.
- * The caller supplies the heading and the `PanelSection` (the item tab lists it
- * among its sections; a table renders it between its own). */
+/** What the section shows, or `null` when the table gets no key on this engine.
+ * The caller supplies the heading and the `PanelSection`. */
 export interface TypesettingParts {
   readonly summary: string;
-  readonly help: string | undefined;
+  readonly help: string;
   readonly body: ReactNode;
 }
 
@@ -58,12 +49,8 @@ export function typesettingParts(
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
   const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), props);
-  // A char_grid's direction is its own `writingMode` field, not a style key.
-  const vertical =
-    view.type === 'char_grid' ? charGridVertical(controller.read, path) : verticalIn(ctx) === true;
-  // No type drawn here holds spans.
-  const subject = { type: view.type, hasSpans: false, vertical };
-  // One predicate over every key the type can take in EITHER mode: shown when
+  const subject = { type: view.type, hasSpans: false, vertical: verticalIn(ctx) === true };
+  // One predicate over every key the table can take in EITHER mode: shown when
   // the item authors it, or when it is offered and honoured in the mode the
   // item reads now. The vertical-only pair is therefore never hidden while the
   // item carries a value of it — it must stay visible to be cleared.
@@ -74,10 +61,10 @@ export function typesettingParts(
   if (shown.length === 0) {
     return null;
   }
-  const help = helpKey(view.type);
   return {
     summary: choicesSummary(i18n, shown, (key) => effectiveValueIn(ctx, key).own),
-    help: help === undefined ? undefined : t(help),
+    // The section's `?`: these keys reach every cell.
+    help: t('panel.itemSection.typesetting.tableHelp'),
     body: <TypesettingFields props={props} ctx={ctx} keys={shown} />,
   };
 }

@@ -9,16 +9,15 @@
 // all — an empty section would be a heading that opens onto nothing.
 
 import { useI18n } from '../i18n/context';
-import { cascadeFor } from '../toolbar/cascade';
 import { BorderEditor } from './BorderEditor';
 import { readBorder } from './borderModel';
 import { readRadius } from './borderRadius';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
+import { plainTextOp } from './model';
+import { PanelColorRow } from './PanelColorRow';
 import { PanelSection } from './PanelSection';
 import { TableConditionsSection } from './RowConditions';
 import { StyleNamesPicker } from './StyleNamesPicker';
-import { PanelColorField } from './StyleTabFields';
-import { styleTarget } from './schema/styleTarget';
 import { TableBandBody } from './TableBandBody';
 import { bodyValignOffered } from './TableBandFields';
 import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
@@ -77,14 +76,12 @@ export function TableDecorationSections(props: ItemPanelProps) {
         >
           <IneffectiveFillBanner context={context} />
           {showFill ? (
-            <PanelColorField
+            <PanelColorRow
               label={t('panel.field.backgroundColor')}
-              styleKey="backgroundColor"
-              type="table"
-              ctx={cascadeFor(controller.read, styleTarget(controller.read, path), props)}
-              path={path}
-              controller={controller}
-              onNavigate={props.onNavigateDefaults}
+              value={style.ineffectiveFill}
+              onCommit={(value) =>
+                controller.apply(plainTextOp(path, ['style', 'backgroundColor'], value))
+              }
             />
           ) : null}
           {styled ? <TableStyleBody context={context} /> : null}

@@ -281,7 +281,7 @@ files and `e2e/` excluded, with NO waiver list.
     `keyInitial(shape, key)`; plus `surfaceInitial(surface, key)` (the value a style key starts at on any
     `StyleSurface`; internal to `catalog/`),
     `itemStyleInitial(type, key)` (the value an item type starts a style key at:
-    its own override, `undefined` where that is `null`, else the `Style` value),
+    its own override, `null` where it works the value out itself, else the `Style` value),
     `itemInitialOverrides` (the style keys an item type starts at a value of its
     own). An unknown shape or key
     answers `undefined` or an empty object, never a throw.

@@ -6,7 +6,7 @@ import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { EffectiveValue } from '../toolbar/effective';
 import { SelectField, withAuthored } from './choiceFields';
-import { styleOptionLabel, type Translate, unsetLabel } from './styleLabels';
+import { styleOptionLabel, unsetLabel } from './styleLabels';
 import { UnsetField } from './UnsetField';
 import { valueInEffect } from './valueInEffect';
 
@@ -16,9 +16,8 @@ export interface StyleSelectProps {
   /** The value the engine starts the key at (`engineDefault`); `''` for none. */
   readonly initial: string;
   readonly options: readonly string[];
-  /** The words for a value; those of the style key when left out. */
-  readonly wording?: (t: Translate, field: string, option: string) => string;
-  /** The words for a value in the list, where they say more than `wording`;
+  /** The words for a value in the list, where they say more than those of the
+   * style key;
    * `unsetRow` is the unset row's text. */
   readonly optionLabel?: (option: string, unsetRow: string) => string;
   readonly onCommit: (value: string) => void;
@@ -30,14 +29,13 @@ export function StyleSelect({
   effective,
   initial,
   options,
-  wording = styleOptionLabel,
   optionLabel,
   onCommit,
   onSource,
 }: StyleSelectProps) {
   const { t } = useI18n();
   const { value, source } = valueInEffect(effective, initial);
-  const unsetRow = unsetLabel(t, styleKey, value === '' ? undefined : value, wording);
+  const unsetRow = unsetLabel(t, styleKey, value === '' ? undefined : value);
   return (
     <UnsetField own={effective.own} source={source} onSource={onSource}>
       {(describedBy) => (
@@ -48,7 +46,9 @@ export function StyleSelect({
           options={withAuthored(options, effective.own)}
           noneLabel={unsetRow}
           optionLabel={(option) =>
-            optionLabel === undefined ? wording(t, styleKey, option) : optionLabel(option, unsetRow)
+            optionLabel === undefined
+              ? styleOptionLabel(t, styleKey, option)
+              : optionLabel(option, unsetRow)
           }
           onCommit={onCommit}
         />

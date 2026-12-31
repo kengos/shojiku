@@ -57,7 +57,8 @@ export interface CatalogField {
   readonly needs: readonly string[];
   /** Whether the object is invalid without it. */
   readonly required: boolean;
-  /** The value absence stands for, in wire form; `undefined` = none stated. */
+  /** The value absence stands for, in wire form; `undefined` = none stated,
+   * `null` = the place works it out itself. */
   readonly initial: unknown;
   /** What must hold for the key to do anything; `undefined` = nothing. Whether it
    * holds is the caller's to decide, since that depends on the document. */

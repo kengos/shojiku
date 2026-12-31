@@ -29,7 +29,7 @@ export interface Placed {
   /** The object's own value; `undefined` when unset. */
   readonly value: unknown;
   /** For a key that does nothing here, whose value can only be removed: that value
-   * as text or as on or off, `null` for one that is neither. */
+   * as text or as on or off, `null` for one with nothing to show. */
   readonly noEffect?: { readonly said: string | boolean | null };
 }
 

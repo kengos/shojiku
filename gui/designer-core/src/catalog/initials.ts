@@ -22,7 +22,7 @@ export function itemInitialOverrides(type: string): Readonly<Record<string, unkn
 }
 
 /** The value the style key `key` starts at on `surface`: the surface's own where
- * it has one (`undefined` where it works the value out itself), else the one the
+ * it has one (`null` where it works the value out itself), else the one the
  * key's shape gives. `undefined` also for a key the shape does not have. */
 export function surfaceInitial(surface: StyleSurface, key: string): unknown {
   const own = surfaceNodes(surface)
@@ -30,7 +30,7 @@ export function surfaceInitial(surface: StyleSurface, key: string): unknown {
     .find((value) => value !== undefined);
   return own === undefined
     ? ownEntry(styleShape(surface).properties, key)?.['x-shojiku-initial']
-    : (own ?? undefined);
+    : own;
 }
 
 /** `surfaceInitial` of an item of `type`. An empty or unknown `type` answers with

@@ -993,15 +993,22 @@ platform binaries.
   such as a vertical alignment, shows its value, and × removes it. With an engine
   that does not list `style.backgroundColor.box`, `style.fontWeight` or
   `style.fontStyle`, the fill, the weight or the style has no row.
+- **The Style tab of manuscript paper in the Designer has one row per setting
+  too,** with the same names, × and ▲▼, and the same check of a font size. A setting in the
+  file that has no effect there, such as a letter spacing, shows its value, and ×
+  removes it. The closed "Text" section names an alignment of vertical lines as its
+  row does, "Top" where it used to say "Left". With an engine that does not
+  list `style.fontWeight` or `style.fontStyle`, the weight or the style has no row.
+  The lines of the grid stay on the Layout tab.
 - **A closed section of the Style tab in the Designer names every setting it has a
   row for.** A border type or a corner radius that has no effect on an ellipse, or a
   border type with an engine that lists `style.border` alone, was left out, and the
   section said "Not set". A value that is on or off is named as "On" or "Off", as in
-  its row, no longer as `true` or `false`. The closed "Border" section of a table now also names the
-  corner radius, and the type and the color of its lines where no width is set or
-  the width is set by side; it names the radius and the type only with an engine
-  that has them, as the open section does. A setting without effect that is an empty text
-  says that its value can't be shown.
+  its row, no longer as `true` or `false`. The closed "Border" section of a table
+  now also names the corner radius, and the type and the color of its lines where
+  no width is set or the width is set by side; it names the radius and the type
+  only with an engine that has them, as the open section does. A setting without
+  effect that is an empty text says that its value can't be shown.
 - **The size box of the Designer's toolbar, and the corner radius below the border
   picture, check what you type.** The picture is in the border menu of the toolbar
   and of the right-click menu, and in the settings of a table. A size that is no length, 0, negative

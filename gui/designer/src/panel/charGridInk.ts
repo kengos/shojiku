@@ -29,6 +29,12 @@ import { plainTextOp } from './model';
 import { inBounds } from './schema/entries';
 import { resolveUniform } from './uniformBorder';
 
+const WIDTH = 'borderWidth';
+const COLOR = 'borderColor';
+
+/** The style keys the ruling is edited with. */
+export const RULING_KEYS: readonly string[] = [WIDTH, COLOR];
+
 /** The ruling widths worth offering, in points. `0` is in the list because turning
  * the ruling OFF is a value rather than a separate control, and it is only
  * discoverable if it is on the menu. */
@@ -55,8 +61,8 @@ export interface CharGridInkView {
 export function readCharGridInk(read: ReadFn, path: string): CharGridInkView {
   const item = readRecord(read, path) ?? {};
   const registry = readRecord(read, 'styles') ?? {};
-  const width = resolveUniform(item, registry, 'borderWidth');
-  const colour = resolveUniform(item, registry, 'borderColor');
+  const width = resolveUniform(item, registry, WIDTH);
+  const colour = resolveUniform(item, registry, COLOR);
   return {
     rulingWidth: width.value,
     rulingColor: colour.value,
@@ -88,7 +94,7 @@ export function rulingWidthAcceptable(raw: string): boolean {
 export function rulingWidthOp(path: string, raw: string): Op | null {
   const trimmed = raw.trim();
   if (trimmed === '') {
-    return { op: 'removeKey', path, keys: ['style', 'borderWidth'] };
+    return { op: 'removeKey', path, keys: ['style', WIDTH] };
   }
   if (!rulingWidthAcceptable(trimmed)) {
     return null;
@@ -102,7 +108,7 @@ export function rulingWidthOp(path: string, raw: string): Op | null {
   // range check and would be written verbatim. `.5` is the likeliest keystroke of
   // the set. Authoring the parsed value makes the test and the write share one
   // notion of what a number is.
-  return { op: 'setScalar', path, keys: ['style', 'borderWidth'], value: Number(trimmed) };
+  return { op: 'setScalar', path, keys: ['style', WIDTH], value: Number(trimmed) };
 }
 
 /** A ruling-colour edit; `''` clears, which returns the ruling to the engine's
@@ -110,5 +116,5 @@ export function rulingWidthOp(path: string, raw: string): Op | null {
  * reads only the top side for a grid, so preserving the other three would keep
  * values that cannot take effect and that no control here can show. */
 export function rulingColorOp(path: string, value: string): Op {
-  return plainTextOp(path, ['style', 'borderColor'], value);
+  return plainTextOp(path, ['style', COLOR], value);
 }

@@ -107,7 +107,7 @@ import {
   rowModeOps,
 } from '../panel/tableSettingsOps';
 import { bandStyleOp } from '../panel/tableStyleOps';
-import { letterSpacingOp, opacityOp, opacityStepOp, toggledDecoration } from '../panel/textLookOps';
+import { fractionFromPercent, letterSpacingOp, toggledDecoration } from '../panel/textLookOps';
 import {
   MARK_PADDING_PRESETS,
   markPaddingOp,
@@ -167,6 +167,13 @@ async function loadModule(): Promise<WasmModule> {
   mod.initSync({ module: readFileSync(fileURLToPath(PKG_WASM)) });
   return mod;
 }
+
+/** What the opacity row writes for a typed percentage. */
+const opacityOf = (path: string, percent: string): Op =>
+  fieldEditOp(path, ['style'], {
+    keys: ['opacity'],
+    value: fractionFromPercent(percent) ?? undefined,
+  });
 
 /** A locale-set, fonts-loaded engine — the "prepared" instance the transport
  * expects (matching how a browser host wires it up). */
@@ -4237,7 +4244,7 @@ describe('text and box style edits against the real engine', () => {
       edit(textItem, () => [
         plainTextOp(P, ['style', 'textDecoration'], 'line_through'),
         plainTextOp(P, ['style', 'textOverflow'], 'shrink'),
-        opacityOp(P, '', '40'),
+        opacityOf(P, '40'),
       ]),
     );
   });
@@ -4368,7 +4375,7 @@ describe('text and box style edits against the real engine', () => {
         () => [
           plainTextOp(P, ['style', 'color'], '#cc0000'),
           plainTextOp(P, ['style', 'fontFamily'], 'biz-ud-gothic'),
-          opacityOp(P, '', '50'),
+          opacityOf(P, '50'),
         ],
       ),
     );
@@ -4411,7 +4418,7 @@ describe('a line’s opacity, from the panel’s op to the engine’s stroke', (
   it('draws the stroke at the alpha the field authors', async () => {
     const opaque = await render(lineDoc(''));
     expect(opaque.red).toBe(0);
-    const text = edit(lineDoc(''), opacityOp(P, '', '50'));
+    const text = edit(lineDoc(''), opacityOf(P, '50'));
     expect(text).toContain('opacity: 0.5');
     const faded = await render(text);
     expect(faded.diagnostics).toEqual([]);
@@ -4419,16 +4426,16 @@ describe('a line’s opacity, from the panel’s op to the engine’s stroke', (
     expect(faded.red).toBeLessThan(145);
   });
 
-  it('brings a hand-authored out-of-range alpha back with one step', async () => {
+  it('draws a hand-authored out-of-range alpha opaque, and cleanly once it is removed', async () => {
     const authored = await render(lineDoc(', opacity: 1.5'));
     expect(authored.red).toBe(0);
     expect(authored.diagnostics.map((d) => [d.code, d.path, d.args.value])).toEqual([
       ['invalid_opacity', P, 1.5],
     ]);
-    // The field shows the wire value as 150; one ▼ clamps into range.
-    const stepped = edit(lineDoc(', opacity: 1.5'), opacityStepOp(P, '1.5', '150', -1));
-    expect(stepped).toContain('opacity: 1 }');
-    expect((await render(stepped)).diagnostics).toEqual([]);
+    // Its row can only remove it.
+    const removed = edit(lineDoc(', opacity: 1.5'), opacityOf(P, ''));
+    expect(removed).toBe(lineDoc(''));
+    expect((await render(removed)).diagnostics).toEqual([]);
   });
 });
 

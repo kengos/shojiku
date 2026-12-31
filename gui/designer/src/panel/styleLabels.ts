@@ -95,6 +95,9 @@ const OPTION_KEYS: Readonly<Record<string, Readonly<Record<string, string>>>> = 
 /** A translate function of the shape `useI18n().t`. */
 export type Translate = (key: string, args?: Record<string, string | number>) => string;
 
+/** How a surface names the values of a choice. */
+export type Wording = (t: Translate, field: string, option: string) => string;
+
 /** The localized wording for one enum option, or the wire spelling when the
  * field/option is not one this table covers. */
 export function styleOptionLabel(t: Translate, field: string, option: string): string {
@@ -129,7 +132,7 @@ export function unsetLabel(
   t: Translate,
   field: string,
   value: string | undefined,
-  wording = styleOptionLabel,
+  wording: Wording = styleOptionLabel,
 ): string {
   return value === undefined
     ? t('defaults.unset')

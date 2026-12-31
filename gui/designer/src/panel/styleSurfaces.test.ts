@@ -4,11 +4,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { WIRE_ITEM_TYPES } from '../testkit/itemTypes';
-import { known } from '../testkit/styleKeyNames';
 import {
-  charGridTextKeys,
   opacityDecorationOnly,
-  opacityOffered,
   overflowKeyOf,
   paddingOffered,
   sectionHelpKey,
@@ -25,49 +22,8 @@ describe('styleSurfaces', () => {
     }
   });
 
-  it('offers opacity on every type with a `Style` that paints but a table, whose grid is always opaque', () => {
-    expect(WIRE_ITEM_TYPES.filter((type) => opacityOffered(type, undefined))).toEqual([
-      'text',
-      'rect',
-      'page_number',
-      'image',
-      'container',
-      'qr_code',
-      'list',
-      'char_grid',
-      'ellipse',
-      'checkbox',
-    ]);
-  });
-
-  it('offers opacity only on an engine that declares it, for an image on its own key too', () => {
-    expect(opacityOffered('rect', ['style.opacity'])).toBe(true);
-    expect(opacityOffered('rect', [])).toBe(false);
-    expect(opacityOffered('image', ['style.opacity'])).toBe(false);
-    expect(opacityOffered('image', ['style.opacity', 'image.opacity'])).toBe(true);
-  });
-
   it('says opacity fades only the fill and border of a QR code and a container', () => {
     expect(WIRE_ITEM_TYPES.filter(opacityDecorationOnly)).toEqual(['container', 'qr_code']);
-  });
-
-  it('gives a char_grid its glyph keys, and its alignment where the engine declares it', () => {
-    expect(known(charGridTextKeys(undefined))).toEqual([
-      'fontSize',
-      'fontFamily',
-      'color',
-      'textAlign',
-      'backgroundColor',
-      'borderWidth',
-      'borderColor',
-      'fontWeight',
-      'fontStyle',
-      'opacity',
-      'textCombineUpright',
-    ]);
-    expect(charGridTextKeys([])).not.toContain('textAlign');
-    expect(charGridTextKeys([])).toContain('fontSize');
-    expect(charGridTextKeys(['char_grid.textAlign'])).toContain('textAlign');
   });
 
   it('never offers padding where the engine has nothing to inset', () => {
@@ -90,9 +46,10 @@ describe('styleSurfaces', () => {
     expect(sectionHelpKey('typesetting', 'text')).toBeUndefined();
   });
 
-  it('explains the opacity of every type, and the border color of a check mark', () => {
+  it('explains the opacity of every type, and the fill of two others', () => {
     expect(sectionHelpKey('opacity', 'line')).toBe('panel.itemSection.opacity.help');
     expect(sectionHelpKey('fill', 'checkbox')).toBe('panel.itemSection.fill.checkboxHelp');
+    expect(sectionHelpKey('fill', 'char_grid')).toBe('panel.itemSection.fill.charGridHelp');
     expect(sectionHelpKey('fill', 'ellipse')).toBeUndefined();
     expect(sectionHelpKey('text', 'checkbox')).toBeUndefined();
   });

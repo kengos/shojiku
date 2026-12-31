@@ -20,6 +20,7 @@ import { type FieldValues, isSet, valueAt } from './schema/fieldEdit';
 import { settingWord } from './schema/keyWords';
 import type { StyleSectionId } from './schema/styleSections';
 import { sourceText } from './sourceName';
+import type { Wording } from './styleLabels';
 import type { SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
 import { sourceFrom } from './valueInEffect';
@@ -36,6 +37,9 @@ export interface SummarisedItem {
   readonly values: FieldValues;
   /** What a style key is in effect with. */
   readonly value: (key: string) => EffectiveValue;
+  /** The words for a value of a choice, where they are the place's own
+   * (`SchemaContext`). */
+  readonly wording?: Wording;
   /** Whether a row of the section says that its value cannot be shown. */
   readonly unshown: boolean;
 }
@@ -90,7 +94,7 @@ function outlineOf(i18n: SummaryI18n, item: SummarisedItem): Stroke {
   };
 }
 
-/** The fill and the border of a border box, and what else is set. */
+/** The fill, the border of a border box, and what else is set. */
 function boxOf(i18n: SummaryI18n, item: SummarisedItem): string {
   const { read, path, type, value } = item;
   const fill = value('backgroundColor').own;
@@ -115,6 +119,7 @@ function textOf(i18n: SummaryI18n, item: SummarisedItem): string {
   const named = (key: string) =>
     key === 'textDecoration' ? decorated : (texts.get(key) ?? '') !== '';
   return itemTextSummary(i18n, band, spacing, decoration, {
+    wording: item.wording,
     others: [
       ...settings(i18n, item, named),
       decoration === 'none'
@@ -143,7 +148,7 @@ export function styleSectionSummary(
     case 'text':
       return textOf(i18n, item);
     case 'fill':
-      return hasBorderBox(type)
+      return hasBorderBox(type) || type === 'char_grid'
         ? boxOf(i18n, item)
         : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item) : outlineOf(i18n, item));
     case 'opacity':

@@ -2,7 +2,7 @@
 // value, for every widget that is a select.
 
 import { type Translate, unsetLabel } from '../styleLabels';
-import { choiceWord } from './keyWords';
+import { choiceWordAt } from './keyWords';
 import type { WidgetProps } from './widgetTypes';
 
 /** A select's unset row: 「…（未設定）」 naming the value `unset`, or
@@ -24,6 +24,6 @@ export function noneLabelOf(
   return context.unset === 'blank'
     ? t('panel.field.formatNone')
     : unsetLabel(t, field.key, unset as string | undefined, (_, key, value) =>
-        choiceWord(t, context.shape, key, value),
+        choiceWordAt(t, context, key, value),
       );
 }

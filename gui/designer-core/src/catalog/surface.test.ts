@@ -121,7 +121,7 @@ describe('the style keys an item type takes', () => {
     ['an ellipse’s outline', 'ellipse', 'borderWidth', 1],
     ['a key the item starts where every item does', 'table', 'fontSize', 10],
     ['a rectangle’s border', 'rect', 'borderWidth', 0],
-    ['a char_grid’s size, which it takes from its cells', 'char_grid', 'fontSize', undefined],
+    ['a char_grid’s size, which it takes from its cells', 'char_grid', 'fontSize', null],
     ['a key with no value of its own', 'text', 'backgroundColor', undefined],
   ])('starts %s where the engine does', (_, type, key, initial) => {
     expect(field(type, key)).toHaveProperty('initial', initial);

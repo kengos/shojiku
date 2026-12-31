@@ -86,8 +86,14 @@ export const STYLE_SECTIONS: readonly StyleKeySection[] = [
 ];
 
 /** The sections of `surface`. The style of a line is a shape of its own: all its
- * keys but the opacity are of its stroke, in the catalog's order. */
+ * keys but the opacity are of its stroke, in the catalog's order. Manuscript paper
+ * has a ruling in place of a border, which another tab edits. */
 export function sectionsFor(surface: StyleSurface): readonly StyleSectionSpec[] {
+  if (surface.kind === 'itemStyle' && surface.type === 'char_grid') {
+    return STYLE_SECTIONS.map((section) =>
+      section.id === 'fill' ? { ...section, titleKey: 'panel.itemSection.fill.fillOnly' } : section,
+    );
+  }
   if (surface.kind !== 'lineStyle') {
     return STYLE_SECTIONS;
   }

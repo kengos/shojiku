@@ -184,13 +184,6 @@ describe('a field left empty, at another engine value', () => {
     up('Letter spacing');
     expect(text()).toContain('letterSpacing: 7.5');
   });
-
-  it('states a manuscript’s opacity in percent and steps from it', () => {
-    release.style = { opacity: 0.5 };
-    expect(field(PAPER, 'Style', 'Opacity').placeholder).toBe('50');
-    up('Opacity');
-    expect(text()).toContain('opacity: 0.6');
-  });
 });
 
 describe('a table, at other engine values', () => {
