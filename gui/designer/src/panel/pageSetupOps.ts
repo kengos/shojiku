@@ -9,7 +9,6 @@
 // rather than an op the document model would refuse.
 
 import { keyBounds, type Op } from '@shojiku/designer-core';
-import { capped } from './engineBounds';
 import { stepNumeral } from './model';
 import {
   type CustomDims,
@@ -27,6 +26,7 @@ import {
   type SizeUnit,
   unitToPt,
 } from './pageSizes';
+import { boundedStart } from './schema/boundedStep';
 import { inBounds } from './schema/entries';
 
 /** The batch that switches a named size to a custom `{ w, h }`: clear the
@@ -111,12 +111,13 @@ export function customDimOp(field: 'w' | 'h', value: string, unit: SizeUnit): Op
  * a largest paper. */
 export function stepCustomDimOp(field: 'w' | 'h', custom: CustomDims, dir: number): Op | null {
   const { [field]: current, unit } = custom;
-  if (composeDimension(current, unit) === null) {
+  const wire = composeDimension(current, unit);
+  if (wire === null) {
     return null;
   }
-  const pt = unitToPt(Number(current), unit);
-  const most = capped(pt, keyBounds('PageSize', field));
-  const next = stepNumeral(most === pt ? current : formatDimension(most, unit), dir);
+  const start = boundedStart(wire, keyBounds('PageSize', field));
+  // A bound comes back as a bare number of points.
+  const next = stepNumeral(start === wire ? current : formatDimension(Number(start), unit), dir);
   return next === null ? null : customDimOp(field, next, unit);
 }
 
