@@ -11,6 +11,7 @@
 import { choiceLabel } from '../i18n/choiceLabel';
 import { formatList, type MessageArgs } from '../i18n/format';
 import type { GroupRow } from './groupModel';
+import { partsText, type SummaryPart } from './summaryPart';
 import {
   defaultCellPadding,
   defaultRowMinHeight,
@@ -64,13 +65,19 @@ export function columnsSummary(i18n: SummaryI18n, count: number, dataKey: string
 
 /** `heights` is false against an engine without `table.row.height`, where the
  * section offers only the cell padding — so it summarises only that. */
-export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights: boolean): string {
-  const { t } = i18n;
-  const padding = t('panel.tableSection.rows.padding', {
-    value: lengthText(view.cellPadding === '' ? String(defaultCellPadding()) : view.cellPadding),
-  });
+export function rowsParts(
+  { t }: SummaryI18n,
+  view: TableSettingsView,
+  heights: boolean,
+): readonly SummaryPart[] {
+  const padding = {
+    key: 'cellPadding',
+    words: t('panel.tableSection.rows.padding', {
+      value: lengthText(view.cellPadding === '' ? String(defaultCellPadding()) : view.cellPadding),
+    }),
+  };
   if (!heights) {
-    return padding;
+    return [padding];
   }
   const body =
     view.rowMode === 'fixed'
@@ -81,45 +88,64 @@ export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights:
   const header = t('panel.tableSection.rows.header', {
     value: view.headerHeight === '' ? t('panel.tableSettings.auto') : lengthText(view.headerHeight),
   });
-  return joinParts(i18n, [body, header, padding]);
+  return [{ words: body }, { words: header }, padding];
+}
+
+export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights: boolean): string {
+  return partsText(i18n, rowsParts(i18n, view, heights));
 }
 
 /** `bounded`: the table sits where the engine draws it as one block, and the
  * section shows the note instead of the switches. */
+export function pagesParts(
+  { t }: SummaryI18n,
+  view: TableSettingsView,
+  mode: 'flow' | 'bounded',
+  keepTogether: boolean,
+): readonly SummaryPart[] {
+  if (mode === 'bounded') {
+    return [{ words: t('panel.tableSection.pages.bounded') }];
+  }
+  const on = (key: string, holds: boolean, id: string) => ({ key, words: holds ? t(id) : '' });
+  return [
+    on('autoPageBreak', view.autoPageBreak, 'panel.tableSection.pages.continue'),
+    on('repeatHeader', view.repeatHeader, 'panel.tableSection.pages.repeat'),
+    on('keepTogether', keepTogether && view.keepTogether, 'panel.tableSection.pages.keep'),
+  ];
+}
+
 export function pagesSummary(
   i18n: SummaryI18n,
   view: TableSettingsView,
   mode: 'flow' | 'bounded',
   keepTogether: boolean,
 ): string {
-  const { t } = i18n;
-  if (mode === 'bounded') {
-    return t('panel.tableSection.pages.bounded');
-  }
-  const parts = [
-    view.autoPageBreak ? t('panel.tableSection.pages.continue') : '',
-    view.repeatHeader ? t('panel.tableSection.pages.repeat') : '',
-    keepTogether && view.keepTogether ? t('panel.tableSection.pages.keep') : '',
-  ];
-  const text = joinParts(i18n, parts);
-  return text === '' ? t('panel.tableSection.pages.none') : text;
+  const parts = pagesParts(i18n, view, mode, keepTogether);
+  return partsText(i18n, parts, i18n.t('panel.tableSection.pages.none'));
 }
 
 /** `merge` is false against an engine without `table.mergeEmptyCells`. */
+export function emptyParts(
+  { t }: SummaryI18n,
+  view: TableSettingsView,
+  merge: boolean,
+): readonly SummaryPart[] {
+  const cells = view.mergeEmptyCells
+    ? 'panel.tableSection.empty.merge'
+    : 'panel.tableSection.empty.noMerge';
+  return [
+    {
+      key: 'emptyBehavior',
+      words: t('panel.tableSection.empty.zero', {
+        value: choiceLabel(t, 'panel.tableSettings.empty', view.emptyBehavior),
+      }),
+    },
+    { key: 'mergeEmptyCells', words: merge ? t(cells) : '' },
+  ];
+}
+
 export function emptySummary(i18n: SummaryI18n, view: TableSettingsView, merge: boolean): string {
-  const { t } = i18n;
-  return joinParts(i18n, [
-    t('panel.tableSection.empty.zero', {
-      value: choiceLabel(t, 'panel.tableSettings.empty', view.emptyBehavior),
-    }),
-    merge
-      ? t(
-          view.mergeEmptyCells
-            ? 'panel.tableSection.empty.merge'
-            : 'panel.tableSection.empty.noMerge',
-        )
-      : '',
-  ]);
+  return partsText(i18n, emptyParts(i18n, view, merge));
 }
 
 export function groupsSummary(i18n: SummaryI18n, groups: readonly GroupRow[]): string {

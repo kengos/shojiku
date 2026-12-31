@@ -16,6 +16,7 @@ import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { labelled } from './schema/keyWords';
 import { styleOptionLabel, type Wording } from './styleLabels';
+import { ownPart, partsText, type SummaryPart } from './summaryPart';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
@@ -37,13 +38,28 @@ export function valignLabel(t: SummaryI18n['t'], value: string): string {
   return styleOptionLabel(t, 'verticalAlign', value);
 }
 
-export function styleSummary(i18n: SummaryI18n, view: TableStyleView, gridWidth: string): string {
-  const { t } = i18n;
+export function styleParts(
+  { t }: SummaryI18n,
+  view: TableStyleView,
+  gridWidth: string,
+): readonly SummaryPart[] {
   const preset = matchPreset(view, gridWidth);
-  return joinParts(i18n, [
-    preset === null ? t('panel.tableSection.style.custom') : t(`panel.tableStyle.preset.${preset}`),
-    view.hiddenHeader ? t('panel.tableSection.style.hiddenHeader') : '',
-  ]);
+  return [
+    {
+      words:
+        preset === null
+          ? t('panel.tableSection.style.custom')
+          : t(`panel.tableStyle.preset.${preset}`),
+    },
+    {
+      key: 'visuallyHidden',
+      words: view.hiddenHeader ? t('panel.tableSection.style.hiddenHeader') : '',
+    },
+  ];
+}
+
+export function styleSummary(i18n: SummaryI18n, view: TableStyleView, gridWidth: string): string {
+  return partsText(i18n, styleParts(i18n, view, gridWidth));
 }
 
 /** The `borderWidth` the table actually carries — its own, else the winning
@@ -159,24 +175,32 @@ function typeParts(i18n: SummaryI18n, band: BandView): readonly string[] {
   ];
 }
 
-/** The table's own text settings (`table.style`) as AUTHORED — the type face,
- * weight, colour and alignment it hands every cell, and its vertical alignment
- * where the engine honours it (the same gate as `bandSummary`'s). */
-export function textSummary(
+/** The text settings of one style as AUTHORED, each the words of its key: the type
+ * face, weight, colour and alignment, and the vertical alignment where the engine
+ * honours it (the same gate as `bandSummary`'s). */
+export function bandTextParts(
   i18n: SummaryI18n,
-  table: BandView,
-  verticalAlign = false,
+  band: BandView,
+  verticalAlign: boolean,
   wording: Wording = styleOptionLabel,
-): string {
+): readonly SummaryPart[] {
   const { t } = i18n;
-  const text = joinParts(i18n, [
-    ...typeParts(i18n, table),
-    styleOptionLabel(t, 'fontWeight', table.fontWeight),
-    table.color === '' ? '' : t('panel.tableSection.band.color', { value: table.color }),
-    wording(t, 'textAlign', table.textAlign),
-    valignPart(i18n, table, verticalAlign),
-  ]);
-  return text === '' ? t('panel.tableSection.band.unset') : text;
+  const [family, size, slant] = typeParts(i18n, band);
+  return [
+    { key: 'fontFamily', words: family },
+    { key: 'fontSize', words: size },
+    { key: 'fontStyle', words: slant },
+    { key: 'fontWeight', words: styleOptionLabel(t, 'fontWeight', band.fontWeight) },
+    ownPart('color', band.color, (value) => t('panel.tableSection.band.color', { value })),
+    { key: 'textAlign', words: wording(t, 'textAlign', band.textAlign) },
+    { key: 'verticalAlign', words: valignPart(i18n, band, verticalAlign) },
+  ];
+}
+
+/** The table's own text settings (`table.style`), which it hands every cell. */
+export function textSummary(i18n: SummaryI18n, table: BandView, verticalAlign = false): string {
+  const parts = bandTextParts(i18n, table, verticalAlign);
+  return partsText(i18n, parts, i18n.t('panel.tableSection.band.unset'));
 }
 
 export function conditionsSummary(i18n: SummaryI18n, count: number): string {
