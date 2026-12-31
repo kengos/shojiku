@@ -111,6 +111,15 @@ function tableBorderParts(
   return borderParts(i18n, readBorder(read, path), borderWidthRaw(read, path), picture);
 }
 
+/** Whether the picture of the border shows a value, the item's own or a named style's:
+ * the section then does not say that nothing is set, also where the picture has no
+ * words for the value (`borderWidth: abc`, a color without a width). */
+function borderIsSet({ read, path, picture }: SummarisedItem): boolean {
+  const { width, color, style } = readBorder(read, path);
+  const shown = picture.includes('borderStyle') ? [width, color, style] : [width, color];
+  return picture.length > 0 && shown.some(({ origin }) => origin !== 'unset');
+}
+
 /** The lines of the text, whose words say what they are but for "None". */
 function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPart {
   const key = 'textDecoration';
@@ -152,5 +161,6 @@ export function styleSectionSummary(
   item: SummarisedItem,
   id: StyleSectionId,
 ): string {
-  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(i18n, item), id));
+  const empty = id === 'fill' && borderIsSet(item) ? '' : undefined;
+  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(i18n, item), id), empty);
 }

@@ -1283,7 +1283,8 @@ presence is not a text binding.
   named as its row names it ("Color red" for a `red` that has no effect, not "Text
   red"). Words of no row: "Border on", where the picture of the border is, and for the
   one outline of a line or a form mark a named style's value and the source of a value
-  by side.
+  by side. Where the picture shows a value it has no words for (`borderWidth: abc`, a color
+  without a width), the section has none, not "Not set".
 - `panel/ItemSectionList.tsx` — `ItemSection`, one section as data, and a list of
   them drawn as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the

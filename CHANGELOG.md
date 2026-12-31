@@ -1021,7 +1021,9 @@ platform binaries.
   section said "Not set". A value that is on or off is named as "On" or "Off", as in
   its row, no longer as `true` or `false`. The closed "Border" section of a table
   now also names the type and the color of its lines where
-  no width is set or the width is set by side. A setting without
+  no width is set or the width is set by side. "Fill and border" no longer says "Not
+  set" over a border whose width is 0 or no number, or that has a color or a type and
+  no width. A setting without
   effect that is an empty text says that its value can't be shown.
 - **A closed section in the Designer says what its rows say.** A closed section of a
   table names a switch that is off, "Continue on next page Off", the least height

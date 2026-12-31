@@ -34,15 +34,8 @@ function Harness({ text, capabilities }: PanelProps) {
 const toggles = (expanded: boolean) =>
   document.querySelectorAll(`h3 button[aria-expanded="${expanded}"]`);
 
-/** What the section `title` says while closed, for an item with `style`. */
-function closed(
-  title: string,
-  type: keyof typeof ITEMS,
-  style: string,
-  capabilities?: readonly string[],
-) {
-  const named = 'styles: { s: { borderWidth: 3 } }\n';
-  const text = named + flowDocument(`{ ${ITEMS[type]}, style: { ${style} } }`);
+/** What the section `title` says while closed, for the item of the document `text`. */
+function closedIn(title: string, text: string, capabilities?: readonly string[]) {
   render(<Harness text={text} capabilities={capabilities} />);
   fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
   for (const toggle of toggles(true)) {
@@ -52,6 +45,18 @@ function closed(
     Array.from(toggle.querySelectorAll('span'), (part) => part.textContent),
   );
   return said.find(([name]) => name === title)?.[1];
+}
+
+/** The same for an item with `style`. */
+function closed(
+  title: string,
+  type: keyof typeof ITEMS,
+  style: string,
+  capabilities?: readonly string[],
+) {
+  const named = 'styles: { s: { borderWidth: 3 } }\n';
+  const text = named + flowDocument(`{ ${ITEMS[type]}, style: { ${style} } }`);
+  return closedIn(title, text, capabilities);
 }
 
 describe('a closed section', () => {
@@ -173,6 +178,42 @@ describe('a closed section', () => {
     ],
   ])('%s of a table names %s', (title, style, said) => {
     expect(closed(title, 'table', style)).toBe(said);
+  });
+
+  // The picture of the border has no words for these, but they are set.
+  it.each([
+    ['Border', 'table', 'borderWidth: abc', undefined],
+    ['Border', 'table', 'borderWidth: [ 1 ]', undefined],
+    ['Border', 'table', 'borderWidth: "2"', undefined],
+    ['Fill and border', 'container', 'borderWidth: abc', undefined],
+    ['Fill and border', 'container', 'borderWidth: 0', undefined],
+    ['Fill and border', 'container', 'borderColor: "#ff0000"', undefined],
+    ['Fill and border', 'container', 'borderStyle: dashed', undefined],
+    [
+      'Fill and border',
+      'container',
+      'borderWidth: abc, backgroundColor: "#ffffff"',
+      'Fill #ffffff',
+    ],
+    ['Fill and border', 'container', 'borderWidth: ~', 'Not set'],
+    ['Fill and border', 'container', '', 'Not set'],
+    // Another section says nothing of the border.
+    ['Text', 'container', 'borderWidth: 1', 'Not set'],
+  ] as const)(
+    '%s of a %s with %s says "Not set" only where nothing is',
+    (title, type, style, said) => {
+      expect(closed(title, type, style)).toBe(said);
+    },
+  );
+
+  it('of the border of a table has no words for a width of a named style that is none', () => {
+    const text = `styles: { s: { borderWidth: abc } }\n${flowDocument(`{ ${ITEMS.table}, styleNames: [ s ] }`)}`;
+    expect(closedIn('Border', text)).toBeUndefined();
+  });
+
+  it('of a fill says that nothing is set where the picture has no line type to show', () => {
+    const text = `styles: { s: { borderStyle: dashed } }\n${flowDocument(`{ ${ITEMS.container}, styleNames: [ s ] }`)}`;
+    expect(closedIn('Fill and border', text, BORDER)).toBe('Not set');
   });
 
   const TABLE_BORDER = ['table.style', ...BORDER];
