@@ -56,6 +56,23 @@ export const STROKE_ENTRIES: readonly Entry[] = [
     'Corner radius',
     ['borderRadius'],
   ),
+  stroke(
+    'Style.borderRadius',
+    'container corners',
+    '{ type: container, items: [] }',
+    ['Style'],
+    'Corner radius',
+    ['borderRadius'],
+  ),
+  {
+    key: 'Style.borderRadius',
+    field: 'cell frame corners',
+    screen: 'panel',
+    document: itemDocument('{ type: repeat, data: { key: rows }, cell: { items: [] } }'),
+    select: `${ITEM}.cell`,
+    input: 'Corner radius',
+    at: { path: `${ITEM}.cell`, keys: ['style', 'borderRadius'] },
+  },
   {
     ...stroke('Style.borderRadius', 'border menu corners', RECT, ['Border'], 'Corner radius', [
       'borderRadius',

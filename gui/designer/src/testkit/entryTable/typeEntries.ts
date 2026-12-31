@@ -84,9 +84,31 @@ const sizes: readonly Entry[] = [
   },
 ];
 
+const CONTAINER = itemDocument('{ type: container, items: [] }');
+
+/** A container's fields: what is inside it is drawn with these. */
+const container = (
+  [
+    ['fontSize', 'Font size'],
+    ['lineHeight', 'Line height'],
+  ] as const
+).map(
+  ([key, input]): Entry => ({
+    key: `Style.${key}`,
+    field: 'container text',
+    screen: 'panel',
+    document: CONTAINER,
+    select: ITEM,
+    open: ['Style', 'Text'],
+    input,
+    at: { path: ITEM, keys: ['style', key] },
+  }),
+);
+
 /** `both` in the table's order: the item first, the two forms last. */
 export const TYPE_ENTRIES: readonly Entry[] = [
   ...both.filter(({ field }) => field === 'item text'),
+  ...container,
   ...sizes,
   ...both.filter(({ field }) => field !== 'item text'),
 ];

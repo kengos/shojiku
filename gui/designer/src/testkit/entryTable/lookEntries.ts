@@ -4,6 +4,7 @@
 import { type Entry, ITEM, itemDocument } from './entry';
 
 const TEXT = itemDocument('{ type: text, text: a }');
+const CONTAINER = itemDocument('{ type: container, items: [] }');
 const LINE = itemDocument('{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 9 } }');
 
 function itemField(entry: Omit<Entry, 'screen' | 'select' | 'at'>, keys: readonly string[]): Entry {
@@ -29,9 +30,35 @@ export const LOOK_ENTRIES: readonly Entry[] = [
     },
     ['style', 'letterSpacing'],
   ),
+  itemField(
+    {
+      key: 'Style.letterSpacing',
+      field: 'container text',
+      document: CONTAINER,
+      open: ['Style', 'Text'],
+      input: 'Letter spacing',
+    },
+    ['style', 'letterSpacing'],
+  ),
   opacity('Style.opacity', 'text opacity, in %', TEXT),
   opacity('Style.opacity', 'rectangle opacity, in %', itemDocument('{ type: rect }')),
   opacity('Style.opacity', 'shape opacity, in %', itemDocument('{ type: ellipse }')),
+  opacity('Style.opacity', 'container opacity, in %', CONTAINER),
+  opacity(
+    'Style.opacity',
+    'manuscript opacity, in %',
+    itemDocument('{ type: char_grid, text: a, grid: { charsPerLine: 9, lines: 9 } }'),
+  ),
+  {
+    key: 'Style.opacity',
+    field: 'cell frame opacity, in %',
+    screen: 'panel',
+    document: itemDocument('{ type: repeat, data: { key: rows }, cell: { items: [] } }'),
+    select: `${ITEM}.cell`,
+    input: 'Opacity',
+    at: { path: `${ITEM}.cell`, keys: ['style', 'opacity'] },
+    held: '0.7',
+  },
   itemField(
     {
       key: 'Style.opacity',
