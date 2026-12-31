@@ -35,7 +35,7 @@ example by splitting it or using smaller images.
 | `maxInputDepth` | 120 | 120 | `cli`, `mcp`, `capi`, `wasm` | The most lists and mappings, one inside the other, a template, definitions or params may nest. It can only be lowered. |
 | `maxInputNodes` | 4,000,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most keys, values, lists and mappings a template, definitions or params may hold, with aliases expanded. |
 | `maxInputAliasEvents` | 100,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most events (a value, a key, the start or the end of a list or a mapping) the aliases of a template, definitions or params may repeat in all. |
-| `maxSchemaDepth` | 16 | 16 | `cli`, `mcp`, `capi`, `wasm` | The most objects and arrays, one inside the other, definitions may declare. It can only be lowered. |
+| `maxSchemaDepth` | 16 | 64 | `cli`, `mcp`, `capi`, `wasm` | The most objects and arrays, one inside the other, definitions may declare. |
 | `maxSchemaNodes` | 4,096 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most fields definitions may declare, objects, arrays and the items of arrays included. |
 | `maxSchemaEnumValues` | 256 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most values the `enum` of one field may list. |
 | `maxSchemaDisplayFormats` | 256 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most formats the `displayFormats` of one field may list. |
@@ -260,8 +260,8 @@ such as `` (`maxPages`) ``, and so does the one-line error for a document that
 is not read, for a preview page over the limit or for what is sent to the MCP
 server or the C ABI. None of them names a key when the limit is fixed or already
 at its largest value. A `parse_error` then has no `args.max` either, which is so
-by default for `maxInputDepth` and `maxSchemaDepth`; the other codes keep it at
-the largest value. An image can also be over a fixed limit of its decoder
+by default for `maxInputDepth`; the other codes keep it at the largest value. An
+image can also be over a fixed limit of its decoder
 ([below](#when-another-limit-comes-first)), which raising the key does not
 change. Capability key: `diagnostics.args.setting`.
 
@@ -276,9 +276,11 @@ change. Capability key: `diagnostics.args.setting`.
 - A document inside a request is held to the size limit of the host too: for
   the MCP server `maxInlineBytes` and `maxLineBytes`, for the C ABI
   `maxRequestBytes`, also in an SDK that uses it.
-- `maxInputDepth` counts the lists and mappings of the file itself, so when it
-  is lowered, deep definitions can go over it before they go over
-  `maxSchemaDepth`.
+- `maxInputDepth` counts the lists and mappings of the file itself. One level
+  of `properties` takes two of them and one level of `items` takes one, so
+  deep definitions can go over it before they go over `maxSchemaDepth`:
+  definitions made only of nested objects can have 59 levels, whatever
+  `maxSchemaDepth` is.
 - One key written as `key: value` has at most 1,024 characters, its quotes
   included, and a `key:` of a template at most 1,000
   ([template.md](template.md#limitations)), whatever `maxSchemaKeyPathChars`
@@ -296,7 +298,7 @@ change. Capability key: `diagnostics.args.setting`.
 
 | Limit | Why it is fixed |
 | --- | --- |
-| `maxInputDepth` and `maxSchemaDepth` above their defaults, 32 levels of containers, 32 levels of SVG groups | the engine follows nested parts one level at a time, and this is the depth its stack is held to |
+| `maxInputDepth` above its default, `maxSchemaDepth` above 64, 32 levels of containers, 32 levels of SVG groups | the engine follows nested parts one level at a time, so how deep they go has to have an end |
 | 1,024 namespace declarations (`xmlns`) in one SVG, 256 other attributes on one element, 256 bytes in one namespace name | they bound the work of the XML reader before `maxSvgNodes` can count anything; most drawings have far fewer |
 | 1,000,000 array elements looked at for a cell image, with or without an image | it bounds the walk over the params, not the images; `cell_image_assets_capped` then has this number as `max` and no `setting` |
 | 1,000 errors and 1,000 warnings from each check, 1,000 `svg_unsupported` warnings for one SVG | the report stays short enough to read; it says when there are more ([diagnostics.md](diagnostics.md)) |

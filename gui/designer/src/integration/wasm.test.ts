@@ -361,6 +361,35 @@ describe('the limits of an engine, through the real wasm', () => {
     expect((await render()).pages).toHaveLength(2);
   });
 
+  it('reads definitions as deep as the largest schema depth', async () => {
+    // Three shapes of 64 levels, one for each part of the engine's walk over a
+    // schema: objects in objects, objects in a row, and lists in rows. The
+    // params go as deep, and their last value is compared with its type.
+    const around = (count: number, open: string, inside: string, close: string) =>
+      open.repeat(count) + inside + close.repeat(count);
+    const last = (lists: number, value: string) =>
+      `{"code":"A-1","n":${around(lists, '[', value, ']')}}`;
+    const shapes: [string, (value: string) => string][] = [
+      ['objects', (value) => around(54, '{"n":', last(9, value), '}')],
+      ['row', (value) => `{"n":[${around(53, '{"n":', last(8, value), '}')}]}`],
+      ['rows', (value) => around(31, '{"n":[', last(1, value), ']}')],
+    ];
+    for (const [shape, deepParams] of shapes) {
+      const seed = `engine/fuzz/corpus/core_definitions/levels-64-${shape}.yml`;
+      const deep = readFileSync(fileURLToPath(new URL(seed, REPO)), 'utf8');
+      const reported = async (maxSchemaDepth: number, value: string) => {
+        engine.setLimits({ maxSchemaDepth });
+        const { diagnostics } = await limited.renderRaw(twoPages, deepParams(value), deep, {
+          scale: 1,
+        });
+        return diagnostics.items.map(({ code, args }) => [code, args?.setting]);
+      };
+      expect(await reported(64, '"x"')).toEqual([]);
+      expect(await reported(64, '1')).toEqual([['params_type_mismatch', undefined]]);
+      expect(await reported(63, '"x"')).toEqual([['parse_error', 'maxSchemaDepth']]);
+    }
+  });
+
   it('throws every mistake in the message, and the first in the args', () => {
     expect(refusal({ maxPages: 0, maxPagez: 10, maxListEntries: 1.5 })).toEqual({
       code: 'invalid_limit',

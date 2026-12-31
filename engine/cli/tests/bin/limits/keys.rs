@@ -144,10 +144,6 @@ fn what_the_template_of_formats_nests() {
 
 #[test]
 fn what_definitions_declare() {
-    let arrays = |levels: usize| {
-        let open = "type: array, items: { ".repeat(levels);
-        field(&format!("{open}type: string{}", " }".repeat(levels)))
-    };
     for (name, [at, over], flag, line) in [
         (
             "schema-depth",

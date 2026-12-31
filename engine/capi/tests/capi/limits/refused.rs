@@ -69,6 +69,10 @@ fn a_wrong_limit_is_refused() {
             "the limit `maxInputDepth` is 121; it must be from 1 to 120",
         ),
         (
+            r#"{"maxSchemaDepth":65}"#,
+            "the limit `maxSchemaDepth` is 65; it must be from 1 to 64",
+        ),
+        (
             r#"{"maxRequestBytes":0}"#,
             "the limit `maxRequestBytes` is 0; it must be from 1 to 4294967295",
         ),

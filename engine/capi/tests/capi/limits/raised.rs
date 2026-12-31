@@ -25,6 +25,7 @@ fn definitions_past_a_default_are_read() {
         shojiku_validate_with as EntryWith,
     );
     for (key, default, definitions) in [
+        ("maxSchemaDepth", 16, arrays(16)),
         ("maxSchemaNodes", 4_096, fields(4_097)),
         ("maxSchemaEnumValues", 256, enumeration(257)),
         ("maxSchemaDisplayFormats", 256, display_formats(257)),

@@ -69,10 +69,9 @@ fn a_field_number_is_refused_where_it_would_have_been_read_as_items() {
 fn a_chain_spelled_through_a_field_number_is_refused_not_read() {
     // Past the cap, this chain parsed: the nesting bound counts `items:`.
     refusal(&body(&chain_via_5(MAX_CONTAINER_DEPTH + 1)));
-    // 61 deep, it overflowed a test-sized stack and aborted the process
-    // before the key check existed. It is past the door's depth bound now,
-    // but the door meets the outermost `5:` first, in document order, so the
-    // refusal is the key's, not the depth's.
+    // 61 deep, it is past the door's depth bound too, but the door meets the
+    // outermost `5:` first, in document order, so the refusal is the key's, not
+    // the depth's.
     let deepest = body(&chain_via_5(61));
     let result = crate::testing::on_a_deep_document_stack(move || {
         parse_template(&deepest).map(|_: Template| ())

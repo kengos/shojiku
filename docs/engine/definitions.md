@@ -235,7 +235,10 @@ most 256 members, labeled or bare (`maxSchemaEnumValues`), and the
 The path of a key (the names from the root joined with `.`, as in
 `order.lines.name`) has at most 1,000 characters (`maxSchemaKeyPathChars`). A
 file over a limit is a `parse_error`. These are the defaults: a host can raise
-them, except the depth, which it can only lower ([limits.md](limits.md)).
+them, the depth to at most 64 levels ([limits.md](limits.md)). The file itself
+nests at most 120 lists and mappings (`maxInputDepth`), and one level of
+`properties` takes two of them, so definitions made only of nested objects
+reach that limit first, after 59 levels.
 
 If a definitions file has **zero properties**, it defines no keys, so
 every template binding reports `unknown_data_key`. Validation surfaces

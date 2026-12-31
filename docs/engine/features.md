@@ -49,7 +49,8 @@ Pipeline: `Template/Definitions → Bundle → Layout → Render → Preview →
   1000 are reported, then `definitions_findings_omitted` counts the rest.
   `deny_unknown_fields` throughout (a mistyped key is a located
   parse error; the retired v1 `groups:` form errors with a migration
-  hint); caps: depth 16 / 4096 nodes / 256 enum values / 256
+  hint); caps, by default (a host can set them,
+  [limits.md](limits.md)): depth 16 / 4096 nodes / 256 enum values / 256
   `displayFormats` per field / key paths of 1000 characters; a definitions
   file with no properties warns `empty_definitions`. Capability key
   `definitions.schema`.
@@ -1266,12 +1267,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   read tree safe). These numbers are the defaults: for a template, definitions
   and params the flags of the CLI and of the MCP server, the options of a C ABI
   call, `setLimits` of the browser engine, and a Rust caller, can
-  set them (`InputLimits`, below; the depth only lower), and the packs keep them. A document at that depth needs about 3 MiB of stack in a
-  debug build (the tests read one on a 4 MiB thread,
-  `shojiku_core::yaml::DEEP_DOCUMENT_STACK`); the Designer's real-wasm suite
-  reads 119 levels on wasm's 1 MiB stack, and a release native build needs
-  about 450 KiB. The C ABI runs each call on a thread of its own with an
-  8 MiB stack, so an FFI host's thread size does not limit the depth.
+  set them (`InputLimits`, below; `maxInputDepth` only lower), and the packs keep them. The C ABI runs each call on a thread of its own with an
+  8 MiB stack, so an FFI host's thread size does not limit the depth. A Rust
+  host that reads documents it does not know should do so on a thread of that
+  size too. The Designer's real-wasm suite reads a document of 119 levels.
 - **A length limit on the names in a template** (1,000 characters,
   `shojiku_core::MAX_NAME_CHARS`): the `key:` of a binding, ids, format and
   style names, patterns, font families, colors and currency codes. A template

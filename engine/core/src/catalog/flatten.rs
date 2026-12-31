@@ -1,7 +1,8 @@
 //! The schema → lookup-table walk: one `Schema` node becomes a scalar
 //! entry, an object to descend, or an [`ArrayGroup`] under its dotted
-//! path. Bounded by the parse-time `MAX_SCHEMA_DEPTH` (see the module
-//! header on [`super`]), so it carries no depth argument of its own.
+//! path. Bounded by the most `maxSchemaDepth` can be, which the parse holds
+//! a schema to (see the module header on [`super`]), so it carries no depth
+//! argument of its own.
 
 use super::{ArrayElement, ArrayGroup, Catalog, FieldSpec};
 use docdefs::{FieldType, Schema, SchemaType};

@@ -612,7 +612,14 @@ CLI_LOCAL := $(CLI_DIST)/local
 
 # CLI_PREBUILT=1 is the subprocess SDKs' half of the CAPI_PREBUILT switch
 # above, with the same reasoning and the same opt-IN discipline.
-engine\:cli-bin: ## Build the host-arch `shojiku` CLI into dist/cli/local (subprocess SDK gates run it)
+#
+# What is built is also run, as the addon is loaded: the CLI works on its main
+# thread, whose stack the operating system sets (1 MiB on Windows), so
+# scripts/check-cli-stack.sh gives it definitions of the largest
+# `maxSchemaDepth` with a stack of that size. This is the build of the Docker
+# host, not the Windows binary. A prebuilt binary was checked where it was
+# built.
+engine\:cli-bin: ## Build the host-arch `shojiku` CLI into dist/cli/local (subprocess SDK gates run it) and run it on a 1 MiB stack
 	@$(call gate,_engine-cli-bin,engine:cli-bin)
 
 _engine-cli-bin:
@@ -627,7 +634,8 @@ _engine-cli-bin:
 	fi; \
 	$(CARGO_IN_DOCKER) 'cargo build -p shojiku-cli --bin shojiku --release --locked \
 		$(CARGO_JOBS); \
-		cp target/release/shojiku /repo/$(CLI_LOCAL)/'
+		cp target/release/shojiku /repo/$(CLI_LOCAL)/; \
+		/repo/scripts/check-cli-stack.sh /repo/$(CLI_LOCAL)/shojiku'
 	@echo "engine binary: $(CLI_LOCAL)/shojiku"
 
 ## ---- fuzzing (on-demand, NOT in verify) --------------------------------

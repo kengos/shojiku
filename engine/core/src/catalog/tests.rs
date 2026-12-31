@@ -1,5 +1,6 @@
 //! Unit tests for the schema → lookup-table flatten walk.
 
+mod deepest;
 mod nested;
 mod paths;
 

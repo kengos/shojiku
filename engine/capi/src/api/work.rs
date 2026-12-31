@@ -25,10 +25,10 @@ use shojiku_authoring::Limits;
 /// The stack every operation runs on, whatever the calling thread has.
 ///
 /// The host decides its threads' stacks — 1 MiB for a JVM or Ruby thread,
-/// 512 KiB for a plain macOS pthread — and a document at the YAML door's
-/// depth bound needs about 450 KiB in a release build and about 3 MiB in a
-/// debug one. 8 MiB, the usual Linux main-thread stack, covers both with room;
-/// it is address space, and only the pages a call touches are committed.
+/// 512 KiB for a plain macOS pthread — and how deep a document may nest must
+/// not follow from that choice. 8 MiB is the usual Linux main-thread stack, and
+/// the size the docs recommend to a Rust host. It is address space, and only
+/// the pages a call touches are committed.
 const ENGINE_STACK: usize = 8 << 20;
 
 /// A `(pointer, length)` argument as it arrives from C.

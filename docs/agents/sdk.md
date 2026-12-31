@@ -850,7 +850,8 @@ the HOST-architecture cdylib once, through the pinned Rust image, into
 the gitignored `dist/capi/local/`, and every later SDK image copies from
 there rather than adding a Rust build of its own. The subprocess SDKs have
 the same half under a different artifact: `make engine:cli-bin` builds the
-host-architecture `shojiku` BINARY into `dist/cli/local/`, which
+host-architecture `shojiku` BINARY into `dist/cli/local/` and runs it
+once (`scripts/check-cli-stack.sh`). That binary is what
 `sdk/php/Dockerfile` and `sdk/go/Dockerfile` both copy to
 `/opt/shojiku/bin` and point `SHOJIKU_BIN` at.
 
