@@ -26,6 +26,10 @@ const LABELS = {
   margin: 'panel.edge.margin',
   columnSpan: 'panel.layout.span.columns',
   rowSpan: 'panel.layout.span.rows',
+  gap: 'panel.layout.gap',
+  justifyContent: 'panel.layout.justify',
+  alignItems: 'panel.layout.align',
+  flexGrow: 'panel.layout.ratio',
 } as const;
 
 export type NamedBoxKey = keyof typeof LABELS;

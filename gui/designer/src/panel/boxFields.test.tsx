@@ -298,6 +298,68 @@ describe('a container', () => {
     expect(basis()).toBeTruthy();
   });
 
+  // The controls that share the space of a row, each by the name it has.
+  const FLOW = {
+    Spacing: () => screen.queryByRole('textbox', { name: 'Spacing' }),
+    'Leftover space': () => screen.queryByRole('button', { name: 'Leftover space' }),
+    'Align children': () => screen.queryByRole('button', { name: 'Align top' }),
+    'Ratio 1': () => screen.queryByRole('textbox', { name: 'Ratio 1' }),
+  };
+  const offered = () =>
+    Object.entries(FLOW).flatMap(([name, control]) => (control() === null ? [] : [name]));
+
+  it.each([
+    [
+      ['box.flex', 'box.flexGrow'],
+      ['Spacing', 'Leftover space', 'Align children', 'Ratio 1'],
+    ],
+    [['box.flex'], ['Spacing', 'Leftover space', 'Align children']],
+    [['box.flexGrow'], ['Ratio 1']],
+  ])('offers, on an engine with %j, what it takes', (capabilities, names) => {
+    layout({ text: inside('direction: row', ' { type: text, text: a } '), capabilities });
+    expect(offered()).toEqual(names);
+    expect(screen.queryByText(NO_EFFECT)).toBeNull();
+  });
+
+  it('shows the spacing, the alignments and the ratios the engine lacks while they are set', () => {
+    const items = (box: string) =>
+      ` { type: text, text: a }, { type: rect, box: ${box} }, { type: text, text: b } `;
+    layout({
+      text: inside(
+        'direction: row, gap: 4, justifyContent: end, alignItems: center',
+        items('{ flexGrow: 2 }'),
+      ),
+      capabilities: ['box.flexBasis'],
+    });
+    expect(offered()).toEqual([]);
+    const names = ['Spacing', 'Leftover space', 'Align children', 'Ratio 2'];
+    expect(names.map(said)).toEqual(['4', 'end', 'center', '2']);
+    press('Clear Spacing');
+    expect(focused()).toBe(button('Clear Leftover space'));
+    press('Clear Leftover space');
+    press('Clear Align children');
+    press('Clear Ratio 2');
+    expect(doc()).toBe(inside('direction: row', items('{}')));
+    expect(focused()).toBe(basis());
+  });
+
+  it('gives the focus to a button where no field is left', () => {
+    const items = ' { type: text, text: a, box: { w: 9 } } ';
+    layout({ text: inside('direction: row, gap: 4', items), capabilities: ['box.flexBasis'] });
+    expect(basis()).toHaveProperty('disabled', true);
+    press('Clear Spacing');
+    expect(focused()).toBe(button('Add slot'));
+  });
+
+  it('shows no ratio of the items in a grid, where the engine shares no space by one', () => {
+    const items = ' { type: text, text: a, box: { flexGrow: 2 } } ';
+    layout({ text: inside('type: grid, gap: 4', items), capabilities: ['box.grid'] });
+    expect(said('Spacing')).toBe('4');
+    expect(screen.queryByRole('group', { name: 'Ratio 1' })).toBeNull();
+    press('Clear Spacing');
+    expect(focused()).toBe(input('Columns'));
+  });
+
   it('gives an item in its grid the fields of a set span, and no other row for it', () => {
     layout({
       text: inside('type: grid, columns: 3', ' { type: text, text: a, box: { columnSpan: 2 } } '),

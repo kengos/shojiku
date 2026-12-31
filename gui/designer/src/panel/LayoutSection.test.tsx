@@ -62,9 +62,15 @@ function drawSection(controller: EditorController, capabilities?: readonly strin
 
 /** Every capability the layout controls gate on, minus `without`. */
 function capsWithout(...without: string[]): string[] {
-  return ['box.grid', 'grid.fr', 'grid.auto', 'box.alignItems.baseline', 'box.flexBasis'].filter(
-    (key) => !without.includes(key),
-  );
+  return [
+    'box.flex',
+    'box.flexGrow',
+    'box.flexBasis',
+    'box.grid',
+    'grid.fr',
+    'grid.auto',
+    'box.alignItems.baseline',
+  ].filter((key) => !without.includes(key));
 }
 
 /** The ops of the n-th `applyAll` call. */
