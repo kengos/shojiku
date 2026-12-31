@@ -7,7 +7,7 @@ import { readRecord } from '../wire/record';
 import { keyEditOp } from './schema/keyEdit';
 import type { KeyTarget } from './schema/keyTarget';
 
-export type BoxTarget = Extract<KeyTarget, { readonly path: string }>;
+export type BoxTarget = KeyTarget & { readonly path: string };
 
 /** The keys the `box` of an item can hold. */
 export const ITEM_BOX: BoxTarget['surface'] = { kind: 'shape', shape: 'OptBox' };

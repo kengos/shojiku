@@ -59,6 +59,7 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
   ['Body.flow', ['type', 'box', 'items']],
   ['Body.absolute', ['type', 'items']],
   ['PageSpec', ['size', 'margin']],
+  ['Template', ['document', 'page', 'defaults', 'styles', 'formats', 'sections']],
 ]);
 
 /** The rows that stand in a section of the panel, by shape and section, in the
