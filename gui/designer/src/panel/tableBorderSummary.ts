@@ -13,6 +13,7 @@ import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
 import { labelled } from './schema/keyWords';
 import { styleOptionLabel } from './styleLabels';
+import type { SummaryPart } from './summaryPart';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 
 /** A line style worth naming: not the one an unset key draws. */
@@ -66,11 +67,22 @@ function drawnBorder(
 }
 
 /** Grid (one width; the engine default 0.5pt while unset, `0` removes it) or
- * outer frame (a per-side map), and the corner radius (`''` = none), which the
- * section has a field for though a table draws none. Line style and colour ride
- * along only when every side agrees. A hostile shape says nothing of the lines.
- * The style and the radius are left out on an engine without them, where
- * `BorderEditor` has no field for them. */
+ * outer frame (a per-side map). Line style and colour ride along only when every
+ * side agrees. A hostile shape says nothing of the lines. The style is left out on
+ * an engine without it, where `BorderEditor` has no field for it. No row has these
+ * keys, so the parts name none. */
+export function borderParts(
+  { t }: SummaryI18n,
+  view: BorderView,
+  widthRaw: unknown,
+  capabilities: readonly string[] | undefined,
+): readonly SummaryPart[] {
+  const lineTypes = borderEditorKeys(capabilities).includes('borderStyle');
+  return drawnBorder(t, view, widthRaw, lineTypes).map((words) => ({ words }));
+}
+
+/** `borderParts` in one line, and the corner radius (`''` = none), which the section
+ * has a field for though a table draws none; left out on an engine without it. */
 export function borderSummary(
   i18n: SummaryI18n,
   view: BorderView,
@@ -78,10 +90,10 @@ export function borderSummary(
   radius: string,
   capabilities: readonly string[] | undefined,
 ): string {
-  const lineTypes = borderEditorKeys(capabilities).includes('borderStyle');
   const corners =
     radius === '' || !hasCapability(capabilities, 'style.borderRadius')
       ? ''
       : labelled(i18n.t('panel.field.borderRadius'), lengthText(radius));
-  return joinParts(i18n, [...drawnBorder(i18n.t, view, widthRaw, lineTypes), corners]);
+  const parts = borderParts(i18n, view, widthRaw, capabilities);
+  return joinParts(i18n, [...parts.map(({ words }) => words), corners]);
 }
