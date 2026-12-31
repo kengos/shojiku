@@ -60,6 +60,11 @@ pub mod tables;
 /// those claims to `DiagnosticCode`, the capability list and the catalog.
 pub mod pages;
 
+/// The table of the limits a host can set, on the page `limits.md`: rendered
+/// from the rows the engine checks a value against, so every cell of it is
+/// the engine's.
+pub mod limits;
+
 pub(crate) mod address;
 
 /// The engine's fact tables as catalog keywords: defaults, ranges,

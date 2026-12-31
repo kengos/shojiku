@@ -27,7 +27,7 @@ final class BoundaryTest extends TestCase
         // field in seven languages every time the engine adds one.
         $info = $this->client()->engineInfo();
 
-        self::assertSame(['version', 'capabilities', 'builtinLocales'], array_keys($info));
+        self::assertSame(['version', 'capabilities', 'builtinLocales', 'limits'], array_keys($info));
     }
 
     public function testNothingInThePackageReimplementsEngineBehaviour(): void

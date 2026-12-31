@@ -104,6 +104,17 @@ platform binaries.
   the limit is fixed or already at its largest value (capability
   `diagnostics.args.setting`). A `parse_error` without `setting` has no `max`
   either. Codes, severities and messages are as before.
+- **A reference page for the limits**, `docs/engine/limits.md`: each limit a
+  host can set, with its default and largest value, what happens past it, and
+  the limits that cannot be set, with the reason.
+- **`capabilities` lists the limits a host can set.** Its JSON has a new
+  `limits`: for each, the `key`, the `default`, the largest value (`most`), a
+  `description` and the `hosts` that accept it (`cli`, `mcp`, `capi` or
+  `wasm`), which is empty until one does (capability `capabilities.limits`).
+  It is the same from the CLI, the MCP tool, the C ABI, Node.js and the
+  browser. The `engine` block of `inspect` does not have it.
+- **Rust: `shojiku_authoring::capabilities` is what `run_capabilities` writes
+  as JSON**, a `Capabilities` of the `EngineInfo` and a list of `LimitEntry`.
 - **Rust: `shojiku_core::limit::setting` gives the key that raises a limit**
   of a table for a value in effect, `Diagnostic::with_setting` puts it on a
   diagnostic, and `limit::setting_suffix` is how a line of text ends with it.

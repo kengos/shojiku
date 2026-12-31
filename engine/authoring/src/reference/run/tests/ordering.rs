@@ -40,6 +40,34 @@ fn a_clean_tree_writes_the_catalog_and_splices_the_page() {
     }
 }
 
+/// The page of the limits is not in the spec: its rows are the engine's.
+#[test]
+fn a_run_writes_the_table_of_the_limits() {
+    let tree = Tree::new("limits");
+    tree.seed();
+
+    let outcome = tree.run().expect("a clean fixture regenerates");
+
+    assert!(outcome.written.contains(&tree.docs.join("limits.md")));
+    let page = tree.read("limits.md");
+    assert!(page.contains("| `maxPages` | 500 | "), "{page}");
+    assert!(!page.contains("placeholder"), "{page}");
+}
+
+#[test]
+fn a_limits_page_without_its_markers_writes_nothing() {
+    let tree = Tree::new("limits-markers");
+    tree.seed();
+    tree.page("limits.md", "# Limits\n");
+    let earlier = tree.read(&format!("{FIRST}.md"));
+
+    let refusal = tree.run().expect_err("no markers");
+
+    assert!(matches!(&refusal, Refusal::Tables { page, .. } if page == "limits"));
+    assert!(!tree.catalog.exists(), "the catalog must not exist");
+    assert_eq!(tree.read(&format!("{FIRST}.md")), earlier);
+}
+
 /// The residual this cycle exists for: the hand-written sections are audited
 /// BEFORE anything is written, so a page naming a retired code stops the run
 /// with the tree untouched rather than after a partial rewrite.
@@ -124,8 +152,8 @@ fn the_two_page_control_writes_when_nothing_is_sabotaged() {
     assert!(tree.catalog.exists());
     assert_eq!(
         outcome.written.len(),
-        3,
-        "the catalog and BOTH spliced pages: {:?}",
+        4,
+        "the catalog, BOTH spliced pages and the limits: {:?}",
         outcome.written
     );
 }

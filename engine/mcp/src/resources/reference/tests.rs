@@ -231,7 +231,7 @@ fn a_selector_naming_no_node_is_not_found() {
 #[test]
 fn every_uri_the_list_advertises_round_trips_and_reads() {
     let entries = list_entries();
-    assert_eq!(entries.len(), 33);
+    assert_eq!(entries.len(), 34);
     for entry in &entries {
         let uri = entry["uri"].as_str().expect("uri");
         let parsed = uri::parse(uri).unwrap_or_else(|| panic!("{uri} does not parse"));

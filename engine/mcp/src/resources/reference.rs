@@ -1,5 +1,5 @@
 //! The `resources` view of the authoring reference: the `resources/list`
-//! entries for the 33 pages, and the read of one page or one node.
+//! entries for the 34 pages, and the read of one page or one node.
 //!
 //! **A page read answers TWO parts, always.** The markdown half
 //! (`text/markdown`) is the page body byte for byte, minus its front

@@ -17,7 +17,7 @@ accurate against the code (see the curation rules in
 These pages are on the MCP wire. An agent talking to `shojiku-mcp` calls
 `list_reference` for this index and `get_reference` — or `resources/read`
 on `shojiku://reference/<page>` — for a page, which answers the markdown
-you are reading beside that page's keys as a JSON Schema fragment. Eleven
+you are reading beside that page's keys as a JSON Schema fragment. Twelve
 pages, this index among them, document keys the catalog names no shape
 for; their schema half is an empty `$defs`, which is itself the answer —
 the prose half carries those keys. Append `#<key>` for that key on every
@@ -181,6 +181,7 @@ Disallowed placements warn and skip (never a hard failure) — codes in
 | [fonts.md](fonts.md) | locales, lang packs, valid `fontFamily` face ids |
 | [layout-model.md](layout-model.md) | the resolve invariant, box tree, caps, box index |
 | [diagnostics.md](diagnostics.md) | every diagnostic code by stage |
+| [limits.md](limits.md) | how large a document may be: the limits a host can set, and the fixed ones |
 
 ## The `box:` keys at a glance
 

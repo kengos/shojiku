@@ -46,7 +46,7 @@ fn every_hand_written_diagnostics_section_names_only_real_things() {
     // and "the scan read nothing", and only these numbers tell the two apart.
     // Every one of them moves when a page's code claims move, which is the
     // event worth a second look; `make engine:test` names the new value.
-    assert_eq!(census.pages, 34, "pages in docs/engine");
+    assert_eq!(census.pages, 35, "pages in docs/engine");
     assert_eq!(
         census.sections, 23,
         "pages carrying a `## Diagnostics` section"
@@ -65,7 +65,7 @@ fn every_hand_written_diagnostics_section_names_only_real_things() {
     // `excused_names` is DISTINCT names actually hit: holding it equal to the
     // list's length is what turns an entry that has stopped being needed into
     // a red test rather than a mask that quietly grows.
-    assert_eq!(census.outside, 718, "code-shaped names read in the prose");
+    assert_eq!(census.outside, 729, "code-shaped names read in the prose");
     assert_eq!(
         census.excused, 13,
         "of which the excused list accounted for"

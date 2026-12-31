@@ -22,7 +22,7 @@ fn fetched(uri: &str) -> Value {
 fn list_reference_advertises_every_page_with_its_address() {
     let payload = listed();
     let pages = payload["pages"].as_array().expect("pages");
-    assert_eq!(pages.len(), 33);
+    assert_eq!(pages.len(), 34);
     for page in pages {
         assert!(
             page["uri"]

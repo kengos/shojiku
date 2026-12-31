@@ -37,10 +37,10 @@ ICU catalog) can render its own message and the engine never translates:
   length-clipped (untrusted echo). Omitted when empty. A diagnostic about a
   limit the host can raise has `setting`, the key of that limit (such as
   `maxPages`); it is absent when the limit is fixed or already at its largest
-  value. `setting` always comes with `max`, the value of that key in effect.
-  The `message` does not contain the key; the line the CLI prints for the
-  diagnostic and its string form in an SDK end with it. Capability key:
-  `diagnostics.args.setting`.
+  value ([limits.md](limits.md)). `setting` always comes with `max`, the value
+  of that key in effect. The `message` does not contain the key; the line the
+  CLI prints for the diagnostic and its string form in an SDK end with it.
+  Capability key: `diagnostics.args.setting`.
 - **`message`** — the English default rendering of `code`'s template
   filled with `args`; a fallback for AI/CLI/dev, not the translation.
 - **`category`** — a coarse, **re-categorizable** domain (`parse` |

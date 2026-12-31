@@ -75,12 +75,14 @@ impl Tree {
         }
     }
 
-    /// Both pages the spec names, spliceable. Every case needs both present:
+    /// Both pages the spec names, spliceable, and the page of the limits. Every
+    /// case needs them present:
     /// a page the spec names but the tree lacks is an `Io` refusal, which
     /// would mask whatever the case is really about.
     pub fn seed(&self) {
         self.page(&format!("{FIRST}.md"), &spliceable_for(FIRST, "Prose."));
         self.page(&format!("{LAST}.md"), &spliceable_for(LAST, "Prose."));
+        self.page("limits.md", &limits_page());
     }
 
     pub fn page(&self, name: &str, text: &str) {
@@ -104,6 +106,11 @@ impl Drop for Tree {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.root);
     }
+}
+
+/// The page of the limits a host can set, which every run writes.
+pub fn limits_page() -> String {
+    format!("# Limits\n\n<!-- rf:table:start limits#settable -->\nplaceholder\n{CLOSE}\n")
 }
 
 /// A page carrying the marker pair the splice needs, for the given stem.

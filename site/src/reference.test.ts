@@ -37,13 +37,13 @@ describe("every reference page has a route", () => {
   // differ by the repo-only files, and BOTH are pinned — otherwise adding a
   // stem to REPO_ONLY would silently shrink the site by one page.
   it("routes every reference page but the repo-only ones, in both locales", () => {
-    expect(sourceFiles).toHaveLength(34);
+    expect(sourceFiles).toHaveLength(35);
     expect(REPO_ONLY).toHaveLength(1);
-    expect(stems).toHaveLength(33);
-    expect(features).toHaveLength(32);
+    expect(stems).toHaveLength(34);
+    expect(features).toHaveLength(33);
     expect(REFERENCE_LOCALES).toHaveLength(2);
     const routes = pages.map((p) => (p.stem === "README" ? "index" : p.stem));
-    expect(new Set(routes).size).toBe(33);
+    expect(new Set(routes).size).toBe(34);
     expect(routes).toContain("index");
   });
 
@@ -83,7 +83,7 @@ describe("what llms-full.txt inlines", () => {
   // — one exclusion instead of the three special cases this used to need.
   it("carries every reference page", () => {
     const inlined = pages.map((p) => p.stem);
-    expect(inlined).toHaveLength(33);
+    expect(inlined).toHaveLength(34);
     expect(inlined).not.toContain("features");
     expect(inlined).toContain("README");
     expect(features.every((s) => inlined.includes(s))).toBe(true);
@@ -153,7 +153,7 @@ describe("the front-matter and the catalog agree", () => {
 });
 
 describe("the sidebar reaches every page", () => {
-  it("shows all 32 feature pages and nothing else", () => {
+  it("shows all 33 feature pages and nothing else", () => {
     const sidebar = buildSidebar(pages, catalog, "/reference/");
     expect(treeStems(sidebar).sort()).toEqual(features);
   });
@@ -240,7 +240,7 @@ describe("every Limitations claim names a real diagnostic code", () => {
     if (m !== null) sections.set(page.stem, m[1]!);
   }
 
-  it("gives all 32 feature pages a Limitations section", () => {
+  it("gives all 33 feature pages a Limitations section", () => {
     expect([...sections.keys()].sort()).toEqual(features);
   });
 

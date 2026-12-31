@@ -11,6 +11,6 @@ use crate::status::{Failure, encode};
 /// it has a template.
 pub(crate) fn run() -> Result<ShojikuResult, Failure> {
     Ok(ShojikuResult::json(encode(
-        &shojiku_authoring::engine_info(),
+        &shojiku_authoring::capabilities(),
     )))
 }

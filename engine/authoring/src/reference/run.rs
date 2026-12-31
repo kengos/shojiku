@@ -34,6 +34,7 @@
 //! path could steer a write.
 
 use super::generate;
+use super::limits;
 use super::pages::{self, Known};
 use super::tables::{self, Inputs, page as render_page, pages as spec_pages, parse as parse_spec};
 use std::fmt;
@@ -158,6 +159,16 @@ pub fn run(job: &Job<'_>) -> Result<Outcome, Refusal> {
         if next != text {
             pending.push((path, next));
         }
+    }
+
+    let path = job.docs.join(format!("{}.md", limits::PAGE));
+    let text = read(&path)?;
+    let next = limits::page(&text).map_err(|error| Refusal::Tables {
+        page: limits::PAGE.to_owned(),
+        errors: vec![error.to_string()],
+    })?;
+    if next != text {
+        pending.push((path, next));
     }
 
     // Past this point nothing refuses about CONTENT. A write can still fail,

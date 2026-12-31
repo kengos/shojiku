@@ -121,7 +121,8 @@ once (no per-instance field renaming). Flow-body only.
   `page_number_in_container`).
 - `cutMarks` with no room outside the grid omit those ticks
   (`cut_marks_clipped`).
-- Per-element cell images share the 1000-load cap and the limit of
+- Per-element cell images share the 1000-load cap (`maxCellImages`,
+  [limits.md](limits.md)) and the limit of
   1,000,000 elements looked at with table image columns
   (`cell_image_assets_capped`).
 

@@ -39,7 +39,8 @@ pub extern "C" fn shojiku_abi_version() -> u32 {
 }
 
 /// Writes this build's engine info (version, capability keys, builtin
-/// locales) as JSON, readable with `shojiku_result_json`.
+/// locales) and the limits a host can set as JSON, readable with
+/// `shojiku_result_json`.
 ///
 /// # Safety
 ///

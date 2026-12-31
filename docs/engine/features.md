@@ -979,7 +979,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   QR cells encode at layout (shared seam with the item, same caps);
   image cells draw per-element assets prepared by the scoped walk in
   `shojiku-image` (`dyn:<array>[<i>].<key>`, policy identity = the
-  column `id`, capped at 1000 loads and 1,000,000 elements looked at,
+  column `id`, capped at 1000 loads (`maxCellImages`,
+  [limits.md](limits.md)) and 1,000,000 elements looked at,
   with `cell_image_assets_capped`),
   `fit` per column (`ignored_column_key` elsewhere).
 - **Outer frame**: the per-side map form of the table's
@@ -1125,8 +1126,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `errorCorrection` levels; 1 KiB content cap and module-size warning.
 - **`type: list`**: an array field, one entry per line, per-entry
   ellipsis (entries never wrap); a definite height clamps and appends
-  the `overflowText` `{count}` line (`他{count}件`); `MAX_LIST_ENTRIES`
-  1000; never paginates by design (a cell is a fixed slot). The
+  the `overflowText` `{count}` line (`他{count}件`); at
+  most 1,000 entries (`maxListEntries`); never paginates by design (a cell is a fixed slot). The
   per-entry `text:` template resolves against the array's declared
   element — including for a NESTED source — so its keys are validated
   and its values carry their field specs.
@@ -1278,8 +1279,9 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   the maps keyed by a name. Text the document draws, an `equals` value, `url`
   and `src` have no such limit. The fields:
   [template.md](template.md#limitations).
-- **`shojiku capabilities`**: `{ version, capabilities }` JSON with no
-  inputs; the key list is the GUI's feature gate. **Every
+- **`shojiku capabilities`**: `{ version, capabilities, builtinLocales,
+  limits }` JSON with no inputs; the key list is the GUI's feature gate, and
+  `limits` lists the limits a host can set. **Every
   wire-format/output-surface widening appends a key in the same PR.**
 - **`inspect` envelope**: `{ engine, document, boxes, margin }` — one
   stable handshake per render.
@@ -1530,7 +1532,11 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   whole number, key given twice, value outside 1 to the limit's largest
   value); a JSON value is a whole number only when it is written as an
   integer. `Limits::specs()` lists each key with its default and largest
-  value. The check is generic (`limits::from_pairs::<T>` over a
+  value, and `capabilities` answers that list as `limits` on every host
+  (`hosts` of a row, the hosts that accept the key, is empty until one does).
+  A diagnostic or an error about a limit names the key that raises it
+  (`args.setting`, or the end of the error's text), unless the limit is fixed
+  or at its largest value. The check is generic (`limits::from_pairs::<T>` over a
   `shojiku_core::limit::Table`), so a host with limits of its own has it read
   both tables. `prepare` takes the limits in `PrepareCtx` and the preview of
   that document runs under the same ones. The input limits
@@ -1538,27 +1544,10 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   `load_sources`, `load_template` and `validate_strings`, with no form that
   leaves them out, so a host that reads through them names its limits at each
   read; what is over one is refused as before (`CoreError::OverLimit`, a `parse_error` from
-  `validate_strings`). The keys (default; largest value):
-  `maxTemplateBytes`, `maxDefinitionsBytes` and `maxParamsBytes` (16,777,216
-  each; 4,294,967,295), each for its own document; `maxInputDepth` (120; 120),
-  `maxInputNodes` (4,000,000; 4,294,967,295) and `maxInputAliasEvents`
-  (100,000; 4,294,967,295) for all three; and for definitions
-  `maxSchemaDepth` (16; 16), `maxSchemaNodes` (4,096; 4,294,967,295),
-  `maxSchemaEnumValues` and `maxSchemaDisplayFormats` (256 each;
-  4,294,967,295) and `maxSchemaKeyPathChars` (1,000; 4,294,967,295). The two
-  depths can only be lowered. A document's text with its aliases expanded, and
-  the text under its anchors, may each be as large as its size limit, and the
-  values under its anchors twice its alias events. An image in the params as a
-  `data:` URI is held to `maxParamsBytes` before `maxImageBytes`. The others:
-  `maxPages` (500; 4,294,967,294), over which `page_overflow` refuses the
-  document; `maxListEntries` (1,000; 4,294,967,295), past which a list's
-  overflow line counts the entries; `maxImageBytes` (8,388,608;
-  2,147,483,647), `maxImagePixels` (40,000,000; 178,956,970) and
-  `maxSvgNodes` (10,000; 4,294,967,295), over which one image is refused
-  (`invalid_image_asset`, or `invalid_image_data` for one the params name);
-  `maxCellImages` (1,000; 1,000,000), past which the images of a document's
-  cells are skipped (`cell_image_assets_capped`); and `maxPreviewPixels`
-  (64,000,000; 536,870,911), the most pixels one preview page may have. A
+  `validate_strings`). The keys with their defaults and largest values, what
+  happens past each, and the limits that cannot be set are in
+  [limits.md](limits.md), whose table is generated from the `limits` that
+  `capabilities` answers. A
   diagnostic's `max` is the value in effect, except that
   `cell_image_assets_capped` gives 1,000,000 when that many array elements
   were looked at for an image. The values are ranges: the host that raises
@@ -1755,7 +1744,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   time instead, so an oversized example fails the suite rather than
   shipping unreadable.
 - **The authoring reference is readable over the wire** (`mcp.reference`).
-  All 33 pages of [the reference](README.md) — every `docs/engine/*.md`
+  All 34 pages of [the reference](README.md) — every `docs/engine/*.md`
   except this file — addressed as `shojiku://reference/<page>`, with
   `<page>#<key>` for that key's catalog node on every shape of the page
   carrying it. Discovery is a TOOL
