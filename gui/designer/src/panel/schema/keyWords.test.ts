@@ -89,8 +89,8 @@ describe('settingWord', () => {
   const length = field({ kind: 'length', bounds: {}, units: ['pt', '%'] });
 
   it('is the label alone for a value that is no scalar', () => {
-    expect(settingWord(t, 'LineStyle', field({ kind: 'text' }), [2, 1])).toBe('dashes');
-    expect(settingWord(t, 'LineStyle', length, [2, 1])).toBe('dashes');
+    expect(settingWord(t, { shape: 'LineStyle' }, field({ kind: 'text' }), [2, 1])).toBe('dashes');
+    expect(settingWord(t, { shape: 'LineStyle' }, length, [2, 1])).toBe('dashes');
   });
 
   it.each([
@@ -98,7 +98,7 @@ describe('settingWord', () => {
     ['4mm', 'dashes 4mm'],
     ['50%', 'dashes 50%'],
   ])('gives a length its unit: %j', (value, words) => {
-    expect(settingWord(t, 'LineStyle', length, value)).toBe(words);
+    expect(settingWord(t, { shape: 'LineStyle' }, length, value)).toBe(words);
   });
 
   it.each([
@@ -112,7 +112,7 @@ describe('settingWord', () => {
     const word = (value: unknown) =>
       settingWord(
         (key, args) => translate(DEFAULT_CATALOG, [locale], key, locale, args),
-        'Style',
+        { shape: 'Style' },
         { ...field({ kind: 'sides', scalar: { kind: 'text' } }), key: 'borderStyle' },
         value,
       );
@@ -121,7 +121,9 @@ describe('settingWord', () => {
   });
 
   it('gives a number that is no length none', () => {
-    expect(settingWord(t, 'LineStyle', field({ kind: 'number', bounds: {} }), 3)).toBe('dashes 3');
+    expect(settingWord(t, { shape: 'LineStyle' }, field({ kind: 'number', bounds: {} }), 3)).toBe(
+      'dashes 3',
+    );
   });
 });
 

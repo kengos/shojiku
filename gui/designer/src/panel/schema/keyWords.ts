@@ -5,7 +5,7 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { choiceLabel } from '../../i18n/choiceLabel';
 import { styleOptionLabel, type Translate } from '../styleLabels';
 import { lengthText } from '../tableContentSummaries';
-import { type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
+import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import type { RowHelp, SchemaContext } from './widgetTypes';
 
@@ -130,27 +130,15 @@ export function labelled(label: string, words: string): string {
  * no scalar. */
 export function settingWord(
   t: Translate,
-  shape: string,
+  context: Pick<SchemaContext, 'shape' | 'wording'>,
   field: CatalogField,
   value: unknown,
 ): string {
   const said = typeof value === 'boolean' ? value : scalarText(value);
-  const label = fieldLabel(t, shape, field.key);
+  const label = fieldLabel(t, context.shape, field.key);
   if (said === null) {
     return label;
   }
-  const words = valueWords(t, { shape }, field, said);
+  const words = valueWords(t, context, field, said);
   return field.spec.kind === 'enum' && typeof value === 'string' ? words : labelled(label, words);
-}
-
-/** What a summary says of each of `fields` that `values` sets, in their order. */
-export function settingWords(
-  t: Translate,
-  shape: string,
-  fields: readonly CatalogField[],
-  values: FieldValues,
-): readonly string[] {
-  return fields
-    .filter(({ key }) => isSet(values, key))
-    .map((field) => settingWord(t, shape, field, valueAt(values, field.key)));
 }

@@ -34,9 +34,21 @@ export interface Placed {
   readonly noEffect?: { readonly said: string | boolean | null };
 }
 
-/** Whether the row says that its value cannot be shown, in place of the value. */
-export function isUnshown({ widget, noEffect }: Placed): boolean {
-  return noEffect === undefined ? widget === undefined : noEffect.said === null;
+/** The string for a value no control here can show. The border's is only for what it
+ * describes: a per-side map. */
+function unreadKey(field: CatalogField, value: unknown): string {
+  return isBySide(value, () => field.spec)
+    ? 'panel.schema.readOnly.sides'
+    : 'panel.schema.readOnly.value';
+}
+
+/** The string the row says in place of a value it cannot show; `null` where it shows
+ * the value. */
+export function unshownKey({ field, widget, value, noEffect }: Placed): string | null {
+  if (noEffect !== undefined) {
+    return noEffect.said === null ? 'panel.schema.readOnly.value' : null;
+  }
+  return widget === undefined ? unreadKey(field, value) : null;
 }
 
 export interface FieldRowProps {
@@ -68,8 +80,7 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
     );
   }
   if (widget === undefined) {
-    // The border copy only for what it describes: a per-side map.
-    return <ReadOnlyRow label={label} sides={isBySide(value, () => field.spec)} action={action} />;
+    return <ReadOnlyRow label={label} said={t(unreadKey(field, value))} action={action} />;
   }
   const help = context.help?.(field.key);
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);

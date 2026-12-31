@@ -14,7 +14,7 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { useRef } from 'react';
 import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
-import { FieldRow, isUnshown, type Placed } from './FieldRow';
+import { FieldRow, type Placed, unshownKey } from './FieldRow';
 import { type FieldEdit, type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
 import { clearRow } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
@@ -69,17 +69,32 @@ export function place(
   return { field, widget, value };
 }
 
-/** Whether a row of `fields` says that its value cannot be shown. A section asks it
+/** The rows of `fields`, without the fields that have none. */
+function placedRows(
+  fields: readonly RowField[],
+  values: FieldValues,
+  context: SchemaContext,
+): readonly Placed[] {
+  return fields.flatMap((field) => place(field, values, context) ?? []);
+}
+
+/** The rows of `fields` that hold a value, as they are drawn. A section asks for them
  * while it is closed, so that it and its rows give one answer. */
+export function setRows(
+  fields: readonly RowField[],
+  values: FieldValues,
+  context: SchemaContext,
+): readonly Placed[] {
+  return placedRows(fields, values, context).filter(({ value }) => value !== undefined);
+}
+
+/** Whether a row of `fields` says that its value cannot be shown. */
 export function hasUnshown(
   fields: readonly RowField[],
   values: FieldValues,
   context: SchemaContext,
 ): boolean {
-  return fields.some((field) => {
-    const placed = place(field, values, context);
-    return placed !== null && isUnshown(placed);
-  });
+  return setRows(fields, values, context).some((row) => unshownKey(row) !== null);
 }
 
 const oneBlock = (fields: readonly CatalogField[]): readonly FieldBlock[] =>
@@ -95,7 +110,7 @@ export function SchemaFields({
 }: SchemaFieldsProps) {
   const { t } = useI18n();
   const section = useRef<HTMLDivElement>(null);
-  const placed = fields.flatMap((field) => place(field, values, context) ?? []);
+  const placed = placedRows(fields, values, context);
   const blocks = layout(placed.map((item) => item.field)).map((block) => ({
     ...block,
     items: block.fields.flatMap((field) => placed.filter((item) => item.field === field)),

@@ -10,12 +10,12 @@ import { PanelRow } from '../../ui/PanelRow';
 
 export function ReadOnlyRow({
   label,
-  sides,
+  said,
   action,
 }: {
   readonly label: string;
-  /** The value is a per-side map of a key that also takes one value. */
-  readonly sides: boolean;
+  /** That the value cannot be shown here. */
+  readonly said: string;
   /** The button that removes the value. */
   readonly action: ReactNode;
 }) {
@@ -24,9 +24,7 @@ export function ReadOnlyRow({
     <PanelRow label={label} kind="group" wide action={action}>
       {() => (
         <>
-          <p className="m-0 text-sm text-text">
-            {t(sides ? 'panel.schema.readOnly.sides' : 'panel.schema.readOnly.value')}
-          </p>
+          <p className="m-0 text-sm text-text">{said}</p>
           <p className="m-0 text-xs text-muted">{t('panel.schema.readOnly.where')}</p>
         </>
       )}

@@ -7,7 +7,6 @@ import { borderEditorKeys, hasBorderBox } from './borderTypes';
 import { RULING_KEYS } from './charGridInk';
 import type { ItemPanelProps } from './itemPanelProps';
 import type { OfferedField } from './schema/fieldOffer';
-import { hasUnshown } from './schema/SchemaFields';
 import { type StyleRows, styleRows } from './schema/styleRows';
 import { type StyleSectionId, sectionsFor, sectionsOf } from './schema/styleSections';
 import { styleSectionSummary } from './styleSectionSummary';
@@ -54,12 +53,8 @@ export function styleTab(
         read: controller.read,
         path,
         type,
-        shape: context.shape,
-        fields,
-        values,
+        rows: { fields, values, context },
         value: (key) => effectiveValueIn(cascade, key),
-        wording: context.wording,
-        unshown: hasUnshown(fields, values, context),
       },
       id,
       keys,
