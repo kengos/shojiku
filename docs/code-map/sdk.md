@@ -58,16 +58,17 @@ contract behind it.
   results. `lib/shojiku/log.rb` — the optional duck-typed logger; host events
   only (library discovery + which position won, ABI, step/duration/verdict),
   never params, diagnostics or key material.
-- `lib/shojiku/engine.rb` — the declared C surface and the ONE place a call
-  crosses. `SIGNATURES` is the surface as a TABLE (`PAIR` = the
+- `lib/shojiku/surface.rb` — the C functions as the header declares them.
+  `SIGNATURES` is the surface as a TABLE (`PAIR` = the
   (pointer, length) every data argument crosses as, `OUT` = the result slot),
   so an operation's arity is the count of its arguments and cannot drift from
-  the header by a hand-typed list. `Snapshot` (a Data value) is copied out of
-  the handle and the
-  handle is freed in an `ensure`, so no Ruby object ever holds an engine
-  pointer. `INT32`/`SIZE` unpack directives are picked to match the C types
-  EXACTLY — `unpack1` returns nil rather than raising when the directive is
-  wider than the slot, which silently made every flag false once.
+  the header by a hand-typed list. `INT32`/`SIZE` unpack directives are picked
+  to match the C types EXACTLY — `unpack1` returns nil rather than raising when
+  the directive is wider than the slot, which silently made every flag false
+  once.
+- `lib/shojiku/engine.rb` — the ONE place a call crosses. `Snapshot` (a Data
+  value) is copied out of the handle and the handle is freed in an `ensure`, so
+  no Ruby object ever holds an engine pointer.
 - `lib/shojiku/library.rb` — discovery (`SHOJIKU_LIBRARY` → explicit config →
   the copy in a platform gem) + the ABI check at load. Deliberately the
   REVERSE precedence from the template root; both reasons are in the file.
