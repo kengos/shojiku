@@ -16,8 +16,8 @@ import {
   type Stroke,
   strokeSummary,
 } from './itemSectionSummaries';
-import { type FieldValues, isSet, valueAt } from './schema/fieldEdit';
-import { settingWord } from './schema/keyWords';
+import type { FieldValues } from './schema/fieldEdit';
+import { settingWords } from './schema/keyWords';
 import type { StyleSectionId } from './schema/styleSections';
 import { sourceText } from './sourceName';
 import type { Wording } from './styleLabels';
@@ -51,9 +51,12 @@ function settings(
   { shape, fields, values }: SummarisedItem,
   named: (key: string) => boolean,
 ): readonly string[] {
-  return fields
-    .filter(({ key }) => !named(key) && isSet(values, key))
-    .map((field) => settingWord(t, shape, field, valueAt(values, field.key)));
+  return settingWords(
+    t,
+    shape,
+    fields.filter(({ key }) => !named(key)),
+    values,
+  );
 }
 
 /** The stroke of a line: every key of the section it sets, since a key the engine

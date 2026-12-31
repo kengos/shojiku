@@ -2,7 +2,7 @@
 // what each section is set to, so reading a value needs no click. Pure over the
 // read models the sections themselves render from (`readTableSettings`,
 // `readColumnsView`, `readGroupsView`). A value that a row of the section cannot
-// show (`keepTogether: "yes"`) is not theirs to say: `tableClosedSections.ts`
+// show (`keepTogether: "yes"`) is not theirs to say: `closedSummary.ts`
 // says it in place of the summary.
 //
 // Every string is catalog text; a document string (a data key, a group label)

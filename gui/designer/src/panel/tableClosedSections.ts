@@ -1,12 +1,11 @@
 // What the sections of a table that have rows (`tableKeyRows.ts`) say while they
-// are closed: the section's summary, or, where one of its rows cannot show its
-// value, that it cannot, in the row's own words. The summary would leave such a
-// value out, or say something else of it.
+// are closed: each one's summary, unless a row of it cannot show its value
+// (`closedSummary.ts`).
 
 import type { ReadFn } from '@shojiku/designer-core';
+import { unlessUnshown } from './closedSummary';
 import { hasCapability } from './itemPanelProps';
-import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
-import { hasUnshown } from './schema/SchemaFields';
+import { type KeyRowChoice, keyRowList } from './schema/keyRowList';
 import { emptySummary, pagesSummary, rowsSummary, type SummaryI18n } from './tableContentSummaries';
 import { styleSummary } from './tableDecorationSummaries';
 import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
@@ -19,18 +18,6 @@ export interface ClosedTable {
   readonly read: ReadFn;
   readonly path: string;
   readonly capabilities: readonly string[] | undefined;
-}
-
-/** `undefined`: an object that has no rows. */
-function unlessUnshown(
-  { t }: SummaryI18n,
-  rows: readonly (KeyRowList | undefined)[],
-  summary: string,
-): string {
-  const unshown = rows.some(
-    (list) => list !== undefined && hasUnshown(list.fields, list.values, list.context),
-  );
-  return unshown ? t('panel.schema.readOnly.value') : summary;
 }
 
 const rowsOf = ({ i18n, read, capabilities }: ClosedTable, choice: KeyRowChoice) =>
