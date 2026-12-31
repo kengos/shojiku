@@ -9,6 +9,7 @@ import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
 import { BODY_STEP_PT, regionOps } from './bodyRegion';
 import { BoxAxisField } from './boxFields';
+import { regionTarget } from './boxTarget';
 import { BOX_AXES, display } from './itemView';
 import { KeyRows, type KeyRowsProps } from './schema/KeyRows';
 
@@ -47,7 +48,7 @@ export function BodyRegionFields({
             seed={null}
             step={BODY_STEP_PT}
             axis={axis}
-            path={path}
+            box={regionTarget(path)}
             controller={controller}
             emptyHint={axis === 'w' || axis === 'h' ? '100%' : undefined}
             complete={(op) => regionOps(controller.read, path, op)}

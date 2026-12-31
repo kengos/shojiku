@@ -11,6 +11,7 @@ import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
 import { BoxAxisField } from './boxFields';
+import { boxTargetAt } from './boxTarget';
 import { boxOf } from './flexParticipants';
 import type { FrameKind } from './frameModel';
 import { display } from './itemView';
@@ -43,7 +44,7 @@ export function FrameLayoutSection({
       seed={null}
       step={SIZE_STEP_PT}
       axis={axis}
-      path={path}
+      box={boxTargetAt(controller.read, path)}
       controller={controller}
       emptyHint={t('panel.frame.size.auto')}
     />

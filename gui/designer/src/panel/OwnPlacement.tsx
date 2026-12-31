@@ -7,6 +7,7 @@ import type { RefObject } from 'react';
 import { useI18n } from '../i18n/context';
 import { BoxAxisGrid } from './BoxAxisGrid';
 import { BoxHint, PlacementSegment } from './boxFields';
+import type { BoxTarget } from './boxTarget';
 import { EllipseAnchorField } from './EllipseAnchorField';
 import { anchorHidesCoords } from './ellipseAnchor';
 import type { ItemPanelProps } from './itemPanelProps';
@@ -17,6 +18,8 @@ import type { Placement } from './placementModel';
 export interface OwnPlacementProps extends ItemPanelProps {
   /** The section, for its owner to find a field in. */
   readonly sectionRef: RefObject<HTMLElement | null>;
+  /** The box of the item. */
+  readonly box: BoxTarget;
   readonly placement: Placement;
   /** What one press of ▲▼ moves a field by. */
   readonly step: number;
@@ -83,7 +86,7 @@ export function OwnPlacement(props: OwnPlacementProps) {
       <EllipseAnchorField {...props} />
       <BoxAxisGrid
         view={view}
-        path={path}
+        box={props.box}
         controller={controller}
         step={step}
         placement={placement}

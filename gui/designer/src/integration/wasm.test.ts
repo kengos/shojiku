@@ -59,7 +59,7 @@ import { toAbsoluteOps } from '../panel/bodyModel';
 import { regionOps } from '../panel/bodyRegion';
 import { readBorder } from '../panel/borderModel';
 import { edgeOps, presetOps } from '../panel/borderOps';
-import { boxTarget } from '../panel/boxKeyRows';
+import { boxTarget } from '../panel/boxTarget';
 import { kindSwitchOps } from '../panel/columnKindOps';
 import { switchContentOps } from '../panel/contentSwitch';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';

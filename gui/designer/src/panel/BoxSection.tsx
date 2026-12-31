@@ -7,7 +7,7 @@
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, SECTION_TITLE } from '../ui/chrome';
-import { boxTarget } from './boxKeyRows';
+import { boxTarget } from './boxTarget';
 import { CharGridSection } from './CharGridSection';
 import { CHAR_GRID_CAPABILITY, CHAR_GRID_TYPE, readCharGrid } from './charGrid';
 import { readCharGridInk } from './charGridInk';
@@ -123,6 +123,7 @@ export function BoxSection(props: ItemPanelProps) {
       <OwnPlacement
         {...props}
         sectionRef={ownBox}
+        box={box}
         placement={placement}
         step={step}
         isContainer={ownLayout !== null}

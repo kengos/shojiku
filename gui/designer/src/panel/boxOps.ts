@@ -1,10 +1,12 @@
-// What the box fields write (`boxFields.tsx`): one axis of `box`, typed or
-// stepped.
+// What the box fields write (`boxFields.tsx`): one axis of the box of an item, a
+// frame or the body, typed or stepped, inside the range the key catalog states for
+// it there.
 
-import type { Op } from '@shojiku/designer-core';
+import { keyBounds, type Op, surfaceShape } from '@shojiku/designer-core';
 import { readLength } from '../canvas/lengths';
+import type { BoxTarget } from './boxTarget';
 import type { BoxAxis } from './itemView';
-import { lengthOp, stepValueOp } from './model';
+import { keyLengthOp, stepValueOp } from './model';
 
 /** What a box axis field shows: the authored value, or the one the engine
  * resolved (`seed`) while the key is unset. */
@@ -20,19 +22,21 @@ export function boxAxisSteppable(shown: string): boolean {
   return readLength(shown) !== null;
 }
 
-/** A typed box axis; empty removes the key. */
-export function boxAxisOp(path: string, axis: BoxAxis, raw: string): Op {
-  return lengthOp(path, ['box', axis], raw);
+/** A typed box axis; empty removes the key, and one the engine cannot read or would
+ * ignore is `null`. */
+export function boxAxisOp(box: BoxTarget, axis: BoxAxis, raw: string): Op | null {
+  return keyLengthOp(box.path, box.base, { shape: surfaceShape(box.surface), key: axis }, raw);
 }
 
 /** One ▲▼ click on a box axis, from the value the field shows: the authored one,
  * or the engine's resolved one while the key is unset. */
 export function boxAxisStepOp(
-  path: string,
+  box: BoxTarget,
   axis: BoxAxis,
   shown: string,
   dir: number,
   step: number,
 ): Op | null {
-  return stepValueOp(path, ['box', axis], shown, dir, step, 'length');
+  const bounds = keyBounds(surfaceShape(box.surface), axis);
+  return stepValueOp(box.path, [...box.base, axis], shown, dir, step, 'length', bounds);
 }
