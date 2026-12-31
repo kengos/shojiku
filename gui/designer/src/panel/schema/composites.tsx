@@ -24,7 +24,7 @@ import type { Shown, Widget, WidgetProps } from './widgetTypes';
 /** `TextDecoration`: an underline box and a strikethrough box over the one
  * wire value. Either order of the two-line value reads as both, and on an engine
  * that takes one line at a time ticking one box clears the other
- * (`toggledDecoration`, as on the decoration tab). */
+ * (`toggledDecoration`). */
 function TextDecorationControl({ unset, shown = unset, context, onShown }: WidgetProps) {
   const current = shown as Decoration;
   const combined = combinedDecorationOffered(context.capabilities);

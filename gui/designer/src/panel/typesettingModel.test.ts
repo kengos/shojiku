@@ -72,15 +72,6 @@ describe('which keys a type is offered', () => {
     expect(typesettingOptions('textCombineUpright', undefined, 'text')).toContain('all');
   });
 
-  it('drops hanging punctuation from horizontal spans only', () => {
-    expect(typesettingKeys(subject('text', { hasSpans: true }), undefined)).not.toContain(
-      'hangingPunctuation',
-    );
-    expect(
-      typesettingKeys(subject('text', { hasSpans: true, vertical: true }), undefined),
-    ).toContain('hangingPunctuation');
-  });
-
   it('reads an own-property table, so a hostile type name gets nothing', () => {
     expect(typesettingKeys(subject('__proto__'), undefined)).toEqual([]);
     expect(typesettingKeys(subject('constructor'), undefined)).toEqual([]);
@@ -106,19 +97,13 @@ describe('the capability gates', () => {
     for (const type of ['page_number', 'table', 'list']) {
       expect(typesettingKeys(subject(type), older)).not.toContain('writingMode');
     }
-    expect(typesettingKeys(subject('text', { hasSpans: true }), older)).not.toContain(
-      'writingMode',
-    );
     // The line-breaking keys are not vertical writing, so a page number keeps them.
     expect(typesettingKeys(subject('page_number'), older)).toContain('lineBreak');
   });
 
-  it('needs the `all` key for tate-chu-yoko in a list or spans', () => {
+  it('needs the `all` key for tate-chu-yoko in a list', () => {
     const older = without('style.textCombineUpright.all');
     expect(typesettingKeys(subject('list'), older)).not.toContain('textCombineUpright');
-    expect(typesettingKeys(subject('text', { hasSpans: true }), older)).not.toContain(
-      'textCombineUpright',
-    );
     expect(typesettingKeys(subject('text'), older)).toContain('textCombineUpright');
     expect(typesettingKeys(subject('page_number'), older)).toContain('textCombineUpright');
   });

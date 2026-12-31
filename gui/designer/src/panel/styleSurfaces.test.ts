@@ -82,6 +82,14 @@ describe('styleSurfaces', () => {
     expect(textHelpKey('text')).toBeUndefined();
   });
 
+  it('explains the overflow of a type by the key it takes, and a list’s text', () => {
+    expect(sectionHelpKey('overflow', 'text')).toBe('panel.itemSection.overflow.textOverflowHelp');
+    expect(sectionHelpKey('overflow', 'container')).toBe('panel.itemSection.overflow.overflowHelp');
+    expect(sectionHelpKey('overflow', 'list')).toBeUndefined();
+    expect(sectionHelpKey('text', 'list')).toBe('panel.itemSection.text.listHelp');
+    expect(sectionHelpKey('typesetting', 'text')).toBeUndefined();
+  });
+
   it('explains the opacity of every type, and the border color of a check mark', () => {
     expect(sectionHelpKey('opacity', 'line')).toBe('panel.itemSection.opacity.help');
     expect(sectionHelpKey('fill', 'checkbox')).toBe('panel.itemSection.fill.checkboxHelp');

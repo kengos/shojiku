@@ -101,14 +101,8 @@ export function FrameForm({
           />
         </div>
       ) : null}
-      {overflowOffered('overflow', capabilities) ? (
-        <OverflowField
-          styleKey="overflow"
-          path={path}
-          controller={controller}
-          ctx={ctx}
-          capabilities={capabilities}
-        />
+      {overflowOffered(capabilities) ? (
+        <OverflowField path={path} controller={controller} ctx={ctx} />
       ) : null}
       {hasCapability(capabilities, 'style.opacity') ? (
         <OpacityField

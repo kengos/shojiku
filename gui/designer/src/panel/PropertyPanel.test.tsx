@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EditorController } from '../editor/useEditor';
@@ -81,10 +81,7 @@ describe('PropertyPanel', () => {
     );
     openTab('Style');
     const input = screen.getByLabelText('Font family') as HTMLInputElement;
-    expect(input.getAttribute('list')).toBe('sj-font-family-list');
-    const options = Array.from(document.querySelectorAll('#sj-font-family-list option'), (o) =>
-      o.getAttribute('value'),
-    );
+    const options = Array.from(input.list?.options ?? [], (option) => option.value);
     expect(options).toEqual(['gf-lato', 'gf-kanit']);
     // Committing a picked value dispatches the normal style op (free text too).
     fireEvent.blur(input, { target: { value: 'gf-lato' } });
@@ -522,8 +519,12 @@ describe('PropertyPanel', () => {
       keys: ['style', 'fontWeight'],
       value: 'bold',
     });
+    cleanup();
+    const bold = makeController({ [PATH]: { type: 'text', style: { fontWeight: 'bold' } } });
+    draw(<PropertyPanel controller={bold} path={PATH} />);
+    openTab('Style');
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '' } });
-    expect(controller.apply).toHaveBeenCalledWith({
+    expect(bold.apply).toHaveBeenCalledWith({
       op: 'removeKey',
       path: PATH,
       keys: ['style', 'fontWeight'],

@@ -8,9 +8,9 @@
 // (`ItemDecorationSections`, `TableDecorationSections`) wrap what it returns in
 // their own `PanelSection`.
 //
-// The two vertical-only keys hide while the item reads horizontal, and hanging
-// punctuation while horizontal spans ignore it — unless the item authors the
-// key itself: a value left behind by a switch must stay visible to be cleared.
+// The two vertical-only keys hide while the item reads horizontal, unless the item
+// authors the key itself: a value left behind by a switch must stay visible to be
+// cleared.
 
 import type { Op } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
@@ -66,12 +66,12 @@ export function typesettingParts(
     view.type === 'char_grid'
       ? charGridVertical(controller.read, path)
       : effectiveValueIn(ctx, 'writingMode').value === VERTICAL_RL;
-  const subject = { type: view.type, hasSpans: view.hasSpans, vertical };
+  // No type drawn here holds spans.
+  const subject = { type: view.type, hasSpans: false, vertical };
   // One predicate over every key the type can take in EITHER mode: shown when
   // the item authors it, or when it is offered and honoured in the mode the
-  // item reads now. The state-dependent hides (the vertical-only pair while
-  // horizontal, hanging punctuation in horizontal spans) therefore never hide a
-  // value the item carries — it must stay visible to be cleared.
+  // item reads now. The vertical-only pair is therefore never hidden while the
+  // item carries a value of it — it must stay visible to be cleared.
   const offered = new Set(typesettingKeys(subject, capabilities));
   const shown = typesettingKeys({ ...subject, vertical: true }, capabilities).filter(
     (key) => effectiveValueIn(ctx, key).own !== '' || (offered.has(key) && keyActs(subject, key)),
@@ -80,20 +80,10 @@ export function typesettingParts(
     return null;
   }
   const help = helpKey(view.type);
-  // The engine skips a text `mark:` on a vertical block
-  // (`vertical_text_unsupported`), so say so beside the switch that causes it.
-  const markHidden = view.type === 'text' && vertical && hasMark(controller.read(path));
   return {
     summary: choicesSummary(i18n, shown, (key) => effectiveValueIn(ctx, key).own),
     help: help === undefined ? undefined : t(help),
-    body: (
-      <TypesettingFields
-        props={props}
-        ctx={ctx}
-        keys={shown}
-        note={markHidden ? t('panel.itemSection.typesetting.markVertical') : null}
-      />
-    ),
+    body: <TypesettingFields props={props} ctx={ctx} keys={shown} />,
   };
 }
 
@@ -101,10 +91,9 @@ interface TypesettingFieldsProps {
   readonly props: ItemPanelProps;
   readonly ctx: CascadeContext;
   readonly keys: readonly TypesettingKey[];
-  readonly note: string | null;
 }
 
-function TypesettingFields({ props, ctx, keys, note }: TypesettingFieldsProps) {
+function TypesettingFields({ props, ctx, keys }: TypesettingFieldsProps) {
   const { t } = useI18n();
   const { controller, path, capabilities } = props;
   const { type } = props.view;
@@ -126,7 +115,6 @@ function TypesettingFields({ props, ctx, keys, note }: TypesettingFieldsProps) {
           />
         );
       })}
-      {note === null ? null : <p className="mt-1 text-[11px] leading-relaxed text-muted">{note}</p>}
     </>
   );
 }
@@ -139,13 +127,4 @@ function ownOptionLabel(t: Translate, key: string, option: string, unsetRow: str
   return key === 'textCombineUpright' && option === UNREADABLE_COMBINE
     ? t('panel.itemSection.typesetting.invalidOwn', { notSet: unsetRow })
     : styleOptionLabel(t, key, option);
-}
-
-function hasMark(node: unknown): boolean {
-  return (
-    typeof node === 'object' &&
-    node !== null &&
-    Object.hasOwn(node, 'mark') &&
-    (node as Record<string, unknown>).mark != null
-  );
 }

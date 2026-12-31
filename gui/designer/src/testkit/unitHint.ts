@@ -27,7 +27,7 @@ export const UNIT_HINT_EN = 'mm, cm, in too';
  * so a page-wide query passes on a NEIGHBOUR's hint and proves nothing about
  * the site under test — which is the whole point of asserting per site. */
 export function unitHintsFor(label: string): readonly Element[] {
-  const field = screen.getByLabelText(label).closest('span.mb-2');
+  const field = screen.getByLabelText(label).closest('span.mb-2, [data-field-row]');
   if (field === null) {
     throw new Error(`no field wrapper around the input labeled ${label}`);
   }

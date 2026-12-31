@@ -226,7 +226,9 @@ describe('a field beside an unset one', () => {
   const grid = (gap: string) => [
     `{ type: container, box: { type: grid, columns: 2, gap: ${gap} }, items: [] }`,
   ];
-  const opaque = (value: string) => [`{ type: text, text: a, style: { opacity: ${value} } }`];
+  const opaque = (value: string) => [
+    `{ type: container, items: [], style: { opacity: ${value} } }`,
+  ];
 
   /** The places with a field made for a single `gap` key, each authored with one. */
   const spacings: readonly (readonly [string, (gap: string) => Omit<Field, 'shown'>])[] = [

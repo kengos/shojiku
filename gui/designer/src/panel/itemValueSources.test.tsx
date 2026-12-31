@@ -49,9 +49,10 @@ function doc(item: string, rest = ''): string {
 
 const file = () => screen.getByTestId('doc').textContent ?? '';
 
-/** What a screen reader says of a control after its name, or `null`. */
+/** What a screen reader says of a control, or of the group it is in, after its
+ * name; `null` for nothing. */
 function described(control: Element): string | null {
-  const id = control.getAttribute('aria-describedby');
+  const id = control.closest('[aria-describedby]')?.getAttribute('aria-describedby') ?? null;
   return id === null
     ? null
     : Array.from(
@@ -215,10 +216,11 @@ describe('a text shows where the values it does not set come from', () => {
       ['Punctuation spacing', "Don't trim (not set)", null],
       ['Hanging punctuation', 'Off (not set)', null],
     ]);
-    // A swatch and a checkbox look the same with that value written out.
-    expect(swatch('Color')).toEqual([named('#000000'), 'Not set']);
-    expect(described(box('Underline'))).toBe('Not set');
-    expect(described(box('Strikethrough'))).toBe('Not set');
+    // A swatch and a checkbox look the same with that value written out, but for
+    // the button that removes it.
+    expect(swatch('Color')).toEqual([named('#000000'), null]);
+    expect([described(box('Underline')), described(box('Strikethrough'))]).toEqual([null, null]);
+    expect(screen.queryAllByRole('button', { name: /^Clear / })).toEqual([]);
     // No fill is no value: the swatch says so itself.
     expect(swatch('Background')).toEqual(['Not set', null]);
     expect(screen.queryByText(/^(Effective|From|Inherited)/)).toBeNull();
@@ -261,7 +263,7 @@ describe('a value the field cannot show', () => {
         expect((button as HTMLButtonElement).disabled).toBe(true);
       }
     }
-    expect(screen.getAllByText(RELATIVE)).toHaveLength(1);
+    expect(screen.getAllByText(RELATIVE)).toHaveLength(2);
   });
 });
 
@@ -272,7 +274,7 @@ describe('a value of the item that ▲▼ cannot step from', () => {
     ['0.1em', 1],
     ['wide', 0],
   ])('letterSpacing: %s stops the buttons, whatever is under it', (own, tips) => {
-    open(doc(`{ type: text, text: a, style: { letterSpacing: ${own} } }`));
+    open(doc(`{ type: container, items: [], style: { letterSpacing: ${own} } }`));
     const button = screen.getByRole('button', { name: 'Increase Letter spacing' });
     expect((button as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryAllByText(RELATIVE)).toHaveLength(tips);

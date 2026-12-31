@@ -7,6 +7,7 @@ import { type CascadeContext, cascadeFor } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { record } from '../../wire/record';
 import type { ItemPanelProps } from '../itemPanelProps';
+import { VERTICAL_RL } from '../styleCondition';
 import type { Translate } from '../styleLabels';
 import type { FieldValues } from './fieldEdit';
 import type { OfferedField } from './fieldOffer';
@@ -31,12 +32,19 @@ export interface StyleRowsPlace {
   readonly special?: readonly string[];
 }
 
+/** Whether the text of the place is vertical; `undefined` where a layer this
+ * Designer does not know may say so. */
+function verticalIn(cascade: CascadeContext): boolean | undefined {
+  const { value, origin } = effectiveValueIn(cascade, 'writingMode');
+  return origin === 'unknown' ? undefined : value === VERTICAL_RL;
+}
+
 /** The rows of a style of the item at `path`. */
 export function styleRows(
   t: Translate,
   props: Pick<
     ItemPanelProps,
-    'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults'
+    'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults' | 'fontFamilies'
   >,
   { part, special = [] }: StyleRowsPlace,
 ): StyleRows {
@@ -48,8 +56,13 @@ export function styleRows(
   return {
     surface,
     cascade,
-    // No key of a place drawn here depends on a direction.
-    fields: styleFields({ surface, own: values, capabilities, vertical: undefined, special }),
+    fields: styleFields({
+      surface,
+      own: values,
+      capabilities,
+      vertical: verticalIn(cascade),
+      special,
+    }),
     values,
     context: {
       shape,
@@ -58,6 +71,7 @@ export function styleRows(
         onSource: props.onNavigateDefaults,
       },
       capabilities,
+      refs: { font: props.fontFamilies },
       help: (key) => helpOf(t, shape, key),
       emptyWord: (key) => emptyWord(t, shape, key),
     },

@@ -8,6 +8,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { swatchLabel } from '../testkit/swatchLabel';
 import { engineStyleDefaults } from './engineDefaults';
 import { PropertyPanel } from './PropertyPanel';
 
@@ -156,6 +157,15 @@ describe('which sections a type gets', () => {
     expect(screen.getByText(/shows no text of its own/)).not.toBeNull();
     openSection('Overflow');
     expect(screen.getByLabelText('Content overflow')).not.toBeNull();
+  });
+
+  it('writes the color and the line height of what a container holds', () => {
+    open(doc('{ type: container, items: [] }'));
+    openSection('Text');
+    fireEvent.click(screen.getByRole('button', { name: 'Color' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: swatchLabel('#b91c1c') }));
+    commit('Line height', '1.5');
+    expect(file()).toContain('style: { color: "#b91c1c", lineHeight: 1.5 }');
   });
 
   it('gives a char_grid its glyph keys, a fill without the border cluster, and opacity', () => {

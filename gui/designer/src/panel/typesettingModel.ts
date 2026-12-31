@@ -76,32 +76,17 @@ export function keyActs(subject: TypesettingSubject, key: TypesettingKey): boole
   return conditionHolds(styleKeyCondition(surfaceOf(subject), key), subject.vertical);
 }
 
-/** Whether spans alone keep the key from doing anything: the text would take it
- * in this direction without them. */
-function stoppedBySpans(subject: TypesettingSubject, key: TypesettingKey): boolean {
-  return keyActs({ ...subject, hasSpans: false }, key) && !keyActs(subject, key);
-}
-
-function keyOffered(
-  subject: TypesettingSubject,
-  key: TypesettingKey,
-  capabilities: readonly string[] | undefined,
-): boolean {
-  return (
-    !stoppedBySpans(subject, key) && supports(capabilities, styleKeyNeeds(surfaceOf(subject), key))
-  );
-}
-
-/** The keys the type's engine reads AND this engine declares, in order, without
- * the ones that do nothing because the text holds spans. A key that does nothing
- * in this direction with or without spans is still listed here; the section
- * decides whether to show it from `keyActs` and the item's own value. */
+/** The keys the type's engine reads AND this engine declares, in order. A key that
+ * does nothing in this direction is still listed here; the section decides whether
+ * to show it from `keyActs` and the item's own value. */
 export function typesettingKeys(
   subject: TypesettingSubject,
   capabilities: readonly string[] | undefined,
 ): readonly TypesettingKey[] {
   return TYPESETTING_KEYS.filter(
-    (key) => itemTakesStyle(subject.type, key) && keyOffered(subject, key, capabilities),
+    (key) =>
+      itemTakesStyle(subject.type, key) &&
+      supports(capabilities, styleKeyNeeds(surfaceOf(subject), key)),
   );
 }
 

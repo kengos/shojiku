@@ -7,13 +7,6 @@
 import { valueNeeds } from '@shojiku/designer-core';
 import { offeredValues, supports } from './engineSupport';
 
-/** What a text can do past its box (`textOverflow`), in the engine's order. */
-export function textOverflowChoices(
-  capabilities: readonly string[] | undefined,
-): readonly string[] {
-  return offeredValues(capabilities, 'TextOverflow');
-}
-
 /** The ways an image can fill its box (`fit`), in the engine's order. */
 export function fitChoices(capabilities: readonly string[] | undefined): readonly string[] {
   return offeredValues(capabilities, 'ImageFit');

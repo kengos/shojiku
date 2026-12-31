@@ -2,15 +2,14 @@
 // the percentage view of the 0..1 alpha.
 
 import { describe, expect, it } from 'vitest';
-import type { EffectiveValue } from '../toolbar/effective';
 import {
-  decorationToggleOp,
   letterSpacingOp,
   letterSpacingStepOp,
   opacityOp,
   opacityPercent,
   opacityStepOp,
   steppedOpacity,
+  toggledDecoration,
 } from './textLookOps';
 
 const P = 'sections.body.items[0]';
@@ -123,59 +122,22 @@ describe('the ▲▼ ops', () => {
   });
 });
 
-describe('decorationToggleOp', () => {
-  const eff = (own: string, cascade = ''): EffectiveValue => ({
-    value: own === '' ? cascade : own,
-    cascade,
-    own,
-    origin: own === '' ? (cascade === '' ? 'unset' : 'style') : 'own',
-    styleName: '',
-    cascadeOrigin: cascade === '' ? 'unset' : 'style',
-    cascadeStyleName: '',
-  });
-  const keys = ['style', 'textDecoration'];
-  const set = (value: string) => ({ op: 'setScalar', path: P, keys, value });
-
-  it('adds a line beside the other, and takes one of two away', () => {
-    expect(decorationToggleOp(P, eff('underline'), 'line_through', true)).toEqual(
-      set('underline line_through'),
-    );
-    expect(decorationToggleOp(P, eff('underline line_through'), 'underline', true)).toEqual(
-      set('line_through'),
-    );
-    expect(decorationToggleOp(P, eff(''), 'underline', true)).toEqual(set('underline'));
+describe('toggledDecoration', () => {
+  it.each([
+    ['none', 'underline', true, 'underline'],
+    ['underline', 'line_through', true, 'underline line_through'],
+    ['underline line_through', 'underline', true, 'line_through'],
+    ['underline', 'underline', true, 'none'],
+  ] as const)('flips one line of %s and keeps the other (%s)', (from, line, combined, to) => {
+    expect(toggledDecoration(from, line, combined)).toBe(to);
   });
 
-  it('removes the own key when the cascade gives the result anyway', () => {
-    expect(decorationToggleOp(P, eff('underline'), 'underline', true)).toEqual({
-      op: 'removeKey',
-      path: P,
-      keys,
-    });
-    expect(decorationToggleOp(P, eff('', 'underline'), 'line_through', true)).toEqual(
-      set('underline line_through'),
-    );
-  });
-
-  it('writes none to switch off a line only a named style supplies', () => {
-    expect(decorationToggleOp(P, eff('', 'underline'), 'underline', true)).toEqual(set('none'));
-  });
-
-  it('drops the other line against a one-line engine, and reads an own none', () => {
-    expect(decorationToggleOp(P, eff('', 'underline line_through'), 'underline', false)).toEqual(
-      set('line_through'),
-    );
-    expect(decorationToggleOp(P, eff('none', ''), 'underline', true)).toEqual(set('underline'));
-  });
-
-  it('keeps the lines exclusive when the engine takes one at a time', () => {
-    expect(decorationToggleOp(P, eff('underline'), 'line_through', false)).toEqual(
-      set('line_through'),
-    );
-    expect(decorationToggleOp(P, eff('line_through'), 'line_through', false)).toEqual({
-      op: 'removeKey',
-      path: P,
-      keys,
-    });
+  it.each([
+    ['underline', 'line_through', 'line_through'],
+    ['line_through', 'underline', 'underline'],
+    ['line_through', 'line_through', 'none'],
+    ['underline line_through', 'underline', 'line_through'],
+  ] as const)('has one line at a time where the engine takes one: %s, %s', (from, line, to) => {
+    expect(toggledDecoration(from, line, false)).toBe(to);
   });
 });

@@ -1,8 +1,7 @@
-// The text section's body: the typography rows, the text colour, then the
-// text-look controls (letter spacing, decoration line, vertical alignment).
-// A `char_grid` gets only the keys its cells honour (`charGridTextKeys`), its
-// alignment named for the direction its lines run (`charGridText`); every other
-// type the full set, each look control gated by type in `TextLookFields`.
+// The text section's body on a container and a character grid: the typography
+// rows, the text colour, then the letter spacing. A `char_grid` gets only the
+// keys its cells honour (`charGridTextKeys`), its alignment named for the
+// direction its lines run (`charGridText`).
 
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
