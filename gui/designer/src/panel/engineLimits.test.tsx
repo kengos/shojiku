@@ -7,7 +7,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
-import { itemKey, releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
+import {
+  itemKey,
+  releaseCatalog,
+  restoreCatalog,
+  shapeKey,
+  stateInCatalog,
+} from '../testkit/catalogRelease';
 import { ITEM, itemDocument } from '../testkit/entryTable/entry';
 import { PropertyPanel } from './PropertyPanel';
 
@@ -47,6 +53,115 @@ function takes(name: string, raw: string): boolean {
   expect(field(name).value, `${name} after ${raw}`).toBe(changed ? raw : shown);
   return changed;
 }
+
+const cells = (columns: string, count: number) =>
+  `{ type: container, box: { type: grid, columns: ${columns} }, items: [${Array(count).fill('{ type: text, text: a }').join(', ')}] }`;
+const enabled = (name: string) => !screen.getByRole<HTMLButtonElement>('button', { name }).disabled;
+
+describe('the tracks of a grid', () => {
+  const most = (max: number) => {
+    releaseCatalog(['TrackSpec', 'oneOf', '0'], 'maximum', max);
+    releaseCatalog(['TrackSpec', 'oneOf', '1'], 'maxItems', max);
+  };
+
+  it.each([
+    ['a count', (n: number) => String(n)],
+    ['a list', (n: number) => `[ ${Array(n).fill('1fr').join(', ')} ]`],
+  ])('stop at the most columns the engine lays out, written as %s', (_, columns) => {
+    most(3);
+    open(cells(columns(2), 2), ['Layout']);
+    expect(enabled('Decrease Rows')).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Columns' }));
+    expect(field('Columns').value).toBe('3');
+    expect(enabled('Increase Columns')).toBe(false);
+    fireEvent.blur(field('Columns'), { target: { value: '9' } });
+    expect(field('Columns').value).toBe('3');
+  });
+
+  it('stop at the most rows, and at one of each', () => {
+    most(3);
+    open(cells('1', 3), ['Layout']);
+    expect(enabled('Increase Rows')).toBe(false);
+    expect(enabled('Decrease Rows')).toBe(true);
+    expect(enabled('Decrease Columns')).toBe(false);
+    expect(enabled('Increase Columns')).toBe(true);
+  });
+
+  it('keep the rows past the most that the document has', () => {
+    open(cells('1', 65), ['Layout']);
+    const before = doc();
+    expect(enabled('Increase Rows')).toBe(false);
+    fireEvent.blur(field('Rows'), { target: { value: '66' } });
+    expect(doc()).toBe(before);
+    expect(screen.queryByText('Remove cells?')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease Rows' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(field('Rows').value).toBe('64');
+  });
+
+  it('are as many as the engine lays out, where the document has more', () => {
+    most(3);
+    open(cells('[ 1fr, 1fr, 1fr, 1fr ]', 4), ['Layout']);
+    expect(field('Columns').value).toBe('3');
+    expect(screen.getAllByLabelText(/^Column \d$/)).toHaveLength(3);
+  });
+
+  it('are at most that many after a switch from a row', () => {
+    most(3);
+    const row = cells('2', 5).replace('type: grid, columns: 2', 'direction: row');
+    open(row, ['Layout']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Table grid' }));
+    expect(field('Columns').value).toBe('3');
+  });
+
+  it('hold a fixed width to the range and the units of a track, and a share to 0', () => {
+    releaseCatalog(['GridTrack'], 'maximum', 50);
+    releaseCatalog(['Length'], 'x-shojiku-units', ['pt', 'mm']);
+    open(cells('[ 9, 2fr ]', 2), ['Layout']);
+    const [width, share] = ['Column 1 width', 'Share for Column 2'];
+    expect(takes(width, '51')).toBe(false);
+    expect(takes(width, '5%')).toBe(false);
+    expect(takes(width, '50')).toBe(true);
+    expect(takes(share, '-1')).toBe(false);
+    expect(takes(share, '51')).toBe(true);
+  });
+
+  it('hold a span to its own range', () => {
+    releaseCatalog(shapeKey('OptBox', 'rowSpan'), 'maximum', 5);
+    releaseCatalog(shapeKey('OptBox', 'columnSpan'), 'maximum', 2);
+    open(cells('4', 4), ['Layout'], '.items[0]');
+    fireEvent.blur(field('Cells down'), { target: { value: '9' } });
+    fireEvent.blur(field('Cells across'), { target: { value: '9' } });
+    expect(field('Cells down').value).toBe('5');
+    expect(field('Cells across').value).toBe('2');
+  });
+});
+
+describe('the flow of a row', () => {
+  const row = '{ type: container, box: { direction: row }, items: [{ type: text, text: a }] }';
+
+  it('holds a ratio to the range of its key', () => {
+    stateInCatalog(shapeKey('OptBox', 'flexGrow'), 'maximum', 5);
+    open(row, ['Layout']);
+    expect(takes('Ratio 1', '6')).toBe(false);
+    expect(takes('Ratio 1', '-1')).toBe(false);
+    expect(takes('Ratio 1', '5')).toBe(true);
+  });
+
+  it('holds the gaps to the range of each key', () => {
+    releaseCatalog(shapeKey('OptBox', 'gap'), 'maximum', 50);
+    releaseCatalog(shapeKey('OptBox', 'rowGap'), 'maximum', 60);
+    open(row, ['Layout']);
+    expect(takes('Spacing', '51')).toBe(false);
+    expect(takes('Spacing', '50')).toBe(true);
+    cleanup();
+    open(cells('2', 2), ['Layout']);
+    expect(takes('Row spacing', '61')).toBe(false);
+    expect(takes('Row spacing', '60')).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase Row spacing' }));
+    expect(field('Row spacing').value).toBe('60');
+  });
+});
 
 describe('the counts of a list or a grid', () => {
   it('holds a repeat to the cells of its sheet, and says how many', () => {

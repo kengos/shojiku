@@ -8,8 +8,6 @@ import {
   gapOp,
   gapStepOp,
   justifyContentOp,
-  MAX_FLEX_GROW,
-  MAX_GAP_PT,
   ratioOp,
 } from './layoutOps';
 
@@ -58,6 +56,13 @@ describe('op builders', () => {
 
   it('gapOp clears on empty, authors a bare number as a number and a unit string verbatim', () => {
     expect(gapOp(PATH, '')).toEqual({ op: 'removeKey', path: PATH, keys: ['box', 'gap'] });
+    expect(gapOp(PATH, '  ')).toEqual({ op: 'removeKey', path: PATH, keys: ['box', 'gap'] });
+    expect(gapOp(PATH, '0mm')).toEqual({
+      op: 'setScalar',
+      path: PATH,
+      keys: ['box', 'gap'],
+      value: '0mm',
+    });
     expect(gapOp(PATH, '8')).toEqual({
       op: 'setScalar',
       path: PATH,
@@ -82,7 +87,7 @@ describe('op builders', () => {
     expect(gapOp(PATH, 'abc')).toBeNull();
     expect(gapOp(PATH, '5%')).toBeNull();
     expect(gapOp(PATH, 'NaN')).toBeNull();
-    expect(gapOp(PATH, String(MAX_GAP_PT + 1))).toBeNull();
+    expect(gapOp(PATH, '1000001')).toBeNull();
   });
 
   it('gapStepOp steps an empty gap from 0, clamps a step below zero, and refuses garbage', () => {
@@ -105,6 +110,10 @@ describe('op builders', () => {
       value: '4.4mm',
     });
     expect(gapStepOp(PATH, 'abc', 1, 1)).toBeNull();
+    // From past the range a click begins at the end it is past.
+    expect(gapStepOp(PATH, '-5', 1, 1)).toMatchObject({ value: 1 });
+    expect(gapStepOp(PATH, '2000000', -1, 1)).toMatchObject({ value: 999999 });
+    expect(gapStepOp(PATH, '1000000', 1, 1)).toBeNull();
   });
 
   it('ratioOp authors a finite weight, clears on empty, refuses hostile numbers', () => {
@@ -130,8 +139,8 @@ describe('op builders', () => {
     expect(ratioOp(CHILD_BOX, '-1')).toBeNull();
     expect(ratioOp(CHILD_BOX, 'NaN')).toBeNull();
     expect(ratioOp(CHILD_BOX, 'Infinity')).toBeNull();
-    expect(ratioOp(CHILD_BOX, '1e300')).toBeNull();
-    expect(ratioOp(CHILD_BOX, String(MAX_FLEX_GROW + 1))).toBeNull();
+    // A weight has no upper end.
+    expect(ratioOp(CHILD_BOX, '1e300')).toMatchObject({ value: 1e300 });
   });
 
   it('addSlotOp appends a placeholder text child at the current length', () => {

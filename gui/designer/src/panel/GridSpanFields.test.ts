@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { boxTarget } from './boxTarget';
 import { spanOp, spanSteppable } from './GridSpanFields';
 
@@ -50,5 +51,15 @@ describe('spanSteppable', () => {
     expect(spanSteppable('columnSpan', 2)).toBe(true);
     expect(spanSteppable('columnSpan', 0.5)).toBe(false);
     expect(spanSteppable('columnSpan', 'two')).toBe(false);
+  });
+});
+
+describe('the fewest cells of a span', () => {
+  afterEach(restoreCatalog);
+
+  it('is the one the engine states', () => {
+    releaseCatalog(shapeKey('OptBox', 'rowSpan'), 'minimum', 2);
+    expect(spanOp(BOX, 'rowSpan', '1', 64, 3)).toBeNull();
+    expect(spanOp(BOX, 'rowSpan', '2', 64, 3)).toMatchObject({ value: 2 });
   });
 });

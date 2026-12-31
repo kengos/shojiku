@@ -4,10 +4,12 @@
 
 import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import type { EditorController } from '../editor/useEditor';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { releaseCatalog, restoreCatalog, shapeKey } from '../testkit/catalogRelease';
 import { ITEM, itemDocument } from '../testkit/entryTable/entry';
+import { NoEffectValues } from './NoEffectValues';
 import { PropertyPanel } from './PropertyPanel';
 
 afterEach(restoreCatalog);
@@ -258,6 +260,7 @@ describe('a key of the box that the engine does not have', () => {
     const card = (box: string) =>
       itemDocument(`{ type: repeat_flow, data: { key: rows }, item: { items: []${box} } }`);
     render(<Panel text={card(', box: { padding: 7 }')} path={`${ITEM}.item`} capabilities={[]} />);
+    expect(screen.getByRole('complementary', { name: 'Properties' })).toBeTruthy();
     expect(screen.queryByLabelText('Padding (all sides)')).toBeNull();
     expect(said('Padding')).toBe('7');
     press('Clear Padding');
@@ -278,5 +281,38 @@ describe('a key of the box that the engine does not have', () => {
     press('Clear Cells down');
     expect(doc()).toBe(cell(''));
     expect(focused()).toBe(input('X'));
+  });
+});
+
+describe('a container', () => {
+  const inside = (box: string, items: string) =>
+    itemDocument(`{ type: container, box: { ${box} }, items: [${items}] }`);
+  const basis = () =>
+    screen.queryByRole('checkbox', { name: 'Ignore content width when splitting by ratio' });
+
+  it('has nothing to split from zero while its row is empty', () => {
+    const { unmount } = layout({ text: inside('direction: row', '') });
+    expect(basis()).toBeNull();
+    unmount();
+    layout({ text: inside('direction: row', ' { type: text, text: a } ') });
+    expect(basis()).toBeTruthy();
+  });
+
+  it('gives an item in its grid the fields of a set span, and no other row for it', () => {
+    layout({
+      text: inside('type: grid, columns: 3', ' { type: text, text: a, box: { columnSpan: 2 } } '),
+      path: `${ITEM}.items[0]`,
+    });
+    expect(input('Cells across').value).toBe('2');
+    expect(screen.queryByText(NO_EFFECT)).toBeNull();
+  });
+});
+
+describe('the values without a field', () => {
+  it('take no room while there is none', () => {
+    const { container } = render(
+      <NoEffectValues controller={{} as EditorController} values={[]} />,
+    );
+    expect(container.innerHTML).toBe('');
   });
 });

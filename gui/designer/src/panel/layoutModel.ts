@@ -82,7 +82,7 @@ export type BasisState = 'all' | 'none' | 'mixed' | 'empty';
 /** The columns a grid states, as its editor reads them (`gridTracks.ts`); `null`
  * where it states none, or a value that is no axis. */
 function gridColumns(value: unknown): number | null {
-  const spec = readTracks(value);
+  const spec = readTracks(value, 'columns');
   return spec === null || spec.form === 'unset' ? null : trackCount(spec);
 }
 

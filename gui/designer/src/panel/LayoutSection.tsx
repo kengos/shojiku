@@ -13,7 +13,7 @@
 // CSS jargon. Every edit dispatches named ops from the pure models (AI parity); a
 // multi-key edit is one batch, so one undo reverts it.
 
-import type { Op } from '@shojiku/designer-core';
+import { keyNeeds, type Op, valueNeeds } from '@shojiku/designer-core';
 import type { ReactNode } from 'react';
 import { readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
@@ -22,11 +22,12 @@ import { BTN_SM } from '../ui/chrome';
 import { IconLayoutColumn, IconLayoutGrid, IconLayoutRow, IconPlus } from '../ui/icons';
 import { Segmented } from '../ui/Segmented';
 import { AlignRow } from './AlignRow';
-import { BASIS_CAPABILITY, BasisCheck } from './BasisCheck';
+import { BasisCheck } from './BasisCheck';
 import { boxTargetAt } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
+import { supports } from './engineSupport';
 import { GridSection } from './GridSection';
-import { hasCapability } from './itemPanelProps';
+import { trackSupport } from './gridTracks';
 import { JustifySelect, offersJustify } from './JustifySelect';
 import type { ContainerLayout, LayoutMode } from './layoutModel';
 import { basisOps, modeSwitchOps } from './layoutModeOps';
@@ -43,12 +44,6 @@ import { applyPanelOp } from './model';
 import { RatioRow } from './RatioRow';
 import { StepperField } from './StepperField';
 import { baselineOffered } from './valueChoices';
-
-/** The engine capability that admits `box.type: grid`. */
-export const GRID_CAPABILITY = 'box.grid';
-/** The engine capabilities that admit `fr` and `auto` grid column tracks. */
-export const FR_CAPABILITY = 'grid.fr';
-export const AUTO_CAPABILITY = 'grid.auto';
 
 export interface LayoutSectionProps {
   readonly controller: EditorController;
@@ -73,13 +68,11 @@ function applyBatch(controller: EditorController, ops: Op[] | null) {
  * cannot lay it out or the batch was refused. */
 function ModeSegment({ controller, path, layout, capabilities }: LayoutSectionProps) {
   const { t } = useI18n();
-  const gridSupported = hasCapability(capabilities, GRID_CAPABILITY);
+  const gridSupported = supports(capabilities, valueNeeds('BoxType', 'grid'));
   // A row keeps its look as a grid only through a column-track LIST (`fr`
   // shares and `auto` content widths); an engine without both gets the count.
-  const options = {
-    trackList:
-      hasCapability(capabilities, FR_CAPABILITY) && hasCapability(capabilities, AUTO_CAPABILITY),
-  };
+  const tracks = trackSupport(capabilities);
+  const options = { trackList: tracks.fr && tracks.auto };
   const option = (mode: LayoutMode, label: string, icon: ReactNode) => {
     const ops = modeSwitchOps(controller.read, path, mode, options);
     const unsupported = mode === 'grid' && !gridSupported;
@@ -124,10 +117,7 @@ export function LayoutSection(props: LayoutSectionProps) {
           controller={controller}
           path={path}
           layout={layout}
-          support={{
-            fr: hasCapability(capabilities, FR_CAPABILITY),
-            auto: hasCapability(capabilities, AUTO_CAPABILITY),
-          }}
+          support={trackSupport(capabilities)}
         />
       ) : (
         <StepperField
@@ -164,7 +154,7 @@ export function LayoutSection(props: LayoutSectionProps) {
       ) : null}
       {layout.mode === 'row' &&
       layout.children.length > 0 &&
-      hasCapability(capabilities, BASIS_CAPABILITY) ? (
+      supports(capabilities, keyNeeds('OptBox', 'flexBasis')) ? (
         <BasisCheck
           basis={layout.basis}
           onToggle={(on) => applyBatch(controller, basisOps(controller.read, path, on))}

@@ -21,7 +21,7 @@ import { record } from '../wire/record';
 import { boxTarget, boxTargetAt, removeBoxKeyOp } from './boxTarget';
 import { type ContainerNode, readContainerNode } from './containerNode';
 import { isFlexItem, trackFor } from './flexParticipants';
-import { MAX_GRID_TRACKS } from './gridTracks';
+import { mostTracks } from './gridTracks';
 import { inBasisPopulation, type LayoutMode } from './layoutModel';
 import { directionOp } from './layoutOps';
 
@@ -44,11 +44,17 @@ export interface ModeSwitchOptions {
  * the children past it wrap onto later rows. */
 function columnsOp(path: string, from: ContainerNode, options: ModeSwitchOptions): Op {
   const keys = ['box', 'columns'];
-  const items = from.mode === 'row' ? from.items.filter(isFlexItem).slice(0, MAX_GRID_TRACKS) : [];
+  const items = from.mode === 'row' ? from.items.filter(isFlexItem) : [];
   if (options.trackList && items.length > 0) {
-    return { op: 'putValue', path, keys, value: items.map(trackFor) };
+    const tracks = items.slice(0, mostTracks('columns', 'list')).map(trackFor);
+    return { op: 'putValue', path, keys, value: tracks };
   }
-  return { op: 'setScalar', path, keys, value: Math.max(1, items.length) };
+  return {
+    op: 'setScalar',
+    path,
+    keys,
+    value: Math.min(mostTracks('columns', 'count'), Math.max(1, items.length)),
+  };
 }
 
 function toGrid(path: string, from: ContainerNode, options: ModeSwitchOptions): Op[] {

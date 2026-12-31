@@ -18,7 +18,7 @@ export {
   surfaceInitial,
 } from './catalog/initials';
 export { type ItemKeyFacts, itemKeyFacts } from './catalog/itemKey';
-export { keyBounds, keyLimit, maxCells } from './catalog/limits';
+export { keyBounds, keyLimit, maxCells, shapeBounds } from './catalog/limits';
 export {
   itemStyleKeys,
   itemTakesStyle,
@@ -30,7 +30,7 @@ export {
 export type { StyleSurface } from './catalog/styleSurface';
 export { keyNeeds, styleKeyNeeds, surfaceNeeds, valueNeeds } from './catalog/support';
 export { type CatalogSurface, surfaceFields, surfaceKeys, surfaceShape } from './catalog/surface';
-export { keyUnits } from './catalog/units';
+export { keyUnits, shapeUnits } from './catalog/units';
 export {
   clampTemplateMaxBytes,
   MAX_ALIAS_COUNT,

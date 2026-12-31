@@ -59,6 +59,8 @@ export function GridSteppers({
   };
   const colsPlan = (n: number) => gridColumnsPlan(controller.read, path, n, defaultText);
   const rowsPlan = (n: number) => gridRowsPlan(controller.read, path, n, defaultText);
+  // A click that changes nothing is one past the fewest or the most.
+  const moves = (plan: GridPlan) => plan.ops.length > 0;
 
   return (
     <>
@@ -66,14 +68,14 @@ export function GridSteppers({
         <StepperField
           label={t('panel.layout.columns')}
           value={String(columns)}
-          canStep
+          canStep={(dir) => moves(colsPlan(columns + dir))}
           onCommit={commit(colsPlan)}
           onStep={(dir) => run(colsPlan(columns + dir))}
         />
         <StepperField
           label={t('panel.layout.rows')}
           value={String(rows)}
-          canStep
+          canStep={(dir) => moves(rowsPlan(rows + dir))}
           onCommit={commit(rowsPlan)}
           onStep={(dir) => run(rowsPlan(rows + dir))}
         />

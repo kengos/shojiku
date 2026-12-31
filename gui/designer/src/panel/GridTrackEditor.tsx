@@ -18,17 +18,12 @@ import {
   type TrackAxis,
   type TrackKind,
   type TrackSpec,
+  type TrackSupport,
   trackFormOp,
   trackKindOps,
   trackValueOps,
 } from './gridTracks';
 import { applyPanelOp } from './model';
-
-/** The engine reads `fr` / `auto` tracks (`grid.fr` / `grid.auto`). */
-export interface TrackSupport {
-  readonly fr: boolean;
-  readonly auto: boolean;
-}
 
 function applyBatch(controller: EditorController, ops: Op[] | null) {
   if (ops !== null) {

@@ -1,12 +1,7 @@
 import { Editor } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
-import {
-  gridColumnsPlan,
-  gridRowCount,
-  gridRowsPlan,
-  MAX_GRID_COLS,
-  MAX_GRID_ROWS,
-} from './gridStructure';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
+import { gridColumnsPlan, gridRowCount, gridRowsPlan } from './gridStructure';
 
 const DEFAULT = 'テキスト';
 const GRID = 'sections.body.items[0]';
@@ -74,7 +69,7 @@ describe('gridColumnsPlan', () => {
     expect(editor.read(`${GRID}.box.columns`)).toBe(3);
   });
 
-  it('clamps the target to [1, MAX_GRID_COLS] and no-ops an unchanged count', () => {
+  it('clamps the target to 1..64 and no-ops an unchanged count', () => {
     const editor = Editor.create(gridSource(2, ['a', 'b', 'c', 'd']));
     const read = (p: string) => editor.read(p);
     expect(gridColumnsPlan(read, GRID, 2, DEFAULT).ops).toHaveLength(0);
@@ -85,7 +80,7 @@ describe('gridColumnsPlan', () => {
     expect(
       capped.ops.find((op): op is Extract<typeof op, { op: 'setScalar' }> => op.op === 'setScalar')
         ?.value,
-    ).toBe(MAX_GRID_COLS);
+    ).toBe(64);
   });
 
   it('clamps a non-finite target to 1 (the fail-closed floor)', () => {
@@ -189,13 +184,27 @@ describe('gridRowsPlan', () => {
     expect(texts(editor)).toEqual(['a', 'b', 'c', DEFAULT, DEFAULT, DEFAULT]);
   });
 
-  it('clamps to [1, MAX_GRID_ROWS] and no-ops an unchanged count', () => {
+  it('clamps to 1..64 and no-ops an unchanged count', () => {
     const editor = Editor.create(gridSource(2, ['a', 'b', 'c', 'd']));
     const read = (p: string) => editor.read(p);
     expect(gridRowsPlan(read, GRID, 2, DEFAULT).ops).toHaveLength(0);
     const capped = gridRowsPlan(read, GRID, 999, DEFAULT);
     // A grow to the cap appends (cap - 2) * 2 cells.
-    expect(capped.ops).toHaveLength((MAX_GRID_ROWS - 2) * 2);
+    expect(capped.ops).toHaveLength((64 - 2) * 2);
+  });
+
+  it('adds and removes no row for a count past the most, where the grid has more', () => {
+    const many = Array.from({ length: 66 }, (_, i) => `c${i}`);
+    const editor = Editor.create(gridSource(1, many).replace('columns: 1', 'columns: 1, rows: 64'));
+    const rows = (count: number) => gridRowsPlan((p) => editor.read(p), GRID, count, DEFAULT);
+    expect(rows(67)).toEqual({ ops: [], drops: false });
+    expect(editor.applyAll(rows(65).ops).ok).toBe(true);
+    expect(texts(editor)).toEqual(many.slice(0, 65));
+    // The key stays a count the engine takes.
+    expect(editor.read(`${GRID}.box.rows`)).toBe(64);
+    expect(editor.applyAll(rows(63).ops).ok).toBe(true);
+    expect(texts(editor)).toEqual(many.slice(0, 63));
+    expect(editor.read(`${GRID}.box.rows`)).toBe(63);
   });
 
   it('leaves a ragged last row unfilled when the row count does not change', () => {
@@ -397,5 +406,21 @@ describe('a track-list resize is one undo step', () => {
     expect(editor.read(`${GRID}.box.columns`)).toEqual(['30%', '70%']);
     expect((editor.read(`${GRID}.items`) as unknown[]).length).toBe(2);
     expect(editor.undo()).toBe(false);
+  });
+});
+
+describe('the most columns of a grid', () => {
+  afterEach(restoreCatalog);
+
+  it('is that of the form the columns are written in', () => {
+    releaseCatalog(['TrackSpec', 'oneOf', '0'], 'maximum', 2);
+    releaseCatalog(['TrackSpec', 'oneOf', '1'], 'maxItems', 3);
+    const reached = (columns: string) => {
+      const editor = Editor.create(gridWith(`columns: ${columns}`, TEXT('a')));
+      editor.applyAll(gridColumnsPlan((p) => editor.read(p), GRID, 9, DEFAULT).ops);
+      return editor.read(`${GRID}.box.columns`);
+    };
+    expect(reached('1')).toBe(2);
+    expect(reached('[ 1fr ]')).toHaveLength(3);
   });
 });

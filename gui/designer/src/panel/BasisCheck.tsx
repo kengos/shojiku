@@ -12,9 +12,6 @@ import { useEffect, useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import type { BasisState } from './layoutModel';
 
-/** The engine capability that admits `flexBasis` (older engines reject it). */
-export const BASIS_CAPABILITY = 'box.flexBasis';
-
 export function BasisCheck({
   basis,
   onToggle,

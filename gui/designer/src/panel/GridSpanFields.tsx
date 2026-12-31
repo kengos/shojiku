@@ -4,9 +4,9 @@
 // out (a positioned child or a `line` occupies no cell) and only against an
 // engine that reads spans. The default removes the key; a column
 // span is capped at the grid's column count (the engine clamps past it with
-// `grid_span_clamped`), a row span at the engine's track cap.
+// `grid_span_clamped`), a row span at the most the engine takes.
 
-import type { Op } from '@shojiku/designer-core';
+import { keyBounds, type Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { SECTION_TITLE } from '../ui/chrome';
@@ -14,7 +14,6 @@ import { readRecord } from '../wire/record';
 import { type BoxTarget, boxTargetAt, removeBoxKeyOp, takesBoxKey } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
 import { boxOf, isFlexItem } from './flexParticipants';
-import { MAX_GRID_TRACKS } from './gridTracks';
 import { display } from './itemView';
 import type { ContainerLayout } from './layoutModel';
 import { applyPanelOp } from './model';
@@ -52,7 +51,8 @@ export function spanOp(
   const present = current !== undefined;
   const text = raw.trim();
   const n = text === '' ? defaultSpan(key) : Number(text);
-  if (!Number.isInteger(n) || n < 1) {
+  const { minimum = 1 } = keyBounds('OptBox', key);
+  if (!Number.isInteger(n) || n < minimum) {
     return null;
   }
   const value = Math.min(max, n);
@@ -119,12 +119,13 @@ export function GridSpanSection({
     box,
     SPAN_KEYS.filter((key) => !taken.includes(key)),
   );
-  if (taken.length + untaken.length === 0) {
+  if (taken.length === 0 && untaken.length === 0) {
     return null;
   }
   const field = (key: SpanKey) => {
     const current = own[key];
-    const max = key === 'columnSpan' ? (parent.columns ?? 1) : MAX_GRID_TRACKS;
+    const { maximum = Number.POSITIVE_INFINITY } = keyBounds('OptBox', key);
+    const max = key === 'columnSpan' ? Math.min(parent.columns ?? 1, maximum) : maximum;
     const dispatch = (op: Op | null) => applyPanelOp(controller, op);
     return (
       <StepperField

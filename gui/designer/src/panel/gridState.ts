@@ -45,7 +45,7 @@ export function gridState(read: ReadFn, path: string): GridState | null {
     }
   });
   return {
-    cols: columnCount(readTracks(box.columns)),
+    cols: columnCount(readTracks(box.columns, 'columns')),
     items,
     cells,
     columns: box.columns,

@@ -1,6 +1,7 @@
 // The ranges and counts the key catalog holds a value to, for any shape of the
 // catalog.
 
+import type { CatalogNode } from './defs';
 import type { FieldBounds } from './fieldKinds';
 import { keyNode, shapeNode, statedAt } from './keyNode';
 
@@ -8,7 +9,16 @@ import { keyNode, shapeNode, statedAt } from './keyNode';
  * length): the engine refuses a value outside it, or draws another in its
  * place. An end the catalog does not state is `undefined`. */
 export function keyBounds(shape: string, key: string): FieldBounds {
-  const node = keyNode(shape, key);
+  return boundsOf(keyNode(shape, key));
+}
+
+/** The range of a value of `shape` itself, for a shape that is one value: an entry of
+ * a list (`GridTrack`). */
+export function shapeBounds(shape: string): FieldBounds {
+  return boundsOf(shapeNode(shape));
+}
+
+function boundsOf(node: CatalogNode | undefined): FieldBounds {
   return {
     minimum: statedAt(node, 'minimum'),
     exclusiveMinimum: statedAt(node, 'exclusiveMinimum'),
