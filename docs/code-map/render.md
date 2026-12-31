@@ -100,6 +100,8 @@ f32 transform. Clip groups are depth-capped and fail closed in both.
   the most). Private field, changed only through `set`; a
   `shojiku_core::limit::Table`. `limits/tests.rs` takes every field apart,
   so a field with no row fails, and holds every most to `u32::MAX`.
+  `raised_by` is the end of the text of `TooManyPixels`: the key, or nothing
+  at the most.
 - `canvas.rs` — the buffers the size of a page: `new_canvas` (the page, and
   the layer of a translucent SVG) and `new_mask` (a clip), reserved fallibly
   and handed to `Pixmap::from_vec` / `Mask::from_vec`, so a size that cannot

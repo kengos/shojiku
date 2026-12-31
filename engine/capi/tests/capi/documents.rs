@@ -121,7 +121,7 @@ fn definitions_over_a_default_limit_are_refused_by_validate_and_by_render() {
             "category": "parse",
             "message": format!("failed to parse definitions at `properties.day`: {detail}"),
             "path": "properties.day",
-            "args": { "what": "definitions", "path": "properties.day", "detail": detail },
+            "args": { "what": "definitions", "path": "properties.day", "detail": detail, "max": 256.0, "setting": "maxSchemaDisplayFormats" },
         }] })
     );
 
@@ -134,7 +134,7 @@ fn definitions_over_a_default_limit_are_refused_by_validate_and_by_render() {
         serde_json::json!({
             "step": "render",
             "kind": "parse",
-            "message": format!("definitions is over a limit at `properties.day`: {detail}"),
+            "message": format!("definitions is over a limit at `properties.day`: {detail} (`maxSchemaDisplayFormats`)"),
         })
     );
 }

@@ -9,7 +9,8 @@ use shojiku_diagnostics::ArgValue;
 use std::collections::BTreeMap;
 
 /// Loads the one image `file` of a template and returns the reason in the
-/// refusal, or `None` when it loaded without a diagnostic.
+/// refusal, or `None` when it loaded without a diagnostic. A refusal gives the
+/// value in effect and the key that raises it.
 fn refusal(file: Vec<u8>, key: &str, limit: u64) -> Option<String> {
     let template = template_with_image("        src: image");
     let files = BTreeMap::from([("image".to_string(), file)]);
@@ -23,6 +24,8 @@ fn refusal(file: Vec<u8>, key: &str, limit: u64) -> Option<String> {
     assert_eq!(store.is_empty(), !diags.is_empty(), "{diags:?}");
     let refused = diags.iter().next()?;
     assert_eq!(refused.code, "invalid_image_asset");
+    assert_eq!(refused.args["max"], limit.into());
+    assert_eq!(refused.args["setting"], key.into());
     match &refused.args["detail"] {
         ArgValue::Str(detail) => detail.strip_prefix("asset `image`: ").map(String::from),
         other => panic!("{other:?}"),

@@ -78,29 +78,37 @@ fn assert_read(documents: Documents<'_>, limits: &Limits) {
 }
 
 /// The refusal of a document over a limit: which document, the node that
-/// goes over it, its line and column, and what is said of it.
+/// goes over it, its line and column, what is said of it, and the key that
+/// raises the limit with its value in effect.
 struct Refused<'a> {
     what: &'a str,
     path: Option<&'a str>,
     place: Option<(u32, u32)>,
     detail: &'a str,
+    setting: Option<(&'a str, u32)>,
 }
 
 impl Refused<'_> {
     /// A refusal of a whole document, which has no place.
-    fn whole<'a>(what: &'a str, detail: &'a str) -> Refused<'a> {
+    fn whole<'a>(what: &'a str, detail: &'a str, setting: (&'a str, u32)) -> Refused<'a> {
         Refused {
             what,
             path: None,
             place: None,
             detail,
+            setting: Some(setting),
         }
     }
 
     fn text(&self) -> String {
         let at = self.path.map(|path| format!(" at `{path}`"));
         let at = at.unwrap_or_default();
-        format!("{} is over a limit{at}: {}", self.what, self.detail)
+        let setting = self.setting.map(|(key, _)| format!(" (`{key}`)"));
+        let setting = setting.unwrap_or_default();
+        format!(
+            "{} is over a limit{at}: {}{setting}",
+            self.what, self.detail
+        )
     }
 
     fn diagnostics(&self) -> Value {
@@ -119,6 +127,10 @@ impl Refused<'_> {
         if let Some((line, column)) = self.place {
             diagnostic["args"]["line"] = json!(f64::from(line));
             diagnostic["args"]["column"] = json!(f64::from(column));
+        }
+        if let Some((key, max)) = self.setting {
+            diagnostic["args"]["max"] = json!(f64::from(max));
+            diagnostic["args"]["setting"] = json!(key);
         }
         json!([diagnostic])
     }
@@ -171,7 +183,7 @@ fn a_document_of_exactly_its_size_limit_is_read_and_one_byte_more_is_refused() {
         assert_refused(
             replace(&padded(text, 301)),
             &limits,
-            &Refused::whole(what, detail),
+            &Refused::whole(what, detail, (key, 300)),
         );
     }
 }
@@ -186,6 +198,7 @@ fn a_raised_size_limit_reads_a_document_the_default_refuses() {
             &Refused::whole(
                 what,
                 "the input is 16777217 bytes, over the 16777216-byte input cap",
+                (key, 16_777_216),
             ),
         );
         let raised = limit(key, 16_777_217);
@@ -196,6 +209,7 @@ fn a_raised_size_limit_reads_a_document_the_default_refuses() {
             &Refused::whole(
                 what,
                 "the input is 16777218 bytes, over the 16777217-byte input cap",
+                (key, 16_777_217),
             ),
         );
     }
@@ -222,7 +236,7 @@ fn a_template_read_alone_is_held_to_the_limits() {
     assert_eq!(
         err.to_string(),
         format!(
-            "template is over a limit: the input is {len} bytes, over the {}-byte input cap",
+            "template is over a limit: the input is {len} bytes, over the {}-byte input cap (`maxTemplateBytes`)",
             len - 1
         )
     );
@@ -253,6 +267,7 @@ fn a_document_nested_exactly_as_deep_as_the_limit_is_read() {
             path: Some("code[0][0][0][0][0][0][0][0][0]"),
             place: Some((1, 19)),
             detail: "the document nests deeper than 10 levels",
+            setting: Some(("maxInputDepth", 10)),
         },
     );
 }
@@ -272,6 +287,7 @@ fn a_document_of_exactly_the_node_limit_is_read() {
             place: Some((1, 200)),
             detail: "the document holds more than 100 keys, values, lists and mappings in all, \
                      aliases expanded at line 1, column 200",
+            setting: Some(("maxInputNodes", 100)),
         },
     );
 }
@@ -299,6 +315,27 @@ fn aliases_that_repeat_exactly_the_event_limit_are_read() {
             place: Some((2, 9)),
             detail: "alias replay limit exceeded: total_replayed_events=10 > 9 at line 1, column 15 \
                      (defined at line 1, column 7) (used at line 2, column 9)",
+            setting: Some(("maxInputAliasEvents", 9)),
+        },
+    );
+}
+
+/// Values under an anchor, the start and the end of the list too, are held to twice the event
+/// limit; `max` is the value of the key, not that number.
+#[test]
+fn values_under_an_anchor_are_refused_with_the_value_of_the_key() {
+    let ten = limit("maxInputAliasEvents", 10);
+    assert_read(with_params(&aliased(18, 0)), &ten);
+    assert_refused(
+        with_params(&aliased(19, 0)),
+        &ten,
+        &Refused {
+            what: "params",
+            path: None,
+            place: Some((1, 63)),
+            detail: "the anchors (&name) of the document hold more than 20 values in all; anchor \
+                     less content, or remove the anchors that no alias uses at line 1, column 63",
+            setting: Some(("maxInputAliasEvents", 10)),
         },
     );
 }
@@ -331,12 +368,13 @@ fn assert_schema_limit(key: &str, value: u64, at: &str, over: &str, refused: &Re
     assert_refused(with_definitions(over), &limits, refused);
 }
 
-fn of_definitions<'a>(path: Option<&'a str>, detail: &'a str) -> Refused<'a> {
+fn of_definitions<'a>(path: &'a str, detail: &'a str, setting: (&'a str, u32)) -> Refused<'a> {
     Refused {
         what: "definitions",
-        path,
+        path: Some(path),
         place: None,
         detail,
+        setting: Some(setting),
     }
 }
 
@@ -353,10 +391,10 @@ fn an_enum_of_exactly_the_limit_is_read() {
     ] {
         assert_schema_limit(
             "maxSchemaEnumValues",
-            value as u64,
-            &of(value),
-            &of(value + 1),
-            &of_definitions(Some("properties.n"), detail),
+            u64::from(value),
+            &of(value as usize),
+            &of(value as usize + 1),
+            &of_definitions("properties.n", detail, ("maxSchemaEnumValues", value)),
         );
     }
     // The default is 256.
@@ -379,10 +417,10 @@ fn display_formats_of_exactly_the_limit_are_read() {
     ] {
         assert_schema_limit(
             "maxSchemaDisplayFormats",
-            value as u64,
-            &of(value),
-            &of(value + 1),
-            &of_definitions(Some("properties.n"), detail),
+            u64::from(value),
+            &of(value as usize),
+            &of(value as usize + 1),
+            &of_definitions("properties.n", detail, ("maxSchemaDisplayFormats", value)),
         );
     }
     assert_read(with_definitions(&of(256)), &Limits::default());
@@ -416,10 +454,10 @@ fn definitions_of_exactly_the_field_limit_are_read() {
     ] {
         assert_schema_limit(
             "maxSchemaNodes",
-            value as u64,
-            &of(value),
-            &of(value + 1),
-            &of_definitions(Some(path), detail),
+            u64::from(value),
+            &of(value as usize),
+            &of(value as usize + 1),
+            &of_definitions(path, detail, ("maxSchemaNodes", value)),
         );
     }
     assert_read(with_definitions(&of(4_096)), &Limits::default());
@@ -453,10 +491,10 @@ fn a_key_path_of_exactly_the_limit_is_read() {
     ] {
         assert_schema_limit(
             "maxSchemaKeyPathChars",
-            value as u64,
-            &of(value),
-            &of(value + 1),
-            &of_definitions(Some(path), detail),
+            u64::from(value),
+            &of(value as usize),
+            &of(value as usize + 1),
+            &of_definitions(path, detail, ("maxSchemaKeyPathChars", value)),
         );
     }
     assert_read(with_definitions(&of(1_000)), &Limits::default());
@@ -475,9 +513,28 @@ fn definitions_nested_exactly_as_deep_as_the_limit_are_read() {
         &of(2),
         &of(3),
         &of_definitions(
-            Some("properties.n.items.items.items"),
+            "properties.n.items.items.items",
             "schema nests deeper than 3 levels",
+            ("maxSchemaDepth", 3),
         ),
+    );
+}
+
+#[test]
+fn a_depth_at_its_largest_value_names_no_setting() {
+    let arrays = "type: array, items: { ".repeat(16);
+    let definitions = field(&format!("{arrays}type: string{}", " }".repeat(16)));
+    let path = format!("properties.n{}", ".items".repeat(16));
+    assert_refused(
+        with_definitions(&definitions),
+        &Limits::default(),
+        &Refused {
+            what: "definitions",
+            path: Some(&path),
+            place: None,
+            detail: "schema nests deeper than 16 levels",
+            setting: None,
+        },
     );
 }
 

@@ -75,6 +75,14 @@ describe('Diagnostic', () => {
     expect(String(unlocated)).toBe('m');
   });
 
+  it('prints the setting of its limit at the end', () => {
+    const print = (args: Record<string, unknown>) =>
+      String(new Diagnostic({ path: 'a.b', message: 'm', args }));
+
+    expect(print({ max: 500, setting: 'maxPages' })).toBe('a.b: m (`maxPages`)');
+    expect(print({ max: 500 })).toBe('a.b: m');
+  });
+
   it('carries the engine’s real codes through a real render', async () => {
     const result = await makeClient().generate('broken', {});
 

@@ -17,13 +17,13 @@ fn oversize(name: &str) -> PathBuf {
 }
 
 /// The JSON `validate` prints for `what` over its size limit.
-fn too_large(what: &str, detail: &str) -> Value {
+fn too_large(what: &str, detail: &str, setting: &str) -> Value {
     json!({ "items": [{
         "code": "parse_error",
         "category": "parse",
         "severity": "error",
         "message": format!("failed to parse {what} at ``: {detail}"),
-        "args": { "what": what, "path": "", "detail": detail },
+        "args": { "what": what, "path": "", "detail": detail, "max": 16_777_216.0, "setting": setting },
     }] })
 }
 
@@ -43,20 +43,26 @@ fn validate_prints_a_file_over_the_limit_as_a_diagnostic() {
     let big = oversize("sources-validate");
     let detail = "the input is 16777217 bytes, over the 16777216-byte input cap";
     let (good_arg, big_arg) = (path_arg(good.clone()), path_arg(big.clone()));
-    for (what, args) in [
-        ("template", vec!["--templates", &big_arg]),
+    for (what, setting, args) in [
+        (
+            "template",
+            "maxTemplateBytes",
+            vec!["--templates", &big_arg],
+        ),
         (
             "definitions",
+            "maxDefinitionsBytes",
             vec!["--templates", &good_arg, "--definitions", &big_arg],
         ),
         (
             "params",
+            "maxParamsBytes",
             vec!["--templates", &good_arg, "--params", &big_arg],
         ),
     ] {
         let out = shojiku(&[&["validate"], args.as_slice()].concat());
         assert_eq!(out.status.code(), Some(1), "{what}");
-        assert_eq!(printed(&out), too_large(what, detail));
+        assert_eq!(printed(&out), too_large(what, detail, setting));
     }
     std::fs::remove_file(big).expect("cleanup");
     std::fs::remove_file(good).expect("cleanup");
@@ -72,18 +78,25 @@ fn the_other_commands_fail_with_the_document_its_size_and_the_limit() {
     let (good_arg, params_arg) = (path_arg(good.clone()), path_arg(params.clone()));
     let big_arg = path_arg(big.clone());
     let inspect = ["inspect", "--templates"];
-    for (what, args) in [
-        ("template", vec!["formats", "--templates", &big_arg]),
+    for (what, setting, args) in [
         (
             "template",
+            "maxTemplateBytes",
+            vec!["formats", "--templates", &big_arg],
+        ),
+        (
+            "template",
+            "maxTemplateBytes",
             [&inspect[..], &[&big_arg, "--params", &params_arg]].concat(),
         ),
         (
             "params",
+            "maxParamsBytes",
             [&inspect[..], &[&good_arg, "--params", &big_arg]].concat(),
         ),
         (
             "definitions",
+            "maxDefinitionsBytes",
             [
                 &inspect[..],
                 &[&good_arg, "--params", &params_arg],
@@ -98,7 +111,7 @@ fn the_other_commands_fail_with_the_document_its_size_and_the_limit() {
             String::from_utf8_lossy(&out.stderr),
             format!(
                 "shojiku: {what} is over a limit: \
-                 the input is 16777217 bytes, over the 16777216-byte input cap\n"
+                 the input is 16777217 bytes, over the 16777216-byte input cap (`{setting}`)\n"
             )
         );
     }
@@ -169,5 +182,5 @@ fn a_stream_that_never_ends_is_refused_past_the_limit() {
     std::fs::remove_file(template).expect("cleanup");
     assert_eq!(out.status.code(), Some(1));
     let detail = "the input is over the 16777216-byte input cap";
-    assert_eq!(printed(&out), too_large("params", detail));
+    assert_eq!(printed(&out), too_large("params", detail, "maxParamsBytes"));
 }

@@ -85,6 +85,16 @@ final class DiagnosticTest extends TestCase
         self::assertSame('too small', (string) $without);
     }
 
+    public function testItPrintsTheSettingOfItsLimitAtTheEnd(): void
+    {
+        $item = ['path' => 'a.b', 'message' => 'm', 'args' => ['max' => 500, 'setting' => 'maxPages']];
+        $named = Diagnostic::parse(['items' => [$item]])[0];
+        $fixed = Diagnostic::parse(['items' => [['args' => ['max' => 500]] + $item]])[0];
+
+        self::assertSame('a.b: m (`maxPages`)', (string) $named);
+        self::assertSame('a.b: m', (string) $fixed);
+    }
+
     public function testTheEnginesTypedArgsPassThroughUntranslated(): void
     {
         // `code` and `args` are the engine's frozen contract — a translating

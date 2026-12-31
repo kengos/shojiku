@@ -186,6 +186,13 @@ func TestADiagnosticReadsItsWireAndStops(t *testing.T) {
 	}
 }
 
+func TestADiagnosticPrintsTheSettingOfItsLimitAtTheEnd(t *testing.T) {
+	d := Diagnostic{path: "a.b", message: "m", args: map[string]any{"max": 500.0, "setting": "maxPages"}}
+	if want := "a.b: m (`maxPages`)"; d.String() != want {
+		t.Errorf("String() = %q, want %q", d.String(), want)
+	}
+}
+
 func TestTheVersionConstantTracksTheEngineWorkspace(t *testing.T) {
 	// "In lockstep" made a checked claim rather than an intention. All seven
 	// SDKs move with the engine while everything is pre-1.0.

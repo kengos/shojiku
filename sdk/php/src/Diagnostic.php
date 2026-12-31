@@ -137,10 +137,15 @@ final class Diagnostic
         return $this->severity === 'warning';
     }
 
+    /**
+     * Path and message, then the key of the limit's setting when it has one.
+     */
     public function __toString(): string
     {
         $parts = array_filter([$this->path, $this->message], static fn (?string $p) => $p !== null);
+        $text = implode(': ', $parts);
+        $setting = self::text($this->args, 'setting');
 
-        return implode(': ', $parts);
+        return $setting === null ? $text : "{$text} (`{$setting}`)";
     }
 }

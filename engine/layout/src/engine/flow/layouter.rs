@@ -5,6 +5,7 @@ use std::ops::{Deref, DerefMut};
 
 use crate::boxes::translate_boxes;
 use crate::fit::exceeds;
+use crate::limits::pages_setting;
 use shojiku_diagnostics::{Diagnostic, DiagnosticCode as Code};
 
 use super::super::reports::Reports;
@@ -112,7 +113,11 @@ impl FlowLayouter {
     pub(in crate::engine) fn break_page(&mut self, diags: &mut Reports) -> bool {
         if self.pages.len() >= self.max_pages {
             if !self.truncated {
-                diags.push(Diagnostic::new(Code::PageOverflow).arg("max", self.max_pages));
+                diags.push(
+                    Diagnostic::new(Code::PageOverflow)
+                        .arg("max", self.max_pages)
+                        .with_setting(pages_setting(self.max_pages)),
+                );
                 self.truncated = true;
             }
             return false;

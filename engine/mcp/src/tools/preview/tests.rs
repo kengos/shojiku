@@ -131,5 +131,8 @@ fn a_page_past_64_000_000_pixels_fails_naming_the_default_cap() {
     let result = call_tool("render_preview", args).expect("preview");
     assert_eq!(result["isError"], true);
     let text = content(&result)[0]["text"].as_str().expect("text");
-    assert_eq!(text, "canvas 8000x8001px exceeds the 64000000 pixel cap");
+    assert_eq!(
+        text,
+        "canvas 8000x8001px exceeds the 64000000 pixel cap (`maxPreviewPixels`)"
+    );
 }

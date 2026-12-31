@@ -49,8 +49,9 @@ pub enum RenderPngError {
     /// The page size in pt is not positive/finite.
     #[error("page size {0}x{1}pt is not positive")]
     BadPageSize(f64, f64),
-    /// The scaled canvas would exceed [`PngLimits::max_pixels`].
-    #[error("canvas {width}x{height}px exceeds the {cap} pixel cap")]
+    /// The scaled canvas would exceed [`PngLimits::max_pixels`]. The text ends
+    /// with the setting that raises it, unless it is at the most it can be.
+    #[error("canvas {width}x{height}px exceeds the {cap} pixel cap{}", limits::raised_by(*.cap))]
     TooManyPixels {
         /// Scaled canvas width in px.
         width: u64,

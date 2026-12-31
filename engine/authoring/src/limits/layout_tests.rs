@@ -52,7 +52,7 @@ fn a_document_of_exactly_the_page_limit_passes_and_one_page_more_is_refused() {
             "category": "limits",
             "message": "layout exceeded 2 pages; output truncated",
             "path": "sections.body.items[2]",
-            "args": { "max": 2.0 },
+            "args": { "max": 2.0, "setting": "maxPages" },
         }]),
     );
 }
@@ -68,7 +68,7 @@ fn a_raised_page_limit_passes_a_document_the_default_refuses() {
             "category": "limits",
             "message": "layout exceeded 500 pages; output truncated",
             "path": "sections.body.items[500]",
-            "args": { "max": 500.0 },
+            "args": { "max": 500.0, "setting": "maxPages" },
         }]),
     );
     assert_pages(prepare_pages(501, &max_pages(501)), 501);
@@ -80,7 +80,7 @@ fn a_raised_page_limit_passes_a_document_the_default_refuses() {
             "category": "limits",
             "message": "layout exceeded 501 pages; output truncated",
             "path": "sections.body.items[501]",
-            "args": { "max": 501.0 },
+            "args": { "max": 501.0, "setting": "maxPages" },
         }]),
     );
 }

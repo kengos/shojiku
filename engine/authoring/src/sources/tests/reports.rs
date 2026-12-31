@@ -36,13 +36,14 @@ fn each_kind_of_refused_params_is_one_error() {
     // A path past 200 characters ends in a marker, but not in an argument.
     let deep_arg = format!("{}[0", "[0]".repeat(66));
     let deep_path = format!("{deep_arg}…");
-    for (params, path, shown, line, detail) in [
+    for (params, path, shown, line, detail, setting) in [
         (
             "a: {b",
             None,
             "",
             Some((1.0, 4.0)),
             "unclosed bracket '{' at line 1, column 4",
+            None,
         ),
         (
             big.as_str(),
@@ -50,6 +51,7 @@ fn each_kind_of_refused_params_is_one_error() {
             "",
             None,
             "the input is 16777217 bytes, over the 16777216-byte input cap",
+            Some(("maxParamsBytes", 16_777_216.0)),
         ),
         (
             aliases.as_str(),
@@ -58,6 +60,7 @@ fn each_kind_of_refused_params_is_one_error() {
             Some((2.0, 401.0)),
             "alias replay limit exceeded: total_replayed_events=100001 > 100000 at line 1, \
              column 2411 (defined at line 1, column 7) (used at line 2, column 401)",
+            Some(("maxInputAliasEvents", 100_000.0)),
         ),
         (
             deep.as_str(),
@@ -65,6 +68,7 @@ fn each_kind_of_refused_params_is_one_error() {
             deep_arg.as_str(),
             Some((1.0, 121.0)),
             "the document nests deeper than 120 levels",
+            None,
         ),
         (
             "a: 1\na: 2\n",
@@ -72,12 +76,17 @@ fn each_kind_of_refused_params_is_one_error() {
             ".",
             Some((2.0, 1.0)),
             "the key `a` appears twice in one mapping",
+            None,
         ),
     ] {
         let mut args = json!({ "what": "params", "path": shown, "detail": detail });
         if let Some((line, column)) = line {
             args["line"] = json!(line);
             args["column"] = json!(column);
+        }
+        if let Some((key, max)) = setting {
+            args["max"] = json!(max);
+            args["setting"] = json!(key);
         }
         assert_eq!(
             reported_deep(params),
@@ -177,7 +186,7 @@ fn a_refused_render_says_what_was_over_or_wrong_in_one_line() {
         ),
         (
             big.as_str(),
-            "params is over a limit: the input is 16777217 bytes, over the 16777216-byte input cap",
+            "params is over a limit: the input is 16777217 bytes, over the 16777216-byte input cap (`maxParamsBytes`)",
         ),
         (
             "a: .nan\n",

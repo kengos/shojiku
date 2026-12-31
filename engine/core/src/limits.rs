@@ -10,6 +10,10 @@
 use crate::limit::{self, LimitSpec, Set, Table};
 use docdefs::{MAX_SCHEMA_DEPTH, SchemaLimits, yaml};
 
+mod setting;
+
+pub(crate) use setting::setting;
+
 /// The most a limit that can be raised can be: `u32::MAX`, what a `usize` of
 /// 32 bits holds.
 ///

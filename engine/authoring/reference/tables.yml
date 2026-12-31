@@ -1474,7 +1474,7 @@
     - keys: ["parse_error"]
       cells:
         "Code": "`parse_error`"
-        "Meaning": "a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`; empty for a syntax error and for a limit on the file as a whole) + `detail` (the underlying message) + `line`/`column` when known. A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start."
+        "Meaning": "a structural parse failure, with `args` `what` (which artifact) + `path` (the field path, e.g. `page.size`; empty for a syntax error and for a limit on the file as a whole) + `detail` (the underlying message) + `line`/`column` when known + `setting` and `max` (the key that raises the limit and its value in effect, for a document over a limit a host can raise). A failure inside a template ITEM is located to the item (`sections.body.items[1]`, `…items[0].cell.items[2]`): the item's own inner path is lost to the tagged-enum buffering, so `line`/`column` are omitted there, and `key` names one of the item's own top-level keys when the failure is that key being unknown — confirmed by the item no longer making that complaint without it — and is absent otherwise (a nested key such as `style.fontSizee`, even one spelled like a key of the item; a wrong type; an unknown `type:`). The Designer offers to remove that key. A failure on the BODY itself is still stopped at `sections.body` by the same buffering, and its `line`/`column` point at the body's own start, not the offending key. A name over 1,000 characters is refused with this code too ([template.md](template.md#limitations)); `detail` quotes its start."
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["non_finite_number"]
       cells:
@@ -1823,7 +1823,7 @@
     - keys: ["page_overflow"]
       cells:
         "Code": "`page_overflow`"
-        "Meaning": "layout exceeded 500 pages; output truncated"
+        "Meaning": "the document has more pages than `max` (`maxPages`, 500 unless the host sets it), so no document is returned"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["grid_tracks_clamped"]
       cells:
@@ -2215,7 +2215,7 @@
     - keys: ["invalid_image_asset", "invalid_image_data"]
       cells:
         "Code": "`invalid_image_asset` (error) / `invalid_image_data` (warning)"
-        "Meaning": "undecodable static asset / dynamic data"
+        "Meaning": "undecodable static asset / dynamic data, or an image over `maxImageBytes`, `maxImagePixels` or `maxSvgNodes`; one over a limit also has `max`, the value in effect"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["remote_asset_unsupported"]
       cells:
@@ -2235,7 +2235,7 @@
     - keys: ["cell_image_assets_capped"]
       cells:
         "Code": "`cell_image_assets_capped`"
-        "Meaning": "per-element cell images (table columns + repeat/repeat_flow cells) over the shared caps, 1000 images (loaded, or refused by their decoder) and 1,000,000 elements looked at; `max` is the one reached, and the rest are skipped"
+        "Meaning": "per-element cell images (table columns + repeat/repeat_flow cells) over a shared cap: the images loaded or refused by their decoder (`maxCellImages`, 1000 unless the host sets it) or 1,000,000 elements looked at, which is fixed; `max` is the one reached, and the rest are skipped"
       reason: "the Code cell keeps the page's own spelling; the prose is authored per row because a code's meaning is written for the section it appears in"
     - keys: ["asset_findings_omitted"]
       cells:

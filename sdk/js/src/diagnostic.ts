@@ -47,8 +47,11 @@ export class Diagnostic {
     return this.severity === 'warning';
   }
 
+  /** Path and message, then the key of the limit's setting when it has one. */
   toString(): string {
-    return [this.path, this.message].filter((part) => part !== null).join(': ');
+    const line = [this.path, this.message].filter((part) => part !== null).join(': ');
+    const setting = text(this.args.setting);
+    return setting === null ? line : `${line} (\`${setting}\`)`;
   }
 }
 

@@ -13,24 +13,26 @@ fn pages(count: usize) -> String {
     )
 }
 
-/// The page count and `(code, max)` of each diagnostic.
-fn outcome(out: &LayoutOutput) -> (usize, Vec<(&'static str, Option<f64>)>) {
+/// The page count and `[code, args]` of each diagnostic.
+fn outcome(out: &LayoutOutput) -> (usize, Value) {
     let diags = out.diagnostics.iter();
-    let diags = diags
-        .map(|d| (d.code.as_str(), arg_num(d, "max")))
-        .collect();
+    let diags = diags.map(|d| json!([d.code.as_str(), d.args])).collect();
     (out.document.pages.len(), diags)
+}
+
+/// The report of a document over a limit of `max` pages.
+fn overflow(max: f64) -> Value {
+    json!([["page_overflow", { "max": max, "setting": "maxPages" }]])
 }
 
 #[test]
 fn a_flow_has_as_many_pages_as_the_limit_and_no_more() {
     let run = |count, limit| outcome(&run_limited(&pages(count), json!({}), "maxPages", limit));
-    let overflow = |max| vec![("page_overflow", Some(max))];
-    assert_eq!(run(2, 2), (2, vec![]));
+    assert_eq!(run(2, 2), (2, json!([])));
     assert_eq!(run(3, 2), (2, overflow(2.0)));
-    assert_eq!(run(1, 1), (1, vec![]));
+    assert_eq!(run(1, 1), (1, json!([])));
     assert_eq!(run(2, 1), (1, overflow(1.0)));
-    assert_eq!(run(501, 501), (501, vec![]));
+    assert_eq!(run(501, 501), (501, json!([])));
     assert_eq!(run(502, 501), (501, overflow(501.0)));
 }
 
@@ -47,12 +49,11 @@ fn grid(cells: usize) -> String {
 #[test]
 fn a_char_grid_has_as_many_sheets_as_the_page_limit_and_no_more() {
     let run = |cells, limit| outcome(&run_limited(&grid(cells), json!({}), "maxPages", limit));
-    let overflow = |max| vec![("page_overflow", Some(max))];
-    assert_eq!(run(1, 1), (1, vec![]));
+    assert_eq!(run(1, 1), (1, json!([])));
     assert_eq!(run(2, 1), (1, overflow(1.0)));
-    assert_eq!(run(3, 3), (3, vec![]));
+    assert_eq!(run(3, 3), (3, json!([])));
     assert_eq!(run(4, 3), (3, overflow(3.0)));
-    assert_eq!(run(501, 501), (501, vec![]));
+    assert_eq!(run(501, 501), (501, json!([])));
     assert_eq!(run(502, 501), (501, overflow(501.0)));
 }
 
@@ -64,7 +65,7 @@ fn a_char_grid_whose_sheets_stack_is_whole_within_the_page_limit() {
          text: あいうえおかきくけこさし\n        \
          grid: { charsPerLine: 2, lines: 1, cellSize: 20 }\n";
     let out = run_limited(yaml, json!({}), "maxPages", 1);
-    assert_eq!(outcome(&out), (1, vec![]));
+    assert_eq!(outcome(&out), (1, json!([])));
     let blocks = text_blocks(&out.document.pages[0]);
     assert_eq!(blocks.len(), 6);
     assert_eq!(
@@ -89,11 +90,8 @@ fn a_char_grid_is_drawn_whole_or_the_page_limit_is_reported() {
                 let out = run_limited(&yaml, json!({}), "maxPages", limit as u64);
                 let drawn: String = out.document.pages.iter().map(all_text).collect();
                 let (kept, diags) = match sheets <= limit * per_page {
-                    true => (sheets, vec![]),
-                    false => (
-                        limit * per_page,
-                        vec![("page_overflow", Some(limit as f64))],
-                    ),
+                    true => (sheets, json!([])),
+                    false => (limit * per_page, overflow(limit as f64)),
                 };
                 let case = format!("{limit} pages of {per_page}, {sheets} of {cell}");
                 assert_eq!(drawn.replace('\n', ""), cell.repeat(kept), "{case}");
@@ -158,19 +156,20 @@ fn everything_that_starts_pages_stops_at_the_limit() {
         let run = |limit| {
             let out = run_limited(&yaml, params.clone(), "maxPages", limit);
             let (pages, diags) = outcome(&out);
-            let limits = diags.into_iter().filter(|d| d.0 == "page_overflow");
-            (pages, limits.collect::<Vec<_>>())
+            let diags = diags.as_array().expect("list").iter();
+            let limits = diags.filter(|d| d[0] == "page_overflow");
+            (pages, limits.cloned().collect::<Value>())
         };
-        assert_eq!(run(3), (3, vec![]), "{name}");
-        assert_eq!(run(2), (2, vec![("page_overflow", Some(2.0))]), "{name}");
-        assert_eq!(run(1), (1, vec![("page_overflow", Some(1.0))]), "{name}");
+        assert_eq!(run(3), (3, json!([])), "{name}");
+        assert_eq!(run(2), (2, overflow(2.0)), "{name}");
+        assert_eq!(run(1), (1, overflow(1.0)), "{name}");
     }
 }
 
 #[test]
 fn a_short_grid_lays_out_under_the_largest_page_limit() {
     let out = run_limited(&grid(3), json!({}), "maxPages", 4_294_967_294);
-    assert_eq!(outcome(&out), (3, vec![]));
+    assert_eq!(outcome(&out), (3, json!([])));
 }
 
 /// The lines of a list of `count` entries, laid out in the writing mode

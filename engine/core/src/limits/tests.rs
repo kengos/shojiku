@@ -186,22 +186,26 @@ fn each_document_is_held_to_its_own_size() {
 fn the_functions_without_limits_read_under_the_default() {
     assert_eq!(read(&InputLimits::default()), [None; 3]);
     let over = " ".repeat(16_777_217);
-    for (plain, with) in [
+    for (key, plain, with) in [
         (
+            "maxTemplateBytes",
             parse_template(&over).map(|_| ()),
             parse_template_with(&over, &InputLimits::default()).map(|_| ()),
         ),
         (
+            "maxDefinitionsBytes",
             parse_definitions(&over).map(|_| ()),
             parse_definitions_with(&over, &InputLimits::default()).map(|_| ()),
         ),
         (
+            "maxParamsBytes",
             parse_params(&over).map(|_| ()),
             parse_params_with(&over, &InputLimits::default()).map(|_| ()),
         ),
     ] {
         let plain = plain.expect_err("one byte over").to_string();
-        assert!(plain.ends_with("16777217 bytes, over the 16777216-byte input cap"));
+        let end = format!("16777217 bytes, over the 16777216-byte input cap (`{key}`)");
+        assert!(plain.ends_with(&end), "{plain}");
         assert_eq!(plain, with.expect_err("one byte over").to_string());
     }
 }

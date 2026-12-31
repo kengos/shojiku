@@ -64,9 +64,13 @@ fn assert_drawn(file: &[u8], limits: &Limits) {
 }
 
 /// `file` is refused under `limits` with `reason`: an error when the
-/// template names it, a warning and no image when the params do.
-fn assert_refused(file: &[u8], limits: &Limits, reason: &str) {
+/// template names it, a warning and no image when the params do. The args
+/// give the reason, and `over`: the value in effect as `max`, and as
+/// `setting` the key that raises it.
+fn assert_refused(file: &[u8], limits: &Limits, reason: &str, over: Value) {
     let detail = format!("asset `image`: {reason}");
+    let mut args = over;
+    args["detail"] = json!(detail);
     let refused = in_template(file, limits).expect_err("one over the limit");
     assert_eq!(
         wire(&refused),
@@ -76,7 +80,7 @@ fn assert_refused(file: &[u8], limits: &Limits, reason: &str) {
             "category": "asset",
             "message": detail,
             "path": "sections.body.items[0]",
-            "args": { "detail": detail },
+            "args": args,
         }])
     );
     let skipped = in_params(file, limits).expect("the image is skipped");
@@ -89,7 +93,7 @@ fn assert_refused(file: &[u8], limits: &Limits, reason: &str) {
                 "category": "asset",
                 "message": detail,
                 "path": "sections.body.items[0]",
-                "args": { "detail": detail },
+                "args": args,
             },
             {
                 "severity": "warning",
@@ -119,6 +123,7 @@ fn an_image_of_exactly_the_byte_limit_is_drawn_and_one_byte_more_is_refused() {
         &svg_of(101),
         &hundred,
         "image data is 101 bytes which exceeds the 100 byte cap",
+        json!({ "max": 100.0, "setting": "maxImageBytes" }),
     );
 }
 
@@ -128,6 +133,7 @@ fn a_raised_byte_limit_draws_an_image_the_default_refuses() {
         &svg_of(8_388_609),
         &Limits::default(),
         "image data is 8388609 bytes which exceeds the 8388608 byte cap",
+        json!({ "max": 8_388_608.0, "setting": "maxImageBytes" }),
     );
     let raised = limit("maxImageBytes", 8_388_609);
     assert_drawn(&svg_of(8_388_609), &raised);
@@ -135,6 +141,7 @@ fn a_raised_byte_limit_draws_an_image_the_default_refuses() {
         &svg_of(8_388_610),
         &raised,
         "image data is 8388610 bytes which exceeds the 8388609 byte cap",
+        json!({ "max": 8_388_609.0, "setting": "maxImageBytes" }),
     );
 }
 
@@ -146,6 +153,7 @@ fn a_raster_of_exactly_the_pixel_limit_is_drawn_and_one_pixel_more_is_refused() 
         &png,
         &limit("maxImagePixels", 399),
         "image is 20x20px which exceeds the 399 pixel cap",
+        json!({ "max": 399.0, "setting": "maxImagePixels" }),
     );
 }
 
@@ -157,12 +165,42 @@ fn a_raised_pixel_limit_draws_a_raster_the_default_refuses() {
         &png,
         &Limits::default(),
         "image is 8000x5001px which exceeds the 40000000 pixel cap",
+        json!({ "max": 40_000_000.0, "setting": "maxImagePixels" }),
     );
     assert_drawn(&png, &limit("maxImagePixels", 40_008_000));
     assert_refused(
         &png,
         &limit("maxImagePixels", 40_007_999),
         "image is 8000x5001px which exceeds the 40007999 pixel cap",
+        json!({ "max": 40_007_999.0, "setting": "maxImagePixels" }),
+    );
+}
+
+#[test]
+fn a_limit_at_its_largest_value_names_no_setting() {
+    // 20,000 x 10,000 is 200,000,000 pixels, over the most the limit can be.
+    assert_refused(
+        &png_start(20_000, 10_000, 0),
+        &limit("maxImagePixels", 178_956_970),
+        "image is 20000x10000px which exceeds the 178956970 pixel cap",
+        json!({ "max": 178_956_970.0 }),
+    );
+    // One below it can still be raised, by one.
+    assert_refused(
+        &png_start(20_000, 10_000, 0),
+        &limit("maxImagePixels", 178_956_969),
+        "image is 20000x10000px which exceeds the 178956969 pixel cap",
+        json!({ "max": 178_956_969.0, "setting": "maxImagePixels" }),
+    );
+}
+
+#[test]
+fn an_image_refused_for_another_reason_names_no_setting() {
+    assert_refused(
+        b"plain text",
+        &Limits::default(),
+        "unsupported or malformed image data: unrecognized image format",
+        json!({}),
     );
 }
 
@@ -176,7 +214,12 @@ fn svg_with(elements: usize) -> Vec<u8> {
 fn an_svg_of_exactly_the_element_limit_is_drawn_and_one_more_is_refused() {
     let three = limit("maxSvgNodes", 3);
     assert_drawn(&svg_with(3), &three);
-    assert_refused(&svg_with(4), &three, "invalid svg: more than 3 elements");
+    assert_refused(
+        &svg_with(4),
+        &three,
+        "invalid svg: more than 3 elements",
+        json!({ "max": 3.0, "setting": "maxSvgNodes" }),
+    );
 }
 
 #[test]
@@ -185,6 +228,7 @@ fn a_raised_element_limit_draws_an_svg_the_default_refuses() {
         &svg_with(10_001),
         &Limits::default(),
         "invalid svg: more than 10000 elements",
+        json!({ "max": 10_000.0, "setting": "maxSvgNodes" }),
     );
     let raised = limit("maxSvgNodes", 10_001);
     assert_drawn(&svg_with(10_001), &raised);
@@ -192,6 +236,7 @@ fn a_raised_element_limit_draws_an_svg_the_default_refuses() {
         &svg_with(10_002),
         &raised,
         "invalid svg: more than 10001 elements",
+        json!({ "max": 10_001.0, "setting": "maxSvgNodes" }),
     );
 }
 
@@ -215,7 +260,7 @@ fn an_image_written_in_the_source_is_held_to_the_limits_too() {
             "category": "asset",
             "message": detail,
             "path": "sections.body.items[0]",
-            "args": { "detail": detail },
+            "args": { "detail": detail, "max": 3.0, "setting": "maxSvgNodes" },
         }])
     );
 }
@@ -255,7 +300,7 @@ fn capped(max: f64, skipped: usize) -> Value {
             "category": "limits",
             "message": format!("per-element cell images exceed the {max} cap; the rest are skipped"),
             "path": "sections.body.items[0]",
-            "args": { "max": max },
+            "args": { "max": max, "setting": "maxCellImages" },
         },
         {
             "severity": "warning",

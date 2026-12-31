@@ -70,6 +70,16 @@ impl PngLimits {
     }
 }
 
+/// How the refusal of a page over a limit of `max_pixels` ends: the setting
+/// that raises it, if one can.
+pub(crate) fn raised_by(max_pixels: u64) -> String {
+    limit::setting_suffix(limit::setting(
+        PngLimits::SPECS,
+        "maxPreviewPixels",
+        max_pixels,
+    ))
+}
+
 impl Table for PngLimits {
     fn set(&mut self, key: &str, value: u64) -> Set {
         Self::set(self, key, value)

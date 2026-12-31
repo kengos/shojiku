@@ -76,7 +76,12 @@ public sealed class Diagnostic
         return parsed;
     }
 
-    /// <inheritdoc />
-    public override string ToString() =>
-        Path is null ? Message ?? string.Empty : $"{Path}: {Message}";
+    /// <summary>Path and message, then the key of the limit's setting when it has one.</summary>
+    public override string ToString()
+    {
+        var text = Path is null ? Message ?? string.Empty : $"{Path}: {Message}";
+        return Args.TryGetValue("setting", out var setting) && setting.ValueKind == JsonValueKind.String
+            ? $"{text} (`{setting}`)"
+            : text;
+    }
 }

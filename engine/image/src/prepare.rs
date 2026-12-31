@@ -7,7 +7,8 @@
 //! undecodable bytes, caps) degrade to **warnings** and the item is
 //! skipped, matching how `missing_data` behaves for text.
 
-use crate::limits::ImageLimits;
+use crate::error::ImageError;
+use crate::limits::{self, ImageLimits};
 use crate::policy::AssetPolicy;
 use crate::store::AssetStore;
 use serde_json::Value;
@@ -238,14 +239,20 @@ enum Origin {
 }
 
 impl Origin {
-    fn content_problem(self, message: String, path: &str) -> Diagnostic {
+    /// The refusal of the image at `path` for `err`, which `source` names. One
+    /// over a limit gives the limit too.
+    fn content_problem(self, source: &str, err: &ImageError, path: &str) -> Diagnostic {
         let code = match self {
             Origin::Static => Code::InvalidImageAsset,
             Origin::Dynamic => Code::InvalidImageData,
         };
-        Diagnostic::new(code)
-            .arg("detail", message)
-            .with_path(path.to_string())
+        let diag = Diagnostic::new(code)
+            .arg("detail", format!("{source}: {err}"))
+            .with_path(path.to_string());
+        match limits::over(err) {
+            Some(over) => diag.arg("max", over.max).with_setting(over.setting),
+            None => diag,
+        }
     }
 }
 

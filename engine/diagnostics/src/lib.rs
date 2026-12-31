@@ -129,6 +129,18 @@ impl Diagnostic {
         self
     }
 
+    /// Names the host setting of the limit this diagnostic is about, as the
+    /// arg `setting`; `None`, when the limit is fixed or already at its largest
+    /// value, adds nothing. The message does not say it; the one-line text
+    /// (`Display`) ends with it.
+    #[must_use]
+    pub fn with_setting(self, setting: Option<&'static str>) -> Self {
+        match setting {
+            Some(key) => self.arg("setting", key),
+            None => self,
+        }
+    }
+
     /// Attaches a location path to the diagnostic.
     #[must_use]
     pub fn with_path(mut self, path: impl Into<String>) -> Self {
@@ -157,8 +169,19 @@ impl fmt::Display for Diagnostic {
         if let Some(path) = &self.path {
             write!(f, " (at {path})")?;
         }
-        Ok(())
+        let setting = match self.args.get("setting") {
+            Some(ArgValue::Str(key)) => Some(key.as_str()),
+            _ => None,
+        };
+        f.write_str(&setting_suffix(setting))
     }
+}
+
+/// How a line of text about a limit ends: with the key of the setting that
+/// raises the limit, in parentheses, or with nothing when there is none.
+#[must_use]
+pub fn setting_suffix(setting: Option<&str>) -> String {
+    setting.map_or_else(String::new, |key| format!(" (`{key}`)"))
 }
 
 /// An ordered collection of diagnostics.

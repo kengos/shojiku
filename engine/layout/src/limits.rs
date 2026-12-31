@@ -90,6 +90,11 @@ impl LayoutLimits {
     }
 }
 
+/// The setting that raises a page limit of `max_pages`, if one can.
+pub(crate) fn pages_setting(max_pages: usize) -> Option<&'static str> {
+    limit::setting(LayoutLimits::SPECS, "maxPages", max_pages as u64)
+}
+
 impl Table for LayoutLimits {
     fn set(&mut self, key: &str, value: u64) -> Set {
         Self::set(self, key, value)

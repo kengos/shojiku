@@ -17,6 +17,18 @@ def test_renders_a_diagnostic_without_a_path_as_its_message_alone() -> None:
     assert str(Diagnostic({"message": "no path here"})) == "no path here"
 
 
+def test_renders_a_diagnostic_with_the_setting_of_its_limit_at_the_end() -> None:
+    item = {"path": "a.b", "message": "m", "args": {"max": 500, "setting": "maxPages"}}
+
+    assert str(Diagnostic(item)) == "a.b: m (`maxPages`)"
+    assert str(Diagnostic({**item, "args": {"max": 500}})) == "a.b: m"
+
+
+def test_does_not_render_a_setting_that_is_not_a_string() -> None:
+    assert str(Diagnostic({"message": "m", "args": {"setting": None}})) == "m"
+    assert str(Diagnostic({"message": "m", "args": {"setting": 5}})) == "m"
+
+
 def test_yields_nothing_for_an_absent_diagnostics_payload() -> None:
     assert Diagnostic.parse("") == []
 

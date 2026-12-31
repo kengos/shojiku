@@ -111,11 +111,29 @@ fn every_entry_point_reads_the_limit_of_its_options() {
     assert!(render_raw_page(&doc, fonts, &assets, &at, 0).is_ok());
 }
 
+/// The text of the refusal of a page of 1 by `height` pixels.
+fn refusal(height: f64, options: &PngOptions) -> String {
+    raw_size(&blank(1.0, height), options)
+        .expect_err("over")
+        .to_string()
+}
+
 #[test]
-fn the_error_names_the_cap_in_effect() {
-    let err = raw_size(&blank(100.0, 100.0), &capped(9_999)).expect_err("over");
+fn the_error_names_the_cap_in_effect_and_the_setting_that_raises_it() {
     assert_eq!(
-        err.to_string(),
-        "canvas 100x100px exceeds the 9999 pixel cap"
+        refusal(10_000.0, &capped(9_999)),
+        "canvas 1x10000px exceeds the 9999 pixel cap (`maxPreviewPixels`)"
+    );
+    assert_eq!(
+        refusal(536_870_912.0, &capped(536_870_910)),
+        "canvas 1x536870912px exceeds the 536870910 pixel cap (`maxPreviewPixels`)"
+    );
+}
+
+#[test]
+fn the_error_names_no_setting_at_the_largest_value() {
+    assert_eq!(
+        refusal(536_870_912.0, &capped(536_870_911)),
+        "canvas 1x536870912px exceeds the 536870911 pixel cap"
     );
 }

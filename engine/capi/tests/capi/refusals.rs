@@ -293,7 +293,7 @@ fn a_preview_page_past_64_000_000_pixels_is_a_raster_refusal_naming_the_default_
         serde_json::json!({
             "step": "preview",
             "kind": "raster",
-            "message": "canvas 8000x8001px exceeds the 64000000 pixel cap",
+            "message": "canvas 8000x8001px exceeds the 64000000 pixel cap (`maxPreviewPixels`)",
         })
     );
     free(out);

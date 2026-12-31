@@ -140,10 +140,50 @@ fn preview_refuses_a_page_past_64_000_000_pixels_naming_the_default_cap() {
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(out.status.code(), Some(1), "stderr: {stderr}");
     assert!(
-        stderr.contains("canvas 8000x8001px exceeds the 64000000 pixel cap"),
+        stderr.contains("canvas 8000x8001px exceeds the 64000000 pixel cap (`maxPreviewPixels`)"),
         "stderr: {stderr}"
     );
     assert!(!temp_path("huge-1.png").exists());
+}
+
+#[test]
+fn render_past_500_pages_prints_the_setting_of_the_limit() {
+    let template = temp_path("many-pages.yml");
+    let item = "      - { type: text, text: x, box: { h: 25 } }\n";
+    std::fs::write(
+        &template,
+        format!(
+            "page: {{ margin: 0 }}\nsections:\n  body:\n    type: flow\n    \
+             box: {{ x: 0, y: 0, w: 400, h: 30 }}\n    items:\n{}",
+            item.repeat(501)
+        ),
+    )
+    .expect("write template");
+    let params = temp_path("many-pages-params.json");
+    std::fs::write(&params, "{}").expect("write params");
+    let output = temp_path("many-pages.pdf");
+    let out = shojiku(&[
+        "render",
+        "--templates",
+        &path_arg(template.clone()),
+        "--params",
+        &path_arg(params.clone()),
+        "--font-dir",
+        &path_arg(font_dir()),
+        "--locale-dir",
+        &path_arg(locale_dir()),
+        "--output",
+        &path_arg(output.clone()),
+    ]);
+    std::fs::remove_file(&template).expect("cleanup");
+    std::fs::remove_file(&params).expect("cleanup");
+    assert_eq!(out.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&out.stderr),
+        "shojiku: error[page_overflow] layout exceeded 500 pages; output truncated \
+         (at sections.body.items[500]) (`maxPages`)\n"
+    );
+    assert!(!output.exists());
 }
 
 #[test]

@@ -137,7 +137,7 @@ fn a_key_path_at_the_cap_parses_and_flattens_and_a_longer_one_is_refused() {
     assert_eq!(
         err.to_string(),
         format!(
-            "definitions is over a limit at `properties.{at}…`: a key path is longer than 1000 characters"
+            "definitions is over a limit at `properties.{at}…`: a key path is longer than 1000 characters (`maxSchemaKeyPathChars`)"
         )
     );
 }
@@ -159,6 +159,6 @@ fn a_field_takes_256_display_formats_and_one_more_is_refused() {
     let err = parse_definitions(&listing(257)).expect_err("one over the cap");
     assert_eq!(
         err.to_string(),
-        "definitions is over a limit at `properties.total`: `displayFormats` lists more than 256 formats"
+        "definitions is over a limit at `properties.total`: `displayFormats` lists more than 256 formats (`maxSchemaDisplayFormats`)"
     );
 }

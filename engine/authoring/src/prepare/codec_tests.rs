@@ -477,7 +477,7 @@ fn capped(max: f64) -> Value {
         "category": "limits",
         "message": format!("per-element cell images exceed the {max} cap; the rest are skipped"),
         "path": "sections.body.items[0]",
-        "args": { "max": max },
+        "args": { "max": max, "setting": "maxCellImages" },
     })
 }
 
