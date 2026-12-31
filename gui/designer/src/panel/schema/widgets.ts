@@ -9,7 +9,8 @@ import type { CatalogField, FieldSpec } from '@shojiku/designer-core';
 import { COMPOSITES } from './composites';
 import { FONT } from './fontControl';
 import { MEASURE, PERCENT } from './numericControls';
-import { BOOLEAN, COLOR, DATA_KEY, ENUM, FORMAT, TEXT } from './scalarControls';
+import { DATA_KEY, FORMAT } from './pickerControls';
+import { BOOLEAN, COLOR, ENUM, TEXT } from './scalarControls';
 import type { RefOptions, Widget } from './widgetTypes';
 
 /** The control for a name defined elsewhere: a font's own, the picker of its kind

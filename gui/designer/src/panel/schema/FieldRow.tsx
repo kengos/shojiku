@@ -16,10 +16,10 @@ import { fieldChange } from './fieldChange';
 import type { FieldEdit } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import { wideRow } from './keyPlaces';
-import { valueWords } from './keyWords';
 import { NoEffectRow } from './NoEffectRow';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
+import { valueWords } from './valueWords';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
 
 /** One field as drawn: its control, or `undefined` for the read-only row. */

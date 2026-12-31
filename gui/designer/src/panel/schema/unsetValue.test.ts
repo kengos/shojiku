@@ -9,7 +9,8 @@ import type { CascadeContext } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { COMPOSITES } from './composites';
 import { MEASURE, PERCENT } from './numericControls';
-import { BOOLEAN, COLOR, DATA_KEY, ENUM, FORMAT, TEXT } from './scalarControls';
+import { DATA_KEY, FORMAT } from './pickerControls';
+import { BOOLEAN, COLOR, ENUM, TEXT } from './scalarControls';
 import { type UnsetValue, unsetValue } from './unsetValue';
 import type { ItemValues, Widget } from './widgetTypes';
 

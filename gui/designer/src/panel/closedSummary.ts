@@ -5,8 +5,8 @@
 
 import { type Placed, unshownKey } from './schema/FieldRow';
 import type { KeyRowList } from './schema/keyRowList';
-import { settingWord } from './schema/keyWords';
 import { setRows } from './schema/SchemaFields';
+import { settingWord } from './schema/valueWords';
 import type { SummaryPart } from './summaryPart';
 import { joinParts, type SummaryI18n } from './tableContentSummaries';
 
