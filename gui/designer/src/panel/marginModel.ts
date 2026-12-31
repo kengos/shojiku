@@ -10,10 +10,12 @@
 // `[t,r,b,l]` array the engine refuses since 0.4.0 included) shows the uniform
 // default, and the first edit replaces it.
 
-import type { Op } from '@shojiku/designer-core';
+import { keyBounds, keyUnits, type Op } from '@shojiku/designer-core';
 import { record } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { stepNumeral } from './model';
+import { boundedStart } from './schema/boundedStep';
+import { lengthEntry } from './schema/entries';
 
 export type MarginMode = 'uniform' | 'perSide';
 export type MarginSide = 'top' | 'right' | 'bottom' | 'left';
@@ -31,8 +33,6 @@ const MAX_MARGIN_CHARS = 12;
 
 /** A bare non-negative decimal — a pt margin written as a plain number. */
 const BARE_NUMERAL = /^\d+(?:\.\d+)?$/;
-/** A non-negative decimal with a length unit or `%` — written verbatim. */
-const UNIT_VALUE = /^\d+(?:\.\d+)?(?:mm|cm|in|pt|%)$/;
 
 type Sides = Record<MarginSide, string>;
 
@@ -113,18 +113,21 @@ function uniformSeed(sides: Sides): string {
   return BARE_NUMERAL.test(sides.top) ? sides.top : defaultMargin();
 }
 
-/** Coerce a side input to its wire scalar: a bare numeral → a pt number, a
- * unit/`%` value → the string verbatim, anything else (empty, over-long,
- * negative, garbage) → null (nothing dispatched). */
-function sideScalar(text: string): number | string | null {
-  const trimmed = text.trim();
-  if (trimmed.length === 0 || trimmed.length > MAX_MARGIN_CHARS) {
-    return null;
-  }
-  if (BARE_NUMERAL.test(trimmed)) {
-    return Number(trimmed);
-  }
-  return UNIT_VALUE.test(trimmed) ? trimmed : null;
+/** Coerce a side input to its wire scalar: a bare numeral → a pt number, a value in
+ * one of the units the engine takes → the string verbatim, anything else (empty,
+ * over-long, outside the range of the side, garbage) → null (nothing dispatched). */
+function sideScalar(side: MarginSide, text: string): number | string | null {
+  return text.trim().length > MAX_MARGIN_CHARS
+    ? null
+    : (lengthEntry(text, keyBounds('PageMargin', side), keyUnits('PageMargin', side)) ?? null);
+}
+
+/** The value of a side the edit is not of, where the sides are written from the one
+ * number for all: that number, one past the upper end included, since the rebuild is
+ * no edit of it, and the least margin for one below it. */
+function carriedSide(view: MarginView): number {
+  const { minimum = 0 } = keyBounds('PageSpec', 'margin');
+  return Math.max(Number(view.uniform), minimum);
 }
 
 function setSide(side: MarginSide, value: number | string): Op {
@@ -132,19 +135,15 @@ function setSide(side: MarginSide, value: number | string): Op {
 }
 
 /** The op for the uniform all-sides input commit: a bare pt number replacing
- * the `margin` node, or null when the value is not a non-negative numeral (the
+ * the `margin` node, or null when the value is not a numeral in the range of the key (the
  * all-sides form is a bare number only — a unit there is an engine parse error). */
 export function uniformMarginOp(text: string): Op[] | null {
-  const trimmed = text.trim();
-  if (!BARE_NUMERAL.test(trimmed)) {
-    return null;
-  }
-  return [{ op: 'setScalar', keys: ['page', 'margin'], value: Number(trimmed) }];
+  const value = lengthEntry(text, keyBounds('PageSpec', 'margin'), []) ?? null;
+  return value === null ? null : [{ op: 'setScalar', keys: ['page', 'margin'], value }];
 }
 
-/** Whether the ▲▼ can move the uniform margin: the same bare-numeral test the
- * typed commit passes through, so the buttons are offered exactly where typing
- * the shown value would be accepted. */
+/** Whether the ▲▼ can move the uniform margin: a bare numeral, one past the upper end
+ * included, which ▼ brings back. */
 export function canStepUniformMargin(text: string): boolean {
   return BARE_NUMERAL.test(text.trim());
 }
@@ -167,11 +166,13 @@ export function stepUniformMarginOp(text: string, dir: number): Op[] | null {
   if (!canStepUniformMargin(text)) {
     return null;
   }
-  const next = stepNumeral(text, dir);
+  const bounds = keyBounds('PageSpec', 'margin');
+  const next = stepNumeral(boundedStart(text, bounds), dir);
   if (next === null) {
     return null;
   }
-  const clamped = Number(next) < 0 ? '0' : next;
+  const { minimum = 0 } = bounds;
+  const clamped = String(Math.max(Number(next), minimum));
   return clamped === text.trim() ? null : uniformMarginOp(clamped);
 }
 
@@ -184,7 +185,7 @@ export function enterPerSideOps(view: MarginView): Op[] {
     ops.push({ op: 'removeKey', keys: ['page', 'margin'] });
   }
   for (const side of MARGIN_SIDES) {
-    ops.push(setSide(side, sideScalar(view.sides[side]) ?? 0));
+    ops.push(setSide(side, carriedSide(view)));
   }
   return ops;
 }
@@ -200,7 +201,7 @@ export function enterUniformOps(view: MarginView): Op[] {
  * margin yet) the full map is rebuilt with this edit applied. null on an
  * invalid value. */
 export function perSideOp(view: MarginView, side: MarginSide, text: string): Op[] | null {
-  const scalar = sideScalar(text);
+  const scalar = sideScalar(side, text);
   if (scalar === null) {
     return null;
   }
@@ -212,7 +213,7 @@ export function perSideOp(view: MarginView, side: MarginSide, text: string): Op[
     ops.push({ op: 'removeKey', keys: ['page', 'margin'] });
   }
   for (const s of MARGIN_SIDES) {
-    ops.push(setSide(s, s === side ? scalar : (sideScalar(view.sides[s]) ?? 0)));
+    ops.push(setSide(s, s === side ? scalar : carriedSide(view)));
   }
   return ops;
 }

@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EditorController } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import { unitHintsFor } from '../testkit/unitHint';
 import { MarginEditor } from './MarginEditor';
 
@@ -252,5 +253,75 @@ describe('MarginEditor uniform steppers', () => {
     expect((down() as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(down());
     expect(controller.applyAll).not.toHaveBeenCalled();
+  });
+});
+
+describe('MarginEditor and the key catalog', () => {
+  afterEach(restoreCatalog);
+
+  it('refuses a margin past the end of the range, all sides and one side', () => {
+    const uniform = makeController({ margin: 25 });
+    const { unmount } = draw(<MarginEditor controller={uniform} />);
+    const all = screen.getByLabelText('All sides') as HTMLInputElement;
+    fireEvent.blur(all, { target: { value: '1000001' } });
+    expect(uniform.applyAll).not.toHaveBeenCalled();
+    fireEvent.blur(screen.getByLabelText('All sides'), { target: { value: '1000000' } });
+    expect(uniform.applyAll).toHaveBeenCalledWith([
+      { op: 'setScalar', keys: ['page', 'margin'], value: 1000000 },
+    ]);
+    unmount();
+    const sides = makeController(perSideMap);
+    draw(<MarginEditor controller={sides} />);
+    fireEvent.blur(screen.getByLabelText('Top'), { target: { value: '1000001' } });
+    expect(sides.applyAll).not.toHaveBeenCalled();
+  });
+
+  it('follows a release that changes the range of the margin and of one side', () => {
+    releaseCatalog(['InsetSpec'], 'maximum', 30);
+    releaseCatalog(['InsetSpec', 'oneOf', '1', 'properties', 'left'], 'maximum', 40);
+    const uniform = makeController({ margin: 30 });
+    const { unmount } = draw(<MarginEditor controller={uniform} />);
+    fireEvent.click(screen.getByLabelText('Increase All sides'));
+    fireEvent.blur(screen.getByLabelText('All sides'), { target: { value: '31' } });
+    expect(uniform.applyAll).not.toHaveBeenCalled();
+    unmount();
+    const sides = makeController(perSideMap);
+    draw(<MarginEditor controller={sides} />);
+    fireEvent.blur(screen.getByLabelText('Left'), { target: { value: '41' } });
+    expect(sides.applyAll).not.toHaveBeenCalled();
+    fireEvent.blur(screen.getByLabelText('Right'), { target: { value: '41' } });
+    expect(sides.applyAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes a side in every unit the engine reads one in', () => {
+    const controller = makeController(perSideMap);
+    draw(<MarginEditor controller={controller} />);
+    fireEvent.blur(screen.getByLabelText('Top'), { target: { value: '2em' } });
+    expect(controller.applyAll).toHaveBeenCalledWith([
+      { op: 'setScalar', keys: ['page', 'margin', 'top'], value: '2em' },
+    ]);
+  });
+
+  it('brings a margin past the end back into the range with one step down', () => {
+    const controller = makeController({ margin: 2000000 });
+    draw(<MarginEditor controller={controller} />);
+    fireEvent.click(screen.getByLabelText('Decrease All sides'));
+    expect(controller.applyAll).toHaveBeenCalledWith([
+      { op: 'setScalar', keys: ['page', 'margin'], value: 999999 },
+    ]);
+  });
+
+  it('keeps a margin past the end as each side when the mode changes', () => {
+    const controller = makeController({ margin: 2000000 });
+    draw(<MarginEditor controller={controller} />);
+    fireEvent.change(screen.getByLabelText('Margin'), { target: { value: 'perSide' } });
+    expect(controller.applyAll).toHaveBeenCalledWith([
+      { op: 'removeKey', keys: ['page', 'margin'] },
+      ...['top', 'right', 'bottom', 'left'].map((side) => ({
+        op: 'setScalar',
+        keys: ['page', 'margin', side],
+        value: 2000000,
+      })),
+    ]);
   });
 });
