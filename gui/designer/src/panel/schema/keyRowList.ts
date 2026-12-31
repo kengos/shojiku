@@ -14,7 +14,7 @@ import type { Translate } from '../styleLabels';
 import { COMPOSITES } from './composites';
 import { type FieldValues, partValues } from './fieldEdit';
 import { type OfferedField, offeredFields } from './fieldOffer';
-import { ownEditorKeys, sectionKeys, wideRow } from './keyPlaces';
+import { ownEditorKeys, sectionKeys } from './keyPlaces';
 import { emptyWord, helpOf } from './keyWords';
 import type { SchemaContext } from './widgetTypes';
 
@@ -78,7 +78,6 @@ export function keyRowList(
       unset: 'initial',
       capabilities,
       help: (key) => helpOf(t, shape, key),
-      wide: (key) => wideRow(shape, key),
       emptyWord: (key) => emptyWord(t, shape, key),
     },
   };

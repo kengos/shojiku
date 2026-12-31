@@ -2557,7 +2557,7 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   whatever its kind, for long choices (a QR code's `errorCorrection`, a table's
   `emptyBehavior`, a grid's `breakBefore`, manuscript paper's `writingMode`,
   `kinsoku` and `markup`) or a long label (the cards' `gap`),
-  handed on as the context's `wide`.
+  which `FieldRow` asks.
 - `schema/keyRowList.ts` (pure) — which rows one object that is no style has:
   `keyRowList(t, read, capabilities, choice)` → the `fields`, `values` and
   `context` `SchemaFields` draws, or `undefined` where the object is written as
