@@ -94,8 +94,9 @@ platform binaries.
   same limits for a caller of `parse_template_with`,
   `parse_definitions_with`, `parse_params_with`, `layout`, `prepare_assets` and `render_png`. A
   largest value is a range, not a promise that a document of that size fits in
-  memory: the host that raises a limit answers for the memory. No request key or
-  SDK option sets it yet; the CLI and the MCP server have flags (next entries).
+  memory: the host that raises a limit answers for the memory. No SDK option
+  sets it yet; the CLI and the MCP server have flags, and the C ABI has an
+  argument (next entries).
 - **CLI: a flag for each limit.** `validate`, `formats`, `inspect`, `render` and
   `preview` take `--max-pages=1000` and a flag like it for every key of the
   table above, and `--limit KEY=VALUE` (repeatable), which names the key itself:
@@ -129,6 +130,19 @@ platform binaries.
   the inline arguments in `tools/list` have the values in effect of the two.
   - Rust: `Limits::values` gives each limit with its value in effect, and
     `limits::rows` and `limits::values` do the same for a table of a host's own.
+- **C ABI: limits for each call, apart from the request.**
+  `shojiku_validate_with`, `shojiku_render_with` and `shojiku_preview_with`
+  take a JSON object of options, `{"limits": {"maxPages": 1000}}`, before the
+  request: every key of the table above, and `maxRequestBytes`, the most bytes
+  of the request, which was fixed at 4 MiB before (still the default; at most
+  4,294,967,295). A null pointer means no options. Wrong limits are
+  `SHOJIKU_ERR_INVALID_REQUEST` with the kind `invalid_limit`, the mistakes
+  together in one message of at most 400 characters, and the request is not
+  read. A `limits` key inside the request is
+  refused, as before. The other functions and `shojiku_abi_version` are as
+  before (capability `capi.limits`).
+  - Node.js addon: `renderWith(options, request)` does the same for a render.
+    The `shojiku` package does not use it yet.
 - **A diagnostic about a limit says which setting raises it.** `page_overflow`,
   `cell_image_assets_capped`, the `parse_error` of a document over a limit,
   and the `invalid_image_asset` or `invalid_image_data` of an image over one
@@ -143,7 +157,7 @@ platform binaries.
 - **`capabilities` lists the limits a host can set.** Its JSON has a new
   `limits`: for each, the `key`, the `default`, the largest value (`most`), a
   `description` and the `hosts` that accept it (`cli`, `mcp`, `capi` or
-  `wasm`; so far `cli` and `mcp`) (capability `capabilities.limits`).
+  `wasm`; so far `cli`, `mcp` and `capi`) (capability `capabilities.limits`).
   It is the same from the CLI, the MCP tool, the C ABI, Node.js and the
   browser. The `engine` block of `inspect` does not have it.
 - **Rust: `shojiku_authoring::capabilities` is what `run_capabilities` writes
@@ -314,6 +328,8 @@ platform binaries.
   cap`), and the error for an inline source ends with `` (`maxInlineBytes`) ``.
   The codes are as before. The number is the one in effect, and at its largest
   value the setting is not named.
+- **C ABI: the error for a request that is too large names the setting.** It ends
+  with `` (`maxRequestBytes`) ``. The status and the kind are as before.
 - **The CLI and the MCP server read a template, definitions or params file
   only up to its size limit (16 MiB).** A larger file is refused by the size
   the file system records, without being read, with the text the CLI gave before. A

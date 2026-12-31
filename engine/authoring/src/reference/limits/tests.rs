@@ -19,20 +19,20 @@ fn the_table_has_a_row_for_each_limit_between_its_markers() {
             "<!-- rf:table:start limits#settable (a note) -->",
             "| Key | Default | Largest value | Hosts | What it limits |",
             "| --- | --- | --- | --- | --- |",
-            "| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp` | The largest template, \
-             in bytes. Its text with aliases expanded may be as many bytes. |",
+            "| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi` | The largest \
+             template, in bytes. Its text with aliases expanded may be as many bytes. |",
         ]
     );
     assert_eq!(
         lines[lines.len() - 3..],
         [
-            "| `maxLineBytes` | 1,048,576 | 4,294,967,295 | `mcp` | The most bytes one request \
-             may have, as the line of JSON that carries it. |",
+            "| `maxRequestBytes` | 4,194,304 | 4,294,967,295 | `capi` | The most bytes one request \
+             may have, as the JSON that carries the sources. |",
             CLOSE,
             "After.",
         ]
     );
-    assert_eq!(lines.len(), 6 + 20);
+    assert_eq!(lines.len(), 6 + 21);
 }
 
 /// A `|` in a description would be a column of its own.

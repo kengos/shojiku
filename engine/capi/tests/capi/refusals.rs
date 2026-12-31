@@ -241,7 +241,8 @@ fn an_argument_over_its_cap_is_refused_before_a_byte_is_read() {
     assert_eq!(status, SHOJIKU_ERR_TOO_LARGE);
     let error = error_of(out);
     assert!(
-        error.contains("too_large") && error.contains("pdf"),
+        error.contains("too_large")
+            && error.contains("`pdf` is 67108865 bytes, over the 67108864-byte cap"),
         "{error}"
     );
     free(out);

@@ -26,6 +26,17 @@ const DOCUMENT_ENTRIES: [(&str, DocumentEntry); 3] = [
     ("preview", shojiku_preview),
 ];
 
+/// The same shape with `options` before the request.
+type WithEntry =
+    unsafe extern "C" fn(*const u8, usize, *const u8, usize, *mut *mut ShojikuResult) -> i32;
+
+/// Every entry point that takes `options`.
+const WITH_ENTRIES: [(&str, WithEntry); 3] = [
+    ("validate", shojiku_validate_with),
+    ("render", shojiku_render_with),
+    ("preview", shojiku_preview_with),
+];
+
 /// Calls an entry point and returns the status plus the handle's error JSON,
 /// freeing the handle before returning.
 fn call(entry: DocumentEntry, request: *const u8, len: usize) -> (i32, String) {
@@ -166,6 +177,33 @@ fn every_entry_point_refuses_a_request_the_schema_rejects() {
 }
 
 #[test]
+fn every_entry_point_reads_its_options_before_its_request() {
+    // Each is refused, so no document is needed: the options by their text,
+    // and then the request by the limit they set.
+    for (options, status, kind) in [
+        (r#"{"limits":{"maxPages":0}}"#, 3, "invalid_limit"),
+        (r#"{"limits":[]}"#, 3, "invalid_request"),
+        ("[]", 3, "invalid_request"),
+        (r#"{"limits":{"maxRequestBytes":1}}"#, 4, "too_large"),
+        (r#"{"limits":{"maxRequestBytes":2}}"#, 3, "invalid_request"),
+        ("{}", 3, "invalid_request"),
+    ] {
+        for (name, entry) in WITH_ENTRIES {
+            let mut out: *mut ShojikuResult = std::ptr::null_mut();
+            // SAFETY: two live buffers and a local out-slot.
+            let got =
+                unsafe { entry(options.as_ptr(), options.len(), b"{}".as_ptr(), 2, &mut out) };
+            assert_eq!(got, status, "{name} with {options}");
+            // SAFETY: the handle this call produced, read then freed once.
+            let error = unsafe { &*out }.error_for_test().to_string();
+            assert!(error.contains(kind), "{name} with {options}: {error}");
+            // SAFETY: freed exactly once.
+            unsafe { shojiku_result_free(out) };
+        }
+    }
+}
+
+#[test]
 fn signing_refuses_each_required_null_and_accepts_an_absent_passphrase() {
     let pdf = b"%PDF-1.7";
     let key = b"-----BEGIN PRIVATE KEY-----";
@@ -214,7 +252,11 @@ fn a_panic_inside_an_operation_becomes_a_status_not_an_unwind() {
         panic!("deliberate panic inside an operation");
     }
     let request = br#"{"template":"version: 1"}"#;
-    let work = Work::document((request.as_ptr(), request.len()), panicking);
+    let work = Work::document(
+        (std::ptr::null(), 0),
+        (request.as_ptr(), request.len()),
+        panicking,
+    );
     let mut out: *mut ShojikuResult = std::ptr::null_mut();
     // SAFETY: a live request buffer and a local out-slot.
     let status = unsafe { deliver(&mut out, work) };

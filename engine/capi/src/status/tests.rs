@@ -12,11 +12,15 @@ fn one_error() -> Diagnostics {
 
 #[test]
 fn caller_mistakes_report_their_own_status() {
-    let cases: [(Failure, i32); 6] = [
+    let cases: [(Failure, i32); 7] = [
         (Failure::NullArg("out"), SHOJIKU_ERR_NULL_ARG),
         (Failure::InvalidUtf8("request"), SHOJIKU_ERR_INVALID_UTF8),
         (
             Failure::InvalidRequest("bad".into()),
+            SHOJIKU_ERR_INVALID_REQUEST,
+        ),
+        (
+            Failure::InvalidLimit("bad".into()),
             SHOJIKU_ERR_INVALID_REQUEST,
         ),
         (

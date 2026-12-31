@@ -12,6 +12,10 @@
 use crate::limits::Cap;
 use crate::status::Failure;
 
+/// Longest accepted `options` of a call. It holds a value for each limit, so
+/// this leaves room for every one many times over, and it is not a limit a
+/// caller sets: it is read before any is.
+pub(crate) const MAX_OPTIONS_BYTES: Cap = Cap::fixed(64 * 1024);
 /// Longest accepted PDF to sign. Comfortably past anything this engine
 /// renders, and still a bound.
 pub(crate) const MAX_PDF_BYTES: Cap = Cap::fixed(64 * 1024 * 1024);
@@ -38,7 +42,8 @@ pub(crate) const MAX_ALGORITHM_BYTES: Cap = Cap::fixed(64);
 /// an empty slice.
 ///
 /// The cap is checked before the bytes are looked at, so a hostile length
-/// cannot drive work ahead of its own rejection.
+/// cannot drive work ahead of its own rejection. It is never more than a slice
+/// can hold ([`within_a_slice`]).
 ///
 /// # Safety
 ///
@@ -53,16 +58,28 @@ pub(crate) unsafe fn bytes<'a>(
     if ptr.is_null() {
         return Err(Failure::NullArg(what));
     }
+    let cap = within_a_slice(cap);
     if len > cap.max {
         return Err(Failure::TooLarge { what, len, cap });
     }
     if len == 0 {
         return Ok(&[]);
     }
-    // SAFETY: `ptr` is non-null and `len` is non-zero (both checked just
-    // above); the caller's contract, restated in the header, covers validity
-    // and immutability of that range for this call.
+    // SAFETY: `ptr` is non-null, `len` is non-zero and at most `isize::MAX`
+    // (all checked just above); the caller's contract, restated in the header,
+    // covers validity and immutability of that range for this call.
     Ok(unsafe { std::slice::from_raw_parts(ptr, len) })
+}
+
+/// `cap`, or `isize::MAX` bytes when it is higher: a slice may not be longer.
+/// Only a cap a caller raised can be, and only on a 32-bit target. No setting
+/// raises this one, so it names none.
+fn within_a_slice(cap: Cap) -> Cap {
+    const MOST: usize = isize::MAX as usize;
+    if cap.max > MOST {
+        return Cap::fixed(MOST);
+    }
+    cap
 }
 
 /// Borrows an OPTIONAL `(pointer, length)` argument: a null pointer means the

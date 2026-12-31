@@ -21,6 +21,7 @@ fn every_failure_renders_the_same_three_keys() {
         Failure::NullArg("out"),
         Failure::InvalidUtf8("request"),
         Failure::InvalidRequest("unknown field `templat`".into()),
+        Failure::InvalidLimit("unknown limit `maxPagez`".into()),
         Failure::TooLarge {
             what: "pdf",
             len: 9,
@@ -34,7 +35,7 @@ fn every_failure_renders_the_same_three_keys() {
             diagnostics: "{}".into(),
         },
     ];
-    assert_eq!(failures.len(), 8, "every Failure variant is covered here");
+    assert_eq!(failures.len(), 9, "every Failure variant is covered here");
     for failure in &failures {
         let (step, kind, message) = parts_of(failure);
         assert!(!step.is_empty(), "step must name a lifecycle stage");

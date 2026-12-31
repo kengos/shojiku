@@ -63,18 +63,19 @@ pub struct LimitEntry {
     /// One sentence: what the limit bounds.
     pub description: &'static str,
     /// The hosts that accept the key: `cli`, `mcp`, `capi` or `wasm`. So far
-    /// `cli` and `mcp` do. The Ruby, Python, .NET, Java and JS SDKs use `capi`,
-    /// the PHP and Go SDKs `cli`. A reader ignores a word it does not know.
+    /// `cli`, `mcp` and `capi` do. The Ruby, Python, .NET, Java and JS SDKs use
+    /// `capi`, the PHP and Go SDKs `cli`. A reader ignores a word it does not
+    /// know.
     pub hosts: &'static [&'static str],
 }
 
 /// The hosts that take the engine's limits from their caller.
-const ENGINE_HOSTS: &[&str] = &["cli", "mcp"];
+const ENGINE_HOSTS: &[&str] = &["cli", "mcp", "capi"];
 
 /// The limits one host has of its own, on what is sent to it. `capabilities`
 /// is the same answer on every host, so they are listed here; the table a value
 /// is checked against is the host's, and a test there holds the two equal.
-const OF_ONE_HOST: [LimitEntry; 2] = [
+const OF_ONE_HOST: [LimitEntry; 3] = [
     LimitEntry {
         key: "maxInlineBytes",
         default: 524_288,
@@ -89,6 +90,13 @@ const OF_ONE_HOST: [LimitEntry; 2] = [
         most: 4_294_967_295,
         description: "The most bytes one request may have, as the line of JSON that carries it.",
         hosts: &["mcp"],
+    },
+    LimitEntry {
+        key: "maxRequestBytes",
+        default: 4_194_304,
+        most: 4_294_967_295,
+        description: "The most bytes one request may have, as the JSON that carries the sources.",
+        hosts: &["capi"],
     },
 ];
 

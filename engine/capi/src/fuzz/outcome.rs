@@ -6,8 +6,8 @@ use crate::result::{
     ShojikuResult, shojiku_result_diagnostics_json, shojiku_result_error_json, shojiku_result_free,
     shojiku_result_success,
 };
-use crate::shojiku_validate;
 use crate::status::SHOJIKU_OK;
+use crate::{shojiku_validate, shojiku_validate_with};
 use serde_json::Value;
 use shojiku_diagnostics::{MAX_MESSAGE, sanitize};
 
@@ -50,13 +50,30 @@ pub(super) fn error_field(outcome: &Outcome, field: &str) -> String {
     error[field].as_str().unwrap_or_default().to_string()
 }
 
-/// Calls `shojiku_validate` with `data` and reads the result back through
-/// the accessors an SDK uses, then frees it.
+/// Calls `shojiku_validate` with `data`.
 pub(super) fn call(data: &[u8]) -> Outcome {
     let mut handle: *mut ShojikuResult = std::ptr::null_mut();
     // SAFETY: `data` is `data.len()` readable bytes for the whole call, and
     // `handle` is one writable slot.
     let status = unsafe { shojiku_validate(data.as_ptr(), data.len(), &raw mut handle) };
+    taken(status, handle)
+}
+
+/// Calls `shojiku_validate_with` with `options`, a null pointer for none, and
+/// `data`.
+pub(super) fn call_with(options: Option<&[u8]>, data: &[u8]) -> Outcome {
+    let (ptr, len) = options.map_or((std::ptr::null(), 0), |raw| (raw.as_ptr(), raw.len()));
+    let mut handle: *mut ShojikuResult = std::ptr::null_mut();
+    let out = &raw mut handle;
+    // SAFETY: `ptr` is null or `len` readable bytes, and the rest is as in
+    // `call`.
+    let status = unsafe { shojiku_validate_with(ptr, len, data.as_ptr(), data.len(), out) };
+    taken(status, handle)
+}
+
+/// Reads a returned handle back through the accessors an SDK uses, then frees
+/// it.
+fn taken(status: i32, handle: *mut ShojikuResult) -> Outcome {
     assert!(!handle.is_null(), "the call returned no result handle");
     let mut success = -1;
     // SAFETY: `handle` is the live handle the call returned, and `success`
@@ -88,7 +105,7 @@ fn text(handle: *const ShojikuResult, accessor: Accessor) -> String {
         &[][..]
     } else {
         // SAFETY: the accessor points `ptr` at `len` bytes owned by the
-        // handle, which stays live until `call` frees it.
+        // handle, which stays live until `taken` frees it.
         unsafe { std::slice::from_raw_parts(ptr, len) }
     };
     String::from_utf8(bytes.to_vec()).expect("a result text is not UTF-8")

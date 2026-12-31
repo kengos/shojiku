@@ -77,3 +77,112 @@ fn a_failure_with_another_status_fails() {
     };
     assert_failed(&outcome, SHOJIKU_ERR_INVALID_UTF8, "invalid_utf8");
 }
+
+/// `options`, the separator, and an envelope that validates.
+fn with(options: &[u8]) -> Vec<u8> {
+    let envelope = format!("{{\"template\":\"{TEMPLATE}\"}}");
+    [options, b"\0", envelope.as_bytes()].concat()
+}
+
+#[test]
+fn every_kind_of_options_sets_its_flag() {
+    for (options, expected) in [
+        (
+            &b"{}"[..],
+            RequestPaths {
+                options_accepted: true,
+                valid: true,
+                ..RequestPaths::default()
+            },
+        ),
+        (
+            b"{\"limits\":{\"maxPages\":1}}",
+            RequestPaths {
+                options_accepted: true,
+                valid: true,
+                ..RequestPaths::default()
+            },
+        ),
+        // A lowered limit on the request, and one on the document.
+        (
+            b"{\"limits\":{\"maxRequestBytes\":1}}",
+            RequestPaths {
+                options_accepted: true,
+                over_request: true,
+                ..RequestPaths::default()
+            },
+        ),
+        (
+            b"{\"limits\":{\"maxTemplateBytes\":1}}",
+            RequestPaths {
+                options_accepted: true,
+                refused: true,
+                ..RequestPaths::default()
+            },
+        ),
+        // A raised limit is read, and the envelope is not run under it.
+        (
+            b"{\"limits\":{\"maxPages\":501}}",
+            RequestPaths {
+                options_accepted: true,
+                invalid_request: true,
+                ..RequestPaths::default()
+            },
+        ),
+        (
+            b"{\"limits\":{\"maxPages\":0}}",
+            RequestPaths {
+                limit_refused: true,
+                ..RequestPaths::default()
+            },
+        ),
+        (
+            b"[]",
+            RequestPaths {
+                options_refused: true,
+                ..RequestPaths::default()
+            },
+        ),
+        (b"\xff", RequestPaths::default()),
+        (&[b' '; 65_537], RequestPaths::default()),
+    ] {
+        let name = String::from_utf8_lossy(&options[..options.len().min(40)]);
+        assert_eq!(request(&with(options)), expected, "{name}");
+    }
+}
+
+#[test]
+#[should_panic(expected = "the options set other limits than they name")]
+fn options_that_set_another_value_fail() {
+    options::assert_accepted(
+        "{\"limits\":{\"maxPages\":2}}",
+        &crate::limits::HostLimits::default(),
+    );
+}
+
+#[test]
+#[should_panic(expected = "`maxPages` was accepted outside its range")]
+fn an_accepted_limit_out_of_range_fails() {
+    options::assert_accepted(
+        "{\"limits\":{\"maxPages\":0}}",
+        &crate::limits::HostLimits::default(),
+    );
+}
+
+/// A length of exactly the cap is within it, for the options and for the
+/// envelope.
+#[test]
+fn a_length_of_exactly_its_cap_is_accepted() {
+    let accepted = RequestPaths {
+        options_accepted: true,
+        valid: true,
+        ..RequestPaths::default()
+    };
+    let mut options = b"{}".to_vec();
+    options.resize(65_536, b' ');
+    assert_eq!(request(&with(&options)), accepted);
+
+    let envelope = with(b"").len() - 1;
+    let options = format!("{{\"limits\":{{\"maxRequestBytes\":{envelope}}}}}");
+    assert_eq!(request(&with(options.as_bytes())), accepted);
+}

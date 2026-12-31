@@ -99,7 +99,7 @@ fn the_header_declares_exactly_what_the_library_exports() {
         declared.len()
     );
     assert!(
-        exported.len() >= 13,
+        exported.len() >= 20,
         "the scan found only {} exports, which cannot be right",
         exported.len()
     );

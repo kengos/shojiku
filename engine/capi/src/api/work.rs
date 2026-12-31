@@ -12,10 +12,11 @@
 //! can get a document wrong ever sees a pointer.
 
 use crate::input::{
-    self, MAX_ALGORITHM_BYTES, MAX_ANCHOR_BYTES, MAX_KEY_BYTES, MAX_PASSPHRASE_BYTES, MAX_PDF_BYTES,
+    self, MAX_ALGORITHM_BYTES, MAX_ANCHOR_BYTES, MAX_KEY_BYTES, MAX_OPTIONS_BYTES,
+    MAX_PASSPHRASE_BYTES, MAX_PDF_BYTES,
 };
-use crate::limits::HostLimits;
 use crate::ops;
+use crate::options;
 use crate::request::Request;
 use crate::result::ShojikuResult;
 use crate::status::Failure;
@@ -41,7 +42,11 @@ pub(super) enum Work {
     /// Engine info: no inputs at all.
     Info,
     /// One of the envelope-taking operations.
-    Document { request: Arg, run: Run },
+    Document {
+        options: Arg,
+        request: Arg,
+        run: Run,
+    },
     /// Signing, whose inputs are bytes rather than an envelope.
     Sign {
         pdf: Arg,
@@ -112,10 +117,14 @@ impl Work {
         })
     }
 
-    /// The envelope-taking shape, named so the three entry points that use it
-    /// read as one line each.
-    pub(super) fn document(request: Arg, run: Run) -> Work {
-        Work::Document { request, run }
+    /// The envelope-taking shape, named so the entry points that use it read
+    /// as one line each. `options` is a null pointer for the three that take none.
+    pub(super) fn document(options: Arg, request: Arg, run: Run) -> Work {
+        Work::Document {
+            options,
+            request,
+            run,
+        }
     }
 
     /// Runs it.
@@ -127,9 +136,13 @@ impl Work {
     pub(super) unsafe fn run(&self) -> Result<ShojikuResult, Failure> {
         match *self {
             Work::Info => ops::info::run(),
-            Work::Document { request, run } => {
+            Work::Document {
+                options,
+                request,
+                run,
+            } => {
                 // SAFETY: the caller's contract, as `Work::run` states it.
-                unsafe { documented(request, run) }
+                unsafe { documented(options, request, run) }
             }
             Work::Sign {
                 pdf,
@@ -165,16 +178,20 @@ impl Work {
     }
 }
 
-/// Borrows the request of an envelope-taking operation and runs it.
+/// Reads the options of an envelope-taking operation, then borrows its request
+/// under the limits they set and runs it. In that order, so that the length of
+/// the request is held to the caller's own limit before a byte of it is read.
 ///
 /// # Safety
 ///
-/// As [`shojiku_validate`](super::shojiku_validate).
-unsafe fn documented(request: Arg, run: Run) -> Result<ShojikuResult, Failure> {
-    let limits = HostLimits::default();
-    let cap = limits.request.cap();
+/// As [`shojiku_validate_with`](super::shojiku_validate_with).
+unsafe fn documented(options: Arg, request: Arg, run: Run) -> Result<ShojikuResult, Failure> {
     // SAFETY: the pair describes a byte range the caller guarantees valid for
-    // this call; the borrow does not outlive it.
+    // this call, or is null; the borrow does not outlive it.
+    let options = unsafe { input::opt_bytes(options.0, options.1, MAX_OPTIONS_BYTES, "options")? };
+    let limits = options::read(options)?;
+    let cap = limits.request.cap();
+    // SAFETY: as above, and null is refused.
     let raw = unsafe { input::bytes(request.0, request.1, cap, "request")? };
     let request = Request::parse(input::text(raw, "request")?)?;
     run(&request, &limits.engine)

@@ -45,6 +45,27 @@ fn a_length_over_the_cap_is_refused_before_the_bytes_are_read() {
     ));
 }
 
+/// The cap of a request can be raised past what a slice may hold on a 32-bit
+/// target, where a longer one must not become a slice.
+#[test]
+fn a_length_past_what_a_slice_holds_is_refused_under_a_higher_cap() {
+    const MOST: usize = isize::MAX as usize;
+    let setting = Some("maxRequestBytes");
+    for (max, named) in [(usize::MAX, None), (MOST + 1, None), (MOST, setting)] {
+        let cap = Cap { max, setting };
+        // SAFETY: no read happens: the length is rejected first.
+        let outcome = unsafe { bytes(b"x".as_ptr(), MOST + 1, cap, "request") };
+        let Err(Failure::TooLarge { what, len, cap }) = outcome else {
+            panic!("a length no slice can have was accepted under {max}");
+        };
+        let expected = Cap {
+            max: MOST,
+            setting: named,
+        };
+        assert_eq!((what, len, cap), ("request", MOST + 1, expected));
+    }
+}
+
 #[test]
 fn a_zero_length_never_touches_the_pointer() {
     // A dangling-but-non-null pointer: `from_raw_parts` would be undefined

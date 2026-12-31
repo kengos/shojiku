@@ -638,7 +638,10 @@ Every SDK calls into the same engine core through one of:
   its header is `engine/capi/include/shojiku.h`, which also states the
   threading contract: operations are concurrency-safe, a handle is
   single-owner, and a binding may release its runtime's lock around a
-  call),
+  call). The limits of a call cross as an argument of their own
+  (`shojiku_render_with`), never as a key of the request (decided): the
+  request can hold what somebody else sent, and the limits guard against
+  that somebody,
 - a native addon built from the same crates,
 - a CLI subprocess, whose result comes back through the CLI's
   `--report <path>` sidecar (capability key `cli.report`) rather than

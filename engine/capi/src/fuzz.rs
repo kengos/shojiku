@@ -5,7 +5,10 @@
 //! An SDK passes `shojiku_validate` the request envelope as a pointer and
 //! a length, then reads the result handle through the `shojiku_result_*`
 //! accessors and frees it. The harness makes exactly those calls with the
-//! fuzz input as the envelope, and asserts: the status is never
+//! fuzz input as the envelope. An input with a NUL byte, which no JSON holds,
+//! is the `options` of `shojiku_validate_with` before it and the envelope
+//! after it; one without is run through both functions, the second with no
+//! options, and gives the same result. It asserts: the status is never
 //! `SHOJIKU_ERR_PANIC` (the C ABI's `catch_unwind` turns a panic into that
 //! status; under the fuzzer, libfuzzer-sys's panic hook aborts first, so
 //! this assertion is what reports a panic in the corpus replay test); a
@@ -18,7 +21,7 @@
 //! JSON (the diagnostics in the engine's own diagnostics shape), and an
 //! error message holds no character the echo guard strips and at most
 //! `MAX_MESSAGE` characters; and the same input gives the same result
-//! twice.
+//! twice. What it asserts of the options is in `options`.
 //!
 //! Doc-hidden `pub` rather than feature-gated, for the reason
 //! `shojiku_verify`'s fuzz module gives: a feature-gated entry point is
@@ -27,16 +30,18 @@
 
 use crate::request::Request;
 use crate::status::{
-    SHOJIKU_ERR_INVALID_REQUEST, SHOJIKU_ERR_INVALID_UTF8, SHOJIKU_ERR_PANIC, SHOJIKU_OK,
+    SHOJIKU_ERR_INVALID_REQUEST, SHOJIKU_ERR_INVALID_UTF8, SHOJIKU_ERR_PANIC,
+    SHOJIKU_ERR_TOO_LARGE, SHOJIKU_OK,
 };
 use serde_json::Value;
 use shojiku_diagnostics::Diagnostics;
 
+mod options;
 mod outcome;
 #[cfg(test)]
 mod tests;
 
-use outcome::{assert_failed, call, error_field};
+use outcome::{assert_failed, call, call_with, error_field};
 
 /// Which assertions one input checked on a result a no-op engine would not
 /// give, for the replay test's positive controls. Each flag is set after the
@@ -58,6 +63,14 @@ pub struct RequestPaths {
     pub valid: bool,
     /// A document with error diagnostics gave `SHOJIKU_OK` with success 0.
     pub refused: bool,
+    /// Options that are not the object they have to be were refused.
+    pub options_refused: bool,
+    /// Options whose only mistake is a limit were refused as `invalid_limit`.
+    pub limit_refused: bool,
+    /// Options were accepted, and hold the limits their JSON names.
+    pub options_accepted: bool,
+    /// An envelope longer than `maxRequestBytes` was refused.
+    pub over_request: bool,
 }
 
 /// The most entries an asset id list of the envelope may hold.
@@ -78,18 +91,32 @@ fn scale_in_range(scale: f64) -> bool {
 ///
 /// Panics when a property fails; the message names it.
 pub fn request(data: &[u8]) -> RequestPaths {
-    let outcome = call(data);
-    assert_eq!(
-        outcome,
-        call(data),
-        "the same request gave a different result"
-    );
+    let (given, data) = options::split(data);
+    let mut paths = RequestPaths::default();
+    let limits = match options::limits(given, &mut paths) {
+        Ok(limits) => limits,
+        Err((status, kind)) => {
+            assert_failed(&call_with(given, data), status, kind);
+            return paths;
+        }
+    };
+    let data = options::envelope(&limits, data);
+    let outcome = call_with(given, data);
+    let again = match given {
+        Some(_) => call_with(given, data),
+        None => call(data),
+    };
+    assert_eq!(outcome, again, "the same request gave a different result");
     assert_ne!(
         outcome.status, SHOJIKU_ERR_PANIC,
         "the call panicked: {}",
         outcome.error
     );
-    let mut paths = RequestPaths::default();
+    if data.len() > limits.request.cap().max {
+        assert_failed(&outcome, SHOJIKU_ERR_TOO_LARGE, "too_large");
+        paths.over_request = true;
+        return paths;
+    }
     let Ok(text) = std::str::from_utf8(data) else {
         assert_failed(&outcome, SHOJIKU_ERR_INVALID_UTF8, "invalid_utf8");
         paths.invalid_utf8 = true;

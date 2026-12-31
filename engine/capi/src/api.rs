@@ -23,14 +23,18 @@ use crate::result::ShojikuResult;
 use crate::status::{SHOJIKU_ERR_NULL_ARG, SHOJIKU_OK, shield_result};
 use work::Work;
 
-pub use documents::{shojiku_preview, shojiku_render, shojiku_validate};
+pub use documents::{
+    shojiku_preview, shojiku_preview_with, shojiku_render, shojiku_render_with, shojiku_validate,
+    shojiku_validate_with,
+};
 
 /// The revision of this ABI.
 ///
 /// It goes up only if a symbol's meaning or signature CHANGES. Adding an
-/// operation or an envelope key does not move it: the surface is append-only
-/// by design, so an SDK built against revision 1 keeps working against a
-/// later library, and this is how it checks that promise is being kept.
+/// operation, an envelope key or an `options` key does not move it: the
+/// surface is append-only by design, so an SDK built against revision 1 keeps
+/// working against a later library, and this is how it checks that promise is
+/// being kept.
 const ABI_VERSION: u32 = 1;
 
 /// The ABI revision this library implements. Call it first; everything else

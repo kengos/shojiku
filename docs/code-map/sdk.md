@@ -446,9 +446,10 @@ are only where node differs.
   `util.inspect.custom`: node's console uses the latter and never calls the
   former, so overriding one leaves the key printing where it is most likely to
   be seen.
-- `test/` — vitest against the REAL addon, 20 suites / **320 tests**, 100% on
+- `test/` — vitest against the REAL addon, 21 suites / **325 tests**, 100% on
   all four axes (lines/statements/functions/branches). Mirrors ruby's spec
-  files. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
+  files; `renderWith.test.ts` calls the addon itself, which has limits the
+  package has no setting for yet. `test/support/fixtures.ts` is the `spec_helper` + `engine_fixtures`
   equivalent; the key generator is memoized so it runs ONCE. Fixture templates
   are copies of ruby's (`receipt` clean / `warns` a box one line-height short
   / `broken` an image with no `src`). `fileParallelism: false` — the

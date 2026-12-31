@@ -286,8 +286,9 @@
   kind, a drop, a clamp to each bound, filled tracks, advancing offsets;
   each frame and request shape and an echo past `MAX_ECHO`; each URI
   family and answer; the registry and probe branches of the catalog;
-  each status `shojiku_validate` gives an envelope, and a `scale` and an
-  id list refused by their bound alone). The three
+  each status `shojiku_validate` gives an envelope, a `scale` and an
+  id list refused by their bound alone, and options accepted, refused and with
+  an envelope over `maxRequestBytes`). The three
   sign-group tests predate this and assert seed counts only.
 
 - `engine/verify/src/testkit.rs` (+ `testkit/keys.rs`, `#[cfg(test)]`) —

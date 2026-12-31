@@ -55,3 +55,47 @@ fn renders_the_same_bytes_from_several_threads_at_once() {
         assert_eq!(thread.join().expect("a render thread"), expected);
     }
 }
+
+/// Each call has the limits of its own `options`, whatever another thread's
+/// call is given at the same time.
+#[test]
+fn threads_that_give_different_limits_get_each_their_own() {
+    let request = Arc::new(multi_page_request());
+    let (status, out) = call(shojiku_render, &request);
+    assert_eq!(status, SHOJIKU_OK);
+    let payload: serde_json::Value = serde_json::from_str(&json_of(out)).expect("a page count");
+    let pages = payload["pageCount"].as_u64().expect("a number");
+    free(out);
+
+    let threads: Vec<_> = [pages, pages - 1, pages, 1]
+        .into_iter()
+        .map(|limit| {
+            let request = Arc::clone(&request);
+            std::thread::spawn(move || {
+                let options = format!("{{\"limits\":{{\"maxPages\":{limit}}}}}");
+                let mut out: *mut ShojikuResult = std::ptr::null_mut();
+                // SAFETY: live options and a live request, and a local slot.
+                let status = unsafe {
+                    shojiku_render_with(
+                        options.as_ptr(),
+                        options.len(),
+                        request.as_ptr(),
+                        request.len(),
+                        &mut out,
+                    )
+                };
+                assert_eq!(status, SHOJIKU_OK);
+                let expected = format!("\"max\":{limit}.0,\"setting\":\"maxPages\"");
+                let refused = diagnostics_of(out).contains(&expected);
+                assert_ne!(succeeded(out), refused);
+                free(out);
+                refused
+            })
+        })
+        .collect();
+    let refused: Vec<bool> = threads
+        .into_iter()
+        .map(|thread| thread.join().expect("a render thread"))
+        .collect();
+    assert_eq!(refused, [false, true, false, true]);
+}

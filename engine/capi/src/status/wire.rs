@@ -43,6 +43,7 @@ impl Failure {
                 format!("`{what}` is not valid UTF-8"),
             ),
             Failure::InvalidRequest(message) => ("request", "invalid_request", message.clone()),
+            Failure::InvalidLimit(message) => ("request", "invalid_limit", message.clone()),
             Failure::TooLarge { what, len, cap } => {
                 let raised_by = setting_suffix(cap.setting);
                 let max = cap.max;
