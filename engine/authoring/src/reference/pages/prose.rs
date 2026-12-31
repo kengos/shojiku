@@ -10,12 +10,13 @@
 //!
 //! **Why this is viable when a whole-page widening of rule 2 was measured and
 //! rejected.** That measurement counted `features.md`, and 35 of its 43
-//! unknown tokens occur ONLY there — the remaining 8 are exactly [`EXCUSED`]. `features.md` is the capability and
+//! unknown tokens occur ONLY there — the remaining 8 were
+//! what [`EXCUSED`] then held. `features.md` is the capability and
 //! decision LOG, not a reference page — the MCP reference catalog already
 //! excludes it for the same reason — and it names Rust API symbols, C ABI
 //! functions and MCP tool names in code shape by design. Excluding it leaves
 //! **8 tokens over 13 occurrences on the other 33 pages**, all read, all
-//! legitimate: [`EXCUSED`] is that set, minus the one real defect.
+//! legitimate: [`EXCUSED`] began as that set, minus the one real defect.
 //!
 //! **The shape is narrower than rule 2's, and deliberately.** Rule 2 asks only
 //! for an underscore, because inside a diagnostics section anything
@@ -48,6 +49,10 @@ pub(super) const EXCUSED: &[(&str, &str)] = &[
     ("format_catalog", "an MCP tool name"),
     ("get_example", "an MCP tool name"),
     ("get_reference", "an MCP tool name"),
+    (
+        "invalid_limit",
+        "the `kind` of a refused call, in the CLI's report",
+    ),
     ("list_examples", "an MCP tool name"),
     ("list_reference", "an MCP tool name"),
     ("prepare_assets", "a pipeline stage, in a section heading"),

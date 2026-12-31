@@ -17,10 +17,11 @@ host) can set, then the ones that are fixed, with the reason.
 A value is a whole number from 1 to the largest value. A limit the host does
 not set keeps its default.
 
-So far only a Rust program can set them, with `shojiku_authoring::Limits`. The
-command line, the MCP server, the C ABI, the browser engine and the SDKs use
-the defaults: with those, make the document smaller, for example by splitting
-it or using smaller images.
+The command line sets them with a flag for each
+([below](#on-the-command-line)), and a Rust program with
+`shojiku_authoring::Limits`. The MCP server, the C ABI, the browser engine and
+the SDKs use the defaults: with those, make the document smaller, for example
+by splitting it or using smaller images.
 
 <!-- rf:table:start limits#settable (generated from the `limits.rs` of each crate — edit it, then `make reference:generate`) -->
 | Key | Default | Largest value | What it limits |
@@ -48,9 +49,9 @@ it or using smaller images.
 The same list is in the output of `shojiku capabilities`, as `limits`
 (capability key `capabilities.limits`): `key`, `default`, `most` (the largest
 value), `description` and `hosts`, the hosts that accept the key. `hosts` holds
-`cli`, `mcp`, `capi` or `wasm`, and is empty until one of them accepts it. The
-Ruby, Python, .NET, Java and JS SDKs use `capi`; the PHP and Go SDKs use `cli`.
-A reader ignores a word it does not know.
+`cli`, `mcp`, `capi` or `wasm`; so far it is `cli` alone. The Ruby, Python,
+.NET, Java and JS SDKs use `capi`; the PHP and Go SDKs use `cli`. No SDK has an
+option for a limit yet. A reader ignores a word it does not know.
 
 Before you raise one:
 
@@ -65,6 +66,36 @@ Before you raise one:
 - Running out of memory can stop the whole process instead of giving an error.
   A service that raises limits should give the engine a process with a memory
   limit of its own.
+
+## On the command line
+
+`validate`, `formats`, `inspect`, `render` and `preview` take a flag for each
+limit, which is its key in lower case with hyphens:
+
+```sh
+shojiku render --templates templates.yml --params params.json \
+  --max-pages=1000 --output out.pdf
+```
+
+`--limit KEY=VALUE` sets the same limit under the key itself, and can be given
+more than once: `--limit maxPages=1000 --limit maxListEntries=5000`. A program
+that reads the keys from `capabilities` can pass them on in this form.
+
+- Each of these commands takes every limit, so one list of flags does for all of
+  them. A limit the command does not use changes nothing: `validate` makes no
+  pages, so `--max-pages` has no effect on it.
+- An unknown key, a value outside the range, a value of `--limit` that is not a
+  whole number and a limit given twice, in either form, are refused before any
+  file is read. The command prints the mistakes on one line, in the order given
+  and cut at 400 characters, and ends with exit code 1. In the `--report` of
+  `render` the `failure` has the `class` `usage` and the `kind` `invalid_limit`.
+- A flag that does not exist, a limit's own flag whose value is not a whole
+  number (`--max-pages=many`), is negative or does not fit in 64 bits, and a
+  `--limit` with no `=` end with exit code 2, like any other wrong flag, and
+  write no report.
+
+`shojiku render --help` lists the flags with the default and the largest value
+of each; `-h` leaves them out. Capability key: `cli.limits`.
 
 ## What happens past a limit
 

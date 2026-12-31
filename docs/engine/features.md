@@ -1264,8 +1264,8 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   is bounded too (the
   YAML door refuses past 120 levels, which is what keeps every walk over the
   read tree safe). These numbers are the defaults: for a template, definitions
-  and params a Rust caller can set them (`InputLimits`, below; the depth only
-  lower), and the packs keep them. A document at that depth needs about 3 MiB of stack in a
+  and params the CLI's flags and a Rust caller can set them (`InputLimits`,
+  below; the depth only lower), and the packs keep them. A document at that depth needs about 3 MiB of stack in a
   debug build (the tests read one on a 4 MiB thread,
   `shojiku_core::yaml::DEEP_DOCUMENT_STACK`); the Designer's real-wasm suite
   reads 119 levels on wasm's 1 MiB stack, and a release native build needs
@@ -1522,18 +1522,20 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   pack discovery (search dirs, overlay files) for the FS hosts (CLI, MCP
   server) lives in the crate's feature-gated `fs` module (default-on;
   bytes-injecting hosts build with `default-features = false`); command
-  wiring stays per host. A `prepare` call returns the three-part bundle
+  wiring stays per host, except the flags of the limits, which every host with
+  a command line takes from `limits::flags` (feature `clap`, off by default, so
+  the browser engine, the C ABI and the Node addon link no clap). A `prepare` call returns the three-part bundle
   a Designer needs — preview-ready document + box sidecar + diagnostics
   — or the diagnostics alone on any error.
-- **Limits are an argument, checked in one place** (Rust only so far; no
-  host reads one from its own arguments yet). `Limits::from_pairs` /
+- **Limits are an argument, checked in one place.** The CLI reads them from its
+  flags (below); the other hosts pass the defaults. `Limits::from_pairs` /
   `from_json_pairs` turn a host's `(key, value)` pairs into a `Limits` or
   into every refusal in the order given (unknown key, value that is not a
   whole number, key given twice, value outside 1 to the limit's largest
   value); a JSON value is a whole number only when it is written as an
   integer. `Limits::specs()` lists each key with its default and largest
   value, and `capabilities` answers that list as `limits` on every host
-  (`hosts` of a row, the hosts that accept the key, is empty until one does).
+  (`hosts` of a row holds the hosts that accept the key: `cli` so far).
   A diagnostic or an error about a limit names the key that raises it
   (`args.setting`, or the end of the error's text), unless the limit is fixed
   or at its largest value. The check is generic (`limits::from_pairs::<T>` over a
@@ -1575,6 +1577,17 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   thin wrapper over `engine/authoring` (see above): it adds file reads,
   filesystem search-dir resolution, stderr diagnostics, PDF-render
   composition, and output writing.
+- **A flag for each limit** (`--max-pages=1000`) and `--limit KEY=VALUE`
+  (repeatable), on `validate`, `formats`, `inspect`, `render` and `preview`
+  (capability key `cli.limits`). The flags and their help come from
+  `Limits::specs()`, so a new limit is a flag with no change to the CLI. Every
+  one of these commands takes every limit, and one it does not use changes
+  nothing. A wrong key, a value out of range and a limit given twice are
+  refused by the shared check before any file is read: together on one line of
+  at most 400 characters, exit code 1, and in the report the class `usage` and
+  the kind `invalid_limit`. A value of a limit's own flag that is not a whole
+  number, is negative or does not fit in 64 bits is clap's to refuse (exit code
+  2, no report). See [limits.md](limits.md#on-the-command-line).
 - **A machine-readable operation report** (`--report <path>` on `render`
   / `sign` / `verify`, capability key `cli.report`): one JSON object
   carrying `ok`, the engine's `diagnostics` on success as well as

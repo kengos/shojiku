@@ -19,8 +19,13 @@ fs = []
 # embedded either way; only regenerating it needs the schema derive, so a
 # default build and the WASM bundle link none of schemars.
 schema = ["dep:schemars", "shojiku-core/schema"]
+# Non-default: the limits as flags of a clap command (`limits::flags`), for
+# the hosts with a command line. The WASM bundle, the C ABI and the Node addon
+# link no clap.
+clap = ["dep:clap"]
 
 [dependencies]
+clap = { workspace = true, optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
@@ -35,6 +40,10 @@ shojiku-render-png = { workspace = true }
 
 [dev-dependencies]
 regex-lite = { workspace = true }
+# This crate itself, to turn `clap` on in its own tests: a run of this crate
+# alone (`make engine:test P=shojiku-authoring`, `make engine:mutants`) then
+# covers `limits::flags`. By path alone, so a published manifest leaves it out.
+shojiku-authoring = { path = ".", features = ["clap"] }
 shojiku-render-pdf = { workspace = true }
 
 [lints]

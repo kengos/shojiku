@@ -14,7 +14,7 @@ use crate::error::CliError;
 use crate::source::read;
 use shojiku_authoring::fs::{load_locale_pack, resolve_locale_dir};
 use shojiku_authoring::{
-    Input, InputLimits, Limits, PatternProbe, check_probe_count, format_catalog, load_template,
+    Input, InputLimits, PatternProbe, check_probe_count, format_catalog, load_template,
     resolve_locale_id,
 };
 use shojiku_core::Template;
@@ -43,7 +43,7 @@ fn parse_probe(spec: &str) -> Result<PatternProbe, CliError> {
 
 /// `shojiku formats`: the catalog as pretty JSON on stdout.
 pub fn run_formats(args: &FormatsArgs) -> Result<String, CliError> {
-    let limits = Limits::default();
+    let limits = args.limits.checked()?;
     let template = read_template(args, &limits.input)?;
     let locale = resolve_locale_id(
         args.lang.as_deref(),

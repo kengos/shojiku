@@ -34,6 +34,7 @@ sections:
         offline: false,
         font_fetch_allow: Vec::new(),
         font_pack: Vec::new(),
+        limits: LimitArgs::default(),
     };
     assert!(matches!(
         run_inspect(&args),
@@ -81,6 +82,7 @@ sections:
             offline: false,
             font_fetch_allow: Vec::new(),
             font_pack: Vec::new(),
+            limits: LimitArgs::default(),
         },
         output: "-".to_string(),
         report: ReportArg::default(),
@@ -125,6 +127,7 @@ sections:
         offline: false,
         font_fetch_allow: Vec::new(),
         font_pack: Vec::new(),
+        limits: LimitArgs::default(),
     };
     assert!(matches!(
         run_inspect(&args),
@@ -148,6 +151,7 @@ fn unreadable_input_fails_inspect() {
         offline: false,
         font_fetch_allow: Vec::new(),
         font_pack: Vec::new(),
+        limits: LimitArgs::default(),
     };
     assert!(matches!(run_inspect(&args), Err(CliError::Io { .. })));
 }
@@ -249,6 +253,7 @@ sections:
             offline: false,
             font_fetch_allow: Vec::new(),
             font_pack: Vec::new(),
+            limits: LimitArgs::default(),
         },
         output: "-".to_string(),
         report: ReportArg::default(),
@@ -275,6 +280,7 @@ fn missing_file_is_io_error() {
         definitions: None,
         templates: PathBuf::from("/no/such/file.yml"),
         params: None,
+        limits: LimitArgs::default(),
     };
     assert!(matches!(run_validate(&args), Err(CliError::Io { .. })));
 }

@@ -98,7 +98,8 @@ struct implements `shojiku_core::limit::Table`;
   `shojiku_authoring::limits::from_pairs` (and `from_json_pairs`), which is
   generic over `Table`. A host with limits of its own implements `Table` for
   a struct that holds `Limits` and its own table; it does not write a second
-  check.
+  check. A host with a command line makes its flags with
+  `shojiku_authoring::limits::flags` (feature `clap`).
 - **A field is private and changes only through `set`**, which accepts 1 to
   the row's largest value. A row's setter is private to the row type, so
   nothing but `shojiku_core::limit::set` calls it. The largest value is the

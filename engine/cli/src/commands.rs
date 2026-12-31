@@ -36,7 +36,7 @@ pub fn resolve_preview_output(
 /// renders it inline. So is a file over its size limit, which is not read to
 /// its end. I/O failures (a missing file) stay `CliError`.
 pub fn run_validate(args: &ValidateArgs) -> Result<Diagnostics, CliError> {
-    let limits = Limits::default();
+    let limits = args.limits.checked()?;
     match validate_files(args, &limits.input) {
         Err(CliError::Core(err)) => Ok(parse_failure(&err)),
         answer => answer,
@@ -181,7 +181,7 @@ pub fn report_diagnostics(diags: &Diagnostics) {
 /// `shojiku inspect`: the layout envelope (engine info + tree + boxes) as
 /// JSON to stdout.
 pub fn run_inspect(common: &RenderishArgs) -> Result<String, CliError> {
-    let limits = Limits::default();
+    let limits = common.limits.checked()?;
     let cli = prepare_layout(common, &limits)?;
     report_diagnostics(&cli.prepared.diagnostics);
     Ok(inspect_json(&cli.prepared)?)
@@ -206,7 +206,7 @@ pub struct Rendered {
 
 /// `shojiku render`: PDF bytes to `--output` (or stdout for `-`).
 pub fn run_render(args: &RenderArgs) -> Result<Rendered, CliError> {
-    let limits = Limits::default();
+    let limits = args.common.limits.checked()?;
     let cli = prepare_layout(&args.common, &limits)?;
     report_diagnostics(&cli.prepared.diagnostics);
     let page_count = cli.prepared.document.pages.len();
@@ -229,7 +229,7 @@ pub fn run_render(args: &RenderArgs) -> Result<Rendered, CliError> {
 /// pairs for the caller to write, so the page-selection/naming logic stays
 /// unit-testable and out of `main.rs`.
 pub fn run_preview(args: &PreviewArgs) -> Result<Vec<(String, Vec<u8>)>, CliError> {
-    let limits = Limits::default();
+    let limits = args.common.limits.checked()?;
     let cli = prepare_layout(&args.common, &limits)?;
     report_diagnostics(&cli.prepared.diagnostics);
     let total = cli.prepared.document.pages.len();

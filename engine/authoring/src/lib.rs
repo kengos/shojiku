@@ -8,7 +8,9 @@
 //! command-line dependency. Filesystem pack discovery (search dirs, overlay
 //! files) for the FS hosts (CLI, MCP server) lives in the feature-gated
 //! [`fs`] module (`fs`, default-on); bytes-injecting hosts (WASM) build with
-//! `default-features = false`. Command wiring stays per host.
+//! `default-features = false`. Command wiring stays per host, except the flags
+//! of the limits, which hosts with a command line share ([`limits`], its
+//! module `flags`, behind the feature `clap`, off by default).
 //!
 //! The capability list (`CAPABILITIES` / [`EngineInfo`]) lives here so every
 //! surface advertises one identical key set instead of each re-deriving it.

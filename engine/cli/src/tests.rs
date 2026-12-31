@@ -44,6 +44,7 @@ pub(super) fn example_render_args() -> RenderArgs {
             offline: false,
             font_fetch_allow: Vec::new(),
             font_pack: Vec::new(),
+            limits: LimitArgs::default(),
         },
         output: "-".to_string(),
         report: ReportArg::default(),

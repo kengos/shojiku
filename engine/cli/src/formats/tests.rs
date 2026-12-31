@@ -10,6 +10,7 @@ fn args() -> FormatsArgs {
         lang: Some("ja-JP".to_string()),
         locale_dir: vec![],
         probe: vec![],
+        limits: crate::args::LimitArgs::default(),
     }
 }
 

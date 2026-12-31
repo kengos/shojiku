@@ -12,9 +12,11 @@ use shojiku_image::{AssetMode, AssetPolicy};
 use std::path::{Path, PathBuf};
 
 mod font;
+mod limits;
 mod signing;
 
 pub use font::{FontAddArgs, FontCommand, FontStyleArg, FontWeightArg};
+pub use limits::LimitArgs;
 pub use signing::{SignArgs, SignCompleteArgs, SignPrepareArgs, VerifyArgs};
 
 /// The `--report` flag, flattened into every command whose outcome an SDK
@@ -43,6 +45,8 @@ pub struct ValidateArgs {
     /// Path to params.json/yml (optional).
     #[arg(long)]
     pub params: Option<PathBuf>,
+    #[command(flatten)]
+    pub limits: LimitArgs,
 }
 
 /// `shojiku formats` — the format catalog.
@@ -66,6 +70,8 @@ pub struct FormatsArgs {
     /// have a pattern form.
     #[arg(long = "probe", value_name = "TYPE:PATTERN")]
     pub probe: Vec<String>,
+    #[command(flatten)]
+    pub limits: LimitArgs,
 }
 
 #[derive(Debug, Args)]
@@ -120,6 +126,8 @@ pub struct RenderishArgs {
     /// (repeatable).
     #[arg(long = "deny-dynamic-image")]
     pub deny_dynamic_image: Vec<String>,
+    #[command(flatten)]
+    pub limits: LimitArgs,
 }
 
 /// CLI mirror of [`AssetMode`] (kept separate so shojiku-image stays free

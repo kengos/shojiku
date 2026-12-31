@@ -104,7 +104,10 @@ field when debugging:
   report — a precise pointer for engine maintainers — not as license to
   open that file and reason from the implementation.
 - **`args`** — the concrete values (`value: -5`, `default: 10`); they
-  tell you what the engine saw versus what it used as a fallback.
+  tell you what the engine saw versus what it used as a fallback. A
+  `setting` names a limit the host can change (`maxPages`). Check first
+  that the document is meant to be that large; how to raise it is in the
+  template-author skill § Engine access.
 
 ## Common symptom → cause map
 

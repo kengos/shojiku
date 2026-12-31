@@ -69,6 +69,11 @@ fn every_variant_declares_its_class_and_kind() {
             "output_pattern",
         ),
         (
+            CliError::InvalidLimit(Vec::new()),
+            FailureClass::Usage,
+            "invalid_limit",
+        ),
+        (
             CliError::ValidationFailed {
                 diagnostics: Diagnostics::new(),
             },

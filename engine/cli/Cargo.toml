@@ -20,7 +20,8 @@ clap = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-shojiku-authoring = { workspace = true }
+# `clap`: the flags of the limits.
+shojiku-authoring = { workspace = true, features = ["clap"] }
 shojiku-core = { workspace = true }
 shojiku-diagnostics = { workspace = true }
 shojiku-fetch = { workspace = true }
