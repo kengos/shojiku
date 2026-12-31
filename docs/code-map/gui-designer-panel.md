@@ -1274,7 +1274,7 @@ presence is not a text binding.
 - `panel/styleSectionSummary.ts` (pure) — what such a section says while closed:
   `closedSummary` over its rows and over the words it has for some of the keys
   (`textParts` of `itemSectionSummaries.ts`; an opacity, a choice and the decoration
-  lines are in the words of their row, `keyWords.valueWords`). Those words
+  lines are in the words of their row, `valueWords.valueWords`). Those words
   are made from a value that a control of the key could show; any other value is
   named as its row names it ("Color red" for a `red` that has no effect, not "Text
   red"). Words of no row: "Border on", where the picture of the border is, and for the
@@ -1334,8 +1334,7 @@ presence is not a text binding.
   inside `letterSpacingBounds()`, the key catalog's range),
   `opacityPercent` (the 0..1 alpha as the percentage a field shows) and
   `fractionFromPercent` (a typed percentage back), which the catalog section's
-  `percent` control uses, `percentWords` (that percentage with its `%`, a value the
-  field cannot show as it is), `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
+  `percent` control uses, `steppedOpacity`, `toggledDecoration` (one decoration checkbox's next value,
   shared with the catalog section's `TextDecoration` editor), and the ▲▼ op
   of the letter spacing.
 - `panel/edgeModel.ts` (pure) + `panel/edgeOps.ts` (pure) — `box.padding` /
@@ -1374,7 +1373,7 @@ presence is not a text binding.
   value cannot be shown (`unshownKey`), that sentence, or the general one where two
   rows say different ones; else the words of `parts`, then each set row
   (`setRows`) that no part with words names, as the row says it
-  (`keyWords.settingWord`). So a value with a row is never left out.
+  (`valueWords.settingWord`). So a value with a row is never left out.
 - `panel/summaryPart.ts` (pure) — `SummaryPart`, the words of ONE key made from that
   key's own value (`ownPart`), or words without a `key` for what no row says; and
   `partsText`, parts as one line, for a section made by hand, which has no rows.
@@ -2514,14 +2513,16 @@ the page (live).
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
   picker options, `gridStep` (the canvas grid's, for the keys that step by it), `help(key)`, the title and body of a row's `?`, `emptyWord(key)`, and `removableNote(key)`, the line under a value that can only be removed where it is more than that it has no effect) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
-  `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
+  `encode`, `words`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers and an image's fit (their
   open list is as wide as the input) and for a font; `keyPlaces.wideRow` does the
   same by key. A widget is a CODEC between the wire value and what its control draws
   (`Shown`, always a primitive). `decode` is the display a present value draws
   as (`null` = none); `encode` the wire value a display authors (`undefined` =
-  the unset display, removes; `null` = refused). `drawsUnsetAs` marks a control
+  the unset display, removes; `null` = refused). `words` is what a display is in the
+  panel's words, required of each: the ONE place that has them for its kind, which
+  `valueWords` asks. `drawsUnsetAs` marks a control
   with no unset state (the checkbox, the decoration boxes) and gives its display
   with no value and no initial: such a control's display that equals the one
   without the key removes the key (`fieldChange`; a required key is written
@@ -2553,8 +2554,9 @@ the page (live).
   `schema/scalarControls.tsx` holds the select
   (`optionsHere`: the values the engine takes, `offeredValues` of the spec's
   `choice`, without the key's `inert` ones unless the file has one;
-  `withAuthored`, `choiceWord`; any string decodes), text and
-  the data-key and format pickers (`lineText` / `textEntry`; `widgetFor`
+  `withAuthored`, `choiceWord`; any string decodes), text (`lineText` /
+  `textEntry`), of whose codec are the data-key and format pickers of
+  `schema/pickerControls.tsx` (`widgetFor`
   takes the host's `refs` and gives a `ref` its picker where they carry that
   kind, else text; a font is `schema/fontControl.tsx` in either case, a text box
   below its label that suggests the names in `refs.font`), colour (`ColorValue`; decodes only what the chip's
@@ -2664,12 +2666,16 @@ the page (live).
   `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
   (`styleOptionLabel`) where the shape has none of its own, and `choiceWordAt`, the
-  place's own word (`SchemaContext.wording`) before it; `settingWord`, what a
-  closed section says of a set key: a choice in its word alone, any other value after
-  its label (`labelled`), the label alone for a value that is no scalar. The value is
-  in `valueWords`, which `NoEffectRow` shows too: a boolean as On or Off, a length or a
-  number of points with its unit, a fraction as a percentage (`textLookOps.percentWords`),
-  a `TextDecoration` by its lines, a choice in its word, any other text as it is.
+  place's own word (`SchemaContext.wording`) before it; `switchWord`, On or Off;
+  `labelled`, a label and words as a summary joins them.
+- `schema/valueWords.ts` (pure) — a value said without its control. `valueWords(t,
+  context, field, value)`: where the key's widget can show the value (`shows`), the
+  widget's own `words` of what it shows (a length with its unit, a fraction as the
+  percentage in the field, a `TextDecoration` by its lines, a choice in its word); any
+  other value as it is written, a boolean as On or Off, `''` for a map or a list. It
+  lists no kinds. The row of a key without effect shows it, and `settingWord`, what a
+  closed section says of a set key, is made of it: a choice in its word alone, any
+  other value after its label, the label alone for a value without words.
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where
@@ -2771,10 +2777,12 @@ the page (live).
   `panel/paperRows.test.tsx` that of manuscript paper,
   `panel/closedSections.test.tsx` what a closed section says of each value in it,
   `panel/closedAgainstRows.test.tsx` that it names each value as its row does
-  (every key, a list of values and four engines on the pure functions, a few on the
-  panel; a word a section has of its own is listed in the file), and
+  (every key, a list of values, more of them by the kind of the key, and four engines on
+  the pure functions, a few on the panel; what the field of a value holds is in the
+  closed text; a word a section has of its own is listed in the file), and
   `panel/TextMarkRows.test.tsx` the circle around a text.
-  `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
+  `fieldOffer.test.ts`, `keyPlaces.test.ts`, `keyWords.test.ts` and
+  `valueWords.test.ts` (pure);
   `keyRowList.test.ts` (pure): an object at a path and one of the document itself;
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
   `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`
