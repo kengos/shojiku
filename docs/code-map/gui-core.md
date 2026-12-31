@@ -308,7 +308,8 @@ files and `e2e/` excluded, with NO waiver list.
     capabilities a layer waits for). Empty where the initial value comes next.
     A field of `surfaceFields` carries the same answer as `below`.
   - `itemKey.ts` — `itemKeyFacts(type, key)`: whether an item type takes a key
-    of its own object (`box`, `link`, `styleNames`), and whether it is required.
+    of its own object (`box`, `link`, `styleNames`), whether it is required, and
+    the capabilities it `needs` there.
   - `fieldKinds.ts` + `fieldSpec.ts` — **`fieldSpec(node, composites)`**:
     a node's SHAPE → the one `FieldSpec` kind a generic renderer draws
     (`enum` / `length` / `number` / `percent` / `boolean` / `color` / `ref`

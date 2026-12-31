@@ -342,6 +342,38 @@ describe('a table directly in a flowing body', () => {
   });
 });
 
+describe('a table on an engine that takes no box on one', () => {
+  const text = (box = '') => itemDocument(TABLE(box === '' ? '' : `, box: { ${box} }`));
+  const open = (box: string, capabilities: readonly string[]) => {
+    addCatalogKey(['OptBox'], 'shade', SHADE);
+    return layout({ text: text(box), capabilities });
+  };
+
+  it('is offered neither a limit nor an added key', () => {
+    const { unmount } = open('', ['box.minmax']);
+    expect(screen.queryByText('Size limits')).toBeNull();
+    expect(screen.queryByText(/More layout settings/)).toBeNull();
+    unmount();
+    layout({ text: text(), capabilities: ['table.box', 'box.minmax'] });
+    press('Size limits');
+    expect(fields()).toEqual(LIMITS);
+    expect(button('More layout settings')).toBeTruthy();
+  });
+
+  it('shows the ones that are set, and × removes them', () => {
+    open('minWidth: 40, shade: dark', ['box.minmax']);
+    press('Size limits');
+    press('More layout settings (1 set)');
+    expect(fields()).toEqual([]);
+    expect(group('Min width').textContent).toBe('40');
+    expect(group('shade').textContent).toBe('dark');
+    expect(screen.getAllByText(NO_EFFECT)).toHaveLength(2);
+    press('Clear Min width');
+    press('Clear shade');
+    expect(doc()).toBe(text());
+  });
+});
+
 describe('where an item takes all four', () => {
   const inBody = (body: string) => `sections:\n  body: ${body}\n`;
   const inFlow = (item: string) => inBody(`{ type: flow, items: [${item}] }`);

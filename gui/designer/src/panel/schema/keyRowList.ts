@@ -25,6 +25,9 @@ import type { SchemaContext } from './widgetTypes';
  * keys start there, and an edit makes the maps on the way. */
 export type KeyTarget = {
   readonly surface: Exclude<CatalogSurface, StyleSurface>;
+  /** The capabilities an engine must have to take the object there; each of its keys
+   * needs them too. */
+  readonly needs?: readonly string[];
 } & (
   | {
       readonly path: string;
@@ -76,14 +79,17 @@ export function keyRowList(
   capabilities: readonly string[] | undefined,
   { target, section, notOffered = [] }: KeyRowChoice,
 ): KeyRowList | undefined {
-  const { surface } = target;
+  const { surface, needs = [] } = target;
   const shape = surfaceShape(surface);
   const values = targetValues(read, target);
   if (values === undefined) {
     return undefined;
   }
   const offered = offeredFields({
-    fields: surfaceFields(surface, COMPOSITES),
+    fields: surfaceFields(surface, COMPOSITES).map((field) => ({
+      ...field,
+      needs: [...needs, ...field.needs],
+    })),
     own: values,
     capabilities,
     special: ownEditorKeys(shape),
