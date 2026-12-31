@@ -2619,7 +2619,8 @@ the page (live).
   `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
   (`styleOptionLabel`) where the shape has none of its own; `settingWord`, what a
-  summary says of a set key, a length with its unit (`styleSectionSummary`).
+  summary says of a set key, a length with its unit, a boolean as On or Off and a
+  border type in the panel's word (`styleSectionSummary`).
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where

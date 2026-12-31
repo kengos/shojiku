@@ -967,7 +967,8 @@ platform binaries.
 - **A closed section of the Style tab in the Designer names every setting it has a
   row for.** A border type or a corner radius that has no effect on an ellipse, or a
   border type with an engine that lists `style.border` alone, was left out, and the
-  section said "Not set". The closed "Border" section of a table now also names the
+  section said "Not set". A value that is on or off is named as "On" or "Off", as in
+  its row, no longer as `true` or `false`. The closed "Border" section of a table now also names the
   corner radius, and the type and the color of its lines where no width is set or
   the width is set by side.
 - **The size box of the Designer's toolbar, and the corner radius below the border

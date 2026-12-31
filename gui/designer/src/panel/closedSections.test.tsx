@@ -58,13 +58,13 @@ describe('a closed section', () => {
 
   it.each([
     // An engine with a border and no line types: the picture leaves the key out.
-    ['container', 'borderStyle: dashed', BORDER, 'Border type dashed'],
-    ['container', 'borderWidth: 1, borderStyle: dashed', BORDER, 'Border on · Border type dashed'],
+    ['container', 'borderStyle: dashed', BORDER, 'Border type Dashed'],
+    ['container', 'borderWidth: 1, borderStyle: dashed', BORDER, 'Border on · Border type Dashed'],
     // An engine without a border: each of its keys has a row.
     ['container', 'borderWidth: 0', [], 'Border width 0'],
     ['container', 'borderWidth: 1', [], 'Border on'],
     ['container', 'borderColor: "#ff0000"', [], 'Border color #ff0000'],
-    ['container', 'backgroundColor: true', [], 'Background true'],
+    ['container', 'backgroundColor: true', [], 'Background On'],
     [
       'container',
       'backgroundColor: "#ffffff", borderRadius: 4',
@@ -72,14 +72,14 @@ describe('a closed section', () => {
       'Fill #ffffff · Corner radius 4pt',
     ],
     // The one outline of a mark takes neither key.
-    ['ellipse', 'borderStyle: dashed', undefined, 'Border type dashed'],
+    ['ellipse', 'borderStyle: dashed', undefined, 'Border type Dashed'],
     [
       'ellipse',
       'borderWidth: 2, borderColor: "#ff0000", borderRadius: 4, backgroundColor: "#ffffff"',
       undefined,
       '2pt · #ff0000 · Corner radius 4pt · Fill #ffffff',
     ],
-    ['ellipse', 'backgroundColor: true', [], 'Background true'],
+    ['ellipse', 'backgroundColor: true', [], 'Background On'],
   ] as const)('of the fill of a %s with %s names it', (type, style, capabilities, said) => {
     expect(closed('Fill and border', type, style, capabilities)).toBe(said);
   });
@@ -87,9 +87,9 @@ describe('a closed section', () => {
   it.each([
     ['text', 'fontFamily: 2', undefined, '2'],
     ['text', 'fontWeight: 700', [], 'Weight 700'],
-    ['text', 'letterSpacing: true, fontSize: 9', [], '9pt · Letter spacing true'],
+    ['text', 'letterSpacing: true, fontSize: 9', [], '9pt · Letter spacing On'],
     ['text', 'letterSpacing: 2', [], 'Letter spacing 2pt'],
-    ['container', 'verticalAlign: true', undefined, 'Vertical alignment true'],
+    ['container', 'verticalAlign: true', undefined, 'Vertical alignment On'],
     ['container', 'verticalAlign: middle', undefined, 'Middle'],
     ['container', 'textDecoration: underline', undefined, 'Underline'],
     ['container', 'textDecoration: none', undefined, 'Underline & strikethrough None'],
@@ -99,15 +99,16 @@ describe('a closed section', () => {
   });
 
   it.each([
-    ['Vertical text & line breaks', 'writingMode: true', 'Writing direction true'],
+    ['Vertical text & line breaks', 'writingMode: true', 'Writing direction On'],
     [
       'Vertical text & line breaks',
       'lineBreak: true, writingMode: vertical_rl',
-      'Vertical · Line-break rules true',
+      'Vertical · Line-break rules On',
     ],
-    ['Overflow', 'overflow: true', 'Content overflow true'],
+    ['Overflow', 'overflow: true', 'Content overflow On'],
     ['Overflow', 'overflow: hidden, lineHeight: 2', 'Cut off at the edge'],
-    ['Opacity', 'opacity: true', 'Opacity true'],
+    ['Opacity', 'opacity: true', 'Opacity On'],
+    ['Opacity', 'opacity: false', 'Opacity Off'],
     ['Opacity', 'opacity: 0.5', '50%'],
   ])('%s names %s, which the engine does not take', (title, style, said) => {
     expect(closed(title, 'text', style, [])).toBe(said);
