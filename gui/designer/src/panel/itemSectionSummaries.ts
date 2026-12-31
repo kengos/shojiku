@@ -12,10 +12,6 @@ import { bandTextParts } from './tableDecorationSummaries';
 import type { BandView } from './tableStyleModel';
 import { opacityPercent } from './textLookOps';
 
-function unsetOr(i18n: SummaryI18n, parts: readonly SummaryPart[]): string {
-  return partsText(i18n, parts, i18n.t('panel.tableSection.band.unset'));
-}
-
 /** The choices set among `keys`, in the reader's words. `own` answers the item's own
  * value of a key, `''` for none. */
 export function choiceParts(
@@ -32,7 +28,7 @@ export function choicesSummary(
   keys: readonly string[],
   own: (key: string) => string,
 ): string {
-  return unsetOr(i18n, choiceParts(i18n, keys, own));
+  return partsText(i18n, choiceParts(i18n, keys, own));
 }
 
 /** The words of a fill of one colour. */
@@ -43,12 +39,6 @@ export function fillWords({ t }: SummaryI18n): (value: string) => string {
 /** The item's own opacity as the percentage the field shows. */
 export function opacityPart(own: string): SummaryPart {
   return ownPart('opacity', own, (value) => `${opacityPercent(value)}%`);
-}
-
-export interface TextPartsOptions {
-  readonly verticalAlign?: boolean;
-  /** The words for the alignment, where the place has its own. */
-  readonly wording?: Wording;
 }
 
 /** The lines a decoration draws, or that it draws none. */
@@ -63,32 +53,37 @@ function decorationWords({ t }: SummaryI18n, value: string): readonly string[] {
   ];
 }
 
+function spacingPart(i18n: SummaryI18n, own: string): SummaryPart {
+  return ownPart('letterSpacing', own, (value) =>
+    labelled(i18n.t('panel.field.letterSpacing'), lengthText(value)),
+  );
+}
+
 /** The text section: the parts of a table's text (face, size, weight, colour,
- * alignment, vertical alignment when the host offers it) plus letter spacing and
- * the decoration lines. */
+ * alignment, vertical alignment) plus letter spacing and the decoration lines.
+ * `wording` has the words for the alignment, where the place has its own. */
 export function textParts(
   i18n: SummaryI18n,
   band: BandView,
   letterSpacing: string,
   textDecoration: string,
-  { verticalAlign = true, wording }: TextPartsOptions = {},
+  wording?: Wording,
 ): readonly SummaryPart[] {
   return [
-    ...bandTextParts(i18n, band, verticalAlign, wording),
-    ownPart('letterSpacing', letterSpacing, (value) =>
-      labelled(i18n.t('panel.field.letterSpacing'), lengthText(value)),
-    ),
+    ...bandTextParts(i18n, band, true, wording),
+    spacingPart(i18n, letterSpacing),
     { key: 'textDecoration', words: joinParts(i18n, decorationWords(i18n, textDecoration)) },
   ];
 }
 
-/** `textParts` in one line, for the table's own text section, which has no rows and
- * takes no decoration line. */
+/** The same in one line for the table's own text section, which has no rows and takes
+ * no decoration line: the vertical alignment when the host offers it. */
 export function itemTextSummary(
   i18n: SummaryI18n,
   band: BandView,
   letterSpacing: string,
   verticalAlign: boolean,
 ): string {
-  return unsetOr(i18n, textParts(i18n, band, letterSpacing, '', { verticalAlign }));
+  const parts = bandTextParts(i18n, band, verticalAlign);
+  return partsText(i18n, [...parts, spacingPart(i18n, letterSpacing)]);
 }

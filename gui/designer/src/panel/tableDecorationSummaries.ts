@@ -58,10 +58,6 @@ export function styleParts(
   ];
 }
 
-export function styleSummary(i18n: SummaryI18n, view: TableStyleView, gridWidth: string): string {
-  return partsText(i18n, styleParts(i18n, view, gridWidth));
-}
-
 /** The `borderWidth` the table actually carries — its own, else the winning
  * named style's — as the RAW wire value, because on a table the FORM decides
  * what is drawn: one number is the grid, a per-side map is an outer frame even
@@ -200,7 +196,7 @@ export function bandTextParts(
 /** The table's own text settings (`table.style`), which it hands every cell. */
 export function textSummary(i18n: SummaryI18n, table: BandView, verticalAlign = false): string {
   const parts = bandTextParts(i18n, table, verticalAlign);
-  return partsText(i18n, parts, i18n.t('panel.tableSection.band.unset'));
+  return partsText(i18n, parts);
 }
 
 export function conditionsSummary(i18n: SummaryI18n, count: number): string {

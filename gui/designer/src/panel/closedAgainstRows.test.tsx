@@ -1,7 +1,7 @@
 // What a closed section says, held against the rows it opens onto: a value with a row
 // is never left out, and is named by the row's own label and words, or by a word this
 // file lists. Every key, value and engine is tried on what the panel draws from: the
-// sections (`styleTab`, `closedSummary`) and one real row each.
+// sections (`styleTab`, `tableClosedSections`, `closedSummary`) and one real row each.
 // The last block tries a few of them on the panel itself, so that both are what is on
 // the screen. The words are Japanese: a spelling of the file is then seen by its letters.
 //
@@ -28,9 +28,17 @@ import { boxTarget } from './boxTarget';
 import { closedSummary } from './closedSummary';
 import { PropertyPanel } from './PropertyPanel';
 import { COMPOSITES } from './schema/composites';
-import { type KeyRowList, keyRowList } from './schema/keyRowList';
+import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
 import { SchemaFields, setRows } from './schema/SchemaFields';
 import { styleTab } from './styleTab';
+import {
+  type ClosedTable,
+  closedEmpty,
+  closedPages,
+  closedRows,
+  closedStyle,
+} from './tableClosedSections';
+import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
 
 afterEach(restoreCatalog);
 
@@ -246,6 +254,84 @@ describe('a section of the decoration tab', () => {
     addCatalogKey(['LineStyle'], 'halo', { type: 'string' });
     const { sections } = tab('line', { width: 2, glow: 3, halo: 'wide' });
     expect(sections[0].summary).toBe('2pt・glow 3pt・halo wide');
+  });
+});
+
+describe('a section of a table', () => {
+  const WORDS: ShortWords = {
+    cellPadding: { '0': '余白 0pt', '0.5': '余白 0.5pt', '9': '余白 9pt', '1e+21': '余白 1e+21' },
+    autoPageBreak: { true: '行を次のページに続ける' },
+    repeatHeader: { true: '見出し行をくり返す' },
+    keepTogether: { true: '途中で分けない' },
+    emptyBehavior: {
+      '"abc"': '0件：abc',
+      '"wavy"': '0件：wavy',
+      '"4mm"': '0件：4mm',
+      '"50%"': '0件：50%',
+      '"a\\nb"': '0件：a\nb',
+      [RED]: '0件：#ff0000',
+      '"collapse"': '0件：表ごと表示しない',
+      '"reserve"': '0件：見出し行だけ表示する',
+    },
+    mergeEmptyCells: { true: '空のセル：左と結合', false: '空のセル：結合しない' },
+    visuallyHidden: { true: '見出し行を表示しない' },
+  };
+  /** The words the section has where the engine or the place takes the key; elsewhere it
+   * says what the row says. */
+  const offered = (key: string, where: string, capabilities: readonly string[] | undefined) => {
+    const needs: Readonly<Record<string, string>> = {
+      keepTogether: 'table.keepTogether',
+      mergeEmptyCells: 'table.mergeEmptyCells',
+      visuallyHidden: 'table.header.visuallyHidden',
+    };
+    const has = capabilities === undefined || !(key in needs) || capabilities.includes(needs[key]);
+    return has && where !== 'block';
+  };
+  type Section = readonly [
+    where: string,
+    keys: readonly string[],
+    closed: (table: ClosedTable) => string,
+    choice: KeyRowChoice,
+  ];
+  const PAGES = ['autoPageBreak', 'repeatHeader', 'keepTogether'];
+  const SECTIONS: readonly Section[] = [
+    ['rows', ['cellPadding'], closedRows, TABLE_KEY_ROWS.rows(ITEM)],
+    ['pages', PAGES, (it) => closedPages(it, 'flow'), TABLE_KEY_ROWS.pages(ITEM, 'flow')],
+    ['block', PAGES, (it) => closedPages(it, 'bounded'), TABLE_KEY_ROWS.pages(ITEM, 'bounded')],
+    ['empty', ['emptyBehavior', 'mergeEmptyCells'], closedEmpty, TABLE_KEY_ROWS.empty(ITEM)],
+    ['style', ['visuallyHidden'], closedStyle, TABLE_KEY_ROWS.style(ITEM)],
+  ];
+  const ENGINES = [undefined, [], ['table.keepTogether'], ['table.mergeEmptyCells']];
+
+  it.each(SECTIONS)('(%s) says each value as its row does', (where, keys, closed, choice) => {
+    const wrong: unknown[] = [];
+    for (const key of keys) {
+      for (const value of [...VALUES, 'collapse', 'reserve']) {
+        for (const capabilities of ENGINES) {
+          const read = readOf(where === 'style' ? { header: { [key]: value } } : { [key]: value });
+          const list = keyRowList(i18n.t, read, capabilities, choice) as KeyRowList;
+          const field = list.fields.find((one) => one.key === key) as CatalogField;
+          const row = drawnRow({ ...list, fields: list.fields.filter((one) => one === field) });
+          const own = offered(key, where, capabilities) ? WORDS : {};
+          const said = expected(row, field, value, own);
+          const summary = closed({ i18n, read, path: ITEM, capabilities });
+          const holds =
+            row.unshown === undefined ? summary.split('・').includes(said) : summary === said;
+          if (!holds) {
+            wrong.push({ key, value, capabilities, summary, said });
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it.each(VALUES.map((value) => [value]))('says a least height of %j under fixed rows', (value) => {
+    const read = readOf({ row: { height: 20, minHeight: value } });
+    const row = drawnRow(minHeightRow(i18n.t, read, undefined, ITEM) as KeyRowList);
+    expect(closedRows({ i18n, read, path: ITEM, capabilities: undefined })).toBe(
+      row.unshown ?? `行の高さ 固定 20pt・見出し 自動・余白 4pt・最小の高さ ${row.said}`,
+    );
   });
 });
 

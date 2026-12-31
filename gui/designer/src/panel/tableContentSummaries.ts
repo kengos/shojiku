@@ -2,8 +2,8 @@
 // what each section is set to, so reading a value needs no click. Pure over the
 // read models the sections themselves render from (`readTableSettings`,
 // `readColumnsView`, `readGroupsView`). A value that a row of the section cannot
-// show (`keepTogether: "yes"`) is not theirs to say: `closedSummary.ts`
-// says it in place of the summary.
+// show (`keepTogether: "yes"`), and one that they have no words for, is not theirs
+// to say: `closedSummary.ts` says it from the row.
 //
 // Every string is catalog text; a document string (a data key, a group label)
 // is interpolated verbatim and rendered by React as text.
@@ -11,7 +11,7 @@
 import { choiceLabel } from '../i18n/choiceLabel';
 import { formatList, type MessageArgs } from '../i18n/format';
 import type { GroupRow } from './groupModel';
-import { partsText, type SummaryPart } from './summaryPart';
+import type { SummaryPart } from './summaryPart';
 import {
   defaultCellPadding,
   defaultRowMinHeight,
@@ -91,10 +91,6 @@ export function rowsParts(
   return [{ words: body }, { words: header }, padding];
 }
 
-export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights: boolean): string {
-  return partsText(i18n, rowsParts(i18n, view, heights));
-}
-
 /** `bounded`: the table sits where the engine draws it as one block, and the
  * section shows the note instead of the switches. */
 export function pagesParts(
@@ -112,16 +108,6 @@ export function pagesParts(
     on('repeatHeader', view.repeatHeader, 'panel.tableSection.pages.repeat'),
     on('keepTogether', keepTogether && view.keepTogether, 'panel.tableSection.pages.keep'),
   ];
-}
-
-export function pagesSummary(
-  i18n: SummaryI18n,
-  view: TableSettingsView,
-  mode: 'flow' | 'bounded',
-  keepTogether: boolean,
-): string {
-  const parts = pagesParts(i18n, view, mode, keepTogether);
-  return partsText(i18n, parts, i18n.t('panel.tableSection.pages.none'));
 }
 
 /** `merge` is false against an engine without `table.mergeEmptyCells`. */
@@ -142,10 +128,6 @@ export function emptyParts(
     },
     { key: 'mergeEmptyCells', words: merge ? t(cells) : '' },
   ];
-}
-
-export function emptySummary(i18n: SummaryI18n, view: TableSettingsView, merge: boolean): string {
-  return partsText(i18n, emptyParts(i18n, view, merge));
 }
 
 export function groupsSummary(i18n: SummaryI18n, groups: readonly GroupRow[]): string {

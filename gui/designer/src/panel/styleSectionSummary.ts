@@ -114,7 +114,7 @@ function partsOf(
         readBand({ style: shown }),
         own('letterSpacing'),
         own('textDecoration'),
-        { wording: rows.context.wording },
+        rows.context.wording,
       );
     case 'fill':
       if (type === 'line') {

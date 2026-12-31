@@ -21,11 +21,11 @@ export function ownPart(
   return { key, words: own === '' ? '' : words(own) };
 }
 
-/** `parts` as one line, `empty` where they say nothing. */
-export function partsText(i18n: SummaryI18n, parts: readonly SummaryPart[], empty = ''): string {
+/** `parts` as one line, the word for nothing set where they say nothing. */
+export function partsText(i18n: SummaryI18n, parts: readonly SummaryPart[]): string {
   const text = joinParts(
     i18n,
     parts.map(({ words }) => words),
   );
-  return text === '' ? empty : text;
+  return text === '' ? i18n.t('panel.tableSection.band.unset') : text;
 }

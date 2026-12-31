@@ -1,8 +1,7 @@
 // Which rows stand in each section of a table's settings (`schema/keyRowList.ts`).
 // The keys the engine has added since are not here: they stand in the
 // "More settings" of the row and of the header.
-// The body of the section draws them, and the closed section asks them whether
-// each can show its value.
+// The body of the section draws them, and the closed section says what they do.
 
 import { type ReadFn, surfaceFields } from '@shojiku/designer-core';
 import { hasCapability } from './itemPanelProps';

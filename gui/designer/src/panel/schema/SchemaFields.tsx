@@ -14,7 +14,7 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { useRef } from 'react';
 import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
-import { FieldRow, type Placed, unshownKey } from './FieldRow';
+import { FieldRow, type Placed } from './FieldRow';
 import { type FieldEdit, type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
 import { clearRow } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
@@ -86,15 +86,6 @@ export function setRows(
   context: SchemaContext,
 ): readonly Placed[] {
   return placedRows(fields, values, context).filter(({ value }) => value !== undefined);
-}
-
-/** Whether a row of `fields` says that its value cannot be shown. */
-export function hasUnshown(
-  fields: readonly RowField[],
-  values: FieldValues,
-  context: SchemaContext,
-): boolean {
-  return setRows(fields, values, context).some((row) => unshownKey(row) !== null);
 }
 
 const oneBlock = (fields: readonly CatalogField[]): readonly FieldBlock[] =>
