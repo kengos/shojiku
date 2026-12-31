@@ -123,6 +123,53 @@ describe('a measure key', () => {
   });
 });
 
+describe('a length key', () => {
+  const RELATIVE = 'Values in percent or em cannot be stepped. Type the value instead.';
+  const length = (units: string[], initial?: string) =>
+    field('letterSpacing', { kind: 'length', bounds: {}, units }, initial);
+
+  it.each([
+    ['its own', source('letterSpacing: 0.1em'), undefined],
+    ['the one it is without the key', source(), '2em'],
+  ])('says why ▲▼ are off over a relative value: %s', (_, src, initial) => {
+    render(
+      <LiveHost
+        source={src}
+        fields={[length(['em', 'pt'], initial)]}
+        context={{ unset: 'initial' }}
+      />,
+    );
+    expect(screen.getByText(RELATIVE)).toBeTruthy();
+  });
+
+  it.each([
+    ['a value of its own over a relative one', source('letterSpacing: 2'), '2em'],
+    ['no value', source(), undefined],
+  ])('says nothing over %s', (_, src, initial) => {
+    render(
+      <LiveHost
+        source={src}
+        fields={[length(['em', 'pt'], initial)]}
+        context={{ unset: 'initial' }}
+      />,
+    );
+    expect(screen.queryByText(RELATIVE)).toBeNull();
+  });
+
+  it.each([
+    [['em', 'mm'], 'mm, em too; no %'],
+    [['em', 'mm', '%'], 'mm, cm, in too'],
+  ])('names the other units it takes: %j', (units, words) => {
+    render(<LiveHost source={source()} fields={[length(units)]} />);
+    expect(screen.getByText(words)).toBeTruthy();
+  });
+
+  it('names none where it takes neither em nor %', () => {
+    render(<LiveHost source={source()} fields={[length(['cm', 'in', 'mm', 'pt'])]} />);
+    expect(screen.queryByText(/ too/)).toBeNull();
+  });
+});
+
 describe('a reference key', () => {
   it('offers the data-key picker where the host gives data keys', () => {
     const edits: FieldEdit[] = [];
