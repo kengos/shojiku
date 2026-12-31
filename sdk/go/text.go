@@ -5,16 +5,24 @@ import (
 	"unicode/utf8"
 )
 
-// textLimit is how much caller-supplied text this package will echo back.
+// textLimit is how much of one caller-supplied value this package will echo
+// back.
 const textLimit = 80
 
-// bounded returns text with control characters removed and the length capped.
+// messageLimit is the most of a whole message: what the CLI's report cuts its
+// own at, so a message from there arrives as it was written.
+const messageLimit = 400
+
+// bounded returns one value, ready to be quoted: see [boundedTo].
+func bounded(text string) string { return boundedTo(text, textLimit) }
+
+// boundedTo returns text with control characters removed and the length capped
+// at limit.
 //
 // Template names and provider names reach error strings and log lines, so
 // they are stripped and bounded before they are quoted — the same discipline
-// the engine applies to the values it echoes, and the same cap the CLI's
-// report applies to its own messages. One place for it, because every path
-// that echoes owes the same thing.
+// the engine applies to the values it echoes. One place for it, because every
+// path that echoes owes the same thing.
 //
 // Capped in CHARACTERS, not bytes: cutting UTF-8 at a byte offset can split a
 // multi-byte sequence, and a broken sequence in a log file is a different
@@ -22,10 +30,10 @@ const textLimit = 80
 // and counts as one character — there is no sequence left to preserve, and
 // dropping it would hide that the input was malformed while the control bytes
 // this exists to remove are gone either way.
-func bounded(text string) string {
+func boundedTo(text string, limit int) string {
 	var out strings.Builder
 	kept := 0
-	for i := 0; i < len(text) && kept < textLimit; {
+	for i := 0; i < len(text) && kept < limit; {
 		r, size := utf8.DecodeRuneInString(text[i:])
 		if r == utf8.RuneError && size == 1 {
 			if !isControlByte(text[i]) {

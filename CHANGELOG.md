@@ -1143,6 +1143,10 @@ platform binaries.
 
 ### Fixed
 
+- **PHP and Go SDKs: the message of a call the engine refuses is whole.** It was
+  cut at 80 characters, which could drop what to correct. It is now cut at 400,
+  where the engine cuts it.
+
 - **An image that is damaged or too large for the decoder of its format no
   longer fails the whole document, unless it is a PNG damaged in its pixels.**
   A JPEG over 16,384 px on a side, a GIF over 12,500,000 px, a PNG whose rows
