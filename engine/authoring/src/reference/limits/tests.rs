@@ -19,8 +19,8 @@ fn the_table_has_a_row_for_each_limit_between_its_markers() {
             "<!-- rf:table:start limits#settable (a note) -->",
             "| Key | Default | Largest value | Hosts | What it limits |",
             "| --- | --- | --- | --- | --- |",
-            "| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi` | The largest \
-             template, in bytes. Its text with aliases expanded may be as many bytes. |",
+            "| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The \
+             largest template, in bytes. Its text with aliases expanded may be as many bytes. |",
         ]
     );
     assert_eq!(

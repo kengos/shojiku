@@ -17,10 +17,11 @@
 //! verification happens inside the engine (`FontStore::load_from_injected`).
 //! Document problems come back as diagnostics; the surface throws only on host
 //! API misuse (fonts not loaded, no locale, a non-finite scale, a page index
-//! past the document, an uncapped raw all-pages request).
+//! past the document, an uncapped raw all-pages request, a wrong limit).
 
 mod error;
 mod formats;
+mod limits;
 mod render;
 mod session;
 
@@ -29,6 +30,7 @@ mod shim;
 
 pub use error::WasmError;
 pub use formats::parse_probes;
+pub use limits::limit_value;
 pub use render::{PageFormat, Pages, PdfOutcome, RenderOutcome};
 pub use session::{FaceFile, Session};
 

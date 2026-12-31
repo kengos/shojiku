@@ -6,6 +6,7 @@
 //! and re-render) instead of string-matching the localizable message. The
 //! codes and their per-code arg keys are an append-only contract.
 
+use shojiku_authoring::limits::{LimitError, refusals};
 use shojiku_diagnostics::ArgValue;
 use thiserror::Error;
 
@@ -14,6 +15,7 @@ use thiserror::Error;
 /// to a thrown JS error in the shim, carrying [`WasmError::code`] +
 /// [`WasmError::args`].
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum WasmError {
     /// A render/inspect was requested before `set_locale`.
     #[error("no locale set; call set_locale first")]
@@ -59,6 +61,13 @@ pub enum WasmError {
         /// The raw all-pages cap.
         cap: usize,
     },
+    /// `set_limits` was given limits that are refused: every one of them, in
+    /// the order given.
+    #[error("{}", refusals(.0))]
+    InvalidLimit(Vec<LimitError>),
+    /// `setLimits` was given something other than a plain object of limits.
+    #[error("the limits must be a plain object, such as {{ maxPages: 1000 }}")]
+    LimitsNotAnObject,
 }
 
 impl WasmError {
@@ -77,6 +86,7 @@ impl WasmError {
             WasmError::PageOutOfRange { .. } => "page_out_of_range",
             WasmError::TooManyRawPages { .. } => "too_many_raw_pages",
             WasmError::BadProbes(_) => "bad_probes",
+            WasmError::InvalidLimit(_) | WasmError::LimitsNotAnObject => "invalid_limit",
         }
     }
 
@@ -86,7 +96,10 @@ impl WasmError {
     /// message cannot inject control chars or overflow the arg.
     pub fn args(&self) -> Vec<(&'static str, ArgValue)> {
         match self {
-            WasmError::LocaleNotSet | WasmError::FontsNotLoaded => Vec::new(),
+            WasmError::LocaleNotSet | WasmError::FontsNotLoaded | WasmError::LimitsNotAnObject => {
+                Vec::new()
+            }
+            WasmError::InvalidLimit(errors) => errors.first().map(limit_args).unwrap_or_default(),
             WasmError::Locale(detail)
             | WasmError::Fonts(detail)
             | WasmError::Render(detail)
@@ -108,5 +121,20 @@ impl WasmError {
                 ]
             }
         }
+    }
+}
+
+/// The args of one refused limit: its `key`, and for a value out of its range
+/// also the value (`given`) and the largest one accepted (`most`).
+fn limit_args(error: &LimitError) -> Vec<(&'static str, ArgValue)> {
+    match error {
+        LimitError::UnknownKey { key }
+        | LimitError::NotAnInteger { key }
+        | LimitError::Duplicate { key } => vec![("key", ArgValue::text(&key.to_string()))],
+        LimitError::OutOfRange(out) => vec![
+            ("key", ArgValue::text(out.key)),
+            ("given", ArgValue::from(out.given)),
+            ("most", ArgValue::from(out.most)),
+        ],
     }
 }

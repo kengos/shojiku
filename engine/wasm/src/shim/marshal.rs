@@ -6,6 +6,7 @@
 use crate::error::WasmError;
 use crate::render::{Pages, PdfOutcome, RenderOutcome};
 use js_sys::{Array, Error, Object, Reflect, Uint8Array};
+use serde_json::Value;
 use shojiku_diagnostics::{ArgValue, MAX_MESSAGE, sanitize};
 use wasm_bindgen::prelude::*;
 
@@ -38,6 +39,35 @@ fn arg_to_js(value: &ArgValue) -> JsValue {
         ArgValue::Num(n) => (*n).into(),
         ArgValue::Str(s) => s.into(),
     }
+}
+
+/// The own properties of a `limits` object, in their order. Only a plain
+/// object is read. What another one holds is not in properties of its own (the
+/// entries of a `Map`, a getter of a class), so it would be an empty set of
+/// limits and would reset them all. A key that is a symbol has no name, and no
+/// limit has the empty name it is given here.
+pub(super) fn limit_pairs(limits: &JsValue) -> Result<Vec<(String, Value)>, JsValue> {
+    if !is_plain_object(limits)? {
+        return Err(throw(WasmError::LimitsNotAnObject));
+    }
+    let mut pairs = Vec::new();
+    for key in Reflect::own_keys(limits)?.iter() {
+        let value = Reflect::get(limits, &key)?;
+        let name = key.as_string().unwrap_or_default();
+        pairs.push((name, crate::limit_value(value.as_f64())));
+    }
+    Ok(pairs)
+}
+
+/// Whether `value` is an object written as `{ … }`, or one with no prototype.
+/// The prototype of the first is known by having none itself and not by which
+/// object it is, so that an object of another frame is a plain one too.
+fn is_plain_object(value: &JsValue) -> Result<bool, JsValue> {
+    if !value.is_object() {
+        return Ok(false);
+    }
+    let prototype = Reflect::get_prototype_of(value)?;
+    Ok(prototype.is_null() || Reflect::get_prototype_of(&prototype)?.is_null())
 }
 
 /// Serializes any engine value (diagnostics, inspect envelope) to a JSON

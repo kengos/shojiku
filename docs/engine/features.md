@@ -1265,7 +1265,7 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   YAML door refuses past 120 levels, which is what keeps every walk over the
   read tree safe). These numbers are the defaults: for a template, definitions
   and params the flags of the CLI and of the MCP server, the options of a C ABI
-  call, and a Rust caller, can
+  call, `setLimits` of the browser engine, and a Rust caller, can
   set them (`InputLimits`, below; the depth only lower), and the packs keep them. A document at that depth needs about 3 MiB of stack in a
   debug build (the tests read one on a 4 MiB thread,
   `shojiku_core::yaml::DEEP_DOCUMENT_STACK`); the Designer's real-wasm suite
@@ -1529,16 +1529,16 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   a Designer needs — preview-ready document + box sidecar + diagnostics
   — or the diagnostics alone on any error.
 - **Limits are an argument, checked in one place.** The CLI and the MCP
-  server read them from their flags and the C ABI from the options of a call
-  (below); the WASM bindings pass the defaults. `Limits::from_pairs` /
+  server read them from their flags, the C ABI from the options of a call and
+  the browser engine from `setLimits` (below). `Limits::from_pairs` /
   `from_json_pairs` turn a host's `(key, value)` pairs into a `Limits` or
   into every refusal in the order given (unknown key, value that is not a
   whole number, key given twice, value outside 1 to the limit's largest
   value); a JSON value is a whole number only when it is written as an
   integer. `Limits::specs()` lists each key with its default and largest
   value, and `capabilities` answers that list as `limits` on every host
-  (`hosts` of a row holds the hosts that accept the key: `cli`, `mcp` and
-  `capi` so far; a limit that only one host has is in the list too, with that
+  (`hosts` of a row holds the hosts that accept the key: `cli`, `mcp`, `capi`
+  and `wasm`; a limit that only one host has is in the list too, with that
   host alone).
   A diagnostic or an error about a limit names the key that raises it
   (`args.setting`, or the end of the error's text), unless the limit is fixed
@@ -2224,6 +2224,15 @@ Full authorable spec: [box](box.md), [flex](flex.md),
   only reads `.message` is unaffected. Document problems still ride the
   render bundle's diagnostics, never a throw. The Designer transport
   surfaces the same `code`/`args` on its `TransportError`.
+- **The limits of the browser engine (capability `wasm.limits`).**
+  `setLimits({ maxPages: 1000 })` replaces the limits of the engine for the
+  calls that follow; `{}` resets them. The whole set goes at once, so what is in
+  effect is what was given last. A wrong one throws `invalid_limit` with the
+  first mistake in `args` and the mistakes together in one message of at most
+  400 characters, and leaves the limits as they were. The value of a limit has to
+  be a JS number that is whole. Anything but a plain object is refused, with empty
+  `args`: a `Map`, read as one, would be an empty set. The Designer does not call
+  it yet. See [limits.md](limits.md#in-the-browser).
 - **Preview page selection (capability `preview.page`).** Both WASM
   render ops (`renderPng`/`renderRaw`) take an optional 0-based
   `pageIndex`: passed, they rasterize ONE page instead of every page;

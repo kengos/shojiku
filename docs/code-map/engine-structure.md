@@ -565,13 +565,13 @@ first sentence of its `//!` header.
 - `src/paint/text.rs` 134 — Text drawing for the PNG backend: glyph outlines filled per run.
 - `src/paint/text/vertical.rs` 114 — Vertical text drawing for the PNG backend: one column per [`TextLine`], each glyph placed by the shared `arrange_vertical` home so drawing matches what layout measured.
 
-### `authoring` (L5) — 59 files / 7596 lines; tests 81 files / 15007 lines
+### `authoring` (L5) — 59 files / 7601 lines; tests 81 files / 15008 lines
 
 - `src/bin/reference-gen.rs` 48 — `reference-gen` — writes the key catalog and the reference's generated tables to their committed paths.
-- `src/capabilities.rs` 128 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
+- `src/capabilities.rs` 127 — The engine's machine-readable capability list: what a GUI/SDK may offer against *this* binary (feature gating across versions).
 - `src/capabilities/list.rs` 54 — The capability key list: the stable-key registry the CLI, MCP, and WASM surfaces all advertise.
 - `src/capabilities/list/boxes.rs` 81 — Capability keys — the box model, page geometry, and length units.
-- `src/capabilities/list/hosts.rs` 225 — Capability keys — output surfaces and host bindings.
+- `src/capabilities/list/hosts.rs` 229 — Capability keys — output surfaces and host bindings.
 - `src/capabilities/list/items.rs` 169 — Capability keys — item types and item-level features.
 - `src/capabilities/list/style.rs` 282 ▲ — Capability keys — style properties and the styled wire surface.
 - `src/formats.rs` 189 — The format catalog: which display variants a document can pick per field type, what each one actually renders, and a preview of a pattern that is not in the document yet.
@@ -601,7 +601,7 @@ first sentence of its `//!` header.
 - `src/reference/annotations/closed.rs` 90 — Which shapes have a CLOSED value set, and what those values are.
 - `src/reference/facts.rs` 173 — The engine's fact tables, written into the catalog as JSON Schema keywords so a reader of the artifact — the Designer's generic property panel, an agent — learns them from the same document as the shapes.
 - `src/reference/facts/below.rs` 56 — `shojiku_core::facts::below` as a keyword: for each style key, what reads a value the surface's own style does not have, and where it looks next.
-- `src/reference/facts/capabilities.rs` 225 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
+- `src/reference/facts/capabilities.rs` 226 — Which catalog nodes an older engine may not carry, and the capability key that says this one does — so a panel built from the catalog can leave out a field the engine it talks to would refuse.
 - `src/reference/facts/capabilities/partial.rs` 262 — Capabilities that cover part of a key: one of its values, its effect on one kind of item or layer of a table, or one of the layers it is looked up on.
 - `src/reference/facts/effects.rs` 95 — Where a style key has no effect or a smaller one, and the items that `box.padding` does not move.
 - `src/reference/facts/initials.rs` 239 — The value each key outside `Style` takes when a template leaves it out, and the keys that have no such value, with why.
@@ -613,7 +613,7 @@ first sentence of its `//!` header.
 - `src/reference/generate.rs` 122 — Catalog generation — the half that needs the schema derive.
 - `src/reference/limits.rs` 55 — The table of `docs/engine/limits.md`: every limit a host can set, with its key, default, largest value, hosts and description, from the list `capabilities` answers, so the page and that list cannot differ.
 - `src/reference/pages.rs` 240 — The rule that keeps a page's HAND-WRITTEN diagnostics section honest against the engine's own registries.
-- `src/reference/pages/prose.rs` 98 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.
+- `src/reference/pages/prose.rs` 99 — The third rule: a code-SHAPED name in the prose OUTSIDE any `## Diagnostics` section.
 - `src/reference/pages/scan.rs` 206 — The scan itself: one pass over a page's lines.
 - `src/reference/pages/vocabulary.rs` 119 — What the three lookups are made of, and the one place they are assembled.
 - `src/reference/run.rs` 248 — What `reference-gen` DOES, as a function a test can drive.
@@ -710,15 +710,16 @@ first sentence of its `//!` header.
 - `src/tools/sources.rs` 122 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
 - `src/tools/validate.rs` 58 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
-### `wasm` (L6) — 7 files / 1073 lines; tests 7 files / 1323 lines
+### `wasm` (L6) — 8 files / 1187 lines; tests 8 files / 1787 lines
 
-- `src/error.rs` 112 — The wasm-surface host-misuse error type plus its stable `code`/`args` registry.
+- `src/error.rs` 140 — The wasm-surface host-misuse error type plus its stable `code`/`args` registry.
 - `src/formats.rs` 95 — The format-catalog op over an injected [`Session`]: which display variants the document can pick per field type, what each renders, and a preview of a pattern that is not authored yet.
-- `src/lib.rs` 44 — `shojiku-wasm` — the browser/Workers WASM host over the shared `shojiku-authoring` surface.
+- `src/lib.rs` 46 — `shojiku-wasm` — the browser/Workers WASM host over the shared `shojiku-authoring` surface.
+- `src/limits.rs` 39 — The limits a JS host sets on its session (`setLimits`): the check of the whole set, and what a JS number is as a value of one.
 - `src/render.rs` 277 ▲ — Validate + render over the injected [`Session`].
 - `src/session.rs` 169 — The pure session core: injected fonts/assets/locale accumulated ONCE and retained across renders (bytes cross the boundary a single time; the `FontStore` is built once).
-- `src/shim.rs` 258 — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
-- `src/shim/marshal.rs` 118 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
+- `src/shim.rs` 273 ▲ — The wasm-bindgen marshalling shim (wasm32 only): JS strings / `Uint8Array` ↔ the pure [`Session`] core.
+- `src/shim/marshal.rs` 148 — Marshalling helpers for the wasm-bindgen shim (wasm32 only): the ONE place engine values become JS values — thrown `Error`s, JSON strings, and the render-result objects.
 
 ### `fuzz` (L7) — 31 files / 692 lines; tests 0 files / 0 lines
 

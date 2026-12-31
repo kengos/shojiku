@@ -20,32 +20,33 @@ not set keeps its default.
 The command line sets them with a flag for each
 ([below](#on-the-command-line)), the MCP server takes the same flags when it
 starts ([below](#in-the-mcp-server)), a program that calls the C ABI passes them
-with each call ([below](#in-the-c-abi)), and a Rust program uses
-`shojiku_authoring::Limits`. The browser engine and the SDKs use the defaults:
-with those, make the document smaller, for example by splitting it or
-using smaller images.
+with each call ([below](#in-the-c-abi)), a web page gives them to the browser
+engine ([below](#in-the-browser)), and a Rust program uses
+`shojiku_authoring::Limits`. The Designer and the SDKs use the defaults: with
+those, make the document smaller, for example by splitting it or using smaller
+images.
 
 <!-- rf:table:start limits#settable (generated from the `limits.rs` of each crate — edit it, then `make reference:generate`) -->
 | Key | Default | Largest value | Hosts | What it limits |
 | --- | --- | --- | --- | --- |
-| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi` | The largest template, in bytes. Its text with aliases expanded may be as many bytes. |
-| `maxDefinitionsBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi` | The largest definitions, in bytes. Their text with aliases expanded may be as many bytes. |
-| `maxParamsBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi` | The largest params, in bytes. Their text with aliases expanded may be as many bytes. |
-| `maxInputDepth` | 120 | 120 | `cli`, `mcp`, `capi` | The most lists and mappings, one inside the other, a template, definitions or params may nest. It can only be lowered. |
-| `maxInputNodes` | 4,000,000 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most keys, values, lists and mappings a template, definitions or params may hold, with aliases expanded. |
-| `maxInputAliasEvents` | 100,000 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most events (a value, a key, the start or the end of a list or a mapping) the aliases of a template, definitions or params may repeat in all. |
-| `maxSchemaDepth` | 16 | 16 | `cli`, `mcp`, `capi` | The most objects and arrays, one inside the other, definitions may declare. It can only be lowered. |
-| `maxSchemaNodes` | 4,096 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most fields definitions may declare, objects, arrays and the items of arrays included. |
-| `maxSchemaEnumValues` | 256 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most values the `enum` of one field may list. |
-| `maxSchemaDisplayFormats` | 256 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most formats the `displayFormats` of one field may list. |
-| `maxSchemaKeyPathChars` | 1,000 | 4,294,967,295 | `cli`, `mcp`, `capi` | The longest key path of definitions (`order.lines.name`), in characters. |
-| `maxPages` | 500 | 4,294,967,294 | `cli`, `mcp`, `capi` | The most pages one document may have. |
-| `maxListEntries` | 1,000 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most entries one list draws; the entries past it are counted in the list's overflow line. |
-| `maxImageBytes` | 8,388,608 | 2,147,483,647 | `cli`, `mcp`, `capi` | The most bytes one image may have: a file, the decoded payload of a data URI, or SVG markup in the source string. |
-| `maxImagePixels` | 40,000,000 | 178,956,970 | `cli`, `mcp`, `capi` | The most pixels, width times height, one raster image may have. The decoder of a format can have a lower limit of its own, which this one does not raise. |
-| `maxSvgNodes` | 10,000 | 4,294,967,295 | `cli`, `mcp`, `capi` | The most elements read from one SVG image, counting groups and the elements that are skipped. |
-| `maxCellImages` | 1,000 | 1,000,000 | `cli`, `mcp`, `capi` | The most images loaded for the cells of one template, over all its tables and repeats. An image that several rows name counts once for each. One that the decoder of its format refuses counts at most once, however many rows name it. |
-| `maxPreviewPixels` | 64,000,000 | 536,870,911 | `cli`, `mcp`, `capi` | The most pixels one page of a preview may have: its width times its height, each the page size in points times the scale, rounded up. |
+| `maxTemplateBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The largest template, in bytes. Its text with aliases expanded may be as many bytes. |
+| `maxDefinitionsBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The largest definitions, in bytes. Their text with aliases expanded may be as many bytes. |
+| `maxParamsBytes` | 16,777,216 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The largest params, in bytes. Their text with aliases expanded may be as many bytes. |
+| `maxInputDepth` | 120 | 120 | `cli`, `mcp`, `capi`, `wasm` | The most lists and mappings, one inside the other, a template, definitions or params may nest. It can only be lowered. |
+| `maxInputNodes` | 4,000,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most keys, values, lists and mappings a template, definitions or params may hold, with aliases expanded. |
+| `maxInputAliasEvents` | 100,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most events (a value, a key, the start or the end of a list or a mapping) the aliases of a template, definitions or params may repeat in all. |
+| `maxSchemaDepth` | 16 | 16 | `cli`, `mcp`, `capi`, `wasm` | The most objects and arrays, one inside the other, definitions may declare. It can only be lowered. |
+| `maxSchemaNodes` | 4,096 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most fields definitions may declare, objects, arrays and the items of arrays included. |
+| `maxSchemaEnumValues` | 256 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most values the `enum` of one field may list. |
+| `maxSchemaDisplayFormats` | 256 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most formats the `displayFormats` of one field may list. |
+| `maxSchemaKeyPathChars` | 1,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The longest key path of definitions (`order.lines.name`), in characters. |
+| `maxPages` | 500 | 4,294,967,294 | `cli`, `mcp`, `capi`, `wasm` | The most pages one document may have. |
+| `maxListEntries` | 1,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most entries one list draws; the entries past it are counted in the list's overflow line. |
+| `maxImageBytes` | 8,388,608 | 2,147,483,647 | `cli`, `mcp`, `capi`, `wasm` | The most bytes one image may have: a file, the decoded payload of a data URI, or SVG markup in the source string. |
+| `maxImagePixels` | 40,000,000 | 178,956,970 | `cli`, `mcp`, `capi`, `wasm` | The most pixels, width times height, one raster image may have. The decoder of a format can have a lower limit of its own, which this one does not raise. |
+| `maxSvgNodes` | 10,000 | 4,294,967,295 | `cli`, `mcp`, `capi`, `wasm` | The most elements read from one SVG image, counting groups and the elements that are skipped. |
+| `maxCellImages` | 1,000 | 1,000,000 | `cli`, `mcp`, `capi`, `wasm` | The most images loaded for the cells of one template, over all its tables and repeats. An image that several rows name counts once for each. One that the decoder of its format refuses counts at most once, however many rows name it. |
+| `maxPreviewPixels` | 64,000,000 | 536,870,911 | `cli`, `mcp`, `capi`, `wasm` | The most pixels one page of a preview may have: its width times its height, each the page size in points times the scale, rounded up. |
 | `maxInlineBytes` | 524,288 | 4,294,967,295 | `mcp` | The most bytes one source passed inline in a tool call may have. The request that carries it is held to `maxLineBytes`, so raise both. |
 | `maxLineBytes` | 1,048,576 | 4,294,967,295 | `mcp` | The most bytes one request may have, as the line of JSON that carries it. |
 | `maxRequestBytes` | 4,194,304 | 4,294,967,295 | `capi` | The most bytes one request may have, as the JSON that carries the sources. |
@@ -54,9 +55,9 @@ using smaller images.
 The same list is in the output of `shojiku capabilities`, as `limits`
 (capability key `capabilities.limits`): `key`, `default`, `most` (the largest
 value), `description` and `hosts`, the hosts that accept the key. `hosts` holds
-`cli`, `mcp`, `capi` or `wasm`; so far `cli`, `mcp` and `capi`. The Ruby,
-Python, .NET, Java and JS SDKs use `capi`; the PHP and Go SDKs use `cli`. No SDK
-has an option for a limit yet. A reader ignores a word it does not know.
+`cli`, `mcp`, `capi` or `wasm`. The Ruby, Python, .NET, Java and JS SDKs use
+`capi`; the PHP and Go SDKs use `cli`. No SDK has an option for a limit yet. A
+reader ignores a word it does not know.
 
 Before you raise one:
 
@@ -162,6 +163,29 @@ shojiku_render_with((const uint8_t *)options, strlen(options),
 
 The header, `shojiku.h`, has the details. Capability key: `capi.limits`. A
 library without that key does not have these functions.
+
+## In the browser
+
+`setLimits` of the browser engine takes an object of the limits:
+
+```js
+engine.setLimits({ maxPages: 1000 });
+```
+
+- The limits hold for every call after it. Each call of `setLimits` replaces the
+  whole set, so a limit left out is back at its default and `{}` resets them all.
+- A wrong limit throws an error with the `code` `invalid_limit`. Its `message`
+  lists the mistakes in the order given, cut at 400 characters; its `args` are
+  for the first one: the `key`, and for a value out of the range also `given`
+  and `most`. The limits stay as they were.
+- Only a plain object is accepted. Anything else, such as a `Map`, throws an
+  error with the same `code`, and its `args` are empty.
+- The browser engine has no limits of its own. It returns at most 20 pages of
+  raw pixels at a time, whatever `maxPages` is.
+- When a browser runs out of memory the engine stops, and the page has to load it
+  again. The largest value of a limit does not take that into account.
+
+Capability key: `wasm.limits`. Without it the method does not exist.
 
 ## What happens past a limit
 

@@ -51,7 +51,8 @@ pub(super) const EXCUSED: &[(&str, &str)] = &[
     ("get_reference", "an MCP tool name"),
     (
         "invalid_limit",
-        "the `kind` of a refused call, in the CLI's report and the C ABI",
+        "the `kind` of a refused call, in the CLI's report and the C ABI, and the `code` \
+         in the browser",
     ),
     ("list_examples", "an MCP tool name"),
     ("list_reference", "an MCP tool name"),

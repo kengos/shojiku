@@ -107,6 +107,10 @@ pub(super) const KEYS: &[&str] = &[
     // and no page selection (a PDF is vector and whole-document), and no cap
     // of its own, so the download cannot differ from the CLI's.
     "wasm.render.pdf",
+    // `Engine.setLimits({ maxPages: 1000 })` of the WASM bindings: the
+    // engine's limits for every later call on that engine, the whole set at
+    // once. Absent this key, the method is not there.
+    "wasm.limits",
     // The shared C ABI library (`shojiku-capi`): the same authoring ops
     // (engine_info / validate / render / preview) plus `sign`, exposed over a
     // C ABI for the FFI SDKs to load. Everything crosses as (pointer, length)
