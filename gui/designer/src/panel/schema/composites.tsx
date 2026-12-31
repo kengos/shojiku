@@ -15,7 +15,12 @@ import { DecorationBoxes } from '../DecorationBoxes';
 import { FitSelect } from '../FitField';
 import { styleOptionLabel } from '../styleLabels';
 import { toggledDecoration } from '../textLookOps';
-import { combineToken, combineValue, typesettingOptions } from '../typesettingModel';
+import {
+  combineToken,
+  combineWire,
+  typesettingOptions,
+  UNREADABLE_COMBINE,
+} from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';
 import { noneLabelOf } from './noneLabel';
 import { ENUM } from './scalarControls';
@@ -94,7 +99,8 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
     {
       row: 'input',
       decode: combineToken,
-      encode: (shown: Shown) => (shown === '' ? undefined : combineValue(shown as string)),
+      encode: (shown: Shown) =>
+        shown === UNREADABLE_COMBINE ? shown : (combineWire(shown as string) ?? undefined),
       Control: TextCombineUprightControl,
     },
   ],

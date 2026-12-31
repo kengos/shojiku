@@ -7,6 +7,7 @@ import { Editor, type Op } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import {
   combineToken,
+  combineWire,
   TYPESETTING_KEYS,
   type TypesettingSubject,
   typesettingKeys,
@@ -177,6 +178,20 @@ describe('the textCombineUpright token codec', () => {
   });
 });
 
+describe('what a token spells on the wire', () => {
+  it.each([
+    ['digits2', { digits: 2 }],
+    ['digits12', { digits: 12 }],
+    ['digits-1', { digits: -1 }],
+    ['all', 'all'],
+    ['digitsx', 'digitsx'],
+    ['', null],
+    ['invalid', null],
+  ])('%j is %j', (token, wire) => {
+    expect(combineWire(token)).toEqual(wire);
+  });
+});
+
 describe('what a pick authors', () => {
   const P = 'sections.body.items[0]';
 
@@ -237,5 +252,9 @@ describe('what a pick authors', () => {
   it('authors nothing for an unchanged pick', () => {
     expect(typesettingOp(P, 'lineBreak', 'strict', 'strict')).toBeNull();
     expect(typesettingOp(P, 'lineBreak', '', '')).toBeNull();
+  });
+
+  it('authors nothing for a token that stands for no value', () => {
+    expect(typesettingOp(P, 'textCombineUpright', 'all', UNREADABLE_COMBINE)).toBeNull();
   });
 });

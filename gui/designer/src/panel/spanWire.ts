@@ -16,26 +16,11 @@ import { record } from '../wire/record';
 /** A snippet's MAP form — the shape `insertItem` composes into the document. */
 export type SnippetMap = { readonly [key: string]: SnippetValue };
 
-import { combineToken, UNREADABLE_COMBINE } from './typesettingModel';
+import { combineToken, combineWire } from './typesettingModel';
 
 /** The tate-chu-yoko key — the fifth mark, kept out of `MARK_KEYS` because its
  * value is not always a scalar (`{ digits: N }`). */
 export const COMBINE_KEY = 'textCombineUpright';
-
-/** What a combine token spells on the wire, or `null` for nothing to write.
- * A token is turned back into the value it was READ from, never into a new
- * one: `digitsN` → `{ digits: N }` for ANY integer N (out of the engine's
- * 2..=4 too — that map is what the author wrote, and the engine already reports
- * it), a keyword → itself. Unset writes nothing, and so does the UNREADABLE
- * token, whose authored shape this model never kept (a fragment split out of
- * such a run gets no value rather than an invented one). */
-function combineWire(token: string): SnippetValue | null {
-  if (token === '' || token === UNREADABLE_COMBINE) {
-    return null;
-  }
-  const digits = /^digits(-?\d+)$/.exec(token);
-  return digits === null ? token : { digits: Number(digits[1]) };
-}
 
 /** The four style keys this surface owns. `fontSize`, `fontFamily` and
  * `letterSpacing` are deliberately NOT here: the flow surface is not WYSIWYG

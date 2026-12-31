@@ -13,6 +13,7 @@ import {
   inertValues,
   itemTakesStyle,
   type Op,
+  type SnippetValue,
   styleKeyCondition,
   styleKeyNeeds,
   valueNeeds,
@@ -152,7 +153,7 @@ export function combineToken(value: unknown): string {
  * fires no change, and an unchanged pick is `null` — so a removal only ever
  * targets a key the item carries); a `digitsN` token becomes the
  * `{ digits: N }` map; everything else is the wire keyword verbatim. Returns
- * `null` for an unchanged pick. */
+ * `null` for an unchanged pick, and for a token that stands for no value. */
 export function typesettingOp(
   path: string,
   key: TypesettingKey,
@@ -166,17 +167,25 @@ export function typesettingOp(
   if (next === '') {
     return { op: 'removeKey', path, keys };
   }
-  const value = key === 'textCombineUpright' ? combineValue(next) : next;
+  const value = key === 'textCombineUpright' ? combineWire(next) : next;
+  if (value === null) {
+    return null;
+  }
   // `putValue` replaces whatever node is there, so switching between the map
   // and a keyword is one op on the one key.
   return { op: 'putValue', path, keys, value };
 }
 
-/** A non-empty `textCombineUpright` token as the wire value it stands for —
- * the inverse of `combineToken` except for `UNREADABLE_COMBINE`, which is the
- * shown row of an unparseable value and is never picked anew: `digitsN` is the
- * `{ digits: N }` map, any other token the keyword verbatim. */
-export function combineValue(token: string): string | { readonly digits: number } {
-  const digits = /^digits([0-9])$/.exec(token);
+/** What a `textCombineUpright` token spells on the wire, or `null` for nothing to
+ * write. A token is turned back into the value it was READ from, never into a new
+ * one: `digitsN` → `{ digits: N }` for ANY integer N (out of the engine's 2..=4
+ * too — that map is what the author wrote, and the engine already reports it), a
+ * keyword → itself. Unset writes nothing, and so does the UNREADABLE token, whose
+ * authored shape no token keeps. */
+export function combineWire(token: string): SnippetValue | null {
+  if (token === '' || token === UNREADABLE_COMBINE) {
+    return null;
+  }
+  const digits = /^digits(-?\d+)$/.exec(token);
   return digits === null ? token : { digits: Number(digits[1]) };
 }
