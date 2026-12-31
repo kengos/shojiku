@@ -127,7 +127,7 @@ describe('where each key is shown', () => {
   });
 });
 
-it('gives a row of long choices or a long label the full width, by its shape and key', () => {
+it('gives a row of long choices, a long label or a long text the full width, by its shape and key', () => {
   expect(wideRow('Item.qr_code', 'errorCorrection')).toBe(true);
   expect(wideRow('Item.table', 'emptyBehavior')).toBe(true);
   expect(wideRow('Item.repeat', 'breakBefore')).toBe(true);
@@ -138,6 +138,11 @@ it('gives a row of long choices or a long label the full width, by its shape and
   expect(wideRow('Band', 'repeat')).toBe(true);
   expect(wideRow('Body.flow', 'gap')).toBe(true);
   expect(wideRow('PageSpec', 'orientation')).toBe(true);
+  expect(wideRow('Template', 'name')).toBe(true);
+  expect(wideRow('Template', 'version')).toBe(true);
+  expect(wideRow('DocumentMeta', 'title')).toBe(true);
+  expect(wideRow('DocumentMeta', 'description')).toBe(true);
+  expect(wideRow('DocumentMeta', 'language')).toBe(false);
   expect(wideRow('Band', 'height')).toBe(false);
   expect(wideRow('Item.qr_code', 'shade')).toBe(false);
   expect(wideRow('Style', 'textOverflow')).toBe(true);
