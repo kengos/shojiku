@@ -42,9 +42,9 @@ var (
 )
 
 // UsageError is returned when the caller passed something this API cannot
-// accept: a definitions file name no template could use, both forms of the
-// same material at once, an entrance this client's lockdown disables, or
-// params that cannot be serialized.
+// accept: a definitions file name no template could use, a limit the engine
+// does not take, both forms of the same material at once, an entrance this
+// client's lockdown disables, or params that cannot be serialized.
 //
 // A BLANK template name is deliberately not in that list — an empty string
 // can arrive straight from a form field, so it comes back as a refused
@@ -95,7 +95,9 @@ func (e *BinaryNotFoundError) Class() error { return ErrBinaryNotFound }
 // the binary for its capability list, and the key that matters is
 // `cli.report`. Without it there is no machine-readable result at all — only
 // prose on stderr, which carries no diagnostic code, no typed args, no page
-// count, and no way to tell caller error from a refused document.
+// count, and no way to tell caller error from a refused document. A feature
+// that came later has a key of its own (`cli.sign.external`, `cli.limits`),
+// asked for when the feature is used.
 type IncompatibleEngineError struct{ Message string }
 
 func (e *IncompatibleEngineError) Error() string { return e.Message }

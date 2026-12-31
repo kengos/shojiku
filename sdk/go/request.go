@@ -3,6 +3,7 @@ package shojiku
 import (
 	"bytes"
 	"encoding/json"
+	"strconv"
 )
 
 // The one place a call's arguments are assembled.
@@ -17,7 +18,7 @@ import (
 // newline is one argument containing those characters and nothing interprets
 // it. No shell ever runs.
 
-func renderArgs(src sources, paramsPath, lang string, fontDirs, localeDirs []string) []string {
+func renderArgs(src sources, paramsPath, lang string, fontDirs, localeDirs []string, limits []limit) []string {
 	argv := []string{"render", "--templates", src.template, "--params", paramsPath}
 	if src.definitions != "" {
 		argv = append(argv, "--definitions", src.definitions)
@@ -33,6 +34,12 @@ func renderArgs(src sources, paramsPath, lang string, fontDirs, localeDirs []str
 	}
 	for _, dir := range localeDirs {
 		argv = append(argv, "--locale-dir", dir)
+	}
+	for _, l := range limits {
+		// One argument, so that a key which looks like a flag is still only a
+		// key the engine does not know. And --limit rather than the flag of
+		// each limit: a wrong key there gets no report.
+		argv = append(argv, "--limit="+l.key+"="+strconv.FormatInt(l.value, 10))
 	}
 	// `-` is the CLI's spelling of stdout, and it is what keeps a rendered
 	// document out of the filesystem entirely.

@@ -45,7 +45,9 @@ type Client struct{ settings *settings }
 // cannot exist over an engine that is not installed and a container learns
 // that at boot rather than at the first request. A definitions file name no
 // template could use (see [WithDefinitionsFile]) is a [UsageError], returned
-// before the binary is looked for.
+// before the binary is looked for. The engine checks the limits of
+// [WithLimits], so a wrong one is an error of the first [Client.Generate]; a
+// key a command line cannot carry is a [UsageError] here.
 func NewClient(opts ...Option) (*Client, error) {
 	settings, err := newSettings(opts)
 	if err != nil {
@@ -64,8 +66,10 @@ func (c *Client) TemplateRoot() string {
 }
 
 // EngineInfo is what this build of the engine can do — its version,
-// capability keys and builtin locales. Gate a feature on this rather than on
-// a package version.
+// capability keys, builtin locales, and "limits", the limits that can be set
+// (each with its "key", its "default", "most", the largest value, and "hosts";
+// this package sets those of the host "cli"). Gate a feature on this rather
+// than on a package version.
 //
 // A plain map, deliberately. The payload is an append-only wire this SDK does
 // not model, exactly as a diagnostic's typed args pass through untranslated:
@@ -206,11 +210,16 @@ func (c *Client) render(
 	if err != nil {
 		return nil, err
 	}
+	if len(c.settings.limits) > 0 {
+		if err := c.settings.engine.requireLimits(ctx); err != nil {
+			return nil, err
+		}
+	}
 	lang := firstNonEmpty(resolveCall(opts).lang, c.settings.lang())
 
 	return inWorkspace(func(ws *workspace) (*Result, error) {
 		argv := renderArgs(build(ws), ws.write("params.json", encoded), lang,
-			c.settings.fontDirs(), c.settings.localeDirs())
+			c.settings.fontDirs(), c.settings.localeDirs(), c.settings.limits)
 		rep, pdf, err := c.settings.engine.execute(ctx, argv, ws, nil)
 		if err != nil {
 			return nil, err

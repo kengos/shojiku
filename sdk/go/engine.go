@@ -16,6 +16,9 @@ const reportCapability = "cli.report"
 // externalCapability is the key the two-step signing verbs advertise.
 const externalCapability = "cli.sign.external"
 
+// limitsCapability is the key of the --limit flag.
+const limitsCapability = "cli.limits"
+
 // engine is the ONE place a call crosses out of Go.
 //
 // Everything about the subprocess transport that could be got wrong lives
@@ -63,7 +66,8 @@ func newEngine(bin *binary, e *env, log *logSink) *engine {
 }
 
 // engineInfo is what this build of the engine can do — its version,
-// capability keys and builtin locales, exactly as the engine emitted them.
+// capability keys, builtin locales and the limits a host can set, exactly as
+// the engine emitted them.
 func (g *engine) engineInfo(ctx context.Context) (map[string]any, error) {
 	status, stdout, stderr, err := g.spawn(ctx, []string{"capabilities"}, nil)
 	if err != nil {
@@ -102,6 +106,12 @@ func (g *engine) requireReport(ctx context.Context) error {
 // is what an [ExternalSigner] drives.
 func (g *engine) requireExternal(ctx context.Context) error {
 	return g.require(ctx, externalCapability, "sign with a key it never sees")
+}
+
+// requireLimits refuses a binary without --limit. It would refuse the flag
+// itself, with no report to say why.
+func (g *engine) requireLimits(ctx context.Context) error {
+	return g.require(ctx, limitsCapability, "run with the limits this client sets")
 }
 
 // require refuses a binary that does not advertise key.

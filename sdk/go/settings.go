@@ -15,6 +15,7 @@ type settings struct {
 	lockdown *lockdown
 	engine   *engine
 	root     *templateRoot
+	limits   []limit
 }
 
 // newSettings resolves one client's configuration and opens its engine.
@@ -35,6 +36,11 @@ func newSettings(opts []Option) (*settings, error) {
 		return nil, err
 	}
 
+	limits, err := newLimits(resolved.limits)
+	if err != nil {
+		return nil, err
+	}
+
 	environment := &env{enabled: resolved.env == nil || *resolved.env}
 	log := &logSink{logger: resolved.logger}
 	bin, err := newBinary(deref(resolved.binary), environment)
@@ -48,6 +54,7 @@ func newSettings(opts []Option) (*settings, error) {
 		log:      log,
 		lockdown: &lockdown{strict: resolved.strict, providers: resolved.providers},
 		engine:   newEngine(bin, environment, log),
+		limits:   limits,
 	}
 	if root := firstNonEmpty(deref(resolved.templates), environment.get("SHOJIKU_TEMPLATE_ROOT")); root != "" {
 		s.root = &templateRoot{path: root, definitions: definitions}

@@ -1,5 +1,7 @@
 package shojiku
 
+import "maps"
+
 // config is what a client was configured with, before anything is resolved.
 //
 // Pointer and nil-able fields throughout, because "not given" has to be
@@ -18,6 +20,8 @@ type config struct {
 	env        *bool
 	// nil until a name is set; "" is a name, and a refused one.
 	definitionsFile *string
+	// nil until a set is given; an empty set is one, and means the defaults.
+	limits map[string]int64
 }
 
 // Option configures a [Client], or the process-wide defaults via [Configure].
@@ -119,11 +123,32 @@ func WithDefinitionsFile(name string) Option {
 	return func(c *config) { c.definitionsFile = &name }
 }
 
+// WithLimits sets how large a document may be, for every document this client
+// generates.
+//
+//	shojiku.WithLimits(map[string]int64{"maxPages": 1000})
+//
+// The keys are in the "limits" of [Client.EngineInfo], those with "cli" in
+// their "hosts"; a key left out keeps its default. Never take a limit from
+// what comes with a document: the limits guard against whoever sent it.
+//
+// It REPLACES rather than merges, like [WithProviders]: an empty set is the
+// engine's defaults, whatever [Configure] set. The engine checks the keys and
+// the ranges, so a wrong one is a [UsageError] from the first [Client.Generate],
+// with every mistake in it, in the order of the keys. A key a command line
+// cannot carry is a [UsageError] from [NewClient].
+func WithLimits(limits map[string]int64) Option {
+	set := make(map[string]int64, len(limits))
+	maps.Copy(set, limits)
+	return func(c *config) { c.limits = set }
+}
+
 // merge applies opts on top of this configuration and returns the result.
 //
 // An unset option leaves the inherited value alone, so an explicit client
 // argument beats a configured default and an absent one inherits it. strict
-// is the documented exception, and providers replace rather than merge.
+// is the documented exception, and providers and limits replace rather than
+// merge.
 func (c config) merge(opts []Option) config {
 	merged := c
 	for _, opt := range opts {
