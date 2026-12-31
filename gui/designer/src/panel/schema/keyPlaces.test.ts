@@ -99,6 +99,7 @@ it('gives a row of long choices the full width, by its shape and key', () => {
   expect(wideRow('Item.table', 'emptyBehavior')).toBe(true);
   expect(wideRow('Item.repeat', 'breakBefore')).toBe(true);
   expect(wideRow('Item.char_grid', 'kinsoku')).toBe(true);
+  expect(wideRow('Item.char_grid', 'markup')).toBe(true);
   expect(wideRow('Item.qr_code', 'shade')).toBe(false);
   expect(wideRow('Item.text', 'errorCorrection')).toBe(false);
 });

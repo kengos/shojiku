@@ -1120,9 +1120,10 @@ export const fil: LanguageCatalog = {
     'panel.textMark.styleNames': 'Mga style ng bilog',
     'panel.textMark.unreadable': 'Hindi mabasa ang mga setting ng bilog para sa tekstong ito.',
     'panel.textMark.clear': 'Alisin ang bilog',
-    'panel.charGrid.markup': 'Basahin ang ruby notation sa nilalaman',
-    'panel.charGrid.markupSafety':
-      'Habang naka-off, ang 《》 at ［＃…］ ay naililimbag bilang mismong mga karakter. Kapag binuksan, may kahulugan na rin ang mga markang iyon sa naka-bind na datos.',
+    'panel.field.markup': 'Ruby notation',
+    'panel.charGrid.markup.aozora': 'Basahin ang markang Aozora Bunko',
+    'panel.charGrid.markupHint':
+      'Habang walang halaga ito, ang 《》 at ［＃…］ ay naililimbag bilang mismong mga karakter. Kapag itinakda, binabasa na rin bilang notation ang mga markang iyon sa naka-bind na datos.',
     'stepper.relativeUnit':
       'Hindi maaaring i-step ang mga halagang porsyento o em. I-type ang halaga nang direkta.',
     'stepper.unitHint': 'mm, cm, in din',

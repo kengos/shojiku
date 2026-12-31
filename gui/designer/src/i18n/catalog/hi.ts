@@ -1070,9 +1070,10 @@ export const hi: LanguageCatalog = {
     'panel.textMark.styleNames': 'घेरे की स्टाइल',
     'panel.textMark.unreadable': 'इस पाठ के घेरे की सेटिंग पढ़ी नहीं जा सकती।',
     'panel.textMark.clear': 'घेरा हटाएँ',
-    'panel.charGrid.markup': 'सामग्री में रूबी नोटेशन पढ़ें',
-    'panel.charGrid.markupSafety':
-      'बंद रहने पर 《》 और ［＃…］ वैसे ही अक्षरों की तरह छपते हैं। चालू करने पर जुड़े हुए डेटा में भी ये चिह्न नोटेशन बन जाते हैं।',
+    'panel.field.markup': 'रूबी नोटेशन',
+    'panel.charGrid.markup.aozora': 'आओज़ोरा बुन्को के चिह्न पढ़ें',
+    'panel.charGrid.markupHint':
+      'सेट न होने पर 《》 और ［＃…］ वैसे ही अक्षरों की तरह छपते हैं। सेट करने पर जुड़े हुए डेटा में भी ये चिह्न नोटेशन की तरह पढ़े जाते हैं।',
     'stepper.relativeUnit': 'प्रतिशत या em वाले मान चरणबद्ध नहीं बदले जा सकते। उन्हें सीधे टाइप करें।',
     'stepper.unitHint': 'mm, cm, in भी',
     'panel.box.h': 'ऊँचाई',

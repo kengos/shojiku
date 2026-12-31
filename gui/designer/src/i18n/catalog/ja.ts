@@ -1341,9 +1341,10 @@ export const ja: LanguageCatalog = {
     'panel.textMark.styleNames': '丸囲みのスタイル',
     'panel.textMark.unreadable': 'この文字の丸囲みの設定を読み取れません。',
     'panel.textMark.clear': '丸囲みを外す',
-    'panel.charGrid.markup': '本文のルビ記法を解釈する',
-    'panel.charGrid.markupSafety':
-      'オフのあいだ《》や［＃…］はそのままの文字として並びます。オンにすると、差し込まれたデータの中の記号も記法として読まれます。',
+    'panel.field.markup': 'ルビ記法',
+    'panel.charGrid.markup.aozora': '青空文庫の記法を読み取る',
+    'panel.charGrid.markupHint':
+      '未設定のあいだ《》や［＃…］はそのままの文字として並びます。設定すると、差し込まれたデータの中の記号も記法として読まれます。',
     'stepper.relativeUnit': 'パーセントやemの値は段階調整できません。直接入力してください。',
     'stepper.unitHint': 'mm・cm・in も可',
     'panel.box.h': '高さ',

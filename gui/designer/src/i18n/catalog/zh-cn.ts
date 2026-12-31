@@ -1232,9 +1232,10 @@ export const zhCn: LanguageCatalog = {
     'panel.textMark.styleNames': '圈的样式',
     'panel.textMark.unreadable': '无法读取此文字的加圈设置。',
     'panel.textMark.clear': '去掉圈',
-    'panel.charGrid.markup': '解读正文的注音记法',
-    'panel.charGrid.markupSafety':
-      '关闭时，《》与［＃…］会按原样作为文字排列。开启后，代入数据中的这些符号也会被当成记法读取。',
+    'panel.field.markup': '注音记法',
+    'panel.charGrid.markup.aozora': '读取青空文库的记号',
+    'panel.charGrid.markupHint':
+      '不设置时，《》与［＃…］会按原样作为文字排列。设置后，代入数据中的这些符号也会被当成记法读取。',
     'stepper.relativeUnit': '百分比或 em 的值无法逐步调整，请直接输入。',
     'stepper.unitHint': 'mm、cm、in 亦可',
     'panel.box.h': '高',

@@ -3,7 +3,7 @@
 // per-fragment field in `panel/SpansSection`; what lives here is this surface's
 // two gates and its wiring.
 //
-// It carries BOTH gates, like `CharGridMarkupField`: the TYPE test, because
+// It carries BOTH gates: the TYPE test, because
 // only the types the key catalog lists `link` on take it at the item level, and
 // the CAPABILITY test, because an older engine rejects `link:` at parse.
 //

@@ -1326,9 +1326,10 @@ export const en: LanguageCatalog = {
     'panel.textMark.styleNames': 'Circle styles',
     'panel.textMark.unreadable': 'The circle settings for this text cannot be read.',
     'panel.textMark.clear': 'Remove the circle',
-    'panel.charGrid.markup': 'Read ruby notation in the content',
-    'panel.charGrid.markupSafety':
-      'While this is off, 《》 and ［＃…］ print as the characters they are. Turning it on makes those marks meaningful in bound data too.',
+    'panel.field.markup': 'Ruby notation',
+    'panel.charGrid.markup.aozora': 'Read Aozora Bunko marks',
+    'panel.charGrid.markupHint':
+      'While this is not set, 《》 and ［＃…］ print as the characters they are. Once it is, those marks are read as notation in the data that is filled in too.',
     'stepper.relativeUnit': 'Values in percent or em cannot be stepped. Type the value instead.',
     'stepper.unitHint': 'mm, cm, in too',
     'panel.box.h': 'Height',

@@ -1232,9 +1232,10 @@ export const zhTw: LanguageCatalog = {
     'panel.textMark.styleNames': '圈的樣式',
     'panel.textMark.unreadable': '無法讀取此文字的加圈設定。',
     'panel.textMark.clear': '去掉圈',
-    'panel.charGrid.markup': '解讀內文的注音記法',
-    'panel.charGrid.markupSafety':
-      '關閉時，《》與［＃…］會照原樣當作文字排列。開啟後，帶入資料中的這些符號也會被當成記法讀取。',
+    'panel.field.markup': '注音記法',
+    'panel.charGrid.markup.aozora': '讀取青空文庫的記號',
+    'panel.charGrid.markupHint':
+      '不設定時，《》與［＃…］會照原樣當作文字排列。設定後，帶入資料中的這些符號也會被當成記法讀取。',
     'stepper.relativeUnit': '百分比或 em 的值無法逐步調整，請直接輸入。',
     'stepper.unitHint': 'mm、cm、in 亦可',
     'panel.box.h': '高',

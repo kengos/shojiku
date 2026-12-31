@@ -4,16 +4,14 @@
 // number), the data source of a repeat, of cards and of a list in
 // `IterableContent.tsx`, and a table's
 // collapsible sections (columns, rows, pages, empty data, header groups) in
-// `TableContentSections.tsx`. Under the pair sit `CharGridMarkupField.tsx`,
-// which carries its own gate (the item type and an engine capability), and the
-// rows of a QR code (`schema/KeyRows.tsx`).
+// `TableContentSections.tsx`. Under the pair sit the type's own rows from the key
+// catalog (`schema/KeyRows.tsx`).
 
 import type { Op } from '@shojiku/designer-core';
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../i18n/context';
 import { INPUT } from '../ui/chrome';
 import { readRecord } from '../wire/record';
-import { CharGridMarkupField } from './CharGridMarkupField';
 import { BoundContent } from './contentBound';
 import { ImageContent } from './contentImage';
 import { PageNumberContent } from './contentParts';
@@ -42,6 +40,7 @@ export function ContentSection(props: ItemPanelProps) {
   // kept here rather than in `ImageContent` because selecting an item of
   // another type unmounts that component and this one stays.
   const droppedImage = useRef<ImageMemory | null>(null);
+  const section = useRef<HTMLElement>(null);
   const { controller, path, view, capabilities } = props;
   // The switch the document refused, unless a YAML alias is the cause: that one
   // is said above the page (`hooks/useEditNotice`). The reason holds for this item in this
@@ -94,7 +93,7 @@ export function ContentSection(props: ItemPanelProps) {
   }
   // text / qr_code / char_grid: the content-mode pair.
   return (
-    <section>
+    <section ref={section}>
       <HelpfulHeading
         title={t('panel.section.content')}
         topic="content"
@@ -142,19 +141,17 @@ export function ContentSection(props: ItemPanelProps) {
           dispatch={dispatch}
         />
       )}
-      {/* char_grid only, and only against an engine that has the grammar. It
-          interprets the CONTENT above, so it sits under it rather than with the
-          grid geometry on the placement tab. */}
-      <CharGridMarkupField {...props} />
-      {/* qr_code only: how the content above is encoded. */}
-      {view.type === 'qr_code' ? (
-        <KeyRows
-          target={{ surface: { kind: 'item', type: 'qr_code' }, path, base: [] }}
-          section="content"
-          controller={controller}
-          capabilities={capabilities}
-        />
-      ) : null}
+      {/* The type's own rows interpret or encode the CONTENT above, so they sit
+          under it: the ruby notation of a char_grid, the error correction of a
+          qr_code. A text has none. */}
+      <KeyRows
+        target={{ surface: { kind: 'item', type: view.type }, path, base: [] }}
+        section="content"
+        controller={controller}
+        capabilities={capabilities}
+        // Asked after a click on a row, so the section is mounted.
+        fallbackFocus={() => (section.current as HTMLElement).querySelector('select')}
+      />
     </section>
   );
 }

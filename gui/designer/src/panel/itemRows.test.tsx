@@ -290,3 +290,45 @@ describe('the writing direction and the line-break rules of manuscript paper', (
     expect(ruling.compareDocumentPosition(rules)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });
+
+describe('the ruby notation of manuscript paper', () => {
+  const NAME = 'Ruby notation';
+
+  it('is not set at first, is written once picked, and × removes it', () => {
+    openPaper('', 'Content');
+    expect(optionsOf(NAME)).toEqual(['Not set', 'Read Aozora Bunko marks']);
+    fireEvent.change(select(NAME), { target: { value: 'aozora' } });
+    expect(doc()).toBe(paper(', markup: aozora'));
+    press(`Clear ${NAME}`);
+    expect(doc()).toBe(paper());
+    expect(document.activeElement).toBe(select(NAME));
+  });
+
+  it('says what it does to the data that is filled in', () => {
+    openPaper('', 'Content');
+    press(`About ${NAME}`);
+    expect(screen.getByText(/in the data that is filled in too/)).toBeTruthy();
+  });
+
+  it('stands under the content', () => {
+    openPaper('', 'Content');
+    const content = screen.getByRole('combobox', { name: 'Content source' });
+    expect(content.compareDocumentPosition(select(NAME))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('is left out where the engine does not have it, and can be removed where it is set', () => {
+    const { unmount } = render(<Panel text={paper()} capabilities={['char_grid']} />);
+    expect(screen.queryByText(NAME)).toBeNull();
+    unmount();
+    render(<Panel text={paper(', markup: aozora')} capabilities={['char_grid']} />);
+    expect(screen.getByRole('group', { name: NAME }).textContent).toBe('aozora');
+    press(`Clear ${NAME}`);
+    expect(doc()).toBe(paper());
+    expect(document.activeElement).toBe(select('Content source'));
+  });
+
+  it('is no key of a text', () => {
+    render(<Panel text={flowDocument('{ type: text, text: a }')} />);
+    expect(screen.queryByText(NAME)).toBeNull();
+  });
+});
