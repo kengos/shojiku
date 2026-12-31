@@ -668,18 +668,19 @@ first sentence of its `//!` header.
 - `src/source.rs` 21 — Reads the file of a template, definitions or params the caller named.
 - `src/verify.rs` 58 — The `verify` command: a signed PDF and a trust anchor in, a report out.
 
-### `mcp` (L6) — 32 files / 3552 lines; tests 33 files / 4808 lines
+### `mcp` (L6) — 33 files / 3602 lines; tests 33 files / 4828 lines
 
 - `src/examples.rs` 180 — The bundled-example read surface's data model: the embedded source files (`embed`), the `shojiku://example/…` grammar (`uri`), and the catalog that gives each entry a human title and a line saying what it exercises.
 - `src/examples/embed.rs` 156 — The compile-time example table: every bundled entry's source files, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
 - `src/examples/uri.rs` 66 — The `shojiku://example/…` URI grammar: parsing a client-supplied string into an entry or file reference, and formatting the two forms back.
 - `src/fuzz.rs` 54 — The fuzz harnesses of the MCP server, which the `mcp_frames` and `mcp_uri` fuzz targets of the `host` group (`make engine:fuzz FUZZ_GROUP=host`) call: the stdio transport from bytes to responses (`frames`), and the `shojiku://reference/…` and `shojiku://example/…` URIs through `resources/read` (`uri`).
-- `src/fuzz/frames.rs` 271 ▲ — The stdio transport harness the `mcp_frames` fuzz target and the corpus replay test both run.
+- `src/fuzz/frames.rs` 272 ▲ — The stdio transport harness the `mcp_frames` fuzz target and the corpus replay test both run.
 - `src/fuzz/frames/stream.rs` 60 — The `mcp_frames` frame model: the frames the frame reader reads from a byte stream, and the frames the same bytes hold when split by hand.
 - `src/fuzz/uri.rs` 227 — The resource URI harness the `mcp_uri` fuzz target and the corpus replay test both run.
 - `src/fuzz/uri/answer.rs` 89 — The `mcp_uri` reading of one URI through `resources/read` and the read tool, and the assertions on the answer: contents, error code, and the resource-not-found data.
 - `src/instructions.rs` 62 — The `instructions` string returned from `initialize`.
-- `src/lib.rs` 78 — Implementation of the `shojiku-mcp` stdio MCP server.
+- `src/lib.rs` 83 — Implementation of the `shojiku-mcp` stdio MCP server.
+- `src/limits.rs` 50 — The limits the server runs under: the engine's, and its own two on what a client sends.
 - `src/main.rs` 10 — `shojiku-mcp` binary entry point.
 - `src/reference.rs` 48 — The authoring-reference read surface's data model: the embedded pages (`embed`), their front matter and body (`page`), the `shojiku://reference/…` grammar (`uri`), and resolution into the key catalog (`nodes`).
 - `src/reference/embed.rs` 73 — The compile-time reference table: every page of the authoring reference, embedded with `include_str!` so the surface works identically from a checkout and from the docker image, needs no root path, and cannot be pointed at anything outside this list.
@@ -688,20 +689,20 @@ first sentence of its `//!` header.
 - `src/reference/uri.rs` 86 — The `shojiku://reference/<page>[#<fragment>]` grammar: parsing a client-supplied string into a page reference, and formatting the two forms back.
 - `src/resources.rs` 155 — The MCP `resources` area: `resources/list` and `resources/read` over the two resource families — the bundled examples (served from this file) and the authoring reference (`resources/reference`).
 - `src/resources/reference.rs` 102 — The `resources` view of the authoring reference: the `resources/list` entries for the 34 pages, and the read of one page or one node.
-- `src/rpc.rs` 143 — JSON-RPC 2.0 plumbing: newline-delimited framing with a line cap, response/error builders, and the bounded echo for hostile strings.
+- `src/rpc.rs` 117 — JSON-RPC 2.0 plumbing: newline-delimited framing with a line cap, response/error builders, and the bounded echo for hostile strings.
 - `src/server.rs` 118 — The dispatch loop: initialize handshake, method routing, and the JSON-RPC error mapping.
-- `src/test_support.rs` 116 — Shared fixtures for the crate's unit tests: the bundled receipt example, the repo pack dirs, temp source files, and a one-shot tool-call helper.
+- `src/test_support.rs` 117 — Shared fixtures for the crate's unit tests: the bundled receipt example, the repo pack dirs, temp source files, and a one-shot tool-call helper.
 - `src/tools.rs` 136 — The MCP tool surface: the call dispatcher, the content-part builders every tool answers with, and the in-band failure mapping.
 - `src/tools/assets.rs` 106 — Per-call asset arguments, mirroring the CLI's `--assets-dir` / `--asset-mode` / `--allow|deny-dynamic-image`: which directory bundled images resolve against, and how much params-supplied (dynamic) content an item may carry.
 - `src/tools/examples.rs` 57 — The two example-reading tools.
 - `src/tools/formats.rs` 149 — The `format_catalog` tool: which display variants a document may pick per field type, what each one renders, and previews of patterns the document does not carry yet.
 - `src/tools/inspect.rs` 35 — The `inspect_layout` tool: the inspect envelope (engine info, layout tree, path-addressed boxes for every item, page margins) followed by the diagnostics JSON — the machine-readable half of the preview/tree/diagnostics bundle.
-- `src/tools/pipeline.rs` 119 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
+- `src/tools/pipeline.rs` 120 — Shared source→layout pipeline for the template tools: argument composition (sources in `sources.rs`, asset knobs in `assets.rs`), pack/font resolution, and the authoring `prepare` gate.
 - `src/tools/preview.rs` 99 — The `render_preview` tool: lay out, rasterize, and answer one PNG image part per selected page followed by the diagnostics JSON — never an image alone.
 - `src/tools/reference.rs` 67 — The two reference-reading tools.
-- `src/tools/schema.rs` 233 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
-- `src/tools/sources.rs` 111 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
-- `src/tools/validate.rs` 51 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
+- `src/tools/schema.rs` 234 — Tool descriptors: names, descriptions, and hand-written JSON schemas.
+- `src/tools/sources.rs` 121 — Source arguments: each of definitions/template/params arrives either as a `*Path` file reference or as an inline string (a client without a shared filesystem passes the text itself).
+- `src/tools/validate.rs` 58 — The `validate` tool: parse + validate the sources and answer the diagnostics (parse failures surface as diagnostics, not errors — the client renders them like any other finding).
 
 ### `wasm` (L6) — 7 files / 1070 lines; tests 7 files / 1323 lines
 

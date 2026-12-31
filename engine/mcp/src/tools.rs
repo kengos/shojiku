@@ -19,8 +19,8 @@ pub(crate) mod schema;
 pub(crate) mod sources;
 pub(crate) mod validate;
 
-use crate::ServerArgs;
 use crate::rpc::{INVALID_PARAMS, clip};
+use crate::{ServerArgs, ServerLimits};
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use pipeline::ToolFailure;
@@ -33,8 +33,8 @@ pub(crate) type ToolOutcome = Result<Value, (i64, String)>;
 
 /// `tools/list` result: the five authoring tools plus the two that read
 /// the bundled examples and the two that read the authoring reference.
-pub(crate) fn list() -> Value {
-    json!({ "tools": schema::descriptors() })
+pub(crate) fn list(limits: &ServerLimits) -> Value {
+    json!({ "tools": schema::descriptors(limits) })
 }
 
 /// `tools/call`: routes `name` to its tool over the parsed `arguments`.
@@ -50,7 +50,7 @@ pub(crate) fn call(args: &ServerArgs, params: &Value) -> ToolOutcome {
         return Err((INVALID_PARAMS, "`arguments` must be an object".into()));
     }
     match name {
-        "validate" => validate::run(&arguments),
+        "validate" => validate::run(args, &arguments),
         "render_preview" => preview::run(args, &arguments),
         "inspect_layout" => inspect::run(args, &arguments),
         "capabilities" => Ok(capabilities_result()),

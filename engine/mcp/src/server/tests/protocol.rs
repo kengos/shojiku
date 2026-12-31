@@ -1,7 +1,6 @@
 //! Protocol-error mapping and loop survival under hostile frames.
 
 use super::talk;
-use crate::rpc::MAX_LINE;
 
 const PING: &str = r#"{"jsonrpc":"2.0","id":9,"method":"ping"}"#;
 
@@ -53,7 +52,7 @@ fn string_ids_echo_back() {
 
 #[test]
 fn oversized_lines_are_answered_and_the_loop_survives() {
-    let mut input = "x".repeat(MAX_LINE + 10);
+    let mut input = "x".repeat(1_048_586);
     input.push('\n');
     input.push_str(PING);
     input.push('\n');

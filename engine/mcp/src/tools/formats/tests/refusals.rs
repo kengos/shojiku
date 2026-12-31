@@ -5,7 +5,6 @@
 use super::{ok_call, spellings};
 use crate::rpc::INVALID_PARAMS;
 use crate::test_support::{call_tool, content};
-use crate::tools::sources::MAX_INLINE_BYTES;
 use serde_json::{Value, json};
 use shojiku_authoring::MAX_PROBES;
 
@@ -132,12 +131,12 @@ fn a_wrong_shaped_probe_list_is_invalid_params() {
 
 #[test]
 fn an_over_cap_inline_template_is_refused_here_too() {
-    let huge = "#".repeat(MAX_INLINE_BYTES + 1);
+    let huge = "#".repeat(524_288 + 1);
     let (code, message) = call_tool("format_catalog", json!({ "template": huge })).unwrap_err();
     assert_eq!(code, INVALID_PARAMS);
     assert!(message.contains("templatePath"), "{message}");
     assert!(
-        message.contains(&MAX_INLINE_BYTES.to_string()),
+        message.contains("524288"),
         "the refusal does not say what the cap is: {message}"
     );
 }

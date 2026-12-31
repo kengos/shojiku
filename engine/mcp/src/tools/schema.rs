@@ -3,12 +3,13 @@
 //! client-visible contract change.
 
 use super::assets::MAX_ASSET_IDS;
-use super::sources::MAX_INLINE_BYTES;
+use crate::ServerLimits;
 use serde_json::{Value, json};
 use shojiku_authoring::{MAX_PROBE_PATTERN, MAX_PROBES};
 
-/// The `tools/list` descriptor array.
-pub(crate) fn descriptors() -> Value {
+/// The `tools/list` descriptor array of a server under `limits`.
+pub(crate) fn descriptors(limits: &ServerLimits) -> Value {
+    let inline_prop = |description: &str| inline_prop(description, limits.max_inline_bytes());
     json!([
         {
             "name": "validate",
@@ -176,11 +177,11 @@ fn path_prop(description: &str) -> Value {
 
 /// An inline-source property: the text itself, for clients that cannot share
 /// a filesystem with the server.
-fn inline_prop(description: &str) -> Value {
+fn inline_prop(description: &str, most: u64) -> Value {
     json!({
         "type": "string",
         "description": format!(
-            "{description}, passed inline instead of by path. Mutually exclusive with the matching *Path argument; at most {MAX_INLINE_BYTES} bytes."
+            "{description}, passed inline instead of by path. Mutually exclusive with the matching *Path argument; at most {most} bytes."
         ),
     })
 }

@@ -50,60 +50,34 @@ impl From<(i64, String)> for RpcError {
     }
 }
 
-/// Longest accepted request line. Inputs are file PATHS (not inline
-/// content), so real requests stay tiny; the cap bounds a hostile client's
-/// memory use.
-pub(crate) const MAX_LINE: usize = 1024 * 1024;
-
 /// One read attempt from the transport.
 pub(crate) enum Frame {
     /// A complete line, trailing newline stripped.
     Line(String),
-    /// The line exceeded [`MAX_LINE`]; the remainder was drained.
+    /// The line was longer than the cap; the rest of it was dropped.
     Oversized,
     /// End of stream.
     Eof,
 }
 
-/// Reads one newline-delimited frame, bounding memory at [`MAX_LINE`].
-pub(crate) fn read_frame<R: BufRead>(reader: &mut R) -> std::io::Result<Frame> {
-    read_frame_capped(reader, MAX_LINE)
-}
-
-/// Reads one newline-delimited frame whose line may hold at most `cap`
-/// bytes before its newline. [`read_frame`] passes [`MAX_LINE`]; the fuzz
-/// harness passes a few bytes, so that a short input can exceed the cap.
-/// `cap` must be at least 1.
-pub(crate) fn read_frame_capped<R: BufRead>(reader: &mut R, cap: usize) -> std::io::Result<Frame> {
+/// Reads one newline-delimited frame, whose line may hold at most `cap` bytes
+/// before its newline. No more of a line is held than that, however long it
+/// is. `cap` must be at least 1.
+pub(crate) fn read_frame<R: BufRead>(reader: &mut R, cap: u64) -> std::io::Result<Frame> {
     let mut buf = Vec::new();
-    let n = (&mut *reader)
-        .take(cap as u64 + 1)
-        .read_until(b'\n', &mut buf)?;
+    let n = (&mut *reader).take(cap + 1).read_until(b'\n', &mut buf)?;
     if n == 0 {
         return Ok(Frame::Eof);
     }
-    if buf.last() != Some(&b'\n') && buf.len() > cap {
-        drain_line(reader, cap)?;
+    if buf.last() != Some(&b'\n') && buf.len() as u64 > cap {
+        // The next frame starts after this line's newline.
+        reader.skip_until(b'\n')?;
         return Ok(Frame::Oversized);
     }
     while matches!(buf.last(), Some(b'\n' | b'\r')) {
         buf.pop();
     }
     Ok(Frame::Line(String::from_utf8_lossy(&buf).into_owned()))
-}
-
-/// Discards the rest of an oversized line in chunks of at most `cap` bytes
-/// so the loop can resynchronize on the next newline.
-fn drain_line<R: BufRead>(reader: &mut R, cap: usize) -> std::io::Result<()> {
-    loop {
-        let mut sink = Vec::new();
-        let n = (&mut *reader)
-            .take(cap as u64)
-            .read_until(b'\n', &mut sink)?;
-        if n == 0 || sink.last() == Some(&b'\n') {
-            return Ok(());
-        }
-    }
 }
 
 /// Serializes one message as a single line and flushes it.

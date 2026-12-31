@@ -1,7 +1,7 @@
 //! The `mcp_frames` frame model: the frames the frame reader reads from a
 //! byte stream, and the frames the same bytes hold when split by hand.
 
-use crate::rpc::{Frame, read_frame_capped};
+use crate::rpc::{Frame, read_frame};
 use std::io::Cursor;
 
 /// One frame the input bytes should produce.
@@ -13,13 +13,13 @@ pub(super) enum Expected {
     Oversized,
 }
 
-/// Every frame `read_frame_capped` reads from `stream`, until end of
+/// Every frame `read_frame` reads from `stream`, until end of
 /// stream.
 pub(super) fn read_all(stream: &[u8], cap: usize) -> Vec<Expected> {
     let mut reader = Cursor::new(stream);
     let mut out = Vec::new();
     loop {
-        match read_frame_capped(&mut reader, cap).expect("a Cursor read cannot fail") {
+        match read_frame(&mut reader, cap as u64).expect("a Cursor read cannot fail") {
             Frame::Eof => return out,
             Frame::Oversized => out.push(Expected::Oversized),
             Frame::Line(line) => out.push(Expected::Line(line)),

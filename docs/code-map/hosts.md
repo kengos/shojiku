@@ -620,10 +620,14 @@ Hand-rolled newline-delimited JSON-RPC 2.0 (zero new deps, no async
 runtime — user decision, features.md § Decision log). The second thin
 host over authoring.
 
-- `lib.rs` — `ServerArgs` (pack flags like the CLI), `McpError` (only
-  transport I/O aborts), `run_stdio`.
-- `rpc.rs` — framing (`read_frame` bounded 1 MiB with drain-resync;
-  `read_frame_capped` takes the cap, so the fuzz harness can pass a few bytes;
+- `lib.rs` — `ServerArgs` (pack flags like the CLI, and the `HostLimits` of
+  the server), `McpError` (only transport I/O aborts), `run_stdio`.
+- `limits.rs` — `HostLimits` (`engine: Limits`, `server: ServerLimits`): what
+  every tool that reads a source takes from `ServerArgs`, never from its
+  arguments. `ServerLimits` is the server's own: the longest inline source and
+  the longest line.
+- `rpc.rs` — framing (`read_frame` holds at most the cap of a line and skips
+  the rest of a longer one; the fuzz harness passes a cap of a few bytes;
   `write_frame`, error codes incl. MCP's `RESOURCE_NOT_FOUND` -32002,
   `RpcError { code, message, data }` — the tool surface's `(code,
   message)` pair converts into it — and the clip echo guard).
@@ -633,7 +637,7 @@ host over authoring.
   notifications never answered).
 - `fuzz.rs` (+ `fuzz/frames.rs`, `fuzz/uri.rs`, each with a `tests.rs`;
   replayed by `tests/fuzz_corpus/`) — doc-hidden harnesses for the `host`
-  fuzz group. `frames` reads a byte stream with `read_frame_capped` and
+  fuzz group. `frames` reads a byte stream with `read_frame` and
   answers each line through `server.rs`'s `handle_line`, skipping
   `tools/call` (its tools read the fuzzing machine's files); `uri` reads
   reference and example URIs through `resources::read` and the read tool.
@@ -737,7 +741,7 @@ host over authoring.
   also answers the other family's URI — kept deliberately (the URI is
   unambiguous), said in both descriptors, pinned in both directions by
   `tools/reference/tests.rs`. `tools/sources.rs` — `Source` Path|Inline (`<name>`
-  XOR `<name>Path`, `MAX_INLINE_BYTES` per-argument cap). A path source is
+  XOR `<name>Path`, `ServerLimits::max_inline_bytes` per argument). A path source is
   read through `authoring::fs::read_source` with `Pipes::Refuse`, never
   `read_to_string`: `/dev/zero` or a FIFO is refused in-band as a
   `ToolFailure::Message` naming the clipped path, not read without end or left

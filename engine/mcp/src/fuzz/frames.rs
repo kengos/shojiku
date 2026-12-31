@@ -19,9 +19,9 @@
 //! documents, so its answer would depend on that machine's files. The wire
 //! fuzz targets cover the parsers the `tools/call` tools call.
 
-use crate::ServerArgs;
 use crate::rpc::{INVALID_PARAMS, INVALID_REQUEST, METHOD_NOT_FOUND, PARSE_ERROR, write_frame};
 use crate::server::handle_line;
+use crate::{HostLimits, ServerArgs};
 use serde_json::Value;
 use shojiku_diagnostics::{MAX_ECHO, sanitize};
 use stream::{Expected, expected, read_all};
@@ -107,6 +107,7 @@ pub fn frames(data: &[u8]) -> FramePaths {
     let args = ServerArgs {
         font_dir: Vec::new(),
         locale_dir: Vec::new(),
+        limits: HostLimits::default(),
     };
     let mut paths = FramePaths::default();
     for frame in read {
