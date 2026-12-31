@@ -4,7 +4,7 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { type FieldEdit, fieldEditOp } from './fieldEdit';
-import type { KeyTarget } from './keyRowList';
+import type { KeyTarget } from './keyTarget';
 
 export function keyEditOp({ path, base, required }: KeyTarget, edit: FieldEdit): Op {
   // A removal takes the emptied maps its keys name, never the one its path names.

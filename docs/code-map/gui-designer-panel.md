@@ -2591,6 +2591,9 @@ the page (live).
   that do nothing where the object stands: a row only while set, to be seen and
   removed; so is a key while the engine lacks a capability it or the object
   (`target.needs`) asks for.
+- `schema/keyTarget.ts` (types) — `KeyTarget`, the `choice.target` above: apart from
+  `keyRowList`, which reaches the panel's components, since the canvas names a box
+  this way (`canvas/paperInkConvention.test.ts` refuses the import).
 - `schema/keyEdit.ts` (pure) — `keyEditOp(target, edit)`: `fieldEditOp`, but
   the removal of the last key leaves a `target` that is `required` as `{}`
   (a `removeKey` whose `path` is the object: only maps its `keys` name are pruned).

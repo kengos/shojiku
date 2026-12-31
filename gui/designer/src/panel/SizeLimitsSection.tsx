@@ -7,7 +7,8 @@ import { sizeLimitRows } from './boxKeyRows';
 import { settingsSummary } from './closedSummary';
 import { PanelSection } from './PanelSection';
 import { SectionKeyRows, type SectionKeyRowsProps } from './SectionKeyRows';
-import { type KeyTarget, keyRowList } from './schema/keyRowList';
+import { keyRowList } from './schema/keyRowList';
+import type { KeyTarget } from './schema/keyTarget';
 
 export function SizeLimitsSection({
   target,
