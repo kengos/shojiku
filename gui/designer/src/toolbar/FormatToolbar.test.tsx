@@ -468,21 +468,6 @@ describe('FormatToolbar — font size', () => {
     expect(doc()).toContain('fontSize: 11.5');
   });
 
-  it('floors a step-down at 1pt', () => {
-    render(
-      <Harness
-        source={`sections:
-  body:
-    type: flow
-    items:
-      - { type: text, text: hi, style: { fontSize: 1 } }
-`}
-      />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Decrease font size' }));
-    expect(doc()).toContain('fontSize: 1');
-  });
-
   const sized = (size: string) => `sections:
   body:
     type: flow

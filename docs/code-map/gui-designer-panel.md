@@ -2466,11 +2466,12 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   placeholders and 「…（未設定）」; `ItemValues` (`effective(key)`, optional
   `onSource`) is for an item's `style`: the value it renders with, drawn the
   same way, and its source line — plus `capabilities` and the `refs`
-  picker options, `help(key)`, the title and body of a row's `?`, `wide(key)`, a row at full width whatever its widget, `emptyWord(key)`, and `removableNote(key)`, the line under a value that can only be removed where it is more than that it has no effect) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
+  picker options, `help(key)`, the title and body of a row's `?`, `emptyWord(key)`, and `removableNote(key)`, the line under a value that can only be removed where it is more than that it has no effect) and `Widget` (`row`, `wide`, `drawsUnsetAs`, `placeholder`, `decode`,
   `encode`, `Control`). `row` is the `PanelRow` kind (`group` for the decoration boxes
   and the colour swatch, else `input`); `wide` puts the control below the
   label at full width, for the data-key and format pickers and an image's fit (their
-  open list is as wide as the input). A widget is a CODEC between the wire value and what its control draws
+  open list is as wide as the input) and for a font; `keyPlaces.wideRow` does the
+  same by key. A widget is a CODEC between the wire value and what its control draws
   (`Shown`, always a primitive). `decode` is the display a present value draws
   as (`null` = none); `encode` the wire value a display authors (`undefined` =
   the unset display, removes; `null` = refused). `drawsUnsetAs` marks a control
