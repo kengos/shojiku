@@ -210,6 +210,31 @@ describe('an unset key', () => {
   });
 });
 
+describe('a choice with values that do nothing here', () => {
+  const inert = (one: CatalogField, ...values: string[]): CatalogField => ({
+    ...one,
+    inert: values,
+  });
+  const offered = (label: string) =>
+    Array.from((screen.getByLabelText(label) as HTMLSelectElement).options, (o) => o.value);
+
+  it('leaves them out, unless the file has one', () => {
+    const glow = inert(field('textGlow', { kind: 'enum', values: ['soft', 'hard'] }), 'hard');
+    const { unmount } = render(<LiveHost source={source()} fields={[glow]} />);
+    expect(offered('textGlow')).toEqual(['', 'soft']);
+    unmount();
+    render(<LiveHost source={source('textGlow: hard')} fields={[glow]} />);
+    expect(offered('textGlow')).toEqual(['', 'soft', 'hard']);
+    expect((screen.getByLabelText('textGlow') as HTMLSelectElement).value).toBe('hard');
+  });
+
+  it('leaves them out of the horizontal-in-vertical choices too', () => {
+    const combine = field('textCombineUpright', { kind: 'composite', name: 'TextCombineUpright' });
+    render(<LiveHost source={source()} fields={[inert(combine, 'all', 'digits4')]} />);
+    expect(offered('Horizontal in vertical')).toEqual(['', 'none', 'digits2', 'digits3']);
+  });
+});
+
 describe('the place of the control', () => {
   it('is below the label for the two pickers, and beside it for everything else', () => {
     const kinds: readonly CatalogField['spec'][] = [

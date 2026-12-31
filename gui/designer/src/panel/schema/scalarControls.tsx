@@ -3,7 +3,7 @@
 // box, the swatch picker, a checkbox, the data-key and format pickers — with the
 // codec between the wire value and what the control draws.
 
-import type { FieldSpec } from '@shojiku/designer-core';
+import type { CatalogField, FieldSpec } from '@shojiku/designer-core';
 import { useI18n } from '../../i18n/context';
 import { isHexColor } from '../../ui/chipContrast';
 import { SelectInput, withAuthored } from '../choiceFields';
@@ -25,8 +25,21 @@ export type SpecOf<K extends FieldSpec['kind']> = Extract<FieldSpec, { kind: K }
 /** A typed or picked text: empty removes the key. */
 const encodeText = (shown: Shown) => textEntry(shown as string);
 
+/** The options of a select over `offered`, the values the engine takes: the ones
+ * that do something here, and the one the file has (`withAuthored`). */
+export function optionsHere(
+  { inert }: CatalogField,
+  offered: readonly string[],
+  value: string,
+): readonly string[] {
+  return withAuthored(
+    offered.filter((option) => !inert.includes(option)),
+    value,
+  );
+}
+
 /** A closed set: the wire spellings the engine takes, localized, plus an
- * authored value outside them shown as its own spelling (`withAuthored`). */
+ * authored value outside them shown as its own spelling. */
 function EnumControl(props: WidgetProps) {
   const { field, controlId, describedBy, shown = '', context, onShown } = props;
   const { t } = useI18n();
@@ -38,7 +51,7 @@ function EnumControl(props: WidgetProps) {
       id={controlId}
       describedBy={describedBy}
       value={value}
-      options={withAuthored(offered, value)}
+      options={optionsHere(field, offered, value)}
       noneLabel={noneLabelOf(t, props)}
       optionLabel={(option) => choiceWord(t, context.shape, field.key, option)}
       onCommit={onShown}
