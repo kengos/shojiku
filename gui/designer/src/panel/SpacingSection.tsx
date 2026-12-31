@@ -6,11 +6,11 @@ import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { type BoxTarget, takesBoxKey } from './boxTarget';
 import { EdgeFields } from './EdgeFields';
-import { EDGE_KEYS, type EdgeView, readEdge } from './edgeModel';
+import { EDGE_KEYS, EDGE_SIDES, type EdgeView, readEdge } from './edgeModel';
 import { edgeRules, horizontalOnly } from './edgeRules';
 import type { ItemPanelProps } from './itemPanelProps';
 import { NoEffectValues } from './NoEffectValues';
-import { noEffectKeys } from './noEffectValues';
+import { noEffectKeys, noEffectSides } from './noEffectValues';
 import { PanelSection, sectionToggle } from './PanelSection';
 import type { Placement } from './placementModel';
 import { paddingOffered } from './styleSurfaces';
@@ -39,11 +39,21 @@ export function SpacingSection(props: Props) {
   const hOnly = horizontalOnly(view.type, placement);
   const padding = paddingOffered(view.type, capabilities);
   const margin = takesBoxKey(box, 'margin', capabilities);
-  const untaken = noEffectKeys(
-    t,
-    controller.read,
-    box,
-    EDGE_KEYS.filter((key) => (key === 'padding' ? !padding : !margin)),
+  const rules = {
+    padding: edgeRules('padding', view.type, placement, capabilities),
+    margin: edgeRules('margin', view.type, placement, capabilities),
+  };
+  // What has no field: the whole key, or the sides that do nothing here.
+  const noEffect = EDGE_KEYS.flatMap((key) =>
+    (key === 'padding' ? padding : margin)
+      ? noEffectSides(
+          t,
+          controller.read,
+          box,
+          key,
+          EDGE_SIDES.filter((side) => !rules[key].sides.includes(side)),
+        )
+      : noEffectKeys(t, controller.read, box, [key]),
   );
   const paddingView = readEdge(node, 'padding');
   const marginView = readEdge(node, 'margin');
@@ -52,7 +62,7 @@ export function SpacingSection(props: Props) {
     paddingView.mode !== 'none' ? `${t('panel.edge.padding')} ${perSide(paddingView)}`.trim() : '',
     marginView.mode !== 'none' ? `${t('panel.edge.margin')} ${perSide(marginView)}`.trim() : '',
   ]);
-  return padding || margin || untaken.length > 0 ? (
+  return padding || margin || noEffect.length > 0 ? (
     <PanelSection
       id="item.spacing"
       title={t('panel.edge.title')}
@@ -61,24 +71,14 @@ export function SpacingSection(props: Props) {
     >
       <div ref={fields}>
         {padding ? (
-          <EdgeFields
-            controller={controller}
-            box={box}
-            edgeKey="padding"
-            rules={edgeRules('padding', view.type, placement)}
-          />
+          <EdgeFields controller={controller} box={box} edgeKey="padding" rules={rules.padding} />
         ) : null}
         {margin ? (
-          <EdgeFields
-            controller={controller}
-            box={box}
-            edgeKey="margin"
-            rules={edgeRules('margin', view.type, placement)}
-          />
+          <EdgeFields controller={controller} box={box} edgeKey="margin" rules={rules.margin} />
         ) : null}
         <NoEffectValues
           controller={controller}
-          values={untaken}
+          values={noEffect}
           fallbackFocus={() =>
             fields.current === null ? props.whenSectionGoes() : sectionToggle(fields.current)
           }

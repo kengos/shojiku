@@ -66,7 +66,7 @@ import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
 import { identityOp, metaTextOp } from '../panel/documentMetaModel';
 import { readEdge } from '../panel/edgeModel';
 import { edgeSideOps, edgeUniformOps } from '../panel/edgeOps';
-import { edgeRules, FRAME_PADDING_RULES } from '../panel/edgeRules';
+import { edgeRules } from '../panel/edgeRules';
 import { attachAnchorOps, readEllipseAnchor } from '../panel/ellipseAnchor';
 import { formatOptions } from '../panel/formatModel';
 import { frameOf } from '../panel/frameModel';
@@ -3056,7 +3056,6 @@ describe('iterable scaffolds against the real engine', () => {
         'padding',
         readEdge(editor.read(frame), 'padding'),
         '20',
-        FRAME_PADDING_RULES,
       );
       if (ops === null) throw new Error('the padding field refused a legal value');
       expect(editor.applyAll(ops).ok).toBe(true);
@@ -3130,7 +3129,6 @@ describe('iterable scaffolds against the real engine', () => {
       'padding',
       readEdge(editor.read(frame), 'padding'),
       '13',
-      FRAME_PADDING_RULES,
     );
     if (ops === null) throw new Error('the padding field refused a legal value');
     expect(editor.applyAll(ops).ok).toBe(true);

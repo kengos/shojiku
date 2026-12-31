@@ -10,8 +10,10 @@
 //   * a TABLE in the flow body honours only its left and right padding and
 //     margin (`table.rs`), and a left/right `auto` pair centres it.
 
+import { valueNeeds } from '@shojiku/designer-core';
 import type { EdgeKey, EdgeRules, EdgeSide } from './edgeModel';
 import { EDGE_SIDES } from './edgeModel';
+import { supports } from './engineSupport';
 import type { Placement } from './placementModel';
 
 const NONE: ReadonlySet<EdgeSide> = new Set();
@@ -30,12 +32,16 @@ export function horizontalOnly(type: string, placement: Placement): boolean {
   return type === 'table' && placement.kind === 'flow';
 }
 
-export function edgeRules(key: EdgeKey, type: string, placement: Placement): EdgeRules {
+export function edgeRules(
+  key: EdgeKey,
+  type: string,
+  placement: Placement,
+  capabilities?: readonly string[],
+): EdgeRules {
   const sides = horizontalOnly(type, placement) ? HORIZONTAL : EDGE_SIDES;
-  return key === 'padding'
-    ? { negative: false, auto: NONE, sides }
-    : { negative: true, auto: autoSides(placement), sides };
+  const auto = key === 'margin' && supports(capabilities, valueNeeds('EdgeValue', 'auto'));
+  return { auto: auto ? autoSides(placement) : NONE, sides };
 }
 
 /** A sub-template frame's padding (a repeat cell, a card, a column cell). */
-export const FRAME_PADDING_RULES: EdgeRules = { negative: false, auto: NONE, sides: EDGE_SIDES };
+export const FRAME_PADDING_RULES: EdgeRules = { auto: NONE, sides: EDGE_SIDES };

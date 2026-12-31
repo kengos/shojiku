@@ -25,17 +25,17 @@ describe('autoSides', () => {
 });
 
 describe('edgeRules', () => {
-  it('never lets a padding go negative or take auto', () => {
+  it('never lets a padding take auto', () => {
     const rules = edgeRules('padding', 'text', at('flow'));
-    expect(rules.negative).toBe(false);
     expect(rules.auto.size).toBe(0);
     expect(rules.sides).toEqual(['top', 'right', 'bottom', 'left']);
   });
 
-  it('lets a margin go negative, with the placement deciding auto', () => {
+  it('lets the placement decide auto for a margin, where the engine has it', () => {
     const rules = edgeRules('margin', 'text', at('pinnable'));
-    expect(rules.negative).toBe(true);
     expect(rules.auto.size).toBe(4);
+    expect(edgeRules('margin', 'text', at('pinnable'), ['margin.auto']).auto.size).toBe(4);
+    expect(edgeRules('margin', 'text', at('pinnable'), []).auto.size).toBe(0);
   });
 
   it('narrows a flow-body table to its left and right sides, for both keys', () => {
@@ -49,7 +49,6 @@ describe('edgeRules', () => {
 
   it('gives a sub-template frame an ordinary all-sides padding', () => {
     expect(FRAME_PADDING_RULES).toEqual({
-      negative: false,
       auto: new Set(),
       sides: ['top', 'right', 'bottom', 'left'],
     });

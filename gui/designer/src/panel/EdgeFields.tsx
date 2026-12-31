@@ -88,10 +88,8 @@ export function EdgeFields({ controller, box, edgeKey, rules }: EdgeFieldsProps)
       />
     );
   };
-  // Sides carrying an `auto` this placement ignores — named in the note, since
-  // one of them may be a side the editor does not even show (a flow-body
-  // table's top or bottom).
-  const stranded = EDGE_SIDES.filter((s) => view.sides[s] === 'auto' && !rules.auto.has(s));
+  // Sides carrying an `auto` this placement ignores — named in the note.
+  const stranded = rules.sides.filter((s) => view.sides[s] === 'auto' && !rules.auto.has(s));
   const allSides = rules.sides.length === EDGE_SIDES.length;
   return (
     <div>
@@ -103,8 +101,8 @@ export function EdgeFields({ controller, box, edgeKey, rules }: EdgeFieldsProps)
           unit="pt"
           canStep={uniformSteppable(view)}
           inputMode="decimal"
-          onCommit={(entry) => dispatch(edgeUniformOps(box, edgeKey, view, entry, rules))}
-          onStep={(dir) => dispatch(edgeUniformStepOps(box, edgeKey, view, dir, rules))}
+          onCommit={(entry) => dispatch(edgeUniformOps(box, edgeKey, view, entry))}
+          onStep={(dir) => dispatch(edgeUniformStepOps(box, edgeKey, view, dir))}
         />
       ) : null}
       <div className="grid grid-cols-2 gap-2">{rules.sides.map(side)}</div>

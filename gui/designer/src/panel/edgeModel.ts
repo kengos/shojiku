@@ -13,9 +13,12 @@
 // `edgeOps` is what a field AUTHORS. Side values are shown VERBATIM — there is
 // no unit conversion, so a tab-through can never rewrite an authored length.
 
+import { type FieldBounds, keyBounds, keyUnits } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { isRecord } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
+import { boundedStart } from './schema/boundedStep';
+import { inBounds } from './schema/entries';
 
 export type EdgeKey = 'padding' | 'margin';
 
@@ -29,8 +32,6 @@ export const EDGE_SIDES: readonly EdgeSide[] = ['top', 'right', 'bottom', 'left'
 
 /** What the key admits at this item. */
 export interface EdgeRules {
-  /** A margin may pull its box outward; a padding may not (parse error). */
-  readonly negative: boolean;
   /** The sides on which `auto` does something here (a margin in a flow body
    * or a flex/grid owner); empty for a padding. */
   readonly auto: ReadonlySet<EdgeSide>;
@@ -39,7 +40,7 @@ export interface EdgeRules {
   readonly sides: readonly EdgeSide[];
 }
 
-/** `none`: unset. `uniform`: one number on every side. `perSide`: a map.
+/** `none`: unset, or a null. `uniform`: one number on every side. `perSide`: a map.
  * `other`: something a document can carry that neither form reads (a string,
  * a hostile value) — shown as unset, replaced by the next edit. */
 export type EdgeMode = 'none' | 'uniform' | 'perSide' | 'other';
@@ -54,10 +55,6 @@ export interface EdgeView {
 
 /** A value longer than this is refused rather than written (a hostile paste). */
 export const MAX_EDGE_CHARS = 16;
-/** A bare signed decimal — the all-sides form, and a side authored as a number. */
-export const NUMERAL = /^-?\d+(?:\.\d+)?$/;
-/** A side written as a length string. */
-export const LENGTH = /^-?\d+(?:\.\d+)?(?:pt|mm|cm|in|%|em|rem)$/;
 
 const EMPTY_SIDES: Readonly<Record<EdgeSide, string>> = {
   top: '',
@@ -78,7 +75,7 @@ function sideText(value: unknown): string {
 export function readEdge(node: unknown, key: EdgeKey): EdgeView {
   const box = isRecord(node) ? node.box : undefined;
   const raw = isRecord(box) && Object.hasOwn(box, key) ? box[key] : undefined;
-  if (raw === undefined) {
+  if (raw === undefined || raw === null) {
     return { mode: 'none', uniform: '', sides: EMPTY_SIDES };
   }
   if (typeof raw === 'number' && Number.isFinite(raw)) {
@@ -131,19 +128,35 @@ export function edgeSteppable(text: string): boolean {
   return text === '' || readLength(text) !== null;
 }
 
+/** The range of the all-sides number: a margin may be negative, a padding not. */
+export function uniformBounds(key: EdgeKey): FieldBounds {
+  return keyBounds('OptBox', key);
+}
+
+/** The range of one side. */
+export function sideBounds(key: EdgeKey, side: EdgeSide): FieldBounds {
+  return keyBounds(SIDES_SHAPE[key], side);
+}
+
+/** The units of one side. */
+export function sideUnits(key: EdgeKey, side: EdgeSide): readonly string[] {
+  return keyUnits(SIDES_SHAPE[key], side);
+}
+
 /** The entry one ▲▼ click produces from `text` (unset = 0): a point, in the value's
- * own unit; a padding stops at 0. `null` when the value cannot be stepped or the
- * click would not move it. */
-export function steppedEdge(text: string, dir: number, rules: EdgeRules): string | null {
-  const base = text === '' ? '0' : text;
+ * own unit. ▼ stops at the lower end of the range, such as a padding's 0. `null` when
+ * the value cannot be stepped, the click would not move it or would pass the range. */
+export function steppedEdge(text: string, dir: number, bounds: FieldBounds): string | null {
+  const base = boundedStart(text === '' ? '0' : text, bounds);
   const current = readLength(base);
   const next = stepLength(base, dir, 1);
-  if (current === null || next === null) {
+  const reached = readLength(next);
+  if (current === null || reached === null) {
     return null;
   }
-  if (!rules.negative && current.pt + dir < 0) {
-    return current.pt === 0 ? null : '0';
+  const { minimum = Number.NEGATIVE_INFINITY } = bounds;
+  if (reached.pt < minimum) {
+    return current.pt > minimum ? String(minimum) : null;
   }
-  const nextText = String(next);
-  return nextText === base ? null : nextText;
+  return reached.pt === current.pt || !inBounds(reached.pt, bounds) ? null : String(next);
 }
