@@ -105,7 +105,14 @@ export function styleSectionSummary(
     }
     case 'fill':
       return hasBorderBox(type)
-        ? fillSectionSummary(i18n, read, path, type, own('backgroundColor'))
+        ? fillSectionSummary(
+            i18n,
+            read,
+            path,
+            type,
+            own('backgroundColor'),
+            settings(i18n, item, (key) => key === 'borderRadius'),
+          )
         : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item) : outlineOf(i18n, item));
     case 'opacity':
       return opacitySummary(i18n, own('opacity'));

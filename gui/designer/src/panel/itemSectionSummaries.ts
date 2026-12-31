@@ -34,13 +34,20 @@ export function enumSummary(i18n: SummaryI18n, key: string, own: string): string
   return choicesSummary(i18n, [key], () => own);
 }
 
-/** The fill colour and whether any border side is drawn. */
-export function fillSummary(i18n: SummaryI18n, fill: string, border: BorderView | null): string {
+/** The fill colour, whether any border side is drawn, and what else is set, in
+ * words. */
+export function fillSummary(
+  i18n: SummaryI18n,
+  fill: string,
+  border: BorderView | null,
+  others: readonly string[] = [],
+): string {
   return unsetOr(
     i18n,
     joinParts(i18n, [
       fill === '' ? '' : i18n.t('panel.tableSection.band.fill', { value: fill }),
       border !== null && hasAnyBorder(border) ? i18n.t('panel.itemSection.fill.border') : '',
+      ...others,
     ]),
   );
 }
@@ -81,15 +88,17 @@ export function itemTextSummary(
   );
 }
 
-/** The fill-and-border section: the fill, and the border of a border box. */
+/** The fill-and-border section: the fill, the border of a border box, and what
+ * else is set, in words. */
 export function fillSectionSummary(
   i18n: SummaryI18n,
   read: ReadFn,
   path: string,
   type: string,
   fill: string,
+  others: readonly string[] = [],
 ): string {
-  return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null);
+  return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null, others);
 }
 
 /** One outline that is no border box's; `''` for what is not set. */
