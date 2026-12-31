@@ -96,7 +96,10 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
       decode: combineToken,
       // The token of a shape the engine cannot parse is refused, so the row says that
       // its value cannot be shown.
-      encode: (shown: Shown) => (shown === '' ? undefined : combineWire(shown as string)),
+      encode: (shown: Shown) => {
+        const token = shown as string;
+        return token.trim() === '' ? undefined : combineWire(token);
+      },
       Control: TextCombineUprightControl,
     },
   ],

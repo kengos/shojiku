@@ -118,6 +118,7 @@ describe('a closed section', () => {
   // spaces alone.
   it.each([
     ['ellipse', 'Text', 'letterSpacing: " "', undefined],
+    ['text', 'Vertical text & line breaks', 'textCombineUpright: " "', undefined],
     ['ellipse', 'Text', 'textAlign: ""', undefined],
     ['ellipse', 'Text', 'fontSize: ""', undefined],
     ['container', 'Fill and border', 'borderColor: ""', []],
