@@ -107,7 +107,7 @@ pub fn raster(data: &[u8]) -> RasterPaths {
 /// property on the classification and decode results.
 fn run(bytes: &[u8], limits: &ImageLimits) -> (Outcome, RasterPaths) {
     let mut paths = RasterPaths::default();
-    let outcome = match kind_from_bytes(bytes.to_vec(), limits) {
+    let outcome = match kind_from_bytes(bytes.to_vec(), limits).map_err(|refusal| refusal.error) {
         Ok(AssetKind::Raster {
             format,
             width_px,

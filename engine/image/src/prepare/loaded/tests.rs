@@ -2,13 +2,15 @@
 
 use super::*;
 
-fn failed(reason: &str) -> Result<AssetKind, ImageError> {
-    Err(ImageError::Bad(reason.to_owned()))
+fn failed(reason: &str) -> Result<AssetKind, Refusal> {
+    Err(ImageError::Bad(reason.to_owned()).into())
 }
 
 fn reason(outcome: &Outcome) -> String {
     match &**outcome {
-        Err(ImageError::Bad(reason)) => reason.clone(),
+        Err(Refusal {
+            error: ImageError::Bad(reason),
+        }) => reason.clone(),
         other => panic!("not a failure of the test: {other:?}"),
     }
 }

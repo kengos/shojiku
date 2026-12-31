@@ -16,7 +16,7 @@ use std::sync::Arc;
 
 use super::Origin;
 use super::bundled::{AssetsRoot, locate};
-use super::loaded::Loaded;
+use super::loaded::{Loaded, Refusal};
 
 /// Loads the images of one preparation from their source strings.
 pub(super) struct Loader<'a> {
@@ -110,7 +110,7 @@ impl<'a> Loader<'a> {
         diags: &mut DiagnosticCollector,
     ) -> Option<AssetKind> {
         let limits = self.limits;
-        let load: fn(&str, &ImageLimits) -> Result<AssetKind, ImageError> = match form {
+        let load: fn(&str, &ImageLimits) -> Result<AssetKind, Refusal> = match form {
             SourceForm::Remote => {
                 remote_rejected(text, path, diags);
                 return None;
@@ -142,11 +142,8 @@ impl<'a> Loader<'a> {
             return None;
         }
         let outcome = self.loaded.text(rel, |loaded| match locate(root, rel) {
-            Ok(file) => loaded.file(file.name(), || {
-                file.read(limits)
-                    .and_then(|bytes| kind_from_bytes(bytes, limits))
-            }),
-            Err(err) => Rc::new(Err(err)),
+            Ok(file) => loaded.file(file.name(), || kind_from_bytes(file.read(limits)?, limits)),
+            Err(err) => Rc::new(Err(err.into())),
         });
         report_bundled(&outcome, rel, origin, path, diags)
     }
@@ -175,34 +172,35 @@ pub(super) fn dynamic_denied(scope: &str, path: &str, diags: &mut DiagnosticColl
 /// payload of any MIME type other than `image/svg+xml` is classified by its
 /// bytes as a raster or SVG asset; an `image/svg+xml` payload is parsed as
 /// an SVG asset. [`decode_data_uri`] checks the byte cap.
-fn data_uri_kind(uri: &str, limits: &ImageLimits) -> Result<AssetKind, ImageError> {
-    decode_data_uri(uri, limits.max_bytes()).and_then(|payload| match payload {
+fn data_uri_kind(uri: &str, limits: &ImageLimits) -> Result<AssetKind, Refusal> {
+    match decode_data_uri(uri, limits.max_bytes())? {
         DataUriPayload::Bytes(bytes) => kind_from_bytes(bytes, limits),
         DataUriPayload::Svg(text) => svg_kind(&text, limits),
-    })
+    }
 }
 
 /// Builds an SVG asset from SVG markup carried in the source string, after
 /// checking the markup's byte length against the byte cap.
-fn svg_text_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, ImageError> {
+fn svg_text_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, Refusal> {
     check_byte_cap(text.len() as u64, limits.max_bytes())?;
     svg_kind(text, limits)
 }
 
 /// Returns the asset in `result` when loading inline content (a `data:` URI
-/// or SVG markup) succeeded. When `result` is an error, pushes it as
+/// or SVG markup) succeeded. When `result` is a refusal, pushes its error as
 /// `invalid_image_asset` (template `src:`) or `invalid_image_data` (params
 /// value), chosen by `origin`, and returns `None`.
 fn report_inline(
-    result: &Result<AssetKind, ImageError>,
+    result: &Result<AssetKind, Refusal>,
     origin: Origin,
     path: &str,
     diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
     match result {
         Ok(kind) => Some(kind.clone()),
-        Err(err) => {
-            diags.push(origin.content_problem(format!("inline image: {err}"), path));
+        Err(refusal) => {
+            let detail = format!("inline image: {}", refusal.error);
+            diags.push(origin.content_problem(detail, path));
             None
         }
     }
@@ -211,31 +209,30 @@ fn report_inline(
 /// Returns the asset in `result` when loading the bundled path `rel`
 /// succeeded, and reports the error in it otherwise.
 fn report_bundled(
-    result: &Result<AssetKind, ImageError>,
+    result: &Result<AssetKind, Refusal>,
     rel: &str,
     origin: Origin,
     path: &str,
     diags: &mut DiagnosticCollector,
 ) -> Option<AssetKind> {
-    let diagnostic = match result {
+    let error = match result {
         Ok(kind) => return Some(kind.clone()),
+        Err(refusal) => &refusal.error,
+    };
+    diags.push(match error {
         // Escaping the assets root is a security violation regardless of
         // who supplied the path.
-        Err(ImageError::Traversal(p)) => Diagnostic::new(Code::AssetTraversal)
+        ImageError::Traversal(p) => Diagnostic::new(Code::AssetTraversal)
             .arg("path", p.as_str())
             .with_path(path.to_string()),
-        Err(err) => origin.content_problem(format!("asset `{}`: {err}", Echo::inline(rel)), path),
-    };
-    diags.push(diagnostic);
+        err => origin.content_problem(format!("asset `{}`: {err}", Echo::inline(rel)), path),
+    });
     None
 }
 
 /// Builds an asset from raw bytes: raster by magic bytes, else SVG if it
 /// looks like markup. The caller has already enforced the byte cap.
-pub(crate) fn kind_from_bytes(
-    bytes: Vec<u8>,
-    limits: &ImageLimits,
-) -> Result<AssetKind, ImageError> {
+pub(crate) fn kind_from_bytes(bytes: Vec<u8>, limits: &ImageLimits) -> Result<AssetKind, Refusal> {
     if let Some(format) = sniff(&bytes) {
         let (width_px, height_px) = checked_dimensions(&bytes, limits)?;
         if format == RasterFormat::Gif {
@@ -253,9 +250,9 @@ pub(crate) fn kind_from_bytes(
             .map_err(|_| ImageError::Bad("markup is not valid UTF-8".to_string()))?;
         return svg_kind(&text, limits);
     }
-    Err(ImageError::Bad("unrecognized image format".to_string()))
+    Err(ImageError::Bad("unrecognized image format".to_string()).into())
 }
 
-fn svg_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, ImageError> {
+fn svg_kind(text: &str, limits: &ImageLimits) -> Result<AssetKind, Refusal> {
     Ok(AssetKind::Svg(Arc::new(parse_svg(text, limits)?)))
 }

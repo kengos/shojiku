@@ -319,7 +319,7 @@ first sentence of its `//!` header.
 - `src/lib.rs` 25 — Locale-aware value formatting.
 - `src/ymd.rs` 43 — The `yyyy-mm-dd` parser shared by params dates and era start dates.
 
-### `image` (L2) — 36 files / 5200 lines; tests 43 files / 6876 lines
+### `image` (L2) — 36 files / 5209 lines; tests 43 files / 6878 lines
 
 - `src/decode.rs` 243 — Raster pixel decoding to straight-alpha RGBA8.
 - `src/decode/webp_sizes.rs` 109 — The sizes a WebP states, compared before its pixels are read: every lossy frame with the canvas, and the first frame of an animation whose alpha is in a chunk of its own with its pixels.
@@ -339,8 +339,8 @@ first sentence of its `//!` header.
 - `src/prepare/bundled.rs` 116 — Bundled-asset byte loading from either a filesystem directory (the CLI / MCP hosts) or host-injected bytes (the WASM host).
 - `src/prepare/cells.rs` 237 — Scoped per-element cell asset preparation: `type: image` table columns and `image` items inside a per-element cell — a `repeat`/`repeat_flow` cell or a table column's `cell:` — each load one asset per bound array element (`dyn:<array>[<i>].<key>`), all sharing one load-fanout cap.
 - `src/prepare/cells/walk.rs` 105 — Finding the per-element cells: which tables carry `type: image` columns, and which `data:`-bound `image` items sit inside a cell — a `repeat`/`repeat_flow` cell or a table column's `cell:`.
-- `src/prepare/load.rs` 261 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
-- `src/prepare/loaded.rs` 67 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
+- `src/prepare/load.rs` 258 — Asset loading: static (template `src:`) and dynamic (params-bound) sources, path confinement, and byte->asset classification.
+- `src/prepare/loaded.rs` 79 — What each image source loaded to, kept for one preparation, so an image that many items and rows name is read once.
 - `src/raster.rs` 113 — Raster format sniffing and header-only dimension checks.
 - `src/raster/test_support.rs` 214 — Test-only fixture builders shared by the raster tests.
 - `src/source.rs` 110 — Classification and decoding of raw image source strings.
