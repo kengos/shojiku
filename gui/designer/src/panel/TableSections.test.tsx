@@ -361,6 +361,28 @@ describe('the decoration tab', () => {
     expect(summary('Body row format')).toBe('Top');
   });
 
+  it('names a header row’s vertical alignment closed whatever the engine lists', () => {
+    draw(
+      { ...TABLE, header: { style: { verticalAlign: 'top' } } },
+      { capabilities: ['table.style'] },
+    );
+    styleTab();
+    expect(toggle('Header row format').textContent).toBe('Header row formatTop');
+  });
+
+  it.each([
+    ['Header row format', 'Formatting for the row of column labels only.'],
+    [
+      'Body row format',
+      'Formatting for the data rows. Banded rows are switched on in "Table style".',
+    ],
+  ])('explains %s', (title, words) => {
+    draw();
+    styleTab();
+    fireEvent.click(screen.getByRole('button', { name: `About ${title}` }));
+    expect(screen.getByText(words)).toBeTruthy();
+  });
+
   it('drops the flat tab heading for a table', () => {
     draw();
     styleTab();

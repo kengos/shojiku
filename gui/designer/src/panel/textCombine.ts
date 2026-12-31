@@ -33,9 +33,8 @@ export function combineToken(value: unknown): string {
     return value;
   }
   const map = record(value);
-  const keys = map === undefined ? [] : Object.keys(map);
   const digits = map?.digits;
-  return keys.length === 1 && keys[0] === 'digits' && Number.isInteger(digits)
+  return map !== undefined && Object.keys(map).length === 1 && Number.isInteger(digits)
     ? `digits${digits as number}`
     : UNREADABLE_COMBINE;
 }

@@ -61,6 +61,8 @@ describe('what a token spells on the wire', () => {
     ['digits-1', { digits: -1 }],
     ['all', 'all'],
     ['digitsx', 'digitsx'],
+    ['xdigits2', 'xdigits2'],
+    ['digits2x', 'digits2x'],
     ['', null],
     ['invalid', null],
   ])('%j is %j', (token, wire) => {

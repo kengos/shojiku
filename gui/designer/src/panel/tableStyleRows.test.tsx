@@ -157,6 +157,15 @@ it('has a row for a key the engine added, a pick writes it and × removes it', (
   expect(doc()).toBe(source(table()));
 });
 
+it('moves the focus to the last section once the last of "More settings" goes', () => {
+  addCatalogKey(['Style'], 'textGlow', { type: 'string' });
+  open(table('textGlow: soft'));
+  press('More settings (1 set)');
+  press('Clear textGlow');
+  expect(screen.queryByRole('button', { name: /^More settings/ })).toBeNull();
+  expect(document.activeElement?.textContent).toMatch(/^Named styles/);
+});
+
 describe('the rows', () => {
   const typesetting = (vertical: boolean) => [
     'Writing direction',
@@ -338,6 +347,19 @@ describe('the border', () => {
     expect(rows(section('table.border'))).toEqual([]);
   });
 
+  it('starts the pen of another table over', () => {
+    const text = `${source(table())}      - ${table()}\n`;
+    const { rerender } = render(<Harness text={text} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Border/ }));
+    const pen = () => screen.getByRole('textbox', { name: 'Line width' }) as HTMLInputElement;
+    fireEvent.change(pen(), { target: { value: '3' } });
+    fireEvent.blur(pen());
+    expect(pen().value).toBe('3');
+    rerender(<Harness text={text} path="sections.body.items[1]" />);
+    expect(pen().value).toBe('1');
+  });
+
   it('has rows to remove its keys where the engine has none of it', () => {
     const closed = open(table('borderWidth: 1, borderColor: "#ff0000"'), {
       capabilities: ['table.style'],
@@ -385,6 +407,7 @@ describe('on an older engine', () => {
       ['Named styles (whole table)', 'None'],
     ]);
     expect(document.querySelectorAll('[data-field-row]')).toHaveLength(3);
+    expect(screen.queryByRole('checkbox', { name: 'Banded rows' })).toBeNull();
     expect(document.querySelectorAll('[data-field-row] select')).toHaveLength(0);
     press('Clear Background');
     expect(document.activeElement?.textContent).toBe('Text (whole table)');
@@ -427,6 +450,11 @@ describe('the `?` of a section', () => {
     open(table());
     press(`About ${name}`);
     expect(screen.getByText(words)).toBeTruthy();
+  });
+
+  it('is there beside a key without effect too', () => {
+    open(table('textDecoration: underline'));
+    expect(screen.getByRole('button', { name: 'About Text (whole table)' })).toBeTruthy();
   });
 
   it('says nothing of the border, whose picture has its own', () => {
