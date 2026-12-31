@@ -18,16 +18,15 @@ import { PanelColorRow } from './PanelColorRow';
 import { PanelSection } from './PanelSection';
 import { TableConditionsSection } from './RowConditions';
 import { StyleNamesPicker } from './StyleNamesPicker';
-import { TableBandBody } from './TableBandBody';
-import { bodyValignOffered } from './TableBandFields';
+import { TableBandSections } from './TableBandSections';
 import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
 import { TableTextSection } from './TableTextSection';
 import { typesettingParts } from './TypesettingSection';
 import { borderSummary, borderWidthRaw } from './tableBorderSummary';
 import { closedStyle } from './tableClosedSections';
 import { controlHelp, helpText } from './tableContentSummaries';
-import { bandSummary, styleNamesSummary } from './tableDecorationSummaries';
-import { bandStyleNames, readTableStyle } from './tableStyleModel';
+import { styleNamesSummary } from './tableDecorationSummaries';
+import { readTableStyle } from './tableStyleModel';
 
 export function TableDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -120,35 +119,7 @@ export function TableDecorationSections(props: ItemPanelProps) {
           />
         </PanelSection>
       ) : null}
-      {styled ? (
-        <>
-          <PanelSection
-            id="table.headerBand"
-            title={t('panel.tableSection.headerBand.title')}
-            summary={bandSummary(i18n, style.header, bandStyleNames(raw, 'header'), true)}
-            help={t('panel.tableSection.headerBand.help')}
-          >
-            <TableBandBody context={context} band="header" />
-          </PanelSection>
-          <PanelSection
-            id="table.bodyBand"
-            title={t('panel.tableSection.bodyBand.title')}
-            summary={bandSummary(
-              i18n,
-              style.row,
-              bandStyleNames(raw, 'row'),
-              bodyValignOffered(capabilities),
-            )}
-            // The section it points at is named by ITS title key, so the two
-            // cannot drift apart.
-            help={t('panel.tableSection.bodyBand.help', {
-              section: t('panel.tableSection.style.title'),
-            })}
-          >
-            <TableBandBody context={context} band="row" />
-          </PanelSection>
-        </>
-      ) : null}
+      {styled ? <TableBandSections context={context} /> : null}
       <TableConditionsSection {...props} />
       <PanelSection
         id="table.styleNames"
