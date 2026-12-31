@@ -53,6 +53,12 @@ function targetValues(read: ReadFn, target: KeyTarget): FieldValues | undefined 
   return top === undefined ? documentValues(read, target) : partValues({ [top]: read(top) }, base);
 }
 
+/** Whether the object can be written into. Without it there are no rows, and a form
+ * leaves out what it shows beside them too. */
+export function isWritable(read: ReadFn, target: KeyTarget): boolean {
+  return targetValues(read, target) !== undefined;
+}
+
 /** The rows, or `undefined` where the object is written as something other than a
  * map: nothing can be written into it. */
 export function keyRowList(

@@ -63,7 +63,6 @@ import { boxTarget, boxTargetAt } from '../panel/boxTarget';
 import { kindSwitchOps } from '../panel/columnKindOps';
 import { switchContentOps } from '../panel/contentSwitch';
 import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
-import { identityOp, metaTextOp } from '../panel/documentMetaModel';
 import { readEdge } from '../panel/edgeModel';
 import { edgeSideOps, edgeUniformOps } from '../panel/edgeOps';
 import { edgeRules } from '../panel/edgeRules';
@@ -90,6 +89,7 @@ import { pickerOptions } from '../panel/pickerModel';
 import { type PlacementGeometry, resolvePlacement } from '../panel/placementGeometry';
 import { pinOps, placementFor, unpinOps } from '../panel/placementModel';
 import { fillOrderOp, gridCountOp, gridGapOp } from '../panel/repeatGrid';
+import { rootMapTarget, TEMPLATE } from '../panel/rootTargets';
 import { addRuleOp, setRuleEqualsOp } from '../panel/rowConditionOps';
 import { addRubyOp, editRubyOp, readRuby, removeRubyOp } from '../panel/rubyModel';
 import { rulePresetOps } from '../panel/rulePresets';
@@ -5549,9 +5549,8 @@ describe('template name and version against the real engine', () => {
   it('titles the PDF with the name, and an edited name moves the title', async () => {
     expect(await renderedTitle(template())).toContain('/Title(receipt_us)');
     const editor = Editor.create(template());
-    const op = identityOp('name', 'receipt_us', 'renamed_in_designer');
-    expect(op).not.toBeNull();
-    expect(editor.apply(op as Op).ok).toBe(true);
+    const op = keyEditOp(TEMPLATE, { keys: ['name'], value: 'renamed_in_designer' });
+    expect(editor.apply(op).ok).toBe(true);
     const title = await renderedTitle(editor.text());
     expect(title).toContain('/Title(renamed_in_designer)');
     expect(title).not.toContain('receipt_us');
@@ -5559,7 +5558,11 @@ describe('template name and version against the real engine', () => {
 
   it('lets a set document title win over the name', async () => {
     const editor = Editor.create(template());
-    expect(editor.apply(metaTextOp('title', '', 'Shop receipt') as Op).ok).toBe(true);
+    const op = keyEditOp(rootMapTarget('document', 'DocumentMeta'), {
+      keys: ['title'],
+      value: 'Shop receipt',
+    });
+    expect(editor.apply(op).ok).toBe(true);
     const title = await renderedTitle(editor.text());
     expect(title).toContain('/Title(Shop receipt)');
     expect(title).not.toContain('/Title(receipt_us)');
@@ -5570,7 +5573,7 @@ describe('template name and version against the real engine', () => {
     const baseline = codes((await transport.validate(template(), params(), definitions())).items);
     for (const raw of ['2', '1.0', '0.3.0-beta']) {
       const editor = Editor.create(template());
-      expect(editor.apply(identityOp('version', '', raw) as Op).ok).toBe(true);
+      expect(editor.apply(keyEditOp(TEMPLATE, { keys: ['version'], value: raw })).ok).toBe(true);
       const edited = editor.text();
       // Written as TEXT: re-reading the file gives back the typed string.
       expect(Editor.create(edited).read('version')).toBe(raw);

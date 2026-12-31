@@ -1150,6 +1150,8 @@ export const ja: LanguageCatalog = {
     'panel.schema.moreSet.header': '見出し行のその他の設定（{n, number}件設定済み）',
     'panel.schema.more.box': '配置のその他の設定',
     'panel.schema.moreSet.box': '配置のその他の設定（{n, number}件設定済み）',
+    'panel.schema.more.template': 'テンプレートのその他の設定',
+    'panel.schema.moreSet.template': 'テンプレートのその他の設定（{n, number}件設定済み）',
     'panel.schema.on': 'オン',
     'panel.schema.off': 'オフ',
     'panel.schema.readOnly.sides':
@@ -1448,11 +1450,10 @@ export const ja: LanguageCatalog = {
       '「{title}」が空のとき、PDF のタイトルとして使われます（ページには出ません）。両方とも空なら既定のタイトルになります。',
     'docMeta.version': 'テンプレートのバージョン',
     'docMeta.versionHint': '管理用です。PDF には書き込まれません。',
-    'docMeta.unreadable': '読み取れない値',
     'docMeta.intro':
       'この書類が何であるかを表す情報です。PDF のプロパティに書き込まれるもので、ページ上には現れません（プレビューは変わりません。PNG プレビューにも含まれません）。',
     'docMeta.docTitle': 'タイトル',
-    'docMeta.titlePlaceholder': '空のときはテンプレート名が使われます',
+    'docMeta.titleHint': '空のときはテンプレート名が使われます。',
     'docMeta.description': '説明',
     'docMeta.keywords': 'キーワード',
     'docMeta.authors': '作成者',

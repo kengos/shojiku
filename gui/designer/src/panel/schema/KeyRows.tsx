@@ -1,5 +1,5 @@
 // The rows of the keys of one object of the document: an item, a part of one, such
-// as a table's `row`, a band, the body or the page. It draws the rows
+// as a table's `row`, a band, the body, the page or the document info. It draws the rows
 // `keyRowList.ts` finds for the object, and writes each edit as one op.
 
 import type { EditorController } from '../../editor/useEditor';
@@ -11,6 +11,7 @@ import { type KeyRowChoice, keyRowList } from './keyRowList';
 import { noteOf } from './keyWords';
 import { SchemaDisclosure, type SchemaDisclosureProps } from './SchemaDisclosure';
 import { SchemaFields } from './SchemaFields';
+import type { RefOptions } from './widgetTypes';
 
 /** Without a `section`, the rows are in 「その他の設定」. */
 export interface KeyRowsProps
@@ -18,6 +19,8 @@ export interface KeyRowsProps
     Pick<SchemaDisclosureProps, 'fallbackFocus' | 'titleKeys'> {
   readonly controller: EditorController;
   readonly capabilities: readonly string[] | undefined;
+  /** What the rows of the keys that hold a name suggest. */
+  readonly refs?: RefOptions;
   /** The step of the canvas grid, for the keys that move by it (`steps.ts`). */
   readonly gridStep?: number;
 }
@@ -28,6 +31,7 @@ export function KeyRows({
   fallbackFocus,
   titleKeys,
   gridStep,
+  refs,
   ...choice
 }: KeyRowsProps) {
   const { t } = useI18n();
@@ -35,7 +39,7 @@ export function KeyRows({
   if (rows === undefined) {
     return null;
   }
-  const context = { ...rows.context, gridStep };
+  const context = { ...rows.context, gridStep, refs };
   const onEdit = (edit: FieldEdit) => applyPanelOp(controller, keyEditOp(choice.target, edit));
   if (choice.section !== undefined) {
     return (

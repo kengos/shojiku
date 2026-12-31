@@ -10,12 +10,13 @@ import { COMPOSITES } from './composites';
 import { MEASURE, PERCENT } from './numericControls';
 import { DATA_KEY, FORMAT } from './pickerControls';
 import { BOOLEAN, COLOR, ENUM, TEXT } from './scalarControls';
-import { FONT } from './suggestControl';
+import { FONT, SUGGEST } from './suggestControl';
 import type { RefOptions, SuggestedRef, Widget } from './widgetTypes';
 
 /** The control of each kind of name that a text box suggests. */
 const SUGGESTED: Readonly<Record<SuggestedRef, Widget>> = {
   font: FONT,
+  language: SUGGEST,
 };
 
 function isSuggested(ref: string): ref is SuggestedRef {

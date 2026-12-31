@@ -29,5 +29,7 @@ function SuggestControl({
   );
 }
 
-/** As text, below its label: a font's name is longer than the value column. */
-export const FONT: Widget = { ...TEXT, wide: true, Control: SuggestControl };
+/** As text. */
+export const SUGGEST: Widget = { ...TEXT, Control: SuggestControl };
+/** Below its label: a font's name is longer than the value column. */
+export const FONT: Widget = { ...SUGGEST, wide: true };

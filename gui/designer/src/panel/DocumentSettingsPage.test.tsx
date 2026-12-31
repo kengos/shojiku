@@ -161,6 +161,16 @@ describe('DocumentSettingsPage', () => {
     );
   });
 
+  it.each([
+    ['name: receipt\ndocument: { title: " " }\n', 'receipt'],
+    ['name: " "\n', 'Not set'],
+  ])('passes over a title and a name of only spaces, as the engine does: %j', (set, said) => {
+    render(<Harness source={`${set}${BASE}`} />);
+    expect(screen.getByRole('button', { name: /^Document properties/ }).textContent).toContain(
+      said,
+    );
+  });
+
   it('says the document properties are unset when nothing is authored', () => {
     render(<Harness />);
     expect(screen.getByRole('button', { name: /^Document properties/ }).textContent).toContain(
