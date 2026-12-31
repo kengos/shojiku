@@ -1,7 +1,6 @@
-// The text section's body on a container and a character grid: the typography
-// rows, the text colour, then the letter spacing. A `char_grid` gets only the
-// keys its cells honour (`charGridTextKeys`), its alignment named for the
-// direction its lines run (`charGridText`).
+// The text section's body on a character grid: the typography rows of the keys
+// its cells honour (`charGridTextKeys`), then the text colour. Its alignment is
+// named for the direction its lines run (`charGridText`).
 
 import { useI18n } from '../i18n/context';
 import type { CascadeContext } from '../toolbar/cascade';
@@ -10,7 +9,6 @@ import type { ItemPanelProps } from './itemPanelProps';
 import { PanelColorField } from './StyleTabFields';
 import { styleOptionLabel, verticalOptionLabel } from './styleLabels';
 import { charGridTextKeys } from './styleSurfaces';
-import { TextLookFields } from './TextLookFields';
 import { TypographyFields } from './TypographyFields';
 
 export function ItemTextFields({
@@ -22,7 +20,7 @@ export function ItemTextFields({
 }) {
   const { t } = useI18n();
   const { controller, path, view, capabilities, onNavigateDefaults: onNavigate } = props;
-  const vertical = view.type === 'char_grid' && charGridVertical(controller.read, path);
+  const vertical = charGridVertical(controller.read, path);
   return (
     <>
       <TypographyFields
@@ -32,7 +30,7 @@ export function ItemTextFields({
         fontFamilies={props.fontFamilies}
         ctx={ctx}
         onNavigate={onNavigate}
-        only={view.type === 'char_grid' ? charGridTextKeys(capabilities) : undefined}
+        only={charGridTextKeys(capabilities)}
         wording={vertical ? verticalOptionLabel : styleOptionLabel}
       />
       <PanelColorField
@@ -42,14 +40,6 @@ export function ItemTextFields({
         ctx={ctx}
         path={path}
         controller={controller}
-        onNavigate={onNavigate}
-      />
-      <TextLookFields
-        type={view.type}
-        path={path}
-        controller={controller}
-        ctx={ctx}
-        capabilities={capabilities}
         onNavigate={onNavigate}
       />
     </>

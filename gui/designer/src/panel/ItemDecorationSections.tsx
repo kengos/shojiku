@@ -1,26 +1,23 @@
-// The decoration tab of a container and a character grid, as collapsible sections in the order
-// a presentation app's format panel uses: the text and its vertical writing
-// and line breaking (`itemTextSections`), what happens when it does not fit,
-// fill and border, opacity, and the named styles. A section is
-// rendered only when the item's TYPE honours at least one of its controls
-// (`styleSurfaces`; `typesettingModel` for the typesetting section) and the engine declares it — an empty section would be a
-// heading that opens onto nothing. The first section starts open, except that
-// a container opens on its fill (`openingSection`).
+// The decoration tab of a character grid, as collapsible sections in the order a
+// presentation app's format panel uses: the text and its vertical writing
+// (`itemTextSections`), the fill, opacity, and the named styles. A section is
+// rendered only when the grid takes at least one of its controls and the engine
+// declares it — an empty section would be a heading that opens onto nothing. The
+// fill has no border beside it: the grid's `borderWidth` is its ruling, edited on
+// the placement tab.
 
-import { itemTakesStyle } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
 import { cascadeFor } from '../toolbar/cascade';
 import { effectiveValueIn } from '../toolbar/effective';
-import { FillBorderFields, hasFillBorder } from './FillBorderFields';
 import { ItemSectionList } from './ItemSectionList';
-import type { ItemPanelProps } from './itemPanelProps';
-import { enumSummary, fillSectionSummary, opacitySummary } from './itemSectionSummaries';
+import { hasCapability, type ItemPanelProps } from './itemPanelProps';
+import { fillSectionSummary, opacitySummary } from './itemSectionSummaries';
 import { type ItemSection, textSections } from './itemTextSections';
 import { OpacityField } from './OpacityField';
-import { OverflowField, overflowOffered } from './OverflowFields';
+import { PanelColorField } from './StyleTabFields';
 import { styleTarget } from './schema/styleTarget';
 import { styleNamesSection } from './styleNamesSection';
-import { fillTitleKey, opacityHelpKey, opacityOffered } from './styleSurfaces';
+import { opacityHelpKey, opacityOffered } from './styleSurfaces';
 
 export function ItemDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -32,36 +29,26 @@ export function ItemDecorationSections(props: ItemPanelProps) {
   const sections: ItemSection[] = [];
 
   sections.push(...textSections(props, ctx, i18n));
-  if (itemTakesStyle(type, 'overflow') && overflowOffered(capabilities)) {
+  if (hasCapability(capabilities, 'style.backgroundColor')) {
     sections.push({
-      id: 'item.overflow',
-      title: t('panel.itemSection.overflow.title'),
-      summary: enumSummary(i18n, 'overflow', own('overflow')),
-      help: t('panel.itemSection.overflow.overflowHelp'),
+      id: 'item.fill',
+      title: t('panel.itemSection.fill.fillOnly'),
+      summary: fillSectionSummary(i18n, controller.read, path, type, own('backgroundColor')),
+      help: t('panel.itemSection.fill.charGridHelp', {
+        section: t('panel.section.charGrid'),
+        tab: t('panel.tab.box'),
+      }),
       body: (
-        <OverflowField
+        <PanelColorField
+          label={t('panel.field.backgroundColor')}
+          styleKey="backgroundColor"
           type={type}
+          ctx={ctx}
           path={path}
           controller={controller}
-          ctx={ctx}
           onNavigate={props.onNavigateDefaults}
         />
       ),
-    });
-  }
-  if (hasFillBorder(type, capabilities)) {
-    sections.push({
-      id: 'item.fill',
-      title: t(fillTitleKey(type)),
-      summary: fillSectionSummary(i18n, controller.read, path, type, own('backgroundColor')),
-      help:
-        type === 'char_grid'
-          ? t('panel.itemSection.fill.charGridHelp', {
-              section: t('panel.section.charGrid'),
-              tab: t('panel.tab.box'),
-            })
-          : undefined,
-      body: <FillBorderFields props={props} ctx={ctx} />,
     });
   }
   if (opacityOffered(type, capabilities)) {

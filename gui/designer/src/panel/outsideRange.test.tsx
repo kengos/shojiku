@@ -31,7 +31,6 @@ const sheet = (grid: string) =>
 const gapOf = (gap: string) => sheet(`columnGap: ${gap}`);
 const table = (maps: string) =>
   `{ type: table, data: { key: rows }, columns: [{ label: a }], ${maps} }`;
-const container = (style: string) => `{ type: container, items: [], style: { ${style} } }`;
 
 type Name = 'Increase' | 'Decrease';
 
@@ -103,17 +102,9 @@ const FIELDS: readonly {
     field: 'Font size',
     open: 'Style',
     key: 'fontSize',
-    item: (value) => container(`fontSize: ${value}`),
+    item: (value) => manuscript(`}, style: { fontSize: ${value}`),
     low: ['-5', '1'],
     high: ['20000', '999'],
-  },
-  {
-    field: 'Line height',
-    open: 'Style',
-    key: 'lineHeight',
-    item: (value) => container(`lineHeight: ${value}`),
-    low: ['-5', '0.1'],
-    high: ['2000', '999.9'],
   },
 ];
 

@@ -86,10 +86,10 @@ afterEach(() => {
   release.padding = {};
 });
 
-/** The panel over a document of one horizontal container. */
-function ContainerPanel() {
+/** The panel over a document of one horizontal table. */
+function TablePanel() {
   const editor = useEditor(
-    'sections:\n  body:\n    type: flow\n    items:\n      - { type: container, items: [] }\n',
+    'sections:\n  body:\n    type: flow\n    items:\n      - { type: table, data: { key: rows }, columns: [] }\n',
   );
   return (
     <I18nProvider locale="en">
@@ -188,9 +188,9 @@ describe('a style key that acts in another writing mode', () => {
     expect(keyActs(subject(true), 'lineBreak')).toBe(false);
   });
 
-  it('shows on a horizontal container without a value of its own once it acts there', () => {
-    release.condition = { 'container.textOrientation': undefined };
-    render(<ContainerPanel />);
+  it('shows on a horizontal table without a value of its own once it acts there', () => {
+    release.condition = { 'table.textOrientation': undefined };
+    render(<TablePanel />);
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
     fireEvent.click(screen.getByRole('button', { name: 'Vertical text & line breaks' }));
     expect(screen.queryByRole('combobox', { name: 'Character orientation' })).not.toBeNull();

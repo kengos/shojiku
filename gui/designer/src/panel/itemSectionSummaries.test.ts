@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { readBorder } from './borderModel';
 import {
   choicesSummary,
-  enumSummary,
   fillSectionSummary,
   fillSummary,
   itemTextSummary,
@@ -20,9 +19,11 @@ const i18n = {
 };
 
 describe('item section summaries', () => {
-  it('names an enum value in the reader’s words, else not set', () => {
-    expect(enumSummary(i18n, 'textOverflow', 'shrink')).toBe('style.value.textOverflow.shrink');
-    expect(enumSummary(i18n, 'textOverflow', '')).toBe('panel.tableSection.band.unset');
+  it('names a choice in the reader’s words, else not set', () => {
+    expect(choicesSummary(i18n, ['textOverflow'], () => 'shrink')).toBe(
+      'style.value.textOverflow.shrink',
+    );
+    expect(choicesSummary(i18n, ['textOverflow'], () => '')).toBe('panel.tableSection.band.unset');
   });
 
   it('joins the choices set among several keys, else not set', () => {

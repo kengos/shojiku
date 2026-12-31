@@ -274,7 +274,9 @@ describe('a value of the item that ▲▼ cannot step from', () => {
     ['0.1em', 1],
     ['wide', 0],
   ])('letterSpacing: %s stops the buttons, whatever is under it', (own, tips) => {
-    open(doc(`{ type: container, items: [], style: { letterSpacing: ${own} } }`));
+    open(
+      doc(`{ type: table, data: { key: rows }, columns: [], style: { letterSpacing: ${own} } }`),
+    );
     const button = screen.getByRole('button', { name: 'Increase Letter spacing' });
     expect((button as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryAllByText(RELATIVE)).toHaveLength(tips);

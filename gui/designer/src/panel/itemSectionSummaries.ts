@@ -29,11 +29,6 @@ export function choicesSummary(
   return unsetOr(i18n, joinParts(i18n, words));
 }
 
-/** An enum key's own value, in the reader's words. */
-export function enumSummary(i18n: SummaryI18n, key: string, own: string): string {
-  return choicesSummary(i18n, [key], () => own);
-}
-
 /** The fill colour, whether any border side is drawn, and what else is set, in
  * words. */
 export function fillSummary(

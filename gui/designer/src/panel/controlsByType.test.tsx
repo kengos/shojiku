@@ -8,22 +8,21 @@
 import { itemStyleKeys } from '@shojiku/designer-core';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import catalog from '../../../../engine/authoring/reference/catalog.schema.json';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { itemShape, releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import { PropertyPanel } from './PropertyPanel';
 
-/** What an engine release adds, as `<type>.<key>`: style keys, and keys of the
- * item itself. Empty = the catalog as it is. */
-const release = vi.hoisted(() => ({ style: [] as string[], item: [] as string[] }));
+/** The keys of an item itself that an engine release adds, as `<type>.<key>`.
+ * Empty = the catalog as it is. */
+const release = vi.hoisted(() => ({ item: [] as string[] }));
 const KEYS = 'x-shojiku-style-keys';
 
 vi.mock('@shojiku/designer-core', async (original) => {
   const core = await original<typeof import('@shojiku/designer-core')>();
   return {
     ...core,
-    itemTakesStyle: (type: string, key: string) =>
-      release.style.includes(`${type}.${key}`) || core.itemTakesStyle(type, key),
     itemKeyFacts: (type: string, key: string) =>
       release.item.includes(`${type}.${key}`) ? { required: false } : core.itemKeyFacts(type, key),
   };
@@ -31,7 +30,6 @@ vi.mock('@shojiku/designer-core', async (original) => {
 
 afterEach(() => {
   restoreCatalog();
-  release.style = [];
   release.item = [];
 });
 
@@ -188,11 +186,14 @@ describe('a key an older engine takes on no type', () => {
 
 describe('a key the engine starts to take on a type', () => {
   const LIST = '{ type: list, data: { key: rows } }';
+  const CONTAINER = '{ type: container, items: [] }';
   const LINE = '{ type: line, from: { x: 0, y: 0 }, to: { x: 9, y: 0 } }';
   const STYLE: readonly (readonly [string, string, string, string])[] = [
     ['list', 'verticalAlign', LIST, 'Vertical alignment'],
     ['list', 'lineBreak', LIST, 'Line-break rules'],
     ['list', 'textOverflow', LIST, '# Overflow'],
+    ['container', 'textDecoration', CONTAINER, 'Underline'],
+    ['container', 'verticalAlign', CONTAINER, 'Vertical alignment'],
   ];
 
   it.each(STYLE)('%s.%s gets its control', (type, key, item, label) => {
@@ -201,7 +202,9 @@ describe('a key the engine starts to take on a type', () => {
   });
 
   it('an item type the engine adds gets the controls of its box, and none for a text', () => {
-    release.style = ['gauge.borderStyle', 'gauge.opacity'];
+    const properties = { type: { const: 'gauge' }, box: {} };
+    const gauge = { properties, [KEYS]: ['borderWidth', 'borderStyle', 'opacity'] };
+    releaseCatalog(['Item'], 'oneOf', [...catalog.$defs.Item.oneOf, gauge]);
     const shown = styleTab('{ type: gauge }');
     expect(shown.filter((name) => name?.startsWith('# '))).toEqual([
       '# Fill and border',

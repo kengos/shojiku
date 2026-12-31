@@ -181,6 +181,12 @@ describe('a value an item type starts at on its own', () => {
     expect(stated()).toEqual(['3', 'Dashed (not set)', '30']);
   });
 
+  it('is what the empty letter spacing of a table states', () => {
+    releaseCatalog(itemShape('table'), OVERRIDES, { letterSpacing: 2 });
+    open('{ type: table, data: { key: rows }, columns: [{ key: a, header: A }] }', 'Style');
+    expect(placeholder('Letter spacing')).toBe('2');
+  });
+
   it.each([
     ['0.5', {}],
     ['3', { borderWidth: 3 }],

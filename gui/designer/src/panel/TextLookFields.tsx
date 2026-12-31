@@ -1,9 +1,8 @@
-// The letter spacing under the hand-made typography rows of a container and a
-// table, offered only on the types that take the key, and only when the engine
-// declares it. Unset, it shows the value the item renders with and says under it
+// The letter spacing under the hand-made typography rows of a table, offered only
+// when the engine declares it. Unset, it shows the value the item renders with and says under it
 // where that value comes from, like every typography row above it.
 
-import { itemTakesStyle, type Op } from '@shojiku/designer-core';
+import type { Op } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import type { DefaultsSection } from '../hooks/useDocViews';
@@ -19,7 +18,6 @@ import { UnsetField } from './UnsetField';
 import { valueInEffect } from './valueInEffect';
 
 export interface TextLookFieldsProps {
-  readonly type: string;
   readonly path: string;
   readonly controller: EditorController;
   readonly ctx: CascadeContext;
@@ -28,7 +26,6 @@ export interface TextLookFieldsProps {
 }
 
 export function TextLookFields({
-  type,
   path,
   controller,
   ctx,
@@ -38,11 +35,9 @@ export function TextLookFields({
   const { t } = useI18n();
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
   const spacing = effectiveValueIn(ctx, 'letterSpacing');
-  const spacingUnset = valueInEffect(spacing, engineDefault('letterSpacing', type));
+  const spacingUnset = valueInEffect(spacing, engineDefault('letterSpacing', 'table'));
   const spacingBase = spacing.own === '' ? spacingUnset.value : spacing.own;
-  const spacingOffered =
-    itemTakesStyle(type, 'letterSpacing') && hasCapability(capabilities, 'style.letterSpacing');
-  return spacingOffered ? (
+  return hasCapability(capabilities, 'style.letterSpacing') ? (
     <UnsetField
       own={spacing.own}
       placeholder={spacingUnset.value}

@@ -1,4 +1,4 @@
-// The decoration tab's typography rows (a container's, and a char_grid's subset):
+// The decoration tab's typography rows of a char_grid:
 // one row per typography key — a select for an enum, the family combo, a ▲▼
 // stepper for a length or number. Unset, each shows the value the item renders
 // with, steps from it, and says under it where it comes from. Split from
@@ -49,16 +49,14 @@ export function TypographyFields({
   readonly fontFamilies: readonly string[];
   readonly ctx: CascadeContext;
   readonly onNavigate?: (section: DefaultsSection) => void;
-  /** Restrict the rows to these keys (a `char_grid`'s glyph subset); absent =
-   * every typography row. */
-  readonly only?: readonly string[];
+  /** The keys that get a row: a `char_grid`'s glyph subset. */
+  readonly only: readonly string[];
   /** How a select row names its options. */
   readonly wording: (t: Translate, field: string, option: string) => string;
 }) {
   const { t } = useI18n();
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
-  const specs =
-    only === undefined ? TEXT_STYLE_FIELDS : TEXT_STYLE_FIELDS.filter((s) => only.includes(s.key));
+  const specs = TEXT_STYLE_FIELDS.filter((s) => only.includes(s.key));
   return (
     <>
       {specs.map((spec) => {
