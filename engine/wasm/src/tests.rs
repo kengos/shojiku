@@ -4,6 +4,7 @@
 
 mod error_ops;
 mod format_ops;
+mod limit_ops;
 mod pdf_ops;
 mod render_ops;
 mod session_ops;

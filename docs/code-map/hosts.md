@@ -799,7 +799,12 @@ target-gated).
   preview load returning absent `uses` pack ids the host lazily
   fetches + re-injects on `missing_glyph`, `unknown_font_family` OR
   `layout_findings_omitted`),
-  injected asset byte map.
+  injected asset byte map, and the `Limits` every operation over a document
+  reads (`render.rs`, `formats.rs`).
+- `limits.rs` — `Session::set_limits` (the whole set through
+  `Limits::from_json_pairs`, stored only when nothing is refused) and
+  `limit_value`, what a JS number is as a JSON integer. In the core for the same
+  reason as the probe-list parser below. `tests/limit_ops.rs` drives each key.
 - `formats.rs` — the format catalog's pure core, INCLUDING the probe-list
   parser, plus `Session::locale_facts(template_src, locale_id, overlay)`.
   That one takes `&self` and touches NO session state: it `load_pack`s the
@@ -828,13 +833,16 @@ target-gated).
   does (authoring stays PDF-free; no scale/page/cap so browser bytes
   cannot differ from the CLI's).
 - `shim.rs` (wasm32-only) + `shim/marshal.rs` — the `#[wasm_bindgen]
-  Engine` binding surface + value conversions: setLocale /
+  Engine` binding surface + value conversions: setLocale / setLimits /
   fontPacksNeeded / fontFilesNeeded / fontFacesNeeded / addFontPack /
   addFontFile / loadFonts / loadFontsSubset / addAssetFile / validate /
   renderPng / renderRaw (one arg order surface-wide: template, params,
   definitions, scale, pageIndex?) / renderPdf / formatCatalog /
   localeFacts; a `WasmError` becomes a
-  thrown JS Error carrying `code` + typed `args`.
+  thrown JS Error carrying `code` + typed `args`. `limit_pairs` reads the
+  object of `setLimits` and refuses all but a plain object, which it knows by the
+  prototype; the real-wasm suite of
+  the Designer (`gui/designer/src/integration/wasm.test.ts`) tests it.
 - Built via `make engine:wasm` (Docker: wasm32 target + pinned wasm-bindgen +
   pinned `wasm-opt -Oz` + `wasm-release` profile → `engine/wasm/pkg`,
   size-budgeted; in `make verify`). Browser golden path in

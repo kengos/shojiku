@@ -802,7 +802,8 @@ services/props; nothing in the component reads the singleton.
   `ids/` writes (a named target resolving an anchor, a rename it follows, a
   duplicated group with no `anchor_ambiguous_target`), and a list's
   declaration format and `overflowText` written by the panel's own ops
-  (read off the raster: a list's box carries no line metrics).
+  (read off the raster: a list's box carries no line metrics), and `setLimits`
+  with the errors it throws, which no host test of `engine/wasm` compiles.
 - `src/integration/sampleData.test.ts` — sample-data generation and the
   workshop stub against the real engine: params generated from a bundled
   definitions schema validate with no `params_*` diagnostics, and a

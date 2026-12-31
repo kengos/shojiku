@@ -9,7 +9,7 @@ mod marshal;
 
 use crate::render::PageFormat;
 use crate::session::Session;
-use marshal::{outcome_to_js, pdf_to_js, throw, to_json};
+use marshal::{limit_pairs, outcome_to_js, pdf_to_js, throw, to_json};
 use wasm_bindgen::prelude::*;
 
 /// The JS-facing engine handle. Fonts/assets/locale are injected once and
@@ -85,6 +85,21 @@ impl Engine {
         self.inner
             .set_locale(&id, overlay.as_deref())
             .map_err(throw)
+    }
+
+    /// Replaces the limits of this engine with the ones in `limits`, an object
+    /// such as `{ maxPages: 1000 }`; every other limit is back at its default,
+    /// so `{}` resets them all. The keys are the entries of `limits` in
+    /// `capabilities()` whose `hosts` hold `wasm`. The limits hold for the
+    /// calls that follow. A wrong limit, or anything but a plain object, throws
+    /// an error of the code `invalid_limit`, and the limits stay as they were.
+    #[wasm_bindgen(js_name = setLimits)]
+    pub fn set_limits(
+        &mut self,
+        #[wasm_bindgen(unchecked_param_type = "Record<string, number>")] limits: JsValue,
+    ) -> Result<(), JsValue> {
+        let pairs = limit_pairs(&limits)?;
+        self.inner.set_limits(&pairs).map_err(throw)
     }
 
     /// The JSON array of font pack ids this locale needs.

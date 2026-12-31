@@ -12,9 +12,10 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 import { activeText, buildSampleSet, switchVariant } from '@shojiku/designer';
 import { Editor, type Op, type SnippetValue } from '@shojiku/designer-core';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { alignOps } from '../canvas/align';
 import { reorderContext, siblingRects, typeFitsOwner } from '../canvas/dnd';
 import { planDrop } from '../canvas/dropPlan';
@@ -139,6 +140,7 @@ const PKG_WASM = new URL('engine/wasm/pkg/shojiku_wasm_bg.wasm', REPO);
 /** The full `engine/wasm` Engine surface this test drives (the transport uses
  * only the `WasmEngine` subset; locale/font injection needs the rest). */
 interface FullEngine extends WasmEngine {
+  setLimits(limits: Record<string, number>): void;
   setLocale(id: string, overlay?: string | null): void;
   fontPacksNeeded(): string;
   fontFilesNeeded(packId: string): string;
@@ -302,6 +304,139 @@ describe('the link flag, engine to badge, through the real wasm', () => {
     expect(boxes.find((b) => b.id === 'bad')?.linked).not.toBe(true);
     expect(linkBadges(boxes, 2)).toHaveLength(0);
     expect(diagnostics.map((d) => d.code)).toContain('unsupported_link_scheme');
+  });
+});
+
+describe('the limits of an engine, through the real wasm', () => {
+  // What no host test compiles: a JS object read as limits, and the error that
+  // is thrown for a wrong one. What each limit does is tested in Rust.
+  const twoPages = [
+    'sections:',
+    '  body:',
+    '    type: flow',
+    '    items:',
+    '      - { type: text, text: a }',
+    '      - { type: page_break }',
+    '      - { type: text, text: b }',
+    '',
+  ].join('\n');
+  let engine: FullEngine;
+  let limited: EngineTransport;
+  beforeAll(() => {
+    engine = preparedEngine(wasmModule);
+    limited = createWasmTransport(engine);
+  });
+  beforeEach(() => engine.setLimits({}));
+
+  /** What the engine throws for `limits`, whatever their type. */
+  const refusal = (limits: unknown): Record<string, unknown> => {
+    try {
+      engine.setLimits(limits as Record<string, number>);
+    } catch (error) {
+      const { message, code, args } = error as Error & Record<string, unknown>;
+      return { message, code, args };
+    }
+    return {};
+  };
+  const render = () => limited.renderRaw(twoPages, '{}', undefined, { scale: 1 });
+
+  it('holds the documents that follow to them, until they are reset', async () => {
+    expect((await render()).pages).toHaveLength(2);
+
+    engine.setLimits({ maxPages: 1 });
+    const refused = await render();
+    expect(refused.ok).toBe(false);
+    expect(refused.diagnostics.items).toMatchObject([
+      { code: 'page_overflow', args: { max: 1, setting: 'maxPages' } },
+    ]);
+
+    engine.setLimits({});
+    expect((await render()).pages).toHaveLength(2);
+  });
+
+  it('throws every mistake in the message, and the first in the args', () => {
+    expect(refusal({ maxPages: 0, maxPagez: 10, maxListEntries: 1.5 })).toEqual({
+      code: 'invalid_limit',
+      args: { key: 'maxPages', given: 0, most: 4294967294 },
+      message:
+        'the limit `maxPages` is 0; it must be from 1 to 4294967294; ' +
+        'unknown limit `maxPagez`; the limit `maxListEntries` must be a whole number',
+    });
+  });
+
+  it('takes a whole number and nothing that could be turned into one', () => {
+    for (const value of ['10', 10n, true, null, undefined, [10], Number.NaN, -1]) {
+      expect(refusal({ maxPages: value })).toEqual({
+        code: 'invalid_limit',
+        args: { key: 'maxPages' },
+        message: 'the limit `maxPages` must be a whole number',
+      });
+    }
+  });
+
+  it('refuses what is no plain object of limits, and keeps the ones it has', async () => {
+    class Limits {
+      get maxPages(): number {
+        return 5;
+      }
+    }
+    engine.setLimits({ maxPages: 1 });
+    const list: unknown[] = [
+      undefined,
+      null,
+      10,
+      '{"maxPages":1}',
+      () => ({ maxPages: 1 }),
+      [],
+      new Map([['maxPages', 1]]),
+      new Set(['maxPages']),
+      new Date(),
+      new Limits(),
+      Object.create({ maxPages: 5 }),
+      // Of another realm, as an object of an iframe is.
+      runInNewContext("new Map([['maxPages', 1]])"),
+      runInNewContext('[]'),
+    ];
+    for (const limits of list) {
+      expect(refusal(limits)).toEqual({
+        code: 'invalid_limit',
+        args: {},
+        message: 'the limits must be a plain object, such as { maxPages: 1000 }',
+      });
+    }
+    expect((await render()).ok).toBe(false);
+    expect(refusal({ [Symbol('maxPages')]: 1 }).message).toBe('unknown limit ``');
+  });
+
+  it('takes a plain object, with a prototype or without, of any realm', async () => {
+    const bare: Record<string, number> = Object.create(null);
+    bare.maxPages = 1;
+    for (const limits of [{ maxPages: 1 }, bare, runInNewContext('({ maxPages: 1 })')]) {
+      engine.setLimits({});
+      engine.setLimits(limits);
+      expect((await render()).ok).toBe(false);
+    }
+  });
+
+  it('keeps the limits it has when it refuses new ones', async () => {
+    engine.setLimits({ maxPages: 1 });
+    expect(refusal({ maxPages: 5, maxPagez: 5 }).code).toBe('invalid_limit');
+    const trap = {
+      get maxPages(): number {
+        throw new Error('no value');
+      },
+    };
+    expect(refusal(trap).message).toBe('no value');
+    const hidden = new Proxy(
+      {},
+      {
+        getPrototypeOf(): never {
+          throw new Error('no prototype');
+        },
+      },
+    );
+    expect(refusal(hidden).message).toBe('no prototype');
+    expect((await render()).ok).toBe(false);
   });
 });
 

@@ -95,8 +95,8 @@ platform binaries.
   `parse_definitions_with`, `parse_params_with`, `layout`, `prepare_assets` and `render_png`. A
   largest value is a range, not a promise that a document of that size fits in
   memory: the host that raises a limit answers for the memory. No SDK option
-  sets it yet; the CLI and the MCP server have flags, and the C ABI has an
-  argument (next entries).
+  sets it yet; the CLI and the MCP server have flags, the C ABI has an
+  argument, and the browser engine has a method (next entries).
 - **CLI: a flag for each limit.** `validate`, `formats`, `inspect`, `render` and
   `preview` take `--max-pages=1000` and a flag like it for every key of the
   table above, and `--limit KEY=VALUE` (repeatable), which names the key itself:
@@ -143,6 +143,14 @@ platform binaries.
   before (capability `capi.limits`).
   - Node.js addon: `renderWith(options, request)` does the same for a render.
     The `shojiku` package does not use it yet.
+- **Browser engine: `setLimits`.** `engine.setLimits({ maxPages: 1000 })` sets
+  the limits for the calls that follow, with every key of the table above. It
+  replaces the whole set, and `setLimits({})` is the defaults. A wrong limit
+  throws an error with the code `invalid_limit`, the mistakes together in one
+  message of at most 400 characters and the first one in `args` (`key`, and
+  `given` and `most` for a value out of range), and the limits stay as they were.
+  Anything but a plain object is refused with the same code and empty `args`
+  (capability `wasm.limits`). The Designer does not use it yet.
 - **A diagnostic about a limit says which setting raises it.** `page_overflow`,
   `cell_image_assets_capped`, the `parse_error` of a document over a limit,
   and the `invalid_image_asset` or `invalid_image_data` of an image over one
@@ -157,7 +165,7 @@ platform binaries.
 - **`capabilities` lists the limits a host can set.** Its JSON has a new
   `limits`: for each, the `key`, the `default`, the largest value (`most`), a
   `description` and the `hosts` that accept it (`cli`, `mcp`, `capi` or
-  `wasm`; so far `cli`, `mcp` and `capi`) (capability `capabilities.limits`).
+  `wasm`) (capability `capabilities.limits`).
   It is the same from the CLI, the MCP tool, the C ABI, Node.js and the
   browser. The `engine` block of `inspect` does not have it.
 - **Rust: `shojiku_authoring::capabilities` is what `run_capabilities` writes
@@ -880,6 +888,9 @@ platform binaries.
   on one outside its crate needs a `_` arm, which also covers the new
   `TooManySvgNodes`, `Allocation` and `CanvasAllocation`; a later version can
   then add an error without breaking it.
+- **Rust: `shojiku_wasm::WasmError` is `#[non_exhaustive]`.** A `match` on it
+  outside its crate needs a `_` arm, which also covers the new `InvalidLimit` and
+  `LimitsNotAnObject`.
 - **The Rust crates are built as edition 2024 and use let chains, so
   depending on them from crates.io needs rustc 1.89 or newer.** `cargo install
   shojiku-cli` is the same case, including for the Go and PHP SDKs when the

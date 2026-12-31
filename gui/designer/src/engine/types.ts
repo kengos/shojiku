@@ -139,7 +139,9 @@ export type WasmErrorCode =
   | 'bad_scale'
   | 'render_error'
   | 'page_out_of_range'
-  | 'too_many_raw_pages';
+  | 'too_many_raw_pages'
+  | 'bad_probes'
+  | 'invalid_limit';
 
 /** Where a format variant's spelling comes from. Mirrors the engine's
  * `FormatOrigin` (`engine/authoring/src/formats.rs`). The distinction is
