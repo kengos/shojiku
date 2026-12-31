@@ -27,7 +27,8 @@ export interface BorderEditorProps {
   readonly controller: EditorController;
   readonly capabilities?: readonly string[];
   /** The item's `borderRadius`, resolved through the same cascade as the
-   * per-side properties. A host that edits the corners itself leaves it out. */
+   * per-side properties. Left out by a host that has a row for the corners, and for an
+   * item that draws none. */
   readonly radius?: RadiusView;
   /** On a `table` one width is the GRID between the cells, and only the
    * per-side map form is an OUTER frame — the editor notes which is which, so

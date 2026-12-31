@@ -10,11 +10,6 @@ export function borderWidthBounds(): FieldBounds {
   return keyBounds('Style', 'borderWidth');
 }
 
-/** The range of `letterSpacing`. */
-export function letterSpacingBounds(): FieldBounds {
-  return keyBounds('Style', 'letterSpacing');
-}
-
 /** The most entries of the list at `key` of `shape`; no end where the catalog
  * states none, here and below. */
 export function mostItems(shape: string, key: string): number {

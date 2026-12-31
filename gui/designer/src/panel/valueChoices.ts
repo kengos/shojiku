@@ -2,7 +2,8 @@
 // came later than the key itself: an older engine refuses a document that uses
 // one, so a control must not offer it there. Which capability a value needs is
 // read from the engine's key catalog. The line styles are in
-// `borderStyleChoices.ts`; the typesetting keys' in `typesettingModel.ts`.
+// `borderStyleChoices.ts`; those of tate-chu-yoko in
+// `textCombine.ts`.
 
 import { valueNeeds } from '@shojiku/designer-core';
 import { offeredValues, supports } from './engineSupport';

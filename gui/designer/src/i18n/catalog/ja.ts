@@ -966,7 +966,6 @@ export const ja: LanguageCatalog = {
     'panel.field.visuallyHidden': '見出し行を隠す',
     'panel.tableStyle.fillIgnored':
       'この塗りつぶしは表には描画されません。行を塗るときは下の「表のスタイル」を使ってください。',
-    'panel.tableStyle.fillClear': '塗りつぶしを消す',
     'panel.tableStyle.headerHiddenIgnored':
       '見出し行は紙面に表示されないため、以下の設定はどれも描画されません。設定は保持され、チェックを外すと元に戻ります。',
     'panel.tableStyle.preset.plain': '標準',
@@ -1198,7 +1197,6 @@ export const ja: LanguageCatalog = {
       'すべてのセルの文字に適用されます（列や行で個別に設定したものを除く）。',
     'panel.itemSection.typesetting.markVertical':
       '縦書きのあいだ、この文字の丸囲みは描かれません。',
-    'panel.itemSection.typesetting.invalidOwn': '無効な値（「{notSet}」で削除）',
     'panel.field.writingMode': '書字方向',
     'panel.field.textOrientation': '文字の向き',
     'panel.field.textCombineUpright': '縦中横',

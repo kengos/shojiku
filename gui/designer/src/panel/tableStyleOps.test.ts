@@ -2,12 +2,7 @@ import type { Op } from '@shojiku/designer-core';
 import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { toggleWire } from '../toolbar/wire';
-import {
-  bandStyleOp,
-  clearIneffectiveFillOp,
-  DEFAULT_ZEBRA_FILL,
-  zebraToggleOp,
-} from './tableStyleOps';
+import { bandStyleOp, DEFAULT_ZEBRA_FILL, zebraToggleOp } from './tableStyleOps';
 
 const TABLE = 'sections.body.items[0]';
 
@@ -200,26 +195,5 @@ describe('what a clear leaves BEHIND (proven over a real document)', () => {
     expect(session.text()).not.toContain('backgroundColor');
     // The emptied map is pruned, the sibling key is not.
     expect(session.text()).not.toContain('alternateStyle:\n');
-  });
-
-  it('leaves the grid stroke standing when the ineffective table fill is removed', () => {
-    const session = doc([
-      '        style:',
-      '          borderWidth: 2',
-      '          backgroundColor: "#00ff00"',
-    ]);
-    expect(session.apply(clearIneffectiveFillOp(TABLE)).ok).toBe(true);
-    expect(session.text()).toContain('borderWidth: 2');
-    expect(session.text()).not.toContain('#00ff00');
-  });
-});
-
-describe('clearIneffectiveFillOp', () => {
-  it('removes only the table’s own backgroundColor, leaving the grid stroke', () => {
-    expect(clearIneffectiveFillOp(TABLE)).toEqual({
-      op: 'removeKey',
-      path: TABLE,
-      keys: ['style', 'backgroundColor'],
-    });
   });
 });

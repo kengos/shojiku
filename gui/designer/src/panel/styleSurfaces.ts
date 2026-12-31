@@ -22,17 +22,19 @@ export const TEXT_INHERIT_TYPES: ReadonlySet<string> = new Set(['container']);
 
 /** The section-level `?` for the text section: only where the section does
  * something a reader would not expect — a container's text keys style what it
- * HOLDS, a char_grid's cells take a subset, and a list cuts every entry to one
- * line (it has no overflow section to say so). */
-export function textHelpKey(type: string): string | undefined {
-  if (TEXT_INHERIT_TYPES.has(type)) {
-    return 'panel.itemSection.text.inheritHelp';
-  }
-  if (type === 'list') {
-    return 'panel.itemSection.text.listHelp';
-  }
-  return type === 'char_grid' ? 'panel.itemSection.text.charGridHelp' : undefined;
-}
+ * HOLDS and a table's what its cells start from, a char_grid's cells take a subset,
+ * and a list cuts every entry to one line (it has no overflow section to say so). */
+const TEXT_HELP: ReadonlyMap<string, string> = new Map([
+  ['container', 'panel.itemSection.text.inheritHelp'],
+  ['list', 'panel.itemSection.text.listHelp'],
+  ['char_grid', 'panel.itemSection.text.charGridHelp'],
+  ['table', 'panel.tableSection.text.help'],
+]);
+
+const TYPESETTING_HELP: ReadonlyMap<string, string> = new Map([
+  ['container', 'panel.itemSection.typesetting.inheritHelp'],
+  ['table', 'panel.itemSection.typesetting.tableHelp'],
+]);
 
 /** Which overflow key the type honours, if any. */
 export function overflowKeyOf(type: string): 'textOverflow' | 'overflow' | null {
@@ -85,7 +87,7 @@ const FILL_HELP: ReadonlyMap<string, string> = new Map([
 export function sectionHelpKey(id: StyleSectionId, type: string): string | undefined {
   switch (id) {
     case 'text':
-      return textHelpKey(type);
+      return TEXT_HELP.get(type);
     case 'overflow': {
       const key = overflowKeyOf(type);
       return key === null ? undefined : `panel.itemSection.overflow.${key}Help`;
@@ -95,7 +97,7 @@ export function sectionHelpKey(id: StyleSectionId, type: string): string | undef
     case 'fill':
       return FILL_HELP.get(type);
     case 'typesetting':
-      return TEXT_INHERIT_TYPES.has(type) ? 'panel.itemSection.typesetting.inheritHelp' : undefined;
+      return TYPESETTING_HELP.get(type);
   }
 }
 
@@ -105,7 +107,11 @@ export function sectionHelp(t: Translate, id: StyleSectionId, type: string): str
   const key = sectionHelpKey(id, type);
   return key === undefined
     ? undefined
-    : t(key, { section: t('panel.section.charGrid'), tab: t('panel.tab.box') });
+    : t(key, {
+        section: t('panel.section.charGrid'),
+        tab: t('panel.tab.box'),
+        conditions: t('panel.tableSection.conditions.title'),
+      });
 }
 
 /** Whether the type's padding field is offered against this engine: the type

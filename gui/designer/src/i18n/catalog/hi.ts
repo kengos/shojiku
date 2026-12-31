@@ -695,7 +695,6 @@ export const hi: LanguageCatalog = {
     'panel.field.visuallyHidden': 'शीर्षक पंक्ति छिपाएँ',
     'panel.tableStyle.fillIgnored':
       'यह भराव तालिका पर नहीं बनता। पंक्तियाँ रंगने के लिए नीचे दी गई तालिका शैली का उपयोग करें।',
-    'panel.tableStyle.fillClear': 'भराव हटाएँ',
     'panel.tableStyle.headerHiddenIgnored':
       'शीर्ष पंक्ति पृष्ठ पर नहीं दिखती, इसलिए नीचे दी गई कोई भी सेटिंग नहीं बनती। सेटिंग सुरक्षित रहती हैं और टिक हटाने पर लौट आती हैं।',
     'panel.tableStyle.preset.plain': 'सादा',
@@ -927,7 +926,6 @@ export const hi: LanguageCatalog = {
       'ये सेटिंग हर सेल के टेक्स्ट पर लागू होती हैं, जब तक किसी कॉलम या पंक्ति की अपनी सेटिंग न हो।',
     'panel.itemSection.typesetting.markVertical':
       'टेक्स्ट ऊर्ध्वाधर होने पर इसके चारों ओर का घेरा नहीं बनता।',
-    'panel.itemSection.typesetting.invalidOwn': 'अमान्य मान (हटाने के लिए “{notSet}” चुनें)',
     'panel.field.writingMode': 'लेखन दिशा',
     'panel.field.textOrientation': 'अक्षरों की दिशा',
     'panel.field.textCombineUpright': 'ऊर्ध्वाधर में क्षैतिज',

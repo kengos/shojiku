@@ -5,7 +5,7 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { closedSummary } from './closedSummary';
 import { hasCapability } from './itemPanelProps';
-import { type KeyRowChoice, keyRowList } from './schema/keyRowList';
+import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
 import { emptyParts, pagesParts, rowsParts, type SummaryI18n } from './tableContentSummaries';
 import { styleParts } from './tableDecorationSummaries';
 import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
@@ -54,8 +54,13 @@ export function closedEmpty(table: ClosedTable): string {
   );
 }
 
-export function closedStyle(table: ClosedTable): string {
+/** `fill` is the row of the table's own fill (`tableFillRow`), the only one the section
+ * has on an engine that takes no style of a table. */
+export function closedStyle(table: ClosedTable, fill: KeyRowList): string {
   const { i18n, read, path, capabilities } = table;
+  if (!hasCapability(capabilities, 'table.style')) {
+    return closedSummary(i18n, [fill]);
+  }
   const raw = read(path);
   const view = readTableStyle(raw);
   // Without the key, the row says that the switch has no effect.
@@ -63,7 +68,7 @@ export function closedStyle(table: ClosedTable): string {
     view.hiddenHeader && hasCapability(capabilities, 'table.header.visuallyHidden');
   return closedSummary(
     i18n,
-    [rowsOf(table, TABLE_KEY_ROWS.style(path))],
+    [fill, rowsOf(table, TABLE_KEY_ROWS.style(path))],
     styleParts(i18n, { ...view, hiddenHeader }, gridWidthOf(raw)),
   );
 }

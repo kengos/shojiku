@@ -4,40 +4,12 @@
 // Both refuse — return `null`, dispatch nothing — rather than author a value
 // the engine answers with an `invalid_*` diagnostic and ignores.
 
-import type { Op } from '@shojiku/designer-core';
-import { stepLength } from '../canvas/lengths';
 import { composeDecoration, type Decoration, hasLineThrough, hasUnderline } from '../text/spanRuns';
-import { letterSpacingBounds } from './engineBounds';
 import { engineDefault } from './engineDefaults';
-import { inBounds } from './schema/entries';
-import { stepOf } from './schema/steps';
 
 const SIGNED_NUMERAL = /^-?\d+(?:\.\d+)?$/;
-/** `%` is a parse error on this key — CSS letter-spacing has no percentage. */
-const SPACING_LENGTH = /^-?\d+(?:\.\d+)?(?:pt|mm|cm|in|em|rem)$/;
 /** A value longer than this is refused rather than written (a hostile paste). */
 const MAX_CHARS = 16;
-
-/** A committed letter-spacing entry: empty clears the item's own key; a bare
- * signed numeral within the bound authors a number; a unit length is written
- * as typed; anything else is refused. */
-export function letterSpacingOp(path: string, own: string, entry: string): Op | null {
-  const text = entry.trim();
-  const keys = ['style', 'letterSpacing'];
-  if (text === '') {
-    return own === '' ? null : { op: 'removeKey', path, keys };
-  }
-  if (text.length > MAX_CHARS) {
-    return null;
-  }
-  if (SIGNED_NUMERAL.test(text)) {
-    const value = Number(text);
-    return inBounds(value, letterSpacingBounds())
-      ? { op: 'setScalar', path, keys, value: Object.is(value, -0) ? 0 : value }
-      : null;
-  }
-  return SPACING_LENGTH.test(text) ? { op: 'setScalar', path, keys, value: text } : null;
-}
 
 /** An `opacity` wire value as the percentage the field shows (`0.5` → `50`), or
  * the raw text when it is not a number the field can express. At most one
@@ -83,20 +55,6 @@ export function steppedOpacity(shown: string, dir: number, unset = unsetOpacity(
   const next = Number((Number(base) + dir * OPACITY_STEP).toFixed(1));
   const clamped = String(Math.min(100, Math.max(0, next)));
   return clamped === base ? null : clamped;
-}
-
-/** One letter-spacing ▲▼ click over the shown value (`unset` when empty),
- * through the same ingress as a typed entry; `null` over a value the stepper
- * cannot move (a relative unit, garbage). */
-export function letterSpacingStepOp(
-  path: string,
-  own: string,
-  shown: string,
-  dir: number,
-  unset = engineDefault('letterSpacing'),
-): Op | null {
-  const next = stepLength(shown === '' ? unset : shown, dir, stepOf('Style', 'letterSpacing'));
-  return next === null ? null : letterSpacingOp(path, own, String(next));
 }
 
 /** `current` with `line` flipped, keeping the other line — or, against an

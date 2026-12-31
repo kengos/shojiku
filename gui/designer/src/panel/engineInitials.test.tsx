@@ -16,7 +16,7 @@ import { edgeOps } from './borderOps';
 import { DocumentDefaults } from './DocumentDefaults';
 import { sectionSummaries } from './docSections';
 import { PropertyPanel } from './PropertyPanel';
-import { borderSummary } from './tableBorderSummary';
+import { borderParts } from './tableBorderSummary';
 
 /** The values an engine release changes; empty = the catalog as it is. */
 const release = vi.hoisted(() => ({
@@ -130,11 +130,13 @@ describe('a border style', () => {
 
   it('is named in a table’s closed section unless it is the engine’s own', () => {
     release.root = { borderStyle: 'dashed' };
-    const i18n = { t: (key: string) => key, locale: 'en' } as Parameters<typeof borderSummary>[0];
+    const i18n = { t: (key: string) => key, locale: 'en' } as Parameters<typeof borderParts>[0];
     const named = (borderStyle: string) =>
-      borderSummary(i18n, border({ borderWidth: 1, borderStyle }), 1, '', undefined);
-    expect(named('dashed')).toBe('panel.tableSection.border.grid');
-    expect(named('solid')).not.toBe('panel.tableSection.border.grid');
+      borderParts(i18n, border({ borderWidth: 1, borderStyle }), 1, ['borderStyle'])
+        .map(({ words }) => words)
+        .filter(Boolean);
+    expect(named('dashed')).toEqual(['panel.tableSection.border.grid']);
+    expect(named('solid')).toHaveLength(2);
   });
 });
 

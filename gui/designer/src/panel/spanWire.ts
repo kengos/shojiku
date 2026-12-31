@@ -16,7 +16,7 @@ import { record } from '../wire/record';
 /** A snippet's MAP form — the shape `insertItem` composes into the document. */
 export type SnippetMap = { readonly [key: string]: SnippetValue };
 
-import { combineToken, combineWire } from './typesettingModel';
+import { combineToken, combineWire } from './textCombine';
 
 /** The tate-chu-yoko key — the fifth mark, kept out of `MARK_KEYS` because its
  * value is not always a scalar (`{ digits: N }`). */

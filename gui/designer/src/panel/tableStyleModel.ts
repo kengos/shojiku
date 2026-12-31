@@ -1,11 +1,9 @@
 // Pure model for a table's ROW-BAND styling as the WIRE carries it, read from the
 // materialized table node. Authored values only — what a band RESOLVES to is
 // `toolbar/cascade`'s job, and the preset gallery needs the wire precisely
-// because a preset describes what it AUTHORS. Read from the header row (`header.style`), the body rows (`row.style`), the zebra
-// overlay (`row.alternateStyle`), and the item's own `style.backgroundColor` —
-// which a table DOES NOT PAINT (the engine asserts it: an authored table fill
-// produces no rect), so the panel reports it as ineffective rather than offering
-// a control that does nothing.
+// because a preset describes what it AUTHORS. Read from the header row
+// (`header.style`), the body rows (`row.style`) and the zebra overlay
+// (`row.alternateStyle`).
 //
 // The document is untrusted: a `header` that is a string, a `style` that is a
 // sequence, a `row` that is a number all degrade to an empty band rather than
@@ -38,9 +36,6 @@ export interface TableStyleView {
   readonly row: BandView;
   /** `row.alternateStyle.backgroundColor` — `''` = zebra off. */
   readonly zebra: string;
-  /** The table's own `style.backgroundColor`, which paints nothing. `''` = none
-   * authored, which is the case where the panel shows no fill control at all. */
-  readonly ineffectiveFill: string;
   /** `header.visuallyHidden` — the row paints nothing while its labels stay in
    * the PDF's text layer. Read from the WIRE, so a document that authored it
    * outside the Designer shows the control in the right state. */
@@ -90,7 +85,6 @@ export function readTableStyle(tableNode: unknown): TableStyleView {
     header: readBand(table?.header),
     row: readBand(rowSpec),
     zebra: text(record(rowSpec?.alternateStyle)?.backgroundColor),
-    ineffectiveFill: text(record(table?.style)?.backgroundColor),
     // Strictly `true`: a hostile document can put anything here, and only the
     // boolean the engine acts on may light the control up.
     hiddenHeader: record(table?.header)?.visuallyHidden === true,

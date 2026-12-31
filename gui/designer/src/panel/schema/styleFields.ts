@@ -22,11 +22,13 @@ export interface StyleFieldsInput {
   readonly vertical: boolean | undefined;
   /** The keys a part of the panel made for them edits. */
   readonly special: readonly string[];
+  /** The capabilities an engine must have to take a style there at all. */
+  readonly needs?: readonly string[];
 }
 
 /** The keys the place takes in its own order, then the ones it does not. */
 export function styleFields(input: StyleFieldsInput): readonly OfferedField[] {
-  const { surface, own, capabilities, vertical, special } = input;
+  const { surface, own, capabilities, vertical, special, needs = [] } = input;
   const taken = surfaceFields(surface, COMPOSITES);
   const keys = taken.map((field) => field.key);
   // A place with a shape of its own can hold no key of a `Style`: the engine does
@@ -38,7 +40,9 @@ export function styleFields(input: StyleFieldsInput): readonly OfferedField[] {
   const applies = (field: CatalogField) =>
     isSet(own, field.key) || conditionHolds(field.condition, vertical);
   return offeredFields({
-    fields: [...taken, ...others].filter(applies),
+    fields: [...taken, ...others]
+      .filter(applies)
+      .map((field) => ({ ...field, needs: [...needs, ...field.needs] })),
     own,
     capabilities,
     special,

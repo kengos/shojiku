@@ -87,24 +87,14 @@ describe('readTableStyle', () => {
     expect(readTableStyle({ row: 'striped' }).zebra).toBe('');
   });
 
-  it('reports the table’s own fill, which the engine paints nowhere', () => {
-    expect(readTableStyle({ style: { backgroundColor: '#00ff00' } }).ineffectiveFill).toBe(
-      '#00ff00',
-    );
-    expect(readTableStyle({ style: { borderWidth: 0.5 } }).ineffectiveFill).toBe('');
-    expect(readTableStyle({ type: 'table' }).ineffectiveFill).toBe('');
-  });
-
   it('reports a hostile colour verbatim so it stays visible and clearable', () => {
     // Reported, NOT sanitized: the render site decides what may reach a style
     // (`isHexColor`), while the panel must still show the user what the file
     // says so they can remove it.
     const view = readTableStyle({
       header: { style: { backgroundColor: 'url(javascript:alert(1))' } },
-      style: { backgroundColor: 'expression(1)' },
     });
     expect(view.header.backgroundColor).toBe('url(javascript:alert(1))');
-    expect(view.ineffectiveFill).toBe('expression(1)');
   });
 
   it('degrades an unreadable node to an all-unset view rather than throwing', () => {
@@ -113,7 +103,6 @@ describe('readTableStyle', () => {
       expect(view.header).toEqual(EMPTY);
       expect(view.row).toEqual(EMPTY);
       expect(view.zebra).toBe('');
-      expect(view.ineffectiveFill).toBe('');
     }
   });
 });

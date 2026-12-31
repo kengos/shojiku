@@ -82,4 +82,13 @@ describe('sectionsFor', () => {
     ]);
     expect(sectionsFor({ kind: 'itemStyle', type: 'text' })).toBe(STYLE_SECTIONS);
   });
+
+  it('names the text of a table as that of all of it, and its fill section by the border', () => {
+    const table = sectionsFor({ kind: 'itemStyle', type: 'table' });
+    expect(table.map(({ id }) => id)).toEqual(STYLE_SECTIONS.map(({ id }) => id));
+    expect(table.filter((section, at) => section !== STYLE_SECTIONS[at])).toEqual([
+      expect.objectContaining({ id: 'text', titleKey: 'panel.tableSection.text.title' }),
+      expect.objectContaining({ id: 'fill', titleKey: 'panel.tableSection.border.title' }),
+    ]);
+  });
 });

@@ -56,7 +56,6 @@ export function GroupStyleFields({ context }: { readonly context: GroupStyleCont
         host={{
           fontFamilies: context.fontFamilies,
           verticalAlign: headerValignOffered(capabilities),
-          fill: true,
         }}
         onOp={(op: Op | null) => applyPanelOp(controller, op)}
       />

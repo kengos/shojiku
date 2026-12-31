@@ -48,7 +48,7 @@ const OPTION_KEYS: Readonly<Record<string, Readonly<Record<string, string>>>> = 
     dashed: 'border.style.dashed',
     dotted: 'border.style.dotted',
   },
-  // The typesetting keys (`typesettingModel`); `textCombineUpright` is keyed by
+  // The typesetting keys; `textCombineUpright` is keyed by
   // the select's TOKENS, its `{ digits: N }` map read as `digitsN`.
   writingMode: {
     horizontal_tb: 'style.value.writingMode.horizontal_tb',

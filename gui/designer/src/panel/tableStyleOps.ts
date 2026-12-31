@@ -53,10 +53,3 @@ export function zebraToggleOp(tablePath: string, current: string): Op {
     ? bandStyleOp(tablePath, 'zebra', 'backgroundColor', DEFAULT_ZEBRA_FILL)
     : bandStyleOp(tablePath, 'zebra', 'backgroundColor', '');
 }
-
-/** Drop the table's own `style.backgroundColor` — the fill the engine never
- * paints. Leaves the rest of `style` (the grid `borderWidth`/`borderColor`)
- * alone; the op layer prunes `style:` only if this was its last key. */
-export function clearIneffectiveFillOp(tablePath: string): Op {
-  return { op: 'removeKey', path: tablePath, keys: ['style', 'backgroundColor'] };
-}

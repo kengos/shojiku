@@ -866,7 +866,6 @@ export const zhTw: LanguageCatalog = {
     'panel.field.visuallyHidden': '隱藏標題列',
     'panel.tableStyle.fillIgnored':
       '此填滿不會繪製在表格上。要為列上色，請使用下面的「表格樣式」。',
-    'panel.tableStyle.fillClear': '移除填滿',
     'panel.tableStyle.headerHiddenIgnored':
       '標題列不會顯示在頁面上，因此以下設定都不會繪製。設定會保留，取消勾選後即可恢復。',
     'panel.tableStyle.preset.plain': '標準',
@@ -1093,7 +1092,6 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.typesetting.tableHelp':
       '這些設定套用到每個儲存格的文字（欄或列已個別設定者除外）。',
     'panel.itemSection.typesetting.markVertical': '文字為直排時，不會繪製此文字的圓圈。',
-    'panel.itemSection.typesetting.invalidOwn': '無效的值（選「{notSet}」即可刪除）',
     'panel.field.writingMode': '書寫方向',
     'panel.field.textOrientation': '字元方向',
     'panel.field.textCombineUpright': '直排內橫排',

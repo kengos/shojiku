@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { cascadeAt } from '../testkit/cascade';
+import { type TypesettingKey, typesettingKeys, typesettingOptions } from '../testkit/typesetting';
 import { effectiveValueIn } from '../toolbar/effective';
 import { borderStyleChoices } from './borderStyleChoices';
 import { conversionCauses } from './conversionCauses';
@@ -17,12 +18,6 @@ import { offeredValues } from './engineSupport';
 import { PropertyPanel } from './PropertyPanel';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
 import { opacityDecorationOnly, paddingOffered } from './styleSurfaces';
-import {
-  keyActs,
-  type TypesettingKey,
-  typesettingKeys,
-  typesettingOptions,
-} from './typesettingModel';
 import { baselineOffered, combinedDecorationOffered, fitChoices } from './valueChoices';
 
 /** What an engine release changes, by place: `LineBreak.strict` for a value,
@@ -47,8 +42,7 @@ vi.mock('@shojiku/designer-core', async (original) => {
       ? `span.${key}`
       : `${surface.type}${surface.spans === true ? '+spans' : ''}.${key}`;
   const typeOf = (surface: StyleSurface) => (surface.kind === 'itemStyle' ? surface.type : 'span');
-  return {
-    ...core,
+  const answers = {
     valueNeeds: (choice: string, value: string) =>
       release.value[`${choice}.${value}`] ?? core.valueNeeds(choice, value),
     surfaceNeeds: (surface: StyleSurface, key: string) =>
@@ -67,6 +61,21 @@ vi.mock('@shojiku/designer-core', async (original) => {
       release.below[place(surface, key)] ?? core.styleKeyBelow(surface, key),
     ignoresPadding: (surface: StyleSurface) =>
       release.padding[typeOf(surface)] ?? core.ignoresPadding(surface),
+  };
+  return {
+    ...core,
+    ...answers,
+    surfaceFields: (...[surface, composites]: Parameters<typeof core.surfaceFields>) =>
+      core.surfaceFields(surface, composites).map((field) =>
+        surface.kind === 'item' || surface.kind === 'shape'
+          ? field
+          : {
+              ...field,
+              needs: answers.styleKeyNeeds(surface, field.key),
+              condition: answers.styleKeyCondition(surface, field.key),
+              inert: answers.inertValues(surface, field.key),
+            },
+      ),
   };
 });
 
@@ -133,7 +142,7 @@ describe('a style key that needs other capabilities on one item type', () => {
   it('withholds a typesetting key by what the item type needs', () => {
     release.styleKey = { 'table.lineBreak': ['later'], 'list.writingMode': [] };
     const offered = (type: string, key: TypesettingKey, caps: string[]) =>
-      typesettingKeys({ type, hasSpans: false, vertical: true }, caps).includes(key);
+      typesettingKeys({ kind: 'itemStyle', type }, caps).includes(key);
     expect(offered('table', 'lineBreak', ['style.lineBreak'])).toBe(false);
     expect(offered('table', 'lineBreak', ['later'])).toBe(true);
     expect(offered('container', 'lineBreak', ['style.lineBreak'])).toBe(true);
@@ -152,19 +161,20 @@ describe('a style key that needs other capabilities on one item type', () => {
 });
 
 describe('a style key that acts in another writing mode', () => {
-  const subject = (vertical: boolean) => ({ type: 'text', hasSpans: false, vertical });
+  const acts = (vertical: boolean, key: TypesettingKey) =>
+    typesettingKeys({ kind: 'itemStyle', type: 'text' }, undefined, vertical).includes(key);
 
   it('acts in both directions once the engine states no condition', () => {
-    expect(keyActs(subject(false), 'textOrientation')).toBe(false);
+    expect(acts(false, 'textOrientation')).toBe(false);
     release.condition = { 'text.textOrientation': undefined };
-    expect(keyActs(subject(false), 'textOrientation')).toBe(true);
-    expect(keyActs(subject(true), 'textOrientation')).toBe(true);
+    expect(acts(false, 'textOrientation')).toBe(true);
+    expect(acts(true, 'textOrientation')).toBe(true);
   });
 
   it('acts only in the direction the condition names', () => {
     release.condition = { 'text.lineBreak': { writingMode: 'horizontal_tb' } };
-    expect(keyActs(subject(false), 'lineBreak')).toBe(true);
-    expect(keyActs(subject(true), 'lineBreak')).toBe(false);
+    expect(acts(false, 'lineBreak')).toBe(true);
+    expect(acts(true, 'lineBreak')).toBe(false);
   });
 
   it('shows on a horizontal table without a value of its own once it acts there', () => {

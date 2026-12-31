@@ -307,7 +307,9 @@ describe('the decoration tab', () => {
     );
     fireEvent.click(text);
     const section = text.closest('[data-section]') as HTMLElement;
-    fireEvent.click(within(section).getByRole('checkbox', { name: 'Italic' }));
+    fireEvent.change(within(section).getByRole('combobox', { name: 'Style' }), {
+      target: { value: 'italic' },
+    });
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: PATH,
@@ -317,39 +319,32 @@ describe('the decoration tab', () => {
     expect(within(section).queryByRole('button', { name: 'Background' })).toBeNull();
   });
 
-  // The two sections the vertical-alignment key newly opens; the header band's
-  // is gated on its own key and unaffected.
-  it.each([
-    ['Text (whole table)', ['style', 'verticalAlign']],
-    ['Body row format', ['row', 'style', 'verticalAlign']],
-  ])('offers vertical alignment in %s where the engine honours it', (title, keys) => {
+  // The header band's is gated on a key of its own.
+  it('offers vertical alignment in Body row format where the engine honours it', () => {
     const controller = draw(TABLE, {
       capabilities: ['table.style', 'table.style.verticalAlign'],
     });
     styleTab();
-    const toggleButton = screen.getByRole('button', { name: title });
+    const toggleButton = screen.getByRole('button', { name: 'Body row format' });
     fireEvent.click(toggleButton);
     const section = toggleButton.closest('[data-section]') as HTMLElement;
     fireEvent.click(within(section).getByRole('radio', { name: 'Top' }));
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: PATH,
-      keys,
+      keys: ['row', 'style', 'verticalAlign'],
       value: 'top',
     });
   });
 
-  it.each(['Text (whole table)', 'Body row format'])(
-    'withholds vertical alignment in %s against an older engine',
-    (title) => {
-      draw(TABLE, { capabilities: ['table.style'] });
-      styleTab();
-      const toggleButton = screen.getByRole('button', { name: title });
-      fireEvent.click(toggleButton);
-      const section = toggleButton.closest('[data-section]') as HTMLElement;
-      expect(within(section).queryByRole('group', { name: 'Vertical alignment' })).toBeNull();
-    },
-  );
+  it('withholds vertical alignment in Body row format against an older engine', () => {
+    draw(TABLE, { capabilities: ['table.style'] });
+    styleTab();
+    const toggleButton = screen.getByRole('button', { name: 'Body row format' });
+    fireEvent.click(toggleButton);
+    const section = toggleButton.closest('[data-section]') as HTMLElement;
+    expect(within(section).queryByRole('group', { name: 'Vertical alignment' })).toBeNull();
+  });
 
   it('summarises an authored vertical alignment in both closed sections', () => {
     draw({
@@ -382,7 +377,10 @@ describe('the decoration tab', () => {
   // the all-missing case above.
   const ALL = ['table.style', 'style.border', 'table.row.conditionalStyles'];
   it.each([
-    ['table.style', ['table.style', 'table.text', 'table.headerBand', 'table.bodyBand']],
+    [
+      'table.style',
+      ['table.style', 'table.text', 'table.border', 'table.headerBand', 'table.bodyBand'],
+    ],
     ['style.border', ['table.border']],
     ['table.row.conditionalStyles', ['table.conditions']],
   ])('withholds only what %s gates', (key, gone) => {
@@ -401,7 +399,7 @@ describe('the decoration tab', () => {
   });
 
   it('keeps an ineffective fill visible and clearable without the table-style key', () => {
-    // The swatch is the only way to see — and remove — a fill the engine does
+    // Its row is the only way to see — and remove — a fill the engine does
     // not paint when the section's other controls are gated off.
     draw(
       { ...TABLE, style: { backgroundColor: '#ff0000' } },
@@ -412,9 +410,8 @@ describe('the decoration tab', () => {
     styleTab();
     expect(sections()).toEqual(['table.style', 'table.styleNames']);
     expect(screen.getByText('Background')).toBeTruthy();
-    // The banner explaining the swatch renders here too, not only beside the
-    // presets; the presets and switches the section help describes are absent.
-    expect(screen.getByRole('button', { name: 'Remove the fill' })).toBeTruthy();
+    // The presets and switches the section help describes are absent.
+    expect(screen.getByRole('button', { name: 'Clear Background' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'About Table style' })).toBeNull();
   });
 

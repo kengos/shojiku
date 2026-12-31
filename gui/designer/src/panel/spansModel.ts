@@ -69,8 +69,8 @@ export interface SpanView {
  * `textDecoration`, `color`) belong to the selection and are absent here.
  *
  * The engine honours a third metric per span, `letterSpacing`, and this list
- * does NOT carry it yet. The item panel edits it through its own control
- * (`TextLookFields`), not through `panel/styleFieldSpecs`'s registry, and the
+ * does NOT carry it yet. The item panel edits it through its own row
+ * (`styleTab`), not through `panel/styleFieldSpecs`'s registry, and the
  * fragment inspector draws its controls from that registry — so a fragment has
  * no control for it. A split still keeps an authored value on both halves
  * (`spanWire.inheritedStyle`). */

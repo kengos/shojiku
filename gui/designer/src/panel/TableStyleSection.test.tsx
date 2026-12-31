@@ -7,7 +7,7 @@ import { swatchLabel } from '../testkit/swatchLabel';
 import { hasCapability } from './itemPanelProps';
 import { PanelSection } from './PanelSection';
 import { TableBandBody } from './TableBandBody';
-import { IneffectiveFillBanner, TableStyleBody, type TableStyleContext } from './TableStyleSection';
+import { TableStyleBody, type TableStyleContext } from './TableStyleSection';
 
 const PATH = 'sections.body.items[0]';
 
@@ -45,7 +45,6 @@ function TableStyleSection({ context }: { readonly context: TableStyleContext })
   return (
     <>
       <PanelSection id="table.style" title="Table style" summary="" defaultOpen>
-        <IneffectiveFillBanner context={context} />
         <TableStyleBody context={context} />
       </PanelSection>
       <PanelSection id="table.headerBand" title="Header row format" summary="">
@@ -237,21 +236,6 @@ describe('TableStyleSection', () => {
     expect(document.body.innerHTML).not.toContain('javascript:alert');
     openDetail();
     expect(document.body.innerHTML).not.toContain('javascript:alert');
-  });
-
-  it('shows nothing about an ineffective fill when the table authors none', () => {
-    section(TABLE);
-    expect(screen.queryByRole('button', { name: 'Remove the fill' })).toBeNull();
-  });
-
-  it('offers to clear a table fill the engine will not paint', () => {
-    const controller = section({ ...TABLE, style: { backgroundColor: '#00ff00' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the fill' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'removeKey',
-      path: PATH,
-      keys: ['style', 'backgroundColor'],
-    });
   });
 
   it('draws the miniature without a grid when the preset switched it off', () => {

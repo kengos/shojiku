@@ -17,7 +17,7 @@
 
 import { display } from '../panel/itemView';
 import { maxSpans } from '../panel/spansModel';
-import { combineToken } from '../panel/typesettingModel';
+import { combineToken } from '../panel/textCombine';
 import { record } from '../wire/record';
 
 /** The wire's `textDecoration` values, snake_case on the wire — NOT the

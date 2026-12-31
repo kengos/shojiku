@@ -322,18 +322,17 @@ describe('upright digits (the map form)', () => {
     );
   });
 
-  it('keeps an unreadable value visible on a horizontal table, labelled, and clears it', () => {
+  it('keeps an unreadable value visible on a horizontal table, and clears it', () => {
     open(
       doc(
         '{ type: table, data: { key: rows }, columns: [], style: { textCombineUpright: { digits: 2.5 } } }',
       ),
     );
-    const select = field('Horizontal in vertical') as HTMLSelectElement;
-    expect(select.value).toBe('invalid');
-    expect(select.selectedOptions[0].textContent).toBe(
-      'Invalid value (choose “Off (not set)” to remove)',
-    );
-    pick('Horizontal in vertical', '');
+    expect(field('Horizontal in vertical')).toBeNull();
+    expect(
+      screen.getByText("This setting has a value that can't be shown or changed here."),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Horizontal in vertical' }));
     expect(file()).not.toContain('textCombineUpright');
     expect(field('Horizontal in vertical')).toBeNull();
   });

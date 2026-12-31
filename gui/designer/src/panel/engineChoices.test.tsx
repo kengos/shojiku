@@ -12,6 +12,7 @@ import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { itemDocument } from '../testkit/entryTable/entry';
 import { fakeProbe } from '../testkit/formatCatalog';
+import { TYPESETTING_KEYS, typesettingOptions } from '../testkit/typesetting';
 import { AlignControl } from '../toolbar/AlignControl';
 import { AlignRow } from './AlignRow';
 import { BandForm } from './BandForm';
@@ -30,7 +31,6 @@ import { RepeatSection } from './RepeatSection';
 import { KeyRows } from './schema/KeyRows';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { TableEmptyBody } from './TableSettingsSection';
-import { TYPESETTING_KEYS, typesettingOptions } from './typesettingModel';
 
 /** What an engine release adds to every choice, and takes out of it; both empty
  * = the catalog as it is. */

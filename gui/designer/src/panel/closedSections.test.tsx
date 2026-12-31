@@ -175,16 +175,20 @@ describe('a closed section', () => {
     expect(closed(title, 'table', style)).toBe(said);
   });
 
+  const TABLE_BORDER = ['table.style', ...BORDER];
+
   it.each([
-    ['borderRadius: 4', BORDER, 'Grid 0.5pt (default)'],
+    ['borderRadius: 4', TABLE_BORDER, 'Grid 0.5pt (default) · Corner radius 4pt'],
+    // An engine with a border and no line types: the picture leaves the key out.
+    ['borderStyle: dashed', TABLE_BORDER, 'Grid 0.5pt (default) · Border type Dashed'],
+    ['borderWidth: 1, borderStyle: dashed', TABLE_BORDER, 'Grid 1pt · Border type Dashed'],
     [
-      'borderRadius: 4',
-      [...BORDER, 'style.borderRadius'],
-      'Grid 0.5pt (default) · Corner radius 4pt',
+      'borderStyle: dashed',
+      [...TABLE_BORDER, 'style.borderStyle'],
+      'Grid 0.5pt (default) · Dashed',
     ],
-    ['borderStyle: dashed', BORDER, 'Grid 0.5pt (default)'],
-    ['borderWidth: 1, borderStyle: dashed', BORDER, 'Grid 1pt'],
-    ['borderStyle: dashed', [...BORDER, 'style.borderStyle'], 'Grid 0.5pt (default) · Dashed'],
+    // An engine that takes no style of a table has no picture: each key has a row.
+    ['borderWidth: 1, borderRadius: 4', BORDER, 'Border width 1pt · Corner radius 4pt'],
   ])('Border of a table with %s on an engine with %j says %s', (style, capabilities, said) => {
     expect(closed('Border', 'table', style, capabilities)).toBe(said);
   });

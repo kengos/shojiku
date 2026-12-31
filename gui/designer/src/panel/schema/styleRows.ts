@@ -31,6 +31,9 @@ export interface StyleRowsPlace {
   readonly part?: StylePart;
   /** The keys a part of the panel made for them edits. */
   readonly special?: readonly string[];
+  /** The capabilities an engine must have to take a style there; each of its keys
+   * needs them too. */
+  readonly needs?: readonly string[];
 }
 
 /** The rows of a style of the item at `path`. */
@@ -40,7 +43,7 @@ export function styleRows(
     ItemPanelProps,
     'controller' | 'path' | 'floor' | 'capabilities' | 'onNavigateDefaults' | 'fontFamilies'
   >,
-  { part, special = [] }: StyleRowsPlace,
+  { part, special = [], needs }: StyleRowsPlace,
 ): StyleRows {
   const { controller, path, capabilities } = props;
   const cascade = cascadeFor(controller.read, styleTarget(controller.read, path, part), props);
@@ -60,6 +63,7 @@ export function styleRows(
       capabilities,
       vertical,
       special,
+      needs,
     }),
     values,
     context: {

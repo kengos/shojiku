@@ -91,7 +91,6 @@ export function RuleControls(props: RuleControlsProps) {
           host={{
             fontFamilies: props.fontFamilies,
             verticalAlign: props.verticalAlign,
-            fill: true,
           }}
           onOp={onOp}
         />
