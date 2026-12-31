@@ -127,13 +127,6 @@ describe('a field left empty, at another engine value', () => {
     expect(text()).not.toContain('offset');
   });
 
-  it('states and steps the space between body items', () => {
-    release.initial = { 'Body.flow.gap': 7 };
-    expect(field('', '', 'Space between items', 'sections.body').placeholder).toBe('7');
-    up('Space between items');
-    expect(text()).toContain('gap: 8');
-  });
-
   it.each([
     ['OptBox.columnSpan', 'Cells across', 'columnSpan: 8'],
     ['OptBox.rowSpan', 'Cells down', 'rowSpan: 8'],

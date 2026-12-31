@@ -83,16 +83,28 @@ it('asks about the keys of a style and of a line and the rows of an item, and no
   expect(names).not.toContain('Item.image.bindings');
 });
 
-it('asks about a key the engine adds to the rows and the header row of a table, and to a band', () => {
-  for (const shape of ['RowSpec', 'TableHeaderSpec', 'Band']) {
-    addCatalogKey([shape], 'shade', { type: 'boolean' });
+it('asks about a key the engine adds to a part of a table, to a band and to the body', () => {
+  for (const place of [
+    ['RowSpec'],
+    ['TableHeaderSpec'],
+    ['Band'],
+    ['Body', 'oneOf', 'flow'],
+    ['Body', 'oneOf', 'absolute'],
+  ]) {
+    addCatalogKey(place, 'shade', { type: 'boolean' });
   }
   render(<UnwordedKeys />);
   expect(
     region()
       .getAllByRole('listitem')
       .map((item) => item.textContent),
-  ).toEqual(['RowSpec.shade', 'TableHeaderSpec.shade', 'Band.shade']);
+  ).toEqual([
+    'RowSpec.shade',
+    'TableHeaderSpec.shade',
+    'Band.shade',
+    'Body.flow.shade',
+    'Body.absolute.shade',
+  ]);
 });
 
 it('says so where every key has a word', () => {

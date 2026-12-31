@@ -61,6 +61,8 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
   ],
   TableHeaderSpec: ['height', 'style', 'styleNames', 'visuallyHidden'],
   Band: ['height', 'items', 'repeat'],
+  'Body.flow': ['box', 'gap', 'items', 'type'],
+  'Body.absolute': ['items', 'type'],
 };
 
 /** What every item panel edits outside these tables. */

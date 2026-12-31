@@ -124,7 +124,7 @@ export function PropertyPanel({
   // The body is a section, not an item: its own form, with no name field (a
   // body takes no `id:`) and the flow/placed switch.
   if (subject.path === BODY_PATH) {
-    return <BodyForm controller={controller} geometry={geometry} />;
+    return <BodyForm controller={controller} geometry={geometry} capabilities={capabilities} />;
   }
 
   // A table column is never an item, whatever its `type:` says: `type: image`

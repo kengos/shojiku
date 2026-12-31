@@ -22,6 +22,8 @@ const SURFACES: readonly CatalogSurface[] = [
   { kind: 'shape', shape: 'RowSpec' },
   { kind: 'shape', shape: 'TableHeaderSpec' },
   { kind: 'shape', shape: 'Band' },
+  { kind: 'shape', shape: 'Body.flow' },
+  { kind: 'shape', shape: 'Body.absolute' },
 ];
 
 /** The fields drawn for one shape. */

@@ -15,6 +15,7 @@ const SHAPE_LABELS: ReadonlyMap<string, string> = new Map([
   ['LineStyle.width', 'border.penWidth'],
   // A container's `gap` is between its children.
   ['Item.repeat_flow.gap', 'panel.cards.gap'],
+  ['Body.flow.gap', 'panel.body.gap'],
   ['Band.repeat', 'panel.band.repeat'],
   ['Band.height', 'panel.band.height'],
   // The name its field has while the rows are auto.

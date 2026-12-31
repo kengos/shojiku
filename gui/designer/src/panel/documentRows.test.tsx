@@ -1,5 +1,5 @@
 // The settings of the document outside its items that are rows of the key catalog:
-// those of a header or footer band. Driven through the panel over a REAL editor:
+// those of a header or footer band and of the body. Driven through the panel over a REAL editor:
 // what each shows, the bytes an edit leaves, and what a value the row cannot edit
 // looks like.
 
@@ -190,5 +190,121 @@ describe.each(['header', 'footer'])('the settings of a %s band', (band) => {
     ).toBeTruthy();
     expect(screen.queryByRole('combobox')).toBeNull();
     expect(screen.queryByRole('textbox')).toBeNull();
+  });
+});
+
+describe('the space between the items of a flowing body', () => {
+  const text = (keys = 'items: []') => `sections:\n  body: { type: flow, ${keys} }\n`;
+  const open = (keys?: string, capabilities?: readonly string[]) =>
+    render(<Panel text={text(keys)} path="sections.body" capabilities={capabilities} />);
+  const GAP = 'Space between items';
+
+  it('takes a length and a share of the height, and nothing the engine refuses', () => {
+    open();
+    expect(input(GAP).placeholder).toBe('0');
+    expect(screen.getAllByText(UNIT_HINT_EN).length).toBeGreaterThan(0);
+    for (const [typed, written] of [
+      ['5%', '5%'],
+      ['4mm', '4mm'],
+      ['20000', '20000'],
+      ['6', '6'],
+    ]) {
+      type(GAP, typed);
+      expect(doc()).toBe(text(`items: [], gap: ${written}`));
+    }
+    for (const typed of ['-3', '-5%', 'wide']) {
+      type(GAP, typed);
+      expect(doc(), typed).toBe(text('items: [], gap: 6'));
+      expect(input(GAP).value).toBe('6');
+    }
+    press(`Clear ${GAP}`);
+    expect(doc()).toBe(text());
+    expect(document.activeElement).toBe(input(GAP));
+    press('undo');
+    expect(doc()).toBe(text('items: [], gap: 6'));
+  });
+
+  it('steps by 1 from its own value or the unset one, not below 0, and not a share', () => {
+    open();
+    press(`Increase ${GAP}`);
+    expect(doc()).toBe(text('items: [], gap: 1'));
+    type(GAP, '0');
+    expect(button(`Decrease ${GAP}`).disabled).toBe(true);
+    type(GAP, '5%');
+    expect(button(`Increase ${GAP}`).disabled).toBe(true);
+  });
+
+  it('follows the engine to another space of its own', () => {
+    releaseCatalog(['Body', 'oneOf', 'flow', 'properties', 'gap'], 'x-shojiku-initial', 7);
+    open();
+    expect(input(GAP).placeholder).toBe('7');
+    press(`Increase ${GAP}`);
+    expect(doc()).toBe(text('items: [], gap: 8'));
+  });
+
+  it.each(['-3', 'wide', '[ 1 ]', '" "'])('says it cannot show %s, and × removes it', (gap) => {
+    open(`items: [], gap: ${gap}`);
+    expect(screen.getAllByText(UNSHOWN)).toHaveLength(1);
+    expect(screen.queryByRole('textbox', { name: GAP })).toBeNull();
+    press(`Clear ${GAP}`);
+    expect(doc()).toBe(text());
+    expect(document.activeElement).toBe(input(GAP));
+  });
+
+  it('counts a `~` as unset, and writes over it', () => {
+    open('items: [], gap: ~');
+    expect(input(GAP).value).toBe('');
+    type(GAP, '3');
+    expect(doc()).toBe(text('items: [], gap: 3'));
+  });
+
+  it('is left out where the engine does not have it, and can be removed where it is set', () => {
+    stateInCatalog(
+      ['Body', 'oneOf', 'flow', 'properties', 'gap'],
+      'x-shojiku-capability',
+      'body.gap',
+    );
+    const { unmount } = open('items: []', []);
+    expect(screen.queryByText(GAP)).toBeNull();
+    unmount();
+    open('items: [], gap: 5', []);
+    expect(screen.getByRole('group', { name: GAP }).textContent).toBe('5');
+    press(`Clear ${GAP}`);
+    expect(doc()).toBe(text());
+  });
+});
+
+describe.each(['flow', 'absolute'])('a body whose type is %s', (type) => {
+  const text = (keys = '') => `sections:\n  body: { type: ${type}, items: []${keys} }\n`;
+
+  it('has a row for a key the engine added, which is written and removed', () => {
+    addCatalogKey(['Body', 'oneOf', type], 'shade', SHADE);
+    render(<Panel text={text()} path="sections.body" />);
+    press('More settings');
+    pick('shade', 'dark');
+    expect(doc()).toBe(text(', shade: dark'));
+    press('Clear shade');
+    expect(doc()).toBe(text());
+    expect(document.activeElement).toBe(select('shade'));
+  });
+
+  it('gives the focus to the first control when the last key it can only remove goes', () => {
+    addCatalogKey(['Body', 'oneOf', type], 'shade', {
+      ...SHADE,
+      'x-shojiku-capability': 'body.shade',
+    });
+    render(<Panel text={text(', shade: dark')} path="sections.body" capabilities={[]} />);
+    press('More settings (1 set)');
+    press('Clear shade');
+    expect(doc()).toBe(text());
+    expect(screen.queryByText('More settings')).toBeNull();
+    expect(screen.getByRole('group', { name: 'Placement' }).contains(document.activeElement)).toBe(
+      true,
+    );
+  });
+
+  it('has no such rows while the engine has no key without a place', () => {
+    render(<Panel text={text()} path="sections.body" />);
+    expect(screen.queryByText('More settings')).toBeNull();
   });
 });

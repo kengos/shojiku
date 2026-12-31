@@ -2,9 +2,10 @@
 // to open the ordinary item panel, whose name field could write an `id:` the
 // body does not take — a document that then no longer parses). It holds what the
 // body itself decides: whether items flow down the pages or sit at their own
-// coordinates (`bodyModel` builds both switches), and for a flowing body the
-// space between items (`gap`) and the region it flows in (`box`, relative to
-// the page margins — empty is the whole area inside the margins).
+// coordinates (`bodyModel` builds both switches), for a flowing body the space
+// between items (`gap`) and the region it flows in (`box`, relative to the page
+// margins — empty is the whole area inside the margins), and the rows of the keys
+// the engine has added to either kind of body.
 //
 // A switch to placed items asks first when something cannot come along, saying
 // how many items are drawn only after page 1 and how many are kinds a placed
@@ -12,7 +13,7 @@
 // with the document, since the positions it pins come from that preview.
 
 import type { Op } from '@shojiku/designer-core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { Button } from '../ui/Button';
@@ -28,6 +29,8 @@ import {
   bodyMode,
   toAbsoluteOps,
 } from './bodyModel';
+import type { PlacementGeometry } from './placementGeometry';
+import { KeyRows } from './schema/KeyRows';
 
 /** The confirm's lines, in reading order — each key is also its string's. */
 const LOSS_LINES: readonly (keyof AbsoluteLoss)[] = [
@@ -38,17 +41,18 @@ const LOSS_LINES: readonly (keyof AbsoluteLoss)[] = [
   'tablePaging',
 ];
 
-import type { PlacementGeometry } from './placementGeometry';
-
 export function BodyForm({
   controller,
   geometry,
+  capabilities,
 }: {
   readonly controller: EditorController;
   readonly geometry: PlacementGeometry | null;
+  readonly capabilities: readonly string[] | undefined;
 }) {
   const { t } = useI18n();
   const [pending, setPending] = useState<AbsolutePlan | null>(null);
+  const section = useRef<HTMLElement>(null);
   const mode = bodyMode(controller.read);
   const toAbsolute = mode === 'flow' ? toAbsoluteOps(controller.read, geometry) : null;
   const toFlow = mode === 'absolute' ? toFlowOps(controller.read) : null;
@@ -80,9 +84,13 @@ export function BodyForm({
     controller.applyAll((pending as AbsolutePlan).ops);
     setPending(null);
   };
+  // The placement in use: the other one can be disabled. Asked after a click on a
+  // row, so the section is mounted.
+  const fallbackFocus = () =>
+    (section.current as HTMLElement).querySelector<HTMLElement>('input:checked');
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
-      <section>
+      <section ref={section}>
         <h3 className={SECTION_TITLE}>{t('panel.body.title')}</h3>
         {mode === null ? null : (
           <Segmented
@@ -108,7 +116,26 @@ export function BodyForm({
         <p className="mt-0 mb-2 text-[11px] text-muted leading-relaxed">
           {t(mode === 'absolute' ? 'panel.body.mode.absoluteHint' : 'panel.body.mode.flowHint')}
         </p>
-        {mode === 'flow' ? <BodyRegionFields controller={controller} path={BODY_PATH} /> : null}
+        {mode === 'flow' ? (
+          <BodyRegionFields
+            controller={controller}
+            path={BODY_PATH}
+            capabilities={capabilities}
+            fallbackFocus={fallbackFocus}
+          />
+        ) : null}
+        {mode === null ? null : (
+          <KeyRows
+            target={{
+              surface: { kind: 'shape', shape: `Body.${mode}` },
+              path: BODY_PATH,
+              base: [],
+            }}
+            controller={controller}
+            capabilities={capabilities}
+            fallbackFocus={fallbackFocus}
+          />
+        )}
       </section>
       <Modal
         open={pending !== null}
