@@ -16,17 +16,15 @@ import {
   type Orientation,
   type PageView,
 } from './pageSetupModel';
-import type { SizeUnit } from './pageSizes';
 import {
   CUSTOM,
   composeDimension,
   convertDimension,
   formatDimension,
+  type NamedSize,
   namedSize,
+  type SizeUnit,
 } from './pageSizes';
-
-// A4 portrait points — the prefill fallback when the current size is unknown.
-const DEFAULT_DIMS = { w: 595.28, h: 841.89 };
 
 /** The batch that switches a named size to a custom `{ w, h }`: clear the
  * orientation and size keys that exist (so no `orientation_ignored` warning is
@@ -35,7 +33,8 @@ const DEFAULT_DIMS = { w: 595.28, h: 841.89 };
 function startCustomOps(view: PageView): Op[] {
   const base = view.mode === 'named' ? namedSize(view.sizeName) : undefined;
   const unit: SizeUnit = base?.unit ?? 'mm';
-  const dims = view.dims ?? DEFAULT_DIMS;
+  // A size whose dimensions are unknown starts from A4, which the table has.
+  const dims = view.dims ?? (namedSize('A4') as NamedSize);
   const ops: Op[] = [];
   if (view.hasOrientation) {
     ops.push({ op: 'removeKey', keys: ['page', 'orientation'] });
