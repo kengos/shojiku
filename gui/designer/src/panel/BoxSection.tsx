@@ -7,7 +7,7 @@
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { BTN_SM, SECTION_TITLE } from '../ui/chrome';
-import { boxTarget } from './boxKeyRows';
+import { boxTarget } from './boxTarget';
 import { CharGridSection } from './CharGridSection';
 import { CHAR_GRID_CAPABILITY, CHAR_GRID_TYPE, readCharGrid } from './charGrid';
 import { readCharGridInk } from './charGridInk';
@@ -35,6 +35,17 @@ export function BoxSection(props: ItemPanelProps) {
   const parentPath = parentContainerOf(controller.read, path);
   const parentLayout = parentPath === null ? null : containerLayoutFor(controller.read, parentPath);
   const ownLayout = containerLayoutFor(controller.read, path);
+  const box = boxTarget(path, view.type);
+  // Asked after a click on a row, so the section is mounted. Its fields of the width
+  // and the height are there but on an engine that takes no box on the item; its `?`
+  // always is.
+  const firstField = () => {
+    const own = ownBox.current as HTMLElement;
+    return (
+      own.querySelector<HTMLElement>('input:not([type="radio"]):not(:disabled)') ??
+      own.querySelector<HTMLElement>('button')
+    );
+  };
   const parentCard =
     parentPath !== null && parentLayout !== null ? (
       <ParentContainerCard
@@ -45,6 +56,7 @@ export function BoxSection(props: ItemPanelProps) {
         onSelectParent={props.onSelectPath}
         onHighlight={props.onHighlight}
         capabilities={props.capabilities}
+        fallbackFocus={firstField}
       />
     ) : null;
   const childLayout =
@@ -84,17 +96,10 @@ export function BoxSection(props: ItemPanelProps) {
       </button>
     ) : null;
 
-  // Asked after a click on a row, so the section is mounted. Its fields of the width
-  // and the height are always there.
-  const firstField = () =>
-    (ownBox.current as HTMLElement).querySelector<HTMLElement>(
-      'input:not([type="radio"]):not(:disabled)',
-    );
-  const box = boxTarget(path, view.type);
   // Spacing and size limits, as collapsible sections under the box fields.
   const spacing = (
     <>
-      <SpacingSection {...props} placement={placement} />
+      <SpacingSection {...props} box={box} placement={placement} whenSectionGoes={firstField} />
       <SizeLimitsSection
         target={box}
         horizontalOnly={horizontalOnly(view.type, placement)}
@@ -123,10 +128,12 @@ export function BoxSection(props: ItemPanelProps) {
       <OwnPlacement
         {...props}
         sectionRef={ownBox}
+        box={box}
         placement={placement}
         step={step}
         isContainer={ownLayout !== null}
         inContainer={parentLayout !== null}
+        fallbackFocus={firstField}
       />
       {charGrid}
       {spacing}

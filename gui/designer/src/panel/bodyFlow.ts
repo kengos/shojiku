@@ -11,7 +11,7 @@ import { readRecord, record } from '../wire/record';
 import { lineFlowOps, lineTop } from './bodyLines';
 import { BODY_PATH, bodyMode, children, ITEMS, leftBehindOps } from './bodyModel';
 import { topRegion } from './bodyRegion';
-import { requiresBox } from './itemView';
+import { boxTarget, removeBoxKeyOp } from './boxTarget';
 
 /** Where a placed child sits: its `box` coordinate, a line's top endpoint
  * (for `y`) — 0 when it says nothing. */
@@ -25,9 +25,9 @@ function coordinate(child: unknown, key: 'x' | 'y'): number {
 }
 
 /** The absolute → flow batch: the keys a flow does not have removed, `type: flow`,
- * the children reordered top to bottom (stable), then each authored `y` dropped —
- * unless that would empty a box the type requires — and each line rebased to its
- * top. `null` when the body is not absolute, `'tooMany'` past the op cap. */
+ * the children reordered top to bottom (stable), then each authored `y` dropped and
+ * each line rebased to its top. `null` when the body is not absolute, `'tooMany'`
+ * past the op cap. */
 export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
   if (bodyMode(read) !== 'absolute') {
     return null;
@@ -68,15 +68,11 @@ export function toFlowOps(read: ReadFn): Op[] | 'tooMany' | null {
       ops.push(...lineFlowOps(node, `${ITEMS}[${target}]`));
       return;
     }
-    const box = record(node?.box);
-    if (box?.y === undefined) {
-      return;
+    if (record(node?.box)?.y !== undefined) {
+      // The moves above come first, so the type is that of the child, not of what
+      // the document has at the path now.
+      ops.push(removeBoxKeyOp(boxTarget(`${ITEMS}[${target}]`, String(node?.type)), 'y'));
     }
-    const emptied = Object.keys(box).length === 1;
-    if (emptied && requiresBox(String(record(child)?.type))) {
-      return;
-    }
-    ops.push({ op: 'removeKey', path: `${ITEMS}[${target}]`, keys: ['box', 'y'] });
   });
   return ops.length > MAX_BATCH_OPS ? 'tooMany' : ops;
 }

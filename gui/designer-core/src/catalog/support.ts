@@ -4,6 +4,7 @@
 // capabilities; whether an engine has them is the caller's to check.
 
 import { defNode, ownEntry } from './defs';
+import { keyNode } from './keyNode';
 import { type StyleSurface, styleShape, surfaceNodes } from './styleSurface';
 
 /** The capabilities `surface` needs for `key` beyond the key's own, where it
@@ -21,6 +22,13 @@ export function surfaceNeeds(surface: StyleSurface, key: string): readonly strin
 export function styleKeyNeeds(surface: StyleSurface, key: string): readonly string[] {
   const own = ownEntry(styleShape(surface).properties, key)?.['x-shojiku-capability'];
   return [...(own === undefined ? [] : [own]), ...surfaceNeeds(surface, key)];
+}
+
+/** The capabilities needed for `key` of `shape`, a name `keyBounds` takes. Empty for
+ * a key as old as the shape, and for one the catalog lacks. */
+export function keyNeeds(shape: string, key: string): readonly string[] {
+  const need = keyNode(shape, key)?.['x-shojiku-capability'];
+  return need === undefined ? [] : [need];
 }
 
 /** The capabilities needed for one `value` of the choice `choice` (a `$defs`

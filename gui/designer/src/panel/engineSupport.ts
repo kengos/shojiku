@@ -1,6 +1,6 @@
 // Whether the engine behind this session has what a control needs. What a style
 // key or a value needs comes from the engine's key catalog (`styleKeyNeeds`,
-// `surfaceNeeds` and `valueNeeds` in designer-core).
+// `surfaceNeeds`, `keyNeeds` and `valueNeeds` in designer-core).
 
 import { enumValues, valueNeeds } from '@shojiku/designer-core';
 import { hasCapability } from './itemPanelProps';

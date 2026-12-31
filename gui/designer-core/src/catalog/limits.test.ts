@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyBounds, keyLimit, maxCells } from './limits';
+import { keyBounds, keyLimit, maxCells, shapeBounds } from './limits';
 
 // Over the REAL committed catalog: each range below is one the engine states.
 const open = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
@@ -91,5 +91,21 @@ describe('maxCells', () => {
   it('is undefined for a shape without one, and for one the catalog lacks', () => {
     expect(maxCells('OptBox')).toBeUndefined();
     expect(maxCells('Nope')).toBeUndefined();
+  });
+});
+
+describe('shapeBounds', () => {
+  it('gives the range of a shape that is one value', () => {
+    expect(shapeBounds('GridTrack')).toEqual({
+      minimum: 0,
+      exclusiveMinimum: undefined,
+      maximum: 1_000_000,
+    });
+  });
+
+  it('has no end for a shape that states none, and for one the catalog lacks', () => {
+    const none = { minimum: undefined, exclusiveMinimum: undefined, maximum: undefined };
+    expect(shapeBounds('GridSpec')).toEqual(none);
+    expect(shapeBounds('Nope')).toEqual(none);
   });
 });

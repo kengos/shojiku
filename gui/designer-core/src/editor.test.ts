@@ -505,6 +505,24 @@ describe('selection travels with undo/redo', () => {
     expect(ed.undo()).toBe(false);
   });
 
+  it('keeps the box an item needs by the type of the item each op of a batch meets', () => {
+    const source =
+      'items:\n  - { type: rect, box: { y: 1 } }\n  - { type: text, text: a, box: { y: 2 } }\n';
+    const ed = Editor.create(source);
+    const result = ed.applyAll([
+      { op: 'moveItem', path: 'items', from: 1, to: 0 },
+      { op: 'removeKey', path: 'items[0]', keys: ['box', 'y'] },
+      { op: 'removeKey', path: 'items[1]', keys: ['box', 'y'] },
+    ]);
+    expect(result.ok).toBe(true);
+    const after = 'items:\n  - { type: text, text: a }\n  - { type: rect, box: {} }\n';
+    expect(ed.text()).toBe(after);
+    expect(ed.undo()).toBe(true);
+    expect(ed.text()).toBe(source);
+    expect(ed.redo()).toBe(true);
+    expect(ed.text()).toBe(after);
+  });
+
   it('does not push a history entry for a selection change alone', () => {
     const ed = Editor.create(ITEMS);
     ed.select('sections.body.items[0]');

@@ -23,14 +23,10 @@ import { readRecord, record } from '../wire/record';
 import { type FrameKindOf, holdsLayout, readContainerNode } from './containerNode';
 import { shapeDefault } from './engineDefaults';
 import { isFlexItem } from './flexParticipants';
+import { readTracks, trackCount } from './gridTracks';
 import { display } from './itemView';
 
 export type LayoutMode = ContainerKind;
-
-/** The engine's track cap (`MAX_GRID_TRACKS`, engine/core/src/geometry/grid.rs)
- * — the displayed column count is clamped to what the engine would actually lay
- * out, and a switch to a grid never asks for more. */
-export const MAX_GRID_TRACKS = 64;
 
 export interface ChildSlot {
   readonly path: string;
@@ -83,16 +79,11 @@ export interface ContainerLayout {
 
 export type BasisState = 'all' | 'none' | 'mixed' | 'empty';
 
-/** Grid column count from the wire `columns` value: a finite count ≥1 (floored)
- * or a non-empty track list's length, both clamped to the engine cap. */
+/** The columns a grid states, as its editor reads them (`gridTracks.ts`); `null`
+ * where it states none, or a value that is no axis. */
 function gridColumns(value: unknown): number | null {
-  if (typeof value === 'number' && Number.isFinite(value) && value >= 1) {
-    return Math.min(MAX_GRID_TRACKS, Math.floor(value));
-  }
-  if (Array.isArray(value) && value.length >= 1) {
-    return Math.min(MAX_GRID_TRACKS, value.length);
-  }
-  return null;
+  const spec = readTracks(value, 'columns');
+  return spec === null || spec.form === 'unset' ? null : trackCount(spec);
 }
 
 function childSlot(path: string, index: number, child: unknown): ChildSlot {

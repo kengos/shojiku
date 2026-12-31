@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StyleSurface } from './styleSurface';
-import { styleKeyNeeds, surfaceNeeds, valueNeeds } from './support';
+import { keyNeeds, styleKeyNeeds, surfaceNeeds, valueNeeds } from './support';
 
 // Over the REAL committed catalog: each capability below is one the engine
 // states, spelled out here.
@@ -83,6 +83,19 @@ describe('styleKeyNeeds', () => {
     ['nothing: a key only an object prototype has', item('text'), 'constructor', []],
   ])('names the capabilities of %s', (_, surface, key, needs) => {
     expect(styleKeyNeeds(surface, key)).toEqual(needs);
+  });
+});
+
+describe('keyNeeds', () => {
+  it.each([
+    ['OptBox', 'padding', ['box.padding']],
+    ['OptBox', 'columnSpan', ['grid.span']],
+    ['OptBox', 'w', []],
+    ['OptBox', 'nope', []],
+    ['Nope', 'padding', []],
+    ['OptBox', 'constructor', []],
+  ])('of %s, %s', (shape, key, needs) => {
+    expect(keyNeeds(shape, key)).toEqual(needs);
   });
 });
 

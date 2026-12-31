@@ -11,10 +11,17 @@
 // as a fixed width carrying its text verbatim and is only rewritten when the
 // user edits it.
 
-import type { Op, SnippetValue } from '@shojiku/designer-core';
-import { isRelativeLength, readLength } from '../canvas/lengths';
-import { MAX_GRID_TRACKS } from './layoutModel';
-import { MAX_FLEX_GROW, MAX_GAP_PT } from './layoutOps';
+import {
+  keyBounds,
+  type Op,
+  type SnippetValue,
+  shapeBounds,
+  shapeUnits,
+  valueNeeds,
+} from '@shojiku/designer-core';
+import { mostItems } from './engineBounds';
+import { supports } from './engineSupport';
+import { lengthEntry, numberEntry } from './schema/entries';
 
 export type TrackAxis = 'columns' | 'rows';
 export type TrackKind = 'auto' | 'fr' | 'fixed';
@@ -32,10 +39,25 @@ export type TrackSpec =
   | { readonly form: 'count'; readonly count: number }
   | { readonly form: 'list'; readonly tracks: readonly Track[] };
 
-/** An ABSOLUTE fixed track's ceiling — the gap cap, so a hostile paste cannot
- * land an absurd length in the wire. A relative one (`%`, `em`, `rem`) resolves
- * against the grid and is passed through as typed. */
-export const MAX_TRACK_PT = MAX_GAP_PT;
+/** The most tracks the engine lays out on `axis`, written as a list or as a count.
+ * The displayed count is clamped to it, and a switch to a grid never asks for
+ * more. */
+export function mostTracks(axis: TrackAxis, form: TrackSpec['form']): number {
+  return form === 'list'
+    ? mostItems('OptBox', axis)
+    : (keyBounds('OptBox', axis).maximum ?? Number.POSITIVE_INFINITY);
+}
+
+/** Whether the engine reads `fr` and `auto` tracks. */
+export interface TrackSupport {
+  readonly fr: boolean;
+  readonly auto: boolean;
+}
+
+export function trackSupport(capabilities: readonly string[] | undefined): TrackSupport {
+  const takes = (kind: TrackKind) => supports(capabilities, valueNeeds('GridTrack', kind));
+  return { fr: takes('fr'), auto: takes('auto') };
+}
 
 /** The default a kind change writes (Gate A): a share of 1, a 100pt track. */
 const KIND_DEFAULTS: Readonly<Record<TrackKind, string | number>> = {
@@ -63,15 +85,15 @@ function readTrack(entry: unknown): Track {
 
 /** The axis value as the editor shows it, or `null` when it is neither a count
  * nor a non-empty list (a hostile value gets no editor). Clamped to the cap. */
-export function readTracks(value: unknown): TrackSpec | null {
+export function readTracks(value: unknown, axis: TrackAxis): TrackSpec | null {
   if (value === undefined) {
     return { form: 'unset' };
   }
   if (typeof value === 'number' && Number.isFinite(value) && value >= 1) {
-    return { form: 'count', count: Math.min(MAX_GRID_TRACKS, Math.floor(value)) };
+    return { form: 'count', count: Math.min(mostTracks(axis, 'count'), Math.floor(value)) };
   }
   if (Array.isArray(value) && value.length > 0) {
-    return { form: 'list', tracks: value.slice(0, MAX_GRID_TRACKS).map(readTrack) };
+    return { form: 'list', tracks: value.slice(0, mostTracks(axis, 'list')).map(readTrack) };
   }
   return null;
 }
@@ -85,11 +107,16 @@ export function trackCount(spec: TrackSpec): number {
   return spec.form === 'list' ? spec.tracks.length : 1;
 }
 
-/** The column and row counts a grid of `cells` cells shows. A grid always has
- * columns: a value the editor cannot read (`null`) counts as one column. The rows
- * are the ones the cells fill. */
+/** How many columns a grid has. It always has some: a value the editor cannot
+ * read (`null`) counts as one. */
+export function columnCount(spec: TrackSpec | null): number {
+  return spec === null ? 1 : trackCount(spec);
+}
+
+/** The column and row counts a grid of `cells` cells shows. The rows are the ones
+ * the cells fill. */
 export function shownCounts(columnSpec: TrackSpec | null, cells: number) {
-  const columns = columnSpec === null ? 1 : trackCount(columnSpec);
+  const columns = columnCount(columnSpec);
   return { columns, rows: Math.max(1, Math.ceil(cells / columns)) };
 }
 
@@ -101,7 +128,7 @@ const seqPath = (path: string, axis: TrackAxis) => `${path}.box.${axis}`;
  * count) or `n` content-sized rows; or, for rows, no key at all. */
 export function trackFormOp(path: string, axis: TrackAxis, to: TrackSpec['form'], n: number): Op {
   const keys = axisKeys(axis);
-  const count = Math.min(MAX_GRID_TRACKS, Math.max(1, Math.floor(n)));
+  const count = Math.min(mostTracks(axis, to), Math.max(1, Math.floor(n)));
   if (to === 'unset') {
     return { op: 'removeKey', path, keys };
   }
@@ -125,29 +152,16 @@ export function trackKindOps(path: string, axis: TrackAxis, index: number, kind:
   return replaceEntry(path, axis, index, KIND_DEFAULTS[kind]);
 }
 
-/** The wire entry a typed value becomes, or `null` when refused: an `fr`
- * weight finite in [0, MAX_FLEX_GROW]; a fixed length that is a non-negative
- * absolute length ≤ MAX_TRACK_PT or a non-negative relative one (`%`, `em`,
- * `rem`). */
+/** The wire entry a typed value becomes, or `null` when refused: an `fr` weight, or a
+ * fixed length, inside the range the engine takes. The upper end is a length's: a
+ * weight has none. */
 export function trackEntry(kind: TrackKind, raw: string): string | number | null {
-  const text = raw.trim();
-  if (kind === 'fr') {
-    const weight = Number(text);
-    return text !== '' && Number.isFinite(weight) && weight >= 0 && weight <= MAX_FLEX_GROW
-      ? `${weight}fr`
-      : null;
+  const bounds = shapeBounds('GridTrack');
+  if (kind === 'fixed') {
+    return lengthEntry(raw, bounds, shapeUnits('GridTrack')) ?? null;
   }
-  if (kind === 'auto' || text.startsWith('-')) {
-    return null;
-  }
-  const length = readLength(text);
-  if (length === null) {
-    return isRelativeLength(text) ? text : null;
-  }
-  if (length.pt > MAX_TRACK_PT) {
-    return null;
-  }
-  return length.unit === null ? length.pt : text;
+  const weight = numberEntry(raw, { minimum: bounds.minimum }) ?? null;
+  return kind === 'auto' || weight === null ? null : `${weight}fr`;
 }
 
 /** Commit a typed value to entry `index`; `null` when refused. */

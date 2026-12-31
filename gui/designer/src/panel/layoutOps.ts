@@ -4,8 +4,8 @@
 // pair — it depends on the read half (`layoutModel.ts`), never the reverse.
 //
 // The three value-PARSING builders (`gapOp`/`gapStepOp`/`ratioOp`) refuse (null)
-// rather than authoring what the engine would warn on or discard, and cap the
-// magnitudes a hostile paste could land in the wire. The other four cannot be
+// rather than authoring what the engine would warn on or discard, by the ranges its
+// key catalog states. The other four cannot be
 // refused: three take a typed enum, and the append is always valid.
 //
 // The engine wire (docs/engine/{flex,grid}.md): layout-mode keys live on the
@@ -14,18 +14,16 @@
 // edits that touch MORE than one key at once — the row/stack/grid switch and the
 // split-by-ratio toggle — are batches, in `layoutModeOps.ts`.
 
-import type { Op, ReadFn } from '@shojiku/designer-core';
+import { keyBounds, type Op, type ReadFn } from '@shojiku/designer-core';
 import { readLength, stepLength } from '../canvas/lengths';
 import { itemsOf } from '../tree/itemsPath';
 import { readRecord } from '../wire/record';
+import type { BoxTarget } from './boxTarget';
 import { shapeDefault } from './engineDefaults';
-import { lengthOp } from './model';
-
-/** Ingress caps: never author a value the engine would warn on or discard
- * (`invalid_flex_grow`, negative gaps read as 0) — and cap magnitudes so a
- * hostile paste cannot land an absurd weight/gap in the wire. */
-export const MAX_FLEX_GROW = 1000;
-export const MAX_GAP_PT = 10000;
+import { keyLengthOp } from './model';
+import { boundedStart } from './schema/boundedStep';
+import { numberEntry } from './schema/entries';
+import { keyEditOp } from './schema/keyEdit';
 
 /** A row ↔ stack switch's edit (the arrangement segment reaches it through
  * `modeSwitchOps`) — the same key the insert scaffold authors. */
@@ -45,24 +43,19 @@ export function justifyContentOp(path: string, value: string): Op {
  * (the specific key wins over `gap` in the engine). */
 export type GapKey = 'gap' | 'columnGap' | 'rowGap';
 
-/** Gap commit: empty clears the key; a readable absolute length authors in
- * its typed form; a negative clamps to 0 (the engine reads negatives as 0 —
- * never author what it would discard); unreadable (relative units, garbage,
- * non-finite) or over-cap input dispatches nothing (`null`). One rule for all
- * three keys. */
+/** Gap commit: empty clears the key; a readable absolute length in the range of the
+ * key authors in its typed form; a negative becomes the lower end, 0 (the engine
+ * reads negatives as 0 — never author what it would discard); unreadable (relative
+ * units, garbage, non-finite) or past the range dispatches nothing (`null`). One rule
+ * for all three keys. */
 export function gapOp(path: string, raw: string, key: GapKey = 'gap'): Op | null {
-  const keys = ['box', key];
-  if (raw.trim() === '') {
-    return { op: 'removeKey', path, keys };
-  }
   const length = readLength(raw);
-  if (length === null || length.pt > MAX_GAP_PT) {
+  if (raw.trim() !== '' && length === null) {
     return null;
   }
-  if (length.pt < 0) {
-    return { op: 'setScalar', path, keys, value: 0 };
-  }
-  return lengthOp(path, keys, raw);
+  const { minimum = Number.NEGATIVE_INFINITY } = keyBounds('OptBox', key);
+  const entry = length !== null && length.pt < minimum ? String(minimum) : raw;
+  return keyLengthOp(path, ['box'], { shape: 'OptBox', key }, entry);
 }
 
 /** What one ▲▼ click adds to a gap or takes from it. */
@@ -78,31 +71,17 @@ export function gapStepOp(
   step: number,
   key: GapKey = 'gap',
 ): Op | null {
-  const next = stepLength(
-    current.trim() === '' ? shapeDefault('OptBox', 'gap') : current,
-    dir,
-    step,
-  );
-  if (next === null) {
-    return null;
-  }
-  return gapOp(path, String(next), key);
+  const start = current.trim() === '' ? shapeDefault('OptBox', 'gap') : current;
+  const next = stepLength(boundedStart(start, keyBounds('OptBox', key)), dir, step);
+  return next === null ? null : gapOp(path, String(next), key);
 }
 
-/** A ratio (grow weight) commit: empty clears the key; a finite number in
- * `[0, MAX_FLEX_GROW]` authors it; negative / non-finite / over-cap input
- * dispatches nothing — the engine warns `invalid_flex_grow` on what it would
- * degrade, so it is never authored. */
-export function ratioOp(childPath: string, raw: string): Op | null {
-  const keys = ['box', 'flexGrow'];
-  if (raw.trim() === '') {
-    return { op: 'removeKey', path: childPath, keys };
-  }
-  const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0 || value > MAX_FLEX_GROW) {
-    return null;
-  }
-  return { op: 'setScalar', path: childPath, keys, value };
+/** A ratio (grow weight) commit: empty clears the key; a number the engine takes
+ * authors it; any other input dispatches nothing — the engine warns
+ * `invalid_flex_grow` on what it would degrade, so it is never authored. */
+export function ratioOp(box: BoxTarget, raw: string): Op | null {
+  const value = numberEntry(raw, keyBounds('OptBox', 'flexGrow'));
+  return value === null ? null : keyEditOp(box, { keys: ['flexGrow'], value });
 }
 
 /** The add-slot edit: ONE `insertItem` appending a placeholder text child

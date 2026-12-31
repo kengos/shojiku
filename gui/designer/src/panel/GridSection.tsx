@@ -8,8 +8,8 @@ import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { GridGapFields } from './GridGapFields';
 import { GridSteppers } from './GridSteppers';
-import { GridTrackEditor, type TrackSupport } from './GridTrackEditor';
-import { readTracks, shownCounts } from './gridTracks';
+import { GridTrackEditor } from './GridTrackEditor';
+import { readTracks, shownCounts, type TrackSupport } from './gridTracks';
 import type { ContainerLayout } from './layoutModel';
 
 export function GridSection({
@@ -24,13 +24,13 @@ export function GridSection({
   readonly support: TrackSupport;
 }) {
   const { box } = layout;
-  const columnSpec = readTracks(box.columns);
+  const columnSpec = readTracks(box.columns, 'columns');
   const { t } = useI18n();
   const cellSlots = layout.children.filter((child) => child.flexItem);
   const spanning = cellSlots.some((child) => child.spanning);
   // An unreadable value gets no column controls at all.
   const { columns, rows } = shownCounts(columnSpec, cellSlots.length);
-  const rowSpec = readTracks(box.rows);
+  const rowSpec = readTracks(box.rows, 'rows');
   return (
     <>
       {columnSpec !== null ? (

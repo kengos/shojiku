@@ -17,6 +17,7 @@ import { isRelativeLength } from '../canvas/lengths';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { formatList } from '../i18n/format';
+import type { BoxTarget } from './boxTarget';
 import {
   EDGE_SIDES,
   type EdgeKey,
@@ -34,21 +35,22 @@ import { StepperField } from './StepperField';
 
 export interface EdgeFieldsProps {
   readonly controller: EditorController;
-  readonly path: string;
+  /** The box of the item or the frame. */
+  readonly box: BoxTarget;
   readonly edgeKey: EdgeKey;
   readonly rules: EdgeRules;
 }
 
-export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps) {
+export function EdgeFields({ controller, box, edgeKey, rules }: EdgeFieldsProps) {
   const { t, locale } = useI18n();
-  const view = readEdge(controller.read(path), edgeKey);
+  const view = readEdge(controller.read(box.path), edgeKey);
   const dispatch = (ops: Op[] | null): void => {
     if (ops !== null) {
       controller.applyAll(ops);
     }
   };
   const commitSide = (side: EdgeSide, entry: string) =>
-    dispatch(edgeSideOps(path, edgeKey, view, side, entry, rules));
+    dispatch(edgeSideOps(box, edgeKey, view, side, entry, rules));
   const side = (s: EdgeSide) => {
     const value = view.sides[s];
     const sideLabel = t('panel.edge.side', {
@@ -82,14 +84,12 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
         canStep={edgeSteppable(value)}
         stepHint={isRelativeLength(value) ? t('stepper.relativeUnit') : undefined}
         onCommit={(entry) => commitSide(s, entry)}
-        onStep={(dir) => dispatch(edgeSideStepOps(path, edgeKey, view, s, dir, rules))}
+        onStep={(dir) => dispatch(edgeSideStepOps(box, edgeKey, view, s, dir, rules))}
       />
     );
   };
-  // Sides carrying an `auto` this placement ignores — named in the note, since
-  // one of them may be a side the editor does not even show (a flow-body
-  // table's top or bottom).
-  const stranded = EDGE_SIDES.filter((s) => view.sides[s] === 'auto' && !rules.auto.has(s));
+  // Sides carrying an `auto` this placement ignores — named in the note.
+  const stranded = rules.sides.filter((s) => view.sides[s] === 'auto' && !rules.auto.has(s));
   const allSides = rules.sides.length === EDGE_SIDES.length;
   return (
     <div>
@@ -101,8 +101,8 @@ export function EdgeFields({ controller, path, edgeKey, rules }: EdgeFieldsProps
           unit="pt"
           canStep={uniformSteppable(view)}
           inputMode="decimal"
-          onCommit={(entry) => dispatch(edgeUniformOps(path, edgeKey, view, entry, rules))}
-          onStep={(dir) => dispatch(edgeUniformStepOps(path, edgeKey, view, dir, rules))}
+          onCommit={(entry) => dispatch(edgeUniformOps(box, edgeKey, view, entry))}
+          onStep={(dir) => dispatch(edgeUniformStepOps(box, edgeKey, view, dir))}
         />
       ) : null}
       <div className="grid grid-cols-2 gap-2">{rules.sides.map(side)}</div>

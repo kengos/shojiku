@@ -10,6 +10,7 @@ import { useI18n } from '../i18n/context';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Segmented } from '../ui/Segmented';
 import { boxAxisOp, boxAxisStepOp, boxAxisSteppable, shownBoxAxis } from './boxOps';
+import type { BoxTarget } from './boxTarget';
 import type { BoxAxis } from './itemView';
 import { applyPanelOp } from './model';
 import type { ResolvedPlacement } from './placementGeometry';
@@ -28,7 +29,7 @@ export function BoxAxisField({
   seed,
   step,
   axis,
-  path,
+  box,
   controller,
   emptyHint,
   complete,
@@ -38,7 +39,7 @@ export function BoxAxisField({
   readonly seed: number | null | undefined;
   readonly step: number;
   readonly axis: BoxAxis;
-  readonly path: string;
+  readonly box: BoxTarget;
   readonly controller: EditorController;
   /** What an EMPTY width/height means here, shown as the placeholder (a frame
    * fills its slot, a card fits its content) — omitted, it stays blank. */
@@ -82,8 +83,8 @@ export function BoxAxisField({
       // so they stay placeholder-less) — state it instead of a blank box.
       placeholder={value === '' && (axis === 'x' || axis === 'y') ? '0' : emptyHint}
       stepHint={relative ? t('stepper.relativeUnit') : undefined}
-      onCommit={(v) => dispatch(boxAxisOp(path, axis, v))}
-      onStep={(dir) => dispatch(boxAxisStepOp(path, axis, value, dir, step))}
+      onCommit={(v) => dispatch(boxAxisOp(box, axis, v))}
+      onStep={(dir) => dispatch(boxAxisStepOp(box, axis, value, dir, step))}
     />
   );
 }

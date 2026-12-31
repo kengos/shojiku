@@ -62,9 +62,15 @@ function drawSection(controller: EditorController, capabilities?: readonly strin
 
 /** Every capability the layout controls gate on, minus `without`. */
 function capsWithout(...without: string[]): string[] {
-  return ['box.grid', 'grid.fr', 'grid.auto', 'box.alignItems.baseline', 'box.flexBasis'].filter(
-    (key) => !without.includes(key),
-  );
+  return [
+    'box.flex',
+    'box.flexGrow',
+    'box.flexBasis',
+    'box.grid',
+    'grid.fr',
+    'grid.auto',
+    'box.alignItems.baseline',
+  ].filter((key) => !without.includes(key));
 }
 
 /** The ops of the n-th `applyAll` call. */
@@ -558,6 +564,11 @@ describe('LayoutSection arrangement switch', () => {
     expect(without.applyAll).not.toHaveBeenCalled();
   });
 
+  it('names the choices as a group', () => {
+    drawSection(rowController());
+    expect(screen.getByRole('group', { name: 'Arrangement' })).toBeTruthy();
+  });
+
   it('enables it when the engine lists the capability', () => {
     drawSection(rowController(), capsWithout());
     expect((screen.getByLabelText('Table grid') as HTMLInputElement).disabled).toBe(false);
@@ -895,7 +906,7 @@ describe('LayoutSection refusal snap-back', () => {
   // drives the real editor.
   const gap = () => screen.getByLabelText('Spacing') as HTMLInputElement;
 
-  for (const typed of ['abc', '50%', '2em', '999999pt']) {
+  for (const typed of ['abc', '50%', '2em', '1000001pt']) {
     it(`snaps the gap back and authors nothing for ${JSON.stringify(typed)}`, () => {
       const controller = rowController({ direction: 'row', gap: 8 });
       drawSection(controller);

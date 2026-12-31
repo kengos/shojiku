@@ -3,7 +3,8 @@
 
 import { Editor } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { type KeyTarget, keyRowList } from './keyRowList';
+import { keyRowList } from './keyRowList';
+import type { KeyTarget } from './keyTarget';
 
 const PAGE: KeyTarget = { surface: { kind: 'shape', shape: 'PageSpec' }, base: ['page'] };
 const BAND = { surface: { kind: 'shape', shape: 'Band' }, path: 'sections.header' } as const;

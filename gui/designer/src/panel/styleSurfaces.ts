@@ -12,7 +12,7 @@ import {
   itemTakesStyle,
   type StyleSurface,
 } from '@shojiku/designer-core';
-import { hasCapability } from './itemPanelProps';
+import { ITEM_BOX, takesBoxKey } from './boxTarget';
 import type { StyleSectionId } from './schema/styleSections';
 import type { Translate } from './styleLabels';
 
@@ -112,9 +112,10 @@ export function sectionHelp(t: Translate, id: StyleSectionId, type: string): str
  * has a `box`, and its padding moves something. A table directly in a flow body
  * takes the left and right sides only (`horizontalOnly` in `edgeRules.ts`). */
 export function paddingOffered(type: string, capabilities: readonly string[] | undefined): boolean {
+  const box = itemKeyFacts(type, 'box');
   return (
-    itemKeyFacts(type, 'box') !== undefined &&
+    box !== undefined &&
     !ignoresPadding({ kind: 'itemStyle', type }) &&
-    hasCapability(capabilities, 'box.padding')
+    takesBoxKey({ surface: ITEM_BOX, needs: box.needs }, 'padding', capabilities)
   );
 }

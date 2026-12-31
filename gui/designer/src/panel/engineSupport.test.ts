@@ -31,6 +31,7 @@ const ALL = [
   'style.opacity',
   'image.opacity',
   'box.padding',
+  'table.box',
   'text.spans',
   'char_grid.textAlign',
   'style.textOverflow.clip',
@@ -168,6 +169,7 @@ const ITEMS: readonly (Omit<Row, 'name' | 'ask'> & { readonly type: string })[] 
       'style.hangingPunctuation': ['hangingPunctuation'],
       'style.writingMode.surfaces': ['writingMode', 'textOrientation', 'textCombineUpright'],
       'box.padding': ['padding'],
+      'table.box': ['padding'],
     },
   },
   {

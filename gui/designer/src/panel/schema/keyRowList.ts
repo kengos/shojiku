@@ -3,44 +3,16 @@
 // what is said beside them (`keyWords.ts`). `KeyRows` draws them; a closed section
 // asks them whether each can show its value.
 
-import {
-  type CatalogSurface,
-  type ReadFn,
-  type StyleSurface,
-  surfaceFields,
-  surfaceShape,
-} from '@shojiku/designer-core';
+import { type ReadFn, surfaceFields, surfaceShape } from '@shojiku/designer-core';
 import { record } from '../../wire/record';
 import type { Translate } from '../styleLabels';
 import { COMPOSITES } from './composites';
 import { type FieldValues, partValues } from './fieldEdit';
 import { type OfferedField, offeredFields } from './fieldOffer';
 import { ownEditorKeys, sectionKeys } from './keyPlaces';
+import type { KeyTarget } from './keyTarget';
 import { emptyWord, helpOf } from './keyWords';
 import type { SchemaContext } from './widgetTypes';
-
-/** The object the rows edit: `base` are the keys from the node at `path` down to
- * it (`['row']` under a table), none for that node itself. An object of the
- * document itself (`['page']`) has no `path`, since no path names the root: its
- * keys start there, and an edit makes the maps on the way. */
-export type KeyTarget = {
-  readonly surface: Exclude<CatalogSurface, StyleSurface>;
-  /** The capabilities an engine must have to take the object there; each of its keys
-   * needs them too. */
-  readonly needs?: readonly string[];
-} & (
-  | {
-      readonly path: string;
-      readonly base: readonly string[];
-      /** The document does not parse without the object. */
-      readonly required?: boolean;
-    }
-  | {
-      readonly path?: undefined;
-      readonly base: readonly [string, ...string[]];
-      readonly required?: undefined;
-    }
-);
 
 /** Which rows of which object. */
 export interface KeyRowChoice {

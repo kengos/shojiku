@@ -6,26 +6,13 @@
 import type { ReadFn } from '@shojiku/designer-core';
 import { readContainerNode } from './containerNode';
 import { isFlexItem } from './flexParticipants';
-import { MAX_GRID_TRACKS } from './layoutModel';
+import { columnCount, readTracks } from './gridTracks';
 
 export function clampInt(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) {
     return min;
   }
   return Math.min(max, Math.max(min, Math.floor(value)));
-}
-
-/** The grid's column COUNT from the wire `columns` value: a finite count ≥1
- * (floored), a non-empty track list's length, or 1 (the engine default) when
- * unset/unresolvable — all clamped to the engine cap. */
-function columnCount(value: unknown): number {
-  if (typeof value === 'number' && Number.isFinite(value) && value >= 1) {
-    return Math.min(MAX_GRID_TRACKS, Math.floor(value));
-  }
-  if (Array.isArray(value) && value.length >= 1) {
-    return Math.min(MAX_GRID_TRACKS, value.length);
-  }
-  return 1;
 }
 
 export interface GridState {
@@ -58,7 +45,7 @@ export function gridState(read: ReadFn, path: string): GridState | null {
     }
   });
   return {
-    cols: columnCount(box.columns),
+    cols: columnCount(readTracks(box.columns, 'columns')),
     items,
     cells,
     columns: box.columns,

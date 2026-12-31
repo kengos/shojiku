@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keyUnits } from './units';
+import { keyUnits, shapeUnits } from './units';
 
 // Over the REAL committed catalog.
 const ABSOLUTE = ['pt', 'mm', 'cm', 'in'];
@@ -19,5 +19,16 @@ describe('keyUnits', () => {
     expect(keyUnits('GridSpec', 'columns')).toEqual([]);
     expect(keyUnits('GridSpec', 'nope')).toEqual([]);
     expect(keyUnits('Nope', 'cellSize')).toEqual([]);
+  });
+});
+
+describe('shapeUnits', () => {
+  it('gives the units of a shape that is one value', () => {
+    expect(shapeUnits('GridTrack')).toEqual([...ABSOLUTE, 'em', 'rem', '%']);
+  });
+
+  it('is empty for a shape with no unit, and for one the catalog lacks', () => {
+    expect(shapeUnits('GridSpec')).toEqual([]);
+    expect(shapeUnits('Nope')).toEqual([]);
   });
 });

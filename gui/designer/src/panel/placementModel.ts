@@ -19,6 +19,7 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { ownerPathOf } from '../tree/itemsPath';
 import { insideSubTemplate } from '../tree/subTemplate';
 import { readRecord, record } from '../wire/record';
+import { boxTargetAt, removeBoxKeyOp } from './boxTarget';
 import { BOXLESS_TYPES } from './itemView';
 
 /** How the selected item gets its position — the field/segment shape follows.
@@ -97,12 +98,8 @@ export function pinOps(path: string, x: number, y: number): Op[] {
  * back the batch). One undo step. */
 export function unpinOps(read: ReadFn, path: string): Op[] {
   const box = record(readRecord(read, path)?.box);
-  const ops: Op[] = [];
-  if (box?.x !== undefined) {
-    ops.push({ op: 'removeKey', path, keys: ['box', 'x'] });
-  }
-  if (box?.y !== undefined) {
-    ops.push({ op: 'removeKey', path, keys: ['box', 'y'] });
-  }
-  return ops;
+  const target = boxTargetAt(read, path);
+  return ['x', 'y']
+    .filter((key) => box?.[key] !== undefined)
+    .map((key) => removeBoxKeyOp(target, key));
 }

@@ -45,6 +45,7 @@ describe('containerLayoutFor', () => {
     expect(containerLayoutFor(container({ type: 'grid', columns: 1e300 }), PATH)).toMatchObject({
       columns: 64,
     });
+    expect(containerLayoutFor(container({ type: 'grid' }), PATH)).toMatchObject({ columns: null });
     expect(containerLayoutFor(container({ type: 'grid', columns: 'x' }), PATH)).toMatchObject({
       columns: null,
     });

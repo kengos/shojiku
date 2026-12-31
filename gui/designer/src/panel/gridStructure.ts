@@ -22,15 +22,7 @@ import type { Op, ReadFn } from '@shojiku/designer-core';
 import { itemsOf } from '../tree/itemsPath';
 import { relineOps, resizeLinesOps } from './gridLines';
 import { clampInt, gridState } from './gridState';
-import { trackListResizeOps } from './gridTracks';
-
-/** The engine's per-axis track cap (`MAX_GRID_TRACKS`) — columns clamp here. */
-export const MAX_GRID_COLS = 64;
-/** The stepper's row ceiling. Implicit auto rows have no engine cap, but a
- * huge row count would author a huge child list; bound it symmetrically. A
- * change whose batch would exceed `MAX_BATCH_OPS` is rejected whole by the op
- * layer (safe no-op) — the ±1 stepper path never approaches it. */
-export const MAX_GRID_ROWS = 64;
+import { mostTracks, trackListResizeOps } from './gridTracks';
 
 /** A grid col/row plan: the batch to apply, and whether it DROPS any
  * content-bearing cell (the panel confirms before a lossy shrink; an
@@ -51,9 +43,9 @@ export function typedTrackCount(raw: string): number | null {
   return text === '' || !Number.isFinite(count) ? null : Math.round(count);
 }
 
-/** The batch that changes the grid's column count to `newCols` (clamped
- * `[1, MAX_GRID_COLS]`), keeping the row count: across-then-down every row is
- * padded or trimmed; down-then-across whole columns are appended or dropped.
+/** The batch that changes the grid's column count to `newCols` (clamped to 1 and the
+ * most columns the engine lays out), keeping the row count: across-then-down every
+ * row is padded or trimmed; down-then-across whole columns are appended or dropped.
  * `box.columns` follows in its authored form. */
 export function gridColumnsPlan(
   read: ReadFn,
@@ -65,7 +57,11 @@ export function gridColumnsPlan(
   if (state === null) {
     return NO_CHANGE;
   }
-  const target = clampInt(newCols, 1, MAX_GRID_COLS);
+  const target = clampInt(
+    newCols,
+    1,
+    mostTracks('columns', Array.isArray(state.columns) ? 'list' : 'count'),
+  );
   if (target === state.cols) {
     return NO_CHANGE;
   }
@@ -81,11 +77,13 @@ export function gridColumnsPlan(
 }
 
 /** What a row-count change does to an authored `box.rows`: a COUNT follows the
- * new count (equal rows, as before); a LIST is trimmed when it is longer (rows
- * past a list are implicit, so a shorter one needs nothing); absent stays absent. */
+ * new count (equal rows, as before), up to the most it can be; a LIST is trimmed
+ * when it is longer (rows past a list are implicit, so a shorter one needs
+ * nothing); absent stays absent. */
 function rowsKeyOps(path: string, rows: unknown, target: number): Op[] {
   if (typeof rows === 'number') {
-    return [{ op: 'setScalar', path, keys: ['box', 'rows'], value: target }];
+    const value = Math.min(target, mostTracks('rows', 'count'));
+    return [{ op: 'setScalar', path, keys: ['box', 'rows'], value }];
   }
   if (Array.isArray(rows) && rows.length > target) {
     return trackListResizeOps(path, 'rows', rows, target);
@@ -93,12 +91,12 @@ function rowsKeyOps(path: string, rows: unknown, target: number): Op[] {
   return [];
 }
 
-/** The batch that changes the grid's ROW count to `newRows` (clamped
- * `[1, MAX_GRID_ROWS]`), keeping the column count: across-then-down whole rows
- * are appended or dropped (a ragged last row fills up on the way);
- * down-then-across every column is padded or trimmed. An authored `box.rows`
- * follows (`rowsKeyOps`): the engine keeps every listed row, so a longer list
- * would leave empty rows behind. */
+/** The batch that changes the grid's ROW count to `newRows` (clamped to 1 and the
+ * most a row count can be, or the rows there are where they are more), keeping the
+ * column count: across-then-down whole rows are appended or dropped (a ragged last
+ * row fills up on the way); down-then-across every column is padded or trimmed. An
+ * authored `box.rows` follows (`rowsKeyOps`): the engine keeps every listed row, so
+ * a longer list would leave empty rows behind. */
 export function gridRowsPlan(
   read: ReadFn,
   path: string,
@@ -110,7 +108,11 @@ export function gridRowsPlan(
     return NO_CHANGE;
   }
   const rows = Math.ceil(state.cells.length / state.cols);
-  const target = clampInt(newRows, 1, MAX_GRID_ROWS);
+  // Rows no key states have no cap in the engine, but a huge count would author a huge
+  // child list, so none are added past what a count can be. The rows a document has past
+  // that stay: a higher count takes none away. A batch over `MAX_BATCH_OPS` is rejected
+  // whole by the op layer.
+  const target = clampInt(newRows, 1, Math.max(rows, mostTracks('rows', 'count')));
   if (target === rows) {
     return NO_CHANGE;
   }

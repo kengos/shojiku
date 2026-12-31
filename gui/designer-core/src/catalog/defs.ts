@@ -112,7 +112,8 @@ interface Defs {
 }
 
 /** The catalog's shapes. Read inside each function rather than at module
- * scope, so a bundle that calls none of the reads drops the JSON entirely. */
+ * scope, so a bundle that calls none of the reads drops the JSON entirely. The ops
+ * read it (`removeKey`), so one that applies them has it. */
 export function defs(): Defs {
   return (document as unknown as { readonly $defs: Defs }).$defs;
 }

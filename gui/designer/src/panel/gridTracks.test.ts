@@ -1,7 +1,7 @@
 import { Editor } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import {
-  MAX_TRACK_PT,
   readTracks,
   trackCount,
   trackEntry,
@@ -16,15 +16,18 @@ const SEQ = `${PATH}.box.columns`;
 
 describe('readTracks', () => {
   it('reads absent, a count and a list', () => {
-    expect(readTracks(undefined)).toEqual({ form: 'unset' });
-    expect(readTracks(3)).toEqual({ form: 'count', count: 3 });
-    expect(readTracks(2.7)).toEqual({ form: 'count', count: 2 });
-    expect(readTracks(500)).toEqual({ form: 'count', count: 64 });
+    expect(readTracks(undefined, 'columns')).toEqual({ form: 'unset' });
+    expect(readTracks(3, 'columns')).toEqual({ form: 'count', count: 3 });
+    expect(readTracks(2.7, 'columns')).toEqual({ form: 'count', count: 2 });
+    expect(readTracks(500, 'columns')).toEqual({ form: 'count', count: 64 });
   });
 
   it('classifies every list entry, keeping unknown text verbatim as a fixed width', () => {
     expect(
-      readTracks([90, '30mm', '25%', 'auto', ' auto ', '2fr', '1.5 fr', 'garbage', { x: 1 }, null]),
+      readTracks(
+        [90, '30mm', '25%', 'auto', ' auto ', '2fr', '1.5 fr', 'garbage', { x: 1 }, null],
+        'columns',
+      ),
     ).toEqual({
       form: 'list',
       tracks: [
@@ -43,16 +46,19 @@ describe('readTracks', () => {
   });
 
   it('caps a long list at the engine track limit', () => {
-    const spec = readTracks(Array.from({ length: 70 }, () => 'auto'));
+    const spec = readTracks(
+      Array.from({ length: 70 }, () => 'auto'),
+      'rows',
+    );
     expect(spec?.form === 'list' ? spec.tracks.length : 0).toBe(64);
   });
 
   it('gives no editor to an unreadable value', () => {
-    expect(readTracks(0)).toBeNull();
-    expect(readTracks(Number.NaN)).toBeNull();
-    expect(readTracks([])).toBeNull();
-    expect(readTracks('x')).toBeNull();
-    expect(readTracks({})).toBeNull();
+    expect(readTracks(0, 'columns')).toBeNull();
+    expect(readTracks(Number.NaN, 'columns')).toBeNull();
+    expect(readTracks([], 'columns')).toBeNull();
+    expect(readTracks('x', 'columns')).toBeNull();
+    expect(readTracks({}, 'columns')).toBeNull();
   });
 
   it('counts the tracks of each form', () => {
@@ -91,11 +97,12 @@ describe('trackFormOp', () => {
 });
 
 describe('trackEntry (the typed value → a wire entry, or refused)', () => {
-  it('reads an fr share as a finite weight in [0, 1000]', () => {
+  it('reads an fr share as a finite weight of 0 or more', () => {
     expect(trackEntry('fr', '2')).toBe('2fr');
     expect(trackEntry('fr', ' 0.5 ')).toBe('0.5fr');
     expect(trackEntry('fr', '0')).toBe('0fr');
-    for (const bad of ['', '-1', 'x', 'Infinity', '1001']) {
+    expect(trackEntry('fr', '1000001')).toBe('1000001fr');
+    for (const bad of ['', '-1', 'x', 'Infinity']) {
       expect(trackEntry('fr', bad)).toBeNull();
     }
   });
@@ -105,8 +112,8 @@ describe('trackEntry (the typed value → a wire entry, or refused)', () => {
     expect(trackEntry('fixed', '30mm')).toBe('30mm');
     expect(trackEntry('fixed', '25%')).toBe('25%');
     expect(trackEntry('fixed', '2em')).toBe('2em');
-    expect(trackEntry('fixed', String(MAX_TRACK_PT))).toBe(MAX_TRACK_PT);
-    for (const bad of ['', '-5', '-5%', 'wide', String(MAX_TRACK_PT + 1), '1fr']) {
+    expect(trackEntry('fixed', '1000000')).toBe(1_000_000);
+    for (const bad of ['', '-5', '-5%', 'wide', '1000001', '1fr']) {
       expect(trackEntry('fixed', bad)).toBeNull();
     }
   });
@@ -173,5 +180,14 @@ describe('trackListResizeOps', () => {
       { op: 'removeItem', path: `${PATH}.box.rows`, index: 1 },
     ]);
     expect(trackListResizeOps(PATH, 'rows', [1], 1)).toEqual([]);
+  });
+});
+
+describe('a count of tracks', () => {
+  afterEach(restoreCatalog);
+
+  it('is shown as it is where the catalog states no most', () => {
+    releaseCatalog(['TrackSpec', 'oneOf', '0'], 'maximum', undefined);
+    expect(readTracks(500, 'columns')).toEqual({ form: 'count', count: 500 });
   });
 });

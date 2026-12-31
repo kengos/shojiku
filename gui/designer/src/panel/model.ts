@@ -13,7 +13,7 @@ import { plainNumeral, readLength, stepLength } from '../canvas/lengths';
 import { readRecord, record } from '../wire/record';
 import { boundedStart } from './schema/boundedStep';
 import { inBounds, lengthEntry } from './schema/entries';
-import { fieldEditOp } from './schema/fieldEdit';
+import { keyEditOp } from './schema/keyEdit';
 
 /** A number-or-unit-string value: a bare number is authored as a number (so the
  * round-trip form is preserved), anything else (`"50%"`, `"8mm"`) as a string. */
@@ -51,7 +51,7 @@ export function keyLengthOp(
   raw: string,
 ): Op | null {
   const value = lengthEntry(raw, keyBounds(shape, key), keyUnits(shape, key));
-  return value === null ? null : fieldEditOp(path, base, { keys: [key], value });
+  return value === null ? null : keyEditOp({ path, base }, { keys: [key], value });
 }
 
 /** A strict-number field edit (e.g. lineHeight): empty clears; a non-finite
@@ -130,6 +130,17 @@ export function stepNumeral(current: string, by: number): string | null {
 export function applyPanelOp(controller: { apply(op: Op): unknown }, op: Op | null): void {
   if (op !== null) {
     controller.apply(op);
+  }
+}
+
+/** Applies a multi-key edit as ONE batch (one undo step); a refused (`null`) or
+ * empty batch authors nothing. */
+export function applyPanelBatch(
+  controller: { applyAll(ops: readonly Op[]): unknown },
+  ops: readonly Op[] | null,
+): void {
+  if (ops !== null && ops.length > 0) {
+    controller.applyAll(ops);
   }
 }
 

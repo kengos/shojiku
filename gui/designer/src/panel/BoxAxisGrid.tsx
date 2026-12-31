@@ -17,13 +17,14 @@
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { BoxAxisDisplay, BoxAxisField } from './boxFields';
+import type { BoxTarget } from './boxTarget';
 import { BOX_AXES, type BoxAxis, type ItemView } from './itemView';
 import type { ResolvedPlacement } from './placementGeometry';
 import type { Placement } from './placementModel';
 
 export interface BoxAxisGridProps {
   readonly view: ItemView;
-  readonly path: string;
+  readonly box: BoxTarget;
   readonly controller: EditorController;
   readonly step: number;
   readonly placement: Placement;
@@ -37,7 +38,7 @@ export interface BoxAxisGridProps {
 
 export function BoxAxisGrid({
   view,
-  path,
+  box,
   controller,
   step,
   placement,
@@ -54,7 +55,7 @@ export function BoxAxisGrid({
       seed={seed}
       step={step}
       axis={axis}
-      path={path}
+      box={box}
       controller={controller}
     />
   );

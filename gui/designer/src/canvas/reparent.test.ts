@@ -79,6 +79,22 @@ describe('reparentOps — into an ORDER-placed owner', () => {
       { op: 'removeKey', path: 'sections.body.items[0]', keys: ['box', 'y'] },
     ]);
   });
+
+  it('leaves the box of a rectangle, which the engine refuses without one', () => {
+    const read = readOf({
+      ...DOC,
+      'sections.body.items[0]': { type: 'rect', box: { x: 9 } },
+    });
+    const ops = reparentOps(
+      read,
+      'sections.body.items[0]',
+      target('sections.body.items[2]', 0),
+      null,
+    );
+    expect(ops?.filter((op) => op.op === 'removeKey')).toEqual([
+      { op: 'removeKey', path: 'sections.body.items[0]', keys: ['box', 'x'] },
+    ]);
+  });
 });
 
 describe('reparentOps — into a COORDINATE-placed owner', () => {

@@ -76,6 +76,16 @@ describe('fixFor — layout_key_on_leaf', () => {
     expect(text).toContain('text: hi');
     expect(undone).toBe(T);
   });
+  it('leaves the empty box a rectangle needs, and takes that of a text', () => {
+    const item = (text: string) => `sections:\n  body:\n    items:\n      - ${text}\n`;
+    const rect = item('{ type: rect, box: { gap: 4, alignItems: center } }');
+    const fixed = apply(rect, D);
+    expect(fixed.text).toBe(item('{ type: rect, box: {} }'));
+    expect(fixed.undone).toBe(rect);
+    expect(apply(item('{ type: text, text: hi, box: { gap: 4 } }'), D).text).toBe(
+      item('{ type: text, text: hi }'),
+    );
+  });
   it('is null when the box carries no layout keys', () => {
     const ed = Editor.create(
       'sections:\n  body:\n    items:\n      - type: text\n        text: hi\n        box:\n          w: 10\n',
@@ -97,13 +107,16 @@ describe('fixFor — grid_key_ignored (three box locations)', () => {
     const T =
       'sections:\n  body:\n    items:\n      - type: repeat\n        cell:\n          box:\n            columns: 2\n';
     const { text } = apply(T, D);
-    expect(text).not.toContain('columns:');
+    // The box goes; the cell stays, which the engine refuses a repeat without.
+    expect(text).toBe('sections:\n  body:\n    items:\n      - type: repeat\n        cell: {}\n');
   });
   it('repeat_flow: drops grid keys under item.box', () => {
     const T =
       'sections:\n  body:\n    items:\n      - type: repeat_flow\n        item:\n          box:\n            rowGap: 3\n';
     const { text } = apply(T, D);
-    expect(text).not.toContain('rowGap:');
+    expect(text).toBe(
+      'sections:\n  body:\n    items:\n      - type: repeat_flow\n        item: {}\n',
+    );
   });
   it('is null when no box location carries grid keys', () => {
     const ed = Editor.create(

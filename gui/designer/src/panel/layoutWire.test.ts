@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { FLEX_ITEM_TYPES, UNMEASURED_TYPES } from './flexParticipants';
-import { MAX_GRID_TRACKS } from './layoutModel';
+import { mostTracks } from './gridTracks';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 
@@ -47,6 +47,6 @@ describe('the layout wire the panel mirrors', () => {
       read('core/src/geometry/grid.rs'),
     );
     expect(match, 'MAX_GRID_TRACKS moved in grid.rs').not.toBeNull();
-    expect(Number(match?.[1])).toBe(MAX_GRID_TRACKS);
+    expect(Number(match?.[1])).toBe(mostTracks('columns', 'count'));
   });
 });
