@@ -337,8 +337,8 @@ definitions
   repeat grid's gap may be. A text that names such a limit shows the same
   number. An entry outside the range, or one that is no value for the key, is not
   written, and the field shows the document's value again; only a negative gap
-  that an editor made by hand takes (between the cells of a repeat grid, the
-  items of a flowing body or the children of a container) is written, as 0. The placeholders of corner radius, of a
+  that an editor made by hand takes (between the cells of a repeat grid or the
+  children of a container) is written, as 0. The placeholders of corner radius, of a
   box's `x` and `y`, and of a stack's height shares are written by hand,
   because the catalog states no value for them. How far one press of a step
   button moves a number stays in the Designer: it is a matter of editing
@@ -368,21 +368,24 @@ definitions
   while the text is vertical or the item sets it, and a value that does nothing on
   the item is offered only while the document has it. The other types still have controls made by
   hand, and what those have no control for they do not show.
-  An item's own keys, and those of a table's `row` and `header`, each have one
-  place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
+  An item's own keys, and those of a table's `row` and `header`, of a header or
+  footer band, of the body and of the `page`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
   (an image's fit, a QR code's error correction, a page number's pattern, a table's
   cell padding, what it does at the end of a page and with blanks, and the switch
   that hides its header row, where a repeat grid starts and its cut marks, the
   space between cards, the writing direction, ruby notation, ruby size and
-  line-break rules of manuscript paper, and the ruby size of a text), or, for
-  every other key, a row in "More settings". A key the engine adds to any item type
+  line-break rules of manuscript paper, the ruby size of a text, the pages a band
+  is on and its height, the space between the items of a flowing body, and the
+  orientation of the page), or, for
+  every other key, a row in "More settings". A key the engine adds to any of them
   is so shown and can be removed without a change to the Designer. An editor made
   for a key is still left out, with the key, on an engine without its capability
   (`link`, `ruby`, `mark`, `anchor`, a list's `bindings`).
   The keys a hand-made surface has no control for are drawn from the catalog
   too, in a closed 「その他の設定」 / "More settings" disclosure under the surface's own
   rows (the named-style form, `defaults.style`, the content tab of an item,
-  above the name of an item without that tab, and the row settings of a table;
+  above the name of an item without that tab, the row settings of a table, and the
+  end of the form of a band, of the body and of the page setup;
   it is left out while it has no row), under the section names the decoration
   tab uses, a key in no section last, one row per key: the label left, the
   control right, and only the data-key and format pickers, a font, an image's fit, the
@@ -395,16 +398,16 @@ definitions
   the section's heading after the last row.
   An unset row shows what the surface can say: nothing on a named style, which is a
   fragment, but for the 0 of a corner radius; the engine's initial value on the
-  document defaults and for an item's own keys and those of a table's `row` and
-  `header`; and, for a surface that edits an item's `style`,
+  document defaults and for the keys of an item and of the other objects above; and, for a surface that edits an item's `style`,
   the value the item renders with, over a line that names the style, the
   container or the document defaults it comes from.
   A value of the engine has no such line, since nothing in the document made it.
   The ▲▼ of a length or a number start at the value the row shows, else at the
   engine's initial value, else at 0; those of a ruby size, which follows the size of
-  the text or of the cell while it is unset, wait for a value. A number the catalog marks as points shows
+  the text or of the cell while it is unset, and of the height of a band, which
+  then has none, wait for a value. A number the catalog marks as points shows
   `pt` as a length does, without the hint that offers another unit, since it
-  takes none. A choice the engine does not support is left
+  takes none. A choice the engine does not support, a paper size included, is left
   out, unless the file already has it. A key without a label shows its own name,
   and a choice without a word its spelling, so a key the engine adds works before
   it is worded; the gallery page lists what is still to be worded. No test fails
@@ -510,10 +513,12 @@ undo/redo (buttons + ⌘/Ctrl+Z) and **validate-before-save, fail-closed**
 (a fresh engine `validate` at save time — errors block, warnings pass, a
 throw/reject blocks). The **page-setup surface** (in the fullscreen
 document-settings view) edits the top-level `page:` map — a size select
-leading with the locale registry's region-preferred order, then the full
-engine-named list, then a custom `{ w, h }` composed from NUMBER inputs +
-a UNIT select (the GUI composes the wire length string and parses none),
-an orientation select, and — for a known named size — its oriented
+leading with the locale registry's region-preferred order, then the other
+named sizes the connected engine has, then a custom `{ w, h }` composed from
+NUMBER inputs + a UNIT select (the GUI composes the wire length string,
+parses none, and writes no side outside the range the key catalog states),
+the orientation as a row of the key catalog (on a custom size only while it
+is set, to be removed), and — for a known named size — its oriented
 dimensions as a line of text. It draws no page outline: the page is pictured
 only by the engine-rendered preview column beside the form, on a window wide
 enough to show it (a blank outline next to that preview read as a broken

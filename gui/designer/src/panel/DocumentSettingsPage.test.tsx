@@ -96,6 +96,19 @@ describe('DocumentSettingsPage', () => {
     expect(screen.queryByLabelText('Line height')).toBeNull();
   });
 
+  it('offers the paper sizes the engine has, and keeps the one of the document', () => {
+    const sizes = () =>
+      Array.from(screen.getByLabelText<HTMLSelectElement>('Size').options, ({ value }) => value);
+    const all = render(<Harness capabilities={['page.size.presets']} />);
+    expect(sizes()).toHaveLength(9);
+    all.unmount();
+    render(<Harness source={`page: { size: B5 }\n${BASE}`} capabilities={[]} />);
+    expect(sizes()).toEqual(['B5', 'A4', 'Letter', 'custom']);
+    expect(screen.getByLabelText<HTMLSelectElement>('Size').value).toBe('B5');
+    fireEvent.change(screen.getByLabelText('Size'), { target: { value: 'A4' } });
+    expect(sizes()).toEqual(['A4', 'Letter', 'custom']);
+  });
+
   it('hands the engine capabilities to both More settings disclosures', () => {
     render(
       <Harness

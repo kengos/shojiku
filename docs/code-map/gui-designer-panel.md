@@ -13,7 +13,7 @@ degrade to unset/empty (and hostile list entries still yield rows so
 indices stay true); every edit dispatches named designer-core ops (a
 multi-part edit is ONE `applyAll` = one undo step); enum vocabularies are
 read from the key catalog with `enumValues` at use, never guessed from CSS
-(by hand still: column kinds, page orientation, `textCombineUpright`);
+(by hand still: column kinds, `textCombineUpright`);
 free-text/number inputs are uncontrolled, commit-on-blur with a
 changed-guard, keyed by value. **A field whose commit can fail to MOVE that
 value additionally carries a reseed nonce** (`useReseedKey`), bumped after
@@ -1345,26 +1345,20 @@ presence is not a text binding.
   non-negative lengths, empty clears, ▲▼ by the canvas grid; a flow-body table
   gets width bounds only) sections, gated on `box.padding`/`box.margin`/
   `box.minmax`, mounted by `BoxSection` in both its arms.
-- `panel/bandModel.ts` (pure) — one section band's two properties:
-  `readBandView` (own-property reads; a non-map band,
-  a wrong-typed value or an inherited entry degrades to unset, and an
-  UNKNOWN authored mode is reported verbatim rather than normalized away),
-  `effectiveRepeat` (an absent `repeat:` means the engine's `every_page`),
-  `bandRepeatOp` (null — no op, no undo step — when the pick is the mode
-  already on screen, INCLUDING an unset band's implicit default, or is
-  outside the closed set) and `bandHeightOp` / `bandHeightStepOp` (`numberOp`:
-  `Band.height` is a plain number, so no unit strings; ▲▼ by 4pt).
-- `panel/BandForm.tsx` — the form itself: the repeat select (a document's
-  unknown mode keeps its own option) + a `StepperField` height in pt. The
-  ONLY surface that edits a band's `repeat`/`height`; before it existed
-  even the bundled presets that author a band could not change either. Ends
+- `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
+  (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
+  number of points) and then the keys in no section. The ONLY surface that edits
+  them. A band that is no map has no rows, so it keeps its name and its delete
+  button: a row never creates a band. Ends
   with `BandDelete.tsx`: one `removeKey ['sections', band]` (one undo brings
   the band back whole) and the selection cleared — at once for an empty band,
   behind a Modal stating the item count otherwise. The band's own button, not
   the Delete key: every list-entry delete path is unchanged.
 - `panel/bodyModel.ts` (pure) — the flowing body: `bodyMode`,
-  `toAbsoluteOps` (fresh geometry required; drops the flow-only `gap`/`box`
-  an absolute body refuses, pins each boxed child at its page-1 border rect
+  `leftBehindOps` (the keys of the body that only the kind it leaves has, by the
+  key catalog's shapes `Body.flow` and `Body.absolute`; the engine refuses them in
+  the other kind, so both switches remove them),
+  `toAbsoluteOps` (fresh geometry required; pins each boxed child at its page-1 border rect
   − margin origin − its own margin, rebases each unanchored line, and
   DELETES the children that start after page 1 — an absolute body draws
   every item on its one page, so they would land on top of page 1; it
@@ -1376,8 +1370,8 @@ presence is not a text binding.
   `TABLE_PAGINATION_KEYS` it removes — they act only on a table directly in
   a flowing body). `'tooMany'` over `MAX_BATCH_OPS`, `null` without fresh
   geometry.
-- `panel/bodyFlow.ts` (pure) — `toFlowOps`, the way back: stable
-  top-to-bottom reorder by y then x via `moveItem`, each `y` dropped unless
+- `panel/bodyFlow.ts` (pure) — `toFlowOps`, the way back: the keys
+  only an absolute body has removed (`leftBehindOps`), stable top-to-bottom reorder by y then x via `moveItem`, each `y` dropped unless
   it would empty a required box, each line rebased to its top endpoint, and
   a region from `bodyRegion.topRegion` so the topmost child keeps its `y`
   instead of landing under a header band. `'tooMany'` over the cap.
@@ -1394,18 +1388,19 @@ presence is not a text binding.
   is back at them; `topRegion` is the switch-back region — from the topmost
   child's `y` down to the footer band (the engine does not keep a flow out
   of the bands), `null` when the page height is not exact or the region height is not
-  finite. The body's `gap` too: `relativeGapOp` (a `%` is legal, a negative
-  authors 0, an absolute one stops at the container gap's ceiling
-  `MAX_GAP_PT`) and its ▲▼ `relativeGapStepOp`, by
-  `BODY_STEP_PT`, which is the step of the region's fields too.
+  finite. `BODY_STEP_PT` is the step of the region's fields.
 - `panel/BodyForm.tsx` — what `sections.body` opens (routed by
   `PropertyPanel` before the item arm, so the body never shows the name
   field — a body takes no `id:`): the flow / fixed-position `Segmented` (the
   other option disabled with a reason — no fresh preview yet, or too many
   items for one batch; a confirm listing only the changes that happen), the mode's hint, and for a flowing
-  body `BodyRegionFields.tsx` (`gap` through `relativeGapOp` / `relativeGapStepOp`, the region's
+  body `BodyRegionFields.tsx` (`gap`, a row of the key catalog (`KeyRows`, section
+  `flow`), and the region's
   x/y/w/h through `BoxAxisField` with `complete` = `regionOps`, w/h
-  placeholders `100%`, a hint saying empty = inside the margins).
+  placeholders `100%`, a hint saying empty = inside the margins). Last, on either
+  kind of body, the keys with no place (`KeyRows` on `Body.flow` /
+  `Body.absolute`); after a × with no row left the focus goes to the placement in
+  use, since the other one can be disabled.
 - `panel/PropertyPanel.tsx` — the thin router: the body → `BodyForm`, item → `ItemPanel`,
   anything with no `type:` of its own — and any table column, whose `type:`
   names its KIND, not an item's → `CellPanel` (which picks
@@ -2193,28 +2188,37 @@ conditional rules the next section owns).
   - `panel/pageSetupModel.ts` — the READ side: `PageView`/`CustomDims`/
     `Orientation`, `readPageView` (named vs custom `{ w, h }`, mixed-unit
     seeds re-expressed in one shared display unit), `sizeLabel`,
-    `orientedDimensions` (the line under the orientation select: a KNOWN
+    `orientedDimensions` (the line under the orientation row: a KNOWN
     named size's oriented dimensions, `null` for custom or an unknown name) and
     `pageSummary` — the size's NAME plus its dimensions, or `null` when
     this build cannot describe the page; the PDF preview shows it, and a
     reassurance surface may not guess.
   - `panel/pageSetupOps.ts` — the WRITE side, every key a literal path:
     `selectSizeOp` (named→custom clears orientation+size in one batch so
-    no `orientation_ignored` lingers; a null `size` stays and is written under)/`orientationOp`/`customDimOp`/
-    `customUnitOps`, plus the ▲▼ pair `canStepDimension`/`stepCustomDimOp` —
-    which steps by one of the DISPLAYED unit (the numerals and the unit select
+    no `orientation_ignored` lingers; a null `size` stays and is written under)/`customDimOp`
+    (`null` outside the range the catalog states for a side of `PageSize`)/
+    `customUnitOps` (nothing where the rounding to the new unit takes a side out
+    of that range)/`orientationOp` (public, for a host with an orientation control
+    of its own; the page setup draws a row), plus the ▲▼ `stepCustomDimOp` —
+    which starts at the largest paper from a larger one, steps by one of the DISPLAYED unit (the numerals and the unit select
     share it, so a point-sized step would be invisible under `mm` and enormous
     under `in`) and re-authors through `customDimOp`, so the buttons cannot
     reach a value typing the same thing is refused for: ▼ on a `1` would give
     the non-positive `0`, and nothing is dispatched. A builder DECLINES with a null op or a dropped
     batch entry rather than authoring something the model would refuse.
-- `panel/PageSetup.tsx` — the form (size select with a locale-preferred
-  optgroup and an "other sizes" one holding what the first does not — the
-  two used to OVERLAP, listing a locale size twice; orientation; the
+- `panel/pageSizeChoices.ts` (pure) — `pageSizeChoices(capabilities, localeSizes,
+  named)` → `{ unoffered, preferred, others }`: the named sizes the engine has
+  (`offeredValues`, names from the catalog, not from `pageSizes`), those the locale
+  prefers first and each once, and the document's own where it is not one of them.
+- `panel/PageSetup.tsx` — the form (size select over `pageSizeChoices`, an
+  optgroup per list that is not empty; `orientation`, a row of the key catalog
+  (`KeyRows` on `PageSpec`, section `paper`), on a custom size only while it is set,
+  to be removed; the
   `orientedDimensions` line — deliberately NO drawn page outline, the engine
   preview column beside the form (wide windows only, `lg:`) is the picture);
   embeds
-  `MarginEditor` and, in custom mode, `CustomSizeFields`.
+  `MarginEditor` and, in custom mode, `CustomSizeFields`; last the keys of the page
+  with no place.
 - `panel/CustomSizeFields.tsx` — the custom `{ w, h }` + shared unit
   cluster. The two numerals are `StepperField`s, which is where the whole
   commit discipline now lives: keyed by value PLUS a reseed nonce, committing
@@ -2418,7 +2422,8 @@ one control per field. Key names are looked up only in the tables
 (`styleSections.ts`, `keyPlaces.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
 branches on one. Mounted by the named-style form (`StyleForm`,
 draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
-`schema/KeyRows.tsx` every item and a table's `row` and `header` (live).
+`schema/KeyRows.tsx` every item, a table's `row` and `header`, a band, the body and
+the page (live).
 
 - `schema/fieldEdit.ts` — `FieldEdit` = `{ keys, value | undefined }`
   relative to the edited object (`undefined` removes), the one thing the
@@ -2445,8 +2450,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   key (1 for a key not listed): the one table for the catalog-driven rows, the
   border pen and the letter spacing, size and line height rows. `opacity` has
   its own (`textLookOps.OPACITY_STEP`). `stepsFromEmpty(shape, key)`: false for a
-  key whose unset value depends on another setting (the two `rubySize`), so its
-  ▲▼ are disabled until a value is typed.
+  key whose unset value depends on another setting (the two `rubySize`) or that has
+  none (a band's `height`), so its ▲▼ are disabled until a value is typed.
 - `schema/boundedStep.ts` (pure) — the one rule for a ▲▼ click on a value outside
   its range: it begins at the bound the value is past. `boundedStart(start,
   bounds)` for a length or a number (a bound of 0 keeps the start's unit), which
@@ -2551,22 +2556,25 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   the circle around a text. The direction that decides which keys act is
   `verticalIn`'s. The host lays the rows out and applies the edits:
   `StyleSections` and `TextMarkRows`.
-- `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item or of
-  a part of one: `ownEditorKeys(shape)`, the keys an editor made for them edits,
+- `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
+  part of one, of a band, of the body or of the page: `ownEditorKeys(shape)`, the keys an editor made for them edits,
   and `sectionKeys(shape)`, the rows of each section in order. A key is in one of
   the two at most (`keyPlaces.test.ts`, over the real catalog); one in neither is
   shown in 「その他の設定」. A key that becomes a row moves from the first table to
   the second. `wideRow(shape, key)`: the rows whose control goes below the label
   whatever its kind, for long choices (a QR code's `errorCorrection`, a table's
   `emptyBehavior`, a grid's `breakBefore`, manuscript paper's `writingMode`,
-  `kinsoku` and `markup`, six style keys) or a long label (the cards' `gap`),
+  `kinsoku` and `markup`, a band's `repeat`, the page's `orientation`,
+  six style keys) or a long
+  label (the `gap` of the cards and of the body),
   which `FieldRow` asks.
 - `schema/keyRowList.ts` (pure) — which rows one object that is no style has:
   `keyRowList(t, read, capabilities, choice)` → the `fields`, `values` and
   `context` `SchemaFields` draws, or `undefined` where the object is written as
   something other than a map or `~`. `choice.target` =
   `{ surface, path, base }`, `base` the keys from the node down to the object
-  (`['row']` under a table). With `section`, the rows of that section; without
+  (`['row']` under a table). The page has no `path`, since no path names the root:
+  its `base` is `['page']`, and the first edit makes the map. With `section`, the rows of that section; without
   it, those of the keys in neither table of `keyPlaces`. `notOffered` = the keys
   that do nothing where the object stands: a row only while set, to be seen and
   removed.
@@ -2576,7 +2584,8 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   the content tab: of an image (`fit`), a page number (`format`), a QR code
   (`errorCorrection`), manuscript paper (`markup`) and the cards (`gap`, in the
   data-source section). `RepeatSection`,
-  `CharGridSection` and `RubySection` mount it for their own sections; outside a
+  `CharGridSection`, `RubySection`, `BandForm`, `BodyForm` and `PageSetup` mount it
+  for their own sections; outside a
   `PanelSection` a section whose last row can go away hands over its own
   `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value as
@@ -2701,12 +2710,14 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `panel/textRows.test.tsx` that of a text, a page number and a list, and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts` and `keyWords.test.ts` (pure);
+  `keyRowList.test.ts` (pure): an object at a path and one of the document itself;
   `KeyRows.test.tsx`: a section's rows and the rest. Through `PropertyPanel`:
   `panel/keyRows.test.tsx` (a key `shade` added to every item type and to `row`
   and `header`: one row, one line, × back to the same bytes) and
   `panel/contentRows.test.tsx` (`fit`, `errorCorrection`, `format`),
   `panel/itemRows.test.tsx` (the settings of a repeat, the cards' `gap`, the four
-  of manuscript paper and the two ruby sizes) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
+  of manuscript paper and the two ruby sizes), `panel/documentRows.test.tsx` (a band,
+  the body and the page, with a `shade` added to each) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
   `visuallyHidden`, and the `row.minHeight` of fixed rows).
   `listedFields.test.ts` is the partition gate: per surface, owned ∩
   listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each

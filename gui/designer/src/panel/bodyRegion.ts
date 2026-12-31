@@ -7,24 +7,13 @@
 // back at those values removes the region instead — the fields go empty again,
 // which is what the hint under them promises.
 //
-// The space between the items that flow in it (`gap`) is here too: a share of the
-// region's height, or an absolute length up to a ceiling of the Designer.
-//
 // The switch back from fixed positions builds a region too (`topRegion`): the
 // topmost item's `y` as its top, so that item stays where it was.
 
 import type { Op, ReadFn } from '@shojiku/designer-core';
-import {
-  formatLength,
-  isNegativeLength,
-  isRelativeLength,
-  readLength,
-  stepLength,
-} from '../canvas/lengths';
+import { formatLength } from '../canvas/lengths';
 import { documentContentHeightPt } from '../insert/bandGeometry';
 import { isRecord, readRecord, record } from '../wire/record';
-import { MAX_GAP_PT } from './layoutOps';
-import { lengthOp } from './model';
 
 type Axis = 'x' | 'y' | 'w' | 'h';
 const AXES: readonly Axis[] = ['x', 'y', 'w', 'h'];
@@ -81,31 +70,5 @@ export function topRegion(
   return { x: 0, y: top, w: '100%', h };
 }
 
-/** One ▲▼ step of a field of the body, in pt. */
+/** One ▲▼ step of an axis of the region, in pt. */
 export const BODY_STEP_PT = 1;
-
-/** The edit that writes the gap at `keys`: a negative one as 0, an absolute one up
- * to the container gap's ceiling (`layoutOps.gapOp`), and a relative one as typed.
- * Empty removes the key; anything else writes nothing. */
-export function relativeGapOp(path: string, keys: readonly string[], raw: string): Op | null {
-  if (isNegativeLength(raw)) {
-    return { op: 'setScalar', path, keys, value: 0 };
-  }
-  const length = readLength(raw);
-  const taken =
-    length === null ? raw.trim() === '' || isRelativeLength(raw) : length.pt <= MAX_GAP_PT;
-  return taken ? lengthOp(path, keys, raw) : null;
-}
-
-/** A ▲▼ step of the gap at `keys` from its current value, or from `unset` when it
- * is empty; `null` when the value cannot be stepped (a relative or garbage one). */
-export function relativeGapStepOp(
-  path: string,
-  keys: readonly string[],
-  current: string,
-  unset: string,
-  dir: 1 | -1,
-): Op | null {
-  const next = stepLength(current.trim() === '' ? unset : current, dir, BODY_STEP_PT);
-  return next === null ? null : relativeGapOp(path, keys, String(next));
-}

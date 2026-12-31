@@ -10,6 +10,7 @@ import {
   surfaceFields,
   surfaceShape,
 } from '@shojiku/designer-core';
+import { record } from '../../wire/record';
 import type { Translate } from '../styleLabels';
 import { COMPOSITES } from './composites';
 import { type FieldValues, partValues } from './fieldEdit';
@@ -19,12 +20,15 @@ import { emptyWord, helpOf } from './keyWords';
 import type { SchemaContext } from './widgetTypes';
 
 /** The object the rows edit: `base` are the keys from the node at `path` down to
- * it (`['row']` under a table), none for that node itself. */
-export interface KeyTarget {
+ * it (`['row']` under a table), none for that node itself. An object of the
+ * document itself (`['page']`) has no `path`, since no path names the root: its
+ * keys start there, and an edit makes the maps on the way. */
+export type KeyTarget = {
   readonly surface: Exclude<CatalogSurface, StyleSurface>;
-  readonly path: string;
-  readonly base: readonly string[];
-}
+} & (
+  | { readonly path: string; readonly base: readonly string[] }
+  | { readonly path?: undefined; readonly base: readonly [string, ...string[]] }
+);
 
 /** Which rows of which object. */
 export interface KeyRowChoice {
@@ -44,17 +48,28 @@ export interface KeyRowList {
   readonly context: SchemaContext;
 }
 
+/** The keys of the object, or `undefined` where nothing can be written into it. The
+ * node at a `path` has to be there, since an op names it. */
+function targetValues(read: ReadFn, { path, base }: KeyTarget): FieldValues | undefined {
+  if (path === undefined) {
+    const [top] = base;
+    return partValues({ [top]: read(top) }, base);
+  }
+  const node = record(read(path));
+  return node && partValues(node, base);
+}
+
 /** The rows, or `undefined` where the object is written as something other than a
  * map: nothing can be written into it. */
 export function keyRowList(
   t: Translate,
   read: ReadFn,
   capabilities: readonly string[] | undefined,
-  { target: { surface, path, base }, section, notOffered = [] }: KeyRowChoice,
+  { target, section, notOffered = [] }: KeyRowChoice,
 ): KeyRowList | undefined {
+  const { surface } = target;
   const shape = surfaceShape(surface);
-  // The panel draws only for a path that reads as a map (`readItemView`).
-  const values = partValues(read(path) as FieldValues, base);
+  const values = targetValues(read, target);
   if (values === undefined) {
     return undefined;
   }

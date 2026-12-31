@@ -55,6 +55,7 @@ const HELP: ReadonlyMap<string, { readonly title?: string; readonly body: string
   ['Item.char_grid.markup', { body: 'panel.charGrid.markupHint' }],
   ['Item.repeat.breakBefore', { body: 'panel.repeat.breakBeforeHint' }],
   ['Item.repeat.cutMarks', { body: 'panel.repeat.cutMarksHint' }],
+  ['Band.height', { body: 'panel.band.heightHint' }],
 ]);
 
 /** The `?` of the row of `key` of `shape`; `undefined` for a row without one. */
@@ -80,6 +81,8 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.repeat.breakBefore', 'panel.repeat.breakBefore'],
   ['Item.char_grid.kinsoku', 'panel.charGrid.kinsoku'],
   ['Item.char_grid.markup', 'panel.charGrid.markup'],
+  ['Band.repeat', 'panel.band.repeat'],
+  ['PageSpec.orientation', 'pageSetup'],
 ]);
 
 /** The word for one value of the choice `key` of `shape`; its own spelling where

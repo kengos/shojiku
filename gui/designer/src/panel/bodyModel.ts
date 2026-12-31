@@ -3,8 +3,9 @@
 // (docs/engine/template.md, flow.md): `sections.body` is `type: flow` — items
 // stacked down the page and paginated, with an optional `gap` and `box` (the
 // region, relative to the margin box) — or `type: absolute` — items at their
-// own `box.x`/`box.y` on the first page only, and NO other key (the engine
-// refuses `gap`/`box` there: both Body structs deny unknown fields).
+// own `box.x`/`box.y` on the first page only. The engine refuses a key that the
+// kind does not have (`gap` and `box` in an absolute body), so a switch removes
+// the keys only the kind it leaves has (`leftBehindOps`).
 //
 // Each switch keeps what the page looks like as far as the target can. This
 // file is the switch to fixed position (the way back is `bodyFlow.ts`): every
@@ -21,7 +22,7 @@
 // only in a flowing body). Without fresh geometry there is nothing honest to
 // pin from, so the switch is refused.
 
-import { MAX_BATCH_OPS, type Op, type ReadFn } from '@shojiku/designer-core';
+import { MAX_BATCH_OPS, type Op, type ReadFn, surfaceKeys } from '@shojiku/designer-core';
 import { formatLength } from '../canvas/lengths';
 import type { PlacedBox } from '../engine/types';
 import { readRecord, record } from '../wire/record';
@@ -50,6 +51,22 @@ export type BodyMode = 'flow' | 'absolute';
 export function bodyMode(read: ReadFn): BodyMode | null {
   const type = readRecord(read, BODY_PATH)?.type;
   return type === 'flow' || type === 'absolute' ? type : null;
+}
+
+/** The removal of each key of `body` that the kind `from` has and `to` has not, by
+ * the engine's key catalog: the engine refuses a body with such a key. One that
+ * neither has is not the switch's to remove. */
+export function leftBehindOps(
+  body: Readonly<Record<string, unknown>>,
+  from: BodyMode,
+  to: BodyMode,
+): Op[] {
+  const keysOf = (mode: BodyMode) => surfaceKeys({ kind: 'shape', shape: `Body.${mode}` });
+  const kept = keysOf(to);
+  const left = keysOf(from).filter((key) => !kept.includes(key));
+  return Object.keys(body)
+    .filter((key) => left.includes(key))
+    .map((key) => ({ op: 'removeKey', path: BODY_PATH, keys: [key] }));
 }
 
 /** The body's children; only called once `bodyMode` has read the body. */
@@ -126,12 +143,7 @@ export function toAbsoluteOps(
   }
   // `bodyMode` just read it as a flow body, so the map is there.
   const body = readRecord(read, BODY_PATH) as Record<string, unknown>;
-  const ops: Op[] = [];
-  for (const key of ['gap', 'box']) {
-    if (body[key] !== undefined) {
-      ops.push({ op: 'removeKey', path: BODY_PATH, keys: [key] });
-    }
-  }
+  const ops = leftBehindOps(body, 'flow', 'absolute');
   ops.push({ op: 'setScalar', path: BODY_PATH, keys: ['type'], value: 'absolute' });
   const loss = { pastFirstPage: 0, unplaced: 0, continued: 0, flowOnly: 0, tablePaging: 0 };
   const removed: number[] = [];

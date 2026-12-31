@@ -10,14 +10,18 @@
 import document from '../../../../engine/authoring/reference/catalog.schema.json';
 
 type Node = Record<string, unknown>;
-type Branches = readonly { readonly properties: { readonly type: { readonly const: string } } }[];
+type Branches = readonly {
+  readonly properties: { readonly type: { readonly const: string } };
+}[];
 
 const undo: (() => void)[] = [];
 
-/** One step down: a key of a map, or the branch of a list with that `type:`. */
+/** One step down: a key of a map, or the branch of a list at that index or with that
+ * `type:`. */
 function child(node: unknown, step: string): unknown {
   return Array.isArray(node)
-    ? (node as Branches).find((branch) => branch.properties.type.const === step)
+    ? ((node as Branches)[Number(step)] ??
+        (node as Branches).find((branch) => branch.properties.type.const === step))
     : (node as Node | undefined)?.[step];
 }
 

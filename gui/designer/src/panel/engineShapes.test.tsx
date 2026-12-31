@@ -9,7 +9,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import { BorderPen } from './BorderPen';
-import { bandRepeatOp, effectiveRepeat } from './bandModel';
 import { readBorder } from './borderModel';
 import { presetOps } from './borderOps';
 import type { Pen } from './borderTypes';
@@ -126,13 +125,6 @@ describe('a field left empty, at another engine value', () => {
     expect(text()).toContain('offset: { x: 0 }');
     type('7');
     expect(text()).not.toContain('offset');
-  });
-
-  it('states and steps the space between body items', () => {
-    release.initial = { 'Body.flow.gap': 7 };
-    expect(field('', '', 'Space between items', 'sections.body').placeholder).toBe('7');
-    up('Space between items');
-    expect(text()).toContain('gap: 8');
   });
 
   it.each([
@@ -255,13 +247,6 @@ describe('a repeat’s sheet, at other engine values', () => {
 });
 
 describe('a choice left unset, at another engine value', () => {
-  it('is what a band repeats on, and picking it writes nothing', () => {
-    release.initial = { 'Band.repeat': 'last_page' };
-    expect(effectiveRepeat('')).toBe('last_page');
-    expect(bandRepeatOp(P, '', 'last_page')).toBeNull();
-    expect(bandRepeatOp(P, '', 'every_page')).toEqual(set('every_page', 'repeat'));
-  });
-
   it('is whether the lines of a manuscript grid run vertically', () => {
     release.initial = { 'Item.char_grid.writingMode': 'vertical_rl' };
     expect(charGridVertical(at({}), P)).toBe(true);

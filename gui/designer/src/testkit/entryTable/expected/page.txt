@@ -16,7 +16,7 @@ table records what is then written.
 In a diff, `git diff -U25` brings the line of column names into view.
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
-Band.height                     header band                        del      --       0        -1       4        --       --       --       --       --       --       --       20000    2000000  --       8        -3.5     8        8.06      --
+Band.height                     header band                        del      --       0        -1       4        --       --       --       --       --       --       --       20000    2000000  --       8        -3.5     8        8.0625    n/a
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
 PageSpec.margin                 page margin, all                   --       --       0        --       4        --       --       --       --       --       --       --       20000    2000000  26       5        0        11       5.0625    26
@@ -24,8 +24,8 @@ PageSpec.margin.bottom          page margin, one side              --       --  
 PageSpec.margin.left            page margin, one side              --       --       0        --       4        4mm      50%      --       --       --       --       --       20000    2000000
 PageSpec.margin.right           page margin, one side              --       --       0        --       4        4mm      50%      --       --       --       --       --       20000    2000000
 PageSpec.margin.top             page margin, one side              --       --       0        --       4        4mm      50%      --       --       --       --       --       20000    2000000
-PageSpec.size.h                 custom paper                       --       --       --       --       4pt      --       --       --       --       --       --       --       20000pt  2000000pt --       5pt      --       11pt     5.0625pt  5.25mm
-PageSpec.size.w                 custom paper                       --       --       --       --       4pt      --       --       --       --       --       --       --       20000pt  2000000pt --       5pt      --       11pt     5.0625pt  5.25mm
+PageSpec.size.h                 custom paper                       --       --       --       --       4pt      --       --       --       --       --       --       --       --       --       --       5pt      --       11pt     5.0625pt  5.25mm
+PageSpec.size.w                 custom paper                       --       --       --       --       4pt      --       --       --       --       --       --       --       --       --       --       5pt      --       11pt     5.0625pt  5.25mm
 
 key                             field                              (empty)  abc      0        -1       4        4mm      50%      2em      0em      -2em     -5%      auto     20000    2000000  up unset up 4     down 0.5 down 12  up 4.0625 up 4.25mm
 Template.version                document version                   del      abc      "0"      "-1"     "4"      4mm      50%      2em      0em      -2em     -5%      auto     "20000"  "2000000"

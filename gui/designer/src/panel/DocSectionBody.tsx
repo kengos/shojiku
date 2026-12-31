@@ -45,7 +45,7 @@ export function DocSectionBody(props: DocSectionBodyProps) {
   const { section, controller, fontFamilies, capabilities, defaultFontFamily } = props;
   switch (section) {
     case 'page':
-      return <PageSetup controller={controller} titled={false} />;
+      return <PageSetup controller={controller} titled={false} capabilities={capabilities} />;
     case 'metadata':
       return (
         <DocumentMetaFields

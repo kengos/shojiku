@@ -226,9 +226,15 @@ const CONTROLS: readonly (readonly [
   ],
   [
     'which pages a band repeats on',
-    () => <BandForm controller={controller({})} path={P} band="header" />,
+    () => <BandForm controller={controller({})} path={P} band="header" capabilities={undefined} />,
     select('Prints on'),
-    ['Every page', 'First page only', 'All but the first page', 'Last page only'],
+    [
+      'Every page (not set)',
+      'Every page',
+      'First page only',
+      'All but the first page',
+      'Last page only',
+    ],
   ],
   [
     'the border pen',

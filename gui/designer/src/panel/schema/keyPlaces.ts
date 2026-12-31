@@ -1,8 +1,8 @@
-// Where the panel shows each key of an item, or of a part of one: in an editor
-// made for it, or as a row of a section. The engine's catalog says which keys
-// there are; what stands where is a matter of editing comfort, so it is written
-// here. A key in neither table, such as one the engine has added since, is shown
-// in 「その他の設定」.
+// Where the panel shows each key of an object: of an item, of a part of one, of a
+// band, of the body or of the page. Each is in an editor made for it, or a row of a section.
+// The engine's catalog says which keys there are; what stands where is a matter of
+// editing comfort, so it is written here. A key in neither table, such as one the
+// engine has added since, is shown in 「その他の設定」.
 
 /** The keys an editor made for them edits, by the shape the keys are of. */
 const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
@@ -31,6 +31,10 @@ const OWN_EDITORS: ReadonlyMap<string, readonly string[]> = new Map([
     ],
   ],
   ['TableHeaderSpec', ['height', 'style', 'styleNames']],
+  ['Band', ['items']],
+  ['Body.flow', ['type', 'box', 'items']],
+  ['Body.absolute', ['type', 'items']],
+  ['PageSpec', ['size', 'margin']],
 ]);
 
 /** The rows that stand in a section of the panel, by shape and section, in the
@@ -52,6 +56,9 @@ const SECTION_ROWS = new Map<string, Readonly<Record<string, readonly string[]>>
     },
   ],
   ['TableHeaderSpec', { style: ['visuallyHidden'] }],
+  ['Band', { band: ['repeat', 'height'] }],
+  ['Body.flow', { flow: ['gap'] }],
+  ['PageSpec', { paper: ['orientation'] }],
 ]);
 
 /** The rows whose control needs the full width, by `shape.key`: a select cuts the
@@ -72,6 +79,9 @@ const WIDE_ROWS: ReadonlySet<string> = new Set([
   'Style.lineBreak',
   'Style.textSpacingTrim',
   'Style.hangingPunctuation',
+  'Band.repeat',
+  'Body.flow.gap',
+  'PageSpec.orientation',
 ]);
 
 /** The keys of `shape` that an editor made for them edits. */

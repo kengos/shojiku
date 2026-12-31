@@ -1,6 +1,6 @@
-// Every key the engine lists on an item, or on a table's row or header, is shown
-// in exactly one place: an editor made for it, a row of a section, or the
-// further settings, which take what the first two leave.
+// Every key the engine lists on an item, on a table's row or header, on a band, on
+// the body or on the page is shown in exactly one place: an editor made for it, a
+// row of a section, or the further settings, which take what the first two leave.
 
 import { itemTypes, surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
@@ -60,6 +60,10 @@ const KNOWN: Readonly<Record<string, readonly string[]>> = {
     'styleNames',
   ],
   TableHeaderSpec: ['height', 'style', 'styleNames', 'visuallyHidden'],
+  Band: ['height', 'items', 'repeat'],
+  'Body.flow': ['box', 'gap', 'items', 'type'],
+  'Body.absolute': ['items', 'type'],
+  PageSpec: ['margin', 'orientation', 'size'],
 };
 
 /** What every item panel edits outside these tables. */
@@ -102,6 +106,10 @@ it('gives a row of long choices or a long label the full width, by its shape and
   expect(wideRow('Item.char_grid', 'writingMode')).toBe(true);
   expect(wideRow('Item.char_grid', 'kinsoku')).toBe(true);
   expect(wideRow('Item.char_grid', 'markup')).toBe(true);
+  expect(wideRow('Band', 'repeat')).toBe(true);
+  expect(wideRow('Body.flow', 'gap')).toBe(true);
+  expect(wideRow('PageSpec', 'orientation')).toBe(true);
+  expect(wideRow('Band', 'height')).toBe(false);
   expect(wideRow('Item.qr_code', 'shade')).toBe(false);
   expect(wideRow('Style', 'textOverflow')).toBe(true);
   expect(wideRow('Style', 'writingMode')).toBe(false);

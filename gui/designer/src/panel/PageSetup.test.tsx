@@ -54,12 +54,21 @@ describe('PageSetup', () => {
       <PageSetup controller={makeController({ size: { w: '80mm', h: '220mm' } })} />,
     );
     expect(container.textContent).not.toContain('×');
+    expect(container.querySelector('p')).toBeNull();
+  });
+
+  it('has its heading unless the host shows one of its own', () => {
+    const { unmount } = draw(<PageSetup controller={makeController(undefined)} />);
+    expect(screen.getByRole('heading', { name: 'Page setup' })).toBeTruthy();
+    unmount();
+    draw(<PageSetup controller={makeController(undefined)} titled={false} />);
+    expect(screen.queryByRole('heading', { name: 'Page setup' })).toBeNull();
   });
 
   it('defaults to A4 portrait with the locale-preferred size group', () => {
     const { container } = draw(<PageSetup controller={makeController(undefined)} />);
     expect((screen.getByLabelText('Size') as HTMLSelectElement).value).toBe('A4');
-    expect((screen.getByLabelText('Orientation') as HTMLSelectElement).value).toBe('portrait');
+    expect((screen.getByLabelText('Orientation') as HTMLSelectElement).value).toBe('');
     // en-US leads its group with Letter (the registry's region-preferred order).
     const group = container.querySelector('optgroup[label="Common sizes"]');
     expect(group?.querySelector('option')?.getAttribute('value')).toBe('Letter');
@@ -106,12 +115,12 @@ describe('PageSetup', () => {
     ]);
   });
 
-  it('renders the custom inputs and disables orientation in custom mode', () => {
+  it('renders the custom inputs and no orientation in custom mode', () => {
     draw(<PageSetup controller={makeController({ size: { w: '8.5in', h: '13in' } })} />);
     expect((screen.getByLabelText('Width') as HTMLInputElement).value).toBe('8.5');
     expect((screen.getByLabelText('Height') as HTMLInputElement).value).toBe('13');
     expect((screen.getByLabelText('Unit') as HTMLSelectElement).value).toBe('in');
-    expect((screen.getByLabelText('Orientation') as HTMLSelectElement).disabled).toBe(true);
+    expect(screen.queryByLabelText('Orientation')).toBeNull();
   });
 
   it('commits a custom dimension on blur', () => {
@@ -123,6 +132,17 @@ describe('PageSetup', () => {
       keys: ['page', 'size', 'w'],
       value: '9in',
     });
+  });
+
+  it('writes no paper larger than the engine takes, by an entry or by another unit', () => {
+    const controller = makeController({ size: { w: '100pt', h: '14400pt' } });
+    draw(<PageSetup controller={controller} />);
+    fireEvent.blur(screen.getByLabelText('Width'), { target: { value: '20000' } });
+    expect(controller.apply).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Width') as HTMLInputElement).value).toBe('100');
+    fireEvent.change(screen.getByLabelText('Unit'), { target: { value: 'mm' } });
+    expect(controller.applyAll).toHaveBeenCalledWith([]);
+    expect((screen.getByLabelText('Unit') as HTMLSelectElement).value).toBe('pt');
   });
 
   it('commits the height dimension on blur', () => {
@@ -165,27 +185,6 @@ describe('PageSetup', () => {
       { op: 'setScalar', keys: ['page', 'size', 'h'], value: '144pt' },
     ]);
   });
-
-  it('writes the orientation key when landscape is chosen', () => {
-    const controller = makeController({ size: 'A4' });
-    draw(<PageSetup controller={controller} />);
-    fireEvent.change(screen.getByLabelText('Orientation'), { target: { value: 'landscape' } });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      keys: ['page', 'orientation'],
-      value: 'landscape',
-    });
-  });
-
-  it('clears the orientation key when returning to portrait', () => {
-    const controller = makeController({ size: 'A4', orientation: 'landscape' });
-    draw(<PageSetup controller={controller} />);
-    fireEvent.change(screen.getByLabelText('Orientation'), { target: { value: 'portrait' } });
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'removeKey',
-      keys: ['page', 'orientation'],
-    });
-  });
 });
 
 describe('PageSetup — the size list offers each size exactly once', () => {
@@ -215,6 +214,24 @@ describe('PageSetup — the size list offers each size exactly once', () => {
       expect(values, name).toContain(name);
     }
     expect(new Set(values).size).toBe(values.length);
+  });
+
+  it('lists the custom size once while the paper is one', () => {
+    const { container } = draw(
+      <PageSetup controller={makeController({ size: { w: '80mm', h: '220mm' } })} />,
+    );
+    expect(sizeOptions(container).filter((value) => value === 'custom')).toEqual(['custom']);
+  });
+
+  it('has no heading without a size under it', () => {
+    // Both sizes an older engine has are among those en-US prefers.
+    const { container } = draw(
+      <PageSetup controller={makeController(undefined)} capabilities={[]} />,
+      'en-US',
+    );
+    expect(sizeOptions(container)).toEqual(['Letter', 'A4', 'custom']);
+    expect(container.querySelector('optgroup[label="Common sizes"]')).not.toBeNull();
+    expect(container.querySelector('optgroup[label="Other sizes"]')).toBeNull();
   });
 
   it('offers a single ungrouped list for a locale with no preferred sizes', () => {
@@ -313,6 +330,14 @@ describe('PageSetup custom dimension steppers', () => {
       keys: ['page', 'size', 'h'],
       value: '296mm',
     });
+  });
+
+  it('withholds a button that would leave the range of the engine', () => {
+    draw(<PageSetup controller={makeController({ size: { w: '14400pt', h: '1pt' } })} />);
+    const disabled = (label: string, direction: 'Increase' | 'Decrease') =>
+      (step(label, direction) as HTMLButtonElement).disabled;
+    expect([disabled('Width', 'Increase'), disabled('Width', 'Decrease')]).toEqual([true, false]);
+    expect([disabled('Height', 'Increase'), disabled('Height', 'Decrease')]).toEqual([false, true]);
   });
 
   it('withholds the buttons on a dimension the wire left unreadable', () => {

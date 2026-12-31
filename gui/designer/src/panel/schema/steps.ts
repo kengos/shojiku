@@ -3,8 +3,9 @@
 // engine's, read from the key catalog. `opacity` steps by percentage points
 // (`textLookOps.ts`).
 
-/** By `shape.key`, the keys a whole step is too coarse for: a whole point of
- * spacing is a visible jump at body sizes, and a ruby is about half as large. */
+/** By `shape.key`, the keys a step of 1 does not suit. A whole point of spacing is
+ * a visible jump at body sizes, and a ruby is about half as large. The height of a
+ * band runs in tens, so a step of 1 would take many clicks. */
 const STEPS: ReadonlyMap<string, number> = new Map([
   ['Style.lineHeight', 0.1],
   ['Style.letterSpacing', 0.5],
@@ -12,6 +13,7 @@ const STEPS: ReadonlyMap<string, number> = new Map([
   ['LineStyle.width', 0.5],
   ['Item.text.rubySize', 0.5],
   ['Item.char_grid.rubySize', 0.5],
+  ['Band.height', 4],
 ]);
 
 /** The step of `key` of `shape`, in pt for a length: 1 for a key without one of
@@ -20,11 +22,13 @@ export function stepOf(shape: string, key: string): number {
   return STEPS.get(`${shape}.${key}`) ?? 1;
 }
 
-/** By `shape.key`, the keys whose unset value depends on another setting: no
- * number in the catalog says where a step would start. */
+/** By `shape.key`, the keys with no number to start a step from while they are
+ * unset: the size of a ruby then depends on another setting, and a band has no
+ * height, where a step down from 0 would write a negative one. */
 const NO_START_WHEN_EMPTY: ReadonlySet<string> = new Set([
   'Item.text.rubySize',
   'Item.char_grid.rubySize',
+  'Band.height',
 ]);
 
 /** Whether the ▲▼ of `key` of `shape` can start while the key is unset. */

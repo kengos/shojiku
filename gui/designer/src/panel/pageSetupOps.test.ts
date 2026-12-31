@@ -1,14 +1,16 @@
 import { Editor } from '@shojiku/designer-core';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { releaseCatalog, restoreCatalog } from '../testkit/catalogRelease';
 import { readPageView } from './pageSetupModel';
 import {
-  canStepDimension,
   customDimOp,
   customUnitOps,
   orientationOp,
   selectSizeOp,
   stepCustomDimOp,
 } from './pageSetupOps';
+
+afterEach(restoreCatalog);
 
 describe('selectSizeOp', () => {
   it('overwrites the size with a chosen engine name', () => {
@@ -107,6 +109,55 @@ describe('customDimOp', () => {
   });
 });
 
+// 14400pt is 200in, and 5080mm is a hair more than that in floating point, where the
+// engine converts it the same way.
+describe('the size the engine takes for a paper', () => {
+  it('writes a dimension up to the limit of the engine, and none past it', () => {
+    for (const [value, unit, written] of [
+      ['14400', 'pt', '14400pt'],
+      ['14400.01', 'pt', null],
+      ['200', 'in', '200in'],
+      ['200.01', 'in', null],
+      ['5079.99', 'mm', '5079.99mm'],
+      ['5080', 'mm', null],
+      ['507.99', 'cm', '507.99cm'],
+      ['20000', 'pt', null],
+    ] as const) {
+      for (const field of ['w', 'h'] as const) {
+        const op = customDimOp(field, value, unit);
+        expect(op === null || op.op !== 'setScalar' ? null : op.value, `${value}${unit}`).toBe(
+          written,
+        );
+      }
+    }
+  });
+
+  it('follows the engine to another limit, of each side', () => {
+    releaseCatalog(['PageSize', 'oneOf', '1', 'properties', 'h'], 'maximum', 100);
+    expect(customDimOp('h', '101', 'pt')).toBeNull();
+    expect(customDimOp('w', '101', 'pt')).toMatchObject({ value: '101pt' });
+  });
+
+  it('leaves the unit where a side would not fit in the new one', () => {
+    // The paper is within the limit; its rounded height in mm is not.
+    expect(customUnitOps({ w: '100', h: '14400', unit: 'pt' }, 'mm')).toEqual([]);
+    expect(customUnitOps({ w: '14400', h: '100', unit: 'pt' }, 'mm')).toEqual([]);
+    expect(customUnitOps({ w: '100', h: '14400', unit: 'pt' }, 'in')).toHaveLength(2);
+    // One too small to state in the new unit, which would read as 0.
+    expect(customUnitOps({ w: '0.1', h: '100', unit: 'pt' }, 'in')).toEqual([]);
+  });
+
+  it('steps to the limit and not past it', () => {
+    const paper = (w: string, unit: 'pt' | 'mm') => ({ w, h: '100', unit });
+    expect(stepCustomDimOp('w', paper('14399', 'pt'), 1)).toMatchObject({ value: '14400pt' });
+    expect(stepCustomDimOp('w', paper('14400', 'pt'), 1)).toBeNull();
+    // A click down from past the limit starts at it.
+    expect(stepCustomDimOp('w', paper('20000', 'pt'), -1)).toMatchObject({ value: '14399pt' });
+    expect(stepCustomDimOp('w', paper('20000', 'pt'), 1)).toBeNull();
+    expect(stepCustomDimOp('w', paper('9000', 'mm'), -1)).toMatchObject({ value: '5079mm' });
+  });
+});
+
 describe('customUnitOps', () => {
   const custom = { w: '1', h: '2', unit: 'in' } as const;
 
@@ -125,24 +176,6 @@ describe('customUnitOps', () => {
 
   it('produces no ops when neither dimension converts', () => {
     expect(customUnitOps({ w: '', h: '', unit: 'in' }, 'pt')).toEqual([]);
-  });
-});
-
-describe('canStepDimension', () => {
-  it('offers the buttons on a positive numeral', () => {
-    expect(canStepDimension('210')).toBe(true);
-    expect(canStepDimension('8.27')).toBe(true);
-  });
-
-  it('withholds them on the values the typed commit also refuses', () => {
-    // Each of these is a state `composeDimension` declines, so a stepper that
-    // stayed enabled would offer a button that cannot author anything.
-    expect(canStepDimension('')).toBe(false);
-    expect(canStepDimension('   ')).toBe(false);
-    expect(canStepDimension('0')).toBe(false);
-    expect(canStepDimension('-5')).toBe(false);
-    expect(canStepDimension('wide')).toBe(false);
-    expect(canStepDimension('12mm')).toBe(false);
   });
 });
 
@@ -193,7 +226,10 @@ describe('stepCustomDimOp', () => {
     expect(stepCustomDimOp('w', mm(''), 1)).toBeNull();
   });
 
-  it('authors nothing from a garbage or unit-bearing value', () => {
+  it('authors nothing from a garbage or unit-bearing value, or from one that is not above 0', () => {
+    expect(stepCustomDimOp('w', mm('0'), 1)).toBeNull();
+    expect(stepCustomDimOp('w', mm('-5'), 1)).toBeNull();
+    expect(stepCustomDimOp('w', mm('   '), 1)).toBeNull();
     expect(stepCustomDimOp('w', mm('wide'), 1)).toBeNull();
     expect(stepCustomDimOp('w', mm('12mm'), 1)).toBeNull();
   });
@@ -218,6 +254,8 @@ describe('stepCustomDimOp', () => {
   });
 
   it('authors nothing when the numeral is too large for the step to move it', () => {
+    // Only an engine that states no largest paper leaves such a numeral as it is.
+    releaseCatalog(['PageSize', 'oneOf', '1', 'properties', 'w'], 'maximum', undefined);
     // Past 2^53 the `+ 1` is absorbed, so authoring the result would write back
     // the value the document already had — an undo entry for nothing.
     expect(stepCustomDimOp('w', mm(`1${'0'.repeat(20)}`), 1)).toBeNull();

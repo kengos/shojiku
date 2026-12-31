@@ -53,7 +53,7 @@ export function CellPanel({
   // Cheapest recognizer first: an exact two-segment string match, no read.
   const band = bandFromPath(path);
   if (band !== null) {
-    return <BandForm controller={controller} path={path} band={band} />;
+    return <BandForm controller={controller} path={path} band={band} capabilities={capabilities} />;
   }
   const columnInfo = columnPathInfo(path);
   const column =

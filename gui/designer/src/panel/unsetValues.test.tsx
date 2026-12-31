@@ -19,8 +19,6 @@ interface Field {
   readonly path?: string;
   readonly tab?: string;
   readonly label: string;
-  /** The body's own `gap`, where the case is about it. */
-  readonly gap?: string;
   /** What the empty field states. */
   readonly shown: string;
   /** What one ▲ click adds to the document; left out where ▲ is off. */
@@ -177,10 +175,10 @@ const FIELDS: readonly (readonly [string, Field])[] = [
   ],
 ];
 
-function Panel({ items, path = FIRST, gap }: Pick<Field, 'items' | 'path' | 'gap'>) {
+function Panel({ items, path = FIRST }: Pick<Field, 'items' | 'path'>) {
   const list = items.map((item) => `\n      - ${item}`).join('');
   const editor = useEditor(
-    `sections:\n  body:\n    type: flow\n${gap === undefined ? '' : `    gap: ${gap}\n`}    items:${list === '' ? ' []' : list}\n`,
+    `sections:\n  body:\n    type: flow\n    items:${list === '' ? ' []' : list}\n`,
   );
   return (
     <I18nProvider locale="en">
@@ -191,8 +189,8 @@ function Panel({ items, path = FIRST, gap }: Pick<Field, 'items' | 'path' | 'gap
 }
 
 /** The field, with its tab open and every section in it unfolded. */
-function field({ items, path, gap, tab, label }: Field): HTMLInputElement {
-  const { container } = render(<Panel items={items} path={path} gap={gap} />);
+function field({ items, path, tab, label }: Field): HTMLInputElement {
+  const { container } = render(<Panel items={items} path={path} />);
   if (tab !== undefined) {
     fireEvent.click(screen.getByRole('tab', { name: tab }));
   }
@@ -230,38 +228,20 @@ describe('a field beside an unset one', () => {
     `{ type: container, items: [], style: { opacity: ${value} } }`,
   ];
 
-  /** The places with a field made for a single `gap` key, each authored with one. */
-  const spacings: readonly (readonly [string, (gap: string) => Omit<Field, 'shown'>])[] = [
-    [
-      'a row',
-      (gap) => ({
-        items: [`{ type: container, box: { direction: row, gap: ${gap} } }`],
-        tab: 'Layout',
-        label: 'Spacing',
-      }),
-    ],
-    [
-      'the body',
-      (gap) => ({ items: [], gap, path: 'sections.body', label: 'Space between items' }),
-    ],
-  ];
+  const row = (gap: string) => [`{ type: container, box: { direction: row, gap: ${gap} } }`];
 
-  describe.each(spacings)('the spacing of %s', (_, spacing) => {
-    it.each([
-      ['5', 'gap: 6'],
-      ["' '", 'gap: 1'],
-    ])('steps up from %s', (gap, stepped) => {
-      const at = spacing(gap);
-      field({ ...at, shown: '' });
-      fireEvent.click(increase(at.label));
-      expect(screen.getByRole('status').textContent).toContain(stepped);
-    });
+  it.each([
+    ['5', 'gap: 6'],
+    ["' '", 'gap: 1'],
+  ])('steps the spacing of a row up from %s', (gap, stepped) => {
+    field({ ...layout, items: row(gap), label: 'Spacing', shown: '' });
+    fireEvent.click(increase('Spacing'));
+    expect(screen.getByRole('status').textContent).toContain(stepped);
+  });
 
-    it('cannot step a share of the page', () => {
-      const at = spacing('10%');
-      field({ ...at, shown: '' });
-      expect(increase(at.label).disabled).toBe(true);
-    });
+  it('cannot step the spacing of a row that is a share of the page', () => {
+    field({ ...layout, items: row('10%'), label: 'Spacing', shown: '' });
+    expect(increase('Spacing').disabled).toBe(true);
   });
 
   it.each([
@@ -273,12 +253,6 @@ describe('a field beside an unset one', () => {
     ];
     field({ ...layout, items, label: 'Columns', shown: '' });
     expect(increase('Columns').disabled).toBe(stuck);
-  });
-
-  it.each(spacings.slice(1))('names the other units the spacing of %s takes', (_, spacing) => {
-    const at = spacing('5');
-    field({ ...at, shown: '' });
-    expect(unitHintsFor(at.label).length).toBeGreaterThan(0);
   });
 
   it('names the other units a repeat’s gap takes', () => {
