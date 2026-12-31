@@ -35,6 +35,15 @@ interface ShojikuLibrary extends Library {
   /** Renders to PDF. */
   int shojiku_render(byte[] request, SizeT requestLen, PointerByReference out);
 
+  /**
+   * Renders to PDF under the options, a JSON object.
+   *
+   * <p>A library from before the limits does not have it. JNA looks a function up at its first
+   * call, so such a library still loads.
+   */
+  int shojiku_render_with(
+      byte[] options, SizeT optionsLen, byte[] request, SizeT requestLen, PointerByReference out);
+
   /** Signs an already-rendered PDF; the passphrase may be null. */
   int shojiku_sign(
       byte[] pdf,

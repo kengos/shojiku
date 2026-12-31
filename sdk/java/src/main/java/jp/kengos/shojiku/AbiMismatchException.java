@@ -1,16 +1,17 @@
 package jp.kengos.shojiku;
 
 /**
- * The library implements a different ABI revision than this package.
+ * The library loaded but is not one this package can use as asked.
  *
- * <p>Loading anyway would mean calling symbols whose meaning has changed.
+ * <p>It implements a different ABI revision than this package was written against, so its symbols
+ * may mean something else, or it is older than the limits a client sets.
  */
 public class AbiMismatchException extends ShojikuException {
 
   /**
    * Creates the exception.
    *
-   * @param message which revision was found and which was expected
+   * @param message what the library lacks, and what was expected
    */
   public AbiMismatchException(String message) {
     super(message);

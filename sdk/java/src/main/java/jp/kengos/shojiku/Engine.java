@@ -4,6 +4,7 @@ import com.sun.jna.Pointer;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.ptr.PointerByReference;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 /**
  * The one place a call crosses into the engine, and the copy-then-free discipline around it.
@@ -19,6 +20,7 @@ final class Engine {
 
   private final EngineLibrary library;
   private final ShojikuLibrary bound;
+  private volatile boolean limitsSupported;
 
   Engine(EngineLibrary library) {
     this.library = library;
@@ -34,6 +36,41 @@ final class Engine {
     PointerByReference out = new PointerByReference();
     int status = bound.shojiku_render(request, size(request), out);
     return read(status, out);
+  }
+
+  /**
+   * Renders under what {@link Limits} wrote; without options (null) as {@link #render(byte[])}
+   * does.
+   */
+  Snapshot render(byte[] request, byte[] options) {
+    if (options == null) {
+      return render(request);
+    }
+    requireLimits();
+    PointerByReference out = new PointerByReference();
+    int status = bound.shojiku_render_with(options, size(options), request, size(request), out);
+    return read(status, out);
+  }
+
+  /**
+   * The capability is what tells an older library: the ABI revision is the same with the function
+   * and without it.
+   *
+   * <p>A yes is remembered, because an open library cannot change it; threads that ask at the same
+   * time all get it.
+   */
+  private void requireLimits() {
+    if (limitsSupported) {
+      return;
+    }
+    Object capabilities = Json.object(engineInfo().json()).get("capabilities");
+    if (!((List<?>) capabilities).contains("capi.limits")) {
+      throw new AbiMismatchException(
+          library.path()
+              + " does not advertise `capi.limits`, so it cannot take `limits`. "
+              + "Use an engine library of the same version as this package, or a newer one.");
+    }
+    limitsSupported = true;
   }
 
   Snapshot sign(byte[] pdf, byte[] key, byte[] certificate, byte[] passphrase) {

@@ -13,12 +13,14 @@ import java.util.function.Supplier;
  *
  * <p>The collaborators are built lazily and memoized: a text-first application never configures a
  * template root, and demanding one at construction would refuse a legitimate client. {@link
- * DefinitionsFile} is the exception, built at once: it needs nothing but the setting, and a name no
- * template could use is reported when the client is built, template root or not.
+ * DefinitionsFile} and the options of {@link Limits} are the exceptions, built at once: they need
+ * nothing but the setting. A name no template could use is reported when the client is built, and a
+ * map changed after that changes no client.
  */
 final class Settings {
 
   private final Config config;
+  private final byte[] renderOptions;
   private final Supplier<Env> env;
   private final Supplier<Log> log;
   private final Supplier<Lockdown> lockdown;
@@ -30,6 +32,7 @@ final class Settings {
   Settings(Config overrides) {
     this.config = Configuration.current().merge(overrides);
     DefinitionsFile definitions = new DefinitionsFile(config.definitionsFile());
+    this.renderOptions = Limits.options(config.limits());
     this.env = memoize(() -> new Env(config.envEnabled()));
     this.log = memoize(() -> new Log(config.logger()));
     this.lockdown = memoize(() -> new Lockdown(config.isStrict(), config.providers()));
@@ -73,6 +76,11 @@ final class Settings {
   /** This client's default locale, which a per-call one beats. */
   String lang() {
     return config.lang();
+  }
+
+  /** What a render hands the engine beside the request, null for nothing. */
+  byte[] renderOptions() {
+    return renderOptions;
   }
 
   Env env() {
