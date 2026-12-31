@@ -13,9 +13,10 @@ import { SECTION_TITLE } from '../ui/chrome';
 import { readRecord } from '../wire/record';
 import { shapeDefault } from './engineDefaults';
 import { boxOf, isFlexItem } from './flexParticipants';
+import { MAX_GRID_TRACKS } from './gridTracks';
 import { hasCapability } from './itemPanelProps';
 import { display } from './itemView';
-import { type ContainerLayout, MAX_GRID_TRACKS } from './layoutModel';
+import type { ContainerLayout } from './layoutModel';
 import { applyPanelOp } from './model';
 import { StepperField } from './StepperField';
 

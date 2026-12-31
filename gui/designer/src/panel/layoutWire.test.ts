@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { FLEX_ITEM_TYPES, UNMEASURED_TYPES } from './flexParticipants';
-import { MAX_GRID_TRACKS } from './layoutModel';
+import { MAX_GRID_TRACKS } from './gridTracks';
 
 const ENGINE = new URL('../../../../engine/', import.meta.url);
 

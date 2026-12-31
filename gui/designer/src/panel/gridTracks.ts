@@ -13,8 +13,12 @@
 
 import type { Op, SnippetValue } from '@shojiku/designer-core';
 import { isRelativeLength, readLength } from '../canvas/lengths';
-import { MAX_GRID_TRACKS } from './layoutModel';
 import { MAX_FLEX_GROW, MAX_GAP_PT } from './layoutOps';
+
+/** The engine's track cap (`MAX_GRID_TRACKS`, engine/core/src/geometry/grid.rs)
+ * — the displayed column count is clamped to what the engine would actually lay
+ * out, and a switch to a grid never asks for more. */
+export const MAX_GRID_TRACKS = 64;
 
 export type TrackAxis = 'columns' | 'rows';
 export type TrackKind = 'auto' | 'fr' | 'fixed';
@@ -85,11 +89,16 @@ export function trackCount(spec: TrackSpec): number {
   return spec.form === 'list' ? spec.tracks.length : 1;
 }
 
-/** The column and row counts a grid of `cells` cells shows. A grid always has
- * columns: a value the editor cannot read (`null`) counts as one column. The rows
- * are the ones the cells fill. */
+/** How many columns a grid has. It always has some: a value the editor cannot
+ * read (`null`) counts as one. */
+export function columnCount(spec: TrackSpec | null): number {
+  return spec === null ? 1 : trackCount(spec);
+}
+
+/** The column and row counts a grid of `cells` cells shows. The rows are the ones
+ * the cells fill. */
 export function shownCounts(columnSpec: TrackSpec | null, cells: number) {
-  const columns = columnSpec === null ? 1 : trackCount(columnSpec);
+  const columns = columnCount(columnSpec);
   return { columns, rows: Math.max(1, Math.ceil(cells / columns)) };
 }
 

@@ -20,8 +20,9 @@ import { itemsOf } from '../tree/itemsPath';
 import { record } from '../wire/record';
 import { type ContainerNode, readContainerNode } from './containerNode';
 import { isFlexItem, trackFor } from './flexParticipants';
+import { MAX_GRID_TRACKS } from './gridTracks';
 import { requiresBox } from './itemView';
-import { inBasisPopulation, type LayoutMode, MAX_GRID_TRACKS } from './layoutModel';
+import { inBasisPopulation, type LayoutMode } from './layoutModel';
 import { directionOp } from './layoutOps';
 
 /** The container keys only a grid reads. */
