@@ -774,7 +774,8 @@ services/props; nothing in the component reads the singleton.
   `catalogRelease.ts` changes what one keyword of the key catalog says, the way
   an engine release would (`releaseCatalog`; `stateInCatalog` gives
   a place a keyword it does not have, such as a capability, and `addCatalogKey`
-  adds a key to a shape), and puts it back
+  adds a key to a shape; a place names a branch of a list by its `type:` or its
+  index), and puts it back
   (`restoreCatalog`), so a suite sees which controls follow it.
   `cascade.ts` gives a test the cascade of a style in a document (`cascadeAt`).
   `rowPlaces.ts` says which settings rows have their control below the label

@@ -924,6 +924,27 @@ platform binaries.
 - **The end of a line in the Designer takes only a position the engine can
   draw,** up to 1,000,000 pt on either side. A larger number used to be written
   to the file.
+- **The settings of a header or footer, the space between the items of the body
+  and the orientation of the page are one row each in the Designer,** and ×
+  removes the setting. Picking the engine's own choice (every page, portrait)
+  writes it, where it used to remove the setting. A value the row has no
+  way to show has a note that says so, and a word the engine does not know stays
+  in the list as it is written. What the height of a header or footer means is
+  behind its `?`. A setting the engine adds to a header, a footer, the body or the
+  page gets a row in "More settings".
+- **A custom paper has no orientation in the Designer,** where the list used to
+  be there and disabled. One that the file has is shown, and × removes it.
+- **A negative space between the items of the body is refused in the Designer**
+  and the field goes back to its last value; it used to be written as 0. The ▲▼
+  buttons keep the decimals you typed, there and for the height of a header or
+  footer, and a space of 0.5 no longer steps down to 0 (type it). A space over
+  10,000 pt can be typed.
+- **The Designer offers only the paper sizes the connected engine has.** An older
+  engine takes A4 and Letter alone. A size the file already has stays in the list.
+- **A custom paper in the Designer is at most 14,400 pt on a side,** as in the
+  engine, which refuses the document past that. A larger number used to be
+  written. The unit stays as it is where a side would leave that range, or become
+  0, by the rounding to another unit.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under
