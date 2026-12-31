@@ -114,8 +114,10 @@ describe('a closed section', () => {
     expect(closed(title, 'text', style, [])).toBe(said);
   });
 
-  // The row of an empty text has no value to show either, and says so.
+  // The row of an empty text has no value to show either, and says so; nor has that of
+  // spaces alone.
   it.each([
+    ['ellipse', 'Text', 'letterSpacing: " "', undefined],
     ['ellipse', 'Text', 'textAlign: ""', undefined],
     ['ellipse', 'Text', 'fontSize: ""', undefined],
     ['container', 'Fill and border', 'borderColor: ""', []],

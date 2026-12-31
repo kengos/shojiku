@@ -57,8 +57,9 @@ export function place(
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
   if (catalogField.editable === false) {
-    // An empty text has nothing to show, as a list has not.
-    const said = typeof value === 'boolean' ? value : scalarText(value) || null;
+    // A text with nothing in it has nothing to show, as a list has not.
+    const text = scalarText(value) ?? '';
+    const said = typeof value === 'boolean' ? value : text.trim() === '' ? null : text;
     return set ? { field: catalogField, widget: undefined, value, noEffect: { said } } : null;
   }
   const widget = widgetFor(catalogField.spec, context.refs);
