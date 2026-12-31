@@ -65,8 +65,14 @@ export function measureStep(
   if (text === '' && !stepsFromEmpty(shape, field.key)) {
     return null;
   }
+  // The place works the value out itself, as manuscript paper does the size of its
+  // text, so there is none to start from.
+  const shown = text === '' ? placeholder : text;
+  if (shown === undefined && field.initial === null) {
+    return null;
+  }
   const { bounds } = field.spec as SpecOf<'length' | 'number'>;
-  const start = stepStart(text === '' ? placeholder : text, field, bounds);
+  const start = stepStart(shown, field, bounds);
   const next = steppedMeasure(start, dir, bounds, stepOf(shape, field.key));
   return next === null ? null : String(next);
 }

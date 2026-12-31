@@ -9,28 +9,16 @@ import {
   decorationOnly,
   ignoresPadding,
   itemKeyFacts,
-  itemStyleKeys,
   itemTakesStyle,
   type StyleSurface,
-  styleKeyNeeds,
-  surfaceNeeds,
 } from '@shojiku/designer-core';
-import { supports } from './engineSupport';
 import { hasCapability } from './itemPanelProps';
 import type { StyleSectionId } from './schema/styleSections';
+import type { Translate } from './styleLabels';
 
 /** Types whose typography is INHERITED by what they hold and paints nothing of
  * their own — a container's text keys reach its children through the cascade. */
 export const TEXT_INHERIT_TYPES: ReadonlySet<string> = new Set(['container']);
-
-/** The style keys a `char_grid` takes on this engine, for the typography rows to
- * pick theirs from. Only what the item type itself needs decides (its
- * `textAlign` came later than the item), not the key's own capability. */
-export function charGridTextKeys(capabilities: readonly string[] | undefined): readonly string[] {
-  return itemStyleKeys('char_grid').filter((key) =>
-    supports(capabilities, surfaceNeeds({ kind: 'itemStyle', type: 'char_grid' }, key)),
-  );
-}
 
 /** The section-level `?` for the text section: only where the section does
  * something a reader would not expect — a container's text keys style what it
@@ -67,15 +55,6 @@ export function openingSection(
   return (preferred ?? sections[0])?.id;
 }
 
-/** Whether the type's opacity field is offered against this engine: the type
- * takes the key, and the engine declares what the key needs there. */
-export function opacityOffered(type: string, capabilities: readonly string[] | undefined): boolean {
-  return (
-    itemTakesStyle(type, 'opacity') &&
-    supports(capabilities, styleKeyNeeds({ kind: 'itemStyle', type }, 'opacity'))
-  );
-}
-
 /** Whether the type's opacity fades only its own fill and border, for the
  * section's `?` to say so: a QR code's modules stay opaque, and a container's
  * children are untouched. */
@@ -95,8 +74,14 @@ export function opacityHelpAt(surface: StyleSurface): string {
     : 'panel.itemSection.opacity.help';
 }
 
-/** The sentence behind the `?` of the section `id`, where it has one. A check
- * mark is painted in the border color, which the name of the row does not say. */
+/** What the fill section says that its rows do not: a check mark is painted in the
+ * border color, and the fill of manuscript paper has its lines on another tab. */
+const FILL_HELP: ReadonlyMap<string, string> = new Map([
+  ['checkbox', 'panel.itemSection.fill.checkboxHelp'],
+  ['char_grid', 'panel.itemSection.fill.charGridHelp'],
+]);
+
+/** The string id behind the `?` of the section `id`, where it has one. */
 export function sectionHelpKey(id: StyleSectionId, type: string): string | undefined {
   switch (id) {
     case 'text':
@@ -108,10 +93,19 @@ export function sectionHelpKey(id: StyleSectionId, type: string): string | undef
     case 'opacity':
       return opacityHelpKey(type);
     case 'fill':
-      return type === 'checkbox' ? 'panel.itemSection.fill.checkboxHelp' : undefined;
+      return FILL_HELP.get(type);
     case 'typesetting':
       return TEXT_INHERIT_TYPES.has(type) ? 'panel.itemSection.typesetting.inheritHelp' : undefined;
   }
+}
+
+/** The sentence behind the `?` of the section `id`; a sentence that names another
+ * place in the panel names it as its own heading does. */
+export function sectionHelp(t: Translate, id: StyleSectionId, type: string): string | undefined {
+  const key = sectionHelpKey(id, type);
+  return key === undefined
+    ? undefined
+    : t(key, { section: t('panel.section.charGrid'), tab: t('panel.tab.box') });
 }
 
 /** Whether the type's padding field is offered against this engine: the type

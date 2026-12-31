@@ -3,6 +3,7 @@
 // capability. Every answer is spelled out here, so changing where the functions
 // get their answers from must leave this file as it is.
 
+import type { StyleSurface } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { known } from '../testkit/styleKeyNames';
 import { NO_MARKS } from '../text/spanRuns';
@@ -10,12 +11,7 @@ import { borderStyleChoices } from './borderStyleChoices';
 import { offeredValues } from './engineSupport';
 import { styleFields } from './schema/styleFields';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
-import {
-  charGridTextKeys,
-  opacityDecorationOnly,
-  opacityOffered,
-  paddingOffered,
-} from './styleSurfaces';
+import { opacityDecorationOnly, paddingOffered } from './styleSurfaces';
 import { TYPESETTING_KEYS, typesettingKeys, typesettingOptions } from './typesettingModel';
 import { baselineOffered, combinedDecorationOffered, fitChoices } from './valueChoices';
 
@@ -42,6 +38,10 @@ const ALL = [
   'style.borderStyle.dashed_dotted',
   'style.textDecoration.combined',
   'box.alignItems.baseline',
+  'style.backgroundColor',
+  'style.border',
+  'style.fontWeight',
+  'style.fontStyle',
 ] as const;
 type Capability = (typeof ALL)[number];
 
@@ -83,12 +83,27 @@ function check(rows: readonly Row[]) {
   });
 }
 
+/** The keys that get a row on a style with none set. */
+function rowsAt(surface: StyleSurface, vertical: boolean, capabilities: Capabilities) {
+  return styleFields({ surface, own: {}, capabilities, vertical, special: [] }).map(
+    (field) => field.key,
+  );
+}
+
+/** The typesetting keys and the opacity that get a row on a text with spans. */
+function offeredWithSpans(vertical: boolean, capabilities: Capabilities) {
+  const keys = rowsAt({ kind: 'itemStyle', type: 'text', spans: true }, vertical, capabilities);
+  return [...TYPESETTING_KEYS, 'opacity'].filter((key) => keys.includes(key));
+}
+
 /** What the panel offers for an item: the typesetting keys, then the opacity
  * and padding fields, and whether opacity fades the fill and border alone. */
 function offered(type: string, vertical: boolean, capabilities: Capabilities) {
   return [
     ...typesettingKeys({ type, hasSpans: false, vertical }, capabilities),
-    ...(opacityOffered(type, capabilities) ? ['opacity'] : []),
+    ...rowsAt({ kind: 'itemStyle', type }, vertical, capabilities).filter(
+      (key) => key === 'opacity',
+    ),
     ...(opacityDecorationOnly(type) ? ['opacity: fill and border only'] : []),
     ...(paddingOffered(type, capabilities) ? ['padding'] : []),
   ];
@@ -273,18 +288,6 @@ describe('what an item is offered, whichever way its text runs', () => {
   );
 });
 
-/** The typesetting keys and the opacity that get a row on a text with spans. */
-function offeredWithSpans(vertical: boolean, capabilities: Capabilities) {
-  const keys = styleFields({
-    surface: { kind: 'itemStyle', type: 'text', spans: true },
-    own: {},
-    capabilities,
-    vertical,
-    special: [],
-  }).map((field) => field.key);
-  return [...TYPESETTING_KEYS, 'opacity'].filter((key) => keys.includes(key));
-}
-
 describe('what a text with spans is offered', () => {
   check([
     {
@@ -365,11 +368,12 @@ describe('where a span is offered the toggle that sets characters upright side b
   ]);
 });
 
-describe('the text keys of a char_grid', () => {
+describe('the style rows of a char_grid', () => {
   check([
     {
-      name: 'charGridTextKeys',
-      ask: (capabilities) => known(charGridTextKeys(capabilities)),
+      name: 'with vertical lines',
+      ask: (capabilities) =>
+        known(rowsAt({ kind: 'itemStyle', type: 'char_grid' }, true, capabilities)),
       all: [
         'fontSize',
         'fontFamily',
@@ -383,19 +387,16 @@ describe('the text keys of a char_grid', () => {
         'opacity',
         'textCombineUpright',
       ],
-      none: [
-        'fontSize',
-        'fontFamily',
-        'color',
-        'backgroundColor',
-        'borderWidth',
-        'borderColor',
-        'fontWeight',
-        'fontStyle',
-        'opacity',
-        'textCombineUpright',
-      ],
-      without: { 'char_grid.textAlign': ['textAlign'] },
+      none: ['fontSize', 'fontFamily', 'color'],
+      without: {
+        'char_grid.textAlign': ['textAlign'],
+        'style.backgroundColor': ['backgroundColor'],
+        'style.border': ['borderWidth', 'borderColor'],
+        'style.fontWeight': ['fontWeight'],
+        'style.fontStyle': ['fontStyle'],
+        'style.opacity': ['opacity'],
+        'style.textCombineUpright': ['textCombineUpright'],
+      },
     },
   ]);
 });

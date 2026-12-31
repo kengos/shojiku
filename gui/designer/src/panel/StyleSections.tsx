@@ -2,16 +2,17 @@
 // one collapsible section per style section that has a row (`styleRows`,
 // `sectionsOf`), the named styles, and 「その他の設定」 for a key in no section.
 // The border of a box keeps its picture, inside the fill section; the keys it
-// edits have no row of their own.
+// edits have no row of their own, nor have those of a ruling, which is edited on
+// another tab.
 
 import { useRef } from 'react';
 import { useI18n } from '../i18n/context';
 import { effectiveValueIn } from '../toolbar/effective';
 import { borderEditorKeys, hasBorderBox } from './borderTypes';
+import { RULING_KEYS } from './charGridInk';
 import { ItemBorder } from './ItemBorder';
-import { ItemSectionList } from './ItemSectionList';
+import { type ItemSection, ItemSectionList } from './ItemSectionList';
 import type { ItemPanelProps } from './itemPanelProps';
-import type { ItemSection } from './itemTextSections';
 import { MarkVerticalNote } from './MarkVerticalNote';
 import { applyPanelOp } from './model';
 import { type FieldEdit, fieldEditOp } from './schema/fieldEdit';
@@ -23,7 +24,7 @@ import { styleRows } from './schema/styleRows';
 import { sectionsFor, sectionsOf } from './schema/styleSections';
 import { styleNamesSection } from './styleNamesSection';
 import { styleSectionSummary } from './styleSectionSummary';
-import { sectionHelpKey } from './styleSurfaces';
+import { sectionHelp } from './styleSurfaces';
 
 export function StyleSections(props: ItemPanelProps) {
   const i18n = useI18n();
@@ -33,6 +34,8 @@ export function StyleSections(props: ItemPanelProps) {
   const root = useRef<HTMLDivElement>(null);
   const underPicture = useRef<HTMLDivElement>(null);
   const picture = hasBorderBox(type) ? borderEditorKeys(capabilities) : [];
+  // The Layout tab edits the ruling of manuscript paper.
+  const special = type === 'char_grid' ? RULING_KEYS : picture;
   const {
     surface,
     cascade,
@@ -40,7 +43,7 @@ export function StyleSections(props: ItemPanelProps) {
     values,
     context,
   } = styleRows(t, props, {
-    special: picture,
+    special,
   });
   const specs = sectionsFor(surface);
   const { sections, rest } = sectionsOf(listed, specs);
@@ -69,7 +72,6 @@ export function StyleSections(props: ItemPanelProps) {
   });
   const items = drawn.map(({ id, titleKey, keys, fields, pictured }, index): ItemSection => {
     const above = fields.filter((field) => field.key === 'backgroundColor');
-    const helpKey = sectionHelpKey(id, type);
     return {
       id: `item.${id}`,
       title: t(titleKey),
@@ -83,12 +85,13 @@ export function StyleSections(props: ItemPanelProps) {
           fields,
           values,
           value: (key) => effectiveValueIn(cascade, key),
+          wording: context.wording,
           unshown: hasUnshown(fields, values, context),
         },
         id,
         keys,
       ),
-      help: helpKey === undefined ? undefined : t(helpKey),
+      help: sectionHelp(t, id, type),
       body: pictured ? (
         <>
           {/* The rows go on under the picture. */}

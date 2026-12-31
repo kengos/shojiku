@@ -64,21 +64,6 @@ export function fractionFromPercent(entry: string): number | null | undefined {
   return Number((percent / 100).toFixed(3));
 }
 
-/** A committed percentage, authored as the 0..1 alpha (`fractionFromPercent`);
- * empty clears the own key. `null` when it is not a number, or when it would
- * author the value the item already carries. */
-export function opacityOp(path: string, own: string, entry: string): Op | null {
-  const keys = ['style', 'opacity'];
-  const value = fractionFromPercent(entry);
-  if (value === undefined) {
-    return own === '' ? null : { op: 'removeKey', path, keys };
-  }
-  if (value === null || (own !== '' && Number(own) === value)) {
-    return null;
-  }
-  return { op: 'setScalar', path, keys, value };
-}
-
 /** ▲▼ step for the opacity field, in percentage points. */
 export const OPACITY_STEP = 10;
 
@@ -112,18 +97,6 @@ export function letterSpacingStepOp(
 ): Op | null {
   const next = stepLength(shown === '' ? unset : shown, dir, stepOf('Style', 'letterSpacing'));
   return next === null ? null : letterSpacingOp(path, own, String(next));
-}
-
-/** One opacity ▲▼ click; an empty field steps from `unset`. */
-export function opacityStepOp(
-  path: string,
-  own: string,
-  shown: string,
-  dir: number,
-  unset = unsetOpacity(),
-): Op | null {
-  const next = steppedOpacity(shown, dir, unset);
-  return next === null ? null : opacityOp(path, own, next);
 }
 
 /** `current` with `line` flipped, keeping the other line — or, against an

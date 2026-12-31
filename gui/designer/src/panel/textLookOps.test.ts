@@ -3,11 +3,10 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  fractionFromPercent,
   letterSpacingOp,
   letterSpacingStepOp,
-  opacityOp,
   opacityPercent,
-  opacityStepOp,
   steppedOpacity,
   toggledDecoration,
 } from './textLookOps';
@@ -67,20 +66,18 @@ describe('opacity', () => {
     expect(opacityPercent('half')).toBe('half');
   });
 
-  it('authors the alpha from a percentage, clamped, with or without the sign', () => {
-    const keys = ['style', 'opacity'];
-    expect(opacityOp(P, '', '40')).toEqual({ op: 'setScalar', path: P, keys, value: 0.4 });
-    expect(opacityOp(P, '', '12.5%')).toEqual({ op: 'setScalar', path: P, keys, value: 0.125 });
-    expect(opacityOp(P, '', '150')).toEqual({ op: 'setScalar', path: P, keys, value: 1 });
-    expect(opacityOp(P, '', '-20')).toEqual({ op: 'setScalar', path: P, keys, value: 0 });
-    expect(opacityOp(P, '0.4', '')).toEqual({ op: 'removeKey', path: P, keys });
-  });
-
-  it('authors nothing unchanged, empty over unset, or not a number', () => {
-    expect(opacityOp(P, '0.4', '40')).toBeNull();
-    expect(opacityOp(P, '', '')).toBeNull();
-    for (const bad of ['abc', '1e1', '%', 'NaN', 'Infinity', '-Infinity', '9'.repeat(17)]) {
-      expect(opacityOp(P, '', bad)).toBeNull();
+  it('reads a percentage as the alpha, clamped, with or without the sign', () => {
+    for (const [entry, alpha] of [
+      ['40', 0.4],
+      ['12.5%', 0.125],
+      ['150', 1],
+      ['-20', 0],
+      ['', undefined],
+    ] as const) {
+      expect(fractionFromPercent(entry), entry).toBe(alpha);
+    }
+    for (const bad of ['abc', '1e1', 'NaN', 'Infinity', '-Infinity', '9'.repeat(17)]) {
+      expect(fractionFromPercent(bad), bad).toBeNull();
     }
   });
 
@@ -109,16 +106,6 @@ describe('the ▲▼ ops', () => {
       value: 0.5,
     });
     expect(letterSpacingStepOp(P, '0.1em', '0.1em', 1)).toBeNull();
-  });
-
-  it('steps opacity through the same commit rules, and not past a bound', () => {
-    expect(opacityStepOp(P, '0.5', '50', -1)).toEqual({
-      op: 'setScalar',
-      path: P,
-      keys: ['style', 'opacity'],
-      value: 0.4,
-    });
-    expect(opacityStepOp(P, '', '', 1)).toBeNull();
   });
 });
 

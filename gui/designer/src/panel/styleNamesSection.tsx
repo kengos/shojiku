@@ -1,8 +1,8 @@
 // The section of the named styles on an item's decoration tab: the last one of
 // every type that takes `styleNames`.
 
+import type { ItemSection } from './ItemSectionList';
 import type { ItemPanelProps } from './itemPanelProps';
-import type { ItemSection } from './itemTextSections';
 import { takesStyleNames } from './itemView';
 import { FieldHelp } from './panelHelpers';
 import { StyleNamesPicker } from './StyleNamesPicker';

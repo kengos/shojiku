@@ -14,7 +14,7 @@ import { allEqual } from './borderSides';
 import { type BorderView, borderEditorKeys } from './borderTypes';
 import { engineDefault } from './engineDefaults';
 import { hasCapability } from './itemPanelProps';
-import { styleOptionLabel } from './styleLabels';
+import { styleOptionLabel, type Wording } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
@@ -161,13 +161,18 @@ function typeParts(i18n: SummaryI18n, band: BandView): readonly string[] {
 /** The table's own text settings (`table.style`) as AUTHORED — the type face,
  * weight, colour and alignment it hands every cell, and its vertical alignment
  * where the engine honours it (the same gate as `bandSummary`'s). */
-export function textSummary(i18n: SummaryI18n, table: BandView, verticalAlign = false): string {
+export function textSummary(
+  i18n: SummaryI18n,
+  table: BandView,
+  verticalAlign = false,
+  wording: Wording = styleOptionLabel,
+): string {
   const { t } = i18n;
   const text = joinParts(i18n, [
     ...typeParts(i18n, table),
     styleOptionLabel(t, 'fontWeight', table.fontWeight),
     table.color === '' ? '' : t('panel.tableSection.band.color', { value: table.color }),
-    alignLabel(t, table.textAlign),
+    wording(t, 'textAlign', table.textAlign),
     valignPart(i18n, table, verticalAlign),
   ]);
   return text === '' ? t('panel.tableSection.band.unset') : text;

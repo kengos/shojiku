@@ -7,7 +7,7 @@ import { styleOptionLabel, type Translate } from '../styleLabels';
 import { lengthText } from '../tableContentSummaries';
 import { scalarText } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
-import type { RowHelp } from './widgetTypes';
+import type { RowHelp, SchemaContext } from './widgetTypes';
 
 /** What an empty field shows, by `shape.key`, for a key the catalog states no
  * initial value for. */
@@ -90,6 +90,17 @@ const CHOICES: ReadonlyMap<string, string> = new Map([
 export function choiceWord(t: Translate, shape: string, key: string, value: string): string {
   const prefix = CHOICES.get(`${shape}.${key}`);
   return prefix === undefined ? styleOptionLabel(t, key, value) : choiceLabel(t, prefix, value);
+}
+
+/** `choiceWord` where the place of `context` is, in that place's own words where it
+ * has them. */
+export function choiceWordAt(
+  t: Translate,
+  { shape, wording }: Pick<SchemaContext, 'shape' | 'wording'>,
+  key: string,
+  value: string,
+): string {
+  return wording === undefined ? choiceWord(t, shape, key, value) : wording(t, key, value);
 }
 
 /** What a summary says of a key that is set: a choice in its word; any other value

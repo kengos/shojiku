@@ -7,7 +7,7 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
 import { hasAnyBorder, readBorder } from './borderModel';
 import { type BorderView, hasBorderBox } from './borderTypes';
-import { styleOptionLabel } from './styleLabels';
+import { styleOptionLabel, type Wording } from './styleLabels';
 import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
 import { textSummary } from './tableDecorationSummaries';
 import type { BandView } from './tableStyleModel';
@@ -61,6 +61,8 @@ export function opacitySummary(
 export interface ItemTextOptions {
   readonly verticalAlign?: boolean;
   readonly others?: readonly string[];
+  /** The words for the alignment, where the place has its own. */
+  readonly wording?: Wording;
 }
 
 /** The text section: the table text summary's parts (face, size, weight,
@@ -72,11 +74,11 @@ export function itemTextSummary(
   band: BandView,
   letterSpacing: string,
   textDecoration: string,
-  { verticalAlign = true, others = [] }: ItemTextOptions = {},
+  { verticalAlign = true, others = [], wording }: ItemTextOptions = {},
 ): string {
   const { t } = i18n;
   const decoration = decorationOf(textDecoration);
-  const base = textSummary(i18n, band, verticalAlign);
+  const base = textSummary(i18n, band, verticalAlign, wording);
   return unsetOr(
     i18n,
     joinParts(i18n, [

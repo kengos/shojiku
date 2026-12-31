@@ -30,8 +30,8 @@ describe('itemStyleInitial', () => {
     expect(itemStyleInitial(type, key)).toBe(value);
   });
 
-  it('is undefined where the item works the value out itself', () => {
-    expect(itemStyleInitial('char_grid', 'fontSize')).toBeUndefined();
+  it('is null where the item works the value out itself', () => {
+    expect(itemStyleInitial('char_grid', 'fontSize')).toBeNull();
   });
 
   it('is undefined for a key Style does not have', () => {

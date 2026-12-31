@@ -1,16 +1,10 @@
-// What the panel's type fields write: the size of a character grid
-// (`TypographyFields`), a table band's size (`BandTypeFields`) and a text
-// fragment's size or family (`SpanInspector`).
+// What the hand-made type fields write: a table band's size (`BandTypeFields`) and a
+// text fragment's size or family (`SpanInspector`).
 
 import { keyBounds, type Op } from '@shojiku/designer-core';
-import { keyLengthOp, lengthOp, plainTextOp, stepValueOp } from './model';
+import { keyLengthOp, plainTextOp, stepValueOp } from './model';
 import { stepOf } from './schema/steps';
 import type { StyleFieldSpec } from './styleFieldSpecs';
-
-/** A typed length of the style of the item at `path`. */
-export function typographyOp(path: string, key: string, raw: string): Op | null {
-  return lengthOp(path, ['style', key], raw);
-}
 
 /** One ▲▼ click on the font size at `keys`, from the value the row shows. */
 export function sizeStepOp(

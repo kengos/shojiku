@@ -224,10 +224,6 @@ describe('a field beside an unset one', () => {
   const grid = (gap: string) => [
     `{ type: container, box: { type: grid, columns: 2, gap: ${gap} }, items: [] }`,
   ];
-  const opaque = (value: string) => [
-    `{ type: char_grid, text: a, grid: { charsPerLine: 5, lines: 2 }, style: { opacity: ${value} } }`,
-  ];
-
   const row = (gap: string) => [`{ type: container, box: { direction: row, gap: ${gap} } }`];
 
   it.each([
@@ -296,15 +292,6 @@ describe('a field beside an unset one', () => {
     const items = ['{ type: text, text: a, box: { padding: { left: 3 } } }'];
     const input = field({ ...layout, items, label: 'Padding (all sides)', shown: '' });
     expect(input.placeholder).toBe('');
-  });
-
-  it.each([
-    ['0', false],
-    ['1', false],
-    ['heavy', true],
-  ])('can step an opacity of %s unless it is no number', (value, stuck) => {
-    field({ items: opaque(value), tab: 'Style', label: 'Opacity', shown: '' });
-    expect(increase('Opacity').disabled).toBe(stuck);
   });
 
   it.each([

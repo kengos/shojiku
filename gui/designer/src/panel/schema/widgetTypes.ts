@@ -9,6 +9,7 @@ import type { EffectiveValue } from '../../toolbar/effective';
 import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
 import type { PickerOption } from '../pickerModel';
+import type { Wording } from '../styleLabels';
 
 /** What a reference field offers, by the `x-shojiku-ref` kind it names: the
  * options of a picker, or the names a text box suggests (`font`). A kind with
@@ -55,6 +56,9 @@ export interface SchemaContext {
    * show (`keyWords.ts`). It is not a value: no note says it, and the ▲▼ do not
    * start from it. */
   readonly emptyWord?: (key: string) => string | undefined;
+  /** The words for a value of the choice `key`, where the place reads it another way
+   * than its shape says (the alignment of a vertical line of manuscript paper). */
+  readonly wording?: Wording;
   /** What is said under the value of a `key` that is listed only to be seen and
    * removed, where it is more than that it has no effect here. */
   readonly removableNote?: (key: string) => string | undefined;

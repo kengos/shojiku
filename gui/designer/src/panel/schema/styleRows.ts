@@ -6,9 +6,10 @@ import { type StyleSurface, surfaceShape } from '@shojiku/designer-core';
 import { type CascadeContext, cascadeFor } from '../../toolbar/cascade';
 import { effectiveValueIn } from '../../toolbar/effective';
 import { record } from '../../wire/record';
+import { charGridVertical } from '../charGridText';
 import type { ItemPanelProps } from '../itemPanelProps';
 import { verticalIn } from '../styleCondition';
-import type { Translate } from '../styleLabels';
+import { type Translate, verticalOptionLabel } from '../styleLabels';
 import type { FieldValues } from './fieldEdit';
 import type { OfferedField } from './fieldOffer';
 import { emptyWord, helpOf } from './keyWords';
@@ -44,6 +45,10 @@ export function styleRows(
   const { controller, path, capabilities } = props;
   const cascade = cascadeFor(controller.read, styleTarget(controller.read, path, part), props);
   const { surface } = cascade;
+  // The lines of manuscript paper run the way its own `writingMode` says, which is
+  // no key of a style.
+  const paper = surface.kind === 'itemStyle' && surface.type === 'char_grid';
+  const vertical = paper ? charGridVertical(controller.read, path) : verticalIn(cascade);
   const shape = surfaceShape(surface);
   const values = record(cascade.own.style) ?? {};
   return {
@@ -53,7 +58,7 @@ export function styleRows(
       surface,
       own: values,
       capabilities,
-      vertical: verticalIn(cascade),
+      vertical,
       special,
     }),
     values,
@@ -67,6 +72,7 @@ export function styleRows(
       refs: { font: props.fontFamilies },
       help: (key) => helpOf(t, shape, key),
       emptyWord: (key) => emptyWord(t, shape, key),
+      wording: paper && vertical ? verticalOptionLabel : undefined,
     },
   };
 }

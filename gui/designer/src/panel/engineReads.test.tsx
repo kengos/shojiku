@@ -16,12 +16,7 @@ import { conversionCauses } from './conversionCauses';
 import { offeredValues } from './engineSupport';
 import { PropertyPanel } from './PropertyPanel';
 import { combineOffered, plainRun, spansAuthorable } from './spanConversion';
-import {
-  charGridTextKeys,
-  opacityDecorationOnly,
-  opacityOffered,
-  paddingOffered,
-} from './styleSurfaces';
+import { opacityDecorationOnly, paddingOffered } from './styleSurfaces';
 import {
   keyActs,
   type TypesettingKey,
@@ -135,15 +130,6 @@ describe('a value that needs another capability', () => {
 });
 
 describe('a style key that needs other capabilities on one item type', () => {
-  it('withholds an opacity field until the engine declares all of them', () => {
-    release.styleKey = { 'rect.opacity': ['first', 'second'] };
-    expect(opacityOffered('rect', undefined)).toBe(true);
-    expect(opacityOffered('rect', ['first', 'second'])).toBe(true);
-    expect(opacityOffered('rect', ['first'])).toBe(false);
-    expect(opacityOffered('rect', ['second'])).toBe(false);
-    expect(opacityOffered('text', ['style.opacity'])).toBe(true);
-  });
-
   it('withholds a typesetting key by what the item type needs', () => {
     release.styleKey = { 'table.lineBreak': ['later'], 'list.writingMode': [] };
     const offered = (type: string, key: TypesettingKey, caps: string[]) =>
@@ -152,13 +138,6 @@ describe('a style key that needs other capabilities on one item type', () => {
     expect(offered('table', 'lineBreak', ['later'])).toBe(true);
     expect(offered('container', 'lineBreak', ['style.lineBreak'])).toBe(true);
     expect(offered('list', 'writingMode', [])).toBe(true);
-  });
-
-  it('withholds a char_grid row by what the item type needs, not by the key’s own', () => {
-    release.surface = { 'char_grid.color': ['later'], 'char_grid.textAlign': [] };
-    expect(charGridTextKeys([])).toContain('textAlign');
-    expect(charGridTextKeys([])).not.toContain('color');
-    expect(charGridTextKeys(['later'])).toContain('color');
   });
 
   it('withholds spans in a vertical text, and the toggle on one span', () => {

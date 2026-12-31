@@ -5,7 +5,7 @@ import { surfaceKeys } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CATALOG as CATALOG } from '../../i18n/catalog';
 import { known, STYLE_KEY_NAMES } from '../../testkit/styleKeyNames';
-import { STYLE_SECTIONS, sectionsOf, usualFirst } from './styleSections';
+import { STYLE_SECTIONS, sectionsFor, sectionsOf, usualFirst } from './styleSections';
 
 const field = (key: string) => ({ key });
 
@@ -70,5 +70,16 @@ describe('usualFirst', () => {
     for (const { keys: all, usual } of STYLE_SECTIONS) {
       expect(all.filter((key) => usual.includes(key))).toEqual(usual);
     }
+  });
+});
+
+describe('sectionsFor', () => {
+  it('names the fill of manuscript paper alone, whose ruling is edited elsewhere', () => {
+    const paper = sectionsFor({ kind: 'itemStyle', type: 'char_grid' });
+    expect(paper.map(({ id }) => id)).toEqual(STYLE_SECTIONS.map(({ id }) => id));
+    expect(paper.filter((section, at) => section !== STYLE_SECTIONS[at])).toEqual([
+      expect.objectContaining({ id: 'fill', titleKey: 'panel.itemSection.fill.fillOnly' }),
+    ]);
+    expect(sectionsFor({ kind: 'itemStyle', type: 'text' })).toBe(STYLE_SECTIONS);
   });
 });

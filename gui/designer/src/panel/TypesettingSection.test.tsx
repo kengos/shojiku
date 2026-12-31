@@ -236,6 +236,10 @@ describe('the two vertical-only keys, on every kind of item that takes one', () 
     cleanup();
     render(<Harness text={doc(`{ type: char_grid, ${grid}, style: { ${VERTICAL} } }`)} path={P} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+    fireEvent.click(screen.getByRole('button', { name: SECTION }));
+    // The style's direction does nothing there, and × removes it.
+    expect(shownFields()).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Writing direction' }));
     expect(screen.queryByRole('button', { name: SECTION })).toBeNull();
   });
 });

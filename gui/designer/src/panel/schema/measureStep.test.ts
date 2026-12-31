@@ -2,7 +2,7 @@
 // shows: the digits and the unit it keeps, and where it stops.
 
 import { describe, expect, it } from 'vitest';
-import { steppedMeasure } from './measureStep';
+import { measureStep, steppedMeasure } from './measureStep';
 
 describe('steppedMeasure', () => {
   const bounds = { minimum: 0, maximum: 1000 };
@@ -51,5 +51,21 @@ describe('steppedMeasure', () => {
     expect(steppedMeasure('50%', 1, bounds, 1)).toBeNull();
     expect(steppedMeasure('100000000000000000', 1, {}, 1)).toBeNull();
     expect(steppedMeasure('100000000000000000pt', 1, {}, 1)).toBeNull();
+  });
+});
+
+describe('where a step starts over an empty field', () => {
+  const size = (initial: unknown) =>
+    ({ key: 'fontSize', initial, spec: { kind: 'length', bounds: {}, units: [] } }) as never;
+
+  it('is the initial value, or 0 where the catalog is silent', () => {
+    expect(measureStep('Style', size(10), '', undefined, 1)).toBe('11');
+    expect(measureStep('Style', size(undefined), '', undefined, 1)).toBe('1');
+  });
+
+  it('is nowhere where the catalog says that there is no initial value, until one is shown', () => {
+    expect(measureStep('Style', size(null), '', undefined, 1)).toBeNull();
+    expect(measureStep('Style', size(null), '', '18', 1)).toBe('19');
+    expect(measureStep('Style', size(null), '9', undefined, 1)).toBe('10');
   });
 });

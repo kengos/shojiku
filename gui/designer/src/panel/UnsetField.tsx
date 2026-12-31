@@ -7,7 +7,7 @@ import { type ReactNode, useId } from 'react';
 import type { DefaultsSection } from '../hooks/useDocViews';
 import { hasUnsetNote, hasVisibleNote, UnsetNote, type UnsetSaid } from './UnsetNote';
 
-export interface UnsetFieldProps extends Pick<UnsetSaid, 'source' | 'notSet'> {
+export interface UnsetFieldProps extends Pick<UnsetSaid, 'source'> {
   /** The item's own value; `''` while the key is unset. */
   readonly own: string;
   /** The value, where the field draws it as its placeholder; `''` for none. */
@@ -26,7 +26,6 @@ export function UnsetField({
   placeholder = '',
   source,
   unread,
-  notSet,
   onSource,
   children,
 }: UnsetFieldProps) {
@@ -35,7 +34,6 @@ export function UnsetField({
     placeholder: placeholder === '' ? undefined : placeholder,
     source,
     unread,
-    notSet,
   };
   const noted = own === '' && hasUnsetNote(said);
   // A line one can see takes the place of the space under the field, and of the
