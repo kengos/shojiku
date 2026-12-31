@@ -46,18 +46,33 @@ describe('helpOf', () => {
 });
 
 describe('settingWord', () => {
+  const field = (spec: CatalogField['spec']): CatalogField => ({
+    key: 'dashes',
+    spec,
+    needs: [],
+    required: false,
+    initial: undefined,
+    condition: undefined,
+    inert: [],
+    below: [],
+  });
+  const length = field({ kind: 'length', bounds: {}, units: ['pt', '%'] });
+
   it('is the label alone for a value that is no scalar', () => {
-    const field: CatalogField = {
-      key: 'dashes',
-      spec: { kind: 'text' },
-      needs: [],
-      required: false,
-      initial: undefined,
-      condition: undefined,
-      inert: [],
-      below: [],
-    };
-    expect(settingWord(t, 'LineStyle', field, [2, 1])).toBe('dashes');
+    expect(settingWord(t, 'LineStyle', field({ kind: 'text' }), [2, 1])).toBe('dashes');
+    expect(settingWord(t, 'LineStyle', length, [2, 1])).toBe('dashes');
+  });
+
+  it.each([
+    [3, 'dashes 3pt'],
+    ['4mm', 'dashes 4mm'],
+    ['50%', 'dashes 50%'],
+  ])('gives a length its unit: %j', (value, words) => {
+    expect(settingWord(t, 'LineStyle', length, value)).toBe(words);
+  });
+
+  it('gives a number that is no length none', () => {
+    expect(settingWord(t, 'LineStyle', field({ kind: 'number', bounds: {} }), 3)).toBe('dashes 3');
   });
 });
 

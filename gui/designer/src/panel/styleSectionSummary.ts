@@ -93,14 +93,16 @@ export function styleSectionSummary(
   const own = (key: string) => value(key).own;
   switch (id) {
     case 'text': {
+      const { t } = i18n;
       const decoration = own('textDecoration');
       return itemTextSummary(i18n, readBand(read(path)), own('letterSpacing'), decoration, {
-        // A decoration of `none` draws no line to name.
-        others: settings(
-          i18n,
-          item,
-          (key) => key === 'lineHeight' || (key === 'textDecoration' && decoration === 'none'),
-        ),
+        others: [
+          ...settings(i18n, item, (key) => key === 'lineHeight'),
+          // A decoration of `none` draws no line to name.
+          decoration === 'none'
+            ? `${t('panel.field.textDecoration')} ${t('panel.tableSection.none')}`
+            : '',
+        ],
       });
     }
     case 'fill':

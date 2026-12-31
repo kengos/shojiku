@@ -845,7 +845,7 @@ platform binaries.
   fit" and "Shorten with "…"", which do nothing there, unless the file has one.
   With an engine that does not list `style.fontWeight` or `style.fontStyle`, the
   weight or the style has no row. The closed "Text" section also names the line
-  height.
+  height, and says so where underline and strikethrough are set to none.
 - **A closed "Fill and border" section in the Designer names the corner radius,**
   and a length row says why its ▲▼ are off over a value such as `2em` or `50%`.
 - **An unreadable "Horizontal in vertical" of a text, a page number, a list, a

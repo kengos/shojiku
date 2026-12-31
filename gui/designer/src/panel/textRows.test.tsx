@@ -255,7 +255,7 @@ describe.each(NAMES)('%s', (name) => {
 
   it('says of a decoration of none that it is set, and nothing twice', () => {
     const [text] = open(item(name, 'fontSize: 12, textDecoration: none'));
-    expect(text).toEqual(['Text', '12pt · Underline & strikethrough none']);
+    expect(text).toEqual(['Text', '12pt · Underline & strikethrough None']);
   });
 
   it('has no row for a weight or a slant on an engine that takes neither', () => {

@@ -1246,8 +1246,8 @@ presence is not a text binding.
   `panel/styleSectionSummary.ts` is what a section says while closed, over the
   summaries `ItemDecorationSections` uses too, and `strokeSummary` for the one
   outline of a line or a form mark, a named style's included (of a line, every
-  key it sets, and of a text or a box the line height, a decoration of `none` and
-  the corner radius: `settingWord`; a value by side as its source line says it); where a row of the section says
+  key it sets, and of a text or a box the line height and
+  the corner radius: `settingWord`, and a decoration of `none` in the panel's own word for none; a value by side as its source line says it); where a row of the section says
   that its value cannot be shown (`hasUnshown`), so does the closed section.
 - `panel/ItemSectionList.tsx` — draws a list of `ItemSection`s as `PanelSection`s,
   the one `openingSection` names open first. `panel/styleNamesSection.tsx` — the
@@ -2599,7 +2599,7 @@ draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
   `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
   (`styleOptionLabel`) where the shape has none of its own; `settingWord`, what a
-  summary says of a set key (`styleSectionSummary`).
+  summary says of a set key, a length with its unit (`styleSectionSummary`).
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where
