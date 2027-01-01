@@ -299,9 +299,7 @@ describe('decoration-tab summaries', () => {
 
   it('band: an explicit regular weight is reported, and a value with no row control as its row does', () => {
     expect(band({ row: { style: { fontWeight: 'normal' } } })).toBe('Regular');
-    expect(band({ row: { style: { fontSize: '-5' } } })).toBe(
-      "This setting has a value that can't be shown or changed here.",
-    );
+    expect(band({ row: { style: { fontSize: '-5' } } })).toBe("Font size (can't be shown here)");
   });
 
   it('band: named styles on the band are listed last, since they set its look too', () => {

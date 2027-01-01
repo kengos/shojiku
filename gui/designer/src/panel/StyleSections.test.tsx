@@ -334,14 +334,14 @@ describe('a section with a value that cannot be shown', () => {
   ])('%s says so closed as its row %s does, for %s', (title, label, line) => {
     open(source('rect', [line]));
     const [closed, row] = both(title, label);
-    expect(closed).toBe(sentence);
+    expect(closed).toBe(`${label} (can't be shown here)`);
     expect(row).toContain(sentence);
   });
 
-  it('says so beside a value that can be', () => {
+  it('says so after a value that can be', () => {
     open(source('image', ['fontSize: 12', 'letterSpacing: [2]']));
     const [closed, row] = both('Text', 'Letter spacing');
-    expect(closed).toBe(sentence);
+    expect(closed).toBe("12pt · Letter spacing (can't be shown here)");
     expect(row).toContain(sentence);
   });
 

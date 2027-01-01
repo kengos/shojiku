@@ -1349,14 +1349,14 @@ presence is not a text binding.
   flow-body table. The keys the engine has added since are not in it: `BoxSection`
   draws them last, in `KeyRows` with a title of its own.
 - `panel/closedSummary.ts` (pure) — what a section with rows says while closed, made
-  from the rows: `closedSummary(i18n, rows, parts, empty)`. Where a row says that its
-  value cannot be shown (`unshownOf`), that sentence, or the general one where two
-  rows say different ones; else the words of `parts`, then each set row
-  (`setRows`) that no part with words names, as the row says it
-  (`valueWords.settingWord`). So a value with a row is never left out. `saidParts` is the same
-  part by part, for the chips of a rule.
+  from the rows: `closedSummary(i18n, rows, parts, empty)` joins `saidParts`: the words of
+  `parts`, then each set row (`setRows`) that no part with words names, as the row says it
+  (`valueWords.settingWord`), or for a value the row cannot show its label and why in
+  short (`schema/unshown.ts`; over words in `parts` of that key). So a value with a row is
+  never left out, and no sentence is in it. The chips of a rule are made of `saidParts` too.
 - `panel/summaryPart.ts` (pure) — `SummaryPart`, the words of ONE key made from that
-  key's own value (`ownPart`), or words without a `key` for what no row says.
+  key's own value (`ownPart`), or words without a `key` for what no row says;
+  `unshown` marks those that say why the value cannot be shown.
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
   (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
   number of points) and then the keys in no section. The ONLY surface that edits
@@ -2017,7 +2017,8 @@ conditional rules the next section owns).
     reads as yes), ↑/↓ (disabled at the ends), the remove button and the applied-style chips
     (`ruleStyleChips.tsx`: colours as swatch dots, LABELLED as what the rule
     ADDS, and saying outright when it adds nothing — one chip for each row of the rule's
-    style with a value, in the words of a closed section (`saidParts`), and one for its named
+    style with a value, in the words of a closed section (`saidParts`; no dot on a colour the
+    row cannot show), and one for its named
     styles where the engine takes a style there; `fontWeight: normal` reads "Not bold").
     Pressing the row opens the view.
   - `RuleControls.tsx` — one rule's VIEW: back button, the sentence, the
@@ -2669,7 +2670,7 @@ the page, the template, its `document` and its `defaults` (live).
   other value as it is written, a boolean as On or Off, `''` for a map or a list. It
   lists no kinds. The row of a key without effect shows it, and `settingWord`, what a
   closed section says of a set key, is made of it: a choice in its word alone, any
-  other value after its label, the label alone for a value without words.
+  other value after its label.
 - `schema/fieldLabel.ts` (pure) — `fieldLabel(t, shape, key)`: the label of a key
   (`panel.field.<key>`, or a string of its own for a key whose name means
   something else in that shape, such as a line's `color`), or the key itself where
@@ -2682,8 +2683,9 @@ the page, the template, its `document` and its `defaults` (live).
   lists them; `catalogLabels.test.ts` asks `hasWordIn` too.
 - `schema/unshown.ts` (pure) — the ONE place that says why a row cannot show its value:
   `unshownOf(placed)` → `'sides'` (a value per side) | `'value'` (any other) | `null`, and
-  `unshownSentence(t, why)`, what `ReadOnlyRow`, `NoEffectRow` and `NoEffectValues` show in
-  place of the value.
+  what is said of it: `unshownSentence(t, why)`, what `ReadOnlyRow`, `NoEffectRow` and
+  `NoEffectValues` show in place of the value, and `unshownSetting(t, why, label)`, the
+  short words of `saidParts`.
 - `schema/ReadOnlyRow.tsx` — a value the control cannot show (`shows` is
   false, or a kind with no control): the label, that it cannot be shown or
   changed here, and where to edit it (the template file), in a `wide`

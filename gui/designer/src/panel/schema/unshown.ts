@@ -10,9 +10,11 @@ import type { Placed } from './FieldRow';
  * `value`: any other value no field here holds. */
 export type Unshown = 'sides' | 'value';
 
-const SENTENCES: Readonly<Record<Unshown, string>> = {
-  sides: 'panel.schema.readOnly.sides',
-  value: 'panel.schema.readOnly.value',
+/** The strings for each reason: the sentence of a row, and the words of a summary, where
+ * several settings share a line. */
+const STRINGS: Readonly<Record<Unshown, { readonly row: string; readonly summary: string }>> = {
+  sides: { row: 'panel.schema.readOnly.sides', summary: 'panel.schema.summary.sides' },
+  value: { row: 'panel.schema.readOnly.value', summary: 'panel.schema.summary.value' },
 };
 
 const unread = (field: CatalogField, value: unknown): Unshown =>
@@ -30,5 +32,10 @@ export function unshownOf({ field, widget, value, noEffect }: Placed): Unshown |
 
 /** What the row says in place of the value. */
 export function unshownSentence(t: Translate, why: Unshown): string {
-  return t(SENTENCES[why]);
+  return t(STRINGS[why].row);
+}
+
+/** What a closed section and the chips of a rule say of the setting: its label, and why. */
+export function unshownSetting(t: Translate, why: Unshown, label: string): string {
+  return t(STRINGS[why].summary, { label });
 }

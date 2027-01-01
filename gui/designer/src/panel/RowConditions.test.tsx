@@ -130,11 +130,23 @@ describe('RowConditionsSection', () => {
     // colour. It used to reach no OUTLINE either, which left the dot invisible on
     // the dark surface — indistinguishable from a colour too dark to make out.
     // One call now decides both, so the two can no longer disagree.
-    section([{ when: { key: 'kind' }, style: { backgroundColor: 'url(javascript:alert(1))' } }]);
+    // On an engine without the key its chip is a dot whatever the value is.
+    section(
+      [{ when: { key: 'kind' }, style: { backgroundColor: 'url(javascript:alert(1))' } }],
+      undefined,
+      undefined,
+      ['table.style'],
+    );
     const dots = [...document.querySelectorAll('span.size-2\\.5')] as HTMLElement[];
     expect(dots).toHaveLength(1);
     expect(dots[0].style.backgroundColor).toBe('');
     expect(dots[0].style.boxShadow).toBe('rgba(128, 128, 128, 0.9) 0px 0px 0px 1px inset');
+  });
+
+  it('has no dot for a colour the opened rule cannot show', () => {
+    section([{ when: { key: 'kind' }, style: { backgroundColor: 'url(javascript:alert(1))' } }]);
+    expect(chips()).toEqual(["Background (can't be shown here)"]);
+    expect(document.querySelectorAll('li .rounded-full [style]')).toHaveLength(0);
   });
 
   it('labels its four style controls with the SHARED field vocabulary', () => {
@@ -208,7 +220,9 @@ describe('RowConditionsSection', () => {
     section([{ when: { key: 'kind' }, style, styleNames: ['emphasis'] }]);
     expect(chips()).toEqual([
       ...['noto-sans', '9pt', 'Italic', 'Color', 'justify', 'Top', 'Line height 2'],
-      ...['Border width', 'Letter spacing 1zz', 'Opacity 50%', 'Cut off at the edge'],
+      'Border width (one per side)',
+      "Letter spacing (can't be shown here)",
+      ...['Opacity 50%', 'Cut off at the edge'],
       'Named style ×1',
     ]);
   });

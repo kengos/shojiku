@@ -216,8 +216,10 @@ describe('manuscript paper', () => {
 
   it('says of a value it cannot show that it cannot, open and closed', () => {
     const closed = open(paper('fontSize: -5, opacity: 4'));
-    const said = "This setting has a value that can't be shown or changed here.";
-    expect([closed[0][1], closed[2][1]]).toEqual([said, said]);
+    expect([closed[0][1], closed[2][1]]).toEqual([
+      "Font size (can't be shown here)",
+      "Opacity (can't be shown here)",
+    ]);
     press('Clear Font size');
     press('Clear Opacity');
     expect(doc()).toBe(source(paper()));

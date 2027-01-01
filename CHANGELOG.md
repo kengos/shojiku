@@ -1056,6 +1056,11 @@ platform binaries.
   item with a border width where the picture of the border is not there reads "Border
   width 1pt", no longer "Border on". A width or a color by side on an ellipse or a
   form mark is said to be set by side, as in its row.
+- **A closed section in the Designer names its other settings beside one whose value
+  can't be shown,** such as a border of its own per side. A sentence that said so used to
+  stand alone. Now that setting is named with a few words like the others, "9pt · Bold ·
+  Border width (one per side)" or "Font size (can't be shown here)", and the sentence is in
+  its row. The chips of a rule of the conditional formatting say the same.
 - **A setting without effect in the Designer shows its value in the panel's words,**
   in its row and in the closed section: "Middle" where it used to say `middle`,
   "12pt" for a font size of 12, "33.3%" for an opacity of 0.3333, as in its field, and

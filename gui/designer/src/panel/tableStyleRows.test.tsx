@@ -30,7 +30,6 @@ defaults: { style: { fontSize: 12 } }
 `;
 const FONTS = ['noto-sans-jp', 'biz-udp-gothic'];
 const NO_EFFECT = 'This setting has no effect here.';
-const UNSHOWN = "This setting has a value that can't be shown or changed here.";
 
 const braced = (...parts: readonly string[]) => `{ ${parts.filter(Boolean).join(', ')} }`;
 const table = (style = '', more = '') =>
@@ -282,8 +281,12 @@ describe('the rows', () => {
         'fontSize: -5, fontWeight: heavy, textAlign: { a: 1 }, textCombineUpright: { digits: x }',
       ),
     );
-    expect(closed.get('Text (whole table)')).toBe(UNSHOWN);
-    expect(closed.get('Vertical text & line breaks')).toBe(UNSHOWN);
+    expect(closed.get('Text (whole table)')).toBe(
+      "heavy · Font size (can't be shown here) · Text alignment (can't be shown here)",
+    );
+    expect(closed.get('Vertical text & line breaks')).toBe(
+      "Horizontal in vertical (can't be shown here)",
+    );
     press('Clear Font size');
     press('Clear Weight');
     press('Clear Text alignment');

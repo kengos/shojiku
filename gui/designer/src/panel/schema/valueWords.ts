@@ -29,9 +29,8 @@ export function valueWords(
   return typeof value === 'boolean' ? switchWord(t, value) : (scalarText(value) ?? '');
 }
 
-/** What a summary says of a key that is set: a choice in its word alone, any other
- * value after the key's label (`valueWords`), and the label alone for a value that has
- * no words. */
+/** What a summary says of a key whose row shows its value (`unshownOf`), so that there
+ * are words for it: a choice in its word alone, any other value after the key's label. */
 export function settingWord(
   t: Translate,
   context: WordsContext,
@@ -39,10 +38,7 @@ export function settingWord(
   value: unknown,
 ): string {
   const words = valueWords(t, context, field, value);
-  const label = fieldLabel(t, context.shape, field.key);
-  // Spaces alone are no word to read.
-  if (words.trim() === '') {
-    return label;
-  }
-  return field.spec.kind === 'enum' && typeof value === 'string' ? words : labelled(label, words);
+  return field.spec.kind === 'enum' && typeof value === 'string'
+    ? words
+    : labelled(fieldLabel(t, context.shape, field.key), words);
 }

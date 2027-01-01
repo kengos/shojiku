@@ -243,8 +243,10 @@ describe('a container', () => {
 
   it('says closed what its rows say of a value none of them can show', () => {
     const closed = open(container('fontSize: -5, overflow: [ hidden ]'));
-    const said = "This setting has a value that can't be shown or changed here.";
-    expect([closed[0][1], closed[2][1]]).toEqual([said, said]);
+    expect([closed[0][1], closed[2][1]]).toEqual([
+      "Font size (can't be shown here)",
+      "Content overflow (can't be shown here)",
+    ]);
     press('Clear Font size');
     press('Clear Content overflow');
     expect(doc()).toBe(source(container()));

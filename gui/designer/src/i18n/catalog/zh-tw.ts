@@ -1059,6 +1059,8 @@ export const zhTw: LanguageCatalog = {
     'panel.schema.readOnly.sides': '四個邊分別設定了框線。無法在此處變更。',
     'panel.schema.readOnly.value': '此設定的值無法在此處顯示或變更。',
     'panel.schema.readOnly.where': '可以在範本檔案（YAML）中編輯。',
+    'panel.schema.summary.sides': '{label}（各邊分別設定）',
+    'panel.schema.summary.value': '{label}（此處無法顯示）',
     'panel.schema.readOnly.noEffect': '此設定在此處沒有作用。',
     'panel.schema.clear': '清除「{field}」的設定',
     'panel.schema.unsetValue': '未設定時的值：{value}',

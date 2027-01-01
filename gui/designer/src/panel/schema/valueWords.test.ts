@@ -90,11 +90,6 @@ describe('valueWords', () => {
 describe('settingWord', () => {
   const length = field({ kind: 'length', bounds: {}, units: ['pt', '%'] });
 
-  it('is the label alone for a value that is no scalar', () => {
-    expect(settingWord(t, { shape: 'LineStyle' }, field({ kind: 'text' }), [2, 1])).toBe('dashes');
-    expect(settingWord(t, { shape: 'LineStyle' }, length, [2, 1])).toBe('dashes');
-  });
-
   it.each([
     [3, 'dashes 3pt'],
     ['4mm', 'dashes 4mm'],

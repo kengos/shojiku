@@ -38,10 +38,10 @@ export function StyleChips({
   const { t } = i18n;
   const { surface, values, context } = rows;
   const chips: ReactNode[] = saidParts(i18n, [rows], wholeStyleParts(i18n, rows)).map(
-    ({ key = '', words }) => {
+    ({ key = '', words, unshown }) => {
       const value = values[key];
       const off = value === 'normal' ? TURNED_OFF.get(key) : undefined;
-      return DOTTED.includes(key) && typeof value === 'string' ? (
+      return DOTTED.includes(key) && typeof value === 'string' && !unshown ? (
         <Chip key={key} label={fieldLabel(t, context.shape, key)} swatch={value} />
       ) : (
         <Chip key={key} label={off === undefined ? words : t(off)} />

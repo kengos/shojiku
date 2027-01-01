@@ -434,8 +434,9 @@ definitions
   are in no other table by kind. A closed section with rows is made from them. It says
   every value that has a row, and none that has not. Words a section has of its own for
   a key are made from that key's value alone; a key without such words is named as its
-  row names it. What no row says (the picture of a border, a named style's value) may be added. Where a
-  row says that its value cannot be shown, so does the section. The list of conditional
+  row names it. What no row says (the picture of a border, a named style's value) may be added. A value
+  its row cannot show is one setting like the others, named by its label and why in a few
+  words; the sentence is the row's alone. The list of conditional
   rules says what each adds in the same words, one chip for each setting. The list of
   parts beside the document settings is no
   closed section: it names each part by one or two of its values, read by hand

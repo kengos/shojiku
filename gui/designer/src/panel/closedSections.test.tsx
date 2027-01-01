@@ -94,18 +94,33 @@ describe('a closed section', () => {
     expect(closed('Fill', 'paper', '')).toBe('Not set');
   });
 
-  const SIDES = "Each side has its own border. This can't be changed here.";
-  const UNSHOWN = "This setting has a value that can't be shown or changed here.";
-
   it.each([
-    ['borderWidth: { top: 1 }', undefined, SIDES],
-    ['borderWidth: { top: 1 }, borderColor: { top: "#ff0000" }', undefined, SIDES],
-    // The general sentence is true of both.
-    ['borderWidth: { top: 1 }, backgroundColor: red', undefined, UNSHOWN],
-    ['borderWidth: { top: 1 }, borderColor: red', undefined, UNSHOWN],
-    ['borderWidth: [ 1 ]', undefined, UNSHOWN],
-    // Without borders in the engine the row says so of any value.
-    ['borderWidth: { top: 1 }', [], UNSHOWN],
+    ['borderWidth: { top: 1 }', undefined, 'Border width (one per side)'],
+    [
+      'borderWidth: { top: 1 }, borderColor: { top: "#ff0000" }',
+      undefined,
+      'Border width (one per side) · Border color (one per side)',
+    ],
+    // Each has its own reason.
+    [
+      'borderWidth: { top: 1 }, backgroundColor: red',
+      undefined,
+      "Background (can't be shown here) · Border width (one per side)",
+    ],
+    [
+      'borderWidth: { top: 1 }, borderColor: red',
+      undefined,
+      "Border width (one per side) · Border color (can't be shown here)",
+    ],
+    ['borderWidth: [ 1 ]', undefined, "Border width (can't be shown here)"],
+    // Without borders in the engine the row has no field for one value either.
+    ['borderWidth: { top: 1 }', [], "Border width (can't be shown here)"],
+    // It stands among the keys the section has no words of its own for.
+    [
+      'borderWidth: { top: 1 }, borderRadius: 4, backgroundColor: "#ffffff"',
+      undefined,
+      'Fill #ffffff · Border width (one per side) · Corner radius 4pt',
+    ],
   ] as const)(
     'of the outline of an ellipse with %s on an engine with %j says what its rows say',
     (style, capabilities, said) => {
@@ -146,16 +161,25 @@ describe('a closed section', () => {
   // The row of an empty text has no value to show either, and says so; nor has that of
   // spaces alone.
   it.each([
-    ['ellipse', 'Text', 'letterSpacing: " "', undefined],
-    ['text', 'Vertical text & line breaks', 'textCombineUpright: " "', undefined],
-    ['ellipse', 'Text', 'textAlign: ""', undefined],
-    ['ellipse', 'Text', 'fontSize: ""', undefined],
-    ['container', 'Fill and border', 'borderColor: ""', []],
+    ['ellipse', 'Text', 'letterSpacing: " "', undefined, 'Letter spacing'],
+    [
+      'text',
+      'Vertical text & line breaks',
+      'textCombineUpright: " "',
+      undefined,
+      'Horizontal in vertical',
+    ],
+    ['ellipse', 'Text', 'textAlign: ""', undefined, 'Text alignment'],
+    ['ellipse', 'Text', 'fontSize: ""', undefined, 'Font size'],
+    ['container', 'Fill and border', 'borderColor: ""', [], 'Border color'],
+    ['text', 'Text', 'fontSize: "1zz", fontWeight: bold', undefined, 'Bold · Font size'],
   ] as const)(
-    'of a %s says of %s with %s that the value cannot be shown',
-    (type, title, style, capabilities) => {
+    'of a %s says of %s with %s that the value cannot be shown, and names it',
+    (type, title, style, capabilities, named) => {
       const unshown = "This setting has a value that can't be shown or changed here.";
-      expect(closed(title, type, style, capabilities)).toBe(unshown);
+      expect(closed(title, type, style, capabilities)).toBe(`${named} (can't be shown here)`);
+      // The sentence is the row's, which the closed section does not draw.
+      expect(screen.queryByText(unshown)).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${title}`) }));
       expect(screen.getAllByText(unshown)).toHaveLength(1);
     },

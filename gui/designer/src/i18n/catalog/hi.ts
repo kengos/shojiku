@@ -890,6 +890,8 @@ export const hi: LanguageCatalog = {
     'panel.schema.readOnly.value':
       'इस सेटिंग में ऐसा मान है जिसे यहाँ न दिखाया जा सकता है, न बदला जा सकता है।',
     'panel.schema.readOnly.where': 'आप इसे टेम्पलेट फ़ाइल (YAML) में संपादित कर सकते हैं।',
+    'panel.schema.summary.sides': '{label} (हर किनारे का अलग)',
+    'panel.schema.summary.value': '{label} (यहाँ दिखाया नहीं जा सकता)',
     'panel.schema.readOnly.noEffect': 'इस सेटिंग का यहाँ कोई असर नहीं होता।',
     'panel.schema.clear': '“{field}” की सेटिंग हटाएँ',
     'panel.schema.unsetValue': 'सेट न होने पर मान: {value}',

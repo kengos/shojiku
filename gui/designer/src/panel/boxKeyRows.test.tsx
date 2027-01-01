@@ -243,7 +243,7 @@ describe('the least and the greatest size', () => {
     (value) => {
       layout({ text: text(`maxHeight: ${value}`) });
       // Closed, the section says so too.
-      expect(screen.getByText(UNSHOWN)).toBeTruthy();
+      expect(screen.getByText("Max height (can't be shown here)")).toBeTruthy();
       press('Size limits');
       expect(screen.getAllByText(UNSHOWN)).toHaveLength(1);
       expect(screen.queryByRole('textbox', { name: 'Max height' })).toBeNull();

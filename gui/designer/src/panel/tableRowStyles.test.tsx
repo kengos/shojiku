@@ -384,12 +384,28 @@ describe('what a row shows while its key is not set', () => {
 describe('a border by side', () => {
   it('is said to be one in its row and in the closed section, and × removes it', () => {
     draw({ row: 'borderWidth: { bottom: 1 }' });
-    expect(summary('table.bodyBand')).toBe(SIDES);
+    expect(summary('table.bodyBand')).toBe('Border width (one per side)');
     const root = goTo('row');
     expect(rowOf(root, 'Border width').textContent).toContain(SIDES);
     press('Clear Border width', root);
     expect(doc()).toBe(source({}));
     expect(summary('table.bodyBand')).toBe('Not set');
+  });
+
+  it('leaves the other settings in the closed section, as any value that cannot be shown', () => {
+    draw({
+      header: 'fontSize: 9, fontWeight: bold, borderWidth: { bottom: 1 }',
+      headerNames: 'loud',
+      row: 'fontSize: "1zz", fontWeight: bold, borderWidth: { top: 1 }',
+      stripe: 'fontWeight: bold, borderWidth: { bottom: 1 }',
+    });
+    expect(summary('table.headerBand')).toBe(
+      '9pt · Bold · Border width (one per side) · Styles loud',
+    );
+    expect(summary('table.bodyBand')).toBe(
+      "Bold · Font size (can't be shown here) · Border width (one per side)",
+    );
+    expect(summary('table.style')).toBe('Custom · Banded rows: Bold · Border width (one per side)');
   });
 });
 
