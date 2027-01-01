@@ -211,6 +211,14 @@ describe('a closed section', () => {
     expect(closedIn('Border', text)).toBeUndefined();
   });
 
+  it.each(['borderWidth: abc', 'borderColor: "#ff0000"'])(
+    'of a fill has no words for %s of a named style, which the picture shows',
+    (named) => {
+      const text = `styles: { s: { ${named} } }\n${flowDocument(`{ ${ITEMS.container}, styleNames: [ s ] }`)}`;
+      expect(closedIn('Fill and border', text, BORDER)).toBeUndefined();
+    },
+  );
+
   it('of a fill says that nothing is set where the picture has no line type to show', () => {
     const text = `styles: { s: { borderStyle: dashed } }\n${flowDocument(`{ ${ITEMS.container}, styleNames: [ s ] }`)}`;
     expect(closedIn('Fill and border', text, BORDER)).toBe('Not set');
