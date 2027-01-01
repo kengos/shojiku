@@ -67,7 +67,7 @@ function Harness({
         controller={editor}
         path={path}
         fontFamilies={['noto-sans-jp']}
-        floor={{ fontSize: 10 }}
+        floor={{ fontSize: 11 }}
         {...props}
       />
       <button type="button" onClick={editor.undo}>
@@ -181,6 +181,10 @@ describe.each(PLACES)('the style of %s', (place) => {
     expect(doc()).toBe(source(place, 'textAlign: left'));
     press('undo');
     expect(doc()).toBe(source(place));
+    pick('Text alignment', 'left');
+    press('Clear Text alignment');
+    press('undo');
+    expect(doc()).toBe(source(place, 'textAlign: left'));
   });
 
   it('shows a value it cannot edit with ×, and a key without effect here', () => {
@@ -223,6 +227,29 @@ it.each(['text', 'qr_code', 'image', 'group'] as const)(
 );
 
 describe('the rows', () => {
+  it.each(['text', 'cell', 'group'] as const)(
+    'of %s are two more where its text is vertical',
+    (place) => {
+      const waiting = ['Character orientation', 'Horizontal in vertical'];
+      open(place);
+      expect(labels().filter((label) => waiting.includes(label ?? ''))).toEqual([]);
+      cleanup();
+      open(place, '', { table: 'style: { writingMode: vertical_rl }' });
+      expect(labels().filter((label) => waiting.includes(label ?? ''))).toEqual(waiting);
+    },
+  );
+
+  it.each(['text', 'cell', 'group'] as const)(
+    'of %s have the fonts and the size of the host',
+    (place) => {
+      open(place);
+      const list = within(panel()).getByLabelText('Font family').getAttribute('list') ?? '';
+      const fonts = document.getElementById(list)?.querySelectorAll('option') ?? [];
+      expect(Array.from(fonts, ({ value }) => value)).toEqual(['noto-sans-jp']);
+      expect(field('Font size').placeholder).toBe('11');
+    },
+  );
+
   const TEXT = [
     ...['Font size', 'Font family', 'Weight', 'Style', 'Text alignment', 'Line height', 'Color'],
     'Vertical alignment',
@@ -283,14 +310,15 @@ describe('what a row shows while its key is not set', () => {
     ['cell', 'Right (not set)', "From the body rows' settings"],
     ['qr_code', 'Center (not set)', "From the header row's settings"],
     ['image', 'Center (not set)', "From the header row's settings"],
-    ['group', 'Left (not set)', ''],
+    ['group', 'Left (not set)', undefined],
   ] as const)('is of %s the alignment %s', (place, shown, from) => {
     open(place, '', { table: TABLE });
     expect(chosen('Text alignment')).toBe(shown);
-    expect(rowOf('Text alignment').textContent).toContain(from);
+    const line = within(rowOf('Text alignment')).queryByText(/^From /);
+    expect(line?.textContent).toBe(from);
   });
 
-  it('is of a column of text the body rows’ and the table’s, and of a group the table’s', () => {
+  it('is of a column of text the body rows’ and the table’s', () => {
     open('text', '', { table: TABLE });
     expect(field('Font size').placeholder).toBe('12');
     expect(rowOf('Font size').textContent).toContain("From the table's settings");
@@ -403,6 +431,24 @@ describe('an engine without some of the keys', () => {
   const HEADER = 'table.header.style.verticalAlign';
   const FILL = 'table.headerGroups.style.fill';
   const BORDER = ['style.border', 'style.backgroundColor', 'style.borderRadius'];
+
+  it.each([
+    ['text', ['Weight', 'Style', 'Background']],
+    ['cell', ['Weight', 'Style']],
+    ['qr_code', ['Background']],
+    ['image', ['Background']],
+    ['group', ['Weight', 'Style', 'Background']],
+  ] as const)(
+    'has no row of %s for a key that is not set and that it does not list',
+    (place, gone) => {
+      const capabilities = ['table.style', FILL, 'style.opacity', 'style.letterSpacing'];
+      open(place, '', { capabilities });
+      expect(labels()).toContain(place === 'cell' ? 'Letter spacing' : 'Opacity');
+      for (const label of gone) {
+        expect(labels()).not.toContain(label);
+      }
+    },
+  );
 
   it('has a vertical alignment where the engine reads one', () => {
     const top = 'verticalAlign: top';
