@@ -38,7 +38,7 @@ export function StyleChips({
   const { t } = i18n;
   const { surface, values, context } = rows;
   const chips: ReactNode[] = saidParts(i18n, [rows], wholeStyleParts(i18n, rows)).map(
-    ({ key = '', words }) => {
+    ({ key, words }) => {
       const value = values[key];
       const off = value === 'normal' ? TURNED_OFF.get(key) : undefined;
       return DOTTED.includes(key) && typeof value === 'string' && isHexColor(value) ? (

@@ -1355,7 +1355,8 @@ presence is not a text binding.
   short (`schema/unshown.ts`; over words in `parts` of that key). So a value with a row is
   never left out, and no sentence is in it. The chips of a rule are made of `saidParts` too.
 - `panel/summaryPart.ts` (pure) — `SummaryPart`, the words of ONE key made from that
-  key's own value (`ownPart`), or words without a `key` for what no row says;
+  key's own value (`ownPart`), or words without a `key` for what no row says
+  (`KeyPart` always has one);
   `unshown` marks those that say why the value cannot be shown.
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
   (`KeyRows` on the shape `Band`), its section `band` (`repeat`, `height`, a plain
@@ -1941,7 +1942,8 @@ conditional rules the next section owns).
   and `names` = where its keys and named styles are under it, and the key
   catalog's `surface`), `null` for a node that holds no style. `StylePart` names
   a part written under another node's path (a form mark's own style, a table's
-  header row, body row and alternate row).
+  header row, body row and alternate row), and `styleBase(part?)` is the `base` alone,
+  which the node has no say in.
   `toolbar/cascade` reads the document at the answer.
 - `panel/listEntryPath.ts` (pure) — `segmentsOf(path)` and
   `listEntryPath`: a path that ends in an entry of a list, as the owner's path

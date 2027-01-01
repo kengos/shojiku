@@ -8,7 +8,7 @@
 
 import { formatList } from '../i18n/format';
 import { styleOptionLabel, type Wording } from './styleLabels';
-import { ownPart, type SummaryPart } from './summaryPart';
+import { type KeyPart, ownPart, type SummaryPart } from './summaryPart';
 import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
@@ -47,7 +47,7 @@ export function bandTextParts(
   i18n: SummaryI18n,
   band: BandView,
   wording: Wording = styleOptionLabel,
-): readonly SummaryPart[] {
+): readonly KeyPart[] {
   const { t } = i18n;
   return [
     { key: 'fontFamily', words: band.fontFamily },

@@ -12,11 +12,10 @@ export interface SummaryPart {
   readonly unshown?: true;
 }
 
+/** The words of a key that has a row. */
+export type KeyPart = SummaryPart & { readonly key: string };
+
 /** The words of `key`, made from its own value alone; nothing for no value. */
-export function ownPart(
-  key: string,
-  own: string,
-  words: (own: string) => string,
-): SummaryPart & { readonly key: string } {
+export function ownPart(key: string, own: string, words: (own: string) => string): KeyPart {
   return { key, words: own === '' ? '' : words(own) };
 }

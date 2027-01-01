@@ -10,11 +10,11 @@ import type { KeyRowList } from './schema/keyRowList';
 import { setRows } from './schema/SchemaFields';
 import { unshownOf, unshownSetting } from './schema/unshown';
 import { settingWord } from './schema/valueWords';
-import type { SummaryPart } from './summaryPart';
+import type { KeyPart, SummaryPart } from './summaryPart';
 import { joinParts, type SummaryI18n } from './tableContentSummaries';
 
 /** What `row` says of its value, in short. */
-function rowPart({ t }: SummaryI18n, { context }: KeyRowList, row: Placed): SummaryPart {
+function rowPart({ t }: SummaryI18n, { context }: KeyRowList, row: Placed): KeyPart {
   const { field, value } = row;
   const { key } = field;
   const why = unshownOf(row);
@@ -26,19 +26,21 @@ function rowPart({ t }: SummaryI18n, { context }: KeyRowList, row: Placed): Summ
 /** What is said of `rows`: the `parts` that have words, then each row with a value
  * that none of them names, in the row's own words. Words made for a key are of a value
  * that can be shown, so the row speaks for one that cannot. */
-export function saidParts(
+export function saidParts<Part extends SummaryPart>(
   i18n: SummaryI18n,
   rows: readonly (KeyRowList | undefined)[],
-  parts: readonly SummaryPart[],
-): readonly SummaryPart[] {
+  parts: readonly Part[],
+): readonly (Part | KeyPart)[] {
   const ofRows = rows.flatMap((list) =>
     list === undefined
       ? []
       : setRows(list.fields, list.values, list.context).map((row) => rowPart(i18n, list, row)),
   );
-  const unshown = new Set(ofRows.flatMap((part) => (part.unshown ? [part.key] : [])));
+  const unshown = new Set<string | undefined>(
+    ofRows.filter((part) => part.unshown).map(({ key }) => key),
+  );
   const worded = parts.filter(({ key, words }) => words !== '' && !unshown.has(key));
-  const said = new Set(worded.map(({ key }) => key));
+  const said = new Set<string | undefined>(worded.map(({ key }) => key));
   return [...worded, ...ofRows.filter(({ key }) => !said.has(key))];
 }
 

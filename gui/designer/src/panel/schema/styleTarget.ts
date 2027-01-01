@@ -52,6 +52,10 @@ const PARTS: Readonly<Record<StylePart, Omit<StyleTarget, 'path'>>> = {
 const STYLE = ['style'] as const;
 const STYLE_NAMES = ['styleNames'] as const;
 
+/** The keys under a node that hold its own style, or its `part`'s. */
+export const styleBase = (part?: StylePart): readonly string[] =>
+  part === undefined ? STYLE : PARTS[part].base;
+
 /** The surface of the style the node at `path` holds itself, by the path where
  * that settles it (a hostile column or rule is still one), else by the node. */
 function surfaceAt(read: ReadFn, path: string): StyleSurface | null {
@@ -98,7 +102,7 @@ export function styleTarget(read: ReadFn, path: string, part?: StylePart): Style
   }
   return {
     path,
-    base: STYLE,
+    base: styleBase(),
     names: surface.kind === 'lineStyle' ? null : STYLE_NAMES,
     surface,
   };

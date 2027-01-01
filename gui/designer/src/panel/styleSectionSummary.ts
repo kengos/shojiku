@@ -17,7 +17,7 @@ import type { StyleRows } from './schema/styleRows';
 import type { StyleSectionId } from './schema/styleSections';
 import { valueWords } from './schema/valueWords';
 import { sourceText } from './sourceName';
-import { ownPart, type SummaryPart } from './summaryPart';
+import { type KeyPart, ownPart, type SummaryPart } from './summaryPart';
 import { borderParts, borderWidthRaw } from './tableBorderSummary';
 import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
@@ -128,7 +128,7 @@ function borderIsSet({ read, path, picture }: SummarisedItem): boolean {
 }
 
 /** The lines of the text, whose words say what they are but for "None". */
-function decorationPart({ t }: SummaryI18n, { own, said }: Own): SummaryPart {
+function decorationPart({ t }: SummaryI18n, { own, said }: Own): KeyPart {
   const key = 'textDecoration';
   const words = said.get(key) ?? '';
   return {
@@ -138,7 +138,7 @@ function decorationPart({ t }: SummaryI18n, { own, said }: Own): SummaryPart {
 }
 
 /** The text settings. */
-function textSettingParts(i18n: SummaryI18n, item: StyleValues & Own): readonly SummaryPart[] {
+function textSettingParts(i18n: SummaryI18n, item: StyleValues & Own): readonly KeyPart[] {
   const { rows, shown, own } = item;
   return [
     ...textParts(i18n, readBand({ style: shown }), own('letterSpacing'), rows.context.wording),
@@ -146,7 +146,7 @@ function textSettingParts(i18n: SummaryI18n, item: StyleValues & Own): readonly 
   ];
 }
 
-function fillPart(i18n: SummaryI18n, { own }: Own): SummaryPart {
+function fillPart(i18n: SummaryI18n, { own }: Own): KeyPart {
   return ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n));
 }
 
@@ -174,7 +174,7 @@ function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readon
 }
 
 /** The words for the keys of a style that is in one section as a whole. */
-export function wholeStyleParts(i18n: SummaryI18n, rows: StyleRows): readonly SummaryPart[] {
+export function wholeStyleParts(i18n: SummaryI18n, rows: StyleRows): readonly KeyPart[] {
   const item = ownValues(i18n, { rows, value: (key) => effectiveValueIn(rows.cascade, key) });
   return [...textSettingParts(i18n, item), fillPart(i18n, item)];
 }

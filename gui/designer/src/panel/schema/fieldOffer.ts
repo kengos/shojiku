@@ -13,8 +13,8 @@ export interface OfferInput {
   /** The object as written. */
   readonly own: FieldValues;
   readonly capabilities: readonly string[] | undefined;
-  /** The keys a part of the panel made for them edits. */
-  readonly special: readonly string[];
+  /** The keys a part of the panel made for them edits; none without it. */
+  readonly special?: readonly string[];
   /** The keys that are not offered at this place. */
   readonly notOffered: readonly string[];
 }
@@ -27,7 +27,7 @@ export type OfferedField = CatalogField & { readonly editable: boolean };
 export function offeredFields(input: OfferInput): readonly OfferedField[] {
   const { fields, own, capabilities, special, notOffered } = input;
   return fields
-    .filter((field) => !special.includes(field.key))
+    .filter((field) => !special?.includes(field.key))
     .map((field) => ({
       ...field,
       editable: !notOffered.includes(field.key) && supports(capabilities, field.needs),
