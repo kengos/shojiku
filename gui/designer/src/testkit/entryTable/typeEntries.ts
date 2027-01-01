@@ -1,6 +1,7 @@
 // The rows of the font size and the line height, wherever a field writes them.
 
 import { type Entry, ITEM, itemDocument } from './entry';
+import { tableRowEntries } from './tableRowPlaces';
 
 const TEXT = itemDocument('{ type: text, text: a }');
 const COLUMN = `${ITEM}.columns[0]`;
@@ -127,6 +128,7 @@ export const TYPE_ENTRIES: readonly Entry[] = [
       at: { path: ITEM, keys: ['style', key] },
     }),
   ),
+  ...tableRowEntries('fontSize', 'Font size'),
   ...sizes,
   ...both.filter(({ field }) => field !== 'item text'),
 ];
