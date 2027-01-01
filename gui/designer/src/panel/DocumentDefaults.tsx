@@ -1,8 +1,8 @@
 // The document-defaults surface: it edits the template's `defaults:` map, which
 // is two unrelated things — the cascade root style (`DefaultsStyleFields`) and
 // the locale / currency document settings (`DefaultsLocaleFields`). This module
-// is the shell that renders whichever half its host asked for, the style only on an
-// engine that takes one; the rows of the other half ask for each key's own.
+// is the shell that renders whichever half its host asked for; the rows of each
+// half ask for the capabilities of their own keys.
 //
 // `section` is REQUIRED: the document-settings view opens one half at a time
 // and supplies the heading itself, which is the only way this surface is
@@ -13,15 +13,13 @@ import type { EditorController } from '../editor/useEditor';
 import type { LocaleFacts } from '../engine/types';
 import { DefaultsLocaleFields } from './DefaultsLocaleFields';
 import { DefaultsStyleSection } from './DefaultsStyleFields';
-import { hasCapability } from './itemPanelProps';
 
 export interface DocumentDefaultsProps {
   readonly controller: EditorController;
   readonly fontFamilies?: readonly string[];
   readonly capabilities?: readonly string[];
-  /** The locale's default font face (the engine's `fontFamily` default) —
-   * seeded into the unset family field. Absent → that field shows a localized
-   * placeholder instead of a seed value. */
+  /** The locale's default font face (the engine's `fontFamily` default), which the
+   * unset font row shows in gray. Absent → that row shows a localized word. */
   readonly defaultFontFamily?: string;
   /** What the picked `defaults.locale` DOES, as the engine's own rendered
    * samples — `null` (the default) claims nothing about the pick, which is
@@ -33,8 +31,6 @@ export interface DocumentDefaultsProps {
   readonly section: 'locale' | 'style';
 }
 
-/** A capability-gated feature is shown when the host did not gate at all, or the
- * key is present (never version-sniff). */
 export function DocumentDefaults({
   controller,
   fontFamilies = [],
@@ -52,12 +48,12 @@ export function DocumentDefaults({
       />
     );
   }
-  return hasCapability(capabilities, 'template.defaults') ? (
+  return (
     <DefaultsStyleSection
       controller={controller}
       fontFamilies={fontFamilies}
       defaultFontFamily={defaultFontFamily}
       capabilities={capabilities}
     />
-  ) : null;
+  );
 }

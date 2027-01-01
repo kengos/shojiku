@@ -6,9 +6,9 @@ import { surfaceFields } from '@shojiku/designer-core';
 import { BindingsDisclosure } from './BindingsDisclosure';
 import { entryFields } from './bindingsModel';
 import type { ItemPanelProps } from './itemPanelProps';
+import { capableFields } from './schema/capableFields';
 import { COMPOSITES } from './schema/composites';
 import { type FieldValues, valueAt } from './schema/fieldEdit';
-import { capableFields } from './schema/listedFields';
 
 const BINDINGS = surfaceFields({ kind: 'item', type: 'list' }, COMPOSITES).filter(
   (field) => field.key === 'bindings',

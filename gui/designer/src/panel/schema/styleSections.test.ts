@@ -61,9 +61,16 @@ describe('usualFirst', () => {
   it('takes the usual ones out in the order of the table, and leaves the others as they came', () => {
     const { usual, others } = usualFirst(
       ['zeta', 'backgroundColor', 'opacity', 'color', 'letterSpacing', 'fontSize'].map(field),
+      { kind: 'frameStyle' },
     );
     expect(keys(usual)).toEqual(['fontSize', 'color', 'backgroundColor']);
     expect(keys(others)).toEqual(['zeta', 'opacity', 'letterSpacing']);
+  });
+
+  it('leaves the vertical alignment of a named style to the others', () => {
+    const fields = ['verticalAlign', 'fontSize'].map(field);
+    expect(keys(usualFirst(fields, { kind: 'style' }).others)).toEqual(['verticalAlign']);
+    expect(keys(usualFirst(fields, { kind: 'frameStyle' }).others)).toEqual([]);
   });
 
   it('knows as usual only keys of the section that names them, in its order', () => {

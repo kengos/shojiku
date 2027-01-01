@@ -42,16 +42,16 @@ describe('styleOptionLabel', () => {
 
 describe('unsetLabel', () => {
   it('names the engine fallback, localized, when there is one', () => {
-    expect(unsetLabel(interp, 'fontWeight', 'normal')).toBe(
+    expect(unsetLabel(interp, 'fontWeight', 'normal', styleOptionLabel)).toBe(
       'defaults.unsetWith:style.value.fontWeight.normal',
     );
   });
 
   it('names a non-enum fallback verbatim', () => {
-    expect(unsetLabel(interp, 'fontSize', '10')).toBe('defaults.unsetWith:10');
+    expect(unsetLabel(interp, 'fontSize', '10', styleOptionLabel)).toBe('defaults.unsetWith:10');
   });
 
   it('says only "not set" when the fallback is host-derived and absent', () => {
-    expect(unsetLabel(interp, 'fontFamily', undefined)).toBe('defaults.unset');
+    expect(unsetLabel(interp, 'fontFamily', undefined, styleOptionLabel)).toBe('defaults.unset');
   });
 });

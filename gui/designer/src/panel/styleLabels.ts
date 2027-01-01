@@ -132,7 +132,7 @@ export function unsetLabel(
   t: Translate,
   field: string,
   value: string | undefined,
-  wording: Wording = styleOptionLabel,
+  wording: Wording,
 ): string {
   return value === undefined
     ? t('defaults.unset')

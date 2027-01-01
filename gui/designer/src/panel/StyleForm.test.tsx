@@ -4,8 +4,6 @@ import { type EditorController, useEditor } from '../editor/useEditor';
 import { I18nProvider } from '../i18n/context';
 import type { StyleUsage } from '../styles/usage';
 import { StyleForm } from './StyleForm';
-import { STYLE_FORM_ROWS } from './StyleFormFields';
-import { STYLE_FIELDS } from './styleFieldSpecs';
 
 /** A stub controller — the form only ever calls `applyAll` (all read data is
  * passed in as props), so the rest are inert. */
@@ -55,7 +53,7 @@ function renderCreate(existingNames: readonly string[] = []) {
 function renderUpdate(
   props: {
     readonly name?: string;
-    readonly current?: Readonly<Record<string, string>>;
+    readonly values?: Readonly<Record<string, unknown>>;
     readonly usage?: StyleUsage | null;
   } = {},
 ) {
@@ -70,20 +68,13 @@ function renderUpdate(
         controller={controller}
         existingNames={[props.name ?? 'body']}
         name={props.name ?? 'body'}
-        current={props.current ?? { fontSize: '13', color: '#333333' }}
-        values={{}}
+        values={props.values ?? { fontSize: 13, color: '#333333' }}
         usage={props.usage === undefined ? usageWith(props.name ?? 'body', 2) : props.usage}
       />
     </I18nProvider>,
   );
   return { controller, onClose };
 }
-
-describe('StyleForm — layout', () => {
-  it('lays out exactly the STYLE_FIELDS keys, none dropped (drift guard)', () => {
-    expect([...STYLE_FORM_ROWS].flat().sort()).toEqual(STYLE_FIELDS.map((s) => s.key).sort());
-  });
-});
 
 describe('StyleForm — create', () => {
   it('authors the entry + only the touched fields in ONE applyAll, then closes', () => {
@@ -290,7 +281,7 @@ describe('StyleForm — hostile input', () => {
 
   it('drops a hostile seeded value instead of letting it reach the preview DOM', () => {
     renderUpdate({
-      current: { fontSize: '1e300pt', color: 'red;background-image:url(javascript:alert(1))' },
+      values: { fontSize: '1e300pt', color: 'red;background-image:url(javascript:alert(1))' },
     });
     const chip = within(screen.getByRole('dialog')).getByText('body');
     // An unbounded/garbage length never reaches the DOM, and the CSSOM object

@@ -1039,6 +1039,23 @@ platform binaries.
   text.** An engine without it takes no `style` there: a setting in the file shows its
   value, and × removes it, and a rectangle has no picture of its border. The named
   styles and the format toolbar do not ask for it yet.
+- **A named style and the document's default text in the Designer have one row per
+  setting too,** with the same names, × and ▲▼. The rows are in the order of the Style
+  tab: size, font, weight, style, alignment, line height, color and, for a named style,
+  background, each on a line of its own where some shared one. A font size that is no
+  length, 0, negative or over 1000 pt, and a line height of 0, negative or over 1000, used
+  to be written to the file; now the field goes back to its last value. ▲▼ are new on both
+  and keep every decimal. The corner radius of a named style has its `?`. A value the row
+  cannot show, such as a size of -5 or a color such as `red`, is no longer in a field: the
+  row says so, and × removes it. A setting in the file that has no effect there, such as a
+  background of the default text, used to be invisible; it now shows its value, and ×
+  removes it. A new style is written with its settings in the order you made them.
+
+  With an engine that does not list `style.fontWeight`, `style.fontStyle` or
+  `style.backgroundColor`, the weight, the style or the background has no row, and with one
+  that does not list `styles`, or `template.defaults`, no setting of a named style, or of
+  the default text, has one; what the file sets then shows its value and ×. A setting the
+  engine adds gets a row.
 - **A closed section of the Style tab in the Designer names every setting it has a
   row for.** A border type or a corner radius that has no effect on an ellipse, or a
   border type with an engine that lists `style.border` alone, was left out, and the
@@ -1212,6 +1229,11 @@ platform binaries.
   stack, and of the body to flowing, removes the span or the Y of such a rectangle,
   which it used to leave in the file. "Fix" in the diagnostics leaves the `box`, too,
   and the `cell` or `item` of a repeat that held only the keys it removes.
+- **A named style whose last setting is removed in the Designer stays, without
+  settings,** in its place and with its comment; it used to disappear from the file
+  while items still named it. A data item whose last key is removed, such as its label,
+  stays too, and so does a declaration of `bindings` or, where an edit of the AI copilot
+  removes its last key, a named format. Deleting one works as before.
 - **"More settings" of a named style and of the document defaults uses the
   section names of the item panel.** Letter spacing, underline and vertical
   alignment are under "Text", overflow is under "Overflow", the border is under

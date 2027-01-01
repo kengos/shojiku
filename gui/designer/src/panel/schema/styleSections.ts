@@ -139,13 +139,20 @@ export function sectionsOf<F extends { readonly key: string }>(
   };
 }
 
-/** `fields` for a form without collapsible sections: the usual ones of all
- * sections in display order, and the others in the order they came. */
+/** The usual keys that are not usual on one kind of place. Most items a named style is
+ * put on have no vertical alignment. */
+const NOT_USUAL: Partial<Record<StyleSurface['kind'], readonly string[]>> = {
+  style: ['verticalAlign'],
+};
+
+/** `fields` of a style at `surface` for a form without collapsible sections: the usual
+ * ones of all sections in display order, and the others in the order they came. */
 export function usualFirst<F extends { readonly key: string }>(
   fields: readonly F[],
+  { kind }: StyleSurface,
 ): { readonly usual: readonly F[]; readonly others: readonly F[] } {
-  const usual = STYLE_SECTIONS.flatMap((section) => section.usual).flatMap((key) =>
-    fields.filter((field) => field.key === key),
-  );
+  const usual = STYLE_SECTIONS.flatMap((section) => section.usual)
+    .filter((key) => !NOT_USUAL[kind]?.includes(key))
+    .flatMap((key) => fields.filter((field) => field.key === key));
   return { usual, others: fields.filter((field) => !usual.includes(field)) };
 }

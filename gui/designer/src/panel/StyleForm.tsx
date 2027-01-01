@@ -1,29 +1,24 @@
 // What the unified Create/Update style form COMMITS (the document-settings
 // styles section's CRUD form): a Modal carrying the style name AND every
-// editable field, which replaces the old name-only create + the narrow
+// style key, which replaces the old name-only create + the narrow
 // section-rail inline field expansion (the layout breakage this form exists to fix —
-// the Modal's own width escapes the rail). A local DRAFT holds edits; NOTHING
-// writes to the document until Save, which dispatches ONE `applyAll` (one undo
-// step): create authors the whole entry, update writes only the CHANGED fields
-// (untouched keys — and non-`STYLE_FIELDS` props like per-side border maps —
-// stay byte-intact). The form closes once that edit lands. When the plan or
-// the document refuses it, the form stays open with the draft and says why
-// (`notice`, a catalog key).
+// the Modal's own width escapes the rail). Its edits are wire values kept in local
+// state (`WireEdits`); NOTHING writes to the document until Save, which dispatches ONE
+// `applyAll` (one undo step): create authors the whole entry, update writes only the
+// CHANGED keys (untouched ones, per-side border maps among them, stay byte-intact). The
+// form closes once that edit lands. When the plan or the document refuses it, the form
+// stays open with the edits and says why (`notice`, a catalog key).
 //
-// Under the fields sits 「その他の設定」: every `Style` key the rows above do
-// not edit and the engine can read, drawn from the catalog. Its edits are wire
-// values kept beside the string draft, and save writes the changed ones in the
-// same batch.
+// The keys are rows of the key catalog (`styleRowList`) laid out by `StylePlaceRows`. A
+// style is a fragment, so a row without a value shows none.
 //
 // The name row is `StyleNameField` (create authors it, IME-guarded; an existing
 // name is read-only — a rename rewrites every reference and stays the row's
-// overflow-menu action) and the style fields are `StyleFormFields`. Every
-// document-derived value renders as escaped TEXT; the live preview chip's look
-// comes only from `stylePreview` (the CSSOM is the safety boundary for
-// untrusted colour/family strings), never string-built CSS.
+// overflow-menu action). Every document-derived value renders as escaped TEXT; the
+// live preview chip's look comes only from `stylePreview` (the CSSOM is the safety
+// boundary for untrusted colour/family strings), never string-built CSS.
 
-import type { SnippetValue } from '@shojiku/designer-core';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { EDIT_REFUSAL_KEY } from '../editor/editRefusal';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
@@ -32,18 +27,14 @@ import type { StyleUsage } from '../styles/usage';
 import { Button } from '../ui/Button';
 import { FIELD_LABEL } from '../ui/chrome';
 import { Modal } from '../ui/Modal';
-import { StyleFormFields, styleFormOwnedKeys } from './StyleFormFields';
 import { StyleNameField } from './StyleNameField';
-import { emptyWord } from './schema/keyWords';
-import { capableFields, listedFields } from './schema/listedFields';
-import { SchemaDisclosure } from './schema/SchemaDisclosure';
+import { StylePlaceRows } from './StylePlaceRows';
+import type { FieldEdit } from './schema/fieldEdit';
+import { firstControl } from './schema/rowFocus';
+import { styleRowList } from './schema/styleRowList';
 import { createStyleWithFieldsOps, updateStyleFieldsOps, type WireEdits } from './styleFieldOps';
-import { STYLE_FIELDS } from './styleFieldSpecs';
 import { REFUSAL_MESSAGE_KEY, type StyleOpPlan } from './stylePlan';
-import { mostStyles } from './stylesModel';
-
-/** The `Style` keys no row of the form edits, before the capability filter. */
-const LISTED = listedFields({ kind: 'style' }, styleFormOwnedKeys());
+import { mostStyles, styleDisplay } from './stylesModel';
 
 type StyleFormProps = {
   readonly open: boolean;
@@ -60,8 +51,6 @@ type StyleFormProps = {
       readonly mode: 'update';
       /** The style being edited (read-only in the form; rename is the row menu). */
       readonly name: string;
-      /** Its current field display values (from `readStylesView`). */
-      readonly current: Readonly<Record<string, string>>;
       /** Its own map as authored (from `readStylesView`). */
       readonly values: Readonly<Record<string, unknown>>;
       /** Usage index for the impact line (`null` = unknown → no line). */
@@ -73,13 +62,9 @@ export function StyleForm(props: StyleFormProps) {
   const { open, onClose, controller, existingNames, fontFamilies = [], capabilities } = props;
   const { t } = useI18n();
   const [nameInput, setNameInput] = useState('');
-  const [draft, setDraft] = useState<Record<string, string>>(() =>
-    props.mode === 'create'
-      ? Object.fromEntries(STYLE_FIELDS.map((spec) => [spec.key, '']))
-      : { ...props.current },
-  );
   const [edits, setEdits] = useState<WireEdits>({});
   const [notice, setNotice] = useState<string | null>(null);
+  const nameRow = useRef<HTMLDivElement>(null);
 
   const isCreate = props.mode === 'create';
   const saved = props.mode === 'update' ? props.values : {};
@@ -89,19 +74,26 @@ export function StyleForm(props: StyleFormProps) {
       ? (props.usage.refs.get(props.name)?.length ?? 0)
       : 0;
 
-  const setField = (key: string, value: string) => {
-    // Computed-key spread (CreateDataProperty) — never `draft[key] = …`, which
+  const values = { ...saved, ...edits };
+  const place = styleRowList(t, {
+    surface: { kind: 'style' },
+    own: values,
+    capabilities,
+    // The direction of the text is up to the item the style is put on.
+    vertical: undefined,
+    unset: 'blank',
+    fontFamilies,
+  });
+  const onEdit = ({ keys: [key], value }: FieldEdit) => {
+    // Computed-key spread (CreateDataProperty) — never `edits[key] = …`, which
     // would fire a `__proto__` setter on a hostile key.
-    setDraft((current) => ({ ...current, [key]: value }));
-  };
-  const setWire = (key: string, value: SnippetValue | undefined) => {
     setEdits((current) => ({ ...current, [key]: value }));
   };
 
   const submit = () => {
     const plan: StyleOpPlan = isCreate
-      ? createStyleWithFieldsOps(nameInput, draft, existingNames, edits)
-      : updateStyleFieldsOps(props.name, draft, props.current, edits, saved);
+      ? createStyleWithFieldsOps(nameInput, edits, existingNames)
+      : updateStyleFieldsOps(props.name, edits, saved);
     if (!plan.ok) {
       setNotice(REFUSAL_MESSAGE_KEY[plan.reason]);
       return;
@@ -118,11 +110,6 @@ export function StyleForm(props: StyleFormProps) {
     onClose();
   };
 
-  // Only the non-empty draft fields reach the preview (a blank value is unset,
-  // not a CSS declaration) — the CSSOM in `stylePreview` guards the rest.
-  const previewStyle = stylePreview(
-    Object.fromEntries(Object.entries(draft).filter(([, value]) => value.length > 0)),
-  );
   const previewText = name.length > 0 ? name : t('styles.namePlaceholder');
 
   return (
@@ -150,22 +137,22 @@ export function StyleForm(props: StyleFormProps) {
         <p className="m-0 text-sm text-muted">{t('styleCapture.impact', { n: impact })}</p>
       ) : null}
 
-      <StyleNameField isCreate={isCreate} value={name} onChange={setNameInput} onSubmit={submit} />
+      <div ref={nameRow}>
+        <StyleNameField
+          isCreate={isCreate}
+          value={name}
+          onChange={setNameInput}
+          onSubmit={submit}
+        />
+      </div>
 
       <hr className="my-1 border-0 border-t border-border" />
 
-      <StyleFormFields draft={draft} fontFamilies={fontFamilies} onCommit={setField} />
-
-      <SchemaDisclosure
-        fields={capableFields(LISTED, capabilities)}
-        values={{ ...saved, ...edits }}
-        context={{
-          shape: 'Style',
-          unset: 'blank',
-          capabilities,
-          emptyWord: (key) => emptyWord(t, 'Style', key),
-        }}
-        onEdit={(edit) => setWire(edit.keys[0], edit.value)}
+      <StylePlaceRows
+        place={place}
+        onEdit={onEdit}
+        // Asked after a click on a row, so the form is mounted.
+        fallbackFocus={() => firstControl(nameRow.current as HTMLElement)}
       />
 
       <div>
@@ -173,7 +160,7 @@ export function StyleForm(props: StyleFormProps) {
         <div className="rounded-md border border-border bg-surface p-3">
           <span
             className={`${PREVIEW_CHIP} inline-block break-words px-2 py-1`}
-            style={previewStyle}
+            style={stylePreview(styleDisplay(values))}
           >
             {previewText}
           </span>

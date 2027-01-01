@@ -6,7 +6,8 @@ import type { ReadFn } from '@shojiku/designer-core';
 import { closedSummary } from './closedSummary';
 import { hasCapability } from './itemPanelProps';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
-import { type StyleRows, takesStyle } from './schema/styleRows';
+import { takesStyle } from './schema/styleRowList';
+import type { StyleRows } from './schema/styleRows';
 import { wholeStyleParts } from './styleSectionSummary';
 import {
   emptyParts,

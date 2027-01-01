@@ -44,11 +44,13 @@ function Harness({
   path = P,
   definitions = DEFS,
   capabilities,
+  fontFamilies = ['Noto Sans JP', 'gf-lato'],
 }: {
   readonly source?: string;
   readonly path?: string;
   readonly definitions?: string;
   readonly capabilities?: readonly string[];
+  readonly fontFamilies?: readonly string[];
 }) {
   const editor = useEditor(source);
   return (
@@ -59,7 +61,7 @@ function Harness({
         definitions={definitions}
         params="{}"
         gridStep={0}
-        fontFamilies={['Noto Sans JP']}
+        fontFamilies={fontFamilies}
         capabilities={capabilities}
         formatCatalog={FORMAT_CATALOG}
       />
@@ -151,6 +153,25 @@ describe('the per-fragment inspector', () => {
     render(<Harness />);
     commit('Font family', 'Noto Sans JP');
     expect(doc()).toContain('fontFamily: Noto Sans JP');
+  });
+
+  it('suggests the fonts of the app for the family, and nothing for the size', () => {
+    render(<Harness />);
+    const list = (name: string) =>
+      screen.getByLabelText<HTMLInputElement>(`${name} for fragment 1`).list;
+    expect([...(list('Font family')?.options ?? [])].map(({ value }) => value)).toEqual([
+      'Noto Sans JP',
+      'gf-lato',
+    ]);
+    expect(list('Font size')).toBeNull();
+  });
+
+  it('takes a family as plain text where the app names no font', () => {
+    render(<Harness fontFamilies={[]} />);
+    const family = screen.getByLabelText<HTMLInputElement>('Font family for fragment 1');
+    expect(family.list).toBeNull();
+    commit('Font family', 'my-font');
+    expect(doc()).toContain('fontFamily: my-font');
   });
 
   it('writes nothing, and bumps no revision, for an unchanged commit', () => {

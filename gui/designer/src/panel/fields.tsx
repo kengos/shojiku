@@ -1,6 +1,6 @@
 // The property panel's base field widgets — the label layouts and the plain
-// commit-on-blur text input. The stepper/seeded/choice widgets live beside this
-// file (`StepperInput.tsx`, `SeededField.tsx`, `choiceFields.tsx`), and so does
+// commit-on-blur text input. The stepper/choice widgets live beside this
+// file (`StepperInput.tsx`, `choiceFields.tsx`), and so does
 // the unit badge they share (`unitBadge.tsx`).
 //
 // Free-text/number inputs are UNCONTROLLED (commit on blur) so a keystroke does

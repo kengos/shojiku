@@ -19,7 +19,7 @@
 // must NOT get it is any tip group wrapping a FOCUSABLE TEXT FIELD, where the
 // bubble would sit open over the rows below for as long as the user types.
 // Known instances, as examples rather than as the definition: `StepperField`,
-// `SeededField`, `fields.tsx`, `TableTextCells`, and `toolbar/TypographyGroup`'s
+// `fields.tsx`, `TableTextCells`, and `toolbar/TypographyGroup`'s
 // font-size box — that last one carries an `originHint`, i.e. the same class of
 // hint this `id` exists for, so it is the one most likely to be opted in next
 // and the one where the trade-off has to be re-judged rather than assumed.

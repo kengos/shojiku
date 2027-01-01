@@ -176,7 +176,7 @@ describe('batch cap boundary (MAX_BATCH_OPS)', () => {
 
 describe('hostile style names (prototype safety)', () => {
   it('creates / renames / deletes a __proto__ style without polluting prototypes', () => {
-    const created = createStyleWithFieldsOps('__proto__', { fontSize: '12' }, []);
+    const created = createStyleWithFieldsOps('__proto__', { fontSize: 12 }, []);
     expect(created).toEqual({
       ok: true,
       ops: [

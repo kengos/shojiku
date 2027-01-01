@@ -781,7 +781,7 @@ services/props; nothing in the component reads the singleton.
   (`restoreCatalog`), so a suite sees which controls follow it.
   `cascade.ts` gives a test the cascade of a style in a document (`cascadeAt`).
   `rowPlaces.ts` says which settings rows have their control below the label
-  (`rowsBelow`).
+  (`rowsBelow`) and names the rows in order (`rowNames`).
   `schemaHost.tsx` is
   the catalog section's hosts over a real editor (`LiveHost` — one op per
   `FieldEdit`; `DraftHost` — local draft, one batch on save; `ItemHost` — live on

@@ -231,6 +231,14 @@ properties:
     expect(next).toContain('title: 総合計');
   });
 
+  it('leaves the data item whose last key a clear removes', () => {
+    const op = titleOp(['properties', 'total'], '合計', '');
+    const bare = 'type: object\nproperties:\n  total:\n    title: 合計\n';
+    expect(applyDefinitionOps(bare, op === null ? [] : [op])).toBe(
+      'type: object\nproperties:\n  total: {}\n',
+    );
+  });
+
   it('a repeated clear of the same key is a no-op on the second apply', () => {
     const clear = { op: 'removeKey', keys: ['properties', 'total', 'title'] } as const;
     const once = applyDefinitionOps(DEFS, [clear]);

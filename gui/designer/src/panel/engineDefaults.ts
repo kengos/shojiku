@@ -1,9 +1,8 @@
 // The values the engine starts keys at, read from its key catalog and in the
 // display form the fields render: style keys (`engineDefault`) and the keys of
-// every other shape (`shapeDefault`, `shapeFlag`). The document defaults editor
-// SEEDS every field with the real value it would render at ("seed the display,
-// author only what changed"), and the cascade mirror floors an unset inherited
-// key to the same value (its default origin). A wasm integration test holds the
+// every other shape (`shapeDefault`, `shapeFlag`). The cascade mirror floors an
+// unset inherited key to the value it would render at (its default origin), and the
+// sample of the base text is set in the same ones. A wasm integration test holds the
 // style defaults to the real engine: a document with these keys spelled
 // explicitly renders pixel-identical to one with no `defaults.style`.
 //

@@ -57,7 +57,7 @@ export interface SchemaContext {
   readonly gridStep?: number;
   /** The `?` of a key's row; `undefined` for a row without one. */
   readonly help?: (key: string) => RowHelp | undefined;
-  /** What an empty length or number of `key` shows where there is no value to
+  /** What an empty length, number or name of `key` shows where there is no value to
    * show (`keyWords.ts`). It is not a value: no note says it, and the ▲▼ do not
    * start from it. */
   readonly emptyWord?: (key: string) => string | undefined;

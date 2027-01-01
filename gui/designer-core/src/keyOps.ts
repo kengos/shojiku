@@ -3,9 +3,9 @@
 // fully before mutating — the key-path shape first, then the target, then the
 // value — so a refusal leaves the document untouched.
 
-import { type Document, isAlias, isScalar, type YAMLMap, type YAMLSeq } from 'yaml';
+import { type Document, isScalar, type YAMLSeq } from 'yaml';
 import { ALIASED_REFUSAL, aliasedFromOutside } from './anchors';
-import { itemKeyFacts } from './catalog/itemKey';
+import { staysEmpty } from './emptiedMap';
 import { setLeaf } from './opCreate';
 import { checkKeys, findPairByKey, nodesAbove, resolveMap, walkIntermediates } from './opTarget';
 import { clip, fail, OK, type Op, type OpResult, pathLabel } from './opTypes';
@@ -143,20 +143,12 @@ function renameKeyPath(
   return OK;
 }
 
-/** Whether the item `map` is refused without `key`: what the key catalog says of the
- * type the map states. A map that states no type the catalog knows needs none. */
-function needsKey(doc: Document, map: YAMLMap, key: string): boolean {
-  const stated = map.get('type');
-  const node = isAlias(stated) ? stated.resolve(doc) : stated;
-  const type = isScalar(node) ? node.value : node;
-  return typeof type === 'string' && itemKeyFacts(type, key)?.required === true;
-}
-
 /** Remove the pair `keys` address, then the maps that leaves empty. An emptied map
- * its item needs stays as `{}`, whoever makes the op: the engine refuses the item
- * without it. Nothing an alias elsewhere uses goes: the addressed pair is refused
- * (or, with `unlessAliased`, left alone), and an emptied map stays as `{}` too.
- * Removing either is a clean-up the op was not asked for; a map `keys` name goes. */
+ * its item needs stays as `{}`, whoever makes the op, and so does an entry its author
+ * named, such as a named style (`staysEmpty`). Nothing an alias elsewhere uses goes:
+ * the addressed pair is refused (or, with `unlessAliased`, left alone), and an emptied
+ * map stays as `{}` too. Removing either is a clean-up the op was not asked for; a map
+ * `keys` name goes. */
 function removeKeyPath(doc: Document, op: Extract<KeyOp, { op: 'removeKey' }>): OpResult {
   const { path, keys } = op;
   const spare = op.unlessAliased === true;
@@ -184,13 +176,13 @@ function removeKeyPath(doc: Document, op: Extract<KeyOp, { op: 'removeKey' }>): 
   map.delete(finalKey);
   // Prune from the deepest map upward: an intermediate emptied by the delete is
   // removed from its own parent, stopping at the first map that is still
-  // populated, that an alias elsewhere uses or that its item needs.
+  // populated, that an alias elsewhere uses or that stays (`staysEmpty`).
   for (let i = intermediates.length - 1; i >= 0; i--) {
     const emptied = findPairByKey(chain[i], intermediates[i]);
     if (
       chain[i + 1].items.length > 0 ||
       aliasedFromOutside(doc, emptied) ||
-      needsKey(doc, chain[i], intermediates[i])
+      staysEmpty(doc, chain[i], path, intermediates.slice(0, i + 1))
     ) {
       break;
     }

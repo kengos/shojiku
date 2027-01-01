@@ -21,7 +21,8 @@ import { RulePresetGallery } from './RulePresetGallery';
 import { type RowConditionRow, valueFormFor } from './rowConditionsModel';
 import { matchRulePreset, rulePresetOps } from './rulePresets';
 import { ruleSummary } from './ruleSummary';
-import { type StyleRowsProps, takesStyle } from './schema/styleRows';
+import { takesStyle } from './schema/styleRowList';
+import type { StyleRowsProps } from './schema/styleRows';
 import { TablePartFields } from './TablePartFields';
 import { ValueControl } from './ValueControl';
 

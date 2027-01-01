@@ -94,6 +94,8 @@ describe('keyNeeds', () => {
     ['OptBox', 'nope', []],
     ['Nope', 'padding', []],
     ['OptBox', 'constructor', []],
+    // The default text style of a document is as old as `defaults` itself.
+    ['TemplateDefaults', 'style', []],
   ])('of %s, %s', (shape, key, needs) => {
     expect(keyNeeds(shape, key)).toEqual(needs);
   });

@@ -277,6 +277,158 @@ describe('removeKey', () => {
   });
 });
 
+describe('removeKey and an entry its author named', () => {
+  const lines = (...text: string[]) => [...text, ''].join('\n');
+  const TWO = lines(
+    'styles:',
+    '  # the first',
+    '  s: { fontSize: 9 }',
+    '  # the second',
+    '  t:',
+    '    color: red',
+  );
+
+  it('leaves a named style in its place, with its comment', () => {
+    expect(apply(TWO, { op: 'removeKey', keys: ['styles', 's', 'fontSize'] })).toBe(
+      TWO.replace('{ fontSize: 9 }', '{}'),
+    );
+    expect(apply(TWO, { op: 'removeKey', keys: ['styles', 't', 'color'] })).toBe(
+      TWO.replace('t:\n    color: red', 't: {}'),
+    );
+  });
+
+  it('leaves the only one', () => {
+    const only = lines('styles:', '  s:', '    fontSize: 9');
+    expect(apply(only, { op: 'removeKey', keys: ['styles', 's', 'fontSize'] })).toBe(
+      lines('styles:', '  s: {}'),
+    );
+  });
+
+  it('removes the entry an op names, and the map of the last one with it', () => {
+    const one = apply(TWO, { op: 'removeKey', keys: ['styles', 's'] });
+    expect(one).toBe(lines('styles:', '  # the first', '  # the second', '  t:', '    color: red'));
+    expect(
+      apply(lines('styles: { s: {} }', 'name: n'), { op: 'removeKey', keys: ['styles', 's'] }),
+    ).toBe(lines('name: n'));
+  });
+
+  // The maps whose keys are names, in both documents, and a name that is also a key.
+  it.each<[string, string, string | undefined, readonly string[], string]>([
+    [
+      'a style, by a path',
+      'styles: { s: { color: red } }',
+      'styles',
+      ['s', 'color'],
+      'styles: { s: {} }',
+    ],
+    [
+      'a style with the name of a key',
+      'styles: { styles: { color: red } }',
+      undefined,
+      ['styles', 'styles', 'color'],
+      'styles: { styles: {} }',
+    ],
+    [
+      'a map below a style',
+      'styles: { s: { borderWidth: { top: 1 } } }',
+      undefined,
+      ['styles', 's', 'borderWidth', 'top'],
+      'styles: { s: {} }',
+    ],
+    [
+      'a format',
+      'formats: { f: { pattern: y } }',
+      undefined,
+      ['formats', 'f', 'pattern'],
+      'formats: { f: {} }',
+    ],
+    [
+      'a data item',
+      'properties: { a: { title: A } }',
+      undefined,
+      ['properties', 'a', 'title'],
+      'properties: { a: {} }',
+    ],
+    [
+      'a data item in a group',
+      'properties: { a: { properties: { b: { title: B } } } }',
+      undefined,
+      ['properties', 'a', 'properties', 'b', 'title'],
+      'properties: { a: { properties: { b: {} } } }',
+    ],
+    [
+      'a data item in a list',
+      'properties: { a: { items: { properties: { b: { title: B } } } } }',
+      undefined,
+      ['properties', 'a', 'items', 'properties', 'b', 'title'],
+      'properties: { a: { items: { properties: { b: {} } } } }',
+    ],
+    [
+      'a declaration',
+      'items: [ { type: text, bindings: { n: { format: x } } } ]',
+      'items[0]',
+      ['bindings', 'n', 'format'],
+      'items: [ { type: text, bindings: { n: {} } } ]',
+    ],
+    [
+      'a declaration of an item in a container',
+      'items: [ { type: container, items: [ { type: text, bindings: { n: { format: x } } } ] } ]',
+      'items[0].items[0]',
+      ['bindings', 'n', 'format'],
+      'items: [ { type: container, items: [ { type: text, bindings: { n: {} } } ] } ]',
+    ],
+    [
+      'a declaration, by a path',
+      'items: [ { type: text, bindings: { n: { format: x } } } ]',
+      'items[0].bindings',
+      ['n', 'format'],
+      'items: [ { type: text, bindings: { n: {} } } ]',
+    ],
+  ])('leaves %s', (_name, source, path, keys, expected) => {
+    expect(apply(`${source}\n`, { op: 'removeKey', path, keys })).toBe(`${expected}\n`);
+  });
+
+  it.each<[string, string, string | undefined, readonly string[], string]>([
+    [
+      'the default text style',
+      'name: n\ndefaults: { style: { color: red } }',
+      undefined,
+      ['defaults', 'style', 'color'],
+      'name: n',
+    ],
+    [
+      'the map `items` of a data item',
+      'properties: { a: { type: array, items: { title: A } } }',
+      undefined,
+      ['properties', 'a', 'items', 'title'],
+      'properties: { a: { type: array } }',
+    ],
+    [
+      'an emptied map in a list that is no item',
+      'z: [ { a: 1, bindings: { n: { x: 1 } } } ]',
+      'z[0]',
+      ['bindings', 'n', 'x'],
+      'z: [ { a: 1 } ]',
+    ],
+    [
+      'a map the catalog does not know',
+      'name: n\nplugins: { p: { x: 1 } }',
+      undefined,
+      ['plugins', 'p', 'x'],
+      'name: n',
+    ],
+    [
+      'one in a list of lists',
+      'z: [ [ 1 ], { a: { b: 1 }, c: 1 } ]',
+      'z[1]',
+      ['a', 'b'],
+      'z: [ [ 1 ], { c: 1 } ]',
+    ],
+  ])('takes %s, as before', (_name, source, path, keys, expected) => {
+    expect(apply(`${source}\n`, { op: 'removeKey', path, keys })).toBe(`${expected}\n`);
+  });
+});
+
 describe('removeKey and a map its item needs', () => {
   const lines = (...text: string[]) => [...text, ''].join('\n');
   /** What is left after `keys` go from the map the whole document is. */

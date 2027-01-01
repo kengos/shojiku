@@ -62,7 +62,6 @@ import { edgeOps, presetOps } from '../panel/borderOps';
 import { boxTarget, boxTargetAt } from '../panel/boxTarget';
 import { kindSwitchOps } from '../panel/columnKindOps';
 import { switchContentOps } from '../panel/contentSwitch';
-import { defaultStyleOp, INHERITED_STYLE_FIELDS } from '../panel/defaultsModel';
 import { readEdge } from '../panel/edgeModel';
 import { edgeSideOps, edgeUniformOps } from '../panel/edgeOps';
 import { edgeRules } from '../panel/edgeRules';
@@ -2842,21 +2841,12 @@ describe('styles-registry + defaults edits against the real engine', () => {
       '',
     ].join('\n');
     const editor = Editor.create(plain);
-    const fontSize = INHERITED_STYLE_FIELDS.find((f) => f.key === 'fontSize');
-    expect(fontSize).toBeDefined();
-    if (fontSize === undefined) {
-      return;
-    }
     const before = await transport.renderRaw(editor.text(), '{}', undefined, { scale: 2 });
     const boxBefore = before.inspect?.boxes.pages[0]?.[0];
     expect(boxBefore).toBeDefined();
 
-    const op = defaultStyleOp(fontSize, '18');
-    expect(op).not.toBeNull();
-    if (op === null) {
-      return;
-    }
-    expect(editor.apply(op).ok).toBe(true);
+    const keys = ['defaults', 'style', 'fontSize'];
+    expect(editor.apply({ op: 'setScalar', keys, value: 18 }).ok).toBe(true);
     const edited = editor.text();
     expect(edited).toContain('fontSize: 18');
 

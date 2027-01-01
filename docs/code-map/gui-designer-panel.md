@@ -28,8 +28,8 @@ strands the entry in every one of those cases. `OpResult.ok` and the revision
 counter are wrong twice over, since `applyAll([])` reports ok and bumps the
 revision for a commit that authored nothing. The only guard is the CHANGED
 guard: an unchanged blur reseeds nothing, so a tab-through never remounts.
-**The nonce is NOT ambient**: it comes with `StepperField` / `TextField` /
-`SeededField`, and a hand-rolled input must wire `useReseedKey` itself. Most of
+**The nonce is NOT ambient**: it comes with `StepperField` / `TextField`,
+and a hand-rolled input must wire `useReseedKey` itself. Most of
 the ones under `panel/` say so at their own entry below, but that is not a
 census in either direction: some entries are silent about it, callers outside
 `panel/` are described in the sibling maps, and nothing checks a list or a
@@ -1108,9 +1108,6 @@ presence is not a text binding.
   count below 1), so a message naming `%`/`em` would be a lie over the
   others. The bubble rides the ▲▼ COLUMN, not the buttons — a disabled
   button is an unreliable hover target.
-- `panel/SeededField.tsx` — the document-settings style field whose
-  UNSET state reads as unset (empty box, engine fallback as
-  PLACEHOLDER; empty commits nothing, clearing an authored value does).
 - `panel/choiceFields.tsx` — the choice widgets: `SelectField` (`SelectInput`
   is the select alone) +
   `CheckboxList` (controlled, commit-on-CHANGE) vs `ComboField`
@@ -1187,14 +1184,15 @@ presence is not a text binding.
   `LayoutSection` pointed at the frame path; a column cell gets neither (the
   table sizes it).
 - `panel/FrameStyleFields.tsx` — the style of a frame: `StylePlaceRows` over its
-  `styleRows`, with `ItemBorder` as the picture.
-- `panel/StylePlaceRows.tsx` — the rows of a style in a form without sections (a frame,
-  and each of a table's rows): the usual ones first (`usualFirst`), then the picture where
-  the place has one, and the others in `SchemaDisclosure`. A row says in its `?` what its
-  key does there (`styleWords.withPlaceHelp`). After the × of a last usual row the focus
-  goes to the first control under it, to the first row where there is none, and to
-  `fallbackFocus` where the rows went away too. A source below a row opens the document
+  `styleRows`, with `ItemBorder` as the picture. A source below a row opens the document
   settings (`onNavigateDefaults`, handed down from `PropertyPanel`).
+- `panel/StylePlaceRows.tsx` — the rows of a style in a form without sections (a frame,
+  each of a table's rows, a named style, `defaults.style`): the usual ones first
+  (`usualFirst`), then the picture where the place has one, and the others in
+  `SchemaDisclosure`. A row says in its `?` what its key does there
+  (`styleWords.withPlaceHelp`). After the × of a last usual row the focus goes to the first
+  control under it, to the first row where there is none, and to `fallbackFocus` where no
+  row is left.
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
   answer (`surfaceFields` for the types drawn as rows, else `itemTakesStyle`), read by
@@ -2277,7 +2275,7 @@ conditional rules the next section owns).
   `INHERITED_STYLE_FIELDS` (the `STYLE_FIELDS` the key catalog marks inherited), `CURRENCY_SUGGESTIONS`
   — the 25 codes every shipped locale pack carries display data for, pinned
   to the packs' `currency:` tables and shared with the data-item editor's
-  通貨 entry —, `defaultStyleOp`, root-addressed).
+  通貨 entry —). Reads only; the rows write by the key catalog.
 - The pure `styles:` registry model, split by what each half can be
   refused BY. Every op is keyed by a literal `keys` path
   (`['styles', name, …]`), safe for hostile names.
@@ -2286,8 +2284,10 @@ conditional rules the next section owns).
     `StyleOpRefusal`, `refuse`, and the exhaustive
     `REFUSAL_MESSAGE_KEY` (refusal → chrome catalog key).
   - `panel/stylesModel.ts` — what the registry IS and how it READS:
-    `mostStyles` (the catalog's limit of `styles:`), `StyleEntry` (display strings of the form's rows +
-    `values`, the entry's own map for 「その他の設定」), `readStylesView`
+    `mostStyles` (the catalog's limit of `styles:`), `StyleEntry`
+    (`style`, the display strings of the preview chips, +
+    `values`, the entry's own map for the form), `styleDisplay` (those strings of a map),
+    `readStylesView`
     (empty-string name skipped — unaddressable), `dedupe` (the `styleNames` hygiene the
     capture model reuses).
   - `panel/styleRefOps.ts` — what a rename/delete does to REFERENCES:
@@ -2295,18 +2295,14 @@ conditional rules the next section owns).
     every `styleNames`/`alternateStyleNames` mention in ONE batch,
     refused WHOLE on truncated/unaddressable usage or an over-cap batch.
   - `panel/styleFieldOps.ts` — what a create/update writes to FIELDS
-    (nothing here reads usage): `styleFieldOp` (per-kind dispatch),
-    `createStyleWithFieldsOps`, `updateStyleFieldsOps` (changed fields
-    only — untouched keys byte-intact, never a whole-map replace); both
-    also take the form's `WireEdits` (the listed keys' wire values) and
-    write each changed one as `fieldEditOp` would.
-- `panel/StyleFieldInput.tsx` — the ONE style-field widget shared by
-  item panel / defaults / registry (enum select, fontFamily datalist,
-  free text; `seedMode` keeps the unset option + placeholder fallback).
+    (nothing here reads usage): `createStyleWithFieldsOps`, `updateStyleFieldsOps`
+    (changed fields only — untouched keys byte-intact, never a whole-map replace).
+    Both take the form's `WireEdits` (the wire value each edited key was left at) and
+    write each changed one as `fieldEditOp` would, in the order of the edits. A style
+    whose last key goes stays, without keys, in its place: designer-core's `removeKey`.
 - `panel/DocumentDefaults.tsx` — the shell over the two unrelated halves
-  of `defaults:`: it renders the half its REQUIRED `section` prop names, the style
-  only with `template.defaults` (the document-settings view
-  supplies the heading). A headed standalone stacked form for a host
+  of `defaults:`: it renders the half its REQUIRED `section` prop names (the
+  document-settings view supplies the heading). A headed standalone stacked form for a host
   wanting both at once was removed — nothing ever rendered it.
   - `panel/DefaultsLocaleFields.tsx` — the document settings half:
     locale/currency as rows of the key catalog (`schema/KeyRows.tsx`), "More
@@ -2328,15 +2324,15 @@ conditional rules the next section owns).
     the engine's only aliasing) the panel names it (`defaults.localePack`). The picker's option list is
     the chrome registry plus `i18n/locales.ts` `ENGINE_ONLY_LOCALES`
     (engine-resolvable locales with no Designer chrome: `th-TH`).
-  - `panel/DefaultsStyleFields.tsx` — the cascade-root half: one field
-    renderer (color as `ColorSwatchPicker`, everything else
-    `StyleFieldInput`; engine fallbacks as placeholders from
-    `engineDefaults.ts` `engineDefault`) in ONE arrangement,
-    `DefaultsStyleSection` (the `STYLE_ROWS` grid, drift-guarded, with
-    the intro line and the recommended body-size one-click hint), and
-    under the grid the LIVE 「その他の設定」 (`unset: 'initial'`, one op
-    per edit under `defaults.style`). `defaultsStyleOwnedKeys()` =
-    `STYLE_ROWS` flattened — what that disclosure leaves out.
+  - `panel/DefaultsStyleFields.tsx` — the cascade-root half:
+    `DefaultsStyleSection`, `StylePlaceRows` over the `styleRowList` of `defaults.style`
+    (`unset: 'initial'`, live, one op per edit), between the intro line and the recommended
+    body-size one-click hint. Each row needs `template.defaults` too; the two sentences
+    are left out on an engine without it, and with the rows where `defaults` or its
+    `style` is no map. The host hands the font its initial value (`defaultFontFamily`),
+    which the catalog does not have, or a word for it (`context.emptyWord`). The focus
+    goes to the section itself after the × of the last value on an engine without it; the
+    locale half does the same.
 - `panel/DefaultsFormatFields.tsx` — the 表示形式 section's per-type half
   (`defaults.formats`): one `panel/FormatDefaultRow.tsx` per type, live
   over `controller.read('defaults')`. A row has TWO shapes and the
@@ -2422,18 +2418,14 @@ conditional rules the next section owns).
   document (`editor/editRefusal`) leaves it open with the draft and is said
   in its own `<output>`.
 - `panel/StyleForm.tsx` — what the unified Create/Update style form
-  COMMITS, over `ui/Modal`: local DRAFT, then ONE `applyAll`; live
+  COMMITS, over `ui/Modal`: local `WireEdits`, then ONE `applyAll`; live
   `stylePreview` chip. Closes once the edit lands; a refusal of the plan or
-  of the document (`editor/editRefusal`) leaves it open with the draft and
-  is said in its own `<output>`. Its two leaves: `panel/StyleNameField.tsx` (the
+  of the document (`editor/editRefusal`) leaves it open with the edits and
+  is said in its own `<output>`. The fields are `StylePlaceRows` over the
+  `styleRowList` of the saved values with the edits over them (`unset: 'blank'`; each
+  row needs `styles` too). `panel/StyleNameField.tsx` is the
   name row — create authors it IME-guarded, an existing name is
-  read-only with the rename hint badge) and
-  `panel/StyleFormFields.tsx` (the `STYLE_FORM_ROWS` layout
-  (drift-guarded) + per-key widget routing; colors via
-  `ColorSwatchPicker`; `styleFormOwnedKeys()` = the rows flattened).
-  Under the rows, above the preview, the DRAFT 「その他の設定」 over the
-  16 other `Style` keys (`unset: 'blank'`): its edits are `WireEdits`
-  beside the string draft, written by the same save. Capabilities arrive
+  read-only with the rename hint badge. Capabilities arrive
   from `DocSectionBody` through `StylesManager`.
 
 ## The catalog-driven section (`panel/schema/`)
@@ -2443,8 +2435,8 @@ host hands `surfaceFields(surface, COMPOSITES)` (designer-core `catalog/`),
 less the keys it edits itself and the ones its capabilities lack, and gets
 one control per field. Key names are looked up only in the tables
 (`styleSections.ts`, `keyPlaces.ts`, `steps.ts`, `keyWords.ts`); nothing else in the directory
-branches on one. Mounted by the named-style form (`StyleForm`,
-draft), the `defaults.style` section (`DefaultsStyleSection`, live), and through
+branches on one. Mounted for a style through `styleRows` / `styleRowList` (an item's, a frame's, a named
+style's, which is a draft, and `defaults.style`), and through
 `schema/KeyRows.tsx` every item and its `box`, a table's `row` and `header`, a band, the body,
 the page, the template, its `document` and its `defaults` (live).
 
@@ -2581,12 +2573,19 @@ the page, the template, its `document` and its `defaults` (live).
   direction does not meet (`conditionHolds`; `vertical: undefined` meets all); not
   offered are the ones the place does not take. A line's style is a shape of its
   own that can hold no other key, so only the keys of that shape go in there.
-- `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
-  of one place's style are drawn from (each key also needs the capability the catalog gives
-  the `style` of the item, of the circle or, for a table's rows, of the table,
-  `placeNeeds`; `takesStyle(surface, capabilities)` is that question alone, which whoever
-  offers something beside the rows asks): `surface`, `base` (the keys an edit is written under), `cascade`, `fields`
-  (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
+- `schema/styleRowList.ts` — `styleRowList(t, source)` → a `StyleRowList`, what the rows of
+  any style are drawn from, whoever holds its values: `surface`, `fields`
+  (`styleFields`), `values` and the `context` of `SchemaFields`, with what an `unset` row
+  shows and the `fontFamilies` the font suggests. Each key also needs what the key catalog
+  says an engine must have to take a style at that `surface` at all (`placeNeeds`): the
+  `style` of the item, of the circle or, for a table's rows, of the table, `styles` for a
+  named style, and `defaults` for the default text.
+  `takesStyle(surface, capabilities)` is that question alone, which whoever offers
+  something beside the rows asks. `StyleForm` and `DefaultsStyleSection` call it, and
+  `styleRows`, which adds the cascade and the words of a place in an item.
+- `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → the `styleRowList` of
+  one place of an item: its parts, `surface`, `base` (the keys an edit is written under), `cascade` and the
+  ones of every style. `part: 'mark'` is
   the circle around a text, and `header`, `row` and `alternateRow` are a table's. The direction that decides which keys act is
   `verticalIn`'s, and of a char_grid `charGridVertical`'s; `context.wording` then names
   the alignment of its vertical lines. The host lays the rows out and applies the edits
@@ -2648,17 +2647,17 @@ the page, the template, its `document` and its `defaults` (live).
   tab's own strings); `sectionsFor(surface)`, that table or a line's two sections, or the table with a char_grid's fill named alone
   (every key of `LineStyle` but the opacity in the first, in catalog order);
   `sectionsOf(fields, specs)` → `{ sections, rest }`, `rest` for a
-  key in no section, an empty section left out; `usualFirst(fields)` →
+  key in no section, an empty section left out; `usualFirst(fields, surface)` →
   `{ usual, others }`, for a form without collapsible sections (`usual` names the
-  keys a section shows first). It decides where a key is
+  keys a section shows first, `NOT_USUAL` those of them a surface does not). It decides where a key is
   shown, never whether. `styleSections.test.ts` holds it against the known
   style keys.
 - `schema/keyWords.ts` (pure) — the words of one key of one shape, looked up as
   `shape.key`: `emptyWord(t, shape, key)`, what an empty length or number shows
   where no layer sets a value and the catalog states none (`0` for
   `Style.borderRadius`, "auto" for a `rubySize`). A placeholder only: nothing
-  writes it, no note names it and the ▲▼ do not start from it. `styleRows`,
-  `StyleForm` and `keyRowList` ask it.
+  writes it, no note names it and the ▲▼ do not start from it. `styleRowList`
+  and `keyRowList` ask it, and the default text adds its font's.
   `helpOf`, the title and body of a row's `?` (`styleRows` and `KeyRows` ask it);
   `noteOf`, the note under the rows
   (a list's `overflowText`); `choiceWord`, the word of one choice, a style's
@@ -2718,11 +2717,8 @@ the page, the template, its `document` and its `defaults` (live).
   `fallbackFocus` prop answers once that is drawn (the disclosure's button,
   `DisclosureToggle` `buttonRef`, else its host's own answer; on a
   `BindingCard`, its 削除).
-- `schema/listedFields.ts` — what a surface lists: `listedFields(surface,
-  owned)` = `surfaceFields` less the owned keys (each surface's ONE
-  owned-keys function, read off the table its rows render from), and
-  `capableFields(fields, capabilities)` (a gated key goes with its
-  capability; `undefined` keeps all).
+- `schema/capableFields.ts` — `capableFields(fields, capabilities)`, for a list's
+  `bindings`: a gated key goes with its capability; `undefined` keeps all.
 - `schema/SchemaDisclosure.tsx` — 「その他の設定」, closed by default; closed
   with values it says 「（{n}件設定済み）」 (n = listed keys the target sets),
   open it drops the count; the open state is never written; no field that has a
@@ -2803,14 +2799,14 @@ the page, the template, its `document` and its `defaults` (live).
   `panel/documentInfoRows.test.tsx` (the template, its document info and its defaults,
   through `DocumentSettingsPage`) and `panel/tableRows.test.tsx` (a table's `cellPadding`, page settings, blanks,
   `visuallyHidden`, and the `row.minHeight` of fixed rows).
-  `listedFields.test.ts` is the partition gate: per surface, owned ∩
-  listed = ∅, owned ∪ listed = the catalog's keys, and the known keys of each
-  list are on it.
-  The mounts: `panel/StyleFormMore.test.tsx` (through `StylesManager`:
+  `panel/namedStyleRows.test.tsx` and `panel/baseTextRows.test.tsx` drive a named style and
+  `defaults.style` through the document settings: which rows, what an edit writes, what
+  is refused, what cannot be shown, a key the engine adds, and older engines.
+  `panel/StyleFormMore.test.tsx` (through `StylesManager`:
   closed + count, draft until Save as one undo step with the rows' edits,
   per-side map read-only and kept, create, capabilities) and
   `panel/DefaultsStyleMore.test.tsx` (placement, 「…（未設定）」, one
-  key per edit, clear removes, undo, capabilities);
+  key per edit, clear removes, undo, capabilities) hold their "More settings";
   `panel/DocumentSettingsPage.test.tsx` holds the capability wiring from
   the page down to both disclosures. `panel/ListBindings.test.tsx`
   drives a list's two disclosures through `PropertyPanel` (closed + counts,

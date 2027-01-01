@@ -92,7 +92,9 @@ Operations:
 - {"op":"setScalar","path"?,"keys":[…],"value":string|number|boolean} — set one leaf.
 - {"op":"setStrings","path"?,"keys":[…],"values":[string,…]} — set a string list (e.g. styleNames).
 - {"op":"removeKey","path"?,"keys":[…]} — remove a key (empty parent maps are pruned,
-  but one its item requires, such as a rect's "box", stays as {}).
+  but one its item requires, such as a rect's "box", and an entry under a name the author
+  gave, such as "styles.<name>", stay as {}). To delete such an entry, name it:
+  "keys":["styles","<name>"].
 - {"op":"renameKey","path"?,"keys":[…],"to":string} — rename the addressed map key in place.
 - {"op":"putValue","path"?,"keys":[…],"value":object} — set a JSON-shaped subtree at the key.
 - {"op":"insertItem","path":"…items","index":n,"value":object} — insert one item (JSON shape,

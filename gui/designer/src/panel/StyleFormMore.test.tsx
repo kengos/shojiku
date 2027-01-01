@@ -1,7 +1,7 @@
 // The named-style form's 「その他の設定」, reached the way an author reaches it
 // (the styles section's row, then the form), over a real editor: the
 // disclosure is closed and counts what the style sets; its edits stay in the
-// draft until 保存, which writes them with the rows' edits as ONE undo step,
+// draft until 保存, which writes them with those of the rows above as ONE undo step,
 // changed keys only; a per-side border map stays read-only and byte-intact;
 // a create authors a listed key; the engine's capabilities decide which keys
 // are listed.
@@ -105,6 +105,7 @@ describe('the named-style form’s More settings', () => {
     const dialog = openForm();
     fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));
     expect(rowsBelow(dialog)).toEqual([
+      'Font family',
       'Character orientation',
       'Horizontal in vertical',
       'Line-break rules',
@@ -218,7 +219,7 @@ describe('the named-style form’s More settings', () => {
   });
 
   it('lists only the keys the engine reports a capability for', () => {
-    render(<Harness source={source()} capabilities={['style.lineBreak']} />);
+    render(<Harness source={source()} capabilities={['styles', 'style.lineBreak']} />);
     const dialog = openForm();
     fireEvent.click(within(dialog).getByRole('button', { name: 'More settings' }));
     expect(within(dialog).getByLabelText('Line-break rules')).toBeTruthy();
@@ -226,7 +227,7 @@ describe('the named-style form’s More settings', () => {
   });
 
   it('draws no disclosure for an engine that reports none of the listed keys', () => {
-    render(<Harness source={source()} capabilities={[]} />);
+    render(<Harness source={source()} capabilities={['styles']} />);
     const dialog = openForm();
     expect(within(dialog).queryByRole('button', { name: /More settings/ })).toBeNull();
   });

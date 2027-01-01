@@ -80,14 +80,15 @@ export function DefaultsLocaleFields({
     capabilities,
     target,
     refs: REFS,
-    // Asked after a click on a row, so the form is mounted.
-    fallbackFocus: () => firstControl(root.current as HTMLElement),
+    // Asked after a click on a row, so the form is mounted. An engine that takes none of
+    // the keys leaves no field after the last ×, and the form itself is next.
+    fallbackFocus: () => firstControl(root.current as HTMLElement) ?? root.current,
   };
   const writable = isWritable(controller.read, target);
   const taken = (key: string) => writable && takesKey(target, key, capabilities);
 
   return (
-    <div ref={root}>
+    <div ref={root} tabIndex={-1}>
       <KeyRows {...rows} section="locale" />
       {taken('locale') ? (
         <LocaleLine facts={facts} locale={readDefaultsView(controller.read('defaults')).locale} />

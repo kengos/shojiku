@@ -22,19 +22,18 @@
 import { useI18n } from '../i18n/context';
 import type { ChipContext } from '../text/chipContext';
 import { FIELD_LABEL } from '../ui/chrome';
+import { ComboField } from './choiceFields';
 import { BoundContent } from './contentBound';
+import { TextField } from './fields';
 import type { ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
-import { StyleFieldInput } from './StyleFieldInput';
 import { StyleNamesPicker } from './StyleNamesPicker';
 import { spanPath } from './spanLinkOps';
 import { SPAN_METRIC_KEYS, type SpanView } from './spansModel';
 import { STYLE_FIELDS } from './styleFieldSpecs';
 import { spanMetricOp } from './typographyOps';
 
-/** The metric specs, drawn from the ONE registry the style form and the
- * defaults screen also read — so a spec that gains an option or a unit gains it
- * here too.
+/** The metric specs, drawn from the ONE registry the format toolbar also reads.
  *
  * Derived by INTERSECTION rather than by lookup-or-throw. The first cut threw
  * for a key the registry does not carry, at module scope, and took 29 unrelated
@@ -85,32 +84,33 @@ export function SpanInspector({ span, chips, props }: SpanInspectorProps) {
           dispatch={(op) => applyPanelOp(controller, op)}
         />
       ) : null}
-      {METRIC_SPECS.map((spec) => (
-        <StyleFieldInput
-          key={spec.key}
-          spec={spec}
-          label={label(t(spec.labelKey))}
-          value={span.metrics[spec.key]}
-          // No `optionLabel`: neither metric spec CARRIES options (a size is a
-          // length, a family is free text), so a label mapper here would be a
-          // callback nothing can call.
-          noneLabel={t('panel.field.formatNone')}
-          fontFamilies={fontFamilies}
-          familyListId={`sj-span-family-${span.index}`}
+      {METRIC_SPECS.map((spec) => {
+        const field = {
+          label: label(t(spec.labelKey)),
+          value: span.metrics[spec.key],
           // A cleared field REMOVES the key rather than writing an empty
           // string: an empty `fontSize` is not a size the engine can parse, and
           // the minimal-wire rule the declaration modules follow says a key is
           // authored only where it says something.
-          onCommit={(next: string) =>
+          onCommit: (next: string) =>
             // `applyPanelOp` takes `Op | null` precisely so the CALLER decides
             // whether a write is owed: `applyAll` reports ok for a no-op batch
             // and BUMPS THE REVISION, which is a dirty flag for an edit nobody
             // made — and a field re-committed on blur at its own value is the
             // ordinary way that happens.
-            applyPanelOp(controller, spanMetricOp(path, spec, span.metrics[spec.key], next))
-          }
-        />
-      ))}
+            applyPanelOp(controller, spanMetricOp(path, spec, span.metrics[spec.key], next)),
+        };
+        return spec.key === 'fontFamily' && fontFamilies.length > 0 ? (
+          <ComboField
+            key={spec.key}
+            {...field}
+            options={fontFamilies}
+            listId={`sj-span-family-${span.index}`}
+          />
+        ) : (
+          <TextField key={spec.key} {...field} />
+        );
+      })}
       <StyleNamesPicker controller={controller} path={path} styleNames={span.styleNames} />
       <p className="text-sm text-muted">{t('panel.spans.editHint')}</p>
     </section>

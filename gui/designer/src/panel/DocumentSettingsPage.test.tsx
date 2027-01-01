@@ -113,7 +113,7 @@ describe('DocumentSettingsPage', () => {
     render(
       <Harness
         source={`styles:\n  heading: { fontWeight: bold }\n${BASE}`}
-        capabilities={['template.defaults', 'style.lineBreak']}
+        capabilities={['template.defaults', 'styles', 'style.lineBreak']}
       />,
     );
     openSection('Normal text');
@@ -343,10 +343,10 @@ describe('DocumentSettingsPage', () => {
     expect(lineHeight.getAttribute('placeholder')).toBe('1.4');
   });
 
-  it('renders seeds over an alias-bomb defaults subtree (guarded read → empty)', () => {
-    // The `defaults:` subtree is an alias bomb: the editor's capped read
-    // materializes it as empty, so the view shows the engine-default seeds
-    // instead of throwing or hanging.
+  it('says so of an alias bomb in the defaults (guarded read), and × removes it', () => {
+    // The `defaults:` subtree is an alias bomb: the editor's capped read cuts it
+    // off, so the view shows a value it cannot show instead of throwing or
+    // hanging.
     const bomb = [
       'seed: &x [1, 1, 1, 1, 1, 1, 1, 1]',
       `defaults: { style: { fontSize: [${Array(80).fill('*x').join(', ')}] } }`,
@@ -356,16 +356,11 @@ describe('DocumentSettingsPage', () => {
     render(<Harness source={bomb} />);
     expect(screen.getByRole('heading', { name: 'Page setup' })).toBeTruthy();
     openSection('Normal text');
-    // Nothing survives the capped read, so every field reads unset — and shows
-    // the engine fallback as its placeholder rather than as an authored value.
-    for (const [label, fallback] of [
-      ['Line height', '1.4'],
-      ['Font size', '10'],
-    ]) {
-      const input = screen.getByLabelText(label) as HTMLInputElement;
-      expect(input.value).toBe('');
-      expect(input.getAttribute('placeholder')).toBe(fallback);
-    }
+    const input = (label: string) => screen.getByLabelText<HTMLInputElement>(label);
+    expect([input('Line height').value, input('Line height').placeholder]).toEqual(['', '1.4']);
+    expect(screen.getByText(/has a value that can't be shown/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Font size' }));
+    expect([input('Font size').value, input('Font size').placeholder]).toEqual(['', '10']);
   });
 });
 

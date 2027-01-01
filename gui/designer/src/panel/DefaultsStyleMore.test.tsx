@@ -69,6 +69,7 @@ describe('the defaults.style More settings', () => {
     render(<Harness source={source()} />);
     open('More settings');
     expect(rowsBelow(document)).toEqual([
+      'Font family',
       'Character orientation',
       'Horizontal in vertical',
       'Line-break rules',

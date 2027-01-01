@@ -9,7 +9,7 @@ import type { FieldEdit } from './schema/fieldEdit';
 import { type FallbackFocus, firstControl } from './schema/rowFocus';
 import { SchemaDisclosure } from './schema/SchemaDisclosure';
 import { SchemaFields } from './schema/SchemaFields';
-import type { StyleRows } from './schema/styleRows';
+import type { StyleRowList } from './schema/styleRowList';
 import { usualFirst } from './schema/styleSections';
 import { withPlaceHelp } from './schema/styleWords';
 
@@ -19,7 +19,7 @@ export function StylePlaceRows({
   onEdit,
   fallbackFocus,
 }: {
-  readonly place: StyleRows;
+  readonly place: StyleRowList;
   /** The picture of the border; none for a place without it. */
   readonly picture?: ReactNode;
   readonly onEdit: (edit: FieldEdit) => void;
@@ -29,7 +29,7 @@ export function StylePlaceRows({
   const { t } = useI18n();
   const root = useRef<HTMLDivElement>(null);
   const underUsual = useRef<HTMLDivElement>(null);
-  const { usual, others } = usualFirst(place.fields);
+  const { usual, others } = usualFirst(place.fields, place.surface);
   const rows = { values: place.values, context: withPlaceHelp(t, place), onEdit };
   // Asked once a row is gone, which can take the place off the page.
   const within = ({ current }: RefObject<HTMLDivElement | null>) =>

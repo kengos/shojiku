@@ -28,10 +28,11 @@ export function helpFor(
 }
 
 /** What a key does at the place `surface`, which its label does not say: what an
- * opacity fades, and that one cell of a body row may not take its vertical alignment. */
+ * opacity fades, and that one cell of a body row may not take its vertical alignment.
+ * What an opacity of a named style fades depends on the item it is put on. */
 function placeHelpKey(surface: StyleSurface, key: string): string | undefined {
   if (key === 'opacity') {
-    return opacityHelpAt(surface);
+    return surface.kind === 'style' ? undefined : opacityHelpAt(surface);
   }
   const ofBody =
     surface.kind === 'tableStyle' && ['row', 'alternateRow', 'rule'].includes(surface.place);
