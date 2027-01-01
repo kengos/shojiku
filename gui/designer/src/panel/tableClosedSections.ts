@@ -1,13 +1,13 @@
 // What the sections of a table that have rows (`tableKeyRows.ts`) say while they
-// are closed: each one's summary, unless a row of it cannot show its value
+// are closed: the words each has for some of its keys, over its rows
 // (`closedSummary.ts`).
 
 import type { ReadFn } from '@shojiku/designer-core';
-import { unlessUnshown } from './closedSummary';
+import { closedSummary } from './closedSummary';
 import { hasCapability } from './itemPanelProps';
 import { type KeyRowChoice, keyRowList } from './schema/keyRowList';
-import { emptySummary, pagesSummary, rowsSummary, type SummaryI18n } from './tableContentSummaries';
-import { styleSummary } from './tableDecorationSummaries';
+import { emptyParts, pagesParts, rowsParts, type SummaryI18n } from './tableContentSummaries';
+import { styleParts } from './tableDecorationSummaries';
 import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
 import { readTableSettings } from './tableSettingsModel';
 import { gridWidthOf, readTableStyle } from './tableStyleModel';
@@ -25,32 +25,32 @@ const rowsOf = ({ i18n, read, capabilities }: ClosedTable, choice: KeyRowChoice)
 
 export function closedRows(table: ClosedTable): string {
   const { i18n, read, path, capabilities } = table;
-  const settings = readTableSettings(read(path));
   const heights = hasCapability(capabilities, 'table.row.height');
-  return unlessUnshown(
+  return closedSummary(
     i18n,
     [rowsOf(table, TABLE_KEY_ROWS.rows(path)), minHeightRow(i18n.t, read, capabilities, path)],
-    rowsSummary(i18n, settings, heights),
+    rowsParts(i18n, readTableSettings(read(path)), heights),
   );
 }
 
 export function closedPages(table: ClosedTable, mode: 'flow' | 'bounded'): string {
   const { i18n, read, path, capabilities } = table;
   const keep = hasCapability(capabilities, 'table.keepTogether');
-  return unlessUnshown(
+  return closedSummary(
     i18n,
     [rowsOf(table, TABLE_KEY_ROWS.pages(path, mode))],
-    pagesSummary(i18n, readTableSettings(read(path)), mode, keep),
+    pagesParts(i18n, readTableSettings(read(path)), mode, keep),
+    i18n.t('panel.tableSection.pages.none'),
   );
 }
 
 export function closedEmpty(table: ClosedTable): string {
   const { i18n, read, path, capabilities } = table;
   const merge = hasCapability(capabilities, 'table.mergeEmptyCells');
-  return unlessUnshown(
+  return closedSummary(
     i18n,
     [rowsOf(table, TABLE_KEY_ROWS.empty(path))],
-    emptySummary(i18n, readTableSettings(read(path)), merge),
+    emptyParts(i18n, readTableSettings(read(path)), merge),
   );
 }
 
@@ -61,9 +61,9 @@ export function closedStyle(table: ClosedTable): string {
   // Without the key, the row says that the switch has no effect.
   const hiddenHeader =
     view.hiddenHeader && hasCapability(capabilities, 'table.header.visuallyHidden');
-  return unlessUnshown(
+  return closedSummary(
     i18n,
     [rowsOf(table, TABLE_KEY_ROWS.style(path))],
-    styleSummary(i18n, { ...view, hiddenHeader }, gridWidthOf(raw)),
+    styleParts(i18n, { ...view, hiddenHeader }, gridWidthOf(raw)),
   );
 }

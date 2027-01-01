@@ -576,7 +576,7 @@ describe('a key without effect', () => {
       name: 'Line-break rules',
       description: 'This setting has no effect here.',
     });
-    expect(row.textContent).toBe('strict');
+    expect(row.textContent).toBe('Strict');
     expect(screen.queryByText('Opacity')).toBeNull();
     blur('Letter spacing', '1');
     expect(changed(src)).toEqual(['    letterSpacing: 1']);

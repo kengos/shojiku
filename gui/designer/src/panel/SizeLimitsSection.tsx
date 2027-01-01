@@ -4,7 +4,7 @@
 
 import { useI18n } from '../i18n/context';
 import { sizeLimitRows } from './boxKeyRows';
-import { settingsSummary } from './closedSummary';
+import { closedSummary } from './closedSummary';
 import { PanelSection } from './PanelSection';
 import { SectionKeyRows, type SectionKeyRowsProps } from './SectionKeyRows';
 import { keyRowList } from './schema/keyRowList';
@@ -31,7 +31,7 @@ export function SizeLimitsSection({
     <PanelSection
       id="item.sizeLimits"
       title={t('panel.box.limits.title')}
-      summary={settingsSummary(i18n, list)}
+      summary={closedSummary(i18n, [list], [], t('panel.tableSection.none'))}
       help={t('panel.box.limits.help')}
     >
       <SectionKeyRows {...choice} {...rows} />

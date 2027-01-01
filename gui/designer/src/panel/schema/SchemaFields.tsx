@@ -14,7 +14,7 @@ import type { CatalogField } from '@shojiku/designer-core';
 import { useRef } from 'react';
 import { useI18n } from '../../i18n/context';
 import { FIELD_LABEL } from '../../ui/chrome';
-import { FieldRow, isUnshown, type Placed } from './FieldRow';
+import { FieldRow, type Placed } from './FieldRow';
 import { type FieldEdit, type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
 import { clearRow } from './rowFocus';
 import { editedField, shows, widgetFor } from './widgets';
@@ -56,29 +56,36 @@ export function place(
   const field = editedField(catalogField);
   const set = isSet(values, field.key);
   const value = set ? valueAt(values, field.key) : undefined;
+  const widget = widgetFor(catalogField.spec, context.refs);
+  const held = widget !== undefined && shows(widget, field, value);
   if (catalogField.editable === false) {
-    // An empty text has nothing to show, as a list has not.
-    const said = typeof value === 'boolean' ? value : scalarText(value) || null;
+    // A text with nothing in it has nothing to show, as a list has not.
+    const said = held || typeof value === 'boolean' || (scalarText(value) ?? '').trim() !== '';
     return set ? { field: catalogField, widget: undefined, value, noEffect: { said } } : null;
   }
-  const widget = widgetFor(catalogField.spec, context.refs);
-  if (widget === undefined || (set && !shows(widget, field, value))) {
+  if (widget === undefined || (set && !held)) {
     return set ? { field: catalogField, widget: undefined, value } : null;
   }
   return { field, widget, value };
 }
 
-/** Whether a row of `fields` says that its value cannot be shown. A section asks it
- * while it is closed, so that it and its rows give one answer. */
-export function hasUnshown(
+/** The rows of `fields`, without the fields that have none. */
+function placedRows(
   fields: readonly RowField[],
   values: FieldValues,
   context: SchemaContext,
-): boolean {
-  return fields.some((field) => {
-    const placed = place(field, values, context);
-    return placed !== null && isUnshown(placed);
-  });
+): readonly Placed[] {
+  return fields.flatMap((field) => place(field, values, context) ?? []);
+}
+
+/** The rows of `fields` that hold a value, as they are drawn. A section asks for them
+ * while it is closed, so that it and its rows give one answer. */
+export function setRows(
+  fields: readonly RowField[],
+  values: FieldValues,
+  context: SchemaContext,
+): readonly Placed[] {
+  return placedRows(fields, values, context).filter(({ value }) => value !== undefined);
 }
 
 const oneBlock = (fields: readonly CatalogField[]): readonly FieldBlock[] =>
@@ -94,7 +101,7 @@ export function SchemaFields({
 }: SchemaFieldsProps) {
   const { t } = useI18n();
   const section = useRef<HTMLDivElement>(null);
-  const placed = fields.flatMap((field) => place(field, values, context) ?? []);
+  const placed = placedRows(fields, values, context);
   const blocks = layout(placed.map((item) => item.field)).map((block) => ({
     ...block,
     items: block.fields.flatMap((field) => placed.filter((item) => item.field === field)),

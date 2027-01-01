@@ -52,7 +52,7 @@ describe('the minimum height of a table whose rows are fixed', () => {
     rows('{ minHeight: 40 }');
     fixed();
     expect(doc()).toBe(table(', row: { minHeight: 40, height: 40 }'));
-    expect(minimum().textContent).toBe('40');
+    expect(minimum().textContent).toBe('40pt');
     expect(screen.getByText(NOTE)).toBeTruthy();
     expect(screen.queryByRole('textbox', { name: 'Minimum height' })).toBeNull();
     press('Clear Minimum height');
@@ -429,10 +429,10 @@ describe('a closed section of a table', () => {
     expect(said).toEqual([UNSHOWN, UNSHOWN]);
   });
 
-  it('says where the table stands while its rows show their values', () => {
+  it('says where the table stands, and then what its rows say', () => {
     const text = nested(', keepTogether: "yes"');
     const said = both({ text, path: NESTED }, 'When the table crosses a page', 'Do not split');
-    expect(said).toEqual(['Does not cross pages (drawn as one block)', 'yes']);
+    expect(said).toEqual(['Does not cross pages (drawn as one block) · Do not split yes', 'yes']);
   });
 
   it.each([
@@ -445,7 +445,7 @@ describe('a closed section of a table', () => {
     [
       'row: { height: 20, minHeight: 40 }',
       undefined,
-      'Row height fixed 20pt · Header Auto · Padding 4pt',
+      'Row height fixed 20pt · Header Auto · Padding 4pt · Minimum height 40pt',
     ],
     // No row for the heights in an engine without them.
     ['row: { height: 20, minHeight: [ 40 ] }', [], 'Padding 4pt'],
@@ -467,7 +467,7 @@ describe('a closed section of a table', () => {
   it.each([
     [['table.style', 'table.header.visuallyHidden'], 'Plain · Header row hidden'],
     // The row says of the switch that it has no effect here.
-    [['table.style'], 'Plain'],
+    [['table.style'], 'Plain · Hide header row On'],
   ])('sums up a hidden header row where the engine has %s as "%s"', (capabilities, words) => {
     const text = table(', header: { visuallyHidden: true }');
     render(<Panel text={text} capabilities={capabilities} />);

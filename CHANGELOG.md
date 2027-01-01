@@ -1006,6 +1006,21 @@ platform binaries.
   no width is set or the width is set by side; it names the radius and the type
   only with an engine that has them, as the open section does. A setting without
   effect that is an empty text says that its value can't be shown.
+- **A closed section in the Designer says what its rows say.** A closed section of a
+  table names a switch that is off, "Continue on next page Off", the least height
+  of rows with a fixed height, and a setting that the engine or the place of the
+  table does not take; these were left out, or both switches off read "All off". An
+  item with a border width where the picture of the border is not there reads "Border
+  width 1pt", no longer "Border on". A width or a color by side on an ellipse or a
+  form mark is said to be set by side, as in its row.
+- **A setting without effect in the Designer shows its value in the panel's words,**
+  in its row and in the closed section: "Middle" where it used to say `middle`,
+  "12pt" for a font size of 12, "33.3%" for an opacity of 0.3333, as in its field, and
+  "Underline" for `underline`. A value that its field could not hold, such as an opacity
+  of 2, stays as the file has it. A text of spaces alone says that its value can't be
+  shown. "Horizontal in vertical" written as a map of digits is now said as well. The
+  place, the size and the spacing of an item, whose fields are made by hand, still show
+  the text of the file.
 - **The size box of the Designer's toolbar, and the corner radius below the border
   picture, check what you type.** The picture is in the border menu of the toolbar
   and of the right-click menu, and in the settings of a table. A size that is no length, 0, negative

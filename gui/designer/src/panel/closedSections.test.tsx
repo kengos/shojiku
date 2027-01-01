@@ -13,6 +13,7 @@ const ITEMS = {
   text: 'type: text, text: a',
   container: 'type: container, items: []',
   ellipse: 'type: ellipse',
+  paper: 'type: char_grid, text: a, grid: { charsPerLine: 5, lines: 2 }, styleNames: [ s ]',
   table: 'type: table, data: { key: rows }, columns: [ { header: a } ]',
 } as const;
 
@@ -61,8 +62,8 @@ describe('a closed section', () => {
     ['container', 'borderStyle: dashed', BORDER, 'Border type Dashed'],
     ['container', 'borderWidth: 1, borderStyle: dashed', BORDER, 'Border on · Border type Dashed'],
     // An engine without a border: each of its keys has a row.
-    ['container', 'borderWidth: 0', [], 'Border width 0'],
-    ['container', 'borderWidth: 1', [], 'Border on'],
+    ['container', 'borderWidth: 0', [], 'Border width 0pt'],
+    ['container', 'borderWidth: 1', [], 'Border width 1pt'],
     ['container', 'borderColor: "#ff0000"', [], 'Border color #ff0000'],
     ['container', 'backgroundColor: true', [], 'Background On'],
     [
@@ -77,12 +78,35 @@ describe('a closed section', () => {
       'ellipse',
       'borderWidth: 2, borderColor: "#ff0000", borderRadius: 4, backgroundColor: "#ffffff"',
       undefined,
-      '2pt · #ff0000 · Corner radius 4pt · Fill #ffffff',
+      '2pt · #ff0000 · Fill #ffffff · Corner radius 4pt',
     ],
     ['ellipse', 'backgroundColor: true', [], 'Background On'],
   ] as const)('of the fill of a %s with %s names it', (type, style, capabilities, said) => {
     expect(closed('Fill and border', type, style, capabilities)).toBe(said);
   });
+
+  it('of the fill of manuscript paper says nothing of the border of a named style', () => {
+    expect(closed('Fill', 'paper', '')).toBe('Not set');
+  });
+
+  const SIDES = "Each side has its own border. This can't be changed here.";
+  const UNSHOWN = "This setting has a value that can't be shown or changed here.";
+
+  it.each([
+    ['borderWidth: { top: 1 }', undefined, SIDES],
+    ['borderWidth: { top: 1 }, borderColor: { top: "#ff0000" }', undefined, SIDES],
+    // The general sentence is true of both.
+    ['borderWidth: { top: 1 }, backgroundColor: red', undefined, UNSHOWN],
+    ['borderWidth: { top: 1 }, borderColor: red', undefined, UNSHOWN],
+    ['borderWidth: [ 1 ]', undefined, UNSHOWN],
+    // Without borders in the engine the row says so of any value.
+    ['borderWidth: { top: 1 }', [], UNSHOWN],
+  ] as const)(
+    'of the outline of an ellipse with %s on an engine with %j says what its rows say',
+    (style, capabilities, said) => {
+      expect(closed('Fill and border', 'ellipse', style, capabilities)).toBe(said);
+    },
+  );
 
   it.each([
     ['text', 'fontFamily: 2', undefined, '2'],
@@ -114,8 +138,11 @@ describe('a closed section', () => {
     expect(closed(title, 'text', style, [])).toBe(said);
   });
 
-  // The row of an empty text has no value to show either, and says so.
+  // The row of an empty text has no value to show either, and says so; nor has that of
+  // spaces alone.
   it.each([
+    ['ellipse', 'Text', 'letterSpacing: " "', undefined],
+    ['text', 'Vertical text & line breaks', 'textCombineUpright: " "', undefined],
     ['ellipse', 'Text', 'textAlign: ""', undefined],
     ['ellipse', 'Text', 'fontSize: ""', undefined],
     ['container', 'Fill and border', 'borderColor: ""', []],

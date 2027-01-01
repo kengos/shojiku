@@ -141,7 +141,7 @@ describe.each(Object.keys(TYPES) as RowType[])('%s', (name) => {
       name: 'Font size',
       description: 'This setting has no effect here.',
     });
-    expect(row.textContent).toBe('12');
+    expect(row.textContent).toBe('12pt');
     expect(within(row).queryByRole('textbox')).toBeNull();
     press('Clear Font size');
     expect(doc()).toBe(source(name, ['opacity: 0.5']));
@@ -149,6 +149,18 @@ describe.each(Object.keys(TYPES) as RowType[])('%s', (name) => {
     press('undo');
     expect(doc()).toBe(source(name, ['fontSize: 12', 'opacity: 0.5']));
   });
+});
+
+it.each([
+  ['verticalAlign: middle', 'Vertical alignment', 'Middle'],
+  ['borderStyle: dashed', 'Border type', 'Dashed'],
+  ['textOverflow: hidden', 'Text overflow', 'hidden'],
+])('says %s, which has no effect on an ellipse, in the words of the panel', (set, name, said) => {
+  open(source('ellipse', [set]));
+  for (const closed of screen.queryAllByRole('button', { expanded: false })) {
+    fireEvent.click(closed);
+  }
+  expect(screen.getByRole('group', { name }).textContent).toBe(said);
 });
 
 describe('the fill and border section', () => {
@@ -286,7 +298,7 @@ describe('a section with a value that cannot be shown', () => {
   it('says a line height, and a decoration that draws no line', () => {
     open(source('image', ['lineHeight: 1.5', 'textDecoration: none']));
     press('Text');
-    expect(sections()[0]).toEqual(['Text', 'Line height 1.5 · Underline & strikethrough None']);
+    expect(sections()[0]).toEqual(['Text', 'Underline & strikethrough None · Line height 1.5']);
   });
 
   /** What the section `title` says while closed, and what its row `label` says. */
@@ -333,9 +345,9 @@ describe('a section with a value that cannot be shown', () => {
 
   it('shows a value without effect as text, one no field would take included', () => {
     open(source('image', ['color: red', 'backgroundColor: red']), []);
-    expect(both('Text', 'Color')).toEqual(['Text red', expect.stringMatching(/^red/)]);
+    expect(both('Text', 'Color')).toEqual(['Color red', expect.stringMatching(/^red/)]);
     expect(both('Fill and border', 'Background')).toEqual([
-      'Fill red',
+      'Background red',
       expect.stringMatching(/^red/),
     ]);
   });

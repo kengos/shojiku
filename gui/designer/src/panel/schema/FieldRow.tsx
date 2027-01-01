@@ -19,6 +19,7 @@ import { wideRow } from './keyPlaces';
 import { NoEffectRow } from './NoEffectRow';
 import { ReadOnlyRow } from './ReadOnlyRow';
 import { unsetValue } from './unsetValue';
+import { valueWords } from './valueWords';
 import type { SchemaContext, Shown, Widget } from './widgetTypes';
 
 /** One field as drawn: its control, or `undefined` for the read-only row. */
@@ -28,14 +29,26 @@ export interface Placed {
   readonly widget: Widget | undefined;
   /** The object's own value; `undefined` when unset. */
   readonly value: unknown;
-  /** For a key that does nothing here, whose value can only be removed: that value
-   * as text or as on or off, `null` for one with nothing to show. */
-  readonly noEffect?: { readonly said: string | boolean | null };
+  /** For a key that does nothing here, whose value can only be removed: whether its
+   * row says that value (`valueWords`), or that it cannot be shown. */
+  readonly noEffect?: { readonly said: boolean };
 }
 
-/** Whether the row says that its value cannot be shown, in place of the value. */
-export function isUnshown({ widget, noEffect }: Placed): boolean {
-  return noEffect === undefined ? widget === undefined : noEffect.said === null;
+/** The string for a value no control here can show. The border's is only for what it
+ * describes: a per-side map. */
+function unreadKey(field: CatalogField, value: unknown): string {
+  return isBySide(value, () => field.spec)
+    ? 'panel.schema.readOnly.sides'
+    : 'panel.schema.readOnly.value';
+}
+
+/** The string the row says in place of a value it cannot show; `null` where it shows
+ * the value. */
+export function unshownKey({ field, widget, value, noEffect }: Placed): string | null {
+  if (noEffect !== undefined) {
+    return noEffect.said ? null : 'panel.schema.readOnly.value';
+  }
+  return widget === undefined ? unreadKey(field, value) : null;
 }
 
 export interface FieldRowProps {
@@ -56,12 +69,18 @@ export function FieldRow({ placed, context, onEdit, onClear }: FieldRowProps) {
       <ClearButton field={label} onClear={onClear} />
     );
   if (placed.noEffect) {
-    const line = context.removableNote?.(field.key);
-    return <NoEffectRow label={label} value={placed.noEffect.said} line={line} action={action} />;
+    const { said } = placed.noEffect;
+    return (
+      <NoEffectRow
+        label={label}
+        words={said ? valueWords(t, context, field, value) : null}
+        line={context.removableNote?.(field.key)}
+        action={action}
+      />
+    );
   }
   if (widget === undefined) {
-    // The border copy only for what it describes: a per-side map.
-    return <ReadOnlyRow label={label} sides={isBySide(value, () => field.spec)} action={action} />;
+    return <ReadOnlyRow label={label} said={t(unreadKey(field, value))} action={action} />;
   }
   const help = context.help?.(field.key);
   const shown = value === undefined ? undefined : (widget.decode(value) as Shown);

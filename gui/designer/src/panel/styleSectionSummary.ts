@@ -1,27 +1,22 @@
-// What a style section says while it is closed: the values the item itself sets,
-// and of its border or its one outline those of a named style too, in the words
-// the panel's other sections use. A key those words leave out is named after them
-// (`settings`), so that a section never says less than its rows show as set.
+// What a style section says while it is closed: `closedSummary` over its rows, and
+// over the words this file has for some of the keys: the values the item itself sets,
+// and of its border or its one outline those of a named style too, in the words the
+// panel's other sections use.
 
-import type { CatalogField, ReadFn } from '@shojiku/designer-core';
-import { decorationOf } from '../text/spanRuns';
+import type { ReadFn } from '@shojiku/designer-core';
 import type { EffectiveValue } from '../toolbar/effective';
 import { hasAnyBorder, readBorder } from './borderModel';
-import { hasBorderBox } from './borderTypes';
-import {
-  choicesSummary,
-  fillSectionSummary,
-  itemTextSummary,
-  opacitySummary,
-  type Stroke,
-  strokeSummary,
-} from './itemSectionSummaries';
-import type { FieldValues } from './schema/fieldEdit';
-import { settingWords } from './schema/keyWords';
+import { borderEditorKeys, hasBorderBox } from './borderTypes';
+import { closedSummary } from './closedSummary';
+import { fillWords, textParts } from './itemSectionSummaries';
+import type { KeyRowList } from './schema/keyRowList';
+import { labelled } from './schema/keyWords';
+import { setRows } from './schema/SchemaFields';
 import type { StyleSectionId } from './schema/styleSections';
+import { valueWords } from './schema/valueWords';
 import { sourceText } from './sourceName';
-import type { Wording } from './styleLabels';
-import type { SummaryI18n } from './tableContentSummaries';
+import { ownPart, type SummaryPart } from './summaryPart';
+import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import { readBand } from './tableStyleModel';
 import { sourceFrom } from './valueInEffect';
 
@@ -29,135 +24,126 @@ export interface SummarisedItem {
   readonly read: ReadFn;
   readonly path: string;
   readonly type: string;
-  /** The shape its style keys are of (`SchemaContext`). */
-  readonly shape: string;
-  /** The fields of the section's rows, in display order. */
-  readonly fields: readonly CatalogField[];
-  /** The keys of its own style. */
-  readonly values: FieldValues;
+  /** The rows of the section. */
+  readonly rows: KeyRowList;
   /** What a style key is in effect with. */
   readonly value: (key: string) => EffectiveValue;
-  /** The words for a value of a choice, where they are the place's own
-   * (`SchemaContext`). */
-  readonly wording?: Wording;
-  /** Whether a row of the section says that its value cannot be shown. */
-  readonly unshown: boolean;
 }
 
-/** The keys of the section that are set, each in words, but for the ones that
- * `named` answers the summary has words for already. */
-function settings(
-  { t }: SummaryI18n,
-  { shape, fields, values }: SummarisedItem,
-  named: (key: string) => boolean,
-): readonly string[] {
-  return settingWords(
-    t,
-    shape,
-    fields.filter(({ key }) => !named(key)),
-    values,
+/** The item as the parts read it. */
+interface OwnValues extends SummarisedItem {
+  /** The item's own values that a control of their row could show, whether it has one
+   * or not: `abc` is no size, and a word made for a size would not fit it. */
+  readonly shown: Readonly<Record<string, unknown>>;
+  /** One of them as text, `''` for none. */
+  readonly own: (key: string) => string;
+  /** Each of them in the words its row has for a value, by key. */
+  readonly said: ReadonlyMap<string, string>;
+}
+
+function ownValues({ t }: SummaryI18n, item: SummarisedItem): OwnValues {
+  const { fields, values, context } = item.rows;
+  const editable = fields.map((field) => ({ ...field, editable: true }));
+  const held = setRows(editable, values, context).filter(({ widget }) => widget !== undefined);
+  const shown = Object.fromEntries(held.map(({ field, value }) => [field.key, value]));
+  const own = (key: string) => (Object.hasOwn(shown, key) ? item.value(key).own : '');
+  const said = held.map(
+    ({ field, value }) => [field.key, valueWords(t, context, field, value)] as const,
   );
+  return { ...item, shown, own, said: new Map(said) };
 }
 
-/** The stroke of a line: every key of the section it sets, since a key the engine
- * adds to a line is one of them. */
-function lineOf(i18n: SummaryI18n, item: SummarisedItem): Stroke {
-  const { value } = item;
-  return {
-    width: value('width').value,
-    color: value('color').value,
-    others: settings(i18n, item, (key) => key === 'width' || key === 'color'),
-    fill: '',
-  };
+/** The words of `key`, a named style's value included: that one is not the item's
+ * own, so its part names no key. */
+function partInEffect(
+  { value, own }: OwnValues,
+  key: string,
+  words: (value: string) => string,
+): SummaryPart {
+  const { value: inEffect, origin } = value(key);
+  return origin === 'own'
+    ? ownPart(key, own(key), words)
+    : { words: inEffect === '' ? '' : words(inEffect) };
 }
 
-/** The keys the summary of one outline has words for. */
-const OUTLINE_KEYS: readonly string[] = ['borderWidth', 'borderColor', 'backgroundColor'];
+const asWritten = (value: string) => value;
+
+/** The stroke of a line. A key the engine adds to a line is a row like any other. */
+function lineParts(item: OwnValues): readonly SummaryPart[] {
+  return [partInEffect(item, 'width', lengthText), partInEffect(item, 'color', asWritten)];
+}
 
 /** The one outline a form mark draws, whose keys nothing further out than the
- * item's named styles gives. A value by side is said by its source, as on its row;
- * one source of both is said once. */
-function outlineOf(i18n: SummaryI18n, item: SummarisedItem): Stroke {
-  const { t } = i18n;
-  const { value } = item;
-  const [width, color] = [value('borderWidth'), value('borderColor')];
-  const sides = [width, color].flatMap(({ bySide, origin, styleName }) => {
+ * item's named styles gives. A value by side of one is said by its source, as on its
+ * row; one source of both is said once. */
+function outlineParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
+  const sides = ['borderWidth', 'borderColor'].flatMap((key) => {
+    const { bySide, origin, styleName } = item.value(key);
     const source = sourceFrom(origin, styleName);
-    return bySide && source !== null ? [sourceText(t, source, { bySide })] : [];
+    return bySide && source !== null ? [sourceText(i18n.t, source, { bySide })] : [];
   });
+  return [
+    partInEffect(item, 'borderWidth', lengthText),
+    partInEffect(item, 'borderColor', asWritten),
+    ...Array.from(new Set(sides), (words) => ({ words })),
+    partInEffect(item, 'backgroundColor', fillWords(i18n)),
+  ];
+}
+
+/** The fill, and what the picture of a border says: no row says that. */
+function boxParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[] {
+  const { read, path, type, rows, own } = item;
+  const pictured = hasBorderBox(type) && borderEditorKeys(rows.context.capabilities).length > 0;
+  const bordered = pictured && hasAnyBorder(readBorder(read, path));
+  return [
+    ownPart('backgroundColor', own('backgroundColor'), fillWords(i18n)),
+    { words: bordered ? i18n.t('panel.itemSection.fill.border') : '' },
+  ];
+}
+
+/** The lines of the text, whose words say what they are but for "None". */
+function decorationPart({ t }: SummaryI18n, { own, said }: OwnValues): SummaryPart {
+  const key = 'textDecoration';
+  const words = said.get(key) ?? '';
   return {
-    width: width.value,
-    color: color.value,
-    others: [
-      ...new Set(sides),
-      // A value of its own that is not one of an outline leaves the style's in effect.
-      ...settings(i18n, item, (key) => OUTLINE_KEYS.includes(key) && value(key).origin === 'own'),
-    ],
-    fill: value('backgroundColor').value,
+    key,
+    words: own(key) === 'none' ? labelled(t('panel.field.textDecoration'), words) : words,
   };
 }
 
-/** The fill, the border of a border box, and what else is set. */
-function boxOf(i18n: SummaryI18n, item: SummarisedItem): string {
-  const { read, path, type, value } = item;
-  const fill = value('backgroundColor').own;
-  const named = (key: string) =>
-    key === 'backgroundColor'
-      ? fill !== ''
-      : key === 'borderWidth' && hasAnyBorder(readBorder(read, path));
-  return fillSectionSummary(i18n, read, path, type, fill, settings(i18n, item, named));
+function partsOf(i18n: SummaryI18n, item: OwnValues, id: StyleSectionId): readonly SummaryPart[] {
+  const { type, rows, shown, own, said } = item;
+  switch (id) {
+    case 'text':
+      return [
+        ...textParts(
+          i18n,
+          readBand({ style: shown }),
+          own('letterSpacing'),
+          true,
+          rows.context.wording,
+        ),
+        decorationPart(i18n, item),
+      ];
+    case 'fill':
+      if (type === 'line') {
+        return lineParts(item);
+      }
+      return hasBorderBox(type) || type === 'char_grid'
+        ? boxParts(i18n, item)
+        : outlineParts(i18n, item);
+    case 'opacity':
+    case 'typesetting':
+    case 'overflow':
+      // A choice, whose word alone says which key it is of, or the one value there.
+      return Array.from(said, ([key, words]) => ({ key, words }));
+  }
 }
 
-/** The text settings, and what else is set. */
-function textOf(i18n: SummaryI18n, item: SummarisedItem): string {
-  const { t } = i18n;
-  const { read, path, value } = item;
-  const band = readBand(read(path));
-  const spacing = value('letterSpacing').own;
-  const decoration = value('textDecoration').own;
-  // `none` draws no line, and has a word below. Any other spelling that draws
-  // none is one the engine does not take.
-  const decorated = decoration === 'none' || decorationOf(decoration) !== 'none';
-  const texts = new Map([...Object.entries(band), ['letterSpacing', spacing]]);
-  const named = (key: string) =>
-    key === 'textDecoration' ? decorated : (texts.get(key) ?? '') !== '';
-  return itemTextSummary(i18n, band, spacing, decoration, {
-    wording: item.wording,
-    others: [
-      ...settings(i18n, item, named),
-      decoration === 'none'
-        ? `${t('panel.field.textDecoration')} ${t('panel.tableSection.none')}`
-        : '',
-    ],
-  });
-}
-
-/** `keys` are the section's, in display order. */
 export function styleSectionSummary(
   i18n: SummaryI18n,
   item: SummarisedItem,
   id: StyleSectionId,
-  keys: readonly string[],
 ): string {
-  const { type, value, unshown } = item;
-  if (unshown) {
-    // In the row's own words: the summaries below would leave the value out, or
-    // spell it as if it were in a field.
-    return i18n.t('panel.schema.readOnly.value');
-  }
-  const own = (key: string) => value(key).own;
-  const others = () => settings(i18n, item, (key) => own(key) !== '');
-  switch (id) {
-    case 'text':
-      return textOf(i18n, item);
-    case 'fill':
-      return hasBorderBox(type) || type === 'char_grid'
-        ? boxOf(i18n, item)
-        : strokeSummary(i18n, type === 'line' ? lineOf(i18n, item) : outlineOf(i18n, item));
-    case 'opacity':
-      return opacitySummary(i18n, own('opacity'), others());
-    case 'typesetting':
-    case 'overflow':
-      return choicesSummary(i18n, keys, own, others());
-  }
+  return closedSummary(i18n, [item.rows], partsOf(i18n, ownValues(i18n, item), id));
 }

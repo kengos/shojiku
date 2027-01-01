@@ -1,127 +1,53 @@
-// The one-line summaries an item's decoration-tab sections show while closed —
-// what the DOCUMENT sets on the item itself, like the table's twin
-// (`tableDecorationSummaries`), whose band text summary and "not set" wording
-// this reuses so the two panels speak one vocabulary.
+// The words an item's decoration-tab sections have for some of their keys while they
+// are closed — what the DOCUMENT sets on the item itself, like the table's twin
+// (`tableDecorationSummaries`), whose text parts and "not set" wording this reuses so
+// the two panels speak one vocabulary.
 
-import type { ReadFn } from '@shojiku/designer-core';
-import { decorationOf, hasLineThrough, hasUnderline } from '../text/spanRuns';
-import { hasAnyBorder, readBorder } from './borderModel';
-import { type BorderView, hasBorderBox } from './borderTypes';
+import { labelled } from './schema/keyWords';
 import { styleOptionLabel, type Wording } from './styleLabels';
-import { joinParts, lengthText, type SummaryI18n } from './tableContentSummaries';
-import { textSummary } from './tableDecorationSummaries';
+import { ownPart, partsText, type SummaryPart } from './summaryPart';
+import { lengthText, type SummaryI18n } from './tableContentSummaries';
+import { bandTextParts } from './tableDecorationSummaries';
 import type { BandView } from './tableStyleModel';
-import { opacityPercent } from './textLookOps';
 
-function unsetOr(i18n: SummaryI18n, text: string): string {
-  return text === '' ? i18n.t('panel.tableSection.band.unset') : text;
-}
-
-/** The choices set among `keys`, in the reader's words, and what else is set.
- * `own` answers the item's own value of a key, `''` for none. */
+/** The choices set among `keys`, in the reader's words, for the table's section, which
+ * has no rows. `own` answers the item's own value of a key, `''` for none. */
 export function choicesSummary(
   i18n: SummaryI18n,
   keys: readonly string[],
   own: (key: string) => string,
-  others: readonly string[] = [],
 ): string {
-  // An unset key has no word, and `joinParts` leaves it out.
-  const words = keys.map((key) => styleOptionLabel(i18n.t, key, own(key)));
-  return unsetOr(i18n, joinParts(i18n, [...words, ...others]));
-}
-
-/** The fill colour, whether any border side is drawn, and what else is set, in
- * words. */
-export function fillSummary(
-  i18n: SummaryI18n,
-  fill: string,
-  border: BorderView | null,
-  others: readonly string[] = [],
-): string {
-  return unsetOr(
+  const words = (key: string) => (value: string) => styleOptionLabel(i18n.t, key, value);
+  return partsText(
     i18n,
-    joinParts(i18n, [
-      fill === '' ? '' : i18n.t('panel.tableSection.band.fill', { value: fill }),
-      border !== null && hasAnyBorder(border) ? i18n.t('panel.itemSection.fill.border') : '',
-      ...others,
-    ]),
+    keys.map((key) => ownPart(key, own(key), words(key))),
   );
 }
 
-/** The item's own opacity as the percentage the field shows, or what is set in
- * place of one, in words. */
-export function opacitySummary(
-  i18n: SummaryI18n,
-  own: string,
-  others: readonly string[] = [],
-): string {
-  return unsetOr(i18n, joinParts(i18n, [own === '' ? '' : `${opacityPercent(own)}%`, ...others]));
+/** The words of a fill of one colour. */
+export function fillWords({ t }: SummaryI18n): (value: string) => string {
+  return (value) => t('panel.tableSection.band.fill', { value });
 }
 
-export interface ItemTextOptions {
-  readonly verticalAlign?: boolean;
-  readonly others?: readonly string[];
-  /** The words for the alignment, where the place has its own. */
-  readonly wording?: Wording;
-}
-
-/** The text section: the table text summary's parts (face, size, weight,
- * colour, alignment, vertical alignment when the host offers it) plus letter
- * spacing, the decoration lines and what else is set, in words. The table's own
- * text section reads it too, for the letter spacing its cells inherit. */
-export function itemTextSummary(
+/** The parts of a text: those of a table's bands (face, size, weight, colour,
+ * alignment, vertical alignment where `verticalAlign`) and letter spacing. `wording`
+ * has the words for the alignment, where the place has its own. */
+export function textParts(
   i18n: SummaryI18n,
   band: BandView,
   letterSpacing: string,
-  textDecoration: string,
-  { verticalAlign = true, others = [], wording }: ItemTextOptions = {},
-): string {
-  const { t } = i18n;
-  const decoration = decorationOf(textDecoration);
-  const base = textSummary(i18n, band, verticalAlign, wording);
-  return unsetOr(
-    i18n,
-    joinParts(i18n, [
-      base === t('panel.tableSection.band.unset') ? '' : base,
-      letterSpacing === '' ? '' : `${t('panel.field.letterSpacing')} ${lengthText(letterSpacing)}`,
-      hasUnderline(decoration) ? t('flow.underline') : '',
-      hasLineThrough(decoration) ? t('flow.lineThrough') : '',
-      ...others,
-    ]),
-  );
+  verticalAlign: boolean,
+  wording?: Wording,
+): readonly SummaryPart[] {
+  return [
+    ...bandTextParts(i18n, band, verticalAlign, wording),
+    ownPart('letterSpacing', letterSpacing, (value) =>
+      labelled(i18n.t('panel.field.letterSpacing'), lengthText(value)),
+    ),
+  ];
 }
 
-/** The fill-and-border section: the fill, the border of a border box, and what
- * else is set, in words. */
-export function fillSectionSummary(
-  i18n: SummaryI18n,
-  read: ReadFn,
-  path: string,
-  type: string,
-  fill: string,
-  others: readonly string[] = [],
-): string {
-  return fillSummary(i18n, fill, hasBorderBox(type) ? readBorder(read, path) : null, others);
-}
-
-/** One outline that is no border box's; `''` for what is not set. */
-export interface Stroke {
-  readonly width: string;
-  readonly color: string;
-  /** What else it is set with, in words. */
-  readonly others: readonly string[];
-  readonly fill: string;
-}
-
-/** The outline's width and colour, what else it is set with, and the fill inside it. */
-export function strokeSummary(i18n: SummaryI18n, { width, color, others, fill }: Stroke): string {
-  return unsetOr(
-    i18n,
-    joinParts(i18n, [
-      width === '' ? '' : lengthText(width),
-      color,
-      ...others,
-      fill === '' ? '' : i18n.t('panel.tableSection.band.fill', { value: fill }),
-    ]),
-  );
+/** `textParts` in one line, for the table's own text section, which has no rows. */
+export function itemTextSummary(...text: Parameters<typeof textParts>): string {
+  return partsText(text[0], textParts(...text));
 }

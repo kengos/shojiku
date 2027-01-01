@@ -1,10 +1,7 @@
 // Tests for keyWords.ts: the words of one key of one shape.
 
-import type { CatalogField } from '@shojiku/designer-core';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CATALOG } from '../../i18n/catalog';
-import { translate } from '../../i18n/render';
-import { choiceWord, emptyWord, helpOf, noteOf, settingWord } from './keyWords';
+import { choiceWord, emptyWord, helpOf, noteOf } from './keyWords';
 
 const t = (key: string) => key;
 
@@ -44,56 +41,6 @@ describe('helpOf', () => {
 
   it('is nothing for the same key of another shape', () => {
     expect(helpOf(t, 'Binding', 'format')).toBeUndefined();
-  });
-});
-
-describe('settingWord', () => {
-  const field = (spec: CatalogField['spec']): CatalogField => ({
-    key: 'dashes',
-    spec,
-    needs: [],
-    required: false,
-    initial: undefined,
-    condition: undefined,
-    inert: [],
-    below: [],
-  });
-  const length = field({ kind: 'length', bounds: {}, units: ['pt', '%'] });
-
-  it('is the label alone for a value that is no scalar', () => {
-    expect(settingWord(t, 'LineStyle', field({ kind: 'text' }), [2, 1])).toBe('dashes');
-    expect(settingWord(t, 'LineStyle', length, [2, 1])).toBe('dashes');
-  });
-
-  it.each([
-    [3, 'dashes 3pt'],
-    ['4mm', 'dashes 4mm'],
-    ['50%', 'dashes 50%'],
-  ])('gives a length its unit: %j', (value, words) => {
-    expect(settingWord(t, 'LineStyle', length, value)).toBe(words);
-  });
-
-  it.each([
-    ['en', 'Border type Dashed', 'Border type On', 'Border type Off'],
-    ['ja', '枠線の種類 破線', '枠線の種類 オン', '枠線の種類 オフ'],
-    ['zh-cn', '边框类型 虚线', '边框类型 开', '边框类型 关'],
-    ['zh-tw', '框線類型 虛線', '框線類型 開', '框線類型 關'],
-    ['hi', 'बॉर्डर प्रकार डैश', 'बॉर्डर प्रकार चालू', 'बॉर्डर प्रकार बंद'],
-    ['fil', 'Uri ng border Putol-putol', 'Uri ng border Naka-on', 'Uri ng border Naka-off'],
-  ] as const)('shows no spelling of the file in %s', (locale, dashed, on, off) => {
-    const word = (value: unknown) =>
-      settingWord(
-        (key, args) => translate(DEFAULT_CATALOG, [locale], key, locale, args),
-        'Style',
-        { ...field({ kind: 'sides', scalar: { kind: 'text' } }), key: 'borderStyle' },
-        value,
-      );
-    expect([word('dashed'), word(true), word(false)]).toEqual([dashed, on, off]);
-    expect(word('wavy')).toMatch(/ wavy$/);
-  });
-
-  it('gives a number that is no length none', () => {
-    expect(settingWord(t, 'LineStyle', field({ kind: 'number', bounds: {} }), 3)).toBe('dashes 3');
   });
 });
 

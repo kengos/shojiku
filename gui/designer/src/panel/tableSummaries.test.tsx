@@ -9,28 +9,25 @@ import { describe, expect, it } from 'vitest';
 import { I18nProvider, useI18n } from '../i18n/context';
 import { readBorder } from './borderModel';
 import { readGroupsView } from './groupModel';
+import { itemTextSummary } from './itemSectionSummaries';
+import { borderSummary, borderWidthRaw } from './tableBorderSummary';
+import {
+  type ClosedTable,
+  closedEmpty,
+  closedPages,
+  closedRows,
+  closedStyle,
+} from './tableClosedSections';
 import {
   columnsSummary,
   controlHelp,
-  emptySummary,
   groupsSummary,
   helpText,
   lengthText,
-  pagesSummary,
-  rowsSummary,
   type SummaryI18n,
 } from './tableContentSummaries';
-import {
-  bandSummary,
-  borderSummary,
-  borderWidthRaw,
-  conditionsSummary,
-  styleNamesSummary,
-  styleSummary,
-  textSummary,
-} from './tableDecorationSummaries';
-import { readTableSettings } from './tableSettingsModel';
-import { bandStyleNames, gridWidthOf, readBand, readTableStyle } from './tableStyleModel';
+import { bandSummary, conditionsSummary, styleNamesSummary } from './tableDecorationSummaries';
+import { bandStyleNames, readBand, readTableStyle } from './tableStyleModel';
 
 function i18nFor(locale: string): SummaryI18n {
   const wrapper = ({ children }: { children: ReactNode }) => (
@@ -41,7 +38,13 @@ function i18nFor(locale: string): SummaryI18n {
 
 const en = i18nFor('en');
 const ja = i18nFor('ja');
-const settings = (table: unknown) => readTableSettings(table);
+/** The table `raw`, as its closed sections read it. */
+const table = (raw: unknown, capabilities?: readonly string[]): ClosedTable => ({
+  i18n: en,
+  read: (path) => (path === 't' ? raw : undefined),
+  path: 't',
+  capabilities,
+});
 
 describe('the shared helpers', () => {
   it('prints a bare number in points and anything else verbatim', () => {
@@ -80,69 +83,68 @@ describe('content-tab summaries', () => {
   });
 
   it('rows: the engine defaults while nothing is authored', () => {
-    expect(rowsSummary(en, settings({}), true)).toBe(
-      'Row height auto (min 24pt) · Header Auto · Padding 4pt',
-    );
+    expect(closedRows(table({}))).toBe('Row height auto (min 24pt) · Header Auto · Padding 4pt');
   });
 
   it('rows: a fixed height the text read cannot show reads as a dash', () => {
-    expect(rowsSummary(en, settings({ row: { height: { x: 1 } } }), true)).toBe(
+    expect(closedRows(table({ row: { height: { x: 1 } } }))).toBe(
       'Row height fixed — · Header Auto · Padding 4pt',
     );
   });
 
   it('rows: a fixed height, an authored header height and padding', () => {
-    const view = settings({ row: { height: 30 }, header: { height: 22 }, cellPadding: 6 });
-    expect(rowsSummary(en, view, true)).toBe('Row height fixed 30pt · Header 22pt · Padding 6pt');
+    const view = table({ row: { height: 30 }, header: { height: 22 }, cellPadding: 6 });
+    expect(closedRows(view)).toBe('Row height fixed 30pt · Header 22pt · Padding 6pt');
   });
 
   it('rows: an authored minimum, and a relative height shown verbatim', () => {
-    expect(rowsSummary(en, settings({ row: { minHeight: '5%' } }), true)).toBe(
+    expect(closedRows(table({ row: { minHeight: '5%' } }))).toBe(
       'Row height auto (min 5%) · Header Auto · Padding 4pt',
     );
   });
 
   it('rows: only the padding against an engine without row heights', () => {
-    expect(rowsSummary(en, settings({ row: { height: 30 } }), false)).toBe('Padding 4pt');
+    expect(closedRows(table({ row: { height: 30 } }, []))).toBe('Padding 4pt');
   });
 
   it('pages: the switches that are on, by the engine defaults', () => {
-    expect(pagesSummary(en, settings({}), 'flow', true)).toBe('Rows continue · Header repeats');
-    expect(pagesSummary(en, settings({ keepTogether: true }), 'flow', true)).toBe(
+    expect(closedPages(table({}), 'flow')).toBe('Rows continue · Header repeats');
+    expect(closedPages(table({ autoPageBreak: true, repeatHeader: true }), 'flow')).toBe(
+      'Rows continue · Header repeats',
+    );
+    expect(closedPages(table({ keepTogether: true }), 'flow')).toBe(
       'Rows continue · Header repeats · Not split',
     );
   });
 
-  it('pages: keep-together is not reported against an engine without it', () => {
-    expect(pagesSummary(en, settings({ keepTogether: true }), 'flow', false)).toBe(
-      'Rows continue · Header repeats',
+  it('pages: keep-together is named as its row is against an engine without it', () => {
+    expect(closedPages(table({ keepTogether: true }, []), 'flow')).toBe(
+      'Rows continue · Header repeats · Do not split On',
     );
   });
 
-  it('pages: every switch off says so rather than going blank', () => {
-    const view = settings({ autoPageBreak: false, repeatHeader: false });
-    expect(pagesSummary(en, view, 'flow', true)).toBe('All off');
+  it('pages: a switch that is off is named as its row is', () => {
+    const view = table({ autoPageBreak: false, repeatHeader: false });
+    expect(closedPages(view, 'flow')).toBe('Continue on next page Off · Repeat header row Off');
   });
 
-  it('pages: a bounded table does not cross pages, whatever it authors', () => {
-    expect(pagesSummary(en, settings({ keepTogether: true }), 'bounded', true)).toBe(
-      'Does not cross pages (drawn as one block)',
+  it('pages: a bounded table does not cross pages, and names what it authors', () => {
+    expect(closedPages(table({}), 'bounded')).toBe('Does not cross pages (drawn as one block)');
+    expect(closedPages(table({ keepTogether: true }), 'bounded')).toBe(
+      'Does not cross pages (drawn as one block) · Do not split On',
     );
   });
 
   it('empty: the zero-row choice and the merge switch', () => {
-    expect(emptySummary(en, settings({}), true)).toBe(
-      '0 rows: Hide the table · Empty cells: not merged',
-    );
-    const view = settings({ emptyBehavior: 'reserve', mergeEmptyCells: true });
-    expect(emptySummary(en, view, true)).toBe(
-      '0 rows: Show the header row only · Empty cells: merged left',
-    );
+    expect(closedEmpty(table({}))).toBe('0 rows: Hide the table · Empty cells: not merged');
+    const view = table({ emptyBehavior: 'reserve', mergeEmptyCells: true });
+    expect(closedEmpty(view)).toBe('0 rows: Show the header row only · Empty cells: merged left');
   });
 
-  it('empty: no merge part against an engine without it', () => {
-    expect(emptySummary(en, settings({ mergeEmptyCells: true }), false)).toBe(
-      '0 rows: Hide the table',
+  it('empty: the merge switch is named as its row is against an engine without it', () => {
+    expect(closedEmpty(table({}, []))).toBe('0 rows: Hide the table');
+    expect(closedEmpty(table({ mergeEmptyCells: true }, []))).toBe(
+      '0 rows: Hide the table · Merge empty cells On',
     );
   });
 
@@ -155,16 +157,14 @@ describe('content-tab summaries', () => {
   });
 
   it('degrades a hostile table to the defaults rather than throwing', () => {
-    const view = settings('not a table');
-    expect(rowsSummary(en, view, true)).toBe(
-      'Row height auto (min 24pt) · Header Auto · Padding 4pt',
-    );
+    const view = table('not a table');
+    expect(closedRows(view)).toBe('Row height auto (min 24pt) · Header Auto · Padding 4pt');
     expect(groupsSummary(en, readGroupsView({ headerGroups: 'x' }) ?? [])).toBe('None');
   });
 });
 
 describe('decoration-tab summaries', () => {
-  const style = (table: unknown) => styleSummary(en, readTableStyle(table), gridWidthOf(table));
+  const style = (raw: unknown) => closedStyle(table(raw));
 
   it('style: the matching preset, or custom', () => {
     expect(style({})).toBe('Plain');
@@ -289,9 +289,9 @@ describe('decoration-tab summaries', () => {
   });
 
   it('text: the table’s own type face, weight, colour and alignment, or not set', () => {
-    expect(textSummary(en, readBand({}))).toBe('Not set');
+    expect(itemTextSummary(en, readBand({}), '', false)).toBe('Not set');
     expect(
-      textSummary(
+      itemTextSummary(
         en,
         readBand({
           style: {
@@ -302,15 +302,16 @@ describe('decoration-tab summaries', () => {
             textAlign: 'right',
           },
         }),
+        '',
+        false,
       ),
     ).toBe('noto-sans · 9pt · Bold · Text #333333 · Right');
-    expect(textSummary(en, readBand({ style: { fontWeight: '900', textAlign: 'justify' } }))).toBe(
-      '900 · justify',
-    );
+    const odd = readBand({ style: { fontWeight: '900', textAlign: 'justify' } });
+    expect(itemTextSummary(en, odd, '', false)).toBe('900 · justify');
     // The vertical alignment joins only where the engine honours it.
     const valigned = readBand({ style: { textAlign: 'right', verticalAlign: 'bottom' } });
-    expect(textSummary(en, valigned, true)).toBe('Right · Bottom');
-    expect(textSummary(en, valigned)).toBe('Right');
+    expect(itemTextSummary(en, valigned, '', true)).toBe('Right · Bottom');
+    expect(itemTextSummary(en, valigned, '', false)).toBe('Right');
   });
 
   it('conditions: none, or the rule count', () => {

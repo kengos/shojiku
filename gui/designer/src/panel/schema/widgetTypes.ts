@@ -9,7 +9,7 @@ import type { EffectiveValue } from '../../toolbar/effective';
 import type { PanelRowProps } from '../../ui/PanelRow';
 import type { FormatOption } from '../formatModel';
 import type { PickerOption } from '../pickerModel';
-import type { Wording } from '../styleLabels';
+import type { Translate, Wording } from '../styleLabels';
 
 /** What a reference field offers, by the `x-shojiku-ref` kind it names: the
  * options of a picker, or the names a text box suggests (`font`). A kind with
@@ -96,8 +96,8 @@ export interface WidgetProps {
   readonly onShown: (next: Shown) => void;
 }
 
-/** A control, how its row holds it, and the codec between the wire value and
- * what it draws — the widget's whole knowledge of the wire. */
+/** A control, how its row holds it, the codec between the wire value and what it
+ * draws (the widget's whole knowledge of the wire), and the words of what it draws. */
 export interface Widget {
   /** What the row's label names: one `input`, or a `group` (two checkboxes, a
    * colour swatch). */
@@ -117,5 +117,14 @@ export interface Widget {
   /** The wire value a display authors: `undefined` for the unset display
    * (removes the key), `null` for an entry the control refuses. */
   readonly encode: (shown: Shown, field: CatalogField) => SnippetValue | undefined | null;
+  /** What `shown` is in the panel's words, where the value is said without the
+   * control: the row of a key without effect, a closed section. Only asked for a
+   * value the control can show (`valueWords`). */
+  readonly words: (
+    shown: Shown,
+    field: CatalogField,
+    t: Translate,
+    context: Pick<SchemaContext, 'shape' | 'wording'>,
+  ) => string;
   readonly Control: (props: WidgetProps) => ReactNode;
 }

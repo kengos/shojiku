@@ -181,7 +181,7 @@ describe.each(['ellipse', 'checkbox'])('%s', (name) => {
 
   it('does not show one side of a width by side, and × removes it', () => {
     const { closed } = open(item('borderWidth: { top: 3 }'));
-    expect(closed[0][1]).toBe("This setting has a value that can't be shown or changed here.");
+    expect(closed[0][1]).toBe("Each side has its own border. This can't be changed here.");
     expect(group('Border width').getByText(/each side/i)).toBeTruthy();
     press('Clear Border width');
     expect(doc()).toBe(source(item()));
@@ -193,7 +193,7 @@ describe.each(['ellipse', 'checkbox'])('%s', (name) => {
       name: 'Border type',
       description: 'This setting has no effect here.',
     });
-    expect(within(row).getByText('dashed')).toBeTruthy();
+    expect(within(row).getByText('Dashed')).toBeTruthy();
     press('Clear Border type');
     expect(doc()).toBe(source(item()));
     expect(rows()).not.toContain('Border type');

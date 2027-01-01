@@ -2,8 +2,8 @@
 // what each section is set to, so reading a value needs no click. Pure over the
 // read models the sections themselves render from (`readTableSettings`,
 // `readColumnsView`, `readGroupsView`). A value that a row of the section cannot
-// show (`keepTogether: "yes"`) is not theirs to say: `closedSummary.ts`
-// says it in place of the summary.
+// show (`keepTogether: "yes"`), and one that they have no words for, is not theirs
+// to say: `closedSummary.ts` says it from the row.
 //
 // Every string is catalog text; a document string (a data key, a group label)
 // is interpolated verbatim and rendered by React as text.
@@ -11,6 +11,8 @@
 import { choiceLabel } from '../i18n/choiceLabel';
 import { formatList, type MessageArgs } from '../i18n/format';
 import type { GroupRow } from './groupModel';
+import type { Translate } from './styleLabels';
+import type { SummaryPart } from './summaryPart';
 import {
   defaultCellPadding,
   defaultRowMinHeight,
@@ -35,8 +37,8 @@ export function lengthText(value: string): string {
 }
 
 /** Join summary parts with the catalog's separator, dropping empty ones. */
-export function joinParts(i18n: SummaryI18n, parts: readonly string[]): string {
-  return parts.filter((part) => part !== '').join(i18n.t('panel.tableSection.sep'));
+export function joinParts({ t }: { readonly t: Translate }, parts: readonly string[]): string {
+  return parts.filter((part) => part !== '').join(t('panel.tableSection.sep'));
 }
 
 /** A section's `?` text: its lines, in order, with the empty ones dropped — so
@@ -64,13 +66,19 @@ export function columnsSummary(i18n: SummaryI18n, count: number, dataKey: string
 
 /** `heights` is false against an engine without `table.row.height`, where the
  * section offers only the cell padding — so it summarises only that. */
-export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights: boolean): string {
-  const { t } = i18n;
-  const padding = t('panel.tableSection.rows.padding', {
-    value: lengthText(view.cellPadding === '' ? String(defaultCellPadding()) : view.cellPadding),
-  });
+export function rowsParts(
+  { t }: SummaryI18n,
+  view: TableSettingsView,
+  heights: boolean,
+): readonly SummaryPart[] {
+  const padding = {
+    key: 'cellPadding',
+    words: t('panel.tableSection.rows.padding', {
+      value: lengthText(view.cellPadding === '' ? String(defaultCellPadding()) : view.cellPadding),
+    }),
+  };
   if (!heights) {
-    return padding;
+    return [padding];
   }
   const body =
     view.rowMode === 'fixed'
@@ -81,45 +89,46 @@ export function rowsSummary(i18n: SummaryI18n, view: TableSettingsView, heights:
   const header = t('panel.tableSection.rows.header', {
     value: view.headerHeight === '' ? t('panel.tableSettings.auto') : lengthText(view.headerHeight),
   });
-  return joinParts(i18n, [body, header, padding]);
+  return [{ words: body }, { words: header }, padding];
 }
 
 /** `bounded`: the table sits where the engine draws it as one block, and the
  * section shows the note instead of the switches. */
-export function pagesSummary(
-  i18n: SummaryI18n,
+export function pagesParts(
+  { t }: SummaryI18n,
   view: TableSettingsView,
   mode: 'flow' | 'bounded',
   keepTogether: boolean,
-): string {
-  const { t } = i18n;
+): readonly SummaryPart[] {
   if (mode === 'bounded') {
-    return t('panel.tableSection.pages.bounded');
+    return [{ words: t('panel.tableSection.pages.bounded') }];
   }
-  const parts = [
-    view.autoPageBreak ? t('panel.tableSection.pages.continue') : '',
-    view.repeatHeader ? t('panel.tableSection.pages.repeat') : '',
-    keepTogether && view.keepTogether ? t('panel.tableSection.pages.keep') : '',
+  const on = (key: string, holds: boolean, id: string) => ({ key, words: holds ? t(id) : '' });
+  return [
+    on('autoPageBreak', view.autoPageBreak, 'panel.tableSection.pages.continue'),
+    on('repeatHeader', view.repeatHeader, 'panel.tableSection.pages.repeat'),
+    on('keepTogether', keepTogether && view.keepTogether, 'panel.tableSection.pages.keep'),
   ];
-  const text = joinParts(i18n, parts);
-  return text === '' ? t('panel.tableSection.pages.none') : text;
 }
 
 /** `merge` is false against an engine without `table.mergeEmptyCells`. */
-export function emptySummary(i18n: SummaryI18n, view: TableSettingsView, merge: boolean): string {
-  const { t } = i18n;
-  return joinParts(i18n, [
-    t('panel.tableSection.empty.zero', {
-      value: choiceLabel(t, 'panel.tableSettings.empty', view.emptyBehavior),
-    }),
-    merge
-      ? t(
-          view.mergeEmptyCells
-            ? 'panel.tableSection.empty.merge'
-            : 'panel.tableSection.empty.noMerge',
-        )
-      : '',
-  ]);
+export function emptyParts(
+  { t }: SummaryI18n,
+  view: TableSettingsView,
+  merge: boolean,
+): readonly SummaryPart[] {
+  const cells = view.mergeEmptyCells
+    ? 'panel.tableSection.empty.merge'
+    : 'panel.tableSection.empty.noMerge';
+  return [
+    {
+      key: 'emptyBehavior',
+      words: t('panel.tableSection.empty.zero', {
+        value: choiceLabel(t, 'panel.tableSettings.empty', view.emptyBehavior),
+      }),
+    },
+    { key: 'mergeEmptyCells', words: merge ? t(cells) : '' },
+  ];
 }
 
 export function groupsSummary(i18n: SummaryI18n, groups: readonly GroupRow[]): string {

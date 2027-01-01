@@ -111,7 +111,7 @@ describe('the space between cards', () => {
     expect(screen.queryByText(NAME)).toBeNull();
     unmount();
     render(<Panel text={cards(', gap: 8')} capabilities={['repeat_flow']} />);
-    expect(screen.getByRole('group', { name: NAME }).textContent).toBe('8');
+    expect(screen.getByRole('group', { name: NAME }).textContent).toBe('8pt');
     press(`Clear ${NAME}`);
     expect(doc()).toBe(cards());
     expect(document.activeElement).toBe(screen.getByLabelText('Data key'));
@@ -197,7 +197,9 @@ describe('where a repeat starts and its cut marks', () => {
 
   it('shows what the engine does not have where it is set, and gives the focus to the grid', () => {
     open(', breakBefore: auto, cutMarks: true', ['repeat']);
-    expect(screen.getByRole('group', { name: START }).textContent).toBe('auto');
+    expect(screen.getByRole('group', { name: START }).textContent).toBe(
+      'Right after the content above',
+    );
     expect(screen.getByRole('group', { name: MARKS }).textContent).toBe('On');
     press(`Clear ${START}`);
     expect(document.activeElement).toBe(button(`Clear ${MARKS}`));
@@ -259,10 +261,10 @@ describe('the writing direction and the line-break rules of manuscript paper', (
   });
 
   it.each([
-    ['Writing direction', 'writingMode', 'vertical_rl'],
-    ['Line-break rules', 'kinsoku', 'none'],
+    ['Writing direction', 'writingMode', 'vertical_rl', 'Vertical'],
+    ['Line-break rules', 'kinsoku', 'none', 'None'],
   ] as const)('leaves out %s where the engine does not have it, unless it is set', (...row) => {
-    const [name, key, value] = row;
+    const [name, key, value, said] = row;
     stateInCatalog(itemKey('char_grid', key), 'x-shojiku-capability', `char_grid.${key}`);
     const open = (rest: string) => {
       const drawn = render(<Panel text={paper(rest)} capabilities={['char_grid']} />);
@@ -273,7 +275,7 @@ describe('the writing direction and the line-break rules of manuscript paper', (
     expect(screen.queryByText(name)).toBeNull();
     unmount();
     open(`, ${key}: ${value}`);
-    expect(screen.getByRole('group', { name }).textContent).toBe(value);
+    expect(screen.getByRole('group', { name }).textContent).toBe(said);
     press(`Clear ${name}`);
     expect(doc()).toBe(paper());
     // Its row went away, and the paper's own fields stay.
@@ -323,7 +325,7 @@ describe('the ruby notation of manuscript paper', () => {
     expect(screen.queryByText(NAME)).toBeNull();
     unmount();
     render(<Panel text={paper(', markup: aozora')} capabilities={['char_grid']} />);
-    expect(screen.getByRole('group', { name: NAME }).textContent).toBe('aozora');
+    expect(screen.getByRole('group', { name: NAME }).textContent).toBe('Read Aozora Bunko marks');
     press(`Clear ${NAME}`);
     expect(doc()).toBe(paper());
     expect(document.activeElement).toBe(select('Content source'));
@@ -432,7 +434,7 @@ describe('the ruby of a text in an engine without it', () => {
   it('has its size shown and removed, and gives the focus to the content', () => {
     render(<Panel text={ruby(', rubySize: 6')} capabilities={[]} />);
     expect(screen.queryByText('Ruby (furigana)')).toBeNull();
-    expect(screen.getByRole('group', { name: 'Ruby size' }).textContent).toBe('6');
+    expect(screen.getByRole('group', { name: 'Ruby size' }).textContent).toBe('6pt');
     press('Clear Ruby size');
     expect(doc()).toBe(ruby());
     expect(document.activeElement).toBe(select('Content source'));

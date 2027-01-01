@@ -286,7 +286,7 @@ describe('the least and the greatest size', () => {
     unmount();
     open('w: 50, minWidth: 50, maxHeight: 60', ['box.margin']);
     expect(fields()).toEqual([]);
-    expect(group('Min width').textContent).toBe('50');
+    expect(group('Min width').textContent).toBe('50pt');
     expect(screen.getAllByText(NO_EFFECT)).toHaveLength(2);
     expect(screen.queryByText('Max width')).toBeNull();
     press('Clear Min width');
@@ -335,7 +335,7 @@ describe('a table directly in a flowing body', () => {
     expect(screen.getByText('Min height 50pt')).toBeTruthy();
     press('Size limits');
     expect(fields()).toEqual(['Min width', 'Max width']);
-    expect(group('Min height').textContent).toBe('50');
+    expect(group('Min height').textContent).toBe('50pt');
     expect(screen.getByText(NO_EFFECT)).toBeTruthy();
     expect(screen.queryByText('Max height')).toBeNull();
     press('Clear Min height');
@@ -371,7 +371,7 @@ describe('a table on an engine that takes no box on one', () => {
     press('Size limits');
     press('More layout settings (1 set)');
     expect(fields()).toEqual([]);
-    expect(group('Min width').textContent).toBe('40');
+    expect(group('Min width').textContent).toBe('40pt');
     expect(group('shade').textContent).toBe('dark');
     expect(screen.getAllByText(NO_EFFECT)).toHaveLength(2);
     press('Clear Min width');

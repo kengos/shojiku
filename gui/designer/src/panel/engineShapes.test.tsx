@@ -22,7 +22,7 @@ import { PropertyPanel } from './PropertyPanel';
 import { readPageView } from './pageSetupModel';
 import { orientationOp } from './pageSetupOps';
 import { fillOrderOp, gridCountOp, readRepeatGrid } from './repeatGrid';
-import { rowsSummary } from './tableContentSummaries';
+import { closedPages, closedRows } from './tableClosedSections';
 import { readTableSettings } from './tableSettingsModel';
 import { rowModeOps } from './tableSettingsOps';
 import { letterSpacingOp } from './textLookOps';
@@ -188,8 +188,13 @@ describe('a field left empty, at another engine value', () => {
 
 describe('a table, at other engine values', () => {
   const i18n = { t: (key: string, args?: object) => `${key}${JSON.stringify(args ?? '')}` };
-  const summary = (node: object) =>
-    rowsSummary({ ...i18n, locale: 'en' } as never, readTableSettings(node), true);
+  const closed = (node: object) => ({
+    i18n: { ...i18n, locale: 'en' } as never,
+    read: () => node,
+    path: P,
+    capabilities: undefined,
+  });
+  const summary = (node: object) => closedRows(closed(node));
 
   it('names them in the closed section, and carries them where they are written', () => {
     release.initial = { 'Item.table.cellPadding': 7, 'RowSpec.minHeight': 30 };
@@ -202,6 +207,11 @@ describe('a table, at other engine values', () => {
       padding: 7,
       justifyContent: 'center',
     });
+  });
+
+  it('says that every switch is off, where none is set and the engine starts none', () => {
+    release.initial = { 'Item.table.autoPageBreak': false, 'Item.table.repeatHeader': false };
+    expect(closedPages(closed({}), 'flow')).toBe('panel.tableSection.pages.none""');
   });
 
   it('reads the empty-table choice', () => {

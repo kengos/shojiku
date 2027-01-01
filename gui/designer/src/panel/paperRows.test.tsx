@@ -208,7 +208,7 @@ describe('manuscript paper', () => {
       name: 'Letter spacing',
       description: 'This setting has no effect here.',
     });
-    expect(within(row).getByText('2')).toBeTruthy();
+    expect(within(row).getByText('2pt')).toBeTruthy();
     press('Clear Letter spacing');
     expect(doc()).toBe(source(paper()));
     expect(rows()).toEqual([...TEXT, 'Background', 'Opacity']);

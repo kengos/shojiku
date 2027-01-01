@@ -1,11 +1,8 @@
 // What the panel says about one key of one shape, where the key catalog has no
 // word of its own for it.
 
-import type { CatalogField } from '@shojiku/designer-core';
 import { choiceLabel } from '../../i18n/choiceLabel';
 import { styleOptionLabel, type Translate } from '../styleLabels';
-import { lengthText } from '../tableContentSummaries';
-import { type FieldValues, isSet, scalarText, valueAt } from './fieldEdit';
 import { fieldLabel } from './fieldLabel';
 import type { RowHelp, SchemaContext } from './widgetTypes';
 
@@ -77,6 +74,7 @@ export function helpOf(t: Translate, shape: string, key: string): RowHelp | unde
 const CHOICES: ReadonlyMap<string, string> = new Map([
   ['Item.qr_code.errorCorrection', 'panel.qr.ec'],
   ['LineStyle.style', 'border.style'],
+  ['Item.image.fit', 'panel.fit'],
   ['Item.table.emptyBehavior', 'panel.tableSettings.empty'],
   ['Item.repeat.breakBefore', 'panel.repeat.breakBefore'],
   ['Item.char_grid.kinsoku', 'panel.charGrid.kinsoku'],
@@ -103,38 +101,12 @@ export function choiceWordAt(
   return wording === undefined ? choiceWord(t, shape, key, value) : wording(t, key, value);
 }
 
-/** What a summary says of a key that is set: a choice in its word; any other value
- * after the key's label, a length with its unit, a boolean as on or off and a word
- * of a choice (a border type) in the panel's own; and the label alone for a value
- * that is no scalar. */
-export function settingWord(
-  t: Translate,
-  shape: string,
-  { key, spec }: CatalogField,
-  value: unknown,
-): string {
-  if (spec.kind === 'enum' && typeof value === 'string') {
-    return choiceWord(t, shape, key, value);
-  }
-  const label = fieldLabel(t, shape, key);
-  const text =
-    typeof value === 'boolean'
-      ? t(value ? 'panel.schema.on' : 'panel.schema.off')
-      : scalarText(value);
-  if (text === null) {
-    return label;
-  }
-  return `${label} ${spec.kind === 'length' ? lengthText(text) : choiceWord(t, shape, key, text)}`;
+/** The word for a switch that is on or off. */
+export function switchWord(t: Translate, on: boolean): string {
+  return t(on ? 'panel.schema.on' : 'panel.schema.off');
 }
 
-/** What a summary says of each of `fields` that `values` sets, in their order. */
-export function settingWords(
-  t: Translate,
-  shape: string,
-  fields: readonly CatalogField[],
-  values: FieldValues,
-): readonly string[] {
-  return fields
-    .filter(({ key }) => isSet(values, key))
-    .map((field) => settingWord(t, shape, field, valueAt(values, field.key)));
+/** `label` and `words` as a summary joins them. */
+export function labelled(label: string, words: string): string {
+  return `${label} ${words}`;
 }

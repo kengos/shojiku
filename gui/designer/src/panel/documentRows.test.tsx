@@ -196,7 +196,7 @@ describe.each(['header', 'footer'])('the settings of a %s band', (band) => {
     expect(screen.queryByText('Prints on')).toBeNull();
     unmount();
     open('items: [], repeat: last_page', []);
-    expect(screen.getByRole('group', { name: 'Prints on' }).textContent).toBe('last_page');
+    expect(screen.getByRole('group', { name: 'Prints on' }).textContent).toBe('Last page only');
     press('Clear Prints on');
     expect(doc()).toBe(text());
     expect(document.activeElement).toBe(input('Height'));
@@ -288,7 +288,7 @@ describe('the space between the items of a flowing body', () => {
     expect(screen.queryByText(GAP)).toBeNull();
     unmount();
     open('items: [], gap: 5', []);
-    expect(screen.getByRole('group', { name: GAP }).textContent).toBe('5');
+    expect(screen.getByRole('group', { name: GAP }).textContent).toBe('5pt');
     press(`Clear ${GAP}`);
     expect(doc()).toBe(text());
     expect(document.activeElement).toBe(radio('Flow'));
@@ -430,7 +430,7 @@ describe('the settings of the page', () => {
     unmount();
     open('{ size: { w: 200, h: 300 }, orientation: landscape }');
     expect(screen.queryByRole('combobox', { name: 'Orientation' })).toBeNull();
-    expect(screen.getByRole('group', { name: 'Orientation' }).textContent).toContain('landscape');
+    expect(screen.getByRole('group', { name: 'Orientation' }).textContent).toContain('Landscape');
     press('Clear Orientation');
     expect(doc()).toBe(text(paper));
     expect(screen.queryByText('Orientation')).toBeNull();

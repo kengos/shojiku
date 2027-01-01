@@ -9,17 +9,19 @@
 // it names reads as a `composite` field and is routed back here.
 
 import { useI18n } from '../../i18n/context';
-import { type Decoration, decorationOf } from '../../text/spanRuns';
+import { type Decoration, decorationOf, hasLineThrough, hasUnderline } from '../../text/spanRuns';
 import { SelectInput } from '../choiceFields';
 import { DecorationBoxes } from '../DecorationBoxes';
 import { FitSelect } from '../FitField';
-import { styleOptionLabel } from '../styleLabels';
+import { styleOptionLabel, type Translate } from '../styleLabels';
+import { joinParts } from '../tableContentSummaries';
 import { toggledDecoration } from '../textLookOps';
 import { combineToken, combineWire, typesettingOptions } from '../typesettingModel';
 import { combinedDecorationOffered } from '../valueChoices';
+import { choiceWordAt } from './keyWords';
 import { noneLabelOf } from './noneLabel';
 import { ENUM, optionsHere } from './scalarControls';
-import type { Shown, Widget, WidgetProps } from './widgetTypes';
+import type { Widget, WidgetProps } from './widgetTypes';
 
 /** `TextDecoration`: an underline box and a strikethrough box over the one
  * wire value. Either order of the two-line value reads as both, and on an engine
@@ -44,6 +46,15 @@ function readDecoration(value: unknown): Decoration | null {
   }
   const decoration = decorationOf(value);
   return decoration === 'none' && value !== 'none' ? null : decoration;
+}
+
+/** The lines a decoration draws, or that it draws none. */
+function decorationWords(t: Translate, decoration: Decoration): string {
+  const lines = joinParts({ t }, [
+    hasUnderline(decoration) ? t('flow.underline') : '',
+    hasLineThrough(decoration) ? t('flow.lineThrough') : '',
+  ]);
+  return lines || t('panel.tableSection.none');
 }
 
 /** `TextCombineUpright`: the tate-chu-yoko select over the token codec the
@@ -78,14 +89,15 @@ function ImageFitControl({ label, shown = '', context, onShown }: WidgetProps) {
   );
 }
 
-export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
+export const COMPOSITES: ReadonlyMap<string, Widget> = new Map<string, Widget>([
   [
     'TextDecoration',
     {
       row: 'group',
       drawsUnsetAs: 'none',
       decode: readDecoration,
-      encode: (shown: Shown) => shown,
+      encode: (shown) => shown,
+      words: (shown, _, t) => decorationWords(t, shown as Decoration),
       Control: TextDecorationControl,
     },
   ],
@@ -96,7 +108,11 @@ export const COMPOSITES: ReadonlyMap<string, Widget> = new Map([
       decode: combineToken,
       // The token of a shape the engine cannot parse is refused, so the row says that
       // its value cannot be shown.
-      encode: (shown: Shown) => (shown === '' ? undefined : combineWire(shown as string)),
+      encode: (shown) => {
+        const token = shown as string;
+        return token.trim() === '' ? undefined : combineWire(token);
+      },
+      words: (shown, field, t, context) => choiceWordAt(t, context, field.key, shown as string),
       Control: TextCombineUprightControl,
     },
   ],

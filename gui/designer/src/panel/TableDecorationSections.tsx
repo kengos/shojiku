@@ -23,14 +23,10 @@ import { bodyValignOffered } from './TableBandFields';
 import { IneffectiveFillBanner, TableStyleBody } from './TableStyleSection';
 import { TableTextSection } from './TableTextSection';
 import { typesettingParts } from './TypesettingSection';
+import { borderSummary, borderWidthRaw } from './tableBorderSummary';
 import { closedStyle } from './tableClosedSections';
 import { controlHelp, helpText } from './tableContentSummaries';
-import {
-  bandSummary,
-  borderSummary,
-  borderWidthRaw,
-  styleNamesSummary,
-} from './tableDecorationSummaries';
+import { bandSummary, styleNamesSummary } from './tableDecorationSummaries';
 import { bandStyleNames, readTableStyle } from './tableStyleModel';
 
 export function TableDecorationSections(props: ItemPanelProps) {
