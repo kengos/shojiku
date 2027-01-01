@@ -9,7 +9,7 @@
 
 import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/context';
-import { chipPaint } from '../ui/chipContrast';
+import { chipPaint, isHexColor } from '../ui/chipContrast';
 import { saidParts } from './closedSummary';
 import { fieldLabel } from './schema/fieldLabel';
 import { type StyleRows, takesStyle } from './schema/styleRows';
@@ -38,10 +38,10 @@ export function StyleChips({
   const { t } = i18n;
   const { surface, values, context } = rows;
   const chips: ReactNode[] = saidParts(i18n, [rows], wholeStyleParts(i18n, rows)).map(
-    ({ key = '', words, unshown }) => {
+    ({ key = '', words }) => {
       const value = values[key];
       const off = value === 'normal' ? TURNED_OFF.get(key) : undefined;
-      return DOTTED.includes(key) && typeof value === 'string' && !unshown ? (
+      return DOTTED.includes(key) && typeof value === 'string' && isHexColor(value) ? (
         <Chip key={key} label={fieldLabel(t, context.shape, key)} swatch={value} />
       ) : (
         <Chip key={key} label={off === undefined ? words : t(off)} />

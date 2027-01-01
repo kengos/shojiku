@@ -39,7 +39,8 @@ function boxValues(read: ReadFn, box: BoxTarget): FieldValues {
 }
 
 function said(value: unknown): string | null {
-  return scalarText(value) || null;
+  const text = scalarText(value) ?? '';
+  return text.trim() === '' ? null : text;
 }
 
 /** The ones of `keys` that the box holds. */
