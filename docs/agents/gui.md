@@ -361,8 +361,8 @@ definitions
   that moves nothing, and an `opacity` that fades only the fill and border.
   The decoration tab of every item, the style of
   a frame (a repeat's cell, a card, a column's cell), that of the circle around
-  a text and those of a table's rows (the header row, the body rows, the banded rows and
-  each conditional rule) are drawn from the
+  a text and those of the parts of a table (the header row, the body rows, the banded rows,
+  each conditional rule, a column and a header group) are drawn from the
   catalog itself: one row per style key the place takes, in the tab's sections, so
   a key the engine adds gets a row there without a change to the Designer, in
   「その他の設定」 / "More settings" when no section has it; a line has every key of
@@ -383,10 +383,12 @@ definitions
   while the text is vertical or the item sets it, and a value that does nothing on
   the item is offered only while the document has it. A key, and the picture of the
   border, ask for the capability the engine gives the style of the item too: `table.style`
-  on a table and on its rows, `style.shapes.unified` on a rectangle, a form mark and the circle around a
+  on a table, its rows and its header groups, `style.shapes.unified` on a rectangle, a form mark and the circle around a
   text. The style of a table is what its cells start from, and the fill, which a table does
-  not draw, has its row with the table styles, where one goes to shade its rows. The columns and the header groups still have controls made by hand, and what those have
-  no control for they do not show.
+  not draw, has its row with the table styles, where one goes to shade its rows. A column and a header group are drawn the same way, as one
+  list: what a column holds (text, placed items, a QR code, an image) decides the keys it
+  takes and whether one reaches its cells or its header label alone, which the `?` of the
+  row says. Only the column sheet keeps buttons for the alignment, to compare columns.
   An item's own keys, and those of its `box`, of a table's `row` and `header`, of a header or
   footer band, of the body, of the `page`, of the template itself, of its `document` and of its
   `defaults`, each have one place (`panel/schema/keyPlaces.ts`): an editor made for them, a row in a section
@@ -1009,9 +1011,10 @@ cells' value, and a `?` beside an alignment says what the label becomes where
 that is another one. A QR code or image column centres its cells, so its
 alignment is the label's alone and shows the header row's. So does the vertical
 alignment of a column with a `cell:`, which places its own items.
-A control that shows a cascaded value must author over one, so the ops are
-shared rather than reimplemented per surface (`toolbar/wire.ts`, keyed by a
-full key path): toggling toward a state the below-own cascade already
+What is drawn as rows of the catalog writes each pick as it is, and × goes back to
+the value below. A button that shows a cascaded value as its own state (the toolbar,
+the column sheet) must author over one, so those share their ops
+(`toolbar/wire.ts`, keyed by a full key path): toggling toward a state the below-own cascade already
 yields just REMOVES the own key; `normal` (or an explicit alignment) is
 authored ONLY as a cascade override — nothing restates engine defaults into
 the wire. **Paint order is not a cascade.** A table cell looks like it carries

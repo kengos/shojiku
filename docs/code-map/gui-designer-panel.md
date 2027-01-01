@@ -1065,15 +1065,13 @@ presence is not a text binding.
   (`DefaultsSection`, `hooks/useDocViews.ts`), text for the others.
   `panel/UnsetNote.tsx` — what is said under an unset field: the placeholder's
   value as a hidden description (not every screen reader reads a placeholder)
-  and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say, `hasVisibleNote`
-  whether one can see it. `panel/UnsetField.tsx` puts that note under a
-  hand-made field and describes the control with it. Suite:
+  and the `SourceLine`; `hasUnsetNote` tells whether there is anything to say. Suite:
   `itemValueSources.test.tsx`, through the real panel.
 - **A field = a label layout + an input component that draws no label.** The
   layout ties the two by id: `StepperInput`, `TextInput`, `FieldPickerInput` and
   `FormatPickerInput` and `CheckInput` take a required `id`; `SelectInput` an
   optional one (`SelectField` wraps it in the `<label>`); `ColorValue` names
-  its own button with `label`. All take
+  its own button with `label`. All but `ColorValue` take
   `describedBy`, the id of the element that describes them (a `ui/PanelRow` group
   describes itself, so its controls leave it out). `StepperField`, `TextField`, `SelectField`,
   `FieldPicker` and `FormatPicker` are those inputs with the
@@ -1187,12 +1185,15 @@ presence is not a text binding.
   `styleRows`, with `ItemBorder` as the picture. A source below a row opens the document
   settings (`onNavigateDefaults`, handed down from `PropertyPanel`).
 - `panel/StylePlaceRows.tsx` — the rows of a style in a form without sections (a frame,
-  each of a table's rows, a named style, `defaults.style`): the usual ones first
-  (`usualFirst`), then the picture where the place has one, and the others in
-  `SchemaDisclosure`. A row says in its `?` what its key does there
-  (`styleWords.withPlaceHelp`). After the × of a last usual row the focus goes to the first
-  control under it, to the first row where there is none, and to `fallbackFocus` where no
-  row is left.
+  each of a table's rows, a column, a header group, a named style, `defaults.style`): the
+  usual ones first (`usualFirst`), then the picture where the place has one, and the
+  others in `SchemaDisclosure`. A row says in its `?` what its key does there
+  (`styleWords.withPlaceHelp`, a sentence a line: what an opacity fades, that only the
+  column's header label reads the key, that vertical text does not, and what the label
+  shows where that is another value, `helpFor`; of a style that is at no place, without a
+  `cascade`, nothing of parts). After the × of a last usual row the focus goes to the
+  first control under it, to the first row where there is none, and to `fallbackFocus`
+  where no row is left.
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
   answer (`surfaceFields` for the types drawn as rows, else `itemTakesStyle`), read by
@@ -1256,9 +1257,8 @@ presence is not a text binding.
   `writingMode` field). `styleLabels.verticalOptionLabel` names `textAlign`
   top/middle/bottom for a vertical grid. What a grid inherits is the catalog's
   order alone.
-- `panel/typographyOps.ts` (pure) — what the size fields write:
-  `sizeStepOp` (▲▼ of a table band's), `spanMetricOp` (a text fragment's size, through `keyLengthOp`,
-  or family).
+- `panel/typographyOps.ts` (pure) — `spanMetricOp`, what the size field (through
+  `keyLengthOp`) and the family field of a text fragment write.
 - `panel/styleTab.ts` (pure) — the decoration tab of an item, before
   it is drawn: `styleTab(i18n, props)` → the rows (`styleRows`), one section per style
   section of the surface (`sectionsFor`) that has a row or the picture of the border,
@@ -1296,8 +1296,7 @@ presence is not a text binding.
 - `panel/ItemBorder.tsx` — `BorderEditor` under the word 「枠線」 over an item's own
   keys, or a frame's. The corners are a row beside it.
 - `panel/PanelColorRow.tsx` — `ColorValue`, a swatch and its words, value in / value out: the
-  catalog section's colour widget and `ruleInputs.SwatchRow`'s; `unreadColor`, a value
-  they cannot show.
+  catalog section's colour widget and `ruleInputs.SwatchRow`'s.
 - `panel/styleCondition.ts` (pure) — `conditionHolds(condition, vertical)`: whether
   the direction of a text meets a key's catalog condition (`vertical: undefined`
   meets all), and `verticalIn(cascade)`, that direction: the cascade's
@@ -1586,8 +1585,8 @@ presence is not a text binding.
   item border control — not only the alignment the change was motivated by;
   A column authoring `type: qr_code`/`image` reads as THAT item here, so its
   bar is the image/QR one (fill, style picker, border) while `ColumnForm`
-  offers fill and the header-label alignment — the two surfaces differ
-  deliberately by what each owns.
+  has a row for each style key the catalog gives such a column — the two surfaces
+  differ deliberately by what each owns.
   `toolbar/cascade.ts` supplies the layers that make those values TRUE for a cell
   (`row.style` over the table's own style, mirroring the engine's
   `resolve_row_style`), which a `container`-only ancestor walk did not.
@@ -1686,16 +1685,16 @@ presence is not a text binding.
   `…cell` frame): label, the content block (`ColumnContentFields`), the
   column's NAME (`ItemIdField` — a column `id` is one box-index placement per
   cell and a host asset policy's key for its dynamic images), width
-  (scope via `bindingScopeFor`), then the column's OWN cell style — the same
-  `TableBandFields` at `columns[n].style`, over `cascadeFor`, which
-  is how a money column becomes right-aligned. On a QR code or image column
-  the band drops its type controls (`BandFieldsHost.typography: false` —
-  nothing there carries text) and the hint says the content is centred; on a
-  `cell` column it says that the vertical alignment reaches the label alone. It says so: a column's `textAlign`/`verticalAlign` also wins
-  for that column's own header LABEL over the header row's, and where the column
-  sets neither and the header row has another value, a `?` beside the control
-  names it (`schema/styleWords.ts` `helpFor`)
-  ([table.md](../engine/table.md)).
+  (scope via `bindingScopeFor`), then the column's OWN style: `TablePartFields`
+  at `columns[n].style`. What the column holds (text, `cell`, QR code, image) is a
+  `columnStyle` surface of the catalog, which says the keys it takes and the part each
+  reaches (`partsBelow`: the body cells, what is in them, the header label). A row whose
+  key is not set shows what the first part reads; where a column's label reads another
+  value than its cells, or the label alone reads the key, the `?` says so. An own
+  `textAlign`/`verticalAlign` also wins for the label over the header row's
+  ([table.md](../engine/table.md)). Under the rows is the note of `STYLE_NOTES`, by what
+  the column holds: where the style as a whole applies, nothing about one key that its
+  row says.
 - `panel/groupModel.ts` — pure model for table `headerGroups` editing
   (columnsModel's sibling): `readGroupsView` (hostile-tolerant
   `{label, span}` rows, indices true), `groupPathInfo` (trailing
@@ -1717,21 +1716,22 @@ presence is not a text binding.
   shown only when there are later groups and this one covers columns, since a
   group has no start column of its own.
   Between the hint and the button sits the group's 「書式」 part,
-  `panel/GroupStyleFields.tsx` (`GroupStyleContext`, gated on
-  `table.headerGroups.style.fill`): `TableBandFields` at the group's own
-  `style.*` over `cascadeFor` — a group resolves over the
-  TABLE, not the header band (`engine/layout/src/engine/table/span.rs`) — with
-  vertical alignment (a group honours it) and an unset fill shown as the
-  engine's `#ededed` — the group row's band resolves from an EMPTY style, so the
-  header band's fill never reaches it — then its `styleNames` via
-  `AdvancedStyles`. The form's
-  host inputs (`fontFamilies`, `capabilities`, `floor`) arrive as one `host`
+  `panel/GroupStyleFields.tsx`: `TablePartFields` at the group's own
+  `style.*` — a group resolves over the
+  TABLE, not the header band (`engine/layout/src/engine/table/span.rs`), and an unset
+  fill is the engine's `#ededed`, since the group row's band resolves from an EMPTY
+  style and the header band's fill never reaches it — then its `styleNames` via
+  `AdvancedStyles`, where the engine takes a style of a table (`takesStyle`). The part is
+  there where it has a row; the fill, the border and the corners need
+  `table.headerGroups.style.fill`, which the catalog asks of them alone. After the × of
+  the last row the focus goes to the remove button. The form's
+  host inputs (`StyleRowsProps` without the controller and the path) arrive as one `host`
   bundle threaded from `CellPanel`.
   Adding a group lives in the table's settings section below — there is no
   group to select before the first exists.
 
 A selected table's two tabs are COLLAPSIBLE SECTIONS (Google Docs' 「Table
-properties」 shape), not the flat tabs every other type gets:
+properties」 shape):
 
 - `panel/PanelSection.tsx` — one section: `<h3><button aria-expanded>` (chevron
   rotated when closed, title, and — only while CLOSED — a two-line-clamped
@@ -1912,7 +1912,8 @@ conditional rules the next section owns).
   with the even rows' `alternateStyleNames` list beside its own).
   `panel/TablePartFields.tsx` is the rows of one style of a table that is no item:
   `StylePlaceRows` over `styleRows` of a path and a `part`, its edits written at the
-  place's `base` (`styleEdit`). The header row, the body rows and a rule draw it. These bodies assume
+  place's `base` (`styleEdit`). The header row, the body rows, a rule, a column and a
+  header group draw it. These bodies assume
   nothing about the panel's ~255px column: appearance editing is expected to
   move into a modal sheet, and a test mounts the bodies standalone so that move
   stays a change of render site. The caller gates `TableStyleBody` on `table.style`.
@@ -1950,29 +1951,9 @@ conditional rules the next section owns).
 - `panel/bandInk.ts` (pure) — what the MINIATURE draws of a band: `bandFill(ctx)`
   (an unset header row is the engine's `#ededed`) and `bandInk(ctx)` (effective,
   not authored).
-- `panel/TableBandFields.tsx` — the controls of a column's style and of a header group's, in Google's
-  format-toolbar order: family + size (`panel/BandTypeFields.tsx`), bold, italic,
-  text colour, background, horizontal alignment, vertical alignment
-  (`{ctx, path, keys}`). The HOST decides what the set includes through one `BandFieldsHost
-  {fontFamilies, verticalAlign, typography}` bundle: vertical alignment only where it
-  reaches the page (`TABLE_VALIGN_CAPABILITY`, `headerValignOffered`). A cell's vertical alignment falls back through the row band to the
-  table by the catalog's list, so a column over a `top` band shows `top` and
-  re-picking `middle` authors it. The
-  shared parts — `AlignSegment`, `VAlignSegment` (unset = `middle`, via
-  `shownAlign`'s `fallback`), `BandLabel` (a segment's name and its `?`),
-  `BandToggle`, `BandField` (a control and the
-  `UnsetField` note under it, the source as text) — live in `panel/bandFieldParts.tsx`. Every
-  control shows its CASCADE-EFFECTIVE state — the toolbar's semantics, so a
-  column whose row band is bold shows a CHECKED box — and therefore authors
-  through `toolbar/wire`; a control rendering an inherited value over a raw
-  set/clear either does nothing when clicked or makes the value jump. A
-  value the DOCUMENT made (named style / ancestor / `defaults.style`) gets a
-  line that names its source and describes the control (`aria-describedby`, not
-  part of the name — a name is re-read on every visit). A value the ENGINE
-  starts at gets no line: the control shows it. Two hosts render it: a column's
-  cells (`ColumnForm`) and one header group (`GroupStyleFields`). The column sheet's
-  per-column row (`TableColumnCells`) takes `AlignSegment` alone from
-  `bandFieldParts`.
+- `panel/AlignSegment.tsx` — the left / center / right buttons of the column sheet's
+  alignment row (`TableColumnCells`), through `toolbar/wire`: picking the value the
+  cascade gives writes nothing.
 - `panel/AdvancedStyles.tsx` — the 「名前付きスタイル」 disclosure under a band /
   rule / group, named after what it holds: its named-style checklist(s) (`StyleNamesPicker` with `keys` naming the
   wire slot), closed by default; while closed it SAYS how many named styles it
@@ -2046,8 +2027,8 @@ conditional rules the next section owns).
     sample data's values as chips (`ruleValues.ts` `sampleValues`: bounded rows
     and chips, own-property walk via `pickerModel`'s `step`, strings and numbers
     only, a value too long to show whole SKIPPED rather than truncated).
-  - `ruleInputs.tsx` — `SwatchRow`, the labelled colour row of a column, a header group and
-    the banded rows (`ColorValue`: the swatch and its colour in words).
+  - `ruleInputs.tsx` — `SwatchRow`, the labelled colour row of the banded rows
+    (`ColorValue`: the swatch and its colour in words).
 - `panel/rowConditionsModel.ts` (pure, READ) — `readRawEntries`/
   `readRowConditions`/`valueFormFor`/`openedRule` (the open rule, `null` once
   an undo took it away); a hostile entry still yields a row
@@ -2110,7 +2091,7 @@ conditional rules the next section owns).
   horizontally in a bottom `ui/Offcanvas.tsx` sheet (columns as strips;
   header drag-reorder or Alt+←/→, ONE `moveItem` each; reuses the same
   pickers/models as the vertical section). It carries ONE style row —
-  alignment, via the shared `AlignSegment` — because comparing columns is what
+  alignment, via `AlignSegment` — because comparing columns is what
   this transposed view is for; the rest of a column's styling lives in
   `ColumnForm`. The existing sample row renders under the pick, so the row above
   it is showing its own effect. Parts:
@@ -2774,12 +2755,13 @@ the page, the template, its `document` and its `defaults` (live).
   `panel/paperRows.test.tsx` that of manuscript paper,
   `panel/tableStyleRows.test.tsx` that of a table,
   `panel/tableRowStyles.test.tsx` those of its header row, body rows, banded rows and a rule,
+  `panel/tableColumnStyles.test.tsx` that of a column of each kind and of a header group,
   `panel/closedSections.test.tsx` what a closed section says of each value in it,
   `panel/closedAgainstRows.test.tsx` that it names each value as its row does
   (every key, a list of values, more of them by the kind of the key, and four engines on
   the pure functions, a few on the panel; what the field of a value holds is in the
   closed text; a word a section has of its own is listed in the file; the styles of a
-  table's rows and the chips of a rule are in it), and
+  table's rows, columns and header groups and the chips of a rule are in it), and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts`, `keyWords.test.ts` and
   `valueWords.test.ts` (pure); `widgets.test.ts` (pure): each kind of text is shown as

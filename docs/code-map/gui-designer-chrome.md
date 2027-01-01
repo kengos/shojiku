@@ -125,10 +125,9 @@ style.
 - `toolbar/wire.ts` — the minimal-wire DECISIONS every cascade-aware control
   authors through, keyed by a full `keys` array rather than a style key:
   `toggleWire` / `alignWire` / `comboWire` (+ `alignedValue`, and
-  `shownAlign`, the segment that is pressed). Array-keyed
-  because a table BAND's properties do not live at `style.*` — the header row's
-  sit at `header.style.*`, the body row's at `row.style.*` — so the toolbar and
-  the band/column editors share ONE copy of the rule instead of two. Never
+  `shownAlign`, the segment that is pressed). The toolbar and the
+  alignment buttons of a table's column sheet share this ONE copy of the rule. What is
+  drawn as rows of the key catalog does not: a pick there is written as it is. Never
   author what the cascade already yields; `normal` appears only as a cascade
   override, never as a default restated. `null` = dispatch nothing.
 - `toolbar/model.ts` — pure toolbar model: `readToolbar` (the
@@ -680,8 +679,7 @@ is Tailwind utilities over the `--sj-*` tokens.
   widths a panel gives it.
 - `ui/Switch.tsx` — over Headless UI Switch.
 - `ui/Segmented.tsx` — the mutually-exclusive pill as a NATIVE radio
-  group (fieldset + sr-only inputs, `has-*` variants); optional
-  `describedBy` puts a caller's hint on the GROUP as a description.
+  group (fieldset + sr-only inputs, `has-*` variants).
 - `ui/Modal.tsx` — over Headless UI Dialog (`transition` prop; jsdom
   keeps it mounted through exit — close tests assert the WIRING);
   `size` prop: `default` 460px / `roomy` 560px / `wide` 900px.
@@ -705,8 +703,7 @@ is Tailwind utilities over the `--sj-*` tokens.
 - `ui/ColorSwatchPicker.tsx` — the popover SHELL over `ui/SwatchGrid`, plus
   the native custom-colour input and the clear row; no hand-typed hex;
   document colors pass `isHexColor` before the chip preview; the caller owns
-  the op. Optional `describedBy` describes the trigger without touching its
-  name. Exports `placeIn(anchor, size, view)`, which decides which way the
+  the op. Exports `placeIn(anchor, size, view)`, which decides which way the
   popover hangs: the grid is taller and wider than the flat palette it
   replaced, so it ran off the bottom of the window from a control low in the
   panel and off the side from one near its right edge. Both inputs are
