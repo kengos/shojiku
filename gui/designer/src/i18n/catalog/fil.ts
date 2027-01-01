@@ -602,8 +602,7 @@ export const fil: LanguageCatalog = {
     'panel.tableSection.bodyBand.title': 'Pormat ng mga hanay ng katawan',
     'panel.tableSection.bodyBand.help':
       'Pormat para sa mga hanay ng data. Ang salit-salit na kulay ng hanay ay binubuksan sa "{section}". Maaaring iba ang hitsura ng mga salit-salit na hanay at ng mga hanay na tugma sa panuntunan sa "{conditions}".',
-    'panel.tableSection.verticalAlignHelp':
-      'Walang epekto ito sa mga cell na patayo ang takbo ng teksto.',
+    'panel.tableSection.verticalAlignHelp': 'Walang epekto ito sa tekstong patayo ang takbo.',
     'panel.tableSection.band.fill': 'Background {value}',
     'panel.tableSection.band.color': 'Teksto {value}',
     'panel.tableSection.band.unset': 'Hindi nakatakda',
@@ -730,7 +729,6 @@ export const fil: LanguageCatalog = {
     'panel.rowConditions.whenOn': 'Kapag "Oo" ang {field}',
     'panel.rowConditions.field': 'Field na susuriin',
     'panel.rowConditions.value': 'Kapag ang halaga ay',
-    'panel.field.bold': 'Bold',
     'panel.tableStyle.title': 'Estilo ng talahanayan',
     'panel.tableStyle.preview': 'Preview ng mga banda ng talahanayan',
     'panel.tableStyle.zebra': 'Salit-salit na kulay ng hanay',
@@ -759,8 +757,7 @@ export const fil: LanguageCatalog = {
       'Malayang ayusin ang mga elemento sa cell ng isang hilera; inuulit ng bawat hilera ang parehong layout, at ipinapakita ng bawat elemento ang value ng sarili nitong hilera.',
     'panel.column.placeholderHintQr':
       'Ang hilerang walang value ay makakakuha ng QR code na kapag na-scan ay ang tekstong ito. Hindi ipi-print ang teksto mismo.',
-    'panel.column.styleHintDrawn':
-      'Iginuguhit sa gitna ng cell ang mga QR code at larawan. Ang {background} ay para sa mga cell; ang {textAlign} at {verticalAlign} ay para sa label ng header ng kolum na ito.',
+    'panel.column.styleHintDrawn': 'Iginuguhit sa gitna ng cell ang mga QR code at larawan.',
     'panel.column.kindConfirm.title': 'Palitan ang kolum na “{label}” ng {kind}?',
     'panel.column.kindConfirm.titleUnnamed': 'Palitan ang kolum na ito ng {kind}?',
     'panel.column.kindConfirm.body': 'Mabubura ang lahat ng nasa cell ({kinds}).',
@@ -784,8 +781,6 @@ export const fil: LanguageCatalog = {
     'panel.qr.ec.high': 'H: mataas (~30%)',
     'panel.column.kindConfirm.kindCount': '{kind} ×{n}',
     'panel.column.kindConfirm.otherKind': 'Iba pa',
-    'panel.column.styleHintDrawnNoValign':
-      'Iginuguhit sa gitna ng cell ang mga QR code at larawan. Ang {background} ay para sa mga cell; ang {textAlign} ay para sa label ng header ng kolum na ito.',
     'panel.column.placeholderQr': 'Laman ng QR para sa blangkong hilera',
     'panel.column.kindTag': 'Uri: {kind}',
     'panel.column.kindFor': 'Uri ng kolum na “{label}”',
@@ -793,7 +788,8 @@ export const fil: LanguageCatalog = {
     'panel.column.styleHint':
       'Nalalapat sa mga cell ng nilalaman ng kolum na ito. Ang pagkakahanay nito ay mananaig din sa hanay ng pamagat para sa sariling label ng kolum na ito.',
     'panel.column.styleHintCell':
-      'Nalalapat sa mga inilagay sa mga cell ng column na ito. Ang {textAlign} ay para rin sa label ng header ng column na ito; ang {verticalAlign} ay para lamang sa label na iyon.',
+      'Nalalapat sa mga inilagay sa mga cell ng column na ito. Ang {textAlign} ay para rin sa label ng header ng column na ito.',
+    'panel.column.labelOnly': 'Para lamang sa label ng header ng kolum na ito.',
     'panel.rowConditions.remove': 'Alisin ang panuntunang ito',
     'panel.rowConditions.moveUp': 'Itaas ang panuntunan',
     'panel.rowConditions.moveDown': 'Ibaba ang panuntunan',
@@ -802,7 +798,6 @@ export const fil: LanguageCatalog = {
     'panel.rowConditions.overCap':
       'Hindi nalalapat — ang pinakamababang {max} panuntunan lang sa listahang ito ang ginagamit. Ilipat ito pababa, o magbura ng isang panuntunan.',
     'panel.rowConditions.atCap': 'Hanggang {max} panuntunan lang. Magbura muna para makapagdagdag.',
-    'panel.field.italic': 'Italic',
     'panel.field.verticalAlign': 'Patayong pagkakahanay',
     'style.value.verticalAlign.top': 'Itaas',
     'style.value.verticalAlign.middle': 'Gitna',

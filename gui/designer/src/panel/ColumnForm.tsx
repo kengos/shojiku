@@ -2,21 +2,22 @@
 // label, binding, format, name (`id`), width, and the column's own cell styling — the column
 // identity the user just clicked, without hunting the parent table in the tree.
 //
-// The styling half is the controls a header group has too (`TableBandFields`), pointed
-// at `columns[n].style`. That is the per-cell layer a business form actually needs: a
-// money column right-aligned, a quantity column centred.
+// The styling half is the rows of the column's own style (`TablePartFields`), pointed at
+// `columns[n].style`. What the column holds decides which keys it takes, and which of them
+// reach its cells and which its header label: a column of text, of QR codes, of images and
+// of placed items (`cell:`) are four places of the key catalog. Under the rows is what no
+// one key says: where the style as a whole applies.
 //
-// The row band and the table are layers under a column (`toolbar/cascade`), which
-// is what makes a bold row band show a checked Bold box here instead of an
-// unchecked one. In a `cell:` column the column's own style is in turn a layer of
-// every item in the cell.
+// A row whose key is not set shows what the cells read from the body rows and the table
+// under them (`toolbar/cascade`), so a bold body row shows here as bold. In a `cell:`
+// column the column's own style is in turn a layer of every item in the cell.
 
 import type { Op } from '@shojiku/designer-core';
 import type { EditorController } from '../editor/useEditor';
 import type { FormatCatalog } from '../engine/types';
+import type { DefaultsSection } from '../hooks/useDocViews';
 import { useI18n } from '../i18n/context';
 import type { PaletteGroup } from '../palette/model';
-import { cascadeFor } from '../toolbar/cascade';
 import { BTN_SM, INPUT, PANEL, SECTION_TITLE } from '../ui/chrome';
 import { ColumnContentFields } from './ColumnContentFields';
 import { type ColumnRow, columnWidthOp } from './columnsModel';
@@ -25,11 +26,15 @@ import { ItemIdField } from './ItemIdField';
 import { registryNames } from './itemView';
 import { applyPanelOp, plainTextOp } from './model';
 import { bindingScopeFor, pickerOptions, scopeAuthorable } from './pickerModel';
-import { styleTarget } from './schema/styleTarget';
-import { headerValignOffered, TableBandFields } from './TableBandFields';
+import { TablePartFields } from './TablePartFields';
 
-/** A column's own cell style sits at `style.*` under the column itself. */
-const COLUMN_STYLE_KEYS = ['style'] as const;
+/** Where the style of a column applies, by what its cells hold; of a column of text
+ * without one. */
+const STYLE_NOTES: Readonly<Record<string, string>> = {
+  qr_code: 'panel.column.styleHintDrawn',
+  image: 'panel.column.styleHintDrawn',
+  cell: 'panel.column.styleHintCell',
+};
 
 export interface ColumnFormProps {
   readonly controller: EditorController;
@@ -48,6 +53,8 @@ export interface ColumnFormProps {
   readonly floor?: Readonly<Record<string, unknown>>;
   /** Select another node — a `cell:` column's jump into its cell frame. */
   readonly onSelectPath?: (path: string) => void;
+  /** Open the document settings that own a value of the column's style. */
+  readonly onNavigateDefaults?: (section: DefaultsSection) => void;
   /** The host's font families — the cell style's family suggestions. */
   readonly fontFamilies: readonly string[];
 }
@@ -62,6 +69,7 @@ export function ColumnForm({
   formatCatalog = null,
   floor,
   onSelectPath,
+  onNavigateDefaults,
   fontFamilies,
 }: ColumnFormProps) {
   const { t } = useI18n();
@@ -75,17 +83,6 @@ export function ColumnForm({
   const dispatch = (op: Op) => {
     controller.apply(op);
   };
-  const drawn = column.kind === 'qr_code' || column.kind === 'image';
-  const valign = headerValignOffered(capabilities);
-  const hintWords = {
-    background: t('panel.field.backgroundColor'),
-    textAlign: t('panel.field.textAlign'),
-    verticalAlign: t('panel.field.verticalAlign'),
-  };
-  // The items of a `cell` column place themselves, so its vertical alignment
-  // reaches the label alone; without that control there is nothing to tell apart.
-  const cellHint =
-    column.kind === 'cell' && valign ? 'panel.column.styleHintCell' : 'panel.column.styleHint';
   return (
     <aside className={PANEL} aria-label={t('panel.title')}>
       <div>
@@ -140,33 +137,13 @@ export function ColumnForm({
         </section>
         <section className="mb-4">
           <h3 className={SECTION_TITLE}>{t('panel.column.style')}</h3>
-          <TableBandFields
-            ctx={cascadeFor(controller.read, styleTarget(controller.read, path), {
-              floor,
-              capabilities,
-            })}
-            path={path}
-            keys={COLUMN_STYLE_KEYS}
-            host={{
-              fontFamilies,
-              verticalAlign: valign,
-              // A QR code or an image is drawn centred and carries no text, so
-              // the type controls would change nothing on its cells.
-              typography: !drawn,
-            }}
-            onOp={(op) => applyPanelOp(controller, op)}
+          <TablePartFields
+            context={{ controller, path, capabilities, floor, fontFamilies, onNavigateDefaults }}
           />
-          {/* Not decoration trivia: a column's own alignment also wins for its
-              header LABEL over whatever the header row sets
-              (docs/engine/table.md), so the control reaches two places and the
-              panel has to say which. */}
           <p className="m-0 mt-1 text-muted text-sm">
-            {drawn
-              ? t(
-                  valign ? 'panel.column.styleHintDrawn' : 'panel.column.styleHintDrawnNoValign',
-                  hintWords,
-                )
-              : t(cellHint, hintWords)}
+            {t(STYLE_NOTES[column.kind] ?? 'panel.column.styleHint', {
+              textAlign: t('panel.field.textAlign'),
+            })}
           </p>
         </section>
         {column.hasCell && onSelectPath !== undefined ? (

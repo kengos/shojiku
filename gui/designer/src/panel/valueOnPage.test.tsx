@@ -35,10 +35,9 @@ function Panel({ item, path = T, root, capabilities }: PanelProps) {
 const show = (item: object, options: Omit<PanelProps, 'item'> = {}) =>
   render(<Panel item={item} {...options} />);
 
-const checked = (group: string) =>
-  [...screen.getByRole('group', { name: group }).querySelectorAll('input')]
-    .filter((input) => input.checked)
-    .map((input) => input.closest('label')?.textContent);
+/** What the list `name` shows while its key is not set. */
+const unset = (name: string) =>
+  screen.getByRole<HTMLSelectElement>('combobox', { name }).selectedOptions[0].textContent;
 
 const COLUMNS = [{}, { type: 'qr_code' }, { type: 'image' }, { cell: { items: [] } }];
 const [TEXT, QR, IMAGE, CELL] = [0, 1, 2, 3].map((at) => `${T}.columns[${at}]`);
@@ -63,7 +62,7 @@ describe('a column’s alignment', () => {
     ['cells', CELL, 'Right'],
   ])('is what a column of %s takes from the row it follows', (_, path, word) => {
     show(doc, { path });
-    expect(checked('Text alignment')).toEqual([word]);
+    expect(unset('Text alignment')).toBe(`${word} (not set)`);
   });
 
   it.each([
@@ -73,88 +72,17 @@ describe('a column’s alignment', () => {
     ['cells', CELL, 'Top'],
   ])('is read the same way down the page in a column of %s', (_, path, word) => {
     show(table({ verticalAlign: 'top' }, {}, { verticalAlign: 'bottom' }), { path });
-    expect(checked('Vertical alignment')).toEqual([word]);
-  });
-
-  it.each([
-    ['QR codes', QR],
-    ['images', IMAGE],
-  ])('is said to be the label’s in a column of %s', (_, path) => {
-    const drawn =
-      'QR codes and images are drawn centred in the cell. Background applies to the cells;';
-    const { unmount } = show(doc, { path });
-    expect(
-      screen.getByText(
-        `${drawn} Text alignment and Vertical alignment apply to this column’s header label.`,
-      ),
-    ).not.toBeNull();
-    unmount();
-    show(doc, { path, capabilities: [] });
-    expect(
-      screen.getByText(`${drawn} Text alignment applies to this column’s header label.`),
-    ).not.toBeNull();
-  });
-
-  it('is said to reach the label, and down the page nothing else, in a column of cells', () => {
-    const { unmount } = show(doc, { path: CELL });
-    expect(
-      screen.getByText(
-        'Applies to what is placed in this column’s cells. Text alignment also applies to this column’s header label; Vertical alignment applies to that label only.',
-      ),
-    ).not.toBeNull();
-    unmount();
-    const plain = /^Applies to this column’s body cells\./;
-    const old = show(doc, { path: CELL, capabilities: [] });
-    expect(screen.getByText(plain)).not.toBeNull();
-    old.unmount();
-    show(doc, { path: TEXT });
-    expect(screen.getByText(plain)).not.toBeNull();
+    expect(unset('Vertical alignment')).toBe(`${word} (not set)`);
   });
 
   it('passes the table by on an engine that does not look there', () => {
-    const capabilities = ['table.header.style.verticalAlign'];
+    const capabilities = ['style.verticalAlign', 'table.header.style.verticalAlign'];
     const doc = table({ verticalAlign: 'top' }, {}, { verticalAlign: 'bottom' });
     const { unmount } = show(doc, { path: TEXT, capabilities });
-    expect(checked('Vertical alignment')).toEqual(['Middle']);
+    expect(unset('Vertical alignment')).toBe('Middle (not set)');
     unmount();
     show(doc, { path: QR, capabilities });
-    expect(checked('Vertical alignment')).toEqual(['Top']);
-  });
-});
-
-describe('the `?` of a column’s alignment', () => {
-  const doc = table({ textAlign: 'center', verticalAlign: 'top' }, { textAlign: 'right' });
-  const said = (title: string) => {
-    const button = screen.queryByRole('button', { name: `About ${title}` });
-    if (button !== null) {
-      fireEvent.click(button);
-    }
-    return screen.queryByText(/^The column label becomes/)?.textContent;
-  };
-
-  it('says what the heading gets instead, across and down', () => {
-    const { unmount } = show(doc, { path: TEXT });
-    expect(said('Text alignment')).toBe('The column label becomes "Center".');
-    unmount();
-    show(doc, { path: TEXT });
-    expect(said('Vertical alignment')).toBe('The column label becomes "Top".');
-  });
-
-  it('is there for a column of cells, and not for one whose heading alone aligns', () => {
-    const { unmount } = show(doc, { path: CELL });
-    expect(said('Text alignment')).toBe('The column label becomes "Center".');
-    unmount();
-    show(doc, { path: QR });
-    expect(said('Text alignment')).toBeUndefined();
-  });
-
-  it('is gone where the column sets it, or both follow the table', () => {
-    const own = { ...doc, columns: [{ style: { textAlign: 'right' } }] };
-    const { unmount } = show(own, { path: TEXT });
-    expect(said('Text alignment')).toBeUndefined();
-    unmount();
-    show(table({}, {}, { textAlign: 'right' }), { path: TEXT });
-    expect(said('Text alignment')).toBeUndefined();
+    expect(unset('Vertical alignment')).toBe('Top (not set)');
   });
 });
 
@@ -163,7 +91,7 @@ it('gives a header group the table’s size, not the header row’s', () => {
     { ...table({ fontSize: 14 }, {}, { fontSize: 12 }), headerGroups: [{ label: 'A' }] },
     { path: `${T}.headerGroups[0]` },
   );
-  expect(screen.getByLabelText<HTMLInputElement>('Font size').value).toBe('12');
+  expect(screen.getByLabelText<HTMLInputElement>('Font size').placeholder).toBe('12');
 });
 
 it('shows no fill of a named style on a column of cells, which draws none', () => {

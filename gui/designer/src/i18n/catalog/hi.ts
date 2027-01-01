@@ -570,7 +570,7 @@ export const hi: LanguageCatalog = {
     'panel.tableSection.bodyBand.title': 'मुख्य पंक्तियों का स्वरूप',
     'panel.tableSection.bodyBand.help':
       'डेटा पंक्तियों का स्वरूप। "एक पंक्ति छोड़कर रंग" "{section}" में चालू होता है। धारीदार पंक्तियाँ और "{conditions}" के नियमों से मेल खाने वाली पंक्तियाँ अलग दिख सकती हैं।',
-    'panel.tableSection.verticalAlignHelp': 'जिन सेलों में पाठ ऊपर से नीचे चलता है उनमें इसका असर नहीं होता।',
+    'panel.tableSection.verticalAlignHelp': 'ऊपर से नीचे चलने वाले पाठ पर इसका असर नहीं होता।',
     'panel.tableSection.band.fill': 'पृष्ठभूमि {value}',
     'panel.tableSection.band.color': 'पाठ {value}',
     'panel.tableSection.band.unset': 'सेट नहीं',
@@ -689,7 +689,6 @@ export const hi: LanguageCatalog = {
     'panel.rowConditions.whenOn': 'जब {field} "हाँ" हो',
     'panel.rowConditions.field': 'जाँची जाने वाली फ़ील्ड',
     'panel.rowConditions.value': 'जब मान हो',
-    'panel.field.bold': 'बोल्ड',
     'panel.tableStyle.title': 'तालिका शैली',
     'panel.tableStyle.preview': 'तालिका की पट्टियों का पूर्वावलोकन',
     'panel.tableStyle.zebra': 'एक पंक्ति छोड़कर रंग',
@@ -718,8 +717,7 @@ export const hi: LanguageCatalog = {
       'एक पंक्ति के सेल में तत्व खुलकर रखें; हर पंक्ति में वही लेआउट दोहराया जाता है, और हर तत्व अपनी पंक्ति का मान दिखाता है।',
     'panel.column.placeholderHintQr':
       'बिना मान वाली पंक्ति में ऐसा QR कोड छपता है जिसे स्कैन करने पर यह टेक्स्ट मिलता है। टेक्स्ट स्वयं नहीं छपता।',
-    'panel.column.styleHintDrawn':
-      'QR कोड और छवियाँ सेल के बीच में बनती हैं। {background} सेल पर लागू होता है; {textAlign} और {verticalAlign} इस स्तंभ के शीर्ष लेबल पर लागू होते हैं।',
+    'panel.column.styleHintDrawn': 'QR कोड और छवियाँ सेल के बीच में बनती हैं।',
     'panel.column.kindConfirm.title': 'स्तंभ “{label}” को {kind} में बदलें?',
     'panel.column.kindConfirm.titleUnnamed': 'इस स्तंभ को {kind} में बदलें?',
     'panel.column.kindConfirm.body': 'सेल की हर चीज़ ({kinds}) हटा दी जाएगी।',
@@ -743,8 +741,6 @@ export const hi: LanguageCatalog = {
     'panel.qr.ec.high': 'H: उच्च (लगभग 30%)',
     'panel.column.kindConfirm.kindCount': '{kind} ×{n}',
     'panel.column.kindConfirm.otherKind': 'अन्य',
-    'panel.column.styleHintDrawnNoValign':
-      'QR कोड और छवियाँ सेल के बीच में बनती हैं। {background} सेल पर लागू होता है; {textAlign} इस स्तंभ के शीर्ष लेबल पर लागू होता है।',
     'panel.column.placeholderQr': 'खाली पंक्ति का QR सामग्री',
     'panel.column.kindTag': 'प्रकार: {kind}',
     'panel.column.kindFor': 'स्तंभ “{label}” का प्रकार',
@@ -752,7 +748,8 @@ export const hi: LanguageCatalog = {
     'panel.column.styleHint':
       'इस स्तंभ की मुख्य कोशिकाओं पर लागू होता है। इसका संरेखण इस स्तंभ के अपने शीर्षक पर शीर्ष पंक्ति से भी ऊपर रहता है।',
     'panel.column.styleHintCell':
-      'इस स्तंभ के सेल में रखी सामग्री पर लागू होता है। {textAlign} इस स्तंभ के शीर्ष लेबल पर भी लागू होता है; {verticalAlign} केवल उस लेबल पर लागू होता है।',
+      'इस स्तंभ के सेल में रखी सामग्री पर लागू होता है। {textAlign} इस स्तंभ के शीर्ष लेबल पर भी लागू होता है।',
+    'panel.column.labelOnly': 'केवल इस स्तंभ के शीर्ष लेबल पर लागू होता है।',
     'panel.rowConditions.remove': 'यह नियम हटाएँ',
     'panel.rowConditions.moveUp': 'नियम ऊपर ले जाएँ',
     'panel.rowConditions.moveDown': 'नियम नीचे ले जाएँ',
@@ -761,7 +758,6 @@ export const hi: LanguageCatalog = {
     'panel.rowConditions.overCap':
       'लागू नहीं — इस सूची के सबसे नीचे के केवल {max} नियम उपयोग होते हैं। इसे नीचे ले जाएँ, या कोई नियम हटाएँ।',
     'panel.rowConditions.atCap': 'अधिकतम {max} नियम हो सकते हैं। नया जोड़ने के लिए कोई नियम हटाएँ।',
-    'panel.field.italic': 'इटैलिक',
     'panel.field.verticalAlign': 'लंबवत संरेखण',
     'style.value.verticalAlign.top': 'ऊपर',
     'style.value.verticalAlign.middle': 'बीच',

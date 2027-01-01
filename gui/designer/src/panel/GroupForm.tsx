@@ -1,12 +1,12 @@
 // The single-group form a canvas header-group selection (`…headerGroups[n]`)
 // opens: the heading label and how many columns it spans — the group identity
 // the user just clicked, without hunting the parent table — its format
-// (`GroupStyleFields`: the table bands' controls at the group's own `style`, and
-// its named styles) and the way to remove it (adding one lives with the table's
-// own settings, since there is no group to select before the first exists).
+// (`GroupStyleFields`: the rows of the group's own `style`, and its named styles) and the
+// way to remove it (adding one lives with the table's own settings, since there is no
+// group to select before the first exists).
 
 import type { Op } from '@shojiku/designer-core';
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
 import { formatList } from '../i18n/format';
@@ -17,6 +17,7 @@ import { GroupStyleFields } from './GroupStyleFields';
 import { type GroupRow, groupCoverage, spanOp, spanStepOp } from './groupModel';
 import { applyPanelOp, plainTextOp } from './model';
 import { StepperField } from './StepperField';
+import type { StyleRowsProps } from './schema/styleRows';
 import { removeHeaderGroupOp } from './tableSettingsOps';
 
 /** Hint-label clip — a spanned-column name is a glance aid, not a viewer. */
@@ -38,13 +39,8 @@ export interface GroupFormProps {
   readonly groups: readonly GroupRow[];
   /** Move the selection off the group a removal deletes. */
   readonly onSelectPath?: (path: string) => void;
-  /** What the format part needs from the host: its font families, the engine's
-   * capabilities (the part is gated) and the engine-default floor. */
-  readonly host: {
-    readonly fontFamilies: readonly string[];
-    readonly capabilities?: readonly string[];
-    readonly floor?: Readonly<Record<string, unknown>>;
-  };
+  /** What the format part needs from the host. */
+  readonly host: Omit<StyleRowsProps, 'controller' | 'path'>;
 }
 
 export function GroupForm({
@@ -83,6 +79,7 @@ export function GroupForm({
   // other columns. Said BEFORE the click (and only then: the last group, or one
   // layout already drops, moves nothing).
   const shiftId = useId();
+  const removeRef = useRef<HTMLButtonElement>(null);
   const shifts = coverage !== null && index < groups.length - 1;
   const remove = () => {
     if (controller.apply(removeHeaderGroupOp(tablePath, index, groups.length)).ok) {
@@ -129,8 +126,12 @@ export function GroupForm({
               })}
             </p>
           ) : null}
-          <GroupStyleFields context={{ controller, path, ...host }} />
+          <GroupStyleFields
+            context={{ controller, path, ...host }}
+            fallbackFocus={() => removeRef.current}
+          />
           <button
+            ref={removeRef}
             type="button"
             className={`${BTN_SM} mt-3`}
             onClick={remove}

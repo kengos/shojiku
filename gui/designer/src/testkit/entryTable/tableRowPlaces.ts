@@ -1,5 +1,5 @@
-// The styles of the rows of a table, each as a row of the entry table: where its
-// fields are and what they write to.
+// The styles of the parts of a table that are no item (its rows, a column, a heading
+// group), each as a row of the entry table: where its fields are and what they write to.
 
 import { type Entry, ITEM, itemDocument } from './entry';
 
@@ -7,9 +7,14 @@ interface RowsPlace {
   readonly field: string;
   readonly table: string;
   readonly open: readonly string[];
+  /** The node that holds the style, and what is selected where that is not the table. */
   readonly path: string;
+  readonly select?: string;
   readonly style: readonly string[];
 }
+
+const COLUMN = `${ITEM}.columns[0]`;
+const GROUP = `${ITEM}.headerGroups[0]`;
 
 const PLACES: readonly RowsPlace[] = [
   {
@@ -40,6 +45,22 @@ const PLACES: readonly RowsPlace[] = [
     path: `${ITEM}.row.conditionalStyles[0]`,
     style: ['style'],
   },
+  {
+    field: 'column',
+    table: '',
+    open: [],
+    path: COLUMN,
+    select: COLUMN,
+    style: ['style'],
+  },
+  {
+    field: 'heading group',
+    table: ' headerGroups: [{ label: a, span: 1 }],',
+    open: [],
+    path: GROUP,
+    select: GROUP,
+    style: ['style'],
+  },
 ];
 
 /** The disclosure the less common keys of a place are behind; those of the banded rows
@@ -52,12 +73,12 @@ export const tableRowEntries = (
   input: string,
   { more = false, held }: { readonly more?: boolean; readonly held?: string } = {},
 ): readonly Entry[] =>
-  PLACES.map(({ field, table, open, path, style }) => ({
+  PLACES.map(({ field, table, open, path, select = ITEM, style }) => ({
     key: `Style.${key}`,
     field,
     screen: 'panel',
     document: itemDocument(`{ type: table, data: { key: rows },${table} columns: [{ label: a }] }`),
-    select: ITEM,
+    select,
     open: more && !open.some((step) => step.startsWith(MORE)) ? [...open, MORE] : open,
     input,
     at: { path, keys: [...style, key] },

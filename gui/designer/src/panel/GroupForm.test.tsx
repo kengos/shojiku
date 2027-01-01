@@ -285,9 +285,8 @@ describe('GroupForm — what a removal moves', () => {
   });
 });
 
-// A group's format: the table bands' controls at the group's own `style`, over
-// the TABLE (not the header band — the engine resolves a group that way), with
-// the band's fill shown as what sits beneath an unset group fill.
+// A group's format, for what the cases of `tableColumnStyles.test.tsx` leave: the fill
+// shown as what sits beneath an unset group fill, the named styles, and a hostile node.
 describe('GroupForm — the group’s format', () => {
   function styled(
     table: Record<string, unknown>,
@@ -311,28 +310,6 @@ describe('GroupForm — the group’s format', () => {
     return controller;
   }
 
-  it('authors bold at the GROUP’s own style', () => {
-    const controller = styled(TABLE_NODE, TABLE_NODE.headerGroups[1]);
-    // The positive control for the withheld case below.
-    expect(screen.getByRole('heading', { name: 'Group format' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Bold' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'setScalar',
-      path: GROUP_PATH,
-      keys: ['style', 'fontWeight'],
-      value: 'bold',
-    });
-  });
-
-  it('shows what the TABLE gives it, not what the header band does', () => {
-    styled(
-      { ...TABLE_NODE, style: { fontStyle: 'italic' }, header: { style: { fontWeight: 'bold' } } },
-      TABLE_NODE.headerGroups[1],
-    );
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Italic' }).checked).toBe(true);
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Bold' }).checked).toBe(false);
-  });
-
   it('reports the engine’s header fill beneath an unset group fill', () => {
     styled(TABLE_NODE, TABLE_NODE.headerGroups[1]);
     expect(screen.getByText('#ededed')).toBeTruthy();
@@ -355,11 +332,6 @@ describe('GroupForm — the group’s format', () => {
     expect(screen.queryByText('#ededed')).toBeNull();
   });
 
-  it('offers vertical alignment on a group — the engine honours it there', () => {
-    styled(TABLE_NODE, TABLE_NODE.headerGroups[1]);
-    expect(screen.getByRole('group', { name: 'Vertical alignment' })).toBeTruthy();
-  });
-
   it('edits the group’s named styles behind its disclosure', () => {
     const controller = styled(TABLE_NODE, { label: 'Quantity', span: 3, styleNames: ['banner'] });
     fireEvent.click(screen.getByRole('button', { name: 'Named styles (1)' }));
@@ -371,7 +343,7 @@ describe('GroupForm — the group’s format', () => {
     });
   });
 
-  it('renders a hostile group node as unset controls rather than throwing', () => {
+  it('renders a hostile group node as unset rows rather than throwing', () => {
     for (const group of ['group', 7, ['x'], null]) {
       const { unmount } = render(
         <I18nProvider locale="en">
@@ -386,16 +358,16 @@ describe('GroupForm — the group’s format', () => {
           />
         </I18nProvider>,
       );
-      expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Bold' }).checked).toBe(false);
+      expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Weight' }).value).toBe('');
       expect(screen.getByRole('button', { name: 'Named styles' })).toBeTruthy();
       unmount();
     }
   });
 
-  it('is withheld against an engine that does not paint a group’s own style', () => {
+  it('is withheld against an engine that takes no style of a table', () => {
     styled(TABLE_NODE, TABLE_NODE.headerGroups[1], ['table.headerGroups']);
     expect(screen.queryByRole('heading', { name: 'Group format' })).toBeNull();
-    expect(screen.queryByRole('checkbox', { name: 'Bold' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Weight' })).toBeNull();
     // The rest of the form is still there.
     expect(screen.getByRole('button', { name: 'Remove this group' })).toBeTruthy();
   });

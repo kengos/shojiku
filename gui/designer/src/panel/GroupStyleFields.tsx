@@ -1,69 +1,48 @@
-// A header group's 「書式」 part, below its label and span on `GroupForm`: the
-// same format controls a column has (`TableBandFields`) at the
-// group's own `style.*`, then its named styles behind the 「名前付きスタイル」 disclosure.
+// A header group's 「書式」 part, below its label and span on `GroupForm`: the rows of the
+// group's own style, then its named styles behind the 「名前付きスタイル」 disclosure.
 //
-// The cascade is the engine's (`engine/layout/src/engine/table/span.rs`): a
-// group resolves over the TABLE's inherited style — not the header band's — and
-// its fill and border are its OWN, painted over the group row's band. That
-// band is NOT the header band: it resolves from an empty style, so beneath an
-// unset group fill the page always carries the engine's `#ededed`, whatever
-// `header.style.backgroundColor` says — which is what the fill control shows.
+// The layers under a group are the engine's (`engine/layout/src/engine/table/span.rs`),
+// as the key catalog lists them: the TABLE's inherited style, not the header row's. Its
+// fill and border are its OWN, painted over the group row's band, which is the engine's
+// gray whatever `header.style.backgroundColor` says.
 //
-// Gated on `table.headerGroups.style.fill`, the capability under which an engine
-// paints a group's own style. Vertical alignment is honoured on a group.
+// An engine paints them only from `table.headerGroups.style.fill` on, which the catalog
+// asks of those keys alone. Where no key has a row there is no part at all.
 
-import type { Op } from '@shojiku/designer-core';
-import type { EditorController } from '../editor/useEditor';
 import { useI18n } from '../i18n/context';
-import { cascadeFor } from '../toolbar/cascade';
 import { SECTION_TITLE } from '../ui/chrome';
 import { AdvancedStyles, namesAt } from './AdvancedStyles';
-import { hasCapability } from './itemPanelProps';
-import { applyPanelOp } from './model';
-import { styleTarget } from './schema/styleTarget';
-import { headerValignOffered, TableBandFields } from './TableBandFields';
+import type { FallbackFocus } from './schema/rowFocus';
+import { takesStyle } from './schema/styleRowList';
+import { type StyleRowsProps, styleRows } from './schema/styleRows';
+import { TablePartFields } from './TablePartFields';
 
-/** The capability under which an engine paints a group's own style. */
-export const GROUP_STYLE_CAPABILITY = 'table.headerGroups.style.fill';
-
-/** A group's own style sits at `style.*` under the group entry. */
-const GROUP_STYLE_KEYS = ['style'] as const;
-
-export interface GroupStyleContext {
-  readonly controller: EditorController;
-  /** The group's structural path (`…headerGroups[n]`). */
-  readonly path: string;
-  readonly fontFamilies: readonly string[];
-  readonly capabilities?: readonly string[];
-  readonly floor?: Readonly<Record<string, unknown>>;
-}
-
-export function GroupStyleFields({ context }: { readonly context: GroupStyleContext }) {
+/** `context.path` is the group's own (`…headerGroups[n]`). */
+export function GroupStyleFields({
+  context,
+  fallbackFocus,
+}: {
+  readonly context: StyleRowsProps;
+  /** What takes the focus when the last row goes, and this part with it. */
+  readonly fallbackFocus: FallbackFocus;
+}) {
   const { t } = useI18n();
   const { controller, path, capabilities } = context;
-  if (!hasCapability(capabilities, GROUP_STYLE_CAPABILITY)) {
+  const { fields, surface } = styleRows(t, context, {});
+  if (fields.length === 0) {
     return null;
   }
-  const group = controller.read(path);
-  const ctx = cascadeFor(controller.read, styleTarget(controller.read, path), context);
   return (
     <section className="mt-4">
       <h3 className={SECTION_TITLE}>{t('panel.headerGroup.format')}</h3>
-      <TableBandFields
-        ctx={ctx}
-        path={path}
-        keys={GROUP_STYLE_KEYS}
-        host={{
-          fontFamilies: context.fontFamilies,
-          verticalAlign: headerValignOffered(capabilities),
-        }}
-        onOp={(op: Op | null) => applyPanelOp(controller, op)}
-      />
-      <AdvancedStyles
-        controller={controller}
-        path={path}
-        lists={[{ keys: ['styleNames'], names: namesAt(group, ['styleNames']) }]}
-      />
+      <TablePartFields context={context} fallbackFocus={fallbackFocus} />
+      {takesStyle(surface, capabilities) ? (
+        <AdvancedStyles
+          controller={controller}
+          path={path}
+          lists={[{ keys: ['styleNames'], names: namesAt(controller.read(path), ['styleNames']) }]}
+        />
+      ) : null}
     </section>
   );
 }

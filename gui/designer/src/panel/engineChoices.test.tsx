@@ -18,7 +18,6 @@ import { AlignRow } from './AlignRow';
 import { AlignSegment } from './AlignSegment';
 import { BandForm } from './BandForm';
 import { BorderPen } from './BorderPen';
-import { VAlignSegment } from './bandFieldParts';
 import { FitField } from './FitField';
 import { FormatForm } from './FormatForm';
 import { GridGapFields, gridFillOrderOp } from './GridGapFields';
@@ -153,16 +152,10 @@ const CONTROLS: readonly (readonly [
     ['Align left', 'Align center', 'Align right'],
   ],
   [
-    'a table band alignment',
+    'the alignment in the column sheet',
     () => <AlignSegment value="" onChange={none} />,
     segments('Text alignment'),
     ['Left', 'Center', 'Right'],
-  ],
-  [
-    'a table band vertical alignment',
-    () => <VAlignSegment value="" onChange={none} />,
-    segments('Vertical alignment'),
-    ['Top', 'Middle', 'Bottom'],
   ],
   [
     'the alignment suggested to other tools',
@@ -442,14 +435,8 @@ describe('the icon beside a choice', () => {
         3,
       ],
       [
-        'a table band alignment',
+        'the alignment in the column sheet',
         () => <AlignSegment value="" onChange={none} />,
-        () => icons('radio'),
-        3,
-      ],
-      [
-        'a table band vertical alignment',
-        () => <VAlignSegment value="" onChange={none} />,
         () => icons('radio'),
         3,
       ],

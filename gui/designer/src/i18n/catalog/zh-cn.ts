@@ -744,7 +744,7 @@ export const zhCn: LanguageCatalog = {
     'panel.tableSection.bodyBand.title': '正文行格式',
     'panel.tableSection.bodyBand.help':
       '作用于数据行的格式。镶边行在「{section}」中开关。镶边行和符合「{conditions}」规则的行可以有不同的外观。',
-    'panel.tableSection.verticalAlignHelp': '对竖排文字的单元格不起作用。',
+    'panel.tableSection.verticalAlignHelp': '对竖排文字不起作用。',
     'panel.tableSection.band.fill': '背景 {value}',
     'panel.tableSection.band.color': '文字 {value}',
     'panel.tableSection.band.unset': '未设置',
@@ -861,7 +861,6 @@ export const zhCn: LanguageCatalog = {
     'panel.rowConditions.whenOn': '当 {field} 为“是”时',
     'panel.rowConditions.field': '检查的字段',
     'panel.rowConditions.value': '当值为',
-    'panel.field.bold': '粗体',
     'panel.tableStyle.title': '表格样式',
     'panel.tableStyle.preview': '表格条纹预览',
     'panel.tableStyle.zebra': '镶边行',
@@ -890,8 +889,7 @@ export const zhCn: LanguageCatalog = {
       '在一行的单元格中自由排列元素，所有行都会以相同布局重复，各元素显示其所在行的值。',
     'panel.column.placeholderHintQr':
       '值为空的行会印出扫描后得到此文字的二维码。此文字本身不会印出。',
-    'panel.column.styleHintDrawn':
-      '二维码和图片绘制在单元格中央。{background}作用于单元格；{textAlign}和{verticalAlign}作用于本列的标题标签。',
+    'panel.column.styleHintDrawn': '二维码和图片绘制在单元格中央。',
     'panel.column.kindConfirm.title': '将列“{label}”切换为{kind}？',
     'panel.column.kindConfirm.titleUnnamed': '将此列切换为{kind}？',
     'panel.column.kindConfirm.body': '单元格中的所有元素（{kinds}）都将被删除。',
@@ -915,8 +913,6 @@ export const zhCn: LanguageCatalog = {
     'panel.qr.ec.high': 'H：高（约 30%）',
     'panel.column.kindConfirm.kindCount': '{kind} {n} 个',
     'panel.column.kindConfirm.otherKind': '其他',
-    'panel.column.styleHintDrawnNoValign':
-      '二维码和图片绘制在单元格中央。{background}作用于单元格；{textAlign}作用于本列的标题标签。',
     'panel.column.placeholderQr': '空行的二维码内容',
     'panel.column.kindTag': '类型：{kind}',
     'panel.column.kindFor': '列“{label}”的类型',
@@ -924,7 +920,8 @@ export const zhCn: LanguageCatalog = {
     'panel.column.styleHint':
       '应用于此列的正文单元格。其文字对齐也会优先于标题行，作用于此列自己的标题文字。',
     'panel.column.styleHintCell':
-      '应用于此列单元格中放置的内容。{textAlign}也作用于本列的标题标签；{verticalAlign}仅作用于标题标签。',
+      '应用于此列单元格中放置的内容。{textAlign}也作用于本列的标题标签。',
+    'panel.column.labelOnly': '仅作用于本列的标题标签。',
     'panel.rowConditions.remove': '删除此规则',
     'panel.rowConditions.moveUp': '规则上移',
     'panel.rowConditions.moveDown': '规则下移',
@@ -933,7 +930,6 @@ export const zhCn: LanguageCatalog = {
     'panel.rowConditions.overCap':
       '未生效：只使用此列表中最下方的 {max} 条规则。请将其下移，或删除一条规则。',
     'panel.rowConditions.atCap': '规则最多 {max} 条。如需添加，请先删除。',
-    'panel.field.italic': '斜体',
     'panel.field.verticalAlign': '垂直对齐',
     'style.value.verticalAlign.top': '顶端',
     'style.value.verticalAlign.middle': '垂直居中',

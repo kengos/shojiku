@@ -321,9 +321,7 @@ describe('the rows', () => {
       // No other row says it: of them only the opacity has such a `?`.
       expect(helpOfRows(root)).toEqual(['About Vertical alignment', 'About Opacity']);
       press('About Vertical alignment', root);
-      expect(
-        screen.getByText('It has no effect in cells whose text runs vertically.'),
-      ).not.toBeNull();
+      expect(screen.getByText('It has no effect on text that runs vertically.')).not.toBeNull();
       fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
     }
     expect(

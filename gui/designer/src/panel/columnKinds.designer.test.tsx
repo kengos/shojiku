@@ -257,9 +257,9 @@ describe('the fields each kind earns', () => {
 });
 
 describe('the column style on a QR code or image column', () => {
-  it('keeps only what reaches the page, and says where alignment goes', () => {
+  it('has only what reaches the page, and says where the picture is drawn', () => {
     const controller = form(7);
-    expect(screen.queryByRole('checkbox', { name: 'Bold' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Weight' })).toBeNull();
     expect(screen.getByText('Background')).toBeTruthy();
     expect(screen.getByText(/drawn centred in the cell/)).toBeTruthy();
     // The authored size stays in the file: nothing wrote to it.
@@ -267,7 +267,7 @@ describe('the column style on a QR code or image column', () => {
     expect(controller.applyAll).not.toHaveBeenCalled();
   });
 
-  it('an unrelated edit leaves the hidden type keys in the file', () => {
+  it('an unrelated edit leaves the type keys without effect in the file', () => {
     const editor = Editor.create(`sections:
   body:
     type: flow
@@ -304,16 +304,9 @@ describe('the column style on a QR code or image column', () => {
     expect(editor.text()).toContain('style: { fontSize: 14 }');
   });
 
-  it('leaves vertical alignment out of the hint where the engine offers none', () => {
-    form(7, { capabilities: ['table.column.type'] });
-    const hint = screen.getByText(/drawn centred in the cell/);
-    expect(hint.textContent).toContain('Text alignment applies to this column’s header label');
-    expect(hint.textContent).not.toContain('Vertical alignment');
-  });
-
-  it('a text column keeps the type controls', () => {
+  it('a text column has the type rows', () => {
     form(0);
-    expect(screen.getByRole('checkbox', { name: 'Bold' })).toBeTruthy();
+    expect(screen.getByRole('combobox', { name: 'Weight' })).toBeTruthy();
     expect(screen.queryByText(/drawn centred in the cell/)).toBeNull();
   });
 });

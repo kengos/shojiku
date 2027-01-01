@@ -1,5 +1,5 @@
 // A value the document holds outside the range of its key, in the editors made for
-// one item type and the type fields: one ▲▼ click brings it back, from the end it
+// one item type: one ▲▼ click brings it back, from the end it
 // is past, the button that cannot is disabled, and leaving the field as it is
 // changes nothing.
 
@@ -12,11 +12,11 @@ import { PropertyPanel } from './PropertyPanel';
 
 afterEach(cleanup);
 
-function Panel({ text, path }: { readonly text: string; readonly path: string }) {
+function Panel({ text }: { readonly text: string }) {
   const editor = useEditor(text);
   return (
     <I18nProvider locale="en">
-      <PropertyPanel controller={editor} path={path} />
+      <PropertyPanel controller={editor} path={ITEM} />
       <pre data-testid="doc">{editor.text}</pre>
     </I18nProvider>
   );
@@ -38,10 +38,8 @@ type Name = 'Increase' | 'Decrease';
  * each end what the click towards the range writes. */
 const FIELDS: readonly {
   readonly field: string;
-  /** The tab or the section; the form of a column has neither. */
-  readonly open?: string;
-  /** What is selected; the item without it. */
-  readonly select?: string;
+  /** The tab or the section. */
+  readonly open: string;
   readonly item: (value: string) => string;
   readonly key: string;
   readonly low: readonly [value: string, back: string];
@@ -101,26 +99,15 @@ const FIELDS: readonly {
     low: ['-5', '1'],
     high: ['2000000', '999999'],
   },
-  {
-    field: 'Font size',
-    select: `${ITEM}.columns[0]`,
-    key: 'fontSize',
-    item: (value) =>
-      `{ type: table, data: { key: rows }, columns: [{ label: a, style: { fontSize: ${value} } }] }`,
-    low: ['-5', '1'],
-    high: ['20000', '999'],
-  },
 ];
 
 const written = () => screen.getByTestId('doc').textContent;
 const button = (name: Name, field: string) =>
   screen.getByRole<HTMLButtonElement>('button', { name: `${name} ${field}` });
 
-function open(item: string, way?: string, path = ITEM) {
-  render(<Panel text={itemDocument(item)} path={path} />);
-  if (way !== undefined) {
-    fireEvent.click(screen.getByRole(way === 'Rows and cells' ? 'button' : 'tab', { name: way }));
-  }
+function open(item: string, way: string) {
+  render(<Panel text={itemDocument(item)} />);
+  fireEvent.click(screen.getByRole(way === 'Rows and cells' ? 'button' : 'tab', { name: way }));
   for (const toggle of document.querySelectorAll('h3 button[aria-expanded="false"]')) {
     fireEvent.click(toggle);
   }
@@ -129,12 +116,12 @@ function open(item: string, way?: string, path = ITEM) {
 describe('a value outside its range', () => {
   it.each(FIELDS)(
     'comes back with one click in $field',
-    ({ field, open: way, select, item, key, ...at }) => {
+    ({ field, open: way, item, key, ...at }) => {
       for (const [[value, back], towards, away] of [
         [at.low, 'Increase', 'Decrease'],
         [at.high, 'Decrease', 'Increase'],
       ] as const) {
-        open(item(value), way, select);
+        open(item(value), way);
         expect(button(away, field).disabled, `${away} from ${value}`).toBe(true);
         fireEvent.click(button(towards, field));
         expect(written(), `${towards} from ${value}`).toMatch(new RegExp(`\\b${key}: ${back}\\b`));

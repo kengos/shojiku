@@ -394,16 +394,16 @@ describe('a control whose key goes from unset to set and back', () => {
       'defaults:\n  style: { fontWeight: bold }\n',
     );
     render(<Panel text={text} path={`${FIRST}.columns[0]`} />);
-    const bold = screen.getByRole('checkbox', { name: 'Bold' });
-    expect(described(bold)).toBe('From document defaults');
-    bold.focus();
-    fireEvent.click(bold);
+    const weight = screen.getByLabelText('Weight');
+    expect(described(weight)).toBe('From document defaults');
+    weight.focus();
+    fireEvent.change(weight, { target: { value: 'normal' } });
     expect(file()).toContain('fontWeight: normal');
-    expect(described(bold)).toBeNull();
-    holds(bold);
-    fireEvent.click(bold);
+    expect(described(weight)).toBeNull();
+    holds(weight);
+    fireEvent.change(weight, { target: { value: '' } });
     expect(file()).not.toContain('fontWeight: normal');
-    holds(bold);
+    holds(weight);
   });
 });
 
