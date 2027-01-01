@@ -171,6 +171,12 @@ gui\:mutants: ## @mizchi/mutator over the gui/ changes since the merge base with
 GUI_MUTANTS_IMAGE := node:26-bookworm
 GUI_MUTANTS_PACKAGES := designer-core designer designer-app
 
+# mutator holds the coverage of a package's tests in memory. For the Designer
+# that exceeds Node's default limit of about 4 GB when a change touches files
+# most tests load, and the run ends without testing a mutant. The limit is for
+# each Node process, and sets nothing aside.
+GUI_MUTANTS_HEAP_MIB := 8192
+
 _gui-mutants:
 	@echo "== diff =="
 	@rm -rf .make-logs/gui-mutants
@@ -200,6 +206,7 @@ _gui-mutants:
 		$$gitmounts \
 		-v "$(PNPM_VOLUME):/pnpm-store" \
 		-e COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+		-e NODE_OPTIONS=--max-old-space-size=$(GUI_MUTANTS_HEAP_MIB) \
 		$(GUI_MUTANTS_IMAGE) sh -euc 'npm install -g pnpm@$(PNPM_VERSION) >/dev/null 2>&1; \
 		pnpm config set store-dir /pnpm-store; \
 		pnpm install --frozen-lockfile; \
