@@ -497,6 +497,8 @@ describe('TableStyleSection — the stripe colour and the bands’ named styles'
       ...TABLE,
       row: { alternateStyle: { backgroundColor: '#f6f8fa' } },
     });
+    // The label takes the room the colour leaves.
+    expect(screen.getByText('Band color').className).toContain('flex-1');
     fireEvent.click(screen.getByRole('button', { name: 'Band color' }));
     fireEvent.click(screen.getByRole('menuitem', { name: swatchLabel('#b91c1c') }));
     expect(controller.apply).toHaveBeenCalledWith({

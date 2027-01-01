@@ -150,6 +150,12 @@ function takes(place: Place, keys: readonly string[]) {
 }
 
 describe.each(PLACES)('the style of %s', (place) => {
+  it('is under a heading that says what it is the style of', () => {
+    open(place);
+    const name = place === 'group' ? 'Group format' : 'Column style';
+    expect(within(panel()).getByRole('heading', { name })).not.toBeNull();
+  });
+
   it('has a row for a key the engine added, a pick writes it and × removes it', () => {
     const keys = surfaceKeys(SURFACE(place));
     addCatalogKey(['Style'], 'textGlow', {
