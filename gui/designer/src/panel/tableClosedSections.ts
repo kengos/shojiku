@@ -16,7 +16,7 @@ import {
   type SummaryI18n,
 } from './tableContentSummaries';
 import { bandNamesPart, styleParts } from './tableDecorationSummaries';
-import { minHeightRow, TABLE_KEY_ROWS } from './tableKeyRows';
+import { minHeightRow, TABLE_KEY_ROWS, takesTableStyle } from './tableKeyRows';
 import { readTableSettings } from './tableSettingsModel';
 import { bandStyleNames, gridWidthOf, readTableStyle } from './tableStyleModel';
 
@@ -97,7 +97,7 @@ export function closedStyle(table: ClosedTable, fill: KeyRowList, stripes: Style
 /** The look of the table without its banded rows. */
 function closedLook(table: ClosedTable, fill: KeyRowList): string {
   const { i18n, read, path, capabilities } = table;
-  if (!hasCapability(capabilities, 'table.style')) {
+  if (!takesTableStyle(capabilities)) {
     return closedSummary(i18n, [fill], [], '');
   }
   const raw = read(path);

@@ -29,14 +29,14 @@ import { TableStyleBody } from './TableStyleSection';
 import { closedStyle } from './tableClosedSections';
 import { controlHelp, helpText } from './tableContentSummaries';
 import { styleNamesSummary } from './tableDecorationSummaries';
-import { stripeRows, tableFillRow } from './tableKeyRows';
+import { stripeRows, tableFillRow, takesTableStyle } from './tableKeyRows';
 
 export function TableDecorationSections(props: ItemPanelProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const { controller, path, view, capabilities } = props;
   const root = useRef<HTMLDivElement>(null);
-  const styled = hasCapability(capabilities, 'table.style');
+  const styled = takesTableStyle(capabilities);
   const fill = tableFillRow(t, props);
   const stripes = stripeRows(t, props);
   const { rows, sections, rest } = styleTab(i18n, props);

@@ -9,7 +9,7 @@ import { COMPOSITES } from './schema/composites';
 import { type FieldValues, isSet, partValues } from './schema/fieldEdit';
 import { sectionKeys } from './schema/keyPlaces';
 import type { KeyRowChoice, KeyRowList } from './schema/keyRowList';
-import { type StyleRows, type StyleRowsProps, styleRows } from './schema/styleRows';
+import { type StyleRows, type StyleRowsProps, styleRows, takesStyle } from './schema/styleRows';
 import type { Translate } from './styleLabels';
 import { readTableSettings } from './tableSettingsModel';
 import { readTableStyle } from './tableStyleModel';
@@ -36,6 +36,10 @@ export const TABLE_KEY_ROWS = {
   }),
 };
 
+/** Whether the engine takes a style of a table, and with it those of its rows. */
+export const takesTableStyle = (capabilities: readonly string[] | undefined): boolean =>
+  takesStyle({ kind: 'itemStyle', type: 'table' }, capabilities);
+
 /** The fill of the table itself: its row is not with those of the border, which the
  * catalog's sections put it with, but with the look of the table, the place to shade
  * its rows. */
@@ -46,9 +50,7 @@ export const TABLE_FILL = 'backgroundColor';
  * which are there on an engine that takes a style of a table. */
 export function tableFillRow(t: Translate, props: StyleRowsProps): KeyRowList {
   const { fields, values, context } = styleRows(t, props, {});
-  const note = hasCapability(props.capabilities, 'table.style')
-    ? t('panel.tableStyle.fillIgnored')
-    : undefined;
+  const note = takesTableStyle(props.capabilities) ? t('panel.tableStyle.fillIgnored') : undefined;
   return {
     fields: fields.filter(({ key }) => key === TABLE_FILL),
     values,
@@ -64,8 +66,7 @@ export function stripeRows(t: Translate, props: StyleRowsProps): StyleRows {
   const rows = styleRows(t, props, { part: 'alternateRow' });
   const { zebra } = readTableStyle(props.controller.read(props.path));
   const switched =
-    hasCapability(props.capabilities, 'table.style') &&
-    (zebra !== '' || !isSet(rows.values, TABLE_FILL));
+    takesTableStyle(props.capabilities) && (zebra !== '' || !isSet(rows.values, TABLE_FILL));
   return switched ? { ...rows, fields: rows.fields.filter(({ key }) => key !== TABLE_FILL) } : rows;
 }
 

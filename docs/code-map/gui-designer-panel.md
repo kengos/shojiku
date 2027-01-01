@@ -1838,7 +1838,8 @@ columns, over a pure read model and a pure op module:
   of these. `minHeightRow` is the one answer to whether the `row.minHeight` row
   of fixed rows stands (rows fixed, and `table.row.height`), and what it is.
   `tableFillRow` is the row of the table's own fill (`TABLE_FILL`), with a sentence of its
-  own where the table styles are there (`table.style`). `stripeRows` is those of the banded
+  own where the table styles are there (`takesTableStyle(capabilities)`: `takesStyle` of a
+  table, which whoever offers something of the table's look asks). `stripeRows` is those of the banded
   rows' style, without the fill while the switch and the swatch show it.
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
