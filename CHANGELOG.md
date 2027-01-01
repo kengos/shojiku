@@ -1015,6 +1015,25 @@ platform binaries.
   `style.fontStyle`, the weight or the style has no row. The rows for vertical text
   and line breaks and the picture of the border also need `table.style`, as the others
   do.
+- **The header row, the body rows, the banded rows and each rule of the conditional
+  formatting in the Designer have one row per setting too,** with the same names, × and
+  ▲▼. The line height, the letter spacing, the settings for vertical text and line breaks,
+  the border, the corner radius and the opacity are new there, and so are the underline
+  and the text overflow of the header row. The banded rows had their color alone; their
+  other settings are in "More settings for banded rows" under it. Bold, italic and the
+  two alignments are lists; what is picked there is written, also where the rows have that
+  value anyway, and × removes it. A font or a size that is not set is shown in gray, and
+  the line that says which style or document default a value comes from opens it. A font
+  size that is no length, 0, negative or over 1000 pt is no longer written to the file, and
+  ▲▼ keep every decimal. A setting the engine adds gets a row. One in the file that has no
+  effect there, such as an underline on a body row, used to be invisible; it now shows its
+  value, and × removes it. The closed sections name every setting that is set, and
+  "Table style" those of the banded rows. In the list of rules each setting has a chip with
+  its value, where some were counted as "Other ×2". With an engine that
+  does not list `style.fontWeight`, `style.fontStyle` or `style.backgroundColor`, the
+  weight, the style or the background has no row. With one that does not list
+  `table.style`, what the file sets for these rows now has its value and ×, and a rule no
+  longer offers the presets, the settings and the named styles.
 - **The rows and the border picture of the Style tab in the Designer ask for
   `style.shapes.unified` on a rectangle, an ellipse, a checkbox and the circle around a
   text.** An engine without it takes no `style` there: a setting in the file shows its

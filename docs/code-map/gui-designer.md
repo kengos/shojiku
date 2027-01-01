@@ -760,7 +760,8 @@ services/props; nothing in the component reads the singleton.
   field, compared by `src/entryTable/<area>.test.ts` and written again by
   `make gui:entry-table` (never by hand). A row is an `Entry` of `entry.ts`, in
   the `<area>Entries.ts` of its area: a document, what is selected in it and the
-  field's English name, no production function. `screens.tsx` opens the five
+  field's English name, no production function.
+  `tableRowPlaces.ts` makes one for each of a table's rows from a key and a field's name. `screens.tsx` opens the five
   screens the fields are on over a real editor, and is the one place that fixes
   what the Designer gives them (every box laid out at 9pt, no canvas grid, the
   data item a number); `drive.ts` types and clicks, and throws where a row's

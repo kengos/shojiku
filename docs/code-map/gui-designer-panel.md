@@ -1186,13 +1186,15 @@ presence is not a text binding.
   hostile `box.type` withholds only the layout controls) and the container
   `LayoutSection` pointed at the frame path; a column cell gets neither (the
   table sizes it).
-- `panel/FrameStyleFields.tsx` — the style of a frame: a row for each key
-  `styleRows` answers, the usual ones first (`usualFirst`), then `ItemBorder`, and
-  the others in `SchemaDisclosure`. The `?` of the opacity row says that it fades
-  the frame's own fill and border (`opacityHelpAt`). After the × of a last
-  usual row the focus goes to the first control under it, and to the first row
-  where there is none. A source below a row opens the document settings
-  (`onNavigateDefaults`, handed down from `PropertyPanel`).
+- `panel/FrameStyleFields.tsx` — the style of a frame: `StylePlaceRows` over its
+  `styleRows`, with `ItemBorder` as the picture.
+- `panel/StylePlaceRows.tsx` — the rows of a style in a form without sections (a frame,
+  and each of a table's rows): the usual ones first (`usualFirst`), then the picture where
+  the place has one, and the others in `SchemaDisclosure`. A row says in its `?` what its
+  key does there (`styleWords.withPlaceHelp`). After the × of a last usual row the focus
+  goes to the first control under it, to the first row where there is none, and to
+  `fallbackFocus` where the rows went away too. A source below a row opens the document
+  settings (`onNavigateDefaults`, handed down from `PropertyPanel`).
 - `panel/styleSurfaces.ts` (pure) — which text-and-box control a type is
   offered. Whether a type takes a style key is the engine's key catalog's
   answer (`surfaceFields` for the types drawn as rows, else `itemTakesStyle`), read by
@@ -1286,7 +1288,8 @@ presence is not a text binding.
   named as its row names it ("Color red" for a `red` that has no effect, not "Text
   red"). Words of no row: "Border on", where the picture of the border is, and for the
   one outline of a line or a form mark a named style's value and the source of a value
-  by side. Where the picture shows a value it has no words for (`borderWidth: abc`, a color
+  by side. `wholeStyleParts` is the words for a style that is in one section as a whole
+  (a table's rows). Where the picture shows a value it has no words for (`borderWidth: abc`, a color
   without a width), the section has none, not "Not set".
 - `panel/ItemSectionList.tsx` — `ItemSection`, one section as data, and a list of
   them drawn as `PanelSection`s,
@@ -1350,7 +1353,8 @@ presence is not a text binding.
   value cannot be shown (`unshownKey`), that sentence, or the general one where two
   rows say different ones; else the words of `parts`, then each set row
   (`setRows`) that no part with words names, as the row says it
-  (`valueWords.settingWord`). So a value with a row is never left out.
+  (`valueWords.settingWord`). So a value with a row is never left out. `saidParts` is the same
+  part by part, for the chips of a rule.
 - `panel/summaryPart.ts` (pure) — `SummaryPart`, the words of ONE key made from that
   key's own value (`ownPart`), or words without a `key` for what no row says.
 - `panel/BandForm.tsx` — the form a band opens: the rows of the key catalog
@@ -1751,26 +1755,27 @@ properties」 shape), not the flat tabs every other type gets:
   `pageMode` is `null`), 「Blanks」, 「Header groups」 (`table.headerGroups`).
 - `panel/TableDecorationSections.tsx` — the decoration tab, in the engine's
   layer order: 「Table style」 (open at first; `table.style`, or an ineffective
-  fill to show), then the sections of the table's own style from `styleTab`, as
+  fill or a setting of the banded rows to show), then the sections of the table's own style from `styleTab`, as
   `table.*` ids: 「文字（表全体）」/"Text (whole table)" and the
   typesetting (what every cell inherits), 「Border」 (the `BorderEditor` with
   `isTable` and without the corners, whose own `?` and table note serve the section, so
   its heading has none), and an overflow or an opacity only while the document sets one, which
   does nothing there. A section no key of which has an effect has no `?`. Then
-  「Header row format」/「Body row format」 (`TableBandSections.tsx`, `table.style`), 「Conditional
+  「Header row format」/「Body row format」 (`TableBandSections.tsx`, each where it has a row: always
+  with `table.style`, else while the document has a style there), 「Conditional
   formatting」 (`TableConditionsSection` in `RowConditions.tsx`, which owns its
   own `PanelSection` and gate, `table.row.conditionalStyles`), 「Named styles」, and
   `SchemaDisclosure` for a key of the style in no section. The rows are
-  `tableStyleRows.test.tsx`'s.
+  `tableStyleRows.test.tsx`'s, and those of the header row, the body rows, the banded rows
+  and a rule `tableRowStyles.test.tsx`'s.
   The flat tab's 「Style」 heading is not rendered for a table. The body band's
-  `?` composes the 「Table style」 title key into its sentence (`{section}`)
-  rather than retyping it.
+  `?` composes the titles of 「Table style」 and 「Conditional formatting」 into its
+  sentences (`{section}`, `{conditions}`) rather than retyping them.
 - `panel/tableContentSummaries.ts` / `panel/tableDecorationSummaries.ts` /
   `panel/tableBorderSummary.ts` (`borderParts`, what the picture of the border says) (pure) —
   the closed-section summaries, over the SAME read models the bodies render from,
   with ONE deliberate extra wire read (`borderWidthRaw`, below): lengths as `lengthText` (bare number → pt, else
-  verbatim), parts joined by `panel.tableSection.sep`; bands report AUTHORED
-  values (plus the band's named styles by name); the border names grid (one
+  verbatim), parts joined by `panel.tableSection.sep`; `bandNamesPart` names the named styles of the header row or the body rows; the border names grid (one
   number, default 0.5pt when unset) vs outer frame by the RAW wire FORM
   (`borderWidthRaw` — a per-side map is a frame even with four equal sides, which
   the parsed side map cannot tell; a hostile shape gets no words), then the line's type and
@@ -1785,9 +1790,11 @@ properties」 shape), not the flat tabs every other type gets:
   help and label cannot drift. The Border section is the one without a `?` of its
   own (the border editor carries one).
 - `panel/tableClosedSections.ts` (pure) — what a table's sections with rows say
-  while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle`, each
-  `closedSummary` over `keyRowList`, `minHeightRow` and `tableFillRow`, with the parts of the
-  first two modules above. A switch that is off, and a key the engine or the place of the table
+  while closed: `closedRows`, `closedPages`, `closedEmpty`, `closedStyle` and
+  `closedBand` (the header row or the body rows, with its named styles where
+  `takesStyle`), each
+  `closedSummary` over `keyRowList`, `minHeightRow`, `tableFillRow`, `stripeRows` or `styleRows`,
+  with the parts of the first two modules above or `wholeStyleParts`. A switch that is off, and a key the engine or the place of the table
   does not take, has no words there, so it is named as its row is.
 
 The table's ROW and PAGE settings are sections of the content tab, under the
@@ -1831,7 +1838,8 @@ columns, over a pure read model and a pure op module:
   of these. `minHeightRow` is the one answer to whether the `row.minHeight` row
   of fixed rows stands (rows fixed, and `table.row.height`), and what it is.
   `tableFillRow` is the row of the table's own fill (`TABLE_FILL`), with a sentence of its
-  own where the table styles are there (`table.style`).
+  own where the table styles are there (`table.style`). `stripeRows` is those of the banded
+  rows' style, without the fill while the switch and the swatch show it.
 - `panel/TableRowHeights.tsx` — the auto⇄fixed `ui/Segmented` and the height
   fields, behind `table.row.height` — deliberately coarse: the key names the
   FIXED heights, but `row.minHeight` and `header.height` shipped in the same
@@ -1870,7 +1878,7 @@ conditional rules the next section owns).
   properties — alignment, fill, colour, weight, family, size, italic, vertical
   alignment — out of whatever sits at `<owner>.style`, the table's own `style` too;
   a bare numeric size reads as its numeral; a non-map band or style degrades to
-  unset) and `readTableStyle` → `{header, row, zebra,
+  unset) and `readTableStyle` → `{header, zebra,
   hiddenHeader}` (`hiddenHeader` reads `=== true`, so a document putting
   `"true"`/`1`/`{}` there cannot light the control up). Colours
   are reported VERBATIM — the render site decides what may become CSS.
@@ -1891,19 +1899,23 @@ conditional rules the next section owns).
   plain-object index — a preset id is a string from a click handler, and a
   `Record` lookup would answer `constructor` with an inherited function.
 - `panel/TableStyleSection.tsx` — the 「Table style」 body over a
-  `TableStyleContext {path, controller, capabilities, floor, fontFamilies}` of
-  its OWN rather than `ItemPanelProps`: `TableStyleBody`
+  `TableStyleContext` (`StyleRowsProps`: what the rows of a style are made from)
+  rather than `ItemPanelProps`: `TableStyleBody`
   (miniature, gallery, the zebra switch with — only while banded — the stripe
-  colour swatch at `row.alternateStyle.backgroundColor`, the row of the header's
+  colour swatch at `row.alternateStyle.backgroundColor`, `StripeFields`, the row of the header's
   `visuallyHidden`).
+  `panel/StripeFields.tsx` is the disclosure of the banded rows' other keys
+  (`stripeRows`), which an engine without `table.style` has alone in the section.
   `panel/TableBandBody.tsx` is the two band sections' body over the same
-  context (`band: 'header'` — the hidden-header note + the header band's fields,
-  vertical alignment behind `table.header.style.verticalAlign` — or `'row'`,
-  vertical alignment behind `table.style.verticalAlign`), each followed by its `AdvancedStyles` (the body band's
-  with the even rows' `alternateStyleNames` list beside its own). It assumes
+  context (`band: 'header'`, with the hidden-header note, or `'row'`): `TablePartFields`,
+  then `AdvancedStyles` where the engine takes a style there (`takesStyle`; the body band's
+  with the even rows' `alternateStyleNames` list beside its own).
+  `panel/TablePartFields.tsx` is the rows of one style of a table that is no item:
+  `StylePlaceRows` over `styleRows` of a path and a `part`, its edits written at the
+  place's `base` (`partEdit`). The header row, the body rows and a rule draw it. These bodies assume
   nothing about the panel's ~255px column: appearance editing is expected to
   move into a modal sheet, and a test mounts the bodies standalone so that move
-  stays a change of render site. The caller gates them on `table.style`.
+  stays a change of render site. The caller gates `TableStyleBody` on `table.style`.
   `gridWidthOf` (the preset-owned grid
   width, `custom` for a per-side map) lives in `tableStyleModel.ts`, where the
   summary reads it too.
@@ -1937,18 +1949,12 @@ conditional rules the next section owns).
 - `panel/bandInk.ts` (pure) — what the MINIATURE draws of a band: `bandFill(ctx)`
   (an unset header row is the engine's `#ededed`) and `bandInk(ctx)` (effective,
   not authored).
-- `panel/TableBandFields.tsx` — the controls one styled band carries, in Google's
+- `panel/TableBandFields.tsx` — the controls of a column's style and of a header group's, in Google's
   format-toolbar order: family + size (`panel/BandTypeFields.tsx`), bold, italic,
-  text colour, background, horizontal alignment, vertical alignment — rendered
-  for the header band, the body band, one column's cells (`ColumnForm`), one
-  row-condition rule and one header group: the
-  same `Style` properties, only the caller's key path differs (`{ctx, path,
-  keys}`). The HOST decides what the set includes through one `BandFieldsHost
+  text colour, background, horizontal alignment, vertical alignment
+  (`{ctx, path, keys}`). The HOST decides what the set includes through one `BandFieldsHost
   {fontFamilies, verticalAlign, typography}` bundle: vertical alignment only where it
-  reaches the page (header band, a column and a group behind
-  `TABLE_VALIGN_CAPABILITY`; the body band and a rule
-  behind `TABLE_BODY_VALIGN_CAPABILITY` = `table.style.verticalAlign`;
-  `headerValignOffered` / `bodyValignOffered`). A cell's vertical alignment falls back through the row band to the
+  reaches the page (`TABLE_VALIGN_CAPABILITY`, `headerValignOffered`). A cell's vertical alignment falls back through the row band to the
   table by the catalog's list, so a column over a `top` band shows `top` and
   re-picking `middle` authors it. The
   shared parts — `AlignSegment`, `VAlignSegment` (unset = `middle`, via
@@ -1962,11 +1968,8 @@ conditional rules the next section owns).
   value the DOCUMENT made (named style / ancestor / `defaults.style`) gets a
   line that names its source and describes the control (`aria-describedby`, not
   part of the name — a name is re-read on every visit). A value the ENGINE
-  starts at gets no line: the control shows it, the header band's `#ededed`
-  included, whose swatch has the colour in words beside it
-  (`ruleInputs.tsx`'s `SwatchRow` over `ColorValue`). FIVE hosts render it: the header band, the body band, a column's
-  cells (`ColumnForm`), one row-condition rule (`RuleControls`) and one header group
-  (`GroupStyleFields`). The column sheet's
+  starts at gets no line: the control shows it. Two hosts render it: a column's
+  cells (`ColumnForm`) and one header group (`GroupStyleFields`). The column sheet's
   per-column row (`TableColumnCells`) takes `AlignSegment` alone from
   `bandFieldParts`.
 - `panel/AdvancedStyles.tsx` — the 「名前付きスタイル」 disclosure under a band /
@@ -1982,8 +1985,8 @@ conditional rules the next section owns).
   (`TableConditionsSection`, its own `PanelSection` + gate) in Google Sheets'
   conditional-format sidebar shape: `RowConditionsSection` shows either the rule
   LIST or ONE rule's view in its place. Its inputs: path, controller, floor,
-  the raw entries, the row-scope `options`, and one `host {fontFamilies, params,
-  dataKey}` bundle. Add appends a rule as ONE op and opens it; remove is on the
+  the raw entries, the row-scope `options`, and one `host {fontFamilies, capabilities,
+  onNavigateDefaults, params, dataKey}` bundle. Add appends a rule as ONE op and opens it; remove is on the
   list row. The section never evaluates a predicate — how many rows a rule hits
   is the canvas preview's answer. Parts:
   - `useOpenRule.ts` — the open rule, local UI state held as a WIRE index and
@@ -2012,9 +2015,9 @@ conditional rules the next section owns).
     the view's heading: when … is …, is yes, is no — a boolean `equals: true`
     reads as yes), ↑/↓ (disabled at the ends), the remove button and the applied-style chips
     (`ruleStyleChips.tsx`: colours as swatch dots, LABELLED as what the rule
-    ADDS, and saying outright when it adds nothing — decided from the WIRE
-    (`styleKeyCount` + `styleNameCount`), never from whether a chip was produced;
-    `fontWeight: normal` and the unmodelled properties earn chips of their own).
+    ADDS, and saying outright when it adds nothing — one chip for each row of the rule's
+    style with a value, in the words of a closed section (`saidParts`), and one for its named
+    styles where the engine takes a style there; `fontWeight: normal` reads "Not bold").
     Pressing the row opens the view.
   - `RuleControls.tsx` — one rule's VIEW: back button, the sentence, the
     row-scope `FieldPicker`, the value control, the format presets
@@ -2023,11 +2026,11 @@ conditional rules the next section owns).
     hover bubbles and accessible names; a preset authors its declared keys over
     a FIXED owned set (`backgroundColor`/`color`/`fontWeight`) and removes the
     owned keys it does not declare, in ONE `applyAll`; the active tile is
-    `matchRulePreset` over the wire; `Map` lookup), the SHARED `TableBandFields`
-    at the entry's `style.*` over `cascadeFor`, the body rows' background
-    included (vertical alignment only behind
-    `TABLE_BODY_VALIGN_CAPABILITY`, via `host.verticalAlign`), the
-    rule's `styleNames` in `AdvancedStyles`, and 「完了」. Every edit applies at
+    `matchRulePreset` over the wire; `Map` lookup), `TablePartFields`
+    at the entry's path, over the body rows' and the table's values, the
+    rule's `styleNames` in `AdvancedStyles`, and 「完了」. The presets and the named
+    styles are there where the engine takes a style of a rule (`takesStyle`), and the
+    last × gives the focus to the back button where no row is left. Every edit applies at
     once, so back and 「完了」 both only return to the list. It takes the entry
     PATH, not its index.
   - `ValueControl.tsx` (+ `ValueChips.tsx`) — the value control the picked field
@@ -2041,8 +2044,8 @@ conditional rules the next section owns).
     sample data's values as chips (`ruleValues.ts` `sampleValues`: bounded rows
     and chips, own-property walk via `pickerModel`'s `step`, strings and numbers
     only, a value too long to show whole SKIPPED rather than truncated).
-  - `ruleInputs.tsx` — `SwatchRow`, the labelled colour row the band and rule
-    editors compose (`ColorValue`: the swatch and its colour in words).
+  - `ruleInputs.tsx` — `SwatchRow`, the labelled colour row of a column, a header group and
+    the banded rows (`ColorValue`: the swatch and its colour in words).
 - `panel/rowConditionsModel.ts` (pure, READ) — `readRawEntries`/
   `readRowConditions`/`valueFormFor`/`openedRule` (the open rule, `null` once
   an undo took it away); a hostile entry still yields a row
@@ -2576,12 +2579,14 @@ the page, the template, its `document` and its `defaults` (live).
   own that can hold no other key, so only the keys of that shape go in there.
 - `schema/styleRows.ts` — `styleRows(t, props, { part, special })` → what the rows
   of one place's style are drawn from (each key also needs the capability the catalog gives
-  the `style` of the item or of the circle, `placeNeeds`): `surface`, `cascade`, `fields`
+  the `style` of the item, of the circle or, for a table's rows, of the table,
+  `placeNeeds`; `takesStyle(surface, capabilities)` is that question alone, which whoever
+  offers something beside the rows asks): `surface`, `base` (the keys an edit is written under), `cascade`, `fields`
   (`styleFields`), `values` and the `context` of `SchemaFields`. `part: 'mark'` is
-  the circle around a text. The direction that decides which keys act is
+  the circle around a text, and `header`, `row` and `alternateRow` are a table's. The direction that decides which keys act is
   `verticalIn`'s, and of a char_grid `charGridVertical`'s; `context.wording` then names
   the alignment of its vertical lines. The host lays the rows out and applies the edits:
-  `styleTab`, `tableFillRow`, `FrameStyleFields` and `TextMarkRows`.
+  `styleTab`, `tableFillRow`, `stripeRows`, `TablePartFields`, `FrameStyleFields` and `TextMarkRows`.
 - `schema/keyPlaces.ts` (pure) — where the panel shows each key of an item, of a
   part of one, such as its `box`, of a band, of the body, of the page, of the template,
   its document info or its defaults: `ownEditorKeys(shape)`, the keys an editor made for them edits,
@@ -2763,11 +2768,13 @@ the page, the template, its `document` and its `defaults` (live).
   `panel/boxRows.test.tsx` that of a container and the form of the three frames,
   `panel/paperRows.test.tsx` that of manuscript paper,
   `panel/tableStyleRows.test.tsx` that of a table,
+  `panel/tableRowStyles.test.tsx` those of its header row, body rows, banded rows and a rule,
   `panel/closedSections.test.tsx` what a closed section says of each value in it,
   `panel/closedAgainstRows.test.tsx` that it names each value as its row does
   (every key, a list of values, more of them by the kind of the key, and four engines on
   the pure functions, a few on the panel; what the field of a value holds is in the
-  closed text; a word a section has of its own is listed in the file), and
+  closed text; a word a section has of its own is listed in the file; the styles of a
+  table's rows and the chips of a rule are in it), and
   `panel/TextMarkRows.test.tsx` the circle around a text.
   `fieldOffer.test.ts`, `keyPlaces.test.ts`, `keyWords.test.ts` and
   `valueWords.test.ts` (pure); `widgets.test.ts` (pure): each kind of text is shown as
