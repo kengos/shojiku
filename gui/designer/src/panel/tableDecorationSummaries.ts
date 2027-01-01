@@ -1,7 +1,7 @@
 // The one-line summaries the table's DECORATION-tab sections show while closed.
 // The content-tab twin is `tableContentSummaries.ts`, which also owns the shared
 // helpers. Pure over the read models the sections render from
-// (`readTableStyle` + `matchPreset`, the band views, the rule list, `styleNames`).
+// (`readTableStyle` + `matchPreset`, the rule list, `styleNames`).
 // The border's is in `tableBorderSummary.ts`.
 //
 // Colours and style names are document strings, interpolated verbatim.
@@ -12,18 +12,6 @@ import { ownPart, type SummaryPart } from './summaryPart';
 import { lengthText, type SummaryI18n } from './tableContentSummaries';
 import type { BandView, TableStyleView } from './tableStyleModel';
 import { matchPreset } from './tableStylePresets';
-
-/** An alignment's label, or — for a spelling the closed label map lacks, which a
- * document can carry — the spelling itself rather than the catalog KEY
- * `translate` returns for a miss. Shared with the rule chips. */
-export function alignLabel(t: SummaryI18n['t'], value: string): string {
-  return styleOptionLabel(t, 'textAlign', value);
-}
-
-/** `alignLabel`'s vertical twin. */
-export function valignLabel(t: SummaryI18n['t'], value: string): string {
-  return styleOptionLabel(t, 'verticalAlign', value);
-}
 
 export function styleParts(
   { t }: SummaryI18n,
@@ -68,7 +56,7 @@ export function bandTextParts(
     { key: 'fontWeight', words: styleOptionLabel(t, 'fontWeight', band.fontWeight) },
     ownPart('color', band.color, (value) => t('panel.tableSection.band.color', { value })),
     { key: 'textAlign', words: wording(t, 'textAlign', band.textAlign) },
-    { key: 'verticalAlign', words: valignLabel(t, band.verticalAlign) },
+    { key: 'verticalAlign', words: styleOptionLabel(t, 'verticalAlign', band.verticalAlign) },
   ];
 }
 

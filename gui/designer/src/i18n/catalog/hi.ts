@@ -793,7 +793,6 @@ export const hi: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': 'नामित शैली ×{count}',
     'panel.rowConditions.notBold': 'गाढ़ा नहीं',
     'panel.rowConditions.notItalic': 'इटैलिक नहीं',
-    'panel.rowConditions.addsOther': 'अन्य ×{count}',
     'border.fromStyle': 'बॉर्डर स्टाइल "{name}" से',
     'border.tableNote':
       'तालिका पर, सभी किनारों के लिए एक चौड़ाई सेलों के बीच की ग्रिड होती है; हर किनारे के लिए अलग सेटिंग बाहरी फ़्रेम बनाती है।',

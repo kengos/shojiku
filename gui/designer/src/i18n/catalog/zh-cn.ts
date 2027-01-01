@@ -965,7 +965,6 @@ export const zhCn: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': '具名样式 ×{count}',
     'panel.rowConditions.notBold': '不加粗',
     'panel.rowConditions.notItalic': '不用斜体',
-    'panel.rowConditions.addsOther': '其他 ×{count}',
     'border.fromStyle': '边框来自样式“{name}”',
     'border.tableNote':
       '在表格上，为所有边指定一个宽度即为单元格之间的网格线；按边分别指定则绘制为外框。',

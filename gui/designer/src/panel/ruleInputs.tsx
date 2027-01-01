@@ -1,6 +1,6 @@
-// The labeled colour swatch row the band and rule editors compose: the label on
-// the left, the swatch and its colour in words on the right. (The value control a
-// picked field earns is `ValueControl`.)
+// The labeled colour swatch row of a column, a header group and the banded rows: the
+// label on the left, the swatch and its colour in words on the right. (The value control
+// a picked field earns is `ValueControl`.)
 
 import { FIELD_LABEL } from '../ui/chrome';
 import { ColorValue } from './PanelColorRow';

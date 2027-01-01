@@ -1046,7 +1046,6 @@ export const en: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': 'Named style ×{count}',
     'panel.rowConditions.notBold': 'Not bold',
     'panel.rowConditions.notItalic': 'Not italic',
-    'panel.rowConditions.addsOther': 'Other ×{count}',
     'border.fromStyle': 'Border from style "{name}"',
     'border.tableNote':
       'On a table, one width for all sides is the grid between the cells; a per-side setting draws an outer frame instead.',

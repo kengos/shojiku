@@ -63,14 +63,13 @@ describe('readBand', () => {
 });
 
 describe('readTableStyle', () => {
-  it('reads the header band, the body band and the zebra overlay independently', () => {
+  it('reads the header band and the zebra overlay independently', () => {
     const view = readTableStyle({
       type: 'table',
       header: { style: { fontWeight: 'bold' } },
       row: { style: { color: '#111111' }, alternateStyle: { backgroundColor: '#f6f8fa' } },
     });
     expect(view.header).toEqual({ ...EMPTY, fontWeight: 'bold' });
-    expect(view.row).toEqual({ ...EMPTY, color: '#111111' });
     expect(view.zebra).toBe('#f6f8fa');
   });
 
@@ -101,7 +100,6 @@ describe('readTableStyle', () => {
     for (const node of [undefined, null, 'table', 7, ['table']]) {
       const view = readTableStyle(node);
       expect(view.header).toEqual(EMPTY);
-      expect(view.row).toEqual(EMPTY);
       expect(view.zebra).toBe('');
     }
   });

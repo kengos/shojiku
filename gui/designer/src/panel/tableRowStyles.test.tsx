@@ -85,8 +85,8 @@ function Harness({ text, ...props }: PanelProps & { readonly text: string }) {
   );
 }
 
-const PLACES = ['header', 'row', 'stripe'] as const;
-type Place = (typeof PLACES)[number] | 'rule';
+const PLACES = ['header', 'row', 'stripe', 'rule'] as const;
+type Place = (typeof PLACES)[number];
 const SECTION: Readonly<Record<Place, string>> = {
   header: 'table.headerBand',
   row: 'table.bodyBand',
@@ -255,7 +255,7 @@ function takes(place: Place, keys: readonly string[]) {
 describe('the rows', () => {
   it('are the common keys at once, and the others under the headings of their sections', () => {
     draw({ rule: '' });
-    for (const place of ['header', 'row'] as const) {
+    for (const place of ['header', 'row', 'rule'] as const) {
       const root = goTo(place, false);
       expect(labels(root)).toEqual(USUAL);
       press('More settings', root);
@@ -309,8 +309,8 @@ describe('the rows', () => {
   );
 
   it('say that a vertical alignment passes over vertical text, where a cell can have that', () => {
-    draw({});
-    for (const place of ['row', 'stripe'] as const) {
+    draw({ rule: '' });
+    for (const place of ['row', 'stripe', 'rule'] as const) {
       press('About Vertical alignment', goTo(place));
       expect(
         screen.getByText('It has no effect in cells whose text runs vertically.'),
@@ -348,9 +348,35 @@ describe('what a row shows while its key is not set', () => {
   });
 
   it('is no border of the table, which its rows do not take', () => {
-    const root = open('row', { table: 'borderWidth: 2, opacity: 0.5' });
-    expect(field(root, 'Border width').placeholder).toBe('0');
-    expect(field(root, 'Opacity').placeholder).toBe('100');
+    draw({ table: 'borderWidth: 2, opacity: 0.5', rule: '' });
+    for (const place of ['row', 'rule'] as const) {
+      const root = goTo(place);
+      expect(field(root, 'Border width').placeholder).toBe('0');
+      expect(field(root, 'Opacity').placeholder).toBe('100');
+    }
+  });
+
+  it('is for a rule what the body rows have, and not what the banded ones have', () => {
+    const row = 'opacity: 0.5, borderWidth: { bottom: 1 }';
+    const root = open('rule', { row, stripe: 'fontSize: 20, opacity: 0.25', rule: '' });
+    expect(field(root, 'Opacity').placeholder).toBe('50');
+    expect(rowOf(root, 'Opacity').textContent).toContain("From the body rows' settings");
+    expect(field(root, 'Border width').placeholder).toBe('');
+    expect(rowOf(root, 'Border width').textContent).toMatch(
+      /side.*From the body rows|body rows.*side/i,
+    );
+    expect(field(root, 'Font size').placeholder).toBe('10');
+    type(root, 'Border width', '0');
+    expect(doc()).toBe(
+      source({ row, stripe: 'fontSize: 20, opacity: 0.25', rule: 'borderWidth: 0' }),
+    );
+  });
+
+  it('is opened from a rule too', () => {
+    const onNavigateDefaults = vi.fn();
+    const root = open('rule', '', { onNavigateDefaults });
+    press(/^From document defaults/, rowOf(root, 'Line height'));
+    expect(onNavigateDefaults).toHaveBeenLastCalledWith('defaults');
   });
 });
 
@@ -367,13 +393,17 @@ describe('a border by side', () => {
 });
 
 describe('an engine without some of the keys', () => {
-  const ALL_BUT = ['table.style', 'style.verticalAlign', 'table.header.style.verticalAlign'];
+  const ALL_BUT = [
+    ...['table.style', 'table.row.conditionalStyles'],
+    ...['style.verticalAlign', 'table.header.style.verticalAlign'],
+  ];
 
   it('has no vertical alignment of a body row, and the one in the file with its value', () => {
-    draw({ row: 'verticalAlign: top', stripe: 'verticalAlign: top' }, { capabilities: ALL_BUT });
+    const top = 'verticalAlign: top';
+    draw({ row: top, stripe: top, rule: top }, { capabilities: ALL_BUT });
     expect(summary('table.bodyBand')).toBe('Top');
     expect(labels(goTo('header', false))).toContain('Vertical alignment');
-    for (const place of ['row', 'stripe'] as const) {
+    for (const place of ['row', 'stripe', 'rule'] as const) {
       const root = goTo(place);
       const row = rowOf(root, 'Vertical alignment');
       expect(row.textContent).toContain(NO_EFFECT);
@@ -381,7 +411,7 @@ describe('an engine without some of the keys', () => {
       press('Clear Vertical alignment', root);
       expect(labels(root)).not.toContain('Vertical alignment');
     }
-    expect(doc()).toBe(source({}));
+    expect(doc()).toBe(source({ rule: '' }));
   });
 
   const OLD = { capabilities: [] };
@@ -428,5 +458,37 @@ describe('an engine without some of the keys', () => {
     draw({ header: 'fontSize: 9', headerNames: 'loud' }, OLD);
     expect(summary('table.headerBand')).toBe('9pt');
     expect(within(goTo('header')).queryByRole('button', { name: /^Named styles/ })).toBeNull();
+  });
+
+  it('offers nothing in a rule that writes a style it does not take', () => {
+    draw({ rule: 'fontWeight: bold' }, { capabilities: ['table.row.conditionalStyles'] });
+    const root = goTo('rule');
+    expect(labels(root)).toEqual(['Weight']);
+    expect(
+      within(root).queryByRole('button', { name: 'Red background, dark red text' }),
+    ).toBeNull();
+    expect(within(root).queryByRole('button', { name: /^Named styles/ })).toBeNull();
+    press('Clear Weight', root);
+    expect(doc()).toBe(source({ rule: '' }));
+    expect(labels(root)).toEqual([]);
+    expect(document.activeElement).toBe(within(root).getByRole('button', { name: '‹ All rules' }));
+  });
+
+  it('names no style of a rule in the list that the rule does not show', () => {
+    const named = source({ rule: 'fontSize: 9' }).replace('late }', 'late }, styleNames: [ loud ]');
+    const { unmount } = render(<Harness text={named} />);
+    const list = () => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Style' }));
+      // What is open stays open on the next panel.
+      if (toggle('table.conditions').getAttribute('aria-expanded') === 'false') {
+        fireEvent.click(toggle('table.conditions'));
+      }
+      return section('table.conditions').querySelector('li')?.textContent;
+    };
+    expect(list()).toContain('9ptNamed style ×1');
+    unmount();
+    render(<Harness text={named} capabilities={['table.row.conditionalStyles']} />);
+    expect(list()).toContain('9pt');
+    expect(list()).not.toContain('Named style');
   });
 });

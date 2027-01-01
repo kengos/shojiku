@@ -40,7 +40,8 @@ export function settingWord(
 ): string {
   const words = valueWords(t, context, field, value);
   const label = fieldLabel(t, context.shape, field.key);
-  if (words === '') {
+  // Spaces alone are no word to read.
+  if (words.trim() === '') {
     return label;
   }
   return field.spec.kind === 'enum' && typeof value === 'string' ? words : labelled(label, words);

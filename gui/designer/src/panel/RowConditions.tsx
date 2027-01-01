@@ -18,7 +18,6 @@
 
 import type { Op } from '@shojiku/designer-core';
 import { useI18n } from '../i18n/context';
-import { cascadeFor } from '../toolbar/cascade';
 import { hasCapability, type ItemPanelProps } from './itemPanelProps';
 import { applyPanelOp } from './model';
 import { PanelSection } from './PanelSection';
@@ -28,8 +27,7 @@ import { RuleList } from './RuleList';
 import { addRuleOp, repointRuleOps, rulePath, setRuleEqualsOp } from './rowConditionOps';
 import { openedRule, readRawEntries, readRowConditions } from './rowConditionsModel';
 import { sampleValues } from './ruleValues';
-import { styleTarget } from './schema/styleTarget';
-import { bodyValignOffered } from './TableBandFields';
+import { type StyleRowsProps, styleRows } from './schema/styleRows';
 import { conditionsSummary } from './tableDecorationSummaries';
 import { useOpenRule } from './useOpenRule';
 
@@ -56,8 +54,8 @@ export function TableConditionsSection(props: ItemPanelProps) {
           fontFamilies: props.fontFamilies,
           params: props.params,
           dataKey: view.dataKey,
-          verticalAlign: bodyValignOffered(props.capabilities),
           capabilities: props.capabilities,
+          onNavigateDefaults: props.onNavigateDefaults,
         }}
         entries={entries}
         options={
@@ -74,16 +72,12 @@ export interface RowConditionsSectionProps {
   readonly controller: ItemPanelProps['controller'];
   /** The engine-default floor for the rule style cascade. */
   readonly floor?: Readonly<Record<string, unknown>>;
-  /** What the rule view needs from the host: its font families, the sample
-   * params + the table's array key its value chips are read from, whether the
-   * engine honours a rule's vertical alignment (`TABLE_BODY_VALIGN_CAPABILITY`),
-   * and the engine's capability keys. */
-  readonly host: {
-    readonly fontFamilies: readonly string[];
+  /** What a rule needs from the host: what the rows of its style are made from
+   * beside the document, and the sample params + the table's array key its value
+   * chips are read from. */
+  readonly host: Pick<StyleRowsProps, 'fontFamilies' | 'capabilities' | 'onNavigateDefaults'> & {
     readonly params: string;
     readonly dataKey: string;
-    readonly verticalAlign: boolean;
-    readonly capabilities?: readonly string[];
   };
   /** The raw `row.conditionalStyles` entries, in wire order — the op builders
    * guard their indices against them, so they are handed back untouched. */
@@ -93,30 +87,29 @@ export interface RowConditionsSectionProps {
 }
 
 export function RowConditionsSection(props: RowConditionsSectionProps) {
+  const { t } = useI18n();
   const { path, controller, entries, options, floor, host } = props;
   const { open: openIndex, setOpen: setOpenIndex } = useOpenRule(controller, path, entries);
   const rules = readRowConditions(entries);
   const dispatch = (op: Op | null) => applyPanelOp(controller, op);
   const pickedFor = (key: string) => options.find((o) => o.key === key);
+  /** What the rows of the style of the rule at `index` are made from. */
+  const contextOf = (index: number): StyleRowsProps => {
+    const { fontFamilies, capabilities, onNavigateDefaults } = host;
+    const here = rulePath(path, index);
+    return { controller, path: here, floor, fontFamilies, capabilities, onNavigateDefaults };
+  };
   const opened = openedRule(rules, openIndex);
   if (opened !== null) {
     const { rule: open, index: at } = opened;
     const picked = pickedFor(open.key);
-    const here = rulePath(path, at);
     return (
       <RuleControls
-        controller={controller}
+        context={contextOf(at)}
         rule={open}
         entry={entries[at]}
         options={options}
         picked={picked}
-        ctx={cascadeFor(controller.read, styleTarget(controller.read, here), {
-          floor,
-          capabilities: host.capabilities,
-        })}
-        path={here}
-        fontFamilies={host.fontFamilies}
-        verticalAlign={host.verticalAlign}
         samples={
           host.dataKey === '' || open.key === ''
             ? []
@@ -143,7 +136,6 @@ export function RowConditionsSection(props: RowConditionsSectionProps) {
         onEqualsChange={(value, fieldType) =>
           dispatch(setRuleEqualsOp(path, entries, at, value, fieldType))
         }
-        onOp={dispatch}
         onClose={() => setOpenIndex(null)}
       />
     );
@@ -152,6 +144,7 @@ export function RowConditionsSection(props: RowConditionsSectionProps) {
     <RuleList
       path={path}
       list={{ entries, rules }}
+      rowsOf={(wire) => styleRows(t, contextOf(wire), {})}
       pickedFor={pickedFor}
       dispatch={dispatch}
       onOpen={setOpenIndex}

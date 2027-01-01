@@ -965,7 +965,6 @@ export const zhTw: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': '具名樣式 ×{count}',
     'panel.rowConditions.notBold': '不加粗',
     'panel.rowConditions.notItalic': '不用斜體',
-    'panel.rowConditions.addsOther': '其他 ×{count}',
     'border.fromStyle': '框線來自樣式「{name}」',
     'border.tableNote':
       '在表格上，為所有邊指定一個寬度即為儲存格之間的格線；依邊分別指定則繪製為外框。',

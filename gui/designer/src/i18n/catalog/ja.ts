@@ -1064,7 +1064,6 @@ export const ja: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': '名前付きスタイル {count} 件',
     'panel.rowConditions.notBold': '太字にしない',
     'panel.rowConditions.notItalic': '斜体にしない',
-    'panel.rowConditions.addsOther': 'その他 ×{count}',
     'border.fromStyle': '枠線はスタイル「{name}」由来',
     'border.tableNote':
       '表では、全辺に1つの太さを指定するとセルの間の罫線に、辺ごとに指定すると外枠になります。',

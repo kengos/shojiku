@@ -1,5 +1,5 @@
 // A header group's 「書式」 part, below its label and span on `GroupForm`: the
-// same format controls every table band carries (`TableBandFields`) at the
+// same format controls a column has (`TableBandFields`) at the
 // group's own `style.*`, then its named styles behind the 「名前付きスタイル」 disclosure.
 //
 // The cascade is the engine's (`engine/layout/src/engine/table/span.rs`): a

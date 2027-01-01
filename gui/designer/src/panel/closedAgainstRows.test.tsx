@@ -30,6 +30,7 @@ import { sizeLimitRows } from './boxKeyRows';
 import { boxTarget } from './boxTarget';
 import { closedSummary } from './closedSummary';
 import { PropertyPanel } from './PropertyPanel';
+import { StyleChips } from './ruleStyleChips';
 import { COMPOSITES } from './schema/composites';
 import { type KeyRowChoice, type KeyRowList, keyRowList } from './schema/keyRowList';
 import { SchemaFields } from './schema/SchemaFields';
@@ -601,38 +602,105 @@ describe('the style of the rows of a table', () => {
     ],
   ];
 
+  /** One value of one key, as its row is drawn, and what is said of it in words. */
+  interface Tried {
+    readonly key: string;
+    readonly value: unknown;
+    readonly capabilities: readonly string[] | undefined;
+    readonly rows: StyleRows;
+    readonly row: RowSays;
+    readonly said: string;
+    readonly held: string;
+  }
+  /** Every value of every key in one place on one engine, each with a row. */
+  function* tried(
+    engine: string,
+    rowsAt: (style: object, capabilities?: readonly string[]) => StyleRows,
+  ): Generator<Tried> {
+    for (const { field, choices } of keysOf({ kind: 'style' })) {
+      const { key } = field;
+      const capabilities = ENGINES[engine](field);
+      for (const value of [...valuesFor(field), ...choices]) {
+        const rows = rowsAt({ [key]: value }, capabilities);
+        const fields = rows.fields.filter((one) => one.key === key);
+        // The colour of the bands has none: the swatch shows it.
+        if (fields.length > 0) {
+          const row = drawnRow({ ...rows, fields });
+          const words = expected(row, field, value, STYLE_WORDS);
+          const bare = LABELLED.includes(key) && row.unshown === undefined;
+          const said = bare && !words.startsWith(row.label) ? `${row.label} ${words}` : words;
+          const held = heldBy({ ...rows, fields }, row);
+          yield { key, value, capabilities, rows, row, said, held };
+        }
+      }
+    }
+  }
+  const MOST = surfaceKeys({ kind: 'style' }).length * VALUES.length * 0.9;
+
   const CASES = PLACES.flatMap(([name, ...place]) =>
     Object.keys(ENGINES).map((engine) => [name, engine, place] as const),
   );
   it.each(CASES)(
     '(%s) on an engine with %s says each value as its row does',
-    (_name, engine, place) => {
-      const [nodeOf, rowsOf, closedOf] = place;
-      const wrong: unknown[] = [];
-      let tried = 0;
-      for (const { field, choices } of keysOf({ kind: 'style' })) {
-        const capabilities = ENGINES[engine](field);
-        for (const value of [...valuesFor(field), ...choices]) {
-          const node = nodeOf({ [field.key]: value });
-          const rows = rowsOf(node, capabilities);
-          const fields = rows.fields.filter(({ key }) => key === field.key);
-          // The colour of the bands, which the swatch shows.
-          if (fields.length === 0) {
-            continue;
-          }
-          tried += 1;
-          const row = drawnRow({ ...rows, fields });
-          const words = expected(row, field, value, STYLE_WORDS);
-          const bare = LABELLED.includes(field.key) && row.unshown === undefined;
-          const said = bare && !words.startsWith(row.label) ? `${row.label} ${words}` : words;
-          const summary = closedOf({ i18n, read: readOf(node), path: ITEM, capabilities }, rows);
-          if (summary !== said || !summary.includes(heldBy({ ...rows, fields }, row))) {
-            wrong.push({ key: field.key, value, capabilities, summary, said });
-          }
-        }
-      }
+    (_name, engine, [nodeOf, rowsOf, closedOf]) => {
+      const all = Array.from(
+        tried(engine, (style, capabilities) => rowsOf(nodeOf(style), capabilities)),
+        ({ rows, row, ...one }) => {
+          const read = readOf(nodeOf({ [one.key]: one.value }));
+          const table = { i18n, read, path: ITEM, capabilities: one.capabilities };
+          return { ...one, summary: closedOf(table, rows) };
+        },
+      );
+      const wrong = all.filter(
+        ({ summary, said, held }) => summary !== said || !summary.includes(held),
+      );
       expect(wrong).toEqual([]);
-      expect(tried).toBeGreaterThan(surfaceKeys({ kind: 'style' }).length * VALUES.length * 0.9);
+      expect(all.length).toBeGreaterThan(MOST);
+    },
+  );
+
+  // The list of rules has a chip for each value: one that cannot be shown is there by its
+  // label, and a colour as a dot after its label.
+  const CHIPS: ShortWords = {
+    fontWeight: { '"normal"': '太字にしない' },
+    fontStyle: { '"normal"': '斜体にしない' },
+  };
+  const RULE = `${ITEM}.row.conditionalStyles[0]`;
+  const ruleRows = (style: object, capabilities?: readonly string[]) => {
+    const read: ReadFn = (path) => (path === RULE ? { style } : undefined);
+    const controller = { read } as EditorController;
+    return styleRows(i18n.t, { ...props({}, capabilities), controller, path: RULE }, {});
+  };
+  function chipsOf(rows: StyleRows): readonly string[] {
+    const holder = document.createElement('div');
+    holder.innerHTML = renderToStaticMarkup(
+      <Japanese>
+        <StyleChips rows={rows} styleNameCount={0} />
+      </Japanese>,
+    );
+    return Array.from(holder.querySelectorAll('.rounded-full'), (one) => one.textContent as string);
+  }
+  it.each(Object.keys(ENGINES))(
+    '(rule) on an engine with %s has one chip for each value, as its row says it',
+    (engine) => {
+      const all = Array.from(tried(engine, ruleRows), ({ rows, row, said, ...one }) => {
+        const { key, value } = one;
+        const dot = ['color', 'backgroundColor'].includes(key) && typeof value === 'string';
+        const chip = CHIPS[key]?.[JSON.stringify(value)] ?? (dot ? row.label : said);
+        return {
+          ...one,
+          unshown: row.unshown !== undefined,
+          label: row.label,
+          chip,
+          chips: chipsOf(rows),
+        };
+      });
+      const wrong = all.filter(({ unshown, label, chip, chips }) =>
+        unshown ? !chips[0]?.startsWith(label) : chips[0] !== chip,
+      );
+      expect(wrong).toEqual([]);
+      expect(all.filter(({ chips }) => chips.length !== 1)).toEqual([]);
+      expect(all.length).toBeGreaterThan(MOST);
     },
   );
 });

@@ -54,7 +54,7 @@ function section(
   entries: readonly unknown[],
   controller = makeController(),
   floor?: Readonly<Record<string, unknown>>,
-  verticalAlign = false,
+  capabilities?: readonly string[],
 ) {
   // The document holds the rules the list was read from.
   const rules = new Map(entries.map((rule, at) => [rulePath(TABLE, at), rule]));
@@ -66,16 +66,25 @@ function section(
       entries={entries}
       options={OPTIONS}
       floor={floor}
-      host={{ fontFamilies: [], params: '', dataKey: 'rows', verticalAlign }}
+      host={{ fontFamilies: [], params: '', dataKey: 'rows', capabilities }}
     />,
   );
   return controller;
 }
 
+/** One of the lists of an open rule, and the option it is on. */
+const list = (name: string) => screen.getByRole<HTMLSelectElement>('combobox', { name });
+const chosen = (name: string) => list(name).selectedOptions[0].textContent;
+const pick = (name: string, value: string) => fireEvent.change(list(name), { target: { value } });
+
 /** Open the one rule the fixture carries. */
 function openRule(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
 }
+
+/** What the one rule of the list adds, chip by chip. */
+const chips = () =>
+  Array.from(document.querySelectorAll('li .rounded-full'), (chip) => chip.textContent);
 
 describe('RowConditionsSection', () => {
   it('shows a one-line explanation and the add button when there are no rules', () => {
@@ -111,8 +120,8 @@ describe('RowConditionsSection', () => {
     section([{ when: { key: 'kind' }, style: { backgroundColor: '#ffffff', color: '#000000' } }]);
     const dots = [...document.querySelectorAll('span.size-2\\.5')] as HTMLElement[];
     expect(dots.map((d) => d.style.boxShadow)).toEqual([
-      'rgba(0, 0, 0, 0.45) 0px 0px 0px 1px inset',
       'rgba(255, 255, 255, 0.55) 0px 0px 0px 1px inset',
+      'rgba(0, 0, 0, 0.45) 0px 0px 0px 1px inset',
     ]);
   });
 
@@ -135,8 +144,8 @@ describe('RowConditionsSection', () => {
     // gate, so the strings are asserted, not just the render.
     section([{ when: { key: 'kind', equals: 'heading' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is heading' }));
-    expect(screen.getByRole('group', { name: 'Text alignment' })).not.toBeNull();
-    expect(screen.getByRole('checkbox', { name: 'Bold' })).not.toBeNull();
+    expect(list('Text alignment')).not.toBeNull();
+    expect(list('Weight')).not.toBeNull();
   });
 
   // The strip and the opened card answer two different questions — what
@@ -154,16 +163,15 @@ describe('RowConditionsSection', () => {
   });
 
   it('names no source for the values the engine starts a rule at', () => {
-    // `TableBandFields` renders in several places; a rule card is the one that is
-    // not a table band. This fixture authors nothing above the rule.
+    // This fixture authors nothing above the rule.
     section([{ when: { key: 'kind', equals: 'heading' } }], makeController(), {
       textAlign: 'left',
       color: '#000000',
       fontWeight: 'normal',
     });
     openRule('When 行種別 is heading');
-    const box = screen.getByRole('checkbox', { name: 'Bold' });
-    expect(box.getAttribute('aria-describedby')).toBeNull();
+    expect(chosen('Weight')).toBe('Regular (not set)');
+    expect(list('Weight').getAttribute('aria-describedby')).toBeNull();
     expect(screen.queryByText(/^(From|Inherited)/)).toBeNull();
   });
 
@@ -177,56 +185,37 @@ describe('RowConditionsSection', () => {
     expect(screen.getByText('Named style ×1')).not.toBeNull();
   });
 
-  it('does not call a rule empty when it un-ticks Bold — the Designer authors that', () => {
-    // `toggleWire` writes `fontWeight: normal` when you un-tick Bold over a
-    // band that IS bold: a real edit, and the only reason such a rule exists.
-    // Read through a `=== 'bold'` boolean it was indistinguishable from an
-    // unset weight, so the strip called the rule empty one click after the
-    // user acted — the same contradiction restated backwards, in words.
-    section([{ when: { key: 'kind', equals: 'heading' }, style: { fontWeight: 'normal' } }]);
-    expect(screen.queryByText('Adds no formatting of its own')).toBeNull();
-    expect(screen.getByText('Not bold')).not.toBeNull();
+  it('says a weight and a style set back to normal as what they turn off', () => {
+    section([{ when: { key: 'kind' }, style: { fontWeight: 'normal', fontStyle: 'normal' } }]);
+    expect(chips()).toEqual(['Not italic', 'Not bold']);
   });
 
-  it('does not call a rule empty for the Style keys the rule editor does not render', () => {
-    // `Style` carries two dozen properties and the rule editor renders seven,
-    // so "adds nothing" cannot be decided from the chips. An externally-authored
-    // template carrying `opacity` is the ordinary case, not a hostile one.
-    section([
-      { when: { key: 'kind', equals: 'heading' }, style: { borderWidth: 1, opacity: 0.5 } },
+  it('has a chip for each key the rule sets, whether its value can be shown or not', () => {
+    const style = {
+      borderWidth: { bottom: 1 },
+      opacity: 0.5,
+      fontStyle: 'italic',
+      fontSize: 9,
+      fontFamily: 'noto-sans',
+      verticalAlign: 'top',
+      textAlign: 'justify',
+      letterSpacing: '1zz',
+      color: '#222222',
+      lineHeight: 2,
+      // A key a rule does not take: it is there all the same.
+      overflow: 'hidden',
+    };
+    section([{ when: { key: 'kind' }, style, styleNames: ['emphasis'] }]);
+    expect(chips()).toEqual([
+      ...['noto-sans', '9pt', 'Italic', 'Color', 'justify', 'Top', 'Line height 2'],
+      ...['Border width', 'Letter spacing 1zz', 'Opacity 50%', 'Cut off at the edge'],
+      'Named style ×1',
     ]);
-    expect(screen.queryByText('Adds no formatting of its own')).toBeNull();
-    expect(screen.getByText('Other ×2')).not.toBeNull();
   });
 
-  it('counts only the UNMODELLED remainder, so a rendered key is not double-reported', () => {
-    section([
-      {
-        when: { key: 'kind', equals: 'heading' },
-        style: { textAlign: 'center', opacity: 0.5 },
-      },
-    ]);
-    expect(screen.getByText('Center')).not.toBeNull();
-    expect(screen.getByText('Other ×1')).not.toBeNull();
-  });
-
-  it('shows italic, size and family as chips too — the rule editor edits them', () => {
-    section([
-      {
-        when: { key: 'kind' },
-        style: { fontStyle: 'italic', fontSize: 9, fontFamily: 'noto-sans', opacity: 0.5 },
-      },
-    ]);
-    for (const chip of ['Italic', '9pt', 'noto-sans', 'Other ×1']) {
-      expect(screen.getByText(chip)).toBeTruthy();
-    }
-  });
-
-  it('shows an un-ticked inherited italic as a chip of its own', () => {
-    section([{ when: { key: 'kind' }, style: { fontStyle: 'normal', fontSize: '1em' } }]);
-    expect(screen.getByText('Not italic')).toBeTruthy();
-    expect(screen.getByText('1em')).toBeTruthy();
-    expect(screen.queryByText(/Other/)).toBeNull();
+  it('takes a key with nothing after it for one that is not set', () => {
+    section([{ when: { key: 'kind' }, style: { fontSize: null } }]);
+    expect(screen.getByText('Adds no formatting of its own')).not.toBeNull();
   });
 
   it('labels the chips as what the rule ADDS, not as what the row renders', () => {
@@ -240,10 +229,10 @@ describe('RowConditionsSection', () => {
   it('shows an opened rule on its own, in place of the list', () => {
     section([{ when: { key: 'kind' }, style: { textAlign: 'center' } }, { when: { key: 'note' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    // No list row, no chip duplicating the alignment RADIO, no other rule.
+    // No list row, no chip beside the list of alignments, no other rule.
     expect(screen.queryAllByRole('button', { name: 'Remove this rule' })).toHaveLength(0);
-    expect(screen.getAllByText('Center')).toHaveLength(1);
-    expect(screen.getByRole('radio', { name: 'Center' })).toBeTruthy();
+    expect(chips()).toEqual([]);
+    expect(chosen('Text alignment')).toBe('Center');
     expect(screen.queryByRole('button', { name: /備考/ })).toBeNull();
     // The rule's sentence heads the view.
     expect(screen.getByText('When 行種別 is yes')).toBeTruthy();
@@ -264,7 +253,7 @@ describe('RowConditionsSection', () => {
         controller={makeController()}
         entries={[{ when: { key: 'code', equals: 'A' } }]}
         options={options}
-        host={{ fontFamilies: [], params: '', dataKey: 'rows', verticalAlign: false }}
+        host={{ fontFamilies: [], params: '', dataKey: 'rows' }}
       />,
     );
     expect(screen.getByRole('button', { name: 'When code is A' })).toBeTruthy();
@@ -282,7 +271,7 @@ describe('RowConditionsSection', () => {
         controller={controller}
         entries={[{ when: { key: 'kind', equals: 'v3' } }]}
         options={options}
-        host={{ fontFamilies: [], params: '', dataKey: 'rows', verticalAlign: false }}
+        host={{ fontFamilies: [], params: '', dataKey: 'rows' }}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is v3' }));
@@ -431,7 +420,7 @@ describe('RowConditionsSection', () => {
   it('commits an alignment pick as ONE op', () => {
     const controller = section([{ when: { key: 'kind', equals: 'heading' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is heading' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Center' }));
+    pick('Text alignment', 'center');
     expect(controller.apply).toHaveBeenCalledTimes(1);
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
@@ -441,10 +430,10 @@ describe('RowConditionsSection', () => {
     });
   });
 
-  it('commits bold ON as ONE op', () => {
+  it('commits a weight as ONE op', () => {
     const controller = section([{ when: { key: 'kind' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Bold' }));
+    pick('Weight', 'bold');
     expect(controller.apply).toHaveBeenCalledTimes(1);
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
@@ -454,10 +443,10 @@ describe('RowConditionsSection', () => {
     });
   });
 
-  it('commits bold OFF as ONE op that drops the emptied style map', () => {
+  it('removes a weight as ONE op that drops the emptied style map', () => {
     const controller = section([{ when: { key: 'kind' }, style: { fontWeight: 'bold' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Bold' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Weight' }));
     expect(controller.apply).toHaveBeenCalledTimes(1);
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'removeKey',
@@ -592,7 +581,7 @@ describe('RowConditionsSection', () => {
           controller={controller}
           entries={entries}
           options={OPTIONS}
-          host={{ fontFamilies: [], params: '', dataKey: 'rows', verticalAlign: false }}
+          host={{ fontFamilies: [], params: '', dataKey: 'rows' }}
         />
       </I18nProvider>
     );
@@ -661,25 +650,10 @@ describe('RowConditionsSection — style controls', () => {
     });
   });
 
-  // Picking LEFT with nothing below it does not author `textAlign: left` — the
-  // cascade already yields left, so the minimal wire is to drop the own key.
-  // (Behaviour CHANGE: the rule cards used to restate the default here, which is
-  // what the header/body/column editors were fixed not to do.)
-  it('reverts rather than restating the default when the pick is what the cascade gives', () => {
-    const controller = section([{ when: { key: 'kind' }, style: { textAlign: 'right' } }]);
-    fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Left' }));
-    expect(controller.apply).toHaveBeenCalledWith({
-      op: 'removeKey',
-      path: `${TABLE}.row.conditionalStyles[0]`,
-      keys: ['style', 'textAlign'],
-    });
-  });
-
   it('switches an alignment to the newly picked one', () => {
     const controller = section([{ when: { key: 'kind' }, style: { textAlign: 'right' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    fireEvent.click(screen.getByRole('radio', { name: 'Center' }));
+    pick('Text alignment', 'center');
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: `${TABLE}.row.conditionalStyles[0]`,
@@ -726,7 +700,7 @@ describe('RowConditionsSection — style controls', () => {
   it('authors a new control — italic — at the RULE entry’s own style', () => {
     const controller = section([{ when: { key: 'kind' } }]);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Italic' }));
+    pick('Style', 'italic');
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: `${TABLE}.row.conditionalStyles[0]`,
@@ -736,10 +710,11 @@ describe('RowConditionsSection — style controls', () => {
   });
 
   it('withholds vertical alignment where the engine does not honour a rule’s', () => {
-    section([{ when: { key: 'kind' } }]);
+    const capabilities = ['table.style', 'style.verticalAlign', 'style.fontStyle'];
+    section([{ when: { key: 'kind' } }], undefined, undefined, capabilities);
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
-    expect(screen.queryByRole('group', { name: 'Vertical alignment' })).toBeNull();
-    expect(screen.getByRole('checkbox', { name: 'Italic' })).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: 'Vertical alignment' })).toBeNull();
+    expect(list('Style')).toBeTruthy();
   });
 
   it('offers vertical alignment over the body band’s, authoring at the rule’s own style', () => {
@@ -752,34 +727,17 @@ describe('RowConditionsSection — style controls', () => {
           row: { style: { verticalAlign: 'bottom' }, conditionalStyles: entries },
         },
       }),
-      undefined,
-      true,
     );
     fireEvent.click(screen.getByRole('button', { name: 'When 行種別 is yes' }));
     // The rule sets none, so the band's `bottom` is what its rows render.
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Bottom' }).checked).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: 'Top' }));
+    expect(chosen('Vertical alignment')).toBe('Bottom (not set)');
+    pick('Vertical alignment', 'top');
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
       path: `${TABLE}.row.conditionalStyles[0]`,
       keys: ['style', 'verticalAlign'],
       value: 'top',
     });
-  });
-
-  it('shows a rule’s vertical alignment as a chip, not as an unnamed remainder', () => {
-    section([{ when: { key: 'kind' }, style: { verticalAlign: 'top', opacity: 0.5 } }]);
-    expect(screen.getByText('Top')).toBeTruthy();
-    expect(screen.getByText('Other ×1')).toBeTruthy();
-  });
-
-  it('shows an alignment spelling the label map lacks as itself, not as a catalog key', () => {
-    section([
-      { when: { key: 'kind' }, style: { textAlign: 'justify', verticalAlign: 'baseline' } },
-    ]);
-    expect(screen.getByText('justify')).toBeTruthy();
-    expect(screen.getByText('baseline')).toBeTruthy();
-    expect(screen.queryByText(/style\.value\./)).toBeNull();
   });
 
   it('commits a free-entry value on blur', () => {
@@ -831,11 +789,9 @@ describe('RowConditionsSection — style controls', () => {
   });
 });
 
-// A rule is one more LAYER over the body row, so its controls are the shared
-// band fields over `rule → row band → table` and it inherits the same
-// cascade-aware behaviour the header/body/column editors got. `alternateStyle`
-// is deliberately not in that stack: the zebra applies to every other row, and
-// the card shows one value.
+// A rule is one more LAYER over the body row: a key it does not set shows what the
+// matching rows come to. `alternateStyle` is deliberately not in that stack: the
+// zebra applies to every other row, and the rule shows one value.
 describe('RowConditionsSection — a rule sits on the body band', () => {
   const TABLE_NODE = {
     type: 'table',
@@ -859,22 +815,21 @@ describe('RowConditionsSection — a rule sits on the body band', () => {
   it('is the same rule the collapsed strip called empty — and both now say so', () => {
     // The smoking gun, in one place: collapsed, this rule adds nothing; opened,
     // the controls show Bold and Center, because that is what the ROWS render.
-    // Neither statement is wrong; before this they were merely unlabelled.
     withTable();
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Bold' }).checked).toBe(true);
+    expect(chosen('Weight')).toBe('Bold (not set)');
     fireEvent.click(screen.getByRole('button', { name: '‹ All rules' }));
     expect(screen.getByText('Adds no formatting of its own')).not.toBeNull();
   });
 
   it('shows what the matching rows render with, not only what the rule authors', () => {
     withTable();
-    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: 'Bold' }).checked).toBe(true);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Center' }).checked).toBe(true);
+    expect(chosen('Weight')).toBe('Bold (not set)');
+    expect(chosen('Text alignment')).toBe('Center (not set)');
   });
 
   it('authors the override that actually turns an inherited bold off', () => {
     const controller = withTable();
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Bold' }));
+    pick('Weight', 'normal');
     expect(controller.apply).toHaveBeenCalledTimes(1);
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'setScalar',
@@ -884,12 +839,12 @@ describe('RowConditionsSection — a rule sits on the body band', () => {
     });
   });
 
-  it('lets the rule’s own value beat the band’s, and reverts to it on re-pick', () => {
+  it('lets the rule’s own value beat the band’s, and goes back to it with ×', () => {
     const controller = withTable([
       { when: { key: 'kind', equals: 'heading' }, style: { textAlign: 'right' } },
     ]);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Right' }).checked).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: 'Center' }));
+    expect(chosen('Text alignment')).toBe('Right');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Text alignment' }));
     expect(controller.apply).toHaveBeenCalledWith({
       op: 'removeKey',
       path: `${TABLE}.row.conditionalStyles[0]`,
@@ -903,12 +858,8 @@ describe('RowConditionsSection — a rule sits on the body band', () => {
     withTable();
     const said = (control: HTMLElement) =>
       document.getElementById(control.getAttribute('aria-describedby') ?? '')?.textContent;
-    expect(said(screen.getByRole('checkbox', { name: 'Bold' }))).toBe(
-      "From the body rows' settings",
-    );
-    expect(said(screen.getByRole('group', { name: 'Text alignment' }))).toBe(
-      "From the table's settings",
-    );
+    expect(said(list('Weight'))).toBe("From the body rows' settings");
+    expect(said(list('Text alignment'))).toBe("From the table's settings");
     expect(screen.getAllByText(/^(From|Inherited)/)).toHaveLength(2);
   });
 });
@@ -960,7 +911,7 @@ describe('RowConditionsSection — formatting presets and sample values', () => 
         controller={controller}
         entries={[{ when: { key: 'note', equals: 'hold' } }]}
         options={OPTIONS}
-        host={{ fontFamilies: [], params, dataKey: 'rows', verticalAlign: false }}
+        host={{ fontFamilies: [], params, dataKey: 'rows' }}
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'When 備考 is hold' }));
@@ -989,7 +940,7 @@ describe('RowConditionsSection — formatting presets and sample values', () => 
           controller={makeController()}
           entries={entries}
           options={OPTIONS}
-          host={{ fontFamilies: [], params, dataKey, verticalAlign: false }}
+          host={{ fontFamilies: [], params, dataKey }}
         />,
       );
       fireEvent.click(screen.getByRole('button', { name }));

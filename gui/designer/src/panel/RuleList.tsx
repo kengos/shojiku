@@ -16,6 +16,7 @@ import { RuleCard } from './RuleCard';
 import { removeRuleOp } from './rowConditionOps';
 import type { RowConditionRow } from './rowConditionsModel';
 import { maxRowConditions, moveRuleOp, wireIndex } from './ruleOrder';
+import type { StyleRows } from './schema/styleRows';
 import { useRuleDrag } from './useRuleDrag';
 
 export interface RuleListProps {
@@ -26,6 +27,8 @@ export interface RuleListProps {
     readonly entries: readonly unknown[];
     readonly rules: readonly RowConditionRow[];
   };
+  /** The rows of the style of the rule at a WIRE index. */
+  readonly rowsOf: (wire: number) => StyleRows;
   readonly pickedFor: (key: string) => PickerOption | undefined;
   readonly dispatch: (op: Op | null) => void;
   /** Opens the rule at a WIRE index. */
@@ -38,7 +41,8 @@ interface PendingFocus {
   readonly button: 'up' | 'down';
 }
 
-export function RuleList({ path, list, pickedFor, dispatch, onOpen, onAdd }: RuleListProps) {
+export function RuleList(props: RuleListProps) {
+  const { path, list, rowsOf, pickedFor, dispatch, onOpen, onAdd } = props;
   const { t } = useI18n();
   const { entries, rules } = list;
   const count = rules.length;
@@ -83,6 +87,7 @@ export function RuleList({ path, list, pickedFor, dispatch, onOpen, onAdd }: Rul
                 // biome-ignore lint/suspicious/noArrayIndexKey: see above
                 key={display}
                 rule={rule}
+                rows={rowsOf(wire)}
                 picked={pickedFor(rule.key)}
                 place={{
                   display,

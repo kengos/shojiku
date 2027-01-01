@@ -38,9 +38,9 @@ const VALIGN_ICONS: Readonly<Record<string, ReactNode>> = {
   bottom: <IconAlignBottom size={15} />,
 };
 
-/** The three-way alignment control, shared by the band editors, the single-column
- * form, the column sheet's per-column row and the row-condition rules — one
- * control, one vocabulary, one set of glyphs, wherever a `textAlign` is picked. */
+/** The three-way alignment control, shared by the form of a column, that of a header
+ * group and the column sheet's per-column row: one control, one vocabulary, one set of
+ * glyphs. */
 export function AlignSegment({
   value,
   describedBy,

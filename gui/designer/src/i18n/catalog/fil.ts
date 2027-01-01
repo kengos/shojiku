@@ -834,7 +834,6 @@ export const fil: LanguageCatalog = {
     'panel.rowConditions.addsStyleNames': 'Named style ×{count}',
     'panel.rowConditions.notBold': 'Hindi bold',
     'panel.rowConditions.notItalic': 'Hindi italic',
-    'panel.rowConditions.addsOther': 'Iba pa ×{count}',
     'border.fromStyle': 'Border mula sa style na "{name}"',
     'border.tableNote':
       'Sa talahanayan, ang iisang lapad para sa lahat ng gilid ang grid sa pagitan ng mga cell; ang setting bawat gilid ay gumuguhit ng panlabas na frame.',

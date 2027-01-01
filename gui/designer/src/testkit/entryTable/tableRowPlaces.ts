@@ -27,6 +27,13 @@ const PLACES: readonly RowsPlace[] = [
     style: ['row', 'style'],
   },
   {
+    field: 'banded rows',
+    table: '',
+    open: ['Style', 'More settings for banded rows'],
+    path: ITEM,
+    style: ['row', 'alternateStyle'],
+  },
+  {
     field: 'conditional rule',
     table: ' row: { conditionalStyles: [{ when: { key: n } }] },',
     open: ['Style', 'Conditional formatting', 'When n is yes'],
@@ -35,15 +42,24 @@ const PLACES: readonly RowsPlace[] = [
   },
 ];
 
+/** The disclosure the less common keys of a place are behind; those of the banded rows
+ * are all behind one. */
+const MORE = 'More settings';
+
 /** The field `input` of the style key `key`, in each place. */
-export const tableRowEntries = (key: string, input: string): readonly Entry[] =>
+export const tableRowEntries = (
+  key: string,
+  input: string,
+  { more = false, held }: { readonly more?: boolean; readonly held?: string } = {},
+): readonly Entry[] =>
   PLACES.map(({ field, table, open, path, style }) => ({
     key: `Style.${key}`,
     field,
     screen: 'panel',
     document: itemDocument(`{ type: table, data: { key: rows },${table} columns: [{ label: a }] }`),
     select: ITEM,
-    open,
+    open: more && !open.some((step) => step.startsWith(MORE)) ? [...open, MORE] : open,
     input,
     at: { path, keys: [...style, key] },
+    held,
   }));

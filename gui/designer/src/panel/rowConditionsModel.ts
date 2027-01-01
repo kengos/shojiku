@@ -25,36 +25,9 @@ export interface RowConditionRow {
   /** Whether `equals` is authored as a BOOLEAN literal (`true`/`false`) — the
    * yes/no control's input, which a quoted `"false"` must not light up. */
   readonly boolEquals: boolean;
-  /** `style.textAlign` ('' when unset). */
-  readonly textAlign: string;
-  /** `style.verticalAlign` ('' when unset). */
-  readonly verticalAlign: string;
-  /** `style.fontWeight` ('' when unset). Kept as the RAW value rather than a
-   * `bold` boolean: the Designer authors `normal` explicitly when you un-tick
-   * Bold over a band that is bold, and a boolean cannot tell that apart from
-   * an unset weight — which is how the collapsed strip came to call such a
-   * rule empty. */
-  readonly fontWeight: string;
-  /** `style.backgroundColor` ('' when unset). */
-  readonly backgroundColor: string;
-  /** `style.color` ('' when unset). */
-  readonly color: string;
-  /** `style.fontStyle` ('' when unset) — RAW, for the same reason as
-   * `fontWeight`: un-ticking an inherited italic authors `normal`. */
-  readonly fontStyle: string;
-  /** `style.fontSize` as text ('' when unset; a bare number as its numeral). */
-  readonly fontSize: string;
-  /** `style.fontFamily` ('' when unset). */
-  readonly fontFamily: string;
-  /** How many `styleNames` the entry carries — reported on the collapsed row,
-   * whose chips otherwise say nothing about them. */
+  /** How many `styleNames` the entry carries, which the list says beside what its
+   * style adds. */
   readonly styleNameCount: number;
-  /** How many keys the entry's `style` map carries IN TOTAL — including the
-   * `Style` properties the rule editor does not render. Whether a rule adds
-   * anything is a question about the wire, not about the fields the editor
-   * happens to render, so the "adds nothing" sentence is decided from this
-   * rather than from the chips. */
-  readonly styleKeyCount: number;
 }
 
 /** Longest display string a hostile document can put in a row. */
@@ -93,24 +66,13 @@ export function readRowConditions(entries: readonly unknown[]): readonly RowCond
   return entries.map((entry) => {
     const rule = record(entry);
     const when = record(rule?.when);
-    const style = record(rule?.style);
     const names = rule?.styleNames;
     return {
       key: text(when?.key),
       equals: displayScalar(when?.equals),
       hasEquals: when !== undefined && when.equals !== undefined && when.equals !== null,
       boolEquals: typeof when?.equals === 'boolean',
-      textAlign: text(style?.textAlign),
-      verticalAlign: text(style?.verticalAlign),
-      fontWeight: text(style?.fontWeight),
-      backgroundColor: text(style?.backgroundColor),
-      color: text(style?.color),
-      fontStyle: text(style?.fontStyle),
-      fontSize:
-        typeof style?.fontSize === 'number' ? String(style.fontSize) : text(style?.fontSize),
-      fontFamily: text(style?.fontFamily),
       styleNameCount: Array.isArray(names) ? names.length : 0,
-      styleKeyCount: style === undefined ? 0 : Object.keys(style).length,
     };
   });
 }

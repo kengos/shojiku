@@ -2,6 +2,7 @@
 // the circle around a text.
 
 import { type Entry, ITEM, itemDocument } from './entry';
+import { tableRowEntries } from './tableRowPlaces';
 
 const TEXT = itemDocument('{ type: text, text: a }');
 const CONTAINER = itemDocument('{ type: container, items: [] }');
@@ -61,6 +62,7 @@ export const LOOK_ENTRIES: readonly Entry[] = [
     input: 'Letter spacing',
     at: { path: `${ITEM}.cell`, keys: ['style', 'letterSpacing'] },
   },
+  ...tableRowEntries('letterSpacing', 'Letter spacing', { more: true }),
   opacity('Style.opacity', 'text opacity, in %', TEXT),
   opacity('Style.opacity', 'rectangle opacity, in %', itemDocument('{ type: rect }')),
   opacity('Style.opacity', 'shape opacity, in %', itemDocument('{ type: ellipse }')),
@@ -91,6 +93,7 @@ export const LOOK_ENTRIES: readonly Entry[] = [
     },
     ['mark', 'style', 'opacity'],
   ),
+  ...tableRowEntries('opacity', 'Opacity', { more: true, held: '0.7' }),
   opacity('LineStyle.opacity', 'line opacity, in %', LINE),
   itemField(
     {

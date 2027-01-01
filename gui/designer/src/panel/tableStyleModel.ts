@@ -2,8 +2,7 @@
 // materialized table node. Authored values only — what a band RESOLVES to is
 // `toolbar/cascade`'s job, and the preset gallery needs the wire precisely
 // because a preset describes what it AUTHORS. Read from the header row
-// (`header.style`), the body rows (`row.style`) and the zebra overlay
-// (`row.alternateStyle`).
+// (`header.style`) and the zebra overlay (`row.alternateStyle`).
 //
 // The document is untrusted: a `header` that is a string, a `style` that is a
 // sequence, a `row` that is a number all degrade to an empty band rather than
@@ -33,7 +32,6 @@ export type BandView = Readonly<Record<BandProperty, string>>;
 
 export interface TableStyleView {
   readonly header: BandView;
-  readonly row: BandView;
   /** `row.alternateStyle.backgroundColor` — `''` = zebra off. */
   readonly zebra: string;
   /** `header.visuallyHidden` — the row paints nothing while its labels stay in
@@ -83,7 +81,6 @@ export function readTableStyle(tableNode: unknown): TableStyleView {
   const rowSpec = record(table?.row);
   return {
     header: readBand(table?.header),
-    row: readBand(rowSpec),
     zebra: text(record(rowSpec?.alternateStyle)?.backgroundColor),
     // Strictly `true`: a hostile document can put anything here, and only the
     // boolean the engine acts on may light the control up.

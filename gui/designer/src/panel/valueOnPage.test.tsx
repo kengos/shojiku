@@ -183,9 +183,8 @@ describe('a row condition', () => {
   interface RuleProps {
     readonly row: object;
     readonly style?: object;
-    readonly capabilities?: readonly string[];
   }
-  function Rule({ row, style, capabilities }: RuleProps) {
+  function Rule({ row, style }: RuleProps) {
     const editor = useEditor(
       JSON.stringify({
         sections: { body: { type: 'flow', items: [{ type: 'table', style, row }] } },
@@ -203,8 +202,6 @@ describe('a row condition', () => {
             fontFamilies: [],
             params: '',
             dataKey: 'rows',
-            verticalAlign: true,
-            capabilities,
           }}
         />
         <pre data-testid="doc">{editor.text}</pre>
@@ -222,11 +219,11 @@ describe('a row condition', () => {
     expect(screen.getByText('#fee2e2')).not.toBeNull();
   });
 
-  it('shows what the engine starts at, over the layers the engine at hand looks at', () => {
-    const style = { verticalAlign: 'bottom' };
-    open({ conditionalStyles: [{ when }] }, { style, capabilities: [] });
-    expect(screen.getByLabelText<HTMLInputElement>('Font size').value).toBe('10.5');
-    expect(checked('Vertical alignment')).toEqual(['Middle']);
+  it('shows what the table has, and what the engine starts at where it has nothing', () => {
+    open({ conditionalStyles: [{ when }] }, { style: { verticalAlign: 'bottom' } });
+    expect(screen.getByLabelText<HTMLInputElement>('Font size').placeholder).toBe('10.5');
+    const select = screen.getByLabelText<HTMLSelectElement>('Vertical alignment');
+    expect(select.selectedOptions[0].textContent).toBe('Bottom (not set)');
   });
 
   it('shows no background of the table or of every other row', () => {

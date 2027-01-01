@@ -129,6 +129,7 @@ export const TYPE_ENTRIES: readonly Entry[] = [
     }),
   ),
   ...tableRowEntries('fontSize', 'Font size'),
+  ...tableRowEntries('lineHeight', 'Line height'),
   ...sizes,
   ...both.filter(({ field }) => field !== 'item text'),
 ];
