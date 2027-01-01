@@ -360,7 +360,7 @@ files and `e2e/` excluded, with NO waiver list.
     and `surfaceInitial` (`initials.ts`) where it starts one; each field carries
     what `support.ts` and `effects.ts` answer for it. The keys a hand-made
     control already owns are the caller's to take away; no capability filtering
-    here (both live in the designer's `panel/schema/`: `fieldOffer.ts`, `listedFields.ts`).
+    here (both live in the designer's `panel/schema/`: `fieldOffer.ts`, `capableFields.ts`).
 - `scripts/normalize-examples.ts` — the `normalize:examples` one-shot:
   rewrites every `examples/*/*/templates.yml` to the
   `serializeTemplate` fixed point.

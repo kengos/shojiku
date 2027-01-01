@@ -370,7 +370,10 @@ definitions
   the common keys first (`usual` in `panel/schema/styleSections.ts`), then the
   border, and the others in "More settings". The styles of a table's rows are laid out
   the same, in the section of each, but that the banded rows have all of theirs in a
-  disclosure under the switch and the swatch, which are of their color. Only the
+  disclosure under the switch and the swatch, which are of their color. A named style
+  and the document's default text (`defaults.style`) are laid out the same too, without
+  a picture of the border: the vertical alignment of a named style is in "More
+  settings", and so is its border. Only the
   border of a box or of a frame keeps a control of its own, the picture, and the
   ruling of a character grid its fields on the Layout tab. A style key in the
   document that neither edits always has a row, so it can be
@@ -402,7 +405,7 @@ definitions
   (`link`, `ruby`, `mark`, `anchor`, a list's `bindings`).
   The keys a hand-made surface has no control for are drawn from the catalog
   too, in a closed 「その他の設定」 / "More settings" disclosure under the surface's own
-  rows (the named-style form, `defaults.style`, the content tab of an item,
+  rows (the content tab of an item,
   above the name of an item without that tab, the end of the placement tab, under a
   title of its own, the row settings of a table, and the
   end of the form of a band, of the body, of the page setup, of the document
@@ -468,8 +471,8 @@ definitions
   for a missing word, but one does for a key that spans take
   (`spanWire.inert.test.ts`), because splitting a text would drop it.
   A checkbox left as it would be without its key removes the key; so a line of a
-  named style comes off one item as `textDecoration: none`. Each surface states the keys it owns in one function read off the
-  table its rows render from. The panel may edit a deliberate SUBSET,
+  named style comes off one item as `textDecoration: none`.
+  The panel may edit a deliberate SUBSET,
   but every key and value it does carry must be one the parser accepts,
   and a spelling the engine has retired must fail a gate rather than
   survive as a control that writes an unparseable document.
@@ -609,9 +612,10 @@ explicitly at preset-open, so the key is only the CLI/MCP render
 fallback), a `defaults.currency` row (it suggests curated ISO 4217 codes), and a
 `defaults.style` editor over the INHERITED subset of the style fields
 (the cascade root only makes sense for inherited properties;
-`backgroundColor` is excluded). Locale/currency need `template.defaults` and
-`template.defaults.document`, the style editor `template.defaults`; without them
-a locale or a currency the file sets is shown to be removed. A
+`backgroundColor` is not offered, and has a row to remove it where the file sets it).
+Locale/currency need `template.defaults` and
+`template.defaults.document`, each key of the style editor `template.defaults`, and each
+key of a named style `styles`; without them what the file sets is shown to be removed. A
 **styles-registry** surface does full `styles:` CRUD — a unified Create/Update form (a modal
 carrying the name AND the style fields together, one `applyAll` = one
 undo step; an existing style's name is read-only there, since rename
