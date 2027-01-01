@@ -40,6 +40,8 @@ describe('the edited object', () => {
     expect(lineText(true)).toBeNull();
     expect(lineText('a\nb')).toBeNull();
     expect(lineText('a\rb')).toBeNull();
+    expect(lineText('a b\n')).toBeNull();
+    expect(lineText('a b\r\n')).toBeNull();
   });
 });
 
