@@ -3,9 +3,10 @@
 // then, in its row's own words, each key that is set and that those say nothing of.
 // So no value with a row is left out, whatever the parts say.
 
-import { type Placed, unshownKey } from './schema/FieldRow';
+import type { Placed } from './schema/FieldRow';
 import type { KeyRowList } from './schema/keyRowList';
 import { setRows } from './schema/SchemaFields';
+import { unshownOf, unshownSentence } from './schema/unshown';
 import { settingWord } from './schema/valueWords';
 import type { SummaryPart } from './summaryPart';
 import { joinParts, type SummaryI18n } from './tableContentSummaries';
@@ -13,11 +14,10 @@ import { joinParts, type SummaryI18n } from './tableContentSummaries';
 /** What the rows say of the values they cannot show: the sentence they share, or the
  * general one; `undefined` where each shows its value. */
 function unshownText({ t }: SummaryI18n, rows: readonly Placed[]): string | undefined {
-  const said = new Set(rows.flatMap((row) => unshownKey(row) ?? []));
-  const [first] = said;
+  const [first, ...others] = new Set(rows.flatMap((row) => unshownOf(row) ?? []));
   return first === undefined
     ? undefined
-    : t(said.size === 1 ? first : 'panel.schema.readOnly.value');
+    : unshownSentence(t, others.length === 0 ? first : 'value');
 }
 
 const setRowsOf = (rows: readonly (KeyRowList | undefined)[]) =>

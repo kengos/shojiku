@@ -1350,7 +1350,7 @@ presence is not a text binding.
   draws them last, in `KeyRows` with a title of its own.
 - `panel/closedSummary.ts` (pure) — what a section with rows says while closed, made
   from the rows: `closedSummary(i18n, rows, parts, empty)`. Where a row says that its
-  value cannot be shown (`unshownKey`), that sentence, or the general one where two
+  value cannot be shown (`unshownOf`), that sentence, or the general one where two
   rows say different ones; else the words of `parts`, then each set row
   (`setRows`) that no part with words names, as the row says it
   (`valueWords.settingWord`). So a value with a row is never left out. `saidParts` is the same
@@ -2635,8 +2635,8 @@ the page, the template, its `document` and its `defaults` (live).
   `PanelSection` a section whose last row can go away hands over its own
   `fallbackFocus`. A table's sections go through `panel/SectionKeyRows.tsx`.
 - `schema/NoEffectRow.tsx` — the row of an `editable: false` key: its value in
-  the panel's words (`valueWords`; or the "can't be shown" sentence, for
-  `value: null`, which an empty text and one of spaces are too), its `line` or
+  the panel's words (`valueWords`), or the "can't be shown" sentence
+  (`schema/unshown.ts`; an empty text and one of spaces get it too), its `line` or
   `panel.schema.readOnly.noEffect` as the row's
   note, and the ×.
 - `schema/styleSections.ts` (pure) — `STYLE_SECTIONS`, the ONE table of which
@@ -2680,6 +2680,10 @@ the page, the template, its `document` and its `defaults` (live).
   a map's entries included, each once; `hasWordIn(chrome, shape)` answers whether a
   string table holds the label's or the choice's string. Only the gallery page
   lists them; `catalogLabels.test.ts` asks `hasWordIn` too.
+- `schema/unshown.ts` (pure) — the ONE place that says why a row cannot show its value:
+  `unshownOf(placed)` → `'sides'` (a value per side) | `'value'` (any other) | `null`, and
+  `unshownSentence(t, why)`, what `ReadOnlyRow`, `NoEffectRow` and `NoEffectValues` show in
+  place of the value.
 - `schema/ReadOnlyRow.tsx` — a value the control cannot show (`shows` is
   false, or a kind with no control): the label, that it cannot be shown or
   changed here, and where to edit it (the template file), in a `wide`
@@ -2690,8 +2694,7 @@ the page, the template, its `document` and its `defaults` (live).
   read-only / nothing), one row per field, in the order given or in the
   `FieldBlock`s its `layout` prop makes of the fields that have a row.
   `setRows(fields, values, context)`: those of the rows that hold a value, for a
-  closed section; `unshownKey` (`FieldRow.tsx`) is the sentence of one whose value
-  cannot be shown, which `ReadOnlyRow` draws.
+  closed section.
   `schema/FieldRow.tsx` puts one placed field in a `ui/PanelRow` (the
   label left, the widget's label-less input right) and reports what `schema/fieldChange.ts` answers (pure:
   the display a control was left in, and the display without the key

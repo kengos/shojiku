@@ -4,10 +4,12 @@
 
 import { useRef } from 'react';
 import type { EditorController } from '../editor/useEditor';
+import { useI18n } from '../i18n/context';
 import type { NoEffectValue } from './noEffectValues';
 import { ClearButton } from './schema/ClearButton';
 import { NoEffectRow } from './schema/NoEffectRow';
 import { clearRow } from './schema/rowFocus';
+import { unshownSentence } from './schema/unshown';
 
 export function NoEffectValues({
   controller,
@@ -19,6 +21,7 @@ export function NoEffectValues({
   /** What takes the focus when the last row goes. */
   readonly fallbackFocus?: () => HTMLElement | null | undefined;
 }) {
+  const { t } = useI18n();
   const rows = useRef<HTMLDivElement>(null);
   return values.length === 0 ? null : (
     <div ref={rows} className="mb-2 flex flex-col gap-1">
@@ -26,7 +29,7 @@ export function NoEffectValues({
         <div key={label} data-field-row>
           <NoEffectRow
             label={label}
-            words={said}
+            words={said ?? unshownSentence(t, 'value')}
             action={
               <ClearButton
                 field={label}

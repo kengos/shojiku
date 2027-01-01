@@ -373,7 +373,9 @@ describe('a container', () => {
 describe('the values without a field', () => {
   it('take no room while there is none', () => {
     const { container } = render(
-      <NoEffectValues controller={{} as EditorController} values={[]} />,
+      <I18nProvider locale="en">
+        <NoEffectValues controller={{} as EditorController} values={[]} />
+      </I18nProvider>,
     );
     expect(container.innerHTML).toBe('');
   });
