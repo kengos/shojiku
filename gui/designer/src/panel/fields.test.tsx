@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { I18nProvider } from '../i18n/context';
 import { SelectField } from './choiceFields';
 import { TextField } from './fields';
-import { SeededField } from './SeededField';
 import { StepperField } from './StepperField';
 import { showsUnitHint } from './unitBadge';
 
@@ -128,102 +127,6 @@ describe('value-keyed reseed', () => {
   });
 });
 
-function drawSeeded(props: {
-  authored: string;
-  seed?: string;
-  placeholder?: string;
-  options?: readonly string[];
-  listId?: string;
-  unit?: string;
-  onCommit?: Mock<(value: string) => void>;
-}) {
-  const onCommit = props.onCommit ?? vi.fn<(value: string) => void>();
-  render(
-    <I18nProvider locale="en">
-      <SeededField
-        label="Size"
-        authored={props.authored}
-        seed={props.seed}
-        unit={props.unit}
-        placeholder={props.placeholder}
-        options={props.options}
-        listId={props.listId}
-        onCommit={onCommit}
-      />
-    </I18nProvider>,
-  );
-  return { onCommit };
-}
-
-describe('SeededField', () => {
-  it('stays EMPTY when unset, with the engine fallback only as its placeholder', () => {
-    drawSeeded({ authored: '', seed: '10' });
-    const input = screen.getByLabelText('Size') as HTMLInputElement;
-    // The whole point of the placeholder form: an unauthored key must not look
-    // like a value the document set.
-    expect(input.value).toBe('');
-    expect(input.getAttribute('placeholder')).toBe('10');
-  });
-
-  it('shows the authored value when set', () => {
-    drawSeeded({ authored: '13', seed: '10' });
-    expect((screen.getByLabelText('Size') as HTMLInputElement).value).toBe('13');
-  });
-
-  it('writes nothing when an unset field is blurred having typed the fallback back out', () => {
-    const { onCommit } = drawSeeded({ authored: '', seed: '10' });
-    fireEvent.blur(screen.getByLabelText('Size'), { target: { value: '' } });
-    expect(onCommit).not.toHaveBeenCalled();
-  });
-
-  it('writes nothing when an authored field is blurred unchanged', () => {
-    const { onCommit } = drawSeeded({ authored: '13', seed: '10' });
-    fireEvent.blur(screen.getByLabelText('Size'), { target: { value: '13' } });
-    expect(onCommit).not.toHaveBeenCalled();
-  });
-
-  it('commits a changed value from an unset field', () => {
-    const { onCommit } = drawSeeded({ authored: '', seed: '10' });
-    fireEvent.blur(screen.getByLabelText('Size'), { target: { value: '18' } });
-    expect(onCommit).toHaveBeenCalledWith('18');
-  });
-
-  it('commits empty when an authored value is cleared (clears the key)', () => {
-    const { onCommit } = drawSeeded({ authored: '13', seed: '10' });
-    fireEvent.blur(screen.getByLabelText('Size'), { target: { value: '' } });
-    expect(onCommit).toHaveBeenCalledWith('');
-  });
-
-  it('falls back to the given placeholder when there is no seed (host default absent)', () => {
-    drawSeeded({ authored: '', placeholder: '(locale default)' });
-    const input = screen.getByLabelText('Size') as HTMLInputElement;
-    expect(input.value).toBe('');
-    expect(input.getAttribute('placeholder')).toBe('(locale default)');
-  });
-
-  it('treats an empty seed as no seed (the placeholder still shows)', () => {
-    drawSeeded({ authored: '', seed: '', placeholder: '(locale default)' });
-    expect((screen.getByLabelText('Size') as HTMLInputElement).getAttribute('placeholder')).toBe(
-      '(locale default)',
-    );
-  });
-
-  it('renders a datalist when options + listId are given (fontFamily combo)', () => {
-    drawSeeded({
-      authored: '',
-      seed: 'biz-udp-gothic',
-      options: ['a', 'b'],
-      listId: 'sj-seed-list',
-    });
-    const input = screen.getByLabelText('Size') as HTMLInputElement;
-    expect(input.getAttribute('list')).toBe('sj-seed-list');
-    const options = Array.from(document.querySelectorAll('#sj-seed-list option'), (o) =>
-      o.getAttribute('value'),
-    );
-    expect(options).toEqual(['a', 'b']);
-  });
-});
-
 /** A stepper rendered with whatever unit/tag/placeholder the badge test needs. */
 function drawStepper(props: { value: string; unit?: string; tag?: string; placeholder?: string }) {
   render(
@@ -285,18 +188,6 @@ describe('the implicit-unit badge', () => {
     // into the name would make 「幅」 read 「幅pt」.
     drawStepper({ value: '10', unit: 'pt' });
     expect((screen.getByLabelText('Size') as HTMLInputElement).value).toBe('10');
-  });
-
-  it('labels a bare SeededField placeholder too', () => {
-    drawSeeded({ authored: '', seed: '10', unit: 'pt' });
-    expect(screen.getByText('pt')).toBeTruthy();
-  });
-
-  it('says nothing on a SeededField with neither a value nor a hint', () => {
-    // Nothing on screen to attach a unit to — the badge would be labelling a
-    // blank box.
-    drawSeeded({ authored: '', unit: 'pt' });
-    expect(screen.queryByText('pt')).toBeNull();
   });
 
   it('labels a bare TextField value and skips a unit-bearing one', () => {
@@ -441,25 +332,6 @@ describe('the unit hint in a rendered field', () => {
         />
       </I18nProvider>,
     );
-    expect(container.querySelector('[data-sj-tip]')?.textContent).toBe(
-      'Type mm, cm, in, em or rem.',
-    );
-  });
-
-  it('carries it on a SeededField too (the document default font size)', () => {
-    const { container } = render(
-      <I18nProvider locale="en">
-        <SeededField
-          label="Font size"
-          authored=""
-          seed="10"
-          unit="pt"
-          unitHint="Type mm, cm, in, em or rem."
-          onCommit={vi.fn()}
-        />
-      </I18nProvider>,
-    );
-    // The seed sits in the PLACEHOLDER, so the unit belongs to that text.
     expect(container.querySelector('[data-sj-tip]')?.textContent).toBe(
       'Type mm, cm, in, em or rem.',
     );

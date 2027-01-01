@@ -30,6 +30,8 @@ function placeNeeds(surface: StyleSurface): readonly string[] {
   switch (surface.kind) {
     case 'style':
       return keyNeeds('Template', 'styles');
+    case 'defaultsStyle':
+      return keyNeeds('Template', 'defaults');
     case 'itemStyle':
       return keyNeeds(`Item.${surface.type}`, 'style');
     case 'markStyle':

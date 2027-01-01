@@ -1,19 +1,14 @@
-// Pure form model for the document-defaults surface: it reads the display view
-// out of the materialized `defaults:` map (`Editor.read('defaults')`) and builds
-// the root-addressed named ops each control dispatches. Framework-free so the
-// extraction + op construction are exhaustively unit-testable; the component
-// stays thin over it. Every edit is a root-addressed `designer-core` op (AI
-// parity — the panel never mutates the document), reusing the shared leaf
-// builders with an omitted `path` (the document root).
+// What the document settings say of `defaults:`, read out of its materialized map
+// (`Editor.read('defaults')`): the locale, the currency and the base text, for the
+// lines, the summaries and the preview around the rows. The rows themselves read and
+// write the map by the key catalog. Framework-free, so it is unit-tested as is.
 
-import { type Op, styleKeyFacts } from '@shojiku/designer-core';
+import { styleKeyFacts } from '@shojiku/designer-core';
 import { record } from '../wire/record';
-import { lengthOp, numberOp, plainTextOp } from './model';
 import { STYLE_FIELDS, type StyleFieldSpec } from './styleFieldSpecs';
 
-/** The `defaults.style` editable fields: the subset of `STYLE_FIELDS` the engine
- * inherits. A key that does not inherit (`backgroundColor`) is a dead control at
- * the cascade root, so the defaults editor omits it. */
+/** The subset of `STYLE_FIELDS` the engine hands down from `defaults.style` to the
+ * items; a key that does not inherit (`backgroundColor`) means nothing there. */
 export const INHERITED_STYLE_FIELDS: readonly StyleFieldSpec[] = STYLE_FIELDS.filter(
   (field) => styleKeyFacts(field.key)?.inherited === true,
 );
@@ -84,18 +79,4 @@ export function readDefaultsView(raw: unknown): DefaultsView {
     currency: display(rec?.currency),
     style: Object.fromEntries(INHERITED_STYLE_FIELDS.map((f) => [f.key, display(style[f.key])])),
   };
-}
-
-/** The op for one `defaults.style.<prop>` edit, dispatched by the field kind
- * (the panel's per-kind policy, reused): `number` may return `null` for a
- * non-finite value; the others always produce an op (empty clears). */
-export function defaultStyleOp(spec: StyleFieldSpec, raw: string): Op | null {
-  const keys = ['defaults', 'style', spec.key];
-  if (spec.kind === 'number') {
-    return numberOp(undefined, keys, raw);
-  }
-  if (spec.kind === 'length') {
-    return lengthOp(undefined, keys, raw);
-  }
-  return plainTextOp(undefined, keys, raw);
 }

@@ -224,13 +224,14 @@ describe('the document’s default text', () => {
   }
 
   it('shows the engine’s colour while none is set', () => {
-    release.root = { color: '#1d4ed8' };
+    releaseCatalog(shapeKey('Style', 'color'), 'x-shojiku-initial', '#1d4ed8');
     const { container } = render(<Defaults />);
     expect(container.innerHTML).toContain('rgb(29, 78, 216)');
   });
 
   it('shows the engine’s size and alignment while none is set', () => {
-    release.root = { fontSize: 12, textAlign: 'center' };
+    releaseCatalog(shapeKey('Style', 'fontSize'), 'x-shojiku-initial', 12);
+    releaseCatalog(shapeKey('Style', 'textAlign'), 'x-shojiku-initial', 'center');
     render(<Defaults />);
     const size = screen.getByLabelText('Font size') as HTMLInputElement;
     expect([size.value, size.placeholder]).toEqual(['', '12']);

@@ -95,7 +95,7 @@ describe('DocumentDefaults', () => {
     expect(doc()).not.toContain('locale:');
   });
 
-  it('edits a default style field through the shared style input', () => {
+  it('edits a default style field', () => {
     render(<Harness source={BASE} fontFamilies={['gf-lato']} />);
     // A bare number authors a number under defaults.style.
     fireEvent.blur(screen.getByLabelText('Font size'), { target: { value: '12' } });
@@ -103,8 +103,6 @@ describe('DocumentDefaults', () => {
     // A select field (textAlign) authors its enum value verbatim.
     fireEvent.change(screen.getByLabelText('Text alignment'), { target: { value: 'center' } });
     expect(doc()).toContain('textAlign: center');
-    // fontFamily is a datalist combo when host families are supplied.
-    expect(screen.getByLabelText('Font family').getAttribute('list')).toBe('sj-defaults-family');
   });
 
   it('gates locale/currency and default style on their capability keys', () => {
@@ -164,27 +162,6 @@ describe('DocumentDefaults', () => {
   // test guarded is asserted on the real surface, in `DocumentSettingsPage`'s
   // own suite, by rendered text rather than by coverage.)
 
-  describe('the field layout', () => {
-    it('places every inherited style key exactly once', () => {
-      // A new inherited key must be PLACED in the row layout — the section
-      // renders from the layout, so an unplaced key would vanish silently.
-      render(<Harness source={BASE} section="style" />);
-      const labels = [
-        'Font size',
-        'Line height',
-        'Font family',
-        'Weight',
-        'Style',
-        'Text alignment',
-      ];
-      for (const label of labels) {
-        expect(screen.getAllByLabelText(label).length).toBe(1);
-      }
-      // The colour field is a swatch trigger, not a labelled input.
-      expect(screen.getAllByRole('button', { name: 'Color' }).length).toBe(1);
-    });
-  });
-
   describe('the default text colour', () => {
     it('is picked from a swatch, never typed as hex', () => {
       render(<Harness source={BASE} section="style" />);
@@ -215,12 +192,6 @@ describe('DocumentDefaults', () => {
       render(<Harness source={BASE} section="style" />);
       expect(screen.getByText(/around 10\.5pt/)).toBeTruthy();
       expect(doc()).not.toContain('fontSize');
-    });
-
-    it('authors the recommendation on one click', () => {
-      render(<Harness source={BASE} section="style" />);
-      fireEvent.click(screen.getByRole('button', { name: 'Use 10.5pt' }));
-      expect(doc()).toContain('fontSize: 10.5');
     });
 
     it('explains that untouched fields are not written', () => {
@@ -404,12 +375,6 @@ describe('DocumentDefaults unit affordance', () => {
     expect(unitHintsFor('Font size').length).toBeGreaterThan(0);
   });
 });
-
-// `SeededField` is the seventeenth refusing site, and the one a sweep of the
-// WIDGETS misses: its own blur handler carries an unchanged-guard, not a
-// refusal, so it looks inert until you follow its CONSUMER. Document settings
-// renders every non-colour spec through it, and the number-kind spec (line
-// height) builds through `numberOp`, which returns null for a non-finite entry.
 
 describe('DocumentDefaults style field refusal snap-back', () => {
   const AUTHORED = `defaults:\n  style:\n    lineHeight: 1.5\n${BASE}`;

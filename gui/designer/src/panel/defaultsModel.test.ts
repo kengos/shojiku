@@ -1,22 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import {
-  CURRENCY_SUGGESTIONS,
-  defaultStyleOp,
-  INHERITED_STYLE_FIELDS,
-  readDefaultsView,
-} from './defaultsModel';
-import type { StyleFieldSpec } from './styleFieldSpecs';
-
-/** A minimal spec for the kind-dispatch tests (the op builders read only
- * `key`/`kind`), avoiding a `.find(...)!` non-null assertion. */
-const spec = (key: string, kind: StyleFieldSpec['kind']): StyleFieldSpec => ({
-  key,
-  labelKey: `panel.field.${key}`,
-  kind,
-  options: [],
-});
+import { CURRENCY_SUGGESTIONS, INHERITED_STYLE_FIELDS, readDefaultsView } from './defaultsModel';
 
 describe('readDefaultsView', () => {
   it('reads a present defaults map (locale, currency, inherited style)', () => {
@@ -48,41 +33,6 @@ describe('readDefaultsView', () => {
     expect(view.currency).toBe('');
     // A garbage style value degrades the same way.
     expect(readDefaultsView({ style: 42 }).style.fontSize).toBe('');
-  });
-});
-
-describe('defaults op builders', () => {
-  it('defaultStyleOp dispatches by field kind, both directions', () => {
-    // length: bare number authored as a number, empty clears.
-    expect(defaultStyleOp(spec('fontSize', 'length'), '12')).toMatchObject({
-      op: 'setScalar',
-      value: 12,
-    });
-    expect(defaultStyleOp(spec('fontSize', 'length'), '')).toMatchObject({ op: 'removeKey' });
-    // number: finite sets, non-finite returns null (nothing dispatched), empty clears.
-    expect(defaultStyleOp(spec('lineHeight', 'number'), '1.4')).toMatchObject({
-      op: 'setScalar',
-      value: 1.4,
-    });
-    expect(defaultStyleOp(spec('lineHeight', 'number'), 'abc')).toBeNull();
-    expect(defaultStyleOp(spec('lineHeight', 'number'), '')).toMatchObject({ op: 'removeKey' });
-    // select / text: verbatim string, empty clears.
-    expect(defaultStyleOp(spec('textAlign', 'select'), 'center')).toMatchObject({
-      op: 'setScalar',
-      value: 'center',
-    });
-    expect(defaultStyleOp(spec('textAlign', 'select'), '')).toMatchObject({ op: 'removeKey' });
-    expect(defaultStyleOp(spec('fontFamily', 'text'), 'biz-ud-gothic')).toMatchObject({
-      op: 'setScalar',
-      value: 'biz-ud-gothic',
-    });
-    expect(defaultStyleOp(spec('fontFamily', 'text'), '')).toMatchObject({ op: 'removeKey' });
-  });
-
-  it('roots defaultStyleOp under defaults.style.<prop>', () => {
-    expect(defaultStyleOp(spec('fontSize', 'length'), '10')).toMatchObject({
-      keys: ['defaults', 'style', 'fontSize'],
-    });
   });
 });
 

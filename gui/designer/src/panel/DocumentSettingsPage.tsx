@@ -51,7 +51,8 @@ export interface DocumentSettingsPageProps {
   readonly controller: EditorController;
   readonly fontFamilies?: readonly string[];
   readonly capabilities?: readonly string[];
-  /** The locale's default font face — seeded into the default-style family. */
+  /** The locale's default font face, which the font row of the default text shows in
+   * gray while it is unset. */
   readonly defaultFontFamily?: string;
   readonly styleUsage?: StyleUsage | null;
   /** The format-reference index, for the registry section's impact scope and

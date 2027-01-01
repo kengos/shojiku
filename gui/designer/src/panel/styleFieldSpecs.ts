@@ -1,8 +1,8 @@
-// The style keys the property panel edits, as data. A leaf module
-// (it reads only the engine's key catalog):
-// the item panel, the document-defaults surface, the named-style registry, the
-// style-capture flow and the format toolbar all read this ONE table, so the
-// widget kind and the enum vocabulary can never drift between them.
+// The style keys the format toolbar edits, as data. A leaf module (it reads only the
+// engine's key catalog): the toolbar, the text fragment inspector, the style-capture
+// flow, the samples of a style and the defaults the cascade falls back to read this ONE
+// table, so the widget kind and the enum vocabulary can never drift between them. The
+// rows of a style are drawn from the key catalog, not from here.
 
 import { enumValues } from '@shojiku/designer-core';
 

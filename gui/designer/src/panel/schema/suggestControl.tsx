@@ -22,7 +22,7 @@ function SuggestControl({
       id={controlId}
       describedBy={describedBy}
       value={shown as string}
-      placeholder={unset as string | undefined}
+      placeholder={(unset as string | undefined) ?? context.emptyWord?.(field.key)}
       suggestions={context.refs?.[ref]}
       onCommit={onShown}
     />

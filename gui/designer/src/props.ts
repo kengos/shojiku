@@ -96,9 +96,10 @@ export interface DesignerProps {
    * host installed beyond the locale's bundled ones). */
   readonly fontFamilies?: readonly string[];
   /** The locale's default font face (the engine's `fontFamily` default) — the
-   * host derives it from the active locale pack. Seeds the default-style family
-   * field and floors an unset family's effective value. Absent → that field
-   * shows a localized placeholder and the family floor is omitted. */
+   * host derives it from the active locale pack. The font row of the
+   * document's default text shows it in gray while it is unset, and an unset family has
+   * it as its effective value. Absent → that row shows a word for it, and an unset
+   * family has no value to show. */
   readonly defaultFontFamily?: string;
   /** The engine's capability keys (from `capabilities`), passed to the panel
    * so it hides fields the engine lacks. Omit to show every field. */
