@@ -1060,7 +1060,9 @@ platform binaries.
   can't be shown,** such as a border of its own per side. A sentence that said so used to
   stand alone. Now that setting is named with a few words like the others, "9pt · Bold ·
   Border width (one per side)" or "Font size (can't be shown here)", and the sentence is in
-  its row. The chips of a rule of the conditional formatting say the same.
+  its row. The chips of a rule of the conditional formatting say the same. The outline of
+  an ellipse or a form mark no longer names a width or a color of a named style that
+  such a value of its own, or one without effect, takes the place of.
 - **A setting without effect in the Designer shows its value in the panel's words,**
   in its row and in the closed section: "Middle" where it used to say `middle`,
   "12pt" for a font size of 12, "33.3%" for an opacity of 0.3333, as in its field, and

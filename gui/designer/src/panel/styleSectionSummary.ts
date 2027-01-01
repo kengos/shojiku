@@ -9,6 +9,7 @@ import { hasAnyBorder, readBorder } from './borderModel';
 import { hasBorderBox } from './borderTypes';
 import { closedSummary } from './closedSummary';
 import { fillWords, textParts } from './itemSectionSummaries';
+import { isSet } from './schema/fieldEdit';
 import type { KeyRowList } from './schema/keyRowList';
 import { labelled } from './schema/keyWords';
 import { setRows } from './schema/SchemaFields';
@@ -62,16 +63,18 @@ function ownValues<Item extends StyleValues>({ t }: SummaryI18n, item: Item): It
 }
 
 /** The words of `key`, a named style's value included: that one is not the item's
- * own, so its part names no key. */
+ * own, so its part names no key. It has none where the item sets the key to what the
+ * engine cannot read: the named style's value is not in effect, and the row says so. */
 function partInEffect(
-  { value, own }: OwnValues,
+  { rows, value, own }: OwnValues,
   key: string,
   words: (value: string) => string,
 ): SummaryPart {
   const { value: inEffect, origin } = value(key);
-  return origin === 'own'
-    ? ownPart(key, own(key), words)
-    : { words: inEffect === '' ? '' : words(inEffect) };
+  if (origin === 'own') {
+    return ownPart(key, own(key), words);
+  }
+  return { words: inEffect === '' || isSet(rows.values, key) ? '' : words(inEffect) };
 }
 
 const asWritten = (value: string) => value;
@@ -88,7 +91,9 @@ function outlineParts(i18n: SummaryI18n, item: OwnValues): readonly SummaryPart[
   const sides = ['borderWidth', 'borderColor'].flatMap((key) => {
     const { bySide, origin, styleName } = item.value(key);
     const source = sourceFrom(origin, styleName);
-    return bySide && source !== null ? [sourceText(i18n.t, source, { bySide })] : [];
+    return bySide && source !== null && !isSet(item.rows.values, key)
+      ? [sourceText(i18n.t, source, { bySide })]
+      : [];
   });
   return [
     partInEffect(item, 'borderWidth', lengthText),

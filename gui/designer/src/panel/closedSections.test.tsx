@@ -204,6 +204,35 @@ describe('a closed section', () => {
     expect(closed(title, 'table', style)).toBe(said);
   });
 
+  // The item's own value comes first, whatever it is, so the named style's is not drawn.
+  it.each([
+    [
+      'borderWidth: [ 1 ], backgroundColor: true',
+      undefined,
+      "#00ff00 · Background (can't be shown here) · Border width (can't be shown here)",
+    ],
+    ['borderColor: [ 1 ]', undefined, "3pt · Fill #123456 · Border color (can't be shown here)"],
+    ['backgroundColor: true', [], '3pt · #00ff00 · Background On'],
+    ['', undefined, '3pt · #00ff00 · Fill #123456'],
+  ] as const)(
+    'of an ellipse with %s on an engine with %j says of its named style what is in effect',
+    (style, capabilities, said) => {
+      const named =
+        'styles: { s: { borderWidth: 3, borderColor: "#00ff00", backgroundColor: "#123456" } }';
+      const item = flowDocument(`{ ${ITEMS.ellipse}, styleNames: [ s ], style: { ${style} } }`);
+      expect(closedIn('Fill and border', `${named}\n${item}`, capabilities)).toBe(said);
+    },
+  );
+
+  it.each([
+    ['', 'From style "s" (each side has its own border)'],
+    ['borderWidth: [ 1 ]', "Border width (can't be shown here)"],
+  ])('of an ellipse with %s names a border by side of its named style in effect', (style, said) => {
+    const named = 'styles: { s: { borderWidth: { top: 1 } } }';
+    const item = flowDocument(`{ ${ITEMS.ellipse}, styleNames: [ s ], style: { ${style} } }`);
+    expect(closedIn('Fill and border', `${named}\n${item}`)).toBe(said);
+  });
+
   // The picture of the border has no words for these, but they are set.
   it.each([
     ['Border', 'table', 'borderWidth: abc', undefined],
