@@ -1138,6 +1138,8 @@ export const zhTw: LanguageCatalog = {
     'panel.itemSection.fill.checkboxHelp': '框線顏色也是勾選標記的顏色，框線寬度為 0 時也一樣。',
     'panel.itemSection.opacity.help':
       '100% 為完全不透明，0% 為不可見。作用於該項目自身繪製的內容。',
+    'panel.itemSection.opacity.partHelp':
+      '100% 為完全不透明，0% 為不可見。作用於填色與框線，以及文字或影像。',
     'panel.itemSection.opacity.decorationHelp':
       '100% 為完全不透明，0% 為不可見。只作用於填色與框線，不影響其中的內容。',
     'panel.box.x': 'X',

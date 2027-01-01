@@ -358,6 +358,16 @@ describe('the `?` of a row', () => {
     expect(help('Background')).toEqual([LABEL]);
   });
 
+  it.each([
+    ['text', 'Applies to the fill and the border, and to the text or the image.'],
+    ['image', 'Applies to the fill and the border, and to the text or the image.'],
+    ['group', 'Applies to the fill and the border, and to the text or the image.'],
+    ['qr_code', 'Applies only to the fill and the border, not to what is inside.'],
+  ] as const)('says what the opacity of %s fades', (place, fades) => {
+    open(place);
+    expect(help('Opacity')).toEqual([`100% is fully opaque, 0% invisible. ${fades}`]);
+  });
+
   it('has none at the alignment of a header group', () => {
     open('group', '', { table: ALIGNED });
     expect(help('Text alignment')).toBeNull();

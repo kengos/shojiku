@@ -1019,6 +1019,8 @@ export const fil: LanguageCatalog = {
       'Ang kulay ng border ay kulay din ng tsek, kahit 0 ang lapad ng border.',
     'panel.itemSection.opacity.help':
       '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa iginuguhit mismo ng item na ito.',
+    'panel.itemSection.opacity.partHelp':
+      '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa fill at border, at sa teksto o larawan.',
     'panel.itemSection.opacity.decorationHelp':
       '100% ay buo ang opacity, 0% ay hindi nakikita. Para sa fill at border lang — hindi sa laman.',
     'panel.box.x': 'X',

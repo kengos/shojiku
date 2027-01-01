@@ -973,6 +973,8 @@ export const hi: LanguageCatalog = {
     'panel.itemSection.fill.checkboxHelp': 'बॉर्डर रंग ही निशान का रंग भी है, बॉर्डर चौड़ाई 0 होने पर भी।',
     'panel.itemSection.opacity.help':
       '100% पूरी तरह अपारदर्शी, 0% अदृश्य। यह आइटम स्वयं जो बनाता है उस पर लागू होता है।',
+    'panel.itemSection.opacity.partHelp':
+      '100% पूरी तरह अपारदर्शी, 0% अदृश्य। भराई और बॉर्डर पर, और पाठ या छवि पर लागू होता है।',
     'panel.itemSection.opacity.decorationHelp':
       '100% पूरी तरह अपारदर्शी, 0% अदृश्य। केवल भराई और बॉर्डर पर लागू होता है — अंदर की सामग्री पर नहीं।',
     'panel.box.x': 'X',

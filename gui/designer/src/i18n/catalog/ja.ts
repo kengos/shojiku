@@ -1244,6 +1244,8 @@ export const ja: LanguageCatalog = {
       '枠線の色は、チェックの印の色にもなります。枠線の太さが 0 のときも同じです。',
     'panel.itemSection.opacity.help':
       '100% で不透明、0% で見えなくなります。この項目自身が描くものに効きます。',
+    'panel.itemSection.opacity.partHelp':
+      '100% で不透明、0% で見えなくなります。塗りと枠線、文字や画像に効きます。',
     'panel.itemSection.opacity.decorationHelp':
       '100% で不透明、0% で見えなくなります。塗りと枠線だけに効き、中身には効きません。',
     'panel.box.x': 'X',

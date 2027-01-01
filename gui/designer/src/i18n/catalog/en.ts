@@ -1226,6 +1226,8 @@ export const en: LanguageCatalog = {
       'The border color is also the color of the check mark, even with a border width of 0.',
     'panel.itemSection.opacity.help':
       '100% is fully opaque, 0% invisible. Applies to what this item draws itself.',
+    'panel.itemSection.opacity.partHelp':
+      '100% is fully opaque, 0% invisible. Applies to the fill and the border, and to the text or the image.',
     'panel.itemSection.opacity.decorationHelp':
       '100% is fully opaque, 0% invisible. Applies only to the fill and the border, not to what is inside.',
     'panel.box.x': 'X',

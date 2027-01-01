@@ -1138,6 +1138,8 @@ export const zhCn: LanguageCatalog = {
     'panel.itemSection.fill.checkboxHelp': '边框颜色也是勾选标记的颜色，边框宽度为 0 时也一样。',
     'panel.itemSection.opacity.help':
       '100% 为完全不透明，0% 为不可见。作用于该项目自身绘制的内容。',
+    'panel.itemSection.opacity.partHelp':
+      '100% 为完全不透明，0% 为不可见。作用于填充和边框，以及文字或图片。',
     'panel.itemSection.opacity.decorationHelp':
       '100% 为完全不透明，0% 为不可见。只作用于填充和边框，不影响其中的内容。',
     'panel.box.x': 'X',
